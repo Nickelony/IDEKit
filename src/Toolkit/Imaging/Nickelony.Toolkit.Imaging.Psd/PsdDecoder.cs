@@ -9,9 +9,16 @@ namespace Nickelony.Toolkit.Imaging.Psd;
 /// layers itself. It never encodes, because a flat file would be a lossy export that passes for the format.
 /// </para>
 /// <para>
-/// The color modes grayscale, RGB and CMYK are read at 8, 16 and 32 bits to a channel, raw or packed with PackBits. A 32-bit
-/// file stores linear light, which the decoder encodes to sRGB, and CMYK is converted without a color profile. The first
-/// channel after the color ones is read as the alpha of the image.
+/// The color modes grayscale and RGB are read at 8, 16 and 32 bits to a channel and CMYK at 8 and 16, raw or packed with
+/// PackBits. A 32-bit file stores linear light, which the decoder encodes to sRGB, and CMYK is converted without a color
+/// profile.
+/// </para>
+/// <para>
+/// The first channel after the color ones is the alpha of the image only when the file states a negative layer count, which is
+/// how Photoshop marks that the channel holds the transparency of the merged image. Otherwise the extra channels are saved
+/// selections or spot channels, and the image is opaque. Photoshop mattes the merged colors of a file with transparency
+/// against white, and the decoder undoes that, so the colors are straight. No file that Photoshop wrote has checked this
+/// reading yet; the tests use files written byte by byte from the specification.
 /// </para>
 /// <para>
 /// Photoshop stores a real flattened copy only while Maximize Compatibility is on. A file whose copy is not real returns

@@ -62,13 +62,15 @@ internal ref struct PsdRowReader
 		}
 	}
 
-	/// <summary>Reads the row of a channel into <paramref name="destination"/>, one byte for each sample.</summary>
+	/// <summary>
+	/// Reads the row of a channel into <paramref name="destination"/>, one value for each sample, from 0 to 1 at the precision that
+	/// the file stores, so the caller converts to 8 bits once and after any arithmetic.
+	/// </summary>
 	/// <param name="channel">The channel, counted from the first.</param>
 	/// <param name="y">The row, counted from the top.</param>
-	/// <param name="destination">Receives one byte for each pixel of the row.</param>
-	/// <param name="isColor">Whether the channel holds color, which a 32-bit file stores in linear light and this method encodes to sRGB.</param>
+	/// <param name="destination">Receives one value for each pixel of the row.</param>
 	/// <exception cref="InvalidDataException">A packed row ends before it holds the whole row.</exception>
-	internal void ReadRow(int channel, int y, Span<byte> destination, bool isColor)
+	internal void ReadRow(int channel, int y, Span<float> destination)
 	{
 		int rowIndex = (channel * _layout.Height) + y;
 		int rowBytes = _row.Length;
@@ -88,18 +90,24 @@ internal ref struct PsdRowReader
 		switch (_layout.BytesPerSample)
 		{
 			case 1:
-				samples.CopyTo(destination);
+				for (int x = 0; x < destination.Length; x++)
+					destination[x] = samples[x] / 255f;
+
 				break;
 
 			case 2:
 				for (int x = 0; x < destination.Length; x++)
-					destination[x] = (byte)(((BinaryPrimitives.ReadUInt16BigEndian(samples[(x * 2)..]) * 255) + 32767) / 65535);
+					destination[x] = BinaryPrimitives.ReadUInt16BigEndian(samples[(x * 2)..]) / 65535f;
 
 				break;
 
 			default:
 				for (int x = 0; x < destination.Length; x++)
-					destination[x] = FloatToByte(BinaryPrimitives.ReadSingleBigEndian(samples[(x * 4)..]), isColor);
+				{
+					float value = BinaryPrimitives.ReadSingleBigEndian(samples[(x * 4)..]);
+
+					destination[x] = float.IsNaN(value) ? 0f : Math.Clamp(value, 0f, 1f);
+				}
 
 				break;
 		}
@@ -142,18 +150,5 @@ internal ref struct PsdRowReader
 				target += length;
 			}
 		}
-	}
-
-	private static byte FloatToByte(float value, bool encodeSrgb)
-	{
-		if (float.IsNaN(value))
-			return 0;
-
-		float clamped = Math.Clamp(value, 0f, 1f);
-
-		if (encodeSrgb)
-			clamped = clamped <= 0.0031308f ? 12.92f * clamped : (1.055f * MathF.Pow(clamped, 1f / 2.4f)) - 0.055f;
-
-		return (byte)((clamped * 255f) + 0.5f);
 	}
 }

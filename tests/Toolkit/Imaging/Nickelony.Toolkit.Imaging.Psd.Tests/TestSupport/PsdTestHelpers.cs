@@ -114,6 +114,45 @@ internal static class PsdTestHelpers
 		return [.. file];
 	}
 
+	/// <summary>
+	/// The content of a layer and mask section that states a layer count. At 8 bits the count opens the layer info, and at 16 and 32 bits
+	/// the layer info is empty and the count opens the tagged block that holds the layers. A negative count marks that the first extra
+	/// channel holds the transparency of the merged image.
+	/// </summary>
+	internal static byte[] LayerSection(int count, int depth, bool large)
+	{
+		byte[] countBytes = [(byte)(count >> 8), (byte)count];
+		List<byte> section = [];
+
+		if (depth == 8)
+		{
+			section.AddRange(large ? BigEndian64(2) : BigEndian(2));
+			section.AddRange(countBytes);
+			section.AddRange(BigEndian(0));
+
+			return [.. section];
+		}
+
+		section.AddRange(large ? BigEndian64(0) : BigEndian(0));
+		section.AddRange(BigEndian(0));
+		section.AddRange("8BIM"u8.ToArray());
+		section.AddRange(depth == 16 ? "Lr16"u8.ToArray() : "Lr32"u8.ToArray());
+		section.AddRange(large ? BigEndian64(2) : BigEndian(2));
+		section.AddRange(countBytes);
+
+		return [.. section];
+	}
+
+	/// <summary>One image resource block with the given signature, which <see cref="Resource"/> writes as 8BIM.</summary>
+	internal static byte[] ResourceWithSignature(string signature, int id, byte[] data)
+	{
+		byte[] block = Resource(id, string.Empty, data);
+
+		Encoding.ASCII.GetBytes(signature).CopyTo(block, 0);
+
+		return block;
+	}
+
 	/// <summary>The offset of the compression field of the image data section of a file with no resources, color mode data or layers.</summary>
 	internal static int ImageDataOffset(bool large) => 26 + 4 + 4 + (large ? 8 : 4);
 

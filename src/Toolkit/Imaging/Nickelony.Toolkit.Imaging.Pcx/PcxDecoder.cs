@@ -23,8 +23,9 @@ internal static class PcxDecoder
 	// The most scanline bytes that one byte of run-length coded data can stand for: a run of 63 takes two bytes.
 	private const int MaxRunBytesPerByte = 32;
 
-	// An image of this many pixels or fewer is read whatever its coded bytes, because its pixels are a harmless allocation.
-	private const int HarmlessPixels = 1 << 20;
+	// Scanlines of this many bytes or fewer are read whatever the coded bytes, because their buffer is a harmless allocation.
+	// The floor applies to the bytes of the scanlines and not to the pixels, because the length of a line is a claim of its own.
+	private const int HarmlessScanlineBytes = 1 << 22;
 
 	// The scanlines of one image never exceed this many bytes, whatever the header says about the length of a line.
 	private const long MaxScanlineBytes = 1L << 30;
@@ -80,7 +81,7 @@ internal static class PcxDecoder
 
 		ReadOnlySpan<byte> coded = data[HeaderLength..];
 
-		if (width * height > HarmlessPixels && scanlineBytes > (long)coded.Length * MaxRunBytesPerByte)
+		if (scanlineBytes > HarmlessScanlineBytes && scanlineBytes > (long)coded.Length * MaxRunBytesPerByte)
 			throw new InvalidDataException("The PCX file holds less data than its size needs.");
 
 		byte[] scanlines = new byte[scanlineBytes];

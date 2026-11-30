@@ -6,7 +6,14 @@ namespace Nickelony.Toolkit.Imaging.Psd;
 /// <remarks>
 /// <para>
 /// A Photoshop document holds its layers and, after them, a flattened copy of the whole image, which this decoder reads: the
-/// color modes grayscale, RGB and CMYK at 8, 16 and 32 bits to a channel, stored raw or with PackBits. It never blends layers.
+/// color modes grayscale and RGB at 8, 16 and 32 bits to a channel and CMYK at 8 and 16, stored raw or with PackBits. It never
+/// blends layers.
+/// </para>
+/// <para>
+/// The first channel after the color ones is the alpha only when the file states a negative layer count, which is how Photoshop
+/// marks that the channel holds the transparency of the merged image. Otherwise the extra channels are saved selections or spot
+/// channels and the image is opaque. The merged colors of a file with transparency are matted against white, and the decoder
+/// unblends them. No file that Photoshop wrote has checked this reading; the fixtures of the tests are written by hand.
 /// </para>
 /// <para>
 /// Photoshop writes a real flattened copy only while Maximize Compatibility is on. The version info resource says whether the
@@ -89,7 +96,7 @@ internal static class PsdImageDecoder
 
 		ReadOnlySpan<byte> resources = ReadSection(data, ref position, wide: false);
 
-		SkipSection(data, ref position, large);
+		ReadOnlySpan<byte> layers = ReadSection(data, ref position, large);
 
 		if (HasNoRealFlattenedCopy(resources))
 		{
@@ -121,7 +128,9 @@ internal static class PsdImageDecoder
 		var layout = new PsdLayout((int)width, (int)height, channels, depth / 8, large);
 		var rows = new PsdRowReader(layout, data[position..], packBits: compression == 1, harmlessPixels: HarmlessPixels, maxRunBytesPerByte: MaxRunBytesPerByte);
 
-		return ImageDecodeResult.FromImage(Compose(layout, mode, ref rows));
+		bool hasTransparency = channels > colorChannels && HasMergedTransparency(layers, large);
+
+		return ImageDecodeResult.FromImage(Compose(layout, mode, hasTransparency, ref rows));
 	}
 
 	/// <summary>Reads the length of a section and moves the position past the section.</summary>
@@ -150,6 +159,81 @@ internal static class PsdImageDecoder
 	}
 
 	/// <summary>
+	/// Tells whether the first channel after the color ones holds the transparency of the merged image, which the file states with
+	/// a negative layer count. A positive count, and a file with no layers, mean that the extra channels are saved selections or
+	/// spot channels. The count sits at the start of the layer info or, at 16 and 32 bits, where the layer info is empty, at the
+	/// start of the tagged block <c>Lr16</c> or <c>Lr32</c>. Only these bytes are looked at, so a malformed layer section reads
+	/// as no transparency and the pixels stay opaque.
+	/// </summary>
+	private static bool HasMergedTransparency(ReadOnlySpan<byte> section, bool large)
+	{
+		int lengthBytes = large ? 8 : 4;
+
+		if (section.Length < lengthBytes)
+			return false;
+
+		ulong infoLength = large ? BinaryPrimitives.ReadUInt64BigEndian(section) : BinaryPrimitives.ReadUInt32BigEndian(section);
+
+		ReadOnlySpan<byte> rest = section[lengthBytes..];
+
+		if (infoLength > (ulong)rest.Length)
+			return false;
+
+		if (infoLength > 0)
+			return IsNegativeCount(rest);
+
+		// The layer info is empty, so a document of 16 or 32 bits keeps its layers in a tagged block after the global layer mask.
+		if (rest.Length < 4)
+			return false;
+
+		int maskLength = (int)Math.Min(BinaryPrimitives.ReadUInt32BigEndian(rest), (uint)rest.Length - 4);
+
+		rest = rest[(4 + maskLength)..];
+
+		while (rest.Length >= 12 && (rest[..4].SequenceEqual("8BIM"u8) || rest[..4].SequenceEqual("8B64"u8)))
+		{
+			ReadOnlySpan<byte> key = rest.Slice(4, 4);
+			bool wide = large && IsWideKey(key);
+			int headerLength = 8 + (wide ? 8 : 4);
+
+			if (rest.Length < headerLength)
+				return false;
+
+			ulong length = wide ? BinaryPrimitives.ReadUInt64BigEndian(rest[8..]) : BinaryPrimitives.ReadUInt32BigEndian(rest[8..]);
+
+			if (length > (ulong)(rest.Length - headerLength))
+				return false;
+
+			if (key.SequenceEqual("Lr16"u8) || key.SequenceEqual("Lr32"u8))
+				return IsNegativeCount(rest.Slice(headerLength, (int)length));
+
+			// The data of a block is rounded up to an even length.
+			rest = rest[(int)Math.Min((ulong)rest.Length, (ulong)headerLength + length + (length & 1))..];
+		}
+
+		return false;
+	}
+
+	private static bool IsNegativeCount(ReadOnlySpan<byte> layerInfo) => layerInfo.Length >= 2 && BinaryPrimitives.ReadInt16BigEndian(layerInfo) < 0;
+
+	/// <summary>Tells whether a tagged block of a PSB file stores its length in eight bytes, which the blocks of layers and masks do.</summary>
+	private static bool IsWideKey(ReadOnlySpan<byte> key) =>
+		key.SequenceEqual("LMsk"u8) || key.SequenceEqual("Lr16"u8) || key.SequenceEqual("Lr32"u8) || key.SequenceEqual("Layr"u8)
+		|| key.SequenceEqual("Mt16"u8) || key.SequenceEqual("Mt32"u8) || key.SequenceEqual("Mtrn"u8) || key.SequenceEqual("Alph"u8)
+		|| key.SequenceEqual("FMsk"u8) || key.SequenceEqual("lnk2"u8) || key.SequenceEqual("FEid"u8) || key.SequenceEqual("FXid"u8)
+		|| key.SequenceEqual("PxSD"u8);
+
+	/// <summary>
+	/// Tells whether four bytes begin an image resource block. Photoshop writes <c>8BIM</c>, and the programs of its family write
+	/// <c>MeSa</c>, <c>AgHg</c>, <c>PHUT</c> and <c>DCSR</c> for blocks of the same layout, so the walk skips such a block and
+	/// still finds a version info that follows it. Any other four bytes end the walk, and the file is then taken to hold a real
+	/// flattened copy.
+	/// </summary>
+	private static bool IsResourceSignature(ReadOnlySpan<byte> signature) =>
+		signature.SequenceEqual("8BIM"u8) || signature.SequenceEqual("MeSa"u8) || signature.SequenceEqual("AgHg"u8)
+		|| signature.SequenceEqual("PHUT"u8) || signature.SequenceEqual("DCSR"u8);
+
+	/// <summary>
 	/// Reads the image resources for the version info block, which states whether the flattened copy is real, and tells
 	/// whether the file says that it is not.
 	/// </summary>
@@ -157,7 +241,7 @@ internal static class PsdImageDecoder
 	{
 		int position = 0;
 
-		while (resources.Length - position >= 12 && resources.Slice(position, 4).SequenceEqual("8BIM"u8))
+		while (resources.Length - position >= 12 && IsResourceSignature(resources.Slice(position, 4)))
 		{
 			int id = BinaryPrimitives.ReadUInt16BigEndian(resources[(position + 4)..]);
 			int nameLength = resources[position + 6];
@@ -185,60 +269,74 @@ internal static class PsdImageDecoder
 		return false;
 	}
 
-	/// <summary>Reads the color channels and the first extra channel of the rows, and turns them into RGBA pixels.</summary>
-	private static RasterImage Compose(PsdLayout layout, int mode, ref PsdRowReader rows)
+	/// <summary>
+	/// Reads the rows and turns them into RGBA pixels, at the precision that the file stores until the last step. The first
+	/// channel after the color ones is the alpha only when <paramref name="hasTransparency"/> says that it holds the
+	/// transparency of the merged image, and then the colors are unblended from the white that Photoshop mattes them against.
+	/// </summary>
+	private static RasterImage Compose(PsdLayout layout, int mode, bool hasTransparency, ref PsdRowReader rows)
 	{
 		int width = layout.Width;
 		int height = layout.Height;
 
 		int colorChannels = mode switch { ModeGray => 1, ModeRgb => 3, _ => 4 };
+		bool linear = layout.BytesPerSample == 4;
 
 		byte[] pixels = new byte[width * height * 4];
-		byte[] black = mode == ModeCmyk ? new byte[width * height] : [];
+		float[][] channels = [.. Enumerable.Range(0, colorChannels).Select(_ => new float[width])];
+		float[] alpha = new float[width];
 
-		for (int i = 3; i < pixels.Length; i += 4)
-			pixels[i] = 255;
-
-		byte[] row = new byte[width];
-
-		for (int channel = 0; channel < colorChannels; channel++)
+		for (int y = 0; y < height; y++)
 		{
-			for (int y = 0; y < height; y++)
-			{
-				rows.ReadRow(channel, y, row, isColor: true);
+			for (int channel = 0; channel < colorChannels; channel++)
+				rows.ReadRow(channel, y, channels[channel]);
 
-				for (int x = 0; x < width; x++)
+			if (hasTransparency)
+				rows.ReadRow(colorChannels, y, alpha);
+			else
+				Array.Fill(alpha, 1f);
+
+			for (int x = 0; x < width; x++)
+			{
+				float red;
+				float green;
+				float blue;
+
+				switch (mode)
 				{
-					int at = ((y * width) + x) * 4;
+					case ModeGray:
+						red = green = blue = channels[0][x];
+						break;
 
-					if (mode == ModeGray)
-					{
-						pixels[at] = pixels[at + 1] = pixels[at + 2] = row[x];
-					}
-					else if (channel == 3)
-					{
-						black[(y * width) + x] = row[x];
-					}
-					else
-					{
-						pixels[at + channel] = row[x];
-					}
+					case ModeRgb:
+						red = channels[0][x];
+						green = channels[1][x];
+						blue = channels[2][x];
+						break;
+
+					default:
+						// The inks are stored inverted, so red is the stored cyan scaled by the stored black, and likewise the others.
+						red = channels[0][x] * channels[3][x];
+						green = channels[1][x] * channels[3][x];
+						blue = channels[2][x] * channels[3][x];
+						break;
 				}
-			}
-		}
 
-		if (mode == ModeCmyk)
-			ApplyBlack(pixels, black);
+				float a = alpha[x];
 
-		// The first channel after the color ones is read as the alpha of the image.
-		if (layout.Channels > colorChannels)
-		{
-			for (int y = 0; y < height; y++)
-			{
-				rows.ReadRow(colorChannels, y, row, isColor: false);
+				if (hasTransparency)
+				{
+					red = Unblend(red, a);
+					green = Unblend(green, a);
+					blue = Unblend(blue, a);
+				}
 
-				for (int x = 0; x < width; x++)
-					pixels[((((y * width) + x) * 4)) + 3] = row[x];
+				int at = ((y * width) + x) * 4;
+
+				pixels[at] = ToByte(red, linear);
+				pixels[at + 1] = ToByte(green, linear);
+				pixels[at + 2] = ToByte(blue, linear);
+				pixels[at + 3] = ToByte(a, encodeSrgb: false);
 			}
 		}
 
@@ -246,15 +344,18 @@ internal static class PsdImageDecoder
 	}
 
 	/// <summary>
-	/// Turns the inverted CMYK values that the file stores into RGB without a color profile: red is the stored cyan scaled by
-	/// the stored black, and likewise green and blue.
+	/// Undoes the matte against white: the stored color is the color blended with white by the alpha, so the color is the stored
+	/// value minus the white that shows through, divided by the alpha. A pixel with no alpha has no color.
 	/// </summary>
-	private static void ApplyBlack(byte[] pixels, byte[] black)
+	private static float Unblend(float color, float alpha) => alpha <= 0f ? 0f : Math.Clamp((color - (1f - alpha)) / alpha, 0f, 1f);
+
+	private static byte ToByte(float value, bool encodeSrgb)
 	{
-		for (int i = 0; i < black.Length; i++)
-		{
-			for (int channel = 0; channel < 3; channel++)
-				pixels[(i * 4) + channel] = (byte)(((pixels[(i * 4) + channel] * black[i]) + 127) / 255);
-		}
+		float clamped = Math.Clamp(value, 0f, 1f);
+
+		if (encodeSrgb)
+			clamped = clamped <= 0.0031308f ? 12.92f * clamped : (1.055f * MathF.Pow(clamped, 1f / 2.4f)) - 0.055f;
+
+		return (byte)((clamped * 255f) + 0.5f);
 	}
 }

@@ -23,6 +23,9 @@ public sealed class PsdDecoderTests
 			_ => 77,
 		};
 
+	// The stored value of a color at an alpha, when Photoshop mattes the color against white.
+	private static double Matte(int color, int alpha) => Math.Round((color * alpha / 255.0) + (255 * (1 - (alpha / 255.0))));
+
 	private static byte[] Rgba(RasterImage image, int x, int y) => image.Pixels.Slice(((y * image.Width) + x) * 4, 4).ToArray();
 
 	private static byte SrgbOfLinear(double linear) =>
@@ -84,24 +87,192 @@ public sealed class PsdDecoderTests
 	}
 
 	[TestMethod]
-	public void Decode_AGrayscaleFileWithAnAlphaChannel_ReadsTheChannelAfterTheGrayAsAlpha()
+	public void Decode_AGrayscaleFileWithATransparencyChannel_ReadsTheChannelAfterTheGrayAsAlpha()
 	{
-		byte[] file = PsdTestHelpers.Build(Width, Height, 2, 8, 1, (c, x, y) => c == 0 ? x * 40 : 100 + y);
+		// Every pixel is white matted with a gray of 100 at an alpha of 128, so the stored gray is the blend.
+		byte[] file = PsdTestHelpers.Build(
+			Width,
+			Height,
+			2,
+			8,
+			1,
+			(c, _, _) => c == 0 ? Matte(100, 128) : 128,
+			layerSection: PsdTestHelpers.LayerSection(-1, 8, large: false)
+		);
 
-		RasterImage image = PsdDecoder.Decode(file).GetImage();
+		byte[] pixel = Rgba(PsdDecoder.Decode(file).GetImage(), 2, 2);
 
-		Assert.AreSequenceEqual(new[] { (byte)80, (byte)80, (byte)80, (byte)102 }, Rgba(image, 2, 2));
+		Assert.AreEqual(128, pixel[3]);
+		Assert.IsTrue(Math.Abs(pixel[0] - 100) <= 1, $"{pixel[0]}");
+		Assert.AreEqual(pixel[0], pixel[1]);
+		Assert.AreEqual(pixel[0], pixel[2]);
 	}
 
 	[TestMethod]
-	public void Decode_AnRgbFileWithAnAlphaChannelAndASpotChannel_ReadsOnlyTheFirstExtraChannelAsAlpha()
+	[DynamicData(nameof(Storages))]
+	public void Decode_AnRgbFileWithTransparency_UnblendsTheWhiteMatte(int compression, bool large)
 	{
-		byte[] file = PsdTestHelpers.Build(Width, Height, 5, 8, 3, Rgb);
+		// Alpha 255 keeps the color, alpha 0 has no color, and white at an alpha of 128 is white again.
+		int[] alphas = [255, 0, 128, 51, 128];
+		int[] colors = [10, 200, 255, 0, 200];
+
+		byte[] file = PsdTestHelpers.Build(
+			5,
+			1,
+			4,
+			8,
+			3,
+			(c, x, _) => c == 3 ? alphas[x] : Matte(colors[x], alphas[x]),
+			compression,
+			large,
+			layerSection: PsdTestHelpers.LayerSection(-3, 8, large)
+		);
 
 		RasterImage image = PsdDecoder.Decode(file).GetImage();
 
-		Assert.AreEqual(200 - 20, Rgba(image, 1, 1)[3]);
+		Assert.AreSequenceEqual(new byte[] { 10, 10, 10, 255 }, Rgba(image, 0, 0));
+		Assert.AreSequenceEqual(new byte[] { 0, 0, 0, 0 }, Rgba(image, 1, 0));
+		Assert.AreSequenceEqual(new byte[] { 255, 255, 255, 128 }, Rgba(image, 2, 0));
+		Assert.AreSequenceEqual(new byte[] { 0, 0, 0, 51 }, Rgba(image, 3, 0));
+		Assert.IsTrue(Math.Abs(Rgba(image, 4, 0)[0] - 200) <= 2, $"{Rgba(image, 4, 0)[0]}");
+	}
+
+	[TestMethod]
+	[DataRow(16, false)]
+	[DataRow(16, true)]
+	[DataRow(32, false)]
+	[DataRow(32, true)]
+	public void Decode_AFileOf16Or32BitsWithTransparency_FindsTheNegativeCountInTheTaggedBlock(int depth, bool large)
+	{
+		double max = depth == 16 ? 65535 : 1;
+
+		byte[] file = PsdTestHelpers.Build(
+			2,
+			1,
+			4,
+			depth,
+			3,
+			(c, x, _) => c == 3 ? (x == 0 ? max : 0) : (x == 0 ? max * 0.4 : max),
+			large: large,
+			layerSection: PsdTestHelpers.LayerSection(-2, depth, large)
+		);
+
+		RasterImage image = PsdDecoder.Decode(file).GetImage();
+
+		byte expected = depth == 16 ? (byte)102 : SrgbOfLinear(0.4);
+
+		Assert.AreSequenceEqual(new[] { expected, expected, expected, (byte)255 }, Rgba(image, 0, 0));
+		Assert.AreSequenceEqual(new byte[] { 0, 0, 0, 0 }, Rgba(image, 1, 0));
+	}
+
+	[TestMethod]
+	public void Decode_ATransparencyAt16Bits_UnblendsAtTheStoredPrecision()
+	{
+		// An alpha of 3 in 255 leaves a color in a few steps of 8 bits and in 770 steps of 16 bits.
+		const int alpha16 = 3 * 257;
+		int stored = (int)Math.Round((128 * 257 * (alpha16 / 65535.0)) + (65535 * (1 - (alpha16 / 65535.0))));
+
+		byte[] file = PsdTestHelpers.Build(
+			1,
+			1,
+			4,
+			16,
+			3,
+			(c, _, _) => c == 3 ? alpha16 : stored,
+			layerSection: PsdTestHelpers.LayerSection(-1, 16, large: false)
+		);
+
+		byte[] pixel = Rgba(PsdDecoder.Decode(file).GetImage(), 0, 0);
+
+		Assert.IsTrue(Math.Abs(pixel[0] - 128) <= 1, $"{pixel[0]}");
+		Assert.AreEqual(3, pixel[3]);
+	}
+
+	[TestMethod]
+	[DataRow(1, 8)]
+	[DataRow(2, 8)]
+	[DataRow(1, 16)]
+	[DataRow(1, 32)]
+	public void Decode_ASavedSelectionInAFileWithALayerCountThatIsNotNegative_LeavesTheImageOpaque(int count, int depth)
+	{
+		double max = depth == 16 ? 65535 : depth == 32 ? 1 : 255;
+
+		byte[] file = PsdTestHelpers.Build(
+			Width,
+			Height,
+			4,
+			depth,
+			3,
+			(c, x, _) => c == 3 ? 0 : max * (x + 1) / (Width + 1),
+			layerSection: PsdTestHelpers.LayerSection(count, depth, large: false)
+		);
+
+		RasterImage image = PsdDecoder.Decode(file).GetImage();
+
+		for (int x = 0; x < Width; x++)
+			Assert.AreEqual(255, Rgba(image, x, 1)[3]);
+	}
+
+	[TestMethod]
+	public void Decode_AnExtraChannelInAFileWithNoLayerSection_LeavesTheImageOpaque()
+	{
+		byte[] file = PsdTestHelpers.Build(Width, Height, 4, 8, 3, (c, x, y) => c == 3 ? 0 : Rgb(c, x, y));
+
+		RasterImage image = PsdDecoder.Decode(file).GetImage();
+
+		Assert.AreEqual(255, Rgba(image, 1, 1)[3]);
 		Assert.AreEqual(40, Rgba(image, 1, 1)[0]);
+	}
+
+	[TestMethod]
+	public void Decode_ALayerSectionThatIsCutShort_LeavesTheImageOpaque()
+	{
+		byte[] file = PsdTestHelpers.Build(Width, Height, 4, 8, 3, Rgb, layerSection: [0, 0, 0, 200, 0xFF]);
+
+		Assert.AreEqual(255, Rgba(PsdDecoder.Decode(file).GetImage(), 0, 0)[3]);
+	}
+
+	[TestMethod]
+	public void Decode_AFileWithTransparencyAndASpotChannel_ReadsOnlyTheFirstExtraChannelAsAlpha()
+	{
+		byte[] file = PsdTestHelpers.Build(
+			Width,
+			Height,
+			5,
+			8,
+			3,
+			(c, x, y) => c == 3 ? 255 : c == 4 ? 7 : Rgb(c, x, y),
+			layerSection: PsdTestHelpers.LayerSection(-1, 8, large: false)
+		);
+
+		byte[] pixel = Rgba(PsdDecoder.Decode(file).GetImage(), 1, 1);
+
+		Assert.AreEqual(255, pixel[3]);
+		Assert.AreEqual(40, pixel[0]);
+	}
+
+	[TestMethod]
+	[DataRow("MeSa")]
+	[DataRow("AgHg")]
+	[DataRow("PHUT")]
+	[DataRow("DCSR")]
+	public void Decode_AVersionInfoAfterABlockOfAnotherSignature_IsFound(string signature)
+	{
+		byte[] resources = [.. PsdTestHelpers.ResourceWithSignature(signature, 2000, [1, 2, 3]), .. PsdTestHelpers.VersionInfo(hasRealMergedData: false)];
+
+		byte[] file = PsdTestHelpers.Build(Width, Height, 3, 8, 3, Rgb, resources: resources);
+
+		Assert.AreEqual(ImageDecodeOutcome.NoFlattenedImage, PsdDecoder.Decode(file).Outcome);
+	}
+
+	[TestMethod]
+	public void Decode_AVersionInfoAfterABlockOfAnUnknownSignature_IsNotSeenAndTheCopyIsTakenAsReal()
+	{
+		byte[] resources = [.. PsdTestHelpers.ResourceWithSignature("ZZZZ", 2000, [1, 2, 3]), .. PsdTestHelpers.VersionInfo(hasRealMergedData: false)];
+
+		byte[] file = PsdTestHelpers.Build(Width, Height, 3, 8, 3, Rgb, resources: resources);
+
+		Assert.AreEqual(ImageDecodeOutcome.Succeeded, PsdDecoder.Decode(file).Outcome);
 	}
 
 	[TestMethod]
@@ -162,7 +333,7 @@ public sealed class PsdDecoderTests
 		Assert.AreEqual(ImageDecodeOutcome.NoFlattenedImage, result.Outcome);
 		Assert.IsNull(result.Image);
 		Assert.AreEqual((Width, Height), (result.Width, result.Height));
-		Assert.Contains("Maximize Compatibility", result.Detail);
+		Assert.Contains("Maximize Compatibility", result.Detail ?? string.Empty);
 	}
 
 	[TestMethod]

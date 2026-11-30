@@ -144,6 +144,21 @@ public sealed class PcxDecodeTests
 	}
 
 	[TestMethod]
+	[DataRow(3, 5000, 65534)]
+	[DataRow(1, 16384, 65535)]
+	[DataRow(3, 1, 65535)]
+	public void Decode_ALongScanlineOverAFewPixels_IsRefusedBeforeTheScanlinesAreAllocated(int planes, int height, int bytesPerLine)
+	{
+		byte[] file = [.. PcxTestHelpers.Header(1, height, 8, planes, bytesPerLine), 0xFF, 1];
+
+		long before = GC.GetAllocatedBytesForCurrentThread();
+
+		Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(file));
+
+		Assert.IsLessThan(1L << 20, GC.GetAllocatedBytesForCurrentThread() - before);
+	}
+
+	[TestMethod]
 	public void Decode_AWindowOfNoPixel_ThrowsInvalidData()
 	{
 		byte[] file = PcxTestHelpers.BuildIndexed(4, 4, (x, y) => x + y);
