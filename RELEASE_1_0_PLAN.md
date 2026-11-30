@@ -1307,9 +1307,10 @@ renamed or moved public member joins the break list of 10.4.
   spaces of the last segment, so a junction named `x.` or `s ` was looked up under another name and a recursive walk
   entered it. The lookup now keeps the last segment as spelled (the extended-length form reads it literally), compares
   the name that the listing answers with the name asked for, counts a device path and a name with a wildcard as a link,
-  and counts an entry that an enumeration listed a moment ago and cannot find as a link; the path form still answers `false`
-  for a name that is not there. The probe is one moment: real confinement against a concurrent change needs a handle,
-  as `LocalPath.TryGetFinalPath` uses.
+  and counts a name that the listing cannot find as a link in both forms, because the caller found the entry a moment
+  ago and Win32 reads `J.` as `J`; a root and a dot segment count as a link, and the path form trusts its spelling. The
+  probe is one moment: real confinement against a concurrent change needs a handle, as `LocalPath.TryGetFinalPath`
+  uses.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

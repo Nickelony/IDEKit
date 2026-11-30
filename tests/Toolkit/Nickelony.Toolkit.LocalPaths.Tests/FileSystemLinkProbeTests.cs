@@ -248,7 +248,7 @@ public sealed class FileSystemLinkProbeTests
 	}
 
 	[TestMethod]
-	public void IsLink_ForAPatternIsTrueAndForAMissingNameIsFalse()
+	public void IsLink_ForAPatternAndAMissingName_IsTrue()
 	{
 		if (!OperatingSystem.IsWindows())
 			Assert.Inconclusive("Only Windows lists names as patterns.");
@@ -264,10 +264,61 @@ public sealed class FileSystemLinkProbeTests
 		Assert.IsTrue(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "junc*"), folderLink));
 		Assert.IsTrue(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "junction?"), folderLink));
 
-		// A name that is not there is no link, as it never was for the path form.
-		Assert.IsFalse(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "missing"), folderLink));
-		Assert.IsFalse(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "missing", "below"), folderLink));
+		// A caller found an entry under the spelling it passes, so a name that the listing cannot find is no proof of an ordinary entry.
+		Assert.IsTrue(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "missing"), folderLink));
+		Assert.IsTrue(FileSystemLinkProbe.IsLink(Path.Combine(folder.Root, "missing", "below"), folderLink));
 		Assert.IsTrue(FileSystemLinkProbe.IsLink(junction, folderLink));
+	}
+
+	[TestMethod]
+	public void IsLink_ForTheSpellingOfAJunctionWithATrailingDotOrSpace_IsTrue()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows has a junction, and reads a trailing dot or space as no part of a name.");
+
+		using var folder = new LinkedFolder();
+
+		string target = folder.CreateFolder("target");
+		string root = folder.CreateFolder("root");
+		string junction = folder.CreateJunction(Path.Combine(root, "J"), target);
+
+		foreach (string spelling in new[] { "J.", "J ", "J..", "J. " })
+		{
+			string path = Path.Combine(root, spelling);
+
+			// Win32 reads the spelling as the junction, so the attributes are the junction's, and so is the folder that a caller lists.
+			FileAttributes attributes = File.GetAttributes(path);
+
+			Assert.IsTrue((attributes & FileAttributes.ReparsePoint) != 0, $"'{spelling}' reads as the junction.");
+			Assert.IsTrue(FileSystemLinkProbe.IsLink(path, attributes), $"'{spelling}' is a link.");
+		}
+
+		Assert.IsTrue(FileSystemLinkProbe.IsLink(junction, File.GetAttributes(junction)));
+	}
+
+	[TestMethod]
+	public void IsLink_ForAnOrdinaryFolderWhoseNameHoldsALoneSurrogate_IsFalse()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Inconclusive("Only Windows lists the name from a directory listing buffer.");
+
+		using var folder = new LinkedFolder();
+
+		string name = "lone\uD800x";
+		string path = Path.Combine(folder.Root, name);
+
+		try
+		{
+			Directory.CreateDirectory(path);
+		}
+		catch (Exception exception) when (exception is IOException or ArgumentException or NotSupportedException)
+		{
+			Assert.Inconclusive($"The file system holds no name with a lone surrogate: {exception.Message}");
+		}
+
+		// The folder is no reparse point, so the attributes are forced to make the probe read the name that the listing answers with.
+		Assert.IsFalse(FileSystemLinkProbe.IsLink(path, FileAttributes.Directory | FileAttributes.ReparsePoint));
+		Assert.IsEmpty(ListLinks(folder.Root));
 	}
 
 	[TestMethod]

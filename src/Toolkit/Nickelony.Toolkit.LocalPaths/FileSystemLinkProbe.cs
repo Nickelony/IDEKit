@@ -28,10 +28,11 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// <item>
 /// <description>
 /// An entry whose tag cannot be read counts as a link, because a walk skips what it cannot prove safe: a device path,
-/// a name that the listing answers with another name, and for an entry that an enumeration listed, an entry that is
-/// not there any more. A path of a name that is not there is no link. The probe reads no link target on Windows,
-/// because the framework reports a junction whose reparse data this process may not read with no link target, as it
-/// does an ordinary entry.
+/// a root and a dot segment, a name that the listing answers with another name, and a name that is not there, which
+/// the caller found an entry under a moment ago, so the entry was removed or renamed or Win32 reads the spelling as
+/// another name, as it does a trailing dot or space. The path form trusts the spelling it is given. The probe reads no
+/// link target on Windows, because the framework reports a junction whose reparse data this process may not read with
+/// no link target, as it does an ordinary entry.
 /// </description>
 /// </item>
 /// <item>

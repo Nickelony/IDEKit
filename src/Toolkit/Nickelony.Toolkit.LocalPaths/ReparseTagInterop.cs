@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-using System.Text;
 
 namespace Nickelony.Toolkit.LocalPaths;
 
@@ -21,8 +20,6 @@ namespace Nickelony.Toolkit.LocalPaths;
 internal static class ReparseTagInterop
 {
 	private const uint FileAttributeReparsePoint = 0x400;
-	private const int ErrorFileNotFound = 2;
-	private const int ErrorPathNotFound = 3;
 	private const int FindExInfoBasic = 1;
 	private const int FindExSearchNameMatch = 0;
 
@@ -41,12 +38,14 @@ internal static class ReparseTagInterop
 	private static readonly IntPtr s_invalidHandle = new(-1);
 
 	/// <summary>Determines whether the entry at a path carries the tag of a link.</summary>
-	/// <param name="path">The path of the entry, which may be relative.</param>
+	/// <param name="path">The path of the entry, which may be relative, and which the caller read the attributes of just before.</param>
 	/// <returns>
 	/// <see langword="true"/> when the entry is a reparse point with a name-surrogate tag, or when the listing cannot say what it is,
-	/// as it cannot for a device path, a name that no entry has, and a name that the listing answers with another one;
-	/// <see langword="false"/> when it is no reparse point, carries another tag, or is not there.
+	/// as it cannot for a device path, a root or a dot segment, a name that no entry has, a name that the listing answers with another
+	/// one, and a name that is not there, which the caller found an entry under, so Win32 spelled it another way than the lookup does;
+	/// <see langword="false"/> when it is no reparse point or carries another tag.
 	/// </returns>
+	/// <remarks>The path is trusted as spelled: its last segment is looked up literally, and the caller owns the spelling it passes.</remarks>
 	internal static bool IsLink(string path)
 	{
 		if (IsDeviceForm(path))
@@ -76,7 +75,7 @@ internal static class ReparseTagInterop
 			return true;
 		}
 
-		return Query(lookupPath, name, StringComparison.OrdinalIgnoreCase, notFoundIsLink: false);
+		return Query(lookupPath, name, StringComparison.OrdinalIgnoreCase);
 	}
 
 	/// <summary>Determines whether an entry that an enumeration listed a moment ago carries the tag of a link.</summary>
@@ -88,9 +87,9 @@ internal static class ReparseTagInterop
 	/// <see langword="false"/> when it is no reparse point or carries another tag.
 	/// </returns>
 	internal static bool IsListedLink(string directory, string name)
-		=> Query(Path.Join(directory, name), name, StringComparison.Ordinal, notFoundIsLink: true);
+		=> Query(Path.Join(directory, name), name, StringComparison.Ordinal);
 
-	private static bool Query(string lookupPath, string name, StringComparison comparison, bool notFoundIsLink)
+	private static bool Query(string lookupPath, string name, StringComparison comparison)
 	{
 		if (name.Length == 0 || name.AsSpan().IndexOfAny(NotInAName) >= 0 || IsDeviceForm(lookupPath))
 			return true;
@@ -102,16 +101,17 @@ internal static class ReparseTagInterop
 		{
 			int error = Marshal.GetLastWin32Error();
 
-			// A name that is not there is no link where the caller has no other proof of the entry, and any other failure leaves the
-			// entry unproven, so it counts as a link.
-			return error is not (ErrorFileNotFound or ErrorPathNotFound) || notFoundIsLink;
+			// Every caller found the entry a moment ago, so a name that is not there was spelled another way than Win32 reads it, as a
+			// trailing dot or space is, or was removed or renamed. Either way nothing proves the entry safe, so it counts as a link, as
+			// does any other failure.
+			return true;
 		}
 
 		FindClose(handle);
 
 		// The listing answers with the first entry that matches, so a short name, a name of another case in a folder that tells case
 		// apart, or a name that the lookup read as a pattern gives the data of another entry, which proves nothing about this one.
-		if (!string.Equals(ReadFileName(findData), name, comparison))
+		if (!HasFileName(findData, name, comparison))
 			return true;
 
 		// The tag is valid only for a reparse point, and an entry that is none now is an ordinary file or folder.
@@ -121,12 +121,13 @@ internal static class ReparseTagInterop
 			&& FileSystemLinkProbe.IsNameSurrogateTag(BitConverter.ToUInt32(findData, ReparseTagOffset));
 	}
 
-	private static string ReadFileName(byte[] findData)
+	// The name is compared as the UTF-16 it is, so a lone surrogate, which a name may hold, is not replaced by U+FFFD on the way.
+	private static bool HasFileName(byte[] findData, string name, StringComparison comparison)
 	{
-		string name = Encoding.Unicode.GetString(findData, FileNameOffset, FileNameByteCount);
-		int end = name.IndexOf('\0');
+		ReadOnlySpan<char> listed = MemoryMarshal.Cast<byte, char>(findData.AsSpan(FileNameOffset, FileNameByteCount));
+		int end = listed.IndexOf((char)0);
 
-		return end < 0 ? name : name[..end];
+		return (end < 0 ? listed : listed[..end]).Equals(name, comparison);
 	}
 
 	// A device path (\\.\nul, \\?\GLOBALROOT\Device\...) names a device and no entry of a folder, and the call would open it. The extended

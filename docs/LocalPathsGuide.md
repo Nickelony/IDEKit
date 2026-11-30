@@ -126,9 +126,11 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
   framework reports a junction whose reparse data the process may not read with no link target, as it does a folder,
   so the probe does not rely on the link target on Windows. The name of the entry that the listing answers with must be
   the name that was asked for, so a short name or a pattern is a link, and so is a device path such as `\\.\nul`.
-  An entry that an enumeration listed a moment ago and the listing cannot find was removed or renamed, and counts as a
-  link too, while the path form answers `false` for a path whose name is not there. A Unix-like system has symbolic
-  links only, and there an entry with the attribute and no readable link target counts as a link too.
+  A root and a dot segment (`.` and `..`) as the last segment count as a link, since they name no entry by their own
+  spelling. A name that the listing cannot find counts as a link in both forms, because the caller found the entry a
+  moment ago: it was removed or renamed, or Win32 reads the spelling as another name, as `J.` for the junction `J`. The
+  path form trusts the spelling it is given, so a caller passes the path it read the attributes of. A Unix-like system
+  has symbolic links only, and there an entry with the attribute and no readable link target counts as a link too.
 - **The last segment keeps its trailing dots and spaces.** The probe looks the name up as spelled, in the
   extended-length form, so a junction named `x.` or `s ` is found and not the entry `x` or `s`.
 - **A path form takes the attributes of the caller for the first test only.** `IsLink(path, attributes)` serves a caller
