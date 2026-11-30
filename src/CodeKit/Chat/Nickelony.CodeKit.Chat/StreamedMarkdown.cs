@@ -31,7 +31,7 @@ namespace Nickelony.CodeKit.Chat;
 /// <item>
 /// <description>
 /// Appending the same text in any chunking gives the same blocks, and a line is classified once it is decided,
-/// so the cost of <see cref="Append"/> follows the length of the chunk and not the length of the text or of the line.
+/// so the cost of a chunk follows the length of the chunk and not the length of the text or of the line.
 /// </description>
 /// </item>
 /// <item>
@@ -44,14 +44,20 @@ namespace Nickelony.CodeKit.Chat;
 /// <item>
 /// <description>
 /// The text is not validated as Markdown, and an unterminated code fence keeps the rest of the text
-/// as code until <see cref="Complete"/>. The class belongs to one thread.
+/// as code until the message completes. The class belongs to one thread.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// A block renders alone, so a footnote or a link reference that a later block defines does not resolve in the block
 /// that uses it. <see cref="HasDefinitions"/> says that the text defines one, and a view then renders the whole text
-/// as one document after <see cref="Complete"/>.
+/// as one document after the message completes.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The transcript owns the instance of a message and feeds it with the text of the message, so a host reads the
+/// blocks and never writes them.
 /// </description>
 /// </item>
 /// </list>
@@ -81,6 +87,8 @@ public sealed class StreamedMarkdown
 
 	private StreamedMarkdownBlock? _openBlock;
 	private bool _isOpenBlockCurrent;
+
+	internal StreamedMarkdown() { }
 
 	/// <summary>The blocks that ended, in order.</summary>
 	/// <remarks>
@@ -141,7 +149,7 @@ public sealed class StreamedMarkdown
 		}
 	}
 
-	/// <summary>Whether <see cref="Complete"/> ended the text.</summary>
+	/// <summary>Whether the text ended, which is when its message left the streaming state.</summary>
 	public bool IsComplete { get; private set; }
 
 	/// <summary>
@@ -165,12 +173,9 @@ public sealed class StreamedMarkdown
 	/// <param name="chunk">
 	/// The chunk, which may end anywhere, even between the two characters of a line terminator.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="chunk"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException"><see cref="Complete"/> ended the text.</exception>
-	public void Append(string chunk)
+	internal void Append(string chunk)
 	{
-		ArgumentNullException.ThrowIfNull(chunk);
-
 		if (IsComplete)
 			throw new InvalidOperationException("The text is complete, so it takes no more chunks.");
 
@@ -244,7 +249,7 @@ public sealed class StreamedMarkdown
 	/// <remarks>
 	/// A text that ends inside a code fence closes the code block as it is. Completing twice does nothing.
 	/// </remarks>
-	public void Complete()
+	internal void Complete()
 	{
 		if (IsComplete)
 			return;

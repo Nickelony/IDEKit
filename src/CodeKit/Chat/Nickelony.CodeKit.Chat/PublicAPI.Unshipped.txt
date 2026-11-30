@@ -73,16 +73,13 @@ Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.TextAppended = 1 -> Nickelony.Co
 Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.ToolCallAdded = 3 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
 Nickelony.CodeKit.Chat.ChatTranscriptChangeKind.ToolCallChanged = 4 -> Nickelony.CodeKit.Chat.ChatTranscriptChangeKind
 Nickelony.CodeKit.Chat.StreamedMarkdown
-Nickelony.CodeKit.Chat.StreamedMarkdown.Append(string! chunk) -> void
 Nickelony.CodeKit.Chat.StreamedMarkdown.ClosedBlocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Chat.StreamedMarkdownBlock!>!
-Nickelony.CodeKit.Chat.StreamedMarkdown.Complete() -> void
 Nickelony.CodeKit.Chat.StreamedMarkdown.HasDefinitions.get -> bool
 Nickelony.CodeKit.Chat.StreamedMarkdown.IsComplete.get -> bool
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlock.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock?
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockKind.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind?
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockLength.get -> int
 Nickelony.CodeKit.Chat.StreamedMarkdown.ReadOpenBlock(int start) -> string!
-Nickelony.CodeKit.Chat.StreamedMarkdown.StreamedMarkdown() -> void
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock.<Clone>$() -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock!
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Deconstruct(out Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind Kind, out string! Text, out string? Language) -> void

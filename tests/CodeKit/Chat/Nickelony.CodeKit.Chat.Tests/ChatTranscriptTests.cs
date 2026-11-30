@@ -1,4 +1,3 @@
-
 namespace Nickelony.CodeKit.Chat.Tests;
 
 /// <summary>

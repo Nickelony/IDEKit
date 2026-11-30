@@ -3,6 +3,10 @@ namespace Nickelony.CodeKit.Chat;
 /// <summary>
 /// Says where a tool call of an assistant message stands, from the approval of the user to its result.
 /// </summary>
+/// <remarks>
+/// The enum can grow as a tool call gains another stage, such as an approval for the whole session, so a host that
+/// switches over it keeps a default branch.
+/// </remarks>
 public enum ChatToolCallState
 {
 	/// <summary>The call waits for the user to approve or deny it.</summary>

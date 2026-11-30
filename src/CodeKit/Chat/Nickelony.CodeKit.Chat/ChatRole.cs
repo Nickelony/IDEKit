@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Chat;
 
 /// <summary>Says who wrote a message of a chat transcript.</summary>
+/// <remarks>
+/// The enum can grow as a transcript shows another author, such as a sub-agent, so a host that switches over it
+/// keeps a default branch.
+/// </remarks>
 public enum ChatRole
 {
 	/// <summary>The user who uses the application.</summary>

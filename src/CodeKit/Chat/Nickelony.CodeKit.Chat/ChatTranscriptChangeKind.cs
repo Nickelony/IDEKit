@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Chat;
 
 /// <summary>Says what a change of a chat transcript did.</summary>
+/// <remarks>
+/// The enum can grow as a message gains another kind of content, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum ChatTranscriptChangeKind
 {
 	/// <summary>A message was added at the end.</summary>

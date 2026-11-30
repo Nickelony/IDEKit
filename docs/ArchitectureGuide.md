@@ -81,7 +81,7 @@ model and its language-feature contracts:
               v                                          |
        neutral packages (no engine, no language          |
        server): LanguageFeatures, Controllers,  <--------+ (LanguageFeatures)
-       Markdown, TextMate, Themes, Documents, Documents.Views
+       Markdown, Chat, TextMate, Themes, Documents, Documents.Views
                  |                                |
                  v                                v
  CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,

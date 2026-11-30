@@ -91,9 +91,6 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
-	public void Append_NullChunk_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new StreamedMarkdown().Append(null!));
-
-	[TestMethod]
 	public void Append_AfterComplete_Throws()
 	{
 		var markdown = new StreamedMarkdown();
