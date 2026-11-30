@@ -64,6 +64,8 @@ command and a runnable example.
   bounce its Dock icon, read the [windowing guide](WindowingGuide.md).
 - To space the rows, columns and children of a WPF layout the way Avalonia 12 does, read the
   [spaced panels guide](SpacedPanelsGuide.md).
+- To edit one number in WPF with a range, steps, rounding, culture-aware text, the wheel and a drag to scrub, read the
+  [numeric up-down guide](NumericUpDownGuide.md).
 - To keep the editor layout, with its pinned tabs and its preview tab, in step with a docking library that floats windows and
   shows drop overlays, read the [docking guide](DockingGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the

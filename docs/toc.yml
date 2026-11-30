@@ -104,6 +104,8 @@
           href: ThemingEditorKeysGuide.md
     - name: Spaced panels
       href: SpacedPanelsGuide.md
+    - name: Numeric up-down
+      href: NumericUpDownGuide.md
     - name: File operations
       href: FileOperationsGuide.md
     - name: Tree list

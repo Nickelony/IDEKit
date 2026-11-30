@@ -241,6 +241,20 @@ the hex field, Enter in a field commits, Escape restores, and a click outside th
 shows the high-contrast look: the Avalonia head selects the `HighContrast` variant, and the WPF head merges
 the Classic dictionary, which reads the system colors in force.
 
+## The numeric field
+
+**View > Numeric field...** opens a window with six lookless `NumericUpDown` fields in the WPF head: a count, an opacity
+in steps of 0.05, an angle that wraps from 359 to 0, a price written in German, a field whose wheel needs the focus, and a
+disabled one. A line below the fields reports each change and each scrub.
+
+A press on a field that is not focused and a drag scrubs its value, and the cursor wraps at the edge of the field. Shift
+scrubs by the large step and Ctrl by a tenth of the step. Tab reaches each field, Up and Down step, PageUp and PageDown
+take the large step, Enter commits a typed number and Escape puts it back.
+
+**View > Toggle theme** restyles an open window between Light and Dark, and `NICKELONY_SAMPLE_HIGH_CONTRAST` merges the
+Classic dictionary, which reads the system colors in force. The Avalonia head has no such window, because Avalonia ships
+a numeric up-down of its own.
+
 ## The quick pick theme
 
 The command palette and the quick open popup are one lookless `QuickPickBox`, and **View > Toggle theme** restyles an open

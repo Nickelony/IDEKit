@@ -1111,7 +1111,7 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.38 (KEYS-39)** Render and read the key names of the culture.
 - [ ] **9.39 (LOC-1)** Word the count of an item in the plural forms of a language, after 9.34, through a
   plural-text value of `Nickelony.Toolkit.Localization`.
-- [ ] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
+- [x] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
