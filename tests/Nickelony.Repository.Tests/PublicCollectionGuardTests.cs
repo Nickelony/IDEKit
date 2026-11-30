@@ -73,6 +73,11 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
+			"src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png/PngCodec.cs: PngCodec.EncodeBgra",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
 			"src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp/BmpCodec.cs: BmpCodec.Encode",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),

@@ -354,6 +354,16 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.Imaging.Png: PngEncodeOptions",
+			"scenario: A texture editor saves on every edit, so it picks the fast mode and the BGRA entry that its own pixel buffer needs (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging.Png: PngEncodeMode",
+			"scenario: A texture editor that saves on every edit and an icon tool that saves once pick the fast and the smallest mode (ImagingGuide)."
+		),
+
+		(
 			"Toolkit.Imaging.Tga: TgaEncodeOptions",
 			"scenario: A host that writes a TGA texture chooses run-length coding of the rows to shrink a flat image (ImagingGuide)."
 		),

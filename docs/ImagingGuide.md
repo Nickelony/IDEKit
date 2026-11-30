@@ -151,7 +151,24 @@ its default image. It inflates and unfilters one scanline at a time, so the memo
 is the pixels of the result. A critical chunk that it does not know ends the decode as `Unsupported`. `ReadSize` reads the
 width and height from the first 33 bytes.
 
-The encoder writes RGB for an image with no transparent pixel and RGBA otherwise, at eight bits per channel.
+The encoder writes RGB for an image with no transparent pixel and RGBA otherwise, at eight bits per channel. A
+`PngEncodeOptions` picks one of two modes, which trade the size of the file against the time it takes:
+
+| `PngEncodeMode` | Filters | Deflate level | For |
+| --- | --- | --- | --- |
+| `Smallest` (the default) | Each row takes the best of the five filters by the sum of its absolute residuals | Optimal | A file that is written once, such as an icon. |
+| `Fast` | Every row takes Sub | Fastest | A texture that is written on every save. |
+
+Sub, Up, Average and the cost of a row run on 128-bit vectors, so every processor architecture that the runtime
+accelerates gains, and Paeth stays scalar. A test checks each against the byte-by-byte form of the PNG specification. On
+a 2048 by 2048 opaque image of smooth gradients with a little noise, the measured times on one development machine were
+about 430 to 580 ms for `Smallest` and about 85 ms for `Fast`, whose file was 25 percent larger. The deflate level
+decides nearly all of that difference, so the vector filters help `Fast` most, and the speed of `Smallest` stays that of
+its compressor.
+
+`PngCodec.EncodeBgra` takes pixels in the order blue, green, red, alpha, which a host that holds BGRA buffers passes as
+they are, and writes the same file that the RGBA entry writes for the swapped pixels. `PixelOperations.SwapRedBlue` is
+vectorized too.
 
 ## BMP
 

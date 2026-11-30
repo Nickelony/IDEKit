@@ -67,14 +67,62 @@ public sealed class PngCodec : IImageCodec
 		return PngDecoder.Decode(data, options);
 	}
 
-	/// <summary>Encodes the pixels of an image as a PNG file.</summary>
+	/// <summary>Encodes the pixels of an image as a PNG file, with the options of <see cref="PngEncodeOptions.Default"/>.</summary>
 	/// <param name="image">The image to encode.</param>
 	/// <returns>The complete content of the file.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
-	public static byte[] Encode(RasterImage image)
+	public static byte[] Encode(RasterImage image) => Encode(image, PngEncodeOptions.Default);
+
+	/// <summary>Encodes the pixels of an image as a PNG file.</summary>
+	/// <param name="image">The image to encode.</param>
+	/// <param name="options">The trade between the size of the file and the time it takes.</param>
+	/// <returns>The complete content of the file.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="image"/> or <paramref name="options"/> is <see langword="null"/>.</exception>
+	public static byte[] Encode(RasterImage image, PngEncodeOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(image);
-		return PngWriter.Encode(image);
+		ArgumentNullException.ThrowIfNull(options);
+
+		return PngWriter.Encode(image.Pixels.Span, image.Width, image.Height, bgra: false, options);
+	}
+
+	/// <summary>
+	/// Encodes pixels in the order blue, green, red, alpha as a PNG file, with the options of
+	/// <see cref="PngEncodeOptions.Default"/>.
+	/// </summary>
+	/// <param name="pixels">The pixels, four bytes each, row by row from the top, with straight alpha.</param>
+	/// <param name="width">The width in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
+	/// <param name="height">The height in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
+	/// <returns>The complete content of the file.</returns>
+	/// <exception cref="ArgumentOutOfRangeException">A size is outside its range.</exception>
+	/// <exception cref="ArgumentException"><paramref name="pixels"/> does not hold exactly four bytes for each pixel.</exception>
+	public static byte[] EncodeBgra(ReadOnlySpan<byte> pixels, int width, int height) => EncodeBgra(pixels, width, height, PngEncodeOptions.Default);
+
+	/// <summary>
+	/// Encodes pixels in the order blue, green, red, alpha as a PNG file, which spares a host that holds BGRA pixels the
+	/// copy that wraps them in an image after a swap of two channels.
+	/// </summary>
+	/// <param name="pixels">The pixels, four bytes each, row by row from the top, with straight alpha.</param>
+	/// <param name="width">The width in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
+	/// <param name="height">The height in pixels, from 1 to <see cref="RasterImage.MaxSize"/>.</param>
+	/// <param name="options">The trade between the size of the file and the time it takes.</param>
+	/// <returns>The complete content of the file.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">A size is outside its range.</exception>
+	/// <exception cref="ArgumentException"><paramref name="pixels"/> does not hold exactly four bytes for each pixel.</exception>
+	public static byte[] EncodeBgra(ReadOnlySpan<byte> pixels, int width, int height, PngEncodeOptions options)
+	{
+		ArgumentNullException.ThrowIfNull(options);
+
+		ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(width, RasterImage.MaxSize);
+		ArgumentOutOfRangeException.ThrowIfLessThan(height, 1);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(height, RasterImage.MaxSize);
+
+		if (pixels.Length != (long)width * height * 4)
+			throw new ArgumentException($"A {width} by {height} image holds {(long)width * height * 4} bytes of pixels, not {pixels.Length}.", nameof(pixels));
+
+		return PngWriter.Encode(pixels, width, height, bgra: true, options);
 	}
 
 	/// <inheritdoc/>

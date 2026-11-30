@@ -1118,8 +1118,12 @@ renamed or moved public member joins the break list of 10.4.
   only when it sees the whole file. Every format has truncated, malformed and hostile-sweep tests and a scenario row.
   The TGA tests run a corpus that the tests generate (types 1, 2, 3, 9, 10 and 11, every origin, with and without the
   footer). Parity with Pfim on the real texture files of the games is unverified, because only the owner has them.
-- [ ] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
-  PNG writer" of EXTRACTIONS.md describes it.
+- [x] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
+  PNG writer" of EXTRACTIONS.md describes it. Status: `PngEncodeOptions` with `PngEncodeMode.Smallest` and `Fast`,
+  `PngCodec.Encode(image, options)` and the BGRA entry `PngCodec.EncodeBgra`, with Sub, Up, Average and the cost on
+  `Vector128` and a vectorized `PixelOperations.SwapRedBlue`. The entry left EXTRACTIONS.md for
+  `docs/ImagingGuide.md`. On one development machine `Fast` took about 85 ms against 430 to 580 ms for `Smallest` on a
+  2048 by 2048 image, and wrote a file 25 percent larger.
 - [ ] **9.38 (KEYS-39)** Render and read the key names of the culture.
 - [ ] **9.39 (LOC-1)** Word the count of an item in the plural forms of a language, after 9.34, through a
   plural-text value of `Nickelony.Toolkit.Localization`.

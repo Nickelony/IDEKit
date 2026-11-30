@@ -1,3 +1,5 @@
+using System.Runtime.Intrinsics;
+
 namespace Nickelony.Toolkit.Imaging;
 
 /// <summary>The pixel conversions and tests that the image formats share.</summary>
@@ -7,6 +9,8 @@ namespace Nickelony.Toolkit.Imaging;
 /// </remarks>
 public static class PixelOperations
 {
+	private static readonly Vector128<byte> s_swapRedBlue = Vector128.Create((byte)2, 1, 0, 3, 6, 5, 4, 7, 10, 9, 8, 11, 14, 13, 12, 15);
+
 	/// <summary>Copies 4-byte pixels and swaps the red and the blue byte of each, which turns BGRA into RGBA and back.</summary>
 	/// <param name="source">The pixels to read, four bytes each.</param>
 	/// <param name="destination">Receives the converted pixels; it may be the same span as <paramref name="source"/>.</param>
@@ -17,7 +21,15 @@ public static class PixelOperations
 	{
 		Require(source.Length, 4, destination.Length);
 
-		for (int i = 0; i < source.Length; i += 4)
+		int i = 0;
+
+		if (Vector128.IsHardwareAccelerated)
+		{
+			for (; i + 16 <= source.Length; i += 16)
+				Vector128.Shuffle(Vector128.Create(source[i..]), s_swapRedBlue).CopyTo(destination[i..]);
+		}
+
+		for (; i < source.Length; i += 4)
 		{
 			byte first = source[i];
 			byte last = source[i + 2];

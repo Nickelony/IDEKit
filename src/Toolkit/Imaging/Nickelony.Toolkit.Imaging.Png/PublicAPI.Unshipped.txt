@@ -1,9 +1,27 @@
 #nullable enable
 Nickelony.Toolkit.Imaging.Png.PngCodec
+Nickelony.Toolkit.Imaging.Png.PngEncodeMode
+Nickelony.Toolkit.Imaging.Png.PngEncodeMode.Fast = 1 -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
+Nickelony.Toolkit.Imaging.Png.PngEncodeMode.Smallest = 0 -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.<Clone>$() -> Nickelony.Toolkit.Imaging.Png.PngEncodeOptions!
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Equals(Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? other) -> bool
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Mode.get -> Nickelony.Toolkit.Imaging.Png.PngEncodeMode
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Mode.init -> void
+Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.PngEncodeOptions() -> void
+override Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.ToString() -> string!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.CanDecode(System.ReadOnlySpan<byte> data) -> bool
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
+static Nickelony.Toolkit.Imaging.Png.PngCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image, Nickelony.Toolkit.Imaging.Png.PngEncodeOptions! options) -> byte[]!
+static Nickelony.Toolkit.Imaging.Png.PngCodec.EncodeBgra(System.ReadOnlySpan<byte> pixels, int width, int height) -> byte[]!
+static Nickelony.Toolkit.Imaging.Png.PngCodec.EncodeBgra(System.ReadOnlySpan<byte> pixels, int width, int height, Nickelony.Toolkit.Imaging.Png.PngEncodeOptions! options) -> byte[]!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Instance.get -> Nickelony.Toolkit.Imaging.IImageCodec!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.MinHeaderLength.get -> int
 static Nickelony.Toolkit.Imaging.Png.PngCodec.ReadSize(System.ReadOnlySpan<byte> data) -> (int Width, int Height)
+static Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.Default.get -> Nickelony.Toolkit.Imaging.Png.PngEncodeOptions!
+static Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.operator !=(Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? left, Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? right) -> bool
+static Nickelony.Toolkit.Imaging.Png.PngEncodeOptions.operator ==(Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? left, Nickelony.Toolkit.Imaging.Png.PngEncodeOptions? right) -> bool

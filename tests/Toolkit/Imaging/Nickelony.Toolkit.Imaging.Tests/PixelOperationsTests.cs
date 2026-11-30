@@ -25,6 +25,41 @@ public sealed class PixelOperationsTests
 	}
 
 	[TestMethod]
+	[DataRow(1)]
+	[DataRow(3)]
+	[DataRow(4)]
+	[DataRow(5)]
+	[DataRow(8)]
+	[DataRow(17)]
+	[DataRow(100)]
+	public void SwapRedBlue_ManyPixels_SwapsEveryPixelCopiedOrInPlace(int pixelCount)
+	{
+		byte[] source = new byte[pixelCount * 4];
+
+		new Random(pixelCount).NextBytes(source);
+
+		byte[] expected = new byte[source.Length];
+
+		for (int i = 0; i < source.Length; i += 4)
+		{
+			expected[i] = source[i + 2];
+			expected[i + 1] = source[i + 1];
+			expected[i + 2] = source[i];
+			expected[i + 3] = source[i + 3];
+		}
+
+		byte[] copy = new byte[source.Length];
+
+		PixelOperations.SwapRedBlue(source, copy);
+
+		Assert.AreSequenceEqual(expected, copy);
+
+		PixelOperations.SwapRedBlue(source, source);
+
+		Assert.AreSequenceEqual(expected, source);
+	}
+
+	[TestMethod]
 	public void SwapRedBlue_AGroupThatIsNoWholePixel_ThrowsArgumentException() =>
 		Assert.ThrowsExactly<ArgumentException>(() => PixelOperations.SwapRedBlue(new byte[5], new byte[8]));
 

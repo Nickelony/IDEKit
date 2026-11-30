@@ -1,57 +1,56 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Runtime.Intrinsics;
 
 namespace Nickelony.Toolkit.Imaging.Png;
 
 /// <summary>Writes pixels as a PNG file with eight bits per channel.</summary>
 /// <remarks>
-/// An image with no transparent pixel is written as RGB and any other as RGBA. Each scanline takes the filter
-/// that leaves the smallest sum of absolute residuals, which is the heuristic the PNG specification recommends,
-/// and the image data is deflated at the optimal level.
+/// Pixels with no transparent pixel are written as RGB and any other as RGBA. In <see cref="PngEncodeMode.Smallest"/> each
+/// scanline takes the filter that leaves the smallest sum of absolute residuals, which is the heuristic the PNG specification
+/// recommends, and the image data is deflated at the optimal level. In <see cref="PngEncodeMode.Fast"/> each scanline takes
+/// the Sub filter and the data is deflated at the fastest level.
 /// </remarks>
 internal static class PngWriter
 {
 	private const int FilterCount = 5;
 
-	internal static byte[] Encode(RasterImage image)
-	{
-		ReadOnlySpan<byte> pixels = image.Pixels.Span;
+	private static readonly Vector128<byte> s_rgbaToRgb = Vector128.Create((byte)0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, 0, 0, 0, 0);
+	private static readonly Vector128<byte> s_bgraToRgb = Vector128.Create((byte)2, 1, 0, 6, 5, 4, 10, 9, 8, 14, 13, 12, 0, 0, 0, 0);
 
+	/// <summary>Encodes pixels whose bytes run in the order red, green, blue, alpha, or blue, green, red, alpha.</summary>
+	internal static byte[] Encode(ReadOnlySpan<byte> pixels, int width, int height, bool bgra, PngEncodeOptions options)
+	{
 		bool opaque = PixelOperations.IsOpaque(pixels);
 
 		int channels = opaque ? 3 : 4;
-		int rowLength = image.Width * channels;
+		int rowLength = width * channels;
+		bool fast = options.Mode is PngEncodeMode.Fast;
 
-		byte[] raw = new byte[(rowLength + 1) * image.Height];
+		byte[] raw = new byte[(rowLength + 1) * height];
 		byte[] previous = new byte[rowLength];
 		byte[] current = new byte[rowLength];
 
-		byte[][] candidates = [.. Enumerable.Range(0, FilterCount).Select(_ => new byte[rowLength])];
+		byte[][] candidates = fast ? [] : [.. Enumerable.Range(0, FilterCount).Select(_ => new byte[rowLength])];
 
-		for (int y = 0; y < image.Height; y++)
+		for (int y = 0; y < height; y++)
 		{
-			Pack(pixels.Slice(y * image.Width * 4, image.Width * 4), current, channels);
-
-			int best = 0;
-			long bestCost = long.MaxValue;
-
-			for (int filter = 0; filter < FilterCount; filter++)
-			{
-				ApplyFilter(filter, current, previous, destination: candidates[filter], bytesPerPixel: channels);
-
-				long cost = Cost(candidates[filter]);
-
-				if (cost < bestCost)
-				{
-					best = filter;
-					bestCost = cost;
-				}
-			}
+			Pack(pixels.Slice(y * width * 4, width * 4), current, channels, bgra);
 
 			int offset = y * (rowLength + 1);
 
-			raw[offset] = (byte)best;
-			candidates[best].CopyTo(raw, offset + 1);
+			if (fast)
+			{
+				raw[offset] = 1;
+				PngRowFilter.Sub(current, raw.AsSpan(offset + 1, rowLength), channels);
+			}
+			else
+			{
+				int best = FilterSmallest(current, previous, candidates, channels);
+
+				raw[offset] = (byte)best;
+				candidates[best].CopyTo(raw, offset + 1);
+			}
 
 			(previous, current) = (current, previous);
 		}
@@ -62,70 +61,88 @@ internal static class PngWriter
 
 		Span<byte> header = stackalloc byte[13];
 
-		BinaryPrimitives.WriteUInt32BigEndian(header, (uint)image.Width);
-		BinaryPrimitives.WriteUInt32BigEndian(header[4..], (uint)image.Height);
+		BinaryPrimitives.WriteUInt32BigEndian(header, (uint)width);
+		BinaryPrimitives.WriteUInt32BigEndian(header[4..], (uint)height);
 
 		header[8] = 8;
 		header[9] = opaque ? (byte)2 : (byte)6;
 
 		PngChunkOperations.WriteChunk(output, "IHDR", header);
-		PngChunkOperations.WriteChunk(output, "IDAT", Deflate(raw));
+		PngChunkOperations.WriteChunk(output, "IDAT", Deflate(raw, fast ? CompressionLevel.Fastest : CompressionLevel.Optimal));
 		PngChunkOperations.WriteChunk(output, "IEND", []);
 
 		return output.ToArray();
 	}
 
-	private static byte[] Deflate(byte[] raw)
+	private static int FilterSmallest(byte[] current, byte[] previous, byte[][] candidates, int bytesPerPixel)
+	{
+		current.CopyTo(candidates[0], 0);
+
+		PngRowFilter.Sub(current, candidates[1], bytesPerPixel);
+		PngRowFilter.Up(current, previous, candidates[2]);
+		PngRowFilter.Average(current, previous, candidates[3], bytesPerPixel);
+		PngRowFilter.Paeth(current, previous, candidates[4], bytesPerPixel);
+
+		int best = 0;
+		long bestCost = long.MaxValue;
+
+		for (int filter = 0; filter < FilterCount; filter++)
+		{
+			long cost = PngRowFilter.Cost(candidates[filter]);
+
+			if (cost < bestCost)
+			{
+				best = filter;
+				bestCost = cost;
+			}
+		}
+
+		return best;
+	}
+
+	private static byte[] Deflate(byte[] raw, CompressionLevel level)
 	{
 		using var compressed = new MemoryStream();
 
-		using (var deflater = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))
+		using (var deflater = new ZLibStream(compressed, level, leaveOpen: true))
 			deflater.Write(raw);
 
 		return compressed.ToArray();
 	}
 
-	private static void Pack(ReadOnlySpan<byte> rgba, Span<byte> destination, int channels)
+	/// <summary>Turns a row of 4-byte pixels into the red, green, blue (and alpha) bytes of a PNG row.</summary>
+	internal static void Pack(ReadOnlySpan<byte> source, Span<byte> destination, int channels, bool bgra)
 	{
-		for (int x = 0, target = 0; x < rgba.Length; x += 4, target += channels)
+		if (channels == 4)
 		{
-			destination[target] = rgba[x];
-			destination[target + 1] = rgba[x + 1];
-			destination[target + 2] = rgba[x + 2];
+			if (bgra)
+				PixelOperations.SwapRedBlue(source, destination);
+			else
+				source.CopyTo(destination);
 
-			if (channels == 4)
-				destination[target + 3] = rgba[x + 3];
+			return;
 		}
-	}
 
-	private static void ApplyFilter(int filter, byte[] current, byte[] previous, byte[] destination, int bytesPerPixel)
-	{
-		for (int i = 0; i < current.Length; i++)
+		int x = 0;
+		int target = 0;
+
+		if (Vector128.IsHardwareAccelerated)
 		{
-			int left = i >= bytesPerPixel ? current[i - bytesPerPixel] : 0;
-			int up = previous[i];
-			int upLeft = i >= bytesPerPixel ? previous[i - bytesPerPixel] : 0;
+			var shuffle = bgra ? s_bgraToRgb : s_rgbaToRgb;
 
-			int predicted = filter switch
-			{
-				1 => left,
-				2 => up,
-				3 => (left + up) >> 1,
-				4 => PngChunkOperations.Paeth(left, up, upLeft),
-				_ => 0,
-			};
-
-			destination[i] = (byte)(current[i] - predicted);
+			// Each step stores 16 bytes, of which 12 are pixels, and the next step overwrites the other 4.
+			for (; x + 16 <= source.Length && target + 16 <= destination.Length; x += 16, target += 12)
+				Vector128.Shuffle(Vector128.Create(source[x..]), shuffle).CopyTo(destination[target..]);
 		}
-	}
 
-	private static long Cost(byte[] filtered)
-	{
-		long cost = 0;
+		int red = bgra ? 2 : 0;
+		int blue = bgra ? 0 : 2;
 
-		foreach (byte value in filtered)
-			cost += Math.Abs((int)(sbyte)value);
-
-		return cost;
+		for (; x < source.Length; x += 4, target += 3)
+		{
+			destination[target] = source[x + red];
+			destination[target + 1] = source[x + 1];
+			destination[target + 2] = source[x + blue];
+		}
 	}
 }

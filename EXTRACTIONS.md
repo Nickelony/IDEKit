@@ -29,20 +29,6 @@ choice for small icons, where Lanczos rings.
 The option is about 100 to 150 lines and its tests, and it waits for a host that enlarges images or shrinks them
 by less than two, where the gain over Area shows.
 
-### A faster profile for the PNG writer
-Value 35 · S · `Nickelony.Toolkit.Imaging.Png`, or `Nickelony.Toolkit.NativeIcons` until the `Imaging` group
-lands
-
-Source: `TombLib/TombLib/Utils/PngWriter.cs`.
-
-The writer of `Nickelony.Toolkit.NativeIcons` tries all five PNG row filters on every row, keeps the smallest,
-and compresses at `CompressionLevel.Optimal`, which gives small files slowly. Tomb Editor's writer uses the Sub
-filter alone, `CompressionLevel.Fastest`, and an AVX2 or SSSE3 swizzle from BGRA to RGBA, which is fast and
-writes larger files. Neither is better in general: an icon written once wants the small file, and a texture
-written on every save wants the speed. A speed option of the writer would select the filter strategy and the
-compression level, and the filters would run on `Vector128` so every processor architecture gains, instead of
-the x86 intrinsics. The swizzle matters only to a caller that holds BGRA pixels.
-
 ## Strong candidates
 
 ### A native viewport host for WPF

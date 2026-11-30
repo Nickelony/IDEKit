@@ -30,6 +30,8 @@ if (result.Image is { } image)
 - **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
 - **The size needs no decode.** `PngCodec.ReadSize` reads the width and height from the first 33 bytes.
 - **The encoder writes eight bits per channel**: RGB for an image with no transparent pixel, and RGBA otherwise.
+- **The encoder has two modes.** `PngEncodeMode.Smallest`, the default, tries the five row filters and deflates at the optimal level, and `PngEncodeMode.Fast` filters every row with Sub and deflates at the fastest level, which writes a file about a quarter larger in about a fifth of the time. `PngCodec.Encode(image, options)` takes a `PngEncodeOptions`.
+- **A host with BGRA pixels spares the swap.** `PngCodec.EncodeBgra` takes pixels in the order blue, green, red, alpha and writes the same file as the RGBA entry would.
 - **`PngCodec.Instance` is the same codec as an `IImageCodec`**, for the list of formats that `ImageDecoderOperations` tries.
 
 The [imaging guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ImagingGuide.md) owns the bounds and the rules for untrusted files.
