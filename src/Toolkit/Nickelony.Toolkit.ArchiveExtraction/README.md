@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.ArchiveExtraction
 
-**Archive extraction that never writes outside its folder** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it reads zip archives, resolves every entry before anything is written, publishes each file whole or not at all, reports its progress and honors cancellation.
+**Archive extraction that never writes outside its folder** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: it reads zip files in this version, resolves every entry before anything is written, publishes each file whole or not at all, reports its progress and honors cancellation.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.ArchiveExtraction.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.ArchiveExtraction)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)

@@ -1,8 +1,8 @@
 # Archive extraction guide
 
-`Nickelony.Toolkit.ArchiveExtraction` reads zip archives and writes their entries into a folder and never outside it. It
-resolves every entry path before it writes anything, publishes each file whole or not at all, and reports its
-progress. The package references only `Nickelony.Toolkit.AtomicFiles` and `Nickelony.Toolkit.LocalPaths`, so an
+`Nickelony.Toolkit.ArchiveExtraction` reads zip files in this version and writes their entries into a folder and never
+outside it. It resolves every entry path before it writes anything, publishes each file whole or not at all, and reports
+its progress. The package references only `Nickelony.Toolkit.AtomicFiles` and `Nickelony.Toolkit.LocalPaths`, so an
 application that has no file operations and no editor can use it alone.
 
 ## Example
@@ -33,6 +33,10 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   `ShouldExtract` pick and rename entries before the path check.
 - **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
   the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
+- **The format is zip in this version.** `ExtractArchivesAsync` opens its files as zip files and throws an
+  `InvalidDataException` for a file that is not an archive of a format this version reads, so a later version can read more
+  formats without changing what a zip does. A Unix symlink stored in a zip is written as a regular file that holds its
+  target text in this version.
 - **Later archives win.** `ExtractArchivesAsync` extracts in the order given, so an entry of a later file replaces one of an
   earlier file.
 

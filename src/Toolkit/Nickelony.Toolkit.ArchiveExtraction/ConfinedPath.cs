@@ -12,7 +12,7 @@ public static class ConfinedPath
 {
 	/// <summary>Combines a target folder with the archive-relative path of an entry and checks that the result stays inside the folder.</summary>
 	/// <param name="targetDirectory">The folder that everything must stay inside.</param>
-	/// <param name="relativePath">The archive-relative path of an entry, with <c>/</c> or <c>\</c> as separators.</param>
+	/// <param name="relativePath">The archive-relative path of an entry, with <c>/</c> as the separator, and <c>\</c> as well on Windows only.</param>
 	/// <param name="comparison">How the folder and the path are compared, or <see langword="null"/> for the current platform.</param>
 	/// <returns>The full path of the entry, which is the folder itself or below it.</returns>
 	/// <exception cref="ArgumentException"><paramref name="targetDirectory"/> or <paramref name="relativePath"/> is <see langword="null"/>, or blank.</exception>
@@ -24,6 +24,7 @@ public static class ConfinedPath
 	/// No rooted path is accepted, also one that would land inside the folder, because a rooted path replaces the folder in a
 	/// combination and <c>\abs</c> and <c>C:rel</c> mean something inside a folder that is the root of a drive. A colon is
 	/// refused because it makes an alternate data stream of the file before it, which a listing of the folder does not show.
+	/// A backslash separates names on Windows only; on Linux and macOS it is an ordinary character of a name.
 	/// </remarks>
 	public static string Resolve(string targetDirectory, string relativePath, LocalPathComparisonPolicy? comparison = null)
 	{
