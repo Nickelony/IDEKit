@@ -23,9 +23,11 @@ public sealed record EditorCommandOptions
 	/// reach the host, and the host decides about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
 	/// </para>
 	/// <para>
-	/// The test compares the text of paths and follows no link, so a path inside a folder reaches whatever a symbolic
-	/// link or junction inside the folder points to. A host whose folders hold links to places outside them keeps
-	/// those places out of its hooks.
+	/// The test follows links. It compares the final target of the path with the final target of each folder, so a
+	/// symbolic link, a junction or a mount point inside a folder that leads out of it is refused, a folder that is
+	/// itself a link still holds its files, and a path whose final target cannot be read is outside. The test stops the
+	/// links that arrive with content, such as those of a shared project; a process that swaps a link between the
+	/// test and the open of the file is outside what it claims.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string>? WorkspaceRoots { get; init; }

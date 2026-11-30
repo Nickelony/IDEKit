@@ -143,9 +143,12 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 - **A document of a listed scheme is no file.** The folders cannot bound it, so the host accepts it in
   `OpenDocumentAsync`. `editor.getContext` leaves out an open document outside the folders too, so the host
   sets the folders once and needs no second rule on the context service.
-- **The folder check follows no link.** It compares the text of paths, so a path inside a folder reaches what a
-  symbolic link or a junction inside the folder points to, even outside it. A host whose folders hold such links keeps
-  their targets out of its hooks.
+- **The folder check follows links.** It compares the final target of the path with the final target of each folder, so
+  a symbolic link, a junction or a mount point inside a folder that leads out of it is refused, a folder that is itself
+  a link still holds its files, and a path whose final target cannot be read, such as one through a dangling link, is
+  outside. A path that does not exist yet is judged by the part of it that exists. The check stops the links
+  that arrive with content, such as those of a shared project. A process that swaps a link between the check and the
+  open of the file is outside what it claims, so a host that must resist one opens the file without following links.
 - **The handlers touch the editors.** So the runner needs a dispatcher of the thread that owns them.
 - **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and
   not about the id it names. The nested run is not a call of the bridge, so it neither asks nor waits for the

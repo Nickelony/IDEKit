@@ -170,69 +170,6 @@ public sealed class EditorCommandFactoryTests
 		Assert.AreEqual(JsonValueKind.Null, without.GetProperty("openDocuments")[0].GetProperty("version").ValueKind);
 	}
 
-	// A symbolic link needs a privilege on Windows, where a junction does not, so the test falls back to one.
-	private static bool TryCreateDirectoryLink(string link, string target)
-	{
-		try
-		{
-			Directory.CreateSymbolicLink(link, target);
-			return true;
-		}
-		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
-		{
-			if (!OperatingSystem.IsWindows())
-				return false;
-		}
-
-		using var mklink = System.Diagnostics.Process.Start(
-			new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{target}\"")
-			{
-				CreateNoWindow = true,
-				UseShellExecute = false,
-			}
-		);
-
-		mklink?.WaitForExit();
-
-		return Directory.Exists(link);
-	}
-
-	[TestMethod]
-	public async Task OpenDocument_ThroughALinkInsideAWorkspaceFolder_IsAcceptedBecauseTheCheckComparesText()
-	{
-		string root = Path.Combine(Path.GetTempPath(), "editor-link-" + Guid.NewGuid().ToString("N"));
-		string target = Path.Combine(Path.GetTempPath(), "editor-target-" + Guid.NewGuid().ToString("N"));
-		string link = Path.Combine(root, "linked");
-
-		Directory.CreateDirectory(root);
-		Directory.CreateDirectory(target);
-
-		try
-		{
-			if (!TryCreateDirectoryLink(link, target))
-				Assert.Inconclusive("The test account may create neither a symbolic link nor a junction.");
-
-			string reached = Path.Combine(link, "secret.lua");
-
-			using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
-
-			host.AddEditor(TestDocumentUris.Of(reached), 3);
-
-			CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = reached })}");
-
-			Assert.AreEqual(CommandRunOutcome.Completed, result.Outcome, "the check follows no link, as the guide says");
-		}
-		finally
-		{
-			// Deleting the link itself leaves its target alone, whereas a recursive delete of the folder would stop at the link.
-			if (Directory.Exists(link))
-				Directory.Delete(link);
-
-			Directory.Delete(root, recursive: true);
-			Directory.Delete(target, recursive: true);
-		}
-	}
-
 	[TestMethod]
 	public async Task GetContext_WithNoDocuments_HasNoActiveDocument()
 	{

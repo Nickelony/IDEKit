@@ -76,11 +76,17 @@ internal sealed class EditorPathResolver
 
 	/// <summary>Tells whether a document may be reached.</summary>
 	/// <remarks>
-	/// A file may be reached when it lies inside a folder, or at any place when no folder bounds the commands.
-	/// A document that is no file may be reached when its scheme is one the options list.
+	/// A file may be reached when its final target lies inside the final target of a folder, or at any place when no folder
+	/// bounds the commands. A link inside a folder that leads out of it does not count, and neither does a path whose
+	/// links cannot be followed. A document that is no file may be reached when its scheme is one the options list.
 	/// </remarks>
-	internal bool IsReachable(DocumentUri uri) =>
-		uri.IsFile ? _roots is null || _roots.Any(root => DocumentComparer.IsFolderOrDescendant(uri.LocalPath, root)) : IsServedScheme(uri);
+	internal bool IsReachable(DocumentUri uri)
+	{
+		if (!uri.IsFile)
+			return IsServedScheme(uri);
+
+		return _roots is null || _roots.Any(root => DocumentComparer.IsFolderOrDescendantThroughLinks(uri.LocalPath, root));
+	}
 
 	/// <summary>Captures the editor context without the documents that the commands refuse to reach.</summary>
 	/// <returns>
