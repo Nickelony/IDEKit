@@ -160,6 +160,27 @@ The grammar is a superset of the output of `KeyDisplayTextFormatter.Default`, so
 through its `GetDisplayText` and back. It is an input grammar only: the persisted override format keeps its
 own strict parser, so tolerating typed input does not loosen what a stored document may contain.
 
+### Reading the words of a language
+
+`KeyStroke.TryParse` and `KeyChord.TryParse` take a `CultureInfo` too, and read the names of its language in
+addition to the canonical ones, so a user of a German interface can type `Strg+Umschalt+S` into a shortcut box:
+
+```csharp
+CultureInfo german = new("de-DE");
+
+KeyChord.TryParse("Strg+K Strg+S", german, out KeyChord chord);       // Control+K, Control+S
+KeyStroke.TryParse("Ctrl+Umschalt+Entf", german, out KeyStroke stroke); // both spellings can mix
+```
+
+- **The value is the same in every language.** A stroke or a chord that is read from the words of a language
+  equals the one read from the canonical names, and `ToString`, the override codec and every saved form write the
+  canonical names.
+- **A culture without names reads the canonical grammar only.** `KeyNameProfile.ForCulture` says which cultures
+  have names, and the other words of a language are refused, so `Strg+S` is no stroke for a French culture.
+- **A parser over a profile takes the names too.** `KeyDisplayProfile.CreateParser(KeyNameProfile)` reads the text
+  that `new DesktopKeyDisplayTextFormatter(profile, names)` renders, the text of the profile without names, and the
+  canonical names, and `KeyTextParser.WithNames` adds names to any parser.
+
 ### Reading the text of a profile
 
 A `DesktopKeyDisplayTextFormatter` renders keypad keys as `NumPad 0` or `Num 0`, a platform profile renders

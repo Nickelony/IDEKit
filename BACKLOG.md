@@ -208,25 +208,6 @@ The debug adapter family as the headline, the comforts that the hosts build by h
 go to definition, the diagnostics and code lenses that show when a
 document opens, and a Problems list that keeps the problems of files the host has not opened.
 
-### KEYS-39 - Render and read the key names of the culture
-**Value 85 · M · feature · Nickelony.Toolkit.KeyBindings**
-
-The display formatters take a culture, but the text they render does not change with it: WPF's key and modifier
-converters return `Ctrl`, `Shift` and `Del` for every culture, so a German interface shows `Ctrl+S` where Windows
-applications in German show `Strg+S`. Each host that wants the names of its language has to fill
-`KeyDisplayProfile` by hand. KeyBindings carries a small table of the modifier and named-key labels per culture
-(German `Strg`, `Umschalt`, `Entf`, `Einfg`, `Pos1`, `Bild auf`; French `Ctrl`, `Maj`, `Suppr`; and so on), and the
-culture a formatter is given selects it, with the current labels as the fallback for a culture the table lacks.
-The labels and overrides of `KeyDisplayProfile` still win. `KeyChord` parsing accepts the names of the culture as
-well as the neutral ones, so a user can type `Strg+Umschalt+S` into a shortcut box. The override codec and every
-saved form stay neutral, so a settings file reads the same in every language. An option takes the names from the
-keyboard layout instead (Windows `GetKeyNameText`), for a host that wants the names of the keyboard rather than of
-its interface. The change sits in the core formatter, so the WPF and Avalonia adapters both follow it, and it adds
-surface only.
-
-Done when a German, a French and an unlisted culture render and parse their names in the WPF and Avalonia adapters, the saved
-overrides stay neutral across a language change, and the layout option is tested on Windows.
-
 ### DAP-1 - A debug adapter family
 **Value 80 · XL · feature · Nickelony.Dap (a new family)**
 

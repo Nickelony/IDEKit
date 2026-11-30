@@ -67,6 +67,10 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyEventArgs e)
 - **Display text.** `KeyGestureDisplayTextFormatter` renders the text WPF's converter produces: `Meta` as
   `Windows+`, letters and main-row digits as characters, WPF's key text for the rest (so `Slash` renders as
   `OemQuestion`), and a chord's strokes joined with a comma.
+- **Names of the culture.** WPF's converters return one text for every culture, so the formatter writes the words of
+  its culture over it: `new KeyGestureDisplayTextFormatter(new CultureInfo("de-DE"))` renders `Strg+Entf`, and
+  `KeyChord.TryParse(text, culture, out var chord)` reads them back. `KeyLayoutSource.ReadKeyNames()` reads the
+  names of the keyboard layout instead, and `WithNames` hands them to the formatter.
 - **Unsupported gestures.** WPF rejects a letter or main-row digit without Ctrl, Alt, or Windows, such as
   `Shift+S`, as a gesture, so the formatter renders the modifier-and-key text instead of throwing.
 - **Not the Windows profile.** A `DesktopKeyDisplayTextFormatter` over `KeyDisplayProfile.Windows` is
