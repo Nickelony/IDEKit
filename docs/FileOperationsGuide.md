@@ -113,39 +113,9 @@ included, is refused.
 `DeleteAsync` hands each item to the `IFileTrash` that the service was given, and `DeletePermanentlyAsync` deletes for
 good. `FolderFileTrash` keeps the items in a folder, one subfolder for each delete, which should lie outside any folder
 a file tree shows. Restoring an item from the recycle bin of a system needs native code for each system, so the package
-leaves that to a host that implements `IFileTrash` over it. On Windows, `ShellRecycleBin.Recycle` sends a file or a folder
-to the recycle bin with no dialog and never deletes permanently: a volume that has no bin, such as a network share, or an
-item that the bin cannot take, ends as an `IOException` and the item stays where it was. `CanRecycle` predicts the answer
-from the drive type, and `RecycleAsync` runs the call off the calling thread. A participant sees a trashed delete as a `Delete` step with
+leaves that to a host that implements `IFileTrash` over it. The [recycle bin guide](RecycleBinGuide.md) describes the
+send to the recycle bin of Windows that such a host can use. A participant sees a trashed delete as a `Delete` step with
 `ToTrash` set, and its undo as a `Restore` step.
-
-## Extracting a zip archive
-
-`ArchiveExtractor` writes the entries of zip archives into a folder and never outside it.
-
-```csharp
-var extractor = new ArchiveExtractor();
-
-ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
-    [@"C:\Downloads\engine.zip"],
-    @"C:\Engines\Current",
-    new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" },
-    progress,
-    cancellationToken);
-```
-
-- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, a drive-relative
-  path such as `C:rel`, a colon (an alternate data stream) and a path that climbs out of the folder, with an
-  `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not even created.
-- **A file is published whole or not at all.** Each entry is staged beside its target and published by
-  `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
-  file that was there, or none. Files extracted before the failure stay.
-- **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `SubPathToTrim` and
-  `ShouldExtract` pick and rename entries before the path check.
-- **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
-  the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
-- **Later archives win.** `ExtractArchivesAsync` extracts in the order given, so an entry of a later file replaces one of an
-  earlier file.
 
 ## Undo
 

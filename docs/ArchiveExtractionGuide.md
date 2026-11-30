@@ -1,0 +1,40 @@
+# Archive extraction guide
+
+`Nickelony.Toolkit.ArchiveExtraction` reads zip archives and writes their entries into a folder and never outside it. It
+resolves every entry path before it writes anything, publishes each file whole or not at all, and reports its
+progress. The package references only `Nickelony.Toolkit.AtomicFiles` and `Nickelony.Toolkit.LocalPaths`, so an
+application that has no file operations and no editor can use it alone.
+
+## Example
+
+```csharp
+using Nickelony.Toolkit.ArchiveExtraction;
+
+var extractor = new ArchiveExtractor();
+
+ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
+    [@"C:\Downloads\engine.zip"],
+    @"C:\Engines\Current",
+    new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" },
+    progress,
+    cancellationToken);
+```
+
+## Rules
+
+- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, a drive-relative
+  path such as `C:rel`, a colon (an alternate data stream) and a path that climbs out of the folder, with an
+  `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not even created.
+  A host that unpacks another archive format resolves its entry paths with the same method.
+- **A file is published whole or not at all.** Each entry is staged beside its target and published by
+  `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
+  file that was there, or none. Files extracted before the failure stay.
+- **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `SubPathToTrim` and
+  `ShouldExtract` pick and rename entries before the path check.
+- **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
+  the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
+- **Later archives win.** `ExtractArchivesAsync` extracts in the order given, so an entry of a later file replaces one of an
+  earlier file.
+
+The [atomic files guide](AtomicFilesGuide.md) owns the publication of a file, and the [local paths
+guide](LocalPathsGuide.md) owns the containment test that `ConfinedPath` uses.

@@ -106,6 +106,10 @@
       href: SpacedPanelsGuide.md
     - name: File operations
       href: FileOperationsGuide.md
+    - name: Archive extraction
+      href: ArchiveExtractionGuide.md
+    - name: Recycle bin
+      href: RecycleBinGuide.md
     - name: Tree list
       href: TreeListGuide.md
     - name: Drag and drop

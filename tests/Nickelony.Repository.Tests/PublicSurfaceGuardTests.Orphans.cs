@@ -29,17 +29,17 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("Toolkit.AsyncCoordination: ImmediateProgress", "scenario: A host that wants the reports of an operation in order, on the reporting thread, passes it where Progress would post them (AsyncCoordinationGuide)."),
 
-		("Toolkit.FileOperations: ArchiveExtractionOptions", "scenario: A host that unpacks a downloaded engine or a plugin trims a prefix and filters the entries through this record (FileOperationsGuide)."),
+		("Toolkit.ArchiveExtraction: ArchiveExtractionOptions", "scenario: A host that unpacks a downloaded engine or a plugin trims a prefix and filters the entries through this record (ArchiveExtractionGuide)."),
 
-		("Toolkit.FileOperations: ArchiveExtractionProgress", "scenario: A host shows the progress of an extraction from the reports it passes to the extractor (FileOperationsGuide)."),
+		("Toolkit.ArchiveExtraction: ArchiveExtractionProgress", "scenario: A host shows the progress of an extraction from the reports it passes to the extractor (ArchiveExtractionGuide)."),
 
-		("Toolkit.FileOperations: ArchiveExtractionResult", "scenario: A host reads how many files an extraction wrote and skipped from the result of the extractor (FileOperationsGuide)."),
+		("Toolkit.ArchiveExtraction: ArchiveExtractionResult", "scenario: A host reads how many files an extraction wrote and skipped from the result of the extractor (ArchiveExtractionGuide)."),
 
-		("Toolkit.FileOperations: ArchiveExtractor", "scenario: A host unpacks a zip archive into a folder without letting an entry escape it (FileOperationsGuide)."),
+		("Toolkit.ArchiveExtraction: ArchiveExtractor", "scenario: A host unpacks a zip archive into a folder without letting an entry escape it (ArchiveExtractionGuide)."),
 
-		("Toolkit.FileOperations: ConfinedPath", "scenario: A host that unpacks another format resolves the entry paths with the same confinement rule (FileOperationsGuide)."),
+		("Toolkit.ArchiveExtraction: ConfinedPath", "scenario: A host that unpacks another format resolves the entry paths with the same confinement rule (ArchiveExtractionGuide)."),
 
-		("Toolkit.FileOperations: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (FileOperationsGuide)."),
+		("Toolkit.RecycleBin: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (RecycleBinGuide)."),
 
 		(
 			"Toolkit.TreeList: ITreeListDecorationSource",
