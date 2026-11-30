@@ -68,9 +68,10 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 
 `{0}` is the count. `GetPlural` fills `{count}` too, but a record text takes `{0}` only, so `{0}` lets one file serve both calls.
 
-`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries
-the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic,
-Semitic and Romance families. A region tag takes the rule of its language.
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the language whose file holds the object, which is the
+loaded language unless a fallback language supplies the string. The package carries the CLDR cardinal rules for whole
+counts, one rule per family of languages, such as the Slavic, Celtic, Semitic and Romance families. A region tag takes
+the rule of its language.
 
 European Portuguese (`pt-PT` and the regions whose data follows it) has its own rule: `0` is `other` there and
 `one` in `pt` and `pt-BR`. A language with no rule takes the English rule and raises `MissingPluralRule` once,
@@ -219,8 +220,9 @@ var messages = FileOperationMessages.Default with
 
 A library default is written in English, so it reads "21 items" on a machine with a Russian regional format.
 
-`Localizer.GetPluralText` builds the same value from a plural object of the language file, and sets `Language` to the
-loaded language, so the forms of a language are never picked by the rule of another one:
+`Localizer.GetPluralText` builds the same value from a plural object of a language file. The first language of the
+fallback chain whose file holds the object supplies every form and becomes `Language`, so a partly translated language
+never picks English forms by its own rule:
 
 ```json
 { "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }

@@ -123,6 +123,24 @@ public sealed class LocalizerPluralTests
 	}
 
 	[TestMethod]
+	public void GetPlural_AnObjectOnlyTheFallbackLanguageHolds_IsSelectedByTheRuleOfThatLanguage()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("en", "App", English)
+			.With("ru", "App", """{ "Other": "x" }""");
+
+		var localizer = new Localizer(source);
+		var issues = new List<LocalizationIssue>();
+
+		localizer.IssueReported += (_, e) => issues.Add(e.Issue);
+
+		Assert.IsTrue(localizer.LoadLanguage("ru"));
+		Assert.AreEqual("21 items", localizer.GetPlural("App.Items", 21), "The Russian rule would pick the one form.");
+		Assert.AreEqual("1 item", localizer.GetPlural("App.Items", 1));
+		Assert.IsEmpty(issues);
+	}
+
+	[TestMethod]
 	public void GetPlural_AFormTheFileLacks_FallsBackToOther() => Assert.AreEqual("inne 3", Load("pl").GetPlural("App.NoMany", 3));
 
 	[TestMethod]

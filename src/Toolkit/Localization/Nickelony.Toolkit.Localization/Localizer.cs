@@ -201,24 +201,17 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
 	/// <returns>The string of the form the count selects, with the placeholders it could fill filled.</returns>
 	/// <remarks>
-	/// A form the language needs and the file lacks falls back to <c>other</c>.
+	/// The language of the file that holds the object picks the form, so a string that only a fallback language holds is never
+	/// selected by the rule of the loaded one. A form the language needs and that file lacks falls back to <c>other</c>.
 	/// </remarks>
 	public string GetPlural(string key, long count, IReadOnlyDictionary<string, object?>? arguments = null)
 	{
 		ArgumentNullException.ThrowIfNull(key);
 
 		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
-		string pluralLanguage = GetPluralLanguage();
-		string form = PluralRules.Select(pluralLanguage, count);
-
-		string pattern;
-
-		if (TryGetValue(absoluteKey + "." + form, out string? selected, reportMissing: false))
-			pattern = selected;
-		else if (TryGetValue(absoluteKey + ".other", out string? other, reportMissing: false))
-			pattern = other;
-		else
-			pattern = this[absoluteKey];
+		FormsSource? source = FindFormsSource(absoluteKey);
+		string form = PluralRules.Select(GetPluralLanguage(source), count);
+		string pattern = source?.GetForm(form) ?? source?.GetOther() ?? this[absoluteKey];
 
 		var named = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
 
@@ -239,13 +232,15 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// string becomes the <see cref="PluralText.Other"/> form.
 	/// </param>
 	/// <returns>
-	/// A text whose forms are the strings of the key and whose <see cref="PluralText.Language"/> is the loaded language.
+	/// A text whose forms are the strings of the key and whose <see cref="PluralText.Language"/> is the language of the file
+	/// that holds them.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// A form is found through the fallback chain as <see cref="GetPlural"/> finds it, and a form the file lacks takes
-	/// <see cref="PluralText.Other"/>. A key with no <c>other</c> form and no plain string reports a missing key, and
-	/// <see cref="PluralText.Other"/> is then the last segment of the key.
+	/// The first language of the fallback chain whose file holds the object supplies every form, so one text never mixes the
+	/// forms of two languages, and a form that file lacks takes <see cref="PluralText.Other"/>. A key with no <c>other</c>
+	/// form and no plain string reports a missing key, and <see cref="PluralText.Other"/> is then the last segment of the
+	/// key.
 	/// </para>
 	/// <para>
 	/// A form is a composite format string whose <c>{0}</c> is the count, which the record validates when it takes the
@@ -257,11 +252,12 @@ public sealed class Localizer : INotifyPropertyChanged
 		ArgumentNullException.ThrowIfNull(key);
 
 		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
-		string pluralLanguage = GetPluralLanguage();
+		FormsSource? source = FindFormsSource(absoluteKey);
 
-		string? Find(string form) => TryGetValue(absoluteKey + "." + form, out string? value, reportMissing: false) ? value : null;
-
-		return PluralText.FromForms(pluralLanguage, form => form == "other" ? Find("other") ?? this[absoluteKey] : Find(form));
+		return PluralText.FromForms(
+			GetPluralLanguage(source),
+			form => form == "other" ? source?.GetOther() ?? this[absoluteKey] : source?.GetForm(form)
+		);
 	}
 
 	/// <summary>Scopes the keys to a type, as <c>IStringLocalizer&lt;T&gt;</c> does.</summary>
@@ -424,10 +420,46 @@ public sealed class Localizer : INotifyPropertyChanged
 		}
 	}
 
-	// The language whose plural rule picks the forms, which is reported once when it has no rule.
-	private string GetPluralLanguage()
+	// Finds the first language of the chain whose file holds the plural object or the plain string of a key, so every form comes
+	// from one file. A file that holds the 'other' form or a plain string wins over one that holds only some other form.
+	private FormsSource? FindFormsSource(string key)
 	{
-		string pluralLanguage = Language ?? _options.FallbackLanguage ?? "en";
+		LanguageState? state = _state;
+
+		int firstDot = key.IndexOf('.', StringComparison.Ordinal);
+
+		if (state is null || firstDot <= 0 || firstDot == key.Length - 1)
+			return null;
+
+		string file = key[..firstDot];
+		string inner = key[(firstDot + 1)..];
+
+		FormsSource? partial = null;
+
+		foreach (string language in state.Chain)
+		{
+			IReadOnlyDictionary<string, string>? table = state.GetTable(language, file, ReadTable);
+
+			if (table is null)
+				continue;
+
+			var source = new FormsSource(language, table, inner);
+
+			if (source.GetOther() is not null)
+				return source;
+
+			if (partial is null && PluralRules.FormNames.Any(form => source.GetForm(form) is not null))
+				partial = source;
+		}
+
+		return partial;
+	}
+
+	// The language whose plural rule picks the forms: the one of the file that holds them, or the loaded one when no file
+	// does. It is reported once when it has no rule.
+	private string GetPluralLanguage(FormsSource? source)
+	{
+		string pluralLanguage = source?.Language ?? Language ?? _options.FallbackLanguage ?? "en";
 
 		if (!PluralRules.HasRule(pluralLanguage))
 		{
@@ -508,6 +540,15 @@ public sealed class Localizer : INotifyPropertyChanged
 				// The handler's failure is the host's, and the lookup goes on.
 			}
 		}
+	}
+
+	/// <summary>The file of one language that holds the plural forms of a key.</summary>
+	private sealed record FormsSource(string Language, IReadOnlyDictionary<string, string> Table, string Key)
+	{
+		internal string? GetForm(string form) => Table.GetValueOrDefault(Key + "." + form);
+
+		// The string of the other form, or the plain string of a key that has no forms.
+		internal string? GetOther() => GetForm("other") ?? Table.GetValueOrDefault(Key);
 	}
 
 	/// <summary>The loaded language with the tables its lookups have read.</summary>

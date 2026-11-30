@@ -283,7 +283,7 @@ public sealed class PluralTextTests
 		Assert.AreEqual(expected, Load("pl").GetPluralText("App.Items").Format(count, CultureInfo.GetCultureInfo("en-US")));
 
 	[TestMethod]
-	public void GetPluralText_AFormOfTheParentLanguage_IsFoundThroughTheFallbackChain()
+	public void GetPluralText_AnObjectOfTheParentLanguage_IsReadWholeFromThatFile()
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
 			.With("pl", "App", """{ "Items": { "one": "{0} element", "other": "{0} elementu" } }""")
@@ -296,9 +296,44 @@ public sealed class PluralTextTests
 		PluralText text = localizer.GetPluralText("App.Items");
 
 		Assert.AreEqual("{0} element", text.One);
-		Assert.AreEqual("{0} elementy", text.Few);
 		Assert.AreEqual("{0} elementu", text.Other);
-		Assert.AreEqual("pl-PL", text.Language);
+		Assert.IsNull(text.Few, "A form of another file never joins the forms of this one.");
+		Assert.AreEqual("pl", text.Language);
+	}
+
+	[TestMethod]
+	public void GetPluralText_AnObjectOnlyTheFallbackLanguageHolds_NamesTheFallbackLanguage()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("en", "App", EnglishFile)
+			.With("ru", "App", """{ "Other": "x" }""");
+
+		var localizer = new Localizer(source);
+
+		Assert.IsTrue(localizer.LoadLanguage("ru"));
+
+		PluralText text = localizer.GetPluralText("App.Items");
+
+		Assert.AreEqual("en", text.Language);
+		Assert.AreEqual("21 items", text.Format(21, CultureInfo.GetCultureInfo("ru-RU")));
+		Assert.AreEqual("1 item", text.Format(1, CultureInfo.GetCultureInfo("ru-RU")));
+	}
+
+	[TestMethod]
+	public void GetPluralText_AFileWithOnlyOneOtherForm_YieldsToAFileThatHoldsOther()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("pl", "App", """{ "Items": { "one": "{0} element" } }""")
+			.With("en", "App", EnglishFile);
+
+		var localizer = new Localizer(source);
+
+		Assert.IsTrue(localizer.LoadLanguage("pl"));
+
+		PluralText text = localizer.GetPluralText("App.Items");
+
+		Assert.AreEqual("en", text.Language);
+		Assert.AreEqual("{0} item", text.One);
 	}
 
 	[TestMethod]
