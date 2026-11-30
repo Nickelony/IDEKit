@@ -1125,7 +1125,8 @@ renamed or moved public member joins the break list of 10.4.
   `UnsavedOthersFormat` and `PendingSummaryFormat`.
 - [x] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
-  backlog.
+  backlog. Status: `a53505b0f`..`0e364fafb`, with the fixes of its two reviews and their follow-up, which cleared it
+  for 1.0; lookless with the default operating-system looks only, and the rest of its review suggestions is CONTROLS-4.
 - [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
   `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
