@@ -21,53 +21,53 @@ namespace Nickelony.CodeKit.Markdown.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// The engine resources (brushes and fonts) a Markdown theme resolves to, created once per theme instance.
+/// The fonts of a Markdown theme and the way to style an element of the host with the colors of the rendered Markdown,
+/// so the element matches the Markdown beside it.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A <see cref="MarkdownRenderTheme"/> carries neutral descriptors (colors and font family sources). This type turns
-/// them into the toolkit's own brush and font types once per theme, so the emitters do not rebuild the same brushes
-/// and families for every element.
+/// <see cref="Resolve"/> returns one instance per <see cref="MarkdownRenderTheme"/> instance. The lookup compares the
+/// instance by reference, not by value, so a caller keeps its theme instance and resolves it again for every render.
+/// A copy of the theme made with <c>with</c> is another instance and has resources of its own.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The derived brushes (code background and border) depend only on the theme's surface
-/// color and blend ratios. They are computed once per theme with the neutral blend helpers, instead of being blended
-/// again for each quote, table cell, thematic break, and inline-code container.
+/// <see cref="Apply"/> sets a brush property of an element to the color of a <see cref="MarkdownColorKind"/>. While the
+/// theme sets none of the colors that the kind derives from, the element refers to the key of the kind in
+/// <see cref="MarkdownResourceKeys"/>, so it follows the theme variant of whatever shows it without a new render. Once the
+/// theme sets one of those colors, the element gets a brush with the color that the theme resolves to, and it does not
+/// follow the variant.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A color the theme leaves unset is not a brush: <see cref="Apply"/> refers to the key
-/// of its kind in <see cref="MarkdownResourceKeys"/>, so the element follows the theme variant of whatever shows
-/// it without a new render.
+/// The colors that each kind derives from: the foreground and the link foreground each follow their own color of the
+/// theme, the border and the code background follow the surface background, and the muted foreground follows the
+/// foreground and the surface background together.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The brush properties of an unset kind hold the default color of the kind, which the code that sets no resource
-/// reference keeps using.
+/// <see cref="BodyFontFamily"/> falls back to the default UI font of the engine and <see cref="CodeFontFamily"/> to
+/// <see cref="MarkdownRenderTheme.DefaultCodeFontFamily"/>, when the theme names none.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="Resolve"/> looks the instance of a theme up in a weak table, so a render resolves
-/// its theme once, at its entry point, and hands the instance down to every emitter.
-/// </description>
-/// </item>
-/// <item>
-/// <description>
-/// The resolved fonts are created on the first thread that resolves a theme and are cached with it, so resolve themes
-/// from the thread that renders with the resources.
+/// Resolve a theme on the thread that renders with it. The resources of a theme are created on the first thread that
+/// resolves it, and <see cref="Apply"/> writes to an element, so it runs on the thread of that element.
 /// </description>
 /// </item>
 /// </list>
 /// </remarks>
 public sealed class MarkdownThemeResources
 {
+	// A render resolves its theme once, at its entry point, and hands the instance down to every emitter, so the brushes and the families are
+	// not built again for each element. The weak table keys the instance by reference and ends the resources with the theme. The derived
+	// brushes (code background and border) are computed once per theme with the neutral blend helpers.
 	private static readonly ConditionalWeakTable<MarkdownRenderTheme, MarkdownThemeResources> s_resources = [];
 
 #if AVALONIA
@@ -144,10 +144,10 @@ public sealed class MarkdownThemeResources
 
 	/// <summary>Returns the resources of a theme instance, creating them on the first call for that instance.</summary>
 	/// <param name="theme">The theme to resolve.</param>
-	/// <returns>The resources shared by every render that uses this theme instance.</returns>
+	/// <returns>The resources shared by every render that uses this theme instance, the same object for every call.</returns>
 	/// <remarks>
-	/// The table is thread-safe, so two threads resolving the same new theme cannot race a lookup and an add
-	/// into a duplicate-key failure.
+	/// The lookup compares <paramref name="theme"/> by reference. The call is thread-safe, and two threads that resolve the same
+	/// new theme get the same resources.
 	/// </remarks>
 	/// <exception cref="ArgumentNullException"><paramref name="theme"/> is <see langword="null"/>.</exception>
 	public static MarkdownThemeResources Resolve(MarkdownRenderTheme theme)
@@ -208,8 +208,14 @@ public sealed class MarkdownThemeResources
 	/// <param name="element">The element or run to style, which a render adds to a tree.</param>
 	/// <param name="property">The brush property to set.</param>
 	/// <param name="kind">The kind of the color.</param>
+	/// <remarks>
+	/// An element that refers to a key takes the value of the theme variant in force, which the host includes as the theming guide
+	/// says, and an Avalonia host that never included the Markdown theme leaves the property unset. On WPF, an element that is neither
+	/// a framework element nor a framework content element always gets the brush, because it cannot hold a resource reference.
+	/// </remarks>
 	/// <returns><paramref name="element"/>, so a call wraps the expression that creates it.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="element"/> or <paramref name="property"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined <see cref="MarkdownColorKind"/>.</exception>
 #if AVALONIA
 	public TElement Apply<TElement>(TElement element, AvaloniaProperty property, MarkdownColorKind kind)
 		where TElement : StyledElement

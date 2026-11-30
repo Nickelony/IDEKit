@@ -62,6 +62,8 @@ activation into the host.
   theme variant of whatever shows it without a new render. The Light theme needs no include, a WPF host merges
   `MarkdownResourceKeys.DarkThemeUri` for Dark, and a color that the theme sets is an explicit override.
 - Under high contrast WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`.
+- `MarkdownThemeResources` hands a host the fonts of a theme and `Apply`, which colors an element of the host like the
+  rendered Markdown, so it follows the same keys and the same explicit colors.
 - Rendering is passive by default; `AllowContentInteraction` opts content into text selection and
   keyboard-reachable hyperlinks, and `AllowCodeBlockSelection` opts code blocks into mouse selection.
 - Markdig is confined to the Markdown packages, so a host that does not use Markdown rendering never

@@ -63,6 +63,8 @@ activation into the host.
   theme variant of whatever shows it without a new render. An Avalonia host adds
   `MarkdownResourceKeys.ThemeUri` to the styles of its application once, and a color that the theme sets is an
   explicit override.
+- `MarkdownThemeResources` hands a host the fonts of a theme and `Apply`, which colors an element of the host like the
+  rendered Markdown, so it follows the same keys and the same explicit colors.
 - Avalonia has no document model, so the neutral content model is emitted as native controls (the
   standalone `CreateContentTree` returns a block panel); rendering is passive by default, and
   `AllowContentInteraction` and `AllowCodeBlockSelection` opt in.

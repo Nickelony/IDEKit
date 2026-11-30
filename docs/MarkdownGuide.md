@@ -208,6 +208,31 @@ A theme is a neutral value that can be constructed on any thread, and the engine
 it resolves to are created lazily on first use, so they are first materialized on the thread that renders
 with the theme.
 
+### Style your own elements like the rendered Markdown
+
+A host that draws elements beside rendered Markdown, such as the header of a chat message, takes the same fonts and
+colors from `MarkdownThemeResources`, which each binding ships next to its facade:
+
+```csharp
+MarkdownThemeResources resources = MarkdownThemeResources.Resolve(theme);
+
+var label = resources.Apply(new TextBlock { FontFamily = resources.BodyFontFamily }, TextBlock.ForegroundProperty, MarkdownColorKind.MutedForeground);
+```
+
+- `Resolve` returns one instance for each `MarkdownRenderTheme` instance, found by reference and not by value, so keep the
+  theme instance and resolve it for every render. A copy made with `with` is another instance.
+- `Apply` sets a brush property to the color of a `MarkdownColorKind`: `Foreground`, `LinkForeground`, `Border`,
+  `CodeBackground` or `MutedForeground`. While the theme sets none of the colors that the kind derives from, the element
+  refers to the key of the kind in `MarkdownResourceKeys` and follows the theme variant without a new render. Once the
+  theme sets one of them, the element gets the brush the theme resolves to and does not follow the variant. On WPF, an
+  element that is neither a `FrameworkElement` nor a `FrameworkContentElement` always gets the brush.
+- `Apply` returns its element, so a call wraps the constructor, and it throws `ArgumentOutOfRangeException` for a kind that
+  the enum does not define. The enum can grow, so a `switch` over it keeps a default branch.
+- `BodyFontFamily` falls back to the default UI font of the engine and `CodeFontFamily` to
+  `MarkdownRenderTheme.DefaultCodeFontFamily`, when the theme names none.
+- Resolve on the thread that renders, and call `Apply` on the thread of the element, as [Thread affinity](#thread-affinity)
+  says for every rendering entry point.
+
 `MarkdownRenderOptions` controls scrolling, wide content, wheel chaining, content interaction (text selection and
 keyboard-reachable hyperlinks), code-block selection, hyperlink opening, highlighting aliases, and an
 optional logger. Assigned hyperlink scheme sets and alias maps are copied and frozen on assignment and
