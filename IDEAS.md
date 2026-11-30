@@ -157,7 +157,7 @@ Value 60
 
 Tomb Editor imports a `.psd` file as a texture map and reloads it when the file is saved, through `bzPSD`, a
 `System.Drawing` decoder. A reader of its own would return the flattened pixels of a layered document as a raster
-image, such as the `RasterImage` of `Nickelony.Toolkit.NativeIcons`, so a host imports the working file of a
+image, such as the `RasterImage` of `Nickelony.Toolkit.Imaging`, so a host imports the working file of a
 paint program with no export step. The PSD reader is planned in the `Imaging` group that
 [EXTRACTIONS.md](EXTRACTIONS.md#image-file-formats-as-a-group-of-packages-around-rasterimage) proposes, so this idea
 keeps XCF and Affinity. The formats differ in cost:

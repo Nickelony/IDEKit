@@ -139,9 +139,8 @@ The risks are what a group of format packages invites:
   carries already: a project file, a public API baseline, a readme, a test project and the consumer that rule C11
   asks for. The group ships at the one version that every package of the library shares, so the split adds no
   release line. Its cost at run time is negligible, because .NET loads an assembly on first use only.
-- **The size bound.** `RasterImage.MaxSize` is 8192 pixels per side, which suits icons, while TombIDE accepts a
-  square of 16384. Textures want the side bound raised and the pixel bound of each decode call to do the
-  limiting, and the value is public, so it is settled before publication.
+- **The size bound.** `RasterImage.MaxSize` is 16384 pixels per side and the pixel bound of each decode call does
+  the limiting, as the [imaging guide](docs/ImagingGuide.md#sizes-and-bounds) states.
 - **Parity with Pfim.** A TGA file that Tomb Editor loads through Pfim today must load the same, so the TGA files
   of the games are the test corpus.
 
