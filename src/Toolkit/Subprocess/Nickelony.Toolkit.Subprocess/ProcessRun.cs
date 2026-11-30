@@ -334,7 +334,8 @@ public sealed record ProcessRunRequest
 	/// a handle obtained from <see cref="IProcessLauncher.Start"/> is driven by the caller.
 	/// After the timeout elapsed the runner asks the process to stop and waits up to the stop grace period, terminates it if it
 	/// did not exit, and then confirms the exit and drains the output, so a call can last up to the timeout plus the stop,
-	/// termination-confirmation and output-drain grace periods;
+	/// termination-confirmation and output-drain grace periods and the time of the stop request itself, which is up to one
+	/// second for each request ahead of it in a Windows host whose Ctrl+C is disabled and the listing of the processes on macOS;
 	/// see <see cref="ProcessRunnerOptions"/>.
 	/// </para>
 	/// <para>
@@ -511,7 +512,8 @@ public sealed record ProcessRunResult
 	/// ignored it until the period ended.
 	/// </para>
 	/// <para>
-	/// The runner ends the descendants that the process leaves behind, so the run ends the whole tree either way.
+	/// The runner ends the descendants that the process leaves behind, so the run ends the whole tree either way; that end is untested
+	/// on Linux and macOS.
 	/// A zero <see cref="ProcessRunnerOptions.StopGracePeriod"/> ends the tree at once instead.
 	/// </para>
 	/// </remarks>

@@ -165,7 +165,8 @@ internal sealed class ProcessHandle : IProcessHandle
 			return WindowsStopInterop.TrySend(_process);
 
 		// The descendants are listed before the signal, because they have another parent once the process exits.
-		_descendantsAtStop = PosixProcessTree.SnapshotDescendants(_processId);
+		if (!_process.HasExited)
+			_descendantsAtStop = PosixProcessTree.SnapshotDescendants(_processId);
 
 		return PosixStopInterop.TrySend(_process);
 	}

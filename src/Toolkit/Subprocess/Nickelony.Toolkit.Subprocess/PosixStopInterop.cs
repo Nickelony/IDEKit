@@ -10,9 +10,11 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </remarks>
 internal static class PosixStopInterop
 {
-	// The numbers of SIGKILL and SIGTERM are the same on Linux and macOS.
+	// The numbers of SIGKILL and SIGTERM are the same on Linux and macOS, and the number of SIGSTOP is not.
 	private const int Sigkill = 9;
 	private const int Sigterm = 15;
+	private const int SigstopLinux = 19;
+	private const int SigstopMacOS = 17;
 
 	/// <summary>Sends <c>SIGTERM</c> to the process.</summary>
 	/// <returns><see langword="true"/> when the signal was delivered; otherwise, <see langword="false"/>.</returns>
@@ -28,6 +30,9 @@ internal static class PosixStopInterop
 			return false;
 		}
 	}
+
+	/// <summary>Sends <c>SIGSTOP</c> to a process, so that it forks no more children before the caller ends it.</summary>
+	internal static bool TryPause(int processId) => TrySignal(processId, OperatingSystem.IsMacOS() ? SigstopMacOS : SigstopLinux);
 
 	/// <summary>Sends <c>SIGKILL</c> to a process that the caller identified before it was orphaned.</summary>
 	internal static bool TryEnd(int processId) => TrySignal(processId, Sigkill);

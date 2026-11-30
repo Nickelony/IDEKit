@@ -221,7 +221,9 @@ public interface IProcessHandle : IDisposable
 	/// <remarks>
 	/// This method does not wait for the process to exit. Terminating the process tree may be unsupported
 	/// for this process, descendants the caller cannot inspect are skipped, and the call may complete
-	/// before every descendant has exited.
+	/// before every descendant has exited. After the process exited, the call still ends the live children of the process on Windows,
+	/// and on Linux and macOS the descendants that <see cref="TryRequestStop"/> listed before it signaled the process, which is untested
+	/// on those systems.
 	/// </remarks>
 	void KillEntireProcessTree();
 }

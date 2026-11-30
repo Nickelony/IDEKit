@@ -9,8 +9,17 @@ namespace Nickelony.Toolkit.Subprocess;
 /// gives an orphan to another parent as soon as its own parent exits and no tree walk reaches it then.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A process is named by its identifier and its start time, so an identifier that the system gave to another process
-/// in between is left alone. On Linux the snapshot reads <c>/proc</c>, and on macOS it reads the output of <c>ps</c>.
+/// in between is left alone. On Linux the table of processes is read from <c>/proc</c>, and on macOS from one call of
+/// <c>ps</c>.
+/// </para>
+/// <para>
+/// The end follows the tree kill of the process API of .NET on Unix: it stops each process that is still the same,
+/// parents first, lists the descendants again for the children that were forked in the meantime, and only then kills them
+/// all, so a parent that is still running cannot start a new child behind the kill. The path has not run on Linux or macOS,
+/// so it is untested there.
+/// </para>
 /// </remarks>
 internal static class PosixProcessTree
 {
@@ -18,31 +27,20 @@ internal static class PosixProcessTree
 	// of the state opens.
 	private const int StartTimeFieldIndex = 19;
 
-	/// <summary>The identifiers and start times of the descendants of a process at this moment.</summary>
+	// The descendants that appear after the first stop come from a new listing; a few rounds find the children of the children.
+	private const int MaxRelistRounds = 3;
+
+	/// <summary>The identifiers and start times of the descendants of a process at this moment, parents first.</summary>
 	/// <param name="rootProcessId">The identifier of the process whose descendants are listed.</param>
 	/// <returns>The descendants, or an empty list when the platform cannot list them.</returns>
 	internal static IReadOnlyList<DescendantEntry> SnapshotDescendants(int rootProcessId)
 	{
 		try
 		{
-			List<(int ProcessId, int ParentId, string StartToken)> all = OperatingSystem.IsLinux() ? ReadProc() : OperatingSystem.IsMacOS() ? ReadPs() : [];
+			List<TableRow> table = ReadTable();
+			long? rootStart = table.Where(row => row.ProcessId == rootProcessId).Select(row => StartOrder(row.StartToken)).FirstOrDefault();
 
-			List<DescendantEntry> descendants = [];
-			Queue<int> parents = new([rootProcessId]);
-
-			while (parents.TryDequeue(out int parent))
-			{
-				foreach ((int processId, int parentId, string startToken) in all)
-				{
-					if (parentId == parent)
-					{
-						descendants.Add(new DescendantEntry(processId, startToken));
-						parents.Enqueue(processId);
-					}
-				}
-			}
-
-			return descendants;
+			return [.. Descendants(table, [rootProcessId], visited: [rootProcessId], rootStart)];
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)
 		{
@@ -51,36 +49,92 @@ internal static class PosixProcessTree
 		}
 	}
 
-	/// <summary>Ends each process of the snapshot that is still the process it was, deepest first.</summary>
+	/// <summary>Ends each process of the snapshot that is still the process it was, and the children it has forked since.</summary>
 	/// <param name="entries">The processes that <see cref="SnapshotDescendants"/> listed.</param>
 	internal static void End(IReadOnlyList<DescendantEntry> entries)
 	{
-		for (int i = entries.Count - 1; i >= 0; i--)
-		{
-			if (StartToken(entries[i].ProcessId) == entries[i].StartToken)
-				_ = PosixStopInterop.TryEnd(entries[i].ProcessId);
-		}
-	}
+		if (entries.Count == 0)
+			return;
 
-	private static string StartToken(int processId)
-	{
 		try
 		{
-			if (OperatingSystem.IsLinux())
-				return ParseStat(File.ReadAllText($"/proc/{processId.ToString(CultureInfo.InvariantCulture)}/stat"))?.StartToken ?? string.Empty;
+			Dictionary<int, TableRow> table = ReadTable().ToDictionary(row => row.ProcessId);
+			List<DescendantEntry> live = [.. entries.Where(entry => table.TryGetValue(entry.ProcessId, out TableRow row) && row.StartToken == entry.StartToken)];
 
-			return OperatingSystem.IsMacOS() ? RunPs($"-o lstart= -p {processId.ToString(CultureInfo.InvariantCulture)}").Trim() : string.Empty;
+			foreach (DescendantEntry entry in live)
+				_ = PosixStopInterop.TryPause(entry.ProcessId);
+
+			for (int round = 0; round < MaxRelistRounds; round++)
+			{
+				HashSet<int> known = [.. live.Select(entry => entry.ProcessId)];
+				List<DescendantEntry> added = Descendants(ReadTable(), known, [.. known], minimumStart: null);
+
+				if (added.Count == 0)
+					break;
+
+				foreach (DescendantEntry entry in added)
+					_ = PosixStopInterop.TryPause(entry.ProcessId);
+
+				live.AddRange(added);
+			}
+
+			for (int i = live.Count - 1; i >= 0; i--)
+				_ = PosixStopInterop.TryEnd(live[i].ProcessId);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)
 		{
-			// The process is gone, which no start time matches.
-			return string.Empty;
+			// The table cannot be read, so the descendants stay where the process API left them.
 		}
 	}
 
-	private static List<(int ProcessId, int ParentId, string StartToken)> ReadProc()
+	// The walk keeps the identifiers it has seen, because a read of /proc is not atomic and an identifier that was reused can close a
+	// cycle. A process that started before the root cannot be its descendant, which is how a reused identifier shows.
+	private static List<DescendantEntry> Descendants(List<TableRow> table, IEnumerable<int> roots, HashSet<int> visited, long? minimumStart)
 	{
-		List<(int ProcessId, int ParentId, string StartToken)> all = [];
+		ILookup<int, TableRow> children = table.ToLookup(row => row.ParentId);
+
+		List<DescendantEntry> descendants = [];
+		Queue<int> parents = new(roots);
+
+		while (parents.TryDequeue(out int parent))
+		{
+			foreach (TableRow child in children[parent])
+			{
+				if (!visited.Add(child.ProcessId))
+					continue;
+
+				if (minimumStart is { } minimum && StartOrder(child.StartToken) is { } start && start < minimum)
+					continue;
+
+				descendants.Add(new DescendantEntry(child.ProcessId, child.StartToken));
+				parents.Enqueue(child.ProcessId);
+			}
+		}
+
+		return descendants;
+	}
+
+	// The start time as a number that orders two processes: the clock ticks since boot of /proc on Linux, and the ticks of the date that
+	// ps prints on macOS. A time that is in neither form has no order.
+	private static long? StartOrder(string token)
+	{
+		if (long.TryParse(token, NumberStyles.None, CultureInfo.InvariantCulture, out long ticks))
+			return ticks;
+
+		return DateTime.TryParseExact(token, "ddd MMM d HH:mm:ss yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date) ? date.Ticks : null;
+	}
+
+	private static List<TableRow> ReadTable()
+	{
+		if (OperatingSystem.IsLinux())
+			return ReadProc();
+
+		return OperatingSystem.IsMacOS() ? ReadPs() : [];
+	}
+
+	private static List<TableRow> ReadProc()
+	{
+		List<TableRow> table = [];
 
 		foreach (string directory in Directory.EnumerateDirectories("/proc"))
 		{
@@ -90,7 +144,7 @@ internal static class PosixProcessTree
 			try
 			{
 				if (ParseStat(File.ReadAllText(Path.Combine(directory, "stat"))) is { } stat)
-					all.Add((processId, stat.ParentId, stat.StartToken));
+					table.Add(new TableRow(processId, stat.ParentId, stat.StartToken));
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
@@ -98,7 +152,7 @@ internal static class PosixProcessTree
 			}
 		}
 
-		return all;
+		return table;
 	}
 
 	// The name of the process holds anything, so the fields are read after the last closing parenthesis.
@@ -116,11 +170,18 @@ internal static class PosixProcessTree
 			: null;
 	}
 
-	private static List<(int ProcessId, int ParentId, string StartToken)> ReadPs()
+	private static List<TableRow> ReadPs()
 	{
-		List<(int ProcessId, int ParentId, string StartToken)> all = [];
+		var startInfo = new ProcessStartInfo("ps", "-axo pid=,ppid=,lstart=") { RedirectStandardOutput = true, UseShellExecute = false };
 
-		foreach (string line in RunPs("-axo pid=,ppid=,lstart=").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+		using Process ps = Process.Start(startInfo) ?? throw new InvalidOperationException("ps did not start.");
+
+		string output = ps.StandardOutput.ReadToEnd();
+		ps.WaitForExit();
+
+		List<TableRow> table = [];
+
+		foreach (string line in output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
 		{
 			string[] parts = line.Trim().Split(' ', 3, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -130,27 +191,18 @@ internal static class PosixProcessTree
 				&& int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out int parentId)
 			)
 			{
-				all.Add((processId, parentId, parts[2]));
+				// The day of the month is padded with a space, which two of them must not tell apart.
+				table.Add(new TableRow(processId, parentId, string.Join(' ', parts[2].Split(' ', StringSplitOptions.RemoveEmptyEntries))));
 			}
 		}
 
-		return all;
-	}
-
-	private static string RunPs(string arguments)
-	{
-		var startInfo = new ProcessStartInfo("ps", arguments) { RedirectStandardOutput = true, UseShellExecute = false };
-
-		using Process ps = Process.Start(startInfo) ?? throw new InvalidOperationException("ps did not start.");
-
-		string output = ps.StandardOutput.ReadToEnd();
-		ps.WaitForExit();
-
-		return output;
+		return table;
 	}
 
 	/// <summary>A process of a snapshot.</summary>
 	/// <param name="ProcessId">The operating-system process identifier.</param>
-	/// <param name="StartToken">The start time of the process as the system reports it, which tells the process from a later one with the same identifier.</param>
+	/// <param name="StartToken">The start time of the process as the system reports it, which tells it from a later process with its identifier.</param>
 	internal readonly record struct DescendantEntry(int ProcessId, string StartToken);
+
+	private readonly record struct TableRow(int ProcessId, int ParentId, string StartToken);
 }

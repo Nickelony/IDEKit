@@ -5,12 +5,16 @@ using System.Runtime.InteropServices;
 // A tool that is asked to stop, reduced to what a stop request reaches: Ctrl+C on Windows and SIGTERM elsewhere. The first argument is
 // the mode. "exit" ends the process with code 42 once it is asked to stop, "ignore" answers the request and keeps running, and "leave"
 // ends with code 42 like "exit" after it started a descendant in the "idle" mode, which ignores every request and writes nothing.
+// "forward-break" and "forward-ctrl-c" end with code 42 like "exit" after they forwarded the request to every process on their console as a
+// Ctrl+Break or a Ctrl+C, as a build script does that passes the stop on to its own tools.
 // "exit", "ignore" and "leave" write "ready" once their handlers are in place, so a test that waits for the line never asks too early.
 
 string mode = args.Length > 0 ? args[0] : "exit";
 bool ignores = mode is "ignore" or "idle";
 
 using var stopRequested = new ManualResetEventSlim();
+
+int forwarded = 0;
 
 Console.CancelKeyPress += (_, eventArgs) =>
 {
@@ -61,6 +65,11 @@ void HandleStopRequest()
 	}
 
 	WriteLine("stopping");
+
+	// The forwarded event reaches this process too, so it forwards once.
+	if (mode.StartsWith("forward", StringComparison.Ordinal) && OperatingSystem.IsWindows() && Interlocked.Exchange(ref forwarded, 1) == 0)
+		_ = GenerateConsoleCtrlEvent(mode == "forward-break" ? 1u : 0u, 0);
+
 	stopRequested.Set();
 }
 
@@ -69,3 +78,6 @@ static void WriteLine(string text)
 	Console.Out.WriteLine(text);
 	Console.Out.Flush();
 }
+
+[DllImport("kernel32.dll")]
+static extern bool GenerateConsoleCtrlEvent(uint controlEvent, uint processGroupId);

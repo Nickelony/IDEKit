@@ -28,6 +28,11 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/WindowsStopInterop.cs: WindowsStopInterop.s_answerUntil",
+			"The time until which the console handler of the process answers every event, which only that native handler reads and no test sets."
+		),
+
+		(
 			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
 		),

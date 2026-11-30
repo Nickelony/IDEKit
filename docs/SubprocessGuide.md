@@ -281,8 +281,10 @@ replaces the period of the runner for `Run` and `RunAsync`, and a handle from `S
 Cancellation is an outcome, not an exception. An already-canceled token yields `CanceledBeforeStart` without
 launching anything. A token canceled while the runner waits yields `Canceled`, and an elapsed timeout yields
 `TimedOut`. Both end the same way, as [Stopping a run](#stopping-a-run) says. After either, the stop request, the
-termination confirmation and the output capture can add their grace periods before the call returns, so a call lasts
-at most the timeout plus the stop, termination-confirmation and output-drain grace periods.
+termination confirmation and the output capture can add their grace periods before the call returns, so a call lasts at
+most the timeout plus the stop, termination-confirmation and output-drain grace periods and the time of the stop request
+itself. That is up to one second for each request ahead of it in a Windows host whose Ctrl+C is disabled, and the listing
+of the processes on macOS.
 
 ## Stopping a run
 
@@ -299,8 +301,8 @@ only when it does not take it:
 `ProcessRunResult.StoppedGracefully` is `true` when step 2 ended the run: the process exited on its own and its
 `ExitCode` is the one it chose. For a terminated process it is `false`, and the exit code is the platform's code of a
 terminated process. A host that shows "stopped" for the first and "terminated" for the second reads that one flag. The
-run ends the tree either way, so an orphan that holds the redirected pipes cannot make the captured output
-unavailable.
+run ends the tree either way, so an orphan that holds the redirected pipes cannot make the captured output unavailable.
+On Linux and macOS that end is untested.
 
 ```csharp
 var request = new ProcessRunRequest
@@ -343,21 +345,34 @@ A Ctrl+C event reaches every process that shares the console it is generated on,
 generates it on the console of the calling process. A host that sent it from its own console would send it to itself,
 to the shell that started it and to every tool on that console, which is how a test host would end its own run.
 
-The runner isolates the child instead. It attaches the host to the console of the child, generates the event there,
-and detaches again, one request at a time, and it restores the standard handles of the host that the attach replaced.
-The host is on the console of the child alone while it does, so the event reaches the child and the processes that
-share its console, such as a batch file that waits at "Terminate batch job", plus the host. A handler that the host
-registers after the attach answers the events that the host generated and lets any other Ctrl+C through, and the call
-waits until the host received its own event before it detaches, because an event that arrives after the detach would end
-the host.
-step fails for a host that has a console of its own, and the runner then sends nothing and terminates the child. A host
-with a window and no console, such as a WPF or Avalonia application, is the host that can send it.
+The runner isolates the child instead. It attaches the host to the console of the child, generates the event there, and
+detaches again, one request at a time, and it restores the standard handles of the host that the attach replaced. A
+process can attach to one console only, so the step fails for a host that has a console of its own, and the runner then
+sends nothing and terminates the child. A host with a window and no console, such as a WPF or Avalonia application, is the
+host that can send it.
+
+While the host is attached, the event reaches the child and the processes that share its console, such as a batch file
+that waits at "Terminate batch job", and it reaches the host too. A handler that the host registers after the attach
+answers every control type, whatever its count, while the host is attached and for thirty seconds after it detached. A
+host with no console has no event of its own in that time, and an event that a process on the console forwards, such as a
+Ctrl+Break, or one that the console dispatched while the host was attached and delivers later, would end the host if no
+handler answered it. The call waits until the handler answered the event of this call, without a bound under a debugger,
+and for up to one second otherwise.
 
 - A child that the host started with `CreateNoWindow` has a console of its own, and so does a console child of a host
   without a console, so the event reaches that child and its descendants only.
+- A request that leaves `CreateNoWindow` off gives the child a visible console window, and the close of that window ends
+  the host whatever a handler answers, so the runner sends no Ctrl+C to such a child and terminates it after it tried the
+  window of the process.
+- The attach drops the console handlers that the host registered before, such as `Console.CancelKeyPress` and the console
+  lifetime of a generic host, and the first stop leaves them gone for the rest of the process. A host without a console
+  has little to lose, and a Ctrl+C that it gets in the thirty seconds after a stop on a console that it allocates is
+  swallowed.
 - A host whose Ctrl+C is disabled, whether it disabled it itself or inherited that from the process that started it,
   passes the state to the children it starts, and a child ignores the event. The host never receives its own event
-  either, so each stop of such a host waits for it up to one second before the run ends by termination after the period.
+  either, so each stop of such a host waits up to one second before the run ends by termination after the period.
+- A process that the runner starts while a stop has the host attached waits for the stop, so it does not join the console
+  of the other child. A process that the host starts outside the runner is exposed to that.
 - A console application sets `StopGracePeriod` to zero, or accepts that its runs end by termination.
 
 ### Linux and macOS
@@ -365,6 +380,10 @@ with a window and no console, such as a WPF or Avalonia application, is the host
 `SIGTERM` is what a service manager sends, and some tools answer it differently from the `SIGINT` of Ctrl+C: Python runs
 its `finally` blocks on the interrupt and not on an unhandled terminate. The runner does not choose another signal.
 
-The runner lists the descendants of the process, by identifier and start time, before it sends the signal, because a
-process that ends itself leaves its children to another parent and no tree walk finds them. It ends the listed
-processes that are still the same after the exit. On Linux the list comes from `/proc`, and on macOS from `ps`.
+A process that ends itself leaves its children to another parent, and no tree walk finds them then. The runner therefore
+lists the descendants of the process, by identifier and start time, before it sends the signal, and after the exit it
+ends them the way the process API of .NET ends a tree: it stops each entry that is still the same process, parents first,
+lists the descendants again for the children that appeared in the meantime, and then kills them all. On Linux the list
+comes from `/proc`, and on macOS from one call of `ps`.
+
+This path has not run on Linux or macOS yet, so the end of the descendants there is untested.

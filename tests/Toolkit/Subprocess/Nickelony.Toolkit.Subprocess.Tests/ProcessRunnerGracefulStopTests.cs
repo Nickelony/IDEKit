@@ -45,6 +45,21 @@ public sealed class ProcessRunnerGracefulStopTests
 	}
 
 	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	[Timeout(120_000, CooperativeCancellation = true)]
+	[DataRow("forward-break", DisplayName = "a Ctrl+Break")]
+	[DataRow("forward-ctrl-c", DisplayName = "a Ctrl+C beyond the one the host sent")]
+	public async Task RunAsync_ChildThatForwardsTheStopToItsConsole_SparesTheHost(string mode)
+	{
+		// The forwarded event reaches every process that is attached to the console of the child, the host among them while it is
+		// attached, and the host must not end. Its report line is the proof.
+		StopHostTestHelpers.Report report = await StopHostTestHelpers.RunAsync(mode, s_generousPeriod, hostHasConsole: false, TestContext.CancellationToken);
+
+		Assert.IsTrue(report.StoppedGracefully);
+		Assert.AreEqual(42, report.ExitCode);
+	}
+
+	[TestMethod]
 	[Timeout(120_000, CooperativeCancellation = true)]
 	public async Task RunAsync_CanceledChildThatIgnoresTheRequest_IsTerminatedAfterThePeriod()
 	{

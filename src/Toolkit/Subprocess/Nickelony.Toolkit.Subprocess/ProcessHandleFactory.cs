@@ -39,7 +39,7 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 		foreach (string argument in request.ArgumentList)
 			startInfo.ArgumentList.Add(argument);
 
-		var process = Process.Start(startInfo);
+		Process? process = StartProcess(startInfo);
 
 		if (process is null)
 			return null;
@@ -69,6 +69,17 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 
 			throw;
 		}
+	}
+
+	// On Windows a process that starts while a stop request has the host attached to the console of another child would join that
+	// console, and with it the Ctrl+C that is meant for the other child, so the start waits for the request.
+	private static Process? StartProcess(ProcessStartInfo startInfo)
+	{
+		if (!OperatingSystem.IsWindows())
+			return Process.Start(startInfo);
+
+		lock (WindowsStopInterop.ConsoleLock)
+			return Process.Start(startInfo);
 	}
 
 	// The process joins a job that nothing else shares, so the job ends it and every descendant that it starts after the
