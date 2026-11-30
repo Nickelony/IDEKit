@@ -1,10 +1,4 @@
 #nullable enable
-Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.CharsetKind.Latin1 = 0 -> Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.CharsetKind.Utf16BigEndian = 3 -> Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.CharsetKind.Utf16LittleEndian = 4 -> Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.CharsetKind.Utf8 = 1 -> Nickelony.Toolkit.TextFiles.CharsetKind
-Nickelony.Toolkit.TextFiles.CharsetKind.Utf8Bom = 2 -> Nickelony.Toolkit.TextFiles.CharsetKind
 Nickelony.Toolkit.TextFiles.EncodingUnavailableException
 Nickelony.Toolkit.TextFiles.LineTerminatorDetector
 Nickelony.Toolkit.TextFiles.LineTerminatorMode

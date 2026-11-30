@@ -9,6 +9,18 @@ namespace Nickelony.Toolkit.EditorConfig.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
+	public void CharsetKindValues_AreStable()
+	{
+		AssertPinnedValues(
+			(CharsetKind.Latin1, 0),
+			(CharsetKind.Utf8, 1),
+			(CharsetKind.Utf8Bom, 2),
+			(CharsetKind.Utf16BigEndian, 3),
+			(CharsetKind.Utf16LittleEndian, 4)
+		);
+	}
+
+	[TestMethod]
 	public void IndentStyleValues_AreStable() => AssertPinnedValues((IndentStyle.Spaces, 0), (IndentStyle.Tabs, 1));
 
 	/// <summary>

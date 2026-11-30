@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>
 /// Identifies a charset that an <c>.editorconfig</c> file names, with the byte-order mark that the file starts with.

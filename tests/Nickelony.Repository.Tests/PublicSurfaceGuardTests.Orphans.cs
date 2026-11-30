@@ -1045,6 +1045,11 @@ public sealed partial class PublicSurfaceGuardTests
 		("Toolkit.TextDiff: MovedBlock", "scenario: DiffResult lists it for a host that shows a block of lines that moved (TextDiffGuide)."),
 
 		(
+			"Toolkit.EditorConfig: CharsetKind",
+			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreFileSystemGuide)."
+		),
+
+		(
 			"Toolkit.EditorConfig: IndentStyle",
 			"scenario: A tool or a host with no editor reads the indentation, line ending, charset and final-newline settings that the .editorconfig files give a file before it writes the file (DocumentStoreFileSystemGuide)."
 		),
