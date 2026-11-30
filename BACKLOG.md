@@ -250,6 +250,20 @@ Done when:
 - a character mode sits beside the line and word modes;
 - tests compare the written output with git's for the same inputs.
 
+### KEYS-50 - Follow the key names of the keyboard layout with the layout
+**Value 55 · M · feature · Nickelony.Toolkit.KeyBindings**
+
+`KeyLayoutSource.ReadKeyNames` is a snapshot of one thread, and `KeyBindingServiceOptions.DisplayTextFormatter` is
+fixed when the service is created, so a host that wants the words of the keyboard after a layout switch writes a
+formatter that swaps its inner formatter on `Changed`, and calls `ReloadAsync`. The names ride on the `KeyLayout` that
+the source publishes instead, as an optional member that is empty for a layout that carries none, and a display
+profile opts into them, so the formatter reads them from the `KeyLayout` that the service already passes to
+`GetDisplayText`. A layout switch then re-renders through the existing subscription with no host code, and the parser
+reads the same names. It adds a member and an option, and breaks nothing.
+
+Done when a sample on Windows switches its layout from German to US and its shortcut text changes with no wrapper
+formatter and no reload call, and the new text parses back.
+
 ### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
 **Value 50 · M · feature · Nickelony.Toolkit.ColorPicker**
 

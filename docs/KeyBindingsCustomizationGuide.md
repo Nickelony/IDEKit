@@ -159,59 +159,80 @@ formatter shows what the user presses:
 
 ### Names of a language
 
-A `KeyNameProfile` holds the words of one language for the modifiers and the named keys. A formatter that is given
-a culture writes those words, so a German interface shows `Strg+Umschalt+Entf` where the presets write
-`Ctrl+Shift+Delete`:
+A `KeyNameProfile` holds the words of one language for the modifiers and the named keys. A host sets it as the
+`Names` of the display profile, and the formatter and the parser of that profile read it, so a German interface
+shows `Strg+Umschalt+Entf` where the presets write `Ctrl+Shift+Delete`, and the text reads back:
 
 ```csharp
 using System.Globalization;
 using Nickelony.Toolkit.KeyBindings;
 
-var formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.ForCurrentPlatform, new CultureInfo("de-DE"));
-var options = new KeyBindingServiceOptions { DisplayTextFormatter = formatter };
+KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(new CultureInfo("de-DE")) };
+
+var options = new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(profile) };
+KeyTextParser parser = profile.CreateParser();   // reads Strg+Umschalt+Entf, and Ctrl+Shift+Delete as well
 ```
 
-- **The culture picks the language.** `KeyNameProfile.ForCulture` maps `de-AT` and `de-CH` to German as well, and
-  answers `KeyNameProfile.Neutral`, which names nothing, for a culture the package has no names for, such as
-  English. The package has the names of German, French, Spanish, Italian and Polish.
-- **The display profile wins.** A `KeyLabelOverride`, a `ModifierLabelOverride` and each `KeyTextOverrides` entry
-  win over a name. A modifier label that the profile spells as a neutral word (`Control`, `Ctrl`, `Shift`, `Alt`,
-  `Meta`, `Win` or `Super`) gives way to the name, and a glyph or a word that the host chose stays, so the macOS
-  preset keeps `⌘`. A key or a modifier that the language does not name keeps the text of the profile.
+- **The host picks the language, and no ambient culture does.** `KeyNameProfile.ForCulture` takes the culture of
+  the interface that the host chose, and `ForLanguage` takes a language tag such as `Localizer.Language`. Both map
+  `de-AT` and `de-CH` to German as well, and answer `KeyNameProfile.Neutral`, which names nothing, for a language the
+  package has no names for, such as English. A minor release may add a language, which changes the text of a host
+  that passes it. The package has German, French, Spanish, Italian and Polish. `CurrentCulture` of a thread is a
+  regional format and no interface language, so no formatter reads it to pick words.
+- **The order that settles a key.** The `KeyLabelOverride`, then the cap label of a punctuation key from the layout,
+  then a `KeyTextOverrides` entry, then the keypad prefix, then the name, then the member name. An entry gives way
+  to the name when its text is a neutral English word of that key: its member name (ignoring spaces and case),
+  `Esc`, `Return`, `Del` or `Forward Delete`. A glyph, a punctuation character and a word that the host chose stay.
+- **The order that settles a modifier.** The `ModifierLabelOverride`, then the label, which gives way to the name when
+  it is `Control`, `Ctrl`, `Shift`, `Alt`, `Meta`, `Win` or `Super`. The two word lists are part of the contract:
+  adding a word changes the text of a host. A host that keeps a neutral word sets a label override, which always wins.
+- **The built-in names are Windows words.** The macOS preset keeps its glyphs and its own words (`⌘`, `Delete`), and
+  takes a name only for a key whose text is a neutral word or that it does not spell, so a macOS host that wants a
+  consistent text writes its own `KeyNameProfile`.
 - **Only a name that Windows uses in the language is listed.** The tables leave out the arrow keys in every
-  language, `Esc` (French Windows writes `Échap`, but the Windows preset spells `Esc` itself and wins), the page
-  keys and `Home` in French, `Enter` and `Space` in Spanish, the page keys, `Space` and `Backspace` in Italian,
-  `Print Screen` in every language but German, and the Windows key. A host adds a name through its own
-  `KeyNameProfile` or a `ModifierLabelOverride`, or reads the names of the keyboard, as below.
+  language, `Esc` (French Windows writes `Échap`), the page keys and `Home` in French, `Enter` and `Space` in Spanish,
+  the page keys, `Space` and `Backspace` in Italian, `Print Screen` in every language but German, the Windows key,
+  and each modifier that the language spells as the neutral word. A host adds a name through its own
+  `KeyNameProfile`, a label override, or the names of the keyboard, as below.
 - **The names are for display and typed input.** `KeyStroke.ToString`, the override codec and every saved form
   write the canonical names, so a settings file reads the same in every language, and a change of language
   rewrites nothing.
 - **The words of a gesture stay.** `Click`, `Double Shift` and the other words of a gesture belong to the display
   profile, and only the modifier in front of a gesture takes the name.
 
-A formatter keeps the culture it was given. A host that follows a language switch without a new formatter asks
-the profile at each render instead, as the next section does for its own localizer, or answers from
-`KeyNameProfile.ForCulture(CultureInfo.CurrentUICulture)` in the two delegates.
+Two `KeyNameProfile` values with the same names are equal, and so are two display profiles that differ in nothing
+else, which lets a host compare the profile it built with the one it has.
 
-The names of the keyboard are another source. `KeyLayoutSource.ReadKeyNames()` of the WPF and Avalonia adapters
-reads, on Windows, the names that `GetKeyNameText` gives the modifiers and the keys of the layout of the calling
-thread, so a host that wants the words printed on the keyboard rather than the words of its interface passes them to
-the formatter:
+A profile keeps the language it was given, and a formatter keeps its profile. A host that follows a language switch
+without a new service asks the profile at each render instead, as the next section does for its own localizer, with
+`KeyNameProfile.ForLanguage(localizer.Language)` inside the two delegates. A delegate beats the macOS glyphs, so
+German `Strg` then replaces the control glyph.
+
+The names of the keyboard are another source. `ReadKeyNames()` of the `KeyLayoutSource` of the WPF and Avalonia
+adapters reads, on Windows, the names that `GetKeyNameText` gives the modifiers and the keys of the layout of the
+source's own thread:
 
 ```csharp
-KeyNameProfile names = KeyLayoutSource.ReadKeyNames();   // on the UI thread
+KeyNameProfile names = source.ReadKeyNames();   // on the UI thread that created the source
 
-var formatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows, names);
-KeyTextParser parser = KeyDisplayProfile.Windows.CreateParser(names);
+KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = names };
 ```
 
-- **It is a snapshot.** Read it again when the `Changed` event of the `KeyLayoutSource` fires, and build the
-  formatter again.
-- **It degrades to the display profile.** Off Windows, and when the system names no key, the result is
-  `KeyNameProfile.Neutral`. A key that the layout leaves unnamed, or names with the text of another key, keeps the
-  text of the profile.
-- **The WPF formatter takes names too.** `KeyGestureDisplayTextFormatter.CurrentCulture.WithNames(names)` writes
-  the words of the layout in place of the words of the culture.
+- **The names are the layout's own.** Windows answers each key in the case and the spelling that its layout has, so a
+  German layout gives `STRG`, `UMSCHALT`, `ENTF` and `BILD-NACH-OBEN`, a French one gives `MAJ` and `SUPPR`, and a US
+  one gives `Ctrl` and `Delete`. The profile keeps them verbatim, and the parser matches without regard to case.
+- **It is a snapshot of one thread.** Windows names a key for the layout of the calling thread, so the call answers
+  on the thread that created the source and gives the neutral profile on another. Read it again after the `Changed`
+  event, on that thread, and build a new profile.
+- **It degrades to the display profile.** Where the source reads no layout of the system, such as Avalonia off
+  Windows, and when the system names no key, the result is `KeyNameProfile.Neutral`. A key that the layout leaves
+  unnamed, or names with the text of another key, keeps the text of the profile.
+- **The WPF formatter takes names too.** `new KeyGestureDisplayTextFormatter().WithNames(names)` writes them over
+  WPF's text, in WPF's order of modifiers (Ctrl, Alt, Windows, Shift).
+- **The service does not follow a layout switch by itself yet.** `DisplayTextFormatter` is fixed when the service is
+  created. A host that wants the words of the keyboard after a switch passes the service a formatter of its own that
+  forwards to a `DesktopKeyDisplayTextFormatter` it replaces on the UI thread after `Changed`, and then calls
+  `ReloadAsync` so the shortcut text refreshes. The published `KeyLayout` does not carry the names yet.
 
 ### Localized labels
 
