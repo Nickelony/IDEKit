@@ -1129,9 +1129,16 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
   `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
-- [ ] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
+- [x] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
   the package `Nickelony.CodeKit.Documents.Views.Layout`, with the namespace unchanged, and the docking adapters
-  reference it alone.
+  reference it alone. Status: `1a62f9514` (the package, its baseline and tests, and the docking adapters and their
+  tests on the new reference) and `6dc201ed4` (readmes, guides, the import map, the catalog and diagram, and the
+  build workflow). The package references `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the
+  document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became a
+  `hasUnsavedChanges` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
+  `confirmCloseAsync` hook is, so the layout names no store and `Documents.Views` does not reference the layout;
+  `DocumentViewCoordinatorExtensions.HasUnsavedChanges` answers the hook for a coordinator. `Documents.Views`
+  dropped its `Windowing` reference. The adapter test projects no longer build a store.
 - [ ] **9.44 new (D31)** The `Host` half of `Nickelony.Toolkit.NativeIcons` becomes
   `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36.
 - [ ] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
