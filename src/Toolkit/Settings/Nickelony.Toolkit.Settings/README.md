@@ -43,7 +43,7 @@ store.Update(settings =>                                   // refused while the 
   and raises `Changed`, unless the `ConflictPolicy` option is `JsonDocumentConflictPolicy.Merge`, which merges
   the edit into the save. A merge still ends as `Conflict` when the file cannot be read, holds a value the
   document cannot take, or is replaced by another writer on every attempt.
-- **Change the current document with `Update` or `UpdateAsync`, not with load, change and save.** The update runs on the current document inside the gate of the store, so two updates that start at once both land, where two saves built from `Current` drop one change without a `Conflict`. The guarantee covers one store instance; another process is the conflict policy's concern, and the file is never locked.
+- **Change the current document with `Update` or `UpdateAsync`, not with load, change and save.** The update runs on the current document inside the gate of the store, so two updates that start at once both land, where two saves built from `Current` drop one change without a `Conflict`. The gate is the guarantee, and it covers one store instance: the file is never locked, and under `Merge` a change built from a stale document still wins property by property, so an increment can drop another process's change.
 - **A save writes the form of the document and drops comments.** A file may hold comments when the serializer options skip them, but the next save rewrites the file without them.
 - **A reload raises `Changed`.** Pass an `IUiDispatcher` in the options and the handler runs on the UI thread.
 - **A file from an older build is upgraded.** `Upgrades` lists one step per past shape, and a save writes the version.

@@ -422,6 +422,46 @@ public sealed class JsonDocumentStoreUpdateTests
 	}
 
 	[TestMethod]
+	public async Task UpdateAsync_UnderTheMergePolicy_LosesAnIncrementThatTwoStoresBuiltFromTheSameBase()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+		var options = new JsonDocumentStoreOptions { ConflictPolicy = JsonDocumentConflictPolicy.Merge };
+		JsonDocumentStore<FakeSettings> first = CreateStore(path, options);
+		JsonDocumentStore<FakeSettings> second = CreateStore(path, options);
+
+		await first.SaveAsync(new FakeSettings { Name = "base", Size = 10 }, Token);
+		await second.LoadAsync(Token);
+
+		JsonDocumentSaveResult firstResult = await first.UpdateAsync(
+			settings =>
+			{
+				settings.Size++;
+				return settings;
+			},
+			Token
+		);
+
+		// The second store still holds the base of 10, so its increment writes 11 over the 11 of the first store.
+		JsonDocumentSaveResult secondResult = await second.UpdateAsync(
+			settings =>
+			{
+				settings.Size++;
+				return settings;
+			},
+			Token
+		);
+
+		FakeSettings reloaded = (await CreateStore(path).LoadAsync(Token)).Value;
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, firstResult.Outcome);
+		Assert.AreEqual(JsonDocumentSaveOutcome.Merged, secondResult.Outcome);
+		Assert.AreEqual(11, reloaded.Size);
+		Assert.AreEqual(11, second.Current.Size);
+	}
+
+	[TestMethod]
 	public async Task Update_SavesSynchronouslyAndCombinesWithSave()
 	{
 		using var temp = new TemporaryFolder();
