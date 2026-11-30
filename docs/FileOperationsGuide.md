@@ -114,8 +114,8 @@ included, is refused.
 good. `FolderFileTrash` keeps the items in a folder, one subfolder for each delete, which should lie outside any folder
 a file tree shows. Restoring an item from the recycle bin of a system needs native code for each system, so the package
 leaves that to a host that implements `IFileTrash` over it. The [recycle bin guide](RecycleBinGuide.md) describes the
-send to the recycle bin of Windows that such a host can use, with the path of the item in the bin as the token. A participant sees a trashed delete as a `Delete` step with
-`ToTrash` set, and its undo as a `Restore` step.
+send to the recycle bin of Windows that such a host can use, with the path of the item in the bin as the token. A
+participant sees a trashed delete as a `Delete` step with `ToTrash` set, and its undo as a `Restore` step.
 
 ## Undo
 

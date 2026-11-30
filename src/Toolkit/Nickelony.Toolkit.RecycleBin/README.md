@@ -28,7 +28,7 @@ if (ShellRecycleBin.CanRecycle(path))
 ## Remarks
 
 - **An item is in the bin afterwards or untouched.** Where the shell would delete for good, `Recycle` throws an `IOException` and the item stays.
-- **`Recycle` returns where the item went.** The result is the full path of the item inside the recycle bin, as the shell reports it. If the shell reports no place for the item, the call throws an `IOException`: the item was not deleted for good, and it may already be in the bin.
+- **`Recycle` returns where the item went.** The result is the full path of the item inside the recycle bin, as the shell reports it. If the shell gives no readable place for an item that left its place, the call throws an `IOException` and cannot tell where the item is: it is most likely in the bin, and the message says when the shell reported it as deleted without a place there.
 - **`CanRecycle` predicts the answer from the drive type.** A fixed drive of Windows can recycle; a share, a removable drive, a path that is not rooted and a system that this version cannot recycle on (today every system other than Windows) cannot. A call that the prediction accepts can still end in an `IOException`, such as for an item larger than the bin.
 - **Off Windows, `Recycle` throws `PlatformNotSupportedException`.** The system is refused before the existence of the item is looked at, and nothing is touched. `Recycle` and `RecycleAsync` are marked for Windows, and `CanRecycle` is the guard.
 - **The call shows nothing.** The user is told by the host, because the operation shows no dialog, confirmation or error.

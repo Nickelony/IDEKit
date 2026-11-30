@@ -25,18 +25,43 @@ public sealed class ShellRecycleBinTests
 	}
 
 	// Removes only the item that a test recycled, and the record that the shell keeps beside it ("$R..." and "$I..."), so the
-	// recycle bin of the user is left as it was.
+	// recycle bin of the user is left as it was. It deletes nothing and fails the test when a path is not such an item: a full
+	// path whose name starts with the prefix, in a folder named for a SID, in the "$Recycle.Bin" folder. So the bin itself and a
+	// SID folder are never deleted.
 	private static void DeleteFromBin(string binPath)
 	{
+		AssertIsBinItem(binPath, "$R");
+
+		string itemName = Path.GetFileName(binPath);
+		string recordPath = Path.Combine(Path.GetDirectoryName(binPath) ?? string.Empty, "$I" + itemName[2..]);
+
+		AssertIsBinItem(recordPath, "$I");
+
 		if (Directory.Exists(binPath))
 			Directory.Delete(binPath, recursive: true);
 		else
 			File.Delete(binPath);
 
-		string name = Path.GetFileName(binPath);
+		File.Delete(recordPath);
+	}
 
-		if (name.StartsWith("$R", StringComparison.Ordinal))
-			File.Delete(Path.Combine(Path.GetDirectoryName(binPath) ?? string.Empty, "$I" + name[2..]));
+	private static void AssertIsBinItem(string path, string prefix)
+	{
+		string name = Path.GetFileName(path);
+		string? sidFolder = Path.GetDirectoryName(path);
+		string? bin = sidFolder is null ? null : Path.GetDirectoryName(sidFolder);
+
+		bool isBinItem =
+			Path.IsPathFullyQualified(path)
+			&& name.Length > prefix.Length
+			&& name.StartsWith(prefix, StringComparison.Ordinal)
+			&& sidFolder is not null
+			&& Path.GetFileName(sidFolder).StartsWith("S-1-", StringComparison.Ordinal)
+			&& bin is not null
+			&& string.Equals(Path.GetFileName(bin), "$Recycle.Bin", StringComparison.OrdinalIgnoreCase);
+
+		if (!isBinItem)
+			Assert.Fail($"The path '{path}' is not a '{prefix}' item in a SID folder of a recycle bin, so the test does not delete it.");
 	}
 
 	[TestMethod]

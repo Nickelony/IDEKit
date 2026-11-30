@@ -5,7 +5,8 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.Toolkit.ArchiveExtraction;
 
 /// <summary>
-/// Reads zip archives and extracts their entries into a folder, confined to that folder, asynchronously, with progress and cancellation.
+/// Reads zip archives (the one format of this version) and extracts their entries into a folder, confined to that folder,
+/// asynchronously, with progress and cancellation.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">

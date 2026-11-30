@@ -11,7 +11,7 @@ public sealed class ShellRecycleBinPlatformTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	// The pattern of the readme and the guide. It is never run, because it recycles; the compiler is the test.
+	// The pattern of the readme and the guide. It is never run on Windows, because it would recycle; there the compiler is the test.
 	private static async Task GuardedRecycle(string path, CancellationToken cancellationToken)
 	{
 		if (ShellRecycleBin.CanRecycle(path))

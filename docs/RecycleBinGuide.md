@@ -23,8 +23,8 @@ that targets every system, while a call of `Recycle` or `RecycleAsync` outside a
 - **An item is in the bin afterwards or untouched.** The shell recycles an item when its volume has a bin that can take it,
   and otherwise deletes it for good. `Recycle` stops before that: a volume that has no bin, such as a network share, or an
   item that the bin cannot take, ends as an `IOException` and the item stays where it was. The one other `IOException`
-  is a shell that recycles the item and reports no place for it: the item was not deleted for good, and it may already be
-  in the bin.
+  is a shell that gives no readable place for an item that left its place: the call cannot tell where the item is, it is
+  most likely in the bin, and the message says when the shell reported the item as deleted without a place there.
 - **`Recycle` returns where the item went.** The result is the full path of the item inside the recycle bin, which the
   shell reports for the item it recycled (the `$R...` item under `$Recycle.Bin`). A host that backs `IFileTrash`
   returns it as the token of `MoveToTrash`.

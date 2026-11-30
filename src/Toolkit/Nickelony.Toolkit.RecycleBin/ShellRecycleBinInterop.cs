@@ -24,8 +24,9 @@ internal static class ShellRecycleBinInterop
 	/// <param name="path">The full path of the item.</param>
 	/// <returns>The full path of the item inside the recycle bin, as the shell reports it.</returns>
 	/// <exception cref="IOException">
-	/// The shell would delete the item for good, the operation failed, the item is still in its place, or the shell did not report
-	/// where the item went, in which case the item is not deleted for good but may be in the recycle bin.
+	/// The shell would delete the item for good, the operation failed, the item is still in its place, or the item left its place
+	/// and the shell gave no readable place for it in the recycle bin, which the message tells apart from a shell that reported
+	/// the item as deleted without one.
 	/// </exception>
 	internal static string MoveToRecycleBin(string path)
 	{
@@ -76,15 +77,20 @@ internal static class ShellRecycleBinInterop
 		if (File.Exists(path) || Directory.Exists(path))
 			throw new IOException($"The item '{path}' is still there after it was moved into the recycle bin.");
 
-		if (string.IsNullOrEmpty(observer.RecycledPath))
+		if (!string.IsNullOrEmpty(observer.RecycledPath))
+			return observer.RecycledPath;
+
+		if (observer.ReportedDeletedWithoutLocation)
 		{
 			throw new IOException(
-				$"The item '{path}' left its place, but the shell did not report where it went in the recycle bin. It was not deleted for good.",
-				observer.LocationFailure
+				$"The item '{path}' left its place and the shell reported it as deleted without a place in the recycle bin, so it may have been deleted for good."
 			);
 		}
 
-		return observer.RecycledPath;
+		throw new IOException(
+			$"The item '{path}' left its place, but the shell gave no readable place for it in the recycle bin, so where it is cannot be told.",
+			observer.LocationFailure
+		);
 	}
 
 	[DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
@@ -103,6 +109,9 @@ internal static class ShellRecycleBinInterop
 
 		internal Exception? LocationFailure { get; private set; }
 
+		// The shell passed no new item with a success result, which it documents as an item that was fully deleted.
+		internal bool ReportedDeletedWithoutLocation { get; private set; }
+
 		public int PreDeleteItem(uint flags, nint item)
 		{
 			if ((flags & RecycleIfPossible) != 0)
@@ -117,30 +126,42 @@ internal static class ShellRecycleBinInterop
 		{
 			if (result < 0 && result != Aborted)
 				DeleteResult = result;
-			else if (result >= 0 && newlyCreated != 0)
+			else if (result >= 0 && newlyCreated == 0)
+				ReportedDeletedWithoutLocation = true;
+			else if (result >= 0)
 				ReadRecycledPath(newlyCreated);
 
 			return 0;
 		}
 
 		// The shell owns the pointer for the duration of the call, so the item is wrapped for a moment and released again. A failure is
-		// kept and not thrown, because an exception that crosses back into the shell would only become an error code of the operation.
+		// kept and not thrown: nothing may cross back into the shell, because an exception there only becomes an error code of an
+		// operation that already recycled the item.
 		private void ReadRecycledPath(nint newlyCreated)
 		{
 			IShellItem? recycled = null;
+			nint name = 0;
 
 			try
 			{
 				recycled = (IShellItem)Marshal.GetObjectForIUnknown(newlyCreated);
-				recycled.GetDisplayName(FileSystemPath, out string recycledPath);
-				RecycledPath = recycledPath;
+
+				int hr = recycled.GetDisplayName(FileSystemPath, out name);
+
+				if (hr < 0)
+					LocationFailure = Marshal.GetExceptionForHR(hr) ?? new IOException($"The shell could not name the recycled item (0x{hr:X8}).", hr);
+				else
+					RecycledPath = Marshal.PtrToStringUni(name);
 			}
-			catch (Exception exception) when (exception is COMException or InvalidCastException)
+			catch (Exception exception)
 			{
 				LocationFailure = exception;
 			}
 			finally
 			{
+				if (name != 0)
+					Marshal.FreeCoTaskMem(name);
+
 				if (recycled is not null)
 					_ = Marshal.ReleaseComObject(recycled);
 			}
@@ -189,7 +210,9 @@ internal static class ShellRecycleBinInterop
 
 		void GetParent(out IShellItem parent);
 
-		void GetDisplayName(uint nameType, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+		// The name is a string that the caller frees with CoTaskMemFree, so it is read by hand and a failure is a result and not an exception.
+		[PreserveSig]
+		int GetDisplayName(uint nameType, out nint name);
 
 		void GetAttributes(uint mask, out uint attributes);
 

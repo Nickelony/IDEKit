@@ -13,8 +13,9 @@ namespace Nickelony.Toolkit.RecycleBin;
 /// The shell recycles an item when its volume has a recycle bin that can take it, and otherwise deletes it for good, as for a
 /// network share, a removable drive or an item larger than the bin. This type stops the operation before the shell deletes
 /// anything, so an item is either in the recycle bin afterwards or untouched and an <see cref="IOException"/> says why. The
-/// one other ending is a shell that recycles the item and does not report where it went: that is an
-/// <see cref="IOException"/> too, and the item was still not deleted for good.
+/// one other ending is a shell that gives no readable place for the item after it left its place: that is an
+/// <see cref="IOException"/> too, and the call cannot tell where the item is. The message says when the shell reported the item
+/// as deleted without a place in the recycle bin, which means it may be deleted for good.
 /// What the user is told is the business of the host, because the operation shows no dialog, confirmation or error.
 /// </para>
 /// <para>
@@ -72,9 +73,10 @@ public static class ShellRecycleBin
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
 	/// <exception cref="IOException">
-	/// The shell cannot recycle the item, the item is still there afterwards, or the shell reports no place for it in the
-	/// recycle bin. Nothing is deleted permanently: the item is in its place, or, when the shell reports no place for it, it may
-	/// already be in the recycle bin.
+	/// The shell cannot recycle the item, the item is still there afterwards, or the shell gives no readable place for it in the
+	/// recycle bin. The item stays in its place in the first two cases. In the last it has left its place and the call cannot
+	/// tell where it is: it is most likely in the recycle bin, and the message says when the shell reported it as deleted
+	/// without a place there.
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -110,7 +112,8 @@ public static class ShellRecycleBin
 	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
 	/// <exception cref="IOException">
-	/// The shell cannot recycle the item, or reports no place for it in the recycle bin; <see cref="Recycle"/> says what is left.
+	/// The shell cannot recycle the item, or gives no readable place for it in the recycle bin; <see cref="Recycle"/> says what is
+	/// left.
 	/// </exception>
 	/// <remarks>
 	/// The blank path and the system are refused by the call itself, before the task starts; the other exceptions end the task.

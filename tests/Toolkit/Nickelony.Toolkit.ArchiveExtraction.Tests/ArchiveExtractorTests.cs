@@ -81,7 +81,7 @@ public sealed class ArchiveExtractorTests
 	[DataRow("dir/../../escape.txt")]
 	[DataRow("/rooted.txt")]
 	[DataRow("C:/../../escape.txt")]
-	[DataRow("a:b/../../../escape.txt")]
+	[DataRow("a:b/../../escape.txt")]
 	public async Task ExtractAsync_OfAnEscapingEntry_ThrowsAndWritesNothing(string name)
 	{
 		using var temp = new TemporaryFolder();
