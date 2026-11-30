@@ -68,6 +68,7 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.NativeIcons/Nickelony.Toolkit.NativeIcons.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf/Nickelony.Toolkit.NumericUpDown.Wpf.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Operations/Nickelony.Toolkit.Operations.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SingleInstance/Nickelony.Toolkit.SingleInstance.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />

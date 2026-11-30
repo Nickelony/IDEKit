@@ -1,0 +1,26 @@
+<!-- Every key of the package with its Light value. A section heads each part of the control. -->
+<ResourceDictionary
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:local="clr-namespace:Nickelony.Toolkit.NumericUpDown.Wpf"
+>
+	<!-- The field -->
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBackground}" Color="#FFFFFF" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrush}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushHover}" Color="#606060" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushFocused}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBackgroundDisabled}" Color="#F3F3F3" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownForegroundDisabled}" Color="#767676" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownBorderBrushDisabled}" Color="#C8C8C8" />
+
+	<!-- The spinner buttons -->
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerBackground}" Color="#F3F3F3" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerBackgroundHover}" Color="#DCEBFA" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerBackgroundPressed}" Color="#B9D7F3" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerForeground}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerForegroundHover}" Color="#1E1E1E" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerForegroundDisabled}" Color="#A0A0A0" />
+	<SolidColorBrush x:Key="{x:Static local:NumericUpDownResourceKeys.NumericUpDownSpinnerBorderBrush}" Color="#C8C8C8" />
+</ResourceDictionary>

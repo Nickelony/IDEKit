@@ -1,0 +1,76 @@
+﻿#nullable enable
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowMouseWheel.get -> bool
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowMouseWheel.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowScrubbing.get -> bool
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowScrubbing.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Culture.get -> System.Globalization.CultureInfo?
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Culture.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.DecimalPlaces.get -> int
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.DecimalPlaces.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.FormatString.get -> string?
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.FormatString.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Increment.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Increment.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.IsScrubbing.get -> bool
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.LargeIncrement.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.LargeIncrement.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Maximum.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Maximum.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Minimum.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Minimum.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.NumericUpDown() -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatDelay.get -> int
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatDelay.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatInterval.get -> int
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatInterval.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RequireFocusForMouseWheel.get -> bool
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RequireFocusForMouseWheel.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ScrubCompleted -> System.EventHandler?
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ScrubSensitivity.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ScrubSensitivity.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ScrubStarted -> System.EventHandler?
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.TextAlignment.get -> System.Windows.TextAlignment
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.TextAlignment.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Value.get -> double
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.Value.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ValueChanged -> System.EventHandler?
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.WrapAround.get -> bool
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.WrapAround.set -> void
+Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys
+override Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.OnApplyTemplate() -> void
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.DarkThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.LightThemeUri.get -> System.Uri!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBackgroundDisabled.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBorderBrushActive.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBorderBrushDisabled.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBorderBrushFocused.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownBorderBrushHover.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownForegroundDisabled.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerBackgroundHover.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerBackgroundPressed.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerBorderBrush.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerForegroundDisabled.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDownResourceKeys.NumericUpDownSpinnerForegroundHover.get -> System.Windows.ComponentResourceKey!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowMouseWheelProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.AllowScrubbingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.CultureProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.DecimalPlacesProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.FormatStringProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.IncrementProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.IsScrubbingProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.LargeIncrementProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.MaximumProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.MinimumProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatDelayProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RepeatIntervalProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.RequireFocusForMouseWheelProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ScrubSensitivityProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.TextAlignmentProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.ValueProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.NumericUpDown.Wpf.NumericUpDown.WrapAroundProperty -> System.Windows.DependencyProperty!

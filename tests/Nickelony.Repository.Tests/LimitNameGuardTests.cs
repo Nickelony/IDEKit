@@ -71,6 +71,16 @@ public sealed class LimitNameGuardTests
 		(
 			"src/Toolkit/ColorPicker/Nickelony.Toolkit.ColorPicker.Avalonia/ColorSliderAutomationPeer.cs: ColorSliderAutomationPeer.Maximum",
 			"The member implements IRangeValueProvider.Maximum of UI Automation, whose name the interface fixes, as M6 allows for a name that mirrors a platform member."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf/NumericUpDownAutomationPeer.cs: NumericUpDownAutomationPeer.Maximum",
+			"The member implements IRangeValueProvider.Maximum of UI Automation, whose name the interface fixes, as M6 allows for a name that mirrors a platform member."
+		),
+
+		(
+			"src/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf/NumericUpDown.cs: NumericUpDown.Maximum",
+			"The property is the Maximum of RangeBase, Slider and the numeric up-down of every UI toolkit, as M6 allows for a name that mirrors a framework member."
 		)
 	);
 
