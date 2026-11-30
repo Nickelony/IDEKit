@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Nickelony.Toolkit.KeyBindings;
@@ -204,4 +205,32 @@ public readonly record struct KeyStroke
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyStroke keyStroke) => KeyTextParser.Canonical.TryParseStroke(text, out keyStroke);
+
+	/// <summary>
+	/// Tries to parse a single stroke from text a user typed in the words of a culture,
+	/// such as <c>Strg+Umschalt+S</c> for a German culture.
+	/// </summary>
+	/// <param name="text">The text to parse.</param>
+	/// <param name="culture">
+	/// The culture whose <see cref="KeyNameProfile"/> names the modifiers and keys, in addition to the canonical names;
+	/// a culture the package has no names for reads the canonical names only.
+	/// </param>
+	/// <param name="keyStroke">
+	/// The parsed stroke when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> stroke.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="culture"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The stroke is the same value whichever words wrote it, because the persisted override format and
+	/// <see cref="ToString"/> keep the canonical names. Text over a display profile is read by
+	/// <c>KeyDisplayProfile.CreateParser</c>.
+	/// </remarks>
+	public static bool TryParse(string? text, CultureInfo culture, out KeyStroke keyStroke)
+	{
+		ArgumentNullException.ThrowIfNull(culture);
+
+		return KeyTextParser.ForCulture(culture).TryParseStroke(text, out keyStroke);
+	}
 }

@@ -338,6 +338,14 @@ public sealed record KeyDisplayProfile
 		if (ModifierLabelOverride?.Invoke(modifier) is { } localized)
 			return localized;
 
+		return GetBuiltInModifierLabel(modifier);
+	}
+
+	/// <summary>Returns the label of a modifier that the profile spells itself, whatever its override answers.</summary>
+	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
+	/// <returns>The label of the modifier, or an empty string for a value that is no single defined modifier.</returns>
+	internal string GetBuiltInModifierLabel(KeyModifiers modifier)
+	{
 		return modifier switch
 		{
 			KeyModifiers.Control => ControlLabel,
@@ -359,15 +367,35 @@ public sealed record KeyDisplayProfile
 	/// after the language changes. A label of the profile wins over a canonical name of another key, such as the macOS
 	/// <c>Delete</c> for the Backspace key.
 	/// </remarks>
-	public KeyTextParser CreateParser()
-	{
-		var formatter = new DesktopKeyDisplayTextFormatter(this);
+	public KeyTextParser CreateParser() => BuildParser(new DesktopKeyDisplayTextFormatter(this), KeyTextParser.Canonical);
 
+	/// <summary>
+	/// Creates the parser of the text this profile renders with a name profile, together with the text it renders
+	/// without one and the canonical names.
+	/// </summary>
+	/// <param name="names">The words the text is read in, such as the names that the keyboard layout gives.</param>
+	/// <returns>
+	/// The parser; every stroke that <c>new DesktopKeyDisplayTextFormatter(profile, names)</c> renders reads back
+	/// as the same stroke, and so does every stroke the profile renders without names.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// Two keys, or two modifiers, render the same text with the names without regard to case.
+	/// </exception>
+	public KeyTextParser CreateParser(KeyNameProfile names)
+	{
+		ArgumentNullException.ThrowIfNull(names);
+
+		return BuildParser(new DesktopKeyDisplayTextFormatter(this, names), BuildParser(new DesktopKeyDisplayTextFormatter(this), KeyTextParser.Canonical));
+	}
+
+	private KeyTextParser BuildParser(DesktopKeyDisplayTextFormatter formatter, KeyTextParser baseParser)
+	{
 		var modifierLabels = new Dictionary<string, KeyModifiers>(StringComparer.OrdinalIgnoreCase);
 
 		foreach (KeyModifiers modifier in KeyModifierRules.CanonicalOrder)
 		{
-			if (GetModifierLabel(modifier) is { Length: > 0 } label && !modifierLabels.TryAdd(label, modifier))
+			if (formatter.GetModifierDisplayText(modifier) is { Length: > 0 } label && !modifierLabels.TryAdd(label, modifier))
 				throw CreateRepeatedLabelException(label, modifierLabels[label], modifier);
 		}
 
@@ -385,7 +413,7 @@ public sealed record KeyDisplayProfile
 			}
 		}
 
-		return KeyTextParser.Canonical.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);
+		return baseParser.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);
 	}
 
 	private static InvalidOperationException CreateRepeatedLabelException<T>(string label, T first, T second)

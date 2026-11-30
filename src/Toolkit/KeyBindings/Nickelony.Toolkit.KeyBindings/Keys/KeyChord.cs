@@ -54,7 +54,7 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 
 	/// <summary>The largest number of strokes a chord may hold.</summary>
 	/// <remarks>
-	/// The constructor throws past the cap, and <see cref="TryParse"/> returns <see langword="false"/> past it.
+	/// The constructor throws past the cap, and <see cref="TryParse(string?, out KeyChord)"/> returns <see langword="false"/> past it.
 	/// </remarks>
 	public static int MaxStrokeCount { get; } = 8;
 
@@ -96,6 +96,32 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// </para>
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyChord keyChord) => KeyTextParser.Canonical.TryParseChord(text, out keyChord);
+
+	/// <summary>
+	/// Tries to parse a chord from text a user typed in the words of a culture, such as <c>Strg+K Strg+S</c>
+	/// for a German culture.
+	/// </summary>
+	/// <param name="text">The text to parse.</param>
+	/// <param name="culture">
+	/// The culture whose <see cref="KeyNameProfile"/> names the modifiers and keys, in addition to the canonical names;
+	/// a culture the package has no names for reads the canonical names only.
+	/// </param>
+	/// <param name="keyChord">
+	/// The parsed chord when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> chord.
+	/// </param>
+	/// <returns><see langword="true"/> when the text is a valid chord; otherwise, <see langword="false"/>.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="culture"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The strokes are separated as <see cref="TryParse(string?, out KeyChord)"/> says, and the chord is the same value
+	/// whichever words wrote it, because the persisted override format and <see cref="ToString"/> keep the canonical
+	/// names.
+	/// </remarks>
+	public static bool TryParse(string? text, CultureInfo culture, out KeyChord keyChord)
+	{
+		ArgumentNullException.ThrowIfNull(culture);
+
+		return KeyTextParser.ForCulture(culture).TryParseChord(text, out keyChord);
+	}
 
 	/// <summary>Determines whether two chords contain the same strokes in the same order.</summary>
 	public static bool operator ==(KeyChord left, KeyChord right) => left.Equals(right);

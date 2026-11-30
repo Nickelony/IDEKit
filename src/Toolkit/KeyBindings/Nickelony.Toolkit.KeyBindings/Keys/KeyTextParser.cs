@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Globalization;
 
 namespace Nickelony.Toolkit.KeyBindings;
 
@@ -9,7 +11,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <para>
 /// <see cref="Canonical"/> reads the canonical names: the <see cref="KeyCode"/> member names, the main-row digits,
 /// and the modifier aliases <c>ctrl</c>, <c>cmd</c>, <c>command</c>, <c>super</c>, <c>win</c> and <c>windows</c>.
-/// <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> read those names.
+/// <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/> and <see cref="KeyChord.TryParse(string?, out KeyChord)"/> read those names.
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -17,6 +19,13 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <c>KeyDisplayProfile.CreateParser</c> adds the text a display profile renders,
 /// such as <c>NumPad 0</c> or <c>Esc</c>, and over the macOS profile the glyph modifiers written
 /// without a separator (<c>⇧⌘Z</c>), so a shortcut editor reads back the text it showed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// <see cref="WithNames"/> adds the words of a language or a keyboard layout, such as the German <c>Strg</c>
+/// and <c>Entf</c>, to the names the parser reads. <see cref="KeyStroke.TryParse(string?, CultureInfo, out KeyStroke)"/>
+/// and <see cref="KeyChord.TryParse(string?, CultureInfo, out KeyChord)"/> read the words of a culture.
 /// </description>
 /// </item>
 /// <item>
@@ -107,9 +116,22 @@ public sealed class KeyTextParser
 
 	/// <summary>
 	/// The parser of the canonical names,
-	/// which <see cref="KeyStroke.TryParse"/> and <see cref="KeyChord.TryParse"/> use.
+	/// which <see cref="KeyStroke.TryParse(string?, out KeyStroke)"/> and <see cref="KeyChord.TryParse(string?, out KeyChord)"/> use.
 	/// </summary>
 	public static KeyTextParser Canonical { get; } = CreateCanonical();
+
+	private static readonly ConcurrentDictionary<KeyNameProfile, KeyTextParser> s_languageParsers = new();
+
+	/// <summary>
+	/// Returns the parser of the canonical names and the names of the language of a culture, which
+	/// <see cref="KeyStroke.TryParse(string?, CultureInfo, out KeyStroke)"/> and
+	/// <see cref="KeyChord.TryParse(string?, CultureInfo, out KeyChord)"/> use.
+	/// </summary>
+	/// <remarks>
+	/// A profile is one shared instance for its language, so each language builds its parser once.
+	/// </remarks>
+	internal static KeyTextParser ForCulture(CultureInfo culture) =>
+		s_languageParsers.GetOrAdd(KeyNameProfile.ForCulture(culture), static names => Canonical.WithNames(names));
 
 	/// <summary>
 	/// Returns a parser that reads the given labels and the names this parser reads, and joins text
@@ -158,6 +180,28 @@ public sealed class KeyTextParser
 			keys: keys.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase),
 			modifierSeparator: "+",
 			strokeSeparator: ", "
+		);
+	}
+
+	/// <summary>Returns a parser that also reads the names of a name profile, and the names this parser reads.</summary>
+	/// <param name="names">
+	/// The words of a language or a keyboard layout; a name replaces a name of the same text, so it wins over a
+	/// canonical name.
+	/// </param>
+	/// <returns>The parser with the names; this parser when <paramref name="names"/> names nothing.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+	public KeyTextParser WithNames(KeyNameProfile names)
+	{
+		ArgumentNullException.ThrowIfNull(names);
+
+		if (names.ModifierNames.Count == 0 && names.KeyNames.Count == 0)
+			return this;
+
+		return WithLabels(
+			modifierLabels: names.ModifierNames.Select(pair => KeyValuePair.Create(pair.Value, pair.Key)),
+			keyLabels: names.KeyNames.Select(pair => KeyValuePair.Create(pair.Value, pair.Key)),
+			_modifierSeparator,
+			_strokeSeparator
 		);
 	}
 
