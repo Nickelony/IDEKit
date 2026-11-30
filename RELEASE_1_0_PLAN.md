@@ -1123,7 +1123,7 @@ renamed or moved public member joins the break list of 10.4.
   plural-text value of `Nickelony.Toolkit.Localization`. Status: `c3514e225`, with the fixes of its two reviews and
   their follow-up (`3fd7d8185`..`768105dad`); the text carries the language of its forms, and the renames are
   `UnsavedOthersFormat` and `PendingSummaryFormat`.
-- [ ] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
+- [x] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog.
 - [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the

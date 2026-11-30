@@ -272,6 +272,9 @@ nothing:
 - The spacing panels of `Nickelony.Toolkit.SpacedPanels.Wpf` reference no other package and have no Avalonia
   counterpart, because Avalonia 12 spaces its grid, stack, dock, uniform and wrap panels natively, with the
   same property names.
+- The lookless `NumericUpDown` of `Nickelony.Toolkit.NumericUpDown.Wpf` references only the theming leaf of WPF and
+  has no Avalonia counterpart, because Avalonia ships a numeric up-down of its own. The package keeps its key holder in
+  the project, as the AvalonDock adapter does.
 
 ### Drag and drop
 

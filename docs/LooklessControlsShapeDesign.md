@@ -135,7 +135,7 @@ separator:
   `Foreground`, `BorderBrush`, `BorderThickness`, `CornerRadius`, `Padding`, `Opacity`, `Brush`, `Thickness`,
   `Radius`, `Geometry`, `MinWidth`, `MaxWidth`, `Height`, `Size` or `Style`.
 - `{State}` is an optional condition that a part is in at one time, and it is always the last word: `Hover`,
-  `Pressed`, `Focused`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`,
+  `Pressed`, `Focused`, `Selected`, `Checked`, `Active`, `Inactive`, `Current`, `Disabled`, `Dimmed`, `Problem`, `Scrubbing`,
   `Error` or `Warning`. A key may carry two, as `TreeListRowElementBackgroundSelectedInactive` does. `Error` and `Warning`
   are a state after the property, as in `TreeListViewEditBorderBrushError`, and a kind before it, and the
   element `CurrentLine` is no state.

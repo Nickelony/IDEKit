@@ -316,6 +316,11 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
+				"The WPF numeric field of the numeric up-down package, named as WPF toolkits and Avalonia name it: a number box with a spinner, where the name states the up and the down arrows.",
+				"Down"
+			),
+
+			.. Nouns(
 				"The menus and toolbars of a command catalog, named for what a person sees: a surface, a menu, a toolbar and the separator between two groups.",
 				"Menu",
 				"Separator",

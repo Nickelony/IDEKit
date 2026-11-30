@@ -1800,6 +1800,17 @@ internal sealed partial class SampleCommands : IDisposable
 				runsAnywhere: true
 			),
 
+#if !AVALONIA
+			Command(
+				id: SampleCommandIds.NumericUpDown,
+				caption: "_Numeric field...",
+				menu: "_View",
+				run: () => RequestDialog(SampleDialogKind.NumericUpDown),
+				kind: CommandKind.Interactive,
+				runsAnywhere: true
+			),
+
+#endif // !AVALONIA
 			Command(
 				id: SampleCommandIds.MessageBoxInWindow,
 				caption: "Message box in a _window",

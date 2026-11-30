@@ -257,6 +257,7 @@ public sealed class ProjectReferenceGuardTests
 		),
 
 		("Toolkit.SpacedPanels.Wpf", []),
+		("Toolkit.NumericUpDown.Wpf", ["Toolkit.Theming.Wpf"]),
 		("Toolkit.Localization", []),
 		("Toolkit.Localization.{Engine}", ["Toolkit.Localization"]),
 		("Toolkit.Settings", ["Toolkit.AsyncCoordination", "Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),

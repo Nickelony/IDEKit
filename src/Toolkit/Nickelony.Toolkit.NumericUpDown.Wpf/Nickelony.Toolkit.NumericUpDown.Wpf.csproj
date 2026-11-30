@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<Description>A lookless numeric up-down field for WPF with a minimum and a maximum, small and large increments, decimal places, a format string, wrap-around, culture-aware parsing, a mouse wheel and repeat buttons, an automation peer with the range value pattern, drag to scrub that wraps the cursor at the edge of the field, and a Light, Dark and high-contrast theme.</Description>
+		<PackageTags>wpf;numericupdown;spinner;numeric;scrub;lookless;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+		<AdapterEngine>Wpf</AdapterEngine>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Theming\Nickelony.Toolkit.Theming.Wpf\Nickelony.Toolkit.Theming.Wpf.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.NumericUpDown.Wpf.Tests" />
+	</ItemGroup>
+</Project>

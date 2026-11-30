@@ -1185,31 +1185,48 @@ with it and grows when its content grows, a key moves the keyboard into the zone
 the document, and the guide states whether the two generators moved onto the host.
 
 ### CONTROLS-1 - The input controls that WPF lacks
-**Value 70 · L · feature · new WPF packages, `Nickelony.Toolkit.NumericUpDown.Wpf` first**
+**Value 70 · L · feature · new WPF packages**
 
-WPF ships no numeric field, no suggestion box, no filtering combo box, no drop-down button and no placeholder
-text, all of which Avalonia has built in, so each WPF host builds them by hand. Tomb Editor's DarkUI.WPF holds
-working versions: `NumericUpDown` (minimum and maximum, small and large increments, decimal places, a format
-string, wrap-around, the mouse wheel with an optional focus requirement, repeat timing, culture-aware parsing and
-an automation peer), `AutoCompleteBox`, `SearchableComboBox` (filters as the user types and restores the
-selection when a search is cleared), `DropDownButton`, and `WatermarkService` with its adorner. WPF-only
-packages, as `Nickelony.Toolkit.SpacedPanels.Wpf` is WPF-only because Avalonia's panels space their children,
-hold them as lookless controls that read theme keys. A package is named for the control a reader looks for, such
-as `Nickelony.Toolkit.NumericUpDown.Wpf`, and a control that a host always takes with another joins that
-package. `NumericUpDown`, `DropDownButton` and the placeholder text port first; `AutoCompleteBox` and
-`SearchableComboBox` serve the cases of Tomb Editor and get a design of their own before they port. Two
-additions come with the port:
+WPF ships no suggestion box, no filtering combo box, no drop-down button and no placeholder text, all of which Avalonia
+has built in, so each WPF host builds them by hand. Tomb Editor's DarkUI.WPF holds working versions: `AutoCompleteBox`,
+`SearchableComboBox` (filters as the user types and restores the selection when a search is cleared), `DropDownButton`,
+and `WatermarkService` with its adorner. WPF-only packages, as `Nickelony.Toolkit.SpacedPanels.Wpf` is WPF-only because
+Avalonia's panels space their children, hold them as lookless controls that read theme keys. A package is named for the
+control a reader looks for, such as `Nickelony.Toolkit.DropDownButton.Wpf`, and a control that a host always takes with
+another joins that package. `DropDownButton` and the placeholder text port first; `AutoCompleteBox` and
+`SearchableComboBox` serve the cases of Tomb Editor and get a design of their own before they port. One addition comes
+with the port:
 
-- **Drag to scrub** changes a `NumericUpDown` value by dragging over the field, as Blender and Unity do, and wraps
-  the cursor at the edge of the field during the captured drag, which Tomb Editor's `CursorWarpHelper` does for
-  its flyby timeline and its sector grid.
 - **Ranking** of the suggestions and of the filtered items goes through `Nickelony.Toolkit.FuzzyMatching`, in
   place of the Levenshtein distance of DarkUI.
 
 `SearchableComboBox` has no Avalonia counterpart, so it may gain an Avalonia half later.
 
 Done when each control has tests over its value rules and runs in the WPF sample head under the light, dark and
-high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them.
+high-contrast themes with keyboard alone, and a Tomb Editor branch replaces the DarkUI versions with them, the
+`NumericUpDown` of `Nickelony.Toolkit.NumericUpDown.Wpf` included.
+
+### CONTROLS-4 - Finish the gestures of the numeric up-down
+**Value 30 · S · feature · Nickelony.Toolkit.NumericUpDown.Wpf**
+
+The numeric up-down covers the keyboard, the wheel and a drag to scrub, and five gestures around them are left:
+
+- **Escape or a right click during a scrub** restores the value that the scrub began with, as Blender does, and ends the
+  scrub with a cancel that a host can tell from a completed one. `ScrubSession.StartValue` already holds the value to
+  restore.
+- **The numpad decimal key** writes the decimal separator of the culture of the field, so a field in a culture that writes
+  a comma accepts the numpad on a keyboard layout that sends a period.
+- **A format string that writes group separators**, such as `N2`, refuses every keystroke typed into the text until the user
+  deletes the separators. The field strips the group separator of its culture before it reads the text when the format
+  writes one, or the guide says plainly that the field reads plain numbers only.
+- **The leftover delta of a smooth wheel** is dropped after a pause of about 300 ms, so half a notch that one gesture left
+  does not step the value on the next.
+- **The automation peer** raises property-changed events for the minimum, the maximum and the read-only state of the range
+  value pattern as well as for the value.
+
+Done when a scrub canceled by Escape leaves the value it began with and raises a cancel, a de-DE field with a period on
+its numpad accepts `1,5`, an `N2` field accepts an edit of its own text, a pause drops the half notch, and a test reads the
+three property-changed events of the peer and the RangeValue property-changed event of the value.
 
 ### EDITOR-209 - Preview a workspace edit before it applies
 **Value 68 · L · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**

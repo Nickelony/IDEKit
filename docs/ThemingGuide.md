@@ -20,6 +20,7 @@ reasons.
 | `Nickelony.Toolkit.ColorPicker.Wpf`, `Nickelony.Toolkit.ColorPicker.Avalonia` | `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker`, `ColorPickerButton` | `ColorPickerResourceKeys` |
 | `Nickelony.Toolkit.TreeList.Wpf`, `Nickelony.Toolkit.TreeList.Avalonia` | `TreeListView`, `TreeListRowElement` | `TreeListResourceKeys` |
 | `Nickelony.Toolkit.DragAndDrop.Wpf`, `Nickelony.Toolkit.DragAndDrop.Avalonia` | `DropLine`, `DropHighlight`, `DropHint`, `DragPreview` | `DragAndDropResourceKeys` |
+| `Nickelony.Toolkit.NumericUpDown.Wpf` (WPF only) | `NumericUpDown` | `NumericUpDownResourceKeys` |
 | `Nickelony.CodeKit.Editor.Wpf`, `Nickelony.CodeKit.Editor.Avalonia` | `FindBar`, `DiffPanel`, `MergePanel`, the editor surface and its drawn surfaces, which the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists, plus the find matches and the tints and icons of a diff, a merge and an inline review | `EditorResourceKeys` |
 | `Nickelony.CodeKit.Documents.Views.Wpf`, `Nickelony.CodeKit.Documents.Views.Avalonia` | `ChangeReviewPanel` | `DocumentViewsResourceKeys` |
 | `Nickelony.CodeKit.LanguageFeatures.Wpf`, `Nickelony.CodeKit.LanguageFeatures.Avalonia` | `FeaturePopupChrome`, `BreadcrumbBar`, `StickyScrollStrip`, the completion popup, the completion tooltip, the code-action menu and the list of the breadcrumb siblings, and the drawn surfaces that the [editor and drawn-surface keys](ThemingEditorKeysGuide.md) lists | `LanguageFeaturesResourceKeys` |
@@ -68,6 +69,7 @@ logger or, in WPF, through `Trace`:
 | `ColorSlider` | `PART_Track` |
 | `ColorSquare` | `PART_Surface` |
 | `ColorSwatchGrid` | `PART_Items` |
+| `NumericUpDown` | `PART_Input` |
 
 A control of the host's own calls `MissingTemplateReporter.ReportMissingPart(this, partName)` for a part of
 its own, and any other part logs nothing.
