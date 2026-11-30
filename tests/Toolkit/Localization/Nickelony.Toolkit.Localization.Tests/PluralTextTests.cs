@@ -142,7 +142,7 @@ public sealed class PluralTextTests
 	{
 		PluralText text = new("en", "{0:N0} elementow");
 
-		Assert.AreEqual("1 234 567 elementow", text.Format(1_234_567, s_polish).Replace(' ', ' '));
+		Assert.AreEqual("1 234 567 elementow", text.Format(1_234_567, s_polish).Replace('\u00A0', ' '));
 		Assert.AreEqual("1,234,567 elementow", text.Format(1_234_567, CultureInfo.GetCultureInfo("en-US")));
 	}
 
@@ -298,7 +298,7 @@ public sealed class PluralTextTests
 		Assert.AreEqual("{0} element", text.One);
 		Assert.AreEqual("{0} elementu", text.Other);
 		Assert.IsNull(text.Few, "A form of another file never joins the forms of this one.");
-		Assert.AreEqual("pl", text.Language);
+		Assert.AreEqual("pl-PL", text.Language);
 	}
 
 	[TestMethod]
@@ -317,6 +317,30 @@ public sealed class PluralTextTests
 		Assert.AreEqual("en", text.Language);
 		Assert.AreEqual("21 items", text.Format(21, CultureInfo.GetCultureInfo("ru-RU")));
 		Assert.AreEqual("1 item", text.Format(1, CultureInfo.GetCultureInfo("ru-RU")));
+	}
+
+	[TestMethod]
+	public void GetPluralText_AnEarlierFileWithFormsButNoOther_IsReportedOnceAsAMissingOtherForm()
+	{
+		FakeLocalizationFileSource source = new FakeLocalizationFileSource()
+			.With("pl", "App", """{ "Items": { "one": "{0} element" } }""")
+			.With("en", "App", EnglishFile);
+
+		var localizer = new Localizer(source);
+		var issues = new List<LocalizationIssue>();
+
+		localizer.IssueReported += (_, e) => issues.Add(e.Issue);
+
+		Assert.IsTrue(localizer.LoadLanguage("pl"));
+
+		_ = localizer.GetPluralText("App.Items");
+		_ = localizer.GetPlural("App.Items", 3);
+
+		LocalizationIssue issue = Assert.ContainsSingle(issues.Where(candidate => candidate.Kind == LocalizationIssueKind.MissingKey));
+
+		Assert.AreEqual("App.Items.other", issue.Key);
+		Assert.AreEqual("pl", issue.Language);
+		Assert.AreEqual("App", issue.FileName);
 	}
 
 	[TestMethod]

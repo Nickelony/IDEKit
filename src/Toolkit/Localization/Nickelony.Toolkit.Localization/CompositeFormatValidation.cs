@@ -12,7 +12,7 @@ public static class CompositeFormatValidation
 	private const string SingleSampleMessage =
 		"A single character or small integer is a sample, not a count: call RequireWithSamples to pass it as a sample, or cast it to int for a count.";
 
-	private const string PluralCountMessage = "A single character or small integer is a sample, not a count of arguments: cast it to int.";
+	private const string PluralCountMessage = "A single character or small integer is no count of arguments: cast it to int.";
 
 	/// <summary>Returns the text when it is a composite format string that the call site can fill.</summary>
 	/// <param name="value">The format to validate.</param>

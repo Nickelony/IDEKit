@@ -141,6 +141,21 @@ public sealed class LocalizerPluralTests
 	}
 
 	[TestMethod]
+	public void GetPlural_ARegionWhoseFileIsTheParent_KeepsTheRuleOfTheRegion()
+	{
+		const string portuguese = """{ "Files": { "one": "{count} ficheiro", "other": "{count} ficheiros" } }""";
+
+		var localizer = new Localizer(new FakeLocalizationFileSource().With("pt", "App", portuguese));
+
+		Assert.IsTrue(localizer.LoadLanguage("pt-PT"));
+		Assert.AreEqual("0 ficheiros", localizer.GetPlural("App.Files", 0));
+		Assert.AreEqual("pt-PT", localizer.GetPluralText("App.Files").Language);
+
+		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
+		Assert.AreEqual("0 ficheiro", localizer.GetPlural("App.Files", 0));
+	}
+
+	[TestMethod]
 	public void GetPlural_AFormTheFileLacks_FallsBackToOther() => Assert.AreEqual("inne 3", Load("pl").GetPlural("App.NoMany", 3));
 
 	[TestMethod]

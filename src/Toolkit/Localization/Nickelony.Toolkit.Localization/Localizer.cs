@@ -191,7 +191,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		return Fill(key, pattern: this[key], positional: [], named: arguments);
 	}
 
-	/// <summary>Selects the plural form of a string by the CLDR rules of the loaded language and fills it.</summary>
+	/// <summary>Selects the plural form of a string by the CLDR rules of the language whose file holds the forms and fills it.</summary>
 	/// <param name="key">
 	/// The absolute key of a JSON object whose members are plural
 	/// forms (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>, <c>many</c>, <c>other</c>); a plain string is used
@@ -201,8 +201,10 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
 	/// <returns>The string of the form the count selects, with the placeholders it could fill filled.</returns>
 	/// <remarks>
-	/// The language of the file that holds the object picks the form, so a string that only a fallback language holds is never
-	/// selected by the rule of the loaded one. A form the language needs and that file lacks falls back to <c>other</c>.
+	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies the forms and
+	/// picks the rule, so a string that only a fallback language holds is never selected by the rule of the loaded one; the
+	/// rule of the loaded tag stays when that file is the loaded language or one of its parents. A form that file lacks falls
+	/// back to <c>other</c>.
 	/// </remarks>
 	public string GetPlural(string key, long count, IReadOnlyDictionary<string, object?>? arguments = null)
 	{
@@ -237,10 +239,10 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// The first language of the fallback chain whose file holds the object supplies every form, so one text never mixes the
-	/// forms of two languages, and a form that file lacks takes <see cref="PluralText.Other"/>. A key with no <c>other</c>
-	/// form and no plain string reports a missing key, and <see cref="PluralText.Other"/> is then the last segment of the
-	/// key.
+	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies every form,
+	/// so one text never mixes the forms of two languages, and a form that file lacks takes <see cref="PluralText.Other"/>.
+	/// An earlier file that holds forms but no <c>other</c> is reported as a missing key. A key with no <c>other</c> form and
+	/// no plain string reports a missing key, and <see cref="PluralText.Other"/> is then the last segment of the key.
 	/// </para>
 	/// <para>
 	/// A form is a composite format string whose <c>{0}</c> is the count, which the record validates when it takes the
@@ -421,7 +423,8 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	// Finds the first language of the chain whose file holds the plural object or the plain string of a key, so every form comes
-	// from one file. A file that holds the 'other' form or a plain string wins over one that holds only some other form.
+	// from one file. A file that holds the 'other' form or a plain string wins over one that holds only some other form, which
+	// is reported once as a missing 'other' form of that file.
 	private FormsSource? FindFormsSource(string key)
 	{
 		LanguageState? state = _state;
@@ -446,7 +449,12 @@ public sealed class Localizer : INotifyPropertyChanged
 			var source = new FormsSource(language, table, inner);
 
 			if (source.GetOther() is not null)
+			{
+				if (partial is not null)
+					ReportPartialObject(key, file, partial);
+
 				return source;
+			}
 
 			if (partial is null && PluralRules.FormNames.Any(form => source.GetForm(form) is not null))
 				partial = source;
@@ -455,11 +463,29 @@ public sealed class Localizer : INotifyPropertyChanged
 		return partial;
 	}
 
-	// The language whose plural rule picks the forms: the one of the file that holds them, or the loaded one when no file
-	// does. It is reported once when it has no rule.
+	private void ReportPartialObject(string key, string file, FormsSource partial)
+	{
+		Report(
+			new LocalizationIssue(
+				Kind: LocalizationIssueKind.MissingKey,
+				Message: $"The key '{key}.other' is missing in '{partial.Language}', so a fallback language supplies the forms.",
+				Key: key + ".other",
+				Language: partial.Language,
+				FileName: file
+			)
+		);
+	}
+
+	// The language whose plural rule picks the forms: the loaded tag when the file that holds them is the loaded language or one
+	// of its parents, which keeps the rule of a region such as pt-PT; the language of the file when it is another one; or the
+	// loaded one when no file holds them. It is reported once when it has no rule.
 	private string GetPluralLanguage(FormsSource? source)
 	{
-		string pluralLanguage = source?.Language ?? Language ?? _options.FallbackLanguage ?? "en";
+		string? loaded = Language;
+		bool isLoadedFamily =
+			source is not null && loaded is not null && PluralRules.PrimaryLanguage(source.Language) == PluralRules.PrimaryLanguage(loaded);
+
+		string pluralLanguage = (isLoadedFamily ? loaded : source?.Language) ?? loaded ?? _options.FallbackLanguage ?? "en";
 
 		if (!PluralRules.HasRule(pluralLanguage))
 		{

@@ -68,10 +68,10 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 
 `{0}` is the count. `GetPlural` fills `{count}` too, but a record text takes `{0}` only, so `{0}` lets one file serve both calls.
 
-`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the language whose file holds the object, which is the
-loaded language unless a fallback language supplies the string. The package carries the CLDR cardinal rules for whole
-counts, one rule per family of languages, such as the Slavic, Celtic, Semitic and Romance families. A region tag takes
-the rule of its language.
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the first language of the chain whose file holds the `other`
+form or a plain string, which is the loaded language unless a fallback language of another family supplies the string.
+The package carries the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic,
+Celtic, Semitic and Romance families. A region tag takes the rule of its language.
 
 European Portuguese (`pt-PT` and the regions whose data follows it) has its own rule: `0` is `other` there and
 `one` in `pt` and `pt-BR`. A language with no rule takes the English rule and raises `MissingPluralRule` once,
@@ -132,7 +132,7 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `BrokenFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
 | `BadPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
-| `MissingPluralRule` | The loaded language has no plural rule, so `GetPlural` selects by the English rule. |
+| `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
 | `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 
 A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
@@ -225,8 +225,10 @@ var messages = FileOperationMessages.Default with
 A library default is written in English, so it reads "21 items" on a machine with a Russian regional format.
 
 `Localizer.GetPluralText` builds the same value from a plural object of a language file. The first language of the
-fallback chain whose file holds the object supplies every form and becomes `Language`, so a partly translated language
-never picks English forms by its own rule:
+fallback chain whose file holds the `other` form or a plain string supplies every form and becomes `Language`, unless it
+is the loaded language or one of its parents, which keeps the loaded tag and its regional rule. A partly translated
+language therefore never picks English forms by its own rule, and an earlier file that holds forms but no `other` is
+reported as a missing key:
 
 ```json
 { "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }

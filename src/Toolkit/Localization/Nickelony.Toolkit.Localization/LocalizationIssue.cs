@@ -25,7 +25,7 @@ public enum LocalizationIssueKind
 	MissingLanguage = 5,
 
 	/// <summary>
-	/// The loaded language has no plural rule, so <see cref="Localizer.GetPlural"/> selects the form
+	/// The language whose file holds the forms has no plural rule, so <see cref="Localizer.GetPlural"/> selects the form
 	/// by the English rule.
 	/// </summary>
 	MissingPluralRule = 6,
