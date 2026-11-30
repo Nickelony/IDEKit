@@ -1309,19 +1309,28 @@ renamed or moved public member joins the break list of 10.4.
   four blind Opus reviewers then read two random tenths of the changed blocks (958, fingerprinted in
   temp/release-1-0/docpass/reviewed), graded 7.0 to 8.0, and every verified finding is fixed, with a guard for
   remarks outside an element (`c1d447c6e`, gate m134).
-- [ ] **10.8 new (D23, owner decision of 2026-11-30)** The last naming and public API pass before the freeze,
-  over Toolkit, CodeKit and Lsp together. It runs before 10.3, 10.5 and 10.6, because a rename is free only while
-  every `PublicAPI.Shipped.txt` is empty. It waits for two adopters, because a host that uses the surface finds
-  what a cold read misses (9.46 and the `Merged` doc bug of 9.47 came from adopters):
+- [ ] **10.8 new (owner decision of 2026-11-30)** The last naming pass before the freeze, over Toolkit, CodeKit
+  and Lsp together: one word per concept across the families, names that match industry standards and the
+  libraries that lead each area, and names that read more intuitively at the call site. It runs before 10.9,
+  so that the API pass reads settled names and the two passes never edit the same member at once, and both run
+  before 10.3, 10.5 and 10.6, because a rename is free only while every `PublicAPI.Shipped.txt` is empty. It
+  waits for two adopters, because a host that uses the surface finds what a cold read misses (9.46 and the
+  `Merged` doc bug of 9.47 came from adopters):
   - the TombIDE rewire onto the pre-1.0 batch, with its real-exe smoke test;
   - a Tomb Editor spike on `KeyBindings` and `Commands`: one real window wired end to end, not the whole
     migration (R20 of the extraction scan), which continues on 1.0 as additive work.
 
-  Shape: one Opus reviewer per family or package group (about 8 to 10) reads the surface against CONVENTIONS,
-  the W rows and the findings of the two adopters; one Opus merger dedupes and drafts the owner's decisions;
-  Sonnet lanes apply what the owner accepts, each with the usual reviews. The D23 bar holds: only objective
-  renames (a name that misleads, one concept with two words, a broken rule); a finding that rests on taste is
-  rejected with its reason. Every rename joins the 10.4 break list.
+  The bar for this pass is wider than the taste rule of D23, by the owner's word: a rename is accepted when it
+  brings a name to an industry standard, makes it more intuitive, or is objectively better; a reviewer names the
+  standard or the reading that it rests on, so that the owner can judge it. Shape: one Opus reviewer per family or
+  package group (about 8 to 10) and a cross-cutting one for consistency across the families; one Opus merger
+  dedupes and drafts the owner's decisions; Sonnet lanes apply what the owner accepts, each with the usual
+  reviews. Every rename joins the 10.4 break list.
+- [ ] **10.9 new (owner decision of 2026-11-30)** The last public API pass before the freeze, after 10.8: the shape
+  of the surface rather than its words, such as what is public that need not be, overloads, parameter order and
+  defaults, result and error types, async and cancellation, the members that can grow, and what the adopters of
+  10.8 found hard to use. The same shape of reviewers, merger and lanes as 10.8, with the same bar; a finding that
+  would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list. Status: tomb-gate4 builds against
   preview.51, and its changes wait uncommitted for the owner (TombLib.Tests 937 and TombEditor.Tests 368
