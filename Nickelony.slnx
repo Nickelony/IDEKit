@@ -114,7 +114,10 @@
 
 	<Folder Name="/src/Toolkit/Imaging/">
 		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp/Nickelony.Toolkit.Imaging.Bmp.csproj" />
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Pcx/Nickelony.Toolkit.Imaging.Pcx.csproj" />
 		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png/Nickelony.Toolkit.Imaging.Png.csproj" />
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Psd/Nickelony.Toolkit.Imaging.Psd.csproj" />
+		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga/Nickelony.Toolkit.Imaging.Tga.csproj" />
 		<Project Path="src/Toolkit/Imaging/Nickelony.Toolkit.Imaging/Nickelony.Toolkit.Imaging.csproj" />
 	</Folder>
 
@@ -314,7 +317,10 @@
 
 	<Folder Name="/tests/Toolkit/Imaging/">
 		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests/Nickelony.Toolkit.Imaging.Bmp.Tests.csproj" />
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Pcx.Tests/Nickelony.Toolkit.Imaging.Pcx.Tests.csproj" />
 		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png.Tests/Nickelony.Toolkit.Imaging.Png.Tests.csproj" />
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Psd.Tests/Nickelony.Toolkit.Imaging.Psd.Tests.csproj" />
+		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga.Tests/Nickelony.Toolkit.Imaging.Tga.Tests.csproj" />
 		<Project Path="tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tests/Nickelony.Toolkit.Imaging.Tests.csproj" />
 	</Folder>
 

@@ -1111,8 +1111,13 @@ renamed or moved public member joins the break list of 10.4.
   `BmpCodec.DecodeDib`. Every format has truncated, malformed and other-encoder tests; the consumers are
   NativeIcons and one scenario row for `ImageDecoderOperations`. The guard run is green apart from the British
   spellings and the banned phrase of `BACKLOG.md`, `EXTRACTIONS.md` and this file, which were there before.
-- [ ] **9.36 new (D30)** `.Tga`, `.Pcx` and `.Psd` of the `Imaging` group, after 9.35, with the malformed-input
-  tests of every decoder.
+- [x] **9.36 new (D30)** `.Tga`, `.Pcx` and `.Psd` of the `Imaging` group, after 9.35, with the malformed-input
+  tests of every decoder. Status: landed under `src/Toolkit/Imaging/`, and the entry "Image file formats as a group of
+  packages around RasterImage" left EXTRACTIONS.md for `docs/ImagingGuide.md`. PSD is the decoder `PsdDecoder`, which
+  ends as `NoFlattenedImage` for a file with no real flattened copy. `TgaCodec.CanDecode` checks the version 2 footer
+  only when it sees the whole file. Every format has truncated, malformed and hostile-sweep tests and a scenario row.
+  The TGA tests run a corpus that the tests generate (types 1, 2, 3, 9, 10 and 11, every origin, with and without the
+  footer). Parity with Pfim on the real texture files of the games is unverified, because only the owner has them.
 - [ ] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
   PNG writer" of EXTRACTIONS.md describes it.
 - [ ] **9.38 (KEYS-39)** Render and read the key names of the culture.

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads the flattened image of a Photoshop PSD or PSB file as an image of 8-bit red, green, blue and alpha pixels in managed code on every platform: RGB, grayscale and CMYK at 8, 16 and 32 bits, raw or PackBits, and an outcome that says when the file holds no flattened image. It never writes a PSD.</Description>
+		<PackageTags>psd;psb;photoshop;image;decoder;imaging;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Imaging\Nickelony.Toolkit.Imaging.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Psd.Tests" />
+	</ItemGroup>
+</Project>

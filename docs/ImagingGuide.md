@@ -37,6 +37,9 @@ A host that knows the format calls the codec directly, such as `PngCodec.Decode(
 | `Nickelony.Toolkit.Imaging` | `RasterImage` with its `Resize`, the contracts `IImageDecoder` and `IImageCodec`, the result and options of a decode, the helper `ImageDecoderOperations` and the pixel conversions of `PixelOperations`. |
 | `Nickelony.Toolkit.Imaging.Png` | `PngCodec`: every PNG color type and bit depth, the palette, `tRNS` transparency and Adam7 interlacing on read, with the size readable from the header alone. |
 | `Nickelony.Toolkit.Imaging.Bmp` | `BmpCodec`: BMP files and the bare bitmaps of the clipboard format `CF_DIB`. |
+| `Nickelony.Toolkit.Imaging.Tga` | `TgaCodec` and `TgaEncodeOptions`: the image types 1, 2, 3, 9, 10 and 11 at 8 to 32 bits from every origin, and the version 2 footer. |
+| `Nickelony.Toolkit.Imaging.Pcx` | `PcxCodec`: 8 bits with the palette at the end, and 24 bits in three planes. |
+| `Nickelony.Toolkit.Imaging.Psd` | `PsdDecoder`: the flattened image of a PSD or PSB file, which it only reads. |
 
 Each package keeps one flat namespace, named like the package. The core takes the bare name and each format a suffix, as
 every group of this library does.
@@ -73,7 +76,9 @@ fewest bytes it needs in `MinHeaderLength`.
 - **The host lists the decoders.** `ImageDecoderOperations.Find` and `Decode` try them in the order given, and the first
   that recognizes the data decodes it. Nothing registers globally, and nothing scans assemblies.
 - **A format with no signature goes last.** Its test accepts the data of other formats by chance, so a list puts it after
-  every format that has a signature.
+  every format that has a signature. TGA is the one: `TgaCodec.CanDecode` accepts the version 2 footer at the end of
+  the data, which only a whole file shows, and otherwise a header that makes sense, so a host that passes the whole file
+  gets the stronger test and a host that passes the start gets the weaker one.
 - **A host that reads only the start of a file** reads `ImageDecoderOperations.GetMinHeaderLength(decoders)` bytes, which
   is enough for every decoder of the list to decide.
 - **A recognized file can still fail to decode.** `CanDecode` reads the header and not the image, and the first decoder
@@ -135,8 +140,8 @@ Each decoder reads a file that a user or a download chose, so it treats every le
 A format that has choices states them in a sealed record named `{Format}EncodeOptions` or `{Format}DecodeOptions`, with a
 static `Default`, and a static overload takes it: `TgaCodec.Encode(image, options)`. The call with no options keeps the
 defaults. Options that apply to every format, such as the bounds of a decode, live in the core as `ImageDecodeOptions`.
-A host that needs a configured codec in its list gets a static `Create(options)` that returns an `IImageCodec`, which a
-package adds when a host asks.
+The codec in a list always uses the defaults. A host that needs a configured codec in a list adds a static
+`Create(options)` that returns an `IImageCodec` when it asks for one, and none does today.
 
 ## PNG
 
@@ -168,6 +173,46 @@ the run-length coding RLE4 and RLE8. It returns `Unsupported` for the JPEG and P
   that stores more after the bitmap finds it there. An icon image stores its AND mask that way, which the
   [shell integration guide](ShellIntegrationGuide.md) describes.
 
+## TGA
+
+`TgaCodec` reads the image types 1, 2, 3, 9, 10 and 11, which are color-mapped, true-color and grayscale images, each
+uncompressed or run-length coded, at 8, 15, 16, 24 and 32 bits, from any of the four origins. A run-length packet may
+cross a row, and a last packet is cut at the end of the image. A color map has entries of 15, 16, 24 or 32 bits. The
+other image types, and a depth that a type does not hold, return `Unsupported`.
+
+- **A pixel is opaque unless the descriptor states alpha bits.** Writers leave the fourth byte of an opaque 32-bit pixel
+  as zero, so the decoder trusts the descriptor and not the byte.
+- **The footer of version 2 is read as a signature only.** The decoder ignores the extension and developer areas.
+- **The encoder writes 24 bits for an opaque image and 32 bits with eight alpha bits otherwise**, from the top left, with
+  the footer. `TgaEncodeOptions.UseRunLengthCoding` codes each row, so a packet never crosses a row, and the file is
+  smaller for an image of flat areas.
+
+The tests cover each image type, every origin and the files with and without the footer, over pixels that the tests
+generate. A host that loads the files of a game through another TGA reader today needs a corpus of real files to check
+the parity, and the repository carries none.
+
+## PCX
+
+`PcxCodec` reads the run-length coded forms that pictures use: 8 bits to a pixel with the palette of 256 colors in the
+last 769 bytes of the file, and 24 bits in three planes. The forms with 1, 2 and 4 bits and with four planes return
+`Unsupported`. A file has no alpha, so every decoded pixel is opaque, and the encoder drops the alpha of a pixel and
+keeps its color. The encoder writes 8 bits with a palette when the image has at most 256 colors and 24 bits otherwise.
+
+## PSD
+
+`PsdDecoder` reads the flattened image of a PSD or PSB file, and never writes one. It never blends layers either.
+Photoshop stores a real flattened copy only while Maximize Compatibility is on, and its version info resource (1057) says
+whether the copy is real. A file whose copy is not real ends as `NoFlattenedImage`, and the host tells the user to save
+the file again with Maximize Compatibility on. A file with no version info resource, as other programs write it, is taken
+to hold a real copy.
+
+- **The color modes grayscale, RGB and CMYK are read at 8, 16 and 32 bits**, raw or packed with PackBits, in a PSD or a
+  PSB. Other modes, the ZIP compressions and other depths return `Unsupported`.
+- **The first channel after the color ones is the alpha**, and the channels after it are ignored.
+- **The conversions use no color profile.** A 32-bit file stores linear light, which the decoder encodes to sRGB. CMYK
+  is stored inverted by Photoshop, and the decoder converts it to RGB by the inks alone, which differs from Photoshop's
+  profile conversion.
+
 ## What the group holds
 
 The group holds file formats and nothing else, so filters, drawing, color management, animation, metadata, a quantizer
@@ -180,6 +225,15 @@ it joins as a codec or as a decoder by its kind.
 - **DDS stays out.** Its pixels are the block-compressed formats of a GPU, and a decoder that is managed and runs on
   every platform exists already.
 
+The group is not a kit of its own. `Toolkit` is a family of packages that a host takes one at a time, and a kit would
+cost a repository, a pipeline and a release line for no gain. The scope above keeps the name from drifting toward a
+general imaging library, and no package bundles the formats, because a bundle makes every host take every format. If one
+is ever made, its name is `Nickelony.Toolkit.Imaging.All`.
+
 Each package of the group carries what every package of the library carries: a project file, a public API baseline, a
 readme, a test project and a consumer for each public type. The group ships at the one version that every package of the
 library shares.
+
+Other ecosystems split image formats the same way: the Java ImageIO plug-ins of TwelveMonkeys ship one artifact per
+format, Go registers `image/png` and `x/image/bmp` with a shared `image.Decode`, and the Rust crate `image` combines one
+crate per format. The core here has no registry, and the host lists the decoders it uses instead.

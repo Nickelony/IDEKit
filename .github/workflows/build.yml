@@ -113,6 +113,9 @@ jobs:
           dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tests
           dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Png.Tests
           dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Pcx.Tests
+          dotnet build tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Psd.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests
           dotnet build tests/Toolkit/KeyBindings/Nickelony.Toolkit.KeyBindings.Tests
           dotnet build tests/Toolkit/Localization/Nickelony.Toolkit.Localization.Tests
@@ -341,6 +344,18 @@ jobs:
       - name: Test Imaging.Bmp
         if: success() || failure()
         run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Bmp.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging.Tga
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging.Pcx
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Pcx.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Imaging.Psd
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Psd.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Icons
         if: success() || failure()

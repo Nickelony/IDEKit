@@ -88,6 +88,9 @@ by feature, and a host imports the namespaces of each feature it uses. `{Engine}
 | An image of 8-bit RGBA pixels with a resize, the contracts of the image formats, the helper that finds the format of a file among the ones a host lists, and the pixel conversions that the formats share | `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging` |
 | Reading and writing PNG files | `Nickelony.Toolkit.Imaging.Png`; NuGet brings `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging.Png` and `Nickelony.Toolkit.Imaging` |
 | Reading and writing BMP files and the bare bitmaps of the clipboard format `CF_DIB` | `Nickelony.Toolkit.Imaging.Bmp`; NuGet brings `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging.Bmp` and `Nickelony.Toolkit.Imaging` |
+| Reading and writing TGA files | `Nickelony.Toolkit.Imaging.Tga`; NuGet brings `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging.Tga` and `Nickelony.Toolkit.Imaging` |
+| Reading and writing PCX files | `Nickelony.Toolkit.Imaging.Pcx`; NuGet brings `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging.Pcx` and `Nickelony.Toolkit.Imaging` |
+| Reading the flattened image of PSD and PSB files | `Nickelony.Toolkit.Imaging.Psd`; NuGet brings `Nickelony.Toolkit.Imaging` | `Nickelony.Toolkit.Imaging.Psd` and `Nickelony.Toolkit.Imaging` |
 | Looking up the icon that the operating system shows for a file | `Nickelony.Toolkit.NativeIcons` | `Nickelony.Toolkit.NativeIcons.Host` |
 | Watching workspace files | `Nickelony.Toolkit.FileWatching` | `Nickelony.Toolkit.FileWatching` |
 | Listing the files below a folder and excluding some by gitignore-like globs | `Nickelony.Toolkit.FileEnumeration`; NuGet brings `Nickelony.Toolkit.LocalPaths` | `Nickelony.Toolkit.FileEnumeration` |

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads and writes PCX files as images of 8-bit red, green, blue and alpha pixels in managed code on every platform: the 8-bit form with its palette at the end and the 24-bit form in three planes, run-length coded, with a bound on the pixels before anything is allocated.</Description>
+		<PackageTags>pcx;image;codec;decoder;encoder;imaging;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Imaging\Nickelony.Toolkit.Imaging.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Pcx.Tests" />
+	</ItemGroup>
+</Project>

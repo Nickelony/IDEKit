@@ -1,0 +1,21 @@
+#nullable enable
+Nickelony.Toolkit.Imaging.Tga.TgaCodec
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.<Clone>$() -> Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions!
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.Equals(Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions? other) -> bool
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.TgaEncodeOptions() -> void
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.UseRunLengthCoding.get -> bool
+Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.UseRunLengthCoding.init -> void
+override Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.ToString() -> string!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image, Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions! options) -> byte[]!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.Instance.get -> Nickelony.Toolkit.Imaging.IImageCodec!
+static Nickelony.Toolkit.Imaging.Tga.TgaCodec.MinHeaderLength.get -> int
+static Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.Default.get -> Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions!
+static Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.operator !=(Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions? left, Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions? right) -> bool
+static Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions.operator ==(Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions? left, Nickelony.Toolkit.Imaging.Tga.TgaEncodeOptions? right) -> bool

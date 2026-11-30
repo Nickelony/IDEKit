@@ -1,0 +1,8 @@
+#nullable enable
+Nickelony.Toolkit.Imaging.Pcx.PcxCodec
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.Instance.get -> Nickelony.Toolkit.Imaging.IImageCodec!
+static Nickelony.Toolkit.Imaging.Pcx.PcxCodec.MinHeaderLength.get -> int

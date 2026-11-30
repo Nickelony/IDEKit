@@ -114,6 +114,11 @@ public sealed class TestOrganizationGuardTests
 		("tests/TestSupport/TemporaryFolder.cs: TemporaryFolder", "A disposable scratch folder, named for the resource it owns."),
 
 		(
+			"tests/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga.Tests/TestSupport/TgaKind.cs: TgaKind",
+			"One pixel layout of a TGA file, named for the format term that the specification calls the image kind; the public tests take it as a data row."
+		),
+
+		(
 			"tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Tests/TestSupport/TestSignal.cs: TestSignal",
 			"The one-shot wait that the file-system doubles of the store tests signal."
 		)

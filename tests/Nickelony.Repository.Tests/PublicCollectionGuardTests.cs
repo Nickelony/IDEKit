@@ -83,6 +83,16 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
+			"src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Tga/TgaCodec.cs: TgaCodec.Encode",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
+			"src/Toolkit/Imaging/Nickelony.Toolkit.Imaging.Pcx/PcxCodec.cs: PcxCodec.Encode",
+			"The method hands the caller the bytes of a new file in an array that the caller owns."
+		),
+
+		(
 			"src/Toolkit/Nickelony.Toolkit.NativeIcons/IcnsCodec.cs: IcnsCodec.Encode",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),
