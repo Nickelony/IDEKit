@@ -1303,6 +1303,13 @@ renamed or moved public member joins the break list of 10.4.
   file checks of `Nickelony.Toolkit.WorkspaceState` went through `LinkTarget` too, and now use the probe. The tests
   deny the current user access to a junction with `icacls` and are inconclusive where that fails; a placeholder tag
   cannot be created, so the classification is tested over a table of tags.
+  Review fix round: the first version normalized the path with `Path.GetFullPath`, which drops the trailing dots and
+  spaces of the last segment, so a junction named `x.` or `s ` was looked up under another name and a recursive walk
+  entered it. The lookup now keeps the last segment as spelled (the extended-length form reads it literally), compares
+  the name that the listing answers with the name asked for, counts a device path and a name with a wildcard as a link,
+  and counts an entry that an enumeration listed a moment ago and cannot find as a link; the path form still answers `false`
+  for a name that is not there. The probe is one moment: real confinement against a concurrent change needs a handle,
+  as `LocalPath.TryGetFinalPath` uses.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

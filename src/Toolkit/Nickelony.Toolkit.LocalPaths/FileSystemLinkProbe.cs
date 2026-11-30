@@ -27,9 +27,11 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// </item>
 /// <item>
 /// <description>
-/// An entry whose tag cannot be read counts as a link, because a walk skips what it cannot prove safe. The probe
-/// reads no link target on Windows, because the framework reports a junction whose reparse data this process may not
-/// read with no link target, as it does an ordinary entry.
+/// An entry whose tag cannot be read counts as a link, because a walk skips what it cannot prove safe: a device path,
+/// a name that the listing answers with another name, and for an entry that an enumeration listed, an entry that is
+/// not there any more. A path of a name that is not there is no link. The probe reads no link target on Windows,
+/// because the framework reports a junction whose reparse data this process may not read with no link target, as it
+/// does an ordinary entry.
 /// </description>
 /// </item>
 /// <item>
@@ -40,6 +42,11 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// The answer is one moment. An entry that is replaced by a link after the probe has answered is a link that the probe
+/// did not see, so a caller that must resist a concurrent change checks the final path of a handle it holds, as
+/// <see cref="LocalPath.TryGetFinalPath"/> does.
+/// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LocalPathsGuide.md#links">local paths guide</see>
 /// covers the walk example and the expose mode of the placeholder compatibility setting, in which a process sees
@@ -93,7 +100,7 @@ public static class FileSystemLinkProbe
 
 		// The enumeration does not expose the reparse tag of the entry, so the listing is asked for it.
 		if (OperatingSystem.IsWindows())
-			return ReparseTagInterop.IsLink(entry.ToFullPath());
+			return ReparseTagInterop.IsListedLink(entry.Directory.ToString(), entry.FileName.ToString());
 
 		return HasLinkTarget(entry.ToFileSystemInfo());
 	}

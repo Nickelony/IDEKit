@@ -116,17 +116,27 @@ IEnumerable<string> files = new FileSystemEnumerable<string>(folder, static (ref
 };
 ```
 
-- **An entry without the attribute costs no call.** The probe answers `false` from the attributes of the entry.
+- **An entry without the attribute costs no call.** The probe answers `false` from the attributes that the caller or the
+  enumeration already has.
 - **A name-surrogate tag makes a link.** A symbolic link and a junction carry one, and a placeholder and a deduplicated
   file carry another kind, so they are listed.
 - **Reading the tag never reads content.** It comes from the listing of the folder that holds the entry, so a
   placeholder stays online only, and the process needs no right on the entry itself.
 - **An entry whose tag cannot be read counts as a link.** A walk skips what it cannot show to be an ordinary entry. The
   framework reports a junction whose reparse data the process may not read with no link target, as it does a folder,
-  so the probe does not rely on the link target on Windows. A Unix-like system has symbolic links only, and there an
-  entry with the attribute and no readable link target counts as a link too.
-- **A path form uses the attributes the caller read.** `IsLink(path, attributes)` serves a caller that read them to
-  tell a folder from a file, so the probe reads none again.
+  so the probe does not rely on the link target on Windows. The name of the entry that the listing answers with must be
+  the name that was asked for, so a short name or a pattern is a link, and so is a device path such as `\\.\nul`.
+  An entry that an enumeration listed a moment ago and the listing cannot find was removed or renamed, and counts as a
+  link too, while the path form answers `false` for a path whose name is not there. A Unix-like system has symbolic
+  links only, and there an entry with the attribute and no readable link target counts as a link too.
+- **The last segment keeps its trailing dots and spaces.** The probe looks the name up as spelled, in the
+  extended-length form, so a junction named `x.` or `s ` is found and not the entry `x` or `s`.
+- **A path form takes the attributes of the caller for the first test only.** `IsLink(path, attributes)` serves a caller
+  that read them to tell a folder from a file. On Windows the probe reads the attributes again from the listing, for an
+  entry that carries the attribute, because they come with the reparse tag.
+- **The answer is one moment.** A path that is replaced by a link after the probe answered is a link that the probe did
+  not see. A caller that must resist a concurrent change checks the final path of a handle it holds, as
+  `LocalPath.TryGetFinalPath` does.
 
 ## Final paths
 
