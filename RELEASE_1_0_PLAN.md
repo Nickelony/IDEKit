@@ -1228,21 +1228,33 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30, from the API review of 9.43).
   The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
   the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
-- [x] **9.47 new (PATH-3, owner decision of 2026-11-30)** The final target of a path in `Nickelony.Toolkit.LocalPaths`,
+- [x] **9.48 new (PATH-3, owner decision of 2026-11-30)** The final path of a path in `Nickelony.Toolkit.LocalPaths`,
   and the folder check of the agent tools through links. The owner chose that `EditorCommandOptions.WorkspaceRoots`
-  resolves links by default, so the guide never states "follows no link": the check compares the final target of the
-  path with the final target of each folder, and a path whose final target cannot be read counts as outside.
-  Status: `788a725de` and `4801921e4`. `LocalPath.TryGetFinalPath` and `LocalPath.IsFolderOrDescendantThroughLinks`
-  (with the mirror on `DocumentUriComparer`) are the whole new public surface. Windows opens the nearest existing part
-  with no access and reads the final path of the handle, so a symbolic link, a junction, a mount point and a junction
-  with unreadable reparse data are followed, and the `\\?\` and UNC spellings come back standard. Linux and macOS walk
-  the segments and read each link with the framework, as `realpath` does, with a limit of 40 links. A part that does
-  not exist yet is appended; a dangling link and a loop have no final path. `SymbolicLinkResolver` is unchanged, as it
-  answers where a write lands. The Windows tests ran (junctions, chains, a broken junction, a path over 260
-  characters, an extended-length path, an administrative share, a missing drive); the tests that need a symbolic link
-  are inconclusive in a session that may not create one, and the walk of Linux and macOS is tested over a table of
-  links that needs no privilege, so it was not run on Linux or macOS itself. TombIDE's `LinkGuard` can be replaced by
-  `IsFolderOrDescendantThroughLinks`.
+  resolves links by default, so the guide never states "follows no link": the check compares the final path of the
+  path with the final path of each folder, and a path whose final path cannot be read counts as outside. 1.0 has no
+  opt-out; one can be added later as an option without breaking a caller.
+  Status: `788a725de` and `4801921e4`, and the fixes of the two Opus reviews below. The public surface is
+  `LocalPath.TryGetFinalPath` and `LocalPath.IsFolderOrDescendantThroughLinks` with a policy and with a
+  `DocumentUriComparer`, so all disk I/O stays on `LocalPath` and `DocumentUriComparer` stays an in-memory comparer
+  (the precedent is `LocalPath.DescribeFolder`). Windows opens the nearest existing part with no access and reads the
+  final path of the handle, so a symbolic link, a junction, a mount point and a junction with unreadable reparse data
+  are followed. Linux and macOS walk the segments of the raw path and read each link with the framework, with a limit
+  of 40 links, and a `..` after a link leaves the place the link leads to, as `realpath` does. A part that does not exist
+  yet is appended, but only when its folder can be searched and shown not to hold it; a dangling link, a loop and a part
+  the process may not examine have no final path. `SymbolicLinkResolver` is unchanged and says so.
+  Review fixes, decisions: a path on a volume that the folder does not name is never opened (the folder is resolved
+  first, and the path is opened only on the drive, or the server and share, that the folder is written on or leads to),
+  because opening a UNC path makes Windows authenticate to that server; a pipe, the `IPC$` share and a WebDAV host are
+  always refused. The rule fails closed, so a path on another drive that reaches the folder through a junction counts as
+  outside, and a host that wants such a link lists its target as another root. A raw `..` after a link is read by the
+  walk on Linux and macOS and collapsed as text on Windows, as each system opens the path. The check of
+  `EditorPathResolver` asks the disk once for each document of a command. FILES-2 uses the confinement member for the
+  extraction target (BACKLOG).
+  Tests: the Windows cases ran (junctions, chains, a broken junction, a path over 260 characters, an extended-length
+  path, an administrative share, a missing drive, a pipe that receives no connection and a foreign server that is not
+  contacted). The tests that need a symbolic link are inconclusive in a session that may not create one, and the walk of
+  Linux and macOS is tested over a table of links that needs no privilege, so it was not run on Linux or macOS itself.
+  TombIDE's `LinkGuard` can be replaced by `LocalPath.IsFolderOrDescendantThroughLinks`.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

@@ -1123,6 +1123,10 @@ and the trimming of a sub-path also read a name with backslashes through `Path.C
 split on backslashes on Windows only, so an entry `a\b.txt` is one file on Linux and macOS and a file in a folder on
 Windows.
 
+The check of the target folder should use `LocalPath.IsFolderOrDescendantThroughLinks` (PATH-3, plan item 9.48) on the
+destination of each entry. It resolves the folder and the destination, counts a destination whose links cannot be
+followed as outside, and never opens a path on a volume that the folder does not name.
+
 Done when an extraction refuses an entry whose folder or file in the target is a link, an option bounds the total
 bytes and the entry count with a clear refusal, an entry path and a trim with backslashes read the same on each
 platform, and a test pins each.
