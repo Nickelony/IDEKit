@@ -1,7 +1,9 @@
 # Editor tabs and groups
 
 This page owns the tabs and editor groups that show the views. An `EditorLayout` holds them, and the [document
-views guide](DocumentViewsGuide.md) covers implementing a view.
+views guide](DocumentViewsGuide.md) covers implementing a view. The layout lives in its own package,
+`Nickelony.CodeKit.Documents.Views.Layout`, which names no document store, so a host that docks its documents and
+panels with no store takes it alone, and a host with a store takes it beside `Nickelony.CodeKit.Documents.Views`.
 
 ## Tabs and editor groups
 
@@ -142,11 +144,12 @@ A host that makes a view lazily answers `Keep()` and calls `SetTag` later, which
 fits a floating window that was saved on a screen that is gone with `WindowFitPlanner` (see the [windowing
 guide](WindowingGuide.md)) before the window shows.
 
-`EditorTabCloser` applies the close rules over the layout and the coordinator, and asks the host before the last
-tab of an unsaved document goes:
+`EditorTabCloser` applies the close rules over the layout, asks the host which documents have unsaved text, and asks
+it again before the last tab of an unsaved document goes. A host with a coordinator passes `HasUnsavedChanges`, the
+extension method of `Nickelony.CodeKit.Documents.Views.Coordination`, as the first question:
 
 ```csharp
-using var closer = new EditorTabCloser(layout, coordinator, ConfirmCloseAsync, dispatcher);
+using var closer = new EditorTabCloser(layout, coordinator.HasUnsavedChanges, ConfirmCloseAsync, dispatcher);
 
 await closer.CloseOthersAsync(tab);        // the unpinned tabs of its group, but this one
 await closer.CloseToTheRightAsync(tab);    // the unpinned tabs after it
@@ -159,8 +162,10 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
     await SaveOrAskAsync(tab, cancellationToken) ? EditorTabCloseDecision.Close : EditorTabCloseDecision.Keep;
 ```
 
-- **Only the last tab of an unsaved document asks.** A document is unsaved when its snapshot is dirty or a view
-  holds pending edits. A tab whose document another tab still shows closes without a question.
+- **Only the last tab of an unsaved document asks.** `HasUnsavedChanges` reports a document as unsaved when its
+  snapshot is dirty or an attached view holds pending edits, and a host with no coordinator passes a check of its
+  own. The closer calls the check on the thread of the dispatcher and expects an answer without a wait. A tab whose
+  document another tab still shows closes without a question.
 - **`Keep` stops the close at that tab.** The tabs closed before it stay closed, the ones after it stay open,
   and the result is `Declined` with the `DeclinedTab`. `Keep` is the default value of
   `EditorTabCloseDecision`, as its zero value, so an answer that nothing set loses no text.

@@ -1,7 +1,8 @@
 # Docking guide
 
 `Nickelony.CodeKit.Documents.Views.Docking` keeps the [editor
-layout](DocumentViewsTabsGuide.md#tabs-and-editor-groups) and the layout of a docking library in step. A host gets
+layout](DocumentViewsTabsGuide.md#tabs-and-editor-groups) of `Nickelony.CodeKit.Documents.Views.Layout` and the layout
+of a docking library in step. A host gets
 the floating windows, the drop overlays, and the tool panels of the library, and the layout keeps the pinned
 tabs, the preview tab, the order of use, and the question before unsaved text goes. The layout owns the editor
 area, and the library is a view of it. The [design note](DockingDesign.md) gives the reasons and what each

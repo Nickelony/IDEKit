@@ -110,8 +110,8 @@ orientation inside another.
 
 Each member stands without either library, and a paragraph after it says why the model needs it. What serves
 one library only is an adapter detail and sits in [adapters page, section
-5](DockingAdaptersDesign.md#5-the-adapters). The model package names no library type. It takes `WindowBounds`
-from `Nickelony.Toolkit.Windowing`, a leaf with no references of its own.
+5](DockingAdaptersDesign.md#5-the-adapters). The model package, `Nickelony.CodeKit.Documents.Views.Layout`, names no library type and no document
+store. It takes `WindowBounds` from `Nickelony.Toolkit.Windowing`, a leaf with no references of its own.
 
 ```csharp
 namespace Nickelony.CodeKit.Documents.Views.Layout;

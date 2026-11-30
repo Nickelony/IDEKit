@@ -204,14 +204,15 @@ library owns.
 
 ## 9. Packages and verification
 
-The adapters belong to the `CodeKit` family because they need `EditorLayout`. The id of an adapter names the
+The adapters belong to the `CodeKit` family because they need `EditorLayout`, which the package
+`Nickelony.CodeKit.Documents.Views.Layout` holds. The id of an adapter names the
 library and then the engine, because the guard that tells the engine of a library reads the last word of its
 name. The neutral package takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and
 `Docking.Avalonia` free for a docking view of our own.
 
 | Package | Holds | References |
 | --- | --- | --- |
-| `Nickelony.CodeKit.Documents.Views.Docking` | The description, the reconcile and the fake library | `Nickelony.CodeKit.Documents.Views`, and the toolkit leaves `Nickelony.Toolkit.Windowing` and `Nickelony.Toolkit.AsyncCoordination` |
+| `Nickelony.CodeKit.Documents.Views.Docking` | The description, the reconcile and the fake library | `Nickelony.CodeKit.Documents.Views.Layout`, and the toolkit leaves `Nickelony.Toolkit.Windowing` and `Nickelony.Toolkit.AsyncCoordination` |
 | `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` | The surface over `Dirkster.AvalonDock` | The neutral package and the library |
 | `Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` | The surface over `Dock.Avalonia` and `Dock.Model.Avalonia` | The neutral package and the libraries |
 

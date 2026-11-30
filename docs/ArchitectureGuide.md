@@ -81,7 +81,7 @@ model and its language-feature contracts:
               v                                          |
        neutral packages (no engine, no language          |
        server): LanguageFeatures, Controllers,  <--------+ (LanguageFeatures)
-       Markdown, TextMate, Themes, Documents, Documents.Views
+       Markdown, TextMate, Themes, Documents, Documents.Views, Documents.Views.Layout
                  |                                |
                  v                                v
  CodeKit.Editor (engine-free,          Toolkit packages: Commands, quick pick,
@@ -131,8 +131,12 @@ changing because a higher one does:
 - `Documents.Views` also references `LanguageFeatures`, because `WorkspaceEditApplier` applies a
   language-server `WorkspaceEdit` to the tracked documents, and `DocumentSynchronizer` mirrors the documents
   that have a view to an `IDocumentSynchronizationTarget`, such as a language server.
-- `Documents.Views` also references `Nickelony.Toolkit.Windowing`, because a floating area of the
-  `EditorLayout` keeps its place as the `WindowBounds` that a host fits to the screens that exist.
+- `Documents.Views.Layout` holds the `EditorLayout` and the close rules, and references only `LocalPaths`,
+  `AsyncCoordination` and `Windowing`, because a document is named by its `DocumentUri` and a floating area keeps
+  its place as the `WindowBounds` that a host fits to the screens that exist. It names no store, so the three
+  docking adapters reference it and not `Documents.Views`, and a host with no text documents docks its panels
+  without the document stack. `EditorTabCloser` takes the unsaved check as a hook, and `Documents.Views` answers it
+  for the documents of a coordinator with `HasUnsavedChanges`, so neither package references the other.
 
 `Nickelony.CodeKit.Text` references only the `Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.TextFiles`
 leaves. It holds the text model that every package reads: snapshots, ranges, positions, line maps, the edit

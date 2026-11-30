@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-A host that keeps its tabs in an `EditorLayout` and wants the layouts of an IDE takes this package. It references [`Nickelony.CodeKit.Documents.Views.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking/README.md), `Nickelony.CodeKit.Documents.Views`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Avalonia`, and `Dock.Avalonia` and `Dock.Model.Avalonia`, whose types appear in its surface.
+A host that keeps its tabs in an `EditorLayout` and wants the layouts of an IDE takes this package. It references [`Nickelony.CodeKit.Documents.Views.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking/README.md), `Nickelony.CodeKit.Documents.Views.Layout`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Avalonia`, and `Dock.Avalonia` and `Dock.Model.Avalonia`, whose types appear in its surface.
 
 ## Getting started
 
