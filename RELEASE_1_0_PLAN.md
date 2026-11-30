@@ -73,6 +73,7 @@ and the executor writes the design into the guide that owns the topic.
 | D28 | The extractions that review round 1 put to the owner land in phase 9 before round 2: `Nickelony.Toolkit.FileOperations` from TreeList.Files, a neutral `Nickelony.Toolkit.ColorPicker`, a `Nickelony.Toolkit.TextSearch` leaf for the find-pattern rule, the will-save contract in `CodeKit.LanguageFeatures.Synchronization`, and V2-2, the line terminators and `TextFileFormat` in `Toolkit.TextFiles` (owner decision of 2026-11-16). | Each one gives a concept one home or lets a host take a feature without a package it does not need, and each is breaking after publication, so it lands while nothing has shipped. |
 | D29 | The comparison of every Toolkit and CodeKit package with the public .NET packages that do the same job (2026-11-29) adds 9.32 to 9.34 as new items, which land before 10.3. Its additive findings go to the backlog: PROC-10, DIFF-1, COLOR-5, EDITOR-296, DRAGDROP-2, ASYNC-1, LOC-3, and REPO-61 for after publication. The screen eyedropper is already COLOR-3. The features are adopted from the documented behavior of those packages, never from their code (owner decision of 2026-11-29). | A default or a behavior that 1.0 publishes costs a major version to change. Subprocess cancel kills where CliWrap stops gracefully first. The `.editorconfig` reader has never been run against the official test cases. The plural format must leave room for ordinals and select. Everything else adds public surface without a break, so a minor release carries it. The research reports are outside this repository, in `tomb-gate4-work\research`. |
 | D30 | The owner's decisions of 2026-11-30: the `Imaging` group of EXTRACTIONS.md lands whole before 10.3 (9.35, 9.36) under the name `Nickelony.Toolkit.Imaging`, with the faster profile of the PNG writer (9.37); KEYS-39 (9.38) and LOC-1 (9.39) come forward from the backlog, and LOC-1 takes a plural-text value of `Nickelony.Toolkit.Localization`; the `NumericUpDown` package of CONTROLS-1 starts now (9.40) and ships in 1.0 only if its reviews pass before 10.3. | The move of `RasterImage` and `PngCodec` breaks a compiled host, so it costs least before 1.0 (D4), and landing the new formats with it lets each host migrate once; the others are additive and ready to build. |
+| D31 | The owner's split decisions of 2026-11-30, from the package split research of that day: `Nickelony.Toolkit.FileOperations` gives its archive extraction and its recycle bin packages of their own (9.42), the editor layout model of `Nickelony.CodeKit.Documents.Views` becomes a package of its own (9.43), the operating-system lookup of `Nickelony.Toolkit.NativeIcons` becomes `Nickelony.Toolkit.NativeIcons.Host` after 9.36 (9.44), and the chat transcript leaves `Nickelony.CodeKit.Markdown` (9.45). | Each moves public types and breaks a compiled host, so it lands before 1.0 or waits for 2.0 (D4); each lets a host take one part without the dependencies of the other. |
 
 ## 4. Phases
 
@@ -1125,6 +1126,16 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog.
+- [ ] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
+  extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
+  `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service.
+- [ ] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
+  the package `Nickelony.CodeKit.Documents.Views.Layout`, with the namespace unchanged, and the docking adapters
+  reference it alone.
+- [ ] **9.44 new (D31)** The `Host` half of `Nickelony.Toolkit.NativeIcons` becomes
+  `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36.
+- [ ] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
+  its WPF and Avalonia views.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
