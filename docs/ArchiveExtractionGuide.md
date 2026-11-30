@@ -22,9 +22,10 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 
 ## Rules
 
-- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, a drive-relative
-  path such as `C:rel`, a colon (an alternate data stream) and a path that climbs out of the folder, with an
-  `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not even created.
+- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, on Windows a
+  drive-relative path such as `C:rel` and a colon (an alternate data stream), and on every system a path that climbs out of
+  the folder, with an `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not
+  even created. On Linux and macOS a colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
   A host that unpacks another archive format resolves its entry paths with the same method.
 - **A file is published whole or not at all.** Each entry is staged beside its target and published by
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the

@@ -17,13 +17,15 @@ public static class ConfinedPath
 	/// <returns>The full path of the entry, which is the folder itself or below it.</returns>
 	/// <exception cref="ArgumentException"><paramref name="targetDirectory"/> or <paramref name="relativePath"/> is <see langword="null"/>, or blank.</exception>
 	/// <exception cref="InvalidDataException">
-	/// The path is rooted (<c>\abs</c>, <c>C:rel</c>, <c>C:\abs</c> or <c>\\server\share\x</c>), names a stream of a file
-	/// (<c>file.txt:stream</c>), or climbs out of the target folder.
+	/// The path is rooted (<c>/abs</c>, and on Windows also <c>\abs</c>, <c>C:rel</c>, <c>C:\abs</c> or <c>\\server\share\x</c>),
+	/// names a stream of a file on Windows (<c>file.txt:stream</c>), or climbs out of the target folder.
 	/// </exception>
 	/// <remarks>
 	/// No rooted path is accepted, also one that would land inside the folder, because a rooted path replaces the folder in a
-	/// combination and <c>\abs</c> and <c>C:rel</c> mean something inside a folder that is the root of a drive. A colon is
-	/// refused because it makes an alternate data stream of the file before it, which a listing of the folder does not show.
+	/// combination and <c>\abs</c> and <c>C:rel</c> mean something inside a folder that is the root of a drive. On Windows a colon
+	/// is refused because it makes an alternate data stream of the file before it, which a listing of the folder does not show;
+	/// on Linux and macOS a colon is an ordinary character of a name and is accepted. The containment check applies on every
+	/// system.
 	/// A backslash separates names on Windows only; on Linux and macOS it is an ordinary character of a name.
 	/// </remarks>
 	public static string Resolve(string targetDirectory, string relativePath, LocalPathComparisonPolicy? comparison = null)
@@ -36,8 +38,8 @@ public static class ConfinedPath
 		if (Path.IsPathRooted(relativePath))
 			throw new InvalidDataException($"The archive entry '{relativePath}' has a rooted path and would be extracted outside of '{target}'.");
 
-		if (relativePath.Contains(':', StringComparison.Ordinal))
-			throw new InvalidDataException($"The archive entry '{relativePath}' has a colon in its path, which is not a part of a file name.");
+		if (OperatingSystem.IsWindows() && relativePath.Contains(':', StringComparison.Ordinal))
+			throw new InvalidDataException($"The archive entry '{relativePath}' has a colon in its path, which names an alternate data stream on Windows and is not a part of a file name.");
 
 		string fullPath = LocalPath.Normalize(Path.Combine(target, relativePath));
 
