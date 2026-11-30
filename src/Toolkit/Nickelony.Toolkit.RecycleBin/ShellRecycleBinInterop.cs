@@ -17,10 +17,17 @@ internal static class ShellRecycleBinInterop
 
 	private const int Aborted = unchecked((int)0x80004004);
 
+	// SIGDN_FILESYSPATH: the display name of a shell item as its path in the file system.
+	private const uint FileSystemPath = 0x80058000;
+
 	/// <summary>Moves an existing file or folder to the recycle bin, on the calling thread, which has to be a single-threaded apartment.</summary>
 	/// <param name="path">The full path of the item.</param>
-	/// <exception cref="IOException">The shell would delete the item for good, or the operation failed.</exception>
-	internal static void MoveToRecycleBin(string path)
+	/// <returns>The full path of the item inside the recycle bin, as the shell reports it.</returns>
+	/// <exception cref="IOException">
+	/// The shell would delete the item for good, the operation failed, the item is still in its place, or the shell did not report
+	/// where the item went, in which case the item is not deleted for good but may be in the recycle bin.
+	/// </exception>
+	internal static string MoveToRecycleBin(string path)
 	{
 		var operation = (IFileOperation)new FileOperation();
 		var observer = new RecycleOnlyObserver();
@@ -68,18 +75,33 @@ internal static class ShellRecycleBinInterop
 
 		if (File.Exists(path) || Directory.Exists(path))
 			throw new IOException($"The item '{path}' is still there after it was moved into the recycle bin.");
+
+		if (string.IsNullOrEmpty(observer.RecycledPath))
+		{
+			throw new IOException(
+				$"The item '{path}' left its place, but the shell did not report where it went in the recycle bin. It was not deleted for good.",
+				observer.LocationFailure
+			);
+		}
+
+		return observer.RecycledPath;
 	}
 
 	[DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
 	private static extern void SHCreateItemFromParsingName(string path, nint bindContext, ref Guid interfaceId, out IShellItem item);
 
-	// Stops the operation before the shell deletes an item that it cannot recycle, and keeps the error of a delete that failed.
+	// Stops the operation before the shell deletes an item that it cannot recycle, keeps the error of a delete that failed, and keeps
+	// where the shell put an item that it recycled.
 	[ComVisible(true)]
 	private sealed class RecycleOnlyObserver : IFileOperationProgressObserver
 	{
 		internal bool WouldDeletePermanently { get; private set; }
 
 		internal int DeleteResult { get; private set; }
+
+		internal string? RecycledPath { get; private set; }
+
+		internal Exception? LocationFailure { get; private set; }
 
 		public int PreDeleteItem(uint flags, nint item)
 		{
@@ -95,8 +117,33 @@ internal static class ShellRecycleBinInterop
 		{
 			if (result < 0 && result != Aborted)
 				DeleteResult = result;
+			else if (result >= 0 && newlyCreated != 0)
+				ReadRecycledPath(newlyCreated);
 
 			return 0;
+		}
+
+		// The shell owns the pointer for the duration of the call, so the item is wrapped for a moment and released again. A failure is
+		// kept and not thrown, because an exception that crosses back into the shell would only become an error code of the operation.
+		private void ReadRecycledPath(nint newlyCreated)
+		{
+			IShellItem? recycled = null;
+
+			try
+			{
+				recycled = (IShellItem)Marshal.GetObjectForIUnknown(newlyCreated);
+				recycled.GetDisplayName(FileSystemPath, out string recycledPath);
+				RecycledPath = recycledPath;
+			}
+			catch (Exception exception) when (exception is COMException or InvalidCastException)
+			{
+				LocationFailure = exception;
+			}
+			finally
+			{
+				if (recycled is not null)
+					_ = Marshal.ReleaseComObject(recycled);
+			}
 		}
 
 		public int StartOperations() => 0;
@@ -132,10 +179,22 @@ internal static class ShellRecycleBinInterop
 	[Guid("3ad05575-8857-4850-9277-11b85bdb8e09")]
 	private class FileOperation;
 
+	// The members are in the order of the interface table in shobjidl_core.h; only GetDisplayName is called.
 	[ComImport]
 	[Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe")]
 	[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-	private interface IShellItem;
+	private interface IShellItem
+	{
+		void BindToHandler(nint bindContext, ref Guid handlerId, ref Guid interfaceId, out nint result);
+
+		void GetParent(out IShellItem parent);
+
+		void GetDisplayName(uint nameType, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+
+		void GetAttributes(uint mask, out uint attributes);
+
+		void Compare(IShellItem other, uint hint, out int order);
+	}
 
 	// The members are in the order of the interface table in shobjidl_core.h; the ones that are not called keep their slots.
 	[ComImport]

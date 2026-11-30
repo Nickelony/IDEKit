@@ -12,28 +12,36 @@ namespace Nickelony.Toolkit.RecycleBin;
 /// <para>
 /// The shell recycles an item when its volume has a recycle bin that can take it, and otherwise deletes it for good, as for a
 /// network share, a removable drive or an item larger than the bin. This type stops the operation before the shell deletes
-/// anything, so an item is either in the recycle bin afterwards or untouched and an <see cref="IOException"/> says why.
+/// anything, so an item is either in the recycle bin afterwards or untouched and an <see cref="IOException"/> says why. The
+/// one other ending is a shell that recycles the item and does not report where it went: that is an
+/// <see cref="IOException"/> too, and the item was still not deleted for good.
 /// What the user is told is the business of the host, because the operation shows no dialog, confirmation or error.
 /// </para>
 /// <para>
 /// The shell file operation is an apartment-threaded object, so each call runs it on a thread of its own and blocks until it
 /// ends. A host that calls from a UI thread uses <see cref="RecycleAsync"/>.
 /// </para>
+/// <para>
+/// The send is available on Windows only in this version. <see cref="Recycle"/> and <see cref="RecycleAsync"/> are marked for
+/// Windows, and <see cref="CanRecycle"/> is the guard that the platform analyzer reads, so a host that asks first compiles
+/// without a warning on every system.
+/// </para>
 /// </remarks>
-[SupportedOSPlatform("windows")]
 public static class ShellRecycleBin
 {
 	/// <summary>Tells whether the volume of a path is one that has a recycle bin, so a recycle there can succeed.</summary>
 	/// <param name="path">A path on the volume, which need not exist.</param>
 	/// <returns>
-	/// <see langword="true"/> for a path on a fixed drive; <see langword="false"/> for a network share, a removable or optical
-	/// drive, a path that is not rooted, and any other system than Windows.
+	/// <see langword="true"/> for a path on a fixed drive of Windows; <see langword="false"/> for a network share, a removable or
+	/// optical drive, a path that is not rooted, and a system that this version cannot recycle on (today every system other than
+	/// Windows).
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
 	/// <remarks>
 	/// The answer is a prediction from the type of the drive, so a recycle of a path that it accepts can still end in an
 	/// <see cref="IOException"/>, such as for an item larger than the bin, and nothing is deleted then.
 	/// </remarks>
+	[SupportedOSPlatformGuard("windows")]
 	public static bool CanRecycle(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -56,24 +64,37 @@ public static class ShellRecycleBin
 
 	/// <summary>Moves a file or a folder with its content to the recycle bin.</summary>
 	/// <param name="path">The file or folder.</param>
+	/// <returns>
+	/// The full path of the item inside the recycle bin, as the shell reports it, which a host keeps as the token that its
+	/// restore takes.
+	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
+	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
 	/// <exception cref="IOException">
-	/// The shell cannot recycle the item, or the item is still there afterwards; nothing is deleted permanently.
+	/// The shell cannot recycle the item, the item is still there afterwards, or the shell reports no place for it in the
+	/// recycle bin. Nothing is deleted permanently: the item is in its place, or, when the shell reports no place for it, it may
+	/// already be in the recycle bin.
 	/// </exception>
 	/// <remarks>
-	/// The call blocks until the shell is done.
+	/// <para>
+	/// The checks run in this order: the blank path, the system, then the existence of the item, so the system is refused whatever
+	/// the path names.
+	/// </para>
+	/// <para>The call blocks until the shell is done.</para>
 	/// </remarks>
-	public static void Recycle(string path)
+	[SupportedOSPlatform("windows")]
+	public static string Recycle(string path)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
+		ThrowIfNotWindows();
 
 		string full = Path.GetFullPath(path);
 
 		if (!File.Exists(full) && !Directory.Exists(full))
 			throw new FileNotFoundException($"The item '{full}' does not exist.", full);
 
-		RunOnShellThread(full);
+		return RunOnShellThread(full);
 	}
 
 	/// <summary>Moves a file or a folder with its content to the recycle bin, off the calling thread.</summary>
@@ -81,26 +102,45 @@ public static class ShellRecycleBin
 	/// <param name="cancellationToken">
 	/// A token that can cancel the call until the shell starts; an operation that started is not interrupted.
 	/// </param>
-	/// <returns>A task that completes when the item is in the recycle bin.</returns>
+	/// <returns>
+	/// A task that completes with the full path of the item inside the recycle bin, as <see cref="Recycle"/> returns it, when the
+	/// item is in the recycle bin.
+	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="path"/> is blank.</exception>
+	/// <exception cref="PlatformNotSupportedException">The system is not Windows; nothing is touched.</exception>
 	/// <exception cref="FileNotFoundException"><paramref name="path"/> names no file and no folder.</exception>
-	/// <exception cref="IOException">The shell cannot recycle the item; nothing is deleted permanently.</exception>
-	public static Task RecycleAsync(string path, CancellationToken cancellationToken = default)
+	/// <exception cref="IOException">
+	/// The shell cannot recycle the item, or reports no place for it in the recycle bin; <see cref="Recycle"/> says what is left.
+	/// </exception>
+	/// <remarks>
+	/// The blank path and the system are refused by the call itself, before the task starts; the other exceptions end the task.
+	/// </remarks>
+	[SupportedOSPlatform("windows")]
+	public static Task<string> RecycleAsync(string path, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
+		ThrowIfNotWindows();
 
 		return Task.Run(() => Recycle(path), cancellationToken);
 	}
 
-	private static void RunOnShellThread(string path)
+	private static void ThrowIfNotWindows()
 	{
+		if (!OperatingSystem.IsWindows())
+			throw new PlatformNotSupportedException("The recycle bin can be used on Windows only in this version.");
+	}
+
+	[SupportedOSPlatform("windows")]
+	private static string RunOnShellThread(string path)
+	{
+		string? recycledPath = null;
 		Exception? failure = null;
 
 		var thread = new Thread(() =>
 		{
 			try
 			{
-				ShellRecycleBinInterop.MoveToRecycleBin(path);
+				recycledPath = ShellRecycleBinInterop.MoveToRecycleBin(path);
 			}
 			catch (Exception exception)
 			{
@@ -118,5 +158,7 @@ public static class ShellRecycleBin
 
 		if (failure is not null)
 			ExceptionDispatchInfo.Throw(failure);
+
+		return recycledPath ?? throw new IOException($"The shell did not report where the item '{path}' went in the recycle bin.");
 	}
 }

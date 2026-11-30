@@ -1,5 +1,5 @@
 #nullable enable
 Nickelony.Toolkit.RecycleBin.ShellRecycleBin
 static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.CanRecycle(string! path) -> bool
-static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.Recycle(string! path) -> void
-static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.Recycle(string! path) -> string!
+static Nickelony.Toolkit.RecycleBin.ShellRecycleBin.RecycleAsync(string! path, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!

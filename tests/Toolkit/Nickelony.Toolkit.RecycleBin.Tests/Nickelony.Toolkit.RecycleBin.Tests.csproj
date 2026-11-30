@@ -2,6 +2,8 @@
 	<PropertyGroup>
 		<IsPackable>false</IsPackable>
 		<IsTestProject>true</IsTestProject>
+		<!-- The platform guard of a host must stay analyzer-clean: ShellRecycleBinPlatformTests compiles the pattern of the readme. -->
+		<WarningsAsErrors>$(WarningsAsErrors);CA1416</WarningsAsErrors>
 	</PropertyGroup>
 
 	<ItemGroup>
