@@ -51,7 +51,16 @@ internal sealed partial class EditorConfigGlob
 
 		bool hasSeparator = HasSeparator(glob);
 
-		Translate(hasSeparator ? glob.TrimStart('/') : glob, body, ranges);
+		string translated = hasSeparator ? glob.TrimStart('/') : glob;
+
+		// A leading "**/" also matches no folder, so **/z.c matches z.c in the folder of the file itself.
+		if (translated.StartsWith("**/", StringComparison.Ordinal))
+		{
+			body.Append("(?:.*/)?");
+			translated = translated[3..];
+		}
+
+		Translate(translated, body, ranges);
 
 		string pattern = "^" + (hasSeparator ? string.Empty : "(?:.*/)?") + body + "$";
 
@@ -62,14 +71,28 @@ internal sealed partial class EditorConfigGlob
 			if (ignoreCase)
 				options |= RegexOptions.IgnoreCase;
 
-			var regex = new Regex(pattern, options, s_matchTimeout);
-			return new EditorConfigGlob(regex, [.. ranges]);
+			return new EditorConfigGlob(CreateRegex(pattern, options), [.. ranges]);
 		}
 		catch (ArgumentException)
 		{
 			// The regex engine rejects a set that the specification leaves undefined, and a user's typo in one section must not stop the file from
 			// being read, so the section applies to no file.
 			return s_matchesNothing;
+		}
+	}
+
+	// The engine that does not backtrack matches in time that grows with the path alone, so a glob such as *a*a*a*b cannot make a read
+	// slow. It refuses a pattern that would need more than a thousand states, which only a glob of about a thousand characters does,
+	// and that one matches with the backtracking engine under a time limit.
+	private static Regex CreateRegex(string pattern, RegexOptions options)
+	{
+		try
+		{
+			return new Regex(pattern, options | RegexOptions.NonBacktracking);
+		}
+		catch (NotSupportedException)
+		{
+			return new Regex(pattern, options, s_matchTimeout);
 		}
 	}
 
@@ -91,7 +114,7 @@ internal sealed partial class EditorConfigGlob
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			// A glob that takes this long to match is not worth waiting for, so the section does not apply.
+			// Only a glob too long for the linear-time engine has a time limit, and one that exceeds it applies to no file.
 			return false;
 		}
 

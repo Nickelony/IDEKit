@@ -39,6 +39,18 @@ public sealed class EditorConfigGlobConformanceTests
 	[DataRow("d/**/z.c", "d/mn/z.c", true, DisplayName = "double star: between separators it matches folders")]
 	[DataRow("d/**/z.c", "dmnz.c", false, DisplayName = "double star: between separators, the first separator is required")]
 	[DataRow("d/**/z.c", "d/mnz.c", false, DisplayName = "double star: between separators, the name must be z.c")]
+	[DataRow("**/z.c", "z.c", true, DisplayName = "double star and a separator at the start: no folder")]
+	[DataRow("**/z.c", "a/b/z.c", true, DisplayName = "double star and a separator at the start: folders")]
+	[DataRow("**/z.c", "az.c", false, DisplayName = "double star and a separator at the start: the name must be z.c")]
+	[DataRow("/**/z.c", "z.c", true, DisplayName = "a leading separator before a double star: no folder")]
+	[DataRow("/**/z.c", "a/z.c", true, DisplayName = "a leading separator before a double star: a folder")]
+	[DataRow("**/obj/**", "obj/a.cs", true, DisplayName = "obj folder at the top level")]
+	[DataRow("**/obj/**", "src/App/obj/Debug/a.cs", true, DisplayName = "obj folder below other folders")]
+	[DataRow("**/obj/**", "src/object/a.cs", false, DisplayName = "a folder that only starts with obj")]
+	[DataRow("**/Migrations/*.cs", "Migrations/x.cs", true, DisplayName = "migrations at the top level")]
+	[DataRow("**/Migrations/*.cs", "src/Migrations/x.cs", true, DisplayName = "migrations below a folder")]
+	[DataRow("**/Migrations/*.cs", "src/Migrations/sub/x.cs", false, DisplayName = "star does not reach below the migrations folder")]
+	[DataRow("**/*.Designer.cs", "Form1.Designer.cs", true, DisplayName = "designer file at the top level")]
 	public void DoubleStar_MatchesAcrossSeparators(string glob, string path, bool expected) => AssertMatch(glob, path, expected);
 
 	[TestMethod]
@@ -155,6 +167,16 @@ public sealed class EditorConfigGlobConformanceTests
 
 		AssertMatch(name, name, true);
 		AssertMatch("*" + name, "x" + name, true);
+	}
+
+	[TestMethod]
+	[Timeout(30_000, CooperativeCancellation = true)]
+	public void Glob_WithManyStars_MatchesWithoutBacktracking()
+	{
+		string name = new string('a', 200);
+
+		AssertMatch("*a*a*a*a*a*a*a*b", name, false);
+		AssertMatch("*a*a*a*a*a*a*a*b", name + "b", true);
 	}
 
 	private static void AssertMatch(string glob, string path, bool expected)

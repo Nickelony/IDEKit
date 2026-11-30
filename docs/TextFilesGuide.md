@@ -33,7 +33,7 @@ to bottom, so a nearer file and a later section win. The file itself need not ex
 - A glob with a `/` outside a set is relative to the folder of its file, and a leading `/` changes nothing. A glob
   without one matches at any depth. Backslash is no separator: it escapes the next character in a glob and is a
   character of a name on Linux and macOS.
-- `**` matches any run, and `/**/` also matches no folder, so `d/**/z.c` matches `d/z.c`.
+- `**` matches any run, and `/**/`, or `**/` at the start, also matches no folder, so `d/**/z.c` matches `d/z.c` and `**/obj/**` matches `obj/a.cs` at the top level.
 - `{3..120}` matches an integer of the range without a leading zero, and a range that does not rise, such as `{3..1}`,
   is literal text, as is a brace pair with no comma.
 
@@ -55,6 +55,6 @@ Each case passes, except the differences below. They are deliberate, and each ha
 | A value that a known property does not define gives `null`. | The specification asks a plugin to ignore an invalid value. |
 | A set accepts ranges such as `[d-g]`, and a malformed set, such as `[z-a]` or `[!]`, matches no path. | The suite expects ranges, though the text of the specification calls the characters of a set literal, and it leaves a malformed set undefined. |
 | `{3..3}` is literal text, and an endpoint may have a sign or a leading zero. | The specification requires the first number to be below the second and says nothing of signs and zeros. |
-| No length limit applies to a key, a value or a glob, and a glob that takes a second to match applies to no file. | The specification fixes only the lengths a core must accept. A time limit keeps a pathological glob from stopping a host. |
+| No length limit applies to a key or a value, and none to a glob either, but a glob of about a thousand characters is too large for the engine that matches in linear time, so it matches with a one-second limit per path and applies to no path that exceeds it. | The specification fixes only the lengths a core must accept. |
 | The cases of the suite that run an older version of a core are not run. | The reader has no version option and follows the current behavior. |
 | A file that cannot be read counts as absent. | A host opens the file that an unreadable `.editorconfig` describes. |
