@@ -240,7 +240,7 @@ public sealed partial class ChangeReviewPanel
 
 			state = string.Format(
 				CultureInfo.CurrentCulture,
-				labels.PendingStatusFormat,
+				labels.PendingSummaryFormat,
 				labels.PendingChangesFormat.Format(pending, CultureInfo.CurrentCulture),
 				labels.PendingFilesFormat.Format(files, CultureInfo.CurrentCulture)
 			);

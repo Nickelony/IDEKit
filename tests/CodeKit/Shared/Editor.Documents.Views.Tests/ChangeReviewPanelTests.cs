@@ -74,7 +74,7 @@ public sealed class ChangeReviewPanelTests
 
 		Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText);
 		Assert.AreEqual(FirstProposal, panel.DiffPanel.ModifiedText);
-		Assert.Contains("3 change(s) to review in 2 file(s)", panel.StatusText);
+		Assert.Contains("3 changes to review in 2 files", panel.StatusText);
 	}
 
 	[TestMethod]
@@ -211,7 +211,7 @@ public sealed class ChangeReviewPanelTests
 		host.Session.AcceptHunkAsync(TestDocumentUris.Of(host.First), host.Session.Documents[0].Diff.Hunks[0]).GetAwaiter().GetResult();
 
 		Assert.AreEqual("ONE\ntwo\nthree\nfour\nfive\n", panel.DiffPanel.OriginalText, "The panel shows the document the decision left.");
-		Assert.Contains("2 change(s) to review in 2 file(s)", panel.StatusText);
+		Assert.Contains("2 changes to review in 2 files", panel.StatusText);
 	}
 
 	[TestMethod]
@@ -435,7 +435,7 @@ public sealed class ChangeReviewPanelTests
 			panel.Session = host.Session;
 
 			Assert.AreEqual("_Undo accepted", panel.RestorePart!.Content);
-			Assert.AreEqual("3 change(s) to review in 2 file(s).", panel.StatusText);
+			Assert.AreEqual("3 changes to review in 2 files.", panel.StatusText);
 		}
 	}
 
@@ -618,7 +618,7 @@ public sealed class ChangeReviewPanelTests
 
 		Assert.AreEqual(FirstText, panel.DiffPanel.OriginalText);
 		Assert.AreEqual(FirstProposal, panel.DiffPanel.ModifiedText);
-		Assert.Contains("3 change(s) to review in 2 file(s)", panel.StatusText);
+		Assert.Contains("3 changes to review in 2 files", panel.StatusText);
 	}
 
 	[TestMethod]

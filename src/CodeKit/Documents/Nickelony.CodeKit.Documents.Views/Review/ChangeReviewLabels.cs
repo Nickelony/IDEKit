@@ -19,9 +19,9 @@ public sealed record ChangeReviewLabels
 	private string _previousChangeCaption = "_Previous change";
 	private string _nextChangeCaption = "_Next change";
 	private string _noChangeStatus = "No change is left to review.";
-	private PluralText _pendingChangesFormat = new("en", "{0} change(s) to review");
-	private PluralText _pendingFilesFormat = new("en", "in {0} file(s)");
-	private string _pendingStatusFormat = "{0} {1}.";
+	private PluralText _pendingChangesFormat = new("en", "{0} changes to review") { One = "{0} change to review" };
+	private PluralText _pendingFilesFormat = new("en", "in {0} files") { One = "in {0} file" };
+	private string _pendingSummaryFormat = "{0} {1}.";
 	private string _rebasedStatusFormat = "A file changed, so the review was recomputed. {0}";
 	private string _blockedStatusFormat = "A file has edits that are not published yet, so nothing changed. {0}";
 	private string _failedStatusFormat = "The store refused the change. {0}";
@@ -107,8 +107,8 @@ public sealed record ChangeReviewLabels
 	}
 
 	/// <summary>
-	/// The plural forms of the part of the status sentence that counts the pending changes; defaults to <c>{0} change(s)
-	/// to review</c>.
+	/// The plural forms of the part of the status sentence that counts the pending changes; defaults to <c>{0} changes
+	/// to review</c>, and <c>{0} change to review</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -124,7 +124,7 @@ public sealed record ChangeReviewLabels
 
 	/// <summary>
 	/// The plural forms of the part of the status sentence that counts the files with a pending change; defaults to
-	/// <c>in {0} file(s)</c>.
+	/// <c>in {0} files</c>, and <c>in {0} file</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
@@ -149,10 +149,10 @@ public sealed record ChangeReviewLabels
 	/// <c>{0}</c> is the text of <see cref="PendingChangesFormat"/>, and <c>{1}</c> is the text of
 	/// <see cref="PendingFilesFormat"/>, so a language words each count in its own plural form.
 	/// </remarks>
-	public string PendingStatusFormat
+	public string PendingSummaryFormat
 	{
-		get => _pendingStatusFormat;
-		init => _pendingStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(PendingStatusFormat)), nameof(PendingStatusFormat), 2);
+		get => _pendingSummaryFormat;
+		init => _pendingSummaryFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(PendingSummaryFormat)), nameof(PendingSummaryFormat), 2);
 	}
 
 	/// <summary>
@@ -165,7 +165,7 @@ public sealed record ChangeReviewLabels
 	/// </exception>
 	/// <remarks>
 	/// <c>{0}</c> is the sentence of the review itself, which is <see cref="NoChangeStatus"/> or the formatted <see
-	/// cref="PendingStatusFormat"/>.
+	/// cref="PendingSummaryFormat"/>.
 	/// </remarks>
 	public string RebasedStatusFormat
 	{

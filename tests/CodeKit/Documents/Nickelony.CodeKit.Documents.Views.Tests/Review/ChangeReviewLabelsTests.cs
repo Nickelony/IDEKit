@@ -22,9 +22,9 @@ public sealed class ChangeReviewLabelsTests
 			("_Previous change", labels.PreviousChangeCaption),
 			("_Next change", labels.NextChangeCaption),
 			("No change is left to review.", labels.NoChangeStatus),
-			("{0} change(s) to review", labels.PendingChangesFormat.Other),
-			("in {0} file(s)", labels.PendingFilesFormat.Other),
-			("{0} {1}.", labels.PendingStatusFormat),
+			("{0} changes to review", labels.PendingChangesFormat.Other),
+			("in {0} files", labels.PendingFilesFormat.Other),
+			("{0} {1}.", labels.PendingSummaryFormat),
 			("A file changed, so the review was recomputed. {0}", labels.RebasedStatusFormat),
 			("A file has edits that are not published yet, so nothing changed. {0}", labels.BlockedStatusFormat),
 			("The store refused the change. {0}", labels.FailedStatusFormat),
@@ -45,7 +45,21 @@ public sealed class ChangeReviewLabelsTests
 		string changes = labels.PendingChangesFormat.Format(3, CultureInfo.InvariantCulture);
 		string files = labels.PendingFilesFormat.Format(2, CultureInfo.InvariantCulture);
 
-		Assert.AreEqual("3 change(s) to review in 2 file(s).", string.Format(CultureInfo.InvariantCulture, labels.PendingStatusFormat, changes, files));
+		Assert.AreEqual("3 changes to review in 2 files.", string.Format(CultureInfo.InvariantCulture, labels.PendingSummaryFormat, changes, files));
+	}
+
+	[TestMethod]
+	public void Default_PendingTexts_WordOneAndSeveralInEnglishWhateverTheCultureOfTheHostIs()
+	{
+		ChangeReviewLabels labels = ChangeReviewLabels.Default;
+		CultureInfo russian = CultureInfo.GetCultureInfo("ru-RU");
+
+		Assert.AreEqual("en", labels.PendingChangesFormat.Language);
+		Assert.AreEqual("en", labels.PendingFilesFormat.Language);
+		Assert.AreEqual("1 change to review", labels.PendingChangesFormat.Format(1, russian));
+		Assert.AreEqual("in 1 file", labels.PendingFilesFormat.Format(1, russian));
+		Assert.AreEqual("21 changes to review", labels.PendingChangesFormat.Format(21, russian));
+		Assert.AreEqual("in 21 files", labels.PendingFilesFormat.Format(21, russian));
 	}
 
 	[TestMethod]
@@ -63,7 +77,7 @@ public sealed class ChangeReviewLabelsTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { AutomationName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { NoChangeStatus = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingSummaryFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { FailureFormat = null! });
@@ -72,7 +86,7 @@ public sealed class ChangeReviewLabelsTests
 	[TestMethod]
 	public void Formats_ThatAreNoCompositeFormat_AreRejected()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingStatusFormat = "{0} of {5}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingSummaryFormat = "{0} of {5}" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = new PluralText("de", "{0} Aenderungen") { Few = "{1}" } });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = new PluralText("de", "in {0 Dateien") });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { RebasedStatusFormat = "{0" });
