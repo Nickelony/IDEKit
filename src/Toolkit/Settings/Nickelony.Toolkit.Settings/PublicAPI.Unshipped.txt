@@ -68,6 +68,8 @@ Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Reload() -> Nickelony.Toolkit.Se
 Nickelony.Toolkit.Settings.JsonDocumentStore<T>.ReloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!>!
 Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Save(T! document) -> Nickelony.Toolkit.Settings.JsonDocumentSaveResult!
 Nickelony.Toolkit.Settings.JsonDocumentStore<T>.SaveAsync(T! document, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentSaveResult!>!
+Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Update(System.Func<T!, T!>! update) -> Nickelony.Toolkit.Settings.JsonDocumentSaveResult!
+Nickelony.Toolkit.Settings.JsonDocumentStore<T>.UpdateAsync(System.Func<T!, T!>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentSaveResult!>!
 Nickelony.Toolkit.Settings.JsonDocumentStoreOptions
 Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.<Clone>$() -> Nickelony.Toolkit.Settings.JsonDocumentStoreOptions!
 Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.ConflictPolicy.get -> Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy

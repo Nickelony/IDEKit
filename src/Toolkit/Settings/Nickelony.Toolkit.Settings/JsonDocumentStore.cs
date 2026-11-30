@@ -47,6 +47,13 @@ namespace Nickelony.Toolkit.Settings;
 /// </item>
 /// <item>
 /// <description>
+/// <see cref="UpdateAsync"/> builds the new document from the current one inside the same gate as a save, so two updates
+/// that start at once both land. That holds within one store instance, and across stores of one file only through
+/// the conflict policy: nothing locks the file against another process or another store.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A load and a save never run at the same time. The store is safe from several threads, and its members that wait
 /// for a file operation do not capture the calling context, so the synchronous members are safe from a UI thread.
 /// </description>
@@ -263,7 +270,9 @@ public sealed class JsonDocumentStore<T>
 	/// to another writer, which also ends the save as <see cref="JsonDocumentSaveOutcome.Conflict"/>. On a conflict,
 	/// the store reloads the file, raises <see cref="Changed"/>, and rejects the file when it cannot be read
 	/// as the document. A save writes the form of the document, not an edit of the file, so a comment that the file
-	/// held is lost when the serializer skips comments, and so is the layout of a hand edit.
+	/// held is lost when the serializer skips comments, and so is the layout of a hand edit. A document built from
+	/// <see cref="Current"/> can overwrite a change that another caller of this store saved meanwhile, without
+	/// a conflict, so a caller that changes the current document uses <see cref="UpdateAsync"/> instead.
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> SaveAsync(T document, CancellationToken cancellationToken = default)
 	{
@@ -272,10 +281,7 @@ public sealed class JsonDocumentStore<T>
 		T normalized = Normalize(document);
 
 		// The caller may change the document once this call returns, so the call serializes it before it waits for the gate.
-		SavePayload payload =
-			_options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
-				? new SavePayload(Object: _codec.ToObject(normalized))
-				: new SavePayload(Content: _codec.Encode(normalized));
+		SavePayload payload = CreatePayload(normalized);
 
 		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
 			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
@@ -285,6 +291,80 @@ public sealed class JsonDocumentStore<T>
 		try
 		{
 			saveResult = await SaveCoreAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+		}
+		finally
+		{
+			_operationGate.Release();
+		}
+
+		if (saveResult.Reload is { } reload)
+			RaiseChanged(reload);
+
+		return saveResult.Result;
+	}
+
+	/// <summary>Builds a document from the current one and replaces the file with it, without losing a concurrent change.</summary>
+	/// <param name="update">
+	/// Receives a copy of the current document and returns the document to save; it may change the copy and return it.
+	/// </param>
+	/// <returns>How the save ended, as <see cref="SaveAsync"/> reports it.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException"><paramref name="update"/> returns <see langword="null"/>.</exception>
+	/// <remarks>
+	/// It waits for the gate of the store, so calling it from the update function of the same store waits forever.
+	/// See <see cref="UpdateAsync"/> for the rules of the update function.
+	/// </remarks>
+	public JsonDocumentSaveResult Update(Func<T, T> update) => UpdateAsync(update, CancellationToken.None).GetAwaiter().GetResult();
+
+	/// <summary>Builds a document from the current one and replaces the file with it, without losing a concurrent change.</summary>
+	/// <param name="update">
+	/// Receives a copy of the current document and returns the document to save; it may change the copy and return it.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the update.</param>
+	/// <returns>
+	/// How the save ended, as <see cref="SaveAsync"/> reports it. A canceled token ends it as
+	/// <see cref="JsonDocumentSaveOutcome.Canceled"/> and writes nothing.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException"><paramref name="update"/> returns <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// A caller that reads <see cref="Current"/>, changes it and calls <see cref="SaveAsync"/> builds its document before
+	/// the save of another caller lands, and the file then still matches what the store last wrote, so the save succeeds
+	/// and drops the other change without a conflict. This method closes that gap: it takes the gate, loads first when
+	/// the store has not loaded, runs <paramref name="update"/> on the current document, and writes the result before it
+	/// releases the gate. Use it for every change that depends on the document as it is now.
+	/// </para>
+	/// <para>
+	/// The guarantee covers the callers of one store instance. It is not a lock on the file: another process, or another
+	/// store over the same file, is handled by the conflict policy of <see cref="SaveAsync"/> and ends the call as
+	/// <see cref="JsonDocumentSaveOutcome.Conflict"/> or <see cref="JsonDocumentSaveOutcome.Merged"/>, in which case the
+	/// store reloads the file and the caller calls again.
+	/// </para>
+	/// <para>
+	/// <paramref name="update"/> runs inside the gate, once, on the thread that holds it, so it does not depend on a
+	/// thread. It must be quick and must not call this store, which would wait for the gate forever. It receives a copy
+	/// that the serializer makes, so a throw, a failed write or a conflict leaves <see cref="Current"/> as it was.
+	/// An exception it throws propagates to the caller and nothing is written. The store applies the normalize
+	/// function to the result, and a result that is <see langword="null"/> throws <see cref="InvalidOperationException"/>.
+	/// </para>
+	/// <para>
+	/// A rejected file ends the call as <see cref="JsonDocumentSaveOutcome.Rejected"/> without running
+	/// <paramref name="update"/>.
+	/// </para>
+	/// </remarks>
+	public async Task<JsonDocumentSaveResult> UpdateAsync(Func<T, T> update, CancellationToken cancellationToken = default)
+	{
+		ArgumentNullException.ThrowIfNull(update);
+
+		if (!await TryEnterAsync(cancellationToken).ConfigureAwait(false))
+			return new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled);
+
+		SaveCoreResult saveResult;
+
+		try
+		{
+			saveResult = await UpdateCoreAsync(update, cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{
@@ -326,6 +406,29 @@ public sealed class JsonDocumentStore<T>
 
 	private async Task<SaveCoreResult> SaveCoreAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
 	{
+		if (await PrepareSaveAsync(cancellationToken).ConfigureAwait(false) is { } stop)
+			return stop;
+
+		return await PublishAsync(normalized, payload, cancellationToken).ConfigureAwait(false);
+	}
+
+	private async Task<SaveCoreResult> UpdateCoreAsync(Func<T, T> update, CancellationToken cancellationToken)
+	{
+		if (await PrepareSaveAsync(cancellationToken).ConfigureAwait(false) is { } stop)
+			return stop;
+
+		if (cancellationToken.IsCancellationRequested)
+			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Canceled));
+
+		T working = _codec.Clone(Current);
+		T normalized = Normalize(update(working) ?? throw new InvalidOperationException("The update function returned null."));
+
+		return await PublishAsync(normalized, CreatePayload(normalized), cancellationToken).ConfigureAwait(false);
+	}
+
+	// Loads the file when the store has not, and returns the end of the save when that was canceled or the file is rejected.
+	private async Task<SaveCoreResult?> PrepareSaveAsync(CancellationToken cancellationToken)
+	{
 		if (!IsLoaded)
 		{
 			JsonDocumentLoadResult<T> load = await LoadCoreAsync(cancellationToken).ConfigureAwait(false);
@@ -337,6 +440,16 @@ public sealed class JsonDocumentStore<T>
 		if (RejectionReason is { } reason)
 			return new SaveCoreResult(new JsonDocumentSaveResult(JsonDocumentSaveOutcome.Rejected, reason));
 
+		return null;
+	}
+
+	private SavePayload CreatePayload(T normalized) =>
+		_options.ConflictPolicy is JsonDocumentConflictPolicy.Merge
+			? new SavePayload(Object: _codec.ToObject(normalized))
+			: new SavePayload(Content: _codec.Encode(normalized));
+
+	private async Task<SaveCoreResult> PublishAsync(T normalized, SavePayload payload, CancellationToken cancellationToken)
+	{
 		if (CreateFolder() is { } failure)
 			return failure;
 
