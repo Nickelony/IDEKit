@@ -28,7 +28,7 @@ public sealed class EditorDockPresenterHooks
 	public required Func<EditorTab, Control> ContentOf { get; init; }
 
 	/// <summary>
-	/// Answers whether a tab has unsaved changes, which the dock marks in the tab;
+	/// Answers whether the document of a tab has unsaved changes, which the dock marks in the tab;
 	/// <see langword="null"/> marks none.
 	/// </summary>
 	public Func<EditorTab, bool>? IsDirtyOf { get; init; }

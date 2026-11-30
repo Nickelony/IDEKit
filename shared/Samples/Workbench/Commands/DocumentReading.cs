@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 /// The version the document store holds after the read, or <see langword="null"/> when the store does not track
 /// the document.
 /// </param>
-/// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
+/// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="LineCount">The number of lines of the full text.</param>
 /// <param name="TextLength">The length of the full text in UTF-16 code units.</param>
 /// <param name="Text">The text, cut to the requested length.</param>

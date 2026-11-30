@@ -672,7 +672,7 @@ public sealed class EditorTabCloserTests
 	// A layout over documents that stand in for open files; a document is unsaved while the scene lists it.
 	private sealed class Scene : IDisposable
 	{
-		private readonly HashSet<DocumentUri> _unsaved = [];
+		private readonly HashSet<DocumentUri> _dirty = [];
 
 		private int _documentCount;
 
@@ -706,7 +706,7 @@ public sealed class EditorTabCloserTests
 		{
 			Probed.Add(documentUri);
 
-			return _unsaved.Contains(documentUri);
+			return _dirty.Contains(documentUri);
 		}
 
 		public EditorTab Open(string name, bool isDirty = false)
@@ -714,7 +714,7 @@ public sealed class EditorTabCloserTests
 			DocumentUri documentUri = TestDocumentUris.Of($"document-{++_documentCount}");
 
 			if (isDirty)
-				_ = _unsaved.Add(documentUri);
+				_ = _dirty.Add(documentUri);
 
 			return Layout.Open(documentUri, tag: name);
 		}

@@ -10,17 +10,17 @@ public sealed class DocumentViewCoordinatorExtensionsTests
 	public required TestContext TestContext { get; set; }
 
 	[TestMethod]
-	public async Task IsDirty_ADocumentWithSavedTextAndNoPendingEdits_IsFalse()
+	public async Task IsDocumentDirty_ADocumentWithSavedTextAndNoPendingEdits_IsFalse()
 	{
 		await using var host = new CoordinatorTestHost();
 
 		DocumentSnapshot snapshot = await host.OpenViewAsync();
 
-		Assert.IsFalse(host.Coordinator.IsDirty(snapshot.DocumentUri));
+		Assert.IsFalse(host.Coordinator.IsDocumentDirty(snapshot.DocumentUri));
 	}
 
 	[TestMethod]
-	public async Task IsDirty_ADocumentWithUnsavedChangesInTheStore_IsTrue()
+	public async Task IsDocumentDirty_ADocumentWithUnsavedChangesInTheStore_IsTrue()
 	{
 		await using var host = new CoordinatorTestHost();
 
@@ -31,11 +31,11 @@ public sealed class DocumentViewCoordinatorExtensionsTests
 			TestContext.CancellationToken
 		);
 
-		Assert.IsTrue(host.Coordinator.IsDirty(snapshot.DocumentUri));
+		Assert.IsTrue(host.Coordinator.IsDocumentDirty(snapshot.DocumentUri));
 	}
 
 	[TestMethod]
-	public async Task IsDirty_ADocumentWhoseViewHoldsPendingEdits_IsTrue()
+	public async Task IsDocumentDirty_ADocumentWhoseViewHoldsPendingEdits_IsTrue()
 	{
 		await using var host = new CoordinatorTestHost();
 
@@ -47,23 +47,23 @@ public sealed class DocumentViewCoordinatorExtensionsTests
 
 		DocumentUri documentUri = created.Snapshot!.DocumentUri;
 
-		Assert.IsFalse(host.Coordinator.IsDirty(documentUri));
+		Assert.IsFalse(host.Coordinator.IsDocumentDirty(documentUri));
 
 		// A view that holds pending edits cannot attach, so the edits come after the attach.
 		view.HasPendingEdits = true;
 
-		Assert.IsTrue(host.Coordinator.IsDirty(documentUri));
+		Assert.IsTrue(host.Coordinator.IsDocumentDirty(documentUri));
 	}
 
 	[TestMethod]
-	public async Task IsDirty_AnUntrackedDocument_IsFalse()
+	public async Task IsDocumentDirty_AnUntrackedDocument_IsFalse()
 	{
 		await using var host = new CoordinatorTestHost();
 
-		Assert.IsFalse(host.Coordinator.IsDirty(DocumentUri.Untitled("nothing")));
+		Assert.IsFalse(host.Coordinator.IsDocumentDirty(DocumentUri.Untitled("nothing")));
 	}
 
 	[TestMethod]
-	public void IsDirty_ANullCoordinator_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewCoordinatorExtensions.IsDirty(null!, DocumentUri.Untitled("a")));
+	public void IsDocumentDirty_ANullCoordinator_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentViewCoordinatorExtensions.IsDocumentDirty(null!, DocumentUri.Untitled("a")));
 }

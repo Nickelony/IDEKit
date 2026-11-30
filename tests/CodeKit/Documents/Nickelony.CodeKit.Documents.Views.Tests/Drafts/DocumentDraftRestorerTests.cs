@@ -145,7 +145,7 @@ public sealed class DocumentDraftRestorerTests
 
 		DocumentDraftRestoreResult result = await new DocumentDraftRestorer(host.Coordinator).RestoreAsync(draft, TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentDraftRestoreOutcome.DocumentHasChanges, result.Outcome);
+		Assert.AreEqual(DocumentDraftRestoreOutcome.UnsavedChanges, result.Outcome);
 		Assert.AreEqual("typed since", result.Snapshot!.Content);
 	}
 

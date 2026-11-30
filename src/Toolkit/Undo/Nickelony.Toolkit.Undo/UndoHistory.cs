@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>
-/// The undo list and the redo list of one context, such as a document, a tree or a level, with its saved point.
+/// The undo list and the redo list of one context, such as a document, a tree or a level, with its save point.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -33,7 +33,7 @@ public sealed class UndoHistory
 		Sequence = sequence;
 	}
 
-	/// <summary>Raised after the lists or the saved point changed.</summary>
+	/// <summary>Raised after the lists or the save point changed.</summary>
 	/// <remarks>
 	/// <see cref="Changed"/> is raised on the thread that changed the lists, outside the lock.
 	/// </remarks>
@@ -202,7 +202,7 @@ public sealed class UndoHistory
 	/// <paramref name="description"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	/// <remarks>
-	/// Both lists are emptied and the saved point is lost, because an undo of an older entry
+	/// Both lists are emptied and the save point is lost, because an undo of an older entry
 	/// would act on a state that is gone. A spanning entry leaves every history it was on. The children of an open
 	/// group that touch this history are dropped with the entries, including a child that touches
 	/// other histories too, and the other children stay.
@@ -225,7 +225,7 @@ public sealed class UndoHistory
 	/// </summary>
 	/// <remarks>
 	/// The entries of the undo list and the redo list that no other history shares are disposed.
-	/// The document keeps its state, so a history that is at its saved point stays there, and any other history
+	/// The document keeps its state, so a history that is at its save point stays there, and any other history
 	/// loses the point, because the states between the entries that stay are gone. The newest entry is sealed.
 	/// </remarks>
 	public void ClearOwnEntries() => Tracker.Submit([this], ClearOwnLocked);
@@ -248,7 +248,7 @@ public sealed class UndoHistory
 		);
 	}
 
-	/// <summary>Forgets the saved point, as a host does for a document that has no file yet.</summary>
+	/// <summary>Forgets the save point, as a host does for a document that has no file yet.</summary>
 	public void MarkUnsaved()
 	{
 		Tracker.Submit(
@@ -296,7 +296,7 @@ public sealed class UndoHistory
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// The history sits at its saved point, because the save sealed the newest entry and the saved state stays
+	/// The history sits at its save point, because the save sealed the newest entry and the saved state stays
 	/// one undo away.
 	/// </description>
 	/// </item>
@@ -390,7 +390,7 @@ public sealed class UndoHistory
 	}
 
 	/// <summary>
-	/// Moves the newest node to a new revision when it holds the entry, as a merge does, and leaves the saved point
+	/// Moves the newest node to a new revision when it holds the entry, as a merge does, and leaves the save point
 	/// where it was.
 	/// </summary>
 	internal bool TryAmendNewestLocked(IUndoEntry entry, UndoChangeSet changes)
@@ -472,7 +472,7 @@ public sealed class UndoHistory
 
 		CanMerge = false;
 
-		// The document keeps its state, so the revision stays, and the saved point survives only while the history is at it.
+		// The document keeps its state, so the revision stays, and the save point survives only while the history is at it.
 		if (_saved != CurrentRevision)
 			_saved = null;
 

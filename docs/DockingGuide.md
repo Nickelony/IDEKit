@@ -135,7 +135,7 @@ window.Content = dock.Root;
 The Avalonia host takes `Nickelony.Toolkit.Docking.Dock.Avalonia` and
 `Nickelony.Toolkit.AsyncCoordination.Avalonia` and writes `EditorDockPresenter` with
 `EditorDockPresenterHooks` in the same shape. A host that also keeps documents in a store passes
-`coordinator.IsDirty` of `Nickelony.CodeKit.Documents.Views.Coordination` as the second argument
+`coordinator.IsDocumentDirty` of `Nickelony.CodeKit.Documents.Views.Coordination` as the second argument
 instead.
 
 ## The Dock adapter

@@ -62,7 +62,7 @@ public sealed class EditorTabCloser : IDisposable
 	/// <param name="isDirty">
 	/// Says whether the document of a URI has unsaved changes. The closer calls it on the dispatcher thread, and it must
 	/// answer without waiting. A host that keeps its documents in a <c>DocumentViewCoordinator</c> passes the
-	/// <c>IsDirty</c> extension method of its coordinator.
+	/// <c>IsDocumentDirty</c> extension method of its coordinator.
 	/// </param>
 	/// <param name="confirmCloseAsync">
 	/// Asks the host what to do with the unsaved changes of a tab's document that is about to close:

@@ -137,7 +137,7 @@ changing because a higher one does:
   and the three docking packages that reference it sit in the `Toolkit` family: a host with no text documents,
   such as a 3D map editor, docks its panels without the document stack, and the family guard keeps the claim.
   `EditorTabCloser` takes the unsaved check as a hook, and `Documents.Views` answers it for the documents of a
-  coordinator with `IsDirty`, so neither package references the other.
+  coordinator with `IsDocumentDirty`, so neither package references the other.
 
 `Nickelony.CodeKit.Text` references only the `Nickelony.Toolkit.TextDiff` and `Nickelony.Toolkit.TextFiles`
 leaves. It holds the text model that every package reads: snapshots, ranges, positions, line maps, the edit

@@ -1203,7 +1203,7 @@ renamed or moved public member joins the break list of 10.4.
   `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became an
   `isDirty` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
   `confirmCloseAsync` hook is, so the layout names no store and `Documents.Views` does not reference the layout;
-  `DocumentViewCoordinatorExtensions.IsDirty` answers the hook for a coordinator. `Documents.Views`
+  `DocumentViewCoordinatorExtensions.IsDocumentDirty` answers the hook for a coordinator. `Documents.Views`
   dropped its `Windowing` reference. The adapter test projects no longer build a store. The fixes of its two
   reviews and their follow-up are in `6220b4ce0` and the merge: the guides name the right references, the adapter
   readmes and the docking guide show a host that docks panes and keeps no documents, and 9.46 chose the word for
@@ -1228,14 +1228,17 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30, from the API review of 9.43).
   The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
   the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
-  Status: `2623c7175`. `IsModifiedOf` became `IsDirtyOf` (the AvalonDock and Dock presenter hooks),
-  `OpenTabDescriptor.IsUnsaved` and its `isUnsaved` parameter became `IsDirty` and `isDirty`,
+  Status: `2623c7175` and the fix round after it. `IsModifiedOf` became `IsDirtyOf` (the AvalonDock and Dock presenter
+  hooks), `OpenTabDescriptor.IsUnsaved` and its `isUnsaved` parameter became `IsDirty` and `isDirty`,
   `WindowCloseGateOptions.HasUnsavedWork` and the `hasUnsavedWork` parameter of both `AttachCloseGate` extensions became
-  `IsDirty` and `isDirty`, and `DocumentViewCoordinatorExtensions.HasUnsavedChanges` and the `hasUnsavedChanges`
-  parameter of `EditorTabCloser` became `IsDirty` and `isDirty`. `IsDirty` of the other types is unchanged, and each
-  summary says "unsaved changes". Kept as different concepts: `HasPendingEdits` (edits a view has not published to the
+  `IsDirty` and `isDirty`, `DocumentViewCoordinatorExtensions.HasUnsavedChanges` became `IsDocumentDirty` (the
+  extension names its object, as `IsViewAttached` does), the `hasUnsavedChanges` parameter of `EditorTabCloser` became
+  `isDirty`, and `DocumentDraftRestoreOutcome.DocumentHasChanges` became `UnsavedChanges`, the word of the release and
+  reload outcomes. `IsDirty` of the other types is unchanged, and each summary says "unsaved changes". Kept as
+  different concepts, which W18 of CONVENTIONS.md lists: `HasPendingEdits` (edits a view has not published to the
   store), `UnsavedChangesTracker`, `UnsavedText`, `FromUnsavedText`, `UnsavedIconKey`, `MarkSaved` with `MarkUnsaved`,
-  and the `UnsavedChanges` and `DocumentHasChanges` outcome members. CONVENTIONS.md gained W18.
+  `DirtyChanged`, the diff side `Modified` and `HasChanges`, `TakeDirtyRows` (pixel rows to repaint) and the
+  `UnsavedChanges` outcome members of release, reload and draft restore.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio

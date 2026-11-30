@@ -328,7 +328,7 @@ foreach (DocumentDraft draft in found.Drafts)
   it is, and reports `FileChanged` when they differ, because saving the restored text would overwrite the
   other change without a word. A refused save does not move the stamp the draft records, so a draft typed
   after a refused save is refused too. The draft stays on disk, so the host can show it next to the file.
-- **A restore never discards typing.** A document with unsaved changes reports `DocumentHasChanges`, and a
+- **A restore never discards typing.** A document with unsaved changes reports `UnsavedChanges`, and a
   document that already holds the text of the draft reports `AlreadySaved`. The second case is what a crash
   between a save and the delete of the draft leaves.
 - **The restorer deletes no draft.** The synchronizer deletes it when the document is saved, and a host that

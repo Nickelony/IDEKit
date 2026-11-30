@@ -145,11 +145,11 @@ fits a floating window that was saved on a screen that is gone with `WindowFitPl
 guide](WindowingGuide.md)) before the window shows.
 
 `EditorTabCloser` applies the close rules over the layout, asks the host which documents have unsaved text, and asks
-it again before the last tab of an unsaved document goes. A host with a coordinator passes `IsDirty`, the
+it again before the last tab of an unsaved document goes. A host with a coordinator passes `IsDocumentDirty`, the
 extension method of `Nickelony.CodeKit.Documents.Views.Coordination`, as the first question:
 
 ```csharp
-using var closer = new EditorTabCloser(layout, coordinator.IsDirty, ConfirmCloseAsync, dispatcher);
+using var closer = new EditorTabCloser(layout, coordinator.IsDocumentDirty, ConfirmCloseAsync, dispatcher);
 
 await closer.CloseOthersAsync(tab);        // the unpinned tabs of its group, but this one
 await closer.CloseToTheRightAsync(tab);    // the unpinned tabs after it
@@ -162,7 +162,7 @@ async Task<EditorTabCloseDecision> ConfirmCloseAsync(EditorTab tab, Cancellation
     await SaveOrAskAsync(tab, cancellationToken) ? EditorTabCloseDecision.Close : EditorTabCloseDecision.Keep;
 ```
 
-- **Only the last tab of an unsaved document asks.** `IsDirty` reports unsaved changes when its
+- **Only the last tab of an unsaved document asks.** `IsDocumentDirty` reports that a document has unsaved changes when its
   snapshot is dirty or an attached view holds pending edits, and a host with no coordinator passes a check of its
   own. The closer calls the check on the thread of the dispatcher and expects an answer without a wait. A tab whose
   document another tab still shows closes without a question.

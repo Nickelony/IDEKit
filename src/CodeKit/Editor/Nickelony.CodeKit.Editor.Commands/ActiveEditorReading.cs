@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// The version of the text of the document, or <see langword="null"/> when the host numbers none.
 /// </param>
 /// <param name="Language">The language of the document, or <see langword="null"/> when the host names none.</param>
-/// <param name="IsDirty">Whether the document has changes that are not saved to its file.</param>
+/// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="LineCount">The number of lines of the document.</param>
 /// <param name="CaretOffset">The zero-based offset of the caret, counted in UTF-16 code units.</param>
 /// <param name="Caret">The zero-based position of the caret.</param>

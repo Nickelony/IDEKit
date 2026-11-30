@@ -115,7 +115,7 @@ internal sealed class SampleTabs : IDisposable
 
 		Closer = new EditorTabCloser(
 			Layout,
-			isDirty: documents.Coordinator.IsDirty,
+			isDirty: documents.Coordinator.IsDocumentDirty,
 			confirmCloseAsync: (tab, cancellationToken) => ConfirmCloseAsync(tab, cancellationToken),
 			dispatcher
 		);

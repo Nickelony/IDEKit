@@ -70,7 +70,7 @@ public sealed class DocumentDraftRestorer
 	/// <exception cref="ArgumentException"><paramref name="draft"/> belongs to an untitled document.</exception>
 	/// <remarks>
 	/// A document that already holds
-	/// unsaved changes is left alone and reported as <see cref="DocumentDraftRestoreOutcome.DocumentHasChanges"/>,
+	/// unsaved changes is left alone and reported as <see cref="DocumentDraftRestoreOutcome.UnsavedChanges"/>,
 	/// so a restore never discards typing. A document whose text already equals
 	/// the draft reports <see cref="DocumentDraftRestoreOutcome.AlreadySaved"/>, which is what a crash between a save
 	/// and the delete of the draft leaves.
@@ -93,7 +93,7 @@ public sealed class DocumentDraftRestorer
 			return new DocumentDraftRestoreResult(DocumentDraftRestoreOutcome.OpenFailed, null, opened.Failure ?? opened.StoreResult?.Failure);
 
 		if (snapshot.IsDirty)
-			return new DocumentDraftRestoreResult(DocumentDraftRestoreOutcome.DocumentHasChanges, snapshot);
+			return new DocumentDraftRestoreResult(DocumentDraftRestoreOutcome.UnsavedChanges, snapshot);
 
 		if (snapshot.Content == draft.Content && snapshot.FileFormat == draft.FileFormat)
 			return new DocumentDraftRestoreResult(DocumentDraftRestoreOutcome.AlreadySaved, snapshot);

@@ -45,7 +45,7 @@ public enum DocumentReloadOutcome
 	/// <summary>Another operation is in progress, including a delete in flight.</summary>
 	OperationInProgress = 6,
 
-	/// <summary>The logical document is dirty and the disk changed since the store last observed it.</summary>
+	/// <summary>The document has unsaved changes and the disk changed since the store last observed it.</summary>
 	ExternalFileConflict = 7,
 
 	/// <summary>The file could not be read or decoded; <see cref="DocumentReloadResult.Failure"/> says why.</summary>

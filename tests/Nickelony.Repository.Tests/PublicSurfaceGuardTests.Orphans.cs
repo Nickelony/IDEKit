@@ -1266,7 +1266,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Documents.Views: DocumentViewCoordinatorExtensions",
-			"extension: A host that closes tabs through the EditorTabCloser passes coordinator.IsDirty as its unsaved check (EditorGroupsGuide)."
+			"extension: A host that closes tabs through the EditorTabCloser passes coordinator.IsDocumentDirty as its unsaved check (EditorGroupsGuide)."
 		),
 
 		(
