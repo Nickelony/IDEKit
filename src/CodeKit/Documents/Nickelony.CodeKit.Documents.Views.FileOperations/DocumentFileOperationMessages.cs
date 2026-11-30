@@ -23,9 +23,9 @@ public sealed record DocumentFileOperationMessages
 	private string _deleteFolderUnpublishedFormat = "\"{0}\" was not deleted: a view below it holds edits that it has not published.";
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
 	private string _unsavedFormat = "\"{0}\" has unsaved changes.";
-	private PluralText _unsavedManyFormat = new("en", "\"{1}\" and {0} more documents have unsaved changes.")
+	private PluralText _unsavedOthersFormat = new("en", "\"{1}\" and {0} more documents have unsaved changes.")
 	{
-		One = "\"{1}\" and {0} more document has unsaved changes.",
+		One = "\"{1}\" and {0} more document have unsaved changes.",
 	};
 	private string _noReasonFormat = "The operation did not complete ({0})";
 
@@ -161,7 +161,7 @@ public sealed record DocumentFileOperationMessages
 
 	/// <summary>
 	/// The plural forms of the refusal of a delete that would lose the changes of several documents; defaults to
-	/// <c>"{1}" and {0} more documents have unsaved changes.</c>, and <c>"{1}" and {0} more document has unsaved
+	/// <c>"{1}" and {0} more documents have unsaved changes.</c>, and <c>"{1}" and {0} more document have unsaved
 	/// changes.</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
@@ -173,10 +173,10 @@ public sealed record DocumentFileOperationMessages
 	/// <c>{0}</c> is the number of the other documents, which picks the form, and <c>{1}</c> is the name of the first
 	/// document.
 	/// </remarks>
-	public PluralText UnsavedManyFormat
+	public PluralText UnsavedOthersFormat
 	{
-		get => _unsavedManyFormat;
-		init => _unsavedManyFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(UnsavedManyFormat)), nameof(UnsavedManyFormat), 2);
+		get => _unsavedOthersFormat;
+		init => _unsavedOthersFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(UnsavedOthersFormat)), nameof(UnsavedOthersFormat), 2);
 	}
 
 	/// <summary>

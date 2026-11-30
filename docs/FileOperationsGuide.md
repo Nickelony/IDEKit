@@ -220,7 +220,7 @@ var service = new FileOperationService(disk, messages: messages);
   operation runs, so an entry keeps the language it was recorded in.
 - **The document adapter has its own record.** `DocumentFileOperationMessages` of
   `Nickelony.CodeKit.Documents.Views.FileOperations` holds the failures of `DocumentWritableFileTreeFileSystem` and
-  the refusals of `DocumentFileOperationParticipant`. Its `UnsavedManyFormat` is a `PluralText` as well, whose `{0}` is
+  the refusals of `DocumentFileOperationParticipant`. Its `UnsavedOthersFormat` is a `PluralText` as well, whose `{0}` is
   the number of the other documents and whose `{1}` is the name of the first. The file system defaults its inner file
   system to the English `LocalWritableFileTreeFileSystem.Instance`, so a host that translates passes
   `new LocalWritableFileTreeFileSystem(messages)` as the inner file system and its own `DocumentFileOperationMessages`.

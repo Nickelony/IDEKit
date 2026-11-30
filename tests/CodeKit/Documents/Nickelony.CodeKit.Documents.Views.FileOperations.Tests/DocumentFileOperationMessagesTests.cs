@@ -37,19 +37,19 @@ public sealed class DocumentFileOperationMessagesTests
 	}
 
 	[TestMethod]
-	public void UnsavedManyFormat_Default_WordsEveryCountInEnglish()
+	public void UnsavedOthersFormat_Default_WordsEveryCountInEnglish()
 	{
-		PluralText forms = DocumentFileOperationMessages.Default.UnsavedManyFormat;
+		PluralText forms = DocumentFileOperationMessages.Default.UnsavedOthersFormat;
 
-		Assert.AreEqual("\"a.txt\" and 1 more document has unsaved changes.", forms.Format(1, CultureInfo.InvariantCulture, "a.txt"));
+		Assert.AreEqual("\"a.txt\" and 1 more document have unsaved changes.", forms.Format(1, CultureInfo.InvariantCulture, "a.txt"));
 		Assert.AreEqual("\"a.txt\" and 2 more documents have unsaved changes.", forms.Format(2, CultureInfo.InvariantCulture, "a.txt"));
 		Assert.AreEqual("\"a.txt\" and 25 more documents have unsaved changes.", forms.Format(25, CultureInfo.InvariantCulture, "a.txt"));
 	}
 
 	[TestMethod]
-	public void UnsavedManyFormat_Default_IsEnglishWhateverTheCultureOfTheHostIs()
+	public void UnsavedOthersFormat_Default_IsEnglishWhateverTheCultureOfTheHostIs()
 	{
-		PluralText forms = DocumentFileOperationMessages.Default.UnsavedManyFormat;
+		PluralText forms = DocumentFileOperationMessages.Default.UnsavedOthersFormat;
 
 		Assert.AreEqual("en", forms.Language);
 		Assert.AreEqual("\"a.txt\" and 21 more documents have unsaved changes.", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU"), "a.txt"));
@@ -57,19 +57,19 @@ public sealed class DocumentFileOperationMessagesTests
 	}
 
 	[TestMethod]
-	public void UnsavedManyFormat_AFormThatNamesAnIndexTheCallDoesNotSupply_IsRejected()
+	public void UnsavedOthersFormat_AFormThatNamesAnIndexTheCallDoesNotSupply_IsRejected()
 	{
 		PluralText forms = new("en", "{0} und {1}") { One = "{0} und {2}" };
 
-		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = forms });
+		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedOthersFormat = forms });
 
-		Assert.AreEqual(nameof(DocumentFileOperationMessages.UnsavedManyFormat), refusal.ParamName);
+		Assert.AreEqual(nameof(DocumentFileOperationMessages.UnsavedOthersFormat), refusal.ParamName);
 		Assert.Contains("one", refusal.Message);
 	}
 
 	[TestMethod]
-	public void UnsavedManyFormat_AssignedNull_IsRejected() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = null! });
+	public void UnsavedOthersFormat_AssignedNull_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentFileOperationMessages.Default with { UnsavedOthersFormat = null! });
 
 	[TestMethod]
 	public void Texts_AssignedNull_AreRejected()

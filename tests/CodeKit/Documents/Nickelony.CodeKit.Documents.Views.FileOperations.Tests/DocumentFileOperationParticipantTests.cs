@@ -33,7 +33,7 @@ public sealed class DocumentFileOperationParticipantTests
 		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
 		{
 			UnsavedFormat = "\"{0}\" ist nicht gespeichert.",
-			UnsavedManyFormat = new PluralText("de", "\"{1}\" und {0} weitere sind nicht gespeichert."),
+			UnsavedOthersFormat = new PluralText("de", "\"{1}\" und {0} weitere sind nicht gespeichert."),
 		};
 
 		await using DocumentFileTestHost host = new(messages: messages);
@@ -103,7 +103,7 @@ public sealed class DocumentFileOperationParticipantTests
 
 		string? refusal = await host.Participant.PrepareAsync(Delete(Path.Combine(host.Folder, "lib")), CancellationToken.None);
 
-		Assert.AreEqual("\"a.txt\" and 1 more document has unsaved changes.", refusal);
+		Assert.AreEqual("\"a.txt\" and 1 more document have unsaved changes.", refusal);
 	}
 
 	[TestMethod]
@@ -111,7 +111,7 @@ public sealed class DocumentFileOperationParticipantTests
 	{
 		DocumentFileOperationMessages messages = DocumentFileOperationMessages.Default with
 		{
-			UnsavedManyFormat = new PluralText("pl", "\"{1}\" i {0} innych dokumentow ma niezapisane zmiany.")
+			UnsavedOthersFormat = new PluralText("pl", "\"{1}\" i {0} innych dokumentow ma niezapisane zmiany.")
 			{
 				One = "\"{1}\" i {0} inny dokument ma niezapisane zmiany.",
 				Few = "\"{1}\" i {0} inne dokumenty maja niezapisane zmiany.",
