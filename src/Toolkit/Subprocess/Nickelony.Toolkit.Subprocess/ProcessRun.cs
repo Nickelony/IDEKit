@@ -155,7 +155,10 @@ public sealed record ProcessRunRequest
 	/// <summary>Whether the process is started without a console window when it is a console application.</summary>
 	/// <remarks>
 	/// The setting has no effect when <see cref="UseShellExecute"/> is <see langword="true"/>, and it is ignored
-	/// on platforms that do not create console windows.
+	/// on platforms that do not create console windows. On Windows it gates the graceful stop of a console process: a process with
+	/// a visible console window gets no Ctrl+C, because closing that window ends a host that has no console, so set it to
+	/// <see langword="true"/> when the host relies on <see cref="StopGracePeriod"/>. A console that a terminal application hosts may
+	/// not look visible to that check.
 	/// </remarks>
 	public bool CreateNoWindow { get; init; }
 
@@ -254,7 +257,27 @@ public sealed record ProcessRunRequest
 	/// </remarks>
 	public Action<string>? StandardErrorLineReceived { get; init; }
 
-	private readonly TimeSpan? _terminationGracePeriod;
+	private readonly TimeSpan? _stopGracePeriod;
+
+	/// <summary>
+	/// The time a canceled or timed-out process gets to exit on its own after the stop request for this run,
+	/// or <see langword="null"/> for the runner's setting.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
+	/// <remarks>
+	/// The member overrides <see cref="ProcessRunnerOptions.StopGracePeriod"/>, which documents the default and
+	/// the zero value, for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>.
+	/// A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller, so the member has no effect there.
+	/// </remarks>
+	public TimeSpan? StopGracePeriod
+	{
+		get => _stopGracePeriod;
+		init => _stopGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(StopGracePeriod)) : null;
+	}
+
+	private readonly TimeSpan? _terminationConfirmationGracePeriod;
 
 	/// <summary>
 	/// The time to wait for a terminated process to exit for this run,
@@ -264,16 +287,16 @@ public sealed record ProcessRunRequest
 	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
 	/// <remarks>
-	/// The member overrides <see cref="ProcessRunnerOptions.TerminationGracePeriod"/>
+	/// The member overrides <see cref="ProcessRunnerOptions.TerminationConfirmationGracePeriod"/>
 	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>, so one runner serves
 	/// a fast linter and a slow compiler. A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller,
 	/// so the member has no effect there.
 	/// </remarks>
-	public TimeSpan? TerminationGracePeriod
+	public TimeSpan? TerminationConfirmationGracePeriod
 	{
-		get => _terminationGracePeriod;
+		get => _terminationConfirmationGracePeriod;
 		init =>
-			_terminationGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(TerminationGracePeriod)) : null;
+			_terminationConfirmationGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(TerminationConfirmationGracePeriod)) : null;
 	}
 
 	private readonly TimeSpan? _outputDrainGracePeriod;
@@ -312,7 +335,11 @@ public sealed record ProcessRunRequest
 	/// <para>
 	/// The timeout applies to <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>;
 	/// a handle obtained from <see cref="IProcessLauncher.Start"/> is driven by the caller.
-	/// Termination confirmation and output capture can add the configured grace periods after the timeout elapsed;
+	/// After the timeout elapsed the runner asks the process to stop and waits up to the stop grace period, terminates it if it
+	/// did not exit, and then confirms the exit and drains the output, so a call can last up to the timeout plus the stop,
+	/// termination-confirmation and output-drain grace periods and the time of the stop request itself. That is about a tenth of a
+	/// second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C is disabled, and the listings of the
+	/// processes on macOS;
 	/// see <see cref="ProcessRunnerOptions"/>.
 	/// </para>
 	/// <para>
@@ -366,7 +393,8 @@ public sealed record ProcessRunRequest
 			|| StandardInput != other.StandardInput
 			|| StandardOutputLineReceived != other.StandardOutputLineReceived
 			|| StandardErrorLineReceived != other.StandardErrorLineReceived
-			|| _terminationGracePeriod != other._terminationGracePeriod
+			|| _stopGracePeriod != other._stopGracePeriod
+			|| _terminationConfirmationGracePeriod != other._terminationConfirmationGracePeriod
 			|| _outputDrainGracePeriod != other._outputDrainGracePeriod
 			|| _argumentList.Count != other._argumentList.Count
 			|| _environmentVariables.Count != other._environmentVariables.Count
@@ -409,7 +437,8 @@ public sealed record ProcessRunRequest
 		hash.Add(StandardInput);
 		hash.Add(StandardOutputLineReceived);
 		hash.Add(StandardErrorLineReceived);
-		hash.Add(_terminationGracePeriod);
+		hash.Add(_stopGracePeriod);
+		hash.Add(_terminationConfirmationGracePeriod);
 		hash.Add(_outputDrainGracePeriod);
 
 		foreach (string argument in _argumentList)
@@ -470,9 +499,30 @@ public sealed record ProcessRunResult
 	/// </summary>
 	/// <remarks>
 	/// A confirmed termination after a timeout or cancellation reports the platform-specific termination code,
-	/// not the process's own result.
+	/// not the process's own result, unless <see cref="StoppedGracefully"/> is <see langword="true"/>: then the
+	/// code is the one the process chose when it ended itself after the stop request.
 	/// </remarks>
 	public int? ExitCode { get; init; }
+
+	/// <summary>
+	/// Whether a cancellation or a timeout asked the process to stop and the process exited on its own within the stop grace
+	/// period,
+	/// so it was not terminated.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The flag is <see langword="false"/> for a process that ran to completion, and for a canceled or timed-out run
+	/// that terminated the process: the stop grace period was zero, the request could not be delivered, or the process
+	/// ignored it until the period ended.
+	/// </para>
+	/// <para>
+	/// The runner ends the descendants that the process leaves behind. On Windows that is the whole tree. On Linux and macOS it is
+	/// the descendants that existed when the stop was requested, so a child that the process forks later and leaves behind is
+	/// not seen, and that end is untested there.
+	/// A zero <see cref="ProcessRunnerOptions.StopGracePeriod"/> ends the tree at once instead.
+	/// </para>
+	/// </remarks>
+	public bool StoppedGracefully { get; init; }
 
 	/// <summary>
 	/// The operating-system process identifier of the launched process, or <see langword="null"/> when no process
@@ -540,7 +590,7 @@ public sealed record ProcessRunResult
 	/// output can be logged or inspected without copying the text.
 	/// </remarks>
 	public override string ToString() =>
-		$"ProcessRunResult {{ Outcome = {Outcome}, ExitCode = {DescribeNullableInt(ExitCode)}, ProcessId = {DescribeNullableInt(ProcessId)}, StandardOutput = {DescribeCapture(StandardOutput, StandardOutputTruncated)}, StandardError = {DescribeCapture(StandardError, StandardErrorTruncated)}, Exception = {DescribeException(Exception)} }}";
+		$"ProcessRunResult {{ Outcome = {Outcome}, ExitCode = {DescribeNullableInt(ExitCode)}, StoppedGracefully = {StoppedGracefully}, ProcessId = {DescribeNullableInt(ProcessId)}, StandardOutput = {DescribeCapture(StandardOutput, StandardOutputTruncated)}, StandardError = {DescribeCapture(StandardError, StandardErrorTruncated)}, Exception = {DescribeException(Exception)} }}";
 
 	private static string DescribeNullableInt(int? value) => value is { } present ? present.ToString(CultureInfo.InvariantCulture) : "null";
 
@@ -580,13 +630,15 @@ public enum ProcessRunOutcome
 	Exited = 3,
 
 	/// <summary>
-	/// The timeout ended the wait and termination was attempted;
+	/// The timeout ended the wait; the process was asked to stop and terminated unless it exited within the stop grace
+	/// period, and <see cref="ProcessRunResult.StoppedGracefully"/> tells which.
 	/// <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/> when the termination could not be confirmed.
 	/// </summary>
 	TimedOut = 4,
 
 	/// <summary>
-	/// Cancellation ended the wait and termination was attempted;
+	/// Cancellation ended the wait; the process was asked to stop and terminated unless it exited within
+	/// the stop grace period, and <see cref="ProcessRunResult.StoppedGracefully"/> tells which.
 	/// <see cref="ProcessRunResult.ExitCode"/> is <see langword="null"/> when the termination could not be confirmed.
 	/// </summary>
 	Canceled = 5,

@@ -274,6 +274,7 @@ public sealed class ProjectReferenceGuardTests
 		("Toolkit.LocalPaths", []),
 		("Toolkit.AtomicFiles", []),
 		("Toolkit.TextFiles", []),
+		("Toolkit.EditorConfig", ["Toolkit.TextFiles"]),
 		("Toolkit.TextDiff", []),
 		("Toolkit.WorkspaceState", ["Toolkit.AtomicFiles", "Toolkit.LocalPaths"]),
 		("Lsp.Protocol", []),

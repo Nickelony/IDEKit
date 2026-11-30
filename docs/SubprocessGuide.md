@@ -2,8 +2,8 @@
 
 `Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
-validation, the outcome model, the handle lifetime, the options, the cancellation contract, the child-process
-lifetime guard, and the read of the login-shell environment.
+validation, the outcome model, the handle lifetime, the options, the cancellation contract, the stop request of a
+run that is canceled or times out, the child-process lifetime guard, and the read of the login-shell environment.
 
 The package references no other package of this repository, so a host adopts process execution without an editor
 or UI-framework dependency.
@@ -137,7 +137,7 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 | `CanceledBeforeStart` | The token was already canceled when the run was requested, or was canceled by the time a launch that returned no handle completed. |
 | `Exited` | The process exited and the exit was observed. |
 | `TimedOut` | The timeout ended the wait, and termination was attempted. |
-| `Canceled` | Cancellation ended the wait, and termination was attempted. |
+| `Canceled` | Cancellation ended the wait. The process was asked to stop and terminated unless it exited within the stop grace period, and `StoppedGracefully` tells which. |
 | `StartFailed` | The operating system refused to start the process, and nothing was launched. `Exception` holds the `Win32Exception`. |
 
 `ExitCode` is `null` when the exit was not observed. `Unknown` is the zero value, so a result built without an outcome
@@ -150,7 +150,7 @@ cannot wait on the started process, and `PlatformNotSupportedException` when the
 `IProcessLauncher.Start` throws the `Win32Exception`, because it has no result to put it in.
 
 `Run` and `RunAsync` dispose the process handle before they return, and disposal does not terminate the process.
-A `TimedOut` or `Canceled` run whose termination was not confirmed within the termination grace period can
+A `TimedOut` or `Canceled` run whose termination was not confirmed within the termination-confirmation grace period can
 therefore leave the process running. Such a result reports its `ProcessId` and carries no exit code and no
 captured output.
 
@@ -269,16 +269,141 @@ if (LoginShellEnvironmentReader.IsNeeded)
 
 ## Options
 
-`ProcessRunnerOptions` holds the termination-confirmation and output-drain grace periods, the per-stream
+`ProcessRunnerOptions` holds the stop, termination-confirmation and output-drain grace periods, the per-stream
 capture bound and `EndDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
 
-A host that mixes a fast linter with a slow compiler keeps one runner and sets `TerminationGracePeriod` or
-`OutputDrainGracePeriod` on the request of the run that needs another period. The member replaces the period of
-the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
+A host that mixes a fast linter with a slow compiler keeps one runner and sets `StopGracePeriod`,
+`TerminationConfirmationGracePeriod` or `OutputDrainGracePeriod` on the request of the run that needs another period. The member
+replaces the period of the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
 
 ## Cancellation
 
 Cancellation is an outcome, not an exception. An already-canceled token yields `CanceledBeforeStart` without
-launching anything; a token canceled while the runner waits yields `Canceled` after the runner attempted to
-terminate the process and its descendants. After a timeout or cancellation, termination confirmation and output
-capture can add the configured grace periods before the call returns.
+launching anything. A token canceled while the runner waits yields `Canceled`, and an elapsed timeout yields
+`TimedOut`. Both end the same way, as [Stopping a run](#stopping-a-run) says. After either, the stop request, the
+termination confirmation and the output capture can add their grace periods before the call returns, so a call lasts at
+most the timeout plus the stop, termination-confirmation and output-drain grace periods and the time of the stop request
+itself. That is about a tenth of a second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C
+is disabled, and the listings of the processes on macOS.
+
+## Stopping a run
+
+A tool that is canceled by its user, as with Ctrl+C in a terminal, gets the chance to flush its output and remove its
+temporary files. The runner gives it that chance first, for a cancellation and for a timeout alike, and terminates it
+only when it does not take it:
+
+1. The runner asks the process to stop, in the way the platform describes below.
+2. It waits up to `StopGracePeriod` for the process to exit on its own.
+3. When the process has not exited, or the request could not be delivered, it terminates the process and its
+   descendants and confirms the exit within the termination-confirmation grace period.
+4. When the process exited on its own, it still ends the descendants that the process left behind.
+
+`ProcessRunResult.StoppedGracefully` is `true` when step 2 ended the run: the process exited on its own and its
+`ExitCode` is the one it chose. For a terminated process it is `false`, and the exit code is the platform's code of a
+terminated process. A host that shows "stopped" for the first and "terminated" for the second reads that one flag. The
+run ends the tree either way on Windows, so an orphan that holds the redirected pipes cannot make the captured output unavailable.
+On Linux and macOS it ends the descendants that existed at the stop request, and that is untested.
+
+```csharp
+var request = new ProcessRunRequest
+{
+    FileName = "dotnet",
+    ArgumentList = ["build"],
+    StopGracePeriod = TimeSpan.FromSeconds(10)
+};
+
+ProcessRunResult result = await runner.RunAsync(request, cancellationToken);
+
+if (result.Outcome is ProcessRunOutcome.Canceled)
+    Console.WriteLine(result.StoppedGracefully ? "Stopped by itself." : "Terminated.");
+```
+
+- **The default period is two seconds.** It is long enough for a compiler or a formatter to flush and clean up after
+  Ctrl+C, and short enough that a canceled run in an editor still returns promptly when the tool ignores the request.
+  A host with a slower shutdown raises it, on the options or on one request.
+- **A zero period keeps the immediate termination.** The runner sends no request and terminates at once, for a
+  cancellation and for a timeout.
+- **A handle from `Start` stops nothing by itself.** Disposing it ends nothing. A caller that drives a handle calls
+  `IProcessHandle.TryRequestStop` itself and decides how long to wait.
+- **The guards are unchanged.** The job object and the watchdog end the tree when the host dies, whatever a run
+  asked.
+
+What the request reaches, and how the descendants end afterwards, depend on the platform:
+
+| Platform | Process | The request | The descendants |
+| --- | --- | --- | --- |
+| Windows | A process with a window | `WM_CLOSE` to its main window and nothing else | Ended by the process API after the exit, which finds them by their parent |
+| Windows | A console process | A Ctrl+C event on its console, which reaches every process on that console, its descendants included, from a host that has no console of its own | The same |
+| Linux and macOS | Any process | `SIGTERM` to the launched process alone | Listed before the signal and ended after the exit, because an orphan leaves the tree |
+
+`TryRequestStop` returns `false` when the platform cannot deliver the request, and the run terminates the process
+without waiting.
+
+### The Windows console
+
+A Ctrl+C event reaches every process that shares the console it is generated on, and `GenerateConsoleCtrlEvent`
+generates it on the console of the calling process. A host that sent it from its own console would send it to itself,
+to the shell that started it and to every tool on that console, which is how a test host would end its own run.
+
+The runner isolates the child instead. It attaches the host to the console of the child, generates the event there, and
+detaches again, one request at a time, and it restores the standard handles of the host that the attach replaced. A
+process can attach to one console only, so the step fails for a host that has a console of its own, and the runner then
+sends nothing and terminates the child. A host with a window and no console, such as a WPF or Avalonia application, is the
+host that can send it.
+
+While the host is attached, the event reaches the child and the processes that share its console, such as a batch file
+that waits at "Terminate batch job", and it reaches the host too. A handler that the host registers after the attach
+answers every control type, whatever its count, while the host is attached, and a host with no console has no event of its
+own in that time. The call stays attached until the handler answered the event of this call and then until no event has
+reached the handler for about 100 ms, so an event that a process on the console forwards, such as a Ctrl+Break, or one that
+the console dispatched late, lands while the host is attached. The wait is bounded at one second in total.
+
+What this rests on is observed behavior that the operating system does not document, seen with the fake host of the tests:
+
+- A handler that was registered before an attach, or at an earlier one, did not answer the events of a later attach, so the
+  runner registers it again after every attach. That also takes away the console handlers the host had, such as
+  `Console.CancelKeyPress` and the console lifetime of a generic host, and the first stop leaves them gone for the rest of
+  the process. A host without a console has little to lose.
+- A host that detached as soon as it had its own event ended in some runs, which the wait removed.
+- The handler also answers every event for thirty seconds after the detach. That window assumes that a handler that stays
+  registered answers an event that arrives after the detach, which the observation above says it did not. It is not
+  verified to protect anything, and a Ctrl+C that a console the host allocates in that time sends is swallowed.
+
+The risk that remains is suspected and was not reproduced. An event that the console dispatches to the host later than the
+wait would find the default handler after the detach and end the host, with its unsaved documents. It is narrow, because
+the console dispatches the events of one generation within microseconds, and only a thread that waits on the loader lock,
+or a debugger, could hold one back. A helper process that attaches and sends, so that the host never attaches, would remove
+it.
+
+- **Set `CreateNoWindow = true` for a graceful stop.** A console child with a visible console window gets no Ctrl+C, because
+  closing that window ends the host whatever a handler answers, and the runner terminates it after it tried the window of
+  the process. The check sees an ordinary console window. It may not see a tab of a terminal application, and the runner
+  does not try to detect one.
+- A child that the host started with `CreateNoWindow` has a console of its own with no window, so the event reaches that
+  child and its descendants only.
+- Under a debugger the runner sends nothing, because a debugger intercepts a control event before the handlers of the
+  process, and it terminates the child as it does with a zero period.
+- A host whose Ctrl+C is disabled, whether it disabled it itself or inherited that from the process that started it,
+  passes the state to the children it starts, and a child ignores the event. The host never receives its own event
+  either, so each stop of such a host stays attached for the whole second before the run ends by termination after the
+  period.
+- A process that the runner starts while a stop has the host attached waits for the stop, except a shell launch, which
+  gives a console target a console of its own. A process that the host starts outside the runner is exposed to that.
+- A console application sets `StopGracePeriod` to zero, or accepts that its runs end by termination.
+
+### Linux and macOS
+
+`SIGTERM` is what a service manager sends, and some tools answer it differently from the `SIGINT` of Ctrl+C: Python runs
+its `finally` blocks on the interrupt and not on an unhandled terminate. The runner does not choose another signal.
+
+A process that ends itself leaves its children to another parent, and no tree walk finds them then. The runner therefore
+lists the descendants of the process, by identifier and start time, before it sends the signal, and after the exit it
+ends them the way the process API of .NET ends a tree: it stops each entry that is still the same process, parents first,
+lists the descendants again for the children that appeared in the meantime, and then kills them all. A listing that fails
+ends the rounds, and every process that was stopped is killed. On Linux the list comes from `/proc`. On macOS it comes from
+one call of `ps` per listing, which is one for the stop request and up to four for the end, with `LC_ALL=C` and
+`TZ=UTC`; whether `ps` honors `TZ` for the start time is unverified.
+
+The listing is taken once, when the stop is requested, so a child that the process forks later during the grace period
+and leaves behind is not seen. This path has not run on Linux or macOS yet, so the end of the descendants there is
+untested.

@@ -39,6 +39,14 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	/// </summary>
 	public TimeSpan? KillExitDelay { get; init; }
 
+	/// <summary>
+	/// Whether a stop request reaches the process; a handle that cannot be asked to stop leaves the runner to terminate it.
+	/// </summary>
+	public bool AcceptsStopRequest { get; init; }
+
+	/// <summary>Whether a delivered stop request completes the exit source, as a process that ends itself does.</summary>
+	public bool ExitsOnStopRequest { get; init; }
+
 	/// <summary>The fault that the standard-output capture produces instead of text.</summary>
 	public Exception? StandardOutputFault { get; init; }
 
@@ -73,6 +81,8 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	public int TimedWaitForExitCalls { get; private set; }
 
 	public int WaitForExitAsyncCalls { get; private set; }
+
+	public int StopRequestCalls { get; private set; }
 
 	public int KillCalls { get; private set; }
 
@@ -120,6 +130,16 @@ internal sealed class FakeProcessHandle : IProcessHandle
 	{
 		StandardErrorReadCalls++;
 		return StandardErrorSource.Task.WaitAsync(cancellationToken);
+	}
+
+	public bool TryRequestStop()
+	{
+		StopRequestCalls++;
+
+		if (ExitsOnStopRequest && AcceptsStopRequest)
+			ExitSource.TrySetResult();
+
+		return AcceptsStopRequest;
 	}
 
 	public void Kill()

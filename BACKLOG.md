@@ -234,7 +234,50 @@ Done when:
   stdout and stderr kept apart;
 - one run's output can be piped into the input of another, under the same guards;
 - the Subprocess guide shows both;
-- canceling a streamed or piped run stops it as 9.32 decides.
+- canceling a streamed or piped run stops it as the Subprocess guide says for a canceled run.
+
+### EDITORCONFIG-1 - Measure the cost of building the globs of a read
+**Value 30 · S · perf · Nickelony.Toolkit.EditorConfig**
+
+`EditorConfigReader.Read` caches nothing, so each call parses every `.editorconfig` file up the tree and builds a
+non-backtracking regex for every section of every file. A save pass over many files, or a format of a folder, repeats
+that for each file. The construction of that engine costs more than a backtracking regex, and nothing has measured it.
+
+Done when a benchmark reads a deep tree of files with a few dozen sections, a cache that is keyed by the folder, the
+file stamp and the case rule is built only if the measurement misses a budget that the entry sets, and the numbers
+are recorded in the editorconfig guide.
+
+### PROC-11 - Send the Windows stop from a helper process, so the host never attaches to a console
+**Value 45 · M · platform · Nickelony.Toolkit.Subprocess**
+
+The graceful stop of a Windows console child attaches the host to the console of the child, so the host receives the
+event it sends. A handler answers it, and what is left is observed behavior that the system does not document: an event
+that the console dispatches late, or a Ctrl+Break that a tool forwards, can still find the default handler and end the
+host with its unsaved documents. The attach also drops the console handlers that the host registered, swaps its standard
+handles, makes a process start wait for a lock, and needs a thirty-second window that nothing verifies.
+
+The pattern of `windows-kill` removes all of that: a small helper process attaches to the console of the child, ignores
+Ctrl+C itself and generates the event, and the host never attaches. The cost is an executable in the package for each
+architecture, which antivirus heuristics can flag because it sends control events to another process, and a launch
+of about thirty milliseconds for each stop.
+
+Done when:
+- a stop sends the event through the helper, and the host never attaches to a console, calls `SetConsoleCtrlHandler` or
+  waits on a lock;
+- a host with a console can send the stop too, because the helper has the console and not the host;
+- the helper is internal, its package size and the reaction of a common antivirus are recorded in the Subprocess guide, and
+  the in-process path and its remarks are deleted.
+
+### PROC-12 - Read the macOS process table through libproc
+**Value 30 · S · platform · Nickelony.Toolkit.Subprocess**
+
+The macOS listing of the descendants of a stopped process runs `ps`, which can fail to fork in a fork-heavy build and
+prints its start time as a local time that depends on the locale and the clock. `proc_listallpids` and `proc_pidinfo` with
+`PROC_PIDTBSDINFO`, which .NET itself uses on macOS, give the parent and the start time in seconds and microseconds with no
+process spawned.
+
+Done when the listing reads libproc, the call of `ps` and the locale and time-zone remarks are gone, and the order of two
+start times no longer depends on the clock.
 
 ### DIFF-1 - Write and apply a unified diff, and diff by character
 **Value 55 · M · feature · Nickelony.Toolkit.TextDiff**

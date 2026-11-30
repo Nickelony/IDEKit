@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.TextFiles;
+using Nickelony.Toolkit.TextFiles;
+
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>
 /// The indentation, line ending, charset, final-newline and trailing-whitespace settings that the <c>.editorconfig</c>

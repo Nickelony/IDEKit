@@ -35,8 +35,11 @@ public interface IProcessRunner
 	/// Cancellation is reported as an outcome instead of an exception: a token that is already canceled
 	/// when the call starts is reported as <see cref="ProcessRunOutcome.CanceledBeforeStart"/>
 	/// without launching anything. A token canceled while the runner waits
-	/// is reported as <see cref="ProcessRunOutcome.Canceled"/> after the runner attempted to terminate the process
-	/// and its descendants, falling back to the process alone if necessary.
+	/// is reported as <see cref="ProcessRunOutcome.Canceled"/>, and an elapsed timeout as <see cref="ProcessRunOutcome.TimedOut"/>.
+	/// Either way the runner asks the process to stop and waits up to <see cref="ProcessRunnerOptions.StopGracePeriod"/> for
+	/// it to exit, terminates a process that did not exit, and ends the descendants that are left, so the run ends the tree. On
+	/// Linux and macOS those are the descendants that existed when the stop was requested, and that end is untested there.
+	/// <see cref="ProcessRunResult.StoppedGracefully"/> tells whether the process ended itself.
 	/// </para>
 	/// <para>
 	/// Redirected standard output and error are drained while the process runs, so a child that writes
@@ -45,7 +48,7 @@ public interface IProcessRunner
 	/// <para>
 	/// After the exit is observed, the capture waits at most one output-drain grace period for the pipes to close;
 	/// when a descendant keeps a pipe open or the capture fails, the corresponding output is reported as unavailable.
-	/// Termination confirmation and output capture can therefore add the configured grace periods after the timeout
+	/// The stop request, the termination confirmation and the output capture can therefore add the configured grace periods after the timeout
 	/// or cancellation ended the wait; see <see cref="ProcessRunnerOptions"/> for the defaults.
 	/// </para>
 	/// </remarks>

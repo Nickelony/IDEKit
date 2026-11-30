@@ -2,15 +2,16 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>Matches the path of a file against the glob of an <c>.editorconfig</c> section.</summary>
 /// <remarks>
 /// <para>
 /// The glob follows the specification: <c>*</c> matches any run
 /// of characters but <c>/</c>, <c>**</c> any run, <c>?</c> one character but <c>/</c>, <c>[abc]</c> and <c>[!abc]</c>
-/// a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range,
-/// and a backslash makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the folder
+/// a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range
+/// with no leading zero, and a backslash makes the next character literal. A range whose first number is not below the
+/// second, such as <c>{3..1}</c>, is no range, so its braces are literal text. A glob that has a <c>/</c> outside a set is relative to the folder
 /// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that folder.
 /// </para>
 /// <para>
@@ -50,7 +51,16 @@ internal sealed partial class EditorConfigGlob
 
 		bool hasSeparator = HasSeparator(glob);
 
-		Translate(hasSeparator ? glob.TrimStart('/') : glob, body, ranges);
+		string translated = hasSeparator ? glob.TrimStart('/') : glob;
+
+		// A leading "**/" also matches no folder, so **/z.c matches z.c in the folder of the file itself.
+		if (translated.StartsWith("**/", StringComparison.Ordinal))
+		{
+			body.Append("(?:.*/)?");
+			translated = translated[3..];
+		}
+
+		Translate(translated, body, ranges);
 
 		string pattern = "^" + (hasSeparator ? string.Empty : "(?:.*/)?") + body + "$";
 
@@ -61,8 +71,7 @@ internal sealed partial class EditorConfigGlob
 			if (ignoreCase)
 				options |= RegexOptions.IgnoreCase;
 
-			var regex = new Regex(pattern, options, s_matchTimeout);
-			return new EditorConfigGlob(regex, [.. ranges]);
+			return new EditorConfigGlob(CreateRegex(pattern, options), [.. ranges]);
 		}
 		catch (ArgumentException)
 		{
@@ -71,6 +80,24 @@ internal sealed partial class EditorConfigGlob
 			return s_matchesNothing;
 		}
 	}
+
+	// The engine that does not backtrack matches in time that grows with the path alone, so a glob such as *a*a*a*b cannot make a read
+	// slow. It refuses a pattern that would need more than a thousand states, which only a glob of about a thousand characters does,
+	// and that one matches with the backtracking engine under a time limit.
+	private static Regex CreateRegex(string pattern, RegexOptions options)
+	{
+		try
+		{
+			return new Regex(pattern, options | RegexOptions.NonBacktracking);
+		}
+		catch (NotSupportedException)
+		{
+			return new Regex(pattern, options, s_matchTimeout);
+		}
+	}
+
+	/// <summary>Whether the glob matches with the engine that does not backtrack, which only a glob too large for it does not.</summary>
+	internal bool UsesNonBacktrackingEngine => _regex is not null && (_regex.Options & RegexOptions.NonBacktracking) != 0;
 
 	/// <summary>Determines whether a path matches the glob.</summary>
 	/// <param name="relativePath">
@@ -90,7 +117,7 @@ internal sealed partial class EditorConfigGlob
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			// A glob that takes this long to match is not worth waiting for, so the section does not apply.
+			// Only a glob too long for the linear-time engine has a time limit, and one that exceeds it applies to no file.
 			return false;
 		}
 
@@ -146,8 +173,17 @@ internal sealed partial class EditorConfigGlob
 				case '*':
 					if (i + 1 < glob.Length && glob[i + 1] == '*')
 					{
-						regex.Append(".*");
-						i++;
+						// A "**" between two separators also matches no folder at all, so d/**/z.c matches d/z.c.
+						if (i > 0 && glob[i - 1] == '/' && i + 2 < glob.Length && glob[i + 2] == '/')
+						{
+							regex.Append("(?:.*/)?");
+							i += 2;
+						}
+						else
+						{
+							regex.Append(".*");
+							i++;
+						}
 					}
 					else
 					{
@@ -249,10 +285,13 @@ internal sealed partial class EditorConfigGlob
 				provider: CultureInfo.InvariantCulture,
 				result: out long second
 			)
+			&& first < second
 		)
 		{
-			ranges.Add((Math.Min(first, second), Math.Max(first, second)));
-			regex.Append("(?<n").Append(ranges.Count - 1).Append(@">[+-]?\d+)");
+			ranges.Add((first, second));
+
+			// A number with a leading zero is no integer of the range, so 060 is not in {3..120}.
+			regex.Append("(?<n").Append(ranges.Count - 1).Append(">[+-]?(?:0|[1-9][0-9]*))");
 
 			return end;
 		}

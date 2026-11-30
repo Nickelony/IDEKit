@@ -1,0 +1,31 @@
+# Text files guide
+
+`Nickelony.Toolkit.TextFiles` reads and writes text files in the encoding they had and tells their line terminators. The
+package references nothing, so an application with no editor takes it alone. This guide owns the rules that the
+signatures do not carry; the `.editorconfig` reader has its own package and the [editorconfig guide](EditorConfigGuide.md).
+
+## Decoding and encoding
+
+```csharp
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
+
+TextEncoding[] candidates = [TextEncoding.Utf8, TextEncoding.Windows1252];
+
+string text = TextFileCodec.Decode(File.ReadAllBytes(path), candidates, out TextEncoding encoding, out bool hasBom);
+
+File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
+```
+
+- A UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the candidates are, and an invalid sequence after the
+  mark fails the decode.
+- Bytes with no mark decode with the first candidate whose strict decoder accepts them, so a file that is not valid
+  UTF-8 decodes as the code page that follows UTF-8 in the list.
+- Both directions are strict, so for UTF-8, UTF-16 and the Windows code pages a file writes back byte for byte.
+- A UTF-32 file is a decode failure, and `LooksBinary` is a check that the caller makes first, because a zero byte is
+  valid UTF-8.
+
+## Line terminators
+
+`LineTerminatorDetector` names the terminator that a text uses as a `LineTerminatorStyle`, and `TextFileFormat` pairs it
+with the encoding and the mark of a file. `Mixed` and `None` describe a text that was read, so a setting that names the
+terminator to write rejects them.

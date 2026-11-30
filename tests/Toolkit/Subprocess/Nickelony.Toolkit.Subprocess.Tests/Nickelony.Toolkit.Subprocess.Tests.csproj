@@ -13,7 +13,26 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\..\..\src\Toolkit\Subprocess\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+		<ProjectReference
+			Include="..\Nickelony.Toolkit.Subprocess.Tests.FakeHost\Nickelony.Toolkit.Subprocess.Tests.FakeHost.csproj"
+			ReferenceOutputAssembly="false"
+			OutputItemType="FakeHostAssembly"
+		/>
+		<ProjectReference
+			Include="..\Nickelony.Toolkit.Subprocess.Tests.FakeChild\Nickelony.Toolkit.Subprocess.Tests.FakeChild.csproj"
+			ReferenceOutputAssembly="false"
+			OutputItemType="FakeChildAssembly"
+		/>
 	</ItemGroup>
+
+	<!-- The tests run the compiled fake host and fake child as processes; the paths that the project references resolve are injected so the
+	     tests find the build output without depending on the working directory or the configuration. -->
+	<Target Name="InjectFakeProcessAssemblyPaths" DependsOnTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
+		<ItemGroup>
+			<AssemblyMetadata Include="FakeHostAssemblyPath" Value="@(FakeHostAssembly->'%(FullPath)')" />
+			<AssemblyMetadata Include="FakeChildAssemblyPath" Value="@(FakeChildAssembly->'%(FullPath)')" />
+		</ItemGroup>
+	</Target>
 
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />

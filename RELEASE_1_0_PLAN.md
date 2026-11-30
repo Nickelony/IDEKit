@@ -1079,7 +1079,7 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
 - [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
   in its row in every binding. Status: c07e7fcb0 (gate m86).
-- [ ] **9.32 new (D29)** A canceled `Subprocess` run stops the process gracefully before it kills it. The
+- [x] **9.32 new (D29)** A canceled `Subprocess` run stops the process gracefully before it kills it. The
   graceful stop is Ctrl+C on Windows (a console control event for a console child, `WM_CLOSE` for a windowed
   one) and SIGTERM on Linux and macOS. The kill follows after a grace period that the request sets, with a
   short default. A zero grace period keeps today's immediate kill. The job-object and watchdog guards still end
@@ -1090,11 +1090,27 @@ renamed or moved public member joins the break list of 10.4.
   - `PublicAPI.Unshipped.txt` lists the new members.
 
   Streaming output and piping are additive and wait in PROC-10.
-- [ ] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
-  `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the license of the test suite first. Vendor its
-  cases as test data with their notice, or write equivalent cases from its documented behavior. Done when:
+  Status: `IProcessHandle.TryRequestStop`, `StopGracePeriod` on the options (two seconds) and the request, and
+  `ProcessRunResult.StoppedGracefully`. By the owner's decision of 2026-11-30 a timeout stops gracefully too, and after the
+  stop the run still ends the descendants (the process API on Windows, a snapshot taken before SIGTERM on Linux and
+  macOS). `TerminationGracePeriod` became `TerminationConfirmationGracePeriod`. A fake child and a console-less fake host
+  run the cases on real processes. A console host cannot send Ctrl+C safely, so its runs terminate at once (see the
+  Subprocess guide). The Linux and macOS path was written and not run, because the machine has neither. The fixes
+  of its reviews and three follow-ups (to `327868132`): a host with no console stays attached through a quiet
+  period, a stop under a debugger sends nothing, a child with a visible console window is not sent Ctrl+C, and the
+  Linux and macOS end kills every process it stopped; the owner kept the stop in the process for 1.0 on
+  2026-11-30, its residual risk is stated in the guide, and PROC-11 sends it from a helper process in 1.1.
+- [x] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
+  `Nickelony.Toolkit.TextFiles` (now `Nickelony.Toolkit.EditorConfig`, see 9.41), and fix every difference. Check
+  the license of the test suite first. Vendor its cases as test data with their notice, or write equivalent cases
+  from its documented behavior. Done when:
   - every case passes, or is listed in the guide as a deliberate difference with its reason;
   - the reader still depends on no file-system abstraction.
+  Status: the license is BSD-2-Clause, so the cases are written from the documented behavior and none is vendored. 166
+  cases, in `EditorConfigGlobConformanceTests` and `EditorConfigReaderConformanceTests`, found five differences that
+  are fixed: `d/**/z.c` did not match `d/z.c`, `{3..120}` accepted `060`, `{3..1}` was a range, a `:` separated a key,
+  and an `unset` indent size still defaulted from tabs. A leading `**/`, a backslash in a name on Linux and macOS, and a
+  backtracking glob are fixed too. The `EditorConfigGuide` lists the deliberate differences.
 - [x] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
   variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
   keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one
@@ -1127,6 +1143,18 @@ renamed or moved public member joins the break list of 10.4.
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog. Status: `a53505b0f`..`0e364fafb`, with the fixes of its two reviews and their follow-up, which cleared it
   for 1.0; lookless with the default operating-system looks only, and the rest of its review suggestions is CONTROLS-4.
+- [x] **9.41 new (owner, 2026-11-30)** Split the `.editorconfig` reader out of `Nickelony.Toolkit.TextFiles` into
+  `Nickelony.Toolkit.EditorConfig`, before 1.0. The owner decided to keep our own reader instead of taking the official
+  core, for zero dependencies and typed settings. The package has its own flat namespace, references `TextFiles` for
+  `LineTerminatorStyle`, and `TextFiles` does not reference it back. Done when:
+  - the reader, its settings, its glob and `IndentStyle` live in the new package with their tests and their guide;
+  - every consumer, the solution, the CI lists, the import map, the catalog and the repository guards name the new
+    package, and both `PublicAPI.Unshipped.txt` files agree.
+
+  Status: moved with `FolderCaseProbe` and `CharsetKind`, which only the reader uses; `docs/EditorConfigGuide.md` owns
+  the reader, `docs/TextFilesGuide.md` the encoding and line terminators; the samples reference the new package for their
+  save pass. tomb-gate4 needs the package reference and the namespace in `TombIDE.ScriptingStudio/Editing/SavePassService.cs`
+  and `TombLib.Scripting.Wpf/Editing/ScriptIndentation.cs`, and the package reference in their two projects.
 - [x] **9.42 new (D31)** `Nickelony.Toolkit.ArchiveExtraction` (the archive extractor, `ConfinedPath` and the
   extraction options and results) and `Nickelony.Toolkit.RecycleBin` (`ShellRecycleBin`) leave
   `Nickelony.Toolkit.FileOperations`, which keeps the plan, run and undo service. Status: `d770ae89e` and

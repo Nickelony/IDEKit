@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.Win32.SafeHandles;
 
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>Tells whether the file system of a folder ignores the case of the names it holds.</summary>
 /// <remarks>

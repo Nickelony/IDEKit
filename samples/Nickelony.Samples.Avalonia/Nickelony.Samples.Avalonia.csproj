@@ -41,6 +41,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Docking\Nickelony.CodeKit.Documents.Views.Docking.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia\Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Subprocess\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.EditorConfig\Nickelony.Toolkit.EditorConfig.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings\Nickelony.Toolkit.KeyBindings.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Avalonia\Nickelony.Toolkit.QuickPick.Avalonia.csproj" />

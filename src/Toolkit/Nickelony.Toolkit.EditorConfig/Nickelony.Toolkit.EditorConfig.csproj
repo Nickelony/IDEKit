@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>An `.editorconfig` reader for any application: it finds the files above a path, applies their sections by the specification, and returns typed indentation, line-ending, charset, final-newline and trailing-whitespace settings, with no dependency beyond Nickelony.Toolkit.TextFiles.</Description>
+		<PackageTags>editorconfig;indentation;line-endings;charset;settings;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.EditorConfig.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
+	</ItemGroup>
+</Project>

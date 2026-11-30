@@ -1,4 +1,6 @@
-namespace Nickelony.Toolkit.TextFiles.Tests;
+using Nickelony.Toolkit.TextFiles;
+
+namespace Nickelony.Toolkit.EditorConfig.Tests;
 
 [TestClass]
 public sealed class EditorConfigReaderTests

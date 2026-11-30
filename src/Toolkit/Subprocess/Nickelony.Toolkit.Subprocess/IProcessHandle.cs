@@ -167,6 +167,48 @@ public interface IProcessHandle : IDisposable
 	/// </remarks>
 	Task<string> ReadStandardErrorAsync(CancellationToken cancellationToken = default);
 
+	/// <summary>Asks the process to end by itself, as a service manager asks a service to stop.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the request reached the process, which may still ignore it; otherwise,
+	/// <see langword="false"/>, such as when the process has exited or the platform and the host cannot deliver it.
+	/// </returns>
+	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
+	/// <remarks>
+	/// <para>
+	/// What the request reaches depends on the platform:
+	/// </para>
+	/// <list type="bullet">
+	/// <item><description>A windowed process on Windows gets <c>WM_CLOSE</c> at its main window, and only there.</description></item>
+	/// <item>
+	/// <description>
+	/// A console process on Windows gets a Ctrl+C event on its console, which reaches every process on that console, its
+	/// descendants among them. Only a host without a console of its own can send it safely.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// Linux and macOS send <c>SIGTERM</c> to the launched process alone, which a tool may treat differently from the
+	/// Ctrl+C of a terminal.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// The method neither waits for the exit nor ends the process, so a caller that needs the process gone waits
+	/// for it and then calls <see cref="Kill"/> or <see cref="KillEntireProcessTree"/>.
+	/// <see cref="ProcessRunRequest.StopGracePeriod"/> is that wait for a run.
+	/// </para>
+	/// <para>
+	/// On Windows the call returns <see langword="false"/> for a console process that has a visible console window, which is the
+	/// default of a request that does not set <see cref="ProcessRunRequest.CreateNoWindow"/>, so a graceful stop needs
+	/// <see langword="true"/> there. It returns <see langword="false"/> under a debugger too. The call can block: it holds the
+	/// console of the process for about a tenth of a second, and for up to one second in a host whose Ctrl+C is disabled. The
+	/// first call that sends Ctrl+C replaces the console control handlers that the host registered, such as
+	/// <c>Console.CancelKeyPress</c>, for the rest of the process, and the Windows code is observed behavior that the system
+	/// does not document.
+	/// </para>
+	/// </remarks>
+	bool TryRequestStop();
+
 	/// <summary>Forces termination of the process; its descendants are not terminated.</summary>
 	/// <exception cref="InvalidOperationException">No process is associated with the handle.</exception>
 	/// <exception cref="System.ComponentModel.Win32Exception">The process could not be terminated.</exception>
@@ -188,7 +230,9 @@ public interface IProcessHandle : IDisposable
 	/// <remarks>
 	/// This method does not wait for the process to exit. Terminating the process tree may be unsupported
 	/// for this process, descendants the caller cannot inspect are skipped, and the call may complete
-	/// before every descendant has exited.
+	/// before every descendant has exited. After the process exited, the call still ends the live children of the process on Windows,
+	/// and on Linux and macOS the descendants that <see cref="TryRequestStop"/> listed before it signaled the process, which is untested
+	/// on those systems.
 	/// </remarks>
 	void KillEntireProcessTree();
 }

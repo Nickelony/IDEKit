@@ -27,6 +27,7 @@ Nickelony.Toolkit.Subprocess.IProcessHandle.StandardError.get -> string!
 Nickelony.Toolkit.Subprocess.IProcessHandle.StandardErrorTruncated.get -> bool
 Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutput.get -> string!
 Nickelony.Toolkit.Subprocess.IProcessHandle.StandardOutputTruncated.get -> bool
+Nickelony.Toolkit.Subprocess.IProcessHandle.TryRequestStop() -> bool
 Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExit() -> void
 Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExit(int timeoutMilliseconds) -> bool
 Nickelony.Toolkit.Subprocess.IProcessHandle.WaitForExitAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
@@ -110,8 +111,10 @@ Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.get -> Sys
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputEncoding.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputLineReceived.get -> System.Action<string!>?
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.StandardOutputLineReceived.init -> void
-Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationGracePeriod.get -> System.TimeSpan?
-Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationGracePeriod.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StopGracePeriod.get -> System.TimeSpan?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.StopGracePeriod.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationConfirmationGracePeriod.get -> System.TimeSpan?
+Nickelony.Toolkit.Subprocess.ProcessRunRequest.TerminationConfirmationGracePeriod.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.get -> System.TimeSpan?
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.Timeout.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunRequest.UseShellExecute.get -> bool
@@ -138,6 +141,8 @@ Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutput.get -> string?
 Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutput.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutputTruncated.get -> bool
 Nickelony.Toolkit.Subprocess.ProcessRunResult.StandardOutputTruncated.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StoppedGracefully.get -> bool
+Nickelony.Toolkit.Subprocess.ProcessRunResult.StoppedGracefully.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunResult.Succeeded.get -> bool
 Nickelony.Toolkit.Subprocess.ProcessRunner
 Nickelony.Toolkit.Subprocess.ProcessRunner.ProcessRunner(Nickelony.Toolkit.Subprocess.ProcessRunnerOptions? options = null) -> void
@@ -154,8 +159,10 @@ Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.MaxCapturedCharactersPerStream
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.OutputDrainGracePeriod.get -> System.TimeSpan
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.OutputDrainGracePeriod.init -> void
 Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.ProcessRunnerOptions() -> void
-Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.get -> System.TimeSpan
-Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationGracePeriod.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.StopGracePeriod.get -> System.TimeSpan
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.StopGracePeriod.init -> void
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationConfirmationGracePeriod.get -> System.TimeSpan
+Nickelony.Toolkit.Subprocess.ProcessRunnerOptions.TerminationConfirmationGracePeriod.init -> void
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.GetHashCode() -> int
 override Nickelony.Toolkit.Subprocess.ChildProcessBindResult.ToString() -> string!

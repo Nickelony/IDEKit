@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.TextFiles;
+namespace Nickelony.Toolkit.EditorConfig;
 
 /// <summary>Identifies what a level of indentation is made of.</summary>
 public enum IndentStyle

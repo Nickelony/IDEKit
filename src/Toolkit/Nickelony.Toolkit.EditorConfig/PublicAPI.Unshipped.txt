@@ -1,0 +1,37 @@
+#nullable enable
+Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.CharsetKind.Latin1 = 0 -> Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.CharsetKind.Utf16BigEndian = 3 -> Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.CharsetKind.Utf16LittleEndian = 4 -> Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.CharsetKind.Utf8 = 1 -> Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.CharsetKind.Utf8Bom = 2 -> Nickelony.Toolkit.EditorConfig.CharsetKind
+Nickelony.Toolkit.EditorConfig.EditorConfigReader
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.<Clone>$() -> Nickelony.Toolkit.EditorConfig.EditorConfigSettings!
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Charset.get -> Nickelony.Toolkit.EditorConfig.CharsetKind?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Charset.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EditorConfigSettings() -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EndOfLine.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.EndOfLine.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Equals(Nickelony.Toolkit.EditorConfig.EditorConfigSettings? other) -> bool
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.IndentSize.get -> int?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.IndentSize.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.IndentStyle.get -> Nickelony.Toolkit.EditorConfig.IndentStyle?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.IndentStyle.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.InsertFinalNewline.get -> bool?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.InsertFinalNewline.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.TabWidth.get -> int?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.TabWidth.init -> void
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.TrimTrailingWhitespace.get -> bool?
+Nickelony.Toolkit.EditorConfig.EditorConfigSettings.TrimTrailingWhitespace.init -> void
+Nickelony.Toolkit.EditorConfig.IndentStyle
+Nickelony.Toolkit.EditorConfig.IndentStyle.Spaces = 0 -> Nickelony.Toolkit.EditorConfig.IndentStyle
+Nickelony.Toolkit.EditorConfig.IndentStyle.Tabs = 1 -> Nickelony.Toolkit.EditorConfig.IndentStyle
+override Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorConfig.EditorConfigSettings.GetHashCode() -> int
+override Nickelony.Toolkit.EditorConfig.EditorConfigSettings.ToString() -> string!
+static Nickelony.Toolkit.EditorConfig.EditorConfigReader.FileName.get -> string!
+static Nickelony.Toolkit.EditorConfig.EditorConfigReader.Read(string! filePath) -> Nickelony.Toolkit.EditorConfig.EditorConfigSettings!
+static Nickelony.Toolkit.EditorConfig.EditorConfigSettings.Empty.get -> Nickelony.Toolkit.EditorConfig.EditorConfigSettings!
+static Nickelony.Toolkit.EditorConfig.EditorConfigSettings.operator !=(Nickelony.Toolkit.EditorConfig.EditorConfigSettings? left, Nickelony.Toolkit.EditorConfig.EditorConfigSettings? right) -> bool
+static Nickelony.Toolkit.EditorConfig.EditorConfigSettings.operator ==(Nickelony.Toolkit.EditorConfig.EditorConfigSettings? left, Nickelony.Toolkit.EditorConfig.EditorConfigSettings? right) -> bool

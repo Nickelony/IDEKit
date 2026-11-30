@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <remarks>
 /// <see cref="LineTerminatorDetector"/> reports it. The style describes the text and does not rewrite its terminators.
 /// <see cref="Mixed"/> and <see cref="None"/> describe a text that was read, so a setting that names
-/// the terminator to write, such as <see cref="EditorConfigSettings.EndOfLine"/>, accepts only <see cref="CrLf"/>,
+/// the terminator to write, such as the <c>end_of_line</c> of an <c>.editorconfig</c> file, accepts only <see cref="CrLf"/>,
 /// <see cref="Lf"/> and <see cref="Cr"/>.
 /// </remarks>
 public enum LineTerminatorStyle

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<!-- A Windows application has no console, which is the host that can send Ctrl+C to the console of a child safely. -->
+		<OutputType Condition="$([MSBuild]::IsOSPlatform('Windows'))">WinExe</OutputType>
+		<OutputType Condition="'$(OutputType)' == ''">Exe</OutputType>
+		<IsPackable>false</IsPackable>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AssemblyName>Nickelony.Toolkit.Subprocess.Tests.FakeHost</AssemblyName>
+		<RootNamespace>Nickelony.Toolkit.Subprocess.Tests.FakeHost</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\..\..\src\Toolkit\Subprocess\Nickelony.Toolkit.Subprocess\Nickelony.Toolkit.Subprocess.csproj" />
+	</ItemGroup>
+</Project>

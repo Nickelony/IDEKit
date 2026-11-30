@@ -23,6 +23,21 @@ public sealed class TestSeamGuardTests
 		"static mutable fields",
 
 		(
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/WindowsStopInterop.cs: WindowsStopInterop.s_unansweredEvents",
+			"The count of the console events that the host generated and its handler has not answered, which only the native handler of the process reads and no test sets."
+		),
+
+		(
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/WindowsStopInterop.cs: WindowsStopInterop.s_answerUntil",
+			"The time until which the console handler of the process answers every event, which only that native handler reads and no test sets."
+		),
+
+		(
+			"src/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess/WindowsStopInterop.cs: WindowsStopInterop.s_lastEventTicks",
+			"The time of the last console event that reached the handler of the process, which only that native handler writes and no test sets."
+		),
+
+		(
 			"src/CodeKit/Editor/Nickelony.CodeKit.Editor/Highlighting/RuleSetCache.cs: RuleSetCache.s_buildsInProgress",
 			"A thread-static re-entrancy guard of one cache, which no test sets."
 		),
