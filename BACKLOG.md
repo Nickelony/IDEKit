@@ -253,7 +253,7 @@ Done when:
   stdout and stderr kept apart;
 - one run's output can be piped into the input of another, under the same guards;
 - the Subprocess guide shows both;
-- cancelling a streamed or piped run stops it as 9.32 decides.
+- canceling a streamed or piped run stops it as the Subprocess guide says for a canceled run.
 
 ### DIFF-1 - Write and apply a unified diff, and diff by character
 **Value 55 · M · feature · Nickelony.Toolkit.TextDiff**

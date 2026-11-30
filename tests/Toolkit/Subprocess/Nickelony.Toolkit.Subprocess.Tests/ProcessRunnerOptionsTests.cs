@@ -5,6 +5,20 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 public sealed class ProcessRunnerOptionsTests
 {
 	[TestMethod]
+	public void StopGracePeriod_Default_IsTwoSeconds() => Assert.AreEqual(TimeSpan.FromSeconds(2), new ProcessRunnerOptions().StopGracePeriod);
+
+	[TestMethod]
+	public void StopGracePeriod_Zero_IsAccepted() => Assert.AreEqual(TimeSpan.Zero, new ProcessRunnerOptions { StopGracePeriod = TimeSpan.Zero }.StopGracePeriod);
+
+	[TestMethod]
+	public void StopGracePeriod_NegativeValue_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { StopGracePeriod = TimeSpan.FromMilliseconds(-1) });
+
+	[TestMethod]
+	public void StopGracePeriod_ExceedingInt32Milliseconds_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { StopGracePeriod = TimeSpan.FromDays(30) });
+
+	[TestMethod]
 	public void TerminationGracePeriod_Default_IsFiveSeconds() =>
 		Assert.AreEqual(TimeSpan.FromSeconds(5), new ProcessRunnerOptions().TerminationGracePeriod);
 

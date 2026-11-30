@@ -93,13 +93,19 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 
 		ProcessRunOutcome outcome;
 		bool exitObserved;
+		bool stoppedGracefully = false;
 
 		try
 		{
 			outcome = await WaitForExitOutcomeAsync(process, request.Timeout, cancellationToken).ConfigureAwait(false);
 
+			// Only a cancellation asks the process to stop first: a timeout means the host already judged the run overdue.
+			if (outcome == ProcessRunOutcome.Canceled)
+				stoppedGracefully = await StopGracefullyAsync(process, request.StopGracePeriod ?? _options.StopGracePeriod).ConfigureAwait(false);
+
 			exitObserved =
 				outcome == ProcessRunOutcome.Exited
+				|| stoppedGracefully
 				|| await TerminateProcessTreeAsync(process, request.TerminationGracePeriod ?? _options.TerminationGracePeriod).ConfigureAwait(false);
 		}
 		catch
@@ -159,6 +165,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		{
 			Outcome = outcome,
 			ExitCode = exitObserved ? process.ExitCode : null,
+			StoppedGracefully = stoppedGracefully,
 			ProcessId = process.ProcessId,
 			StandardOutput = standardOutput,
 			StandardOutputTruncated = standardOutputTruncated,
@@ -278,6 +285,38 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 			)
 		{
 			return null;
+		}
+	}
+
+	// Asks the process to stop and observes its exit within the stop grace period, and reports whether it exited. A zero period sends
+	// nothing, so the caller terminates at once as before, and a request that cannot be delivered ends the wait without a pause.
+
+	// The cancellation of the run is not a token of this wait: it already ended the run, and a second one must not cut the period short.
+	private static async Task<bool> StopGracefullyAsync(IProcessHandle process, TimeSpan stopGracePeriod)
+	{
+		if (stopGracePeriod == TimeSpan.Zero || !process.TryRequestStop())
+			return false;
+
+		try
+		{
+			using var graceSource = new CancellationTokenSource(stopGracePeriod);
+			await process.WaitForExitAsync(graceSource.Token).ConfigureAwait(false);
+
+			return true;
+		}
+		catch (OperationCanceledException)
+		{
+			return false;
+		}
+		catch (InvalidOperationException)
+		{
+			// The handle cannot observe the process; the termination that follows reports it.
+			return false;
+		}
+		catch (Win32Exception)
+		{
+			// Observing the exit can fail for operating-system reasons; the termination that follows reports it.
+			return false;
 		}
 	}
 

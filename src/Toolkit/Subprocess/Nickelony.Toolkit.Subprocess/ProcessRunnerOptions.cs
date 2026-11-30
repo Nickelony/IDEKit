@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The waits are how long a terminated process may take to exit and how long the redirected pipes
-/// may take to close. A host can shorten a grace period to keep a tool integration responsive; the run then reports
+/// The waits are how long a canceled process may take to exit on its own, how long a terminated process may take
+/// to exit, and how long the redirected pipes may take to close. A host can shorten a grace period to keep a tool integration responsive; the run then reports
 /// more exits as unobserved and more output as unavailable, because the runner never waits past the configured period.
 /// The capture is bounded by default so a flooding tool cannot exhaust memory while it runs, and a host raises
 /// the bound or removes it.
@@ -20,8 +20,32 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </remarks>
 public sealed record ProcessRunnerOptions
 {
+	private readonly TimeSpan _stopGracePeriod = TimeSpan.FromSeconds(2);
 	private readonly TimeSpan _terminationGracePeriod = TimeSpan.FromSeconds(5);
 	private readonly TimeSpan _outputDrainGracePeriod = TimeSpan.FromSeconds(5);
+
+	/// <summary>
+	/// The time a canceled process gets to exit on its own after the stop request, before the runner terminates it.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The default is two seconds: long enough for a compiler or a formatter to flush its output and remove its
+	/// temporary files after Ctrl+C, and short enough that a canceled run in an editor still returns promptly when the
+	/// tool ignores the request. A host with a slower shutdown raises it.
+	/// </para>
+	/// <para>
+	/// Zero sends no request and terminates the process at once. A timeout never sends a request, and only
+	/// <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/> apply the period.
+	/// </para>
+	/// </remarks>
+	public TimeSpan StopGracePeriod
+	{
+		get => _stopGracePeriod;
+		init => _stopGracePeriod = ValidateGracePeriod(value, nameof(StopGracePeriod));
+	}
 
 	/// <summary>The time to wait for a terminated process to exit before the exit is reported as unobserved.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">

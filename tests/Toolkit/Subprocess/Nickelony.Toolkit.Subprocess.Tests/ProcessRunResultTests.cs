@@ -53,6 +53,18 @@ public sealed class ProcessRunResultTests
 	}
 
 	[TestMethod]
+	public void StoppedGracefully_Default_IsFalse() => Assert.IsFalse(new ProcessRunResult { Outcome = ProcessRunOutcome.Canceled }.StoppedGracefully);
+
+	[TestMethod]
+	public void ToString_GracefulStop_ReportsIt()
+	{
+		var result = new ProcessRunResult { Outcome = ProcessRunOutcome.Canceled, ExitCode = 42, StoppedGracefully = true };
+
+		Assert.Contains("StoppedGracefully = True", result.ToString());
+		Assert.Contains("StoppedGracefully = False", new ProcessRunResult { Outcome = ProcessRunOutcome.Canceled }.ToString());
+	}
+
+	[TestMethod]
 	public void Succeeded_ExitedWithZeroExitCode_IsTrue()
 	{
 		var result = new ProcessRunResult { Outcome = ProcessRunOutcome.Exited, ExitCode = 0 };

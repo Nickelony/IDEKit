@@ -1077,7 +1077,7 @@ renamed or moved public member joins the break list of 10.4.
 - [x] **9.30 (INTEL-57)** One shape of a diagnostics set. Status: 28cddef8e, 713ee3af1 (gate m86).
 - [x] **9.31 (EDITOR-235)** A code lens draws at a scale of the editor font, 0.9 by default, and sits centered
   in its row in every binding. Status: c07e7fcb0 (gate m86).
-- [ ] **9.32 new (D29)** A cancelled `Subprocess` run stops the process gracefully before it kills it. The
+- [x] **9.32 new (D29)** A canceled `Subprocess` run stops the process gracefully before it kills it. The
   graceful stop is Ctrl+C on Windows (a console control event for a console child, `WM_CLOSE` for a windowed
   one) and SIGTERM on Linux and macOS. The kill follows after a grace period that the request sets, with a
   short default. A zero grace period keeps today's immediate kill. The job-object and watchdog guards still end
@@ -1088,6 +1088,10 @@ renamed or moved public member joins the break list of 10.4.
   - `PublicAPI.Unshipped.txt` lists the new members.
 
   Streaming output and piping are additive and wait in PROC-10.
+  Status: `IProcessHandle.TryRequestStop`, `StopGracePeriod` on the options (two seconds) and the request, and
+  `ProcessRunResult.StoppedGracefully`; a fake child and a console-less fake host run the three cases on real
+  processes. A console host cannot send Ctrl+C safely, so its runs terminate at once (see the Subprocess guide). The
+  POSIX path was written and not run, because the machine has no Linux or macOS.
 - [ ] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
   `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the licence of the test suite first. Vendor its
   cases as test data with their notice, or write equivalent cases from its documented behaviour. Done when:

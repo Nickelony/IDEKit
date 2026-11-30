@@ -2,8 +2,8 @@
 
 `Nickelony.Toolkit.Subprocess` runs an external process to completion for compiler, formatter, linter, and
 generator integration. This guide owns the batch-scoped design, the output-capture behavior, the request
-validation, the outcome model, the handle lifetime, the options, the cancellation contract, the child-process
-lifetime guard, and the read of the login-shell environment.
+validation, the outcome model, the handle lifetime, the options, the cancellation contract, the stop request of a
+canceled run, the child-process lifetime guard, and the read of the login-shell environment.
 
 The package references no other package of this repository, so a host adopts process execution without an editor
 or UI-framework dependency.
@@ -137,7 +137,7 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 | `CanceledBeforeStart` | The token was already canceled when the run was requested, or was canceled by the time a launch that returned no handle completed. |
 | `Exited` | The process exited and the exit was observed. |
 | `TimedOut` | The timeout ended the wait, and termination was attempted. |
-| `Canceled` | Cancellation ended the wait, and termination was attempted. |
+| `Canceled` | Cancellation ended the wait. The process was asked to stop and terminated unless it exited within the stop grace period, and `StoppedGracefully` tells which. |
 | `StartFailed` | The operating system refused to start the process, and nothing was launched. `Exception` holds the `Win32Exception`. |
 
 `ExitCode` is `null` when the exit was not observed. `Unknown` is the zero value, so a result built without an outcome
@@ -269,16 +269,88 @@ if (LoginShellEnvironmentReader.IsNeeded)
 
 ## Options
 
-`ProcessRunnerOptions` holds the termination-confirmation and output-drain grace periods, the per-stream
+`ProcessRunnerOptions` holds the stop, termination-confirmation and output-drain grace periods, the per-stream
 capture bound and `EndDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
 
-A host that mixes a fast linter with a slow compiler keeps one runner and sets `TerminationGracePeriod` or
-`OutputDrainGracePeriod` on the request of the run that needs another period. The member replaces the period of
-the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
+A host that mixes a fast linter with a slow compiler keeps one runner and sets `StopGracePeriod`,
+`TerminationGracePeriod` or `OutputDrainGracePeriod` on the request of the run that needs another period. The member
+replaces the period of the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
 
 ## Cancellation
 
 Cancellation is an outcome, not an exception. An already-canceled token yields `CanceledBeforeStart` without
-launching anything; a token canceled while the runner waits yields `Canceled` after the runner attempted to
-terminate the process and its descendants. After a timeout or cancellation, termination confirmation and output
-capture can add the configured grace periods before the call returns.
+launching anything. A token canceled while the runner waits yields `Canceled`, after the runner asked the process to
+stop and, unless it exited, terminated it and its descendants, as [Stopping a canceled run](#stopping-a-canceled-run)
+says. After a timeout or cancellation, termination confirmation and output capture can add the configured grace
+periods before the call returns.
+
+## Stopping a canceled run
+
+A tool that is canceled by its user, as with Ctrl+C in a terminal, gets the chance to flush its output and remove its
+temporary files. The runner gives it that chance first and terminates it only when it does not take it:
+
+1. The runner asks the process to stop, in the way the platform describes below.
+2. It waits up to `StopGracePeriod` for the process to exit on its own.
+3. When the process has not exited, or the request could not be delivered, it terminates the process and its
+   descendants, as it always did, and confirms the exit within the termination grace period.
+
+`ProcessRunResult.StoppedGracefully` is `true` when step 2 ended the run: the process exited on its own and its
+`ExitCode` is the one it chose. For a terminated process it is `false`, and the exit code is the platform's code of a
+terminated process. A host that shows "canceled" for the first and "killed" for the second reads that one flag.
+
+```csharp
+var request = new ProcessRunRequest
+{
+    FileName = "dotnet",
+    ArgumentList = ["build"],
+    StopGracePeriod = TimeSpan.FromSeconds(10)
+};
+
+ProcessRunResult result = await runner.RunAsync(request, cancellationToken);
+
+if (result.Outcome is ProcessRunOutcome.Canceled)
+    Console.WriteLine(result.StoppedGracefully ? "Stopped by itself." : "Terminated.");
+```
+
+- **The default period is two seconds.** It is long enough for a compiler or a formatter to flush and clean up after
+  Ctrl+C, and short enough that a canceled run in an editor still returns promptly when the tool ignores the request.
+  A host with a slower shutdown raises it, on the options or on one request.
+- **A zero period keeps the immediate termination.** The runner sends no request and terminates at once.
+- **Only cancellation asks.** A timeout means the host already judged the run overdue, so it terminates at once, and
+  disposing a handle from `Start` stops nothing. A caller that drives a handle calls `IProcessHandle.TryRequestStop`
+  itself and decides how long to wait.
+- **The request reaches the launched process alone.** A descendant that outlives it keeps running, so a host that needs
+  the whole tree gone sets a zero period, or ends the descendants with the run, as
+  [Ending descendants with a run](#ending-descendants-with-a-run) says.
+- **The guards are unchanged.** The job object and the watchdog end the tree when the host dies, whatever a run
+  asked.
+
+How the request is delivered:
+
+| Platform | Process | Delivery |
+| --- | --- | --- |
+| Windows | A process with a window | `WM_CLOSE` to its main window, which the user can answer with a dialog |
+| Windows | A console process | A Ctrl+C event on its console, from a host that has no console of its own |
+| Linux and macOS | Any process | `SIGTERM` to the process |
+
+`TryRequestStop` returns `false` when the platform cannot deliver the request, and the run terminates the process
+without waiting.
+
+### The Windows console
+
+A Ctrl+C event reaches every process that shares the console it is generated on, and `GenerateConsoleCtrlEvent`
+generates it on the console of the calling process. A host that sent it from its own console would send it to itself,
+to the shell that started it and to every tool on that console, which is how a test host would end its own run.
+
+The runner isolates the child instead. It attaches the host to the console of the child, generates the event there,
+and detaches again, one request at a time. The host is on the console of the child alone while it does, and the event
+reaches the child and the descendants that share its console, plus the host, which answers the event with a handler so
+it does not end. A process can attach to one console only, so the step fails for a host that has a console of its own,
+and the runner then sends nothing and terminates the child. A host with a window and no console, such as a WPF or Avalonia
+application, is the host that can send it.
+
+- A child that the host started with `CreateNoWindow` has a console of its own, and so does a console child of a host
+  without a console, so the event reaches that child only.
+- A host that disabled Ctrl+C for itself passes that to the children it starts, and a child ignores the event. The run
+  then ends by termination after the period.
+- A console application sets `StopGracePeriod` to zero, or accepts that its runs end by termination.

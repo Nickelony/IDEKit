@@ -35,8 +35,10 @@ public interface IProcessRunner
 	/// Cancellation is reported as an outcome instead of an exception: a token that is already canceled
 	/// when the call starts is reported as <see cref="ProcessRunOutcome.CanceledBeforeStart"/>
 	/// without launching anything. A token canceled while the runner waits
-	/// is reported as <see cref="ProcessRunOutcome.Canceled"/> after the runner attempted to terminate the process
-	/// and its descendants, falling back to the process alone if necessary.
+	/// is reported as <see cref="ProcessRunOutcome.Canceled"/> after the runner asked the process to stop and waited up to
+	/// <see cref="ProcessRunnerOptions.StopGracePeriod"/> for it to exit. A process that did not exit is terminated with its
+	/// descendants, falling back to the process alone if necessary, and <see cref="ProcessRunResult.StoppedGracefully"/>
+	/// tells which of the two ended the run.
 	/// </para>
 	/// <para>
 	/// Redirected standard output and error are drained while the process runs, so a child that writes

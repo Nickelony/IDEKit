@@ -41,6 +41,16 @@ public sealed class TestOrganizationGuardTests
 		),
 
 		(
+			"tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests.FakeChild/Program.cs",
+			"The entry point of the fake tool that the stop-request tests run as a process, an executable and no test assembly."
+		),
+
+		(
+			"tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests.FakeHost/Program.cs",
+			"The entry point of the fake host application that runs the fake tool and cancels the run, an executable and no test assembly."
+		),
+
+		(
 			"tests/Toolkit/Commands/Nickelony.Toolkit.Commands.Mcp.Tests/Program.cs",
 			"The entry point that the relay tests start as a process, as a host starts its own executable with a flag."
 		)

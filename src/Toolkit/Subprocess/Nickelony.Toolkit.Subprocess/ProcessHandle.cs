@@ -123,6 +123,8 @@ internal sealed class ProcessHandle : IProcessHandle
 	public Task<string> ReadStandardErrorAsync(CancellationToken cancellationToken = default) =>
 		_gate.Execute(this, () => RequireStandardError(_standardErrorTask).WaitAsync(cancellationToken));
 
+	public bool TryRequestStop() => _gate.Execute(this, SendStopRequest);
+
 	public void Kill() => _gate.Execute(this, _process.Kill);
 
 	public void KillEntireProcessTree() => _gate.Execute(this, () => _process.Kill(entireProcessTree: true));
@@ -152,6 +154,11 @@ internal sealed class ProcessHandle : IProcessHandle
 			ObserveDrainFault(_standardErrorTask);
 			ObserveDrainFault(_standardInputTask);
 		}
+	}
+
+	private bool SendStopRequest()
+	{
+		return OperatingSystem.IsWindows() ? WindowsStopInterop.TrySend(_process) : PosixStopInterop.TrySend(_process);
 	}
 
 	// Reads the redirected stream into a string until the writer closes it or the handle cancels the drain. The

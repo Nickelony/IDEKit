@@ -346,6 +346,8 @@
 	</Folder>
 
 	<Folder Name="/tests/Toolkit/Subprocess/">
+		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests.FakeChild/Nickelony.Toolkit.Subprocess.Tests.FakeChild.csproj" />
+		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests.FakeHost/Nickelony.Toolkit.Subprocess.Tests.FakeHost.csproj" />
 		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Tests/Nickelony.Toolkit.Subprocess.Tests.csproj" />
 		<Project Path="tests/Toolkit/Subprocess/Nickelony.Toolkit.Subprocess.Windows.Tests/Nickelony.Toolkit.Subprocess.Windows.Tests.csproj" />
 	</Folder>

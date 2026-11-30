@@ -167,6 +167,26 @@ public interface IProcessHandle : IDisposable
 	/// </remarks>
 	Task<string> ReadStandardErrorAsync(CancellationToken cancellationToken = default);
 
+	/// <summary>Asks the process to end by itself, as a user does with Ctrl+C or by closing its window.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the request reached the process, which may still ignore it; otherwise,
+	/// <see langword="false"/>, such as when the process has exited or the platform and the host cannot deliver it.
+	/// </returns>
+	/// <exception cref="ObjectDisposedException">The handle is disposed.</exception>
+	/// <remarks>
+	/// <para>
+	/// The request reaches the launched process and not its descendants. A windowed process on Windows gets
+	/// <c>WM_CLOSE</c>, and a console process gets a Ctrl+C event on its own console, which only a host without a console
+	/// of its own can send safely. Linux and macOS send <c>SIGTERM</c>.
+	/// </para>
+	/// <para>
+	/// The method neither waits for the exit nor ends the process, so a caller that needs the process gone waits
+	/// for it and then calls <see cref="Kill"/> or <see cref="KillEntireProcessTree"/>.
+	/// <see cref="ProcessRunRequest.StopGracePeriod"/> is that wait for a run.
+	/// </para>
+	/// </remarks>
+	bool TryRequestStop();
+
 	/// <summary>Forces termination of the process; its descendants are not terminated.</summary>
 	/// <exception cref="InvalidOperationException">No process is associated with the handle.</exception>
 	/// <exception cref="System.ComponentModel.Win32Exception">The process could not be terminated.</exception>
