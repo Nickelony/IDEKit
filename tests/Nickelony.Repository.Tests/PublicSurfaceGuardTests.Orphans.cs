@@ -1240,23 +1240,28 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentViewCoordinatorExtensions",
+			"extension: A host that closes tabs through the EditorTabCloser passes coordinator.HasUnsavedChanges as its unsaved check (EditorGroupsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: DocumentViewOperationFailureCodes",
 			"adopter: tomb-gate4 EditorDocumentController reports ViewRefreshFailed with it."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorTabRestoreDecision",
-			"scenario: The restorer of a host answers with it for each saved tab (DocumentViewsTabsGuide)."
+			"Toolkit.EditorGroups: EditorTabRestoreDecision",
+			"scenario: The restorer of a host answers with it for each saved tab (EditorGroupsGuide)."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorGroupState",
-			"scenario: A host reads the groups of a saved layout state, or writes a state for Arrange without a capture (DocumentViewsTabsGuide)."
+			"Toolkit.EditorGroups: EditorGroupState",
+			"scenario: A host reads the groups of a saved layout state, or writes a state for Arrange without a capture (EditorGroupsGuide)."
 		),
 
 		(
-			"CodeKit.Documents.Views: EditorTabState",
-			"scenario: The restorer of a host reads the saved tab that it answers for (DocumentViewsTabsGuide)."
+			"Toolkit.EditorGroups: EditorTabState",
+			"scenario: The restorer of a host reads the saved tab that it answers for (EditorGroupsGuide)."
 		),
 
 		(
@@ -1429,7 +1434,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Documents.Views.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
+			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
 			"scenario: A host stacks one panel below another in the same column, or makes it a tab of the pane of another panel, without writing the layout text of AvalonDock (DockingGuide)."
 		)
 	);

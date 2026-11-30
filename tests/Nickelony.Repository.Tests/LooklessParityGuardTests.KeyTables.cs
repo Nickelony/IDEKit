@@ -33,9 +33,9 @@ public sealed partial class LooklessParityGuardTests
 
 			RepositoryPaths.Below(
 				"src",
-				"CodeKit",
-				"Documents",
-				"Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf",
+				"Toolkit",
+				"Docking",
+				"Nickelony.Toolkit.Docking.AvalonDock.Wpf",
 				"EditorAvalonDockResourceKeys.cs"
 			),
 		];

@@ -6,8 +6,9 @@
 
 	<!--
 		Engine: an editor binding project and its test project state their engine once, as EditorEngine (Wpf or Avalonia). A
-		toolkit adapter project (key bindings, quick pick, UI dispatcher) and its test project state theirs as AdapterEngine. The
-		shared source of an Avalonia project selects its branch with AVALONIA, and a project states one of the two properties.
+		toolkit adapter project (key bindings, quick pick, docking, UI dispatcher) and its test project state theirs as
+		AdapterEngine. The shared source of an Avalonia project selects its branch with AVALONIA, and a project states one
+		of the two properties.
 	-->
 	<PropertyGroup Condition="'$(EditorEngine)' == 'Avalonia' or '$(AdapterEngine)' == 'Avalonia'">
 		<DefineConstants>$(DefineConstants);AVALONIA</DefineConstants>

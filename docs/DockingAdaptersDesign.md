@@ -204,16 +204,19 @@ library owns.
 
 ## 9. Packages and verification
 
-The adapters belong to the `CodeKit` family because they need `EditorLayout`. The id of an adapter names the
-library and then the engine, because the guard that tells the engine of a library reads the last word of its
-name. The neutral package takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and
-`Docking.Avalonia` free for a docking view of our own.
+The adapters belong to the `Toolkit` family, as does the package `Nickelony.Toolkit.EditorGroups` that holds
+`EditorLayout`, because none of them names a document store or a code editor, and a host that docks the panes
+of an application with no code editor takes them. The family guard keeps this, because it fails a `Toolkit`
+package that references a `CodeKit` package. The id of an adapter names the library and then the engine,
+because the guard that tells the engine of a library reads the last word of its name. The neutral package
+takes the plain name `Docking`, because that leaves the names `Docking.Wpf` and `Docking.Avalonia` free for a
+docking view of our own.
 
 | Package | Holds | References |
 | --- | --- | --- |
-| `Nickelony.CodeKit.Documents.Views.Docking` | The description, the reconcile and the fake library | `Nickelony.CodeKit.Documents.Views`, and the toolkit leaves `Nickelony.Toolkit.Windowing` and `Nickelony.Toolkit.AsyncCoordination` |
-| `Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` | The surface over `Dirkster.AvalonDock` | The neutral package and the library |
-| `Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` | The surface over `Dock.Avalonia` and `Dock.Model.Avalonia` | The neutral package and the libraries |
+| `Nickelony.Toolkit.Docking` | The description, the reconcile and the fake library | `Nickelony.Toolkit.EditorGroups`, and the toolkit leaves `Nickelony.Toolkit.Windowing` and `Nickelony.Toolkit.AsyncCoordination` |
+| `Nickelony.Toolkit.Docking.AvalonDock.Wpf` | The surface over `Dirkster.AvalonDock` | The neutral package and the library |
+| `Nickelony.Toolkit.Docking.Dock.Avalonia` | The surface over `Dock.Avalonia` and `Dock.Model.Avalonia` | The neutral package and the libraries |
 
 - **The versions are bounded ranges** in `Directory.Packages.props`, because the types of a library appear in
   the public surface of its adapter. The range starts at the version the adapter is built and tested against,

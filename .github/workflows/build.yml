@@ -99,7 +99,8 @@ jobs:
           dotnet build tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations.Tests
-          dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.EditorGroups.Tests
+          dotnet build tests/Toolkit/Docking/Nickelony.Toolkit.Docking.Tests
           dotnet build tests/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.ColorSpaces.Tests
@@ -287,9 +288,13 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test Documents.Views.Docking
+      - name: Test EditorGroups
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.EditorGroups.Tests --no-build --filter "$TEST_FILTER"
+
+      - name: Test Docking
+        if: success() || failure()
+        run: dotnet test tests/Toolkit/Docking/Nickelony.Toolkit.Docking.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test AsyncCoordination
         if: success() || failure()

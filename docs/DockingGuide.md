@@ -1,11 +1,10 @@
 # Docking guide
 
-`Nickelony.CodeKit.Documents.Views.Docking` keeps the [editor
-layout](DocumentViewsTabsGuide.md#tabs-and-editor-groups) and the layout of a docking library in step. A host gets
-the floating windows, the drop overlays, and the tool panels of the library, and the layout keeps the pinned
-tabs, the preview tab, the order of use, and the question before unsaved text goes. The layout owns the editor
-area, and the library is a view of it. The [design note](DockingDesign.md) gives the reasons and what each
-library does.
+`Nickelony.Toolkit.Docking` keeps the [editor layout](EditorGroupsGuide.md#tabs-and-editor-groups) of
+`Nickelony.Toolkit.EditorGroups` and the layout of a docking library in step. A host gets the floating
+windows, the drop overlays, and the tool panels of the library, and the layout keeps the pinned tabs, the
+preview tab, the order of use, and the question before unsaved text goes. The layout owns the editor area, and
+the library is a view of it. The [design note](DockingDesign.md) gives the reasons and what each library does.
 
 The package names no library. An engine package implements one small surface over its library. The package
 turns each edit of the library into operations of the layout, and it makes the library equal the layout again.
@@ -97,9 +96,51 @@ The question about unsaved text is asynchronous. The adapter cancels each reques
 `EditorTabCloser`: a single window by area, and any other set by tab. The user is asked once for each unsaved
 document, and a `Keep` answer stops the rest.
 
+## A host that docks panes and keeps no documents
+
+A host with no text documents, such as a 3D map editor, docks its panes with the packages of this page and
+takes no `CodeKit` package. The closer asks the host which documents are unsaved, so a host with none answers
+`false`, and the question before a close never runs. The host adds `Nickelony.Toolkit.AsyncCoordination.Wpf`
+for the `UiDispatcher` below, or passes an `IUiDispatcher` of its own, because the engine package does not
+bring a dispatcher. This is the whole of the WPF wiring:
+
+```csharp
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
+using Nickelony.Toolkit.Docking;
+using Nickelony.Toolkit.Docking.AvalonDock.Wpf;
+using Nickelony.Toolkit.EditorGroups;
+
+var dispatcher = UiDispatcher.FromCurrent();
+var layout = new EditorLayout();
+
+using var closer = new EditorTabCloser(
+    layout,
+    static _ => false,
+    static (_, _) => Task.FromResult(EditorTabCloseDecision.Close),
+    dispatcher
+);
+
+using var dock = new EditorAvalonDockPresenter(
+    layout,
+    closer,
+    dispatcher,
+    new EditorAvalonDockPresenterHooks { TitleOf = tab => Title(tab), ContentOf = tab => Content(tab) }
+);
+
+dock.AddPanel(new DockedPanel { Id = "rooms", Title = "Rooms", Content = roomsPanel, Side = DockedPanelSide.Left });
+
+window.Content = dock.Root;
+```
+
+The Avalonia host takes `Nickelony.Toolkit.Docking.Dock.Avalonia` and
+`Nickelony.Toolkit.AsyncCoordination.Avalonia` and writes `EditorDockPresenter` with
+`EditorDockPresenterHooks` in the same shape. A host that also keeps documents in a store passes
+`coordinator.HasUnsavedChanges` of `Nickelony.CodeKit.Documents.Views.Coordination` as the second argument
+instead.
+
 ## The Dock adapter
 
-`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` is the engine package over `Dock.Avalonia` and
+`Nickelony.Toolkit.Docking.Dock.Avalonia` is the engine package over `Dock.Avalonia` and
 `Dock.Model.Avalonia`. `EditorDockPresenter` wires the surface above, and its `Root` control goes into the
 window of the application. The host adds the `DockFluentTheme` of `Dock.Avalonia.Themes.Fluent` to its styles.
 
@@ -145,7 +186,7 @@ window.Content = dock.Root;
 
 ## The AvalonDock adapter
 
-`Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf` is the engine package over `Dirkster.AvalonDock`
+`Nickelony.Toolkit.Docking.AvalonDock.Wpf` is the engine package over `Dirkster.AvalonDock`
 5.x. `EditorAvalonDockPresenter` wires the surface above, and its `Root`, the `DockingManager`, goes into the
 window of the application.
 

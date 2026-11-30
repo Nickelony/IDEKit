@@ -120,9 +120,11 @@ shows a complete editor view and its publish delay.
 - **The package ships more collaborators.** Each has a page that owns it:
   [undo history, review and autosave with
   drafts](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md),
-  [tabs and editor groups](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsTabsGuide.md), and
-  [mirroring documents to a language
+  and [mirroring documents to a language
   server](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsEditsGuide.md#mirroring-documents-to-a-language-server).
+- **The tabs and editor groups are a package of their own.** `Nickelony.Toolkit.EditorGroups` holds the
+  [layout](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorGroupsGuide.md) and names no document
+  store. A host passes `HasUnsavedChanges` of a coordinator to its `EditorTabCloser`.
 
 The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md)
 owns implementing a view, the dispatcher, the blocking policy, delete leases and identity changes. The [view

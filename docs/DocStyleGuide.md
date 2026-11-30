@@ -179,7 +179,7 @@ An `<exception>` reads as if "if" stood before it, as the .NET API docs write it
 sentence hides the case the reader is debugging, so three or more conditions become a bulleted list.
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Layout/EditorLayout.cs)
+// Before (src/Toolkit/Nickelony.Toolkit.EditorGroups/EditorLayout.cs)
 /// <exception cref="ArgumentException">
 /// The arrangement cannot be read: a node is both a group and a split or neither, a split has fewer than two children or sizes
 /// that do not match them, a group or an area id is named twice, an id is empty, or the main area has bounds. The layout stays as it was.
@@ -329,7 +329,7 @@ More than two links of "of" in one noun phrase make the reader parse from the en
 compound noun reads left to right.
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia/DockedPanel.cs)
+// Before (src/Toolkit/Docking/Nickelony.Toolkit.Docking.Dock.Avalonia/DockedPanel.cs)
 /// <summary>The text of the tab of the panel.</summary>
 
 // After
@@ -385,7 +385,7 @@ workspace watching, response mapping, and semantic-token decoding.
 second word for either makes the reader ask whether a second party exists.
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Layout/EditorTab.cs)
+// Before (src/Toolkit/Nickelony.Toolkit.EditorGroups/EditorTab.cs)
 /// Whether the next preview tab opened in the group replaces this tab, which holds the document a person looked at without choosing to keep it.
 
 // After
@@ -436,7 +436,7 @@ if (!_context.Disposal.IsDisposed)
 ```
 
 ```csharp
-// Before (src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Docking.AvalonDock.Wpf/AvalonDockEditorTarget.cs)
+// Before (src/Toolkit/Docking/Nickelony.Toolkit.Docking.AvalonDock.Wpf/AvalonDockEditorTarget.cs)
 // The share of a child as a number in one scale, which a child with a fixed length does not have, so the snapshot reads equal shares for it.
 private static double ShareOf(ILayoutDocumentPane child, bool isColumns)
 

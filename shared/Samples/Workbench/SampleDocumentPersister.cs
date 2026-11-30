@@ -1,8 +1,8 @@
 using System.IO;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
-using Nickelony.CodeKit.Documents.Views.Layout;
 using Nickelony.Toolkit.Commands;
+using Nickelony.Toolkit.EditorGroups;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.Samples;

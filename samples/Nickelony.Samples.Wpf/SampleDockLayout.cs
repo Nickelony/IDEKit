@@ -1,5 +1,5 @@
-using Nickelony.CodeKit.Documents.Views.Docking;
-using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Toolkit.Docking;
+using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Samples.Wpf;
 

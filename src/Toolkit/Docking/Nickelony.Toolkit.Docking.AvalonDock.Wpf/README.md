@@ -1,0 +1,54 @@
+# Nickelony.Toolkit.Docking.AvalonDock.Wpf
+
+**The AvalonDock adapter for the editor layout**: it shows the editor groups of an `EditorLayout` as document panes of AvalonDock with floating windows and drop overlays, and hosts the panels of an application as anchorables that AvalonDock saves and restores.
+
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.Docking.AvalonDock.Wpf.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.Docking.AvalonDock.Wpf)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+A WPF host that keeps its tabs in an `EditorLayout` and wants the floating windows of an IDE takes this package. It references [`Nickelony.Toolkit.Docking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Docking/Nickelony.Toolkit.Docking/README.md), `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.AsyncCoordination` and `Nickelony.Toolkit.Windowing.Wpf`, and `Dirkster.AvalonDock` 5.x with its XML serializer, whose types appear in its surface. The `UiDispatcher` of the snippet is in `Nickelony.Toolkit.AsyncCoordination.Wpf`, which the package does not bring, so a host adds that package or passes its own `IUiDispatcher`.
+
+## Getting started
+
+```sh
+dotnet add package Nickelony.Toolkit.Docking.AvalonDock.Wpf --prerelease
+dotnet add package Nickelony.Toolkit.AsyncCoordination.Wpf --prerelease
+```
+
+```csharp
+using Nickelony.Toolkit.AsyncCoordination.Wpf;
+using Nickelony.Toolkit.Docking;
+using Nickelony.Toolkit.Docking.AvalonDock.Wpf;
+
+// The host answers what a tab shows.
+var dock = new EditorAvalonDockPresenter(
+	layout,
+	closer,
+	UiDispatcher.FromCurrent(),
+	new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsModifiedOf = tab => IsDirty(tab) }
+);
+
+dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
+
+window.Content = dock.Root;
+```
+
+## Remarks
+
+- **The layout owns the editor area.** A drag, a float, a dock back and a splitter are proposals that become operations of the layout, so the rules of pinned tabs, the preview tab and the order of use keep holding.
+- **A close goes through the closer.** A tab closes through the `EditorTabCloser`, which asks before unsaved text goes, and a floating window closes as one operation.
+- **The tab strip never reorders the model.** The panel of AvalonDock moves the selected tab of an overflowing strip to the front, so the presenter replaces the template of the pane with one whose strip scrolls instead.
+- **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them.
+- **A restore reattaches the panels.** `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the minimum sizes again, so the minimums of the application hold whatever the saved text carries. The tabs of the editor area never come from that text.
+- **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
+- **A floating window that closes gives the focus back.** The presenter focuses the content of the active tab,
+  or the element that `FocusTargetOf` answers, so the keyboard does not stay on the window of the host.
+- **A WinForms host enables the keyboard of a floating window.** It does so from `AttachWindow`, and the
+  [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) says how.
+- **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
+
+The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of this package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.
+
+## License
+
+MIT © 2018-2026 Kewin Kupilas.

@@ -1,0 +1,162 @@
+#nullable enable
+Nickelony.Toolkit.Docking.DockedPanelSide
+Nickelony.Toolkit.Docking.DockedPanelSide.Bottom = 3 -> Nickelony.Toolkit.Docking.DockedPanelSide
+Nickelony.Toolkit.Docking.DockedPanelSide.Left = 1 -> Nickelony.Toolkit.Docking.DockedPanelSide
+Nickelony.Toolkit.Docking.DockedPanelSide.Right = 2 -> Nickelony.Toolkit.Docking.DockedPanelSide
+Nickelony.Toolkit.Docking.DockingAreaSnapshot
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.<Clone>$() -> Nickelony.Toolkit.Docking.DockingAreaSnapshot!
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Area.get -> Nickelony.Toolkit.EditorGroups.EditorArea?
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Area.init -> void
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Bounds.init -> void
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.DockingAreaSnapshot() -> void
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Equals(Nickelony.Toolkit.Docking.DockingAreaSnapshot? other) -> bool
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.IsMaximized.get -> bool
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.IsMaximized.init -> void
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Key.get -> object?
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Key.init -> void
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Root.get -> Nickelony.Toolkit.Docking.DockingNodeSnapshot!
+Nickelony.Toolkit.Docking.DockingAreaSnapshot.Root.init -> void
+Nickelony.Toolkit.Docking.DockingCloseCoalescer
+Nickelony.Toolkit.Docking.DockingCloseCoalescer.CloseAsync(Nickelony.Toolkit.EditorGroups.EditorArea! area) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.Docking.DockingCloseCoalescer.CloseAsync(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.Docking.DockingCloseCoalescer.DockingCloseCoalescer(Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
+Nickelony.Toolkit.Docking.DockingLayoutStore
+Nickelony.Toolkit.Docking.DockingLayoutStore.ActiveName.get -> string?
+Nickelony.Toolkit.Docking.DockingLayoutStore.Capture() -> Nickelony.Toolkit.Docking.DockingLayoutStoreState!
+Nickelony.Toolkit.Docking.DockingLayoutStore.Changed -> System.EventHandler?
+Nickelony.Toolkit.Docking.DockingLayoutStore.Default.get -> Nickelony.Toolkit.Docking.DockingNamedLayout?
+Nickelony.Toolkit.Docking.DockingLayoutStore.Delete(string! name) -> bool
+Nickelony.Toolkit.Docking.DockingLayoutStore.DockingLayoutStore(Nickelony.Toolkit.Docking.DockingLayoutStoreState? state = null) -> void
+Nickelony.Toolkit.Docking.DockingLayoutStore.Find(string! name) -> Nickelony.Toolkit.Docking.DockingNamedLayout?
+Nickelony.Toolkit.Docking.DockingLayoutStore.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingNamedLayout!>!
+Nickelony.Toolkit.Docking.DockingLayoutStore.Save(string! name, Nickelony.Toolkit.EditorGroups.EditorLayoutState! editors, string! panels) -> Nickelony.Toolkit.Docking.DockingNamedLayout!
+Nickelony.Toolkit.Docking.DockingLayoutStore.SaveActive(Nickelony.Toolkit.EditorGroups.EditorLayoutState! editors, string! panels) -> void
+Nickelony.Toolkit.Docking.DockingLayoutStore.TrySwitch(string? name, out Nickelony.Toolkit.Docking.DockingNamedLayout? layout) -> bool
+Nickelony.Toolkit.Docking.DockingLayoutStoreState
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.<Clone>$() -> Nickelony.Toolkit.Docking.DockingLayoutStoreState!
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.ActiveName.get -> string?
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.ActiveName.init -> void
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Default.get -> Nickelony.Toolkit.Docking.DockingNamedLayout?
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Default.init -> void
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.DockingLayoutStoreState() -> void
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Equals(Nickelony.Toolkit.Docking.DockingLayoutStoreState? other) -> bool
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingNamedLayout!>!
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Layouts.init -> void
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Version.get -> int
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Version.init -> void
+Nickelony.Toolkit.Docking.DockingMap
+Nickelony.Toolkit.Docking.DockingMap.AreaOf(object? key) -> Nickelony.Toolkit.EditorGroups.EditorArea?
+Nickelony.Toolkit.Docking.DockingMap.Bind(Nickelony.Toolkit.EditorGroups.EditorArea! area, object! key) -> void
+Nickelony.Toolkit.Docking.DockingMap.Bind(Nickelony.Toolkit.EditorGroups.EditorGroup! group, object! key) -> void
+Nickelony.Toolkit.Docking.DockingMap.Bind(Nickelony.Toolkit.EditorGroups.EditorTab! tab, object! key) -> void
+Nickelony.Toolkit.Docking.DockingMap.Clear() -> void
+Nickelony.Toolkit.Docking.DockingMap.DockingMap() -> void
+Nickelony.Toolkit.Docking.DockingMap.GroupOf(object? key) -> Nickelony.Toolkit.EditorGroups.EditorGroup?
+Nickelony.Toolkit.Docking.DockingMap.KeyOf(Nickelony.Toolkit.EditorGroups.EditorArea! area) -> object?
+Nickelony.Toolkit.Docking.DockingMap.KeyOf(Nickelony.Toolkit.EditorGroups.EditorGroup! group) -> object?
+Nickelony.Toolkit.Docking.DockingMap.KeyOf(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> object?
+Nickelony.Toolkit.Docking.DockingMap.TabOf(object? key) -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.Docking.DockingNamedLayout
+Nickelony.Toolkit.Docking.DockingNamedLayout.<Clone>$() -> Nickelony.Toolkit.Docking.DockingNamedLayout!
+Nickelony.Toolkit.Docking.DockingNamedLayout.DockingNamedLayout() -> void
+Nickelony.Toolkit.Docking.DockingNamedLayout.Editors.get -> Nickelony.Toolkit.EditorGroups.EditorLayoutState!
+Nickelony.Toolkit.Docking.DockingNamedLayout.Editors.init -> void
+Nickelony.Toolkit.Docking.DockingNamedLayout.Equals(Nickelony.Toolkit.Docking.DockingNamedLayout? other) -> bool
+Nickelony.Toolkit.Docking.DockingNamedLayout.Name.get -> string!
+Nickelony.Toolkit.Docking.DockingNamedLayout.Name.init -> void
+Nickelony.Toolkit.Docking.DockingNamedLayout.Panels.get -> string!
+Nickelony.Toolkit.Docking.DockingNamedLayout.Panels.init -> void
+Nickelony.Toolkit.Docking.DockingNodeSnapshot
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.<Clone>$() -> Nickelony.Toolkit.Docking.DockingNodeSnapshot!
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingNodeSnapshot!>?
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Children.init -> void
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.DockingNodeSnapshot() -> void
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Equals(Nickelony.Toolkit.Docking.DockingNodeSnapshot? other) -> bool
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.GetShares() -> System.Collections.Generic.IReadOnlyList<double>!
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Orientation.get -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation?
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Orientation.init -> void
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Pane.get -> Nickelony.Toolkit.Docking.DockingPaneSnapshot?
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Pane.init -> void
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>?
+Nickelony.Toolkit.Docking.DockingNodeSnapshot.Sizes.init -> void
+Nickelony.Toolkit.Docking.DockingPaneSnapshot
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.<Clone>$() -> Nickelony.Toolkit.Docking.DockingPaneSnapshot!
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.ActiveIndex.get -> int
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.ActiveIndex.init -> void
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.DockingPaneSnapshot() -> void
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Equals(Nickelony.Toolkit.Docking.DockingPaneSnapshot? other) -> bool
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Group.get -> Nickelony.Toolkit.EditorGroups.EditorGroup?
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Group.init -> void
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Key.get -> object?
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Key.init -> void
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingTabSnapshot!>!
+Nickelony.Toolkit.Docking.DockingPaneSnapshot.Tabs.init -> void
+Nickelony.Toolkit.Docking.DockingSnapshot
+Nickelony.Toolkit.Docking.DockingSnapshot.<Clone>$() -> Nickelony.Toolkit.Docking.DockingSnapshot!
+Nickelony.Toolkit.Docking.DockingSnapshot.ActiveGroup.get -> Nickelony.Toolkit.EditorGroups.EditorGroup?
+Nickelony.Toolkit.Docking.DockingSnapshot.ActiveGroup.init -> void
+Nickelony.Toolkit.Docking.DockingSnapshot.ActivePaneKey.get -> object?
+Nickelony.Toolkit.Docking.DockingSnapshot.ActivePaneKey.init -> void
+Nickelony.Toolkit.Docking.DockingSnapshot.DockingSnapshot() -> void
+Nickelony.Toolkit.Docking.DockingSnapshot.Equals(Nickelony.Toolkit.Docking.DockingSnapshot? other) -> bool
+Nickelony.Toolkit.Docking.DockingSnapshot.Floating.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingAreaSnapshot!>!
+Nickelony.Toolkit.Docking.DockingSnapshot.Floating.init -> void
+Nickelony.Toolkit.Docking.DockingSnapshot.LastActivePaneKey.get -> object?
+Nickelony.Toolkit.Docking.DockingSnapshot.LastActivePaneKey.init -> void
+Nickelony.Toolkit.Docking.DockingSnapshot.Main.get -> Nickelony.Toolkit.Docking.DockingAreaSnapshot!
+Nickelony.Toolkit.Docking.DockingSnapshot.Main.init -> void
+Nickelony.Toolkit.Docking.DockingSynchronizer
+Nickelony.Toolkit.Docking.DockingSynchronizer.Dispose() -> void
+Nickelony.Toolkit.Docking.DockingSynchronizer.DockingSynchronizer(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.Docking.IDockingTarget! target, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.Docking.DockingSynchronizer.Hold() -> System.IDisposable!
+Nickelony.Toolkit.Docking.DockingSynchronizer.Map.get -> Nickelony.Toolkit.Docking.DockingMap!
+Nickelony.Toolkit.Docking.DockingSynchronizer.Realize() -> void
+Nickelony.Toolkit.Docking.DockingSynchronizer.Reconcile() -> void
+Nickelony.Toolkit.Docking.DockingSynchronizer.RequestReconcile() -> void
+Nickelony.Toolkit.Docking.DockingTabSnapshot
+Nickelony.Toolkit.Docking.DockingTabSnapshot.<Clone>$() -> Nickelony.Toolkit.Docking.DockingTabSnapshot!
+Nickelony.Toolkit.Docking.DockingTabSnapshot.DockingTabSnapshot() -> void
+Nickelony.Toolkit.Docking.DockingTabSnapshot.Equals(Nickelony.Toolkit.Docking.DockingTabSnapshot? other) -> bool
+Nickelony.Toolkit.Docking.DockingTabSnapshot.Key.get -> object?
+Nickelony.Toolkit.Docking.DockingTabSnapshot.Key.init -> void
+Nickelony.Toolkit.Docking.DockingTabSnapshot.Tab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.Docking.DockingTabSnapshot.Tab.init -> void
+Nickelony.Toolkit.Docking.IDockingTarget
+Nickelony.Toolkit.Docking.IDockingTarget.Describe() -> Nickelony.Toolkit.Docking.DockingSnapshot!
+Nickelony.Toolkit.Docking.IDockingTarget.Realize(Nickelony.Toolkit.Docking.DockingSnapshot! wanted, Nickelony.Toolkit.Docking.DockingMap! map) -> void
+override Nickelony.Toolkit.Docking.DockingAreaSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingAreaSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingAreaSnapshot.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingLayoutStoreState.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingLayoutStoreState.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingLayoutStoreState.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingNamedLayout.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingNamedLayout.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingNamedLayout.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingNodeSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingNodeSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingNodeSnapshot.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingPaneSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingPaneSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingPaneSnapshot.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingSnapshot.ToString() -> string!
+override Nickelony.Toolkit.Docking.DockingTabSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.DockingTabSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.DockingTabSnapshot.ToString() -> string!
+static Nickelony.Toolkit.Docking.DockingAreaSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingAreaSnapshot? left, Nickelony.Toolkit.Docking.DockingAreaSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingAreaSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingAreaSnapshot? left, Nickelony.Toolkit.Docking.DockingAreaSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingLayoutStoreState.operator !=(Nickelony.Toolkit.Docking.DockingLayoutStoreState? left, Nickelony.Toolkit.Docking.DockingLayoutStoreState? right) -> bool
+static Nickelony.Toolkit.Docking.DockingLayoutStoreState.operator ==(Nickelony.Toolkit.Docking.DockingLayoutStoreState? left, Nickelony.Toolkit.Docking.DockingLayoutStoreState? right) -> bool
+static Nickelony.Toolkit.Docking.DockingNamedLayout.operator !=(Nickelony.Toolkit.Docking.DockingNamedLayout? left, Nickelony.Toolkit.Docking.DockingNamedLayout? right) -> bool
+static Nickelony.Toolkit.Docking.DockingNamedLayout.operator ==(Nickelony.Toolkit.Docking.DockingNamedLayout? left, Nickelony.Toolkit.Docking.DockingNamedLayout? right) -> bool
+static Nickelony.Toolkit.Docking.DockingNodeSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingNodeSnapshot? left, Nickelony.Toolkit.Docking.DockingNodeSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingNodeSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingNodeSnapshot? left, Nickelony.Toolkit.Docking.DockingNodeSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingPaneSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingPaneSnapshot? left, Nickelony.Toolkit.Docking.DockingPaneSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingPaneSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingPaneSnapshot? left, Nickelony.Toolkit.Docking.DockingPaneSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingSnapshot? left, Nickelony.Toolkit.Docking.DockingSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingSnapshot? left, Nickelony.Toolkit.Docking.DockingSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingTabSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingTabSnapshot? left, Nickelony.Toolkit.Docking.DockingTabSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingTabSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingTabSnapshot? left, Nickelony.Toolkit.Docking.DockingTabSnapshot? right) -> bool

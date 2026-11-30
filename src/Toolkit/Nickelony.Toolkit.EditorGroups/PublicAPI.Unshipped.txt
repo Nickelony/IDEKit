@@ -1,0 +1,222 @@
+#nullable enable
+Nickelony.Toolkit.EditorGroups.EditorArea
+Nickelony.Toolkit.EditorGroups.EditorArea.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.Toolkit.EditorGroups.EditorArea.Bounds.set -> void
+Nickelony.Toolkit.EditorGroups.EditorArea.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorGroup!>!
+Nickelony.Toolkit.EditorGroups.EditorArea.Id.get -> string!
+Nickelony.Toolkit.EditorGroups.EditorArea.IsFloating.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorArea.IsMaximized.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorArea.IsMaximized.set -> void
+Nickelony.Toolkit.EditorGroups.EditorArea.Root.get -> Nickelony.Toolkit.EditorGroups.EditorLayoutNode!
+Nickelony.Toolkit.EditorGroups.EditorArea.Tag.get -> object?
+Nickelony.Toolkit.EditorGroups.EditorArea.Tag.set -> void
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorAreaArrangement!
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Bounds.get -> Nickelony.Toolkit.Windowing.WindowBounds?
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Bounds.init -> void
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.EditorAreaArrangement() -> void
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Equals(Nickelony.Toolkit.EditorGroups.EditorAreaArrangement? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Id.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Id.init -> void
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.IsMaximized.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.IsMaximized.init -> void
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Root.get -> Nickelony.Toolkit.EditorGroups.EditorArrangementNode!
+Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Root.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangement
+Nickelony.Toolkit.EditorGroups.EditorArrangement.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorArrangement!
+Nickelony.Toolkit.EditorGroups.EditorArrangement.EditorArrangement() -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangement.Equals(Nickelony.Toolkit.EditorGroups.EditorArrangement? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorArrangement.Floating.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorAreaArrangement!>!
+Nickelony.Toolkit.EditorGroups.EditorArrangement.Floating.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangement.Main.get -> Nickelony.Toolkit.EditorGroups.EditorAreaArrangement!
+Nickelony.Toolkit.EditorGroups.EditorArrangement.Main.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorArrangementNode!
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorArrangementNode!>?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Children.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.EditorArrangementNode() -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Equals(Nickelony.Toolkit.EditorGroups.EditorArrangementNode? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.GroupId.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.GroupId.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.get -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroup
+Nickelony.Toolkit.EditorGroups.EditorGroup.ActiveTab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorGroup.Area.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
+Nickelony.Toolkit.EditorGroups.EditorGroup.GetRecentTab(int step) -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorGroup.Id.get -> string!
+Nickelony.Toolkit.EditorGroups.EditorGroup.PinnedCount.get -> int
+Nickelony.Toolkit.EditorGroups.EditorGroup.RecentTabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
+Nickelony.Toolkit.EditorGroups.EditorGroup.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
+Nickelony.Toolkit.EditorGroups.EditorGroupState
+Nickelony.Toolkit.EditorGroups.EditorGroupState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorGroupState!
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.EditorGroupState() -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.Equals(Nickelony.Toolkit.EditorGroups.EditorGroupState? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.get -> string!
+Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTabState!>!
+Nickelony.Toolkit.EditorGroups.EditorGroupState.Tabs.init -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout
+Nickelony.Toolkit.EditorGroups.EditorLayout.Activate(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.ActivateRecent(int step) -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorLayout.ActiveGroup.get -> Nickelony.Toolkit.EditorGroups.EditorGroup!
+Nickelony.Toolkit.EditorGroups.EditorLayout.ActiveTab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorLayout.Arrange(Nickelony.Toolkit.EditorGroups.EditorArrangement! arrangement) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Arrange(Nickelony.Toolkit.EditorGroups.EditorLayoutState! state) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Capture() -> Nickelony.Toolkit.EditorGroups.EditorLayoutState!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Changed -> System.EventHandler?
+Nickelony.Toolkit.EditorGroups.EditorLayout.EditorLayout(Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy? identityPolicy = null) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.FindTab(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.EditorGroups.EditorGroup? group = null) -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorLayout.FindTabs(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Float(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.Windowing.WindowBounds? bounds = null) -> Nickelony.Toolkit.EditorGroups.EditorArea!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Float(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.Windowing.WindowBounds? bounds = null) -> Nickelony.Toolkit.EditorGroups.EditorArea!
+Nickelony.Toolkit.EditorGroups.EditorLayout.FloatingAreas.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorArea!>!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorGroup!>!
+Nickelony.Toolkit.EditorGroups.EditorLayout.KeepOpen(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.MainArea.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Move(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! group, int? index = null) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.MoveGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target, Nickelony.Toolkit.EditorGroups.EditorSplitKind? kind) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.MoveToNewGroup(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind) -> Nickelony.Toolkit.EditorGroups.EditorGroup!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.Toolkit.EditorGroups.EditorGroup? group = null, bool activate = true, int? index = null, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
+Nickelony.Toolkit.EditorGroups.EditorLayout.OpenBeside(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind, object? tag = null, bool activate = true, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Pin(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Remove(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Restore(Nickelony.Toolkit.EditorGroups.EditorLayoutState! state, Nickelony.Toolkit.EditorGroups.EditorTabRestorer! restorer) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Select(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.SetSizes(Nickelony.Toolkit.EditorGroups.EditorSplit! split, System.Collections.Generic.IReadOnlyList<double>! sizes) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.SetTag(Nickelony.Toolkit.EditorGroups.EditorTab! tab, object? tag) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.Split(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind, object? tag = null, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri = null) -> Nickelony.Toolkit.EditorGroups.EditorTab!
+Nickelony.Toolkit.EditorGroups.EditorLayout.TabClosed -> System.EventHandler<Nickelony.Toolkit.EditorGroups.TabClosedEventArgs!>?
+Nickelony.Toolkit.EditorGroups.EditorLayout.Unpin(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayoutNode
+Nickelony.Toolkit.EditorGroups.EditorLayoutNode.Parent.get -> Nickelony.Toolkit.EditorGroups.EditorSplit?
+Nickelony.Toolkit.EditorGroups.EditorLayoutState
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorLayoutState!
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.ActiveGroupId.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.ActiveGroupId.init -> void
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Arrangement.get -> Nickelony.Toolkit.EditorGroups.EditorArrangement!
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Arrangement.init -> void
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.EditorLayoutState() -> void
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Equals(Nickelony.Toolkit.EditorGroups.EditorLayoutState? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorGroupState!>!
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Groups.init -> void
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Version.get -> int
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.Version.init -> void
+Nickelony.Toolkit.EditorGroups.EditorSplit
+Nickelony.Toolkit.EditorGroups.EditorSplit.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorLayoutNode!>!
+Nickelony.Toolkit.EditorGroups.EditorSplit.Orientation.get -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
+Nickelony.Toolkit.EditorGroups.EditorSplit.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>!
+Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplitKind.Down = 2 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplitKind.Left = 3 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplitKind.Right = 1 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplitKind.Up = 4 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
+Nickelony.Toolkit.EditorGroups.EditorSplitOrientation.Columns = 1 -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
+Nickelony.Toolkit.EditorGroups.EditorSplitOrientation.Rows = 2 -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
+Nickelony.Toolkit.EditorGroups.EditorTab
+Nickelony.Toolkit.EditorGroups.EditorTab.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.Toolkit.EditorGroups.EditorTab.Group.get -> Nickelony.Toolkit.EditorGroups.EditorGroup?
+Nickelony.Toolkit.EditorGroups.EditorTab.IsOpen.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTab.IsPinned.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTab.IsPreview.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTab.Tag.get -> object?
+Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision
+Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision.Close = 1 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision
+Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision.Keep = 0 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision
+Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome.Canceled = 3 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome.Closed = 1 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome.Declined = 2 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome.Unknown = 0 -> Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloser
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseAllAsync(Nickelony.Toolkit.EditorGroups.EditorGroup? group = null, bool includePinned = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseAreaAsync(Nickelony.Toolkit.EditorGroups.EditorArea! area, bool includePinned = false, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseAsync(Nickelony.Toolkit.EditorGroups.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseAsync(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>! tabs, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseOthersAsync(Nickelony.Toolkit.EditorGroups.EditorTab! keep, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseSavedAsync(Nickelony.Toolkit.EditorGroups.EditorGroup? group = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.CloseToTheRightAsync(Nickelony.Toolkit.EditorGroups.EditorTab! tab, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.Dispose() -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloser.EditorTabCloser(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, bool>! hasUnsavedChanges, System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.EditorGroups.EditorTabCloseDecision>!>! confirmCloseAsync, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher) -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorTabCloseResult!
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.ClosedTabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.ClosedTabs.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.DeclinedTab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.DeclinedTab.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Deconstruct(out Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome Outcome, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>! ClosedTabs, out Nickelony.Toolkit.EditorGroups.EditorTab? DeclinedTab) -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.EditorTabCloseResult(Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome Outcome, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>! ClosedTabs, Nickelony.Toolkit.EditorGroups.EditorTab? DeclinedTab = null) -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Equals(Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Outcome.get -> Nickelony.Toolkit.EditorGroups.EditorTabCloseOutcome
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Outcome.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Succeeded.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision
+Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision!
+Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Equals(Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.IsKept.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Tag.get -> object?
+Nickelony.Toolkit.EditorGroups.EditorTabRestorer
+Nickelony.Toolkit.EditorGroups.EditorTabState
+Nickelony.Toolkit.EditorGroups.EditorTabState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorTabState!
+Nickelony.Toolkit.EditorGroups.EditorTabState.Document.get -> string!
+Nickelony.Toolkit.EditorGroups.EditorTabState.Document.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabState.EditorTabState() -> void
+Nickelony.Toolkit.EditorGroups.EditorTabState.Equals(Nickelony.Toolkit.EditorGroups.EditorTabState? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabState.IsPinned.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabState.IsPinned.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabState.IsPreview.get -> bool
+Nickelony.Toolkit.EditorGroups.EditorTabState.IsPreview.init -> void
+Nickelony.Toolkit.EditorGroups.TabClosedEventArgs
+Nickelony.Toolkit.EditorGroups.TabClosedEventArgs.IsLastTabOfDocument.get -> bool
+Nickelony.Toolkit.EditorGroups.TabClosedEventArgs.Tab.get -> Nickelony.Toolkit.EditorGroups.EditorTab!
+override Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorArrangement.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorArrangement.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorArrangement.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorArrangementNode.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorArrangementNode.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorGroupState.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorGroupState.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorGroupState.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorLayoutState.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorLayoutState.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorLayoutState.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.ToString() -> string!
+override Nickelony.Toolkit.EditorGroups.EditorTabState.Equals(object? obj) -> bool
+override Nickelony.Toolkit.EditorGroups.EditorTabState.GetHashCode() -> int
+override Nickelony.Toolkit.EditorGroups.EditorTabState.ToString() -> string!
+static Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.operator !=(Nickelony.Toolkit.EditorGroups.EditorAreaArrangement? left, Nickelony.Toolkit.EditorGroups.EditorAreaArrangement? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorAreaArrangement.operator ==(Nickelony.Toolkit.EditorGroups.EditorAreaArrangement? left, Nickelony.Toolkit.EditorGroups.EditorAreaArrangement? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorArrangement.operator !=(Nickelony.Toolkit.EditorGroups.EditorArrangement? left, Nickelony.Toolkit.EditorGroups.EditorArrangement? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorArrangement.operator ==(Nickelony.Toolkit.EditorGroups.EditorArrangement? left, Nickelony.Toolkit.EditorGroups.EditorArrangement? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorArrangementNode.operator !=(Nickelony.Toolkit.EditorGroups.EditorArrangementNode? left, Nickelony.Toolkit.EditorGroups.EditorArrangementNode? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorArrangementNode.operator ==(Nickelony.Toolkit.EditorGroups.EditorArrangementNode? left, Nickelony.Toolkit.EditorGroups.EditorArrangementNode? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorGroupState.operator !=(Nickelony.Toolkit.EditorGroups.EditorGroupState? left, Nickelony.Toolkit.EditorGroups.EditorGroupState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorGroupState.operator ==(Nickelony.Toolkit.EditorGroups.EditorGroupState? left, Nickelony.Toolkit.EditorGroups.EditorGroupState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorLayoutState.operator !=(Nickelony.Toolkit.EditorGroups.EditorLayoutState? left, Nickelony.Toolkit.EditorGroups.EditorLayoutState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorLayoutState.operator ==(Nickelony.Toolkit.EditorGroups.EditorLayoutState? left, Nickelony.Toolkit.EditorGroups.EditorLayoutState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.operator !=(Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? left, Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.operator ==(Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? left, Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Drop.get -> Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision!
+static Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Keep(object? tag = null) -> Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision!
+static Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.operator !=(Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision? left, Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.operator ==(Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision? left, Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabState.operator !=(Nickelony.Toolkit.EditorGroups.EditorTabState? left, Nickelony.Toolkit.EditorGroups.EditorTabState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorTabState.operator ==(Nickelony.Toolkit.EditorGroups.EditorTabState? left, Nickelony.Toolkit.EditorGroups.EditorTabState? right) -> bool
+virtual Nickelony.Toolkit.EditorGroups.EditorTabRestorer.Invoke(Nickelony.Toolkit.EditorGroups.EditorTabState! tab, string! groupId) -> Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision!

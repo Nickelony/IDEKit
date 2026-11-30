@@ -43,8 +43,6 @@
           href: DocumentViewsEditsGuide.md
         - name: Undo, review and autosave
           href: DocumentViewsHistoryGuide.md
-        - name: Editor tabs and groups
-          href: DocumentViewsTabsGuide.md
     - name: Language features
       href: LanguageFeaturesGuide.md
       items:
@@ -130,6 +128,8 @@
       href: TasksGuide.md
     - name: Windowing
       href: WindowingGuide.md
+    - name: Editor tabs and groups
+      href: EditorGroupsGuide.md
     - name: Docking
       href: DockingGuide.md
     - name: Single instance

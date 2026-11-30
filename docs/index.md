@@ -66,6 +66,8 @@ command and a runnable example.
   [spaced panels guide](SpacedPanelsGuide.md).
 - To edit one number in WPF with a range, steps, rounding, culture-aware text, the wheel and a drag to scrub, read the
   [numeric up-down guide](NumericUpDownGuide.md).
+- To hold the tabs of an editor area in groups and splits, with pinned and preview tabs, floating areas, close rules that ask
+  before unsaved text goes and a saved state, with no document store, read the [editor groups guide](EditorGroupsGuide.md).
 - To keep the editor layout, with its pinned tabs and its preview tab, in step with a docking library that floats windows and
   shows drop overlays, read the [docking guide](DockingGuide.md).
 - To show a tree or a list of any items with selection, inline rename and drag and drop between trees, read the

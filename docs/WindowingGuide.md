@@ -39,7 +39,7 @@ A host with another toolkit calls `WindowFitPlanner.Plan` with the screens and t
 
 The floating areas of the editor layout keep their place as `WindowBounds` too, so a layout that is saved and restored
 reopens each window through the same fit (see the [document views tabs
-guide](DocumentViewsTabsGuide.md#tabs-and-editor-groups)).
+guide](EditorGroupsGuide.md#tabs-and-editor-groups)).
 
 ## Fitting bounds to the screens
 

@@ -1,7 +1,7 @@
 using System.IO;
 using AvalonDock.Core;
 using AvalonDock.Layout;
-using Nickelony.CodeKit.Documents.Views.Layout;
+using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Samples.Wpf.Tests;
 

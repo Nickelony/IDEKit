@@ -16,7 +16,6 @@
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Undo\Nickelony.Toolkit.Undo\Nickelony.Toolkit.Undo.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Windowing\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
 		<ProjectReference Include="..\..\LanguageFeatures\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />

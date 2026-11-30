@@ -73,7 +73,7 @@ and the executor writes the design into the guide that owns the topic.
 | D28 | The extractions that review round 1 put to the owner land in phase 9 before round 2: `Nickelony.Toolkit.FileOperations` from TreeList.Files, a neutral `Nickelony.Toolkit.ColorPicker`, a `Nickelony.Toolkit.TextSearch` leaf for the find-pattern rule, the will-save contract in `CodeKit.LanguageFeatures.Synchronization`, and V2-2, the line terminators and `TextFileFormat` in `Toolkit.TextFiles` (owner decision of 2026-11-16). | Each one gives a concept one home or lets a host take a feature without a package it does not need, and each is breaking after publication, so it lands while nothing has shipped. |
 | D29 | The comparison of every Toolkit and CodeKit package with the public .NET packages that do the same job (2026-11-29) adds 9.32 to 9.34 as new items, which land before 10.3. Its additive findings go to the backlog: PROC-10, DIFF-1, COLOR-5, EDITOR-296, DRAGDROP-2, ASYNC-1, LOC-3, and REPO-61 for after publication. The screen eyedropper is already COLOR-3. The features are adopted from the documented behavior of those packages, never from their code (owner decision of 2026-11-29). | A default or a behavior that 1.0 publishes costs a major version to change. Subprocess cancel kills where CliWrap stops gracefully first. The `.editorconfig` reader has never been run against the official test cases. The plural format must leave room for ordinals and select. Everything else adds public surface without a break, so a minor release carries it. The research reports are outside this repository, in `tomb-gate4-work\research`. |
 | D30 | The owner's decisions of 2026-11-30: the `Imaging` group of EXTRACTIONS.md lands whole before 10.3 (9.35, 9.36) under the name `Nickelony.Toolkit.Imaging`, with the faster profile of the PNG writer (9.37); KEYS-39 (9.38) and LOC-1 (9.39) come forward from the backlog, and LOC-1 takes a plural-text value of `Nickelony.Toolkit.Localization`; the `NumericUpDown` package of CONTROLS-1 starts now (9.40) and ships in 1.0 only if its reviews pass before 10.3. | The move of `RasterImage` and `PngCodec` breaks a compiled host, so it costs least before 1.0 (D4), and landing the new formats with it lets each host migrate once; the others are additive and ready to build. |
-| D31 | The owner's split decisions of 2026-11-30, from the package split research of that day: `Nickelony.Toolkit.FileOperations` gives its archive extraction and its recycle bin packages of their own (9.42), the editor layout model of `Nickelony.CodeKit.Documents.Views` becomes a package of its own (9.43), the operating-system lookup of `Nickelony.Toolkit.NativeIcons` was to become `Nickelony.Toolkit.NativeIcons.Host` (9.44, dropped the same day), and the chat transcript leaves `Nickelony.CodeKit.Markdown` (9.45). | Each moves public types and breaks a compiled host, so it lands before 1.0 or waits for 2.0 (D4); each lets a host take one part without the dependencies of the other. |
+| D31 | The owner's split decisions of 2026-11-30, from the package split research of that day: `Nickelony.Toolkit.FileOperations` gives its archive extraction and its recycle bin packages of their own (9.42), the editor layout model of `Nickelony.CodeKit.Documents.Views` becomes a package of its own, and the layout and the docking packages move to the `Toolkit` family as `Nickelony.Toolkit.EditorGroups`, `Nickelony.Toolkit.Docking`, `Nickelony.Toolkit.Docking.AvalonDock.Wpf` and `Nickelony.Toolkit.Docking.Dock.Avalonia` (9.43), the operating-system lookup of `Nickelony.Toolkit.NativeIcons` was to become `Nickelony.Toolkit.NativeIcons.Host` (9.44, dropped the same day), and the chat transcript leaves `Nickelony.CodeKit.Markdown` (9.45). | Each moves public types and breaks a compiled host, so it lands before 1.0 or waits for 2.0 (D4); each lets a host take one part without the dependencies of the other. The rename of 9.43 follows from the split: after it the layout and the three docking packages reference no `CodeKit` package, and a host that docks the panes of an application with no code editor, such as a 3D map editor, takes them, so the family test of the architecture guide places them in `Toolkit`, where the family guard keeps them clean. |
 
 ## 4. Phases
 
@@ -909,6 +909,7 @@ binding surface and a sample.
   applied: splits of any number of parts, `Arrange`, the derive algorithm, the reconcile held during an
   AvalonDock drag, a tab panel that never reorders, an area close, every fact marked measured or read from
   source; packages `Nickelony.CodeKit.Documents.Views.Docking`, `.Docking.AvalonDock.Wpf` and
+  `.Docking.Dock.Avalonia`, which 9.43 renamed to `Nickelony.Toolkit.Docking`, `.Docking.AvalonDock.Wpf` and
   `.Docking.Dock.Avalonia`; AvalonDock 5.0.2 as the floor). Section 4 lists the model change 6.33 makes first.
 - [x] **6.33 new** Docking adapters (owner decision of 2026-11-13, D18: TombIDE adopts AvalonDock with
   floating windows): the model change of 6.32 in `Nickelony.CodeKit.Documents.Views`, and an adapter package
@@ -920,7 +921,8 @@ binding surface and a sample.
   areas, splits of any number of parts, `Arrange`, whole-group moves, `Capture` and `Restore`, the close of a
   set), `c5108e2c0` (`Nickelony.CodeKit.Documents.Views.Docking` with headless replay tests) and `09e3a9c80`
   (`Nickelony.CodeKit.Documents.Views.Docking.Dock.Avalonia` over Dock 12.1.0.13; the Avalonia sample docks
-  its groups and panels and restores them, driven live with real input). Open: the AvalonDock adapter (step 3)
+  its groups and panels and restores them, driven live with real input; 9.43 renamed both to `Nickelony.Toolkit.Docking`
+  and `Nickelony.Toolkit.Docking.Dock.Avalonia`). Open: the AvalonDock adapter (step 3)
   and the WPF half of step 5, on AvalonDock 5.0.2, which D22 allows now. The AvalonDock adapter and the WPF
   half of step 5 landed as `fc3442528`, `1da9b125a`, `937c1696f`, `9b34d3c28`, `266ec1049`, `baf047548`,
   `d780ad787` (gate m80); AvalonDock keeps its generic light theme in a dark host.
@@ -1164,9 +1166,26 @@ renamed or moved public member joins the break list of 10.4.
   returns the place of the item in the bin, the token that `IFileTrash` needs; the platform attribute sits on the
   recycle calls with `CanRecycle` as the guard; the zip-only contract is worded for this version; and a colon in an
   entry name is refused on Windows only (owner decision of 2026-11-30).
-- [ ] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
-  the package `Nickelony.CodeKit.Documents.Views.Layout`, with the namespace unchanged, and the docking adapters
-  reference it alone.
+- [x] **9.43 new (D31)** The editor layout model (the namespace `Nickelony.CodeKit.Documents.Views.Layout`) becomes
+  a package of its own, with its types unchanged, and the docking adapters reference it alone. The owner then
+  moved the layout and the docking stack to the `Toolkit` family: the package is `Nickelony.Toolkit.EditorGroups`
+  and the docking packages are `Nickelony.Toolkit.Docking`, `Nickelony.Toolkit.Docking.AvalonDock.Wpf` and
+  `Nickelony.Toolkit.Docking.Dock.Avalonia`, each with one flat namespace equal to its id. After the split they
+  reference no `CodeKit` package, and a host that docks the panes of an application with no code editor uses them.
+  Status: `1a62f9514` (the package under the id `Nickelony.CodeKit.Documents.Views.Layout`, its baseline and tests,
+  and the docking adapters and their tests on the new reference), `6dc201ed4` (readmes, guides, the import map, the
+  catalog and diagram, and the build workflow), and `1f78f2651` (the rename: the packages and their test
+  projects, the folders `src/Toolkit/Nickelony.Toolkit.EditorGroups` and `src/Toolkit/Docking`, the namespaces, the
+  PublicAPI baselines by their prefix, the pack URIs of the AvalonDock adapter, the guards, the catalog, the diagram,
+  the guides, and `EditorGroupsGuide.md` in the place of `DocumentViewsTabsGuide.md`). The package references
+  `LocalPaths`, `Windowing` and `AsyncCoordination` only. The one tie to the document stack, `EditorTabCloser` asking the coordinator whether a document is unsaved, became a
+  `hasUnsavedChanges` hook (`Func<DocumentUri, bool>`) in the place of the coordinator parameter, as the
+  `confirmCloseAsync` hook is, so the layout names no store and `Documents.Views` does not reference the layout;
+  `DocumentViewCoordinatorExtensions.HasUnsavedChanges` answers the hook for a coordinator. `Documents.Views`
+  dropped its `Windowing` reference. The adapter test projects no longer build a store. The fixes of its two
+  reviews and their follow-up are in `6220b4ce0` and the merge: the guides name the right references, the adapter
+  readmes and the docking guide show a host that docks panes and keeps no documents, and the word for "unsaved"
+  waits for 9.46.
 - [x] **9.44 new (D31)** The `Host` half of `Nickelony.Toolkit.NativeIcons` becomes
   `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36. Status: dropped by the owner on
   2026-11-30 before it started, and set aside in EXTRACTIONS.md: the host half needs the icon decoding of the
