@@ -422,6 +422,19 @@ Done when:
 - a select call picks a variant by a named value, with `other` as the fallback;
 - the localization guide shows both, with a Polish and an English example.
 
+### LOC-4 - Validate a plural text by the kind of its extra arguments
+**Value 25 · S · feature · Nickelony.Toolkit.Localization**
+
+`CompositeFormatValidation.RequirePlural` fills every argument slot with an integer, so a plural text whose extra argument is a
+date or a floating-point number cannot have its format specifiers judged by that kind, as `RequireWithSamples` does for a
+single format string.
+
+Done when:
+- `RequirePluralWithSamples(PluralText, string, params object?[] samples)` validates every form with the count as `{0}` and the
+  samples from `{1}`;
+- a test pins a date specifier that passes with a date sample and is refused with the integer count form;
+- the localization guide names it beside `RequirePlural`.
+
 ### THEMING-10 - Read `tokenColors` given as the path of a theme file
 **Value 30 · S · feature · Nickelony.CodeKit.Themes**
 
