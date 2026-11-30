@@ -9,8 +9,9 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <para>
 /// The glob follows the specification: <c>*</c> matches any run
 /// of characters but <c>/</c>, <c>**</c> any run, <c>?</c> one character but <c>/</c>, <c>[abc]</c> and <c>[!abc]</c>
-/// a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range,
-/// and a backslash makes the next character literal. A glob that has a <c>/</c> outside a set is relative to the folder
+/// a character of a set or outside it, <c>{a,b}</c> one of its alternatives, <c>{1..9}</c> an integer in the range
+/// with no leading zero, and a backslash makes the next character literal. A range whose first number is not below the
+/// second, such as <c>{3..1}</c>, is no range, so its braces are literal text. A glob that has a <c>/</c> outside a set is relative to the folder
 /// of the <c>.editorconfig</c> file, and any other glob matches the name of a file at any depth below that folder.
 /// </para>
 /// <para>
@@ -146,8 +147,17 @@ internal sealed partial class EditorConfigGlob
 				case '*':
 					if (i + 1 < glob.Length && glob[i + 1] == '*')
 					{
-						regex.Append(".*");
-						i++;
+						// A "**" between two separators also matches no folder at all, so d/**/z.c matches d/z.c.
+						if (i > 0 && glob[i - 1] == '/' && i + 2 < glob.Length && glob[i + 2] == '/')
+						{
+							regex.Append("(?:.*/)?");
+							i += 2;
+						}
+						else
+						{
+							regex.Append(".*");
+							i++;
+						}
 					}
 					else
 					{
@@ -249,10 +259,13 @@ internal sealed partial class EditorConfigGlob
 				provider: CultureInfo.InvariantCulture,
 				result: out long second
 			)
+			&& first < second
 		)
 		{
-			ranges.Add((Math.Min(first, second), Math.Max(first, second)));
-			regex.Append("(?<n").Append(ranges.Count - 1).Append(@">[+-]?\d+)");
+			ranges.Add((first, second));
+
+			// A number with a leading zero is no integer of the range, so 060 is not in {3..120}.
+			regex.Append("(?<n").Append(ranges.Count - 1).Append(">[+-]?(?:0|[1-9][0-9]*))");
 
 			return end;
 		}

@@ -19,9 +19,10 @@ internal sealed class EditorConfigFile
 	/// <summary>Parses the lines of a file.</summary>
 	/// <remarks>
 	/// A line that starts with <c>#</c> or <c>;</c> is a comment, a line in brackets opens a section,
-	/// and any other line with an <c>=</c> or a <c>:</c> is a property whose key and value are trimmed.
-	/// A key is case-insensitive, so it is lower-cased. A line that is none of these is ignored. The globs ignore the case of
-	/// letters when <paramref name="ignoreCase"/> is <see langword="true"/>.
+	/// and any other line with an <c>=</c> is a property that splits at the first <c>=</c>, with a trimmed key and value.
+	/// A key is case-insensitive, so it is lower-cased. A line that is none of these is ignored, a <c>:</c> never separates
+	/// a key from its value, and a comment marker after the first character of a line is part of the text. The globs ignore
+	/// the case of letters when <paramref name="ignoreCase"/> is <see langword="true"/>.
 	/// </remarks>
 	internal static EditorConfigFile Parse(IEnumerable<string> lines, bool ignoreCase = false)
 	{
@@ -44,7 +45,7 @@ internal sealed class EditorConfigFile
 				continue;
 			}
 
-			int separator = line.IndexOfAny(['=', ':']);
+			int separator = line.IndexOf('=');
 
 			if (separator <= 0)
 				continue;

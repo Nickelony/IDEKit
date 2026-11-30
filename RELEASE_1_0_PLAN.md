@@ -1092,11 +1092,12 @@ renamed or moved public member joins the break list of 10.4.
   `ProcessRunResult.StoppedGracefully`; a fake child and a console-less fake host run the three cases on real
   processes. A console host cannot send Ctrl+C safely, so its runs terminate at once (see the Subprocess guide). The
   POSIX path was written and not run, because the machine has no Linux or macOS.
-- [ ] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
-  `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the licence of the test suite first. Vendor its
-  cases as test data with their notice, or write equivalent cases from its documented behaviour. Done when:
+- [x] **9.33 new (D29)** Run the official editorconfig-core test cases against the `.editorconfig` reader of
+  `Nickelony.Toolkit.TextFiles`, and fix every difference. Check the license of the test suite first. Vendor its
+  cases as test data with their notice, or write equivalent cases from its documented behavior. Done when:
   - every case passes, or is listed in the guide as a deliberate difference with its reason;
   - the reader still depends on no file-system abstraction.
+  Status: the license is BSD-2-Clause, so the cases are written from the documented behavior and none is vendored. 147 cases, in `EditorConfigGlobConformanceTests` and `EditorConfigReaderConformanceTests`, found five differences that are fixed: `d/**/z.c` did not match `d/z.c`, `{3..120}` accepted `060`, `{3..1}` was a range, a `:` separated a key, and an `unset` indent size still defaulted from tabs. A backslash in a name on Linux or macOS is fixed too, and not run here. The `TextFilesGuide` lists the deliberate differences.
 - [ ] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
   variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
   keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one

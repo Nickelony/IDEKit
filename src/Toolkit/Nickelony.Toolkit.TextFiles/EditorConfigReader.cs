@@ -15,7 +15,8 @@ namespace Nickelony.Toolkit.TextFiles;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A property that a section sets to <c>unset</c> removes the value that an earlier section or file gave it.
+/// A property that a section sets to <c>unset</c> removes the value that an earlier section or file gave it, and it
+/// counts as set, so the default that a missing <c>indent_size</c> or <c>tab_width</c> takes does not apply.
 /// </description>
 /// </item>
 /// <item>
@@ -69,21 +70,24 @@ public static class EditorConfigReader
 
 		for (int i = files.Count - 1; i >= 0; i--)
 		{
-			string relativePath = Path.GetRelativePath(files[i].Folder, fullPath).Replace('\\', '/');
+			string relativePath = ToGlobPath(Path.GetRelativePath(files[i].Folder, fullPath));
 
+			// An unset value stays in the table, so the defaults that follow from a property that is not set know the property was
+			// set to unset, and CreateSettings reads it as no value.
 			foreach (EditorConfigSection section in files[i].File.Sections.Where(section => section.Glob.IsMatch(relativePath)))
 			{
 				foreach ((string key, string value) in section.Properties)
-				{
-					if (value.Equals("unset", StringComparison.OrdinalIgnoreCase))
-						properties.Remove(key);
-					else
-						properties[key] = value;
-				}
+					properties[key] = value;
 			}
 		}
 
 		return CreateSettings(properties);
+	}
+
+	// Only "/" separates the folders of a glob, so a backslash of a path on a system that writes folders with "/" is a character of a name.
+	private static string ToGlobPath(string relativePath)
+	{
+		return Path.DirectorySeparatorChar == '/' ? relativePath : relativePath.Replace(Path.DirectorySeparatorChar, '/');
 	}
 
 	private static List<(string Folder, EditorConfigFile File)> FindFiles(string fullPath)
@@ -141,9 +145,10 @@ public static class EditorConfigReader
 		int? indentSize = ParseSize(sizeText);
 
 		// An indent size of "tab", or no size with tabs, follows the tab width, and a tab width that no file sets follows a numeric indent size.
+		// A property that a file set to unset has no default, so an unset tab width stays unset beside a numeric indent size.
 		if (sizeText == "tab" || (sizeText is null && style == IndentStyle.Tabs))
 			indentSize = tabWidth;
-		else
+		else if (!string.Equals(properties.GetValueOrDefault("tab_width"), "unset", StringComparison.OrdinalIgnoreCase))
 			tabWidth ??= indentSize;
 
 		return new EditorConfigSettings
