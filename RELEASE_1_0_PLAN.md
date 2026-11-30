@@ -1389,6 +1389,11 @@ renamed or moved public member joins the break list of 10.4.
   verify step at high; the Opus cross-cutting reviewers, the recall check, the merger and the anti-churn check at
   xhigh. Neither pass uses max.
 
+  Every candidate that a stage drops is kept, not lost (owner's word of 2026-11-30): the stage records which stage
+  dropped it (judge, verify step, merger or anti-churn check), the reason against the bar, and the evidence or
+  precedent it weighed. Each pass ends with two lists for the owner, the proposals and the rejected candidates,
+  grouped by package, so the owner can review the reasoning of either and bring back any rejected one.
+
   Real use is evidence: the sample, TombIDE, TombLib.Workbench and the Tomb Editor spike. A name that reads well
   at real call sites stays, and a wrapper or boilerplate that a host wrote around the API is evidence of a shape
   problem. A member that no host uses is weighed by its general usefulness to other hosts, because the library
