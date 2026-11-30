@@ -126,7 +126,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 
 		CommandRunResult result = await OpenAsync(host, Path.Combine(link, "a.lua"));
 
-		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, "a path whose final target cannot be read counts as outside");
+		Assert.AreEqual(CommandRunOutcome.InvalidArguments, result.Outcome, "a path whose final path cannot be read counts as outside");
 		Assert.IsEmpty(host.Opened);
 	}
 

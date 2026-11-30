@@ -83,7 +83,8 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 
 		DocumentDiagnostics[] listed =
 		[
-			.. all.Where(document => document.Diagnostics.Count > 0 && paths.IsReachable(document.DocumentUri))
+			.. paths
+				.WhereReachable(all.Where(document => document.Diagnostics.Count > 0), document => document.DocumentUri)
 				.OrderBy(document => EditorPathResolver.PathOf(document.DocumentUri), StringComparer.Ordinal),
 		];
 

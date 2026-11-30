@@ -143,12 +143,22 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 - **A document of a listed scheme is no file.** The folders cannot bound it, so the host accepts it in
   `OpenDocumentAsync`. `editor.getContext` leaves out an open document outside the folders too, so the host
   sets the folders once and needs no second rule on the context service.
-- **The folder check follows links.** It compares the final target of the path with the final target of each folder, so
-  a symbolic link, a junction or a mount point inside a folder that leads out of it is refused, a folder that is itself
-  a link still holds its files, and a path whose final target cannot be read, such as one through a dangling link, is
-  outside. A path that does not exist yet is judged by the part of it that exists. The check stops the links
-  that arrive with content, such as those of a shared project. A process that swaps a link between the check and the
-  open of the file is outside what it claims, so a host that must resist one opens the file without following links.
+- **The folder check follows links.** It compares the final path of the path with the final path of each folder, so a
+  symbolic link, a junction or a mount point inside a folder that leads out of it is refused, a folder that is itself a
+  link still holds its files, and a path whose final path cannot be read, such as one through a dangling link, is
+  outside. A path that does not exist yet is judged by the part of it that exists. The check stops the links that
+  arrive with content, such as those of a shared project. A process that swaps a link between the check and the open
+  of the file, a hard link and a bind mount of Linux are outside what it claims, so a host that must resist them opens
+  the file without following links.
+- **A path on another volume is outside without a call.** On Windows a path is opened only when it is on the drive,
+  or on the server and share, that a folder is written on or leads to. A path such as `\\server\share\x` is never
+  opened, so it cannot make the process authenticate to a machine that no folder names, and a pipe, the `IPC$` share
+  and a WebDAV host are always outside. A path on another drive that reaches a folder through a junction is outside
+  too.
+- **A link out of a folder is allowed by listing its target.** A host that wants such a link to work adds the
+  target of the link as another workspace folder.
+- **The check reads the disk.** Each document costs a few file-system calls, and the commands that list
+  symbols or diagnostics ask once for each document. An offline share can block a call until the network times out.
 - **The handlers touch the editors.** So the runner needs a dispatcher of the thread that owns them.
 - **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and
   not about the id it names. The nested run is not a call of the bridge, so it neither asks nor waits for the
