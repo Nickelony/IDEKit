@@ -142,6 +142,47 @@ public sealed class NumericRulesTests
 	}
 
 	[TestMethod]
+	[DataRow(1.0, -1, 1.0)]
+	[DataRow(0.05, -1, 0.05)]
+	[DataRow(0.05, 1, 0.1)]
+	[DataRow(0.5, 0, 1.0)]
+	[DataRow(0.25, 1, 0.3)]
+	[DataRow(2.0, 0, 2.0)]
+	[DataRow(0.001, 2, 0.01)]
+	public void EffectiveStep_IsNeverFinerThanTheGridOfTheDecimalPlaces(double step, int places, double expected)
+	{
+		Assert.AreEqual(expected, NumericRules.EffectiveStep(step, places));
+	}
+
+	[TestMethod]
+	public void Step_WithAnEffectiveStepFinerThanTheGridStillMoves()
+	{
+		double step = NumericRules.EffectiveStep(0.05, 1);
+
+		Assert.AreEqual(0.4, NumericRules.Step(0.5, -step, minimum: 0.0, maximum: 1.0, wrapAround: false, decimalPlaces: 1));
+
+		step = NumericRules.EffectiveStep(0.5, 0);
+
+		Assert.AreEqual(1.0, NumericRules.Step(2.0, -step, minimum: 0.0, maximum: 5.0, wrapAround: false, decimalPlaces: 0));
+	}
+
+	[TestMethod]
+	public void Step_WithAStepOffTheGridMovesByTheSameAmountFromEveryValue()
+	{
+		double step = NumericRules.EffectiveStep(0.25, 1);
+
+		Assert.AreEqual(0.8, NumericRules.Step(0.5, step, minimum: -5.0, maximum: 5.0, wrapAround: false, decimalPlaces: 1));
+		Assert.AreEqual(-0.5, NumericRules.Step(-0.8, step, minimum: -5.0, maximum: 5.0, wrapAround: false, decimalPlaces: 1));
+	}
+
+	[TestMethod]
+	public void FineStep_OfTheSmallestIncrementIsNeverZero()
+	{
+		Assert.IsGreaterThan(0.0, NumericRules.FineStep(NumericRules.MinIncrement));
+		Assert.IsGreaterThan(0.0, NumericRules.LargeStep(NumericRules.MinIncrement, largeIncrement: 0.0));
+	}
+
+	[TestMethod]
 	public void ScrubStep_FollowsTheModifiers()
 	{
 		Assert.AreEqual(1.0, NumericRules.ScrubStep(1.0, 0.0, coarse: false, fine: false));

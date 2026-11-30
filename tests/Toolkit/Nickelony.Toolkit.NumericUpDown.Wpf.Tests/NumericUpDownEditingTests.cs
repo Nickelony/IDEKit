@@ -132,7 +132,6 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(2.3, field.Value);
 	}
 
-
 	[TestMethod]
 	public void Enter_WritesTheNumberTheFieldHoldsToABoundSource()
 	{
@@ -198,6 +197,7 @@ public sealed class NumericUpDownEditingTests
 
 		Assert.AreEqual(7.0, source.Number);
 	}
+
 	[TestMethod]
 	public void LosingTheKeyboardFocus_ReadsTheTypedNumberToo()
 	{
@@ -333,7 +333,6 @@ public sealed class NumericUpDownEditingTests
 		Assert.IsTrue(BindingOperations.IsDataBound(field, NumericUpDown.ValueProperty));
 	}
 
-
 	[TestMethod]
 	public void TenStepsOfATenth_ReachExactlyOneWithNoDecimalPlaces()
 	{
@@ -350,6 +349,7 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(1.0, source.Number);
 		Assert.IsFalse(field.IncreasePart!.IsEnabled);
 	}
+
 	[TestMethod]
 	public void TheWheel_StepsOnceForEachNotchAndAddsUpASmoothWheel()
 	{
@@ -438,32 +438,116 @@ public sealed class NumericUpDownEditingTests
 		Assert.AreEqual(200, increase.Delay);
 	}
 
+	[TestMethod]
+	public void TheKeys_TakeAStepNoFinerThanTheGridOfTheDecimalPlaces()
+	{
+		var finer = new NumericUpDown { Minimum = 0.0, Maximum = 1.0, Increment = 0.05, DecimalPlaces = 1, Value = 0.5 };
+		var whole = new NumericUpDown { Minimum = 0.0, Maximum = 5.0, Increment = 0.5, DecimalPlaces = 0, Value = 2.0 };
+		var offGrid = new NumericUpDown { Minimum = -5.0, Maximum = 5.0, Increment = 0.25, DecimalPlaces = 1, Value = 0.5 };
+
+		using IDisposable first = WpfToolkitTestHost.Realize(finer);
+		using IDisposable second = WpfToolkitTestHost.Realize(whole);
+		using IDisposable third = WpfToolkitTestHost.Realize(offGrid);
+
+		_ = finer.HandleKey(Key.Down, ModifierKeys.None);
+		_ = whole.HandleKey(Key.Down, ModifierKeys.None);
+		_ = offGrid.HandleKey(Key.Up, ModifierKeys.None);
+
+		Assert.AreEqual(0.4, finer.Value);
+		Assert.AreEqual(1.0, whole.Value);
+		Assert.AreEqual(0.8, offGrid.Value);
+
+		offGrid.Value = -0.8;
+		_ = offGrid.HandleKey(Key.Up, ModifierKeys.None);
+
+		Assert.AreEqual(-0.5, offGrid.Value);
+	}
 
 	[TestMethod]
-	public void ASpinnerThatIsNoRepeatButton_LeavesTheRepeatTimingAlone()
+	public void TheWheelAndTheSpinnerButtons_TakeTheSameStepAsTheKeys()
 	{
-		var template = new ControlTemplate(typeof(NumericUpDown));
-		var panel = new FrameworkElementFactory(typeof(StackPanel));
-
-		foreach (string name in new[] { "PART_Increase", "PART_Decrease" })
-		{
-			var button = new FrameworkElementFactory(typeof(Button));
-
-			button.Name = name;
-			panel.AppendChild(button);
-		}
-
-		template.VisualTree = panel;
-
-		var field = new NumericUpDown { Template = template };
+		var field = new NumericUpDown { Minimum = 0.0, Maximum = 5.0, Increment = 0.5, DecimalPlaces = 0, Value = 2.0 };
 
 		using IDisposable scope = WpfToolkitTestHost.Realize(field);
 
-		field.RepeatDelay = TimeSpan.FromMilliseconds(100);
+		_ = field.HandleWheel(-120, ModifierKeys.None);
+		Assert.AreEqual(1.0, field.Value);
 
-		Assert.IsInstanceOfType<Button>(field.IncreasePart);
-		Assert.IsFalse(field.IncreasePart is RepeatButton);
+		Click(field.IncreasePart!);
+		Assert.AreEqual(2.0, field.Value);
 	}
+
+	[TestMethod]
+	public void AKeyWithTheSmallestIncrementAndNoDecimalPlaces_NeverThrows()
+	{
+		var field = new NumericUpDown { Increment = NumericRules.MinIncrement, Value = 1.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		Assert.IsTrue(field.HandleKey(Key.Up, ModifierKeys.None));
+		Assert.IsTrue(field.HandleKey(Key.PageDown, ModifierKeys.None));
+	}
+
+	[TestMethod]
+	public void LosingTheKeyboardFocusToTheContextMenuOfTheTextBox_LeavesTheTypedTextUncommitted()
+	{
+		var field = new NumericUpDown { Culture = CultureInfo.InvariantCulture, Minimum = 0.0, Maximum = 10.0, Value = 5.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		var menu = new ContextMenu { PlacementTarget = field.InputPart };
+		var item = new MenuItem();
+
+		menu.Items.Add(item);
+
+		field.InputPart!.Text = "50";
+
+		LoseFocusTo(field, menu);
+		LoseFocusTo(field, item);
+
+		Assert.AreEqual("50", field.InputPart.Text);
+		Assert.AreEqual(5.0, field.Value);
+
+		LoseFocusTo(field, new ContextMenu { PlacementTarget = new Button() });
+
+		Assert.AreEqual(10.0, field.Value);
+	}
+
+	private static void LoseFocusTo(NumericUpDown field, IInputElement newFocus) =>
+		field.InputPart!.RaiseEvent(
+			new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, timestamp: 0, field.InputPart, newFocus) { RoutedEvent = Keyboard.LostKeyboardFocusEvent }
+		);
+
+	[TestMethod]
+	public void ARepeatButtonOfAHostTemplate_GetsTheTimingAndAPlainButtonIsLeftWorking()
+	{
+		var template = new ControlTemplate(typeof(NumericUpDown));
+		var panel = new FrameworkElementFactory(typeof(StackPanel));
+		var increase = new FrameworkElementFactory(typeof(RepeatButton)) { Name = "PART_Increase" };
+		var decrease = new FrameworkElementFactory(typeof(Button)) { Name = "PART_Decrease" };
+
+		panel.AppendChild(increase);
+		panel.AppendChild(decrease);
+
+		template.VisualTree = panel;
+
+		var field = new NumericUpDown { Template = template, Value = 5.0 };
+
+		using IDisposable scope = WpfToolkitTestHost.Realize(field);
+
+		field.RepeatDelay = TimeSpan.FromMilliseconds(123);
+		field.RepeatInterval = TimeSpan.FromMilliseconds(45);
+
+		var repeat = (RepeatButton)field.IncreasePart!;
+
+		Assert.AreEqual(123, repeat.Delay);
+		Assert.AreEqual(45, repeat.Interval);
+
+		Click(field.DecreasePart!);
+
+		Assert.AreEqual(4.0, field.Value);
+	}
+
 	[TestMethod]
 	public void ASpinnerButton_IsDisabledAtItsLimitUnlessTheFieldWraps()
 	{

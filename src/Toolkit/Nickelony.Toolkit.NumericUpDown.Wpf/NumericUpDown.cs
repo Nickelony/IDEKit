@@ -83,7 +83,7 @@ public sealed class NumericUpDown : Control
 		propertyType: typeof(double),
 		ownerType: typeof(NumericUpDown),
 		typeMetadata: new FrameworkPropertyMetadata(1.0),
-		validateValueCallback: IsPositiveNumber
+		validateValueCallback: IsIncrement
 	);
 
 	/// <summary>Identifies the <see cref="LargeIncrement"/> dependency property.</summary>
@@ -92,7 +92,7 @@ public sealed class NumericUpDown : Control
 		propertyType: typeof(double),
 		ownerType: typeof(NumericUpDown),
 		typeMetadata: new FrameworkPropertyMetadata(0.0),
-		validateValueCallback: value => value is double number && double.IsFinite(number) && number >= 0.0
+		validateValueCallback: value => value is double number && (number == 0.0 || IsIncrement(value))
 	);
 
 	/// <summary>Identifies the <see cref="DecimalPlaces"/> dependency property.</summary>
@@ -160,7 +160,7 @@ public sealed class NumericUpDown : Control
 		propertyType: typeof(TimeSpan),
 		ownerType: typeof(NumericUpDown),
 		typeMetadata: new FrameworkPropertyMetadata(TimeSpan.FromMilliseconds(60), (sender, _) => ((NumericUpDown)sender).ApplyRepeatTiming()),
-		validateValueCallback: value => value is TimeSpan interval && interval > TimeSpan.Zero && interval.TotalMilliseconds <= int.MaxValue
+		validateValueCallback: value => value is TimeSpan interval && interval >= TimeSpan.FromMilliseconds(1) && interval.TotalMilliseconds <= int.MaxValue
 	);
 
 	/// <summary>Identifies the <see cref="AllowScrubbing"/> dependency property.</summary>
@@ -271,7 +271,11 @@ public sealed class NumericUpDown : Control
 	/// <summary>
 	/// The size of one small step, which <c>Up</c>, <c>Down</c>, the wheel and the spinner buttons take; defaults to <c>1</c>.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned value is not a finite number above <c>0</c>.</exception>
+	/// <remarks>
+	/// A step is never finer than the grid of <see cref="DecimalPlaces"/>: <c>0.05</c> with one place steps by <c>0.1</c>, so a key does
+	/// not round back to the value.
+	/// </remarks>
+	/// <exception cref="ArgumentException">The assigned value is not a finite number of at least <c>1e-15</c>.</exception>
 	public double Increment
 	{
 		get => (double)GetValue(IncrementProperty);
@@ -282,7 +286,7 @@ public sealed class NumericUpDown : Control
 	/// The size of one large step, which <c>PageUp</c>, <c>PageDown</c> and <c>Shift</c> take; <c>0</c> means ten times
 	/// <see cref="Increment"/>, and it defaults to <c>0</c>.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned value is not a finite number from <c>0</c> up.</exception>
+	/// <exception cref="ArgumentException">The assigned value is not <c>0</c> or a finite number of at least <c>1e-15</c>.</exception>
 	public double LargeIncrement
 	{
 		get => (double)GetValue(LargeIncrementProperty);
@@ -371,9 +375,9 @@ public sealed class NumericUpDown : Control
 	}
 
 	/// <summary>
-	/// The time between two repeats of a held spinner button; defaults to 60 milliseconds.
+	/// The time between two repeats of a held spinner button, at least one millisecond; defaults to 60 milliseconds.
 	/// </summary>
-	/// <exception cref="ArgumentException">The assigned value is not above zero, or is longer than <see cref="int.MaxValue"/> milliseconds.</exception>
+	/// <exception cref="ArgumentException">The assigned value is shorter than one millisecond or longer than <see cref="int.MaxValue"/> milliseconds.</exception>
 	public TimeSpan RepeatInterval
 	{
 		get => (TimeSpan)GetValue(RepeatIntervalProperty);
@@ -658,6 +662,8 @@ public sealed class NumericUpDown : Control
 
 	private static bool IsPositiveNumber(object value) => value is double number && double.IsFinite(number) && number > 0.0;
 
+	private static bool IsIncrement(object value) => value is double number && double.IsFinite(number) && number >= NumericRules.MinIncrement;
+
 	private static bool IsWithin(object? source, DependencyObject container)
 	{
 		DependencyObject? current = source as DependencyObject;
@@ -717,8 +723,9 @@ public sealed class NumericUpDown : Control
 		if (PresentationSource.FromVisual(this) is null)
 			return;
 
-		if (_primitives.TrySetCursorPosition(PointToScreen(local)))
-			scrub.ConfirmWarp();
+		// The system may put the cursor somewhere other than the target, so the drag goes on from where the cursor stands.
+		if (_primitives.TrySetCursorPosition(PointToScreen(local)) is { } landed)
+			scrub.ConfirmWarp(PointFromScreen(landed).X);
 	}
 
 	private void FocusInput()
@@ -734,7 +741,7 @@ public sealed class NumericUpDown : Control
 	{
 		CommitText();
 
-		double size = coarse ? NumericRules.LargeStep(Increment, LargeIncrement) : Increment;
+		double size = NumericRules.EffectiveStep(coarse ? NumericRules.LargeStep(Increment, LargeIncrement) : Increment, DecimalPlaces);
 
 		SetCurrentValue(ValueProperty, NumericRules.Step(Value, direction * size, Minimum, Maximum, WrapAround, DecimalPlaces));
 	}
@@ -849,8 +856,29 @@ public sealed class NumericUpDown : Control
 
 	private void HandleDecreaseClick(object sender, RoutedEventArgs e) => StepBy(-1, coarse: Keyboard.Modifiers.HasFlag(ModifierKeys.Shift));
 
-	// Keyboard focus leaves the text box for a toolbar, a menu, another window or another host without the logical focus leaving it, so the commit follows the keyboard.
-	private void HandleInputLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e) => CommitText();
+	// Keyboard focus leaves the text box for a toolbar, a menu, another window or another host without the logical focus leaving it, so the commit
+	// follows the keyboard. The context menu of the box takes the focus and gives it back, and a commit there would rewrite the text that a paste
+	// is about to go into.
+	private void HandleInputLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+	{
+		if (!IsInContextMenuOfInput(e.NewFocus))
+			CommitText();
+	}
+
+	private bool IsInContextMenuOfInput(IInputElement? focus)
+	{
+		DependencyObject? current = focus as DependencyObject;
+
+		while (current is not null)
+		{
+			if (current is ContextMenu menu)
+				return ReferenceEquals(menu.PlacementTarget, _input);
+
+			current = LogicalTreeHelper.GetParent(current) ?? (current is Visual ? VisualTreeHelper.GetParent(current) : null);
+		}
+
+		return false;
+	}
 
 	private void HandleInputTextInput(object sender, TextCompositionEventArgs e)
 	{

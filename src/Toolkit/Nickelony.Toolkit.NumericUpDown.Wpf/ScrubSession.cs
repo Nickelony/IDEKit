@@ -8,7 +8,8 @@ namespace Nickelony.Toolkit.NumericUpDown.Wpf;
 /// A scrub is a run of discrete steps, which <see cref="NumericRules.Step"/> takes, so the value lands only where the keys can
 /// put it: on whole steps of the step in use, rounded as a step rounds, stopping at a limit or going to the other limit with
 /// a wrap-around. The pointer travels in device-independent pixels that a display scale makes fractions of, so the session keeps
-/// the fraction of a step that a move leaves and adds it to the next move.
+/// the fraction of a step that a move leaves and adds it to the next move. The fraction is kept in steps and not in units of value,
+/// so a change of the step in the middle of a drag, by a modifier key, never turns it into travel in the other direction.
 /// </para>
 /// <para>
 /// A wrapped cursor leaves positions in flight that were reported before the wrap, on the side it left. The session
@@ -31,7 +32,7 @@ internal sealed class ScrubSession
 	private readonly bool _wrapAround;
 	private readonly int _decimalPlaces;
 
-	private double _pendingValue;
+	private double _pendingSteps;
 	private double _lastX;
 	private double? _awaitedX;
 
@@ -83,10 +84,17 @@ internal sealed class ScrubSession
 			_awaitedX = null;
 		}
 
-		_pendingValue += (x - _lastX) * sensitivity * step;
-		_lastX = x;
+		double grid = NumericRules.EffectiveStep(step, _decimalPlaces);
 
-		TakeSteps(step);
+		// A step that rounds to nothing, or a travel that is no number, moves nothing, and a move must never throw.
+		if (grid > 0.0 && double.IsFinite(grid))
+		{
+			_pendingSteps += (x - _lastX) * sensitivity * step / grid;
+
+			TakeSteps(grid);
+		}
+
+		_lastX = x;
 
 		// A field narrower than its two insets has no room to wrap in.
 		if (extent <= EdgeInset * 2.0)
@@ -101,47 +109,62 @@ internal sealed class ScrubSession
 	}
 
 	/// <summary>
-	/// Records that the cursor now stands at <see cref="WarpTarget"/>, so the next positions measure from there and the
-	/// ones reported before the wrap are ignored.
+	/// Records where the cursor stands after a wrap, so the next positions measure from there and the ones reported before the wrap
+	/// are ignored.
 	/// </summary>
+	/// <param name="landedX">
+	/// The horizontal position of the cursor, in the coordinates of the field. It is <see cref="WarpTarget"/> unless the system put the
+	/// cursor elsewhere, as it does for a target that lies off the screen.
+	/// </param>
 	/// <remarks>A cursor that could not be moved is not confirmed, and the drag goes on from where the pointer is.</remarks>
-	internal void ConfirmWarp()
+	internal void ConfirmWarp(double landedX)
 	{
-		if (WarpTarget is not double target)
+		if (WarpTarget is null)
 			return;
 
-		_lastX = target;
-		_awaitedX = target;
+		_lastX = landedX;
+		_awaitedX = landedX;
 		WarpTarget = null;
 	}
 
-	// Takes the whole steps out of the travel, which is kept in units of value. A step is never finer than the grid of the decimal places and is
-	// rounded to that grid, so every value the drag reaches is on it and no step rounds back to the value, which would stand the drag still. A
-	// step that changes nothing is a limit, and what is left of the travel is dropped, so a reverse answers at once instead of paying back the
-	// travel past the limit.
-	private void TakeSteps(double step)
+	// Takes the whole steps out of the travel, which is kept in steps of the grid. A step is never finer than the grid of the decimal places,
+	// so no step rounds back to the value, which would stand the drag still. A step that changes nothing is a limit. What is left of the
+	// travel is dropped when it points past a limit that the value stands on, and when a move held more steps than the cap, so a reverse
+	// answers at once at any display scale instead of paying back travel that never moved the value.
+	private void TakeSteps(double grid)
 	{
-		double grid = _decimalPlaces >= 0 ? NumericRules.Round(Math.Max(step, Math.Pow(10.0, -_decimalPlaces)), _decimalPlaces) : step;
+		double travel = _pendingSteps + Math.CopySign(StepTolerance, _pendingSteps);
 
-		// The sum of many small moves lands a hair under a whole step, and the tolerance gives that step to the move that completes it.
-		double steps = _pendingValue / grid;
-		int whole = (int)Math.Clamp(Math.Truncate(steps + Math.CopySign(StepTolerance, steps)), -MaxStepsPerMove, MaxStepsPerMove);
+		if (!double.IsFinite(travel))
+		{
+			_pendingSteps = 0.0;
+			return;
+		}
+
+		double whole = Math.Truncate(travel);
+		int count = (int)Math.Min(Math.Abs(whole), MaxStepsPerMove);
 		int direction = Math.Sign(whole);
 
-		for (int taken = 0; taken < Math.Abs(whole); taken++)
+		for (int taken = 0; taken < count; taken++)
 		{
 			double next = NumericRules.Step(Value, direction * grid, _minValue, _maxValue, _wrapAround, _decimalPlaces);
 
 			if (next == Value)
 			{
-				_pendingValue = 0.0;
+				_pendingSteps = 0.0;
 				return;
 			}
 
 			Value = next;
-			_pendingValue -= direction * grid;
+			_pendingSteps -= direction;
 		}
+
+		if (Math.Abs(whole) > MaxStepsPerMove || PointsPastALimit())
+			_pendingSteps = 0.0;
 	}
+
+	private bool PointsPastALimit() =>
+		!_wrapAround && ((_pendingSteps > 0.0 && Value >= _maxValue) || (_pendingSteps < 0.0 && Value <= _minValue));
 
 	// A position is stale when it lies on the other half of the field than the one the cursor was moved to.
 	private static bool IsStale(double current, double target, double extent) =>

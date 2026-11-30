@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Windows;
 
 namespace Nickelony.Toolkit.NumericUpDown.Wpf;
 
@@ -9,20 +10,17 @@ internal static class CursorPositionInterop
 	/// <param name="screenX">The horizontal position, in physical pixels of the virtual screen.</param>
 	/// <param name="screenY">The vertical position, in physical pixels of the virtual screen.</param>
 	/// <returns>
-	/// <see langword="true"/> when the cursor stands within a pixel of the position afterwards. The system answers success for a
-	/// position that lies off every monitor and moves the cursor to the nearest point instead, so the answer alone proves nothing.
+	/// Where the cursor stands afterwards, in the same pixels, or <see langword="null"/> when the system refused. The system answers
+	/// success for a position that lies off every monitor and moves the cursor to the nearest point instead, so the answer alone
+	/// proves nothing.
 	/// </returns>
-	internal static bool TrySetPosition(int screenX, int screenY)
+	internal static Point? SetPosition(int screenX, int screenY)
 	{
 		if (!SetCursorPos(screenX, screenY) || !GetCursorPos(out NativePoint landed))
-			return false;
+			return null;
 
-		return LandedNear(screenX, screenY, landed.X, landed.Y);
+		return new Point(landed.X, landed.Y);
 	}
-
-	/// <summary>Whether the cursor landed within a pixel of the position it was sent to.</summary>
-	internal static bool LandedNear(int targetX, int targetY, int landedX, int landedY) =>
-		Math.Abs(landedX - targetX) <= 1 && Math.Abs(landedY - targetY) <= 1;
 
 	[DllImport("user32.dll")]
 	[return: MarshalAs(UnmanagedType.Bool)]

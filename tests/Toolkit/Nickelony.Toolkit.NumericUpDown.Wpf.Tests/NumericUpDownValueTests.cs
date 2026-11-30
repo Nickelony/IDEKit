@@ -110,6 +110,8 @@ public sealed class NumericUpDownValueTests
 	[DataRow(nameof(NumericUpDown.Maximum), double.NegativeInfinity)]
 	[DataRow(nameof(NumericUpDown.Increment), 0.0)]
 	[DataRow(nameof(NumericUpDown.Increment), -1.0)]
+	[DataRow(nameof(NumericUpDown.Increment), 1e-16)]
+	[DataRow(nameof(NumericUpDown.LargeIncrement), 1e-20)]
 	[DataRow(nameof(NumericUpDown.LargeIncrement), -1.0)]
 	[DataRow(nameof(NumericUpDown.ScrubSensitivity), 0.0)]
 	[DataRow(nameof(NumericUpDown.ScrubSensitivity), double.NaN)]
@@ -130,6 +132,13 @@ public sealed class NumericUpDownValueTests
 		Assert.Throws<ArgumentException>(() => field.SetValue(DependencyPropertyOf(property), value));
 	}
 
+	[TestMethod]
+	public void TheSmallestIncrement_IsAccepted()
+	{
+		var field = new NumericUpDown { Increment = NumericRules.MinIncrement, LargeIncrement = NumericRules.MinIncrement };
+
+		Assert.AreEqual(NumericRules.MinIncrement, field.Increment);
+	}
 
 	[TestMethod]
 	public void TheRepeatTiming_RefusesATimeThatItsRuleRejects()
@@ -139,6 +148,7 @@ public sealed class NumericUpDownValueTests
 		Assert.Throws<ArgumentException>(() => field.RepeatDelay = TimeSpan.FromMilliseconds(-1));
 		Assert.Throws<ArgumentException>(() => field.RepeatDelay = TimeSpan.FromDays(60));
 		Assert.Throws<ArgumentException>(() => field.RepeatInterval = TimeSpan.Zero);
+		Assert.Throws<ArgumentException>(() => field.RepeatInterval = TimeSpan.FromMilliseconds(0.5));
 		Assert.Throws<ArgumentException>(() => field.RepeatInterval = TimeSpan.FromDays(60));
 
 		field.RepeatDelay = TimeSpan.Zero;
@@ -168,6 +178,7 @@ public sealed class NumericUpDownValueTests
 		Assert.AreEqual(1.5, args.OldValue);
 		Assert.AreEqual(2.5, args.NewValue);
 	}
+
 	[TestMethod]
 	public void TheFormatString_RefusesAFormatThatADoubleCannotUse()
 	{

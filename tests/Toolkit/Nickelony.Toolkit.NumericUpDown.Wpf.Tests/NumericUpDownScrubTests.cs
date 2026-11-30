@@ -140,7 +140,6 @@ public sealed class NumericUpDownScrubTests
 		Assert.IsTrue(System.Windows.Data.BindingOperations.IsDataBound(field, NumericUpDown.ValueProperty));
 	}
 
-
 	[TestMethod]
 	public void AScrubOfAFieldWithNoDecimalPlaces_StaysOnWholeNumbersAtAFractionalPixel()
 	{
@@ -290,6 +289,47 @@ public sealed class NumericUpDownScrubTests
 
 		Assert.AreSame(resting, field.BorderBrush);
 	}
+
+	[TestMethod]
+	[TestCategory(TestCategories.InteractiveWindow)]
+	public void TheDrag_GoesOnFromWhereTheCursorLandedWhenTheSystemClampedTheTarget()
+	{
+		var field = new NumericUpDown(new ScrubPrimitives(position => new Point(position.X - 40.0, position.Y)))
+		{
+			Minimum = -1000.0,
+			Width = Width,
+			Height = Height,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+		};
+
+		using HostWindow window = WpfToolkitTestHost.ShowInHostWindow(field);
+
+		field.BeginPress(new Point(100.0, 10.0));
+		field.MoveTo(new Point(110.0, 10.0), ModifierKeys.None);
+		field.MoveTo(new Point(0.5, 10.0), ModifierKeys.None);
+
+		double before = field.Value;
+		double landedX = field.PointFromScreen(new Point(field.PointToScreen(new Point(Width - 2.0, 10.0)).X - 40.0, 0.0)).X;
+
+		// The cursor stands 40 pixels left of the target, so a move to 3 pixels left of that counts as three pixels and not as the jump back.
+		field.MoveTo(new Point(landedX - 3.0, 10.0), ModifierKeys.None);
+
+		Assert.AreEqual(before - 3.0, field.Value, 1e-9);
+
+		_ = field.EndPress();
+	}
+
+	[TestMethod]
+	public void AScrubWithTheSmallestIncrement_NeverThrows()
+	{
+		NumericUpDown field = Realized(new NumericUpDown { Increment = NumericRules.MinIncrement, Value = 1.0 });
+
+		Scrub(field, from: 100.0, to: 150.0, ModifierKeys.Control);
+		Scrub(field, from: 100.0, to: 50.0, ModifierKeys.Shift);
+		Scrub(field, from: 100.0, to: 150.0, ModifierKeys.None);
+	}
+
 	[TestMethod]
 	public void MoveTo_BeforeAPressDoesNothing()
 	{
@@ -400,18 +440,18 @@ public sealed class NumericUpDownScrubTests
 		_ = field.EndPress();
 	}
 
-	private static bool RecordAndAccept(List<Point> calls, Point position)
+	private static Point? RecordAndAccept(List<Point> calls, Point position)
 	{
 		calls.Add(position);
 
-		return true;
+		return position;
 	}
 
-	private static bool RecordAndRefuse(List<Point> calls, Point position)
+	private static Point? RecordAndRefuse(List<Point> calls, Point position)
 	{
 		calls.Add(position);
 
-		return false;
+		return null;
 	}
 
 	private static NumericUpDown Realized(NumericUpDown field)

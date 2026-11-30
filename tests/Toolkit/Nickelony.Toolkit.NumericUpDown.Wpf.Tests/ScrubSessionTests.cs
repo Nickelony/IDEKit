@@ -201,7 +201,7 @@ public sealed class ScrubSessionTests
 		_ = session.TryMove(0.5, Width, step: 1.0, sensitivity: 1.0);
 		Assert.AreEqual(46.0, session.Value);
 
-		session.ConfirmWarp();
+		session.ConfirmWarp(session.WarpTarget!.Value);
 
 		Assert.IsNull(session.WarpTarget);
 
@@ -216,7 +216,7 @@ public sealed class ScrubSessionTests
 		ScrubSession session = Create(start: 50.0, startX: 5.0);
 
 		_ = session.TryMove(0.5, Width, step: 1.0, sensitivity: 1.0);
-		session.ConfirmWarp();
+		session.ConfirmWarp(session.WarpTarget!.Value);
 
 		double before = session.Value;
 
@@ -243,11 +243,100 @@ public sealed class ScrubSessionTests
 	}
 
 	[TestMethod]
+	public void TryMove_AfterReleasingShift_DoesNotTurnTheLeftoverIntoTravelInTheOtherDirection()
+	{
+		ScrubSession session = Create(start: 50.0, startX: 50.0);
+
+		// A pixel at 125 percent is 0.8 of a unit, and a coarse step of 10 holds 0.8 of itself after one move.
+		_ = session.TryMove(50.8, Width, step: 10.0, sensitivity: 1.0);
+		Assert.AreEqual(50.0, session.Value);
+
+		// Shift is released, and the pointer goes back by the same distance, so the value must not rise.
+		_ = session.TryMove(50.0, Width, step: 1.0, sensitivity: 1.0);
+
+		Assert.AreEqual(50.0, session.Value);
+	}
+
+	[TestMethod]
+	public void TryMove_AfterPressingControl_DoesNotTurnTheLeftoverIntoTravelInTheOtherDirection()
+	{
+		ScrubSession session = Create(start: 50.0, startX: 50.0);
+
+		_ = session.TryMove(50.8, Width, step: 1.0, sensitivity: 1.0);
+		Assert.AreEqual(50.0, session.Value);
+
+		_ = session.TryMove(50.0, Width, step: 0.1, sensitivity: 1.0);
+
+		Assert.AreEqual(50.0, session.Value);
+	}
+
+	[TestMethod]
+	public void TryMove_AtALimitAt125Percent_AnswersAReverseWithinTheFirstStepOfTravel()
+	{
+		ScrubSession session = Create(start: 98.0, startX: 10.0);
+
+		for (int move = 1; move <= 6; move++)
+			_ = session.TryMove(10.0 + (move * 0.8), Width, step: 1.0, sensitivity: 1.0);
+
+		Assert.AreEqual(100.0, session.Value);
+
+		double x = 10.0 + (6 * 0.8);
+
+		_ = session.TryMove(x - 0.8, Width, step: 1.0, sensitivity: 1.0);
+		Assert.AreEqual(100.0, session.Value);
+
+		_ = session.TryMove(x - 1.6, Width, step: 1.0, sensitivity: 1.0);
+		Assert.AreEqual(99.0, session.Value);
+	}
+
+	[TestMethod]
+	public void TryMove_DropsTheRestOfTheTravelWhenAMoveHoldsMoreStepsThanTheCap()
+	{
+		ScrubSession session = Create(start: 0.0, startX: 10.0, minimum: 0.0, maximum: 1e9);
+
+		_ = session.TryMove(11.0, Width, step: 1.0, sensitivity: 1e6);
+		Assert.AreEqual(10_000.0, session.Value);
+
+		// What the cap left of the travel is gone, so a short move back is three steps back and not a long run forward.
+		_ = session.TryMove(8.0, Width, step: 1.0, sensitivity: 1.0);
+
+		Assert.AreEqual(9_997.0, session.Value);
+	}
+
+	[TestMethod]
+	public void TryMove_WithAStepThatRoundsToNothing_MovesNothingAndNeverThrows()
+	{
+		ScrubSession session = Create(start: 5.0);
+
+		Assert.IsTrue(session.TryMove(60.0, Width, step: 0.0, sensitivity: 1.0));
+		Assert.IsTrue(session.TryMove(70.0, Width, step: double.NaN, sensitivity: 1.0));
+		Assert.IsTrue(session.TryMove(80.0, Width, step: 1.0, sensitivity: double.PositiveInfinity));
+
+		Assert.AreEqual(5.0, session.Value);
+	}
+
+	[TestMethod]
+	public void ConfirmWarp_MeasuresTheNextMoveFromWhereTheCursorLandedWhenTheSystemClampedTheTarget()
+	{
+		ScrubSession session = Create(start: 50.0, startX: 5.0);
+
+		_ = session.TryMove(0.5, Width, step: 1.0, sensitivity: 1.0);
+		Assert.AreEqual(Width - 2.0, session.WarpTarget);
+
+		// The target lay off the screen, so the cursor stands at 80 and not at 98.
+		session.ConfirmWarp(landedX: 80.0);
+
+		Assert.IsFalse(session.TryMove(10.0, Width, step: 1.0, sensitivity: 1.0));
+		Assert.IsTrue(session.TryMove(78.0, Width, step: 1.0, sensitivity: 1.0));
+		Assert.AreEqual(44.0, session.Value);
+	}
+
+	[TestMethod]
 	public void ConfirmWarp_WithNothingToConfirmDoesNothing()
 	{
 		ScrubSession session = Create();
 
-		session.ConfirmWarp();
+		session.ConfirmWarp(landedX: 98.0);
 
 		Assert.IsTrue(session.TryMove(60.0, Width, step: 1.0, sensitivity: 1.0));
 		Assert.AreEqual(20.0, session.Value);

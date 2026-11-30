@@ -14,6 +14,9 @@ internal static class NumericRules
 	/// <summary>The most decimal places that a value rounds to, which is what <see cref="Math.Round(double, int)"/> accepts.</summary>
 	internal const int MaxDecimalPlaces = 15;
 
+	/// <summary>The smallest increment, which is one unit of the last place that a number rounds to.</summary>
+	internal const double MinIncrement = 1e-15;
+
 	/// <summary>The delta of one notch of a mouse wheel, as Windows reports it.</summary>
 	internal const int WheelNotchDelta = 120;
 
@@ -86,12 +89,30 @@ internal static class NumericRules
 		return next < minimum ? maximum : next;
 	}
 
+	/// <summary>
+	/// The step that a key, a wheel notch, a spinner click or a scrub takes: the step, but never finer than the grid of the decimal places,
+	/// and rounded to that grid.
+	/// </summary>
+	/// <remarks>
+	/// A step finer than the grid rounds back to the value, so a key would stand still, and a step off the grid would move by a different
+	/// amount from each value. With negative decimal places the grid is not limited, and the step is the step.
+	/// </remarks>
+	internal static double EffectiveStep(double step, int decimalPlaces) =>
+		decimalPlaces < 0 ? step : Round(Math.Max(step, Math.Pow(10.0, -decimalPlaces)), decimalPlaces);
+
 	/// <summary>The size of a large step: the large increment, or ten small increments while it is not set.</summary>
 	internal static double LargeStep(double increment, double largeIncrement) =>
 		largeIncrement > 0.0 ? largeIncrement : Round(increment * 10.0, Math.Max(0, DecimalsOf(increment) - 1));
 
 	/// <summary>The size of a fine step, which a scrub takes: a tenth of the increment.</summary>
-	internal static double FineStep(double increment) => Round(increment * 0.1, Math.Min(MaxDecimalPlaces, DecimalsOf(increment) + 1));
+	internal static double FineStep(double increment)
+	{
+		double fine = increment * 0.1;
+		double rounded = Round(fine, Math.Min(MaxDecimalPlaces, DecimalsOf(increment) + 1));
+
+		// A tenth of the smallest increment has no place left to be rounded to.
+		return rounded > 0.0 ? rounded : fine;
+	}
 
 	/// <summary>
 	/// The size of the step that a scrub moves by: the large step for a coarse drag, the fine step for a fine one, and the increment
