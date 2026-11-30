@@ -1320,16 +1320,22 @@ renamed or moved public member joins the break list of 10.4.
   - a Tomb Editor spike on `KeyBindings` and `Commands`: one real window wired end to end, not the whole
     migration (R20 of the extraction scan), which continues on 1.0 as additive work.
 
-  The bar for this pass is wider than the taste rule of D23, by the owner's word: a rename is accepted when it
-  brings a name to an industry standard, makes it more intuitive, or is objectively better; a reviewer names the
-  standard or the reading that it rests on, so that the owner can judge it. Shape: one Opus reviewer per family or
+  The bar (owner's word of 2026-11-30): every proposal is weighed, and a rename lands only when it is
+  objectively better, brings a name to a modern industry standard, or makes the call site more intuitive, and the
+  reviewer names the standard, the precedent or the reading that it rests on. Consistency of naming across the
+  families counts as an objective gain. A rename that rests on taste, which another reviewer could reverse, is
+  rejected with its reason as D23 says; churn is accepted when it is truly justified. The merger grades each
+  proposal on that bar and lists the rejected ones with their reasons, so the owner sees both. Shape: one Opus
+  reviewer per family or
   package group (about 8 to 10) and a cross-cutting one for consistency across the families; one Opus merger
   dedupes and drafts the owner's decisions; Sonnet lanes apply what the owner accepts, each with the usual
   reviews. Every rename joins the 10.4 break list.
 - [ ] **10.9 new (owner decision of 2026-11-30)** The last public API pass before the freeze, after 10.8: the shape
   of the surface rather than its words, such as what is public that need not be, overloads, parameter order and
   defaults, result and error types, async and cancellation, the members that can grow, and what the adopters of
-  10.8 found hard to use. The same shape of reviewers, merger and lanes as 10.8, with the same bar; a finding that
+  10.8 found hard to use. The owner expects few changes, since the surface was kept clean throughout; the pass
+  checks that rather than looking for work. The same shape of reviewers, merger and lanes as 10.8, with the same
+  bar; a finding that
   would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
 - [ ] **10.3** The owner's format pass over the whole tree.
 - [ ] **10.4** The tomb-gate4 migration from the break list. Status: tomb-gate4 builds against
