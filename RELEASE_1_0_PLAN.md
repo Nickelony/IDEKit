@@ -1363,16 +1363,31 @@ renamed or moved public member joins the break list of 10.4.
   reviewer names the standard, the precedent or the reading that it rests on. Consistency of naming across the
   families counts as an objective gain. A rename that rests on taste, which another reviewer could reverse, is
   rejected with its reason as D23 says; churn is accepted when it is truly justified. The merger grades each
-  proposal on that bar and lists the rejected ones with their reasons, so the owner sees both. Shape: one Opus
-  reviewer per family or
-  package group (about 8 to 10) and a cross-cutting one for consistency across the families; one Opus merger
-  dedupes and drafts the owner's decisions; Sonnet lanes apply what the owner accepts, each with the usual
-  reviews. Every rename joins the 10.4 break list.
+  proposal on that bar and lists the rejected ones with their reasons, so the owner sees both.
+
+  Shape (about 22,300 lines of public surface over 118 packages at preview.81.6):
+  - about 12 regional Opus reviewers, sized by public API lines (about 1,500 to 2,000 each), not by package
+    count; `Lsp.Protocol` mirrors the protocol, so one reviewer checks it against the specification;
+  - 2 cross-cutting Opus reviewers: naming consistency across the families, and namespace and file organization;
+  - a second, blind Opus reviewer on the four areas hosts use most (Editor, Documents, KeyBindings, Commands);
+  - a verify step: a separate agent checks each proposal against the real call sites and the precedent it
+    cites, rejects what does not hold, and lists the call sites it would break in TombIDE and Tomb Editor;
+  - one Opus merger, which dedupes and drafts the owner's decisions;
+  - Sonnet lanes apply what the owner accepts, each with the usual reviews.
+
+  Real use is evidence: the sample, TombIDE, TombLib.Workbench and the Tomb Editor spike. A name that reads well
+  at real call sites stays, and a wrapper or boilerplate that a host wrote around the API is evidence of a shape
+  problem. A member that no host uses is weighed by its general usefulness to other hosts, because the library
+  serves more than this repository. Every rename joins the 10.4 break list.
 - [ ] **10.9 new (owner decision of 2026-11-30)** The last public API pass before the freeze, after 10.8: the shape
   of the surface rather than its words, such as what is public that need not be, overloads, parameter order and
   defaults, result and error types, async and cancellation, the members that can grow, and what the adopters of
-  10.8 found hard to use. The owner expects few changes, since the surface was kept clean throughout; the pass
-  checks that rather than looking for work. The same shape of reviewers, merger and lanes as 10.8, with the same
+  10.8 found hard to use. Visibility changes in either direction need full justification (owner's word of
+  2026-11-30): a public member becomes internal or private only when keeping it public is clearly wrong, and an
+  internal one becomes public only when hosts in general would benefit; not being used by TombIDE is no reason by
+  itself. The owner expects few changes, since the surface was kept clean throughout; the pass
+  checks that rather than looking for work. The same shape of reviewers, verify step, merger and lanes as 10.8,
+  with the same
   bar; a finding that
   would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
 - [ ] **10.10 new (owner decision of 2026-11-30)** A catalog of the packages, for people and agents, after 10.9 so
