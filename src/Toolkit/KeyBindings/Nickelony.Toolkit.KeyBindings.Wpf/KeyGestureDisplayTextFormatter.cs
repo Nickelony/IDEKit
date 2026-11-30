@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text;
 using System.Windows.Input;
 
 namespace Nickelony.Toolkit.KeyBindings.Wpf;
@@ -21,8 +22,11 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The configured culture is passed to WPF's converter, but WPF's key and modifier converters return
-/// the same text for en-US, de-DE, ja-JP, and fr-FR, the cultures checked.
+/// WPF's key and modifier converters return the same text for every culture, so a formatter writes WPF's text, and
+/// the culture only reaches the converters. The words of a language come from the <see cref="KeyNameProfile"/> that
+/// <see cref="WithNames"/> gives: it replaces the modifier and the key text of WPF, and WPF's text stays for a key
+/// or a modifier the profile does not name. <c>Ctrl+Delete</c> reads <c>Strg+Entf</c> with the German names. No
+/// ambient culture selects a language, because the formatting culture of a thread is no interface language.
 /// </description>
 /// </item>
 /// <item>
@@ -45,53 +49,131 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 {
 	private static readonly KeyConverter s_keyConverter = new();
 	private static readonly ModifierKeysConverter s_modifierKeysConverter = new();
-	private static readonly DesktopKeyDisplayTextFormatter s_gestureFormatter = new(KeyDisplayProfile.Windows);
+
+	// The order in which WPF's modifier converter lists the flags.
+	private static readonly (ModifierKeys Flag, KeyModifiers Modifier)[] s_modifierOrder =
+	[
+		(ModifierKeys.Control, KeyModifiers.Control),
+		(ModifierKeys.Alt, KeyModifiers.Alt),
+		(ModifierKeys.Windows, KeyModifiers.Meta),
+		(ModifierKeys.Shift, KeyModifiers.Shift),
+	];
 
 	// The rendered text of a gesture, keyed by key, modifiers, culture, and the label of the cap. Formatting allocates a
 	// KeyGesture and, for a stroke WPF rejects, costs an exception, so the memo keeps one render per key/modifier/culture/label.
+	// The names of the instance never change, so they are no part of the key, and a formatter that a host drops takes its memo along.
 
 	// The label belongs to the key, because a memo keyed by the key alone would serve the text of an earlier layout. The key space
 	// is bounded, so the cache needs no eviction; equal-named cultures dedup by value.
-	private readonly ConcurrentDictionary<(Key Key, ModifierKeys Modifiers, CultureInfo Culture, string? Label), string> _displayTextCache = new();
+	private readonly ConcurrentDictionary<(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, string? Label), string> _displayTextCache = new();
 
 	private readonly CultureInfo? _culture;
+	private readonly KeyNameProfile _names;
 
+	// Writes the text of a gesture, with the words of the names; it belongs to the instance, so a host that reads the layout again
+	// and builds a new formatter leaves nothing behind.
+	private readonly DesktopKeyDisplayTextFormatter _gestureFormatter;
+
+	/// <summary>Creates a formatter that writes WPF's text, with the words of no language.</summary>
 	/// <param name="culture">
-	/// The culture that renders the gesture; when <see langword="null"/>, the current culture is used.
+	/// The culture handed to WPF's converters; when <see langword="null"/>, the current culture is used at each call.
+	/// It selects no language: <see cref="WithNames"/> does.
 	/// </param>
-	public KeyGestureDisplayTextFormatter(CultureInfo? culture = null) => _culture = culture;
+	public KeyGestureDisplayTextFormatter(CultureInfo? culture = null)
+		: this(culture, KeyNameProfile.Neutral) { }
+
+	private KeyGestureDisplayTextFormatter(CultureInfo? culture, KeyNameProfile names)
+	{
+		_culture = culture;
+		_names = names;
+		_gestureFormatter = new DesktopKeyDisplayTextFormatter(KeyDisplayProfile.Windows with { Names = names });
+	}
 
 	/// <summary>
-	/// A formatter that renders each stroke with the culture that is current at the time of the call.
+	/// A formatter that hands the culture that is current at the time of each call to WPF's converters, and writes
+	/// the words of no language.
 	/// </summary>
 	public static KeyGestureDisplayTextFormatter CurrentCulture { get; } = new();
+
+	/// <summary>The words of a language that the formatter writes over WPF's text; the neutral profile names nothing.</summary>
+	public KeyNameProfile Names => _names;
+
+	/// <summary>Returns a formatter that writes the words of a name profile over WPF's text.</summary>
+	/// <param name="names">
+	/// The words to write for the modifiers and the named keys, such as <c>KeyNameProfile.ForCulture(culture)</c>
+	/// or the names that <see cref="KeyLayoutSource.ReadKeyNames"/> reads from the keyboard layout.
+	/// </param>
+	/// <returns>A formatter that renders as this one does, with <paramref name="names"/> as its words.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+	public KeyGestureDisplayTextFormatter WithNames(KeyNameProfile names)
+	{
+		ArgumentNullException.ThrowIfNull(names);
+
+		return new(_culture, names);
+	}
 
 	/// <inheritdoc/>
 	protected override string GetStrokeText(KeyStroke keyStroke, KeyLayout? layout)
 	{
-		// A gesture has no WPF key, so the Windows text of the neutral formatter names it.
-		if (keyStroke.IsGesture)
-			return s_gestureFormatter.GetDisplayText(keyStroke, layout);
-
-		Key key = KeyCodeConversion.ToWpfKey(keyStroke.Key);
-		ModifierKeys modifiers = KeyCodeConversion.ToWpfModifierKeys(keyStroke.Modifiers);
 		CultureInfo culture = _culture ?? CultureInfo.CurrentCulture;
+
+		// A gesture has no WPF key, so the Windows text of the desktop formatter names it, with the words of the names.
+		if (keyStroke.IsGesture)
+			return _gestureFormatter.GetDisplayText(keyStroke, layout);
 
 		string? label = IsPunctuation(keyStroke.Key) ? layout?.GetLabel(keyStroke.Key) : null;
 
 		// The read and the store are separate instead of GetOrAdd so the common hit costs no closure
 		// allocation; a lost race only recomputes the same text.
-		(Key key, ModifierKeys modifiers, CultureInfo culture, string? label) cacheKey = (key, modifiers, culture, label);
+		(KeyCode Key, KeyModifiers Modifiers, CultureInfo Culture, string? Label) cacheKey = (keyStroke.Key, keyStroke.Modifiers, culture, label);
 
 		if (_displayTextCache.TryGetValue(cacheKey, out string? displayText))
 			return displayText;
 
-		displayText = label is null ? FormatGesture(key, modifiers, culture) : FormatLabeledKey(label, modifiers, culture);
+		displayText = Format(keyStroke, culture, _names, label);
 
 		_displayTextCache.TryAdd(cacheKey, displayText);
 
 		return displayText;
 	}
+
+	private static string Format(KeyStroke keyStroke, CultureInfo culture, KeyNameProfile names, string? label)
+	{
+		Key key = KeyCodeConversion.ToWpfKey(keyStroke.Key);
+		ModifierKeys modifiers = KeyCodeConversion.ToWpfModifierKeys(keyStroke.Modifiers);
+
+		string wpfText = label is null ? FormatGesture(key, modifiers, culture) : FormatLabeledKey(label, modifiers, culture);
+
+		// WPF's own text stays unless the names spell a modifier of the stroke or its key.
+		string? keyName = label is null && names.KeyNames.TryGetValue(keyStroke.Key, out string? name) ? name : null;
+
+		if (keyName is null && !names.ModifierNames.Keys.Any(modifier => (keyStroke.Modifiers & modifier) != KeyModifiers.None))
+			return wpfText;
+
+		string wpfModifierText = ConvertModifiers(modifiers, culture);
+		string wpfKeyText = wpfText.StartsWith(wpfModifierText + "+", StringComparison.Ordinal) ? wpfText[(wpfModifierText.Length + 1)..] : wpfText;
+
+		return JoinModifiers(modifiers, culture, names) + (keyName ?? wpfKeyText);
+	}
+
+	// The modifiers in the order of WPF's converter, each as the names spell it or as WPF does, each followed by a plus sign.
+	private static string JoinModifiers(ModifierKeys modifiers, CultureInfo culture, KeyNameProfile names)
+	{
+		var text = new StringBuilder();
+
+		foreach ((ModifierKeys flag, KeyModifiers modifier) in s_modifierOrder)
+		{
+			if ((modifiers & flag) == ModifierKeys.None)
+				continue;
+
+			text.Append(names.ModifierNames.TryGetValue(modifier, out string? name) ? name : ConvertModifiers(flag, culture)).Append('+');
+		}
+
+		return text.ToString();
+	}
+
+	private static string ConvertModifiers(ModifierKeys modifiers, CultureInfo culture) =>
+		s_modifierKeysConverter.ConvertTo(context: null, culture, value: modifiers, destinationType: typeof(string)) as string ?? string.Empty;
 
 	// A punctuation key of the position set: the keys whose cap label depends on the layout, where a letter or a main-row digit shows its key name.
 	private static bool IsPunctuation(KeyCode key)
@@ -113,8 +195,7 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 
 	private static string FormatLabeledKey(string label, ModifierKeys modifiers, CultureInfo culture)
 	{
-		string modifierText =
-			s_modifierKeysConverter.ConvertTo(context: null, culture, value: modifiers, destinationType: typeof(string)) as string ?? string.Empty;
+		string modifierText = ConvertModifiers(modifiers, culture);
 
 		return modifierText.Length == 0 ? label : $"{modifierText}+{label}";
 	}
@@ -136,8 +217,7 @@ public sealed class KeyGestureDisplayTextFormatter : KeyDisplayTextFormatter
 	{
 		string keyText = s_keyConverter.ConvertTo(context: null, culture, value: key, destinationType: typeof(string)) as string ?? key.ToString();
 
-		string modifierText =
-			s_modifierKeysConverter.ConvertTo(context: null, culture, value: modifiers, destinationType: typeof(string)) as string ?? string.Empty;
+		string modifierText = ConvertModifiers(modifiers, culture);
 
 		return modifierText.Length == 0 ? keyText : $"{modifierText}+{keyText}";
 	}

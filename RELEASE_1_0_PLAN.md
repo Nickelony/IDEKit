@@ -1115,7 +1115,9 @@ renamed or moved public member joins the break list of 10.4.
   tests of every decoder.
 - [ ] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
   PNG writer" of EXTRACTIONS.md describes it.
-- [ ] **9.38 (KEYS-39)** Render and read the key names of the culture.
+- [x] **9.38 (KEYS-39)** Render and read the key names of the culture. Status: `09a9d064f`..`1535c14d8`, with the
+  fixes of its two reviews and their follow-up; the language enters through `KeyDisplayProfile.Names`, no ambient
+  culture selects words, and the 1.1 step of the layout names is KEYS-50.
 - [x] **9.39 (LOC-1)** Word the count of an item in the plural forms of a language, after 9.34, through a
   plural-text value of `Nickelony.Toolkit.Localization`. Status: `c3514e225`, with the fixes of its two reviews and
   their follow-up (`3fd7d8185`..`768105dad`); the text carries the language of its forms, and the renames are

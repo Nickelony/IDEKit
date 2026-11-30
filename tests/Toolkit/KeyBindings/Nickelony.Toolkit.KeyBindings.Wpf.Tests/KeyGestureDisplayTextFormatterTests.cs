@@ -35,9 +35,26 @@ public sealed class KeyGestureDisplayTextFormatterTests
 	/// Pins that <see cref="KeyGestureDisplayTextFormatter.CurrentCulture"/> renders through the WPF gesture path
 	/// (<c>Ctrl</c> rather than the base formatter's <c>Control</c>).
 	/// </summary>
+	/// <remarks>
+	/// The test mutates process-global state, so it carries <c>[DoNotParallelize]</c>.
+	/// </remarks>
 	[TestMethod]
-	public void CurrentCulture_RendersThroughTheGesturePath() =>
-		Assert.AreEqual("Ctrl+S", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
+	[DoNotParallelize]
+	public void CurrentCulture_RendersThroughTheGesturePath()
+	{
+		CultureInfo original = CultureInfo.CurrentCulture;
+
+		try
+		{
+			CultureInfo.CurrentCulture = new CultureInfo("en-US");
+
+			Assert.AreEqual("Ctrl+S", KeyGestureDisplayTextFormatter.CurrentCulture.GetDisplayText(new KeyStroke(KeyCode.S, KeyModifiers.Control)));
+		}
+		finally
+		{
+			CultureInfo.CurrentCulture = original;
+		}
+	}
 
 	[TestMethod]
 	public void GetDisplayText_Chord_JoinsStrokeGesturesWithAComma()

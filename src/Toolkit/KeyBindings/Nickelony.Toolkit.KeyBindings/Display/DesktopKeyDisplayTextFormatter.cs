@@ -5,6 +5,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// glyph text <c>⇧⌘Z</c>.
 /// </summary>
 /// <remarks>
+/// <para>
 /// The key labels follow the standard US layout and the modifiers follow
 /// the <see cref="Profile"/> value, unless the profile carries a <see cref="KeyDisplayProfile.KeyLabelOverride"/>
 /// or a <see cref="KeyDisplayProfile.ModifierLabelOverride"/> that localizes them. A punctuation key of a stroke
@@ -12,14 +13,24 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <c>Alt+^</c> on a German layout, where the user presses the cap that says <c>^</c>.
 /// <see cref="KeyDisplayTextFormatter.Default"/> stays platform-neutral; a host opts in by assigning a formatter
 /// over a display profile to <c>KeyBindingServiceOptions.DisplayTextFormatter</c>.
+/// </para>
+/// <para>
+/// The <see cref="KeyDisplayProfile.Names"/> of the profile give the words of a language, in the order that member
+/// documents, and a profile with no names writes its own words. The formatter reads no ambient culture.
+/// </para>
 /// </remarks>
 public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 {
-	/// <param name="profile">The display profile whose text conventions the formatter renders.</param>
+	/// <summary>Creates a formatter that writes the text of a display profile.</summary>
+	/// <param name="profile">
+	/// The display profile whose text conventions the formatter renders, with the words of its
+	/// <see cref="KeyDisplayProfile.Names"/>.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="profile"/> is <see langword="null"/>.</exception>
 	public DesktopKeyDisplayTextFormatter(KeyDisplayProfile profile)
 	{
 		ArgumentNullException.ThrowIfNull(profile);
+
 		Profile = profile;
 	}
 
@@ -37,9 +48,10 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A label of <see cref="KeyDisplayProfile.KeyLabelOverride"/> wins over the label of the layout,
-	/// which wins over the text of the profile. A letter and a main-row digit show their key name under every layout,
-	/// so only a punctuation key shows a label of the layout.
+	/// A label of <see cref="KeyDisplayProfile.KeyLabelOverride"/> wins over the label of the layout, which wins over
+	/// a text of the profile, which wins over the keypad prefix and the name. A text of the profile that is a neutral
+	/// English word gives way to the name, as <see cref="KeyDisplayProfile.Names"/> says. A letter and a main-row digit
+	/// show their key name under every layout, so only a punctuation key shows a label of the layout.
 	/// </remarks>
 	protected override string GetKeyText(KeyCode key, KeyLayout? layout)
 	{
@@ -49,16 +61,30 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 		if (KeyCodeRules.IsPunctuation(key) && layout?.GetLabel(key) is { } label)
 			return label;
 
+		string? name = Profile.Names.KeyNames.GetValueOrDefault(key);
+
 		if (Profile.KeyTextOverrides.TryGetValue(key, out string? text))
-			return text;
+			return name is not null && KeyModifierRules.IsNeutralKeyWord(key, text) ? name : text;
 
 		// A numeric keypad key without its own override renders as the convention's NumPadPrefix plus its symbol,
 		// so one prefix value relabels them all.
-		return GetNumPadSymbol(key) is { } symbol ? Profile.NumPadPrefix + symbol : base.GetKeyText(key, layout);
+		if (GetNumPadSymbol(key) is { } symbol)
+			return Profile.NumPadPrefix + symbol;
+
+		return name ?? base.GetKeyText(key, layout);
 	}
 
 	/// <inheritdoc/>
+	/// <remarks>
+	/// The text is <see cref="KeyDisplayProfile.GetModifierLabel"/>, which says how the override, the name and the label
+	/// settle it, so a glyph such as the macOS <c>⌘</c> and a word that the host chose are kept.
+	/// </remarks>
 	protected override string GetModifierText(KeyModifiers modifier) => Profile.GetModifierLabel(modifier);
+
+	/// <summary>Returns the text a single modifier renders as, for the parser that reads it back.</summary>
+	/// <param name="modifier">The single modifier flag to render.</param>
+	/// <returns>The modifier text, or an empty string for a value the formatter does not render.</returns>
+	internal string GetModifierDisplayText(KeyModifiers modifier) => GetModifierText(modifier);
 
 	/// <summary>
 	/// Returns the symbol a numeric keypad key renders as after the convention's numeric keypad prefix.

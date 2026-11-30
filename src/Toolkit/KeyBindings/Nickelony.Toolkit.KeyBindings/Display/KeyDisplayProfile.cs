@@ -107,6 +107,8 @@ public sealed record KeyDisplayProfile
 	private string _strokeSeparator = ", ";
 	private string _numPadPrefix = "NumPad ";
 
+	private KeyNameProfile _names = KeyNameProfile.Neutral;
+
 	private IReadOnlyDictionary<KeyCode, string> _keyTextOverrides = FrozenDictionary<KeyCode, string>.Empty;
 
 	/// <summary>The neutral profile: every label is the canonical name.</summary>
@@ -267,6 +269,47 @@ public sealed record KeyDisplayProfile
 		}
 	}
 
+	/// <summary>
+	/// The words of a language that the profile writes for the modifiers and the named keys; defaults to
+	/// <see cref="KeyNameProfile.Neutral"/>, which names nothing.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// <para>
+	/// The formatter and <see cref="CreateParser"/> read this member, so the text a formatter writes is the text its
+	/// parser reads back. A host sets it with the <c>with</c> idiom, for example
+	/// <c>KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(culture) }</c>, and no ambient culture
+	/// selects a language.
+	/// </para>
+	/// <para>
+	/// The order that settles the text of a key is <see cref="KeyLabelOverride"/>, then the label of the
+	/// <see cref="KeyLayout"/> cap of a punctuation key, then a <see cref="KeyTextOverrides"/> entry, then the
+	/// <see cref="NumPadPrefix"/> of a keypad key, then the name, then the member name. The text of an entry gives way
+	/// to the name when it is a neutral English word: the member name of the key (ignoring spaces and case),
+	/// <c>Esc</c>, <c>Return</c>, <c>Del</c> or <c>Forward Delete</c>. A glyph, a punctuation character and a word
+	/// that a host chose stay.
+	/// </para>
+	/// <para>
+	/// The order for a modifier is <see cref="ModifierLabelOverride"/>, then the label, which gives way to the name
+	/// when it is <c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Meta</c>, <c>Win</c> or <c>Super</c>.
+	/// That word list is part of the contract, so adding a word changes the text of a host. A host that must keep a
+	/// neutral word sets <see cref="ModifierLabelOverride"/> or <see cref="KeyLabelOverride"/>, which always win.
+	/// </para>
+	/// <para>
+	/// The built-in names are Windows words, so the Windows and Linux presets suit them, and the macOS preset keeps
+	/// its glyphs. A minor release may add a language to <see cref="KeyNameProfile.ForCulture"/>.
+	/// </para>
+	/// </remarks>
+	public KeyNameProfile Names
+	{
+		get => _names;
+		init
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			_names = value;
+		}
+	}
+
 	/// <summary>The per-key text overrides.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The assigned value holds a <see langword="null"/> text.</exception>
@@ -330,14 +373,29 @@ public sealed record KeyDisplayProfile
 	/// <summary>Returns the text a single modifier renders as in this profile.</summary>
 	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
 	/// <returns>
-	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the label of the modifier,
-	/// or an empty string for a value that is no single defined modifier.
+	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the name of <see cref="Names"/>
+	/// when the label of the modifier is a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>,
+	/// <c>Meta</c>, <c>Win</c> or <c>Super</c>), otherwise the label of the modifier, or an empty string for a value
+	/// that is no single defined modifier.
 	/// </returns>
+	/// <remarks>
+	/// The formatter and the parser write and read this text, so the answer is the text of the modifier in a stroke.
+	/// </remarks>
 	public string GetModifierLabel(KeyModifiers modifier)
 	{
 		if (ModifierLabelOverride?.Invoke(modifier) is { } localized)
 			return localized;
 
+		string label = GetBuiltInModifierLabel(modifier);
+
+		return Names.ModifierNames.TryGetValue(modifier, out string? name) && KeyModifierRules.IsNeutralWord(modifier, label) ? name : label;
+	}
+
+	/// <summary>Returns the label of a modifier that the profile spells itself, whatever its override answers.</summary>
+	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
+	/// <returns>The label of the modifier, or an empty string for a value that is no single defined modifier.</returns>
+	internal string GetBuiltInModifierLabel(KeyModifiers modifier)
+	{
 		return modifier switch
 		{
 			KeyModifiers.Control => ControlLabel,
@@ -357,17 +415,24 @@ public sealed record KeyDisplayProfile
 	/// <remarks>
 	/// The parser reads the labels when it is created, so a profile whose labels follow a language needs a new parser
 	/// after the language changes. A label of the profile wins over a canonical name of another key, such as the macOS
-	/// <c>Delete</c> for the Backspace key.
+	/// <c>Delete</c> for the Backspace key. When <see cref="Names"/> names words, the parser reads them, the text the
+	/// profile writes without them, and the canonical names.
 	/// </remarks>
 	public KeyTextParser CreateParser()
 	{
-		var formatter = new DesktopKeyDisplayTextFormatter(this);
+		// A profile with names also reads the text it writes without them, so the English words keep reading.
+		KeyTextParser neutral = BuildParser(new DesktopKeyDisplayTextFormatter(this with { Names = KeyNameProfile.Neutral }), KeyTextParser.Canonical);
 
+		return Names.Equals(KeyNameProfile.Neutral) ? neutral : BuildParser(new DesktopKeyDisplayTextFormatter(this), neutral);
+	}
+
+	private KeyTextParser BuildParser(DesktopKeyDisplayTextFormatter formatter, KeyTextParser baseParser)
+	{
 		var modifierLabels = new Dictionary<string, KeyModifiers>(StringComparer.OrdinalIgnoreCase);
 
 		foreach (KeyModifiers modifier in KeyModifierRules.CanonicalOrder)
 		{
-			if (GetModifierLabel(modifier) is { Length: > 0 } label && !modifierLabels.TryAdd(label, modifier))
+			if (formatter.GetModifierDisplayText(modifier) is { Length: > 0 } label && !modifierLabels.TryAdd(label, modifier))
 				throw CreateRepeatedLabelException(label, modifierLabels[label], modifier);
 		}
 
@@ -385,7 +450,7 @@ public sealed record KeyDisplayProfile
 			}
 		}
 
-		return KeyTextParser.Canonical.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);
+		return baseParser.WithLabels(modifierLabels, keyLabels, ModifierSeparator, StrokeSeparator);
 	}
 
 	private static InvalidOperationException CreateRepeatedLabelException<T>(string label, T first, T second)
@@ -415,6 +480,7 @@ public sealed record KeyDisplayProfile
 			&& ModifierSeparator == other.ModifierSeparator
 			&& StrokeSeparator == other.StrokeSeparator
 			&& NumPadPrefix == other.NumPadPrefix
+			&& Names.Equals(other.Names)
 			&& Equals(KeyLabelOverride, other.KeyLabelOverride)
 			&& Equals(ModifierLabelOverride, other.ModifierLabelOverride)
 			&& ValueSequencesEqual(ModifierOrder, other.ModifierOrder)
@@ -433,6 +499,7 @@ public sealed record KeyDisplayProfile
 		hash.Add(ModifierSeparator);
 		hash.Add(StrokeSeparator);
 		hash.Add(NumPadPrefix);
+		hash.Add(Names);
 		hash.Add(KeyLabelOverride);
 		hash.Add(ModifierLabelOverride);
 
@@ -458,7 +525,8 @@ public sealed record KeyDisplayProfile
 		return $"KeyDisplayProfile {{ ControlLabel = {ControlLabel}, ShiftLabel = {ShiftLabel}, "
 			+ $"AltLabel = {AltLabel}, MetaLabel = {MetaLabel}, ModifierOrder = [{string.Join(", ", ModifierOrder)}], "
 			+ $"ModifierSeparator = {ModifierSeparator}, StrokeSeparator = {StrokeSeparator}, "
-			+ $"NumPadPrefix = {NumPadPrefix}, KeyTextOverrides = {KeyTextOverrides.Count} }}";
+			+ $"NumPadPrefix = {NumPadPrefix}, KeyTextOverrides = {KeyTextOverrides.Count}, "
+			+ $"Names = {Names.ModifierNames.Count} modifiers and {Names.KeyNames.Count} keys }}";
 	}
 
 	private static KeyModifiers[] ValidateModifierOrder(IReadOnlyList<KeyModifiers> value)

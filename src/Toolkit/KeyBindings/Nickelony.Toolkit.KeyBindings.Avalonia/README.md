@@ -56,6 +56,9 @@ void OnEditorKeyDown(IKeyBindingDispatcher dispatcher, KeyRepeatGate repeatGate,
   shortcut by character or by position. The [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsHostingGuide.md#reading-a-press-in-an-adapter) owns the rules.
 - **No display formatter.** Display text is UI-framework-neutral: use the neutral `KeyDisplayTextFormatter`, or a
   `DesktopKeyDisplayTextFormatter` over a `KeyDisplayProfile` preset, through `KeyBindingServiceOptions.DisplayTextFormatter`.
+- **Names of a language.** Set `Names` on the display profile to write the words of a language, such as `Strg+Entf`
+  for German, and `profile.CreateParser()` reads the text back. `source.ReadKeyNames()` of the `KeyLayoutSource` reads
+  the names of the keyboard layout on Windows and answers no names elsewhere, so the profile then writes its own words.
 
 The [key bindings guide](https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md) owns
 the dispatch and hosting contracts, the pending-chord cancel triggers, and the display text conventions.

@@ -16,6 +16,7 @@ Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Changed -> System.EventHa
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Current.get -> Nickelony.Toolkit.KeyBindings.KeyLayout!
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Dispose() -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.KeyLayoutSource(Avalonia.Input.InputElement! scope) -> void
+Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.ReadKeyNames() -> Nickelony.Toolkit.KeyBindings.KeyNameProfile!
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyLayoutSource.Refresh() -> void
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate
 Nickelony.Toolkit.KeyBindings.Avalonia.KeyRepeatGate.Admit(Avalonia.Input.KeyEventArgs! e) -> bool

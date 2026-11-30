@@ -64,6 +64,7 @@ sealed class MemoryOverridesStore : IKeyBindingOverrideStore
 ## Remarks
 
 - Its `Display/` slice is opt-in desktop convention data with neutral defaults, so a host selects its convention: the presets of `PrimaryModifierProfile` and `KeyDisplayProfile` carry no operating-system check, and their `ForCurrentPlatform` properties pick one.
+- A display profile with `Names` writes the words of a language, so `KeyDisplayProfile.Windows with { Names = KeyNameProfile.ForCulture(culture) }` renders `Strg+Entf` for a German culture where the preset renders `Ctrl+Delete`, and `profile.CreateParser()` reads that text back. `KeyChord.TryParse(text, names, out var chord)` reads typed input in the canonical grammar plus those words. The package has the words of German, French, Spanish, Italian and Polish; the host picks the language, no ambient culture does, and the saved forms stay in the canonical names.
 - A WPF host adds `Nickelony.Toolkit.KeyBindings.Wpf` for `KeyEventArgs` conversion and dispatch, and an Avalonia host adds `Nickelony.Toolkit.KeyBindings.Avalonia` for key-event conversion and dispatch.
 - `BindingsChanged` is raised on the thread that completes the store's task. A host whose handler updates the UI passes its `IUiDispatcher` as `KeyBindingServiceOptions.Dispatcher`, and a host that composes the service synchronously calls `KeyBindingService.Create` with the overrides it already read.
 - A binding is a `KeyChord`: an ordered sequence of one or more `KeyStroke` values, so `Control+K, S` is two strokes and a single stroke is a one-stroke chord.

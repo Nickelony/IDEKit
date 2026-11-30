@@ -204,4 +204,33 @@ public readonly record struct KeyStroke
 	/// the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyBindingsGuide.md">key bindings guide</see>.
 	/// </remarks>
 	public static bool TryParse(string? text, out KeyStroke keyStroke) => KeyTextParser.Canonical.TryParseStroke(text, out keyStroke);
+
+	/// <summary>
+	/// Tries to parse a single stroke from text a user typed in the words of a language,
+	/// such as <c>Strg+Umschalt+S</c> for the German names.
+	/// </summary>
+	/// <param name="text">The text to parse.</param>
+	/// <param name="names">
+	/// The names of the modifiers and keys that the text may use, in addition to the canonical names, such as
+	/// <c>KeyNameProfile.ForCulture(culture)</c>; the neutral profile reads the canonical names only.
+	/// </param>
+	/// <param name="keyStroke">
+	/// The parsed stroke when the method returns <see langword="true"/>; otherwise, the <see langword="default"/> stroke.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the text is a single valid stroke; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="names"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The stroke is the same value whichever words wrote it, because the persisted override format and
+	/// <see cref="ToString"/> keep the canonical names. This reads typed input, which is the canonical grammar plus
+	/// the words of the names; the text that a display profile writes, such as <c>NumPad 0</c> or <c>Esc</c>, is read
+	/// by <c>KeyDisplayProfile.CreateParser</c>.
+	/// </remarks>
+	public static bool TryParse(string? text, KeyNameProfile names, out KeyStroke keyStroke)
+	{
+		ArgumentNullException.ThrowIfNull(names);
+
+		return KeyTextParser.ForNames(names).TryParseStroke(text, out keyStroke);
+	}
 }

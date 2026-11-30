@@ -208,25 +208,6 @@ The debug adapter family as the headline, the comforts that the hosts build by h
 go to definition, the diagnostics and code lenses that show when a
 document opens, and a Problems list that keeps the problems of files the host has not opened.
 
-### KEYS-39 - Render and read the key names of the culture
-**Value 85 · M · feature · Nickelony.Toolkit.KeyBindings**
-
-The display formatters take a culture, but the text they render does not change with it: WPF's key and modifier
-converters return `Ctrl`, `Shift` and `Del` for every culture, so a German interface shows `Ctrl+S` where Windows
-applications in German show `Strg+S`. Each host that wants the names of its language has to fill
-`KeyDisplayProfile` by hand. KeyBindings carries a small table of the modifier and named-key labels per culture
-(German `Strg`, `Umschalt`, `Entf`, `Einfg`, `Pos1`, `Bild auf`; French `Ctrl`, `Maj`, `Suppr`; and so on), and the
-culture a formatter is given selects it, with the current labels as the fallback for a culture the table lacks.
-The labels and overrides of `KeyDisplayProfile` still win. `KeyChord` parsing accepts the names of the culture as
-well as the neutral ones, so a user can type `Strg+Umschalt+S` into a shortcut box. The override codec and every
-saved form stay neutral, so a settings file reads the same in every language. An option takes the names from the
-keyboard layout instead (Windows `GetKeyNameText`), for a host that wants the names of the keyboard rather than of
-its interface. The change sits in the core formatter, so the WPF and Avalonia adapters both follow it, and it adds
-surface only.
-
-Done when a German, a French and an unlisted culture render and parse their names in the WPF and Avalonia adapters, the saved
-overrides stay neutral across a language change, and the layout option is tested on Windows.
-
 ### DAP-1 - A debug adapter family
 **Value 80 · XL · feature · Nickelony.Dap (a new family)**
 
@@ -268,6 +249,20 @@ Done when:
   apply;
 - a character mode sits beside the line and word modes;
 - tests compare the written output with git's for the same inputs.
+
+### KEYS-50 - Follow the key names of the keyboard layout with the layout
+**Value 55 · M · feature · Nickelony.Toolkit.KeyBindings**
+
+`KeyLayoutSource.ReadKeyNames` is a snapshot of one thread, and `KeyBindingServiceOptions.DisplayTextFormatter` is
+fixed when the service is created, so a host that wants the words of the keyboard after a layout switch writes a
+formatter that swaps its inner formatter on `Changed`, and calls `ReloadAsync`. The names ride on the `KeyLayout` that
+the source publishes instead, as an optional member that is empty for a layout that carries none, and a display
+profile opts into them, so the formatter reads them from the `KeyLayout` that the service already passes to
+`GetDisplayText`. A layout switch then re-renders through the existing subscription with no host code, and the parser
+reads the same names. It adds a member and an option, and breaks nothing.
+
+Done when a sample on Windows switches its layout from German to US and its shortcut text changes with no wrapper
+formatter and no reload call, and the new text parses back.
 
 ### COLOR-3 - A hue ring, a screen eyedropper and a dialog for the color picker
 **Value 50 · M · feature · Nickelony.Toolkit.ColorPicker**

@@ -25,7 +25,8 @@ public sealed partial class KeyLayoutSource
 	/// <inheritdoc/>
 	/// <remarks>
 	/// Raised on the thread that found the change, which is the UI thread of the key press or the language switch,
-	/// or the thread that read <see cref="Current"/> first after a switch that raised no event.
+	/// or the thread that read <see cref="Current"/> first after a switch that raised no event. A handler that calls
+	/// <see cref="ReadKeyNames"/> moves to the UI thread first, because that call refuses any other thread.
 	/// </remarks>
 	public event EventHandler? Changed;
 
@@ -69,6 +70,43 @@ public sealed partial class KeyLayoutSource
 		}
 
 		RaiseChanged();
+	}
+
+	/// <summary>
+	/// Reads the names that the keyboard layout of the source gives the modifiers and the named keys, as the layout
+	/// spells them, such as <c>STRG</c> and <c>ENTF</c> on a German layout.
+	/// </summary>
+	/// <returns>
+	/// The names of the layout, which a host sets as the <c>Names</c> of a <see cref="KeyDisplayProfile"/>. It is
+	/// <see cref="KeyNameProfile.Neutral"/> where the source reads no layout of the operating system, such as off
+	/// Windows, and when the system gives no names, so the display profile spells every word.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">
+	/// The source reads the layout of the operating system and the call is not on the thread that created it.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// A host takes these names to write the words of the keyboard instead of the words of its interface language,
+	/// which <see cref="KeyNameProfile.ForCulture(System.Globalization.CultureInfo)"/> gives. The names are verbatim:
+	/// Windows answers each key in the case and the spelling its layout has, which is often capitals, sometimes
+	/// without accents, and not always the word of the key cap (<c>BILD-NACH-OBEN</c> for Page Up on a German layout).
+	/// </para>
+	/// <para>
+	/// Windows names a key for the layout of the calling thread, so the call refuses any thread but the one that created
+	/// the source, as a dispatcher refuses access from another thread, and a wrong layout never reads as a layout
+	/// that names nothing. The result is a snapshot; a host that follows a layout switch reads it again after
+	/// <see cref="Changed"/>, on that thread.
+	/// </para>
+	/// </remarks>
+	public KeyNameProfile ReadKeyNames()
+	{
+		if (_primitives is null)
+			return KeyNameProfile.Neutral;
+
+		if (_primitives.GetCurrentThreadId() != _threadId)
+			throw new InvalidOperationException("Call ReadKeyNames on the thread that created the source, because Windows names the keys of the layout of the calling thread.");
+
+		return WindowsKeyNameReader.Read(_primitives, _threadId);
 	}
 
 	private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);

@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.KeyBindings.Wpf;
 
 /// <summary>
 /// Calls the keyboard of Windows for the layout of a thread: the virtual key and the scan code of a place,
-/// and the label of a cap.
+/// the label of a cap, and the name of a key.
 /// </summary>
 /// <remarks>
 /// A call that fails or finds no library answers nothing, because a layout that cannot be read leaves each place
@@ -28,6 +28,8 @@ internal static class KeyboardLayoutInterop
 	private const uint KeepKeyboardState = 4;
 
 	private const int LabelBufferLength = 8;
+
+	private const int KeyNameBufferLength = 64;
 
 	internal static uint GetCurrentThreadId() => GetCurrentThreadIdNative();
 
@@ -103,6 +105,24 @@ internal static class KeyboardLayoutInterop
 		}
 	}
 
+	/// <summary>Reads the name that the layout of the calling thread gives a key.</summary>
+	/// <param name="flags">The scan code in bits 16 to 23, the extended-key flag in bit 24, and the side-blind flag in bit 25.</param>
+	/// <returns>The name, or <see langword="null"/> when the layout names the key with no text.</returns>
+	internal static string? GetKeyName(int flags)
+	{
+		try
+		{
+			char[] buffer = new char[KeyNameBufferLength];
+			int count = GetKeyNameTextNative(flags, buffer, buffer.Length);
+
+			return count > 0 ? new string(buffer, 0, Math.Min(count, buffer.Length)) : null;
+		}
+		catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
+		{
+			return null;
+		}
+	}
+
 	[DllImport("kernel32.dll", EntryPoint = "GetCurrentThreadId")]
 	private static extern uint GetCurrentThreadIdNative();
 
@@ -111,6 +131,9 @@ internal static class KeyboardLayoutInterop
 
 	[DllImport("user32.dll", EntryPoint = "MapVirtualKeyExW")]
 	private static extern uint MapVirtualKeyExNative(uint code, uint mapType, nint layout);
+
+	[DllImport("user32.dll", EntryPoint = "GetKeyNameTextW", CharSet = CharSet.Unicode)]
+	private static extern int GetKeyNameTextNative(int flags, [Out] char[] buffer, int bufferLength);
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	private static extern int ToUnicodeEx(

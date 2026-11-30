@@ -25,4 +25,53 @@ internal static class KeyModifierRules
 	/// </returns>
 	internal static bool IsSingleDefinedModifier(KeyModifiers modifier) =>
 		modifier != KeyModifiers.None && !modifier.HasUndefinedFlags() && BitOperations.IsPow2((uint)modifier);
+
+	/// <summary>
+	/// Determines whether a label is one of the neutral English words that the display presets write for a modifier.
+	/// </summary>
+	/// <param name="modifier">The modifier the label names; exactly one defined flag.</param>
+	/// <param name="label">The label to test.</param>
+	/// <returns>
+	/// <see langword="true"/> when the label is such a word, whatever its case; otherwise, <see langword="false"/>,
+	/// as for a glyph, a word of another language or a word that a host chose.
+	/// </returns>
+	internal static bool IsNeutralWord(KeyModifiers modifier, string label)
+	{
+		return modifier switch
+		{
+			KeyModifiers.Control => IsWord(label, "Control") || IsWord(label, "Ctrl"),
+			KeyModifiers.Shift => IsWord(label, "Shift"),
+			KeyModifiers.Alt => IsWord(label, "Alt"),
+			KeyModifiers.Meta => IsWord(label, "Meta") || IsWord(label, "Win") || IsWord(label, "Super"),
+			_ => false,
+		};
+	}
+
+	/// <summary>
+	/// Determines whether a text is one of the neutral English words that the display presets write for a key.
+	/// </summary>
+	/// <param name="key">The key the text names.</param>
+	/// <param name="text">The text to test.</param>
+	/// <returns>
+	/// <see langword="true"/> when the text is the member name of the key, ignoring spaces and case, or <c>Esc</c>,
+	/// <c>Return</c>, <c>Del</c> or <c>Forward Delete</c> for the key that the word names; otherwise,
+	/// <see langword="false"/>, as for a glyph or a word that a host chose.
+	/// </returns>
+	internal static bool IsNeutralKeyWord(KeyCode key, string text)
+	{
+		string compact = text.Replace(" ", string.Empty, StringComparison.Ordinal);
+
+		if (string.Equals(compact, key.ToString(), StringComparison.OrdinalIgnoreCase))
+			return true;
+
+		return key switch
+		{
+			KeyCode.Escape => IsWord(text, "Esc"),
+			KeyCode.Enter => IsWord(text, "Return"),
+			KeyCode.Delete => IsWord(text, "Del") || IsWord(text, "Forward Delete"),
+			_ => false,
+		};
+	}
+
+	private static bool IsWord(string label, string word) => string.Equals(label, word, StringComparison.OrdinalIgnoreCase);
 }

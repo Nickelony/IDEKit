@@ -169,4 +169,57 @@ public sealed class KeyLayoutSourceTests
 
 	[TestMethod]
 	public void Constructor_NullScope_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new KeyLayoutSource(null!));
+
+	private static FakeWindowsKeyboard CreateNamedKeyboard() =>
+		new FakeWindowsKeyboard(UsLayout)
+			.SetKeyName(UsLayout, virtualKey: 0x11, scanCode: 0x1D, "STRG", sideBlind: true)
+			.SetKeyName(UsLayout, virtualKey: 0x2E, scanCode: 0x53, "ENTF", isExtended: true);
+
+	[TestMethod]
+	public void ReadKeyNames_OnTheThreadOfTheSource_GivesTheNamesOfItsLayoutVerbatim()
+	{
+		using var source = new KeyLayoutSource(new Border(), CreateNamedKeyboard().Primitives);
+
+		KeyNameProfile names = source.ReadKeyNames();
+
+		Assert.AreEqual("STRG", names.ModifierNames[KeyModifiers.Control]);
+		Assert.AreEqual("ENTF", names.KeyNames[KeyCode.Delete]);
+	}
+
+	/// <summary>Windows names a key for the layout of the calling thread, so another thread would read the wrong layout.</summary>
+	[TestMethod]
+	public void ReadKeyNames_OnAnotherThread_Throws()
+	{
+		FakeWindowsKeyboard keyboard = CreateNamedKeyboard();
+		uint caller = keyboard.ThreadId;
+
+		using var source = new KeyLayoutSource(new Border(), keyboard.Primitives with { GetCurrentThreadId = () => caller });
+
+		caller = keyboard.ThreadId + 1;
+
+		Assert.ThrowsExactly<InvalidOperationException>(() => source.ReadKeyNames());
+	}
+
+	[TestMethod]
+	[OSCondition(OperatingSystems.Windows)]
+	public void ReadKeyNames_OnWindows_NamesTheModifiersAndKeysOfTheActiveLayout()
+	{
+		using var source = new KeyLayoutSource(new Border());
+
+		KeyNameProfile names = source.ReadKeyNames();
+
+		foreach (KeyModifiers modifier in new[] { KeyModifiers.Control, KeyModifiers.Shift, KeyModifiers.Alt })
+			Assert.IsFalse(string.IsNullOrWhiteSpace(names.ModifierNames.GetValueOrDefault(modifier)), $"The layout names {modifier}.");
+
+		foreach (KeyCode key in new[] { KeyCode.Delete, KeyCode.Enter, KeyCode.Space, KeyCode.Backspace, KeyCode.PageUp })
+			Assert.IsFalse(string.IsNullOrWhiteSpace(names.KeyNames.GetValueOrDefault(key)), $"The layout names {key}.");
+
+		var stroke = new KeyStroke(KeyCode.Delete, KeyModifiers.Control | KeyModifiers.Shift);
+		KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = names };
+		string text = new DesktopKeyDisplayTextFormatter(profile).GetDisplayText(stroke);
+
+		Assert.AreEqual($"{names.ModifierNames[KeyModifiers.Control]}+{names.ModifierNames[KeyModifiers.Shift]}+{names.KeyNames[KeyCode.Delete]}", text);
+		Assert.IsTrue(profile.CreateParser().TryParseStroke(text, out KeyStroke readBack), text);
+		Assert.AreEqual(stroke, readBack);
+	}
 }

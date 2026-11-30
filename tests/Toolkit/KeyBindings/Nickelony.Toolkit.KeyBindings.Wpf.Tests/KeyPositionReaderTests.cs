@@ -40,7 +40,8 @@ public sealed class KeyPositionReaderTests
 			GetLayout: _ => throw new InvalidOperationException("The layout was asked."),
 			GetVirtualKey: (_, _) => throw new InvalidOperationException("The layout was asked."),
 			GetScanCode: (_, _) => throw new InvalidOperationException("The layout was asked."),
-			GetCapLabel: (_, _, _) => throw new InvalidOperationException("The layout was asked.")
+			GetCapLabel: (_, _, _) => throw new InvalidOperationException("The layout was asked."),
+			GetKeyName: _ => throw new InvalidOperationException("The layout was asked.")
 		);
 	}
 
