@@ -45,8 +45,8 @@ store.Update(settings =>
 });
 ```
 
-`Update` and `UpdateAsync` run the function on a copy of the current document and save what it returns, so a change
-that depends on the document as it is now never loses a concurrent one. [Why update and not load then
+`Update` and `UpdateAsync` run the function on a copy of the current document and save what it returns, without losing a
+change that another caller of the same store saved meanwhile. [Why update and not load then
 save](#why-update-and-not-load-then-save) says why.
 
 A host that trims or compiles ahead of time passes the `JsonTypeInfo<T>` of a source-generated context instead of the
@@ -136,19 +136,29 @@ JsonDocumentSaveResult saved = await store.UpdateAsync(settings =>
 }, cancellationToken);
 ```
 
-- **The function receives a copy.** The serializer makes it, so the function may change it and return it, and a throw,
-  a failed write or a conflict leaves `Current` as it was. A property that the serializer skips is not in the copy.
-- **The function runs inside the gate, once.** Keep it quick and do not call the same store from it, because the call
-  waits for the gate that the update holds and never returns. Read other state before the update, not from it.
-- **A throw writes nothing.** The exception propagates, the gate is released, and the next call runs normally. A
-  canceled token also writes nothing, and ends the call as `Canceled`.
+- **The function receives a copy.** The serializer makes it, so the function may change it and return it. Its changes
+  reach `Current` only when the write lands: a throw or a failed write keeps `Current`, and a conflict replaces it with
+  the reloaded file.
+- **A member that the serializer skips is reset.** A member marked `[JsonIgnore]`, a non-public or read-only member, or
+  a field while `IncludeFields` is off holds its constructor value in the copy, not the value it has in `Current`, so
+  `Current` holds that constructor value after the update unless the function sets the member. `Save` keeps the
+  instance of the caller instead.
+- **The function runs once, inside the gate.** It runs on the calling thread or a thread-pool thread, so it must not
+  touch the UI, and it should be quick. It must not load, reload, save or update through the same store, because those
+  wait for the gate that the update holds and never return; reading `Current` or `RejectionReason` is fine.
+- **A throw writes nothing.** The exception propagates, and so does an exception of the serializer while it copies the
+  document. The gate is released and the next call runs normally. A token canceled before the write is published also
+  writes nothing, and ends the call as `Canceled`.
 - **The outcomes are those of `Save`.** A rejected file ends the call as `Rejected` without running the function. A
-  file that another program changed ends it as `Conflict`, reloads the file and raises `Changed`, and the caller calls
-  again so the function runs on the reloaded document; under the `Merge` policy the result is merged and the call ends
-  as `Merged`.
+  file that another program changed ends it as `Conflict`: the store reloaded the file and raised `Changed`, and the
+  caller calls again so the function runs on the reloaded document. Under the `Merge` policy the call ends as
+  `Merged`: the update was written merged with the other writer's change, so the caller must not call again, and
+  `Current` holds the merged document. A call that ends as `Saved` raises no `Changed`.
 - **The guarantee covers one store instance.** Every caller must go through the same `JsonDocumentStore<T>` object,
-  which a host shares. Another process or a second store over the same file is not held by this gate; the conflict
-  policy governs that case, and the file is never locked. A caller that needs a document that depends on nothing in the
+  which a host shares. Another process or a second store over the same file is not held by this gate, and the file is
+  never locked. Under `Merge`, a change built from a stale document wins property by property, so a value computed from
+  the old one, such as an increment or a list append, can still drop another process's change. The gate is the
+  guarantee; the conflict policy only detects or merges. A caller that needs a document that depends on nothing in the
   current one, such as "reset to the defaults", can still call `Save`.
 
 ## Normalize

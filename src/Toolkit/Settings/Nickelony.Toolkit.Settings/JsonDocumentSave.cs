@@ -31,7 +31,7 @@ public enum JsonDocumentSaveOutcome
 	/// </summary>
 	/// <remarks>
 	/// The store reloads the file, holds what it read, and raises <c>Changed</c>, so the caller applies its edit
-	/// to the reloaded document and saves again.
+	/// to the reloaded document and saves again, or calls <c>Update</c> again.
 	/// </remarks>
 	Conflict = 5,
 

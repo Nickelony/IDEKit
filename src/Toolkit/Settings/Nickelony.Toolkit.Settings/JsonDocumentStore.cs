@@ -48,13 +48,15 @@ namespace Nickelony.Toolkit.Settings;
 /// <item>
 /// <description>
 /// <see cref="UpdateAsync"/> builds the new document from the current one inside the same gate as a save, so two updates
-/// that start at once both land. That holds within one store instance, and across stores of one file only through
-/// the conflict policy: nothing locks the file against another process or another store.
+/// that start at once both land. That holds within one store instance only: nothing locks the file against another
+/// process or another store, and under <see cref="JsonDocumentConflictPolicy.Merge"/> a change built from a stale document
+/// wins property by property, so a value computed from the old one, such as an increment or a list append, can still
+/// drop the other writer's change. The gate is the guarantee; the conflict policy only detects or merges.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A load and a save never run at the same time. The store is safe from several threads, and its members that wait
+/// A load, a save and an update never run at the same time. The store is safe from several threads, and its members that wait
 /// for a file operation do not capture the calling context, so the synchronous members are safe from a UI thread.
 /// </description>
 /// </item>
@@ -170,8 +172,8 @@ public sealed class JsonDocumentStore<T>
 	/// or <see cref="JsonDocumentSaveOutcome.Merged"/> replaced it.
 	/// </summary>
 	/// <remarks>
-	/// A save that writes the document the caller passed does not raise it, because the caller
-	/// already holds that document. The store has released its operation gate when the event is raised, so a handler
+	/// A save or an update that ends as <see cref="JsonDocumentSaveOutcome.Saved"/> raises no <see cref="Changed"/>, because
+	/// the caller already holds that document. The store has released its operation gate when the event is raised, so a handler
 	/// may load or save.
 	/// </remarks>
 	public event EventHandler<ChangedEventArgs<T>>? Changed;
@@ -303,30 +305,42 @@ public sealed class JsonDocumentStore<T>
 		return saveResult.Result;
 	}
 
-	/// <summary>Builds a document from the current one and replaces the file with it, without losing a concurrent change.</summary>
+	/// <summary>
+	/// Builds a document from the current one and replaces the file with it, without losing a change that another caller
+	/// of this store saved meanwhile.
+	/// </summary>
 	/// <param name="update">
 	/// Receives a copy of the current document and returns the document to save; it may change the copy and return it.
+	/// It runs once inside the gate, on the calling thread or a thread-pool thread, so it must not touch the UI.
 	/// </param>
 	/// <returns>How the save ended, as <see cref="SaveAsync"/> reports it.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException"><paramref name="update"/> returns <see langword="null"/>.</exception>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the current document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the current document.</exception>
 	/// <remarks>
 	/// It waits for the gate of the store, so calling it from the update function of the same store waits forever.
 	/// See <see cref="UpdateAsync"/> for the rules of the update function.
 	/// </remarks>
 	public JsonDocumentSaveResult Update(Func<T, T> update) => UpdateAsync(update, CancellationToken.None).GetAwaiter().GetResult();
 
-	/// <summary>Builds a document from the current one and replaces the file with it, without losing a concurrent change.</summary>
+	/// <summary>
+	/// Builds a document from the current one and replaces the file with it, without losing a change that another caller
+	/// of this store saved meanwhile.
+	/// </summary>
 	/// <param name="update">
 	/// Receives a copy of the current document and returns the document to save; it may change the copy and return it.
+	/// It runs once inside the gate, on the calling thread or a thread-pool thread, so it must not touch the UI.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the update.</param>
 	/// <returns>
-	/// How the save ended, as <see cref="SaveAsync"/> reports it. A canceled token ends it as
+	/// How the save ended, as <see cref="SaveAsync"/> reports it. A token canceled before the write is published ends it as
 	/// <see cref="JsonDocumentSaveOutcome.Canceled"/> and writes nothing.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="update"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException"><paramref name="update"/> returns <see langword="null"/>.</exception>
+	/// <exception cref="System.Text.Json.JsonException">The serializer failed while it copied the current document.</exception>
+	/// <exception cref="NotSupportedException">The serializer failed while it copied the current document.</exception>
 	/// <remarks>
 	/// <para>
 	/// A caller that reads <see cref="Current"/>, changes it and calls <see cref="SaveAsync"/> builds its document before
@@ -336,21 +350,37 @@ public sealed class JsonDocumentStore<T>
 	/// releases the gate. Use it for every change that depends on the document as it is now.
 	/// </para>
 	/// <para>
-	/// The guarantee covers the callers of one store instance. It is not a lock on the file: another process, or another
-	/// store over the same file, is handled by the conflict policy of <see cref="SaveAsync"/> and ends the call as
-	/// <see cref="JsonDocumentSaveOutcome.Conflict"/> or <see cref="JsonDocumentSaveOutcome.Merged"/>, in which case the
-	/// store reloads the file and the caller calls again.
+	/// The guarantee covers the callers of one store instance, and no more. It is not a lock on the file. Another process,
+	/// or another store over the same file, ends the call as <see cref="JsonDocumentSaveOutcome.Conflict"/> or
+	/// <see cref="JsonDocumentSaveOutcome.Merged"/>. A <see cref="JsonDocumentSaveOutcome.Conflict"/> means the store
+	/// reloaded the file and raised <see cref="Changed"/>, and the caller calls again, so the function runs on the reloaded
+	/// document. A <see cref="JsonDocumentSaveOutcome.Merged"/> means the update was written merged with the other writer's
+	/// change; the caller must not call again, and <see cref="Current"/> holds the merged document. Under
+	/// <see cref="JsonDocumentConflictPolicy.Merge"/> a property that the update changed wins over the other writer's
+	/// value, so a value computed from the document the store held, such as an increment or a list append, can still drop
+	/// the other writer's change. The gate is the guarantee; the policy only detects or merges.
 	/// </para>
 	/// <para>
-	/// <paramref name="update"/> runs inside the gate, once, on the thread that holds it, so it does not depend on a
-	/// thread. It must be quick and must not call this store, which would wait for the gate forever. It receives a copy
-	/// that the serializer makes, so a throw, a failed write or a conflict leaves <see cref="Current"/> as it was.
-	/// An exception it throws propagates to the caller and nothing is written. The store applies the normalize
-	/// function to the result, and a result that is <see langword="null"/> throws <see cref="InvalidOperationException"/>.
+	/// <paramref name="update"/> runs once inside the gate, on the calling thread or a thread-pool thread, so it does not
+	/// depend on a thread and must not touch the UI. It must be quick. It must not load, reload, save or update through
+	/// this store, because those wait for the gate forever; reading <see cref="Current"/> or
+	/// <see cref="RejectionReason"/> is fine.
 	/// </para>
 	/// <para>
-	/// A rejected file ends the call as <see cref="JsonDocumentSaveOutcome.Rejected"/> without running
-	/// <paramref name="update"/>.
+	/// The function receives a copy that the serializer makes, and its changes reach <see cref="Current"/> only when the
+	/// write lands: a throw or a failed write keeps <see cref="Current"/>, and a conflict replaces it with the reloaded
+	/// file. A member that the serializer skips, such as one marked <c>[JsonIgnore]</c>, a non-public or read-only member,
+	/// or a field while <c>IncludeFields</c> is off, holds its constructor value in the copy, not the value it has in
+	/// <see cref="Current"/>, so <see cref="Current"/> holds that constructor value after the update unless the function
+	/// sets the member; <see cref="SaveAsync"/> keeps the caller's instance instead.
+	/// </para>
+	/// <para>
+	/// An exception that <paramref name="update"/> throws propagates and nothing is written, and so does an exception of
+	/// the serializer while it copies the document. The store applies the normalize function to the result, and a result
+	/// that is <see langword="null"/> throws <see cref="InvalidOperationException"/>. A token canceled before the write is
+	/// published writes nothing. A rejected file ends the call as <see cref="JsonDocumentSaveOutcome.Rejected"/> without
+	/// running <paramref name="update"/>. An update that ends as <see cref="JsonDocumentSaveOutcome.Saved"/> raises no
+	/// <see cref="Changed"/>.
 	/// </para>
 	/// </remarks>
 	public async Task<JsonDocumentSaveResult> UpdateAsync(Func<T, T> update, CancellationToken cancellationToken = default)

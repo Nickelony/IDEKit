@@ -1,4 +1,8 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using Nickelony.Toolkit.AtomicFiles;
 
 namespace Nickelony.Toolkit.Settings.Tests;
 
@@ -13,8 +17,21 @@ public sealed class JsonDocumentStoreUpdateTests
 
 	private CancellationToken Token => TestContext.CancellationToken;
 
-	private static JsonDocumentStore<FakeSettings> CreateStore(string path, JsonDocumentStoreOptions? options = null) =>
-		new(path, FakeSettings.TypeInfo, createDefaults: static () => new FakeSettings(), normalize: null, options);
+	private static JsonDocumentStore<FakeSettings> CreateStore(
+		string path,
+		JsonDocumentStoreOptions? options = null,
+		AtomicFileWriter? writer = null
+	)
+	{
+		return new(
+			path,
+			FakeSettings.TypeInfo,
+			createDefaults: static () => new FakeSettings(),
+			normalize: null,
+			options,
+			writer: writer ?? new AtomicFileWriter()
+		);
+	}
 
 	[TestMethod]
 	public async Task UpdateAsync_FromManyTasksAtOnce_LosesNoChange()
@@ -382,6 +399,9 @@ public sealed class JsonDocumentStoreUpdateTests
 			Token
 		);
 
+		List<JsonDocumentLoadResult<FakeSettings>> changes = [];
+		second.Changed += (_, e) => changes.Add(e.Load);
+
 		JsonDocumentSaveResult merged = await second.UpdateAsync(
 			settings =>
 			{
@@ -397,10 +417,12 @@ public sealed class JsonDocumentStoreUpdateTests
 		Assert.AreEqual("two", (string?)file["Name"]);
 		Assert.AreEqual(50, (int?)file["Size"]);
 		Assert.AreEqual(50, second.Current.Size);
+		Assert.HasCount(1, changes);
+		Assert.AreEqual(50, changes[0].Value.Size);
 	}
 
 	[TestMethod]
-	public async Task Update_BlocksUntilTheSaveEndsAndCombinesWithSave()
+	public async Task Update_SavesSynchronouslyAndCombinesWithSave()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -421,5 +443,145 @@ public sealed class JsonDocumentStoreUpdateTests
 		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreEqual("saved", reloaded.Name);
 		Assert.AreEqual(11, reloaded.Size);
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_ThatEndsAsSaved_RaisesNoChanged()
+	{
+		using var temp = new TemporaryFolder();
+
+		JsonDocumentStore<FakeSettings> store = CreateStore(temp.GetFilePath("settings.json"));
+		int changes = 0;
+		store.Changed += (_, _) => changes++;
+
+		JsonDocumentSaveResult updated = await store.UpdateAsync(
+			settings =>
+			{
+				settings.Name = "updated";
+				return settings;
+			},
+			Token
+		);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Saved, updated.Outcome);
+		Assert.AreEqual(0, changes);
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_WhenTheWriteFails_KeepsTheFileAndTheCurrentDocument()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+
+		await CreateStore(path).SaveAsync(new FakeSettings { Name = "first", Size = 3 }, Token);
+		byte[] before = await File.ReadAllBytesAsync(path, Token);
+
+		var crashing = new AtomicFileWriter(
+			new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new UnauthorizedAccessException("The process ended before the publish.") }
+		);
+
+		JsonDocumentStore<FakeSettings> crashed = CreateStore(path, writer: crashing);
+		await crashed.LoadAsync(Token);
+
+		JsonDocumentSaveResult updated = await crashed.UpdateAsync(
+			settings =>
+			{
+				settings.Name = "second";
+				settings.Size = 99;
+				return settings;
+			},
+			Token
+		);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Failed, updated.Outcome);
+		Assert.IsInstanceOfType<UnauthorizedAccessException>(updated.Exception);
+		Assert.AreEqual("first", crashed.Current.Name);
+		Assert.AreEqual(3, crashed.Current.Size);
+		Assert.AreSequenceEqual(before, await File.ReadAllBytesAsync(path, Token));
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_WithAMemberTheSerializerSkips_ResetsItToTheConstructorValueInCurrent()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+
+		var store = new JsonDocumentStore<IgnoringSettings>(
+			path,
+			IgnoringSettings.TypeInfo,
+			createDefaults: static () => new IgnoringSettings()
+		);
+
+		IgnoringSettings saved = new() { Name = "saved", Session = "kept by save" };
+		await store.SaveAsync(saved, Token);
+
+		Assert.AreEqual("kept by save", store.Current.Session);
+
+		await store.UpdateAsync(
+			settings =>
+			{
+				settings.Name = "updated";
+				return settings;
+			},
+			Token
+		);
+
+		Assert.AreEqual("updated", store.Current.Name);
+		Assert.AreEqual("constructed", store.Current.Session);
+	}
+
+	[TestMethod]
+	public async Task UpdateAsync_CanceledAfterTheGateIsEnteredAndBeforeTheFunctionRuns_ReportsCanceledWithoutRunningIt()
+	{
+		using var temp = new TemporaryFolder();
+
+		string path = temp.GetFilePath("settings.json");
+		using var canceling = new CancellationTokenSource();
+		bool armed = false;
+
+		// The first load of a missing file builds the defaults after the gate is entered, which is where this test cancels.
+		var store = new JsonDocumentStore<FakeSettings>(
+			path,
+			FakeSettings.TypeInfo,
+			createDefaults: () =>
+			{
+				if (armed)
+					canceling.Cancel();
+
+				return new FakeSettings();
+			}
+		);
+
+		armed = true;
+		bool ran = false;
+
+		JsonDocumentSaveResult updated = await store.UpdateAsync(
+			settings =>
+			{
+				ran = true;
+				return settings;
+			},
+			canceling.Token
+		);
+
+		Assert.AreEqual(JsonDocumentSaveOutcome.Canceled, updated.Outcome);
+		Assert.IsFalse(ran);
+		Assert.IsFalse(File.Exists(path));
+	}
+
+	private sealed class IgnoringSettings
+	{
+		public string Name { get; set; } = "default";
+
+		[JsonIgnore]
+		public string Session { get; set; } = "constructed";
+
+		internal static JsonTypeInfo<IgnoringSettings> TypeInfo { get; } =
+			(JsonTypeInfo<IgnoringSettings>)
+				new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() }.GetTypeInfo(
+					typeof(IgnoringSettings)
+				);
 	}
 }
