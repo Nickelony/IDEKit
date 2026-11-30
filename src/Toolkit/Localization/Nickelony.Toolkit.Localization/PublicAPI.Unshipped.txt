@@ -135,6 +135,7 @@ static Nickelony.Toolkit.Localization.Localizer.Default.set -> void
 static Nickelony.Toolkit.Localization.LocalizerOptions.Default.get -> Nickelony.Toolkit.Localization.LocalizerOptions!
 static Nickelony.Toolkit.Localization.LocalizerOptions.operator !=(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
 static Nickelony.Toolkit.Localization.LocalizerOptions.operator ==(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
+static Nickelony.Toolkit.Localization.PluralText.FromForms(string! language, System.Func<string!, string?>! getForm) -> Nickelony.Toolkit.Localization.PluralText!
 static Nickelony.Toolkit.Localization.PluralText.operator !=(Nickelony.Toolkit.Localization.PluralText? left, Nickelony.Toolkit.Localization.PluralText? right) -> bool
 static Nickelony.Toolkit.Localization.PluralText.operator ==(Nickelony.Toolkit.Localization.PluralText? left, Nickelony.Toolkit.Localization.PluralText? right) -> bool
 static Nickelony.Toolkit.Localization.PseudoLocalizer.Convert(string! text) -> string!

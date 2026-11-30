@@ -211,6 +211,53 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
+	public void FromForms_AHostLookup_BuildsTheTextWithTheFormsItReturned()
+	{
+		var forms = new Dictionary<string, string>
+		{
+			["one"] = "{0} element",
+			["few"] = "{0} elementy",
+			["many"] = "{0} elementow",
+			["other"] = "{0} elementu",
+		};
+		var asked = new List<string>();
+
+		PluralText text = PluralText.FromForms(
+			"pl",
+			name =>
+			{
+				asked.Add(name);
+				return forms.GetValueOrDefault(name);
+			}
+		);
+
+		Assert.AreEqual("pl", text.Language);
+		Assert.AreEqual("{0} elementu", text.Other);
+		Assert.AreEqual("{0} element", text.One);
+		Assert.AreEqual("{0} elementy", text.Few);
+		Assert.AreEqual("{0} elementow", text.Many);
+		Assert.IsNull(text.Zero);
+		Assert.IsNull(text.Two);
+		CollectionAssert.AreEquivalent(new[] { "zero", "one", "two", "few", "many", "other" }, asked);
+		Assert.AreEqual("22 elementy", text.Format(22, CultureInfo.InvariantCulture));
+	}
+
+	[TestMethod]
+	public void FromForms_AHostWithNoOtherForm_IsRefused()
+	{
+		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() => PluralText.FromForms("en", name => name == "one" ? "{0} item" : null));
+
+		Assert.AreEqual("getForm", refusal.ParamName);
+	}
+
+	[TestMethod]
+	public void FromForms_NullArguments_AreRejected()
+	{
+		Assert.ThrowsExactly<ArgumentNullException>(() => PluralText.FromForms(null!, _ => "x"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => PluralText.FromForms("en", null!));
+	}
+
+	[TestMethod]
 	public void GetPluralText_APluralObjectOfTheLoadedLanguage_HoldsItsFormsAndItsLanguage()
 	{
 		Localizer localizer = Load("pl");

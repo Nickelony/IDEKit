@@ -41,6 +41,35 @@ public sealed record PluralText
 		_other = other;
 	}
 
+	/// <summary>Builds a text from a lookup of its forms, for a host that keeps its strings in a service of its own.</summary>
+	/// <param name="language">The language tag the forms are written in, as the constructor takes it.</param>
+	/// <param name="getForm">
+	/// Returns the composite format of a CLDR form by its name (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>,
+	/// <c>many</c> or <c>other</c>), or <see langword="null"/> when the host has none; it is called once per name, and
+	/// <c>other</c> is required.
+	/// </param>
+	/// <returns>The text whose forms are the strings that <paramref name="getForm"/> returned.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="language"/> or <paramref name="getForm"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException"><paramref name="getForm"/> returns <see langword="null"/> for <c>other</c>.</exception>
+	public static PluralText FromForms(string language, Func<string, string?> getForm)
+	{
+		ArgumentNullException.ThrowIfNull(language);
+		ArgumentNullException.ThrowIfNull(getForm);
+
+		string other = getForm("other") ?? throw new ArgumentException("The 'other' form is required.", nameof(getForm));
+
+		return new PluralText(language, other)
+		{
+			Zero = getForm("zero"),
+			One = getForm("one"),
+			Two = getForm("two"),
+			Few = getForm("few"),
+			Many = getForm("many"),
+		};
+	}
+
 	/// <summary>
 	/// The language tag the forms are written in, such as <c>pl-PL</c>; the plural rule of its language picks the form,
 	/// and a language with no rule takes the English rule, whose forms are <c>one</c> and <c>other</c>.

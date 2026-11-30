@@ -261,14 +261,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		string? Find(string form) => TryGetValue(absoluteKey + "." + form, out string? value, reportMissing: false) ? value : null;
 
-		return new PluralText(pluralLanguage, Find("other") ?? this[absoluteKey])
-		{
-			Zero = Find("zero"),
-			One = Find("one"),
-			Two = Find("two"),
-			Few = Find("few"),
-			Many = Find("many"),
-		};
+		return PluralText.FromForms(pluralLanguage, form => form == "other" ? Find("other") ?? this[absoluteKey] : Find(form));
 	}
 
 	/// <summary>Scopes the keys to a type, as <c>IStringLocalizer&lt;T&gt;</c> does.</summary>

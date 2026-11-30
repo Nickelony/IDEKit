@@ -226,6 +226,9 @@ loaded language, so the forms of a language are never picked by the rule of anot
 { "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }
 ```
 
+A host that keeps its strings in a service of its own builds the value with `PluralText.FromForms(language, form => ...)`,
+whose lookup returns the string of a CLDR form name or `null`, and `GetPluralText` is built on it.
+
 - **A form writes `{0}` for the count.** `GetPlural` fills `{0}` too, so one file serves both calls. A form that names
   `{count}` is no composite format of a record, and the record refuses it when it is assigned.
 - **A call may supply more values.** They follow the count from `{1}`, and the member that takes the text documents
