@@ -1386,6 +1386,20 @@ renamed or moved public member joins the break list of 10.4.
   rejected with its reason as D23 says; churn is accepted when it is truly justified. The merger grades each
   proposal on that bar and lists the rejected ones with their reasons, so the owner sees both.
 
+  Before the scanners start:
+  - A surface map is generated in one file per family from the DocFX metadata (`docfx metadata docs/docfx.json`,
+    which Roslyn produces) and the `PublicAPI` files: package, then namespace, then each public type with its
+    summary and its members with one-line summaries, and each package's dependencies. Every scanner reads it
+    once for the layout of the whole surface; it is also raw material for the 10.10 catalog.
+  - The Codebase Memory graph is indexed at the starting commit (a worktree, never the main checkout) and for the
+    host evidence: `tomb-gate4-ide` and the Tomb Editor spike branch. The older `Tomb-Editor` index is not used,
+    because it predates the TombIDE work. Scanners use the graph to find callers and similar types; the judges
+    confirm by reading the code.
+  - Scanners may read anywhere for evidence, but report only on their own slice; a type that seems to belong
+    elsewhere is a candidate with a "possible better home" field (the package, the reason, who uses it, what it
+    depends on, and any family rule that forbids the move), which the organization judge decides.
+  - Before 10.9, the map is generated again and the graph is indexed again, so 10.9 reads the settled names.
+
   Shape (about 22,300 lines of public surface over 118 packages at preview.81.6), a funnel (owner's word of
   2026-11-30):
   - Sonnet scanners, about one per 500 to 1,000 lines of public API, make a narrow, exhaustive pass over their
