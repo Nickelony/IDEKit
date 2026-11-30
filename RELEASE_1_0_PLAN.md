@@ -1344,14 +1344,18 @@ renamed or moved public member joins the break list of 10.4.
   temp/release-1-0/docpass/reviewed), graded 7.0 to 8.0, and every verified finding is fixed, with a guard for
   remarks outside an element (`c1d447c6e`, gate m134).
 - [ ] **10.8 new (owner decision of 2026-11-30)** The last naming pass before the freeze, over Toolkit, CodeKit
-  and Lsp together: one word per concept across the families, names that match industry standards and the
-  libraries that lead each area, and names that read more intuitively at the call site. It runs before 10.9,
+  and Lsp together, over everything that is named: package ids, namespaces, types, members, parameters, enum
+  members and the folders and files that hold them, plus where each file sits and whether the namespaces are
+  organized so that a newcomer finds a type where they would look for it (owner's word of 2026-11-30). It asks
+  for one word per concept across the families, names that match industry standards and the libraries that lead
+  each area, and names that read more intuitively at the call site. It runs before 10.9,
   so that the API pass reads settled names and the two passes never edit the same member at once, and both run
   before 10.3, 10.5 and 10.6, because a rename is free only while every `PublicAPI.Shipped.txt` is empty. It
   waits for two adopters, because a host that uses the surface finds what a cold read misses (9.46 and the
   `Merged` doc bug of 9.47 came from adopters):
   - the TombIDE rewire onto the pre-1.0 batch, with its real-exe smoke test;
-  - a Tomb Editor spike on `KeyBindings` and `Commands`: one real window wired end to end, not the whole
+  - a Tomb Editor spike on `KeyBindings` and `Commands` (the executor picks the window, by the owner's word): one
+    real window wired end to end, not the whole
     migration (R20 of the extraction scan), which continues on 1.0 as additive work.
 
   The bar (owner's word of 2026-11-30): every proposal is weighed, and a rename lands only when it is
