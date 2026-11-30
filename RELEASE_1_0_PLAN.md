@@ -1400,8 +1400,10 @@ renamed or moved public member joins the break list of 10.4.
   2026-11-30): a public member becomes internal or private only when keeping it public is clearly wrong, and an
   internal one becomes public only when hosts in general would benefit; not being used by TombIDE is no reason by
   itself. The owner expects few changes, since the surface was kept clean throughout; the pass
-  checks that rather than looking for work. The same shape of reviewers, verify step, merger and lanes as 10.8,
-  with the same
+  checks that rather than looking for work. It runs the full funnel of 10.8 at full size, with the same effort
+  levels: the scanners, the judges, the blind second reviewer, the recall check, the verify step, the merger, the
+  anti-churn check and the lanes. The owner values the shape of the API at least as much as its names (owner's
+  word of 2026-11-30). It uses the same
   bar; a finding that
   would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
 - [ ] **10.10 new (owner decision of 2026-11-30)** A catalog of the packages, for people and agents, after 10.9 so
