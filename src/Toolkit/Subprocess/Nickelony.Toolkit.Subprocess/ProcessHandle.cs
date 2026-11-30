@@ -24,7 +24,7 @@ internal sealed class ProcessHandle : IProcessHandle
 	private readonly int _processId;
 
 	// The descendants at the moment of the stop request on Linux and macOS, where an orphan leaves the tree of its parent when the parent exits.
-	private IReadOnlyList<PosixProcessTree.Member> _descendantsAtStop = [];
+	private IReadOnlyList<PosixProcessTree.DescendantEntry> _descendantsAtStop = [];
 	private readonly CancellationTokenSource _drainCancellation = new();
 	private readonly DisposalGate _gate = new();
 

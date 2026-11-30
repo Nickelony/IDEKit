@@ -21,13 +21,13 @@ internal static class PosixProcessTree
 	/// <summary>The identifiers and start times of the descendants of a process at this moment.</summary>
 	/// <param name="rootProcessId">The identifier of the process whose descendants are listed.</param>
 	/// <returns>The descendants, or an empty list when the platform cannot list them.</returns>
-	internal static IReadOnlyList<Member> SnapshotDescendants(int rootProcessId)
+	internal static IReadOnlyList<DescendantEntry> SnapshotDescendants(int rootProcessId)
 	{
 		try
 		{
 			List<(int ProcessId, int ParentId, string StartToken)> all = OperatingSystem.IsLinux() ? ReadProc() : OperatingSystem.IsMacOS() ? ReadPs() : [];
 
-			List<Member> descendants = [];
+			List<DescendantEntry> descendants = [];
 			Queue<int> parents = new([rootProcessId]);
 
 			while (parents.TryDequeue(out int parent))
@@ -36,7 +36,7 @@ internal static class PosixProcessTree
 				{
 					if (parentId == parent)
 					{
-						descendants.Add(new Member(processId, startToken));
+						descendants.Add(new DescendantEntry(processId, startToken));
 						parents.Enqueue(processId);
 					}
 				}
@@ -52,13 +52,13 @@ internal static class PosixProcessTree
 	}
 
 	/// <summary>Ends each process of the snapshot that is still the process it was, deepest first.</summary>
-	/// <param name="members">The processes that <see cref="SnapshotDescendants"/> listed.</param>
-	internal static void End(IReadOnlyList<Member> members)
+	/// <param name="entries">The processes that <see cref="SnapshotDescendants"/> listed.</param>
+	internal static void End(IReadOnlyList<DescendantEntry> entries)
 	{
-		for (int i = members.Count - 1; i >= 0; i--)
+		for (int i = entries.Count - 1; i >= 0; i--)
 		{
-			if (StartToken(members[i].ProcessId) == members[i].StartToken)
-				_ = PosixStopInterop.TryEnd(members[i].ProcessId);
+			if (StartToken(entries[i].ProcessId) == entries[i].StartToken)
+				_ = PosixStopInterop.TryEnd(entries[i].ProcessId);
 		}
 	}
 
@@ -139,7 +139,9 @@ internal static class PosixProcessTree
 
 	private static string RunPs(string arguments)
 	{
-		using var ps = Process.Start(new ProcessStartInfo("ps", arguments) { RedirectStandardOutput = true, UseShellExecute = false })!;
+		var startInfo = new ProcessStartInfo("ps", arguments) { RedirectStandardOutput = true, UseShellExecute = false };
+
+		using Process ps = Process.Start(startInfo) ?? throw new InvalidOperationException("ps did not start.");
 
 		string output = ps.StandardOutput.ReadToEnd();
 		ps.WaitForExit();
@@ -150,5 +152,5 @@ internal static class PosixProcessTree
 	/// <summary>A process of a snapshot.</summary>
 	/// <param name="ProcessId">The operating-system process identifier.</param>
 	/// <param name="StartToken">The start time of the process as the system reports it, which tells the process from a later one with the same identifier.</param>
-	internal readonly record struct Member(int ProcessId, string StartToken);
+	internal readonly record struct DescendantEntry(int ProcessId, string StartToken);
 }
