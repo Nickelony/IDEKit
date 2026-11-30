@@ -1424,6 +1424,27 @@ renamed or moved public member joins the break list of 10.4.
   verify step at high; the Opus cross-cutting reviewers, the recall check, the merger and the anti-churn check at
   xhigh. Neither pass uses max.
 
+  Docs never drift (owner's word of 2026-11-30): a lane that renames, moves or reshapes anything updates, in the
+  same commit, every XML doc, code comment, guide, README, sample and CONVENTIONS row that names or describes it,
+  and its reviews check that before anything else.
+
+  A closing audit runs after the last lane of each pass, before the owner is told the pass is done:
+  1. A script compares the approved decisions, as an exact old-to-new map, with the change to every `PublicAPI`
+     file: each approved change is there, and nothing that was not approved.
+  2. A script searches the whole repository for every old name: code, XML `cref`, `nameof` and string literals in
+     tests, XAML and AXAML, resource keys, guides, READMEs, samples and CONVENTIONS. Historical plan text is the
+     only exception.
+  3. A full build, every test, the Repository guards, and a DocFX build with warnings on, which reports a broken
+     `cref` or doc link.
+  4. The surface map is generated again and compared with the expected one, so every move landed where it was
+     meant to.
+  5. The TombIDE rewrite and the Tomb Editor spike move to the new pack, build and pass, and the break list is
+     checked against what actually broke.
+  6. One Opus reviewer reads the whole diff for meaning: that summaries, remarks, comments and guide prose still
+     describe the code correctly, and that a moved type reads right in its new namespace. One Sonnet sweep looks
+     for what no script sees: an old concept still described in prose, a parameter or local named after the old
+     term, a guide example that still compiles but no longer shows the intended use.
+
   Every candidate that a stage drops is kept, not lost (owner's word of 2026-11-30): the stage records which stage
   dropped it (judge, verify step, merger or anti-churn check), the reason against the bar, and the evidence or
   precedent it weighed. Each pass ends with two lists for the owner, the proposals and the rejected candidates,
