@@ -38,10 +38,16 @@ JsonDocumentLoadResult<AppSettings> load = store.Load();
 if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
     statusLine.Show($"settings.json is ignored until it is fixed: {load.RejectionReason}");
 
-AppSettings settings = store.Current;
-settings.Theme = "Dark";
-store.Save(settings);
+store.Update(settings =>
+{
+    settings.Theme = "Dark";
+    return settings;
+});
 ```
+
+`Update` and `UpdateAsync` run the function on a copy of the current document and save what it returns, so a change
+that depends on the document as it is now never loses a concurrent one. [Why update and not load then
+save](#why-update-and-not-load-then-save) says why.
 
 A host that trims or compiles ahead of time passes the `JsonTypeInfo<T>` of a source-generated context instead of the
 reflection metadata above.
@@ -107,9 +113,43 @@ loss for a file that a program writes can skip comments; a host whose users anno
 An edit made in the moment between that comparison and the replace is not detected, because nothing locks the file
 against other programs.
 
-A load and a save never run at the same time, and the store is safe to use from several threads. The synchronous
+A load, a save and an update never run at the same time, and the store is safe to use from several threads. The synchronous
 members wait for the file operation without capturing the calling context, so they are safe to call from a UI
 thread.
+
+## Why update and not load then save
+
+A caller that reads `Current`, changes it and calls `Save` builds its document before another caller's save lands. The
+file then still matches the bytes the store last wrote, so the second save raises no `Conflict` and replaces the file
+with a document that lacks the first change, and the outcome is `Saved`. Nothing reports the loss. A sequence that is
+safe on one thread is not safe once a settings page, a background task and a window-close handler all change settings.
+
+`Update` and `UpdateAsync` close the gap. They take the gate of the store, load first when the store has not loaded,
+run the function on the current document, and write the result before they release the gate, so the next update starts
+from the document that this one saved:
+
+```csharp
+JsonDocumentSaveResult saved = await store.UpdateAsync(settings =>
+{
+    settings.FontSize += 1;
+    return settings;
+}, cancellationToken);
+```
+
+- **The function receives a copy.** The serializer makes it, so the function may change it and return it, and a throw,
+  a failed write or a conflict leaves `Current` as it was. A property that the serializer skips is not in the copy.
+- **The function runs inside the gate, once.** Keep it quick and do not call the same store from it, because the call
+  waits for the gate that the update holds and never returns. Read other state before the update, not from it.
+- **A throw writes nothing.** The exception propagates, the gate is released, and the next call runs normally. A
+  canceled token also writes nothing, and ends the call as `Canceled`.
+- **The outcomes are those of `Save`.** A rejected file ends the call as `Rejected` without running the function. A
+  file that another program changed ends it as `Conflict`, reloads the file and raises `Changed`, and the caller calls
+  again so the function runs on the reloaded document; under the `Merge` policy the result is merged and the call ends
+  as `Merged`.
+- **The guarantee covers one store instance.** Every caller must go through the same `JsonDocumentStore<T>` object,
+  which a host shares. Another process or a second store over the same file is not held by this gate; the conflict
+  policy governs that case, and the file is never locked. A caller that needs a document that depends on nothing in the
+  current one, such as "reset to the defaults", can still call `Save`.
 
 ## Normalize
 
