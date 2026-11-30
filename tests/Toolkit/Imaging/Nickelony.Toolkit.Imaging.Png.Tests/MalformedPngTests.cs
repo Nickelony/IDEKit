@@ -88,18 +88,21 @@ public sealed class MalformedPngTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileCutShortAtAnyLength_ThrowsInvalidData(string name, byte[] png)
+	public void Decode_AFileCutShortAtAnyLength_ThrowsInvalidDataOnceTheSignatureIsThere(string name, byte[] png)
 	{
 		for (int length = 0; length < png.Length; length++)
 		{
 			int cut = length;
 
-			Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, cut)), $"{name}: cut at {length} of {png.Length}");
+			if (length < PngCodec.MinHeaderLength)
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(png.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			else
+				Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, cut)), $"{name}: cut at {length} of {png.Length}");
 		}
 	}
 
 	[TestMethod]
-	public void Decode_ARandomByteSequence_ThrowsInvalidData()
+	public void Decode_ARandomByteSequence_IsUnrecognized()
 	{
 		var random = new Random(11);
 
@@ -108,7 +111,7 @@ public sealed class MalformedPngTests
 			byte[] bytes = new byte[random.Next(0, 300)];
 			random.NextBytes(bytes);
 
-			Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(bytes));
+			Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(bytes).Outcome);
 		}
 	}
 
@@ -134,7 +137,8 @@ public sealed class MalformedPngTests
 	{
 		try
 		{
-			_ = PngCodec.Decode(bytes, maxPixels: 1 << 16);
+			// An outcome is as good as an image: a hostile header can ask for a refusal that is no damage.
+			_ = PngCodec.Decode(bytes, new ImageDecodeOptions { MaxPixels = 1 << 16 });
 		}
 		catch (InvalidDataException)
 		{

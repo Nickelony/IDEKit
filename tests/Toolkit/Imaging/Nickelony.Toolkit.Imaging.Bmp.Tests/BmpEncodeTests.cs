@@ -38,7 +38,7 @@ public sealed class BmpEncodeTests
 		byte[] bmp = BmpCodec.Encode(image);
 
 		Assert.AreEqual(24, BinaryPrimitives.ReadUInt16LittleEndian(bmp.AsSpan(14 + 14)));
-		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(bmp).Pixels.ToArray());
+		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(bmp).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -50,7 +50,7 @@ public sealed class BmpEncodeTests
 		byte[] bmp = BmpCodec.Encode(image);
 
 		Assert.AreEqual(32, BinaryPrimitives.ReadUInt16LittleEndian(bmp.AsSpan(14 + 14)));
-		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(bmp).Pixels.ToArray());
+		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(bmp).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -58,7 +58,7 @@ public sealed class BmpEncodeTests
 	{
 		RasterImage image = new(2, 1, new byte[] { 10, 20, 30, 0, 40, 50, 60, 255 });
 
-		RasterImage decoded = BmpCodec.Decode(BmpCodec.Encode(image));
+		RasterImage decoded = BmpCodec.Decode(BmpCodec.Encode(image)).GetImage();
 
 		Assert.AreSequenceEqual(image.Pixels.ToArray(), decoded.Pixels.ToArray());
 	}
@@ -69,7 +69,7 @@ public sealed class BmpEncodeTests
 		// The alpha mask that the writer states makes the zero alpha bytes mean transparent, where a bitmap with no masks would read as opaque.
 		RasterImage image = new(2, 1, new byte[] { 10, 20, 30, 0, 40, 50, 60, 0 });
 
-		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).Pixels.ToArray());
+		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -132,7 +132,7 @@ public sealed class BmpEncodeTests
 
 		byte[] dib = BmpCodec.EncodeDib(image);
 
-		RasterImage decoded = BmpCodec.DecodeDib(dib, maxPixels: 45, out int length);
+		RasterImage decoded = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = 45 }, out int length).GetImage();
 
 		Assert.AreEqual(dib.Length, length);
 		Assert.AreSequenceEqual(image.Pixels.ToArray(), decoded.Pixels.ToArray());
@@ -143,7 +143,7 @@ public sealed class BmpEncodeTests
 	{
 		RasterImage image = Random(251, 129, opaque: false, seed: 99);
 
-		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).Pixels.ToArray());
+		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -151,7 +151,7 @@ public sealed class BmpEncodeTests
 	{
 		RasterImage image = new(1, 1, new byte[] { 200, 100, 50, 25 });
 
-		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).Pixels.ToArray());
+		Assert.AreSequenceEqual(image.Pixels.ToArray(), BmpCodec.Decode(BmpCodec.Encode(image)).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -165,7 +165,7 @@ public sealed class BmpEncodeTests
 	[DynamicData(nameof(GdiCases))]
 	public void EncodeThenDecode_AnImageGdiPlusWrote_ReturnsTheSamePixels(string name, byte[] bmp, byte[] expected, int width, int height)
 	{
-		RasterImage again = BmpCodec.Decode(BmpCodec.Encode(BmpCodec.Decode(bmp)));
+		RasterImage again = BmpCodec.Decode(BmpCodec.Encode(BmpCodec.Decode(bmp).GetImage())).GetImage();
 
 		Assert.AreEqual(width, again.Width, name);
 		Assert.AreEqual(height, again.Height, name);

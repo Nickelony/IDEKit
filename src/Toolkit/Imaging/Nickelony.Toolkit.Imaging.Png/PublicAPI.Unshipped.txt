@@ -1,9 +1,9 @@
 #nullable enable
 Nickelony.Toolkit.Imaging.Png.PngCodec
-static Nickelony.Toolkit.Imaging.Png.PngCodec.CanRead(System.ReadOnlySpan<byte> data) -> bool
-static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.Imaging.RasterImage!
-static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes, int maxPixels) -> Nickelony.Toolkit.Imaging.RasterImage!
+static Nickelony.Toolkit.Imaging.Png.PngCodec.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Png.PngCodec.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.Instance.get -> Nickelony.Toolkit.Imaging.IImageCodec!
 static Nickelony.Toolkit.Imaging.Png.PngCodec.MinHeaderLength.get -> int
-static Nickelony.Toolkit.Imaging.Png.PngCodec.ReadSize(System.ReadOnlySpan<byte> pngBytes) -> (int Width, int Height)
+static Nickelony.Toolkit.Imaging.Png.PngCodec.ReadSize(System.ReadOnlySpan<byte> data) -> (int Width, int Height)

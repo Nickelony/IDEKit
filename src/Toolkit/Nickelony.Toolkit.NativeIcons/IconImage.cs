@@ -52,7 +52,7 @@ public sealed class IconImage
 	public ReadOnlyMemory<byte> Data { get; }
 
 	/// <summary>Whether <see cref="Data"/> is a PNG file and not a bitmap.</summary>
-	public bool IsPng => PngCodec.CanRead(Data.Span);
+	public bool IsPng => PngCodec.CanDecode(Data.Span);
 
 	/// <summary>Stores pixels as a PNG file.</summary>
 	/// <param name="image">The pixels to store.</param>
@@ -92,7 +92,7 @@ public sealed class IconImage
 		(int width, int height) = PngCodec.ReadSize(Data.Span);
 
 		return width == Width && height == Height
-			? PngCodec.Decode(Data.Span, maxPixels: Width * Height)
+			? PngCodec.Decode(Data.Span, new ImageDecodeOptions { MaxPixels = Width * Height }).GetImageOrThrow()
 			: throw new InvalidDataException($"The PNG data of the icon image is {width} by {height} pixels, not {Width} by {Height}.");
 	}
 }

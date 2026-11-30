@@ -16,11 +16,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Compile Include="..\..\TestSupport\ImageDecodeResultTestExtensions.cs" Link="TestSupport\ImageDecodeResultTestExtensions.cs" />
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
 		<Using Include="Nickelony.Testing" />
+		<Using Include="Nickelony.Toolkit.Testing" />
 	</ItemGroup>
 </Project>

@@ -15,7 +15,7 @@ public sealed class PngOtherEncoderTests
 	[DynamicData(nameof(GdiCases))]
 	public void Decode_AFileGdiPlusWrote_ReturnsTheExpectedPixels(string name, byte[] png, byte[] expected, int width, int height)
 	{
-		RasterImage image = PngCodec.Decode(png);
+		RasterImage image = PngCodec.Decode(png).GetImage();
 
 		Assert.AreEqual(width, image.Width, name);
 		Assert.AreEqual(height, image.Height, name);
@@ -40,8 +40,8 @@ public sealed class PngOtherEncoderTests
 		int height
 	)
 	{
-		RasterImage decoded = PngCodec.Decode(png);
-		RasterImage again = PngCodec.Decode(PngCodec.Encode(decoded));
+		RasterImage decoded = PngCodec.Decode(png).GetImage();
+		RasterImage again = PngCodec.Decode(PngCodec.Encode(decoded)).GetImage();
 
 		Assert.AreEqual(width, again.Width, name);
 		Assert.AreEqual(height, again.Height, name);
@@ -52,8 +52,8 @@ public sealed class PngOtherEncoderTests
 	[DynamicData(nameof(GdiCases))]
 	public void EncodeThenDecode_AnImageGdiPlusWrote_ReturnsTheSamePixels(string name, byte[] png, byte[] expected, int width, int height)
 	{
-		RasterImage decoded = PngCodec.Decode(png);
-		RasterImage again = PngCodec.Decode(PngCodec.Encode(decoded));
+		RasterImage decoded = PngCodec.Decode(png).GetImage();
+		RasterImage again = PngCodec.Decode(PngCodec.Encode(decoded)).GetImage();
 
 		Assert.AreEqual(width, again.Width, name);
 		Assert.AreEqual(height, again.Height, name);
@@ -64,7 +64,7 @@ public sealed class PngOtherEncoderTests
 	[DynamicData(nameof(GdiCases))]
 	public void Decode_ThroughTheListOfAHost_FindsThePngReader(string name, byte[] png, byte[] expected, int width, int height)
 	{
-		RasterImage image = ImageReaderOperations.Decode([PngCodec.Instance], png);
+		RasterImage image = ImageDecoderOperations.Decode([PngCodec.Instance], png).GetImage();
 
 		Assert.AreSequenceEqual(expected, image.Pixels.ToArray(), name);
 		Assert.AreEqual(width * height * 4, image.Pixels.Length, name);

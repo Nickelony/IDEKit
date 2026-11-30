@@ -349,8 +349,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Imaging: ImageReaderOperations",
-			"scenario: A host that reads textures in several formats lists the codecs it supports and decodes each file with the first that recognizes it (ImagingGuide)."
+			"Toolkit.Imaging: ImageDecoderOperations",
+			"scenario: A host that reads textures in several formats lists the decoders it supports and decodes each file with the first that recognizes it (ImagingGuide)."
 		),
 
 		(

@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Imaging;
 /// </remarks>
 public sealed class RasterImage
 {
-	/// <summary>Creates an image from its pixels.</summary>
+	/// <summary>Creates an image over its pixels, without copying them.</summary>
 	/// <param name="width">The width in pixels, from 1 to <see cref="MaxSize"/>.</param>
 	/// <param name="height">The height in pixels, from 1 to <see cref="MaxSize"/>.</param>
 	/// <param name="pixels">The red, green, blue and alpha bytes of every pixel, row by row from the top.</param>
@@ -17,6 +17,11 @@ public sealed class RasterImage
 	/// <exception cref="ArgumentException">
 	/// <paramref name="pixels"/> does not hold exactly four bytes for each pixel.
 	/// </exception>
+	/// <remarks>
+	/// The image keeps the memory it is given and never copies it, so a caller that changes that memory afterwards changes
+	/// the image. A host that holds RGBA pixels wraps its buffer with no copy, and one that wants an independent image passes
+	/// a copy.
+	/// </remarks>
 	public RasterImage(int width, int height, ReadOnlyMemory<byte> pixels)
 	{
 		ArgumentOutOfRangeException.ThrowIfLessThan(width, 1);
@@ -41,21 +46,9 @@ public sealed class RasterImage
 	/// <remarks>
 	/// The value is 16384, the largest power of two whose square of 4-byte pixels still fits in one array, so a
 	/// texture of any common size is in range. The pixel bound of each decode call, which
-	/// <see cref="DefaultMaxPixels"/> sets unless the caller gives another, is what keeps a decode from allocating
-	/// more than a host expects.
+	/// <see cref="ImageDecodeOptions.MaxPixels"/> sets, is what keeps a decode from allocating more than a host expects.
 	/// </remarks>
 	public static int MaxSize => 16384;
-
-	/// <summary>
-	/// The most pixels, as width times height, that a decoder reads from one image when the caller gives no bound
-	/// of its own; a square of 4096 pixels.
-	/// </summary>
-	/// <remarks>
-	/// A decoder reads the header first and refuses a larger image before it allocates any pixel, so a few
-	/// kilobytes of data cannot allocate hundreds of megabytes. A host that reads larger textures passes a bound of
-	/// its own, which never lifts the limit of <see cref="MaxSize"/> on each side.
-	/// </remarks>
-	public static int DefaultMaxPixels => 4096 * 4096;
 
 	/// <summary>The width in pixels.</summary>
 	public int Width { get; }

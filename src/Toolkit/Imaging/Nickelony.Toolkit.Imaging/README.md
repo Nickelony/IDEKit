@@ -14,23 +14,29 @@ The package holds no file format. A host takes it with the format packages it ne
 dotnet add package Nickelony.Toolkit.Imaging --prerelease
 ```
 
-A host lists the formats it reads, in the order to try them, and the helper decodes each file with the first reader that recognizes it:
+A host lists the formats it reads, in the order to try them, and the helper decodes each file with the first decoder that recognizes it:
 
 ```csharp
 using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Bmp;
 using Nickelony.Toolkit.Imaging.Png;
 
-IImageReader[] readers = [PngCodec.Instance, BmpCodec.Instance];
+IImageDecoder[] decoders = [PngCodec.Instance, BmpCodec.Instance];
 
-RasterImage image = ImageReaderOperations.Decode(readers, File.ReadAllBytes("texture.bmp"));
-RasterImage small = image.Resize(width: 64, height: 64);
+ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllBytes("texture.bmp"));
+
+if (result.Image is { } image)
+    RasterImage small = image.Resize(width: 64, height: 64);
+else
+    Console.WriteLine($"{result.Outcome}: {result.Detail}");
 ```
 
 ## Remarks
 
 - **Nothing registers globally.** The host names the formats it reads, and a format with no signature of its own goes last in the list.
-- **A decode refuses a large image before it allocates.** `RasterImage.DefaultMaxPixels` bounds each call unless the caller passes a bound of its own, and `RasterImage.MaxSize` bounds each side.
+- **A file that is legal but declined is an outcome.** `ImageDecodeOutcome` tells a file of another format, a form that a decoder does not read, an image above the bounds and a layered document with no flattened image apart, and only a damaged file throws `InvalidDataException`.
+- **A decode refuses a large image before it allocates.** `ImageDecodeOptions.MaxPixels` bounds each call, and `RasterImage.MaxSize` bounds each side.
+- **`RasterImage` wraps the memory it is given** and never copies it.
 - **`Resize` averages in linear light** on premultiplied alpha, so an edge next to transparent pixels gets no dark fringe.
 - **A host with BGRA pixels swaps two channels** with `PixelOperations.SwapRedBlue`.
 - **Filters, drawing, color management, animation and metadata stay out.** The group holds file formats only.

@@ -17,4 +17,7 @@ internal enum BmpCompressionKind
 
 	/// <summary>The same as <see cref="BitFields"/>, with four masks that include the alpha channel.</summary>
 	AlphaBitFields = 6,
+
+	/// <summary>A compression that the specifications define and this decoder does not read, such as JPEG or PNG.</summary>
+	Unsupported = -1,
 }

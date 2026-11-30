@@ -18,18 +18,19 @@ dotnet add package Nickelony.Toolkit.Imaging.Png --prerelease
 using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Png;
 
-RasterImage image = PngCodec.Decode(File.ReadAllBytes("texture.png"));
+ImageDecodeResult result = PngCodec.Decode(File.ReadAllBytes("texture.png"));
 
-File.WriteAllBytes("small.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
+if (result.Image is { } image)
+    File.WriteAllBytes("small.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 ```
 
 ## Remarks
 
 - **The decoder reads every layout.** It handles each color type and bit depth, the palette, `tRNS` transparency and Adam7 interlacing, verifies the chunk checksums, and ignores the color management chunks, so it takes the values as sRGB.
-- **A large image is refused from its header.** `Decode(bytes, maxPixels)` throws `InvalidDataException` for an image of more pixels than the bound before it allocates any pixel, and `Decode(bytes)` bounds it by `RasterImage.DefaultMaxPixels`.
+- **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
 - **The size needs no decode.** `PngCodec.ReadSize` reads the width and height from the first 33 bytes.
 - **The encoder writes eight bits per channel**: RGB for an image with no transparent pixel, and RGBA otherwise.
-- **`PngCodec.Instance` is the same codec as an `IImageCodec`**, for the list of formats that `ImageReaderOperations` tries.
+- **`PngCodec.Instance` is the same codec as an `IImageCodec`**, for the list of formats that `ImageDecoderOperations` tries.
 
 The [imaging guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ImagingGuide.md) owns the bounds and the rules for untrusted files.
 

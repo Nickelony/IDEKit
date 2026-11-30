@@ -26,33 +26,53 @@ internal static class BmpDecoder
 	private const int HarmlessRlePixels = 1 << 20;
 
 	/// <param name="file">The complete content of the file.</param>
-	/// <param name="maxPixels">The most pixels the image may have; a larger image is refused before any pixel is allocated.</param>
-	/// <exception cref="InvalidDataException">The bytes are no BMP file, the file is damaged, or the image has more than <paramref name="maxPixels"/> pixels.</exception>
-	internal static RasterImage DecodeFile(ReadOnlySpan<byte> file, int maxPixels)
+	/// <param name="options">The bounds of the decode; a larger image is refused before any pixel is allocated.</param>
+	/// <exception cref="InvalidDataException">The file is damaged.</exception>
+	internal static ImageDecodeResult DecodeFile(ReadOnlySpan<byte> file, ImageDecodeOptions options)
 	{
-		if (file.Length < BmpCodec.MinHeaderLength)
-			throw new InvalidDataException("The bytes are shorter than the header of a BMP file.");
-
-		if (file[0] != (byte)'B' || file[1] != (byte)'M')
-			throw new InvalidDataException("The bytes are no BMP file.");
+		if (!BmpCodec.CanDecode(file))
+			return ImageDecodeResult.Declined(ImageDecodeOutcome.Unrecognized, "The data does not start with the header of a BMP file.");
 
 		uint dataOffset = BinaryPrimitives.ReadUInt32LittleEndian(file[10..]);
 
 		if (dataOffset < FileHeaderLength + 4 || dataOffset > file.Length)
 			throw new InvalidDataException("The pixel data of the BMP file starts outside the file.");
 
-		return Decode(file[FileHeaderLength..], maxPixels, (int)dataOffset - FileHeaderLength, out _);
+		return Decode(file[FileHeaderLength..], options, (int)dataOffset - FileHeaderLength, out _);
 	}
 
 	/// <param name="dib">The bitmap, starting at its header. The pixel data follows the header, any masks and the palette.</param>
-	/// <param name="maxPixels">The most pixels the image may have; a larger image is refused before any pixel is allocated.</param>
-	/// <param name="length">Receives the offset at which the bitmap ends.</param>
-	/// <exception cref="InvalidDataException">The bitmap is damaged, or the image has more than <paramref name="maxPixels"/> pixels.</exception>
-	internal static RasterImage DecodeDib(ReadOnlySpan<byte> dib, int maxPixels, out int length) => Decode(dib, maxPixels, declaredDataStart: null, out length);
+	/// <param name="options">The bounds of the decode; a larger image is refused before any pixel is allocated.</param>
+	/// <param name="length">Receives the offset at which the bitmap ends, or 0 when the decode gave no image.</param>
+	/// <exception cref="InvalidDataException">The bitmap is damaged.</exception>
+	internal static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> dib, ImageDecodeOptions options, out int length) =>
+		Decode(dib, options, declaredDataStart: null, out length);
 
-	private static RasterImage Decode(ReadOnlySpan<byte> dib, int maxPixels, int? declaredDataStart, out int length)
+	private static ImageDecodeResult Decode(ReadOnlySpan<byte> dib, ImageDecodeOptions options, int? declaredDataStart, out int length)
 	{
-		BmpHeader header = BmpHeader.Read(dib, maxPixels);
+		length = 0;
+
+		BmpHeader header = BmpHeader.Read(dib);
+
+		if (header.Compression == BmpCompressionKind.Unsupported)
+		{
+			return ImageDecodeResult.Declined(
+				ImageDecodeOutcome.Unsupported,
+				"The bitmap uses a compression that this decoder does not read, such as JPEG or PNG.",
+				header.Width,
+				header.Height
+			);
+		}
+
+		if (header.Width > RasterImage.MaxSize || header.Height > RasterImage.MaxSize || (long)header.Width * header.Height > options.MaxPixels)
+		{
+			return ImageDecodeResult.Declined(
+				ImageDecodeOutcome.TooLarge,
+				$"The bitmap is {header.Width} by {header.Height} pixels, and a decode reads at most {options.MaxPixels} pixels with sides of at most {RasterImage.MaxSize}.",
+				header.Width,
+				header.Height
+			);
+		}
 
 		int dataStart;
 		long entries = header.IsIndexed ? header.StoredPaletteEntries : 0;
@@ -89,7 +109,7 @@ internal static class BmpDecoder
 				? BmpRleDecoder.Decode(dib, header, palette, dataStart, out length)
 				: DecodeRows(dib, header, palette, dataStart, out length);
 
-		return new RasterImage(header.Width, header.Height, pixels);
+		return ImageDecodeResult.FromImage(new RasterImage(header.Width, header.Height, pixels));
 	}
 
 	/// <summary>Turns the palette entries into RGBA colors, which is the form that the pixel conversions take.</summary>

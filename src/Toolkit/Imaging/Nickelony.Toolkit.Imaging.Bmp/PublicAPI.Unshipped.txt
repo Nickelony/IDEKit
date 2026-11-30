@@ -1,10 +1,10 @@
 #nullable enable
 Nickelony.Toolkit.Imaging.Bmp.BmpCodec
-static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.CanRead(System.ReadOnlySpan<byte> data) -> bool
-static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Decode(System.ReadOnlySpan<byte> bmpBytes) -> Nickelony.Toolkit.Imaging.RasterImage!
-static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Decode(System.ReadOnlySpan<byte> bmpBytes, int maxPixels) -> Nickelony.Toolkit.Imaging.RasterImage!
-static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.DecodeDib(System.ReadOnlySpan<byte> dib) -> Nickelony.Toolkit.Imaging.RasterImage!
-static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.DecodeDib(System.ReadOnlySpan<byte> dib, int maxPixels, out int length) -> Nickelony.Toolkit.Imaging.RasterImage!
+static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.DecodeDib(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.DecodeDib(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options, out int length) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
 static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.EncodeDib(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
 static Nickelony.Toolkit.Imaging.Bmp.BmpCodec.Instance.get -> Nickelony.Toolkit.Imaging.IImageCodec!

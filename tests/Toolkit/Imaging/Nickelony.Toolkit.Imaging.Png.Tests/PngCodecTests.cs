@@ -45,7 +45,7 @@ public sealed class PngCodecTests
 	[DynamicData(nameof(WicCases))]
 	public void Decode_AFileTheWindowsImagingComponentWrote_ReturnsTheExpectedPixels(string name, byte[] png, byte[] expected, int width, int height)
 	{
-		RasterImage image = PngCodec.Decode(png);
+		RasterImage image = PngCodec.Decode(png).GetImage();
 
 		Assert.AreEqual(width, image.Width, name);
 		Assert.AreEqual(height, image.Height, name);
@@ -80,7 +80,7 @@ public sealed class PngCodecTests
 			byte[] png = PngTestHelpers.Build(Width, Height, depth, colorType, interlaced, samples, palette, transparency: null, firstFilter);
 			byte[] expected = PngTestHelpers.Expected(Width, Height, depth, colorType, samples, palette);
 
-			RasterImage image = PngCodec.Decode(png);
+			RasterImage image = PngCodec.Decode(png).GetImage();
 
 			Assert.AreSequenceEqual(
 				expected,
@@ -99,7 +99,7 @@ public sealed class PngCodecTests
 		byte[] png = PngTestHelpers.Build(width: 6, height: 1, depth: 2, colorType: 0, interlaced: false, samples, transparency: transparency);
 		byte[] expected = PngTestHelpers.Expected(width: 6, height: 1, depth: 2, colorType: 0, samples, transparency: transparency);
 
-		Assert.AreSequenceEqual(expected, PngCodec.Decode(png).Pixels.ToArray());
+		Assert.AreSequenceEqual(expected, PngCodec.Decode(png).GetImage().Pixels.ToArray());
 		Assert.AreEqual(0, expected[7]);
 		Assert.AreEqual(255, expected[3]);
 	}
@@ -111,7 +111,7 @@ public sealed class PngCodecTests
 		byte[] transparency = PngTestHelpers.TransparentColor(10, 20, 30);
 
 		byte[] png = PngTestHelpers.Build(width: 3, height: 1, depth: 8, colorType: 2, interlaced: false, samples, transparency: transparency);
-		byte[] pixels = PngCodec.Decode(png).Pixels.ToArray();
+		byte[] pixels = PngCodec.Decode(png).GetImage().Pixels.ToArray();
 
 		Assert.AreEqual(0, pixels[3]);
 		Assert.AreEqual(255, pixels[7]);
@@ -126,7 +126,7 @@ public sealed class PngCodecTests
 
 		byte[] png = PngTestHelpers.Build(width: 3, height: 1, depth: 8, colorType: 3, interlaced: false, samples: [0, 1, 2], palette, transparency);
 
-		Assert.AreSequenceEqual(Rgba(1, 2, 3, 10, 4, 5, 6, 255, 7, 8, 9, 255), PngCodec.Decode(png).Pixels.ToArray());
+		Assert.AreSequenceEqual(Rgba(1, 2, 3, 10, 4, 5, 6, 255, 7, 8, 9, 255), PngCodec.Decode(png).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -135,7 +135,7 @@ public sealed class PngCodecTests
 		byte[] png = PngCodec.Encode(new RasterImage(2, 2, new byte[16]));
 		png[^20] ^= 0x55;
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png));
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png).GetImage());
 	}
 
 	[TestMethod]
@@ -146,7 +146,7 @@ public sealed class PngCodecTests
 	[DataRow(0u, 1u)]
 	[DataRow(1u, 0u)]
 	public void Decode_AHeaderWhoseSizeIsOutsideTheSupportedRange_ThrowsInvalidData(uint width, uint height) =>
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(PngTestHelpers.HeaderOnly(width, height)));
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(PngTestHelpers.HeaderOnly(width, height)).GetImage());
 
 	[TestMethod]
 	public void Decode_ADecompressionBomb_IsRefusedFromTheHeaderBeforeAnythingIsAllocated()
@@ -155,9 +155,13 @@ public sealed class PngCodecTests
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(bomb));
+		ImageDecodeResult result = PngCodec.Decode(bomb);
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, result.Outcome);
+		Assert.AreEqual(8192, result.Width);
+		Assert.AreEqual(8192, result.Height);
 
 		Assert.IsLessThan(1_000_000, bomb.Length);
 		Assert.IsLessThan(1L << 20, allocated, $"The refusal allocated {allocated:N0} bytes.");
@@ -170,7 +174,7 @@ public sealed class PngCodecTests
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
-		RasterImage image = PngCodec.Decode(png, maxPixels: 2048 * 2048);
+		RasterImage image = PngCodec.Decode(png, new ImageDecodeOptions { MaxPixels = 2048 * 2048 }).GetImage();
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
@@ -188,8 +192,8 @@ public sealed class PngCodecTests
 	{
 		byte[] png = PngTestHelpers.ZeroImage(10, 10);
 
-		Assert.AreEqual(10, PngCodec.Decode(png, maxPixels: 100).Width);
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png, maxPixels: 99));
+		Assert.AreEqual(10, PngCodec.Decode(png, new ImageDecodeOptions { MaxPixels = 100 }).GetImage().Width);
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, PngCodec.Decode(png, new ImageDecodeOptions { MaxPixels = 99 }).Outcome);
 	}
 
 	[TestMethod]
@@ -197,26 +201,29 @@ public sealed class PngCodecTests
 	{
 		byte[] png = PngTestHelpers.ZeroImage(width: 4097, height: 4097, depth: 1, colorType: 0);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png));
-		Assert.AreEqual(4097, PngCodec.Decode(png, maxPixels: 4097 * 4097).Height);
+		ImageDecodeResult refused = PngCodec.Decode(png);
+
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, refused.Outcome);
+		Assert.AreEqual(4097, refused.Width);
+		Assert.AreEqual(4097, PngCodec.Decode(png, new ImageDecodeOptions { MaxPixels = 4097 * 4097 }).GetImage().Height);
 	}
 
 	[TestMethod]
 	public void Decode_AMaxPixelsBelowOne_ThrowsArgumentOutOfRange() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PngCodec.Decode(PngCodec.Encode(new RasterImage(1, 1, new byte[4])), maxPixels: 0));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => PngCodec.Decode(PngCodec.Encode(new RasterImage(1, 1, new byte[4])), new ImageDecodeOptions { MaxPixels = 0 }).GetImage());
 
 	[TestMethod]
 	public void Decode_ATruncatedFile_ThrowsInvalidData()
 	{
 		byte[] png = PngCodec.Encode(new RasterImage(8, 8, new byte[256]));
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, png.Length - 20)));
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, png.Length - 20)).GetImage());
 	}
 
 	[TestMethod]
-	public void Decode_BytesThatAreNoPng_ThrowsInvalidData() => Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(new byte[100]));
+	public void Decode_BytesThatAreNoPng_ReturnsUnrecognized() => Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(new byte[100]).Outcome);
 
 	[TestMethod]
-	public void Decode_AnUnknownCriticalChunk_ThrowsInvalidData()
+	public void Decode_AnUnknownCriticalChunk_ReturnsUnsupported()
 	{
 		byte[] png = PngCodec.Encode(new RasterImage(1, 1, new byte[4]));
 		using var tampered = new MemoryStream();
@@ -225,7 +232,10 @@ public sealed class PngCodecTests
 		PngChunkOperations.WriteChunk(tampered, "ABCD", [1, 2, 3]);
 		tampered.Write(png.AsSpan(33));
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(tampered.ToArray()));
+		ImageDecodeResult result = PngCodec.Decode(tampered.ToArray());
+
+		Assert.AreEqual(ImageDecodeOutcome.Unsupported, result.Outcome);
+		Assert.AreEqual(1, result.Width);
 	}
 
 	[TestMethod]
@@ -238,7 +248,7 @@ public sealed class PngCodecTests
 		PngChunkOperations.WriteChunk(tampered, "abCD", [1, 2, 3]);
 		tampered.Write(png.AsSpan(33));
 
-		Assert.AreSequenceEqual(new byte[] { 9, 8, 7, 255 }, PngCodec.Decode(tampered.ToArray()).Pixels.ToArray());
+		Assert.AreSequenceEqual(new byte[] { 9, 8, 7, 255 }, PngCodec.Decode(tampered.ToArray()).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -259,7 +269,7 @@ public sealed class PngCodecTests
 		PngChunkOperations.WriteChunk(file, "IDAT", [0x78, 0x9C, 0x03, 0x00, 0x00, 0x00, 0x00, 0x01]);
 		PngChunkOperations.WriteChunk(file, "IEND", []);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(file.ToArray()));
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(file.ToArray(), new ImageDecodeOptions { MaxPixels = 8000 * 8000 }));
 	}
 
 	[TestMethod]
@@ -276,7 +286,7 @@ public sealed class PngCodecTests
 
 		BinaryPrimitives.WriteUInt32BigEndian(png.AsSpan(29), PngChunkOperations.Checksum(png.AsSpan(12, 17)));
 
-		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png));
+		Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png).GetImage());
 	}
 
 	[TestMethod]
@@ -295,7 +305,7 @@ public sealed class PngCodecTests
 
 		var image = new RasterImage(31, 17, pixels);
 
-		Assert.AreSequenceEqual(pixels, PngCodec.Decode(PngCodec.Encode(image)).Pixels.ToArray());
+		Assert.AreSequenceEqual(pixels, PngCodec.Decode(PngCodec.Encode(image)).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -310,7 +320,7 @@ public sealed class PngCodecTests
 		byte[] png = PngCodec.Encode(new RasterImage(10, 10, pixels));
 
 		Assert.AreEqual(2, png[25]);
-		Assert.AreSequenceEqual(pixels, PngCodec.Decode(png).Pixels.ToArray());
+		Assert.AreSequenceEqual(pixels, PngCodec.Decode(png).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -369,21 +379,14 @@ public sealed class PngCodecTests
 		foreach (string file in files.Where(file => new FileInfo(file).Length < 2_000_000))
 		{
 			byte[] bytes = File.ReadAllBytes(file);
-			RasterImage image;
+			ImageDecodeResult result = PngCodec.Decode(bytes);
 
-			try
-			{
-				image = PngCodec.Decode(bytes);
-			}
-			catch (InvalidDataException exception)
-				when (exception.Message.Contains("larger", StringComparison.Ordinal)
-					|| exception.Message.Contains("sizes from", StringComparison.Ordinal)
-				)
-			{
+			if (result.Outcome is ImageDecodeOutcome.TooLarge)
 				continue;
-			}
 
-			RasterImage again = PngCodec.Decode(PngCodec.Encode(image));
+			RasterImage image = result.GetImage();
+
+			RasterImage again = PngCodec.Decode(PngCodec.Encode(image)).GetImage();
 
 			Assert.AreSequenceEqual(image.Pixels.ToArray(), again.Pixels.ToArray(), file);
 			decoded++;

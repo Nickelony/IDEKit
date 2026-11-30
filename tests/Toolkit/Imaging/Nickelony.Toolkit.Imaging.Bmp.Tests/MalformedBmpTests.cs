@@ -97,7 +97,7 @@ public sealed class MalformedBmpTests
 
 				try
 				{
-					_ = BmpCodec.DecodeDib(mutated, maxPixels: 1 << 16, out _);
+					_ = BmpCodec.DecodeDib(mutated, new ImageDecodeOptions { MaxPixels = 1 << 16 }, out _);
 				}
 				catch (InvalidDataException)
 				{
@@ -115,7 +115,7 @@ public sealed class MalformedBmpTests
 
 	[TestMethod]
 	[DynamicData(nameof(Samples))]
-	public void Decode_AFileOfAnUncompressedSampleCutShortAtAnyLength_ThrowsInvalidData(string name, byte[] bmp)
+	public void Decode_AFileOfAnUncompressedSampleCutShortAtAnyLength_ThrowsInvalidDataOnceTheHeaderSizeIsThere(string name, byte[] bmp)
 	{
 		if (name.StartsWith("Rle", StringComparison.Ordinal))
 			return;
@@ -124,7 +124,10 @@ public sealed class MalformedBmpTests
 		{
 			int cut = length;
 
-			Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), $"{name}: cut at {length} of {bmp.Length}");
+			if (length < BmpCodec.MinHeaderLength)
+				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(bmp.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
+			else
+				Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), $"{name}: cut at {length} of {bmp.Length}");
 		}
 	}
 
@@ -170,7 +173,8 @@ public sealed class MalformedBmpTests
 	{
 		try
 		{
-			_ = BmpCodec.Decode(bytes, maxPixels: 1 << 16);
+			// An outcome is as good as an image: a hostile header can ask for a refusal that is no damage.
+			_ = BmpCodec.Decode(bytes, new ImageDecodeOptions { MaxPixels = 1 << 16 });
 		}
 		catch (InvalidDataException)
 		{

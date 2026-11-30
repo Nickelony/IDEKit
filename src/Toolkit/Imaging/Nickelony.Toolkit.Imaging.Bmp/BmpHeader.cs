@@ -41,10 +41,8 @@ internal sealed record BmpHeader(
 	internal bool HasAlpha => AlphaIsGuessed || (Depth is 16 or 32 && Masks[3] != 0);
 
 	/// <summary>Reads and checks the header at the start of a bitmap, and the bit field masks that follow it.</summary>
-	/// <exception cref="InvalidDataException">
-	/// The header is truncated, states a size or a form that this decoder does not read, or the image has more than <paramref name="maxPixels"/> pixels.
-	/// </exception>
-	internal static BmpHeader Read(ReadOnlySpan<byte> dib, int maxPixels)
+	/// <exception cref="InvalidDataException">The header is truncated, or states a size, a depth or a form that no specification defines.</exception>
+	internal static BmpHeader Read(ReadOnlySpan<byte> dib)
 	{
 		if (dib.Length < 4)
 			throw new InvalidDataException("The bitmap is shorter than the size field of its header.");
@@ -57,7 +55,7 @@ internal sealed record BmpHeader(
 		if (dib.Length < size)
 			throw new InvalidDataException("The bitmap is shorter than its header.");
 
-		return size == OldHeaderLength ? ReadOld(dib, maxPixels) : ReadInfo(dib, (int)size, maxPixels);
+		return size == OldHeaderLength ? ReadOld(dib) : ReadInfo(dib, (int)size);
 	}
 
 	/// <summary>Extracts the bits that a mask selects from a pixel value and scales them to eight bits.</summary>
@@ -72,7 +70,7 @@ internal sealed record BmpHeader(
 		return (byte)(((((value & mask) >> shift) * 255UL) + (maximum / 2)) / maximum);
 	}
 
-	private static BmpHeader ReadOld(ReadOnlySpan<byte> dib, int maxPixels)
+	private static BmpHeader ReadOld(ReadOnlySpan<byte> dib)
 	{
 		int width = BinaryPrimitives.ReadUInt16LittleEndian(dib[4..]);
 		int height = BinaryPrimitives.ReadUInt16LittleEndian(dib[6..]);
@@ -81,7 +79,7 @@ internal sealed record BmpHeader(
 		if (depth is not (1 or 4 or 8 or 24))
 			throw new InvalidDataException($"The bitmap has {depth} bits per pixel, which its header does not allow.");
 
-		CheckSize(width, height, maxPixels);
+		CheckSize(width, height);
 
 		return new BmpHeader(
 			width,
@@ -96,7 +94,7 @@ internal sealed record BmpHeader(
 		);
 	}
 
-	private static BmpHeader ReadInfo(ReadOnlySpan<byte> dib, int size, int maxPixels)
+	private static BmpHeader ReadInfo(ReadOnlySpan<byte> dib, int size)
 	{
 		int width = BinaryPrimitives.ReadInt32LittleEndian(dib[4..]);
 		int storedHeight = BinaryPrimitives.ReadInt32LittleEndian(dib[8..]);
@@ -115,14 +113,17 @@ internal sealed record BmpHeader(
 			2 => BmpCompressionKind.Rle4,
 			3 => BmpCompressionKind.BitFields,
 			6 => BmpCompressionKind.AlphaBitFields,
-			_ => throw new InvalidDataException($"The bitmap uses compression {compressionCode}, which this decoder does not read."),
+
+			// JPEG, PNG and the CMYK forms are defined, and this decoder does not read them.
+			4 or 5 or 11 or 12 or 13 => BmpCompressionKind.Unsupported,
+			_ => throw new InvalidDataException($"The bitmap states the compression {compressionCode}, which no specification defines."),
 		};
 
 		if (depth is not (1 or 4 or 8 or 16 or 24 or 32))
 			throw new InvalidDataException($"The bitmap has {depth} bits per pixel, which this decoder does not read.");
 
 		CheckCompression(compression, depth, topDown);
-		CheckSize(width, height, maxPixels);
+		CheckSize(width, height);
 
 		if (depth <= 8 && colorsUsed > 1u << depth)
 			throw new InvalidDataException("The palette of the bitmap holds more colors than its depth allows.");
@@ -135,7 +136,7 @@ internal sealed record BmpHeader(
 
 		return new BmpHeader(
 			width,
-			(int)height,
+			(int)Math.Min(height, int.MaxValue),
 			topDown,
 			depth,
 			compression,
@@ -189,7 +190,7 @@ internal sealed record BmpHeader(
 	{
 		bool valid = compression switch
 		{
-			BmpCompressionKind.Rgb => true,
+			BmpCompressionKind.Rgb or BmpCompressionKind.Unsupported => true,
 			BmpCompressionKind.Rle8 => depth == 8 && !topDown,
 			BmpCompressionKind.Rle4 => depth == 4 && !topDown,
 			_ => depth is 16 or 32,
@@ -199,13 +200,10 @@ internal sealed record BmpHeader(
 			throw new InvalidDataException($"A bitmap of {depth} bits per pixel cannot use the compression {compression}.");
 	}
 
-	private static void CheckSize(long width, long height, int maxPixels)
+	private static void CheckSize(long width, long height)
 	{
-		if (width < 1 || width > RasterImage.MaxSize || height < 1 || height > RasterImage.MaxSize)
-			throw new InvalidDataException($"The bitmap is {width} by {height} pixels, and this decoder reads sizes from 1 to {RasterImage.MaxSize}.");
-
-		if (width * height > maxPixels)
-			throw new InvalidDataException($"The bitmap is {width} by {height} pixels, which is more than the {maxPixels} pixels allowed.");
+		if (width < 1 || height < 1)
+			throw new InvalidDataException($"The bitmap is {width} by {height} pixels, and a bitmap has at least one pixel on each side.");
 	}
 
 	private static uint[] DefaultMasks(int depth) => depth == 16 ? [0x7C00, 0x03E0, 0x001F, 0] : [0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000];

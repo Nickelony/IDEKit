@@ -26,7 +26,7 @@ namespace Nickelony.Toolkit.Imaging.Bmp;
 /// </para>
 /// <para>
 /// The members are static, and <see cref="Instance"/> is the same codec as an <see cref="IImageCodec"/>, for the
-/// list that <see cref="ImageReaderOperations"/> tries.
+/// list that <see cref="ImageDecoderOperations"/> tries.
 /// </para>
 /// </remarks>
 public sealed class BmpCodec : IImageCodec
@@ -36,71 +36,62 @@ public sealed class BmpCodec : IImageCodec
 	/// <summary>The codec as an <see cref="IImageCodec"/>, for a host that lists the formats it reads.</summary>
 	public static IImageCodec Instance { get; } = new BmpCodec();
 
-	/// <summary>The fewest bytes from the start of a file that <see cref="CanRead"/> needs: the file header and the size of the bitmap header.</summary>
+	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the file header and the size of the bitmap header.</summary>
 	public static int MinHeaderLength => 18;
 
 	/// <summary>Tests whether the data starts with the signature of a BMP file and the size of a bitmap header that this codec reads.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns><see langword="true"/> when the data looks like a BMP file.</returns>
-	public static bool CanRead(ReadOnlySpan<byte> data) =>
+	public static bool CanDecode(ReadOnlySpan<byte> data) =>
 		data.Length >= MinHeaderLength
 		&& data[0] == (byte)'B'
 		&& data[1] == (byte)'M'
 		&& BinaryPrimitives.ReadUInt32LittleEndian(data[14..]) is 12 or 40 or 52 or 56 or 108 or 124;
 
-	/// <summary>Reads the pixels of a BMP file whose image has at most <see cref="RasterImage.DefaultMaxPixels"/> pixels.</summary>
-	/// <param name="bmpBytes">The complete content of the file.</param>
-	/// <returns>The image, with 8 bits per channel and straight alpha.</returns>
-	/// <exception cref="InvalidDataException">
-	/// The bytes are no BMP file, the file is truncated or damaged, it uses a form that this codec does not read, or the
-	/// image is larger than <see cref="RasterImage.MaxSize"/> or has more than <see cref="RasterImage.DefaultMaxPixels"/> pixels.
-	/// </exception>
-	public static RasterImage Decode(ReadOnlySpan<byte> bmpBytes) => BmpDecoder.DecodeFile(bmpBytes, RasterImage.DefaultMaxPixels);
+	/// <summary>Decodes a BMP file with the default bounds.</summary>
+	/// <param name="data">The complete content of the file.</param>
+	/// <returns>
+	/// The image, with 8 bits per channel and straight alpha, or the outcome that says why none came: the data is no BMP file,
+	/// it uses a compression this codec does not read, or the image is larger than the bounds.
+	/// </returns>
+	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data) => BmpDecoder.DecodeFile(data, ImageDecodeOptions.Default);
 
-	/// <summary>Reads the pixels of a BMP file whose image has at most the given number of pixels.</summary>
-	/// <param name="bmpBytes">The complete content of the file.</param>
-	/// <param name="maxPixels">
-	/// The most pixels, as width times height, that the image may have. The decoder reads the header and refuses
-	/// a larger image before it allocates any pixel.
-	/// </param>
-	/// <returns>The image, with 8 bits per channel and straight alpha.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixels"/> is less than 1.</exception>
-	/// <exception cref="InvalidDataException">
-	/// The bytes are no BMP file, the file is truncated or damaged, it uses a form that this codec does not read, or the
-	/// image is larger than <see cref="RasterImage.MaxSize"/> or has more than <paramref name="maxPixels"/> pixels.
-	/// </exception>
-	public static RasterImage Decode(ReadOnlySpan<byte> bmpBytes, int maxPixels)
+	/// <summary>Decodes a BMP file within the given bounds.</summary>
+	/// <param name="data">The complete content of the file.</param>
+	/// <param name="options">The bounds of the decode.</param>
+	/// <returns>
+	/// The image, with 8 bits per channel and straight alpha, or the outcome that says why none came; the decoder reads the
+	/// header and returns <see cref="ImageDecodeOutcome.TooLarge"/> before it allocates any pixel.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidDataException">The file is truncated or damaged.</exception>
+	public static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
-		ArgumentOutOfRangeException.ThrowIfLessThan(maxPixels, 1);
-		return BmpDecoder.DecodeFile(bmpBytes, maxPixels);
+		ArgumentNullException.ThrowIfNull(options);
+		return BmpDecoder.DecodeFile(data, options);
 	}
 
-	/// <summary>Reads the pixels of a bitmap that has no file header, within <see cref="RasterImage.DefaultMaxPixels"/> pixels.</summary>
-	/// <param name="dib">The bitmap, starting at its header. Bytes after the pixel data are ignored.</param>
-	/// <returns>The image, with 8 bits per channel and straight alpha.</returns>
-	/// <exception cref="InvalidDataException">
-	/// The bitmap is truncated or damaged, it uses a form that this codec does not read, or the image is larger than
-	/// <see cref="RasterImage.MaxSize"/> or has more than <see cref="RasterImage.DefaultMaxPixels"/> pixels.
-	/// </exception>
-	public static RasterImage DecodeDib(ReadOnlySpan<byte> dib) => BmpDecoder.DecodeDib(dib, RasterImage.DefaultMaxPixels, out _);
+	/// <summary>Decodes a bitmap that has no file header, with the default bounds.</summary>
+	/// <param name="data">The bitmap, starting at its header. Bytes after the pixel data are ignored.</param>
+	/// <returns>The image or the outcome that says why none came, as <see cref="Decode(ReadOnlySpan{byte})"/> says.</returns>
+	/// <exception cref="InvalidDataException">The bitmap is truncated or damaged.</exception>
+	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data) => BmpDecoder.DecodeDib(data, ImageDecodeOptions.Default, out _);
 
-	/// <summary>Reads the pixels of a bitmap that has no file header, and says where its data ends.</summary>
-	/// <param name="dib">The bitmap, starting at its header.</param>
-	/// <param name="maxPixels">The most pixels, as width times height, that the image may have.</param>
+	/// <summary>Decodes a bitmap that has no file header, and says where its data ends.</summary>
+	/// <param name="data">The bitmap, starting at its header.</param>
+	/// <param name="options">The bounds of the decode.</param>
 	/// <param name="length">
-	/// Receives the number of bytes from the start of <paramref name="dib"/> to the end of the pixel data, so a caller
-	/// that stores more after the bitmap, such as the mask of an icon image, finds it there.
+	/// Receives the number of bytes from the start of <paramref name="data"/> to the end of the pixel data, so a caller
+	/// that stores more after the bitmap, such as the mask of an icon image, finds it there; 0 when the decode gave no image.
 	/// </param>
-	/// <returns>The image, with 8 bits per channel and straight alpha.</returns>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxPixels"/> is less than 1.</exception>
-	/// <exception cref="InvalidDataException">
-	/// The bitmap is truncated or damaged, it uses a form that this codec does not read, or the image is larger than
-	/// <see cref="RasterImage.MaxSize"/> or has more than <paramref name="maxPixels"/> pixels.
-	/// </exception>
-	public static RasterImage DecodeDib(ReadOnlySpan<byte> dib, int maxPixels, out int length)
+	/// <returns>The image or the outcome that says why none came, as <see cref="Decode(ReadOnlySpan{byte})"/> says.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidDataException">The bitmap is truncated or damaged, or its header is of a size that no specification defines.</exception>
+	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data, ImageDecodeOptions options, out int length)
 	{
-		ArgumentOutOfRangeException.ThrowIfLessThan(maxPixels, 1);
-		return BmpDecoder.DecodeDib(dib, maxPixels, out length);
+		ArgumentNullException.ThrowIfNull(options);
+		return BmpDecoder.DecodeDib(data, options, out length);
 	}
 
 	/// <summary>Writes the pixels of an image as a BMP file.</summary>
@@ -124,13 +115,13 @@ public sealed class BmpCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageReader.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderLength;
 
 	/// <inheritdoc/>
-	bool IImageReader.CanRead(ReadOnlySpan<byte> data) => CanRead(data);
+	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);
 
 	/// <inheritdoc/>
-	RasterImage IImageReader.Decode(ReadOnlySpan<byte> data, int maxPixels) => Decode(data, maxPixels);
+	ImageDecodeResult IImageDecoder.Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options) => Decode(data, options);
 
 	/// <inheritdoc/>
 	byte[] IImageCodec.Encode(RasterImage image) => Encode(image);

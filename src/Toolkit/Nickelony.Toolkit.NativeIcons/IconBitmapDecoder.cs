@@ -47,14 +47,14 @@ internal static class IconBitmapDecoder
 			throw new InvalidDataException("The bitmap of the icon image is not as high as its directory entry says.");
 
 		if (!hasMask)
-			return BmpCodec.DecodeDib(data, maxPixels: expectedWidth * expectedHeight, out _);
+			return BmpCodec.DecodeDib(data, new ImageDecodeOptions { MaxPixels = expectedWidth * expectedHeight }, out _).GetImageOrThrow();
 
 		// The bitmap reader takes the height of the color rows alone, so it reads a copy whose header says so.
 		byte[] colorBitmap = data.ToArray();
 
 		BinaryPrimitives.WriteInt32LittleEndian(colorBitmap.AsSpan(HeightOffset), topDown ? -expectedHeight : expectedHeight);
 
-		RasterImage image = BmpCodec.DecodeDib(colorBitmap, maxPixels: expectedWidth * expectedHeight, out int colorEnd);
+		RasterImage image = BmpCodec.DecodeDib(colorBitmap, new ImageDecodeOptions { MaxPixels = expectedWidth * expectedHeight }, out int colorEnd).GetImageOrThrow();
 
 		// A bitmap with an alpha channel of its own keeps it, and the mask serves only the bitmaps that have none.
 		if (!PixelOperations.IsOpaque(image.Pixels.Span))

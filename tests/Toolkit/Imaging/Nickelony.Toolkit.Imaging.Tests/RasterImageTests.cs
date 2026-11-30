@@ -55,9 +55,6 @@ public sealed class RasterImageTests
 	}
 
 	[TestMethod]
-	public void DefaultMaxPixels_IsASquareOf4096Pixels() => Assert.AreEqual(4096 * 4096, RasterImage.DefaultMaxPixels);
-
-	[TestMethod]
 	[DataRow(1024, 1024, 16, 16)]
 	[DataRow(1024, 1024, 255, 255)]
 	[DataRow(64, 64, 100, 100)]

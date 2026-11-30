@@ -1105,11 +1105,11 @@ renamed or moved public member joins the break list of 10.4.
   of NativeIcons, NativeIcons references the new packages, and the size bound is settled. The entry is the
   specification, and moves to the guide that owns the group in the commit that finishes 9.36. Status: the core,
   `.Png` and `.Bmp` landed under `src/Toolkit/Imaging/` with `docs/ImagingGuide.md`. `RasterImage.MaxSize` is 16384
-  per side and `RasterImage.DefaultMaxPixels` a square of 4096, so the pixel bound of each call limits. A codec is a
+  per side and `ImageDecodeOptions.MaxPixels` defaults to a square of 4096, so the pixel bound of each call limits. A codec is a
   sealed class with static members and an `Instance` that is an `IImageCodec`. The ICO bitmap rules (the doubled
   height, the AND mask, the always-32-bit writer) stay in NativeIcons, which reads the color rows through
   `BmpCodec.DecodeDib`. Every format has truncated, malformed and other-encoder tests; the consumers are
-  NativeIcons and one scenario row for `ImageReaderOperations`. The guard run is green apart from the British
+  NativeIcons and one scenario row for `ImageDecoderOperations`. The guard run is green apart from the British
   spellings and the banned phrase of `BACKLOG.md`, `EXTRACTIONS.md` and this file, which were there before.
 - [ ] **9.36 new (D30)** `.Tga`, `.Pcx` and `.Psd` of the `Imaging` group, after 9.35, with the malformed-input
   tests of every decoder.

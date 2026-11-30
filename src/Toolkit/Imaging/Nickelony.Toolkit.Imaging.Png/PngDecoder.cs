@@ -26,27 +26,39 @@ internal static class PngDecoder
 	/// Reads the width and height that the IHDR chunk of a PNG file states, without reading the image data.
 	/// </summary>
 	/// <exception cref="InvalidDataException">
-	/// The bytes are no PNG file, or the header is damaged or states a size this decoder does not read.
+	/// The bytes are no PNG file, or the header is damaged or states a side that is longer than an image can be.
 	/// </exception>
 	internal static (int Width, int Height) ReadSize(ReadOnlySpan<byte> data)
 	{
 		int position = 0;
-		PngLayout header = ReadFileHeader(data, ref position, maxPixels: int.MaxValue);
+		PngLayout header = ReadFileHeader(data, ref position);
+
+		if (header.Width > RasterImage.MaxSize || header.Height > RasterImage.MaxSize)
+			throw new InvalidDataException($"The PNG image is {header.Width} by {header.Height} pixels, and an image has sides of at most {RasterImage.MaxSize}.");
 
 		return (header.Width, header.Height);
 	}
 
 	/// <param name="data">The complete content of the file.</param>
-	/// <param name="maxPixels">
-	/// The most pixels the image may have; a larger image is refused before any pixel is allocated.
-	/// </param>
-	/// <exception cref="InvalidDataException">
-	/// The bytes are no PNG file, the file is damaged, or the image has more than <paramref name="maxPixels"/> pixels.
-	/// </exception>
-	internal static RasterImage Decode(ReadOnlySpan<byte> data, int maxPixels)
+	/// <param name="options">The bounds of the decode; a larger image is refused before any pixel is allocated.</param>
+	/// <exception cref="InvalidDataException">The file is damaged.</exception>
+	internal static ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)
 	{
+		if (!PngCodec.CanDecode(data))
+			return ImageDecodeResult.Declined(ImageDecodeOutcome.Unrecognized, "The data does not start with the PNG signature.");
+
 		int position = 0;
-		PngLayout header = ReadFileHeader(data, ref position, maxPixels);
+		PngLayout header = ReadFileHeader(data, ref position);
+
+		if (header.Width > RasterImage.MaxSize || header.Height > RasterImage.MaxSize || (long)header.Width * header.Height > options.MaxPixels)
+		{
+			return ImageDecodeResult.Declined(
+				ImageDecodeOutcome.TooLarge,
+				$"The PNG image is {header.Width} by {header.Height} pixels, and a decode reads at most {options.MaxPixels} pixels with sides of at most {RasterImage.MaxSize}.",
+				header.Width,
+				header.Height
+			);
+		}
 
 		byte[]? palette = null;
 		byte[]? transparency = null;
@@ -82,7 +94,14 @@ internal static class PngDecoder
 
 				default:
 					if ((type[0] & 0x20) == 0)
-						throw new InvalidDataException($"The PNG file holds the critical chunk '{type}', which this decoder does not know.");
+					{
+						return ImageDecodeResult.Declined(
+							ImageDecodeOutcome.Unsupported,
+							$"The PNG file holds the critical chunk '{type}', which this decoder does not know.",
+							header.Width,
+							header.Height
+						);
+					}
 
 					break;
 			}
@@ -102,7 +121,7 @@ internal static class PngDecoder
 
 		try
 		{
-			return Build(header, palette, transparency, inflater);
+			return ImageDecodeResult.FromImage(Build(header, palette, transparency, inflater));
 		}
 		catch (EndOfStreamException)
 		{
@@ -114,11 +133,8 @@ internal static class PngDecoder
 		}
 	}
 
-	/// <summary>
-	/// Checks the signature, reads the IHDR chunk that must follow it, and refuses an image
-	/// of more than the allowed pixels.
-	/// </summary>
-	private static PngLayout ReadFileHeader(ReadOnlySpan<byte> data, ref int position, int maxPixels)
+	/// <summary>Checks the signature and reads the IHDR chunk that must follow it.</summary>
+	private static PngLayout ReadFileHeader(ReadOnlySpan<byte> data, ref int position)
 	{
 		if (!data.StartsWith(PngChunkOperations.Signature))
 			throw new InvalidDataException("The bytes are no PNG file.");
@@ -128,7 +144,7 @@ internal static class PngDecoder
 		if (ReadChunk(data, ref position, out ReadOnlySpan<byte> headerChunk) != "IHDR")
 			throw new InvalidDataException("The first chunk of a PNG file is not IHDR.");
 
-		return ReadHeader(headerChunk, maxPixels);
+		return ReadHeader(headerChunk);
 	}
 
 	/// <summary>Reads the chunk at a position, checks its checksum and moves the position past it.</summary>
@@ -155,7 +171,7 @@ internal static class PngDecoder
 		return new string([(char)typeAndData[0], (char)typeAndData[1], (char)typeAndData[2], (char)typeAndData[3]]);
 	}
 
-	private static PngLayout ReadHeader(ReadOnlySpan<byte> chunk, int maxPixels)
+	private static PngLayout ReadHeader(ReadOnlySpan<byte> chunk)
 	{
 		if (chunk.Length != HeaderLength)
 			throw new InvalidDataException("The IHDR chunk of a PNG file is 13 bytes long.");
@@ -166,15 +182,9 @@ internal static class PngDecoder
 		int depth = chunk[8];
 		int colorType = chunk[9];
 
-		if (width < 1 || width > RasterImage.MaxSize || height < 1 || height > RasterImage.MaxSize)
-		{
-			throw new InvalidDataException(
-				$"The PNG image is {width} by {height} pixels, and this decoder reads sizes from 1 to {RasterImage.MaxSize}."
-			);
-		}
-
-		if ((long)width * height > maxPixels)
-			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, which is more than the {maxPixels} pixels allowed.");
+		// The specification allows a side from 1 to 2^31 - 1, so a side that this decoder refuses as too large is still a legal one.
+		if (width < 1 || width > int.MaxValue || height < 1 || height > int.MaxValue)
+			throw new InvalidDataException($"The PNG image is {width} by {height} pixels, and a side runs from 1 to 2147483647.");
 
 		bool valid = colorType switch
 		{

@@ -29,7 +29,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width, Height, depth: 24);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreEqual(width, image.Width);
 		Assert.AreEqual(Height, image.Height);
@@ -42,7 +42,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24, topDown: true);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
@@ -55,7 +55,7 @@ public sealed class BmpDecodeTests
 
 		byte[] file = BmpTestHelpers.BuildFile(width: 9, height: 3, depth, pixel: (x, y) => (uint)((x + y) % palette.Length), palette);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(palette[(x + y) % palette.Length]));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(palette[(x + y) % palette.Length]));
 	}
 
 	[TestMethod]
@@ -65,7 +65,7 @@ public sealed class BmpDecodeTests
 
 		byte[] file = BmpTestHelpers.BuildFile(width: 16, height: 16, depth: 8, pixel: (x, y) => (uint)((y * 16) + x), palette);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(palette[(y * 16) + x]));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(palette[(y * 16) + x]));
 	}
 
 	[TestMethod]
@@ -76,8 +76,8 @@ public sealed class BmpDecodeTests
 		byte[] fits = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, pixel: (x, _) => (uint)(x % 3), palette);
 		byte[] beyond = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, pixel: (x, _) => (uint)x, palette);
 
-		Assert.AreEqual(4, BmpCodec.Decode(fits).Width);
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(beyond));
+		Assert.AreEqual(4, BmpCodec.Decode(fits).GetImage().Width);
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(beyond).GetImage());
 	}
 
 	[TestMethod]
@@ -85,7 +85,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 3, height: 1, depth: 16, pixel: (x, _) => new uint[] { 0x7C00, 0x03E0, 0x4210 }[x]);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(image, 0, 0));
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0x00FF00), BmpTestHelpers.Pixel(image, 1, 0));
@@ -103,7 +103,7 @@ public sealed class BmpDecodeTests
 			masks: [0xF800, 0x07E0, 0x001F]
 		);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(image, 0, 0));
 		Assert.AreSequenceEqual(new byte[] { Scale(16, 5), Scale(32, 6), Scale(16, 5), 255 }, BmpTestHelpers.Pixel(image, 1, 0));
@@ -126,7 +126,7 @@ public sealed class BmpDecodeTests
 			headerLength: headerLength
 		);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(image, 0, 0));
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0x0000FF, alpha: 0), BmpTestHelpers.Pixel(image, 1, 0));
@@ -137,7 +137,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 32);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
@@ -145,7 +145,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 32, pixel: (x, y) => ((uint)((x * 50) + y) << 24) | BmpTestHelpers.ColorOf(x, y));
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), (byte)((x * 50) + y)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), (byte)((x * 50) + y)));
 	}
 
 	[TestMethod]
@@ -165,7 +165,7 @@ public sealed class BmpDecodeTests
 			headerLength: headerLength
 		);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), (byte)((x * 50) + y + 1)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), (byte)((x * 50) + y + 1)));
 	}
 
 	[TestMethod]
@@ -179,7 +179,7 @@ public sealed class BmpDecodeTests
 			masks: [0x00FF0000, 0x0000FF00, 0x000000FF]
 		);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
@@ -193,7 +193,7 @@ public sealed class BmpDecodeTests
 			headerLength: 108
 		);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), alpha: 0));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y), alpha: 0));
 	}
 
 	[TestMethod]
@@ -207,7 +207,7 @@ public sealed class BmpDecodeTests
 			masks: [0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF]
 		);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreSequenceEqual(new byte[] { 0x11, 0x22, 0x33, 0x44 }, BmpTestHelpers.Pixel(image, 0, 0));
 		Assert.AreSequenceEqual(new byte[] { 0xAA, 0xBB, 0xCC, 0xDD }, BmpTestHelpers.Pixel(image, 1, 0));
@@ -229,8 +229,8 @@ public sealed class BmpDecodeTests
 			headerLength: 12
 		);
 
-		AssertPixels(BmpCodec.Decode(plain), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)), "24 bits");
-		AssertPixels(BmpCodec.Decode(indexed), (x, y) => BmpTestHelpers.Rgba(palette[(x + y) % 3]), "8 bits");
+		AssertPixels(BmpCodec.Decode(plain).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)), "24 bits");
+		AssertPixels(BmpCodec.Decode(indexed).GetImage(), (x, y) => BmpTestHelpers.Rgba(palette[(x + y) % 3]), "8 bits");
 	}
 
 	[TestMethod]
@@ -238,7 +238,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 35, height: 2, depth: 1, pixel: (x, y) => (uint)((x + y) % 2), palette: [0x000000, 0xFFFFFF]);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba((x + y) % 2 == 0 ? 0x000000u : 0xFFFFFFu));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba((x + y) % 2 == 0 ? 0x000000u : 0xFFFFFFu));
 	}
 
 	[TestMethod]
@@ -253,7 +253,7 @@ public sealed class BmpDecodeTests
 			paletteGap: 24
 		);
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba((x + y) % 2 == 0 ? 0x102030u : 0x405060u));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba((x + y) % 2 == 0 ? 0x102030u : 0x405060u));
 	}
 
 	[TestMethod]
@@ -268,7 +268,7 @@ public sealed class BmpDecodeTests
 
 		file = [.. file.Take(14 + 40 + (4 * 4)), .. file.Skip(14 + 40 + (256 * 4))];
 
-		AssertPixels(BmpCodec.Decode(file), (x, _) => BmpTestHelpers.Rgba((uint)x));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, _) => BmpTestHelpers.Rgba((uint)x));
 	}
 
 	[TestMethod]
@@ -276,7 +276,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = [.. BmpTestHelpers.BuildFile(Width, Height, depth: 24), .. new byte[37]];
 
-		AssertPixels(BmpCodec.Decode(file), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
+		AssertPixels(BmpCodec.Decode(file).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
@@ -284,7 +284,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
 
-		RasterImage image = BmpCodec.DecodeDib(dib, maxPixels: Width * Height, out int length);
+		RasterImage image = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
 
 		Assert.AreEqual(dib.Length, length);
 
@@ -297,11 +297,11 @@ public sealed class BmpDecodeTests
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
 		byte[] withMask = [.. dib, .. new byte[24]];
 
-		RasterImage image = BmpCodec.DecodeDib(withMask, maxPixels: Width * Height, out int length);
+		RasterImage image = BmpCodec.DecodeDib(withMask, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
 
 		Assert.AreEqual(dib.Length, length);
 		Assert.AreEqual(Height, image.Height);
-		Assert.AreEqual(Height, BmpCodec.DecodeDib(withMask).Height);
+		Assert.AreEqual(Height, BmpCodec.DecodeDib(withMask).GetImage().Height);
 	}
 
 	[TestMethod]
@@ -309,7 +309,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 4, pixel: (x, y) => (uint)((x + y) % 2), palette: [0x010203, 0x040506]);
 
-		_ = BmpCodec.DecodeDib(dib, maxPixels: Width * Height, out int length);
+		_ = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
 
 		Assert.AreEqual(dib.Length, length);
 		Assert.AreEqual(40 + (2 * 4) + (4 * Height), length);
@@ -320,24 +320,24 @@ public sealed class BmpDecodeTests
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24, colorsUsed: 0xFFFFFFFF);
 
-		AssertPixels(BmpCodec.DecodeDib(dib), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
+		AssertPixels(BmpCodec.DecodeDib(dib).GetImage(), (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
-	public void DecodeDib_AMaxPixelsBelowOne_ThrowsArgumentOutOfRange() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BmpCodec.DecodeDib(BmpTestHelpers.BuildDib(1, 1, 24), 0, out _));
+	public void DecodeDib_ANullOptions_ThrowsArgumentNull() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => BmpCodec.DecodeDib(BmpTestHelpers.BuildDib(1, 1, 24), null!, out _));
 
 	[TestMethod]
 	public void Decode_AMaxPixelsBelowOne_ThrowsArgumentOutOfRange() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BmpCodec.Decode(BmpTestHelpers.BuildFile(1, 1, 24), maxPixels: 0));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => BmpCodec.Decode(BmpTestHelpers.BuildFile(1, 1, 24), new ImageDecodeOptions { MaxPixels = 0 }).GetImage());
 
 	[TestMethod]
 	public void Decode_AnImageOfExactlyMaxPixels_IsReadAndOneMorePixelIsRefused()
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 10, height: 10, depth: 24);
 
-		Assert.AreEqual(10, BmpCodec.Decode(file, maxPixels: 100).Width);
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file, maxPixels: 99));
+		Assert.AreEqual(10, BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = 100 }).GetImage().Width);
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = 99 }).Outcome);
 	}
 
 	[TestMethod]
@@ -345,8 +345,11 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 4097, height: 4097, depth: 1, palette: [0, 0xFFFFFF], pixel: (_, _) => 0u);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
-		Assert.AreEqual(4097, BmpCodec.Decode(file, maxPixels: 4097 * 4097).Height);
+		ImageDecodeResult refused = BmpCodec.Decode(file);
+
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, refused.Outcome);
+		Assert.AreEqual((4097, 4097), (refused.Width, refused.Height));
+		Assert.AreEqual(4097, BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = 4097 * 4097 }).GetImage().Height);
 	}
 
 	[TestMethod]
@@ -354,7 +357,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 9000, height: 2, depth: 1, palette: [0, 0xFFFFFF], pixel: (_, _) => 1u);
 
-		RasterImage image = BmpCodec.Decode(file, maxPixels: 9000 * 2);
+		RasterImage image = BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = 9000 * 2 }).GetImage();
 
 		Assert.AreEqual(9000, image.Width);
 	}
@@ -366,7 +369,7 @@ public sealed class BmpDecodeTests
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(header, maxPixels: int.MaxValue));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(header, new ImageDecodeOptions { MaxPixels = int.MaxValue }));
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
@@ -388,11 +391,11 @@ public sealed class BmpDecodeTests
 			rawRows: [0, 2, 0, 255, 0, 2, 0, 255, 1, 1, 0, 1]
 		);
 
-		RasterImage image = BmpCodec.Decode(tiny);
+		RasterImage image = BmpCodec.Decode(tiny).GetImage();
 
 		Assert.AreEqual(64, image.Width);
 		Assert.IsTrue(image.Pixels.Span.ToArray().All(value => value == 0));
-		Assert.AreEqual(480, BmpCodec.Decode(sprite).Height);
+		Assert.AreEqual(480, BmpCodec.Decode(sprite).GetImage().Height);
 	}
 
 	[TestMethod]
@@ -409,7 +412,7 @@ public sealed class BmpDecodeTests
 
 		long before = GC.GetAllocatedBytesForCurrentThread();
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file, maxPixels: int.MaxValue));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = int.MaxValue }).GetImage());
 
 		long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
 
@@ -419,13 +422,9 @@ public sealed class BmpDecodeTests
 	[TestMethod]
 	[DataRow(0x80000000u, 1u)]
 	[DataRow(0xFFFFFFFFu, 1u)]
-	[DataRow(1u, 0x80000000u)]
-	[DataRow(1u, 0x80000001u)]
 	[DataRow(0u, 1u)]
 	[DataRow(1u, 0u)]
-	[DataRow(16385u, 1u)]
-	[DataRow(1u, 16385u)]
-	public void Decode_AHeaderWhoseSizeIsOutsideTheSupportedRange_ThrowsInvalidData(uint width, uint height)
+	public void Decode_AHeaderWithAZeroOrNegativeWidthOrNoHeight_ThrowsInvalidData(uint width, uint height)
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 1, height: 1, depth: 24);
 
@@ -436,11 +435,30 @@ public sealed class BmpDecodeTests
 	}
 
 	[TestMethod]
+	[DataRow(16385u, 1u, 16385, 1)]
+	[DataRow(1u, 16385u, 1, 16385)]
+	[DataRow(1u, 0x80000001u, 1, int.MaxValue)]
+	[DataRow(1u, 0x80000000u, 1, int.MaxValue)]
+	public void Decode_AHeaderWithASideAboveTheMaximum_ReturnsTooLargeWithTheSizeOfTheHeader(uint width, uint height, int expectedWidth, int expectedHeight)
+	{
+		byte[] file = BmpTestHelpers.BuildFile(width: 1, height: 1, depth: 24);
+
+		BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(14 + 4), width);
+		BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(14 + 8), height);
+
+		ImageDecodeResult result = BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = int.MaxValue });
+
+		Assert.AreEqual(ImageDecodeOutcome.TooLarge, result.Outcome);
+		Assert.AreEqual(expectedWidth, result.Width);
+		Assert.AreEqual(expectedHeight, result.Height);
+	}
+
+	[TestMethod]
 	public void Decode_AnImageWithTheLargestSideInOneRow_IsRead()
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: RasterImage.MaxSize, height: 1, depth: 1, palette: [0, 0xFFFFFF], pixel: (x, _) => (uint)(x % 2));
 
-		RasterImage image = BmpCodec.Decode(file, maxPixels: RasterImage.MaxSize);
+		RasterImage image = BmpCodec.Decode(file, new ImageDecodeOptions { MaxPixels = RasterImage.MaxSize }).GetImage();
 
 		Assert.AreEqual(RasterImage.MaxSize, image.Width);
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFFFFFF), BmpTestHelpers.Pixel(image, RasterImage.MaxSize - 1, 0));
@@ -450,10 +468,21 @@ public sealed class BmpDecodeTests
 	[DataRow(4u, DisplayName = "a JPEG compression")]
 	[DataRow(5u, DisplayName = "a PNG compression")]
 	[DataRow(11u, DisplayName = "a CMYK compression")]
-	[DataRow(99u, DisplayName = "a compression that no specification names")]
-	public void Decode_ACompressionThatThisCodecDoesNotRead_ThrowsInvalidData(uint compression)
+	public void Decode_ACompressionThatThisCodecDoesNotRead_ReturnsUnsupportedWithTheSize(uint compression)
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24, compression: compression);
+
+		ImageDecodeResult result = BmpCodec.Decode(file);
+
+		Assert.AreEqual(ImageDecodeOutcome.Unsupported, result.Outcome);
+		Assert.AreEqual((Width, Height), (result.Width, result.Height));
+		Assert.IsNull(result.Image);
+	}
+
+	[TestMethod]
+	public void Decode_ACompressionThatNoSpecificationNames_ThrowsInvalidData()
+	{
+		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24, compression: 99);
 
 		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
 	}
@@ -470,7 +499,7 @@ public sealed class BmpDecodeTests
 
 		file[14 + 14] = (byte)depth;
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -479,13 +508,13 @@ public sealed class BmpDecodeTests
 	[DataRow(41u)]
 	[DataRow(64u)]
 	[DataRow(0xFFFFFFFFu)]
-	public void Decode_AHeaderOfASizeThatNoSpecificationDefines_ThrowsInvalidData(uint headerSize)
+	public void Decode_AHeaderOfASizeThatThisCodecDoesNotRead_IsUnrecognized(uint headerSize)
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24);
 
 		BinaryPrimitives.WriteUInt32LittleEndian(file.AsSpan(14), headerSize);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(file).Outcome);
 	}
 
 	[TestMethod]
@@ -497,7 +526,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth, compression: compression, palette: depth <= 8 ? new uint[] { 0x000000, 0xFFFFFF } : null);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -505,7 +534,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 32, masks: [0x00FF00FF, 0x0000FF00, 0x000000FF]);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -513,7 +542,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 2, height: 1, depth: 16, masks: [0x00FF0000, 0x0000FF00, 0x000000FF]);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -529,7 +558,7 @@ public sealed class BmpDecodeTests
 			rawRows: [2, 1, 0, 1]
 		);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -537,7 +566,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 2, height: 1, depth: 1, palette: [0, 0xFFFFFF], colorsUsed: 3);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -547,7 +576,7 @@ public sealed class BmpDecodeTests
 
 		file[10] = 20;
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -558,18 +587,28 @@ public sealed class BmpDecodeTests
 		file[10] = 0xFF;
 		file[11] = 0xFF;
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
-	public void Decode_BytesThatAreNoBmp_ThrowsInvalidData() => Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(new byte[100]));
+	public void Decode_BytesThatAreNoBmp_AreUnrecognized() => Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(new byte[100]).Outcome);
+
+	[TestMethod]
+	public void DecodeDib_AHeaderOfASizeThatNoSpecificationDefines_ThrowsInvalidData()
+	{
+		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
+
+		BinaryPrimitives.WriteUInt32LittleEndian(dib, 41);
+
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.DecodeDib(dib));
+	}
 
 	[TestMethod]
 	public void DecodeDib_ABitmapWithAPaletteThatRunsPastTheData_ThrowsInvalidData()
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(width: 2, height: 1, depth: 8, palette: [0x000000, 0xFFFFFF], colorsUsed: 256);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.DecodeDib(dib));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.DecodeDib(dib).GetImage());
 	}
 
 	[TestMethod]
@@ -588,7 +627,7 @@ public sealed class BmpDecodeTests
 
 		byte[] file = BmpTestHelpers.BuildFile(width: 6, height: 3, depth: 8, palette: palette, compression: 1, rawRows: rows);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		byte[] transparent = [0, 0, 0, 0];
 
@@ -620,7 +659,7 @@ public sealed class BmpDecodeTests
 
 		byte[] file = BmpTestHelpers.BuildFile(width: 10, height: 1, depth: 4, palette: palette, compression: 2, rawRows: rows);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		int[] expected = [1, 2, 1, 2, 1, 3, 1, 2, 3, 1];
 
@@ -633,7 +672,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, palette: [0x000000, 0xFF0000], compression: 1, rawRows: [4, 1]);
 
-		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(BmpCodec.Decode(file), 3, 0));
+		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(BmpCodec.Decode(file).GetImage(), 3, 0));
 	}
 
 	[TestMethod]
@@ -648,7 +687,7 @@ public sealed class BmpDecodeTests
 			rawRows: [9, 1, 0, 0, 1, 1, 0, 1]
 		);
 
-		RasterImage image = BmpCodec.Decode(file);
+		RasterImage image = BmpCodec.Decode(file).GetImage();
 
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(image, 2, 1));
 		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(image, 0, 0));
@@ -667,7 +706,7 @@ public sealed class BmpDecodeTests
 			rawRows: [2, 1, 0, 0, 2, 1, 0, 0, 2, 1, 0, 1]
 		);
 
-		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(BmpCodec.Decode(file), 1, 0));
+		Assert.AreSequenceEqual(BmpTestHelpers.Rgba(0xFF0000), BmpTestHelpers.Pixel(BmpCodec.Decode(file).GetImage(), 1, 0));
 	}
 
 	[TestMethod]
@@ -677,7 +716,7 @@ public sealed class BmpDecodeTests
 
 		byte[] file = BmpTestHelpers.BuildFile(width: 4, height: 4, depth: 8, palette: [0x000000], compression: 1, rawRows: [.. jumps, 1, 0, 0, 1]);
 
-		Assert.AreEqual(4, BmpCodec.Decode(file).Width);
+		Assert.AreEqual(4, BmpCodec.Decode(file).GetImage().Width);
 	}
 
 	[TestMethod]
@@ -685,7 +724,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 2, height: 1, depth: 8, palette: [0x000000, 0xFFFFFF], compression: 1, rawRows: [2, 2, 0, 1]);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -697,7 +736,7 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(width: 4, height: 1, depth: 8, palette: [0, 1, 2, 3, 4], compression: 1, rawRows: rows);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file).GetImage());
 	}
 
 	[TestMethod]
@@ -705,14 +744,14 @@ public sealed class BmpDecodeTests
 	{
 		byte[] file = BmpTestHelpers.BuildFile(Width, Height, depth: 24);
 
-		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file.AsSpan(0, file.Length - 1)));
+		Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(file.AsSpan(0, file.Length - 1)).GetImage());
 	}
 
 	[TestMethod]
 	[DynamicData(nameof(GdiCases))]
 	public void Decode_AFileGdiPlusWrote_ReturnsTheExpectedPixels(string name, byte[] bmp, byte[] expected, int width, int height)
 	{
-		RasterImage image = BmpCodec.Decode(bmp);
+		RasterImage image = BmpCodec.Decode(bmp).GetImage();
 
 		Assert.AreEqual(width, image.Width, name);
 		Assert.AreEqual(height, image.Height, name);
@@ -723,7 +762,7 @@ public sealed class BmpDecodeTests
 	[DynamicData(nameof(GdiCases))]
 	public void DecodeDib_AFileGdiPlusWroteWithoutItsFileHeader_ReturnsTheExpectedPixels(string name, byte[] bmp, byte[] expected, int width, int height)
 	{
-		RasterImage image = BmpCodec.DecodeDib(bmp.AsSpan(14));
+		RasterImage image = BmpCodec.DecodeDib(bmp.AsSpan(14)).GetImage();
 
 		Assert.AreEqual(width, image.Width, name);
 		Assert.AreEqual(height, image.Height, name);

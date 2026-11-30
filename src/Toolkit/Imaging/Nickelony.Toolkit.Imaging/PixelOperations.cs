@@ -1,9 +1,6 @@
 namespace Nickelony.Toolkit.Imaging;
 
-/// <summary>
-/// Converts the pixel layouts that image files store into the red, green, blue, alpha bytes of a
-/// <see cref="RasterImage"/>.
-/// </summary>
+/// <summary>The pixel conversions and tests that the image formats share.</summary>
 /// <remarks>
 /// The methods work on spans, so a format package converts a row at a time and a host that holds its own pixel
 /// buffer converts it in place of a copy. A source and a destination are either the same span or do not overlap.

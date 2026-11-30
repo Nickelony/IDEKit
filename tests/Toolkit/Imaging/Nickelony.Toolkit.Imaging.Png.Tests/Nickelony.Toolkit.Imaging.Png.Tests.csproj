@@ -17,6 +17,7 @@
 
 	<ItemGroup>
 		<Compile Include="..\..\..\TestSupport\TestCategories.cs" Link="TestSupport\TestCategories.cs" />
+		<Compile Include="..\..\TestSupport\ImageDecodeResultTestExtensions.cs" Link="TestSupport\ImageDecodeResultTestExtensions.cs" />
 		<Compile Include="..\..\TestSupport\PngTestHelpers.cs" Link="TestSupport\PngTestHelpers.cs" />
 	</ItemGroup>
 
