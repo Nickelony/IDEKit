@@ -1226,6 +1226,8 @@ renamed or moved public member joins the break list of 10.4.
   document view coordinator extension of 9.43) name one concept, which D23 counts as an objective rename, and
   the parameter and member names freeze at 1.0 because named arguments bind to them (owner decision of
   2026-11-30, from the API review of 9.43).
+  The owner chose `IsDirty` on 2026-11-30: the word that eight types already use and that code-editor APIs use;
+  the summaries say "unsaved changes" in plain words, and user-visible text keeps "unsaved".
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
