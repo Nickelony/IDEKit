@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>The core of the Nickelony image file packages: an image of 8-bit red, green, blue and alpha pixels with an area and bilinear resize in linear light, the contracts that a format package implements to read and write files, a helper that tries the formats a host lists, and the palette and pixel conversions that the formats share. It holds no file format of its own and works in managed code on every platform.</Description>
+		<PackageTags>imaging;image;raster;pixels;resize;codec;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Tests" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads and writes TGA files as images of 8-bit red, green, blue and alpha pixels in managed code on every platform: color-mapped, true-color and grayscale images, uncompressed or run-length coded, in every origin, with the version 2 footer recognized, and a bound on the pixels before anything is allocated.</Description>
+		<PackageTags>tga;targa;image;codec;decoder;encoder;imaging;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Imaging\Nickelony.Toolkit.Imaging.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Tga.Tests" />
+	</ItemGroup>
+</Project>

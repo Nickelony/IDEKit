@@ -1,0 +1,7 @@
+#nullable enable
+Nickelony.Toolkit.Imaging.Psd.PsdDecoder
+static Nickelony.Toolkit.Imaging.Psd.PsdDecoder.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+static Nickelony.Toolkit.Imaging.Psd.PsdDecoder.Decode(System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Psd.PsdDecoder.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.Psd.PsdDecoder.Instance.get -> Nickelony.Toolkit.Imaging.IImageDecoder!
+static Nickelony.Toolkit.Imaging.Psd.PsdDecoder.MinHeaderLength.get -> int

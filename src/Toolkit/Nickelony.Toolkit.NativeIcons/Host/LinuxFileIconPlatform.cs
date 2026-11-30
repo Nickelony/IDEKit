@@ -97,8 +97,10 @@ internal sealed class LinuxFileIconPlatform : IFileIconPlatform
 
 		try
 		{
-			RasterImage raster = PngCodec.Decode(bytes, maxPixels: edge * edge);
-			return new IconImage(width: raster.Width, height: raster.Height, bitsPerPixel: 32, data: bytes);
+			ImageDecodeResult decoded = PngCodec.Decode(bytes, new ImageDecodeOptions { MaxPixels = edge * edge });
+
+			// A file that is no PNG, or too large for an icon, is skipped like a damaged one.
+			return decoded.Image is { } raster ? new IconImage(width: raster.Width, height: raster.Height, bitsPerPixel: 32, data: bytes) : null;
 		}
 		catch (InvalidDataException)
 		{

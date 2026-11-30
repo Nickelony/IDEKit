@@ -120,7 +120,7 @@ public sealed class ApplicationIconWriterTests
 
 		// The Linux tree holds a PNG for each default size.
 		foreach (int size in new[] { 16, 22, 24, 32, 48, 64, 128, 256, 512 })
-			Assert.AreEqual(size, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, size), TestContext.CancellationToken)).Width);
+			Assert.AreEqual(size, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, size), TestContext.CancellationToken)).GetImage().Width);
 	}
 
 	[TestMethod]
@@ -150,7 +150,7 @@ public sealed class ApplicationIconWriterTests
 			.Decode()
 			.Pixels.ToArray();
 
-		byte[] fromTheme = PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 32), TestContext.CancellationToken)).Pixels.ToArray();
+		byte[] fromTheme = PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 32), TestContext.CancellationToken)).GetImage().Pixels.ToArray();
 		byte[] expected = IcnsTestHelpers.Pattern(1024, 9).Resize(32, 32).Pixels.ToArray();
 
 		Assert.AreSequenceEqual(expected, fromIco);
@@ -254,7 +254,7 @@ public sealed class ApplicationIconWriterTests
 		Assert.Contains("16 pixels", result.Targets[1].Detail!);
 		Assert.IsFalse(File.Exists(directory.GetFilePath("app.icns")));
 		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Detail);
-		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).Width);
+		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).GetImage().Width);
 	}
 
 	[TestMethod]
@@ -297,7 +297,7 @@ public sealed class ApplicationIconWriterTests
 		Assert.IsFalse(File.Exists(directory.GetFilePath("app.ico")));
 		Assert.AreSequenceEqual(executableBefore, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
 		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Detail);
-		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).Width);
+		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).GetImage().Width);
 	}
 
 	[TestMethod]

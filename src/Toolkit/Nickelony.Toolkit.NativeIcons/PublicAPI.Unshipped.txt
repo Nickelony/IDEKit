@@ -138,7 +138,7 @@ Nickelony.Toolkit.NativeIcons.IconFileCodec
 Nickelony.Toolkit.NativeIcons.IconImage
 Nickelony.Toolkit.NativeIcons.IconImage.BitsPerPixel.get -> int
 Nickelony.Toolkit.NativeIcons.IconImage.Data.get -> System.ReadOnlyMemory<byte>
-Nickelony.Toolkit.NativeIcons.IconImage.Decode() -> Nickelony.Toolkit.NativeIcons.RasterImage!
+Nickelony.Toolkit.NativeIcons.IconImage.Decode() -> Nickelony.Toolkit.Imaging.RasterImage!
 Nickelony.Toolkit.NativeIcons.IconImage.Height.get -> int
 Nickelony.Toolkit.NativeIcons.IconImage.IconImage(int width, int height, int bitsPerPixel, System.ReadOnlyMemory<byte> data) -> void
 Nickelony.Toolkit.NativeIcons.IconImage.IsPng.get -> bool
@@ -213,13 +213,6 @@ Nickelony.Toolkit.NativeIcons.IconThemeOptions.Svg.init -> void
 Nickelony.Toolkit.NativeIcons.IconThemeOptions.ThemeName.get -> string!
 Nickelony.Toolkit.NativeIcons.IconThemeOptions.ThemeName.init -> void
 Nickelony.Toolkit.NativeIcons.IconThemeWriter
-Nickelony.Toolkit.NativeIcons.PngCodec
-Nickelony.Toolkit.NativeIcons.RasterImage
-Nickelony.Toolkit.NativeIcons.RasterImage.Height.get -> int
-Nickelony.Toolkit.NativeIcons.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
-Nickelony.Toolkit.NativeIcons.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
-Nickelony.Toolkit.NativeIcons.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.NativeIcons.RasterImage!
-Nickelony.Toolkit.NativeIcons.RasterImage.Width.get -> int
 override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.GetHashCode() -> int
 override Nickelony.Toolkit.NativeIcons.AppBundleIconOptions.ToString() -> string!
@@ -283,8 +276,8 @@ static Nickelony.Toolkit.NativeIcons.IcnsDecodeResult.operator ==(Nickelony.Tool
 static Nickelony.Toolkit.NativeIcons.IconFileCodec.Decode(System.ReadOnlySpan<byte> icoBytes) -> Nickelony.Toolkit.NativeIcons.IconImageSet!
 static Nickelony.Toolkit.NativeIcons.IconFileCodec.Encode(Nickelony.Toolkit.NativeIcons.IconImageSet! images) -> byte[]!
 static Nickelony.Toolkit.NativeIcons.IconFileCodec.MaxImageSize.get -> int
-static Nickelony.Toolkit.NativeIcons.IconImage.FromBitmap(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
-static Nickelony.Toolkit.NativeIcons.IconImage.FromPng(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
+static Nickelony.Toolkit.NativeIcons.IconImage.FromBitmap(Nickelony.Toolkit.Imaging.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
+static Nickelony.Toolkit.NativeIcons.IconImage.FromPng(Nickelony.Toolkit.Imaging.RasterImage! image) -> Nickelony.Toolkit.NativeIcons.IconImage!
 static Nickelony.Toolkit.NativeIcons.IconImageSet.MaxCount.get -> int
 static Nickelony.Toolkit.NativeIcons.IconResizeResult.operator !=(Nickelony.Toolkit.NativeIcons.IconResizeResult? left, Nickelony.Toolkit.NativeIcons.IconResizeResult? right) -> bool
 static Nickelony.Toolkit.NativeIcons.IconResizeResult.operator ==(Nickelony.Toolkit.NativeIcons.IconResizeResult? left, Nickelony.Toolkit.NativeIcons.IconResizeResult? right) -> bool
@@ -294,8 +287,3 @@ static Nickelony.Toolkit.NativeIcons.IconThemeOptions.Default.get -> Nickelony.T
 static Nickelony.Toolkit.NativeIcons.IconThemeOptions.operator !=(Nickelony.Toolkit.NativeIcons.IconThemeOptions? left, Nickelony.Toolkit.NativeIcons.IconThemeOptions? right) -> bool
 static Nickelony.Toolkit.NativeIcons.IconThemeOptions.operator ==(Nickelony.Toolkit.NativeIcons.IconThemeOptions? left, Nickelony.Toolkit.NativeIcons.IconThemeOptions? right) -> bool
 static Nickelony.Toolkit.NativeIcons.IconThemeWriter.WriteAsync(string! rootPath, string! iconName, Nickelony.Toolkit.NativeIcons.IconImageSet! source, Nickelony.Toolkit.NativeIcons.IconThemeOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.IconTargetResult!>!
-static Nickelony.Toolkit.NativeIcons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes) -> Nickelony.Toolkit.NativeIcons.RasterImage!
-static Nickelony.Toolkit.NativeIcons.PngCodec.Decode(System.ReadOnlySpan<byte> pngBytes, int maxPixels) -> Nickelony.Toolkit.NativeIcons.RasterImage!
-static Nickelony.Toolkit.NativeIcons.PngCodec.DefaultMaxPixels.get -> int
-static Nickelony.Toolkit.NativeIcons.PngCodec.Encode(Nickelony.Toolkit.NativeIcons.RasterImage! image) -> byte[]!
-static Nickelony.Toolkit.NativeIcons.RasterImage.MaxSize.get -> int

@@ -204,16 +204,6 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.Toolkit.NativeIcons.RasterImage",
-			"Every icon target decodes, scales and encodes through the pixels of one image, and the name carries the package concept."
-		),
-
-		(
-			"Nickelony.Toolkit.NativeIcons.PngCodec",
-			"Every icon target reads and writes PNG images through it, and the name carries the package concept."
-		),
-
-		(
 			"Nickelony.Toolkit.NativeIcons.Executable*",
 			"The reader and the writer of the icon group of a Windows executable are part of the surface a build tool imports first."
 		),

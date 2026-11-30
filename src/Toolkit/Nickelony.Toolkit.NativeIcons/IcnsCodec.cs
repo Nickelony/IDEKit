@@ -159,12 +159,12 @@ public static class IcnsCodec
 			if (!image.IsPng)
 				return PngCodec.Encode(image.Decode());
 
-			(int width, int height) = PngDecoder.ReadSize(image.Data.Span);
+			(int width, int height) = PngCodec.ReadSize(image.Data.Span);
 
 			if (width != size || height != size)
 				throw new InvalidDataException($"its PNG data is {width} by {height} pixels");
 
-			_ = PngCodec.Decode(image.Data.Span, maxPixels: size * size);
+			_ = PngCodec.Decode(image.Data.Span, new ImageDecodeOptions { MaxPixels = size * size }).GetImageOrThrow();
 
 			return image.Data.ToArray();
 		}
@@ -184,12 +184,12 @@ public static class IcnsCodec
 		{
 			if (IcnsTypeTable.PngTypes.FirstOrDefault(entry => entry.Type == type) is { Type: not null } png)
 			{
-				(int width, int height) = PngDecoder.ReadSize(data);
+				(int width, int height) = PngCodec.ReadSize(data);
 
 				if (width != png.Size || height != png.Size)
 					return Skip(type, skipped);
 
-				_ = PngCodec.Decode(data, maxPixels: png.Size * png.Size);
+				_ = PngCodec.Decode(data, new ImageDecodeOptions { MaxPixels = png.Size * png.Size }).GetImageOrThrow();
 
 				return new IconImage(width: png.Size, height: png.Size, bitsPerPixel: 32, data);
 			}

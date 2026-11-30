@@ -28,16 +28,17 @@ internal static class DibTestHelpers
 		Func<int, int, bool>? leftOut = null,
 		bool topDown = false,
 		uint[]? masks = null,
-		bool includeMask = true
+		bool includeMask = true,
+		int headerLength = 40
 	)
 	{
 		int stride = ((width * depth) + 31) / 32 * 4;
 		int maskStride = (width + 31) / 32 * 4;
 
 		using var output = new MemoryStream();
-		Span<byte> header = stackalloc byte[40];
+		Span<byte> header = new byte[headerLength];
 
-		BinaryPrimitives.WriteUInt32LittleEndian(header, 40);
+		BinaryPrimitives.WriteUInt32LittleEndian(header, (uint)headerLength);
 
 		BinaryPrimitives.WriteInt32LittleEndian(header[4..], width);
 		BinaryPrimitives.WriteInt32LittleEndian(header[8..], (includeMask ? height * 2 : height) * (topDown ? -1 : 1));
@@ -45,12 +46,19 @@ internal static class DibTestHelpers
 		BinaryPrimitives.WriteUInt16LittleEndian(header[12..], 1);
 		BinaryPrimitives.WriteUInt16LittleEndian(header[14..], (ushort)depth);
 
-		BinaryPrimitives.WriteUInt32LittleEndian(header[16..], masks is null ? 0u : 3u);
+		BinaryPrimitives.WriteUInt32LittleEndian(header[16..], masks is null ? 0u : masks.Length == 4 && headerLength == 40 ? 6u : 3u);
 		BinaryPrimitives.WriteUInt32LittleEndian(header[32..], (uint)(palette?.Length ?? 0));
+
+		// A header of 52 bytes or more holds its masks, and a 40-byte header has them follow it.
+		if (masks is not null && headerLength > 40)
+		{
+			for (int i = 0; i < masks.Length; i++)
+				BinaryPrimitives.WriteUInt32LittleEndian(header[(40 + (i * 4))..], masks[i]);
+		}
 
 		output.Write(header);
 
-		if (masks is not null)
+		if (masks is not null && headerLength == 40)
 		{
 			foreach (uint mask in masks)
 				output.Write(BitConverter.GetBytes(mask));

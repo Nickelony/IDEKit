@@ -68,7 +68,7 @@ public sealed class IcnsCodecTests
 
 		List<(string Type, byte[] Data)> entries = IcnsTestHelpers.Parse(IcnsCodec.Encode(icon));
 
-		Assert.AreSequenceEqual(raster.Pixels.ToArray(), PngCodec.Decode(entries.First(entry => entry.Type == "icp5").Data).Pixels.ToArray());
+		Assert.AreSequenceEqual(raster.Pixels.ToArray(), PngCodec.Decode(entries.First(entry => entry.Type == "icp5").Data).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]
@@ -81,7 +81,7 @@ public sealed class IcnsCodecTests
 
 		byte[] data = IcnsTestHelpers.Parse(IcnsCodec.Encode(icon)).First(entry => entry.Type == "icp4").Data;
 
-		Assert.AreSequenceEqual(deep.Pixels.ToArray(), PngCodec.Decode(data).Pixels.ToArray());
+		Assert.AreSequenceEqual(deep.Pixels.ToArray(), PngCodec.Decode(data).GetImage().Pixels.ToArray());
 	}
 
 	[TestMethod]

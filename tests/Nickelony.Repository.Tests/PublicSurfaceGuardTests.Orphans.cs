@@ -349,13 +349,38 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.NativeIcons: RasterImage",
-			"scenario: A host reads the pixels of an icon image for its own imaging library, or scales one large image to the sizes a platform wants (ShellIntegrationGuide)."
+			"Toolkit.Imaging.Tga: TgaCodec",
+			"scenario: A level editor reads the TGA textures of a project and writes them back, listing the codec last because a TGA file has no signature (ImagingGuide)."
 		),
 
 		(
-			"Toolkit.NativeIcons: PngCodec",
-			"scenario: A build tool reads or writes the PNG files of an icon without an imaging library (ShellIntegrationGuide)."
+			"Toolkit.Imaging.Png: PngEncodeOptions",
+			"scenario: A texture editor saves on every edit, so it picks the fast mode and the BGRA entry that its own pixel buffer needs (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging.Png: PngEncodeMode",
+			"scenario: A texture editor that saves on every edit and an icon tool that saves once pick the fast and the smallest mode (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging.Tga: TgaEncodeOptions",
+			"scenario: A host that writes a TGA texture chooses run-length coding of the rows to shrink a flat image (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging.Pcx: PcxCodec",
+			"scenario: An IDE shows the PCX pictures of a project and writes a picture as the 8-bit or the 24-bit form (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging.Psd: PsdDecoder",
+			"scenario: A level editor imports the flattened image of a PSD texture and tells the user to save the file with Maximize Compatibility on when it holds none (ImagingGuide)."
+		),
+
+		(
+			"Toolkit.Imaging: ImageDecoderOperations",
+			"scenario: A host that reads textures in several formats lists the decoders it supports and decodes each file with the first that recognizes it (ImagingGuide)."
 		),
 
 		(

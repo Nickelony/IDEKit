@@ -1,0 +1,59 @@
+#nullable enable
+Nickelony.Toolkit.Imaging.IImageCodec
+Nickelony.Toolkit.Imaging.IImageCodec.Encode(Nickelony.Toolkit.Imaging.RasterImage! image) -> byte[]!
+Nickelony.Toolkit.Imaging.IImageDecoder
+Nickelony.Toolkit.Imaging.IImageDecoder.CanDecode(System.ReadOnlySpan<byte> data) -> bool
+Nickelony.Toolkit.Imaging.IImageDecoder.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+Nickelony.Toolkit.Imaging.IImageDecoder.MinHeaderLength.get -> int
+Nickelony.Toolkit.Imaging.ImageDecodeOptions
+Nickelony.Toolkit.Imaging.ImageDecodeOptions.<Clone>$() -> Nickelony.Toolkit.Imaging.ImageDecodeOptions!
+Nickelony.Toolkit.Imaging.ImageDecodeOptions.Equals(Nickelony.Toolkit.Imaging.ImageDecodeOptions? other) -> bool
+Nickelony.Toolkit.Imaging.ImageDecodeOptions.ImageDecodeOptions() -> void
+Nickelony.Toolkit.Imaging.ImageDecodeOptions.MaxPixels.get -> int
+Nickelony.Toolkit.Imaging.ImageDecodeOptions.MaxPixels.init -> void
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.NoFlattenedImage = 5 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Succeeded = 1 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.TooLarge = 4 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Unknown = 0 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Unrecognized = 2 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeOutcome.Unsupported = 3 -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeResult
+Nickelony.Toolkit.Imaging.ImageDecodeResult.<Clone>$() -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Detail.get -> string?
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Equals(Nickelony.Toolkit.Imaging.ImageDecodeResult? other) -> bool
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Height.get -> int
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Image.get -> Nickelony.Toolkit.Imaging.RasterImage?
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Outcome.get -> Nickelony.Toolkit.Imaging.ImageDecodeOutcome
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Succeeded.get -> bool
+Nickelony.Toolkit.Imaging.ImageDecodeResult.Width.get -> int
+Nickelony.Toolkit.Imaging.ImageDecoderOperations
+Nickelony.Toolkit.Imaging.PixelOperations
+Nickelony.Toolkit.Imaging.RasterImage
+Nickelony.Toolkit.Imaging.RasterImage.Height.get -> int
+Nickelony.Toolkit.Imaging.RasterImage.Pixels.get -> System.ReadOnlyMemory<byte>
+Nickelony.Toolkit.Imaging.RasterImage.RasterImage(int width, int height, System.ReadOnlyMemory<byte> pixels) -> void
+Nickelony.Toolkit.Imaging.RasterImage.Resize(int width, int height) -> Nickelony.Toolkit.Imaging.RasterImage!
+Nickelony.Toolkit.Imaging.RasterImage.Width.get -> int
+override Nickelony.Toolkit.Imaging.ImageDecodeOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Imaging.ImageDecodeOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Imaging.ImageDecodeOptions.ToString() -> string!
+override Nickelony.Toolkit.Imaging.ImageDecodeResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Imaging.ImageDecodeResult.GetHashCode() -> int
+override Nickelony.Toolkit.Imaging.ImageDecodeResult.ToString() -> string!
+static Nickelony.Toolkit.Imaging.ImageDecodeOptions.Default.get -> Nickelony.Toolkit.Imaging.ImageDecodeOptions!
+static Nickelony.Toolkit.Imaging.ImageDecodeOptions.operator !=(Nickelony.Toolkit.Imaging.ImageDecodeOptions? left, Nickelony.Toolkit.Imaging.ImageDecodeOptions? right) -> bool
+static Nickelony.Toolkit.Imaging.ImageDecodeOptions.operator ==(Nickelony.Toolkit.Imaging.ImageDecodeOptions? left, Nickelony.Toolkit.Imaging.ImageDecodeOptions? right) -> bool
+static Nickelony.Toolkit.Imaging.ImageDecodeResult.Declined(Nickelony.Toolkit.Imaging.ImageDecodeOutcome outcome, string? detail = null, int width = 0, int height = 0) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.ImageDecodeResult.FromImage(Nickelony.Toolkit.Imaging.RasterImage! image) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.ImageDecodeResult.operator !=(Nickelony.Toolkit.Imaging.ImageDecodeResult? left, Nickelony.Toolkit.Imaging.ImageDecodeResult? right) -> bool
+static Nickelony.Toolkit.Imaging.ImageDecodeResult.operator ==(Nickelony.Toolkit.Imaging.ImageDecodeResult? left, Nickelony.Toolkit.Imaging.ImageDecodeResult? right) -> bool
+static Nickelony.Toolkit.Imaging.ImageDecoderOperations.Decode(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageDecoder!>! decoders, System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions? options = null) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
+static Nickelony.Toolkit.Imaging.ImageDecoderOperations.Find(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageDecoder!>! decoders, System.ReadOnlySpan<byte> data) -> Nickelony.Toolkit.Imaging.IImageDecoder?
+static Nickelony.Toolkit.Imaging.ImageDecoderOperations.GetMinHeaderLength(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Imaging.IImageDecoder!>! decoders) -> int
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandBgr(System.ReadOnlySpan<byte> bgr, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandPalette(System.ReadOnlySpan<byte> indices, System.ReadOnlySpan<byte> palette, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.ExpandRgb(System.ReadOnlySpan<byte> rgb, System.Span<byte> rgba) -> void
+static Nickelony.Toolkit.Imaging.PixelOperations.IsOpaque(System.ReadOnlySpan<byte> rgba) -> bool
+static Nickelony.Toolkit.Imaging.PixelOperations.SwapRedBlue(System.ReadOnlySpan<byte> source, System.Span<byte> destination) -> void
+static Nickelony.Toolkit.Imaging.RasterImage.MaxSize.get -> int

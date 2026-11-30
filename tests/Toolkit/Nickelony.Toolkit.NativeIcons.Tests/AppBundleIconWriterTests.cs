@@ -65,7 +65,7 @@ public sealed class AppBundleIconWriterTests
 			Assert.AreEqual(image.Width, image.Decode().Width);
 
 		foreach ((string type, byte[] data) in IcnsTestHelpers.Parse(icns))
-			Assert.AreEqual(PngCodec.Decode(data).Width, IcnsTypeTable.PngTypes.First(entry => entry.Type == type).Size, type);
+			Assert.AreEqual(PngCodec.Decode(data).GetImage().Width, IcnsTypeTable.PngTypes.First(entry => entry.Type == type).Size, type);
 
 		string plist = await File.ReadAllTextAsync(plistPath, TestContext.CancellationToken);
 

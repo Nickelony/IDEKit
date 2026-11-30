@@ -81,7 +81,7 @@ public sealed class FileIconServiceTests
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
-	[DataRow(9000)]
+	[DataRow(16385)]
 	public void Request_APixelSizeOutsideTheRange_ThrowsArgumentOutOfRange(int pixels) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new FileIconRequest { FilePath = "a", PixelSize = pixels });
 

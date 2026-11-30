@@ -113,9 +113,13 @@ API:
 ### One image for every platform
 
 ```csharp
+using Nickelony.Toolkit.Imaging;
+using Nickelony.Toolkit.Imaging.Png;
 using Nickelony.Toolkit.NativeIcons;
 
-var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {
@@ -214,32 +218,32 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 
 ### Images
 
-An icon target needs the same picture at several sizes, so the package decodes, scales and encodes images in managed code
-too:
+An icon target needs the same picture at several sizes, so the package reads and scales images in managed code through
+the packages of the [imaging guide](ImagingGuide.md): `RasterImage` and its resize come from `Nickelony.Toolkit.Imaging`,
+`PngCodec` from `Nickelony.Toolkit.Imaging.Png`, and the bitmaps of an icon decode through `BmpCodec` from
+`Nickelony.Toolkit.Imaging.Bmp`:
 
 ```csharp
-RasterImage large = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+using Nickelony.Toolkit.Imaging;
+using Nickelony.Toolkit.Imaging.Png;
+using Nickelony.Toolkit.NativeIcons;
+
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+RasterImage large = decoded.Image ?? throw new InvalidDataException(decoded.Detail);
 RasterImage small = large.Resize(width: 32, height: 32);
 
 IconImage stored = IconImage.FromPng(small);   // or IconImage.FromBitmap(small)
 RasterImage pixels = stored.Decode();          // reads a PNG or a bitmap of any depth an ICO file holds
 ```
 
-- **`PngCodec` reads every PNG layout.** It handles each color type and bit depth, the palette, `tRNS` transparency and
-  Adam7 interlacing, verifies the chunk checksums, and refuses a file whose header claims more data than the file could
-  hold. It ignores the color management chunks, so it takes the values as sRGB. The encoder writes RGB for an image
-  with no transparent pixel and RGBA otherwise.
-- **`PngCodec` refuses a large image from its header.** It reads the size first and throws `InvalidDataException`
-  for an image of more than `DefaultMaxPixels` pixels before it allocates any pixel, so a small file cannot claim
-  hundreds of megabytes. `Decode(bytes, maxPixels)` takes another bound, and the decoder holds one scanline at a
-  time besides the pixels.
-- **`RasterImage.Resize` averages in linear light.** A side that shrinks takes the area average of the pixels it covers,
-  weighted by the share of each pixel, on premultiplied alpha. A flat color stays flat, a black and white checkerboard
-  becomes the middle of linear light (sRGB 188, not 128), and an opaque edge next to transparent pixels keeps its color
-  and gets no dark fringe. A side that grows interpolates linearly.
-- **`IconImage.Decode` reads both stored forms.** A bitmap of 1, 4, 8, 16, 24 or 32 bits is read with its AND mask, and a
-  32-bit bitmap whose alpha bytes are all zero takes its transparency from the mask. A run-length bitmap throws
-  `InvalidDataException`.
+- **The imaging guide owns the readers.** It states what `PngCodec` and `BmpCodec` read, the pixel bounds of a decode
+  and how `RasterImage.Resize` averages.
+- **`IconImage.Decode` reads both stored forms.** A bitmap of 1, 4, 8, 16, 24 or 32 bits is read with its AND mask. A 32-bit
+  bitmap keeps its alpha when any stored alpha byte is above zero, so its mask is ignored even when every alpha byte is
+  255, and it takes its transparency from the mask when every alpha byte is zero, as Windows draws it. A 16-bit bitmap keeps
+  the alpha of its masks where it has an alpha mask, and every other depth takes its transparency from the mask. A
+  run-length bitmap throws `InvalidDataException`.
 - **`IconImage.FromBitmap` suits the small sizes.** Windows versions before Vista read only the bitmap form of an
   image in an ICO file, so keep PNG for the 256 pixel image.
 

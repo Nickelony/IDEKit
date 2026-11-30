@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.NativeIcons
 
-**Writes the icon of an application in the icon formats of Windows, macOS and Linux from one image, and looks up the icon the operating system shows for a file**, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It is plain managed code, with no native binary and no `System.Drawing.Common` reference: it decodes, scales and encodes PNG, reads and writes `.ico` and `.icns` files, and rewrites the icon group of a Windows executable on any host.
+**Writes the icon of an application in the icon formats of Windows, macOS and Linux from one image, and looks up the icon the operating system shows for a file**, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family. It is plain managed code, with no native binary and no `System.Drawing.Common` reference: it reads and writes `.ico` and `.icns` files, and rewrites the icon group of a Windows executable on any host. It reads and scales the images through `Nickelony.Toolkit.Imaging`, `Nickelony.Toolkit.Imaging.Png` and `Nickelony.Toolkit.Imaging.Bmp`.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.NativeIcons.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.NativeIcons)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
@@ -17,9 +17,13 @@ dotnet add package Nickelony.Toolkit.NativeIcons --prerelease
 One 1024 pixel PNG becomes a Windows executable icon, a macOS bundle icon and a Linux icon theme tree:
 
 ```csharp
+using Nickelony.Toolkit.Imaging;
+using Nickelony.Toolkit.Imaging.Png;
 using Nickelony.Toolkit.NativeIcons;
 
-var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {

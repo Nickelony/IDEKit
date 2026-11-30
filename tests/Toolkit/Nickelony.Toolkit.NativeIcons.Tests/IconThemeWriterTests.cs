@@ -39,7 +39,7 @@ public sealed class IconThemeWriterTests
 
 			Assert.Contains(Path.GetFullPath(path), result.WrittenFiles);
 
-			RasterImage png = PngCodec.Decode(await File.ReadAllBytesAsync(path, TestContext.CancellationToken));
+			RasterImage png = PngCodec.Decode(await File.ReadAllBytesAsync(path, TestContext.CancellationToken)).GetImage();
 
 			Assert.AreEqual(size, png.Width, path);
 			Assert.AreEqual(size, png.Height, path);
@@ -103,7 +103,7 @@ public sealed class IconThemeWriterTests
 
 		Assert.AreEqual(
 			512,
-			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 512, "app"), TestContext.CancellationToken)).Width
+			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 512, "app"), TestContext.CancellationToken)).GetImage().Width
 		);
 	}
 
@@ -170,7 +170,7 @@ public sealed class IconThemeWriterTests
 
 		Assert.AreSequenceEqual(
 			raster.Pixels.ToArray(),
-			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 32, "app"), TestContext.CancellationToken)).Pixels.ToArray()
+			PngCodec.Decode(await File.ReadAllBytesAsync(IconPath(directory.Path, 32, "app"), TestContext.CancellationToken)).GetImage().Pixels.ToArray()
 		);
 	}
 
@@ -192,7 +192,7 @@ public sealed class IconThemeWriterTests
 		);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreEqual(32, PngCodec.Decode(await File.ReadAllBytesAsync(path, TestContext.CancellationToken)).Width);
+		Assert.AreEqual(32, PngCodec.Decode(await File.ReadAllBytesAsync(path, TestContext.CancellationToken)).GetImage().Width);
 	}
 
 	[TestMethod]
@@ -330,7 +330,7 @@ public sealed class IconThemeWriterTests
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Context = "" });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Sizes = [] });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [0] });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [9000] });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new IconThemeOptions { Sizes = [16385] });
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new IconThemeOptions { Svg = "not an svg"u8.ToArray() });
 	}
 }

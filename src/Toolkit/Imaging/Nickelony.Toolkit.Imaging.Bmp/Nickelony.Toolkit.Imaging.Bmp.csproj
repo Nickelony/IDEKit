@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads and writes BMP files and bare device-independent bitmaps as images of 8-bit red, green, blue and alpha pixels in managed code on every platform: every header from the 12-byte OS/2 one to the version 5 one, 1, 4, 8, 16, 24 and 32 bits, bit field masks, RLE4 and RLE8, with a bound on the pixels before anything is allocated.</Description>
+		<PackageTags>bmp;dib;bitmap;image;codec;decoder;encoder;imaging;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Imaging\Nickelony.Toolkit.Imaging.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Bmp.Tests" />
+	</ItemGroup>
+</Project>

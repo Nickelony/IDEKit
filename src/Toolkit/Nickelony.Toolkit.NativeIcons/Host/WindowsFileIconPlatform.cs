@@ -100,7 +100,7 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 		if (ShellIconInterop.GetImageList(ListOf(FileIconSizeKind.ExtraLarge)) is not { } list)
 			return jumbo;
 
-		return ReadIcon(list, index) is { } extraLarge ? PixelOperations.CropToTopLeft(jumbo, extraLarge.Width, extraLarge.Height) : jumbo;
+		return ReadIcon(list, index) is { } extraLarge ? ShellPixelOperations.CropToTopLeft(jumbo, extraLarge.Width, extraLarge.Height) : jumbo;
 	}
 
 	/// <summary>The index of the system image list that holds the size.</summary>

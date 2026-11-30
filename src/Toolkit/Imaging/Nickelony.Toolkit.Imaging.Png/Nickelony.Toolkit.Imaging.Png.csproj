@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<Description>Reads and writes PNG files as images of 8-bit red, green, blue and alpha pixels in managed code on every platform: every color type and bit depth, the palette, transparency, Adam7 interlacing and the checksums on read, with the image size readable from the header alone and a bound on the pixels before anything is allocated.</Description>
+		<PackageTags>png;image;codec;decoder;encoder;imaging;nickelony</PackageTags>
+		<RequireConfigureAwait>true</RequireConfigureAwait>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Nickelony.Toolkit.Imaging\Nickelony.Toolkit.Imaging.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Imaging.Png.Tests" />
+	</ItemGroup>
+</Project>

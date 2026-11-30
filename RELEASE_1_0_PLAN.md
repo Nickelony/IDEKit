@@ -1126,14 +1126,36 @@ renamed or moved public member joins the break list of 10.4.
   so LOC-1 added the cardinal `PluralText` (the count is `{0}`, its language and `Other` are required, and `Localizer.GetPluralText`
   builds one from a language file), and an ordinal or select text of a record would be a value type of its own,
   additive later.
-- [ ] **9.35 new (D30)** The core of the `Imaging` group, with `.Png` and `.Bmp`, as the entry "Image file formats
+- [x] **9.35 new (D30)** The core of the `Imaging` group, with `.Png` and `.Bmp`, as the entry "Image file formats
   as a group of packages around RasterImage" of EXTRACTIONS.md describes it: `RasterImage` and `PngCodec` move out
   of NativeIcons, NativeIcons references the new packages, and the size bound is settled. The entry is the
-  specification, and moves to the guide that owns the group in the commit that finishes 9.36.
-- [ ] **9.36 new (D30)** `.Tga`, `.Pcx` and `.Psd` of the `Imaging` group, after 9.35, with the malformed-input
-  tests of every decoder.
-- [ ] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
-  PNG writer" of EXTRACTIONS.md describes it.
+  specification, and moves to the guide that owns the group in the commit that finishes 9.36. Status: the core,
+  `.Png` and `.Bmp` landed under `src/Toolkit/Imaging/` with `docs/ImagingGuide.md`. `RasterImage.MaxSize` is 16384
+  per side and `ImageDecodeOptions.MaxPixels` defaults to a square of 4096, so the pixel bound of each call limits. A codec is a
+  sealed class with static members and an `Instance` that is an `IImageCodec`. The ICO bitmap rules (the doubled
+  height, the AND mask, the always-32-bit writer) stay in NativeIcons, which reads the color rows through
+  `BmpCodec.DecodeDib`. Every format has truncated, malformed and other-encoder tests; the consumers are
+  NativeIcons and one scenario row for `ImageDecoderOperations`.
+- [x] **9.36 new (D30)** `.Tga`, `.Pcx` and `.Psd` of the `Imaging` group, after 9.35, with the malformed-input
+  tests of every decoder. Status: landed under `src/Toolkit/Imaging/`, and the entry "Image file formats as a group of
+  packages around RasterImage" left EXTRACTIONS.md for `docs/ImagingGuide.md`. PSD is the decoder `PsdDecoder`, which
+  ends as `NoFlattenedImage` for a file with no real flattened copy. `TgaCodec.CanDecode` checks the version 2 footer
+  only when it sees the whole file. Every format has truncated, malformed and hostile-sweep tests and a scenario row.
+  The TGA tests run a corpus that the tests generate (types 1, 2, 3, 9, 10 and 11, every origin, with and without the
+  footer). Parity with Pfim on the real texture files of the games is unverified, because only the owner has them.
+- [x] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
+  PNG writer" of EXTRACTIONS.md describes it. Status: `PngEncodeOptions` with `PngEncodeMode.Optimal` and `Fast`,
+  `PngCodec.Encode(image, options)` and the BGRA entry `PngCodec.EncodeBgra`, with Sub, Up, Average and the cost on
+  `Vector128` and a vectorized `PixelOperations.SwapRedBlue`. The entry left EXTRACTIONS.md for
+  `docs/ImagingGuide.md`. On one development machine `Fast` took about 85 ms against 430 to 580 ms for `Optimal` on a
+  2048 by 2048 image, and wrote a file 25 percent larger.
+  The fixes of the reviews of 9.35 to 9.37 and their follow-ups (`b26084fe5`..`5266e36d0`): the decoders answer an
+  `ImageDecodeResult` with an outcome and take `ImageDecodeOptions`; a PCX header can no longer make the decoder
+  allocate before its data is checked; the first extra channel of a PSD file is its transparency only when the
+  layer count is negative, and the white matte is undone; a TGA file with the footer of the second version follows
+  its attributes type, and one without it has its fourth byte read as alpha unless every fourth byte is zero (owner
+  decision of 2026-11-30); and `PngEncodeMode.Smallest` became `Optimal`. The PSD and TGA alpha rules are not
+  verified against files from the real tools.
 - [x] **9.38 (KEYS-39)** Render and read the key names of the culture. Status: `09a9d064f`..`1535c14d8`, with the
   fixes of its two reviews and their follow-up; the language enters through `KeyDisplayProfile.Names`, no ambient
   culture selects words, and the 1.1 step of the layout names is KEYS-50.
