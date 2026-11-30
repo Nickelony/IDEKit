@@ -80,6 +80,40 @@ one brace. `Format` fills positional placeholders from an argument list and name
 culture of the loaded language. A placeholder without an argument, a brace that closes nothing and a format the
 value rejects stay in the text as written and are reported, because a translator can write any of them.
 
+## Ordinal and select forms
+
+A text whose wording depends on a value is an object of forms, and a marker member names the kind of the object. A
+marker is a member whose name starts with `$`, so a file with no marker keeps the meaning it has above:
+
+| Kind | Marker | Members | Picked by |
+| --- | --- | --- | --- |
+| Cardinal plural | none, or `"$plural": "cardinal"` | the CLDR forms | the count, by the cardinal rule of the language |
+| Ordinal plural | `"$plural": "ordinal"` | the CLDR forms | the count, by the ordinal rule of the language |
+| Select | `"$select": "<argument>"` | one string per variant, and `other` | the value of the named argument |
+
+```json
+{
+  "Rooms": { "one": "{count} room", "other": "{count} rooms" },
+  "Place": { "$plural": "ordinal", "one": "{count}st", "two": "{count}nd", "few": "{count}rd", "other": "{count}th" },
+  "Owner": { "$select": "gender", "female": "Her rooms", "male": "His rooms", "other": "Their rooms" }
+}
+```
+
+- **One object has one kind.** The marker sits beside the forms, so a text that needs two kinds is two keys. A key
+  or a namespace never starts with `$`.
+- **`other` is the fallback.** It is the one required member, and a form or a variant the object lacks takes it.
+- **A select compares by text.** The variant whose name equals the text of the argument, ignoring case, is picked,
+  and a value with no variant takes `other`.
+- **A variant may be a plural object.** A text that depends on gender and on a count nests the plural object in the
+  variant, so the two kinds combine without a third marker.
+- **`$comment` is a note for translators.** It never becomes a key, and neither does `$schema` at the root.
+
+This version picks cardinal forms only. An object that holds `$select`, or `$plural` with a value other than
+`cardinal`, carries forms that it cannot pick, so the reader skips the whole object and a lookup of its key finds
+nothing. It ignores every other marker. Each skipped object and each ignored marker raises `UnsupportedMarker` once,
+with the key of the object, so a translator who writes an ordinal object for a host that cannot read it sees the
+report and never a wrong form.
+
 ## Reports
 
 A defect raises `IssueReported` once, on the thread that met it, with an `IssueReportedEventArgs` that carries a
@@ -93,6 +127,7 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `BadPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
 | `MissingPluralRule` | The loaded language has no plural rule, so `GetPlural` selects by the English rule. |
+| `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 
 A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
 

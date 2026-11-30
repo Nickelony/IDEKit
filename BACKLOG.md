@@ -412,14 +412,12 @@ Done when:
 ### LOC-3 - Ordinal plurals and a select form in the language files
 **Value 35 · M · feature · Nickelony.Toolkit.Localization**
 
-Depends on: the design of 9.34.
-
 The localizer selects the CLDR cardinal form for a count. A language file cannot word "1st, 2nd, 3rd", and a
 text whose wording depends on gender or another variant needs one key per variant in the host's code. Project
 Fluent and SmartFormat offer both.
 
 Done when:
-- the reader takes the shapes that 9.34 designed;
+- the reader takes the `$plural` ordinal and `$select` objects that the localization guide states, instead of skipping them;
 - an ordinal call selects the CLDR ordinal form of the language;
 - a select call picks a variant by a named value, with `other` as the fallback;
 - the localization guide shows both, with a Polish and an English example.

@@ -370,7 +370,23 @@ public sealed class Localizer : INotifyPropertyChanged
 		try
 		{
 			string? json = _source.ReadFile(language, file);
-			return json is null ? null : LocalizationTableReader.Read(json);
+
+			return json is null
+				? null
+				: LocalizationTableReader.Read(
+					json,
+
+					(key, message) =>
+						Report(
+							new LocalizationIssue(
+								Kind: LocalizationIssueKind.UnsupportedMarker,
+								Message: $"{message} (file '{file}' of '{language}')",
+								Key: key.Length == 0 ? null : file + "." + key,
+								Language: language,
+								FileName: file
+							)
+						)
+				);
 		}
 		catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
 		{

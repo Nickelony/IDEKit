@@ -44,6 +44,7 @@ Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingFile = 2 -> Nickelon
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingKey = 1 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingLanguage = 5 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingPluralRule = 6 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
+Nickelony.Toolkit.Localization.LocalizationIssueKind.UnsupportedMarker = 7 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationKeyCheck
 Nickelony.Toolkit.Localization.LocalizationScope
 Nickelony.Toolkit.Localization.Localizer

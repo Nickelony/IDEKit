@@ -1093,12 +1093,18 @@ renamed or moved public member joins the break list of 10.4.
   cases as test data with their notice, or write equivalent cases from its documented behaviour. Done when:
   - every case passes, or is listed in the guide as a deliberate difference with its reason;
   - the reader still depends on no file-system abstraction.
-- [ ] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
+- [x] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
   variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
   keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one
   and from a select one without breaking a file written for 1.0. Done when the localization guide states the
   shape, and the reader rejects or ignores the reserved markers today in the way the design says. Building the
-  forms waits in LOC-3, and the design also settles the record question of LOC-1.
+  forms waits in LOC-3, and the design also settles the record question of LOC-1. Status: the shape is a marker
+  member that starts with `$` beside the forms (`$plural` with `cardinal` or `ordinal`, and `$select` with the
+  name of the argument), stated in the localization guide; the reader skips an ordinal or select object whole,
+  ignores `$comment` and the root `$schema`, ignores and reports any other marker, and reports each skipped
+  object as `UnsupportedMarker`. The record question: a record text that holds a count takes cardinal forms only,
+  so LOC-1 adds a cardinal plural-text value and an ordinal or select text of a record would be a value type of
+  its own, additive later.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
