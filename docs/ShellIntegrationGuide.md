@@ -113,10 +113,13 @@ API:
 ### One image for every platform
 
 ```csharp
+using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Png;
 using Nickelony.Toolkit.NativeIcons;
 
-var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {
@@ -224,7 +227,9 @@ the packages of the [imaging guide](ImagingGuide.md): `RasterImage` and its resi
 using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Png;
 
-RasterImage large = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+RasterImage large = decoded.Image ?? throw new InvalidDataException(decoded.Detail);
 RasterImage small = large.Resize(width: 32, height: 32);
 
 IconImage stored = IconImage.FromPng(small);   // or IconImage.FromBitmap(small)

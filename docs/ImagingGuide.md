@@ -129,7 +129,9 @@ Each decoder reads a file that a user or a download chose, so it treats every le
 - **A small file cannot claim a large image.** A decoder returns `TooLarge` for an image above its bounds from the header,
   and refuses one whose size needs more data than the compressed bytes could hold, before it allocates the pixels. An RLE
   bitmap of up to a million pixels is read whatever its coded bytes, and a larger one needs a coded byte for every 128
-  pixels, so one that skips most of its pixels with jumps is refused above that size.
+  pixels, so one that skips most of its pixels with jumps is refused above that size. The same holds for the buffer that a
+  header sizes on its own: a PCX file states the length of a scanline apart from its width, so the floor and the ratio
+  apply to the bytes of the scanlines and not to the pixels.
 - **A format that stores a palette index checks it.** An index outside the palette throws.
 - **The tests sweep hostile values.** Each format's tests set every field of the header to extreme values, cut a file at
   every length, and expect an outcome or `InvalidDataException` and nothing else. The repository has no coverage-guided
@@ -149,21 +151,22 @@ The codec in a list always uses the defaults. A host that needs a configured cod
 chunk checksums, and ignores the chunks of color management, so it takes the values as sRGB. An animated PNG decodes as
 its default image. It inflates and unfilters one scanline at a time, so the memory it holds besides the compressed bytes
 is the pixels of the result. A critical chunk that it does not know ends the decode as `Unsupported`. `ReadSize` reads the
-width and height from the first 33 bytes.
+width and height from the first 33 bytes, and returns them for a legal file whose size a decode would refuse as `TooLarge`.
 
 The encoder writes RGB for an image with no transparent pixel and RGBA otherwise, at eight bits per channel. A
 `PngEncodeOptions` picks one of two modes, which trade the size of the file against the time it takes:
 
 | `PngEncodeMode` | Filters | Deflate level | For |
 | --- | --- | --- | --- |
-| `Smallest` (the default) | Each row takes the best of the five filters by the sum of its absolute residuals | Optimal | A file that is written once, such as an icon. |
+| `Optimal` (the default) | Each row takes the best of the five filters by the sum of its absolute residuals | Optimal | A file that is written once, such as an icon. |
 | `Fast` | Every row takes Sub | Fastest | A texture that is written on every save. |
 
 Sub, Up, Average and the cost of a row run on 128-bit vectors, so every processor architecture that the runtime
-accelerates gains, and Paeth stays scalar. A test checks each against the byte-by-byte form of the PNG specification. On
+accelerates gains, and Paeth stays scalar. The set of modes can grow, so a host that switches over `PngEncodeMode` keeps a
+default branch. A test checks each against the byte-by-byte form of the PNG specification. On
 a 2048 by 2048 opaque image of smooth gradients with a little noise, the measured times on one development machine were
-about 430 to 580 ms for `Smallest` and about 85 ms for `Fast`, whose file was 25 percent larger. The deflate level
-decides nearly all of that difference, so the vector filters help `Fast` most, and the speed of `Smallest` stays that of
+about 430 to 580 ms for `Optimal` and about 85 ms for `Fast`, whose file was 25 percent larger. The deflate level
+decides nearly all of that difference, so the vector filters help `Fast` most, and the speed of `Optimal` stays that of
 its compressor.
 
 `PngCodec.EncodeBgra` takes pixels in the order blue, green, red, alpha, which a host that holds BGRA buffers passes as
@@ -194,12 +197,25 @@ the run-length coding RLE4 and RLE8. It returns `Unsupported` for the JPEG and P
 
 `TgaCodec` reads the image types 1, 2, 3, 9, 10 and 11, which are color-mapped, true-color and grayscale images, each
 uncompressed or run-length coded, at 8, 15, 16, 24 and 32 bits, from any of the four origins. A run-length packet may
-cross a row, and a last packet is cut at the end of the image. A color map has entries of 15, 16, 24 or 32 bits. The
-other image types, and a depth that a type does not hold, return `Unsupported`.
+cross a row, and a last packet is cut at the end of the image. A color map has entries of 15, 16, 24 or 32 bits, and it may
+start at any entry. A header with an image type or a depth that this decoder does not read ends as `Unsupported` when
+`CanDecode` accepts it, which a whole file with the footer always does and any other data does only if the header passes
+its weak test. Data that fails the test is `Unrecognized`, because a file with no signature cannot be told from other data.
 
 - **A pixel is opaque unless the descriptor states alpha bits.** Writers leave the fourth byte of an opaque 32-bit pixel
   as zero, so the decoder trusts the descriptor and not the byte.
-- **The footer of version 2 is read as a signature only.** The decoder ignores the extension and developer areas.
+- **The extension area refines that when the footer points at one.** The attributes type of the area decides:
+
+  | Attributes type | Alpha |
+  | --- | --- |
+  | 0, 1 and 2 (none, undefined) | Read as stored when the descriptor states alpha bits. Otherwise read when some pixel has an alpha byte above zero, and opaque when every alpha byte is zero, because old tools write 0 in the descriptor and valid alpha in the pixels. |
+  | 3 | Straight alpha, whatever the descriptor says. |
+  | 4 | Premultiplied alpha, which the decoder undoes: each color is divided by the alpha, and a pixel of no alpha has no color. |
+
+  A file with no footer, or with a footer whose extension offset or length is not plausible, uses the descriptor alone.
+  No file from a real program has checked this reading, and the rest of the extension and developer areas is ignored.
+- **The interleave bits of the descriptor are ignored.** The first version of the format defined them, no program writes
+  them, and an interleaved file decodes with its rows misplaced instead of ending as `Unsupported`.
 - **The encoder writes 24 bits for an opaque image and 32 bits with eight alpha bits otherwise**, from the top left, with
   the footer. `TgaEncodeOptions.UseRunLengthCoding` codes each row, so a packet never crosses a row, and the file is
   smaller for an image of flat areas.
@@ -223,9 +239,22 @@ whether the copy is real. A file whose copy is not real ends as `NoFlattenedImag
 the file again with Maximize Compatibility on. A file with no version info resource, as other programs write it, is taken
 to hold a real copy.
 
-- **The color modes grayscale, RGB and CMYK are read at 8, 16 and 32 bits**, raw or packed with PackBits, in a PSD or a
-  PSB. Other modes, the ZIP compressions and other depths return `Unsupported`.
-- **The first channel after the color ones is the alpha**, and the channels after it are ignored.
+- **The color modes grayscale and RGB are read at 8, 16 and 32 bits, and CMYK at 8 and 16**, raw or packed with
+  PackBits, in a PSD or a PSB. Other modes, the ZIP compressions, CMYK at 32 bits and other depths return `Unsupported`.
+- **The first channel after the color ones is the alpha only when the layer count is negative.** Photoshop marks the
+  channel that holds the transparency of the merged image with a negative count at the start of the layer info, or, at 16
+  and 32 bits, at the start of the `Lr16` or `Lr32` block that follows an empty layer info. With a positive count, or no
+  layers, the extra channels are saved selections and spot channels, and the image is opaque. The channels after the
+  first extra one are ignored. A layer section that is malformed in the bytes that this reads gives an opaque image and no
+  error, because the pixels do not depend on it.
+- **The merged colors of a file with transparency are matted against white, and the decoder undoes the matte.** Each
+  color is the stored value minus the white that shows through, divided by the alpha, clamped, and a pixel of no alpha
+  has no color. The arithmetic runs at the stored precision (8 and 16 bits, and the linear light of 32 bits) and rounds
+  to 8 bits once, so a low alpha at 16 bits keeps its color. No file that Photoshop wrote has verified the negative
+  count or the matte: the tests use files that are written byte by byte from the specification.
+- **The resource walk reads the blocks that Photoshop and the programs of its family write.** A block signed `8BIM`,
+  `MeSa`, `AgHg`, `PHUT` or `DCSR` is skipped by its length, so a version info after one is found. Any other signature
+  ends the walk, and a file whose version info lies behind it is taken to hold a real copy.
 - **The conversions use no color profile.** A 32-bit file stores linear light, which the decoder encodes to sRGB. CMYK
   is stored inverted by Photoshop, and the decoder converts it to RGB by the inks alone, which differs from Photoshop's
   profile conversion.

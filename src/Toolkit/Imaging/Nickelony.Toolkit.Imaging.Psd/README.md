@@ -27,9 +27,9 @@ if (result.Outcome is ImageDecodeOutcome.NoFlattenedImage)
 ## Remarks
 
 - **The decoder reads the flattened copy and never blends layers.** Photoshop stores a real copy only while Maximize Compatibility is on, and its version info resource says whether the copy is real, so a file whose copy is not returns `NoFlattenedImage`. A file with no version info resource, as other programs write it, is taken to hold a real copy.
-- **The color modes grayscale, RGB and CMYK are read at 8, 16 and 32 bits**, raw or packed with PackBits, from a PSD or a PSB. The other modes and the ZIP compressions return `Unsupported`.
+- **The color modes grayscale and RGB are read at 8, 16 and 32 bits, and CMYK at 8 and 16**, raw or packed with PackBits, from a PSD or a PSB. The other modes, the ZIP compressions and CMYK at 32 bits return `Unsupported`.
 - **The conversions have no color profile.** A 32-bit file stores linear light, which the decoder encodes to sRGB, and CMYK becomes RGB by the stored inks alone.
-- **The first channel after the color ones is the alpha.** The channels after it are ignored.
+- **The first channel after the color ones is the alpha only when the file states a negative layer count.** That is how Photoshop marks the transparency of the merged image. Otherwise the extra channels are saved selections or spot channels and the image is opaque. The decoder undoes the white matte of the merged colors. No file that Photoshop wrote has verified this reading yet.
 - **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
 - **`PsdDecoder.Instance` is the same decoder as an `IImageDecoder`**, for the list of formats that `ImageDecoderOperations` tries.
 

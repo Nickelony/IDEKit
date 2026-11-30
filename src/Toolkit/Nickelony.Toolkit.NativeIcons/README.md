@@ -17,10 +17,13 @@ dotnet add package Nickelony.Toolkit.NativeIcons --prerelease
 One 1024 pixel PNG becomes a Windows executable icon, a macOS bundle icon and a Linux icon theme tree:
 
 ```csharp
+using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Png;
 using Nickelony.Toolkit.NativeIcons;
 
-var source = new IconImageSet([IconImage.FromPng(PngCodec.Decode(File.ReadAllBytes("app-1024.png")))]);
+ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
+
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {

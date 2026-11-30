@@ -26,7 +26,7 @@ IImageDecoder[] decoders = [PngCodec.Instance, BmpCodec.Instance];
 ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllBytes("texture.bmp"));
 
 if (result.Image is { } image)
-    RasterImage small = image.Resize(width: 64, height: 64);
+    File.WriteAllBytes("texture.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 else
     Console.WriteLine($"{result.Outcome}: {result.Detail}");
 ```

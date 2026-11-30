@@ -27,7 +27,7 @@ if (result.Image is { } image)
 ## Remarks
 
 - **The decoder reads the image types 1, 2, 3, 9, 10 and 11** at 8 to 32 bits: color-mapped images, true-color images and grayscale images, each uncompressed or run-length coded, from any of the four origins.
-- **A pixel is opaque unless the descriptor states alpha bits.** Writers leave the fourth byte of an opaque 32-bit pixel as zero, so the decoder trusts the descriptor and not the byte.
+- **A pixel is opaque unless the descriptor states alpha bits.** Writers leave the fourth byte of an opaque 32-bit pixel as zero, so the decoder trusts the descriptor and not the byte. A file whose footer points at an extension area refines that by its attributes type: 3 is straight alpha, 4 is premultiplied alpha that the decoder undoes, and 0 to 2 read the alpha only when some pixel has any.
 - **A file has no signature at its start.** `CanDecode` accepts the footer of a version 2 file at the end of the data, which only a whole file shows, and otherwise a header that makes sense, so the decoder goes last in a list of formats.
 - **A large image is refused from its header.** `Decode(data, options)` returns `TooLarge` with the size of the header for an image of more pixels than `ImageDecodeOptions.MaxPixels` before it allocates any pixel, and a damaged file throws `InvalidDataException`.
 - **The encoder writes 24 bits for an opaque image and 32 bits otherwise**, with the rows from the top and the footer of the second version. `TgaEncodeOptions.UseRunLengthCoding` codes each row.
