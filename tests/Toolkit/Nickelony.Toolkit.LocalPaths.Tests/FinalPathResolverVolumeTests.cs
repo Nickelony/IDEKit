@@ -19,6 +19,11 @@ public sealed class FinalPathResolverVolumeTests
 	[DataRow(@"\\host@8080\share\x")]
 	[DataRow(@"\\host@SSL\DavWWWRoot\x")]
 	[DataRow(@"\\host@SSL")]
+	[DataRow(@"\\\srv\share\x")]
+	[DataRow(@"\\\\srv\share\x")]
+	[DataRow(@"\\srv\\x")]
+	[DataRow(@"\\srv")]
+	[DataRow(@"\\srv\")]
 	public void IsRefused_OfAPathThatIsNoFile_IsTrue(string path) => Assert.IsTrue(FinalPathResolver.IsRefused(path));
 
 	[TestMethod]
@@ -39,6 +44,7 @@ public sealed class FinalPathResolverVolumeTests
 	[DataRow(@"\\Server\Share\a\b", @"\\Server\Share")]
 	[DataRow(@"\\server\share", @"\\server\share")]
 	[DataRow(@"\\server", @"\\server")]
+	[DataRow(@"\\\srv\share\x", @"\\\srv")]
 	[DataRow(@"relative\a", "")]
 	public void GetVolumeDesignator_OfAPath_NamesTheDriveOrTheServerAndShare(string path, string expected) =>
 		Assert.AreEqual(expected, FinalPathResolver.GetVolumeDesignator(path));

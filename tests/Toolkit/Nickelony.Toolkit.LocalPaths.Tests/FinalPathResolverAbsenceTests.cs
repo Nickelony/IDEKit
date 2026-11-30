@@ -47,6 +47,36 @@ public sealed class FinalPathResolverAbsenceTests
 	}
 
 	[TestMethod]
+	public void IsAbsent_OfANameThatDiffersOnlyInCase_IsFalse()
+	{
+		using var folder = new LinkedFolder();
+
+		folder.CreateFile("Present.TXT");
+
+		// A volume that folds case would open the entry by this name, so the name is not shown to be absent on any volume.
+		Assert.IsFalse(FinalPathResolver.IsAbsent(folder.PathOf("present.txt")));
+	}
+
+	[TestMethod]
+	public void IsAbsent_OfANameThatDiffersOnlyInUnicodeForm_IsFalse()
+	{
+		using var folder = new LinkedFolder();
+
+		folder.CreateFile("café.txt");
+
+		// The same name with a combining accent, which a volume that folds the Unicode form would open as the entry.
+		Assert.IsFalse(FinalPathResolver.IsAbsent(folder.PathOf("café.txt")));
+	}
+
+	[TestMethod]
+	public void IsAbsent_OfANameThatCannotBeNormalized_IsFalse()
+	{
+		using var folder = new LinkedFolder();
+
+		Assert.IsFalse(FinalPathResolver.IsAbsent(folder.PathOf("lone-surrogate-\ud800.txt")));
+	}
+
+	[TestMethod]
 	public void IsAbsent_OfAVolumeRoot_IsFalse() => Assert.IsFalse(FinalPathResolver.IsAbsent(Path.GetPathRoot(Path.GetTempPath())!));
 
 	[TestMethod]

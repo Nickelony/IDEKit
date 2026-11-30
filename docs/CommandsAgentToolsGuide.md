@@ -150,11 +150,15 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
   arrive with content, such as those of a shared project. A process that swaps a link between the check and the open
   of the file, a hard link and a bind mount of Linux are outside what it claims, so a host that must resist them opens
   the file without following links.
-- **A path on another volume is outside without a call.** On Windows a path is opened only when it is on the drive,
-  or on the server and share, that a folder is written on or leads to. A path such as `\\server\share\x` is never
-  opened, so it cannot make the process authenticate to a machine that no folder names, and a pipe, the `IPC$` share
-  and a WebDAV host are always outside. A path on another drive that reaches a folder through a junction is outside
-  too.
+- **A path spelled on another volume is outside without a call.** On Windows a path is opened only when it is spelled
+  on the drive, or on the server and share, that a folder is written on or leads to. A path such as
+  `\\server\share\x` is never opened, so it cannot make the process authenticate to a machine that way, and a pipe,
+  the `IPC$` share, a WebDAV host and a path with an empty server or share are always outside. A path on another
+  drive that reaches a folder through a junction is outside too.
+- **A link on a folder's own volume can still reach a server.** A symbolic link inside a folder that points to a
+  share is followed by the open, so the check can contact that server; creating such a link needs the right to create
+  symbolic links. Other platforms have one root and refuse nothing by volume: on macOS `/net/<host>` and on Linux an
+  autofs mount contact a host when they are opened, and the check does not refuse them.
 - **A link out of a folder is allowed by listing its target.** A host that wants such a link to work adds the
   target of the link as another workspace folder.
 - **The check reads the disk.** Each document costs a few file-system calls, and the commands that list

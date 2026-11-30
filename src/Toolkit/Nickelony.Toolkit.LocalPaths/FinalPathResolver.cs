@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Nickelony.Toolkit.LocalPaths;
 
 /// <summary>Finds the path that a path finally leads to, once every link on the way is followed.</summary>
@@ -98,9 +100,10 @@ internal static class FinalPathResolver
 	{
 		if (normalizedPath.StartsWith(@"\\", StringComparison.Ordinal))
 		{
-			string[] parts = normalizedPath.Split('\\', 4, StringSplitOptions.RemoveEmptyEntries);
+			// Empty segments stay, so \\\srv\share names the server "" and never matches \\srv\share.
+			string[] parts = normalizedPath[2..].Split('\\', 3);
 
-			return parts.Length >= 2 ? $@"\\{parts[0]}\{parts[1]}" : $@"\\{string.Concat(parts)}";
+			return parts.Length >= 2 ? $@"\\{parts[0]}\{parts[1]}" : $@"\\{parts[0]}";
 		}
 
 		return normalizedPath.Length >= 2 && normalizedPath[1] == ':' ? normalizedPath[..2] : string.Empty;
@@ -110,19 +113,23 @@ internal static class FinalPathResolver
 	/// <param name="normalizedPath">The normalized path, written with backslashes.</param>
 	/// <returns>
 	/// <see langword="true"/> for a path on a share of the pipe, the mailslot or the IPC namespace, for the WebDAV redirector, and for a host
-	/// written with an <c>@</c>, which is how WebDAV names a port or TLS (<c>host@SSL</c>, <c>host@8080</c>).
+	/// written with an <c>@</c>, which is how WebDAV names a port or TLS (<c>host@SSL</c>, <c>host@8080</c>), and for a UNC path whose server
+	/// or share is empty or missing, such as <c>\\\srv\share</c>, which no file lives on either.
 	/// </returns>
 	internal static bool IsRefused(string normalizedPath)
 	{
 		if (!normalizedPath.StartsWith(@"\\", StringComparison.Ordinal))
 			return false;
 
-		string[] parts = normalizedPath.Split('\\', 4, StringSplitOptions.RemoveEmptyEntries);
+		string[] parts = normalizedPath[2..].Split('\\', 3);
 
-		if (parts.Length == 0 || parts[0].Contains('@'))
+		if (parts[0].Length == 0 || parts[0].Contains('@'))
 			return true;
 
-		return parts.Length >= 2 && s_refusedShares.Contains(parts[1], StringComparer.OrdinalIgnoreCase);
+		if (parts.Length < 2 || parts[1].Length == 0)
+			return true;
+
+		return s_refusedShares.Contains(parts[1], StringComparer.OrdinalIgnoreCase);
 	}
 
 	/// <summary>Resolves a path by reading the links of the framework, segment by segment.</summary>
@@ -282,9 +289,14 @@ internal static class FinalPathResolver
 		{
 			var options = new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false };
 
+			// The listing costs one pass over the folder for each name that is checked, which happens once for each path that resolves
+			// through a missing part. A name that matches an entry in any way counts as present, so the check fails closed on a volume that
+			// folds case or Unicode form in a way the platform rule does not know.
+			string folded = name.Normalize(NormalizationForm.FormC);
+
 			foreach (string entry in Directory.EnumerateFileSystemEntries(folder, "*", options))
 			{
-				if (string.Equals(Path.GetFileName(entry), name, StringComparison.Ordinal))
+				if (MatchesName(Path.GetFileName(entry), folded))
 					return false;
 			}
 
@@ -298,6 +310,20 @@ internal static class FinalPathResolver
 		{
 			// A folder that is a file has no names to list, and nothing is below a file.
 			return File.Exists(folder);
+		}
+	}
+
+	// A name matches when it is the same name ordinally, ignoring case, or in Unicode form C. A name that cannot be normalized matches, so a
+	// name that cannot be compared is never read as absent.
+	private static bool MatchesName(string entryName, string foldedName)
+	{
+		try
+		{
+			return string.Equals(entryName.Normalize(NormalizationForm.FormC), foldedName, StringComparison.OrdinalIgnoreCase);
+		}
+		catch (ArgumentException)
+		{
+			return true;
 		}
 	}
 

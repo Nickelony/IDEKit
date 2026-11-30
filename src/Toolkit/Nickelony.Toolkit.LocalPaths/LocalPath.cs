@@ -196,15 +196,18 @@ public static class LocalPath
 	/// connection can authenticate with the credentials of the user. It blocks on the file system, takes no
 	/// cancellation token and can wait for the timeout of the network on a share that is offline. It keeps no state
 	/// and may be called from any thread. A caller that checks a path it does not trust should use
-	/// <see cref="IsFolderOrDescendantThroughLinks(string, string, LocalPathComparisonPolicy)"/>, which never opens a
-	/// path outside the volume or the share of the folder.
+	/// <see cref="IsFolderOrDescendantThroughLinks(string, string, LocalPathComparisonPolicy)"/>, which on Windows never
+	/// opens a path that is spelled on another volume, server or share than the folder's. A symbolic link on the volume
+	/// of the folder that points to a share is followed by the open, so the call can contact that server too; creating
+	/// such a link needs the right to create symbolic links.
 	/// </para>
 	/// <para>
 	/// Whatever cannot be resolved has no final path, and a caller that guards a folder treats it as outside: a dangling
 	/// link, a loop of links, a part that the process may not open, and a missing drive or share. The result is the
 	/// answer of one moment, so a link that another process swaps between this call and the open of the file is outside
 	/// what it claims, and so are a hard link and a bind mount of Linux, which are no links that the call can see.
-	/// A caller that opens the file opens <paramref name="finalPath"/>, and not its own text of the path.
+	/// A caller that opens the file opens <paramref name="finalPath"/>, and not its own text of the path. On Windows the
+	/// normalized path names the same file; on Linux and macOS it does not when a <c>..</c> follows a link.
 	/// </para>
 	/// <para>
 	/// The final path is normalized, except that a volume with no drive letter, such as one that is mounted at a folder,
@@ -241,13 +244,20 @@ public static class LocalPath
 	/// that arrive with the content of a folder, such as those of a project in an archive. A process that swaps a link
 	/// between the test and the open of the file, a hard link and a bind mount of Linux are outside what it claims, and a
 	/// volume that is mounted at a folder below the root counts as outside, because its final path names the volume.
-	/// A caller opens the file by the final path, or by the normalized path, and not by its own text of the path.
+	/// A caller that opens the file opens the final path that <see cref="TryGetFinalPath"/> returns, and not its own
+	/// text of the path. On Windows the normalized path names the same file; on Linux and macOS it does not when a
+	/// <c>..</c> follows a link, because the test reads the path as written.
 	/// </para>
 	/// <para>
-	/// The folder is resolved first, and the path is opened only when it is on the volume that the folder is written on
-	/// or leads to: the same drive, or the same server and share. A path on another volume is outside without a call, so
-	/// a path such as <c>\\attacker\share\x</c> never makes the process connect, and a path that reaches the folder
-	/// through a junction on another drive counts as outside. A pipe, the IPC share and a WebDAV host are always outside.
+	/// On Windows the folder is resolved first, and the path is opened only when it is spelled on the volume that the
+	/// folder is written on or leads to: the same drive, or the same server and share. A path spelled on another volume
+	/// is outside without a call, so a path such as <c>\\attacker\share\x</c> is never opened, and a path that reaches
+	/// the folder through a junction on another drive counts as outside. A pipe, the IPC share and a WebDAV host are
+	/// always outside, as is a path with an empty server or share. A symbolic link on the volume of the folder that
+	/// points to a share is followed by the open, so the test can contact that server; creating such a link needs the
+	/// right to create symbolic links. Other platforms have one root, so nothing is refused by volume: on macOS
+	/// <c>/net/host</c> and on Linux an autofs mount contact a host when they are opened, and the test does not refuse
+	/// them.
 	/// </para>
 	/// <para>
 	/// The method blocks on the file system, takes no cancellation token and can wait for the timeout of the network on a

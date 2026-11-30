@@ -137,7 +137,8 @@ bool inside = LocalPath.IsFolderOrDescendantThroughLinks(requested, folder, poli
 if (LocalPath.TryGetFinalPath(requested, out string finalPath))
 {
     // finalPath is where the path leads now; a part that does not exist yet is appended to the part that does.
-    // A caller that opens the file opens finalPath, and not the text it was given.
+    // A caller that opens the file opens finalPath, and not the text it was given. The normalized path is no
+    // substitute on Linux and macOS, where a ".." after a link leaves the place the link leads to.
 }
 ```
 
@@ -149,14 +150,22 @@ if (LocalPath.TryGetFinalPath(requested, out string finalPath))
   folder.
 - **A folder that is itself a link still holds its files.** The test resolves both sides, so a link `work` to
   `D:\Projects\Work` holds `work\a.map`, and `work\out` that leads to `C:\Windows` is outside.
-- **A path is opened only on the volume of the folder.** Opening a path on another machine makes the process connect to
-  it, and on Windows the connection can authenticate with the credentials of the user, so a path such as
-  `\\attacker\share\x` must never reach the disk. `IsFolderOrDescendantThroughLinks` resolves the folder first and opens
-  the path only when it is on the drive, or on the server and share, that the folder is written on or leads to.
-  Otherwise the path is outside without a call, even when a junction on that drive leads into the folder. A pipe
-  (`\\host\pipe\name`), the `IPC$` share and a WebDAV host (`\\host@SSL\share`, `\\host@8080\share`) are refused by both
-  members, because they name no file. `TryGetFinalPath` opens any other path it is given, a UNC path included, so a
-  caller that checks a path it does not trust uses the confinement member.
+- **On Windows a path is opened only when it is spelled on the volume of the folder.** Opening a path on another
+  machine makes the process connect to it, and the connection can authenticate with the credentials of the user, so a
+  path such as `\\attacker\share\x` must never reach the disk. `IsFolderOrDescendantThroughLinks` resolves the folder
+  first and opens the path only when it is spelled on the drive, or on the server and share, that the folder is written
+  on or leads to. Otherwise the path is outside without a call, even when a junction on that drive leads into the
+  folder. A pipe (`\\host\pipe\name`), the `IPC$` and `mailslot` shares, a WebDAV host (`\\host@SSL\share`,
+  `\\host@8080\share`) and a path with an empty server or share (`\\\srv\share\x`) are refused by both members,
+  because they name no file. `TryGetFinalPath` opens any other path it is given, a UNC path included, so a caller that
+  checks a path it does not trust uses the confinement member.
+- **The gate checks the spelling, not the links.** A symbolic link on the volume of the folder that points to a share is
+  followed by the open, so the check can contact that server; creating such a link needs the right to create symbolic
+  links. Other platforms have one root and refuse nothing by volume: on macOS `/net/<host>` and on Linux an autofs
+  mount contact a host when they are opened, and the check does not refuse them.
+- **Open the final path.** The check reads a path as written on Linux and macOS, so the normalized path of
+  `/ws/inlink/../x` (`/ws/x`) was never checked and may be a link out of the folder. On Windows the normalized path
+  names the same file as the final path.
 - **Windows asks the file system.** One open of the existing part reads the final path of the handle, so a symbolic link,
   a junction, a mount point and a junction whose reparse data the process cannot read are all followed, and the
   extended-length (`\\?\`) and UNC spellings come back as the standard path. The path is normalized first, so a `..`

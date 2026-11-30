@@ -1530,6 +1530,25 @@ the platform, as Tomb Editor's `NaturalComparer` does, and the file tree and the
 Done when the comparer orders numbered, padded, mixed-case and Unicode names as Explorer does, with tests, and
 the file tree and the file picker of both sample heads use it.
 
+### PATH-4 - Examine the parts of a path without following links before the open
+**Value 42 · S · feature · Nickelony.Toolkit.LocalPaths**
+
+`LocalPath.IsFolderOrDescendantThroughLinks` refuses a path that is spelled on another drive, server or share than the
+folder's, but on Windows it then opens the path, and the open follows every link on the way. A symbolic link on the
+volume of the folder that points to a share is therefore followed, so the check can contact that server and
+authenticate to it. Creating such a link needs the right to create symbolic links, so the hole is narrow, but a shared
+folder can hold one. Other platforms have one root and refuse nothing by volume:
+on macOS `/net/<host>` and on Linux an autofs mount contact a host when they are opened.
+
+Before the open, the check would examine the existing parts of the path one by one without following links (the
+attributes and the reparse data of each part), and refuse a symbolic-link target whose drive or share the gate would
+refuse. The open then happens only for a path whose every link stays on the volume of the folder.
+
+Done when a symbolic link on the folder's own volume that points to a share that the folder does not name is outside
+without a connection to that share, a test with a canary pipe or a listener shows that nothing connected, a link to a
+place on the folder's own volume still resolves, and the guide and the remarks of both members drop the sentence that
+says a link can reach a server. Source: the PATH-3 follow-up review of 2026-11-30.
+
 ### EDITOR-227 - Follow heading anchors and relative links, and load images, in rendered Markdown
 **Value 40 · M · feature · Nickelony.CodeKit.Markdown**
 

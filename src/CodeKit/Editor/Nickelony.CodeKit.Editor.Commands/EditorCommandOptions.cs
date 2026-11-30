@@ -25,13 +25,15 @@ public sealed record EditorCommandOptions
 	/// <para>
 	/// The test follows links. It compares the final path of the path with the final path of each folder, so a
 	/// symbolic link, a junction or a mount point inside a folder that leads out of it is refused, a folder that is
-	/// itself a link still holds its files, and a path whose final path cannot be read is outside. A path on another
-	/// drive, or on a server or share that no folder names, is outside without a call to it, even when a junction on
-	/// that drive leads into a folder, so a path never makes the process connect to a machine that no
-	/// folder names. The test stops the
-	/// links that arrive with content, such as those of a shared project. A process that swaps a link between the
-	/// test and the open of the file, a hard link and a bind mount of Linux are outside what it claims. A host that
-	/// wants a link out of a folder to work lists the target of the link as another folder.
+	/// itself a link still holds its files, and a path whose final path cannot be read is outside. On Windows a path
+	/// that is spelled on another drive, or on a server or share that no folder names, is outside without a call to it,
+	/// even when a junction on that drive leads into a folder, so such a path is never opened. A symbolic link on the
+	/// volume of a folder that points to a share is followed by the open, so the check can contact that server;
+	/// creating such a link needs the right to create symbolic links. Other platforms have one root and refuse
+	/// nothing by volume: on macOS <c>/net/host</c> and on Linux an autofs mount contact a host when they are opened.
+	/// The test stops the links that arrive with content, such as those of a shared project. A process that swaps a
+	/// link between the test and the open of the file, a hard link and a bind mount of Linux are outside what it
+	/// claims. A host that wants a link out of a folder to work lists the target of the link as another folder.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<string>? WorkspaceRoots { get; init; }

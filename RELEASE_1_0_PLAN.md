@@ -1250,6 +1250,13 @@ renamed or moved public member joins the break list of 10.4.
   walk on Linux and macOS and collapsed as text on Windows, as each system opens the path. The check of
   `EditorPathResolver` asks the disk once for each document of a command. FILES-2 uses the confinement member for the
   extraction target (BACKLOG).
+  Follow-up review of 2026-11-30: no spelling got past the gate (a probe matrix and canary pipes were clean). Its
+  fixes: the docs say to open the final path, because on Linux and macOS the normalized path was never checked when a
+  `..` follows a link; the claims are narrowed to a path spelled on another volume, because a symbolic link on the
+  folder's own volume that points to a share is followed by the open, and Linux and macOS have one root, so macOS
+  `/net/<host>` and a Linux autofs mount are not refused; an empty server or share (`\\\srv\share`) is refused without
+  an open; `IsAbsent` treats a name that matches an entry by case or Unicode form C as present. The hardening of the
+  open is not done: it is the backlog entry PATH-4.
   Tests: the Windows cases ran (junctions, chains, a broken junction, a path over 260 characters, an extended-length
   path, an administrative share, a missing drive, a pipe that receives no connection and a foreign server that is not
   contacted). The tests that need a symbolic link are inconclusive in a session that may not create one, and the walk of

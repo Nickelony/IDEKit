@@ -78,8 +78,8 @@ internal sealed class EditorPathResolver
 	/// <remarks>
 	/// A file may be reached when its final path lies inside the final path of a folder, or at any place when no folder
 	/// bounds the commands. A link inside a folder that leads out of it does not count, and neither does a path whose
-	/// links cannot be followed or that is on a volume the folder does not name: such a path is never opened. A document
-	/// that is no file may be reached when its scheme is one the options list.
+	/// links cannot be followed. On Windows a path that is spelled on a volume the folder does not name is not opened
+	/// at all. A document that is no file may be reached when its scheme is one the options list.
 	/// </remarks>
 	internal bool IsReachable(DocumentUri uri)
 	{

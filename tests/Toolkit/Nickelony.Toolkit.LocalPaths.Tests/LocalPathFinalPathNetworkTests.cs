@@ -61,6 +61,7 @@ public sealed class LocalPathFinalPathNetworkTests
 	[DataRow(@"\\finalpath-unreachable-host.invalid\share\file.txt")]
 	[DataRow(@"//finalpath-unreachable-host.invalid/share/file.txt")]
 	[DataRow(@"\\?\UNC\finalpath-unreachable-host.invalid\share\file.txt")]
+	[DataRow(@"\\\finalpath-unreachable-host.invalid\share\file.txt")]
 	[DataRow(@"\\localhost\C$\Windows\notepad.exe")]
 	[DataRow(@"\\localhost\IPC$\file.txt")]
 	[DataRow(@"\\localhost@SSL\DavWWWRoot\file.txt")]
@@ -74,14 +75,15 @@ public sealed class LocalPathFinalPathNetworkTests
 	}
 
 	[TestMethod]
-	public void IsFolderOrDescendantThroughLinks_OfAPathOnAnotherDriveThatReachesTheFolderThroughAJunction_IsFalse()
+	public void IsFolderOrDescendantThroughLinks_OfAPathSpelledOnAnotherDrive_IsOutsideWithoutAnOpen()
 	{
 		using var folder = new LinkedFolder();
 
 		string root = folder.CreateFolder("root");
 		string other = Path.GetPathRoot(folder.Root)![0] == 'Z' ? "Y" : "Z";
 
-		// The other drive is not the drive of the folder, so the path is outside without a call, whatever that drive holds.
+		// The other drive is not the drive of the folder, so the path is outside without a call, whatever that drive holds, and a
+		// junction on it that would lead into the folder is not looked at.
 		Assert.IsFalse(LocalPath.IsFolderOrDescendantThroughLinks(other + @":\junction-into-root\a.txt", root, s_policy));
 	}
 
