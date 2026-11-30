@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using Nickelony.Toolkit.Localization;
 
 namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 
@@ -25,7 +27,6 @@ public sealed class DocumentFileOperationMessagesTests
 			("DeleteFolderUnpublishedFormat", "\"{0}\" was not deleted: a view below it holds edits that it has not published."),
 			("FileNotEmptyFormat", "The file \"{0}\" is not empty."),
 			("UnsavedFormat", "\"{0}\" has unsaved changes."),
-			("UnsavedManyFormat", "\"{0}\" and {1} more documents have unsaved changes."),
 			("NoReasonFormat", "The operation did not complete ({0})"),
 		];
 
@@ -34,6 +35,41 @@ public sealed class DocumentFileOperationMessagesTests
 		foreach ((string name, string text) in expected)
 			Assert.AreEqual(text, (string?)typeof(DocumentFileOperationMessages).GetProperty(name)!.GetValue(DocumentFileOperationMessages.Default), name);
 	}
+
+	[TestMethod]
+	public void UnsavedOthersFormat_Default_WordsEveryCountInEnglish()
+	{
+		PluralText forms = DocumentFileOperationMessages.Default.UnsavedOthersFormat;
+
+		Assert.AreEqual("\"a.txt\" and 1 more document have unsaved changes.", forms.Format(1, CultureInfo.InvariantCulture, "a.txt"));
+		Assert.AreEqual("\"a.txt\" and 2 more documents have unsaved changes.", forms.Format(2, CultureInfo.InvariantCulture, "a.txt"));
+		Assert.AreEqual("\"a.txt\" and 25 more documents have unsaved changes.", forms.Format(25, CultureInfo.InvariantCulture, "a.txt"));
+	}
+
+	[TestMethod]
+	public void UnsavedOthersFormat_Default_IsEnglishWhateverTheCultureOfTheHostIs()
+	{
+		PluralText forms = DocumentFileOperationMessages.Default.UnsavedOthersFormat;
+
+		Assert.AreEqual("en", forms.Language);
+		Assert.AreEqual("\"a.txt\" and 21 more documents have unsaved changes.", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU"), "a.txt"));
+		Assert.AreEqual("\"a.txt\" and 2 more documents have unsaved changes.", forms.Format(2, CultureInfo.GetCultureInfo("fil-PH"), "a.txt"));
+	}
+
+	[TestMethod]
+	public void UnsavedOthersFormat_AFormThatNamesAnIndexTheCallDoesNotSupply_IsRejected()
+	{
+		PluralText forms = new("en", "{0} und {1}") { One = "{0} und {2}" };
+
+		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedOthersFormat = forms });
+
+		Assert.AreEqual(nameof(DocumentFileOperationMessages.UnsavedOthersFormat), refusal.ParamName);
+		Assert.Contains("one", refusal.Message);
+	}
+
+	[TestMethod]
+	public void UnsavedOthersFormat_AssignedNull_IsRejected() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentFileOperationMessages.Default with { UnsavedOthersFormat = null! });
 
 	[TestMethod]
 	public void Texts_AssignedNull_AreRejected()
@@ -63,7 +99,6 @@ public sealed class DocumentFileOperationMessagesTests
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { MoveLeaseFormat = "{0} {1}" });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedFormat = "{1} ungespeichert" });
-		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { UnsavedManyFormat = "{0} und {2}" });
 		Assert.ThrowsExactly<ArgumentException>(() => DocumentFileOperationMessages.Default with { NoReasonFormat = "{1}" });
 		Assert.AreEqual("{1} von {0}", (DocumentFileOperationMessages.Default with { MoveFailedFormat = "{1} von {0}" }).MoveFailedFormat);
 	}

@@ -21,7 +21,7 @@ public sealed record DragOptions
 	private readonly string _checkFailedText = "This drop could not be checked.";
 	private readonly string _otherHubText = "The source belongs to another drag hub";
 	private readonly string _orderedViewText = "A sorted or grouped list cannot be reordered by dragging";
-	private readonly string _itemCountFormat = "{0} items";
+	private readonly PluralText _itemCountFormat = new("en", "{0} items") { One = "{0} item" };
 
 	/// <summary>
 	/// The default options: a 500-millisecond auto-expand delay, Control to copy and Control with Shift to link,
@@ -128,17 +128,18 @@ public sealed record DragOptions
 	}
 
 	/// <summary>
-	/// The composite format of the label of the drag preview when a drag carries several items and the policy names none;
-	/// <c>{0}</c> is the count; defaults to <c>{0} items</c>.
+	/// The plural forms of the label of the drag preview when a drag carries several items and the policy names none;
+	/// <c>{0}</c> is the count, which picks the form; defaults to <c>{0} items</c>, and <c>{0} item</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	public string ItemCountFormat
+	public PluralText ItemCountFormat
 	{
 		get => _itemCountFormat;
-		init => _itemCountFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
+		init => _itemCountFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
 	internal static InputModifiers GetCopyModifier(bool isMacOS) => isMacOS ? InputModifiers.Alt : InputModifiers.Control;

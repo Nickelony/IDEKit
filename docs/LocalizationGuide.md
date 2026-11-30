@@ -63,12 +63,15 @@ A plural string is an object of forms in the file, named as the CLDR names them 
 `other`):
 
 ```json
-{ "Rooms": { "one": "{count} room", "other": "{count} rooms" } }
+{ "Rooms": { "one": "{0} room", "other": "{0} rooms" } }
 ```
 
-`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the loaded language. The package carries
-the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic, Celtic,
-Semitic and Romance families. A region tag takes the rule of its language.
+`{0}` is the count. `GetPlural` fills `{count}` too, but a record text takes `{0}` only, so `{0}` lets one file serve both calls.
+
+`GetPlural("TombEditor.Rooms", 5)` selects the form by the rule of the first language of the chain whose file holds the `other`
+form or a plain string, which is the loaded language unless a fallback language of another family supplies the string.
+The package carries the CLDR cardinal rules for whole counts, one rule per family of languages, such as the Slavic,
+Celtic, Semitic and Romance families. A region tag takes the rule of its language.
 
 European Portuguese (`pt-PT` and the regions whose data follows it) has its own rule: `0` is `other` there and
 `one` in `pt` and `pt-BR`. A language with no rule takes the English rule and raises `MissingPluralRule` once,
@@ -79,6 +82,43 @@ A placeholder is `{name}` or `{0}`, optionally followed by a format after a colo
 one brace. `Format` fills positional placeholders from an argument list and named ones from a dictionary, with the
 culture of the loaded language. A placeholder without an argument, a brace that closes nothing and a format the
 value rejects stay in the text as written and are reported, because a translator can write any of them.
+
+## Ordinal and select forms
+
+A text whose wording depends on a value is an object of forms, and a marker member names the kind of the object. A
+marker is a member whose name starts with `$`, so a file with no marker keeps the meaning it has above:
+
+| Kind | Marker | Members | Picked by |
+| --- | --- | --- | --- |
+| Cardinal plural | none, or `"$plural": "cardinal"` | the CLDR forms | the count, by the cardinal rule of the language |
+| Ordinal plural | `"$plural": "ordinal"` | the CLDR forms | the count, by the ordinal rule of the language |
+| Select | `"$select": "<argument>"` | one string per variant, and `other` | the value of the named argument |
+
+```json
+{
+  "Rooms": { "one": "{count} room", "other": "{count} rooms" },
+  "Place": { "$plural": "ordinal", "one": "{count}st", "two": "{count}nd", "few": "{count}rd", "other": "{count}th" },
+  "Owner": { "$select": "gender", "female": "Her rooms", "male": "His rooms", "other": "Their rooms" }
+}
+```
+
+- **One object has one kind.** The marker sits beside the forms, so a text that needs two kinds is two keys. A key
+  or a namespace never starts with `$`.
+- **`other` is the fallback.** It is the one required member, and a form or a variant the object lacks takes it.
+- **A select compares by text.** The variant whose name equals the text of the argument, ignoring case, is picked,
+  and a value with no variant takes `other`.
+- **A variant may be a plural object.** A text that depends on gender and on a count nests the plural object in the
+  variant, so the two kinds combine without a third marker.
+- **`$comment` is a note for translators.** It never becomes a key, and neither does `$schema` at the root.
+
+This version picks cardinal forms only. An object that holds `$select`, or `$plural` with a value other than
+`cardinal`, carries forms that it cannot pick, so the reader skips the whole object and a lookup of its key finds
+nothing. It ignores every other marker. Each skipped object and each ignored marker raises `UnsupportedMarker` once,
+with the key of the object, so a translator who writes an ordinal object for a host that cannot read it sees the
+report and never a wrong form.
+
+A later kind of selection arrives as a new value of `$plural` or a new use of `$select`, and a new marker name may only
+annotate, because a reader that does not know a value skips the object while it ignores a marker name it does not know.
 
 ## Reports
 
@@ -92,7 +132,8 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | `BrokenFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
 | `BadPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
-| `MissingPluralRule` | The loaded language has no plural rule, so `GetPlural` selects by the English rule. |
+| `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
+| `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
 
 A string that cannot be resolved shows the last segment of its key. A handler that throws is contained.
 
@@ -137,7 +178,8 @@ A host record of its own validates a format with `CompositeFormatValidation.Requ
 arguments the call supplies. A call that formats a date, a floating-point number or an enum uses
 `CompositeFormatValidation.RequireWithSamples` with one sample of each kind of argument, so a specifier is judged by
 that kind. A single `char`, `byte`, `sbyte`, `short` or `ushort` never binds to the count form, because it is a sample
-far more often than a count: that call does not compile, and a count of such a type is cast to `int`.
+far more often than a count: that call does not compile, and a count of such a type is cast to `int`. `RequirePlural`
+follows the same rule.
 
 ```csharp
 public sealed record AppLabels
@@ -156,7 +198,53 @@ The guide of each control says which record it takes and where the host assigns 
 [find bar](EditorNavigationGuide.md#the-find-bar) and the
 [file operations](FileOperationsGuide.md#translating-the-texts). A host that changes the language assigns the records
 again, and a control that exposes them as a property applies the change while it is shown. A service takes its record at
-construction, so a host creates the service again.
+construction, so a host creates the service again. A text that holds a count is a `PluralText`, as the next section
+says.
+
+## Plural texts of a record
+
+A text that holds a count cannot be one composite format string, because a language such as Polish words 1, 2 and 5
+items in three forms. A record holds a `PluralText` for it: one composite format string per CLDR cardinal form, where
+`{0}` is the count and `Other` is required. The text carries the language its forms are written in, and
+`Format(count, provider)` picks the form by the plural rule of that language, never by the culture of the host,
+because the regional format of a machine rarely names the language of a text. The provider formats the numbers only,
+and `null` means the current culture. A form that is not set takes `Other`:
+
+```csharp
+var messages = FileOperationMessages.Default with
+{
+    CopyItemsLabelFormat = new PluralText("pl", "Kopiuj {0} elementu")
+    {
+        One = "Kopiuj {0} element",
+        Few = "Kopiuj {0} elementy",
+        Many = "Kopiuj {0} elementow",
+    },
+};
+```
+
+A library default is written in English, so it reads "21 items" on a machine with a Russian regional format.
+
+`Localizer.GetPluralText` builds the same value from a plural object of a language file. The first language of the
+fallback chain whose file holds the `other` form or a plain string supplies every form and becomes `Language`, unless it
+is the loaded language or one of its parents, which keeps the loaded tag and its regional rule. A partly translated
+language therefore never picks English forms by its own rule, and an earlier file that holds forms but no `other` is
+reported as a missing key:
+
+```json
+{ "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }
+```
+
+A host that keeps its strings in a service of its own builds the value with `PluralText.FromForms(language, form => ...)`,
+whose lookup returns the string of a CLDR form name or `null`, and `GetPluralText` is built on it.
+
+- **A form writes `{0}` for the count.** `GetPlural` fills `{0}` too, so one file serves both calls. A form that names
+  `{count}` is no composite format of a record, and the record refuses it when it is assigned.
+- **A call may supply more values.** They follow the count from `{1}`, and the member that takes the text documents
+  them, such as the name of a document.
+- **The record validates every form.** `CompositeFormatValidation.RequirePlural` takes the number of arguments the call
+  supplies, the count included, and the refusal names the form.
+- **A text with two counts is two texts.** Each count takes the form of its own number, so a record that words two
+  numbers in one sentence holds one `PluralText` for each and a composite format that joins them.
 
 ## Pseudo-language
 

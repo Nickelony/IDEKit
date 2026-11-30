@@ -119,7 +119,7 @@ Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyIntoItselfFormat.get 
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyIntoItselfFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemLabelFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemLabelFormat.init -> void
-Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemsLabelFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyItemsLabelFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyLabel.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CopyLabel.init -> void
@@ -135,7 +135,7 @@ Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateLabel.get -> string
 Nickelony.Toolkit.FileOperations.FileOperationMessages.CreateLabel.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemLabelFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemLabelFormat.init -> void
-Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemsLabelFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.DeleteItemsLabelFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoItself.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.DropIntoItself.init -> void
@@ -163,7 +163,7 @@ Nickelony.Toolkit.FileOperations.FileOperationMessages.GoneFromTrashFormat.get -
 Nickelony.Toolkit.FileOperations.FileOperationMessages.GoneFromTrashFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.InvalidNameFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.InvalidNameFormat.init -> void
-Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemCountFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemCountFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemCountFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemGoneFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.ItemGoneFormat.init -> void
@@ -181,7 +181,7 @@ Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveIntoItselfFormat.get 
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveIntoItselfFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemLabelFormat.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemLabelFormat.init -> void
-Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemsLabelFormat.get -> string!
+Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemsLabelFormat.get -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveItemsLabelFormat.init -> void
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveLabel.get -> string!
 Nickelony.Toolkit.FileOperations.FileOperationMessages.MoveLabel.init -> void

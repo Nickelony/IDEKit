@@ -12,6 +12,8 @@ public static class CompositeFormatValidation
 	private const string SingleSampleMessage =
 		"A single character or small integer is a sample, not a count: call RequireWithSamples to pass it as a sample, or cast it to int for a count.";
 
+	private const string PluralCountMessage = "A single character or small integer is no count of arguments: cast it to int.";
+
 	/// <summary>Returns the text when it is a composite format string that the call site can fill.</summary>
 	/// <param name="value">The format to validate.</param>
 	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
@@ -146,4 +148,106 @@ public static class CompositeFormatValidation
 
 		return value;
 	}
+
+	/// <summary>
+	/// Returns the text when every form of it is a composite format string that the call site can fill.
+	/// </summary>
+	/// <param name="value">The plural text to validate.</param>
+	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
+	/// <param name="argumentCount">
+	/// The number of arguments the call site formats a form with, the count included, which is <c>{0}</c>; a form may use
+	/// fewer, and an index at or past this count is refused.
+	/// </param>
+	/// <returns><paramref name="value"/>, unchanged.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="value"/> or <paramref name="parameterName"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="argumentCount"/> is less than one.</exception>
+	/// <exception cref="ArgumentException">
+	/// A form is no composite format string, or it names an index that the call site does not supply; the message names
+	/// the form.
+	/// </exception>
+	/// <remarks>
+	/// Each form is checked as <see cref="Require(string, string, int)"/> checks a single text.
+	/// </remarks>
+	public static PluralText RequirePlural(PluralText value, string parameterName, int argumentCount)
+	{
+		ArgumentNullException.ThrowIfNull(value);
+		ArgumentNullException.ThrowIfNull(parameterName);
+
+		ArgumentOutOfRangeException.ThrowIfLessThan(argumentCount, 1);
+
+		foreach ((string form, string text) in value.GetForms())
+		{
+			try
+			{
+				_ = Require(text, parameterName, argumentCount);
+			}
+			catch (ArgumentException exception)
+			{
+				throw new ArgumentException(
+					$"The '{form}' form is no composite format string that its call site can fill with {argumentCount} argument(s).",
+					parameterName,
+					exception
+				);
+			}
+		}
+
+		return value;
+	}
+
+	/// <summary>Refuses a <see cref="char"/> as the count of arguments at compile time.</summary>
+	/// <param name="value">Not used.</param>
+	/// <param name="parameterName">Not used.</param>
+	/// <param name="argumentCount">Not used.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[Obsolete(PluralCountMessage, error: true)]
+	public static PluralText RequirePlural(PluralText value, string parameterName, char argumentCount)
+		=> throw new NotSupportedException(PluralCountMessage);
+
+	/// <summary>Refuses a <see cref="byte"/> as the count of arguments at compile time.</summary>
+	/// <param name="value">Not used.</param>
+	/// <param name="parameterName">Not used.</param>
+	/// <param name="argumentCount">Not used.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[Obsolete(PluralCountMessage, error: true)]
+	public static PluralText RequirePlural(PluralText value, string parameterName, byte argumentCount)
+		=> throw new NotSupportedException(PluralCountMessage);
+
+	/// <summary>Refuses a <see cref="sbyte"/> as the count of arguments at compile time.</summary>
+	/// <param name="value">Not used.</param>
+	/// <param name="parameterName">Not used.</param>
+	/// <param name="argumentCount">Not used.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[Obsolete(PluralCountMessage, error: true)]
+	public static PluralText RequirePlural(PluralText value, string parameterName, sbyte argumentCount)
+		=> throw new NotSupportedException(PluralCountMessage);
+
+	/// <summary>Refuses a <see cref="short"/> as the count of arguments at compile time.</summary>
+	/// <param name="value">Not used.</param>
+	/// <param name="parameterName">Not used.</param>
+	/// <param name="argumentCount">Not used.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[Obsolete(PluralCountMessage, error: true)]
+	public static PluralText RequirePlural(PluralText value, string parameterName, short argumentCount)
+		=> throw new NotSupportedException(PluralCountMessage);
+
+	/// <summary>Refuses a <see cref="ushort"/> as the count of arguments at compile time.</summary>
+	/// <param name="value">Not used.</param>
+	/// <param name="parameterName">Not used.</param>
+	/// <param name="argumentCount">Not used.</param>
+	/// <returns>Never returns.</returns>
+	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[Obsolete(PluralCountMessage, error: true)]
+	public static PluralText RequirePlural(PluralText value, string parameterName, ushort argumentCount)
+		=> throw new NotSupportedException(PluralCountMessage);
 }

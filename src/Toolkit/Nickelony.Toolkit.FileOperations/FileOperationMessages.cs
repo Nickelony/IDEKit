@@ -9,11 +9,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the texts needed with a <c>with</c> expression; each text rejects
 /// <see langword="null"/> when it is assigned, and a composite format also rejects a string that is no composite format
-/// or that names an argument past the ones its call supplies. A format formats its numbers and names with the current culture, except the names of a copy,
-/// which use the invariant culture. The <see cref="FileOperationService"/> and the
-/// <see cref="LocalWritableFileTreeFileSystem"/> take the record at construction, and the labels of the plans are the
-/// titles that the undo history shows, so a host that changes the language creates a new service and keeps its undo
-/// history.
+/// or that names an argument past the ones its call supplies. A text that holds a count is a
+/// <see cref="PluralText"/>, whose forms are checked the same way and whose plural rule picks the form. A format formats
+/// its numbers and names with the current culture, except the names of a copy, which use the invariant culture. The
+/// <see cref="FileOperationService"/> and the <see cref="LocalWritableFileTreeFileSystem"/> take the record at
+/// construction, and the labels of the plans are the titles that the undo history shows, so a host that changes the
+/// language creates a new service and keeps its undo history.
 /// </remarks>
 public sealed record FileOperationMessages
 {
@@ -56,10 +57,10 @@ public sealed record FileOperationMessages
 	private string _renameToLabelFormat = "Rename {0} to {1}";
 	private string _copyItemLabelFormat = "Copy {0}";
 	private string _moveItemLabelFormat = "Move {0}";
-	private string _copyItemsLabelFormat = "Copy {0} items";
-	private string _moveItemsLabelFormat = "Move {0} items";
+	private PluralText _copyItemsLabelFormat = new("en", "Copy {0} items") { One = "Copy {0} item" };
+	private PluralText _moveItemsLabelFormat = new("en", "Move {0} items") { One = "Move {0} item" };
 	private string _deleteItemLabelFormat = "Delete {0}";
-	private string _deleteItemsLabelFormat = "Delete {0} items";
+	private PluralText _deleteItemsLabelFormat = new("en", "Delete {0} items") { One = "Delete {0} item" };
 	private string _undoLabelFormat = "Undo {0}";
 	private string _itemGoneFormat = "\"{0}\" is gone.";
 	private string _alreadyExistsFormat = "\"{0}\" already exists.";
@@ -77,7 +78,7 @@ public sealed record FileOperationMessages
 	private string _dropIntoSameFolder = "The items are in this folder already.";
 	private string _copyHintFormat = "Copy {0} to {1}";
 	private string _moveHintFormat = "Move {0} to {1}";
-	private string _itemCountFormat = "{0} items";
+	private PluralText _itemCountFormat = new("en", "{0} items") { One = "{0} item" };
 	private string _operationIncomplete = "The operation did not complete.";
 	private string _transferPartial = "Some items were not transferred.";
 
@@ -560,31 +561,35 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the label of the copy of several items; defaults to <c>Copy {0} items</c>.
+	/// The plural forms of the label of the copy of several items; defaults to <c>Copy {0} items</c>, and
+	/// <c>Copy {0} item</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	/// <remarks><c>{0}</c> is the number of items.</remarks>
-	public string CopyItemsLabelFormat
+	/// <remarks><c>{0}</c> is the number of items, which picks the form.</remarks>
+	public PluralText CopyItemsLabelFormat
 	{
 		get => _copyItemsLabelFormat;
-		init => _copyItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat), 1);
+		init => _copyItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat), 1);
 	}
 
 	/// <summary>
-	/// The composite format of the label of the move of several items; defaults to <c>Move {0} items</c>.
+	/// The plural forms of the label of the move of several items; defaults to <c>Move {0} items</c>, and
+	/// <c>Move {0} item</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	/// <remarks><c>{0}</c> is the number of items.</remarks>
-	public string MoveItemsLabelFormat
+	/// <remarks><c>{0}</c> is the number of items, which picks the form.</remarks>
+	public PluralText MoveItemsLabelFormat
 	{
 		get => _moveItemsLabelFormat;
-		init => _moveItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat), 1);
+		init => _moveItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat), 1);
 	}
 
 	/// <summary>The composite format of the label of the delete of one item; defaults to <c>Delete {0}</c>.</summary>
@@ -600,17 +605,19 @@ public sealed record FileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the label of the delete of several items; defaults to <c>Delete {0} items</c>.
+	/// The plural forms of the label of the delete of several items; defaults to <c>Delete {0} items</c>, and
+	/// <c>Delete {0} item</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	/// <remarks><c>{0}</c> is the number of items.</remarks>
-	public string DeleteItemsLabelFormat
+	/// <remarks><c>{0}</c> is the number of items, which picks the form.</remarks>
+	public PluralText DeleteItemsLabelFormat
 	{
 		get => _deleteItemsLabelFormat;
-		init => _deleteItemsLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat), 1);
+		init => _deleteItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -864,16 +871,20 @@ public sealed record FileOperationMessages
 		init => _moveHintFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveHintFormat)), nameof(MoveHintFormat), 2);
 	}
 
-	/// <summary>The composite format of the count of dropped items in a hint; defaults to <c>{0} items</c>.</summary>
+	/// <summary>
+	/// The plural forms of the count of dropped items in a hint; defaults to <c>{0} items</c>, and <c>{0} item</c> for
+	/// one.
+	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	/// <remarks><c>{0}</c> is the number of items.</remarks>
-	public string ItemCountFormat
+	/// <remarks><c>{0}</c> is the number of items, which picks the form.</remarks>
+	public PluralText ItemCountFormat
 	{
 		get => _itemCountFormat;
-		init => _itemCountFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
+		init => _itemCountFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
 	/// <summary>

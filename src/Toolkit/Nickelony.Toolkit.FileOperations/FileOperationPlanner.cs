@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>
@@ -365,7 +367,7 @@ public sealed class FileOperationPlanner
 					copy ? _messages.CopyItemLabelFormat : _messages.MoveItemLabelFormat,
 					Path.GetFileName(steps[0].SourcePath ?? string.Empty)
 				)
-				: FileOperationMessages.Format(copy ? _messages.CopyItemsLabelFormat : _messages.MoveItemsLabelFormat, steps.Count);
+				: (copy ? _messages.CopyItemsLabelFormat : _messages.MoveItemsLabelFormat).Format(steps.Count, CultureInfo.CurrentCulture);
 
 		return new FileOperationPlan(label, steps) { ResultPaths = results, IsReversible = reversible };
 	}
@@ -385,7 +387,7 @@ public sealed class FileOperationPlanner
 		string label =
 			steps.Length == 1
 				? FileOperationMessages.Format(_messages.DeleteItemLabelFormat, Path.GetFileName(steps[0].FilePath))
-				: FileOperationMessages.Format(_messages.DeleteItemsLabelFormat, steps.Length);
+				: _messages.DeleteItemsLabelFormat.Format(steps.Length, CultureInfo.CurrentCulture);
 
 		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
 	}

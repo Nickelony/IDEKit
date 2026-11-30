@@ -1094,12 +1094,19 @@ renamed or moved public member joins the break list of 10.4.
   cases as test data with their notice, or write equivalent cases from its documented behavior. Done when:
   - every case passes, or is listed in the guide as a deliberate difference with its reason;
   - the reader still depends on no file-system abstraction.
-- [ ] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
+- [x] **9.34 new (D29)** Design the JSON shape that ordinal plurals and a select form (gender or another
   variant) will take in the language files of `Nickelony.Toolkit.Localization`. Today a plural is an object
   keyed by the CLDR cardinal forms. The design must let the reader tell a plural object from an ordinal one
   and from a select one without breaking a file written for 1.0. Done when the localization guide states the
   shape, and the reader rejects or ignores the reserved markers today in the way the design says. Building the
-  forms waits in LOC-3, and the design also settles the record question of LOC-1.
+  forms waits in LOC-3, and the design also settles the record question of LOC-1. Status: the shape is a marker
+  member that starts with `$` beside the forms (`$plural` with `cardinal` or `ordinal`, and `$select` with the
+  name of the argument), stated in the localization guide; the reader skips an ordinal or select object whole,
+  ignores `$comment` and the root `$schema`, ignores and reports any other marker, and reports each skipped
+  object as `UnsupportedMarker`. The record question: a record text that holds a count takes cardinal forms only,
+  so LOC-1 added the cardinal `PluralText` (the count is `{0}`, its language and `Other` are required, and `Localizer.GetPluralText`
+  builds one from a language file), and an ordinal or select text of a record would be a value type of its own,
+  additive later.
 - [ ] **9.35 new (D30)** The core of the `Imaging` group, with `.Png` and `.Bmp`, as the entry "Image file formats
   as a group of packages around RasterImage" of EXTRACTIONS.md describes it: `RasterImage` and `PngCodec` move out
   of NativeIcons, NativeIcons references the new packages, and the size bound is settled. The entry is the
@@ -1109,8 +1116,10 @@ renamed or moved public member joins the break list of 10.4.
 - [ ] **9.37 new (D30)** The faster profile of the PNG writer, after 9.35, as the entry "A faster profile for the
   PNG writer" of EXTRACTIONS.md describes it.
 - [ ] **9.38 (KEYS-39)** Render and read the key names of the culture.
-- [ ] **9.39 (LOC-1)** Word the count of an item in the plural forms of a language, after 9.34, through a
-  plural-text value of `Nickelony.Toolkit.Localization`.
+- [x] **9.39 (LOC-1)** Word the count of an item in the plural forms of a language, after 9.34, through a
+  plural-text value of `Nickelony.Toolkit.Localization`. Status: `c3514e225`, with the fixes of its two reviews and
+  their follow-up (`3fd7d8185`..`768105dad`); the text carries the language of its forms, and the renames are
+  `UnsavedOthersFormat` and `PendingSummaryFormat`.
 - [ ] **9.40 (CONTROLS-1, first package)** `Nickelony.Toolkit.NumericUpDown.Wpf` with drag to scrub. It ships in
   1.0 only if its reviews pass before 10.3; otherwise it waits for 1.1, and the rest of CONTROLS-1 stays in the
   backlog.

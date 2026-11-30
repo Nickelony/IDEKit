@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.Toolkit.DragAndDrop.Tests;
 
 [TestClass]
@@ -49,11 +51,39 @@ public sealed class DragSourceCoordinatorTests
 
 			options: DragOptions.Default with
 			{
-				ItemCountFormat = "{0} Dateien",
+				ItemCountFormat = new PluralText("de", "{0} Dateien"),
 			}
 		);
 
 		Assert.AreEqual("2 Dateien", StartDrag(coordinator, "x", "y")?.Label);
+	}
+
+	[TestMethod]
+	[DataRow(2, "2 elementy")]
+	[DataRow(5, "5 elementow")]
+	[DataRow(22, "22 elementy")]
+	[DataRow(25, "25 elementow")]
+	public void Begin_OfSeveralItemsInAPluralLanguage_LabelsThePreviewWithTheFormOfTheCount(int count, string expected)
+	{
+		DragSourceCoordinator coordinator = new(
+			hub: _hub,
+			policy: _policy,
+			reportFault: _faults.Add,
+
+			options: DragOptions.Default with
+			{
+				ItemCountFormat = new PluralText("pl", "{0} elementu")
+				{
+					One = "{0} element",
+					Few = "{0} elementy",
+					Many = "{0} elementow",
+				},
+			}
+		);
+
+		object[] items = [.. Enumerable.Range(0, count).Select(index => (object)("item" + index))];
+
+		Assert.AreEqual(expected, StartDrag(coordinator, items)?.Label);
 	}
 
 	[TestMethod]

@@ -84,6 +84,37 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
+	[DataRow(typeof(char))]
+	[DataRow(typeof(byte))]
+	[DataRow(typeof(sbyte))]
+	[DataRow(typeof(short))]
+	[DataRow(typeof(ushort))]
+	public void RequirePlural_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
+	{
+		MethodInfo? method = typeof(CompositeFormatValidation).GetMethod(nameof(CompositeFormatValidation.RequirePlural), [typeof(PluralText), typeof(string), countType]);
+
+		Assert.IsNotNull(method);
+
+		ObsoleteAttribute? obsolete = method.GetCustomAttribute<ObsoleteAttribute>();
+
+		Assert.IsNotNull(obsolete);
+		Assert.IsTrue(obsolete.IsError);
+		StringAssert.Contains(obsolete.Message, "int");
+		Assert.AreEqual(EditorBrowsableState.Never, method.GetCustomAttribute<EditorBrowsableAttribute>()?.State);
+	}
+
+	[TestMethod]
+	public void RequirePlural_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
+	{
+		MethodInfo[] countForms = [.. typeof(CompositeFormatValidation)
+			.GetMethods(BindingFlags.Public | BindingFlags.Static)
+			.Where(method => method.Name == nameof(CompositeFormatValidation.RequirePlural) && method.GetCustomAttribute<ObsoleteAttribute>() is null)];
+
+		Assert.HasCount(1, countForms);
+		Assert.AreEqual(typeof(int), countForms[0].GetParameters()[2].ParameterType);
+	}
+
+	[TestMethod]
 	public void Require_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
 	{
 		MethodInfo[] countForms = [.. typeof(CompositeFormatValidation)

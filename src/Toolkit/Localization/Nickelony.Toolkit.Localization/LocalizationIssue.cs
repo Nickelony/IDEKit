@@ -25,10 +25,16 @@ public enum LocalizationIssueKind
 	MissingLanguage = 5,
 
 	/// <summary>
-	/// The loaded language has no plural rule, so <see cref="Localizer.GetPlural"/> selects the form
+	/// The language whose file holds the forms has no plural rule, so <see cref="Localizer.GetPlural"/> selects the form
 	/// by the English rule.
 	/// </summary>
 	MissingPluralRule = 6,
+
+	/// <summary>
+	/// A file holds a reserved member that starts with <c>$</c> and that this version does not read: the member is
+	/// ignored, and an object of ordinal or select forms is skipped whole.
+	/// </summary>
+	UnsupportedMarker = 7,
 }
 
 /// <summary>Describes one issue that a localizer reports once.</summary>

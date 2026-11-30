@@ -204,7 +204,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (effect == TransferEffects.Move && paths.All(path => _source.KeyComparer.Equals(Path.GetDirectoryName(path) ?? string.Empty, target)))
 			return DropDecision.Reject(messages.DropIntoSameFolder);
 
-		string what = paths.Count == 1 ? Path.GetFileName(paths[0]) : string.Format(CultureInfo.CurrentCulture, messages.ItemCountFormat, paths.Count);
+		string what = paths.Count == 1 ? Path.GetFileName(paths[0]) : messages.ItemCountFormat.Format(paths.Count, CultureInfo.CurrentCulture);
 		string folder = Path.GetFileName(target) is { Length: > 0 } name ? name : target;
 		string hintFormat = effect == TransferEffects.Copy ? messages.CopyHintFormat : messages.MoveHintFormat;
 

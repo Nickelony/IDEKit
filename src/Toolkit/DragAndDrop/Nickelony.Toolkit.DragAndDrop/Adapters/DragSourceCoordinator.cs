@@ -109,7 +109,7 @@ public sealed class DragSourceCoordinator
 
 		string label =
 			_policy.GetDragLabel(dragged)
-			?? (dragged.Count == 1 ? firstItemLabel : string.Format(CultureInfo.CurrentCulture, _options.ItemCountFormat, dragged.Count));
+			?? (dragged.Count == 1 ? firstItemLabel : _options.ItemCountFormat.Format(dragged.Count, CultureInfo.CurrentCulture));
 
 		IReadOnlyList<string> files = _policy.GetFilePaths(dragged);
 

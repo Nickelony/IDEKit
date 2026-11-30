@@ -904,8 +904,12 @@ Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NextChangeCaption.ge
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NextChangeCaption.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NoChangeStatus.get -> string!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.NoChangeStatus.init -> void
-Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingStatusFormat.get -> string!
-Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingStatusFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingChangesFormat.get -> Nickelony.Toolkit.Localization.PluralText!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingChangesFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingFilesFormat.get -> Nickelony.Toolkit.Localization.PluralText!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingFilesFormat.init -> void
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingSummaryFormat.get -> string!
+Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PendingSummaryFormat.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PreviousChangeCaption.get -> string!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.PreviousChangeCaption.init -> void
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.RebasedStatusFormat.get -> string!

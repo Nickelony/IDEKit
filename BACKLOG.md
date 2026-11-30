@@ -412,17 +412,28 @@ Done when:
 ### LOC-3 - Ordinal plurals and a select form in the language files
 **Value 35 · M · feature · Nickelony.Toolkit.Localization**
 
-Depends on: the design of 9.34.
-
 The localizer selects the CLDR cardinal form for a count. A language file cannot word "1st, 2nd, 3rd", and a
 text whose wording depends on gender or another variant needs one key per variant in the host's code. Project
 Fluent and SmartFormat offer both.
 
 Done when:
-- the reader takes the shapes that 9.34 designed;
+- the reader takes the `$plural` ordinal and `$select` objects that the localization guide states, instead of skipping them;
 - an ordinal call selects the CLDR ordinal form of the language;
 - a select call picks a variant by a named value, with `other` as the fallback;
 - the localization guide shows both, with a Polish and an English example.
+
+### LOC-4 - Validate a plural text by the kind of its extra arguments
+**Value 25 · S · feature · Nickelony.Toolkit.Localization**
+
+`CompositeFormatValidation.RequirePlural` fills every argument slot with an integer, so a plural text whose extra argument is a
+date or a floating-point number cannot have its format specifiers judged by that kind, as `RequireWithSamples` does for a
+single format string.
+
+Done when:
+- `RequirePluralWithSamples(PluralText, string, params object?[] samples)` validates every form with the count as `{0}` and the
+  samples from `{1}`;
+- a test pins a date specifier that passes with a date sample and is refused with the integer count form;
+- the localization guide names it beside `RequirePlural`.
 
 ### THEMING-10 - Read `tokenColors` given as the path of a theme file
 **Value 30 · S · feature · Nickelony.CodeKit.Themes**
@@ -1742,21 +1753,6 @@ additive. The order of a plugin tier against the host's tiers needs one stated r
 
 Done when a tier added at run time takes a chord whose host tier cannot run, its removal restores the host's
 command, and the guide states the order rule.
-
-### LOC-1 - Word the count of an item in the plural forms of a language
-**Value 35 · M · feature · trigger-gated · Nickelony.Toolkit.Localization**
-
-Trigger: a host that translates into a language with more than one plural form, such as Polish.
-
-A text that holds a count is one composite format string, so it cannot follow a language whose plural form depends on
-the number. The texts are `CopyItemsLabelFormat`, `MoveItemsLabelFormat`, `DeleteItemsLabelFormat` and
-`ItemCountFormat` of `FileOperationMessages`, `ItemCountFormat` of `DragOptions`, `UnsavedManyFormat` of
-`DocumentFileOperationMessages`, and `PendingStatusFormat` of `ChangeReviewLabels`. `Nickelony.Toolkit.Localization`
-selects a CLDR plural form for a key, but a record cannot take one. A `Func<int, string>` beside each format doubles
-the members of every record, so one design settles the shape for all of them: a plural-forms value, or a hook that
-takes the count, with the plural rule of the host's language.
-
-Done when a host words each count in a language with three plural forms, and no text is wrong for some number.
 
 ### TEST-1 - Find the race of the refreshed code-action menu tests under a full run
 **Value 30 · S · test · trigger-gated · Nickelony.CodeKit.LanguageFeatures.Wpf.Tests**

@@ -44,6 +44,7 @@ Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingFile = 2 -> Nickelon
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingKey = 1 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingLanguage = 5 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationIssueKind.MissingPluralRule = 6 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
+Nickelony.Toolkit.Localization.LocalizationIssueKind.UnsupportedMarker = 7 -> Nickelony.Toolkit.Localization.LocalizationIssueKind
 Nickelony.Toolkit.Localization.LocalizationKeyCheck
 Nickelony.Toolkit.Localization.LocalizationScope
 Nickelony.Toolkit.Localization.Localizer
@@ -53,6 +54,7 @@ Nickelony.Toolkit.Localization.Localizer.Format(string! key, System.Collections.
 Nickelony.Toolkit.Localization.Localizer.Format(string! key, params object?[]! arguments) -> string!
 Nickelony.Toolkit.Localization.Localizer.GetLoadedKeys() -> System.Collections.Generic.IReadOnlySet<string!>!
 Nickelony.Toolkit.Localization.Localizer.GetPlural(string! key, long count, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null) -> string!
+Nickelony.Toolkit.Localization.Localizer.GetPluralText(string! key) -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.Localization.Localizer.IsLanguageLoaded.get -> bool
 Nickelony.Toolkit.Localization.Localizer.IssueReported -> System.EventHandler<Nickelony.Toolkit.Localization.IssueReportedEventArgs!>?
 Nickelony.Toolkit.Localization.Localizer.KeyOf(System.Type! type, string! key) -> string!
@@ -71,11 +73,31 @@ Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.get -> System.Col
 Nickelony.Toolkit.Localization.LocalizerOptions.PreloadedFiles.init -> void
 Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffixes.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Localization.LocalizerOptions.TypeNameSuffixes.init -> void
+Nickelony.Toolkit.Localization.PluralText
+Nickelony.Toolkit.Localization.PluralText.<Clone>$() -> Nickelony.Toolkit.Localization.PluralText!
+Nickelony.Toolkit.Localization.PluralText.Equals(Nickelony.Toolkit.Localization.PluralText? other) -> bool
+Nickelony.Toolkit.Localization.PluralText.Few.get -> string?
+Nickelony.Toolkit.Localization.PluralText.Few.init -> void
+Nickelony.Toolkit.Localization.PluralText.Format(long count, System.IFormatProvider? provider, params object?[]! arguments) -> string!
+Nickelony.Toolkit.Localization.PluralText.Language.get -> string!
+Nickelony.Toolkit.Localization.PluralText.Language.init -> void
+Nickelony.Toolkit.Localization.PluralText.Many.get -> string?
+Nickelony.Toolkit.Localization.PluralText.Many.init -> void
+Nickelony.Toolkit.Localization.PluralText.One.get -> string?
+Nickelony.Toolkit.Localization.PluralText.One.init -> void
+Nickelony.Toolkit.Localization.PluralText.Other.get -> string!
+Nickelony.Toolkit.Localization.PluralText.Other.init -> void
+Nickelony.Toolkit.Localization.PluralText.PluralText(string! language, string! other) -> void
+Nickelony.Toolkit.Localization.PluralText.Two.get -> string?
+Nickelony.Toolkit.Localization.PluralText.Two.init -> void
+Nickelony.Toolkit.Localization.PluralText.Zero.get -> string?
+Nickelony.Toolkit.Localization.PluralText.Zero.init -> void
 Nickelony.Toolkit.Localization.PseudoLocalizer
 Nickelony.Toolkit.Localization.ScopedLocalizer
 Nickelony.Toolkit.Localization.ScopedLocalizer.Format(string! key, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! arguments) -> string!
 Nickelony.Toolkit.Localization.ScopedLocalizer.Format(string! key, params object?[]! arguments) -> string!
 Nickelony.Toolkit.Localization.ScopedLocalizer.GetPlural(string! key, long count, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? arguments = null) -> string!
+Nickelony.Toolkit.Localization.ScopedLocalizer.GetPluralText(string! key) -> Nickelony.Toolkit.Localization.PluralText!
 Nickelony.Toolkit.Localization.ScopedLocalizer.Prefix.get -> string!
 Nickelony.Toolkit.Localization.ScopedLocalizer.this[string! key].get -> string!
 override Nickelony.Toolkit.Localization.KeyCheckReport.Equals(object? obj) -> bool
@@ -87,12 +109,21 @@ override Nickelony.Toolkit.Localization.LocalizationIssue.ToString() -> string!
 override Nickelony.Toolkit.Localization.LocalizerOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Localization.LocalizerOptions.GetHashCode() -> int
 override Nickelony.Toolkit.Localization.LocalizerOptions.ToString() -> string!
+override Nickelony.Toolkit.Localization.PluralText.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Localization.PluralText.GetHashCode() -> int
+override Nickelony.Toolkit.Localization.PluralText.ToString() -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, byte argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, char argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, int argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, sbyte argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, short argumentCount) -> string!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.Require(string! value, string! parameterName, ushort argumentCount) -> string!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, byte argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, char argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, int argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, sbyte argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, short argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequirePlural(Nickelony.Toolkit.Localization.PluralText! value, string! parameterName, ushort argumentCount) -> Nickelony.Toolkit.Localization.PluralText!
 static Nickelony.Toolkit.Localization.CompositeFormatValidation.RequireWithSamples(string! value, string! parameterName, params object?[]! samples) -> string!
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator !=(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
 static Nickelony.Toolkit.Localization.KeyCheckReport.operator ==(Nickelony.Toolkit.Localization.KeyCheckReport? left, Nickelony.Toolkit.Localization.KeyCheckReport? right) -> bool
@@ -109,4 +140,7 @@ static Nickelony.Toolkit.Localization.Localizer.Default.set -> void
 static Nickelony.Toolkit.Localization.LocalizerOptions.Default.get -> Nickelony.Toolkit.Localization.LocalizerOptions!
 static Nickelony.Toolkit.Localization.LocalizerOptions.operator !=(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
 static Nickelony.Toolkit.Localization.LocalizerOptions.operator ==(Nickelony.Toolkit.Localization.LocalizerOptions? left, Nickelony.Toolkit.Localization.LocalizerOptions? right) -> bool
+static Nickelony.Toolkit.Localization.PluralText.FromForms(string! language, System.Func<string!, string?>! getForm) -> Nickelony.Toolkit.Localization.PluralText!
+static Nickelony.Toolkit.Localization.PluralText.operator !=(Nickelony.Toolkit.Localization.PluralText? left, Nickelony.Toolkit.Localization.PluralText? right) -> bool
+static Nickelony.Toolkit.Localization.PluralText.operator ==(Nickelony.Toolkit.Localization.PluralText? left, Nickelony.Toolkit.Localization.PluralText? right) -> bool
 static Nickelony.Toolkit.Localization.PseudoLocalizer.Convert(string! text) -> string!

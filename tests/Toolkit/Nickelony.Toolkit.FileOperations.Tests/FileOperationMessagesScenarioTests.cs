@@ -1,3 +1,4 @@
+using Nickelony.Toolkit.Localization;
 using Nickelony.Toolkit.Undo;
 
 namespace Nickelony.Toolkit.FileOperations.Tests;
@@ -41,15 +42,22 @@ public sealed class FileOperationMessagesScenarioTests
 		RenameToLabelFormat = "{0} in {1} umbenennen",
 		CopyItemLabelFormat = "{0} kopieren",
 		MoveItemLabelFormat = "{0} verschieben",
-		CopyItemsLabelFormat = "{0} Elemente kopieren",
-		MoveItemsLabelFormat = "{0} Elemente verschieben",
+		CopyItemsLabelFormat = new PluralText("de", "{0} Elemente kopieren"),
+		MoveItemsLabelFormat = new PluralText("de", "{0} Elemente verschieben"),
 		DeleteItemLabelFormat = "{0} loeschen",
-		DeleteItemsLabelFormat = "{0} Elemente loeschen",
+		DeleteItemsLabelFormat = new PluralText("pl", "{0} Elemente loeschen"),
 		UndoLabelFormat = "{0} zuruecknehmen",
 		ItemGoneFormat = "\"{0}\" ist weg.",
 		AlreadyExistsFormat = "\"{0}\" ist schon da.",
 		FolderNotEmptyFormat = "Der Ordner \"{0}\" ist nicht leer.",
 		FileNotEmptyFormat = "Die Datei \"{0}\" ist nicht leer.",
+	};
+
+	private static readonly FileOperationMessages s_polish = FileOperationMessages.Default with
+	{
+		CopyItemsLabelFormat = PolishItems("Kopiuj"),
+		MoveItemsLabelFormat = PolishItems("Przenies"),
+		DeleteItemsLabelFormat = PolishItems("Usun"),
 	};
 
 	private readonly FakeWritableFileTree _tree = new(TestPaths.Root, ignoreCase: true);
@@ -58,6 +66,14 @@ public sealed class FileOperationMessagesScenarioTests
 
 	private FileOperationService CreateService(IFileConflictResolver? resolver = null) =>
 		new(fileSystem: _tree, namePolicy: FileNamePolicy.Windows, conflictResolver: resolver, messages: s_german);
+
+	private static PluralText PolishItems(string verb) =>
+		new("pl", verb + " {0} elementu")
+		{
+			One = verb + " {0} element",
+			Few = verb + " {0} elementy",
+			Many = verb + " {0} elementow",
+		};
 
 	[TestMethod]
 	public void Validate_WithoutMessages_ReportsTheEnglishTexts()
@@ -226,6 +242,24 @@ public sealed class FileOperationMessagesScenarioTests
 
 		Assert.AreEqual("a.txt loeschen", planner.PlanDelete([first]).Label);
 		Assert.AreEqual("2 Elemente loeschen", planner.PlanDelete([first, second]).Label);
+	}
+
+	[TestMethod]
+	[DataRow(2, "elementy")]
+	[DataRow(3, "elementy")]
+	[DataRow(5, "elementow")]
+	[DataRow(12, "elementow")]
+	[DataRow(22, "elementy")]
+	[DataRow(25, "elementow")]
+	public void PlanTransferAndPlanDelete_InAPluralLanguage_PickTheFormOfTheCount(int count, string noun)
+	{
+		string[] files = [.. Enumerable.Range(0, count).Select(index => _tree.AddFile("file" + index + ".txt"))];
+		string target = _tree.AddFolder("target");
+		FileOperationPlanner planner = new(_tree, FileNamePolicy.Windows, null, s_polish);
+
+		Assert.AreEqual("Kopiuj " + count + " " + noun, planner.PlanTransfer(files, target, FileTransferMode.Copy).Label);
+		Assert.AreEqual("Przenies " + count + " " + noun, planner.PlanTransfer(files, target, FileTransferMode.Move).Label);
+		Assert.AreEqual("Usun " + count + " " + noun, planner.PlanDelete(files).Label);
 	}
 
 	[TestMethod]

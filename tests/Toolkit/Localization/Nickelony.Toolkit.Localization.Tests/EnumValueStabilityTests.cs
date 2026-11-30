@@ -13,8 +13,9 @@ public sealed class EnumValueStabilityTests
 	[DataRow(LocalizationIssueKind.BadPlaceholder, 4)]
 	[DataRow(LocalizationIssueKind.MissingLanguage, 5)]
 	[DataRow(LocalizationIssueKind.MissingPluralRule, 6)]
+	[DataRow(LocalizationIssueKind.UnsupportedMarker, 7)]
 	public void LocalizationIssueKind_Member_KeepsItsValue(LocalizationIssueKind kind, int value) => Assert.AreEqual(value, (int)kind);
 
 	[TestMethod]
-	public void LocalizationIssueKind_HasNoMemberBeyondThePinnedOnes() => Assert.AreEqual(6, Enum.GetValues<LocalizationIssueKind>().Length);
+	public void LocalizationIssueKind_HasNoMemberBeyondThePinnedOnes() => Assert.AreEqual(7, Enum.GetValues<LocalizationIssueKind>().Length);
 }

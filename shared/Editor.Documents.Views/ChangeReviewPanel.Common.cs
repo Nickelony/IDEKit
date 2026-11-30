@@ -232,10 +232,19 @@ public sealed partial class ChangeReviewPanel
 		ChangeReviewLabels labels = Labels;
 		int pending = documents.Sum(document => document.Diff.Hunks.Count);
 
-		string state =
-			pending == 0
-				? labels.NoChangeStatus
-				: string.Format(CultureInfo.CurrentCulture, labels.PendingStatusFormat, pending, documents.Count(document => !document.IsResolved));
+		string state = labels.NoChangeStatus;
+
+		if (pending > 0)
+		{
+			int files = documents.Count(document => !document.IsResolved);
+
+			state = string.Format(
+				CultureInfo.CurrentCulture,
+				labels.PendingSummaryFormat,
+				labels.PendingChangesFormat.Format(pending, CultureInfo.CurrentCulture),
+				labels.PendingFilesFormat.Format(files, CultureInfo.CurrentCulture)
+			);
+		}
 
 		string? format = result?.Outcome switch
 		{

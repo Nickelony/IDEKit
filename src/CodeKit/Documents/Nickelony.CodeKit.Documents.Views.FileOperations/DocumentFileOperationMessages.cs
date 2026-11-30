@@ -23,7 +23,10 @@ public sealed record DocumentFileOperationMessages
 	private string _deleteFolderUnpublishedFormat = "\"{0}\" was not deleted: a view below it holds edits that it has not published.";
 	private string _fileNotEmptyFormat = "The file \"{0}\" is not empty.";
 	private string _unsavedFormat = "\"{0}\" has unsaved changes.";
-	private string _unsavedManyFormat = "\"{0}\" and {1} more documents have unsaved changes.";
+	private PluralText _unsavedOthersFormat = new("en", "\"{1}\" and {0} more documents have unsaved changes.")
+	{
+		One = "\"{1}\" and {0} more document have unsaved changes.",
+	};
 	private string _noReasonFormat = "The operation did not complete ({0})";
 
 	/// <summary>The English texts.</summary>
@@ -157,18 +160,23 @@ public sealed record DocumentFileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the refusal of a delete that would lose the changes of several documents; defaults to
-	/// <c>"{0}" and {1} more documents have unsaved changes.</c>.
+	/// The plural forms of the refusal of a delete that would lose the changes of several documents; defaults to
+	/// <c>"{1}" and {0} more documents have unsaved changes.</c>, and <c>"{1}" and {0} more document have unsaved
+	/// changes.</c> for one.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// A form of the assigned value is no composite format string, or it names an argument past the ones its call
+	/// supplies.
 	/// </exception>
-	/// <remarks><c>{0}</c> is the name of the first document, and <c>{1}</c> is the number of the others.</remarks>
-	public string UnsavedManyFormat
+	/// <remarks>
+	/// <c>{0}</c> is the number of the other documents, which picks the form, and <c>{1}</c> is the name of the first
+	/// document.
+	/// </remarks>
+	public PluralText UnsavedOthersFormat
 	{
-		get => _unsavedManyFormat;
-		init => _unsavedManyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnsavedManyFormat)), nameof(UnsavedManyFormat), 2);
+		get => _unsavedOthersFormat;
+		init => _unsavedOthersFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(UnsavedOthersFormat)), nameof(UnsavedOthersFormat), 2);
 	}
 
 	/// <summary>

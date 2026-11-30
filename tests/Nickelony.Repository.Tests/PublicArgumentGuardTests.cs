@@ -174,6 +174,16 @@ public sealed class PublicArgumentGuardTests
 		(
 			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Require(parameterName)",
 			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
+		),
+
+		(
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.RequirePlural(value)",
+			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
+		),
+
+		(
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.RequirePlural(parameterName)",
+			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		)
 	);
 
