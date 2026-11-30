@@ -1134,8 +1134,11 @@ renamed or moved public member joins the break list of 10.4.
   reference it alone.
 - [ ] **9.44 new (D31)** The `Host` half of `Nickelony.Toolkit.NativeIcons` becomes
   `Nickelony.Toolkit.NativeIcons.Host`, with the namespace unchanged, after 9.36.
-- [ ] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
-  its WPF and Avalonia views.
+- [x] **9.45 new (D31)** The chat transcript of `Nickelony.CodeKit.Markdown` becomes a package of its own, with
+  its WPF and Avalonia views. Status: `fce273051`; `Nickelony.CodeKit.Chat` holds the model and references no package,
+  `Nickelony.CodeKit.Chat.Wpf` and `Nickelony.CodeKit.Chat.Avalonia` hold the views and the chat keys
+  (`ChatResourceKeys`), and the Markdown packages reference none of them. `MarkdownThemeResources` and
+  `MarkdownColorKind` became public for the views.
 - [x] **9.1** A health check per family (CodeKit, Lsp, Toolkit) in the shape of the Lsp health check: regional
   Opus reviewers and a cross-cutting one, a plan of the fixes, Sonnet fix agents, an Opus follow-up. Each
   regional reviewer also compares its area with the products and libraries that lead it, such as Visual Studio
