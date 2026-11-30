@@ -10,8 +10,9 @@ namespace Nickelony.Toolkit.Imaging.Tga;
 /// A pixel is opaque unless the alpha bits of the descriptor say that the file has alpha, because writers leave the fourth byte
 /// of an opaque 32-bit pixel as zero. A file that ends with the footer of the second version and points at an extension area
 /// refines that by its attributes type: 3 is straight alpha and 4 is premultiplied alpha, which the decoder undoes, and 0, 1 and
-/// 2 read the alpha when the descriptor says so and otherwise only when some pixel has an alpha byte above zero, because old
-/// tools write 0 in the descriptor and valid alpha in the pixels.
+/// 2 leave the descriptor in charge, as the specification says. A 32-bit file with no footer at all, which an old tool wrote, has
+/// no such statement, so the decoder guesses: when every fourth byte is zero the image is opaque, and otherwise the fourth byte is
+/// straight alpha. A descriptor that states alpha bits is trusted in every case.
 /// </para>
 /// <para>
 /// The interleave bits of the descriptor, which the first version of the format defined and no program writes, are ignored.
@@ -59,8 +60,10 @@ internal static class TgaDecoder
 
 		AttributesKind attributes = ReadAttributesKind(data);
 
-		// A descriptor that states alpha bits is trusted whatever the attributes type says about an undefined alpha.
-		if (attributes is AttributesKind.Guess && header.AlphaBits != 0)
+		// A descriptor that states alpha bits is trusted, and only a 32-bit true-color pixel has a fourth byte to guess from.
+		bool hasFourthByte = header.PixelDepth == 32 && !header.IsColorMapped && !header.IsGray;
+
+		if (attributes is AttributesKind.Guess && (header.AlphaBits != 0 || !hasFourthByte))
 			attributes = AttributesKind.FromDescriptor;
 
 		// An attributes type that states alpha, or leaves it to a guess, makes the decoder read the alpha even when the descriptor says
@@ -116,10 +119,10 @@ internal static class TgaDecoder
 	/// <summary>How the alpha of the pixels is to be read.</summary>
 	private enum AttributesKind
 	{
-		/// <summary>No extension area, so the descriptor decides.</summary>
+		/// <summary>The descriptor decides: a file of the second version says what it holds, and an extension area of type 0, 1 or 2 adds nothing.</summary>
 		FromDescriptor,
 
-		/// <summary>The extension area says nothing useful about alpha, so it is read only if some pixel has any.</summary>
+		/// <summary>A file with no footer says nothing about alpha, so the fourth byte is read only if some pixel has any.</summary>
 		Guess,
 
 		/// <summary>Straight alpha.</summary>
@@ -131,7 +134,8 @@ internal static class TgaDecoder
 
 	/// <summary>
 	/// Reads the attributes type of the extension area, which the footer of the second version points at, when the data is a whole
-	/// file that ends with the footer and the area has the length that the format gives it.
+	/// file that ends with the footer and the area has the length that the format gives it. A file with no footer is a guess, and a
+	/// footer with no usable extension area leaves the descriptor in charge.
 	/// </summary>
 	private static AttributesKind ReadAttributesKind(ReadOnlySpan<byte> data)
 	{
@@ -140,7 +144,7 @@ internal static class TgaDecoder
 		const int AttributesTypeOffset = 494;
 
 		if (data.Length < TgaHeader.Length + FooterLength || !data[^TgaWriter.FooterSignature.Length..].SequenceEqual(TgaWriter.FooterSignature))
-			return AttributesKind.FromDescriptor;
+			return AttributesKind.Guess;
 
 		uint offset = BinaryPrimitives.ReadUInt32LittleEndian(data[^FooterLength..]);
 
@@ -154,11 +158,11 @@ internal static class TgaDecoder
 		{
 			3 => AttributesKind.Straight,
 			4 => AttributesKind.Premultiplied,
-			_ => AttributesKind.Guess,
+			_ => AttributesKind.FromDescriptor,
 		};
 	}
 
-	/// <summary>Settles the alpha of the decoded pixels by the attributes type: a guess drops an alpha that is zero everywhere, and premultiplied colors are divided by alpha.</summary>
+	/// <summary>Settles the alpha of the decoded pixels: a guess drops an alpha that is zero everywhere, and premultiplied colors are divided by alpha.</summary>
 	private static void ApplyAttributes(AttributesKind attributes, byte[] stored)
 	{
 		switch (attributes)

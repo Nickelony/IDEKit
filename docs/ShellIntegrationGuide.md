@@ -226,6 +226,7 @@ the packages of the [imaging guide](ImagingGuide.md): `RasterImage` and its resi
 ```csharp
 using Nickelony.Toolkit.Imaging;
 using Nickelony.Toolkit.Imaging.Png;
+using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 

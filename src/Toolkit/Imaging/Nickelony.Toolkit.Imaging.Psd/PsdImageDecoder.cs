@@ -302,6 +302,13 @@ internal static class PsdImageDecoder
 				float green;
 				float blue;
 
+				// The matte is blended into each stored channel, so it is undone on each channel before the inks are multiplied.
+				if (hasTransparency)
+				{
+					for (int channel = 0; channel < colorChannels; channel++)
+						channels[channel][x] = Unblend(channels[channel][x], alpha[x]);
+				}
+
 				switch (mode)
 				{
 					case ModeGray:
@@ -323,13 +330,6 @@ internal static class PsdImageDecoder
 				}
 
 				float a = alpha[x];
-
-				if (hasTransparency)
-				{
-					red = Unblend(red, a);
-					green = Unblend(green, a);
-					blue = Unblend(blue, a);
-				}
 
 				int at = ((y * width) + x) * 4;
 

@@ -29,8 +29,11 @@ internal static class TgaTestHelpers
 
 	internal static byte Expand5(int value) => (byte)((value << 3) | (value >> 2));
 
-	/// <summary>The picture that a file of the given kind must decode to, where the depth and the alpha bits decide what it can keep.</summary>
-	internal static byte[] Expected(TgaKind kind, int x, int y)
+	/// <summary>
+	/// The picture that a file of the given kind must decode to, where the depth and the alpha bits decide what it can keep. A 32-bit
+	/// file with no alpha bits keeps its fourth byte as alpha when it has no footer, because the decoder guesses for such a file.
+	/// </summary>
+	internal static byte[] Expected(TgaKind kind, int x, int y, bool footer)
 	{
 		byte[] pixel = Pixel(x, y);
 
@@ -51,7 +54,7 @@ internal static class TgaTestHelpers
 		{
 			15 or 16 => [Expand5(pixel[0] >> 3), Expand5(pixel[1] >> 3), Expand5(pixel[2] >> 3), kind.AlphaBits == 0 || pixel[3] >= 128 ? (byte)255 : (byte)0],
 			24 => [pixel[0], pixel[1], pixel[2], 255],
-			_ => [pixel[0], pixel[1], pixel[2], kind.AlphaBits == 0 ? (byte)255 : pixel[3]],
+			_ => [pixel[0], pixel[1], pixel[2], kind.AlphaBits == 0 && footer ? (byte)255 : pixel[3]],
 		};
 	}
 

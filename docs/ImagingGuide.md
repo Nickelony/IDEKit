@@ -202,18 +202,22 @@ start at any entry. A header with an image type or a depth that this decoder doe
 `CanDecode` accepts it, which a whole file with the footer always does and any other data does only if the header passes
 its weak test. Data that fails the test is `Unrecognized`, because a file with no signature cannot be told from other data.
 
-- **A pixel is opaque unless the descriptor states alpha bits.** Writers leave the fourth byte of an opaque 32-bit pixel
-  as zero, so the decoder trusts the descriptor and not the byte.
-- **The extension area refines that when the footer points at one.** The attributes type of the area decides:
+- **A descriptor that states alpha bits is trusted in every case.** For a 32-bit image whose descriptor states none, the
+  alpha depends on what the file says about itself:
 
-  | Attributes type | Alpha |
+  | The file | Alpha |
   | --- | --- |
-  | 0, 1 and 2 (none, undefined) | Read as stored when the descriptor states alpha bits. Otherwise read when some pixel has an alpha byte above zero, and opaque when every alpha byte is zero, because old tools write 0 in the descriptor and valid alpha in the pixels. |
-  | 3 | Straight alpha, whatever the descriptor says. |
-  | 4 | Premultiplied alpha, which the decoder undoes: each color is divided by the alpha, and a pixel of no alpha has no color. |
+  | A footer of version 2 and an extension area with the attributes type 0 or 1 (none, undefined and ignorable) | Opaque, whatever the fourth byte holds. |
+  | The same with the type 2 (undefined, to keep) | The descriptor decides, so opaque. |
+  | The same with the type 3 | Straight alpha, read from the fourth byte. |
+  | The same with the type 4 | Premultiplied alpha, which the decoder undoes: each color is divided by the alpha, and a pixel of no alpha has no color. |
+  | A footer with no usable extension area | The descriptor decides, so opaque. |
+  | No footer, which is how a tool of version 1 writes | A guess: opaque when every fourth byte is zero, and otherwise the fourth byte is straight alpha. |
 
-  A file with no footer, or with a footer whose extension offset or length is not plausible, uses the descriptor alone.
-  No file from a real program has checked this reading, and the rest of the extension and developer areas is ignored.
+  The footer is read only when the decoder gets the whole file, and the rest of the extension and developer areas is
+  ignored. The guess exists because a tool of version 1 writes 0 in the descriptor and valid alpha in the pixels, and a
+  writer that leaves the fourth byte at zero for an opaque pixel gives the same result as the descriptor. No file from a
+  real program has checked this reading: parity with the old reader of the level editor needs the owner's corpus.
 - **The interleave bits of the descriptor are ignored.** The first version of the format defined them, no program writes
   them, and an interleaved file decodes with its rows misplaced instead of ending as `Unsupported`.
 - **The encoder writes 24 bits for an opaque image and 32 bits with eight alpha bits otherwise**, from the top left, with

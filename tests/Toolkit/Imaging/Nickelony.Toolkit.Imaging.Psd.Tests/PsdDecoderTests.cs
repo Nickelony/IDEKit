@@ -138,6 +138,31 @@ public sealed class PsdDecoderTests
 	}
 
 	[TestMethod]
+	[DynamicData(nameof(Storages))]
+	public void Decode_ACmykFileWithTransparency_UnblendsEachInkBeforeTheProduct(int compression, bool large)
+	{
+		// Every ink is stored at 128 of 255 and matted at an alpha of 128, so each unblends to one half, and half of one half is a quarter.
+		byte[] file = PsdTestHelpers.Build(
+			1,
+			1,
+			5,
+			8,
+			4,
+			(c, _, _) => c == 4 ? 128 : Matte(128, 128),
+			compression,
+			large,
+			layerSection: PsdTestHelpers.LayerSection(-1, 8, large)
+		);
+
+		byte[] pixel = Rgba(PsdDecoder.Decode(file).GetImage(), 0, 0);
+
+		Assert.AreEqual(128, pixel[3]);
+
+		for (int channel = 0; channel < 3; channel++)
+			Assert.IsTrue(Math.Abs(pixel[channel] - 64) <= 1, $"channel {channel}: {pixel[channel]}");
+	}
+
+	[TestMethod]
 	[DataRow(16, false)]
 	[DataRow(16, true)]
 	[DataRow(32, false)]

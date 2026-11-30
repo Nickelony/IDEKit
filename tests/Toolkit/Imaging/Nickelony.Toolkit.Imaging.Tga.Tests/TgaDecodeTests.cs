@@ -24,7 +24,7 @@ public sealed class TgaDecodeTests
 		}
 	}
 
-	private static void AssertPicture(RasterImage image, TgaKind kind, string label)
+	private static void AssertPicture(RasterImage image, TgaKind kind, bool footer, string label)
 	{
 		Assert.AreEqual(TgaTestHelpers.Width, image.Width, label);
 		Assert.AreEqual(TgaTestHelpers.Height, image.Height, label);
@@ -32,7 +32,7 @@ public sealed class TgaDecodeTests
 		for (int y = 0; y < image.Height; y++)
 		{
 			for (int x = 0; x < image.Width; x++)
-				Assert.AreSequenceEqual(TgaTestHelpers.Expected(kind, x, y), image.Pixels.Slice(((y * image.Width) + x) * 4, 4).ToArray(), $"{label} at {x},{y}");
+				Assert.AreSequenceEqual(TgaTestHelpers.Expected(kind, x, y, footer), image.Pixels.Slice(((y * image.Width) + x) * 4, 4).ToArray(), $"{label} at {x},{y}");
 		}
 	}
 
@@ -42,7 +42,7 @@ public sealed class TgaDecodeTests
 	{
 		byte[] file = TgaTestHelpers.Build(kind, top, right, runLength, footer);
 
-		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, $"{kind}, rle {runLength}, top {top}, right {right}, footer {footer}");
+		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, footer, $"{kind}, rle {runLength}, top {top}, right {right}, footer {footer}");
 	}
 
 	[TestMethod]
@@ -61,7 +61,7 @@ public sealed class TgaDecodeTests
 		TgaKind kind = TgaKind.All[0];
 		byte[] file = TgaTestHelpers.Build(kind, top: true, right: false, runLength: false, footer: false, idLength: 9);
 
-		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, "id field");
+		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, footer: false, "id field");
 	}
 
 	[TestMethod]
@@ -70,7 +70,7 @@ public sealed class TgaDecodeTests
 		TgaKind kind = TgaKind.All[0];
 		byte[] file = TgaTestHelpers.Build(kind, top: true, right: false, runLength: false, footer: false, firstEntry: 3);
 
-		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, "first entry 3");
+		AssertPicture(TgaCodec.Decode(file).GetImage(), kind, footer: false, "first entry 3");
 	}
 
 	[TestMethod]
@@ -94,9 +94,9 @@ public sealed class TgaDecodeTests
 	}
 
 	[TestMethod]
-	public void Decode_A32BitFileWhoseDescriptorStatesNoAlpha_IsOpaqueWhateverTheFourthByteHolds()
+	public void Decode_A32BitFileWithAFooterButNoExtensionAreaWhoseDescriptorStatesNoAlpha_IsOpaqueWhateverTheFourthByteHolds()
 	{
-		byte[] file = TgaTestHelpers.Build(TgaKind.All.Single(kind => kind.Name == "true color at 32 bits without alpha bits"), top: true, right: false, runLength: false, footer: false);
+		byte[] file = TgaTestHelpers.Build(TgaKind.All.Single(kind => kind.Name == "true color at 32 bits without alpha bits"), top: true, right: false, runLength: false, footer: true);
 
 		RasterImage image = TgaCodec.Decode(file).GetImage();
 
@@ -243,28 +243,43 @@ public sealed class TgaDecodeTests
 	[DataRow(0)]
 	[DataRow(1)]
 	[DataRow(2)]
-	public void Decode_AnUndefinedAttributesTypeWithADescriptorOfNoAlphaBits_ReadsTheAlphaThatThePixelsHold(int type)
+	public void Decode_AFooterWithAnAttributesTypeOfNoneOrUndefinedAndNoAlphaBits_IsOpaqueWhateverTheFourthByteHolds(int type)
 	{
 		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0, attributesType: type)).GetImage();
-
-		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 128, 40, 50, 60, 0 }, image.Pixels.ToArray());
-	}
-
-	[TestMethod]
-	[DataRow(0)]
-	[DataRow(1)]
-	[DataRow(2)]
-	public void Decode_AnUndefinedAttributesTypeWithAlphaBytesThatAreAllZero_MakesTheImageOpaque(int type)
-	{
-		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
-
-		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 0, attributesType: type)).GetImage();
 
 		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, image.Pixels.ToArray());
 	}
 
 	[TestMethod]
-	public void Decode_AnUndefinedAttributesTypeWithADescriptorThatStatesAlphaBits_TrustsTheDescriptor()
+	public void Decode_AFileWithNoFooterAndFourthBytesThatAreAllZero_IsOpaque()
+	{
+		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 0)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AFileWithNoFooterAndAFourthByteAboveZero_ReadsTheFourthByteAsStraightAlpha()
+	{
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 128, 40, 50, 60, 0 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AFileWithNoFooterAndAlphaBitsInTheDescriptor_TrustsTheDescriptor()
+	{
+		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
+
+		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 8)).GetImage();
+
+		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 0, 40, 50, 60, 0 }, image.Pixels.ToArray());
+	}
+
+	[TestMethod]
+	public void Decode_AFooterWithAnAttributesTypeOfNoneAndAlphaBitsInTheDescriptor_TrustsTheDescriptor()
 	{
 		byte[] bgra = [30, 20, 10, 0, 60, 50, 40, 0];
 
@@ -292,14 +307,6 @@ public sealed class TgaDecodeTests
 		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(bgra, alphaBits: 8, attributesType: 4)).GetImage();
 
 		Assert.AreSequenceEqual(new byte[] { 100, 50, 0, 128, 0, 0, 0, 0, 255, 255, 0, 255 }, image.Pixels.ToArray());
-	}
-
-	[TestMethod]
-	public void Decode_AFileWithNoExtensionAreaAndNoAlphaBits_IgnoresTheFourthByte()
-	{
-		RasterImage image = TgaCodec.Decode(TgaTestHelpers.BuildRow(s_halfAndNone, alphaBits: 0)).GetImage();
-
-		Assert.AreSequenceEqual(new byte[] { 10, 20, 30, 255, 40, 50, 60, 255 }, image.Pixels.ToArray());
 	}
 
 	[TestMethod]

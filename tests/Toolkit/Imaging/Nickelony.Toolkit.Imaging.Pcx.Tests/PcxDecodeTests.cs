@@ -146,7 +146,7 @@ public sealed class PcxDecodeTests
 	[TestMethod]
 	[DataRow(3, 5000, 65534)]
 	[DataRow(1, 16384, 65535)]
-	[DataRow(3, 1, 65535)]
+	[DataRow(3, 100, 65535)]
 	public void Decode_ALongScanlineOverAFewPixels_IsRefusedBeforeTheScanlinesAreAllocated(int planes, int height, int bytesPerLine)
 	{
 		byte[] file = [.. PcxTestHelpers.Header(1, height, 8, planes, bytesPerLine), 0xFF, 1];
@@ -156,6 +156,21 @@ public sealed class PcxDecodeTests
 		Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(file));
 
 		Assert.IsLessThan(1L << 20, GC.GetAllocatedBytesForCurrentThread() - before);
+	}
+
+	[TestMethod]
+	public void Decode_ALegalFileAboveTheFloorAtTheBestRatioOfTheFormat_StillDecodes()
+	{
+		// 2100 by 2100 indexes are 4.4 million scanline bytes, above the floor of 4 MiB, and one flat color packs as runs of 63 in two bytes each.
+		byte[] file = PcxTestHelpers.BuildIndexed(2100, 2100, (_, _) => 5);
+
+		Assert.IsGreaterThan(1 << 22, 2100 * 2100);
+		Assert.IsGreaterThanOrEqualTo(2100 * 2100, file.Length * 32);
+
+		RasterImage image = PcxCodec.Decode(file).GetImage();
+
+		Assert.AreEqual((2100, 2100), (image.Width, image.Height));
+		Assert.AreSequenceEqual(new byte[] { 5, 250, 35, 255 }, image.Pixels.Span.Slice((2099 * 2100 * 4) + (2099 * 4), 4).ToArray());
 	}
 
 	[TestMethod]
