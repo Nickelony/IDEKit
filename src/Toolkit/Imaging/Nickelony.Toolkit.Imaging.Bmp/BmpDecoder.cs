@@ -22,6 +22,9 @@ internal static class BmpDecoder
 	// The most pixels that one byte of run-length coded data can stand for with a run: two bytes make a run of at most 255 pixels.
 	private const int MaxRlePixelsPerByte = 128;
 
+	// An image of this many pixels or fewer is read whatever its coded bytes, because its pixels are a harmless allocation.
+	private const int HarmlessRlePixels = 1 << 20;
+
 	/// <param name="file">The complete content of the file.</param>
 	/// <param name="maxPixels">The most pixels the image may have; a larger image is refused before any pixel is allocated.</param>
 	/// <exception cref="InvalidDataException">The bytes are no BMP file, the file is damaged, or the image has more than <paramref name="maxPixels"/> pixels.</exception>
@@ -219,7 +222,9 @@ internal static class BmpDecoder
 	/// <summary>Refuses an RLE image whose size needs more data than the coded bytes could honestly hold.</summary>
 	internal static void EnsureEnoughRleData(BmpHeader header, long codedLength)
 	{
-		if ((long)header.Width * header.Height > (codedLength * MaxRlePixelsPerByte) + 1024)
-			throw new InvalidDataException("The bitmap holds less data than its size needs.");
+		if ((long)header.Width * header.Height > (codedLength * MaxRlePixelsPerByte) + HarmlessRlePixels)
+			throw new InvalidDataException(
+				$"The run-length coded bitmap is {header.Width} by {header.Height} pixels, which its {codedLength} coded bytes cannot honestly fill: above {HarmlessRlePixels} pixels, each coded byte stands for at most {MaxRlePixelsPerByte}."
+			);
 	}
 }

@@ -98,7 +98,9 @@ Each decoder reads a file that a user or a download chose, so it treats every le
 - **Each length is checked against the bytes left.** A truncated or damaged file throws `InvalidDataException`, and
   no other exception type, including a header that states a size the data cannot fill.
 - **A small file cannot claim a large image.** A decoder refuses an image above its pixel bound from the header, and one
-  whose size needs more data than the compressed bytes could hold, before it allocates the pixels.
+  whose size needs more data than the compressed bytes could hold, before it allocates the pixels. An RLE bitmap of up to
+  a million pixels is read whatever its coded bytes, and a larger one needs a coded byte for every 128 pixels, so one that
+  skips most of its pixels with jumps is refused above that size.
 - **A format that stores a palette index checks it.** An index outside the palette throws.
 - **The tests sweep hostile values.** Each format's tests set every field of the header to extreme values, cut a file at
   every length, and expect `InvalidDataException` alone. The repository has no coverage-guided fuzzing, so those sweeps

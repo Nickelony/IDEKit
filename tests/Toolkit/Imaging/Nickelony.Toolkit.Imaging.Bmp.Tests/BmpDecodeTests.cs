@@ -374,6 +374,28 @@ public sealed class BmpDecodeTests
 	}
 
 	[TestMethod]
+	public void Decode_ASparseRunLengthBitmapBelowAMillionPixels_IsReadAsTransparent()
+	{
+		byte[] tiny = BmpTestHelpers.BuildFile(width: 64, height: 64, depth: 8, palette: [0x000000], compression: 1, rawRows: [0, 1]);
+
+		// A large sprite whose empty rows are skipped with jumps of 255 columns and 255 rows.
+		byte[] sprite = BmpTestHelpers.BuildFile(
+			width: 640,
+			height: 480,
+			depth: 8,
+			palette: [0x000000, 0xFF0000],
+			compression: 1,
+			rawRows: [0, 2, 0, 255, 0, 2, 0, 255, 1, 1, 0, 1]
+		);
+
+		RasterImage image = BmpCodec.Decode(tiny);
+
+		Assert.AreEqual(64, image.Width);
+		Assert.IsTrue(image.Pixels.Span.ToArray().All(value => value == 0));
+		Assert.AreEqual(480, BmpCodec.Decode(sprite).Height);
+	}
+
+	[TestMethod]
 	public void Decode_ARunLengthBitmapThatClaimsAHugeImageWithLittleData_IsRefusedBeforeAnythingIsAllocated()
 	{
 		byte[] file = BmpTestHelpers.BuildFile(
