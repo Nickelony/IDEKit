@@ -133,8 +133,8 @@ Consequences to plan for:
 - Convert to protocol URIs with `FileUriConversion.FromPath(normalizedPath)`, and convert back with
   `FileUriConversion.TryGetPath`. The latter rejects a remote authority unless the call passes
   `FileUriAuthorityPolicy.AllowRemote`.
-- The framework compares documents through `LanguageServerFeatureProviderOptions.DocumentIdentity`, whose
-  `FileDefault` defaults to `LocalPathComparisonPolicy.ForCurrentPlatform`. Windows and macOS are
+- The framework compares documents through `LanguageServerFeatureProviderOptions.IdentityPolicy`, whose
+  `DefaultPathComparison` defaults to `LocalPathComparisonPolicy.ForCurrentPlatform`. Windows and macOS are
   case-insensitive under that default. A language package compares the file-name parts that it matches itself,
   such as extensions, with the platform policy (`Comparer` for dictionary keys, `Comparison` for string
   operations).
@@ -180,7 +180,7 @@ characters to UTF-16 code units, and the client never negotiates another encodin
   and the operation still reports its documented result.
 - The client contains a fault of its settings factory in the same way. The push is skipped and logged, so the
   watched-files notification still goes out.
-- Failure text comes from the profile. The profile supplies the startup-failure and missing-client messages,
+- Failure text comes from the profile. The profile supplies the startup-failure and client-unavailable messages,
   which default to sentences built from the display names. A language package sets them when its wording
   carries installation instructions or product names.
 - The watcher-failure message is host-neutral framework copy. The framework authors it, and a host localizes
@@ -271,14 +271,14 @@ current one, and never let an event for generation N affect generation N+1.
 
 The client makes fixed choices that a candidate language server must fit:
 
-- The server process working directory defaults to the executable's folder. Set `ServerWorkingDirectory` on
+- The server process working directory defaults to the executable's folder. Set `WorkingDirectory` on
   the profile's `Launch` to pin another folder, such as the workspace root.
 - Positions are zero-based UTF-16 code units. See [Zero-based coordinates and
   UTF-16](#zero-based-coordinates-and-utf-16).
 - Diagnostics arrive by push and, when the server advertises it, by pull. The framework consumes
   `textDocument/publishDiagnostics` when the server pushes. It also runs a `textDocument/diagnostic` pull loop
   when the server advertises `diagnosticProvider` (`NegotiatedCapabilities.SupportsPullDiagnostics`). Both
-  delivery models feed the same diagnostic mapping and `DiagnosticsUpdated` event.
+  delivery models feed the same diagnostic mapping and `DiagnosticsChanged` event.
 - Dynamic registration is opt-in through `LanguageServerFeatureProviderOptions.HonorDynamicRegistration`
   ([client guide](ClientGuide.md#dynamic-registration)). The workspace folders that can change at run time are
   in the [client guide](ClientGuide.md#workspace-folders).

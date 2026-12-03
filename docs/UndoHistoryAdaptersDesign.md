@@ -170,7 +170,7 @@ belongs to the open document, as it does in the editors a user compares with. Th
 text entries, because they are the only way to take a rename back.
 
 The tracker hands the recording over through one contract object. A recorder calls
-`DocumentHistoryTracker.Join` and holds the `DocumentRecordingLease` that it gets back. `IsRecording` says
+`DocumentHistoryTracker.JoinRecording` and holds the `DocumentRecordingLease` that it gets back. `IsRecording` says
 whether the recorder records, and `Release` gives the recording to the next in line with the text its entries
 left.
 
@@ -198,7 +198,7 @@ through the store only when no view held it when the entry was recorded.
 The histories of the documents live in the tracker under the `DocumentUri` of the document, and a history
 outlives the tracking of the store while it holds an entry that spans histories. `DocumentHistoryTracker` of
 `Nickelony.CodeKit.Documents.Views` creates the history for the first view of a document and rekeys it with
-the document. It marks the saved point when the document is committed.
+the document. It marks the saved point when the document is saved.
 
 The tracker drops the entries that sit on the history alone when the last view closes, and it removes the
 history when nothing is left. A view that reopens a file finds the history under its key and compares the text
@@ -208,13 +208,13 @@ ends the history with a barrier that says so, if the history still holds entries
 The tracker remembers the text that an entry of the history left in a document, so an undo or a redo that ran
 while the document was closed does not end the history when the document opens again.
 
-A text entry of a document that the store does not track, such as a file that the host released after its tab
+A text entry of a document that the store does not track, such as a file that the host closed after its tab
 closed, goes through the file and shares the code of the files entry of a workspace edit ([section 6 of the
 integration design](UndoHistoryIntegrationDesign.md#6-files-and-workspace-edits)). It opens the file, checks
-that its text is what the step left, writes and commits the other text, and releases the document again.
+that its text is what the step left, writes and saves the other text, and closes the document again.
 
 The entry answers `Obsolete` when the store does not track the document and either the document has no file or
-its file is gone. A host that released the files an apply opened therefore keeps the rename undoable, because
+its file is gone. A host that closed the files an apply opened therefore keeps the rename undoable, because
 the entry holds the content it needs.
 
 ### 3.7 Where the code lives

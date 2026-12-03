@@ -40,12 +40,12 @@ var editor = new TextEditor { Text = originalText };
 var autoClosing = new AutoClosingService();
 var options = AutoClosingOptions.Default;
 
-editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, options);
+editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options);
 // The tunneling route runs before the text area marks Backspace handled.
 editor.AddHandler(InputElement.KeyDownEvent, (_, e) => autoClosing.TryDeletePair(editor, e, options), RoutingStrategies.Tunnel);
 
 var tracker = new UnsavedChangesTracker(() => editor.Document);
-tracker.SetBaseline(originalText);                       // after load or save
+tracker.SetSavedText(originalText);                       // after load or save
 editor.TextArea.LeftMargins.Add(new ChangeMarkerMargin(tracker));
 
 var documentUri = DocumentUri.FromLocalPath(filePath);

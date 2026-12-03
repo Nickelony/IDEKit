@@ -22,7 +22,7 @@ using FoldingController folding = FoldingControllerFactory.Create(
 ```
 
 - The controller asks once on the dispatcher turn after its creation. Every edit restarts
-  `FoldingControllerOptions.SettleDelay` and drops the answer in flight, so typing asks once, after the last
+  `FoldingControllerOptions.DebounceDelay` and drops the answer in flight, so typing asks once, after the last
   keystroke.
 - A `FoldingRange` names lines, and the controller maps them onto the offsets of the text it sent. A fold
   starts at the end of the first line of the range, so that line stays visible, and ends at the end of its
@@ -102,7 +102,7 @@ package draws no tree: a host shows `VisibleNodes` in its own tree, list or pane
 HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
     provider,
     new HierarchyRequest(documentUri, editor.Text, editor.CaretOffset),
-    HierarchyKind.IncomingCalls
+    HierarchyDirection.IncomingCalls
 );
 
 tree.Changed += (_, _) => ShowRows(tree.VisibleNodes);
@@ -153,7 +153,7 @@ if (colorizer!.FindAt(editor.CaretOffset) is { } link)
   target in a tab and a web address in a browser, and answers `false` for a scheme it does not serve.
 - A click that holds the modifiers (Control, or Meta on macOS for Avalonia) over a link opens the link, and
   the editor never sees that press.
-- The definition navigation of `AttachPointerNavigation` leaves such a click to the link, whichever of the two
+- The definition navigation of `AttachGoToDefinitionOnClick` leaves such a click to the link, whichever of the two
   attached first. So a Ctrl+click on a link opens the link, while a Ctrl+click elsewhere goes to the
   definition.
 - A link that the provider listed without a target is resolved first, when the provider implements
@@ -197,8 +197,8 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
 - Each segment opens a list of its siblings, with the symbol of the segment in bold.
 - Picking one selects the name of that symbol (`SelectionRange`, or `Range` without one) and focuses the
   editor. A symbol without a range cannot be picked.
-- A host that runs its own navigation handles `BreadcrumbBar.SymbolPicked` and reads
-  `SymbolPickedEventArgs.Symbol`.
+- A host that runs its own navigation handles `BreadcrumbBar.SymbolActivated` and reads
+  `SymbolActivatedEventArgs.Symbol`.
 - The offsets of an answer address the text it was asked about, so between an edit and the answer to it, the
   path is that of the older text, and a pick moves nothing.
 - An answer that arrives after an edit is dropped. A failing request keeps the symbols on show and logs the
@@ -215,9 +215,9 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
 - A separator shows the `Separator` text, and changing it builds the segments again.
 - A host that sets `BreadcrumbBar.IconFactory` shows an icon before the name of each segment and of each entry of a
   list. The function returns an element or an image for a symbol, or `null` for a symbol without one. The bar calls
-  it for each segment on every `ShowPath`, and for each sibling of a segment on every opening of its list, with no
+  it for each segment on every `SetSegments`, and for each sibling of a segment on every opening of its list, with no
   virtualization, so a file of 500 top-level functions asks for 500 icons at each opening, and a host caches one image
-  for each kind. A function that throws is not caught: the exception leaves `ShowPath` or the opening of the list,
+  for each kind. A function that throws is not caught: the exception leaves `SetSegments` or the opening of the list,
   as it does for the `IconFactory` of the tree list, so a symbol that cannot be drawn returns `null`.
 - The colors come from the keys of `LanguageFeaturesResourceKeys` that start with `BreadcrumbBar`, so a switch
   of the theme variant restyles the bar with no call.
@@ -225,7 +225,7 @@ using BreadcrumbsController breadcrumbs = BreadcrumbsControllerFactory.Create(ed
   list is open.
 - The controller serves one document, like the others: when the text area replaces its document the symbols
   clear, and a host creates the controllers again.
-- `DocumentSymbolControllerOptions.SettleDelay` sets how long the text stays unchanged before the controller
+- `DocumentSymbolControllerOptions.DebounceDelay` sets how long the text stays unchanged before the controller
   asks.
 - A host with its own editor drives `DocumentSymbolController` directly: it supplies the text and the detach
   step through `DocumentSymbolControllerHooks` and reports each edit and each document replacement.
@@ -259,7 +259,7 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
 - `StickyScrollControllerOptions.MaxLines` caps the headers at 5 by default, and the outermost scopes win. Two
   scopes that start on one line pin that line once.
 - A click on a row scrolls the view so that the header sits right below the headers of the scopes around it. A
-  host that handles `StickyScrollStrip.HeaderClicked` itself reads `HeaderClickedEventArgs.Header`.
+  host that handles `StickyScrollStrip.HeaderActivated` itself reads `HeaderActivatedEventArgs.Header`.
 - A row is as high as a text line, and it shows the text of its header line in the editor's font, with tabs as
   spaces.
 - The strip is a lookless control. Its opaque background and text color are the keys that start with
@@ -277,7 +277,7 @@ using StickyScrollController sticky = StickyScrollControllerFactory.Create(
 
 ## Definition navigation
 
-`CodeEditorDefinitionExtensions` navigates an editor to a definition, and `AttachPointerNavigation` of
+`CodeEditorDefinitionExtensions` navigates an editor to a definition, and `AttachGoToDefinitionOnClick` of
 `TextAreaNavigationExtensions` binds the Ctrl+click gesture to a text area. A host with an
 `IDefinitionProvider`, a language-server provider included, calls `GoToDefinitionAsync` from its F12 command
 and attaches the gesture once:
@@ -287,7 +287,7 @@ and attaches the gesture once:
 await editor.GetCodeEditor().GoToDefinitionAsync(documentUri, provider, editor.CaretOffset, OpenOtherDocumentAsync);
 
 // Ctrl+click, or Command+click on macOS in the Avalonia binding, until the subscription is disposed.
-using IDisposable pointerNavigation = editor.TextArea.AttachPointerNavigation(documentUri, provider, OpenOtherDocumentAsync);
+using IDisposable goToDefinitionOnClick = editor.TextArea.AttachGoToDefinitionOnClick(documentUri, provider, OpenOtherDocumentAsync);
 ```
 
 - The gesture claims a single left press that holds exactly its modifiers over the text of a line, so the

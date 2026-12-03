@@ -40,7 +40,7 @@ CommandDescriptor mute = CommandDescriptor
 
 var runner = new CommandRunner(
     new CommandCatalog([mute, .. undoCommands.Commands]),
-    new CommandRunnerOptions { UndoGroupFactory = undoCommands.CreateGroup }
+    new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup }
 );
 
 undoCommands.Attach(runner);
@@ -52,7 +52,7 @@ await runner.RunAsync(new CommandRunRequest(UndoCommandSet.UndoCommandId)); // U
 ## Remarks
 
 - **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and a menu shows "Undo Mute" through `WithContextTitle`. The host sets `UndoTracker.ActiveHistory` as the focus moves.
-- **A run is one step.** `CreateGroup` opens a group named by the title of the command without a trailing ellipsis, so every entry recorded in the run joins one step, and it opens none for the undo and redo commands.
+- **A run is one step.** `BeginGroup` opens a group named by the title of the command without a trailing ellipsis, so every entry recorded in the run joins one step, and it opens none for the undo and redo commands.
 - **The answer is data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, a canceled one ends the run as canceled, and a failed one ends it as failed.
 - **A command can return its inverse.** `UndoableCommandFactory` records the entry that the handler answers with, and the caller sees only the typed answer.
 - **Notifications are coalesced.** A history raises `Changed` for every keystroke, and the set tells the runner once for each turn of the dispatcher in `UndoCommandOptions`.

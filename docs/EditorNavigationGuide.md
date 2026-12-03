@@ -29,7 +29,7 @@ its own:
   matches a whole CRLF. A match never starts or ends between the CR and the LF of one line break, so a
   replacement never leaves a lone CR or LF: replacing `\n` with a space turns `a\r\nb` into `a b`.
 - **`.` and a class such as `\s` can still match a CR.** A match that would end after such a CR gives way.
-  `FindPatternBuilder` of `Nickelony.Toolkit.TextSearch` carries the rule for a host that builds its own
+  `FindPatternBuilder` of `Nickelony.Toolkit.FindPattern` carries the rule for a host that builds its own
   query, and the folder search of `Nickelony.Toolkit.FileSearch` builds its expression with it.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
   `FailureMessage` and leaves `Matches` empty.
@@ -38,18 +38,18 @@ its own:
   cap of `MatchTimeout`. A controller without a dispatcher runs the whole search under the cap.
 - **A search in progress shows no matches.** `IsSearching` is `true` and `Matches` is empty until `Changed` is
   raised on the dispatcher. A change of the query, the scope or the text ends the search that runs.
-- **The match list is bounded.** `Matches` holds at most `MaxMatchCount` matches, and `HasMoreMatches` says
+- **The match list is bounded.** `Matches` holds at most `MaxMatches` matches, and `HasMoreMatches` says
   the text holds more. `GetReplaceAllEdits` still covers every match.
 - **`MoveToNext` and `MoveToPrevious` wrap around the text.** They take the editor selection and move past the
   current match, so repeated calls walk through the matches. A zero-width match at the caret is skipped once
   it is current.
-- **`Scope` limits the matches to a range**, such as the selection, and a match that crosses its end is left
+- **`ScopeRange` limits the matches to a range**, such as the selection, and a match that crosses its end is left
   out.
 
 ### Replacing
 
 - **A replace-all has a size bound.** `GetReplaceAllEdits` refuses a result that would pass
-  `MaxReplaceResultLength`. It returns no edit and sets `FailureKind` to `ResultTooLarge`, with the reason in
+  `MaxReplaceResultCharacters`. It returns no edit and sets `FailureKind` to `ResultTooLarge`, with the reason in
   `FailureMessage`. The refusal leaves the matches, so the current match still replaces, and the next change
   of the query or the text clears it.
 - **A replacement is a batch of one edit per match.** `GetReplaceAllEdits` and `GetReplaceCurrentEdit` build
@@ -63,7 +63,7 @@ its own:
 
 Each binding ships a `FindMatchRenderer`, which paints the matches of the visible lines and marks the current
 one below the selection. It also ships a `FindBar` over one shared body. The host places the bar over the
-editor. The bar handles Ctrl+F, Ctrl+H, F3 and Shift+F3 itself, unless `HandlesEditorKeys` is off for a host
+editor. The bar handles Ctrl+F, Ctrl+H, F3 and Shift+F3 itself, unless `HandleEditorKeys` is off for a host
 that routes strokes through a key binding service.
 
 The bar is a lookless control, and the renderer reads its fills through the text view. So the keys of
@@ -120,8 +120,8 @@ implements:
 - **`GetBlock` names the block of the language** that holds an offset, such as a section of a script, and `Supports`
   says whether the application offers the scopes that span documents. Without a host the list holds the selection and
   the document.
-- **`StepAsync` moves a search past the last match of the document** to the next document that has one. The host opens
-  that document and calls `FindBar.Adopt` on its bar with the `FindBarState` that it was given, so the query, the
+- **`TryContinueInOtherDocumentAsync` moves a search past the last match of the document** to the next document that has one. The host opens
+  that document and calls `FindBar.Open` on its bar with the `FindBarState` that it was given, so the query, the
   replacement and the scope carry over.
 - **`FindAllAsync` and `ReplaceAllAsync` are the host's work** for a scope that spans documents: the host lists the
   matches where it lists results, and asks the user first.
@@ -134,8 +134,8 @@ dispatcher.
 
 ### History and width
 
-`SearchHistory` and `ReplaceHistory` are `FindHistory` objects, newest first and bounded to a count. A host that keeps
-the recent texts between sessions fills one with `Load`, saves `Items` when `Changed` is raised, and assigns the same
+The `FindHistory` and `ReplaceHistory` properties are `FindHistory` objects, newest first and bounded to a count. A host that keeps
+the recent texts between sessions fills one with `Restore`, saves `Items` when `Changed` is raised, and assigns the same
 history to every bar, so the bars of all documents share it. A bar listens to a shared history through a weak
 reference, so the history does not keep a closed editor alive. A text enters the history when a search or a
 replacement uses it.
@@ -177,18 +177,18 @@ editor on a click or a drag. The facts that the signatures do not show:
 - **Marks that touch merge into one band.** The ruler draws at most one band for each minimum mark height, so
   ten thousand marks draw no more bands than the ruler fits.
 - **The strip has lanes.** Tracks added with `AddTrack` mark the left lane and take any `ILineStatusSource`,
-  such as the change and bookmark trackers. `FindMatches` marks the middle lane from a `FindController`, and
-  `ApplyDiagnostics` marks the right lane by severity. The caret line spans the full width of the strip.
+  such as the change and bookmark trackers. The `FindController` property marks the middle lane from a find controller, and
+  `SetDiagnostics` marks the right lane by severity. The caret line spans the full width of the strip.
 - **A source that raises `Changed` is read again only when it raises the event or the text changes.** The
   ruler keeps the bands of each track, of the find matches and of each severity between renders, so a caret
   move or a scroll step maps no mark again. A source that raises no event is read on every render.
-- **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the segments again
+- **The ruler copies the diagnostics and reads their lines when it draws.** A host applies the spans again
   after the text changed enough to move them, as it does for a diagnostics renderer.
 - **The minimap is off until `IsMinimapShown` is set.** It paints one one-pixel-wide block for each character,
   and its window follows the scroll proportionally, so its cost follows the lines of the window and not the
   document.
 - **The minimap repaints only what changed.** `MinimapSurface` repaints only the lines that a scroll, an edit
-  or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLineCount`
+  or a recolor touched. `MinimapOptions` bounds it: a document with more lines than `MaxColoredLines`
   paints in one color and never asks for colors.
 - **A narrow editor shrinks the minimap.** The minimap takes at most a quarter of the width that the editor
   and the ruler share, so it paints fewer columns of each line in a narrow editor group, and it hides when too
@@ -314,18 +314,18 @@ if (step is { Target: { } target } && await ShowAsync(target))
 - **A document's places follow its renames and deletes.** `HandleDocumentRenamed` covers a rename, a move and
   a save as of an untitled document. `HandleFolderRenamed` moves the places below a folder, and
   `HandleDocumentDeleted` and `HandleFolderDeleted` drop only the places of what is gone.
-- **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaceCount`
+- **Each list is bounded.** The back list, the forward list and the list of edit places keep `MaxPlaces`
   places (50 by default) each, and the oldest place leaves first.
 
 ### Edit places
 
 - **The last edit location has a list of its own.** `RecordEdit` takes the caret after an edit. An edit within
   the merge distance of the last edit place replaces that place.
-- **`BeginLastEdit` and `BeginNextEdit` step through the edit places.** `BeginLastEdit` goes to the latest
+- **`BeginPreviousEdit` and `BeginNextEdit` step through the edit places.** `BeginPreviousEdit` goes to the latest
   edit place away from the caret, and then to older ones. `BeginNextEdit` goes back toward the latest, and a
   new edit starts the walk again from the latest. Going to an edit place puts the place the user left on the
   back list.
-- **`AvailabilityChanged` tells a command surface** when `CanGoBack`, `CanGoForward`, `CanGoToLastEdit` or
+- **`AvailabilityChanged` tells a command surface** when `CanGoBack`, `CanGoForward`, `CanGoToPreviousEdit` or
   `CanGoToNextEdit` changes, on the thread that made the call.
 
 ### Differences from VS Code
@@ -344,17 +344,17 @@ dropped. It differs in three ways:
 
 A host with an AvalonEdit or AvaloniaEdit control writes none of that reporting. `NavigationHistoryObserver`
 of the binding reports the caret moves, the focus, the document changes and the edit places of one
-`TextEditor`, and `CreateLocation` reads the place the user is at for a step.
+`TextEditor`, and `CaptureLocation` reads the place the user is at for a step.
 
 A caret move counts as a place the user went to only while the text area holds the keyboard focus, because the
 caret of a background editor moves when an edit shifts it. A host calls `HandleActivated` when the user
 switches to an editor without giving it the focus, such as a click on its tab.
 
-Several editors of one document set `ReportsTextChanges` to `false` on all but one observer, so a change moves
+Several editors of one document set `ReportTextChanges` to `false` on all but one observer, so a change moves
 the places once.
 
 The observer also attaches its history to the editor, so the go to calls take no history argument. Each entry
-point of `CodeEditorDefinitionExtensions` and the Ctrl+click of `AttachPointerNavigation` begins a jump from
+point of `CodeEditorDefinitionExtensions` and the Ctrl+click of `AttachGoToDefinitionOnClick` begins a jump from
 the caret before it shows its target, and completes the jump once the target is shown. A request that finds no
 location, a stale or canceled request, and a cross-file callback that reports `false` leave the history as it
 was.

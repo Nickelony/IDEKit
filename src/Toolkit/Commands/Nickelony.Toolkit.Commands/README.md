@@ -42,7 +42,7 @@ CommandDescriptor clockwise = CommandDescriptor.Preset("rooms.rotateClockwise", 
 var runner = new CommandRunner(new CommandCatalog([rotate, clockwise]));
 
 // Every run ends here, whatever its outcome: a log panel, a macro recorder and an audit trail in one event.
-runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
+runner.CommandRunCompleted += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 
 Console.WriteLine(rotate.ParameterSchema);
 
@@ -76,14 +76,14 @@ An agent, a script or a test sends the same run as JSON: `new CommandRunRequest(
   picks `Unavailable` or `InvalidArguments` by throwing `CommandUnavailableException` or `CommandInvalidArgumentsException`, and
   any other exception is `Failed`.
 - **A command answers with data**, such as the id of a room it created, so a caller sees what it changed.
-- **One run is one undo step.** `CommandRunnerOptions.UndoGroupFactory` opens the step, and a WPF or Avalonia host
+- **One run is one undo step.** `CommandRunnerOptions.BeginUndoGroup` opens the step, and a WPF or Avalonia host
   passes `UiDispatcher.FromCurrent()` from `Nickelony.Toolkit.AsyncCoordination.Wpf` or
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` as `CommandRunnerOptions.Dispatcher`, so handlers start on the UI thread
   whichever thread calls.
 - **A command declares what a surface asks about it.** A key, a menu and the palette read its availability, and an agent reads its
   description.
 - **A rename keeps stored data working.** `WithFormerIds` makes the catalog resolve the old id.
-- **`Ran` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
+- **`CommandRunCompleted` reports every run** with its request and result, and a request prints to one line of text that `TryParse` reads back.
 - **The package depends on a newer `System.Text.Json` than the .NET 8 runtime ships**, because the schema generator is not in the
   runtime.
 

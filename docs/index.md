@@ -78,7 +78,7 @@ command and a runnable example.
 - To undo and redo the actions of an application in the order they were made, with one history per document, tree or
   level and one step for an action that changes several of them, read the [undo guide](UndoGuide.md).
 - To show the progress and the cancel request of the long operations an application runs, read the
-  [operations guide](OperationsGuide.md).
+  [operation tracking guide](OperationTrackingGuide.md).
 - To run a tool as a task and turn the lines of its output into problems with a file, a place and a severity, read the
   [tasks guide](TasksGuide.md).
 - To let the first instance of a desktop application own its name and receive the command line of a later one, or to

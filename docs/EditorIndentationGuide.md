@@ -12,7 +12,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
 
 - **A policy returns an `EnterAction`, relative to the line above.** `Indent` and `Outdent` move the new line
   one unit from the indentation of the line above, `None` keeps it, and the strategy replaces the leading
-  whitespace of the line with the result. `Keep` leaves the line untouched, whether a line break created it or
+  whitespace of the line with the result. `LeaveUnchanged` leaves the line untouched, whether a line break created it or
   a range is re-indented, so a policy returns it for a line inside a multi-line literal. With
   `IndentationRequest.UseSmartIndent` set to `false`, a policy returns `EnterAction.None` instead of applying
   language rules.
@@ -41,7 +41,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
   expands every tab.
 - **A resize works on spaces.** `ResizeIndentation` gives each whole level the new size and keeps a remainder
   that is not a whole level, and it leaves a line whose leading whitespace holds a tab as it is.
-- **A plan converts a snapshot without copying it.** `IndentationPlanner` returns one edit per line whose
+- **A plan converts a snapshot without copying it.** `IndentationConversionPlanner` returns one edit per line whose
   leading whitespace changes, by the same rules as `WhitespaceOperations`, so a binding applies a conversion
   as one batch.
 - **A conversion leaves the text of a literal alone.** The leading whitespace of a line inside a multi-line
@@ -64,7 +64,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
   maps an offset outside every replaced indentation as `PreparedTextEdits.MapOffset` does. A column inside a
   tab of the new indentation stops before that tab.
 - **A size is bounded.** `IndentationOperations.MaxSize` is the limit of the engines' own indentation size.
-  `WhitespaceOperations`, `IndentationPlanner` and `IndentationDetector` reject a larger size or a
+  `WhitespaceOperations`, `IndentationConversionPlanner` and `IndentationDetector` reject a larger size or a
   non-positive one, while `CreateIndentationUnit` takes any size.
 - **A pasted block of lines moves to the indentation of its place.** `PasteReindentPlanner` reads a
   `PasteReindentRequest`, which holds the text after the paste and the range the paste inserted, and edits the
@@ -76,7 +76,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
   start of a line, the target is the indentation of the line that the block pushes down when the paste ends
   with a line break, otherwise the answer that `PasteReindentRequest.IndentationPolicy` gives the line,
   otherwise the indentation of the line above.
-- **A line that the policy answers with `Keep` stays as it is.** A paste of one line and blank lines stay as
+- **A line that the policy answers with `LeaveUnchanged` stays as it is.** A paste of one line and blank lines stay as
   they are. The new indentation is written in the style of `PasteReindentRequest.IndentationUnit`.
 - **A block copied from mid-line takes its base from its later lines.** Such a block starts at its first
   non-whitespace character, and its later lines are all deeper than its first line, as a header copied without
@@ -87,7 +87,7 @@ tabs count as indentation, as the [editor guide](EditorGuide.md#editor-conventio
 
 - **Each line pair votes for a size.** Each line's leading whitespace is compared with that of the previous
   non-blank line, and the line pairs vote for the size of one level. The detector reads only the first
-  `IndentationDetector.MaxScannedLineCount` lines of a text.
+  `IndentationDetector.MaxScannedLines` lines of a text.
 - **A line indented by one space counts for neither style, because it can be an alignment.**
 - **The style follows the majority of lines.** The style is tabs when more lines indent with tabs than with
   spaces. It is spaces when more lines indent with spaces than with tabs, and there are at least two such
@@ -120,7 +120,7 @@ line above or below, delete to the end of a line, convert case, and swap charact
   inserts it on the other side of the block, so the block keeps its own text. A move keeps the terminator of
   every line it moves, and a text without a final terminator stays without one.
 - **A copy takes the terminator of the block's last line**, otherwise the nearest earlier one, otherwise
-  `LineEditRequest.FallbackTerminator`, otherwise `Environment.NewLine`.
+  `LineEditRequest.FallbackLineTerminator`, otherwise `Environment.NewLine`.
 - **A join drops the indentation of the joined line and adds one space** unless a side is empty or the left
   side ends with whitespace. A line of whitespace only joins as nothing, and the caret lands on the last
   junction.
@@ -132,7 +132,7 @@ line above or below, delete to the end of a line, convert case, and swap charact
 - **A new line can take the answer of a policy.** With `LineEditRequest.IndentationPolicy` and
   `IndentationUnit`, the policy answers as it does for a line that a line break creates after the line above
   the new one. A line below `then` is indented a level deeper, and the `AppendText` of the answer starts the
-  new line. Without them, or after a `Keep`, the new line copies the indentation of the line beside it.
+  new line. Without them, or after a `LeaveUnchanged`, the new line copies the indentation of the line beside it.
 - **`DeleteToLineEnd` acts from the caret.** It removes the text up to the end of the line, or the line break
   when the caret is at the end of the line, so the next line joins it, and the selection plays no part.
 
@@ -153,7 +153,7 @@ line above or below, delete to the end of a line, convert case, and swap charact
 ### Case and swaps
 
 The case commands act on the selected text, or on the word at the caret when nothing is selected.
-`SwapCharacters` and `SwapWords` act from the caret, stay on its line, and leave the caret after the swapped
+`TransposeCharacters` and `TransposeWords` act from the caret, stay on its line, and leave the caret after the swapped
 pair.
 
 - **`ToggleCase` changes the case of the text.** A word is letters, digits and underscores. The text becomes
@@ -166,10 +166,10 @@ pair.
   join a phrase. Each line of a selection converts on its own, and every other character stays and ends the
   phrase. Underscores and hyphens that start or end a phrase stay, and a caret in a word stays among the same
   letters.
-- **`SwapCharacters` swaps the characters around the caret.** It swaps the characters before and after the
+- **`TransposeCharacters` swaps the characters around the caret.** It swaps the characters before and after the
   caret, or the last two characters of the line when the caret ends it. A surrogate pair counts as one
   character.
-- **`SwapWords` swaps the word at the caret with the next word.** It swaps the word at the caret, or the word
+- **`TransposeWords` swaps the word at the caret with the next word.** It swaps the word at the caret, or the word
   before it, with the next word of the line. When no word follows, it swaps the last two words instead.
 
 ### Results

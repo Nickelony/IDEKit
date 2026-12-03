@@ -30,11 +30,11 @@ var hooks = new EditorCommandHooks
 {
     OpenDocumentAsync = async (uri, cancellationToken) => await tabs.ShowAsync(uri),
     ReadTextAsync = async (uri, cancellationToken) => await tabs.ReadTextAsync(uri),
-    ReadDiagnosticsAsync = async (uri, cancellationToken) => await problems.ReadAsync(uri),
+    GetDiagnosticsAsync = async (uri, cancellationToken) => await problems.ReadAsync(uri),
     ReviewChangeAsync = async (request, cancellationToken) => await reviews.ShowAsync(request, cancellationToken),
 };
 
-var options = new EditorCommandOptions { WorkspaceRoots = [projectFolder] };
+var options = new EditorCommandOptions { WorkspaceRootFolderPaths = [projectFolder] };
 
 var catalog = new CommandCatalog(EditorCommandFactory.CreateCommands(context, hooks, options));
 var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = dispatcher });
@@ -47,12 +47,12 @@ var runner = new CommandRunner(catalog, new CommandRunnerOptions { Dispatcher = 
 - **Positions are zero-based.** A line and a character count from 0 in UTF-16 code units, and the end of a
   range is exclusive. A position outside the document is an `InvalidArguments` error that names the bounds.
 - **A path outside the workspace folders is refused** before the host sees it. A relative path starts at the
-  first folder, and a URI of a scheme other than `file` and the ones `DocumentSchemes` lists (`untitled` by
+  first folder, and a URI of a scheme other than `file` and the ones `AdditionalDocumentSchemes` lists (`untitled` by
   default) is refused.
 - **A drive-relative path is checked like any other.** `C:..` is one, and `editor.getContext` leaves out a
   document outside the folders. The check follows links: a path counts by the place it finally leads to.
 - **A hook adds a command.** Only `OpenDocumentAsync` is required; the factory omits each command whose
-  hook is unset. `editor.runCommand` needs `RunEditorCommandAsync`, which decides an id's meaning. The
+  hook is unset. `editor.runCommand` needs `RunCommandAsync`, which decides an id's meaning. The
   bridge's approval covers `editor.runCommand`, not the id it names, so the callback answers `false` for an id
   that closes, reverts or deletes.
 - **A diagnostics answer names the document version** it was computed for, so an agent

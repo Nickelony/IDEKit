@@ -35,7 +35,7 @@ var task = new TaskDefinition { Name = "compile", Command = "scriptc", ArgumentL
 TaskRunResult result = await new TaskRunner().RunAsync(
     new TaskRunRequest
     {
-        Task = task,
+        Definition = task,
         Context = new TaskContext { WorkspaceFolderPath = projectFolder, FilePath = activeFile },
         OutputLineReceived = line => outputPanel.Append(line),
         ProblemsPublished = set => problemsPanel.Show(set.TaskName, set.Problems),
@@ -50,7 +50,7 @@ working directory.
 ## Problem matchers
 
 A `ProblemMatcher` is a description, so one instance serves any number of runs. It holds the `Patterns` that
-read the lines of one problem, the `DefaultSeverity`, the `FileLocation` rule, and the `FileRootPath` of its
+read the lines of one problem, the `DefaultSeverity`, the `FileLocation` rule, and the `BaseDirectory` of its
 file names, with an optional `Background` pair for a watch tool.
 
 - **A group holds a field.** A `ProblemPattern` carries a regular expression, and a `...Group` member such as
@@ -104,21 +104,21 @@ Patterns =
 
 ### File names
 
-The `FileLocation` rule decides how the file name that the tool printed becomes a full path. `FileRootPath` is the folder
+The `FileLocation` rule decides how the file name that the tool printed becomes a full path. `BaseDirectory` is the folder
 a relative name is relative to, and a matcher without one takes the working directory of its task.
 
 | `ProblemFileLocationMode` | A name that is fully qualified | A name that is not |
 | --- | --- | --- |
 | `Absolute` | normalized as it is | names no file |
 | `Relative` | normalized as it is | joined to the folder, after any leading separator is dropped |
-| `Either` | used when the file exists | joined to the folder; when neither candidate exists, the first one that can be formed |
+| `AutoDetect` | used when the file exists | joined to the folder; when neither candidate exists, the first one that can be formed |
 
-`Either` is the default. It tests the file system, so a name that opens with a separator, as a path relative to the
+`AutoDetect` is the default. It tests the file system, so a name that opens with a separator, as a path relative to the
 project root, still finds its file below the folder. A name that forms no path leaves `ProblemMatch.FilePath` `null`.
 
 ## Variables
 
-The command, each argument, the working directory, each value of the environment, and the `FileRootPath` of a
+The command, each argument, the working directory, each value of the environment, and the `BaseDirectory` of a
 matcher may hold variables, written `${name}`. `TaskRunner` expands them with the `TaskContext` of the
 request, and `TaskVariableExpander.Expand` expands any string the same way and returns a
 `TaskVariableExpansion` that lists the names nothing defined.
@@ -130,7 +130,7 @@ request, and `TaskVariableExpander.Expand` expands any string the same way and r
 | `relativeFile` | the file relative to the workspace folder, which needs both |
 | `pathSeparator` | the directory separator of the platform |
 | `env:NAME` | the environment variable, from `TaskContext.EnvironmentVariables` or else the process; empty when it is not defined |
-| any name in `TaskContext.Values` | the value of the host, which wins over the variables above |
+| any name in `TaskContext.Variables` | the value of the host, which wins over the variables above |
 
 > [!WARNING]
 > An undefined variable stops the run. A variable whose source the context lacks, such as `${file}` with no
@@ -138,7 +138,7 @@ request, and `TaskVariableExpander.Expand` expands any string the same way and r
 > `UnresolvedVariables`, and nothing starts.
 
 - **A value is used as it stands.** The value of a variable is not expanded again, and a `${` with no closing brace is text.
-- **The host adds variables.** A name may hold a colon, so `Values["config:tabSize"]` supplies `${config:tabSize}`.
+- **The host adds variables.** A name may hold a colon, so `Variables["config:tabSize"]` supplies `${config:tabSize}`.
 
 ## Running a task
 

@@ -58,7 +58,7 @@ Lever A extends to shared helpers:
 Placement rules a new binding follows:
 
 - `IBookmarkSource` and `IBookmarkToggler` are `Editor.Bookmarks` contracts, because they name only `Editor` types.
-- The engine-free completion contracts and the `RegexHighlightingDefinitionOptions` record are neutral types
+- The engine-free completion contracts and the `RegexHighlightingDefinitionHooks` record are neutral types
   (lever A), so a binding declares neither and their surface stays symmetric in both builds. A binding that
   maps items to custom completion data implements the completion contracts, and its regex-highlighting
   factory takes the `Editor` options record.
@@ -98,7 +98,7 @@ Placement rules a new binding follows:
   `#if AVALONIA`, and `Nickelony.Toolkit.AsyncCoordination.Wpf` and
   `Nickelony.Toolkit.AsyncCoordination.Avalonia` link the one file from `shared/AsyncCoordination/`.
 - The editor bindings that need a dispatcher reference those packages and hold no copy of `UiDispatcher`.
-- `TextEditorNavigationExtensions.TryMoveCaretToMousePosition` has a different signature in each binding, so each
+- `TextEditorNavigationExtensions.TryMoveCaretToPointerPosition` has a different signature in each binding, so each
   binding keeps its overload in an own file, a `partial` half of the shared static class, rather than behind
   `#if AVALONIA` in the shared file.
 - WPF reads the ambient mouse position; Avalonia exposes none, so its overload takes the `PointerEventArgs` that

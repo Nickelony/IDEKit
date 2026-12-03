@@ -21,7 +21,7 @@ Two pages hold the parts of a key binding that a host or a shortcut editor reach
 - Construction requires at least one initialized stroke, so an empty chord is never built; the `default` value
   is the model's reserved "no chord" chord, and `IsInitialized` reports whether a chord carries strokes.
 - A chord may repeat a stroke: `Control+K, Control+K` and `A, A, A` are chords, as in editors that bind them.
-- A chord holds at most `KeyChord.MaxStrokeCount` strokes, so the constructor throws an `ArgumentException`
+- A chord holds at most `KeyChord.MaxStrokes` strokes, so the constructor throws an `ArgumentException`
   for a longer sequence.
 - `KeyStroke.ToString()` and `KeyChord.ToString()` render the canonical names (`Control+K, S`) that the
   default formatter renders, for a log line or a debugger, and they are empty for the `default` value. A
@@ -123,7 +123,7 @@ PreviewMouseDown += (_, e) =>
   the runner starts a command at once on the thread of its dispatcher, so such a host dispatches as the press
   bubbles, as the sample does.
 - **A double tap is two clean taps.** `ModifierDoubleTapDetector` raises the stroke at the second release when
-  both releases come within `Window` (half a second by default) and nothing came between the taps: no other
+  both releases come within `MaxTapInterval` (half a second by default) and nothing came between the taps: no other
   key, no mouse press and no second modifier.
 - **A modifier used with another input is no tap.** `Shift+A` and `Shift+Click` are no tap, so typing capitals
   cannot raise `ShiftDoubleTap`.
@@ -153,7 +153,7 @@ a chord and render it back with the configured formatter.
   `super`, `win`, and `windows` for `Meta`. The main-row digits are accepted as `0`-`9` and `D0`-`D9`. Aliases
   are accepted for typed input only and are never emitted.
 - Text that names no key, names two keys in one stroke, or orders a modifier after the key is invalid. A chord
-  may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse, but text of more than `KeyChord.MaxStrokeCount`
+  may repeat a stroke, so `Ctrl+K Ctrl+K` and `A A A` parse, but text of more than `KeyChord.MaxStrokes`
   strokes does not.
 
 The grammar is a superset of the output of `KeyDisplayTextFormatter.Default`, so `Control+K, S` round-trips
@@ -270,7 +270,7 @@ using Nickelony.Toolkit.QuickPick.Commands;
 // commands is the ICommandCatalog of the host, and service is the KeyBindingService built above.
 var palette = new CommandQuickPickProvider(
     new CommandRunner(commands),
-    new CommandQuickPickHooks { GetShortcutText = descriptor => service.GetDisplayText(descriptor.Id) });
+    new CommandQuickPickHooks { GetShortcutText = descriptor => service.GetShortcutText(descriptor.Id) });
 ```
 
 The [quick pick palette guide](QuickPickPaletteGuide.md#the-command-palette) says which commands the palette

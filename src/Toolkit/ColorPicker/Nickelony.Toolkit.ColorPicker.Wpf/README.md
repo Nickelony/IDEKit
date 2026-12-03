@@ -39,7 +39,7 @@ popup.Open(anchor: new Rect(x, y, width, height));
 
 - **A drag changes only the live color.** `Commit` makes it the committed `Color`, and `Cancel` gives the committed color back, so Enter, the OK button and a click outside the popup commit while Escape and the Cancel button restore.
 - **The picker is a set of lookless parts.** `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` take their look from the keys of `ColorPickerResourceKeys` and from a template, and `ColorPicker` reads its texts from `ColorPickerLabels`.
-- **The recent colors and the palettes are `ColorPalette` lists.** `Recent` updates at each commit, and a palette that is editable lets the user store a color in a slot with Ctrl and a click.
+- **The recent colors and the palettes are `ColorPalette` lists.** `RecentColors` updates at each commit, and a palette that is editable lets the user store a color in a slot with Ctrl and a click.
 - **An intensity above 1 is optional.** Set `MaxIntensity` to let a color go past normal brightness, and split a color above 1 with `RgbColor.SplitIntensity` before it goes into the picker.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every color from `SystemColors`. A merged `Dark.xaml` outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 

@@ -147,7 +147,7 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
   such row, and neither does a query whose answer failed.
 - **A group puts items under a separator.** Items with one `QuickPickGroup.Id` form a run. Runs are listed by
   `QuickPickGroup.Order`, lowest first, and runs of equal order by the position of their first item.
-- **A group without a `Label` draws no separator.** `ShowsCount` appends the number of items the run shows. A
+- **A group without a `Label` draws no separator.** `ShowCount` appends the number of items the run shows. A
   WPF list exposes separators and messages to automation as text, not as an item that a client can select.
 - **`AcceptAsync` runs after the session closed.** The action may open the next session, such as a dialog or
   another quick pick.
@@ -171,7 +171,7 @@ internal sealed class NameQuickPickProvider(IReadOnlyList<string> names, Action<
 A provider that keeps recent items returns a `RecentGroup`. The controller then records each accepted key and
 lists the recent items first under that group, in the order of use. A host that keeps the keys between runs
 passes an `IQuickPickRecentStore`, whose two asynchronous members load and save a document of keys per mode. The
-controller owns the order and the capacity (`MaxRecentCount`), so a store only reads and writes, as
+controller owns the order and the capacity (`MaxRecentItems`), so a store only reads and writes, as
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` does over a [settings file](SettingsGuide.md).
 `InMemoryQuickPickRecentStore` keeps the keys for the life of the process. A controller loads its store once, when it is
 created, so a controller created later with the same instance starts with what the earlier ones saved; two controllers
@@ -234,7 +234,7 @@ below whatever the matcher is, and `Words` and `None` never call it.
 
   Rules 2 to 7 are the order of `FuzzyCandidateComparer<T>` in `Nickelony.Toolkit.FuzzyMatching`, which a host applies to
   a list of its own, with the recency as its tiebreak.
-- **`MaxItemCount` bounds the list after the ranking.** The ranker keeps the best `MaxItemCount` candidates of
+- **`MaxItems` bounds the list after the ranking.** The ranker keeps the best `MaxItems` candidates of
   each group, sorts those, and builds the highlight ranges of the listed rows only, so a loose query over many
   items costs one score per item. A list of many items is ranked on a pool thread, and a newer query cancels
   the ranking between two candidates.
@@ -252,9 +252,9 @@ which is the thread that created the controller, except `RequestRefresh`.
 | --- | --- |
 | `Open(text)` | Starts a session with the text, replacing an open one. The first query starts at once. |
 | `SetText(text)` | Changes the text, as typing does. The query starts after the `QueryDebounceDelay` of the mode, or of the controller when the mode sets none. |
-| `MoveActive(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
+| `MoveActiveRow(delta, wrap)` | Moves the active row over the enabled items, skipping separators. |
 | `SetActiveRow(index)` | Makes an enabled row active, as a click does. |
-| `AcceptAsync(opensToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `opensToSide: true` sets `QuickPickAcceptRequest.OpensToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
+| `AcceptAsync(openToSide)` | Waits for the answer to the typed text, closes the session, then calls the provider. `openToSide: true` sets `QuickPickAcceptRequest.OpenToSide` for the provider, as Ctrl+Enter or a Ctrl-click does in the window. |
 | `Dismiss()` | Ends the session without an accept and cancels the preview. |
 | `Refresh()` | Runs the query again and keeps the item that is active when the answer arrives, unless typed text still waits for its answer. |
 | `RequestRefresh()` | Asks for `Refresh()` from any thread, such as the pool thread that raises `FilesChanged`; the dispatcher thread runs it, and a disposed controller ignores it. |
@@ -295,8 +295,8 @@ Avalonia. The box is a text box over a virtualized list in a frame. The presente
 
 - **The keys.** Up and Down move the active row and wrap, Page Up and Page Down move it by
   `QuickPickBox.MaxVisibleRows` rows without wrapping, Enter accepts, Ctrl+Enter accepts with
-  `QuickPickAcceptRequest.OpensToSide`, and Esc ends the session.
-- **The clicks.** A click on a row accepts it, with `OpensToSide` when Ctrl is held. On macOS the Avalonia
+  `QuickPickAcceptRequest.OpenToSide`, and Esc ends the session.
+- **The clicks.** A click on a row accepts it, with `OpenToSide` when Ctrl is held. On macOS the Avalonia
   presenter reads Cmd for both.
 - **The rows.** The matched characters of the label and of the description are bold. A host that draws its own
   list reads `HighlightSplitter.Split` of `Nickelony.Toolkit.FuzzyMatching` for the bold and plain runs of a
@@ -330,7 +330,7 @@ overrides a key. The box adds these facts:
 | The row under the pointer | `QuickPickBoxRowBackgroundHover`, which is not drawn over the selected row and which a heading, a message and a disabled item do not take |
 | The look of the rows and of their list | A style in WPF or a control theme in Avalonia for `QuickPickRowList`, the list of the default template, which has a style of its own so the `ListBox` style of a host does not reach it and pad or frame the rows |
 | An opacity of the dimmed text, of a disabled row or of the placeholder | `QuickPickBoxRowOpacityDimmed`, `QuickPickBoxRowOpacityDisabled` and `QuickPickBoxPlaceholderOpacity`, which are `double` resources |
-| The number of rows, the height of a row, the distance from the top of the host, the width | `MaxVisibleRows`, `RowHeight` and `TopOffset` of `Presenter.Box`, and its standard `Width` |
+| The number of rows, the height of a row, the distance from the top of the host, the width | `MaxVisibleRows`, `MinRowHeight` and `TopOffset` of `Presenter.Box`, and its standard `Width` |
 | The frame | The standard `Background`, `BorderBrush`, `BorderThickness`, `CornerRadius` and `Padding` of `Presenter.Box`; the radius defaults to `0` |
 | The input | The keys `QuickPickBoxInputBackground`, `QuickPickBoxInputBorderBrush` and `QuickPickBoxInputForeground`, which no theme defines, or the properties `InputBackground`, `InputBorderBrush` and `InputForeground` that the default style sets from them; `InputPadding` for the space around the text, and `PlaceholderMargin` for the placeholder |
 | The shadow | In WPF, the `Effect` that the default style sets on the box, which a local value or a style of the host replaces or clears. The Avalonia box has none |

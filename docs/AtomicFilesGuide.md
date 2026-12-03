@@ -101,18 +101,18 @@ switch (result.Outcome)
         using (result.Lock!) { /* work on the folder */ }
         break;
     case ExclusiveFileLockOutcome.HeldByOther:
-        ShowHolder(result.HolderInformation);   // the bytes the holder wrote, or null if it has not written yet
+        ShowHolder(result.HolderData);   // the bytes the holder wrote, or null if it has not written yet
         break;
 }
 ```
 
-- **The holder writes what a contender reads.** The bytes of `holder` are the contract of the host, such as a JSON document with
+- **The holder writes what a contender reads.** The bytes of `holderData` are the contract of the host, such as a JSON document with
   a process id and a user name.
 - **A failure is a result.** A folder that refuses the file ends as `Unavailable` with the exception, and the call throws only for a
   blank path.
 - **The lock guards among the processes that use it.** A process that ignores the lock file is not stopped.
 - **A contender on Linux or macOS reads no holder.** The lock there is the exclusive advisory lock of the file, which also
-  refuses the read, so `HolderInformation` is `null`.
+  refuses the read, so `HolderData` is `null`.
 
 ## Outcomes
 
@@ -160,9 +160,9 @@ started, as when a precondition throws it on a rerun before a retry.
   once, so the pick is made at most twice.
 - **A host that switches over `AtomicWriteMode` keeps a default branch**, because the enum can grow.
 
-## The precondition
+## The precondition check
 
-`AtomicWriteOptions.Precondition` guards a stale view: a caller that read the file earlier supplies a check that
+`AtomicWriteOptions.CheckPreconditionAsync` guards a stale view: a caller that read the file earlier supplies a check that
 compares the destination with what it read, and the writer rejects the write when the check returns `false`.
 
 ```csharp
@@ -170,7 +170,7 @@ DateTime readStamp = File.GetLastWriteTimeUtc(path);
 
 var options = new AtomicWriteOptions
 {
-    Precondition = _ => Task.FromResult(File.GetLastWriteTimeUtc(path) == readStamp),
+    CheckPreconditionAsync = _ => Task.FromResult(File.GetLastWriteTimeUtc(path) == readStamp),
 };
 
 AtomicWriteResult result = await writer.WriteAsync(path, content, options);
@@ -285,7 +285,7 @@ moves the old folder aside, moves the staged folder in, and deletes the old one.
 destination holds the old folder or the new one and never a mix.
 
 ```csharp
-string staged = AtomicFolderReplacer.CreateStagingFolderPath(engineFolder);
+string staged = AtomicFolderReplacer.GetStagedFolderPath(engineFolder);
 ZipFile.ExtractToDirectory(engineArchive, staged);
 
 AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(
@@ -301,7 +301,7 @@ AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync
 | `RolledBack` | the old content, put back | is where the caller left it |
 | `RollbackFailed` | nothing; the old content waits at `BackupFolderPath` | is where the caller left it |
 
-- **`CreateStagingFolderPath` names a hidden sibling of the destination.** A rename cannot cross a volume, so the staged
+- **`GetStagedFolderPath` names a hidden sibling of the destination.** A rename cannot cross a volume, so the staged
   folder is on the volume of the destination.
 - **A move that fails with a sharing violation or an access refusal runs again** after a short delay, a bounded number of
   times, as `SharingViolationRetry` does for a file. A process that works in the folder, or holds a file of it open, keeps the

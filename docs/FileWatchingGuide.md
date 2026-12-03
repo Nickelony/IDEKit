@@ -23,7 +23,7 @@ using var watcher = new FileWatcher(
     rootFolderPath,
     dispatchAsync: (batch, cancellationToken) =>
     {
-        foreach (FileChange change in batch.Entries)
+        foreach (FileChange change in batch.Changes)
             Console.WriteLine($"{change.Kind}: {change.FilePath}");
 
         return Task.CompletedTask;
@@ -80,7 +80,7 @@ and before .NET 11 its own inotify instance on Linux, against a default limit of
   reading, because the program that saves it can still hold it. See [Locked files](#locked-files).
 - The dispatch callback has no timeout and observes the cancellation token that disposal cancels, because a timeout
   would abort a callback that is still making progress and drop or duplicate its batch.
-- `Start` returns a `FileWatcherStartResult`. A missing root reports `RootFolderMissing` and leaves the
+- `Start` returns a `FileWatcherStartResult`. A missing root reports `RootUnavailable` and leaves the
   instance startable once the root exists. A failed start disposes the instance, so a retry uses a replacement.
 - Disposal is idempotent, may start from any callback, and does not wait for an in-flight dispatch.
 
@@ -93,9 +93,9 @@ probe each created or changed file before it dispatches the change:
 - The probe opens the file for reading and allows other readers, writers and deleters, so it fails only while a
   program holds the file without read sharing. Only Windows reports the violation it looks for, so on another
   platform no change is held.
-- A file that does not open goes back to the buffer and is probed again after each `DispatchDebounce`, while the other
+- A file that does not open goes back to the buffer and is probed again after each `DispatchDebounceDelay`, while the other
   files of the batch are dispatched at once. The hold is no failure, so it never counts toward the attempt limit.
-- A file that opens is dispatched in `FileChangeBatch.Entries`, as it is without the option.
+- A file that opens is dispatched in `FileChangeBatch.Changes`, as it is without the option.
 - A file that stays locked until the wait runs out is dispatched in `FileChangeBatch.LockedChanges` and in no entry,
   and the next change of that file starts a new wait.
 - The wait of a file starts at the first probe that finds it locked, and a change that arrives meanwhile does not
@@ -105,7 +105,7 @@ probe each created or changed file before it dispatches the change:
   that a cloud provider keeps online only, because opening it would download it.
 
 The default is zero, which probes nothing and dispatches a change as soon as its debounce ends. A host that passes
-only `Entries` to `ApplyTrackedChanges` leaves a locked file unapplied, so a later recovery or rescan reports it again.
+only `Changes` to `ApplyTrackedChanges` leaves a locked file unapplied, so a later recovery or rescan reports it again.
 
 ## The supervisor
 
@@ -341,10 +341,10 @@ stock watcher takes the `FileWatcherOptions` of the request's `WatcherOptions`, 
 
 A substituted watcher answers `IFileWatcher.Start` with a `FileWatcherStartResult`. Its
 `FileWatcherStartOutcome` is `Started` or `AlreadyRunning` for a watcher that runs, and `Disposed`,
-`RootFolderMissing` or `StartupFailed` for one that does not. `Unknown`, the zero value, is no answer.
+`RootUnavailable` or `Failed` for one that does not. `Unknown`, the zero value, is no answer.
 
 A substituted tracker keeps its snapshots as `FileSnapshotEntry` values keyed by normalized path, and
-`FileSnapshotDiffer.Build` turns two such snapshots into the changes that reconcile them.
+`FileSnapshotDiffer.Compare` turns two such snapshots into the changes that reconcile them.
 
 ## Reloading changed files
 
@@ -377,7 +377,7 @@ var supervisor = new FileWatchSupervisor(
         {
             reloads.QueueFileChanges(batch);
             _ = reloads.ProcessQueuedFilesAsync(lifetime);
-            owner.ApplyTrackedChanges(batch.Entries);
+            owner.ApplyTrackedChanges(batch.Changes);
 
             return Task.CompletedTask;
         },
@@ -388,7 +388,7 @@ await supervisor.EnsureWatcherStartedAsync(lifetime);
 
 A reload that must read each file complete sets `WatcherOptions` to a `FileWatcherOptions` with a positive
 `MaxLockedFileWait`, so a file its writer still holds reloads once the writer closes it. `QueueFileChanges`
-and `ApplyTrackedChanges` read `Entries` only, so a file in `LockedChanges` is neither reloaded nor applied,
+and `ApplyTrackedChanges` read `Changes` only, so a file in `LockedChanges` is neither reloaded nor applied,
 and the host tells the user from that list.
 
 ## Limitations

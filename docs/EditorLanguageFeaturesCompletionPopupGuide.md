@@ -141,7 +141,7 @@ are the `LanguageFeaturesResourceKeys` keys that start with `CompletionPresenter
 The rendered Markdown of the tooltip reads those keys, not the ones that the hover gives the renderer, so the text of
 the documentation pairs with the background of the tooltip whatever theme colors the hover has. When the tooltip shows
 the element that `BuildMarkdownContent` returned, it gives the keys of the Markdown renderer the values of
-`CompletionPresenterTooltipForeground`, `...LinkForeground`, `...DividerBrush`, `...CodeBackground` and
+`CompletionPresenterTooltipForeground`, `...LinkForeground`, `...MarkdownBorderBrush`, `...CodeBackground` and
 `...MutedForeground` through `EditorThemeColorApplier.AliasKeys`. The values are copies that the tooltip takes each time it
 shows a documentation, so a theme change reaches the tooltip at the next selection. A host that sets one of the
 renderer keys on the tooltip itself, in `ConfigureTooltip`, has the value replaced.
@@ -156,10 +156,10 @@ is read through `ICompletionPreselection`, which the default adapter implements.
 `PopupClosed` on the presenter's `PopupPresenter` is raised exactly once per shown popup. That holds whether
 the popup closes through `Close`, through `Dispose`, or by being replaced with a popup for a new range.
 
-## Completion requests and decisions
+## Completion requests and directives
 
 Create the presenter and then the controller on the editor thread, and let the `using` declarations dispose
-them in reverse order at the end of the scope. A decision that the host computes outside a request is applied
+them in reverse order at the end of the scope. A directive that the host computes outside a request is applied
 with `CompletionPresenter.ApplyDirective`.
 
 ```csharp
@@ -175,17 +175,17 @@ using CompletionController controller = CompletionControllerFactory.Create(
     provider,
     completion);
 
-// RequestAsync asks the provider at the caret, applies the decision, and reports whether a popup opened.
+// RequestAsync asks the provider at the caret, applies the directive, and reports whether a popup opened.
 bool applied = await controller.RequestAsync();
 ```
 
 `RequestAsync` starts the request as the latest one, with a snapshot of the document and the caret. The kernel
 then computes the `CompletionSessionDirective` from the provider's items and the word before the caret. A
-superseded or canceled result is discarded, and so is a result that arrives after the `ContextVersionProvider`
+superseded or canceled result is discarded, and so is a result that arrives after the `GetContextVersion`
 value changed. A result that arrives after typing follows the [late-answer
 rule](#answers-that-arrive-after-typing).
 
-`RequestAsync` applies the decision on the editor thread through the dispatcher, even when the continuation
+`RequestAsync` applies the directive on the editor thread through the dispatcher, even when the continuation
 already runs there.
 
 Cancellation and provider or callback failure are contained, and they report `false` rather than throwing. A
@@ -197,17 +197,17 @@ its `ICompletionProvider`, which receives the request's token. A host can instea
 
 A failed request leaves an open popup as it is. An answer without items closes the popup, because a popup that
 keeps the items of an earlier position commits the wrong text. Set
-`CompletionControllerOptions.ClosesOnEmptyAnswer` to `false` to keep the popup.
+`CompletionControllerOptions.CloseOnEmptyAnswer` to `false` to keep the popup.
 
 An answer whose items the word filtered out leaves the popup as it is under either setting, unless the
-presenter does not filter its list (`FiltersList` is `false`). That list would keep items that no longer match
+presenter does not filter its list (`FilterList` is `false`). That list would keep items that no longer match
 the word, so the answer closes it then.
 
 A close that `CompletionPresenter` performs while it applies an answer, such as opening, replacing or emptying
 the popup, keeps a request that newer typing scheduled. A server that truncates its list is therefore asked
 again for the word typed since. A close by the user, and `CompletionPresenter.Dismiss`, cancel that request.
 
-`ApplyDirective` maps the decision's items through the `CompletionItemFactory` hook when it is set, and
+`ApplyDirective` maps the directive's items through the `CompletionDataFactory` hook when it is set, and
 through the built-in `CompletionItemAdapter` otherwise. Plain label, description and insert-text items
 therefore need no host mapper. A host that already holds shared `CompletionItem` instances wraps them with
 `CompletionSessionDirective.Open(items, replacementRange)` and calls `ApplyDirective`.
@@ -215,16 +215,16 @@ therefore need no host mapper. A host that already holds shared `CompletionItem`
 `ApplyDirective` throws `InvalidOperationException` when the factory returns `null` for an item. A host
 therefore maps only shapes that it can present.
 
-An empty item list reports `false` without mapping anything. A `NoMatches` decision, whose
+An empty item list reports `false` without mapping anything. A `NoMatches` directive, whose
 `AllItemsFilteredOut` is `true`, also reports `false`. The current word filtered every candidate out, and the
 user is still typing, so the popup stays as it is. The popup stays as it is, unless the presenter does not
-filter its list (`FiltersList` is `false`). In that case the decision closes the popup.
+filter its list (`FilterList` is `false`). In that case the directive closes the popup.
 
-The decision's item set is the shared session kernel's answer for the typed word. The engine's list re-filters
+The directive's item set is the shared session kernel's answer for the typed word. The engine's list re-filters
 and ranks the same collection for display. The default adapter exposes the item's `FilterText` as the engine's
 filter key, so both matchers read the same text.
 
-The split is deliberate. The kernel owns the session decisions, and the engine owns the list presentation.
+The split is deliberate. The kernel owns the session directives, and the engine owns the list presentation.
 That is why both filters must agree on the same key.
 
 ## Answers that arrive after typing
@@ -238,7 +238,7 @@ word at the caret when the answer arrives. It uses the kernel's `CompletionWordL
 - **It then opens on the word as it stands now.** The popup spans the text typed since the request, and the
   kernel filters the answer's items by that word again, with its configured filter. The list then holds the
   items that match the word, whichever filter the engine applies.
-  - An answer that no item matches any more is a `NoMatches` decision.
+  - An answer that no item matches any more is a `NoMatches` directive.
   - For example, an answer for `string.` with `re` typed after it opens the items that match `re`. With the
     caret moved back between `r` and `e`, it opens those that match `r`.
 - **Any other change discards the answer.** A space or a line terminator after the word fails the test, and so
@@ -253,8 +253,8 @@ word at the caret when the answer arrives. It uses the kernel's `CompletionWordL
 - **The insert range of an `InsertReplaceEdit` keeps the text after the caret** when the segment spans the
   whole word. A range that reaches the caret or passes it is used as is.
 
-`ApplyDirective` applies the decision it is given and checks none of this. A host that applies its own
-decisions therefore discards a stale one itself.
+`ApplyDirective` applies the directive it is given and checks none of this. A host that applies its own
+directives therefore discards a stale one itself.
 
 ### Carrying edits through the typing
 
@@ -285,13 +285,13 @@ edit whose replaced text differs from the text that it replaced in the request.
 
 The check compares text only. Formatting edits mostly replace whitespace that recurs everywhere, so a tracker
 that missed a change can still move an edit onto other whitespace. A long-lived tracker grows with every
-change until `ChangeTracker.Discard` forgets the versions that no request can still ask for.
+change until `ChangeTracker.DiscardBefore` forgets the versions that no request can still ask for.
 
 ## Refreshing an open popup
 
 `OpenOrRefresh(items, replacementRange)` takes the range that the chosen item replaces. The shared
-`CompletionSessionDirective` type carries the same range on every decision that has items, so `ApplyDirective`
-never receives a partially populated decision.
+`CompletionSessionDirective` type carries the same range on every directive that has items, so `ApplyDirective`
+never receives a partially populated directive.
 
 When a popup is open and the requested range starts where the open popup starts, the popup is refreshed in
 place. Its end offset and item list are updated, and the list is re-filtered for the new query. That holds

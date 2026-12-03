@@ -31,7 +31,7 @@ var catalog = new CommandCatalog([rooms]);
 var runner = new CommandRunner(catalog);
 
 // Every run of an agent is reported here, like a run from a key or a menu.
-runner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
+runner.CommandRunCompleted += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
 
 await using CommandMcpServer bridge = CommandMcpServer.Start(
     "my-app",
@@ -69,7 +69,7 @@ foreach (CommandMcpAgentSnippet snippet in CommandMcpAgentSnippetFactory.Create(
 - **The rule is the whole reach.** `Start` takes a required rule, so reaching every command is a visible `_ => true`, and a command that the rule rejects answers `NotFound`.
 - **The user approves each command.** `CommandMcpServerOptions.ApproveAsync` asks the user before the first run of a command in a
   session, and the guide covers the answers.
-- **An agent runs through the runner.** The dispatcher, the undo step and `Ran` apply to its runs.
+- **An agent runs through the runner.** The dispatcher, the undo step and `CommandRunCompleted` apply to its runs.
 - **A command that changes state runs alone.** The bridge runs one action at a time across all sessions, and a query runs beside it.
 - **A run that does not complete is a tool error** that starts with its outcome, such as `NotFound`, `InvalidArguments` or `Unavailable`. A run whose
   attachment or text passes `MaxAttachmentBytes` or `MaxTextBytes` answers `TooLarge`.

@@ -15,13 +15,13 @@ var service = new FileAssociationService();
 FileAssociationResult result = service.Set(new FileAssociationRequest
 {
     Extension = ".prj2",
-    OpenWith = @"C:\Program Files\Tomb Editor\TombEditor.exe",
+    ExecutablePath = @"C:\Program Files\Tomb Editor\TombEditor.exe",
     Description = "TombEditor Project File",
     IconPath = @"C:\Program Files\Tomb Editor\Resources\te_file.ico",
 });
 
 if (result.Outcome is FileAssociationOutcome.Failed)
-    ShowError(result.Detail);
+    ShowError(result.Message);
 
 bool associated = service.IsAssociatedWith(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
 service.Clear(".prj2", @"C:\Program Files\Tomb Editor\TombEditor.exe");
@@ -35,8 +35,8 @@ One request model fits every platform, and the outcome says what the platform di
 | `Unchanged` | It already held what the request asked for, and nothing was written. |
 | `DeclaredAtBuildTime` | The platform fixes the association when the application is built, and nothing was written. |
 | `Unsupported` | The platform has no association an application can set. |
-| `Failed` | The operating system or a tool refused the change. `Detail` names the reason. |
-| `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Detail` names that program. |
+| `Failed` | The operating system or a tool refused the change. `Message` names the reason. |
+| `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` names that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
 `DeclaredAtBuildTime` or `Unsupported`.
@@ -49,9 +49,9 @@ A machine-wide association is never touched, so it applies again after a `Clear`
 
 - **The choice of the user wins by default.** The shell stores the program that a user picked in the Windows settings
   apart from the classes, and that choice overrides every registration. `Set` registers the association, leaves the
-  choice alone, and ends as `OverriddenByUserChoice` with the program in `Detail` while the choice names another
+  choice alone, and ends as `OverriddenByUserChoice` with the program in `Message` while the choice names another
   program.
-- **`ReplacesUserChoice` is the opt-in to replace it.** Set it on the request after the user asked this application to
+- **`ReplaceUserChoice` is the opt-in to replace it.** Set it on the request after the user asked this application to
   become the program for the extension. `Set` then deletes a choice that names another program, so the association
   takes effect.
 - **A choice that names this association stays.** It is the user's yes, whatever the request says.
@@ -62,7 +62,7 @@ A machine-wide association is never touched, so it applies again after a `Clear`
   command of the identifier names the executable passed, so a second copy of one executable name, which resolves
   the same identifier, cannot remove the registration of the first.
 
-`GetAssociatedExecutable` follows the choice of the shell first, then the merged classes of the user and the machine.
+`GetAssociatedExecutablePath` follows the choice of the shell first, then the merged classes of the user and the machine.
 
 ### Linux
 
@@ -79,9 +79,9 @@ folder, and `xdg-mime default` makes the entry the default application of the ty
   stays, even when it declares the same glob.
 - **`Clear` leaves one line of `mimeapps.list`.** The line names a type that the clear deleted, and `xdg-mime` has no
   command to remove it.
-- **A missing tool is a `Failed` outcome.** `Detail` names the tool.
+- **A missing tool is a `Failed` outcome.** `Message` names the tool.
 
-`GetAssociatedExecutable` asks `xdg-mime` for the type of an empty file with the extension, then for the default
+`GetAssociatedExecutablePath` asks `xdg-mime` for the type of an empty file with the extension, then for the default
 application of that type, and reads the `Exec` key of its desktop entry.
 
 ### macOS
@@ -95,7 +95,7 @@ string entries = InfoPlistDocumentTypeBuilder.Build("com.example.editor", reques
 ```
 
 The result holds `CFBundleDocumentTypes` and `UTExportedTypeDeclarations`, to place inside the top-level `dict` of the
-plist. `GetAssociatedExecutable` returns `null`, because macOS offers no query by extension.
+plist. `GetAssociatedExecutablePath` returns `null`, because macOS offers no query by extension.
 
 ## Application icons
 
@@ -107,7 +107,7 @@ API:
   build on Linux patches a Windows `.exe`, a build on Windows lays out a macOS bundle icon, and a build on macOS lays
   out the Linux icon files. They live in the `Nickelony.Toolkit.NativeIcons` namespace and report what they wrote.
 - **The host work asks or changes the running machine.** The lookup of a file icon, the installation of icons for the
-  current user and the notification of the Windows shell live in `Nickelony.Toolkit.NativeIcons.Host`, and each
+  current user and the notification of the Windows shell live in `Nickelony.Toolkit.NativeIcons.Platform`, and each
   answers with an outcome that says when the machine cannot do it.
 
 ### One image for every platform
@@ -119,14 +119,14 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Message))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {
     Source = source,
     ExecutablePath = @"dist\win\Editor.exe",
     BundlePath = "dist/mac/Editor.app",
-    ThemeRootPath = "dist/linux/AppDir/usr",
+    ThemePrefixFolderPath = "dist/linux/AppDir/usr",
     ThemeIconName = "tomb-editor",
 });
 
@@ -135,7 +135,7 @@ foreach (IconTargetResult target in result.Targets)
 ```
 
 A target is written when its path is set: `ExecutablePath` and `IcoFilePath` for Windows, `BundlePath` and `IcnsFilePath`
-for macOS, and `ThemeRootPath` with `ThemeIconName` for Linux. Each target scales the source to its own sizes, so the
+for macOS, and `ThemePrefixFolderPath` with `ThemeIconName` for Linux. Each target scales the source to its own sizes, so the
 writer produces every size from the 1024 pixel image and the tables below tell what each target holds.
 
 | Target | Sizes in pixels | Stored as |
@@ -161,17 +161,17 @@ writer produces every size from the 1024 pixel image and the tables below tell w
 IconImageSet? icon = ExecutableIconReader.Read(@"C:\Games\PLAY.exe");
 IconImage image = icon!.FindBestFit(48);
 
-await ExecutableIconWriter.ReplaceAsync(@"C:\Games\PLAY.exe", IconFileCodec.Decode(File.ReadAllBytes("game.ico")));
+await ExecutableIconWriter.ReplaceAsync(@"C:\Games\PLAY.exe", IcoCodec.Decode(File.ReadAllBytes("game.ico")));
 ```
 
 The package parses the PE image itself, so it runs on any platform and reads a Windows executable that was copied
-elsewhere. An `IconImage` keeps the PNG or bitmap bytes of the ICO file unchanged; `IconFileCodec` converts a set to and
+elsewhere. An `IconImage` keeps the PNG or bitmap bytes of the ICO file unchanged; `IcoCodec` converts a set to and
 from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 
 - **The application icon is the first group icon of the file.** The reader returns it, and a replacement changes it
   and leaves the other groups. Named groups come first, so the application icon of a Delphi, Lazarus, Visual Basic 6
   or MFC build is its `MAINICON`, and otherwise it is the group with the lowest number.
-- **`ExecutableIconWriteOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
+- **`ExecutableIconOptions` chooses the resource ids.** `GroupId` writes the group under that number, replacing the
   group that has it, and `FirstImageId` numbers the images from there. The shell shows the group with the lowest
   number, so a lower `GroupId` than the existing ones makes the new icon the application icon. A number cannot sort
   before a named group, so when the first group is named and no group has the `GroupId`, the writer replaces the named
@@ -205,7 +205,7 @@ from the bytes of an `.ico` file, which holds no image larger than 256 pixels.
 > [!WARNING]
 > A rewrite invalidates an Authenticode signature, so the writer refuses a signed executable with a
 > `NotSupportedException`, and `IconTargetOutcome.UnsupportedExecutable` reports it for a target.
-> `ExecutableIconWriteOptions.RemoveSignature = true` removes the signature instead: the writer cuts the certificate off
+> `ExecutableIconOptions.RemoveSignature = true` removes the signature instead: the writer cuts the certificate off
 > the file and empties the security directory. Sign the executable after the replacement.
 
 - **An executable with no resource section throws `NotSupportedException`.** The writer does not add a section to a
@@ -230,7 +230,7 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-RasterImage large = decoded.Image ?? throw new InvalidDataException(decoded.Detail);
+RasterImage large = decoded.Image ?? throw new InvalidDataException(decoded.Message);
 RasterImage small = large.Resize(width: 32, height: 32);
 
 IconImage stored = IconImage.FromPng(small);   // or IconImage.FromBitmap(small)
@@ -285,14 +285,14 @@ host, because it only writes files.
   are invalid or its XML declaration names another encoding, end as `UnsupportedPropertyList`, a bundle with no
   `Info.plist` as `InfoPlistMissing`, and nothing is written in any of them.
 - **`CFBundleIconName` wins over the file.** macOS prefers the icon of an asset catalog that this key names. The writer
-  builds no catalog, leaves the key alone, and says so in `IconTargetResult.Detail`.
+  builds no catalog, leaves the key alone, and says so in `IconTargetResult.Message`.
 - **A change to a bundle invalidates its code signature.** Sign the bundle after the write.
 
 ### Linux icon theme
 
 ```csharp
 IconTargetResult result = await IconThemeWriter.WriteAsync(
-    rootPath: "dist/AppDir/usr",
+    prefixFolderPath: "dist/AppDir/usr",
     iconName: "tomb-editor",
     source,
     new IconThemeOptions { Svg = File.ReadAllBytes("tomb-editor.svg") });
@@ -314,7 +314,7 @@ folder for an AppImage, a Debian package or a Flatpak, or `~/.local` for the cur
 ### Results of the writers
 
 A writer that works on files returns an `IconTargetResult` and throws for a bad argument only. `Kind` is an
-`IconTargetKind` that names the target, `WrittenFiles` lists the full paths it created or replaced, and `MissingSizes`
+`IconTargetKind` that names the target, `WrittenPaths` lists the full paths it created or replaced, and `MissingSizes`
 and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by enlargement.
 
 | `IconTargetOutcome` | Meaning |
@@ -325,11 +325,11 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `TargetNotFound` | The executable, the bundle or the folder does not exist. |
 | `NotAnExecutable` | The file is no PE image, or its headers or resources are malformed. |
 | `NoResourceSection` | The executable has no resource section, and the writer adds none. |
-| `UnsupportedExecutable` | The executable is signed and the options keep the signature, or its layout allows no placement of the new resource section. `Detail` names the constraint. |
+| `UnsupportedExecutable` | The executable is signed and the options keep the signature, or its layout allows no placement of the new resource section. `Message` names the constraint. |
 | `InfoPlistMissing` | The bundle has no `Contents/Info.plist`. |
 | `BinaryPropertyList` | The `Info.plist` is a binary list, which the writer does not edit. |
 | `UnsupportedPropertyList` | The `Info.plist` is no XML list with a dictionary at its root, or it is not UTF-8. |
-| `Failed` | A file could not be read or written. `Detail` names the reason. |
+| `Failed` | A file could not be read or written. `Message` names the reason. |
 | `Canceled` | The token canceled the write. |
 
 A host that switches over the outcome keeps a default branch, because the set can grow.
@@ -337,7 +337,7 @@ A host that switches over the outcome keeps a default branch, because the set ca
 ## The icon of any file
 
 ```csharp
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 var icons = new FileIconService();
 
@@ -364,7 +364,7 @@ so a host turns them into the image type it already uses. The lookup is host wor
 - **A `FileIconRequest` asks for a pixel size.** `PixelSize` replaces the shell size with an edge: Windows takes the
   nearest shell size above it, macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
 - **The outcome says why there is no icon.** `NotFound` means the path does not exist, `NoIcon` means the system knows no
-  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Detail`.
+  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`.
   A host that switches over `FileIconOutcome` keeps a default branch.
 
 ### Windows
@@ -410,17 +410,17 @@ The writers put icons in a staging folder or a bundle. `IconInstaller` makes the
 each by the way its operating system learns of new icons:
 
 ```csharp
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 var installer = new IconInstaller();
 
 IconInstallResult linux = await installer.InstallLinuxThemeAsync("dist/AppDir/usr");
 IconInstallResult windows = installer.NotifyWindowsShell();
-IconInstallResult mac = installer.TouchMacBundle("/Applications/Editor.app");
+IconInstallResult mac = installer.TouchMacOSBundle("/Applications/Editor.app");
 ```
 
 - **Linux copies the staged theme into `~/.local/share/icons` and runs `gtk-update-icon-cache`.** A missing cache tool
-  or a failed refresh is a note in `Detail` and no failure, because a desktop reads the folder again on its own.
+  or a failed refresh is a note in `Message` and no failure, because a desktop reads the folder again on its own.
 - **Windows tells the shell that icons changed,** so it drops the icons it cached for files.
 - **macOS sets the modification time of the bundle to now,** so Finder reads its icon again.
 - **Each operation answers `Unsupported` on another operating system.** `IconInstallOutcome` also has `Installed`,
@@ -446,7 +446,7 @@ var windowIcon = new WindowIcon(new MemoryStream(png));
 ```
 
 `RasterImage` gives the straight RGBA bytes of a decoded image for a toolkit that wants the pixels, and
-`IconFileCodec.Encode` turns a set of images into the bytes of an `.ico` file.
+`IcoCodec.Encode` turns a set of images into the bytes of an `.ico` file.
 
 ## Moving from IconUtilities
 
@@ -458,8 +458,8 @@ var windowIcon = new WindowIcon(new MemoryStream(png));
 | `ExtractIcon(path, IconSize.Small)`, `Large`, `ExtraLarge`, `Jumbo` | `FileIconService.Get(path, FileIconSizeKind.Small)` and the other three | Yes: the pixels equal those of `ExtractIcon` for a document, a folder and an executable at the four sizes, except a jumbo icon the shell filled from the extra large one, which is cut to that size. The icon is a PNG in `Image.Data` and not a `System.Drawing.Icon`. A path that does not exist is the outcome `NotFound` and not a `FileNotFoundException`. |
 | `ExtractIcon(...).ToBitmap()` | `Image.Decode()` gives `RasterImage`, `Image.Data` gives the PNG bytes | Yes for the pixels; a toolkit reads the bytes as the section above shows. |
 | The low-resolution check `jumbo.Width == extraLarge.Width` | The same comparison of `Image.Width` | Yes: the image has the size the system gave, and a jumbo image that the shell filled from the extra large one is cut to that size. |
-| `InjectIcon(exe, ico)` | `ExecutableIconWriter.ReplaceAsync(exe, IconFileCodec.Decode(bytes))` | Yes for the images, which read back byte for byte. The default replaces the first group icon of the file under its own id, where `InjectIcon` writes group 1. |
-| `InjectIcon(exe, ico, groupId, baseId)` | `ReplaceAsync(exe, icon, new ExecutableIconWriteOptions { GroupId = groupId, FirstImageId = baseId })` | Yes: the group and image ids are the same, and the executable runs. A new group takes the language of the first group of the file and not the neutral language. |
+| `InjectIcon(exe, ico)` | `ExecutableIconWriter.ReplaceAsync(exe, IcoCodec.Decode(bytes))` | Yes for the images, which read back byte for byte. The default replaces the first group icon of the file under its own id, where `InjectIcon` writes group 1. |
+| `InjectIcon(exe, ico, groupId, baseId)` | `ReplaceAsync(exe, icon, new ExecutableIconOptions { GroupId = groupId, FirstImageId = baseId })` | Yes: the group and image ids are the same, and the executable runs. A new group takes the language of the first group of the file and not the neutral language. |
 | The shell notification at the end of `InjectIcon` | `IconInstaller.NotifyWindowsShell()` | A separate call: the writer does not touch the running machine. |
 | Windows only, over `BeginUpdateResource` | The same call on any host, over a managed rewrite of the resource section | A running executable fails the call with an `IOException`. `InjectIcon` ignored the result of its update calls, so it could fail without a sign. A signed executable throws `NotSupportedException` unless `RemoveSignature` is set, where `InjectIcon` left an invalid signature in the file. |
 | Icon of a file on macOS or Linux | `FileIconService` on those systems | New: `IconUtilities` had no lookup there. |

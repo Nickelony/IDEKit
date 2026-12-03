@@ -159,7 +159,7 @@ nothing:
   views and the editor bindings build on its one search. The [text diff guide](TextDiffGuide.md) owns the
   rules.
 - The regular expression and the options that a find text and its case, whole-word and regular-expression
-  switches stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.TextSearch`
+  switches stand for, with one rule for LF and CRLF text, are in `Nickelony.Toolkit.FindPattern`
   (`FindPatternBuilder`).
 - The find bar of `Nickelony.CodeKit.Editor` (`RegexFindQuery.From`) and the search of
   `Nickelony.Toolkit.FileSearch` build their expressions with it, so one query finds the same text in both. A
@@ -179,7 +179,7 @@ nothing:
   bindings that need a dispatcher reference them, and a host with no code editor takes them alone, so the
   adapter exists once.
 - The state of the long operations an application runs, with their progress and cancel requests, is in
-  `Nickelony.Toolkit.Operations` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per
+  `Nickelony.Toolkit.OperationTracking` (`OperationTracker`). `Nickelony.Toolkit.Commands` feeds it one operation per
   run, and a host that shows progress for its own work takes it alone.
 - The menus and toolbars of a command catalog are in `Nickelony.Toolkit.Commands.Surface`, which references
   `Nickelony.Toolkit.Commands` only and takes the shortcut text as a hook. So neither `Commands` nor
@@ -197,7 +197,7 @@ nothing:
   of its own because the bridge takes no Lua dependency, and a host that wants no scripting takes no
   interpreter.
 - The per-user named pipe, whose name holds a tag of the user and whose server end admits the current user
-  alone, is in `Nickelony.Toolkit.UserPipes` (`UserPipe`). The agent bridge of
+  alone, is in `Nickelony.Toolkit.UserPipes` (`UserPipeOperations`). The agent bridge of
   `Nickelony.Toolkit.Commands.Mcp` and the [single-instance gate](SingleInstanceGuide.md) of
   `Nickelony.Toolkit.SingleInstance` build their pipes with it, so the rule that admits one user exists once.
 
@@ -223,8 +223,8 @@ nothing:
   their engine.
 - The outcomes and button sets of a message box are in `Nickelony.Toolkit.MessageBox`, which references
   no UI framework.
-- The `MessageBoxWindowOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of
-  `MessageBoxContent` and `MessageBoxWindow` of `Nickelony.Toolkit.MessageBox.Wpf` and
+- The `MessageBoxPresentationOptions`, the key holder `MessageBoxResourceKeys` and the shared halves of
+  `MessageBoxContent` and `MessageBoxPresenter` of `Nickelony.Toolkit.MessageBox.Wpf` and
   `Nickelony.Toolkit.MessageBox.Avalonia` are one source that both compile, because their images, sizes and
   brushes are toolkit types, so a box answers by the same roles in every presentation. They reference the host
   of their engine in `Nickelony.Toolkit.Modal.Wpf` or `Nickelony.Toolkit.Modal.Avalonia`, which shows the box.
@@ -345,7 +345,7 @@ nothing:
 - `Nickelony.Toolkit.Windowing.Wpf` and `Nickelony.Toolkit.Windowing.Avalonia` are the adapters that read the
   bounds and the screens of a `Window` and give its native handle, because a toolkit needs its UI framework
   for those, and the fit rules, which depend on none, exist once in the core.
-- `Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` onto the progress of the button. It
+- `Nickelony.Toolkit.Windowing.OperationTracking` mirrors an `OperationTracker` onto the progress of the button. It
   is a package of its own because the core takes no other package, and a host that shows progress by hand
   takes no tracker.
 
@@ -377,7 +377,7 @@ nothing:
 - These packages are separate because a host that sets an association takes no PE parser and no image codec,
   and a host that writes an icon takes no registry or desktop-entry code.
 - The icon package keeps the writers, which only write files, in its root namespace. The work that asks or
-  changes the running machine is in `Nickelony.Toolkit.NativeIcons.Host`, because two audiences import them.
+  changes the running machine is in `Nickelony.Toolkit.NativeIcons.Platform`, because two audiences import them.
 
 A leaf holds one job, so a host takes it without the packages around it, and a package that needs the rule
 takes one more reference. The source of a rule is not linked into two assemblies, because each assembly would

@@ -13,7 +13,7 @@ Visual Studio Code, the catalog of languages by file name, the context of the ed
 the engine-free primitives that several packages share, such as color and change notifications.
 
 It works over the text model of `Nickelony.CodeKit.Text` (snapshots, ranges, positions and the edit kernel).
-The find bar builds its regular expression with `Nickelony.Toolkit.TextSearch`, the rule that the search of a
+The find bar builds its regular expression with `Nickelony.Toolkit.FindPattern`, the rule that the search of a
 folder shares. The namespaces are the inventory. The language-feature payloads are in
 `Nickelony.CodeKit.LanguageFeatures`, the provider lifecycle in `Nickelony.Lsp.Provider.Abstractions`, and the
 workspace-edit result contracts in `Nickelony.CodeKit.Documents.Views`.

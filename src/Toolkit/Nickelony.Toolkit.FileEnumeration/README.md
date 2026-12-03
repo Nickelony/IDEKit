@@ -18,10 +18,10 @@ dotnet add package Nickelony.Toolkit.FileEnumeration --prerelease
 using Nickelony.Toolkit.FileEnumeration;
 using Nickelony.Toolkit.LocalPaths;
 
-string root = LocalPath.Normalize(@"C:\Projects\Tomb");   // any absolute local path
+string rootFolderPath = LocalPath.Normalize(@"C:\Projects\Tomb");   // any absolute local path
 var filter = new PathGlobFilter(["bin", "obj", "*.tmp", "docs/build"], LocalPathComparisonPolicy.ForCurrentPlatform);
 
-foreach (string file in FileTreeWalker.List(root, root, filter, cancellationToken))
+foreach (string file in FileTreeWalker.EnumerateFiles(rootFolderPath, rootFolderPath, filter, cancellationToken))
     Console.WriteLine(file);
 ```
 
@@ -29,9 +29,9 @@ A walk can also leave out what the `.gitignore` files of the root and of its sub
 
 ```csharp
 IFileTreeFileSystem fileSystem = LocalFileTreeFileSystem.Instance;   // or a file system of your own
-var gitIgnore = new GitIgnoreFilter(root, fileSystem, LocalPathComparisonPolicy.ForCurrentPlatform);
+var gitIgnore = new GitIgnoreFilter(rootFolderPath, fileSystem, LocalPathComparisonPolicy.ForCurrentPlatform);
 
-foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitIgnore, entryFilter: null, cancellationToken))
+foreach (string file in FileTreeWalker.EnumerateFiles(rootFolderPath, rootFolderPath, filter, fileSystem, gitIgnore, entryFilter: null, cancellationToken))
     Console.WriteLine(file);
 ```
 
@@ -43,7 +43,7 @@ var include = new PathGlobFilter(["*.lua"], LocalPathComparisonPolicy.ForCurrent
 var entryFilter = new FileTreeEntryFilter((entry, relativePath) =>
     entry.IsDirectory || include.Matches(relativePath) ? FileTreeEntryVisibility.Shown : FileTreeEntryVisibility.Hidden);
 
-foreach (string file in FileTreeWalker.List(root, root, filter, fileSystem, gitIgnore: null, entryFilter, cancellationToken))
+foreach (string file in FileTreeWalker.EnumerateFiles(rootFolderPath, rootFolderPath, filter, fileSystem, gitIgnore: null, entryFilter, cancellationToken))
     Console.WriteLine(file);
 ```
 

@@ -21,7 +21,7 @@ using Nickelony.Toolkit.DragAndDrop;
 
 List<string> triggers = ["fire", "open", "close"];
 
-TransferResult result = await new ListDropPolicy().MoveAsync(triggers, ["fire"], offset: 1);
+TransferResult result = await new ListDropPolicy().MoveAsync(triggers, ["fire"], delta: 1);
 // triggers is now ["open", "fire", "close"]
 ```
 
@@ -31,14 +31,14 @@ A host with its own rules implements `IDropPolicy`. This one copies the text fil
 sealed class TextFilePolicy(List<string> opened) : IDropPolicy
 {
     public DropDecision Decide(DropRequest request) =>
-        request.Payload.IsExternal && request.Payload.Files.All(file => file.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
-            ? DropDecision.Accept(TransferEffects.Copy) with { Hint = $"Open {request.Payload.Files.Count} files" }
+        request.Payload.IsExternal && request.Payload.FilePaths.All(file => file.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            ? DropDecision.Accept(TransferEffects.Copy) with { Hint = $"Open {request.Payload.FilePaths.Count} files" }
             : DropDecision.Reject("Only text files can be dropped here.");
 
     public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
     {
-        opened.AddRange(request.Payload.Files);
-        return Task.FromResult(TransferResult.Completed(TransferEffects.Copy, [.. request.Payload.Files]));
+        opened.AddRange(request.Payload.FilePaths);
+        return Task.FromResult(TransferResult.Completed(TransferEffects.Copy, [.. request.Payload.FilePaths]));
     }
 }
 ```

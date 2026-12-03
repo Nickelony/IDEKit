@@ -28,7 +28,7 @@ ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllB
 if (result.Image is { } image)
     File.WriteAllBytes("texture.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 else
-    Console.WriteLine($"{result.Outcome}: {result.Detail}");
+    Console.WriteLine($"{result.Outcome}: {result.Message}");
 ```
 
 ## Remarks

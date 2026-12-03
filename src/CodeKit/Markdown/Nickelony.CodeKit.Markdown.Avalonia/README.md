@@ -32,7 +32,7 @@ Control tooltip = MarkdownRenderer.CreateContent(
     markdown,
     options: new MarkdownRenderOptions
     {
-        OpenHyperlink = uri =>
+        OpenLink = uri =>
         {
             Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
             return true;
@@ -49,7 +49,7 @@ Control panel = MarkdownRenderer.CreateContentTree(markdown);
 TextEditor editor = MarkdownRenderer.CreateCodeBlockEditor("lua", "print(\"hello\")");
 ```
 
-The renderer never opens a link on its own: pass `OpenHyperlink` and/or `OpenExternalUri` to route
+The renderer never opens a link on its own: pass `OpenLink` and/or `OpenExternalUri` to route
 activation into the host.
 
 ## Remarks
@@ -71,10 +71,10 @@ activation into the host.
 - Markdig is confined to the Markdown packages, so a host that does not use Markdown rendering never
   receives it.
 - A block that fails to render shows its Markdown source as plain text and leaves the blocks around it; a parse
-  failure falls back to plain text for the whole document. A rendering or hyperlink failure is reported through
+  failure falls back to plain text for the whole document. A rendering or link failure is reported through
   the optional `ILogger`.
 - The [Markdown guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md) owns
-  the rendering support, the code-block resolution order, the theme and options, hyperlink activation,
+  the rendering support, the code-block resolution order, the theme and options, link activation,
   wheel chaining, and the per-binding presentation.
 
 ## License

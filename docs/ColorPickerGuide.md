@@ -63,8 +63,8 @@ the saturation and then the value, and a client that sets that text sets both. E
 `AutomationProperties.Name`, which the default template of `ColorPicker` sets from `ColorPickerLabels`. Without a name, the
 slider is named by its channel and the square is named "Saturation and value".
 
-A swatch grid that the host sets no name for takes `SwatchGrid` of its `Labels`, an empty swatch takes `EmptySwatch`, and
-a `ColorPickerButton` takes `ColorButton` of the labels of its `Picker`; the default template passes its own labels to the
+A swatch grid that the host sets no name for takes `SwatchGridName` of its `Labels`, an empty swatch takes `EmptySwatchName`, and
+a `ColorPickerButton` takes `ColorButtonName` of the labels of its `Picker`; the default template passes its own labels to the
 grids it holds.
 
 The channel fields are named the same way. `ColorPickerLabels` holds a short caption for each channel (`Red`, "R" by
@@ -81,7 +81,7 @@ A drag, a key, a click on a swatch and a field that is applied change only the l
 
 | Gesture | Result |
 | --- | --- |
-| Enter in a field, the square, a slider or the swatches, the OK button, a click outside the popup | `Commit`: `Color` becomes the live color, the color goes first into `Recent`, and `ColorCommitted` is raised. |
+| Enter in a field, the square, a slider or the swatches, the OK button, a click outside the popup | `Commit`: `Color` becomes the live color, the color goes first into `RecentColors`, and `ColorCommitted` is raised. |
 | A double click on a swatch | The swatch is chosen and committed. |
 | Escape, the Cancel button | `Cancel`: the live color goes back to `Color`, which raises `LiveColorChanged` when it changed, and `ColorCanceled` is raised. |
 
@@ -114,8 +114,8 @@ while it is open.
 
 A `ColorPalette` is a name and a list of slots that each hold a color or nothing, and it lives in
 `Nickelony.Toolkit.ColorPicker`, so a view model holds one with no reference to an engine. `Palettes` of a picker shows
-each one under its name, and `Recent` is the palette of the last colors that were committed, newest first and
-without repeats, up to `MaxRecentColors`. A host saves `Recent` and the editable palettes from their `Changed` events and
+each one under its name, and `RecentColors` is the palette of the last colors that were committed, newest first and
+without repeats, up to `MaxRecentColors`. A host saves `RecentColors` and the editable palettes from their `Changed` events and
 fills them again at start-up.
 
 | Gesture on a swatch | Result |
@@ -125,17 +125,17 @@ fills them again at start-up.
 | Delete | An editable palette empties the slot. |
 | Arrow keys, Home, End | The keyboard moves between the swatches. |
 
-The grid changes nothing itself: it raises `SwatchInvoked` for each gesture, and the `SwatchInvokedEventArgs` carry the
+The grid changes nothing itself: it raises `SwatchActionRequested` for each gesture, and the `SwatchActionRequestedEventArgs` carry the
 palette, the index and a `ColorSwatchActionKind`, which is `Choose`, `Assign`, `Clear` or `Commit`. The template of a
 swatch reads a `ColorSwatchModel`, whose `Color` and `Brush` paint the swatch and whose `IsSelected` and `IsCurrent`
 mark it.
 
 ## Alpha, intensity and compact layout
 
-- **`HasAlpha`** is `true` by default. Set it to `false` for a color without alpha: the picker keeps the alpha at 255, writes
+- **`IsAlphaEnabled`** is `true` by default. Set it to `false` for a color without alpha: the picker keeps the alpha at 255, writes
   the hex text as `#RRGGBB` and hides the alpha parts.
 - **`MaxIntensity`** above 1 shows an intensity slider and field and lets the user set an `Intensity` up to the maximum.
-  `RgbColor.SplitIntensity` splits a color above 1 into the color and the intensity that go in, and `WithIntensity` restores
+  `RgbColor.SplitIntensity` splits a color above 1 into the color and the intensity that go in, and `ApplyIntensity` restores
   it. The default of 1 hides the parts.
 - **`IsExpanded`** switches between the compact layout, with the swatches and the hex field, and the layout that adds the
   square, the sliders and the numeric fields. The toggle of the default template sets it.
@@ -152,7 +152,7 @@ The fields are text boxes, and the buttons and the expander are the buttons of t
 those types applies to them. `ColorPickerLabels` holds the texts of the default template for a host that translates them:
 
 ```csharp
-picker.Labels = ColorPickerLabels.Default with { Accept = "Anwenden", Cancel = "Abbrechen", Recent = "Zuletzt" };
+picker.Labels = ColorPickerLabels.Default with { Accept = "Anwenden", Cancel = "Abbrechen", RecentColors = "Zuletzt" };
 ```
 
 The samples show the picker three ways, as a button, as a popup anchored to the swatch of a rectangle and inline, under

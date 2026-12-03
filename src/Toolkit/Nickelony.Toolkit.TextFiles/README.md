@@ -1,7 +1,7 @@
 # Nickelony.Toolkit.TextFiles
 
 **Strict text-file encoding and line terminators** for any application: a byte-order mark decides the encoding, an
-ordered list of candidates such as UTF-8 and then an ANSI code page decides the rest, a write reproduces the bytes that
+ordered list of no-BOM encodings such as UTF-8 and then an ANSI code page decides the rest, a write reproduces the bytes that
 were read for UTF-8, UTF-16 and the Windows code pages, and one enum names the line terminator of a text, of a file and
 of an `.editorconfig` file.
 
@@ -26,9 +26,9 @@ using Nickelony.Toolkit.TextFiles;
 
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
 
-TextEncoding[] candidates = [TextEncoding.Utf8, TextEncoding.Windows1252];
+TextEncoding[] noBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252];
 
-string text = TextFileCodec.Decode(File.ReadAllBytes(path), candidates, out TextEncoding encoding, out bool hasBom);
+string text = TextFileCodec.Decode(File.ReadAllBytes(path), noBomEncodings, out TextEncoding encoding, out bool hasBom);
 
 // A file that is not valid UTF-8 decodes as Windows-1252, and the encoding and the mark come back with the text.
 File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));

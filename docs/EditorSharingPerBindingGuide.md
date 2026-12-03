@@ -50,8 +50,8 @@ shared too:
   parts, such as its property registration, the font-size and arranged-width reads, dispatcher binding, and
   paint entry point.
 - `DocumentFormatterService` takes the new caret and selection from the public `EditorSelectionMapper` of
-  `Editor`, and `CodeEditorNavigationExtensions.GetWordFromOffset` takes its word from
-  `IdentifierOperations.FindTokenSpan` in `IdentifierSpanMode.AtOffset`. Both read the editor through `CodeEditor`, so
+  `Editor`, and `CodeEditorNavigationExtensions.GetWordAt` takes its word from
+  `IdentifierOperations.FindTokenRange` in `IdentifierRangeMode.AtOffset`. Both read the editor through `CodeEditor`, so
   no binding repeats them.
 - The Markdown emitters' layout decisions are one render plan: `MarkdownRenderPlanner` builds it from the content
   model in `Nickelony.CodeKit.Markdown`, and each emitter only creates toolkit elements from its nodes.

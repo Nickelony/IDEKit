@@ -27,7 +27,7 @@ EditorTab tab = layout.Open(DocumentUri.FromLocalPath(path), tag: view);
 layout.Pin(tab);
 
 // A split shows the same document in a second group, with a view of its own.
-layout.Split(tab, EditorSplitKind.Right, tag: otherView);
+layout.Split(tab, EditorSplitDirection.Right, tag: otherView);
 
 // The closer asks the host before the last tab of an unsaved document goes. The first argument after
 // the layout says which documents are unsaved: a host with a document store passes

@@ -22,7 +22,7 @@ var catalog = new ThemeCatalog<AppTheme>(
     defaultThemeName: "Dark",
     new ThemeCatalogHooks<AppTheme>(theme => theme.Name, theme => theme.Aliases));
 
-AppTheme dark = catalog.GetTheme("night");                       // an alias; an unknown name returns DefaultTheme
+AppTheme dark = catalog.GetThemeOrDefault("night");              // an alias; an unknown name returns DefaultTheme
 bool found = catalog.TryGetTheme("Solarized", out AppTheme? solarized);
 ```
 

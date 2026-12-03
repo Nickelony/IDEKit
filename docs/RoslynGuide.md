@@ -90,7 +90,7 @@ initialization option changed neither the discovery nor the cap, so the notifica
 
 Telemetry is pinned off because a library must not enable it on the host's behalf. The profile's `Launch`
 carries these arguments, so a host that adds one keeps them:
-`profile with { Launch = profile.Launch with { ServerArguments = [.. profile.Launch.ServerArguments, "--logLevel", "Trace"] } }`
+`profile with { Launch = profile.Launch with { ArgumentList = [.. profile.Launch.ArgumentList, "--logLevel", "Trace"] } }`
 (an example argument).
 
 ## Project loading
@@ -164,7 +164,7 @@ The Roslyn language server is pull-oriented: it delivers diagnostics through `te
 through `workspace/diagnostic/refresh`, rather than pushing `textDocument/publishDiagnostics`.
 
 The framework's pull-diagnostics loop consumes those reports and feeds the same diagnostics cache and
-`DiagnosticsUpdated` event the push path uses, so a host observes one model either way. The rules every server
+`DiagnosticsChanged` event the push path uses, so a host observes one model either way. The rules every server
 shares, such as the severity fallback, are in the [provider guide](ProviderGuide.md#feature-behavior).
 
 The server tags the diagnostic of an unused `using` as unnecessary and gives each compiler diagnostic a link to its
@@ -283,7 +283,7 @@ profile = profile with
 {
     Launch = profile.Launch with
     {
-        ServerArguments = [.. profile.Launch.ServerArguments, "--extension", extensionAssemblyPath, "--extensionLogDirectory", logDirectory],
+        ArgumentList = [.. profile.Launch.ArgumentList, "--extension", extensionAssemblyPath, "--extensionLogDirectory", logDirectory],
     },
 };
 
@@ -310,7 +310,7 @@ int? count = await provider.SendDocumentRequestAsync(request, cancellationToken)
 
 - **A request about a position** sets `DocumentRequest.Offset`, and `buildParameters` receives the position counted the way the server counts
   lines, which the Roslyn profile sets to the Unicode line terminators.
-- **A message that the extension sends the client** reaches the host through `LanguageServerFeatureProviderHooks.ServerMessages`, keyed
+- **A message that the extension sends the client** reaches the host through `LanguageServerFeatureProviderHooks.ServerMessageHandlers`, keyed
   by its method name, as the [client guide](ClientGuide.md#host-hooks) describes.
 - **An extension runs in the server process** with the rights of the server, and loading a project can run code that the folder supplies, so a host
   names only an assembly it trusts.

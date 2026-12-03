@@ -4,7 +4,7 @@ This guide is for a host consuming a `Nickelony.CodeKit` editor binding. The WPF
 `Nickelony.CodeKit.Editor.Wpf`; the cross-platform binding is `Nickelony.CodeKit.Editor.Avalonia`. Both
 expose the same surface over their engine's editor control, except where the engine forces a difference.
 
-`TextEditorNavigationExtensions.TryMoveCaretToMousePosition` shows where the engines differ. WPF reads the
+`TextEditorNavigationExtensions.TryMoveCaretToPointerPosition` shows where the engines differ. WPF reads the
 ambient mouse position, and Avalonia takes the `PointerEventArgs` that carries the position. Both move the
 caret only for a position inside the text view, so a pointer over a margin or a scroll bar leaves it. The
 wiring below reads the same in either.
@@ -94,7 +94,7 @@ TextEditor control = codeEditor.Engine;                   // the control again, 
 The editor-facing helpers, services, margins, and renderers are called on the UI thread that owns the
 editor, like all engine document access. The documented cross-thread exceptions are the members whose
 own documentation states the rule: a `TextDocumentSnapshot` may be read from any thread after it is
-captured, and `UnsavedChangesTracker.SetBaseline` may be called from any thread.
+captured, and `UnsavedChangesTracker.SetSavedText` may be called from any thread.
 
 `UnsavedChangesTracker.Changed` is raised on the thread that caused the change. For an edit it arrives
 inside the document's own change notification, so a subscriber must not edit the document synchronously
@@ -109,10 +109,10 @@ and `UiDispatcher.FromCurrent()` wraps the calling thread's dispatcher on WPF an
 
 - A margin detaches when it is removed from the editor's margins: the source-notification subscription
   ends with the text-view connection.
-- `UnsavedChangesTracker` and `DocumentLineStateCache<TState>` dispose optionally. Both keep working
+- `UnsavedChangesTracker` and `TextDocumentLineStateCache<TState>` dispose optionally. Both keep working
   without disposal, and a disposed instance degrades to reporting no marked lines or `default` states
   instead of throwing from a render pass. A write to a disposed instance still fails:
-  `UnsavedChangesTracker.SetBaseline` raises `ObjectDisposedException`.
+  `UnsavedChangesTracker.SetSavedText` raises `ObjectDisposedException`.
 - Without a document, the editing helpers throw `InvalidOperationException` ("The editor has no document
   assigned."), and the auto-closing handlers report no action.
 - The read-only members report that nothing is there: `GetMarkedLineNumbers` returns an empty list,
@@ -158,13 +158,13 @@ The same optional target is exposed by the other editing surfaces:
 - `CodeEditorEditingExtensions` exposes it on its replacement operations; its selection and caret helpers
   act on the editor directly, so a host that owns its documents must observe those calls and keep
   its own content in sync.
-- `AutoClosingService.ApplyTextEntering` and `TryDeletePair` apply the typed pair (or the pair
+- `AutoClosingService.HandleTextEntering` and `TryDeletePair` apply the typed pair (or the pair
   deletion) through it as one batch, so a single undo removes or restores the whole pair.
 - `TryDeletePair` belongs in a tunneling key-down handler (`PreviewKeyDown` on WPF, a tunneling `KeyDown` handler on
   Avalonia), because the text area marks Backspace handled in its own bubbling handling and the method then does
   nothing.
 
-`AutoClosingService.ApplyTextEntering` ignores an input event that is already handled and an editor without a
+`AutoClosingService.HandleTextEntering` ignores an input event that is already handled and an editor without a
 document. The rest of its behavior:
 
 - **An insert action** applies the typed text and the closing text as one edit, keeps the caret between them, and

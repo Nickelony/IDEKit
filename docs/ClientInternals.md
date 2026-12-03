@@ -52,7 +52,7 @@ returns:
 
 1. `Create` makes the session with the next connection generation.
 2. `AttachJsonRpc` adds the message handler, the RPC target and the JSON-RPC instance. It registers the host
-   handlers of `LanguageServerClientHooks.ServerMessages` on that instance, one `HostServerMessageTarget` for
+   handlers of `LanguageServerClientHooks.ServerMessageHandlers` on that instance, one `HostServerMessageTarget` for
    each method name, and it subscribes to the exit of the server process.
 3. `StartListening` starts the JSON-RPC listener and the standard-error loop.
 
@@ -203,7 +203,7 @@ could reach its handler after the response completed the request.
 `ProtocolSender` owns request and notification dispatch to the active session.
 
 A server that answers a request with the `RequestCancelled` error (`-32800`) while the caller did not cancel
-it surfaces as `LanguageServerRequestRejectedException` with that code, although StreamJsonRpc completes such
+it surfaces as `LanguageServerResponseErrorException` with that code, although StreamJsonRpc completes such
 a request as a canceled task. The provider's request runner answers it with the fallback value, as it does
 `ContentModified`, and the per-document refreshes retry such a request. The caller's own cancellation still
 throws `OperationCanceledException`.

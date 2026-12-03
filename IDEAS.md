@@ -53,10 +53,10 @@ a command is a row of `list_commands` and not a tool. Seen in Visual Studio Code
 Value 55
 
 The library has a modal `MessageBox`, the one-line status of the sample, and hooks that hand a language server's
-messages to the host (`LanguageServerClientHooks.ShowMessage`, `ShowMessageRequest` with its actions, and
+messages to the host (`LanguageServerClientHooks.ShowMessage`, `ShowMessageRequestAsync` with its actions, and
 `Progress`), and no surface that keeps a message after it shows. A leaf package, `Nickelony.Toolkit.Notifications`,
 would hold a center of notifications: each has a severity, a message, an optional detail, actions, a source, an
-optional `OperationHandle` of `Nickelony.Toolkit.Operations` for progress, a de-duplication key and a timeout.
+optional `OperationHandle` of `Nickelony.Toolkit.OperationTracking` for progress, a de-duplication key and a timeout.
 The center raises, updates and dismisses them, keeps a bounded history, has a do-not-disturb state, and remembers
 "do not show again" by key through a store the host supplies. Its `Changed` event is marshaled to the UI thread
 as the operation tracker's is. A lookless control per engine shows a stack of toasts in the overlay layer of the
@@ -329,9 +329,9 @@ step. Seen in Visual Studio, Rider, Sublime Text and Notepad++.
 ### Record and replay a sequence of commands as a macro
 Value 35
 
-The commands guide names the macro recorder as a consumer of `CommandRunner.Ran`, which is raised once for each
+The commands guide names the macro recorder as a consumer of `CommandRunner.CommandRunCompleted`, which is raised once for each
 run with the `CommandRunRequest`, a text form that prints and parses back, and the `CommandRunResult`. No type
-records. A recorder would subscribe to `Ran`, keep the requests of the runs that completed, and leave out the
+records. A recorder would subscribe to `CommandRunCompleted`, keep the requests of the runs that completed, and leave out the
 commands that a macro must not hold: its own start and stop, the commands of kind `Interactive`, and the ones a
 host marks. A macro is a named list of recorded requests. A player runs them in order through `RunAsync`, stops
 at the first run that does not complete unless told to go on, repeats a count of times or until a run fails, and

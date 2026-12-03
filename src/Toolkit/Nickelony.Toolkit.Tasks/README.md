@@ -35,7 +35,7 @@ var task = new TaskDefinition { Name = "compile", Command = "scriptc", ArgumentL
 TaskRunResult result = await new TaskRunner().RunAsync(
     new TaskRunRequest
     {
-        Task = task,
+        Definition = task,
         Context = new TaskContext { WorkspaceFolderPath = projectFolder, FilePath = activeFile },
         ProblemsPublished = set => problemsPanel.Show(set.TaskName, set.Problems),
     },

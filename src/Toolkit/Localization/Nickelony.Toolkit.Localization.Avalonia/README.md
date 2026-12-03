@@ -15,8 +15,8 @@ dotnet add package Nickelony.Toolkit.Localization.Avalonia --prerelease
 ```
 
 ```csharp
-Localizer.Default = new Localizer(new FolderLocalizationFileSource(localizationFolder));
-Localizer.Default.LoadLanguage("en");
+Localizer.Current = new Localizer(new FolderLocalizationFileSource(localizationFolder));
+Localizer.Current.LoadLanguage("en");
 ```
 
 ```xml
@@ -30,7 +30,7 @@ Localizer.Default.LoadLanguage("en");
 ## Remarks
 
 - **A key is scoped by the root object.** `Title` in `TombEditor.Views.MainWindow` reads `TombEditor.MainWindow.Title`, and a key that starts with `~` is absolute.
-- **The extension reads `Localizer.Default`** unless `Source` names another localizer, and it throws when neither is set.
+- **The extension reads `Localizer.Current`** unless `Source` names another localizer, and it throws when neither is set.
 - **A language switch refreshes every bound string** at once, because the binding is to the indexer of the localizer.
 
 The [localization guide](https://github.com/Nickelony/Toolkit/blob/main/docs/LocalizationGuide.md) owns the rest.

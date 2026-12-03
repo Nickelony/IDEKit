@@ -94,7 +94,7 @@ thousand children costs one splice and no rebuild.
   `ItemsActivated` and `DeleteRequested`, and F2 begins the rename. The cut, copy and paste keys raise `ClipboardRequested`,
   which a controller with no subscriber leaves unused. `HandleTextInput` jumps to the next row whose label starts with the
   typed text, and a pause ends the text.
-- **The view scrolls to a focus that moved, not to one that shifted.** A new focused row scrolls into view. A focused row
+- **The view scrolls to a focus that moved, not to one that shifted.** A new current row scrolls into view. A current row
   whose index changed because rows came or went above it, as when a folder expands, is the same row, so the view stays.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
@@ -134,7 +134,7 @@ thousand children costs one splice and no rebuild.
 
 ## Editing
 
-An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens the box on the focused row, and
+An `ITreeListEditPolicy<TItem, TKey>` makes a tree editable. `BeginRename` opens the box on the current row, and
 `BeginCreateAsync` expands a parent and opens it on a placeholder row as its first child.
 
 - **The box selects the stem.** The box opens with the name without its extension selected, and the whole name of a
@@ -163,7 +163,7 @@ zones, and the window package of a toolkit feeds it with the pointer. The tree l
   out than the outermost container the row ends, and `DropPosition.Level` carries the result.
 - **The tree refuses a drop on a dragged row or below one** before it asks the policy, because it knows the ancestry of
   its rows through the controller.
-- **Hovering expands.** A decision with `ExpandsTarget` expands the hovered container after
+- **Hovering expands.** A decision with `ExpandTarget` expands the hovered container after
   `AutoExpandDelay`; the view calls `Tick` from the frame timer that also scrolls the list, with the step that
   `State.AutoScrollStep` carries.
 
@@ -219,14 +219,14 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
 - **The policy maps a plan to the edit box and a drop.** `FileTreePolicy` maps a refusal of the plan to the `TreeListEditIssue`
   of the edit box, and the effect of a drop to a `FileTransferMode`. The check of a name typed in the box runs on every key, so
   the policy reads each folder once for a few seconds, and the operation plans again against the disk.
-- **A move can ask first.** `FileTreePolicy.ConfirmMove` receives the items and the folder of a drag that would move
+- **A move can ask first.** `FileTreePolicy.ConfirmMoveAsync` receives the items and the folder of a drag that would move
   them, once for each drop and before the conflict question, and an answer of `false` cancels the drop and changes
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
   originals once the drop reports a move. A host that offers "do not ask again" keeps the choice in its settings and
   answers `true` without showing the question.
 - **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
   `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
-  focused item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
+  current item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
   the undo apply. A paste of cut files empties the clipboard once they moved.
 - **Files from a file manager paste as a copy, or as a move when it cut them.** The cut flag travels in the format of the
   system, and a system with none, such as macOS, hands a cut back as a copy, so the service remembers its own cut.
@@ -248,15 +248,15 @@ shared source, so both answer the same way. The view is a lookless control that 
 
 - **The view draws only its viewport.** A few row elements are reused for whichever rows are on screen, every row has the
   same height, and a list of a million rows realizes as many elements as a list of a hundred.
-- **Icons are text, or what the host creates.** `IconGlyphs` maps the icon key of a row to the string that the view
+- **Icons are text, or what the host creates.** `GetIconGlyph` maps the icon key of a row to the string that the view
   draws, such as an emoji or a glyph of an icon font. `IconFactory` takes the whole `TreeListRow` and returns the
   content of the icon: an `ImageSource` (WPF) or an `IImage` (Avalonia), which the default template draws at its own
   size up to the width of the icon column, or an element. A row where the factory returns `null` shows
-  `IconGlyphs`. The view asks when a row comes into view and when a row on screen changes its key, kind, expansion or
+  `GetIconGlyph`. The view asks when a row comes into view and when a row on screen changes its key, kind, expansion or
   icon key, so scrolling asks only for the rows that arrive. A host caches one frozen image for each icon key, and it may
   cache an element for each row key (`TreeListRow.Key`), never for each icon key, because two visible folders share an
   icon key and an element has one place. The view takes an element out of a place before another place shows it.
-  Setting `IconFactory` or `IconGlyphs` asks again for every visible row.
+  Setting `IconFactory` or `GetIconGlyph` asks again for every visible row.
 - **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless controls, and the package ships their
   Light, Dark and high-contrast themes. The [theming guide](ThemingGuide.md) says what a host includes, how it selects a
   variant and how it overrides a key of `TreeListResourceKeys`. `RowHeight` and `IndentWidth` are properties of the view,
@@ -284,7 +284,7 @@ shared source, so both answer the same way. The view is a lookless control that 
 - **The WPF peer reports its position in the set.** It reports its position and the size of its set from
   `TreeListRow.PositionInSet` and `TreeListRow.SizeOfSet`, which count the item rows under its parent that the list shows, so a
   scrolled list reads "6 of 12" for the sixth of twelve siblings.
-- **The list keeps the focus.** The WPF list tells assistive technology that the focused row has the focus while the list has
+- **The list keeps the focus.** The WPF list tells assistive technology that the current row has the focus while the list has
   it. Avalonia names the control that holds the input focus as the focused element and lets no peer take that place, so its list
   keeps the focus and announces the change of selection of a row.
 - **The filter box takes a band above the rows.** The band sits at the right and exists only while the box is open, so

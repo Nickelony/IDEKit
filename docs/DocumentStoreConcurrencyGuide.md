@@ -14,14 +14,14 @@ documents and the reservations, and `Results/` the helpers that build and map th
 
 - **`DocumentOpener`** loads a file as a tracked document and joins an open of the same path in flight.
 - **`UntitledDocumentCreator`** tracks a document that has no file, under the lowest free `untitled` name.
-- **`DocumentPersister`** commits a document's content and resolves an external conflict.
+- **`DocumentPersister`** saves a document's content and resolves an external conflict.
 - **`DocumentReloader`** adopts the file's content into a document, or reports the conflict when the document
   has unsaved changes.
 - **`DocumentRelocator`** renames a document and saves it to another path.
 - **`DocumentDeleter`** deletes a document's file and stops tracking the document.
 - **`FolderOperationRunner`** renames or deletes a folder with every tracked document under it.
 - **`LogicalContentReplacer`** replaces or discards the logical content without touching the disk.
-- **`DocumentReleaser`** stops tracking a document that has no unsaved changes and that no operation holds.
+- **`DocumentCloser`** stops tracking a document that has no unsaved changes and that no operation holds.
 - **`DocumentSnapshotReader`** answers the read-only questions about the tracked documents.
 - **`StampedFileWorker`** does the file work of the operations, as [concurrency and
   locking](#concurrency-and-locking) explains.
@@ -49,7 +49,7 @@ operation, a file-system callback of it for example, throws `InvalidOperationExc
 would wait for that operation. An open that loads a path is admitted as an operation too, without a disk gate,
 so the same holds for a call from inside its read.
 
-`StampedFileWorker` does the reads of a reload and a conflict resolution, the stamped writes of a commit and a
+`StampedFileWorker` does the reads of a reload and a conflict resolution, the stamped writes of a save and a
 save-as, the stamp captures that follow a write or a move, and the descendant scan of a folder operation.
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
@@ -68,14 +68,14 @@ before it disposes even when nothing is in flight, because a disposed lifetime d
 invoking them. A folder operation that is not yet admitted is not waited for, so it links with
 `CreateLinkedCancellationOrNull` and reports `Canceled` when the disposal already completed.
 
-Each document has a disk gate, a `SemaphoreSlim` with one permit. Commit, rename, save-as, delete, reload, and
+Each document has a disk gate, a `SemaphoreSlim` with one permit. Save, rename, save-as, delete, reload, and
 conflict resolution hold the gate of their document, and a folder operation holds the gate of every tracked
 descendant. The gate is taken without waiting, under the state lock.
 
 A reload of a document with unsaved changes holds the gate from the stamp capture to the comparison, which
 runs under the lock. It reports `Canceled` when the disposal began meanwhile. `Replace` takes no gate, so only
 a delete in flight makes it report `OperationInProgress`. An edit can still land while a reload captures its
-stamp, and the reload then reports `StaleDocument`.
+stamp, and the reload then reports `StaleVersion`.
 
 Reservations are claims under the same lock. A delete is keyed by document, and the others by normalized path:
 
@@ -90,7 +90,7 @@ Reservations are claims under the same lock. A delete is keyed by document, and 
 
 Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress` at
 once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
-`DestinationInUse` when another tracked document holds the path, and neither touches the disk. The [document
+`DestinationTracked` when another tracked document holds the path, and neither touches the disk. The [document
 store guide](DocumentStoreGuide.md#folder-operations) gives the subtree rules.
 
 Releases run under the state lock, and completions resume waiters asynchronously. A file rename or save-as
@@ -106,11 +106,11 @@ safe on any thread, and `ProcessQueuedFilesAsync` starts a pass on the caller's 
 pass drains every path queued before it ends, including a path queued again while it was being reloaded, so a
 host needs no loop of its own. A path the store does not track when its turn comes is dropped.
 
-The coordinator asks `DecideReload` only when `ResolveConflict` is also supplied, so a conflict that nothing resolves is not
+The coordinator asks `DecideConflictAsync` only when `ResolveConflictAsync` is also supplied, so a conflict that nothing resolves is not
 prompted. A hook must not await the pass it runs in, because that pass waits for the hook.
 
 A reload result other than `Reloaded`, `Unchanged`, `FileMissing`, or `Canceled` is reported through
-`ReportReloadFailure` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
+`ReportReloadFailureAsync` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
 `ResolvedWithLogical`. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
 callback exception leaves the failing entry and its followers pending.
 
@@ -232,7 +232,7 @@ reported as `StateUnknown`. So is a delegate that throws or faults. A target fai
 `TargetResults` holds one `DocumentReplacementTargetResult` per target, in application order, and its
 `Outcome` is a `DocumentReplacementTargetOutcome`: `Applied` (a confirmed no-op too), `NotApplied` or
 `StateUnknown`. `Changes` is a `DocumentReplacementChanges` of the confirmed before-and-after changes, and a
-replacement that the store reports as `NoChange` adds none. The result is not atomic and offers no rollback. A
+replacement that the store reports as `Unchanged` adds none. The result is not atomic and offers no rollback. A
 host that persists or undoes the changes does so from `Changes`.
 
 ### Cancellation and validation

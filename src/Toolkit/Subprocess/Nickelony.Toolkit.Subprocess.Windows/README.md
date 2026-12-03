@@ -26,7 +26,7 @@ using var job = new KillOnCloseJobObject();
 using Process helper = Process.Start("my-helper.exe")!;
 
 if (!job.TryAssign(helper, out JobObjectFailure? failure) && failure is not null)
-    Console.WriteLine($"The helper is not guarded: {failure.FailureReason}");
+    Console.WriteLine($"The helper is not guarded: {failure.Message}");
 ```
 
 Disposing the job, or ending the host, ends every process still in it and every descendant those processes

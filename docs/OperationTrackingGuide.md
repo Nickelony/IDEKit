@@ -1,6 +1,6 @@
-# Operations guide
+# Operation tracking guide
 
-`Nickelony.Toolkit.Operations` tracks the long operations an application runs, so one surface shows the title, the
+`Nickelony.Toolkit.OperationTracking` tracks the long operations an application runs, so one surface shows the title, the
 progress and the cancel request of each. `IProgress<T>` carries one value and nothing more, so every host would
 otherwise build the same state itself. This guide owns the operation states, the handle, the change event and the way
 the command runner uses the tracker.
@@ -10,11 +10,11 @@ The package references `Nickelony.Toolkit.AsyncCoordination` for the dispatcher 
 ## Example
 
 ```csharp
-using Nickelony.Toolkit.Operations;
+using Nickelony.Toolkit.OperationTracking;
 
 var tracker = new OperationTracker(dispatcher);
 
-tracker.Changed += (_, e) => statusBar.Show(e.Operation);
+tracker.OperationChanged += (_, e) => statusBar.Show(e.Operation);
 
 using OperationHandle import = tracker.Begin("Import the map", isCancelable: true);
 
@@ -54,7 +54,7 @@ A cancel button calls `tracker.RequestCancel(snapshot.Id)`, which cancels `impor
 ## Reading the operations
 
 `CaptureRunning` returns an immutable `OperationSnapshot` for each running operation, in the order they began.
-`Changed` is raised after every begin, report and end with a `ChangedEventArgs` that holds the snapshot at that
+`OperationChanged` is raised after every begin, report and end with an `OperationChangedEventArgs` that holds the snapshot at that
 moment, and a state other than `Running` is the last event of that operation. The tracker coalesces nothing, so a host
 that reports at a high rate throttles its reports.
 
@@ -65,8 +65,8 @@ that reports at a high rate throttles its reports.
 
 ## Commands
 
-`CommandRunnerOptions.Operations` makes the command runner begin a cancelable operation for each run whose command is
+`CommandRunnerOptions.OperationTracker` makes the command runner begin a cancelable operation for each run whose command is
 found and whose arguments bind. The title is the command title, or its id when it has none. A cancel request of the
 tracker cancels the token of the run, and the operation ends with the run: `Completed`, `Canceled`, or `Failed` with
-the message of the result. `CommandRunner.Started` is raised before the availability check, the undo step and
+the message of the result. `CommandRunner.CommandRunStarted` is raised before the availability check, the undo step and
 the handler, and carries the id of the operation, so a surface can tie the run to its row.

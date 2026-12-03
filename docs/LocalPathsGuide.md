@@ -30,7 +30,7 @@ all be the same file. A host that keys a dictionary, a cache or an open-file lis
 compares the result with a `LocalPathComparisonPolicy`.
 
 - **A path must be fully qualified.** A relative path resolves against the current directory of the process, which
-  would make its identity depend on ambient state, so `Normalize` and `LocalPathResolver` throw for it and
+  would make its identity depend on ambient state, so `Normalize` and `LocalPathCasingResolver` throw for it and
   `TryNormalize` returns `false`.
 - **Normalizing keeps the casing.** The result has unified separators and no trailing separator, and it keeps the
   input casing, so compare normalized paths with a policy and never with `==`.
@@ -42,7 +42,7 @@ compares the result with a `LocalPathComparisonPolicy`.
   `\\?\UNC\server\share\a.lua` as `\\server\share\a.lua`, so both spellings of a file are one identity and the text
   of its file URI reads back to the same path. A `\\?\` path that names a volume without a drive letter or a share, and
   an NT path (`\??\C:\a.lua`), is no file path, and `Normalize` throws `NotSupportedException` for it.
-- **`LocalPath` never reads the disk.** Only `LocalPathResolver` does.
+- **`LocalPath` never reads the disk.** Only `LocalPathCasingResolver` does.
 
 ## The case policy
 
@@ -74,12 +74,12 @@ string moved = LocalPath.Rebase(@"C:\Maps\Rooms\A.map", @"C:\Maps", @"D:\Backup"
 ## Casing on disk
 
 A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system.
-`LocalPathResolver` lists the folders on the way and returns each segment as the disk spells it. Both calls take a fully
+`LocalPathCasingResolver` lists the folders on the way and returns each segment as the disk spells it. Both calls take a fully
 qualified path, here a folder `projectFolder` that holds `Maps/Level.map`:
 
 ```csharp
-string onDisk = LocalPathResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP"));
-string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolder, "Maps"), "LEVEL.MAP");
+string onDisk = LocalPathCasingResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP"));
+string entry = LocalPathCasingResolver.Uncached.ResolveEntry(Path.Combine(projectFolder, "Maps"), "LEVEL.MAP");
 // both: <projectFolder>/Maps/Level.map
 ```
 
@@ -90,7 +90,7 @@ string entry = LocalPathResolver.Uncached.ResolveEntry(Path.Combine(projectFolde
   that entry, so a path about to be created in another casing names the file that exists.
 - **`Resolve` lists every folder on the way.** The cost grows with the entry count of each ancestor, so a caller that
   holds the resolved folder calls `ResolveEntry`, and one that resolves many paths uses a new instance.
-- **`Uncached` sees every change and is safe to share.** `new LocalPathResolver()` lists each folder once and keeps the
+- **`Uncached` sees every change and is safe to share.** `new LocalPathCasingResolver()` lists each folder once and keeps the
   listing, so it never sees a file created after that, and it is not safe to share between threads. Use one for a
   phase that writes no file.
 
@@ -244,8 +244,8 @@ A language server names a document by URI, and the document is not always a file
 ```csharp
 DocumentIdentityPolicy identity = new()
 {
-    FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-    Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+    DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+    VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy>
     {
         [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive,
     },
@@ -281,8 +281,8 @@ var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] 
 A host builds one `DocumentIdentityPolicy` and gives the same instance to every component that compares
 documents, because two components with two rules disagree about which documents are open.
 
-- **`FileDefault` is the case rule of a file path outside every volume.** It defaults to the platform's rule.
-- **`Volumes` maps the root folder of a volume to its case rule.** A host declares here, for example, a
+- **`DefaultPathComparison` is the case rule of a file path outside every volume.** It defaults to the platform's rule.
+- **`VolumePathComparisons` maps the root folder of a volume to its case rule.** A host declares here, for example, a
   case-sensitive Linux folder below a case-insensitive Windows drive. The package probes no volume, because a
   probe is a file-system call that races with the files it asks about.
 - **Every other scheme compares ordinally.** The text of the URI is the whole identity.

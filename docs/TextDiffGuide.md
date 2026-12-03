@@ -63,15 +63,15 @@ applying the edits of every hunk still reproduces each text. The inline search s
 
 ## Merge two edits
 
-`ThreeWayMerger.Merge` takes the common base and two edits, named ours and theirs, and returns a `MergeResult`.
+`ThreeWayMerger.Merge` takes the common base and two edits, named current and incoming, and returns a `MergeResult`.
 
 - **Segments.** `Segments` lists every run in text order as a `MergeSegment` with a `MergeSegmentKind`: unchanged,
   changed by one side, changed alike by both, or a `Conflict`. A conflict is a region that both sides changed to
   different lines. Changes of the two sides conflict when they share a base line or insert at the same point, so
   edits of adjacent lines merge, where a text merge such as Git's reports a conflict.
 - **Decisions.** `Decide` and `DecideAll` return a new result in which a `MergeDecision` settles a conflict, and
-  `Undecide` returns one in which the conflict is open again. Its `MergeDecisionKind` says which lines it takes: our
-  lines, their lines, both (ours first), or lines the user wrote with `MergeDecision.Edit`.
+  `Undecide` returns one in which the conflict is open again. Its `MergeDecisionKind` says which lines it takes: the current
+  lines, the incoming lines, both (current first), or lines the user wrote with `MergeDecision.Edit`.
 - **Text.** `GetText` and `GetLines` render the merge, and `GetSegmentLines` renders one segment, which tells a
   host where a segment sits in the merged text. A conflict without a decision renders as the `<<<<<<<`, `=======`
   and `>>>>>>>` markers of a text merge, with the line terminator of the text.

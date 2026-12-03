@@ -10,7 +10,7 @@ a problems panel. It groups them as its options say, counts them by severity, an
 host sets the problems of one document as a language server publishes them, and reads `Groups`:
 
 ```csharp
-var tracker = new ProblemTracker(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File] });
+var tracker = new ProblemTracker(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Document] });
 
 tracker.SetDocumentProblems(uri, [new ProblemEntry(uri, DiagnosticSeverity.Error, "Undefined name", range) { Source = "lua" }]);
 tracker.SetFilter(new ProblemFilter { Text = "undefined" });
@@ -24,17 +24,17 @@ foreach (ProblemGroup source in tracker.Groups)
   strike a deprecated problem, link its code and list the places that explain it. The tracker neither groups
   nor filters by them.
 - **A set replaces one document.** `SetDocumentProblems` replaces the problems of a document, and an empty
-  list removes it. `RemoveDocument` and `Clear` drop problems as well. A problem is filed under the document
+  list removes it. `RemoveDocumentProblems` and `Clear` drop problems as well. A problem is filed under the document
   that the call names, whatever its own `DocumentUri` says.
 - **A source set replaces one source.** `SetSourceProblems` replaces every problem that a tool reported, in
   whatever documents, and stamps each with the source name. A build that reports in many files therefore
   replaces its earlier report as a whole. An empty list removes the source.
 - **The two kinds of set live side by side.** A build and a language server can both report on one document,
   because `SetDocumentProblems` replaces no problem of a source, and `SetSourceProblems` replaces no problem
-  of a document. `RemoveDocument` leaves the problems of a source alone, and `Clear` drops them.
-- **The identity policy tells documents apart.** `ProblemTrackerOptions.Identity` is the
+  of a document. `RemoveDocumentProblems` leaves the problems of a source alone, and `Clear` drops them.
+- **The identity policy tells documents apart.** `ProblemTrackerOptions.IdentityPolicy` is the
   `DocumentIdentityPolicy` of the host. So two spellings of one `file` URI share a document under the case
-  rule of its volume, and a file group holds the problems of a document set and of a source set together.
+  rule of its volume, and a document group holds the problems of a document set and of a source set together.
 - **Rows follow their text between two sets.** `HandleTextChanged` takes the text before the edits, the
   changes in the order they were made, and the text after them, and it moves the ranges of that document. The
   next set replaces what the server reports.
@@ -43,7 +43,7 @@ foreach (ProblemGroup source in tracker.Groups)
   across an edge moves that edge to the front or the back of the replacement, and an edit that deletes all of
   its text leaves an empty range where the text was.
 - **The groups nest as the options say.** `ProblemTrackerOptions.Grouping` lists each `ProblemGroupKind` at
-  most once, outermost first, and it defaults to project, then file. A group holds its `Counts` and sorts by
+  most once, outermost first, and it defaults to project, then document. A group holds its `Counts` and sorts by
   its label, ignoring case.
 - **Only the last level holds problems.** That level holds `Entries`, ordered by severity, line and character,
   with a problem of no severity last. A problem with no source or no project falls under the group
@@ -67,7 +67,7 @@ using Nickelony.CodeKit.Editor.Tasks;
 var runner = new TaskRunner();
 
 await runner.RunAsync(
-    new TaskRunRequest { Task = compileTask, ProblemsPublished = problems => tracker.SetTaskProblems(problems) },
+    new TaskRunRequest { Definition = compileTask, ProblemsPublished = problems => tracker.SetTaskProblems(problems) },
     cancellationToken);
 ```
 
@@ -199,7 +199,7 @@ result sits below:
 
 ```csharp
 var panel = new MergePanel { ShowBase = true };
-panel.Load(baseText, currentText, incomingText); // current is "ours", incoming is "theirs"
+panel.SetMerge(baseText, currentText, incomingText); // current is the text the user has, incoming is the text merged in
 
 panel.ResolutionChanged += (_, e) => saveButton.IsEnabled = e.IsResolved;
 
@@ -242,5 +242,5 @@ string merged = panel.ResultText;
 
 The engine-free `MergeSession` in `Nickelony.CodeKit.Editor.Diff` holds the logic of the panel and has no
 editor. A host with another control drives it the same way: it shows `InitialText`, applies the `DiffEdit`
-that `Resolve` returns, and reports every other change to `ApplyChange`. The conflicts come from
+that `Resolve` returns, and reports every other change to `HandleTextChanged`. The conflicts come from
 `Nickelony.Toolkit.TextDiff`, as the [text diff guide](TextDiffGuide.md#merge-two-edits) describes.

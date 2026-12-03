@@ -20,7 +20,7 @@ A drag out of this application and a drag into it are two directions of one wire
   another process sent them.
 - **The engine reads the files and the text with every drag event.** The engine puts them in a `DropInput`,
   and the target passes the descriptor text, the files, and the text to `DragHub.ReadPayload`, whose
-  `DragPayload` holds the last two as `Files` and `Text`. The payload has no reader and no lazy read. A remote
+  `DragPayload` holds the last two as `FilePaths` and `Text`. The payload has no reader and no lazy read. A remote
   source (X11, a browser) makes each read of a file list slow, and the read repeats on every event, not only
   when the policy decides.
 - **A host's own target reads a drag through the hub.** A control that these packages do not own, such as a
@@ -28,7 +28,7 @@ A drag out of this application and a drag into it are two directions of one wire
   the descriptor text, the file paths, and the text to `DragHub.ReadPayload`, so a row dragged from a list can
   land in it.
 - **A file drop on a list is a host policy.** A list rejects files by default. A policy that adds an item per
-  dropped path is a few lines over `DragPayload.Files`.
+  dropped path is a few lines over `DragPayload.FilePaths`.
 
 ## 10. The tree list
 
@@ -57,7 +57,7 @@ drop on the core and the engine packages.
   tree list is the session of a `ListDragSourcePolicy`. A host policy decides who accepts, and it can read
   `SourceKind` to tell the sources apart (section 4.2).
 - **The tree list keeps its zones.** It computes `DropHit` from its rows, so a drop between rows and the level
-  of a nested drop behave as the [tree list guide](TreeListGuide.md) describes. `DropZoneCalculator` is the
+  of a nested drop behave as the [tree list guide](TreeListGuide.md) describes. `DropZoneResolver` is the
   one function that both the tree list and the items handler call.
 - **`TreeListResourceKeys` has no drag key.** The drag keys belong to `DragAndDropResourceKeys`.
 
@@ -80,7 +80,7 @@ failure path. It also has no Avalonia, async, or cross-process story.
 | Threshold properties per control | Not taken as a property. | The engine reads the system's minimum drag distance (WPF) or a fixed value (Avalonia), so no control has a threshold property. |
 | Right-button drag | Dropped. | That button opens the context menu. |
 | Touch drag | Dropped. | The drag of the system differs per platform. The press and threshold gesture lives in the engine packages, so touch can feed it later. |
-| Before and After by half of the item, the middle band of a tree item, first child of an expanded node | Taken in `DropZoneCalculator`. | The tree list already uses these zones. |
+| Before and After by half of the item, the middle band of a tree item, first child of an expanded node | Taken in `DropZoneResolver`. | The tree list already uses these zones. |
 | Right-to-left and horizontal lists | Taken. | The layout axis and the flow direction decide the split. |
 | Descendant and self drop guards | Taken in the coordinator. | A drop on a dragged item or below it is refused before a policy is asked. |
 | Index fix-up when the source precedes the target | Taken as `DropIndexOperations`. | One tested function for every host. |
@@ -99,12 +99,12 @@ failure path. It also has no Avalonia, async, or cross-process story.
 | Effect adorners (the templates for the effects none, copy, move, link, all, and scroll) | Changed to the `DropEffect` state of `DropHint`. | One control with a state for each effect replaces a template for each effect. |
 | Popup preview that a 1-tick timer moves by `GetCursorPos` | Changed to the click-through window with a 16 ms timer, and a layer on native Wayland. | The window leaves the application; gong's preview stays after a drop outside it. |
 | `DragDropContext` string | Changed to `DragHub` and `SourceKind`. | A hub is an instance a host owns; no static decides who may talk. |
-| `DragDropCopyKeyState` | Taken as `DragOptions.CopyModifier`. | The default follows the platform. |
+| `DragDropCopyKeyState` | Taken as `DragOptions.CopyModifiers`. | The default follows the platform. |
 | Link treated as copy | Changed to a real `Link` effect. | The system has the effect. |
 | `SelectDroppedItems` | Taken as a rule. | The result's keys are selected. |
 | Event routing (`DropEventType`) and the leave deferral with `BeginInvoke` | The leave deferral is taken as the tentative leave of section 6.5; the event routing is dropped. | The position of a WPF leave is stale, so only a later enter or over tells whether the pointer left. |
 | `RootElementFinder` | Dropped. | The adorner layer is found from the tree. |
-| `DragCancelled`, the exception hook | Changed to `HandleDragCompleted` with a canceled outcome and a `reportFault` hook. | Every ending reaches the source, and a policy fault reaches the host. |
+| `DragCancelled`, the exception hook | Changed to `OnDragCompleted` with a canceled outcome and a `reportFault` hook. | Every ending reaches the source, and a policy fault reaches the host. |
 | Statics for the drag in progress | Dropped. | `DragHub` is an instance. |
 | Reflection into private WPF members | Dropped. | Nothing in the design reads one. |
 | WPF only | Every engine from one shared source. | Avalonia has an equal need and no maintained library. |
@@ -128,7 +128,7 @@ How the members of `DropInfo` map:
 | `VisualTarget`, `VisualTargetItem`, `VisualTargetOrientation`, `VisualTargetFlowDirection` | Not in the request; the handler reads them |
 | `KeyStates` | `DropRequest.Modifiers` |
 | `NotHandled`, `EventType` | Dropped |
-| `IsSameDragDropContextAsSource` | `DropRequest.IsSameTarget` and `SourceKind` |
+| `IsSameDragDropContextAsSource` | `DropRequest.IsFromTarget` and `SourceKind` |
 | `AcceptChildItem` | `Position.Placement` of `Inside` |
 
 ## 12. Tests and samples

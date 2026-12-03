@@ -81,8 +81,8 @@ The template of `ColorPicker` names these parts, and each is optional: `PART_Squ
 `PART_Palettes` is an items control whose default template shows one `ColorSwatchGrid` under the name of each
 palette, and a grid inside any part reports to the picker through a routed event.
 
-The picker keeps four states as properties: `IsExpanded`, `HasAlpha`, `HasIntensity` and `HasRecent`. WPF templates
-trigger on them and Avalonia themes select `:expanded`, `:has-alpha`, `:has-intensity` and `:has-recent`, so the
+The picker keeps four states as properties: `IsExpanded`, `IsAlphaEnabled`, `HasIntensity` and `HasRecentColors`. WPF templates
+trigger on them and Avalonia themes select `:expanded`, `:alpha-enabled`, `:has-intensity` and `:has-recent-colors`, so the
 compact layout hides the square, the sliders and the numeric fields, and a color without alpha hides the alpha parts.
 The strings of the default template are the properties of a `ColorPickerLabels` value, because a host localizes them.
 
@@ -104,18 +104,18 @@ and a test client reach the parts that pick the color and the swatches around th
 - **A change of the color raises the property change of the pattern.** A client that listens hears an edit of
   the user and an edit of the host alike.
 - **The swatch grid is a list of its swatches.** Each item is named by the hex color of its slot, or by
-  `ColorPickerLabels.EmptySwatch` for a slot with none, supports selection and invoke, and is the model of the slot, so
+  `ColorPickerLabels.EmptySwatchName` for a slot with none, supports selection and invoke, and is the model of the slot, so
   it stays valid when a host replaces the template. Selecting an item chooses the swatch and invoking it commits the
   swatch, as a click and a double click do, and a disabled grid refuses both with the exception that its engine uses
   for a disabled element.
 - **The list takes its name from the host or the template.** It takes the name of `AutomationProperties.Name`,
   which the default template sets to the caption of the group. Otherwise, it takes
-  `ColorPickerLabels.SwatchGrid` of its `Labels`.
+  `ColorPickerLabels.SwatchGridName` of its `Labels`.
 - **Focus in the list follows the engine.** WPF raises a focus event as the arrow keys move. Avalonia has no
   event for an item that no element draws, so a client reads `HasKeyboardFocus`.
 - **The button reads as its color.** `ColorPickerButton` is a button whose read-only value is the hex text of its color,
-  in the format of the hex field of its `Picker` (with the alpha pair while `HasAlpha` is on), named by
-  `AutomationProperties.Name` or by `ColorPickerLabels.ColorButton` of its `Picker`. The picker in the popup changes the
+  in the format of the hex field of its `Picker` (with the alpha pair while `IsAlphaEnabled` is on), named by
+  `AutomationProperties.Name` or by `ColorPickerLabels.ColorButtonName` of its `Picker`. The picker in the popup changes the
   color. The popup is the expanded state of the button: expanding it opens the popup, and collapsing it commits the live
   color and closes the popup, as a click outside does.
 

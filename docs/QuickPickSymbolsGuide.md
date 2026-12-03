@@ -30,8 +30,8 @@ var controller = new QuickPickController(
             new WorkspaceSymbolQuickPickProvider(
                 () => runningServers,
                 (symbol, cancellationToken) => OpenAtAsync(symbol.Location.DocumentUri.LocalPath!, symbol.Location.Range?.Start),
-                store.Options.DocumentIdentity,
-                new WorkspaceSymbolQuickPickOptions { RootPaths = [rootFolder] },
+                store.Options.IdentityPolicy,
+                new WorkspaceSymbolQuickPickOptions { RootFolderPaths = [rootFolder] },
                 LogFailure)),
     ],
     recentStore);
@@ -63,7 +63,7 @@ callback of the files mode, which runs on the thread that met the failure, so it
 - **`@` lists the symbols under one separator** that counts them, such as `symbols (12)`.
 - **`@:` lists one separator per kind**, such as `methods (3)`, ordered alphabetically by the text of the
   separator, as VS Code orders them. A custom kind has no plural name, so its separator shows its identifier.
-- **`DocumentSymbolQuickPickOptions.GroupLabel` and `SymbolsLabel` set the texts**, so a host localizes them
+- **`DocumentSymbolQuickPickOptions.GetGroupLabel` and `SymbolsLabel` set the texts**, so a host localizes them
   or hides a separator with `null`.
 - **The preview selects the active symbol by its name** in the editor and scrolls it into view while the user
   moves through the list. It selects the name and not the whole symbol, because the end of a long symbol would
@@ -107,7 +107,7 @@ callback of the files mode, which runs on the thread that met the failure, so it
   loading. A search that finds nothing then stays pending, which shows as the busy state, until the load ends,
   and asks again without another keystroke.
 - **The
-  [`LoadingWait`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
+  [`LoadTimeout`](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/WorkspaceSymbols/WorkspaceSymbolQuickPickOptions.cs)
   option bounds the wait.** A provider without the interface is asked once.
 - **A streaming server** reports the symbols that arrive before it answers. A provider that also implements
   `IWorkspaceSymbolStreamingProvider`, as the language-server provider does, reports them, and the mode lists
@@ -128,12 +128,12 @@ callback of the files mode, which runs on the thread that met the failure, so it
 - **A deprecated symbol** lists an item whose `IsDeprecated` flag is set, and both popups draw its label
   struck through. The language-server provider advertises the deprecated tag, and reads it, or the
   `deprecated` flag of an older server, into `WorkspaceSymbol.IsDeprecated`.
-- **`WorkspaceSymbolQuickPickOptions.RootPaths` names the roots**, and a document outside them shows its own
+- **`WorkspaceSymbolQuickPickOptions.RootFolderPaths` names the roots**, and a document outside them shows its own
   path.
 - **The `DocumentIdentityPolicy` that the provider takes decides which results name one document**, and which
   roots hold a document. A host gives it the policy of its language-server provider and store, so a
   case-sensitive volume keeps two results that differ only by case apart.
-- **Accepting a row** passes the symbol to `openAsync` on the dispatcher thread.
+- **Accepting a row** passes the symbol to `openSymbolAsync` on the dispatcher thread.
 - **A symbol without a range** goes through the `IWorkspaceSymbolResolver` of the provider that listed it
   first, when that provider implements the contract.
 - **A symbol that has a range** is never resolved, and a resolution that fails opens the symbol as it was.

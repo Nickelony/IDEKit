@@ -29,7 +29,7 @@ DragAndDropBehavior.SetDropPolicy(shelf, new ListDropPolicy(options));
 DragAndDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
 ```
 
-A move is the default between lists of one runtime type. The copy modifier copies when the source policy offers a
+A move is the default between lists of one runtime type. The copy modifiers copy when the source policy offers a
 copy: Control, or Option on macOS. Control toggles the selection, or Command on macOS. A pair of lists of different
 types, such as a `List<Step>` and an `ObservableCollection<Step>`, takes `ListDropPolicy<T>`, which accepts every item
 that is a `T`.
@@ -48,7 +48,7 @@ that is a `T`.
 | `AutoScroll` | Scrolls the control along its axis while the pointer is near its edge. On by default. |
 | `Orientation` | Overrides the axis that the handler reads from the items panel. |
 | `PreviewTemplate`, `ShowsPreview` | The content template of the preview, which receives a `DragPreviewModel`, and whether a preview shows at all. |
-| `ReordersWithKeys` | Moves the selected items with Alt+Up and Alt+Down. On by default. |
+| `ReorderWithKeys` | Moves the selected items with Alt+Up and Alt+Down. On by default. |
 | `ReportFault` | Receives each failure the behavior contained, such as a policy that threw. |
 
 The handler covers `ListBox`, `ListView`, a flat `ItemsControl`, and `TreeView`. An element that is no items control is a source
@@ -139,7 +139,7 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
   answer only while the pointer is still there. The work runs inside the drag loop of the system, so it reads and
   answers, and it never opens a window. A step that needs the user belongs in `DropAsync`, which starts after the drop
   callback returned.
-- **The source learns the result.** `HandleDragCompleted` runs when the work behind a drop ends, possibly seconds after
+- **The source learns the result.** `OnDragCompleted` runs when the work behind a drop ends, possibly seconds after
   the operating system ended the drag. For a target in another application, `TransferResult.IsReported` is true. Only
   the effect that the system reported is known, and a source deletes nothing because the system reported a move.
 
@@ -158,8 +158,8 @@ same process, so items keep their type with no serialization.
 
 ## Payloads from other applications
 
-- **A file or text from the file manager has no session.** It reaches a policy as `DragPayload.Files` and
-  `Text`, and a list rejects them by default. A policy that reads `Files` adds an item per path, as the shelf
+- **A file or text from the file manager has no session.** It reaches a policy as `DragPayload.FilePaths` and
+  `Text`, and a list rejects them by default. A policy that reads `FilePaths` adds an item per path, as the shelf
   of the sample does.
 - **A drag out carries the file paths.** `IDragSourcePolicy.GetFilePaths` names them, so another application
   receives the files.

@@ -28,12 +28,12 @@ string? where = LocalPath.DescribeFolder([@"C:\Maps"], @"C:\Maps\Rooms", policy)
 ```
 
 A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system.
-`LocalPathResolver` returns each segment as the disk spells it, and `FileUriConversion` converts a path to a `file:` URI
+`LocalPathCasingResolver` returns each segment as the disk spells it, and `FileUriConversion` converts a path to a `file:` URI
 and back:
 
 ```csharp
 string projectFolder = @"C:\Projects\Tomb"; // an example folder that holds maps\Level.map
-string onDisk = LocalPathResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP")); // <projectFolder>/Maps/Level.map
+string onDisk = LocalPathCasingResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP")); // <projectFolder>/Maps/Level.map
 string uri = FileUriConversion.FromPath(@"C:\Maps\Level 1.map");                                       // file:///C:/Maps/Level%201.map
 ```
 

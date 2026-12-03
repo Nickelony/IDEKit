@@ -40,9 +40,9 @@ using Nickelony.Toolkit.DragAndDrop.Wpf;
 
 using IDisposable subscription = SystemDrag.AttachTarget(
     list,
-    over: input => input.Files.Count > 0 ? TransferEffects.Copy : TransferEffects.None,
-    leave: () => { },
-    drop: input => input.Files.Count > 0 ? TransferEffects.Copy : TransferEffects.None);
+    dragOver: input => input.FilePaths.Count > 0 ? TransferEffects.Copy : TransferEffects.None,
+    dragLeave: () => { },
+    drop: input => input.FilePaths.Count > 0 ? TransferEffects.Copy : TransferEffects.None);
 ```
 
 A source starts the drag of the system with the request that a `DragSourceCoordinator` built, and shows a preview while it runs:
@@ -51,7 +51,7 @@ A source starts the drag of the system with the request that a `DragSourceCoordi
 var preview = new DragPreviewPresenter();
 
 preview.Show(list, new DragPreviewModel(request.Session.Items, request.Label));
-TransferEffects effect = await SystemDrag.StartAsync(list, pressSource: null, request);
+TransferEffects effect = await SystemDrag.StartAsync(list, triggerEvent: null, request);
 preview.Close();
 ```
 

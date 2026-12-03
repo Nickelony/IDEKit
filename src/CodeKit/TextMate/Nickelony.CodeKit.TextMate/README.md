@@ -32,7 +32,7 @@ var theme = new TextMateTokenTheme
 var resolver = new TextMateScopeResolver(theme);
 
 // The scope stack of a token runs from the root scope to the innermost scope.
-TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 // style.Foreground is the opaque color #CC99CC and style.IsBold is true.
 ```

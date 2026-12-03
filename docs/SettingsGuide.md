@@ -23,7 +23,7 @@ public sealed class AppSettings
 
 var options = new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
 
-var store = new JsonDocumentStore<AppSettings>(
+var store = new JsonSettingsStore<AppSettings>(
     Path.Combine(userDataFolder, "settings.json"),
     (JsonTypeInfo<AppSettings>)options.GetTypeInfo(typeof(AppSettings)),
     createDefaults: () => new AppSettings(),
@@ -33,9 +33,9 @@ var store = new JsonDocumentStore<AppSettings>(
         return settings;
     });
 
-JsonDocumentLoadResult<AppSettings> load = store.Load();
+JsonSettingsLoadResult<AppSettings> load = store.Load();
 
-if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
+if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
     statusLine.Show($"settings.json is ignored until it is fixed: {load.RejectionReason}");
 
 store.Update(settings =>
@@ -129,7 +129,7 @@ run the function on the current document, and write the result before they relea
 from the document that this one saved:
 
 ```csharp
-JsonDocumentSaveResult saved = await store.UpdateAsync(settings =>
+JsonSettingsSaveResult saved = await store.UpdateAsync(settings =>
 {
     settings.FontSize += 1;
     return settings;
@@ -157,7 +157,7 @@ JsonDocumentSaveResult saved = await store.UpdateAsync(settings =>
   so the function runs on the reloaded document. Under the `Merge` policy the call ends as `Merged`: the update was
   written merged with the other writer's change, so the caller must not call again, and `Current` holds the merged
   document. A call that ends as `Saved` raises no `Changed`.
-- **The guarantee covers one store instance.** Every caller must go through the same `JsonDocumentStore<T>` object,
+- **The guarantee covers one store instance.** Every caller must go through the same `JsonSettingsStore<T>` object,
   which a host shares. Another process or a second store over the same file is not held by this gate, and the file is
   never locked. Under `Merge`, a change built from a stale document wins property by property, so a value computed from
   the old one, such as an increment or a list append, can still drop another process's change. The gate is the
@@ -172,11 +172,11 @@ that clamps a number or repairs an empty name keeps that rule in one place.
 
 ## Upgrade steps
 
-A document that outlives one release changes shape. `JsonDocumentStoreOptions.Upgrades` lists one step per past shape,
+A document that outlives one release changes shape. `JsonSettingsStoreOptions.Upgrades` lists one step per past shape,
 and the store keeps the version of the file in a property named `version`:
 
 ```csharp
-var options = new JsonDocumentStoreOptions
+var options = new JsonSettingsStoreOptions
 {
     Upgrades =
     [
@@ -205,12 +205,12 @@ store rejects it, so a save never drops what the newer build wrote. Under
 ## Values of the wrong kind
 
 By default a property whose value its member cannot take, such as text where a number goes, rejects the whole file.
-`MismatchPolicy = JsonDocumentMismatchPolicy.UseDefault` passes over such a property alone:
+`MismatchPolicy = JsonSettingsMismatchPolicy.UseDefault` passes over such a property alone:
 
 - **The property takes the default of its member.** Every other property reads as the file has it, and the normalize
   step still runs.
-- **The load reports each property it passed over.** `JsonDocumentLoadResult<T>.PropertyIssues` holds a
-  `JsonDocumentPropertyIssue` with the name and the reason, so the host can tell the user which line to fix.
+- **The load reports each property it passed over.** `JsonSettingsLoadResult<T>.PropertyIssues` holds a
+  `JsonSettingsPropertyIssue` with the name and the reason, so the host can tell the user which line to fix.
 - **A property is passed over whole.** A list or an object with one bad entry takes the default of the whole member.
 - **A file that is no object, or that no property selection can read, is still rejected.**
 
@@ -220,13 +220,13 @@ the host changes that setting.
 ## Merging two writers
 
 Two processes of one application can share a settings file, such as two windows that each keep a recent-files list.
-The default conflict policy refuses the second save. `ConflictPolicy = JsonDocumentConflictPolicy.Merge` merges it:
+The default conflict policy refuses the second save. `ConflictPolicy = JsonSettingsConflictPolicy.Merge` merges it:
 
 ```csharp
-var options = new JsonDocumentStoreOptions
+var options = new JsonSettingsStoreOptions
 {
-    ConflictPolicy = JsonDocumentConflictPolicy.Merge,
-    SetProperties = ["recentFiles"],
+    ConflictPolicy = JsonSettingsConflictPolicy.Merge,
+    SetValuedProperties = ["recentFiles"],
 };
 ```
 
@@ -239,14 +239,14 @@ being saved.
 | Changed by the file only | the value of the file |
 | In the file only | the property, which a newer build may have written |
 | Removed by the saving side | nothing |
-| A list named in `SetProperties` | the members of the file, less what the saving side removed, plus what it added |
+| A list named in `SetValuedProperties` | the members of the file, less what the saving side removed, plus what it added |
 | An entry of a nested object | the same rules per entry, and an entry the file removed stays removed |
 
 - **A save ends as `Merged` when it took something from a changed file.** The store holds the merged document,
   raises `Changed` with it, and the caller reads `Current` and not the document it passed.
 - **A save over an unchanged file ends as `Saved`.** It still keeps the properties of the file that the document type
   does not know.
-- **A list that is not named in `SetProperties` is one value.** The side that changed it supplies the whole list,
+- **A list that is not named in `SetValuedProperties` is one value.** The side that changed it supplies the whole list,
   because its order may matter.
 - **A file that cannot be read, or that holds a value the document cannot take, still ends the save as `Conflict`.**
   The store rejects the file as it does without `Merge`.
@@ -256,10 +256,10 @@ being saved.
 ## Reload
 
 `Reload` and `ReloadAsync` load the file again and raise `Changed` with the load, whatever the file held: the
-`ChangedEventArgs<T>` of the event carries the same `JsonDocumentLoadResult<T>` that the reload returns. A save that
+`ChangedEventArgs<T>` of the event carries the same `JsonSettingsLoadResult<T>` that the reload returns. A save that
 succeeds, or an update that ends as `Saved`, does not raise it, because the caller holds the document. A save that ends as `Conflict` or
 `Merged` does, because it replaced the current document with the content of the file. A host that reloads from a file
-watcher passes its `IUiDispatcher` in `JsonDocumentStoreOptions`, so a handler runs on the UI thread. When the options
+watcher passes its `IUiDispatcher` in `JsonSettingsStoreOptions`, so a handler runs on the UI thread. When the options
 name a dispatcher, the event is posted, so a handler that throws reaches the unhandled-exception path of the
 dispatcher.
 
@@ -267,7 +267,7 @@ dispatcher.
 
 `JsonKeyBindingOverrideStore` of `Nickelony.Toolkit.Settings.KeyBindings` implements `IKeyBindingOverrideStore`, and
 `JsonQuickPickRecentStore` of `Nickelony.Toolkit.Settings.QuickPick` implements `IQuickPickRecentStore`. Each
-wraps a `JsonDocumentStore<T>` of its document and has a `Create(filePath)` factory that serializes by reflection.
+wraps a `JsonSettingsStore<T>` of its document and has a `Create(filePath)` factory that serializes by reflection.
 
 ```csharp
 using Nickelony.Toolkit.KeyBindings;

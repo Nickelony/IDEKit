@@ -22,7 +22,7 @@ context would then deadlock.
 
 ### The atomic write
 
-`WriteFileAsync` owns the atomic write: it stages the bytes in a temporary file beside the destination,
+`WriteAsync` owns the atomic write: it stages the bytes in a temporary file beside the destination,
 re-validates against `expectedStamp`, publishes the temporary file, and removes it on every path. It is one
 member on purpose, because splitting those steps across members would move their ordering guarantees onto each
 caller. The default staging name is `.{guid}.tmp`, and an implementation that differs must document its
@@ -44,18 +44,18 @@ a stamp records the bytes a read returns.
 - A write whose destination appears after a missing-stamp check, or whose destination is removed between the
   check and the publish, reports `ExternalFileConflict`.
 - A folder where a missing file was expected reports `DestinationExists`.
-- A write of a not-yet-existing file into a folder that does not exist reports `Failed` with the `WriteFailed`
-  failure code, because the library never creates folders; a host creates the folder before a commit or a
+- A write of a not-yet-existing file into a folder that does not exist reports `WriteFailed` with the `WriteFailed`
+  failure code, because the library never creates folders; a host creates the folder before a save or a
   save-as.
 - A token canceled before the destination is touched reports `Canceled`.
-- A throw after the publish starts reports what the re-captured destination shows: `Failed` with `WriteFailed`
-  when it still holds the expected stamp, `Replaced` when it holds the new content, and
+- A throw after the publish starts reports what the re-captured destination shows: `WriteFailed` with the `WriteFailed`
+  failure code when it still holds the expected stamp, `Replaced` when it holds the new content, and
   `ReplacementStateUnknown` for any other state, including a destination that cannot be captured.
 - A publish that another process keeps locked through every [retry](#sharing-and-lock-violations) reports
-  `Failed` with `WriteFailed`, because nothing was published.
+  `WriteFailed` with the `WriteFailed` failure code, because nothing was published.
 - A replace that removed the destination but could not move the temporary file into place is completed by
   moving that file onto the free destination.
-- When that move fails too, a backup restores the old file and the write reports `Failed` with `WriteFailed`.
+- When that move fails too, a backup restores the old file and the write reports `WriteFailed` with the `WriteFailed` failure code.
   Without a restorable backup, the result is `ReplacementStateUnknown`, and the temporary file, which then
   holds the only copy of the new content, is kept and named in the failure.
 
@@ -73,7 +73,7 @@ previous content at the destination, with the temporary file beside it.
 Stamp capture reads and hashes the whole file (SHA-256), so large files and network shares pay that cost
 whenever a reload, a conflict resolution, a rename, a save-as, a delete, or a folder operation captures a
 stamp. A write compares the length and last-write time of the destination before it stages, and it reads the
-file only when they differ, so a write does not detect a rewrite that keeps both. A clean no-op commit skips
+file only when they differ, so a write does not detect a rewrite that keeps both. A clean no-op save skips
 that check because no write occurs.
 
 A host that needs cheaper stamps keeps one stamp computation across every stamp-producing member, because
@@ -87,7 +87,7 @@ last-write time, such as on a coarse timestamp or a network share.
 
 ### Case-only moves
 
-The store passes the `DocumentIdentity` of its `DocumentStoreOptions` to each `MoveAsync` and
+The store passes the `IdentityPolicy` of its `DocumentStoreOptions` to each `MoveAsync` and
 `MoveDirectoryAsync` of the file system. A move on a case-insensitive volume routes a case-only move through
 an intermediate path, because the destination resolves to the source file. A move on a case-sensitive volume
 treats the spellings as distinct paths. A file system that decorates another passes the policy on to it.
@@ -134,7 +134,7 @@ single-byte code page also refuses the bytes and characters it leaves undefined,
 pass through as a control or private-use character; the remarks of `TextEncoding` state the rule and the set. The
 DOS, Mac and multi-byte code pages keep the runtime's own strictness.
 
-A file without a byte-order mark can be in any encoding, so the open options list the candidates:
+A file without a byte-order mark can be in any encoding, so the open options list the no-BOM encodings:
 
 1. A UTF-8 or UTF-16 byte-order mark decides the encoding whatever the candidates are, and a UTF-32 mark fails
    the decode.
@@ -205,12 +205,12 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
   document last decoded or wrote, after the other candidates, so a file that the store saved in the encoding the
   function chose reads back even when the function returns `null` for its new bytes.
 - **The list names every encoding the function can return.** The read-back above lasts while the document is open.
-  After the document is released, a later open of the file calls the function with the bytes the store wrote, and a
+  After the document is closed, a later open of the file calls the function with the bytes the store wrote, and a
   function that returns `null` for them leaves `NoBomEncodings`, so an open that finds a character outside the other
   candidates fails with `InvalidEncoding`. The same holds for the opens that the draft restorer, the workspace edit
   applier and the history tracker make with the options of a session. The example therefore lists Windows-1252
   in `NoBomEncodings`, and a host lists each encoding its function can return for a file that the store reopens.
-- **A reload with an encoding and a commit in another encoding end its use.** The encoding of that reload or commit
+- **A reload with an encoding and a save in another encoding end its use.** The encoding of that reload or save
   becomes the document's only candidate, as the paragraphs below say, and a later read does not call the function.
 - **A function that throws fails the operation.** The failure code is the one the operation reports for a failed
   read, `LoadFailed` for an open and `ReadFailed` for a reload or a conflict resolution, and never `AccessDenied` or
@@ -219,7 +219,7 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
 - **The function runs outside the store lock and must not call the store.** Reads of different documents call it at
   the same time, so it must be safe to call from several threads, which a plain `Dictionary` cache is not.
 
-A recorded format is the format the store reads back with. A commit or a save-as that persists a no-BOM
+A recorded format is the format the store reads back with. A save or a save-as that persists a no-BOM
 encoding other than the one the document last decoded or saved with makes that encoding the document's only
 candidate, so an external rewrite of the file in the same encoding decodes with it.
 
@@ -256,20 +256,20 @@ When the chosen encoding cannot decode a later version of the file, the reload r
 the open, because those would show the file in an encoding the user did not choose, and a save would write
 that text back over the file. The host reopens with another encoding instead.
 
-A host saves a document in another encoding by replacing its format and committing, because a commit writes the
+A host saves a document in another encoding by replacing its format and saving, because a save writes the
 encoding that the document records:
 
 ```csharp
 TextFileFormat format = snapshot.FileFormat with { Encoding = TextEncoding.Utf16LittleEndian, HasBom = true };
 
 DocumentSnapshot changed = store.Replace(new(snapshot.Identity, snapshot.Content, format)).Snapshot!;
-var committed = await store.CommitAsync(new(changed.Identity, changed.OnDiskStamp), cancellationToken);
+var saved = await store.SaveAsync(new(changed.Identity, changed.OnDiskStamp), cancellationToken);
 ```
 
 - The replacement marks the document dirty, because the format is part of the logical state, and `Discard`
   restores the format of the file.
 - A byte-order mark exists only for UTF-8 and UTF-16, so `HasBom` is `false` for any other encoding.
-- A character the encoding cannot represent fails the commit with `WriteFailed` and the `InvalidEncoding`
+- A character the encoding cannot represent fails the save with `WriteFailed` and the `InvalidEncoding`
   failure code. The file stays as it was and the document keeps the new format as an unsaved change, so the
   host replaces the previous format back or discards.
 - A host with views publishes their pending edits first, as the [document views lifecycle
@@ -302,7 +302,7 @@ var format = snapshot.FileFormat with { LineTerminatorStyle = LineTerminatorStyl
 store.Replace(new(snapshot.Identity, converted, format));
 ```
 
-- A commit writes the content as it is, so the next save writes the terminators of the content.
+- A save writes the content as it is, so the next save writes the terminators of the content.
 - The replacement marks the document dirty, whether the content or only the style differs from the file, and
   `Discard` restores both. A replacement with the content and the style the document already has changes
   nothing.

@@ -18,7 +18,7 @@ picker is the host's own.
 using Nickelony.Toolkit.MessageBox;
 using Nickelony.Toolkit.MessageBox.Wpf;
 
-MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     owner: this,
     message: "Save the changes to Sample.cs?",
     caption: "Unsaved changes",
@@ -38,12 +38,12 @@ package to its styles once, as the [theming guide](ThemingGuide.md) shows.
 
 ## Blocking and asynchronous calls
 
-A WPF message box in a window is modal, as `System.Windows.MessageBox` is, so the WPF `MessageBoxWindow` also has `Show`
+A WPF message box in a window is modal, as `System.Windows.MessageBox` is, so the WPF `MessageBoxPresenter` also has `Show`
 overloads with the shapes of `ShowAsync`. `Show` blocks until the user closes the box and returns the outcome itself,
 for code that is not asynchronous:
 
 ```csharp
-MessageBoxOutcome answer = MessageBoxWindow.Show(
+MessageBoxOutcome answer = MessageBoxPresenter.Show(
     owner: this,
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
@@ -84,7 +84,7 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 ## Two presentations
 
-`MessageBoxWindowOptions.Modal` holds the `ModalOptions` of the box, and its `Presentation` selects where the box shows:
+`MessageBoxPresentationOptions.Modal` holds the `ModalOptions` of the box, and its `Presentation` selects where the box shows:
 `Automatic`, `Window` or `Overlay`. The [modal guide](ModalGuide.md#presentation) says what each mode does, which owner the
 box takes, and how the overlay dims the owner, keeps the focus and answers Enter and Escape. This guide adds what is
 specific to a box:
@@ -95,17 +95,17 @@ specific to a box:
   `Show` throws for `ModalPresentationMode.Overlay`.
 - **The settings that name a window apply to `Window` only.** They are the window members of `ModalOptions`:
   `WindowStartupLocation`, `ShowInTaskbar`, `Topmost`, `ShowTitleBarIcon`, `IsModal`, `OwnerHandle` and
-  `WindowStyleOverrideKey`.
+  `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia).
 - **The sound of a WPF box plays in both presentations.** The box plays it from the `Opened` hook of the modal options,
   after any hook of the host.
 
 ## Ask for text
 
-`MessageBoxWindow.PromptAsync` asks for one line of text. It shows a text field below the message, an OK button and a
+`MessageBoxPresenter.PromptAsync` asks for one line of text. It shows a text field below the message, an OK button and a
 Cancel button, and answers a `MessageBoxPromptResult`:
 
 ```csharp
-MessageBoxPromptResult result = await MessageBoxWindow.PromptAsync(
+MessageBoxPromptResult result = await MessageBoxPresenter.PromptAsync(
     owner: this,
     message: "Name of the new file:",
     caption: "New file",
@@ -150,7 +150,7 @@ var userName = new TextBox();
 var password = new PasswordBox();
 var form = CreateSignInForm(userName, password);
 
-MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     owner: this,
     message: "Sign in to the server.",
     caption: "Sign in",
@@ -187,23 +187,23 @@ if (answer == MessageBoxOutcome.OK)
 
 ## Set the options once
 
-`MessageBoxWindow.DefaultOptions` holds the options that every box without options of its own reads. A host assigns it
+`MessageBoxPresenter.DefaultOptions` holds the options that every box without options of its own reads. A host assigns it
 once at startup, and a change for one box is a `with` expression over it:
 
 ```csharp
 // At startup: the texts of the buttons, for every box.
-MessageBoxWindow.DefaultOptions = MessageBoxWindow.DefaultOptions with
+MessageBoxPresenter.DefaultOptions = MessageBoxPresenter.DefaultOptions with
 {
     Labels = MessageBoxLabels.Default with { Yes = "_Ja", No = "_Nein" },
 };
 
 // For one box: an overlay in the owner window.
-MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     owner: this,
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
     icon: MessageBoxIcon.Warning,
-    options: MessageBoxWindow.DefaultOptions with
+    options: MessageBoxPresenter.DefaultOptions with
     {
         Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
     });
@@ -215,7 +215,7 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 - **Each option validates itself when assigned**, so a `null` label set or an undefined enum value fails at the
   object initializer and not when the box opens.
 
-`MessageBoxWindowOptions` holds what a box says and does, and no look:
+`MessageBoxPresentationOptions` holds what a box says and does, and no look:
 
 - **Texts.** `Labels` replaces the texts of the preset buttons, and an underscore before a letter marks the access key. Automation
   reads the name of a button without the underscore.
@@ -226,7 +226,7 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
   the scaling call that loads them lives there, and without it the box falls back to the classic system icons.
 - **Window.** `Modal` holds the presentation, the startup location, the taskbar button, the stacking, the title bar icon,
   the style of the window and the native owner of a WPF box (see below).
-- **Sound.** A WPF box plays the system sound of its icon; `PlaysSound` turns it off and `SoundOverride` replaces it.
+- **Sound.** A WPF box plays the system sound of its icon; `PlaySound` turns it off and `SoundOverride` replaces it.
 - **Content.** `ConfigureContent` receives the content before the box shows.
 
 ## Change the look
@@ -251,17 +251,17 @@ and the [theming guide](ThemingGuide.md) owns how a key reaches the controls.
   `Button[IsDefault=true]`.
 - **A style of the window.** The window belongs to the modal, so a WPF host defines a `Style` under
   `ModalResourceKeys.ModalWindowStyle`, and an Avalonia host styles the class `ModalWindowStyleClass`.
-- **`WindowStyleOverrideKey` names a style of the host.** It is an option of `Modal`. A WPF implicit style for `Window` never
+- **`WindowStyleKey` (WPF) and `WindowStyleClasses` (Avalonia) name a style of the host.** They are options of `Modal`. A WPF implicit style for `Window` never
   reaches the derived type, so the key names a style the host owns in its place.
 - **A property for one box.** `ConfigureContent` runs on the UI thread before the box shows, in both presentations, and
   receives the `MessageBoxContent`:
 
 ```csharp
-MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     owner: this,
     message: "Delete the file?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxWindow.DefaultOptions with
+    options: MessageBoxPresenter.DefaultOptions with
     {
         ConfigureContent = content =>
         {
@@ -273,7 +273,7 @@ MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
 
 The properties of `MessageBoxContent` are grouped as follows.
 
-- The sizes are `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` and
+- The sizes are `IconWidth`, `IconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` and
   `MinInputWidth`.
 - The spacings are `IconToMessageSpacing`, `ButtonSpacing`, `MessagePanelToButtonsPanelSpacing` and
   `MessageToInputSpacing`.
@@ -298,11 +298,11 @@ template names, and [the theming guide](ThemingGuide.md#include-a-theme) says wh
 A WPF box inside a host built on WinForms or Win32 names its owner by handle:
 
 ```csharp
-MessageBoxOutcome answer = MessageBoxWindow.Show(
+MessageBoxOutcome answer = MessageBoxPresenter.Show(
     owner: null,
     message: "Close without saving?",
     buttons: MessageBoxButtons.YesNo,
-    options: MessageBoxWindow.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = form.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = form.Handle } });
 ```
 
 - **The window owns the box.** The box stays above it, and the startup location `CenterOwner` centers the box on it.
@@ -314,11 +314,11 @@ MessageBoxOutcome answer = MessageBoxWindow.Show(
 ## Translating the buttons
 
 `MessageBoxLabels` holds the text of each preset button. A host replaces the texts it needs and assigns them in
-`MessageBoxWindowOptions.Labels`. To translate from `Nickelony.Toolkit.Localization`, read the texts from the localizer
+`MessageBoxPresentationOptions.Labels`. To translate from `Nickelony.Toolkit.Localization`, read the texts from the localizer
 when the application starts or when its language changes:
 
 ```csharp
-MessageBoxWindow.DefaultOptions = MessageBoxWindow.DefaultOptions with
+MessageBoxPresenter.DefaultOptions = MessageBoxPresenter.DefaultOptions with
 {
     Labels = MessageBoxLabels.Default with { Yes = localizer["Common.Yes"], No = localizer["Common.No"], Cancel = localizer["Common.Cancel"] },
 };
@@ -329,7 +329,7 @@ MessageBoxWindow.DefaultOptions = MessageBoxWindow.DefaultOptions with
 The settings of `CMessageBox` (CustomMessageBox.WPF) and `MessageBox` (CustomMessageBox.Avalonia) were static members
 and instance properties. Each has a home in this package: an option for what a box says and does, a key or a property of
 the content for its look, or the `ConfigureContent` hook for one box. A static default becomes the
-`MessageBoxWindow.DefaultOptions` of the host for an option, and a key in the application resources for a look.
+`MessageBoxPresenter.DefaultOptions` of the host for an option, and a key in the application resources for a look.
 
 | Original | Now |
 | --- | --- |
@@ -338,18 +338,18 @@ the content for its look, or the `ConfigureContent` hook for one box. A static d
 | `QuestionPathIconBrush`, `ErrorPathIconBrush`, `WarningPathIconBrush`, `InformationPathIconBrush` | The keys `MessageBoxContentQuestionIconBrush`, `MessageBoxContentErrorIconBrush`, `MessageBoxContentWarningIconBrush`, `MessageBoxContentInformationIconBrush` |
 | `QuestionIconOverride`, `ErrorIconOverride`, `WarningIconOverride`, `InformationIconOverride` | The options of the same names |
 | `Show` with an image as the icon | The option `CustomIcon` |
-| `PlaySoundsByDefault`, `SoundOverride` | The options `PlaysSound`, `SoundOverride` |
+| `PlaySoundsByDefault`, `SoundOverride` | The options `PlaySound`, `SoundOverride` |
 | `UsePathIconsByDefault`, `ShowTitleBarIconByDefault`, `ShowInTaskbarByDefault`, `TopmostByDefault` | The options `UsePathIcons`, `ShowTitleBarIcon`, `ShowInTaskbar`, `Topmost` |
 | `DefaultWindowStartupLocation` | The option `WindowStartupLocation` |
 | `DefaultPadding` | The property `Padding` of the content |
 | `DefaultMessagePanelPadding`, `DefaultButtonsPanelPadding` | The properties `MessagePanelPadding`, `ButtonsPanelPadding` |
 | `DefaultButtonsPanelBackground` | The key `MessageBoxContentButtonsPanelBackground`, or the property `ButtonsPanelBackground` |
-| `DefaultMaxIconWidth`, `DefaultMaxIconHeight`, `DefaultMinButtonWidth`, `DefaultMinButtonHeight` | The properties `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight` |
+| `DefaultMaxIconWidth`, `DefaultMaxIconHeight`, `DefaultMinButtonWidth`, `DefaultMinButtonHeight` | The properties `IconWidth`, `IconHeight`, `MinButtonWidth`, `MinButtonHeight` |
 | `DefaultIconToMessageSpacing`, `DefaultButtonSpacing`, `DefaultMessagePanelToButtonsPanelSpacing` | The properties of the same names without `Default` |
 | `DefaultHorizontalButtonContentAlignment`, `DefaultVerticalButtonContentAlignment` | The properties `HorizontalButtonContentAlignment`, `VerticalButtonContentAlignment` |
 | `DefaultDialogContentOrientation`, `DefaultMessagePanelOrientation`, `DefaultButtonsPanelOrientation` | The properties `DialogContentOrientation`, `MessagePanelOrientation`, `ButtonsPanelOrientation` |
 | `DefaultHorizontal...Alignment` and `DefaultVertical...Alignment` of the message panel, buttons panel, icon and message | The properties of the same names without `Default` |
-| `WindowStyleOverride`, a `Style` | The option `WindowStyleOverrideKey` of `Modal`, the key of a style the host owns |
+| `WindowStyleOverride`, a `Style` | The option `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia) of `Modal`, the key of a style the host owns |
 | `ButtonStyleOverride`, a `Style` | A style under the key `MessageBoxContentButtonStyle` |
 | `WINDOW_STYLE_KEY` (`WINDOW_STYLE_CLASS`) | The key `ModalWindowStyle` (WPF) or the class `ModalWindowStyleClass` (Avalonia) of `ModalResourceKeys` |
 | `BUTTON_STYLE_KEY` (`BUTTON_STYLE_CLASS`) | The key `MessageBoxContentButtonStyle` (WPF) or the class `MessageBoxContentButtonStyleClass` (Avalonia) |
@@ -377,7 +377,7 @@ CMessageBoxResult result = messageBox.Show(
     new CMessageBoxButton<CMessageBoxResult>("Select Code.exe file...", CMessageBoxResult.Continue));
 
 // After: Nickelony.Toolkit.MessageBox.Wpf
-MessageBoxOutcome result = MessageBoxWindow.Show(
+MessageBoxOutcome result = MessageBoxPresenter.Show(
     owner: null,
     message: "Visual Studio Code is not installed. Would you like to install it now?",
     caption: "VSCode not found",
@@ -388,7 +388,7 @@ MessageBoxOutcome result = MessageBoxWindow.Show(
         new MessageBoxButton<MessageBoxOutcome>("No", MessageBoxOutcome.No),
         new MessageBoxButton<MessageBoxOutcome>("Select Code.exe file...", MessageBoxOutcome.Continue),
     ],
-    options: MessageBoxWindow.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = dialogOwner.Handle } });
+    options: MessageBoxPresenter.DefaultOptions with { Modal = ModalOptions.Default with { OwnerHandle = dialogOwner.Handle } });
 ```
 
 - **The owner moves into the options.** `dialogOwner` is a WinForms window here. The original set its handle through

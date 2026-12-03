@@ -44,7 +44,7 @@ to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negot
   - A `sealed record` is a type that a struct could not keep honest. `default` would skip a validated or non-null
     member (`DefinitionTargetPayload`, `SymbolLocationPayload`, `MarkupContentPayload`), a non-null collection
     the constructor copies (`WorkspaceDocumentChangePayload`), or state beyond the members
-    (`PublishDiagnosticsParams.IsDegraded`).
+    (`PublishDiagnosticsParams.IsMalformed`).
   - A payload with many members, most of them optional, is a `sealed record` as well (`CompletionItemPayload`,
     `DiagnosticPayload`, `CodeActionPayload`, `DocumentSymbolPayload`), and so is a response root whose `null`
     result the client reports as a failure instead of reading it as an empty value.
@@ -145,14 +145,14 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
 - The client keeps the last `RecentMessagesPerDirection` messages it sent and received on each session, and
   the requests of either side that have no answer yet. The default is 16 messages each way, and zero turns the
   report off.
-- A request that has waited `RequestWaitBound` (30 seconds by default) makes the client log the waiting requests,
+- A request that has waited `RequestWaitThreshold` (30 seconds by default) makes the client log the waiting requests,
   with the time each has waited, and the kept messages, with the time since each. The entry is one log call.
 - The report cuts each message at the smaller of `MaxMessageCharacters` and
   `ServerOutput.MaxLoggedTextCharacters`, and a cut message states its size in bytes.
-- The client logs the same entry at once, whatever the bound, when it ends a session while a request still waits:
+- The client logs the same entry at once, whatever the threshold, when it ends a session while a request still waits:
   when the session is marked unresponsive, and when the teardown starts. A provider restarts a hung server after
-  consecutive request timeouts, which is usually sooner than `RequestWaitBound`.
-- A request is reported once. After the first entry, a session reports a request that waited past the bound only
+  consecutive request timeouts, which is usually sooner than `RequestWaitThreshold`.
+- A request is reported once. After the first entry, a session reports a request that waited past the threshold only
   when the server sent a message since, so a server that stopped answering produces one entry and not one per
   request, and a server that answers other requests does not hide one that stalls later.
 - The client bounds the waiting requests it keeps for each side and drops the oldest beyond the bound, so a request
@@ -171,7 +171,7 @@ A malformed protocol payload follows a per-feature tolerance policy:
 | Malformed list entries | skipped with a warning, except `workspace/configuration` request items, which keep their position as a placeholder answered with `null`, and selection range chains, which keep their position as an empty chain |
 | Pull-diagnostics full-report `items` | one malformed diagnostic is skipped with a warning, matching push diagnostics; a non-array `items` root is rejected instead of degrading to an empty report |
 | Edit-bearing collections (`documentChanges`, `changes`, `additionalTextEdits`) | a non-array root is rejected instead of degrading to an empty edit list |
-| `publishDiagnostics` that cannot be read as well-formed | dropped at the RPC target so it can never clear stored diagnostics (`PublishDiagnosticsParams.IsDegraded` marks a payload a host deserializes directly) |
+| `publishDiagnostics` that cannot be read as well-formed | dropped at the RPC target so it can never clear stored diagnostics (`PublishDiagnosticsParams.IsMalformed` marks a payload a host deserializes directly) |
 | Hover response with a malformed optional `range` | contents kept, range dropped |
 | Hover `contents` element that is not markup | skipped with a warning; the other elements are kept |
 | Documentation member that is neither a string nor a markup object | read as absent with a warning; the item or signature is kept |
@@ -184,15 +184,15 @@ A malformed protocol payload follows a per-feature tolerance policy:
 
 ### Identity and workspace
 
-- **Document identity follows `DocumentIdentity`.** `LanguageServerClientOptions.DocumentIdentity`, a
+- **Document identity follows `IdentityPolicy`.** `LanguageServerClientOptions.IdentityPolicy`, a
   `DocumentIdentityPolicy` of `Nickelony.Toolkit.LocalPaths`, decides whether two workspace roots are duplicates and
   whether two diagnostics payloads are for one document. The [local paths guide](LocalPathsGuide.md#document-identity)
   owns the rules.
   - It defaults to the platform rule (case-insensitive on Windows and macOS, ordinal elsewhere) with no
     declared volume, which is an assumption and not a probe of the volume. A host on a case-sensitive volume
-    therefore declares the volume in `Volumes` or sets `FileDefault` to
+    therefore declares the volume in `VolumePathComparisons` or sets `DefaultPathComparison` to
     `LocalPathComparisonPolicy.CaseSensitive`.
-  - A provider hands the client the `DocumentIdentity` of its own options, and a host that builds the client itself
+  - A provider hands the client the `IdentityPolicy` of its own options, and a host that builds the client itself
     gives the client and the provider the same `DocumentIdentityPolicy` instance.
 - **Workspace folders start as the list the constructor takes.** Each entry is validated: null, empty,
   whitespace-only, and relative entries are rejected, and so are duplicates, by normalized-path identity. Every entry

@@ -41,15 +41,15 @@ else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOff
 
     foreach (RenamePreviewDocument document in preview.Documents)
     {
-        foreach (RenamePreviewChange change in document.Changes)
+        foreach (RenamePreviewEdit change in document.Edits)
             Console.WriteLine($"{document.DocumentUri}: {change.OriginalLine} -> {change.ResultLine}");
     }
 }
 ```
 
-A `RenamePreviewChange` carries the replaced text, the replacement, the line it starts on, and that line with
-the change applied alone. A document whose text the `getDocumentText` callback cannot supply still lists its
-changes, with `null` for the original text and the lines. The preview applies nothing, so the applier below
+A `RenamePreviewEdit` carries the replaced text, the replacement, the line it starts on, and that line with
+the edit applied alone. A document whose text the `getDocumentText` callback cannot supply still lists its
+edits, with `null` for the original text and the lines. The preview applies nothing, so the applier below
 applies the edit once the user accepts it.
 
 Use the applier when the documents live in the store. A host with no store applies the edits that name one
@@ -86,7 +86,7 @@ no document. Each `WorkspaceEditPlanIssue` names a document and a `WorkspaceEdit
 An edit states the version of the text it addresses in `TextDocumentEdit.Version`, as the store numbers it. By
 default, the plan refuses a document whose store version differs, because the language server computed the
 edit for older text, and its line and character positions would land in the wrong place. An edit that states
-no version is planned against the text the document holds. `ChecksDocumentVersions = false` makes the plan
+no version is planned against the text the document holds. `CheckDocumentVersions = false` makes the plan
 ignore a stated version too.
 
 The replacements are not atomic, and `Replacement` reports each document. Each one goes through the
@@ -107,16 +107,16 @@ guide](DocumentStoreConcurrencyGuide.md#the-document-change-set-applier) owns th
 version chaining to cancellation.
 
 A replaced document that no view shows has its change in the store and nowhere a user sees it. The option
-`CommitsUnattachedDocuments`, off by default, makes the apply commit each such document once all the
+`SaveUnattachedDocuments`, off by default, makes the apply save each such document once all the
 replacements of a run completed, so the change reaches the file. A replacement that is partial or canceled
-commits nothing, because a file would hold half of an edit.
+saves nothing, because a file would hold half of an edit.
 
-With the option set, the result lists the changed documents that no view shows as `UncommittedDocuments`, each
-as the snapshot with its change, for the host to save through `CommitAsync` or to discard. It lists the
-committed documents as `CommittedDocuments`, each as the clean snapshot the commit left. It reports a commit
-that did not write its file in `FailedCommits`, keyed by document, including a commit that the token canceled.
-A failed commit leaves its document changed and unsaved, and it undoes no replacement and no other commit. A
-document that a view shows is never committed, because the user who sees it decides whether to save.
+With the option set, the result lists the changed documents that no view shows as `NotSavedDocuments`, each
+as the snapshot with its change, for the host to save through `SaveAsync` or to discard. It lists the
+saved documents as `SavedDocuments`, each as the clean snapshot the save left. It reports a save
+that did not write its file in `FailedSaves`, keyed by document, including a save that the token canceled.
+A failed save leaves its document changed and unsaved, and it undoes no replacement and no other save. A
+document that a view shows is never saved, because the user who sees it decides whether to save.
 
 A canceled token never throws. A cancellation before the plan returns a plan with no target and no issue, and
 a `Canceled` replacement result, so the host reads that no document changed. From the first replacement on, a
@@ -125,12 +125,12 @@ cancellation, a stop or a dispatcher that rejects a replacement ends the apply w
 changed. A stop or a disposal of the coordinator before the plan throws `ObjectDisposedException`, and no
 document changed.
 
-After an apply, the host saves the documents that no view shows, and then releases the documents that the
+After an apply, the host saves the documents that no view shows, and then closes the documents that the
 apply opened, because the apply leaves every document that its text steps opened tracked. `OpenedDocuments`
 names those documents, including after a canceled or partial apply, and it never names a document that the
-store tracked before the apply. A host therefore releases a document only when `OpenedDocuments` names it, and
+store tracked before the apply. A host therefore closes a document only when `OpenedDocuments` names it, and
 it leaves the others to whatever else holds them. The [view lifecycle and concurrency
-guide](DocumentViewsLifecycleGuide.md#releasing-documents) describes releasing documents.
+guide](DocumentViewsLifecycleGuide.md#closing-documents) describes closing documents.
 
 ### File operations in an edit
 
@@ -150,7 +150,7 @@ to a server. The provider returns such an edit only when
 A step reads the files through the store, so it opens them first, with `OpenOptions` when it is set. A file
 the store cannot load as text fails its step, and so does a file whose view holds edits the store lacks. A
 create or a rename makes the missing folders above its target. A text edit after a rename names the new URI,
-as the server sends it. A step releases the documents it opened once its file is written or moved. So
+as the server sends it. A step closes the documents it opened once its file is written or moved. So
 `OpenedDocuments` lists the documents of the text steps alone, and a later open of a file the edit touched
 reads the file again.
 
@@ -210,11 +210,11 @@ var applier = new WorkspaceEditApplier(coordinator, new WorkspaceEditApplierOpti
 
 await applier.ApplyAsync(renameEdit);
 
-UndoResult undone = await histories.UndoAsync(histories.GetHistory(DocumentUri.FromLocalPath(path)));
+UndoResult undone = await histories.UndoAsync(histories.GetOrCreateHistory(DocumentUri.FromLocalPath(path)));
 // undone.Outcome: Applied, or Refused with the blocking history and the number of newer steps above the edit.
 ```
 
-A command run opens a group through the `UndoGroupFactory` of its `CommandRunnerOptions`, and the apply joins
+A command run opens a group through the `BeginUndoGroup` of its `CommandRunnerOptions`, and the apply joins
 that group. An apply with no group open in its flow opens one named `UndoDescription`, which is
 `Workspace edit` by default.
 
@@ -233,7 +233,7 @@ that group. An apply with no group open in its flow opens one named `UndoDescrip
   undoes the part of a document that a recording view shows.
 - **The undo runs newest change first, and the redo runs in the order of the edit.** The undo restores text,
   moves renamed files and folders back, deletes created files, and writes a deleted file again. A document
-  that the apply wrote to its file is written again. The run releases the documents it opened to read when it
+  that the apply wrote to its file is written again. The run closes the documents it opened to read when it
   leaves them clean and shown by no view.
 - **A deleted text file comes back.** The entry keeps its text up to
   `WorkspaceEditApplierOptions.MaxKeptContentBytes`, one megabyte by default. A deleted file above the limit,
@@ -257,7 +257,7 @@ coordinator's `AttachedDocumentChanged` event therefore reports documents, not v
 | `Opened` | The first view of the document attaches. |
 | `ContentChanged` | An operation changes the text or the file format of the document, such as a publication, a reload, a discard or a new encoding. |
 | `Renamed` | A rename, a save-as or a folder rename gives the document another URI; `OldDocumentUri` names the old one, and the snapshot carries the current text, which can be new. |
-| `Saved` | A commit, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a commit of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
+| `Saved` | A save, or a conflict resolution in favor of the editor text, writes the text of the document to its file; a save of a document without unsaved changes writes nothing and raises none, and a save-as raises `Renamed` and no `Saved`. |
 | `Closed` | The last view of the document detaches, or a delete or a stop closes it. |
 | `Edited` | The user changes the text of a view that holds its edits back, as `IDocumentPublishingView.Edited` reports; the snapshot is the store's, which does not carry the edit yet. |
 
@@ -284,9 +284,9 @@ using var luaMirror = new DocumentSynchronizer(
   open.
 - A rename between two included URIs renames the document on the target, a rename to an excluded URI closes
   it, and a rename back to an included URI opens it.
-- A commit that writes the file calls `SaveDocument` on the target after the update that carries the saved
-  text, and a commit of a document without unsaved changes calls nothing. A host that writes a file another
-  way than a commit calls `SaveDocument` itself.
+- A save that writes the file calls `MarkDocumentSaved` on the target after the update that carries the saved
+  text, and a save of a document without unsaved changes calls nothing. A host that writes a file another
+  way than a save calls `MarkDocumentSaved` itself.
 - A save-as raises no `Saved`: the target receives a rename, so a server learns of the written file as a
   rename and gets no `textDocument/didSave`.
 - The constructor opens the documents that already have a view, and `Dispose` closes every document the

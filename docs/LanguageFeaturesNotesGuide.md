@@ -10,11 +10,11 @@ from diagnostics to semantic tokens.
 
 - `Diagnostic.ContainsOffset` treats an empty range as containing exactly its offset, so a zero-length
   diagnostic stays reachable through exact-offset selection.
-- A host that looks for the diagnostics near a range calls `TextRange.Intersects` on `Diagnostic.Range`, where
+- A host that looks for the diagnostics near a range calls `TextRange.IntersectsWith` on `Diagnostic.Range`, where
   touching ranges intersect.
 - `Diagnostic.Tags` marks text that an editor draws differently. `Unnecessary` marks unused text, which an
   editor fades, and `Deprecated` marks obsolete text, which an editor strikes through.
-- A diagnostic can carry both tags, whatever its severity, and `DiagnosticSegmentConversion.Project` carries
+- A diagnostic can carry both tags, whatever its severity, and `DiagnosticSpanConversion.ToSpans` carries
   the tags to the renderer.
 - `Diagnostic.RelatedInformation` lists the places that explain a diagnostic, such as the first declaration of
   a duplicate name. The list is empty when the producer gave none.
@@ -25,7 +25,7 @@ from diagnostics to semantic tokens.
 - `Diagnostic` and `WorkspaceDiagnostic` compare every member by value, and the related information element by
   element in order, so a host diffs two sets with the default comparer.
 - `Diagnostic.WithRange` copies a diagnostic that an edit moved, and it keeps every other member.
-- `DiagnosticSegmentConversion.Project` throws for a `null` list or a `null` entry, so a host finds a bad list
+- `DiagnosticSpanConversion.ToSpans` throws for a `null` list or a `null` entry, so a host finds a bad list
   where it projects it.
 - `DiagnosticRangeConversion.FromLineAndCharacter` turns the zero-based line, the zero-based character and the
   optional length of a host analysis into a `TextRange` against a `TextLineMap`. The caller builds the line
@@ -92,7 +92,7 @@ from diagnostics to semantic tokens.
   `Read` or `Write`. The language-server provider reads a kind that the protocol does not number as `Text`,
   and it leaves out an occurrence without a usable range.
 - The [highlight controller](EditorLanguageFeaturesDecorationsGuide.md#document-highlights) asks once the
-  caret rests. The capability snapshot has `SupportsDocumentHighlight`, so a host can hide the marks of a
+  caret rests. The capability snapshot has `SupportsDocumentHighlights`, so a host can hide the marks of a
   server that has none.
 
 ### Selection ranges
@@ -102,7 +102,7 @@ from diagnostics to semantic tokens.
 - Each range of an answer contains the one before it. The language-server provider leaves out a step that
   repeats the one before it or does not hold it, and it ends the chain at a step without a usable range.
 - The [selection range controller](EditorLanguageFeaturesNavigationGuide.md#selection-ranges) steps along the
-  chain. The capability snapshot has `SupportsSelectionRange`, so a host can hide the commands of a server
+  chain. The capability snapshot has `SupportsSelectionRanges`, so a host can hide the commands of a server
   that has none.
 
 ### Document links
@@ -151,7 +151,7 @@ from diagnostics to semantic tokens.
   that holds the start of its range. Its `Title` is the text it shows, and its `Command` is what a click runs.
 - A provider that computes the text on demand lists a lens without a `Title`, and implements
   `ICodeLensResolver`. The controller resolves the lenses that the editor shows, with up to
-  `CodeLensControllerOptions.ResolveParallelism` running at a time. The language-server provider sends
+  `CodeLensControllerOptions.MaxConcurrentResolves` running at a time. The language-server provider sends
   `codeLens/resolve` only for a lens that it listed on the connection that is active.
 - The language-server provider keeps the command of a lens whether the server executes it or leaves it to the
   client, as Roslyn leaves `roslyn.client.peekReferences`.
@@ -315,7 +315,7 @@ computed for, which is the number that the host gave that text, so a consumer ca
 moved since. The version is `null` when the text has no number.
 
 `GetSemanticTokens` returns a `SemanticTokensSnapshot`, which holds the tokens and that version from one read,
-and `SemanticTokensUpdatedEventArgs` carries the same pair. The [editor language-features decorations
+and `SemanticTokensChangedEventArgs` carries the same pair. The [editor language-features decorations
 guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) says which number the editor carries a late
 set by.
 

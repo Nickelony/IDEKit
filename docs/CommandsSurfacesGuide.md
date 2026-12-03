@@ -28,7 +28,7 @@ which starts the command and returns:
 ```csharp
 selection.Add(8);
 
-runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
+runner.CommandRunCompleted += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 
 runner.Start(new CommandRunRequest("rooms.rotateClockwise")); // rooms.rotateClockwise -> Completed
 ```
@@ -50,7 +50,7 @@ Console.WriteLine($"{old.Outcome} {renamed.Id}"); // Completed rooms.rotate
 
 - **A former id resolves wherever the catalog does.** `RunAsync`, `CanRun`, a recorded replay and the agent
   bridge find the command by it, and a rule that hides the command hides it under its former ids too. A list
-  shows the current id only, and `Ran` reports the request as sent.
+  shows the current id only, and `CommandRunCompleted` reports the request as sent.
 - **A catalog refuses an ambiguous id.** The constructor, and `MutableCommandCatalog.Register`, throw when a former id is
   the id of another command or a former id of one. A host that implements `ICommandCatalog` resolves former ids the same way.
 - **Stored data follows the rename.** [Key binding overrides](KeyBindingsGuide.md#former-command-ids) and the recent entries of
@@ -130,7 +130,7 @@ pinned = true;
 Console.WriteLine(pin.GetContextTitle() ?? pin.Title); // Unpin tab
 ```
 
-A menu item and a palette entry show the context title, and the host calls `CommandRunner.RaiseStateChanged` when the answer
+A menu item and a palette entry show the context title, and the host calls `CommandRunner.RaiseCommandStateChanged` when the answer
 changes, as for the availability check. A title hook that translates titles reads the English text from `GetContextTitle`
 and looks it up. The agent bridge and the operation tracker use `Title`, because they read no state of the user interface.
 
@@ -161,7 +161,7 @@ SurfaceCommand item = (SurfaceCommand)((SurfaceMenu)surface.Menus[0].Entries[0])
 Console.WriteLine($"{item.HeaderText} {item.IsChecked}"); // _Word wrap False
 
 wrapped = true;
-menuRunner.RaiseStateChanged("view.wordWrap");
+menuRunner.RaiseCommandStateChanged("view.wordWrap");
 
 Console.WriteLine(item.IsChecked); // True
 ```
@@ -183,8 +183,8 @@ Console.WriteLine(item.IsChecked); // True
 - **The icon is a key.** `WithIcon` stores the host's key, and the icon factory that the host gives the emitter turns it
   into an image, so the library reads no resource.
 - **The checked state and availability are polled.** `WithChecked` and `WithAvailability` are host functions,
-  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseStateChanged` with a command
-  id, or without one when any may have changed. `StateChanged` is raised on the dispatcher thread when the
+  so nothing tells a menu that they changed. The host calls `CommandRunner.RaiseCommandStateChanged` with a command
+  id, or without one when any may have changed. `CommandStateChanged` is raised on the dispatcher thread when the
   runner has one.
 - **The emitters refresh when a menu opens.** The WPF and Avalonia emitters refresh the surface when a menu
   opens, so a state the host changed without a notice is read.
@@ -264,7 +264,7 @@ var nativeMenu = new NativeMenu();
 using IDisposable subscription = NativeMenuEmitter.Attach(
     nativeMenu,
     surface,
-    new NativeMenuOptions { GetGesture = id => gestures.GetValueOrDefault(id) });
+    new NativeMenuHooks { GetGesture = id => gestures.GetValueOrDefault(id) });
 
 NativeMenu.SetMenu(window, nativeMenu);
 ```
@@ -274,7 +274,7 @@ NativeMenu.SetMenu(window, nativeMenu);
 - **An item has no access key.** The text is the plain title with each underscore doubled, because the platform reads a lone
   underscore as a mark.
 - **The shortcut is a gesture.** The platform draws the key gesture of an item, such as `Cmd+S`, and not the
-  display text of the key bindings, so `NativeMenuOptions.GetGesture` maps a command id to a `KeyGesture`,
+  display text of the key bindings, so `NativeMenuHooks.GetGesture` maps a command id to a `KeyGesture`,
   such as the first chord of its key binding.
 - **The platform asks before it shows a menu.** The emitter refreshes the surface then, so a state the host changed without
   a notice is read.

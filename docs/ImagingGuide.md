@@ -25,7 +25,7 @@ ImageDecodeResult result = ImageDecoderOperations.Decode(decoders, File.ReadAllB
 if (result.Image is { } image)
     File.WriteAllBytes("texture.png", PngCodec.Encode(image.Resize(width: 64, height: 64)));
 else
-    Console.WriteLine($"{result.Outcome}: {result.Detail}");
+    Console.WriteLine($"{result.Outcome}: {result.Message}");
 ```
 
 A host that knows the format calls the codec directly, such as `PngCodec.Decode(data)`, which returns the same result.
@@ -71,7 +71,7 @@ A format is of one of two kinds, and the kind decides what its package does:
 
 Detection belongs to the formats, because the core cannot know a format whose package the host did not reference. Each
 decoder has a test, `CanDecode(ReadOnlySpan<byte> data)`, which takes the start of the file or all of it, and states the
-fewest bytes it needs in `MinHeaderLength`.
+fewest bytes it needs in `MinHeaderBytes`.
 
 - **The host lists the decoders.** `ImageDecoderOperations.Find` and `Decode` try them in the order given, and the first
   that recognizes the data decodes it. Nothing registers globally, and nothing scans assemblies.
@@ -79,7 +79,7 @@ fewest bytes it needs in `MinHeaderLength`.
   every format that has a signature. TGA is the one: `TgaCodec.CanDecode` accepts the version 2 footer at the end of
   the data, which only a whole file shows, and otherwise a header that makes sense, so a host that passes the whole file
   gets the stronger test and a host that passes the start gets the weaker one.
-- **A host that reads only the start of a file** reads `ImageDecoderOperations.GetMinHeaderLength(decoders)` bytes, which
+- **A host that reads only the start of a file** reads `ImageDecoderOperations.GetMinHeaderBytes(decoders)` bytes, which
   is enough for every decoder of the list to decide.
 - **A recognized file can still fail to decode.** `CanDecode` reads the header and not the image, and the first decoder
   that recognizes the data is the only one asked to decode it, so a failed decode never falls through to the next.
@@ -103,7 +103,7 @@ file is no outcome: it throws `InvalidDataException`.
 - **`Unknown` is no result.** Its value is zero, so a result that was never filled in reads as no success.
 - **The set can grow.** A host that switches over the outcome keeps a default branch, because a later release may add an
   outcome for another way that a legal file gives no image.
-- **`Detail` is for a log.** It is a sentence in English, and a host that shows text to the user words it from the outcome.
+- **`Message` is for a log.** It is a sentence in English, and a host that shows text to the user words it from the outcome.
 - **A host that wants an exception** throws one itself from the result, which keeps the choice in one place.
 
 ## Sizes and bounds

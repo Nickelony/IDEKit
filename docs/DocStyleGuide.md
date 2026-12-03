@@ -308,7 +308,7 @@ member.
 A sentence cut below its subject and verb saves a word and costs the reader a second pass.
 
 ```csharp
-// Before (src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/Adapters/DropZoneCalculator.cs)
+// Before (src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/Adapters/DropZoneResolver.cs)
 /// <returns>The placement; over empty space the top level.</returns>
 
 // After

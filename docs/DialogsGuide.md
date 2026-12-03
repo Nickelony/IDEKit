@@ -120,7 +120,7 @@ foreach (string path in result.Paths)
 ## Owner
 
 A dialog belongs to the window that shows its owner view model. `IDialogOwnerResolver<TOwner>` is the contract that maps a
-view model to that window: `Find` returns the window, or `null` when no window shows the view model, and the service then
+view model to that window: `Resolve` returns the window, or `null` when no window shows the view model, and the service then
 uses the active window. A host whose views live in a place the standard resolver does not search implements it.
 
 ## Options
@@ -153,7 +153,7 @@ The service takes its collaborators as constructor parameters, never from a cont
 its own container or passes it by hand. An Avalonia host adds the theme of the package once, and a WPF host merges the Dark
 dictionary for a dark look, as the [theming guide](ThemingGuide.md) shows.
 
-### Finding the view
+### Resolving the view
 
 `DialogViewLocator` maps the type of a view model to a factory of its view. The lookup takes the registration of the exact
 type, then of the nearest base type, then of an interface, so one registration serves the view models that share a base.

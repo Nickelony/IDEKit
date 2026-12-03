@@ -38,7 +38,7 @@ RgbColor bright = new RgbColor(1.6, 0.8, 1.2).SplitIntensity(out double intensit
 - **The values are `readonly record struct` types**, so equality compares the channels.
 - **`RgbColor`, `HsvColor` and `HslColor` hold `double` components.** The hue is in degrees and reads modulo 360, and every other component of an ordinary color is between 0 and 1. The default value of `RgbColor` is transparent black.
 - **The hue survives a gray.** `ToHsv` and `ToHsl` take the hue to report when a color has none, and the conversion between HSV and HSL copies the hue as it is.
-- **`SplitIntensity` takes the largest channel above 1 as an intensity** and `WithIntensity` multiplies it back, so a host that stores light colors with 1.0 as normal brightness edits the color in the range of a picker.
+- **`SplitIntensity` takes the largest channel above 1 as an intensity** and `ApplyIntensity` multiplies it back, so a host that stores light colors with 1.0 as normal brightness edits the color in the range of a picker.
 - **`ColorChannel` names the component that a slider edits.** `HsvColor.GetChannel` and `WithChannel` read and write it as a position between 0 and 1.
 
 ## License

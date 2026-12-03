@@ -22,7 +22,7 @@ using Nickelony.Toolkit.Tasks;
 var tracker = new ProblemTracker();
 
 TaskRunResult result = await new TaskRunner().RunAsync(
-    new TaskRunRequest { Task = compileTask, ProblemsPublished = problems => tracker.SetTaskProblems(problems) },
+    new TaskRunRequest { Definition = compileTask, ProblemsPublished = problems => tracker.SetTaskProblems(problems) },
     cancellationToken);
 ```
 

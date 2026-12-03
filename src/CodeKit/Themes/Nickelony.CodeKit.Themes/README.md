@@ -21,7 +21,7 @@ dotnet add package Nickelony.CodeKit.Themes --prerelease
 
 ```csharp
 using Nickelony.CodeKit.TextMate;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.ColorSpaces;
 
 ColorThemeReadResult result = new ColorThemeReader().ReadFile(@"C:\themes\dark_modern.json");
@@ -37,7 +37,7 @@ ColorTheme theme = result.Theme;
 
 ArgbColor background = theme.Colors["EditorSurfaceBackground"];      // always present, whichever keys the file sets
 TextMateTokenTheme tokens = theme.TokenTheme;                           // for a TextMate highlighter
-TextMateTokenStyle function = theme.SemanticStyles.Resolve("function"); // for a ThemeSemanticTokenStyleResolver
+TokenStyle function = theme.SemanticTokenStyles.Resolve("function"); // for a ThemeSemanticTokenStyleResolver
 ```
 
 ## Remarks

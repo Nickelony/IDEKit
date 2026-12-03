@@ -13,26 +13,26 @@ turns each edit of the library into operations of the layout, and it makes the l
 
 1. **The library changes its own arrangement first**, during a drag or a command, and tells its adapter.
 2. **The adapter asks for a reconcile** with `DockingSynchronizer.RequestReconcile`. The reconcile runs once,
-   after the call that raised the event has returned. `Hold` delays it while a gesture is half done, such as a
+   after the call that raised the event has returned. `DeferReconcile` delays it while a gesture is half done, such as a
    window that the user drags.
-3. **The synchronizer reads what the library shows** through `IDockingTarget.Describe` as a `DockingSnapshot`:
+3. **The synchronizer reads what the library shows** through `IDockingTarget.Capture` as a `DockingSnapshot`:
    a `DockingAreaSnapshot` for each window with its bounds, a tree of `DockingNodeSnapshot`s for the splits
-   with their sizes, the panes with the strip order of their documents, and the focused pane.
+   with their shares, the panes with the strip order of their documents, and the focused pane.
 4. **It applies the snapshot to the layout** with `Move`, `MoveToNewGroup`, and one `Arrange`, so the layout
    applies its rules. A tab that moves into a group that already shows its document merges, and a pinned tab
    stays before the unpinned ones. A pane that the library made gets a group, and a tab that was alone in its
    group keeps the group, so a floated group keeps its identity.
-5. **It makes the library equal the layout** through `IDockingTarget.Realize` when the two differ, such as a
+5. **It makes the library equal the layout** through `IDockingTarget.Apply` when the two differ, such as a
    merged tab or a tab put back before the pin border.
 
-A change of the layout reaches the library through `Realize` without a reconcile. A library edit that arrives
+A change of the layout reaches the library through `Apply` without a reconcile. A library edit that arrives
 while a reconcile is pending or held waits for that reconcile, because the reconcile reads the library first
 and repairs it afterward.
 
 A library that shows what the synchronizer last made it show has proposed nothing. A reconcile that finds the
 library in that state applies no proposal, so a change that the host made to the layout meanwhile reaches the
-library instead of being undone. A `Realize` that a hold refuses asks for the reconcile that runs when the
-last hold ends. A group or a floating area that the layout gained after the library last drew keeps its place in the layout
+library instead of being undone. An `Apply` that a deferral refuses asks for the reconcile that runs when the
+last deferral ends. A group or a floating area that the layout gained after the library last drew keeps its place in the layout
 through the reconcile, because the library shows no pane or window for it yet. A group that the layout moved keeps
 its place too, because the library still shows the group where it was before.
 
@@ -41,9 +41,9 @@ its place too, because the library still shows the group where it was before.
 ```csharp
 public sealed class MyDockingTarget : IDockingTarget
 {
-    public DockingSnapshot Describe() => /* read the panes, splits and windows of the library */;
+    public DockingSnapshot Capture() => /* read the panes, splits and windows of the library */;
 
-    public void Realize(DockingSnapshot wanted, DockingMap map)
+    public void Apply(DockingSnapshot wanted, DockingMap map)
     {
         // Create the library object of each element whose Key is null and bind it,
         // reuse the objects of the keys that stay, and remove what the snapshot lacks.
@@ -55,7 +55,7 @@ var synchronizer = new DockingSynchronizer(layout, new MyDockingTarget(), dispat
 
 myLibrary.LayoutEdited += (_, _) => synchronizer.RequestReconcile();
 
-synchronizer.Realize();   // show the layout once the wiring is done
+synchronizer.ApplyLayout();   // show the layout once the wiring is done
 ```
 
 - **Panes, documents, and windows are matched by object.** `DockingMap` pairs each library object with a
@@ -67,12 +67,12 @@ synchronizer.Realize();   // show the layout once the wiring is done
 - **A snapshot of the layout carries both sides.** `DockingPaneSnapshot.Group` and `DockingTabSnapshot.Tab`
   name the layout element, and `Key` names the library object that already stands for it, or is `null` while
   the library has none.
-- **A split whose sizes cannot be read gets equal shares.** The shares are equal when the sizes are missing,
+- **A split whose shares cannot be read gets equal shares.** The shares are equal when they are missing,
   do not match the children, or are not positive and finite. A library may report the not-a-number proportion
   of a dock that no layout pass has measured, and the synchronizer never writes one.
-- **The edits that `Realize` makes are not proposals.** A library event that arrives while the synchronizer
+- **The edits that `Apply` makes are not proposals.** A library event that arrives while the synchronizer
   applies a change is ignored.
-- **A library that shows no pane anywhere is realized, not read.** A reconcile before the first realize shows
+- **A library that shows no pane anywhere is applied, not read.** A reconcile before the first apply shows
   the layout instead of emptying it. A main area with no pane beside a window that has one is a change to
   read, and the main area then keeps the groups that no window shows, or an empty group when there are none.
 - **A panel that has the focus leaves the active group where it is.** `DockingSnapshot.ActivePaneKey` is
@@ -84,7 +84,7 @@ synchronizer.Realize();   // show the layout once the wiring is done
   group makes a new pane for the group, and the pane that the library keeps empty is dropped from the
   arrangement.
 - **A reconcile that fails is logged, and the layout is shown over the library.** No exception leaves the
-  posted call. A `Realize` that fails is logged and asks for a reconcile, so no exception reaches the host
+  posted call. An `Apply` that fails is logged and asks for a reconcile, so no exception reaches the host
   call that changed the layout. The synchronizer and the presenter take an optional `ILogger` that receives
   the fault.
 
@@ -124,7 +124,7 @@ using var dock = new EditorAvalonDockPresenter(
     layout,
     closer,
     dispatcher,
-    new EditorAvalonDockPresenterHooks { TitleOf = tab => Title(tab), ContentOf = tab => Content(tab) }
+    new EditorAvalonDockPresenterHooks { GetTitle = tab => Title(tab), GetContent = tab => Content(tab) }
 );
 
 dock.AddPanel(new DockedPanel { Id = "rooms", Title = "Rooms", Content = roomsPanel, Side = DockedPanelSide.Left });
@@ -149,7 +149,7 @@ var dock = new EditorDockPresenter(
     layout,
     closer,
     UiDispatcher.FromCurrent(),
-    new EditorDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab] }
+    new EditorDockPresenterHooks { GetTitle = tab => titles[tab], GetContent = tab => editors[tab] }
 );
 
 dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
@@ -160,7 +160,7 @@ window.Content = dock.Root;
 - **The model of the layout.** One proportional dock holds the root node of the main area. Each floating area
   is a window of Dock whose root holds the root node of that area. A group is a document dock. A split is a
   proportional dock with a splitter between its children. A tab is a document whose `Content` is the control
-  that `ContentOf` answers once. The control stays the same while the tab changes group or window, so an
+  that `GetContent` answers once. The control stays the same while the tab changes group or window, so an
   editor keeps its text and its caret.
 - **A document stays in the editor area.** The drop overlays refuse a document dropped on a tool dock or on an
   edge of the whole layout, because the layout owns the editor area.
@@ -195,7 +195,7 @@ var dock = new EditorAvalonDockPresenter(
     layout,
     closer,
     UiDispatcher.FromCurrent(),
-    new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], AttachWindow = AttachKeys }
+    new EditorAvalonDockPresenterHooks { GetTitle = tab => titles[tab], GetContent = tab => editors[tab], AttachWindow = AttachKeys }
 );
 
 dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
@@ -207,7 +207,7 @@ window.Content = dock.Root;
   node of the main area. Each floating area is a `LayoutDocumentFloatingWindow` whose root group holds the
   root node of that area. A group is a `LayoutDocumentPane`. A split is a nested group of the split's
   orientation. A tab is a `LayoutDocument` that the presenter makes once, and its `Content` is the element
-  that `ContentOf` answers. The element stays the same while the tab changes group or window.
+  that `GetContent` answers. The element stays the same while the tab changes group or window.
 - **The groups of the library are edited in place.** A floating window follows its root group, so the
   presenter changes the children of that group and never replaces it. The presenter makes a window from the
   first document of its area through `DockingManager.CreateFloatingWindow`, shaped to the arrangement of the
@@ -227,7 +227,7 @@ window.Content = dock.Root;
   changes and no other.
 - **A tab header shows what the library lacks.** A pin in front of the title of a pinned tab, the title of a
   preview tab in italics, and a marker behind the title of a tab with unsaved text show state that AvalonDock
-  does not hold. The layout supplies the pinned and preview state, and `IsDirtyOf` supplies the unsaved
+  does not hold. The layout supplies the pinned and preview state, and `IsDirty` supplies the unsaved
   marker. Each tab item uses the title as its automation name.
 - **A close goes through the closer.** The presenter cancels each close of a document and runs it through the
   `EditorTabCloser`. The close command of a floating window closes its documents one at a time in one turn, so
@@ -250,7 +250,7 @@ window.Content = dock.Root;
 - **A floating window that closes gives the focus back.** The content of a floating window stands in a source of
   its own, so the focus is lost when the active window closes or docks back, and it lands on the window of the host.
   Once the layout has settled, the presenter gives the focus to the content of the active tab, or to the element that
-  `FocusTargetOf` answers for it. It leaves the focus where it stands when it is in the editor area, or in a
+  `GetFocusTarget` answers for it. It leaves the focus where it stands when it is in the editor area, or in a
   window of another source.
 - **The presenter applies `GenericTheme`.** With `Application.ThemeMode` set, the overlay window of AvalonDock
   found no template, and the first drag ended the process. The presenter therefore sets `GenericTheme` on the

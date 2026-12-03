@@ -67,7 +67,7 @@ would come from CONTROLS-1 and `Nickelony.Toolkit.ColorPicker`, and the schema w
 property names that Tomb Editor uses.
 
 ### A cancellable operation dialog with a log
-Value 40 · M · `Nickelony.Toolkit.Operations` with a WPF half
+Value 40 · M · `Nickelony.Toolkit.OperationTracking` with a WPF half
 
 Source: `TombEditor/Features/Dialogs/Operation/*`.
 
@@ -152,7 +152,7 @@ only if the library serves 3D tools.
   forbidden assembly. The library already refuses a UI-framework package in a neutral project at build time
   (`Directory.Build.targets`) and checks packed dependencies in `PackedDependencyGuardTests`, so it adds a check
   of the built output that no rule here needs.
-- **A `Nickelony.Toolkit.NativeIcons.Host` package** for the operating-system lookup and install of icons
+- **A `Nickelony.Toolkit.NativeIcons.Platform` package** for the operating-system lookup and install of icons
   (`FileIconService`, `IconInstaller`) would serve no host alone, because it needs the icon decoding of
   `Nickelony.Toolkit.NativeIcons`, and a host that only writes icon files would save only the reference to
   `Nickelony.Toolkit.Subprocess` (owner, 2026-11-30).

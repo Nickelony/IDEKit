@@ -104,7 +104,7 @@ of packages in `src/Toolkit/DragAndDrop/`, by the pattern of the quick pick and 
   the policies, the hub, the options and `TransferEffectResolver`, which a policy calls to pick an effect.
 - **The adapter namespace holds what only an adapter names.** Only the code that adapts an engine or a control
   names the coordinators, `DropTargetRequest`, `SystemDragRequest`, `DropState`, `DropHit`,
-  `DropItemDescriptor`, `DropZoneCalculator`, `AutoScrollCalculator` and `IDropTargetLayout`. Those types sit
+  `DropItemDescriptor`, `DropZoneResolver`, `AutoScrollCalculator` and `IDropTargetLayout`. Those types sit
   in `Nickelony.Toolkit.DragAndDrop.Adapters`.
 - **`PublicTypeBoundGuardTests` keeps both namespaces under the bound.**
 - **The namespace is `Nickelony.Toolkit.DragAndDrop`, so it hides no engine type.** WPF and Avalonia each have

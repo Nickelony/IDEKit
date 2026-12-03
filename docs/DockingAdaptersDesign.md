@@ -1,7 +1,7 @@
 # Docking adapters - design rationale
 
 Part of the [docking design note](DockingDesign.md), this page owns the AvalonDock and Dock adapters, from how
-each realizes the layout to the packages and the rejected alternatives.
+each applies the layout to the packages and the rejected alternatives.
 
 ## 5. The adapters
 
@@ -10,7 +10,7 @@ each realizes the layout to the packages and the rejected alternatives.
 A neutral package holds the part that names no library: the description of a library's state, the reconcile of
 [layout page, sections 3.2 and 3.3](DockingLayoutDesign.md#32-a-library-edit-is-a-proposal) and a fake library
 for tests. So the logic of an edit is tested with no window. Each engine package implements one surface over
-its library. It realizes the layout in the library, describes what the library shows and reports that it
+its library. It applies the layout in the library, captures what the library shows and reports that it
 changed. The packages are in section 9.
 
 ### 5.2 AvalonDock
@@ -82,7 +82,7 @@ changed. The packages are in section 9.
   tree and show a tab as lost.
 - **A tab keeps its document for its life.** The adapter makes the document of a tab once and asks the host
   for the content once, even when a reconcile read the library at a moment that showed the document in no
-  dock. The next realize drops the document of a tab that closed. So a host that keeps its closed tabs, such
+  dock. The next apply drops the document of a tab that closed. So a host that keeps its closed tabs, such
   as a list to reopen, does not keep their controls alive.
 - **The library builds a split from a drop on an edge** by creating an empty `IDocumentDock`, moving the
   document into it with `MoveDockable`, and calling `SplitToDock` with that dock and the `DockOperation`. When
@@ -119,17 +119,17 @@ changed. The packages are in section 9.
 - **Focus follows the library.** The active content of AvalonDock and the focused dockable of Dock become
   `EditorLayout.Activate`, so `ActiveGroup` is the group of the window that has the focus.
 - **A panel that has the focus is no focused pane.** The snapshot reports none and names the pane that last
-  had the focus, and the layout keeps its active group. A realize leaves the focus of the panel alone while
+  had the focus, and the layout keeps its active group. An apply leaves the focus of the panel alone while
   that pane is the active group. The editor area then shows the document that it showed when the panel took
   the focus.
-- **A host command that activates another group is not a click in a panel.** So the realize moves the focus to
+- **A host command that activates another group is not a click in a panel.** So the apply moves the focus to
   that group.
 - **A dock with no document is no focused pane,** because no tab can make its group active. The focus that the
   library keeps on the empty dock of the main area, while the active group stands in a window, would otherwise
-  differ from the layout after every realize.
-- **A realize runs the layout pass before it sets the focus.** The control of a rebuilt dock writes the active
+  differ from the layout after every apply.
+- **An apply runs the layout pass before it sets the focus.** The control of a rebuilt dock writes the active
   document of its dock to the model when the pass makes it. The library focuses the document that the last
-  write named. The Dock adapter runs the pass inside the realize, where it ignores those events. So the focus
+  write named. The Dock adapter runs the pass inside the apply, where it ignores those events. So the focus
   that it sets afterward stays, and a pane that the library focused on its own does not undo a change of the
   active group.
 
@@ -169,7 +169,7 @@ library owns.
 - **A restore runs in order:**
   1. The host reads the state, finds which documents still exist, and makes a view for each tab that remains.
   2. For AvalonDock, the host loads the panel file first, because the deserializer assigns a new `LayoutRoot`
-     to the manager, and the adapter realizes the layout into it when the manager raises `LayoutChanged`.
+     to the manager, and the adapter applies the layout into it when the manager raises `LayoutChanged`.
   3. The host calls `Restore` with a restorer that drops the others, and the adapter fits each floating window
      to the monitors.
   4. The adapter shows the editor layout again in the new root, so a host may also call `RestorePanels` after
@@ -234,7 +234,7 @@ The neutral package is tested with no window, by headless tests that replay the 
 reorder across the pin border, a canceled close of a window, a float, a dock back and a restore with missing
 documents. Each adapter is driven live with real input:
 
-- **AvalonDock** is driven through the drop overlays, the move loop and the hold of the reconcile. It also
+- **AvalonDock** is driven through the drop overlays, the move loop and the deferral of the reconcile. It also
   drives a restored floating window through `LayoutRoot.FloatingWindows`, the tab panel, the header template,
   the key bindings of a floating window and the theme keys.
 - **Dock** is driven through a real drag and drop on the drop compass, a float and a dock back, the drop

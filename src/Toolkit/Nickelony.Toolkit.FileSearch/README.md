@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The regular expression of a query comes from `Nickelony.Toolkit.TextSearch`, as the find bar of an editor does, so one query finds the same text in both. The package names no editor, so a host with one connects the replacement to its editing path.
+The walk and the globs come from [`Nickelony.Toolkit.FileEnumeration`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.FileEnumeration/README.md), and the decoding of a file from `Nickelony.Toolkit.TextFiles`. The regular expression of a query comes from `Nickelony.Toolkit.FindPattern`, as the find bar of an editor does, so one query finds the same text in both. The package names no editor, so a host with one connects the replacement to its editing path.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ var query = new FileSearchQuery("TODO") { MatchWholeWord = true, IncludeGlobs = 
 FileSearchHandle search = FileSearchOperations.StartSearch(@"C:\Projects\Tomb", query, cancellationToken: token);
 
 // The loop runs on the context that awaits it, so a UI thread receives each file there, in the order of the walk.
-await foreach (FileSearchFileResult file in search.Files)
+await foreach (FileSearchFileMatch file in search.Files)
 {
     foreach (FileSearchMatch match in file.Matches)
         Console.WriteLine($"{file.FilePath}:{match.Line + 1}:{match.Character + 1}  {match.Preview}");
@@ -48,7 +48,7 @@ IReadOnlyList<FileSearchMatch> matches = FileSearchOperations.FindMatches(text, 
 
 ## Remarks
 
-- **Open documents.** `FileSearchOptions.UnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.
+- **Open documents.** `FileSearchOptions.GetUnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.
 - **Skipped files.** A file larger than `MaxFileBytes`, an unreadable file, a file with a zero byte within the [`BinaryProbeLength`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/TextFileCodec.cs) of `TextFileCodec` and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`.
 - **Timed-out files.** A file in which a match attempt exceeds the time limit of the pattern is counted in `FilesTimedOut`, which tells a host that the pattern is too slow.
 - **Progress.** `FileSearchHandle.Progress` holds the totals so far, and a host reads it whenever it shows them.

@@ -31,7 +31,7 @@ accepts deliberately. The three pages below own the rest:
 `Editor.Comments` plans line-comment edits on top of it. The scanning helpers are dependency-free
 approximations, not a parser. Each `StringLiteralStyles` flag models one quote shape and documents the
 dialects it approximates, so a host that already has a tokenizer or grammar should use it for full-fidelity
-scanning. The styles combine as flags on `CommentSyntax.StringStyle`.
+scanning. The styles combine as flags on `CommentSyntax.StringLiteralStyles`.
 
 A `CommentSyntax` carries the line delimiter, an optional block pair, and the string-literal styles. A block
 pair recognizes block comments alongside line comments, so a block opener inside a `//` comment does not start
@@ -110,7 +110,7 @@ bool vbi = ContinuationMarkerProbe.EndsWithContinuationMarker(
 
 `LineCommentPlanner` and `BlockCommentPlanner` plan the comment commands, and `CommentContinuationPolicy`
 decides the indentation of the line that Enter adds, over the [comment syntax](#comment-and-string-scanning)
-of a language. `LineCommentPlanner.TryCreateEdit` takes a `LineCommentRequest` and returns a
+of a language. `LineCommentPlanner.TryPlan` takes a `LineCommentRequest` and returns a
 `LineCommentEdit`. `BlockCommentPlanner.TryPlan` takes a `BlockCommentRequest` and returns a
 `BlockCommentPlan`.
 
@@ -152,7 +152,7 @@ No policy interface replaces them until a second host needs rules the flags cann
   text at the caret as inserted by the binding. A caller that resolves without that callback gets neither, so
   it selects `Always` or `Never` explicitly.
 - **A host that knows its scopes keeps a pair out of strings and comments.**
-  `AutoClosingRequest.ScopeAtOffset` classifies the insertion point at an offset as `StringLiteral`, `Comment`
+  `AutoClosingRequest.GetScopeAt` classifies the insertion point at an offset as `StringLiteral`, `Comment`
   or plain code (`None`). A pair whose `NotIn` names that kind inserts no closing text there. A skip over a
   typed closing text and the wrap of a selection ignore the scope. The editor services take the same
   classification as `AutoClosingOptions.GetScopeAt`, which receives the snapshot of the request.
@@ -277,14 +277,14 @@ LanguageConfiguration configuration = LanguageConfigurationParser.Parse(File.Rea
 `SavePassPlanner.Plan` plans what a save changes in a text, over a snapshot, and returns one batch of edits:
 
 - **The final line terminator ends a non-empty text.** It takes the style of `SavePassOptions.LineTerminator`,
-  otherwise the last terminator of the text, otherwise `SavePassRequest.FallbackTerminator`, otherwise
+  otherwise the last terminator of the text, otherwise `SavePassRequest.FallbackLineTerminator`, otherwise
   `Environment.NewLine`. An empty text stays empty, and a blank last line gets none, because the terminator
   before it already ends the text.
 - **The trim removes spaces and tabs only**, as the [editor conventions](#editor-conventions) say. It spares
   every line that holds a caret of `SavePassRequest.CaretOffsets`, because a user who stopped there is still
   typing, and a trim would remove the whitespace under the caret. It also spares the lines of
-  `SavePassOptions.ExtraCaretLines`, for a document that other views hold carets in, and the lines of
-  `SavePassOptions.LiteralLines`, whose trailing whitespace is part of a literal such as a multi-line string. Both
+  `SavePassOptions.ExtraCaretLineNumbers`, for a document that other views hold carets in, and the lines of
+  `SavePassOptions.LiteralLineNumbers`, whose trailing whitespace is part of a literal such as a multi-line string. Both
   are 1-based line numbers of the text before the pass.
 - **The line terminators convert as `LineTerminatorPlanner` converts them**, with one edit per terminator of
   another style. The planner rejects `Mixed` and `None` of `LineTerminatorStyle`, because they name no single
@@ -321,7 +321,7 @@ EditorContextSnapshot snapshot = context.Capture();
   where an edit moved its text, and one whose text an edit removed is left out.
 - **The change notice fires once the context is quiet.** `Changed` runs on the dispatcher thread after a
   caret, selection, scroll, text, diagnostics or document-set change has been quiet for
-  `EditorContextOptions.ChangeDelay`.
+  `EditorContextOptions.DebounceDelay`.
 
 The commands that serve a snapshot to an agent are in `Nickelony.CodeKit.Editor.Commands`, which the [agent
 tools guide](CommandsAgentToolsGuide.md#the-editor-commands) describes.

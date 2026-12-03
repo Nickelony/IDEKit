@@ -34,10 +34,10 @@ string withoutFirst = diff.GetRevertEdit(diff.Hunks[0]).ApplyTo(editedText);
 Merge two edits of one base text:
 
 ```csharp
-MergeResult merge = ThreeWayMerger.Merge(baseText, ourText, theirText);
+MergeResult merge = ThreeWayMerger.Merge(baseText, currentText, incomingText);
 
 if (merge.HasConflicts)
-    merge = merge.DecideAll(MergeDecision.Ours);
+    merge = merge.DecideAll(MergeDecision.Current);
 
 string merged = merge.GetText();
 ```

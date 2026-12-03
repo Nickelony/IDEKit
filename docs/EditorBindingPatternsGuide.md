@@ -70,7 +70,7 @@ state, for the reason the [language-features guide](EditorLanguageFeaturesGuide.
 
 Signature help delivers parameter entries (`ParameterInformation`), each with a pre-resolved label
 and, when the provider resolved it from the protocol's label-offset form, an exact
-`TextRange` (`Range`). Highlight the active parameter by that range when it is present.
+`TextRange` (`LabelRange`). Highlight the active parameter by that range when it is present.
 
 When the range is absent, the provider contract only guarantees that the label is a plain-text fragment of
 `SignatureInformation.Label`, so locate the label text inside the signature label by search. A plain
@@ -122,7 +122,7 @@ Dependency-respecting order (each step builds on the previous):
    signature-help presenters, the code-action presenter, definition navigation, and the semantic-token colorizer.
    - The hover and signature-help presenters own how their popups anchor and close.
    - The completion controller and the presenter overload of the signature-help factory open on typed
-     characters by default, through the internal `TypedTextSubscription`, which reports a character after its
+     characters by default, through the internal `TypedTextSession`, which reports a character after its
      input applied (see [typing triggers](EditorLanguageFeaturesCompletionGuide.md#typing-triggers)).
 8. Host wiring: key gestures, and which popup wins when two compete, stay host policy - the
    repository's `Nickelony.Toolkit.KeyBindings` package (with
@@ -176,7 +176,7 @@ Test layering:
 ## 8. Do not port
 
 - Host-owned behavior: key gestures such as Ctrl+Space, the choice of which popup wins when two compete, the
-  scope at the caret (`CompletionControllerHooks.ScopeAt`), and undo grouping are host code, not binding surface.
+  scope at the caret (`CompletionControllerHooks.GetScopeAt`), and undo grouping are host code, not binding surface.
 - How a hover or signature-help popup anchors and closes, and which typed characters open completion and
   signature help, are binding surface, which the presenters and the completion controller own.
 - Workspace-edit application is not binding surface either: `WorkspaceEditApplier` of

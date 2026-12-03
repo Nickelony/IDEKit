@@ -25,7 +25,7 @@ session.Ended += (_, _) => Console.WriteLine($"The modal ended: {session.Outcome
 session.TryComplete(true);      // The modal ended: Completed.
 session.TryDismiss();           // false, because the session had ended already.
 
-bool confirmed = await session.Result;
+bool confirmed = await session.Completion;
 ```
 
 ## Remarks

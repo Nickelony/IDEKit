@@ -129,8 +129,8 @@ A defect raises `IssueReported` once, on the thread that met it, with an `IssueR
 | --- | --- |
 | `MissingKey` | No loaded language holds the key. |
 | `MissingFile` | The file of the key exists in no language of the chain. |
-| `BrokenFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
-| `BadPlaceholder` | A placeholder stayed unfilled. |
+| `InvalidFile` | A file cannot be read or is not valid JSON, so it holds no strings. |
+| `InvalidPlaceholder` | A placeholder stayed unfilled. |
 | `MissingLanguage` | The source has no files for the language that was requested. |
 | `MissingPluralRule` | The language whose file holds the forms has no plural rule, so `GetPlural` selects by the English rule. |
 | `UnsupportedMarker` | A file holds a `$` member that this version does not read, so the member or its object is skipped. |
@@ -174,11 +174,11 @@ bar.Labels = FindBarLabels.Default with
 };
 ```
 
-A host record of its own validates a format with `CompositeFormatValidation.Require`, which takes the number of
+A host record of its own validates a format with `CompositeFormatValidation.Validate`, which takes the number of
 arguments the call supplies. A call that formats a date, a floating-point number or an enum uses
-`CompositeFormatValidation.RequireWithSamples` with one sample of each kind of argument, so a specifier is judged by
+`CompositeFormatValidation.ValidateWithSamples` with one sample of each kind of argument, so a specifier is judged by
 that kind. A single `char`, `byte`, `sbyte`, `short` or `ushort` never binds to the count form, because it is a sample
-far more often than a count: that call does not compile, and a count of such a type is cast to `int`. `RequirePlural`
+far more often than a count: that call does not compile, and a count of such a type is cast to `int`. `ValidatePlural`
 follows the same rule.
 
 ```csharp
@@ -189,7 +189,7 @@ public sealed record AppLabels
     public string ProgressFormat
     {
         get => _progressFormat;
-        init => _progressFormat = CompositeFormatValidation.Require(value, nameof(ProgressFormat), 2);
+        init => _progressFormat = CompositeFormatValidation.Validate(value, nameof(ProgressFormat), 2);
     }
 }
 ```
@@ -225,7 +225,7 @@ var messages = FileOperationMessages.Default with
 A library default is written in English, so it reads "21 items" on a machine with a Russian regional format.
 
 `Localizer.GetPluralText` builds the same value from a plural object of a language file. The first language of the
-fallback chain whose file holds the `other` form or a plain string supplies every form and becomes `Language`, unless it
+fallback chain whose file holds the `other` form or a plain string supplies every form and becomes `LanguageTag`, unless it
 is the loaded language or one of its parents, which keeps the loaded tag and its regional rule. A partly translated
 language therefore never picks English forms by its own rule, and an earlier file that holds forms but no `other` is
 reported as a missing key:
@@ -234,14 +234,14 @@ reported as a missing key:
 { "Files": { "CopyItems": { "one": "Kopiuj {0} element", "few": "Kopiuj {0} elementy", "many": "Kopiuj {0} elementow", "other": "Kopiuj {0} elementu" } } }
 ```
 
-A host that keeps its strings in a service of its own builds the value with `PluralText.FromForms(language, form => ...)`,
+A host that keeps its strings in a service of its own builds the value with `PluralText.FromForms(languageTag, form => ...)`,
 whose lookup returns the string of a CLDR form name or `null`, and `GetPluralText` is built on it.
 
 - **A form writes `{0}` for the count.** `GetPlural` fills `{0}` too, so one file serves both calls. A form that names
   `{count}` is no composite format of a record, and the record refuses it when it is assigned.
 - **A call may supply more values.** They follow the count from `{1}`, and the member that takes the text documents
   them, such as the name of a document.
-- **The record validates every form.** `CompositeFormatValidation.RequirePlural` takes the number of arguments the call
+- **The record validates every form.** `CompositeFormatValidation.ValidatePlural` takes the number of arguments the call
   supplies, the count included, and the refusal names the form.
 - **A text with two counts is two texts.** Each count takes the form of its own number, so a record that words two
   numbers in one sentence holds one `PluralText` for each and a composite format that joins them.
@@ -257,6 +257,6 @@ once.
 ## Adapters
 
 `Nickelony.Toolkit.Localization.Wpf` and `Nickelony.Toolkit.Localization.Avalonia` hold the `LocalizeExtension`
-markup extension. It binds one way to the indexer of `Localizer.Default`, or of the localizer in its `Source`
-property, and it adds no converter. A host sets `Localizer.Default` once before the XAML loads. The adapters
+markup extension. It binds one way to the indexer of `Localizer.Current`, or of the localizer in its `Source`
+property, and it adds no converter. A host sets `Localizer.Current` once before the XAML loads. The adapters
 compile one source from `shared/Localization/`.

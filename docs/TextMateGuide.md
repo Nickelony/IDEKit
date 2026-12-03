@@ -13,7 +13,7 @@ rules are in the [editor sharing guide](EditorSharingGuide.md). A runnable sampl
 
 The neutral package `Nickelony.CodeKit.TextMate` holds the token theme model and the scope-ranking rule
 engine: `TextMateTokenTheme` and `TextMateTokenThemeRule` declare a theme, and `TextMateScopeResolver`
-ranks its rules and returns a `TextMateTokenStyle`, an `ArgbColor` with font traits. It references only
+ranks its rules and returns a `TokenStyle`, an `ArgbColor` with font traits. It references only
 `Nickelony.Toolkit.ColorSpaces` and the logging abstractions, so a host with another UI toolkit converts the style itself.
 Each binding declares its own types in the one namespace that names it.
 
@@ -25,7 +25,7 @@ Each binding declares its own types in the one namespace that names it.
   (a brush and text decorations) from the base binding's `Rendering` namespace.
 
 A host with a Visual Studio Code theme file reads it with `ColorThemeReader` of
-`Nickelony.CodeKit.Themes`, which returns the `TextMateTokenTheme` and the other colors of the theme. The
+`Nickelony.CodeKit.ColorThemes`, which returns the `TextMateTokenTheme` and the other colors of the theme. The
 [theming guide](ThemingGuide.md#import-a-visual-studio-code-theme) owns the import.
 
 The file tree and the generated API reference are the inventory.
@@ -79,7 +79,7 @@ session.Dispose();
 Lines render with the base style until the model's background tokenizer completes them, and token-change
 notifications then coalesce into a single queued redraw scoped to the changed lines.
 
-`GetLinesInsideStrings` names the lines that begin inside a string of the grammar, as the one-based numbers that
+`GetLineNumbersInsideStrings` names the lines that begin inside a string of the grammar, as the one-based numbers that
 `IndentationConversionOptions.LiteralLineNumbers` takes, so a conversion of the indentation leaves the text of a
 multi-line string as it is:
 
@@ -144,7 +144,7 @@ var theme = new TextMateTokenTheme
 var resolver = new TextMateScopeResolver(theme);
 
 // The comment rule matches the last scope, so the style is italic with the foreground of that rule.
-TextMateTokenStyle style = resolver.Resolve(["source.lua", "comment.line.double-dash.lua"]);
+TokenStyle style = resolver.Resolve(["source.lua", "comment.line.double-dash.lua"]);
 ```
 
 `TextMateHighlightingSession.Start` takes the same theme and builds its own resolver, so a host calls `Resolve`

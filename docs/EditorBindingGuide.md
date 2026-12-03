@@ -19,7 +19,7 @@ its engine divergences are the pieces section 4 marks as intentionally per-bindi
 
 - It has no freezables, and its margin properties are `StyledProperty<T>` fields instead of
   `DependencyProperty` fields.
-- It has no ambient pointer position, so its `TryMoveCaretToMousePosition` takes the `PointerEventArgs` that
+- It has no ambient pointer position, so its `TryMoveCaretToPointerPosition` takes the `PointerEventArgs` that
   carries one.
 
 [Editor-binding patterns](EditorBindingPatternsGuide.md) owns the patterns a binding copies, the bring-up
@@ -110,7 +110,7 @@ primitives over them. The package README and `PublicAPI.*.txt` list the full sur
 
 - **Text model** (`CodeKit.Text`): the snapshot, line and range primitives - `ITextSnapshot`.
 - **Edit kernel and boundary** (`CodeKit.Text.Editing`): `TextEditKernel`.
-- **Diagnostics vocabulary** (`CodeKit.Text.Diagnostics`): `DiagnosticSegment`.
+- **Diagnostics vocabulary** (`CodeKit.Text.Diagnostics`): `DiagnosticSpan`.
 - **Identifiers** (`CodeKit.Text.Identifiers`): `IdentifierOperations`.
 
 ### `Nickelony.CodeKit.Editor` (engine-free)
@@ -131,7 +131,7 @@ comments, formatting, indentation) and the contracts a binding implements. The p
 - **Formatting** (`Editor.Formatting`): `IDocumentFormatter`, and `SavePassPlanner` for the pass before a save.
 - **Indentation** (`Editor.Indentation`): `IIndentationPolicy`, with the measure of a line's indentation in `LineTextOperations`.
 - **Bookmarks** (`Editor.Bookmarks`): `IBookmarkSource` and `IBookmarkToggler`, with the persistence behind `IBookmarkStore`, which `BookmarkWorkspaceStore` and `BookmarkSidecarStore` implement.
-- **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionOptions`.
+- **Highlighting** (`Editor.Highlighting`): `RegexHighlightingDefinitionHooks`.
 - **Scanning** (`Editor.Scanning`): `IncrementalLineStateCache` for the per-line state of a tokenizer, beside the comment and string scanners.
 - **Supporting primitives**: find/replace and theming helpers.
 
@@ -197,7 +197,7 @@ host does, because only `Nickelony.CodeKit.TextMate.Tests` reaches the package's
 - **Theme model** (`Nickelony.CodeKit.TextMate`): `TextMateTokenTheme` and its `TextMateTokenThemeRule`
   declarations, which hosts usually deserialize from theme data.
 - **Rule engine**: `TextMateScopeResolver` parses the rules once, ranks the matches the way VS Code does, and
-  returns a `TextMateTokenStyle`, an `ArgbColor` with font traits.
+  returns a `TokenStyle`, an `ArgbColor` with font traits.
 - **Conversion is the binding's job.** `TextMateThemeStyleResolver` of each binding turns a style into its
   brush and text decorations once per distinct style, so the package holds no toolkit type.
 
@@ -217,10 +217,10 @@ binding is free to arrange them differently.
 | On-type formatting attachment | `FormattingServiceExtensions.AttachOnTypeFormatting` (language features) | `FormattingService` (`Controllers.Formatting`), `IOnTypeFormattingProvider` (`LanguageFeatures.Formatting`) |
 | Pointer-to-offset helpers | `TextAreaExtensions` and `TextEditorNavigationExtensions` (base) | none - they map a point through the layout of the text view |
 | Navigation history reporting | `NavigationHistoryObserver` (base) | `NavigationHistory`, `CodeEditorNavigationExtensions.AttachNavigationHistory` (`Editor.Navigation`) |
-| Pointer-driven definition navigation | `TextAreaNavigationExtensions.AttachPointerNavigation` (language features) | `CodeEditorDefinitionExtensions` (`Controllers.Navigation`), `IDefinitionProvider` (`LanguageFeatures.Navigation`) |
+| Pointer-driven definition navigation | `TextAreaNavigationExtensions.AttachGoToDefinitionOnClick` (language features) | `CodeEditorDefinitionExtensions` (`Controllers.Navigation`), `IDefinitionProvider` (`LanguageFeatures.Navigation`) |
 | Line-status margins and markers | `LineStatusMarginBase` (base) | `Editor.LineStatus`/`Editor.Bookmarks` contracts |
 | Bookmark persistence | `BookmarkTracker.SaveTo` and `RestoreFrom` (base) | `Editor.Bookmarks` store contracts |
-| Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` segment and severity, fed by `DiagnosticSegmentConversion` (`LanguageFeatures.Diagnostics`) |
+| Diagnostics renderer | `DiagnosticsRenderer` (base) | `CodeKit.Text.Diagnostics` span and severity, fed by `DiagnosticSpanConversion` (`LanguageFeatures.Diagnostics`) |
 | Text run styling | `TextRunStyle` (base) | none - toolkit styling |
 | Regex highlighting | `RegexHighlightingDefinition` adapter (base) | `Editor.Highlighting` rule/span/style model |
 | Dispatcher adapter | `UiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Wpf`, a package of its own) | `IUiDispatcher` (`Nickelony.Toolkit.AsyncCoordination.Threading`) |

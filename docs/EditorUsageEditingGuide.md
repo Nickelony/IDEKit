@@ -50,14 +50,14 @@ The text inside a multi-line string must keep its tabs and spaces. Pass the line
 a TextMate session names, and read the plan to see what the conversion did:
 
 ```csharp
-IReadOnlySet<int>? lines = session.GetLinesInsideStrings();
+IReadOnlySet<int>? lines = session.GetLineNumbersInsideStrings();
 
 IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
 	new IndentationConversionOptions { LiteralLineNumbers = lines ?? new HashSet<int>() },
 	IndentationCaretMode.Anchored);
 ```
 
-- `GetLinesInsideStrings` returns `null` until the tokenizer has read every line, and after the session is
+- `GetLineNumbersInsideStrings` returns `null` until the tokenizer has read every line, and after the session is
   disposed. A host converts later, or after the user waits. The numbers are one-based, and the lines are those
   that begin inside a string.
 - The plan's `KeptLineCount` tells how many lines kept their whitespace, for a status message.
@@ -65,7 +65,7 @@ IndentationConversionPlan plan = codeEditor.ConvertIndentationToTabs(
   change a block then changes nothing, not even the options of the editor, and the plan's `BlockAtRiskLineNumber` names
   the line.
 - The overloads with options take the caret mode and an optional `ITextEditTarget`, which routes the batch as
-  it does in the other conversions. A host that applies the edits itself plans with `IndentationPlanner`.
+  it does in the other conversions. A host that applies the edits itself plans with `IndentationConversionPlanner`.
 
 `IndentationGuideRenderer` draws a dim vertical line at each indentation level of the visible lines:
 
@@ -96,7 +96,7 @@ editor.TextArea.TextView.BackgroundRenderers.Add(guides);
 selection, deletes to the end of a line, converts case, or swaps characters and words:
 
 ```csharp
-codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
+codeEditor.ApplyLineEdit(LineEditKind.MoveLinesDown);
 ```
 
 - The command is one undo step, and it returns `false`, with the document and the undo stack untouched, when it
@@ -118,18 +118,18 @@ codeEditor.ApplyLineEdit(LineEditKind.MoveDown);
   upper case already. The samples bind Ctrl+Shift+Delete and Ctrl+Shift+U, and cut the text to the clipboard first.
 - The transforms run the same way. `SortLinesAscending`, `SortLinesDescending`, `ReverseLines`, `RemoveDuplicateLines`
   and `TrimTrailingWhitespace` act on the lines the selection touches. `ConvertToTitleCase`, `ConvertToCamelCase`,
-  `ConvertToSnakeCase` and `ConvertToKebabCase` act on the selected text, or on the word at the caret. `SwapCharacters`
-  and `SwapWords` act from the caret. The samples list them in the Transform menu.
+  `ConvertToSnakeCase` and `ConvertToKebabCase` act on the selected text, or on the word at the caret. `TransposeCharacters`
+  and `TransposeWords` act from the caret. The samples list them in the Transform menu.
 - `LineEditKind` can grow, so a host `switch` over it keeps a default branch, and a new command arrives as a new
   member:
 
 ```csharp
 string Describe(LineEditKind kind) => kind switch
 {
-    LineEditKind.DuplicateUp or LineEditKind.DuplicateDown => "Duplicate",
-    LineEditKind.MoveUp or LineEditKind.MoveDown => "Move",
-    LineEditKind.Join => "Join",
-    LineEditKind.Delete => "Delete",
+    LineEditKind.DuplicateLinesUp or LineEditKind.DuplicateLinesDown => "Duplicate",
+    LineEditKind.MoveLinesUp or LineEditKind.MoveLinesDown => "Move",
+    LineEditKind.JoinLines => "Join",
+    LineEditKind.DeleteLines => "Delete",
     _ => kind.ToString(),
 };
 ```
@@ -167,11 +167,11 @@ codeEditor.ConvertLineTerminators(LineTerminatorStyle.Lf);
 
 ## Pasted blocks
 
-`PasteReindentSubscription` moves a block of lines that is pasted into an editor to the indentation of the place it was
+`PasteReindentSession` moves a block of lines that is pasted into an editor to the indentation of the place it was
 pasted at. Create it with the policy that the editor's indentation strategy uses:
 
 ```csharp
-using var reindent = new PasteReindentSubscription(editor, policy);
+using var reindent = new PasteReindentSession(editor, policy);
 ```
 
 - The re-indentation runs right after the paste of the engine, inside its undo step, so one undo takes back
@@ -181,17 +181,17 @@ using var reindent = new PasteReindentSubscription(editor, policy);
   last change of the document inserted the text of the paste, and leaves a paste that the engine turned into other
   text as it is.
 - `IsEnabled` turns the re-indentation off and on, and `IndentationPolicy` takes the policy of another language. A
-  policy that answers `Keep` for the line keeps the paste.
+  policy that answers `LeaveUnchanged` for the line keeps the paste.
 - A host with its own paste command inserts the text and then calls `codeEditor.ReindentPastedText(range, policy)`,
   which takes the range that the paste inserted and is one edit batch.
 
 ## Wheel zoom
 
-`WheelZoomSubscription`, in the `Zoom` namespace of each editor binding, changes the font size of an editor with the
+`WheelZoomSession`, in the `Zoom` namespace of each editor binding, changes the font size of an editor with the
 mouse wheel while Ctrl is held, and the editor does not scroll:
 
 ```csharp
-using var zoom = new WheelZoomSubscription(editor, new WheelZoomOptions { MaxFontSize = 40.0 });
+using var zoom = new WheelZoomSession(editor, new WheelZoomOptions { MaxFontSize = 40.0 });
 
 zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
 ```
@@ -200,7 +200,7 @@ zoom.FontSizeChanged += (_, _) => settings.FontSize = editor.FontSize;
   up to whole notches.
 - The handler listens before the editor does, and a host that keeps several editors at one size follows
   `FontSizeChanged`. `ZoomBy` applies a wheel delta that a host with its own gesture produced.
-- `IsEnabled` turns the wheel zoom off and on without losing the subscription. While it is `false`, a turn of the
+- `IsEnabled` turns the wheel zoom off and on without losing the session. While it is `false`, a turn of the
   wheel stays unhandled, so the editor scrolls, and `ZoomBy` still zooms.
 - The samples also bind Ctrl+=, Ctrl+- and Ctrl+0 to zoom in, zoom out and reset.
 
@@ -228,6 +228,6 @@ codeEditor.ApplySavePass(
 - The call returns `false`, with the document and the undo stack untouched, when the text already has the form.
 - The caret and the selection stay on their text, also when the final newline lands behind the caret, and a line
   that holds the caret or an end of the selection keeps its trailing whitespace.
-- `LiteralLines` and `ExtraCaretLines` are sets of 1-based line numbers whose trailing whitespace the trim keeps: the
+- `LiteralLineNumbers` and `ExtraCaretLineNumbers` are sets of 1-based line numbers whose trailing whitespace the trim keeps: the
   lines inside a multi-line string, and the lines that other views of the same document hold their carets on.
 - The [editor guide](EditorGuide.md#save-pass) states the rules of the three changes.

@@ -54,23 +54,23 @@ editor.TextArea.LeftMargins.Add(new BookmarkMargin(bookmarks, bookmarks));
 ## Change markers
 
 `ChangeMarkerMargin` is driven by a pluggable `ILineStatusSource` from `Nickelony.CodeKit.Editor.LineStatus`.
-The built-in `UnsavedChangesTracker` marks the lines that differ from a recorded baseline: deletion-only
+The built-in `UnsavedChangesTracker` marks the lines that differ from the saved text: deletion-only
 edits mark nothing, and a final line terminator is part of the comparison, so adding one marks the
 trailing empty line. Line terminators are normalized before comparison, so CRLF, LF, and lone CR compare
 equal.
 
-A host records the baseline after a load or save with `UnsavedChangesTracker.SetBaseline`, or lets the tracker
-follow an `ISavedTextSource` with `Follow`: the tracker takes the saved text of the source as the baseline now
+A host records the saved text after a load or save with `UnsavedChangesTracker.SetSavedText`, or lets the tracker
+follow an `ISavedTextSource` with `Follow`: the tracker takes the saved text of the source as its saved text now
 and each time the source reports a new one. A document view that derives from `DocumentTextViewBase` is such a
 source. It reports the text of each snapshot it synchronizes to that has no unsaved changes, so a save, a
-reload from disk and a rename move the baseline without a call from the host. A view opened on a document that
+reload from disk and a rename move the saved text without a call from the host. A view opened on a document that
 already has unsaved changes has no saved text until the next save, and a closed view has none.
 
 Another `ILineStatusSource` can render other kinds of change markers, such as git diff lines. The tracker
 follows the document its provider returns, reattaching when the provider returns a different one.
 
 Because the tracker implements `IChangeNotificationSource`, an attached margin invalidates itself after
-`SetBaseline`; a source that does not raise that notification requires the host to invalidate the margin
+`SetSavedText`; a source that does not raise that notification requires the host to invalidate the margin
 after it changes.
 
 ## Folding margin
@@ -107,11 +107,11 @@ editor.TextArea.LeftMargins.Insert(index, new FoldingChevronMargin { FoldingMana
 
 ## Diagnostics
 
-`DiagnosticsRenderer` is an `IBackgroundRenderer` that underlines the segments `ApplySegments` hands it and
+`DiagnosticsRenderer` is an `IBackgroundRenderer` that underlines the spans `SetSpans` hands it and
 redraws its layer. A host that underlines language-feature diagnostics creates the renderer through the
 diagnostics controller of its language-features binding, as the [language-features
 decorations](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) page describes. A host that draws its own
-diagnostics projects them with `DiagnosticSegmentConversion.Project`:
+diagnostics projects them with `DiagnosticSpanConversion.ToSpans`:
 
 ```csharp
 var renderer = new DiagnosticsRenderer(editor.TextArea.TextView);
@@ -119,14 +119,14 @@ editor.TextArea.TextView.BackgroundRenderers.Add(renderer);
 
 // myDiagnostics is the host's IReadOnlyList<Diagnostic>, for example the latest diagnostics
 // its language-feature provider published.
-renderer.ApplySegments(DiagnosticSegmentConversion.Project(myDiagnostics));
+renderer.SetSpans(DiagnosticSpanConversion.ToSpans(myDiagnostics));
 ```
 
-- Each segment is anchored to the document the view shows, so an underline follows the edits made after it until
-  the next `ApplySegments`, and a deletion over a whole segment removes its underline.
-- `TryFindSegmentAt` answers the segment at an offset of the edited text, as its index in the applied list, and
-  `TryGetSegmentRange` answers where the segment of an index sits now.
-- A document replaced in the view draws nothing until the next `ApplySegments`.
+- Each span is anchored to the document the view shows, so an underline follows the edits made after it until
+  the next `SetSpans`, and a deletion over a whole span removes its underline.
+- `TryFindSpanAt` answers the span at an offset of the edited text, as its index in the applied list, and
+  `TryGetSpanRange` answers where the span of an index sits now.
+- A document replaced in the view draws nothing until the next `SetSpans`.
 - Added to the `BackgroundRenderers` of a view, the renderer draws in the selection layer, below the selection, and an opaque
   selection hides the underlines. `DiagnosticsRenderer.AttachAboveSelection()` draws them in a layer of their own above
   the selection instead, as Visual Studio Code does, and disposing its result returns the drawing to `Layer`.
@@ -243,7 +243,7 @@ var colorizer = new BracketPairColorizer(editor.TextArea)
   the keys `BracketPairColorizerDepth1Brush` to `BracketPairColorizerDepth3Brush`, `BracketPairColorizerUnmatchedBrush`
   and `BracketPairColorizerMatchBrush`, and an assigned list or brush outranks them.
 - The scan runs once per document version, and an edit that changes no bracket's depth or partnership redraws
-  the edited line only. A document longer than `MaxTextLength` shows no bracket colors.
+  the edited line only. A document longer than `MaxTextCharacters` shows no bracket colors.
 - Use the colorizer on the thread of its text view.
 - `codeEditor.MoveToMatchingBracket(syntax)` moves the caret to the partner of the bracket it touches, on the same
   side, and returns `false` where the caret touches no bracket with a partner. The samples bind Ctrl+Shift+\.
@@ -270,7 +270,7 @@ var renderer = new CharacterMarkRenderer(editor.TextArea)
   guide](EditorGuide.md#comment-and-string-scanning) describes.
 - The colors are the keys `CharacterMarkRendererForeground`, `CharacterMarkRendererBackground` and
   `CharacterMarkRendererBorderBrush`, which the text view resolves, so a theme switch repaints the boxes.
-- The scan runs once per document version, right after each edit, and a document longer than `MaxTextLength` shows no
+- The scan runs once per document version, right after each edit, and a document longer than `MaxTextCharacters` shows no
   marks. An edit that changes which characters are marked redraws the view, so a mark follows a comment that opens
   above it.
 - Use the renderer on the thread of its text view.

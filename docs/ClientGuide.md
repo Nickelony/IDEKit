@@ -100,7 +100,7 @@ These terms name the parts of that picture:
 ```csharp
 var stdio = new StdioLanguageServerTransport(
     serverExecutablePath,
-    LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] });
+    LanguageServerLaunchOptions.Default with { ArgumentList = ["--stdio"] });
 
 await using var client = new LanguageServerClient([workspaceRootFolderPath], stdio);
 
@@ -194,7 +194,7 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the
   snapshot raises it once the change is published, and a handler reads `NegotiatedCapabilities` for the set that
   stands then. A new connection raises nothing for what its `initialize` response states.
-- **`DiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
+- **`PullDiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
   `textDocument/diagnostic` registration, and a `null` entry names a source that states none. The provider pulls each
   source with its `identifier` and threads a result id per source.
 - **`FileWatchers` lists the registered watchers.** Each entry keeps the glob pattern, the base of a relative
@@ -206,7 +206,7 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
 
 `ILanguageServerClient.WorkspaceFolders` holds the folders as one immutable snapshot with a version, and
 `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` change it at run time. Each folder is named after
-the last segment of its path unless `LanguageServerClientOptions.WorkspaceFolderName` names it, which a host
+the last segment of its path unless `LanguageServerClientOptions.GetWorkspaceFolderName` names it, which a host
 uses to show a server the name of a project. A blank name counts as no name, so the folder keeps the last
 segment of its path.
 
@@ -243,7 +243,7 @@ host's settings change. `SettingsFactory` returns a `JsonNode`, so the server re
 the document spells it.
 
 Diagnostics coalesce per document URI: a file URI by its normalized local path under the case rule that
-`LanguageServerClientOptions.DocumentIdentity` gives its volume, and any other URI by its exact text. Every
+`LanguageServerClientOptions.IdentityPolicy` gives its volume, and any other URI by its exact text. Every
 handler receives its own one-level-deep copy of the diagnostics sequence, while the diagnostic entries and
 their nested values stay shared and read-only.
 
@@ -253,7 +253,7 @@ The threading, marshaling, and disposal rules for event delivery are in the
 ### Partial results
 
 A server that supports partial results answers a request in `$/progress` notifications before its response, under the
-`partialResultToken` the request carried, and the response is then empty. `SubscribePartialResults<TResult>(token, handler)`
+`partialResultToken` the request carried, and the response is then empty. `SubscribePartialResults<TResult>(partialResultToken, handler)`
 hands each value to the handler as `TResult`, and disposing the returned handle ends the subscription:
 
 ```csharp
@@ -287,16 +287,16 @@ await using var client = new LanguageServerClient(
 | Hook | Server message | Without the hook |
 | --- | --- | --- |
 | `ShowMessage` | `window/showMessage` | the logger receives the message at a level that matches its type, and a blank message is not logged |
-| `ShowMessageRequest` | `window/showMessageRequest` | the logger receives the message, and the client answers `null` |
+| `ShowMessageRequestAsync` | `window/showMessageRequest` | the logger receives the message, and the client answers `null` |
 | `LogTrace` | `$/logTrace` | the logger receives the message at debug level |
 | `Progress` | `$/progress` with a work-done report | the client drops the notification |
-| `ApplyWorkspaceEdit` | `workspace/applyEdit` | the client answers that it did not apply the edit |
-| `ShowDocument` | `window/showDocument` | the client advertises no support and answers a request as not shown |
+| `ApplyWorkspaceEditAsync` | `workspace/applyEdit` | the client answers that it did not apply the edit |
+| `ShowDocumentAsync` | `window/showDocument` | the client advertises no support and answers a request as not shown |
 | `TelemetryEvent` | `telemetry/event` | the logger records at debug level that the event was ignored, and never its payload |
-| `ServerMessages` | a request or notification under a method name the host registers | a request is answered with `MethodNotFound`, and a notification is ignored |
+| `ServerMessageHandlers` | a request or notification under a method name the host registers | a request is answered with `MethodNotFound`, and a notification is ignored |
 
-- A set `Progress` hook advertises `window.workDoneProgress`, a set `ApplyWorkspaceEdit` hook advertises
-  `workspace.applyEdit`, and a set `ShowDocument` hook advertises `window.showDocument`. Without the hook the
+- A set `Progress` hook advertises `window.workDoneProgress`, a set `ApplyWorkspaceEditAsync` hook advertises
+  `workspace.applyEdit`, and a set `ShowDocumentAsync` hook advertises `window.showDocument`. Without the hook the
   client advertises none of them, whatever the host's capabilities payload says, so a server sends progress,
   edits and show-document requests only to a client that handles them.
 - A server sends `$/logTrace` only while its trace level is above `off`. `LanguageServerClientOptions.Trace` sets the
@@ -306,26 +306,26 @@ await using var client = new LanguageServerClient(
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly: a later server message waits for them, while the answers to the host's own
   requests do not. A host that touches its UI posts to it.
-- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for
+- `ShowMessageRequestAsync`, `ApplyWorkspaceEditAsync` and `ShowDocumentAsync` return a task, so no server message waits for
   them, and they may take as long as the answer needs. Their token is canceled when the server cancels the
   request, the client is disposed, or the session that sent the request ends, such as at a stop, a restart or
   a lost connection. A hook that waits on the user therefore ends with its server, and a request of the next
   session does not queue behind it.
-- `ShowMessageRequest` is reentrant, because a host shows each message on its own.
-- `ApplyWorkspaceEdit` calls run one at a time in the order the server sent the requests, because two edits
+- `ShowMessageRequestAsync` is reentrant, because a host shows each message on its own.
+- `ApplyWorkspaceEditAsync` calls run one at a time in the order the server sent the requests, because two edits
   applied at once can interleave on one document, and a call that waits for the one before it is canceled with
   its token.
-- The `ApplyWorkspaceEdit` hook runs while later edits wait, so it must not wait on a server request whose
+- The `ApplyWorkspaceEditAsync` hook runs while later edits wait, so it must not wait on a server request whose
   answer needs another `workspace/applyEdit`, such as a `workspace/executeCommand` sent from the hook. Such a
   wait holds until the server cancels the request, the connection ends or the client is disposed.
-- A `ShowMessageRequest` answer that names none of the offered actions counts as no choice.
+- A `ShowMessageRequestAsync` answer that names none of the offered actions counts as no choice.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
-  the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
+  the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEditAsync` hook.
 - A hook that throws is logged, and the message is answered as if the hook were unset: the logger receives a
-  `ShowMessage` or `ShowMessageRequest` message, and the server hears the reason of an unset `ApplyWorkspaceEdit`
+  `ShowMessage` or `ShowMessageRequestAsync` message, and the server hears the reason of an unset `ApplyWorkspaceEditAsync`
   hook, not the exception text. A message from a connection generation that does not accept server messages is
   dropped.
-- `ServerMessages` maps a method name to a handler that receives the raw `params` as a `JsonElement`, a JSON `null` when the
+- `ServerMessageHandlers` maps a method name to a handler that receives the raw `params` as a `JsonElement`, a JSON `null` when the
   message carries none, and returns the result as a `JsonElement?`. It serves the extension messages of servers such as
   Razor, ESLint or Godot, and the same handler serves a request and a notification, because the server drops the result of
   a notification.
@@ -338,4 +338,4 @@ await using var client = new LanguageServerClient(
 - A `$/progress` notification whose value is not a `begin`, `report` or `end` report, such as a
   [partial result](#partial-results), does not reach the hook.
 - The provider framework offers the same hooks as shared models in `LanguageServerFeatureProviderHooks`, so a
-  host that drives a provider never sees the wire types. Its `ServerMessages` is the member above, unchanged.
+  host that drives a provider never sees the wire types. Its `ServerMessageHandlers` is the member above, unchanged.

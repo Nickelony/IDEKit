@@ -146,7 +146,7 @@ formatter shows what the user presses:
   `Ctrl+1` by character does, and the cap that carries `&` is not named.
 - **A punctuation key shows the label of its cap.** `DesktopKeyDisplayTextFormatter` shows `Alt+^` for the
   binding `Alt+Backslash` on a German layout, where the key that the platform calls `Backslash` is the `^`
-  key. The label wins over the glyph of the profile and loses to `KeyLabelOverride`, and a layout with no
+  key. The label wins over the glyph of the profile and loses to `GetKeyLabelOverride`, and a layout with no
   label for the key leaves the text of the profile.
 - **A layout that the formatter cannot read shows the canonical text.** Without a layout, or for a place that
   the layout does not know, a stroke by position shows `Control+[W]`. `KeyDisplayTextFormatter` shows key
@@ -174,22 +174,22 @@ KeyTextParser parser = profile.CreateParser();   // reads Strg+Umschalt+Entf, an
 ```
 
 - **The host picks the language, and no ambient culture does.** `KeyNameProfile.ForCulture` takes the culture of
-  the interface that the host chose, and `ForLanguage` takes a language tag such as `Localizer.Language`. Both map
+  the interface that the host chose, and `ForLanguage` takes a language tag such as `Localizer.LanguageTag`. Both map
   `de-AT` and `de-CH` to German as well, and answer `KeyNameProfile.Neutral`, which names nothing, for a language the
   package has no names for, such as English. A minor release may add a language, which changes the text of a host
   that passes it. The package has German, French, Spanish, Italian and Polish. `CurrentCulture` of a thread is a
   regional format and no interface language, so no formatter reads it to pick words.
-- **The order that settles a key.** The `KeyLabelOverride`, then the cap label of a punctuation key from the layout,
+- **The order that settles a key.** The `GetKeyLabelOverride`, then the cap label of a punctuation key from the layout,
   then a `KeyTextOverrides` entry, then the keypad prefix, then the name, then the member name. An entry gives way
   to the name when its text is a neutral English word of that key: its member name (ignoring spaces and case),
   `Esc`, `Return`, `Del` or `Forward Delete`. A glyph, a punctuation character and a word that the host chose stay.
-- **The order that settles a modifier.** The `ModifierLabelOverride`, then the label, which gives way to the name when
+- **The order that settles a modifier.** The `GetModifierLabelOverride`, then the label, which gives way to the name when
   it is `Control`, `Ctrl`, `Shift`, `Alt`, `Meta`, `Win` or `Super`. The two word lists are part of the contract:
   adding a word changes the text of a host. A host that keeps a neutral word sets a label override, which always wins.
 - **The built-in names are Windows words.** The macOS preset keeps its glyphs and its own words (`⌘`, `Delete`), and
   takes a name only for a key whose text is a neutral word or that it does not spell. Its text for Backspace,
   `Delete`, is no neutral word of that key, so a macOS host that wants a consistent text writes its own
-  `KeyNameProfile` and also gives Backspace a `KeyTextOverrides` entry or a `KeyLabelOverride`.
+  `KeyNameProfile` and also gives Backspace a `KeyTextOverrides` entry or a `GetKeyLabelOverride`.
 - **Only a name that Windows uses in the language is listed.** The tables leave out the arrow keys in every
   language, `Esc` (French Windows writes `Échap`), the page keys and `Home` in French, `Enter` and `Space` in Spanish,
   the page keys, `Space` and `Backspace` in Italian, `Print Screen` in every language but German, the Windows key,
@@ -206,7 +206,7 @@ else, which lets a host compare the profile it built with the one it has.
 
 A profile keeps the language it was given, and a formatter keeps its profile. A host that follows a language switch
 without a new service asks the profile at each render instead, as the next section does for its own localizer, with
-`KeyNameProfile.ForLanguage(localizer.Language)` inside the two delegates. A delegate beats the macOS glyphs, so
+`KeyNameProfile.ForLanguage(localizer.LanguageTag)` inside the two delegates. A delegate beats the macOS glyphs, so
 German `Strg` then replaces the control glyph.
 
 The names of the keyboard are another source. `ReadKeyNames()` of the `KeyLayoutSource` of the WPF and Avalonia
@@ -240,7 +240,7 @@ KeyDisplayProfile profile = KeyDisplayProfile.Windows with { Names = names };
 
 The presets render the English labels of the US layout, and the names above translate the words of five languages.
 A host that localizes the key names in another way puts the localization behind two delegates of the profile,
-`KeyLabelOverride` for a key and `ModifierLabelOverride` for a modifier. Each answers the text, or `null` to keep the
+`GetKeyLabelOverride` for a key and `GetModifierLabelOverride` for a modifier. Each answers the text, or `null` to keep the
 built-in label, and the profile references no localization package:
 
 ```csharp
@@ -249,8 +249,8 @@ using Nickelony.Toolkit.Localization;
 
 KeyDisplayProfile profile = KeyDisplayProfile.ForCurrentPlatform with
 {
-    KeyLabelOverride = key => localizer.TryGetValue($"Keys.{key}", out string? label) ? label : null,
-    ModifierLabelOverride = modifier => localizer.TryGetValue($"Modifiers.{modifier}", out string? label) ? label : null,
+    GetKeyLabelOverride = key => localizer.TryGetValue($"Keys.{key}", out string? label) ? label : null,
+    GetModifierLabelOverride = modifier => localizer.TryGetValue($"Modifiers.{modifier}", out string? label) ? label : null,
 };
 
 var options = new KeyBindingServiceOptions { DisplayTextFormatter = new DesktopKeyDisplayTextFormatter(profile) };
@@ -290,7 +290,7 @@ the words of its culture over the text of WPF's converters, because those return
 The "define keybinding" box of a shortcut editor feeds each key-down event to a `KeyChordRecorder`. The
 recorder ignores an auto-repeat, a press of a modifier alone, an IME event and a key that cannot be bound; it
 treats Escape pressed alone as a cancel; and it keeps the other strokes in `Draft`, up to
-`KeyChord.MaxStrokeCount`. `HeldModifiers` follows the modifiers held after the latest event, so the box shows
+`KeyChord.MaxStrokes`. `HeldModifiers` follows the modifiers held after the latest event, so the box shows
 the draft followed by the modifiers held for the next stroke.
 
 ```csharp
@@ -318,7 +318,7 @@ values, so a host on another toolkit feeds it from its own events.
 The box does not trap the keyboard: Tab and Shift+Tab return `KeyChordRecordOutcome.PassedOn`, the extension
 leaves the event unhandled, and the focus moves on. A host on another toolkit leaves the event unhandled on
 `PassedOn` too. Tab with Control, Alt or Meta is recorded, so Ctrl+Tab stays bindable. A host that binds plain
-Tab sets `KeyChordRecorder.RecordsPlainTab`; the box then holds the focus against Tab, and Escape and the
+Tab sets `KeyChordRecorder.RecordPlainTab`; the box then holds the focus against Tab, and Escape and the
 host's own buttons are the way out.
 
 `StrokeKind` decides which reading of a press the recorder keeps, and an editor sets it from a toggle such as
@@ -374,7 +374,7 @@ private async void OnShortcutTyped(IKeyBindingService service, string commandId,
 private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 {
 	foreach (string commandId in _shownCommands)
-		_labels[commandId] = _service.GetDisplayText(commandId, fallbackDisplayText: "Unbound");
+		_labels[commandId] = _service.GetShortcutText(commandId, fallbackText: "Unbound");
 }
 ```
 
@@ -395,7 +395,7 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
   its own. A chord the command already has, or lacks, is a `Succeeded` no-op. The two steps are not atomic, so
   a change between them is overwritten.
 - `ApplyAsync`, `ResetAsync`, and `ResetAllAsync` raise `BindingsChanged` after they publish the new bindings,
-  so `GetDisplayText` returns the new text inside a handler. A `ResetAsync` of a command with no override and
+  so `GetShortcutText` returns the new text inside a handler. A `ResetAsync` of a command with no override and
   a `ResetAllAsync` with no cataloged override to clear change nothing and raise nothing.
 - **Without a dispatcher, the event comes on the continuing thread.** A mutation raises `BindingsChanged` on
   the thread it continues on: the thread that completes the store's task, or the thread pool when the mutation
@@ -428,7 +428,7 @@ foreach (KeyBindingDescriptor binding in catalog.Descriptors)
 	AddRow(
 		title: command?.Title ?? binding.CommandId,
 		category: command?.Category,
-		shortcut: service.GetDisplayText(binding.CommandId, fallbackDisplayText: "Unbound"));
+		shortcut: service.GetShortcutText(binding.CommandId, fallbackText: "Unbound"));
 }
 ```
 

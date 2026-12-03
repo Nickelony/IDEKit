@@ -120,7 +120,7 @@ through the application resources and the theme dictionaries.
 
 ## Import a Visual Studio Code theme
 
-`ColorThemeReader` of `Nickelony.CodeKit.Themes` reads the color theme file of Visual Studio Code and returns
+`ColorThemeReader` of `Nickelony.CodeKit.ColorThemes` reads the color theme file of Visual Studio Code and returns
 plain values: the colors of the editor surfaces keyed by theme resource key, the TextMate rules of the tokens,
 and the styles of the semantic tokens. A host builds its own theme type from the result and lists it in a
 `ThemeCatalog<TTheme>` beside the themes it ships.
@@ -137,11 +137,11 @@ _colors?.Dispose();                             // puts back the values that the
 _colors = EditorThemeColorApplier.Apply(Application.Current.Resources, theme.Colors);
 
 highlighting.Theme = theme.TokenTheme;          // the TextMate rules
-TextMateTokenStyle style = theme.SemanticStyles.Resolve(token.Type, token.Modifiers);
+TokenStyle style = theme.SemanticTokenStyles.Resolve(token.Type, token.Modifiers);
 ```
 
 A host that colors semantic tokens with `SemanticTokensColorizer` passes it a
-`ThemeSemanticTokenStyleResolver` over `theme.SemanticStyles` instead of resolving each token itself, as the
+`ThemeSemanticTokenStyleResolver` over `theme.SemanticTokenStyles` instead of resolving each token itself, as the
 [semantic tokens](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) section of the language-features
 guide describes.
 
@@ -260,9 +260,9 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `editorGutter.modifiedBackground` | `ChangeMarkerMarginMarkerBrush` | Composes over the background |
 | `editorGutter.foldingControlForeground` | `FoldingChevronMarginBrush` | Composes over the background |
 | `diffEditor.insertedLineBackground` | `DiffPanelAddedLineBrush` | Keeps the alpha |
-| `diffEditor.insertedTextBackground` | `DiffPanelAddedWordBrush` | Keeps the alpha |
+| `diffEditor.insertedTextBackground` | `DiffPanelAddedInlineBrush` | Keeps the alpha |
 | `diffEditor.removedLineBackground` | `DiffPanelRemovedLineBrush` | Keeps the alpha |
-| `diffEditor.removedTextBackground` | `DiffPanelRemovedWordBrush` | Keeps the alpha |
+| `diffEditor.removedTextBackground` | `DiffPanelRemovedInlineBrush` | Keeps the alpha |
 | `breadcrumb.background`, then `editor.background` | `BreadcrumbBarBackground` | Composes over the background |
 | `breadcrumb.foreground`, then `editor.foreground` | `BreadcrumbBarForeground` | Composes over the background |
 | `toolbar.hoverBackground` | `BreadcrumbBarSegmentBackgroundHover` | Keeps the alpha |
@@ -283,7 +283,7 @@ compares the Dark and Light colors of each key that the reader uses with the ent
 | `editorSuggestWidget.foreground` | `CompletionPresenterTooltipForeground` | Composes over the background |
 | `editorSuggestWidget.border` | `CompletionPresenterTooltipBorderBrush` | Composes over the background |
 | `textLink.foreground` | `CompletionPresenterTooltipLinkForeground` | Composes over the background |
-| `textBlockQuote.border` | `CompletionPresenterTooltipDividerBrush` | Composes over the background |
+| `textBlockQuote.border` | `CompletionPresenterTooltipMarkdownBorderBrush` | Composes over the background |
 | `textCodeBlock.background` | `CompletionPresenterTooltipCodeBackground` | Composes over the background |
 | `descriptionForeground` | `CompletionPresenterTooltipMutedForeground` | Composes over the background |
 | `editorActionList.background`, then `editorWidget.background` | `CodeActionPresenterMenuBackground` | Composes over the background |

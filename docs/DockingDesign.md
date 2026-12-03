@@ -7,7 +7,7 @@ its own window.
 
 - The [layout page](DockingLayoutDesign.md) says who owns the editor layout and defines the model that the
   layout exposes to hosts and views.
-- The [adapters page](DockingAdaptersDesign.md) says how each adapter realizes the layout in its library. It
+- The [adapters page](DockingAdaptersDesign.md) says how each adapter applies the layout in its library. It
   holds the tool windows, the saved state, the gaps of each library, the packages and the rejected
   alternatives.
 
@@ -57,7 +57,7 @@ The **Basis** column says how a fact is known:
 | AvalonDock | Source | The close command of a floating window executes the close command of each of its documents in turn, so a window of several documents raises `DocumentClosing` once per document in one turn. | The adapter batches the cancels of a turn into one close of the area ([layout page, section 3.2](DockingLayoutDesign.md#32-a-library-edit-is-a-proposal)). |
 | AvalonDock | Measured | With `DocumentsSource` a `LayoutDocument` got the item as `Content` and an empty `Title` and `ContentId`. Removing the item removed the document, a floating one included. Closing the document left its item in the source. | The adapter creates the documents itself ([adapters page, section 5.2](DockingAdaptersDesign.md#52-avalondock)). |
 | AvalonDock | Measured | `XmlLayoutSerializer` wrote the floating windows with their sizes. Its callback gets each element, with the content of the layout it replaces when one has the same `ContentId`. `Cancel` closed the element, took the empty panes and the floating window around it with it, and left the rest. | Panels persist through it with every document canceled ([adapters page, section 7](DockingAdaptersDesign.md#7-persistence)). |
-| AvalonDock | Source | `XmlLayoutSerializer.Deserialize` assigns a new `LayoutRoot` to `DockingManager.Layout`, and the manager raises `LayoutChanged`. | The adapter loads the panel file first and realizes the editor layout into the new root ([adapters page, section 7](DockingAdaptersDesign.md#7-persistence)). |
+| AvalonDock | Source | `XmlLayoutSerializer.Deserialize` assigns a new `LayoutRoot` to `DockingManager.Layout`, and the manager raises `LayoutChanged`. | The adapter loads the panel file first and applies the editor layout into the new root ([adapters page, section 7](DockingAdaptersDesign.md#7-persistence)). |
 | AvalonDock | Measured | Setting `IsMaximized` on a floating content left the window in its normal state for the 400 ms the process waited. | The adapter drives the window and reads its state back ([adapters page, section 5.4](DockingAdaptersDesign.md#54-floating-windows-and-focus)). |
 | AvalonDock | Source | A drop area that holds a document pane is offered for a window of tools unless one of its anchorables sets `CanDockAsTabbedDocument` to false. | A panel sets it to false, so a panel never lands among the editor tabs ([adapters page, section 6](DockingAdaptersDesign.md#6-tool-windows)). |
 | AvalonDock | Source | Ctrl+Tab orders every document of the manager, floating ones included, by `LastActivationTimeStamp`. The model has no pinned, preview or modified state. | The gaps of [adapters page, section 8](DockingAdaptersDesign.md#8-the-gaps-of-each-library). |

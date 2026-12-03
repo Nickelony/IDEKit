@@ -22,7 +22,7 @@ dotnet add package Nickelony.CodeKit.LanguageFeatures.Wpf --prerelease
 A `CompletionPresenter` shows the answers in the completion popup, and a controller from
 `CompletionControllerFactory` asks the provider for them. Every hook is optional. Typed letters then open the
 popup on their own, and so do the trigger characters of a provider that implements `ICompletionTriggerCharacters`.
-Without a `ScopeAt` hook every offset counts as code, so a letter in a comment opens the popup too. The example
+Without a `GetScopeAt` hook every offset counts as code, so a letter in a comment opens the popup too. The example
 sets one presenter hook and also asks at once. Its provider is the `LanguageServerFeatureProvider` that
 [from an editor to a language server](https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#from-an-editor-to-a-language-server)
 creates:
@@ -67,7 +67,7 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 - Completion and the presenter overload of `SignatureHelpControllerFactory` open on typed characters.
 - A host that starts every completion request itself sets `CompletionTriggerPolicy.Manual` on
   `CompletionControllerOptions.Triggers`. One that turns typing triggers off at run time answers
-  `CompletionScopes.None` from `ScopeAt`.
+  `CompletionScopeKinds.None` from `GetScopeAt`.
 - Controllers accept an optional `Microsoft.Extensions.Logging.ILogger` and default to `NullLogger`; a
   provider failure inside a controller-owned pipeline is logged and reported as a not-applied result instead of
   thrown.

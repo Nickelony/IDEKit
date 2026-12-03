@@ -48,7 +48,7 @@ what it reads, is out of scope.
 Capture is bounded and can fail. After the exit is observed, the capture waits a bounded grace period for the
 pipes to close. It reports the text as unavailable when a descendant keeps them open or the capture fails,
 including a configured encoding that rejects a captured byte sequence. A host that runs a tool which starts
-detached descendants sets `EndDescendantsWithRun` so the descendants end first, as
+detached descendants sets `KillDescendantsWithRun` so the descendants end first, as
 [Ending descendants with a run](#ending-descendants-with-a-run) describes.
 
 A byte-order mark at the start of a redirected stream is not part of the captured text. The reader that the
@@ -99,10 +99,10 @@ run, and a shell launch cannot redirect the input, so the runner rejects it.
 ## Ending descendants with a run
 
 A tool can start a descendant that outlives it and keeps the redirected pipes open, so the run reports its output as
-unavailable and the descendant runs on. `ProcessRunnerOptions.EndDescendantsWithRun` ends it:
+unavailable and the descendant runs on. `ProcessRunnerOptions.KillDescendantsWithRun` ends it:
 
 ```csharp
-var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
 ```
 
 On Windows the runner puts each process of `Run` and `RunAsync` in a job object of its own and releases the job once the
@@ -150,7 +150,7 @@ cannot wait on the started process, and `PlatformNotSupportedException` when the
 `IProcessLauncher.Start` throws the `Win32Exception`, because it has no result to put it in.
 
 `Run` and `RunAsync` dispose the process handle before they return, and disposal does not terminate the process.
-A `TimedOut` or `Canceled` run whose termination was not confirmed within the termination-confirmation grace period can
+A `TimedOut` or `Canceled` run whose termination was not confirmed within the kill-confirmation grace period can
 therefore leave the process running. Such a result reports its `ProcessId` and carries no exit code and no
 captured output.
 
@@ -174,7 +174,7 @@ Process helper = Process.Start("my-helper.exe")!;
 ChildProcessBindResult binding = PlatformChildProcessGuard.Instance.Bind(helper);
 
 if (binding.Outcome == ChildProcessBindOutcome.Failed)
-    Console.WriteLine($"The helper is not guarded: {binding.FailureReason}");
+    Console.WriteLine($"The helper is not guarded: {binding.Message}");
 ```
 
 On Windows the guard assigns the process to one kill-on-close job object that every caller of the process shares and
@@ -219,7 +219,7 @@ carries the outcome and leaves the logging to the caller:
 | --- | --- |
 | `Bound` | The guard now ends the process with its parent. |
 | `NotGuarded` | The guard applied nothing and nothing new went wrong: the platform has no guard, the guard was released, or its job could not be created on an earlier call, which reported that. |
-| `Failed` | The guard tried and failed. `FailureReason` names the step and carries the Win32 error code, and `Exception` holds the exception when one ended the attempt. |
+| `Failed` | The guard tried and failed. `Message` names the step and carries the Win32 error code, and `Exception` holds the exception when one ended the attempt. |
 
 `Unknown` is the zero value, so a result built without an outcome never reads as `Bound`; no attempt ends as it.
 
@@ -269,11 +269,11 @@ if (LoginShellEnvironmentReader.IsNeeded)
 
 ## Options
 
-`ProcessRunnerOptions` holds the stop, termination-confirmation and output-drain grace periods, the per-stream
-capture bound and `EndDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
+`ProcessRunnerOptions` holds the stop, kill-confirmation and output-drain grace periods, the per-stream
+capture bound and `KillDescendantsWithRun`, and the type documents their defaults and the cost of a shorter period.
 
 A host that mixes a fast linter with a slow compiler keeps one runner and sets `StopGracePeriod`,
-`TerminationConfirmationGracePeriod` or `OutputDrainGracePeriod` on the request of the run that needs another period. The member
+`KillConfirmationGracePeriod` or `OutputDrainGracePeriod` on the request of the run that needs another period. The member
 replaces the period of the runner for `Run` and `RunAsync`, and a handle from `Start` is driven by the caller.
 
 ## Cancellation
@@ -281,8 +281,8 @@ replaces the period of the runner for `Run` and `RunAsync`, and a handle from `S
 Cancellation is an outcome, not an exception. An already-canceled token yields `CanceledBeforeStart` without
 launching anything. A token canceled while the runner waits yields `Canceled`, and an elapsed timeout yields
 `TimedOut`. Both end the same way, as [Stopping a run](#stopping-a-run) says. After either, the stop request, the
-termination confirmation and the output capture can add their grace periods before the call returns, so a call lasts at
-most the timeout plus the stop, termination-confirmation and output-drain grace periods and the time of the stop request
+kill confirmation and the output capture can add their grace periods before the call returns, so a call lasts at
+most the timeout plus the stop, kill-confirmation and output-drain grace periods and the time of the stop request
 itself. That is about a tenth of a second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C
 is disabled, and the listings of the processes on macOS.
 
@@ -295,7 +295,7 @@ only when it does not take it:
 1. The runner asks the process to stop, in the way the platform describes below.
 2. It waits up to `StopGracePeriod` for the process to exit on its own.
 3. When the process has not exited, or the request could not be delivered, it terminates the process and its
-   descendants and confirms the exit within the termination-confirmation grace period.
+   descendants and confirms the exit within the kill-confirmation grace period.
 4. When the process exited on its own, it still ends the descendants that the process left behind.
 
 `ProcessRunResult.StoppedGracefully` is `true` when step 2 ended the run: the process exited on its own and its

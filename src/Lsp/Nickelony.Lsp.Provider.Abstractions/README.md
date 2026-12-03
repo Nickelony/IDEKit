@@ -29,7 +29,7 @@ using Nickelony.Toolkit.LocalPaths;
 // GetProvider returns the provider that the host built, for example a Lua or a Roslyn provider.
 ILanguageServerFeatureProvider provider = GetProvider();
 
-provider.DiagnosticsUpdated += (_, eventArgs) =>
+provider.DiagnosticsChanged += (_, eventArgs) =>
 {
     // eventArgs.Diagnostics is an owned snapshot; marshal to the UI thread.
 };
@@ -52,7 +52,7 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 
 - **Documents are named by `DocumentUri`.** Requests, location results, and events use the same word.
 - **Document identity is an option.** The provider serves the URI schemes its profile lists, `file` by default, and
-  compares documents with `LanguageServerFeatureProviderOptions.DocumentIdentity`, whose case rule for file paths
+  compares documents with `LanguageServerFeatureProviderOptions.IdentityPolicy`, whose case rule for file paths
   defaults to the platform's. The [provider guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderGuide.md#options)
   says how a host overrides it.
 - **A URI the provider does not serve is ignored.** The member is a no-op or returns its documented fallback, and

@@ -6,7 +6,7 @@ text: inline completions, code lenses, linked editing, and code actions with the
 ## Inline completions
 
 `InlineCompletionControllerFactory.Create` draws the suggestion of an `IInlineCompletionProvider` as faded
-text after the caret of a text editor. It asks once the text has stayed unchanged for the settle delay, and
+text after the caret of a text editor. It asks once the text has stayed unchanged for the debounce delay, and
 `Trigger` asks at once.
 
 ```csharp
@@ -29,12 +29,12 @@ using InlineCompletionController suggestions = InlineCompletionControllerFactory
   suggestion of the answer, and Escape removes it.
 - A key acts only while a suggestion is on show, no selection exists, no modal input handler is active, and
   `isPopupOpen` reports no popup. So an open completion popup takes Tab first.
-- A host that routes its keys through commands passes `handleKeys: false` and calls `AcceptAll`,
+- A host that routes its keys through commands passes `handleKeys: false` and calls `Accept`,
   `AcceptNextWord`, `ShowNext`, `ShowPrevious`, and `Dismiss`.
 - An insertion replaces the text from the caret to the end of the suggestion's range in one document change,
   so one undo reverts it. Accepting asks for no new suggestion; the next edit does.
 - Typing the characters the suggestion continues with shortens the faded text and asks nothing. Any other edit
-  or caret move removes the suggestion, and an edit asks again after the settle delay.
+  or caret move removes the suggestion, and an edit asks again after the debounce delay.
 - An answer that arrives after an edit or a caret move is dropped, because its offsets and its caret describe
   text that is gone.
 - A suggestion whose replaced text does not start with the text before the caret is left out, and so is one
@@ -83,11 +83,11 @@ using CodeLensController lenses = CodeLensControllerFactory.Create(
   does not squeeze the row.
 - The text is centered in the row by its measured height.
 - A lens without text draws nothing until the provider resolves it.
-- The controller resolves only the lenses of the lines on show, widened by `marginLines` on each side
-  (`DefaultMarginLines` when it is `null`), and resolves the ones that scroll into view after
-  `CodeLensControllerOptions.SettleDelay`.
+- The controller resolves only the lenses of the lines on show, widened by `overscanLines` on each side
+  (`DefaultOverscanLines` when it is `null`), and resolves the ones that scroll into view after
+  `CodeLensControllerOptions.DebounceDelay`.
 - It shows the list again once per batch of resolved lenses, not once per lens.
-  `CodeLensControllerOptions.ResolveParallelism` bounds how many resolve at once.
+  `CodeLensControllerOptions.MaxConcurrentResolves` bounds how many resolve at once.
 - A click on a lens that has no text resolves it first, whether or not its line is on show.
 - A click on a lens that carries a command passes the command to the callback, which maps it to the host's
   command pipeline.
@@ -154,7 +154,7 @@ linked.IsEnabled = !linked.IsEnabled;
 
 `CodeActionController` is host-driven and engine-free. The host's `BuildRequest` hook builds a
 `CodeActionRequest` from the editor context, and returning `null` vetoes the context. The provider supplies
-the actions, and the host's `ExecuteActionAsync` hook applies the invoked action.
+the actions, and the host's `ApplyEditAsync` hook applies the invoked action.
 
 The controller sets the `TriggerKind` of a request that leaves it unset: `Automatic` after the caret settles,
 and `Invoked` for `RequestAsync`. So a server that trims automatic answers does so only for the lightbulb.
@@ -184,19 +184,19 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
   menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.
 
 An action with `Children` is a submenu. The default menu shows its children as a nested menu, and choosing the
-submenu runs nothing. Only an action without children reaches the execute hook, so `ExecuteActionAsync` ends
+submenu runs nothing. Only an action without children reaches the apply-edit hook, so `RunAsync` ends
 with `NotResolved` for a submenu.
 
 A replacement `ICodeActionMenu` shows the children the same way and invokes its callback only for an action
 that has none. It may call the callback from any thread, because the presenter runs the action on the thread
-of the text area. The task that the callback returns ends with the `CodeActionExecutionOutcome`, so a menu can
+of the text area. The task that the callback returns ends with the `CodeActionRunOutcome`, so a menu can
 tell the user that the action is `AlreadyRunning`.
 
 A provider offers such actions only when its host asks, for example
 `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`.
 
 A newer published set closes an open menu by default, because its items present the older set. A host that
-finds the close disruptive sets `CodeActionMenuOptions.RefreshesOpenMenu`. The presenter then replaces the
+finds the close disruptive sets `CodeActionMenuOptions.RefreshOpenMenu`. The presenter then replaces the
 items of the open menu through `ICodeActionMenu.TryRefresh`, and a set that is empty still closes it.
 
 The refreshed menu is the same menu, so no focus passes through the editor. The item the user is on stays when
@@ -204,28 +204,28 @@ the new set holds an action of the same title. Otherwise, the first item takes t
 `TryRefresh` returns `false` closes as it does by default.
 
 The margin's left-press gesture is the library default: a host that owns the gesture sets
-`CodeActionMargin.OpensOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`
+`CodeActionMargin.OpenOnLeftClick` to `false` and opens the menu itself. `CodeActionMargin.IndicatorPressed`
 reports the line, the margin position and the menu anchor of each press on the indicator in an
 `IndicatorPressedEventArgs`, with or without the default gesture. A host passes `Anchor` to
 `TryOpenMenu(line, anchor)` to open the same menu without translating the position.
 
 An action that a provider offered without an edit, with `Data` alone, is resolved when the user chooses it.
 The controller asks the provider's `ICodeActionResolver` for the edit, once and only for that action, and the
-execute hook receives the resolved action. After the hook returns, the provider's `ICodeActionCommandRunner`
+apply-edit hook receives the resolved action. After the hook returns, the provider's `ICodeActionCommandRunner`
 runs the action's command, so the command sees the edit applied. A hook that throws ends the action before the
 command.
 
 The language-server provider implements both contracts, so a Roslyn quick fix and a LuaLS command action work
-without host code beyond the execute hook. A server command that answers with `workspace/applyEdit` reaches
-the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit`.
+without host code beyond the apply-edit hook. A server command that answers with `workspace/applyEdit` reaches
+the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEditAsync`.
 
 Actions are snapshots, and the controller guards them. It refuses an action when the editor's text differs
 from the text of the context that the published actions were requested for, or when the action is neither one
-of `Actions` nor a child of one. The execute hook never receives a stale action. An action that needs the
+of `Actions` nor a child of one. The apply-edit hook never receives a stale action. An action that needs the
 provider is checked again after the resolution returns, because the user can type while the server computes
 the edit. A second call for an action that is still running returns `AlreadyRunning` and runs nothing.
 
-`ExecuteActionAsync` returns a `CodeActionExecutionOutcome`, so a host with its own menu or key command can
+`RunAsync` returns a `CodeActionRunOutcome`, so a host with its own menu or key command can
 tell the user why nothing changed. The controller logs the refusals as well.
 
 The host's edit pipeline stays the last guard for text that changes after the hook starts. The menu presents
@@ -238,7 +238,7 @@ using var codeActions = CodeActionControllerFactory.Create(
     codeActionProvider,
     new CodeActionControllerHooks(
         BuildRequest: BuildCodeActionRequest,
-        ExecuteActionAsync: ApplyCodeActionAsync));
+        ApplyEditAsync: ApplyCodeActionAsync));
 
 using var presenter = new CodeActionPresenter(
     editor.TextArea,
@@ -246,7 +246,7 @@ using var presenter = new CodeActionPresenter(
     CodeActionPresentationOptions.Default);
 
 // The margin renders the light bulb in the color of the key CodeActionMarginIconBrush and opens the menu on a left press on its line;
-// set OpensOnLeftClick = false to make the host own the gesture and call TryOpenMenu directly.
+// set OpenOnLeftClick = false to make the host own the gesture and call TryOpenMenu directly.
 editor.TextArea.LeftMargins.Add(presenter.Margin);
 
 // Request again whenever provider state changed outside the editor (for example diagnostics).
@@ -273,14 +273,14 @@ using DiagnosticQuickFixController quickFixes = DiagnosticQuickFixControllerFact
 using var menu = new CodeActionPresenter(
     editor.TextArea,
     quickFixes.Controller,
-    new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } });
+    new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true } });
 
 using var hoverPopup = new HoverPresenter(
     editor.TextArea,
     (hover, diagnostic) => RenderHover(hover, diagnostic),
-    quickFixes: new HoverQuickFixHooks(
+    quickFixHooks: new HoverQuickFixHooks(
         HasQuickFixesAsync: quickFixes.RequestAsync,
-        OpenQuickFixes: (diagnostic, origin) => menu.TryOpenMenu(origin)));
+        TryOpenQuickFixes: (diagnostic, origin) => menu.TryOpenMenu(origin)));
 ```
 
 - The diagnostic stays pinned until another diagnostic replaces it or the text changes, because its range

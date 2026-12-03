@@ -9,14 +9,14 @@ signatures do not carry; the `.editorconfig` reader has its own package and the 
 ```csharp
 Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); // once, during startup
 
-TextEncoding[] candidates = [TextEncoding.Utf8, TextEncoding.Windows1252];
+TextEncoding[] noBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252];
 
-string text = TextFileCodec.Decode(File.ReadAllBytes(path), candidates, out TextEncoding encoding, out bool hasBom);
+string text = TextFileCodec.Decode(File.ReadAllBytes(path), noBomEncodings, out TextEncoding encoding, out bool hasBom);
 
 File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 ```
 
-- A UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the candidates are, and an invalid sequence after the
+- A UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the no-BOM encodings are, and an invalid sequence after the
   mark fails the decode.
 - Bytes with no mark decode with the first candidate whose strict decoder accepts them, so a file that is not valid
   UTF-8 decodes as the code page that follows UTF-8 in the list.

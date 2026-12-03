@@ -41,8 +41,8 @@ var provider = new LanguageServerFeatureProvider(
     workspaceRootFolderPaths: [workspaceRoot],
     serverExecutablePath: serverExecutablePath);
 
-provider.DiagnosticsUpdated += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.Diagnostics */ };
-provider.SemanticTokensUpdated += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.SemanticTokens */ };
+provider.DiagnosticsChanged += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.Diagnostics */ };
+provider.SemanticTokensChanged += (_, eventArgs) => { /* eventArgs.DocumentUri, eventArgs.Tokens */ };
 
 DocumentUri documentUri = DocumentUri.FromLocalPath(Path.Combine(workspaceRoot, "main.lua"));
 string sourceText = "local text = 'hi'\ntext:";
@@ -65,7 +65,7 @@ may fire on background threads; marshal to the owning thread before touching thr
 - **The LuaLS executable is required at runtime.** Pass its path to the provider, or pass `serverExecutablePath: null` when no installation is available: the provider still constructs, reports a persistent startup failure, and every call returns its documented fallback until it is recreated with a valid path.
 - **Process settings go on the profile's `Launch`.** An environment variable, an extra LuaLS argument such as
   `--logpath` or the working directory is set with
-  `profile with { Launch = profile.Launch with { ServerArguments = ["--logpath=logs"] } }`.
+  `profile with { Launch = profile.Launch with { ArgumentList = ["--logpath=logs"] } }`.
 - **Documents must be on disk.** The profile serves `file` documents only. A call about a document of another
   scheme is a no-op, and a query returns its empty or `null` fallback (a `null` argument throws).
 - **Untitled and purely virtual documents are not supported.** LuaLS operates on files on disk, and the profile

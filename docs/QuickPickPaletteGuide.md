@@ -23,7 +23,7 @@ var commandProvider = new CommandQuickPickProvider(
     {
         GetTitle = descriptor => translations.TitleOf(descriptor),
         GetCategory = descriptor => translations.CategoryOf(descriptor),
-        GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id),
+        GetShortcutText = descriptor => keyBindings.GetShortcutText(descriptor.Id),
     });
 ```
 
@@ -37,7 +37,7 @@ its keys gives the provider a second `CommandRunner` over a narrower catalog.
   answers that, because a palette cannot ask for an argument. A [preset](CommandsSurfacesGuide.md#presets) of
   a command that needs arguments appears, and its target does not.
 - **A query stays out by default.** A command of kind `Query` answers with data that the palette does not
-  show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`. A command of
+  show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `CommandRunCompleted`. A command of
   kind `Interactive` appears, because the user is present.
 - **The label is the title from `GetTitle`**, else the context title of the descriptor (`WithContextTitle`),
   else its `Title`, else the id.
@@ -60,7 +60,7 @@ its keys gives the provider a second `CommandRunner` over a narrower catalog.
   calls `AcceptAsync`. The provider starts the command with `CommandRunner.Start` and returns a completed
   task, because a command of kind `Interactive` can wait for the user, and the controller accepts nothing
   until the task completes.
-- **Failures are reported through `CommandRunner.Ran`.** A command that fails, is unavailable or left the
+- **Failures are reported through `CommandRunner.CommandRunCompleted`.** A command that fails, is unavailable or left the
   catalog is reported there, which is where the host learns of it.
 - **The texts are options.** `CommandQuickPickOptions` holds the name, the placeholder, the empty row and the
   group labels, so a host localizes them or draws no separator with `null`.
@@ -85,8 +85,8 @@ using Nickelony.Toolkit.QuickPick;
 
 var files = new FileQuickPickProvider(
     [rootFolder],
-    store.Options.DocumentIdentity.FileDefault,
-    (request, cancellationToken) => OpenInTabAsync(request.FilePath, request.Line, request.Column),
+    store.Options.IdentityPolicy.DefaultPathComparison,
+    (request, cancellationToken) => OpenInTabAsync(request.FilePath, request.LineNumber, request.ColumnNumber),
     ListTabs,
     new FileQuickPickOptions { ExcludeGlobs = ["bin", "obj", ".git"] },
     reportFault: exception => logger.LogWarning(exception, "The file list contained a failure."));
@@ -99,8 +99,8 @@ var controller = new QuickPickController(
             new OpenEditorsQuickPickProvider(
                 ListTabs,
                 tab => Activate(tab),
-                store.Options.DocumentIdentity,
-                new OpenEditorsQuickPickOptions { RootPaths = [rootFolder] })),
+                store.Options.IdentityPolicy,
+                new OpenEditorsQuickPickOptions { RootFolderPaths = [rootFolder] })),
         new QuickPickMode(new GoToLineQuickPickProvider(() => activeEditor?.GetCodeEditor())),
     ],
     recentStore);
@@ -121,7 +121,7 @@ The host opens the files mode with Ctrl+P and the go to line mode with Ctrl+G by
 root folders and opens the one the user accepts through `openFileAsync`, which receives a
 `FileOpenRequest`, whose `FilePath` is the local path of the file. The package references no document store. The
 `LocalPathComparisonPolicy` argument is the one that the store of the host uses
-(`store.Options.DocumentIdentity.FileDefault`), so the list and the documents agree on which paths are one file and on
+(`store.Options.IdentityPolicy.DefaultPathComparison`), so the list and the documents agree on which paths are one file and on
 the casing of a glob.
 
 - **A row** shows a file by its name, with its folder below its root, written with slashes, as the
@@ -165,14 +165,14 @@ the casing of a glob.
 - **A root whose watcher cannot start** keeps its last list, and a later query tries again after a pause, so a
   failing root costs one attempt per pause and reports one fault for the same failure.
 - **A root that does not exist** loses its files.
-- **`FileQuickPickOptions.MaxFileCount` bounds the list across all roots.** Each root takes what the roots
+- **`FileQuickPickOptions.MaxFiles` bounds the list across all roots.** Each root takes what the roots
   before it left, so an earlier root can fill the list and leave none for a later one. A file created while
   the list is full is ignored.
 - **`FilesChanged` is raised on a pool thread.** A host calls `controller.RequestRefresh()` from its handler,
   and the controller refreshes on its dispatcher thread, keeping the active file when the new list holds it.
 - **Opening to the side** is requested by Ctrl+Enter, or a Ctrl-click on a row, in the popup of a presenter.
-  The accept carries `QuickPickAcceptRequest.OpensToSide`, which the provider copies to
-  `FileOpenRequest.OpensToSide`. The Avalonia presenter reads Cmd in place of Ctrl on macOS. The host maps the
+  The accept carries `QuickPickAcceptRequest.OpenToSide`, which the provider copies to
+  `FileOpenRequest.OpenToSide`. The Avalonia presenter reads Cmd in place of Ctrl on macOS. The host maps the
   flag to its second group or window.
 - **`FileQuickPickOptions.HonorGitIgnore` applies the `.gitignore` files.** The walk and each report of the
   watcher leave out what the `.gitignore` files of the roots and of their subfolders name, and the list is
@@ -188,7 +188,7 @@ the casing of a glob.
   `FileTreeEntryFilter.Invalidate` follow the same rule: a call of `Invalidate` walks the roots again and
   raises `FilesChanged`. A file tree that takes the same filter shows the same entries; the [file tree
   filtering design](FileTreeFilteringDesign.md#6-one-filter-for-the-tree-and-the-file-list) gives the reasons.
-- **`FileQuickPickOptions.GetHistoryPaths` returns the files the host opened by other means**, from the oldest
+- **`FileQuickPickOptions.GetRecentlyOpenedPaths` returns the files the host opened by other means**, from the oldest
   to the newest. The recently opened group lists the accepted files first, then these files from the newest to
   the oldest, then the open documents, and it leaves out a path that no file or open document holds.
 - **The `logger` argument** of the `FileQuickPickProvider` constructor receives the diagnostics of the file
@@ -219,7 +219,7 @@ in that order, so a host that orders its tabs by recent use gets the order of VS
 folder of the document and the unsaved text, and a query matches the title and the folder as a path.
 
 The folder is shown below the root folder that holds the document, with the name of the root folder in front when there
-are several root folders, as the files mode shows it: `OpenEditorsQuickPickOptions.RootPaths` names the roots, and a
+are several root folders, as the files mode shows it: `OpenEditorsQuickPickOptions.RootFolderPaths` names the roots, and a
 document outside them shows the folder of its own path. The `DocumentIdentityPolicy` that the provider takes decides, by the
 case rule of the volume that holds the folder, whether a root holds it. `UnsavedText` and the icon key work as in the
 files mode.

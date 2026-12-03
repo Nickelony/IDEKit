@@ -38,8 +38,8 @@ themselves.
   detects a no-op by reference.
 - **`TextTruncator.Truncate`** cuts text for a log line and appends `[cut: N characters]`, where N is the length of
   the whole text. The cut never splits a surrogate pair, and a `null` bound keeps the whole text.
-- **Identifier names** follow one vocabulary: "identifier" names the feature area, "token" names a resolved span
-  (`IdentifierOperations.FindTokenSpan`), and "word" names the caret-adjacent text that is being typed
+- **Identifier names** follow one vocabulary: "identifier" names the feature area, "token" names a resolved range
+  (`IdentifierOperations.FindTokenRange`), and "word" names the caret-adjacent text that is being typed
   (`IdentifierOperations.GetWordEndingAt`).
 - **Payload record structs** (queries, requests, contexts, results) carry `null` text members on a `default`
   instance despite the annotations, so build them through their initializers or factories.
@@ -106,7 +106,7 @@ text.
 - A region with another number of lines is compared line by line without the terminators, and each run of lines
   that differs gets one edit, or one edit per pair when both sides of the run have as many lines.
 - Each edit is trimmed to the characters that differ, and a range never splits a CRLF or a surrogate pair.
-- The comparison is the time-bounded search of [`LineDiffer`](TextDiffGuide.md), and a region of more than `MaxDiffLineCount` lines on
+- The comparison is the time-bounded search of [`LineDiffer`](TextDiffGuide.md), and a region of more than `MaxDiffLines` lines on
   either side is not compared at all: the result is the single range of `Compute`.
 
 `MapOffset` maps an offset from the prepared content to the text after the batch. An offset that coincides with an

@@ -50,14 +50,14 @@ UndoResult undone = await histories.UndoAsync(recorder.History);
   one press, and every earlier entry of the recorder becomes a text entry with them, so those steps lose the
   caret restore too. The check of such an entry is blocked once the text is not what the step left.
 - **A document that the store does not track is undone through its file.** The entry opens the file, writes
-  and commits the other text, and releases it again. This applies to a file that the host released after its
+  and saves the other text, and closes it again. This applies to a file that the host closed after its
   tab closed.
 - **Code that bypasses the history ends it.** A call of `UndoStack.Undo()` or `ClearAll()` on the engine
   records a barrier that names it, and an editor that shows another document does the same unless the text
   matches. When the engine replaces the undo stack, the entries of the recorder become text entries without a
   barrier, because the engine clears the old stack when it replaces it, so the entries cannot play their
   groups.
-- **The history follows the document.** A rename moves it to the new URI. A commit, a save-as, a reload from
+- **The history follows the document.** A rename moves it to the new URI. A save, a save-as, a reload from
   disk or a discard marks its saved point, because the store reports the document clean with the text of its
   file. The last view that closes drops the entries that sit on it alone. An entry that spans several
   histories stays, as a text entry, with its history. A document that opens again with other text than it
@@ -99,7 +99,7 @@ await review.RejectAllAsync();                                             // th
   change.
 - **A hunk is found by its line runs.** A hunk that another component computed with the same options names the
   same pending hunk, because the match compares the line runs of both sides. A hunk that is not pending is
-  `UnknownHunk`.
+  `HunkNotFound`.
 - **A document that changed meanwhile is diffed again.** Every action has the views publish their edits and
   compares the store's text with the text the review addressed. When they differ, because the user typed or
   undid a decision, the review takes the new text as its current and original text. The action does nothing
@@ -129,19 +129,19 @@ await review.RejectAllAsync();                                             // th
 ### An outside write to an open document
 
 The file of an open document that has no unsaved changes reloads at once when another program writes it. A
-host that passes `reportReloaded` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and
+host that passes `reportReloadedAsync` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and
 the snapshot after each reload that changed the text, and starts the review from it:
 
 ```csharp
 // One review per document, keyed by the identity policy of the store.
-DocumentUriComparer identity = coordinator.Documents.Options.DocumentIdentity.Comparer;
+DocumentUriComparer identity = coordinator.Documents.Options.IdentityPolicy.Comparer;
 var reviews = new Dictionary<DocumentUri, ChangeReviewSession?>(identity);
 
 FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
     coordinator,
     dispatcher,
-    decideConflict,
-    reportReloaded: async (before, after, cancellationToken) =>
+    decideConflictAsync,
+    reportReloadedAsync: async (before, after, cancellationToken) =>
     {
         // The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
         if (!reviews.TryAdd(after.DocumentUri, null))
@@ -254,13 +254,13 @@ announces through its `Edited` event, which [publishing held-back
 edits](DocumentViewsLifecycleGuide.md#publishing-held-back-edits) describes.
 
 `DocumentAutosaver` saves every document with a file and unsaved changes, as the user's save does: the views
-publish first, then the document commits against the stamp it was read at.
+publish first, then the document saves against the stamp it was read at.
 
 ```csharp
 using var autosaver = new DocumentAutosaver(
     coordinator,
     dispatcher,
-    new DocumentAutosaveOptions { SavesOnFocusLoss = true, IdleDelay = TimeSpan.FromSeconds(5) });
+    new DocumentAutosaveOptions { SaveOnFocusLoss = true, IdleDelay = TimeSpan.FromSeconds(5) });
 
 autosaver.Autosaved += (_, e) => statusBar.Show($"Saved {e.Result.Saved.Count} files");
 

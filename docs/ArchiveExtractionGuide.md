@@ -15,14 +15,14 @@ var extractor = new ArchiveExtractor();
 ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
     [@"C:\Downloads\engine.zip"],
     @"C:\Engines\Current",
-    new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" },
+    new ArchiveExtractionOptions { PathPrefixToTrim = "Engine/Bin/" },
     progress,
     cancellationToken);
 ```
 
 ## Rules
 
-- **Every path is resolved before anything is written.** `ConfinedPath.Resolve` refuses a rooted path, on Windows a
+- **Every path is resolved before anything is written.** `ConfinedPathResolver.Resolve` refuses a rooted path, on Windows a
   drive-relative path such as `C:rel` and a colon (an alternate data stream), and on every system a path that climbs out of
   the folder, with an `InvalidDataException`; then an archive with one bad entry extracts nothing, and the folder is not
   even created. On Linux and macOS a colon is an ordinary character of a name, and `a:b.txt` extracts as it is named.
@@ -30,7 +30,7 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
 - **A file is published whole or not at all.** Each entry is staged beside its target and published by
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
   file that was there, or none. Files extracted before the failure stay.
-- **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `SubPathToTrim` and
+- **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `PathPrefixToTrim` and
   `ShouldExtract` pick and rename entries before the path check.
 - **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
   the entry, skipped entries included, and `ArchiveExtractionResult` counts the files written and skipped and the folders created.
@@ -42,4 +42,4 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   earlier file.
 
 The [atomic files guide](AtomicFilesGuide.md) owns the publication of a file, and the [local paths
-guide](LocalPathsGuide.md) owns the containment test that `ConfinedPath` uses.
+guide](LocalPathsGuide.md) owns the containment test that `ConfinedPathResolver` uses.

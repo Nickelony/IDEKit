@@ -35,7 +35,7 @@ CommandDescriptor save = CommandDescriptor
 var catalog = new CommandCatalog([save]);
 var runner = new CommandRunner(catalog);
 
-runner.Ran += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
+runner.CommandRunCompleted += (_, e) => Console.WriteLine($"{e.Request} -> {e.Result.Outcome}");
 
 Dictionary<string, string> german = new() { ["file.save"] = "Speichern" };
 Dictionary<string, string> shortcuts = new() { ["file.save"] = "Ctrl+S" };
@@ -60,11 +60,11 @@ await palette.AcceptAsync(new QuickPickAcceptRequest(items[0], string.Empty)); /
 ## Remarks
 
 - **The palette lists only what the user can run.** A command whose arguments have a required member stays out, because a palette cannot ask for one. A preset of such a command is listed.
-- **Queries stay out by default.** A query answers with data that the palette does not show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `Ran`.
+- **Queries stay out by default.** A query answers with data that the palette does not show. Set `CommandQuickPickOptions.IncludeQueries` for a host that reads the answer from `CommandRunCompleted`.
 - **The palette lists the catalog of the runner.** It lists exactly what the runner runs, and a host that wants a narrower palette than its keys gives the provider a second runner over a narrower catalog.
 - **Titles, categories, shortcuts and availability are read on every listing.** A language switch or a rebound key shows the next time the palette lists, and the hooks run on the thread of the controller.
 - **A command that cannot start now is dimmed.** The `WithAvailability` check of its descriptor supplies the reason, which the row shows as its detail line.
-- **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.Ran` reports a command that failed or was unavailable.
+- **Accepting starts the command and returns.** The palette has closed by then, and `CommandRunner.CommandRunCompleted` reports a command that failed or was unavailable.
 - **A hook that returns no text shows the text of the descriptor.** Without a title that is the command id.
 
 The [quick pick palette guide](https://github.com/Nickelony/Toolkit/blob/main/docs/QuickPickPaletteGuide.md#the-command-palette) owns the rows, the modes and the controller, and the [commands guide](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md) owns the commands.

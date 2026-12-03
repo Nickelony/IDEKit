@@ -50,7 +50,7 @@ working area of a screen, which leaves out the taskbar and the menu bar.
 | Step | Rule |
 | --- | --- |
 | Pick the screen | The screen whose working area the wanted bounds overlap most. Bounds that lie on no screen use the screen under their top-left corner, and then the primary screen, and then the first one. |
-| Fit the size | The window shrinks to the working area and never below `MinimumWidth` and `MinimumHeight`, so a minimum larger than the area wins. |
+| Fit the size | The window shrinks to the working area and never below `MinWidth` and `MinHeight`, so a minimum larger than the area wins. |
 | Fit the position | The frame moves onto the working area. A window larger than the area starts at the top-left corner of the area, so its title bar can be reached. |
 | Center over an owner | With `CenterOver` the window centers over those bounds first, and the screen is the one the owner overlaps most. |
 
@@ -107,7 +107,7 @@ WindowCloseGate gate = window.AttachCloseGate(
 - **The first close is canceled.** The gate awaits the question without a nested message pump, runs the stop when the
   question was agreed, and closes the window again from a posted action, because a close that starts inside the first
   close is undone by its cancellation.
-- **`WindowCloseGateOptions` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
+- **`WindowCloseGateHooks` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
   host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
   closing handler.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
@@ -163,8 +163,8 @@ them until the handle is disposed:
 
 ### The operations of a tracker
 
-`Nickelony.Toolkit.Windowing.Operations` mirrors an `OperationTracker` of
-[`Nickelony.Toolkit.Operations`](OperationsGuide.md) onto the handle, so a host writes no code for the common case:
+`Nickelony.Toolkit.Windowing.OperationTracking` mirrors an `OperationTracker` of
+[`Nickelony.Toolkit.OperationTracking`](OperationTrackingGuide.md) onto the handle, so a host writes no code for the common case:
 
 ```csharp
 using var synchronizer = new TaskbarProgressSynchronizer(tracker, progress, dispatcher);

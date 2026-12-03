@@ -26,7 +26,7 @@ string documentPath = Path.Combine(documentFolder, "notes.txt");
 
 IDocumentFileSystem fileSystem = new LocalDocumentFileSystem();
 
-// A commit writes a temporary file next to the target before replacing it, so the destination
+// A save writes a temporary file next to the target before replacing it, so the destination
 // folder must exist before the first write.
 await fileSystem.CreateDirectoryAsync(documentFolder);
 
@@ -37,8 +37,8 @@ DocumentOpenResult opened = await store.OpenAsync(documentPath, DocumentOpenOpti
 if (opened.Outcome is DocumentOpenOutcome.Opened or DocumentOpenOutcome.AlreadyOpen)
 {
     DocumentSnapshot snapshot = opened.Snapshot!;
-    DocumentCommitResult committed = await store.CommitAsync(
-        new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
+    DocumentSaveResult saved = await store.SaveAsync(
+        new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }
 ```
 

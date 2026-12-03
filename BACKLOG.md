@@ -171,7 +171,7 @@ is published. The flag on `roslyn-language-server` belongs to that tool and stay
 **Value 40 · M · design · Nickelony.Lsp.Provider**
 
 The workspace watchers, the snapshot trackers and the change buffers of the provider compare file paths under the
-`FileDefault` of `LanguageServerFeatureProviderOptions.DocumentIdentity`, whatever volumes the policy declares, while the
+`DefaultPathComparison` of `LanguageServerFeatureProviderOptions.IdentityPolicy`, whatever volumes the policy declares, while the
 documents, the lanes, the roots and the store's folder operations read the volume that holds each path. Below a
 case-insensitive default, a case-sensitive volume therefore coalesces two files that differ only by case into one change, and
 a watch specification matches their names without regard to case. The `Nickelony.Toolkit.FileWatching` types take one
@@ -322,7 +322,7 @@ where a platform offers none.
 
 `BracketPairColorizer` copies `TextDocument.Text` and runs `BracketOperations.Scan` over all of it on each edit while pair
 coloring or match highlighting is on. A scan costs about 3.5 ms for a 60 KB file and 117 ms with 2 MiB of allocation for a
-2 MB file, on the UI thread, so a host that raises the colorizer's `MaxTextLength` default of 200,000 pays that per keystroke.
+2 MB file, on the UI thread, so a host that raises the colorizer's `MaxTextCharacters` default of 200,000 pays that per keystroke.
 Visual Studio Code keeps its bracket pairs incrementally, at a cost in proportion to the edit. The shape is to keep the token
 list with a checkpoint at the start of some lines whose scanner state is plain code (the state needs the open-bracket stack),
 rescan from the checkpoint before the first changed offset, and stop where the new state equals the old one at the same
@@ -331,7 +331,7 @@ checkpoint needs its state exposed. The colorizer then switches to the increment
 
 Done when an edit in the middle of a megabyte document costs time in proportion to the edited lines plus the later tokens'
 shift, covered by a test that compares the incremental tokens with `BracketOperations.Scan` after random edits, and
-`MaxTextLength` can rise without a per-keystroke cost that grows with the document.
+`MaxTextCharacters` can rise without a per-keystroke cost that grows with the document.
 
 ### EDITOR-232 - Move, select and delete by camel hump
 **Value 60 · M · feature · Nickelony.CodeKit.Editor.Wpf/Avalonia**
@@ -344,7 +344,7 @@ and the case conversions of `LineEditPlanner` already use.
 Done when the hump movement stops at the boundaries of `fooBarBaz`, `FOO_BAR` and `HTMLParser` in every binding.
 
 ### THEMING-9 - Map the workbench colors of a Visual Studio Code theme
-**Value 55 · M · feature · Nickelony.CodeKit.Themes**
+**Value 55 · M · feature · Nickelony.CodeKit.ColorThemes**
 
 `ColorThemeReader` maps the editor keys of a theme file to the names of the keys of `EditorResourceKeys`, and its
 `ColorTheme.Colors` map holds a key by name, so another package's keys join it without a new shape. The workbench keys of
@@ -367,7 +367,7 @@ Done when a Markdown file with a fenced `lua` block and an HTML file with a `scr
 sample heads, and a test pins the resolution of an included scope that the set lacks.
 
 ### EDITOR-236 - Fall back from a semantic token to the TextMate scopes of its type
-**Value 50 · M · feature · Nickelony.CodeKit.Themes**
+**Value 50 · M · feature · Nickelony.CodeKit.ColorThemes**
 
 A theme without `semanticTokenColors` leaves a semantic token unstyled, so the TextMate colors show through and a
 function that the server names reads like plain text. Visual Studio Code maps a token type to TextMate scopes with
@@ -426,7 +426,7 @@ Done when:
 - the defaults reorder within one list and move or copy between lists through the existing policies;
 - a sample list uses them with no code behind.
 
-### EDITOR-238 - Show the target of a hyperlink on hover in rendered Markdown
+### EDITOR-238 - Show the target of a link on hover in rendered Markdown
 **Value 35 · S · feature · Nickelony.CodeKit.Markdown**
 
 A link whose text names one site can lead to another, and the rendered text shows only the label. A tooltip or a status
@@ -463,18 +463,18 @@ Done when:
 ### LOC-4 - Validate a plural text by the kind of its extra arguments
 **Value 25 · S · feature · Nickelony.Toolkit.Localization**
 
-`CompositeFormatValidation.RequirePlural` fills every argument slot with an integer, so a plural text whose extra argument is a
-date or a floating-point number cannot have its format specifiers judged by that kind, as `RequireWithSamples` does for a
+`CompositeFormatValidation.ValidatePlural` fills every argument slot with an integer, so a plural text whose extra argument is a
+date or a floating-point number cannot have its format specifiers judged by that kind, as `ValidateWithSamples` does for a
 single format string.
 
 Done when:
-- `RequirePluralWithSamples(PluralText, string, params object?[] samples)` validates every form with the count as `{0}` and the
+- `ValidatePluralWithSamples(PluralText, string, params object?[] samples)` validates every form with the count as `{0}` and the
   samples from `{1}`;
 - a test pins a date specifier that passes with a date sample and is refused with the integer count form;
-- the localization guide names it beside `RequirePlural`.
+- the localization guide names it beside `ValidatePlural`.
 
 ### THEMING-10 - Read `tokenColors` given as the path of a theme file
-**Value 30 · S · feature · Nickelony.CodeKit.Themes**
+**Value 30 · S · feature · Nickelony.CodeKit.ColorThemes**
 
 `"tokenColors": "<path>"` ends the whole read with an issue and loses the editor colors with it, where Visual Studio Code
 loads the JSON theme file that the path names. The reader resolves the path against the folder of the file, as it does an
@@ -505,7 +505,7 @@ Done when changing the setting in Windows raises `Changed` once in the Avalonia 
 when the person changes the setting.
 
 ### THEMING-11 - Read a `.tmTheme` property list as a token theme
-**Value 20 · M · feature · Nickelony.CodeKit.Themes**
+**Value 20 · M · feature · Nickelony.CodeKit.ColorThemes**
 
 Visual Studio Code loads a `.tmTheme` file as a token theme, and many themes ship only in that form. The reader parses the
 property list into the same token rules as `tokenColors`, so such a theme imports as a `ColorTheme` with the default editor
@@ -731,12 +731,12 @@ the probe is stated in the guide.
 **Value 55 · M · feature · Nickelony.CodeKit.Documents.Views**
 
 A host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a `DocumentSynchronizer`,
-which reports each commit as a save through `IDocumentSynchronizationTarget.SaveDocument` and never calls
+which reports each commit as a save through `IDocumentSynchronizationTarget.MarkDocumentSaved` and never calls
 `IWillSaveTarget`. A server's `textDocument/willSaveWaitUntil`, such as format on save, therefore never
-runs for such a host unless it wires the call by hand. `IWillSaveTarget` and `DocumentSaveKind` sit beside
+runs for such a host unless it wires the call by hand. `IWillSaveTarget` and `DocumentSaveReason` sit beside
 `IDocumentSynchronizationTarget`, so the save path can drive them with a type test. It needs a hook before
 the write, which `AttachedDocumentChangeKind` lacks: the commit calls `WillSaveDocumentAsync` with the
-text it is about to write and the `DocumentSaveKind` of its cause (a command, the autosave delay or the
+text it is about to write and the `DocumentSaveReason` of its cause (a command, the autosave delay or the
 loss of focus), applies the returned edit to the document, and writes the result. A target that does not
 implement the contract, or a server that answers late, leaves the write as it is.
 
@@ -758,7 +758,7 @@ such layouts, the settings round-trip the form and the sample binds one.
 ### SETTINGS-1 - Keep the comments and the layout of a settings file on a save
 **Value 45 · L · feature · Nickelony.Toolkit.Settings**
 
-A save of `JsonDocumentStore` writes the form of the document, so a comment in a file that the serializer lets the store
+A save of `JsonSettingsStore` writes the form of the document, so a comment in a file that the serializer lets the store
 read is lost on the next save, and so is the layout of a hand edit. Visual Studio Code edits `settings.json` in place
 with the JSONC `modify` function and keeps both. The store edits only the properties whose value changed, in the text of
 the file it last read, and falls back to writing the document when the text no longer parses.
@@ -910,10 +910,10 @@ notification when the text changes, in WPF and Avalonia, without moving the focu
 Done when a UI Automation client listening during a drag receives the text of the hint of a refusal and of an
 accepted drop in both sample heads.
 
-### UNDO-7 - Remove the histories that GetHistory made for files that were never opened
+### UNDO-7 - Remove the histories that GetOrCreateHistory made for files that were never opened
 **Value 30 · S · perf · Nickelony.CodeKit.Documents.Views**
 
-`DocumentHistoryTracker.GetHistory` creates a history for each file that a workspace edit touches or a host asks about,
+`DocumentHistoryTracker.GetOrCreateHistory` creates a history for each file that a workspace edit touches or a host asks about,
 and one that no view ever opened keeps no entry and stays in the tracker for the life of the host. A history that holds
 nothing and has no recorder is removed when the operation that asked for it ends.
 
@@ -1020,8 +1020,8 @@ own.
 ### QUICKPICK-3 - Take the palette icon from the icon id of a command first
 **Value 25 · S · feature · Nickelony.Toolkit.QuickPick.Commands**
 
-The palette shows the icon of a command by its `Category`, while a menu shows it by `IconId`, so a command that sets
-`WithIcon` shows its icon in the menu and the category icon in the palette. The palette takes the `IconId` of the
+The palette shows the icon of a command by its `Category`, while a menu shows it by `IconKey`, so a command that sets
+`WithIcon` shows its icon in the menu and the category icon in the palette. The palette takes the `IconKey` of the
 descriptor and falls back to the `Category`, and the icon factory of the host keeps receiving one key.
 
 Done when a command with an icon id shows it in the palette, a command without one shows its category as before, and
@@ -1119,7 +1119,7 @@ guide links the page.
 junction that already sits in the target folder is followed, because the atomic writer publishes onto the target of
 the link, so an archive can write outside the folder through a link that the folder holds. An archive that expands
 to far more than its own size fills the disk, because nothing bounds the bytes an extraction writes. The path of an entry
-and the trimming of a sub-path also read a name with backslashes through `Path.Combine` and `Path.GetFileName`, which
+and the trimming of a path prefix also read a name with backslashes through `Path.Combine` and `Path.GetFileName`, which
 split on backslashes on Windows only, so an entry `a\b.txt` is one file on Linux and macOS and a file in a folder on
 Windows.
 
@@ -1210,7 +1210,7 @@ limit and the timeout, and the scope kind tests check what each kind lists.
 ### WINDOW-5 - Name the threads of the close gate options and drop the fixed delays of its tests
 **Value 25 · S · test · Nickelony.Toolkit.Windowing**
 
-The delegates of `WindowCloseGateOptions` do not say on which thread they run
+The delegates of `WindowCloseGateHooks` do not say on which thread they run
 ([C18](https://github.com/Nickelony/Toolkit/blob/main/CONVENTIONS.md)). `WindowCloseGateTests` waits with
 `Task.Delay(20)` and polls with literal counts, against T6, and the test of the bounds of a maximized owner passes
 whatever the bounds are. The doc of `Window.Owner` in the placement members does not say what a hidden owner gives.
@@ -1759,7 +1759,7 @@ Done when a copy of a provider with the wrong constant fails a test, and a call 
 ### CORE-30 - Bound the score matrix of a very long label
 **Value 20 · S · perf · Nickelony.Toolkit.FuzzyMatching**
 
-A label of several thousand characters costs a score matrix that grows to `FuzzyMatcher.MaxCellCount` cells,
+A label of several thousand characters costs a score matrix that grows to `FuzzyMatcher.MaxCells` cells,
 rented from the shared array pool for each candidate that holds the query as a subsequence. The ranker already
 scores each candidate once and sorts only the best candidates, so only such labels remain expensive. A lower matrix
 bound or a label length cap in the ranker would limit the cost, and no benchmark in the repository measures a list
@@ -1870,7 +1870,7 @@ command, and the guide states the order rule.
 
 Trigger: a full `dotnet test` run that fails one of them again, or a way to reproduce the failure.
 
-`CodeActionPresenterTests.RequestAsync_ReplacedActionsWithRefreshesOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone` and
+`CodeActionPresenterTests.RequestAsync_ReplacedActionsWithRefreshOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone` and
 `..._KeepsTheHighlightedActionByItsTitle` of the shared `Editor.LanguageFeatures.Tests` pass in a loop under CPU load,
 and each failed once, one in a full solution run and one in a run of their class alone, with the focus on another item
 than the title says. The suspect is the real pointer: a test in another process parks the real cursor over a spot
@@ -1940,7 +1940,7 @@ Trigger: a run of the Avalonia sample with a tool panel that floats into a windo
 In WPF the keyboard focus belongs to the whole thread and is lost with the source of a closed window, so the AvalonDock
 presenter returns it to the editor. The Dock presenter sets only the focus of the Dock model, and the headless tests
 cannot show the keyboard focus, so no run shows whether Avalonia loses it too when a floating window closes. If it does,
-the hook needs an Avalonia counterpart of `FocusTargetOf`.
+the hook needs an Avalonia counterpart of `GetFocusTarget`.
 
 Done when a run of the Avalonia sample shows where the keyboard focus stands after a floating window closes, and the
 presenter and a test return it to the editor if it is lost.
@@ -2071,7 +2071,7 @@ inside a non-virtualized `BlockUIContainer` on WPF and as a child of the panel o
 Consider lazy materialization, which keeps the editor a host receives, or a lighter
 presenter, which changes it and is therefore an opt-in option whose default keeps the editor.
 
-### EDITOR-79 - `DocumentLineStateCache` incremental line map
+### EDITOR-79 - `TextDocumentLineStateCache` incremental line map
 **Value 20 · M · perf · watch · Nickelony.CodeKit.Editor.Wpf/Avalonia**
 
 Trigger: large-document typing shows the line-state recompute.
@@ -2098,7 +2098,7 @@ Done when a row that is wider than the viewport has its whole text reachable, co
 
 Trigger: a host that runs a tool with detached descendants on Linux or macOS and needs its output at once.
 
-`ProcessRunnerOptions.EndDescendantsWithRun` ends the descendants of a run on Windows through a job object of the
+`ProcessRunnerOptions.KillDescendantsWithRun` ends the descendants of a run on Windows through a job object of the
 run's own and has no effect on Linux and macOS, where a detached descendant outlives the run and holds the redirected
 pipes. A guaranteed reap there takes a process group of the run's own, which `Process.Start` cannot set, so the runner
 would launch through a helper that calls `setsid`. Trigger: a host that runs a tool with detached descendants on
@@ -2138,7 +2138,7 @@ Trigger: a change that touches one of the raise paths.
 
 `ProviderEvents.Raise` and the sequential subscriptions of the client each catch a throwing subscriber and log
 it, and the client also isolates a throwing logger callback. `ProjectDiagnosticsSource` and
-`CommandRunner.Ran` loop over the invocation list and contain each subscriber with
+`CommandRunner.CommandRunCompleted` loop over the invocation list and contain each subscriber with
 `CallbackContainment.TryRun`, the shared home for the catch in `Nickelony.Toolkit.AsyncCoordination`. Add an
 additive `RaiseEach` there over a handler, its sender, its arguments, a fault report and an optional stop
 test, so the loop has one home as well. The attached-document forwarder of `Nickelony.CodeKit.Documents.Views`
@@ -2327,7 +2327,7 @@ Changes that need a breaking change, which wait for a major version.
 that read only those take it. The factories that read the pointer or the typed text still take the engine control, because
 the contract has no event for either: `HoverControllerFactory`, `CompletionControllerFactory`, `SignatureHelpControllerFactory`,
 `DocumentLinkControllerFactory`, `FormattingServiceExtensions.AttachOnTypeFormatting`,
-`TextAreaNavigationExtensions.AttachPointerNavigation` and `AutoClosingService`. The shape is a neutral pointer event (the
+`TextAreaNavigationExtensions.AttachGoToDefinitionOnClick` and `AutoClosingService`. The shape is a neutral pointer event (the
 offset under the pointer, the modifiers and the button) and a typed-text event as virtual members of `CodeEditor` with default
 implementations, so a derived class written before them still compiles, and the engine mapping of a point to an offset stays in
 the adapter. Each controller factory then moves to `Nickelony.CodeKit.LanguageFeatures.Controllers`, and the factory of each

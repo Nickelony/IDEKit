@@ -6,7 +6,7 @@ controllers, the completion controller takes its provider and the document URI a
 
 ## Completion
 
-The `CompletionSessionKernel` turns the provider's items into a decision, using the word before the caret.
+The `CompletionSessionKernel` turns the provider's items into a directive, using the word before the caret.
 
 Completion is neutral in the same way as hover, with the popup half in a presenter. `CompletionPresenter`
 takes the text area, a `CompletionPresentationOptions` bag, and a `CompletionPresenterHooks` bag. The
@@ -33,7 +33,7 @@ typing](EditorLanguageFeaturesCompletionPopupGuide.md#answers-that-arrive-after-
 member, so a host passes each to the type that reads it.
 
 A host with another editor constructs `CompletionController` over a delegate that captures the document text
-and the caret as a `CompletionEditorContext`, and over an `ICompletionPresenter` that shows the decisions. The
+and the caret as a `CompletionEditorContext`, and over an `ICompletionPresenter` that shows the directives. The
 host forwards each typed character to `HandleCharacterTyped`, and the replacement of its document to
 `HandleDocumentReplaced`.
 
@@ -72,7 +72,7 @@ Otherwise it is the insertion text, or the label when no insertion text is set. 
 the text while the range still fits the current document. The completion popup's segment is the fallback for a
 missing or stale range.
 
-An edit can name the caret. `CompletionTextEdit.CaretOffset` is an offset in the text of the edit, and it
+An edit can name the caret. `CompletionTextEdit.CaretOffsetInNewText` is an offset in the text of the edit, and it
 keeps naming the same character when the commit rewrites the line terminators of a multi-line text. A snippet
 places the caret by its own tabstops. The language-server provider sets the offset for an edit that a server
 sends as a client command, such as the Roslyn [completions that insert more than a
@@ -107,7 +107,7 @@ A snippet with a tabstop besides the final one starts a [snippet session](#snipp
 caret lands after the text of the final tabstop, when it has one.
 
 The adapter applies no protocol sort text. A host that styles its items differently, or that maps more
-protocol fields, supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionItemFactory`.
+protocol fields, supplies its own `ICompletionData` through `CompletionPresenterHooks.CompletionDataFactory`.
 
 An item with `LabelDetails` renders as VS Code does. The muted detail sits right after the label, as the
 server sent it, and the muted description sits at the right edge of the row. The completion list of each
@@ -115,7 +115,7 @@ binding lays its rows out across the full width of the list for this. A host tha
 keeps the description at the edge only when its template also stretches the content. The language-server
 provider fills `LabelDetails` from the server's `labelDetails` and advertises `labelDetailsSupport`.
 
-`CompletionPresentationOptions.ShowsKind` puts the kind of an item in words, such as "enum member", in the
+`CompletionPresentationOptions.ShowKind` puts the kind of an item in words, such as "enum member", in the
 place of the description for an item with no description. A snippet and a keyword that share a label then tell
 apart. A row of the default adapter is announced by its text and its kind, such as "greet, function", whether
 or not the row shows the kind. An item of kind `Generic` adds no kind to either.
@@ -130,15 +130,15 @@ is the filter key, and the label stays the displayed content.
 
 A host that draws item icons, declines a stale commit, or rewrites the insertion keeps the default adapter and
 its commit path, additional text edits included. It does so by passing `CompletionItemAdapterHooks` through
-`CompletionPresenterHooks.ItemAdapter`. In the example, `icons`, `documentVersion`, `Rewrite` and `provider`
+`CompletionPresenterHooks.ItemAdapterHooks`. In the example, `icons`, `documentVersion`, `Rewrite` and `provider`
 are host code:
 
 ```csharp
 var hooks = new CompletionPresenterHooks
 {
-    ItemAdapter = new CompletionItemAdapterHooks
+    ItemAdapterHooks = new CompletionItemAdapterHooks
     {
-        ImageFor = item => icons.For(item.Kind),
+        GetImage = item => icons.For(item.Kind),
         CanCommit = item => item.RequestDocumentVersion == documentVersion,
         AdjustInsertion = (snapshot, offset, insertion) => Rewrite(snapshot, offset, insertion),
         RunCommandAsync = command => provider.TryRunAsync(command)
@@ -157,7 +157,7 @@ var hooks = new CompletionPresenterHooks
 - `ExpandSnippet` takes a `Func<string, SnippetExpansion>` for a host whose snippet items use another
   placeholder syntax, such as the `Expand` method of an `ISnippetExpander`. The adapter then inserts the text
   and starts its session over the placeholders that function returns. The default reads the LSP dialect.
-- The hooks reach only the default adapter, so a `CompletionItemFactory` that wraps its items in
+- The hooks reach only the default adapter, so a `CompletionDataFactory` that wraps its items in
   `CompletionItemAdapter` passes the hooks to the adapter's constructor.
 
 ## Snippet commits
@@ -240,7 +240,7 @@ text, and the current one is shaded more strongly.
 Completion and signature help open on typed characters by default:
 
 - `CompletionControllerOptions.Triggers` holds a `CompletionTriggerPolicy`. Under `Default`, a letter or an
-  underscore typed in code schedules a request after `RequestDebounceDelay`, and a trigger character requests
+  underscore typed in code schedules a request after `DebounceDelay`, and a trigger character requests
   at once in every scope, with the character in its `CompletionContext`.
 - The scheduled request checks when it runs that the caret is still inside a word in a word scope, so a letter
   followed by a space within the delay requests nothing. `ScheduleRequest` requests at the caret without that
@@ -251,7 +251,7 @@ Completion and signature help open on typed characters by default:
 - A server can announce characters that should not request, such as a space, a parenthesis or a quote. The
   default policy requests at once on each of them, so a host can change only the characters, by wrapping its
   provider in one that answers its own `TriggerCharacters`.
-- `CompletionControllerHooks.ScopeAt` answers the `CompletionScopes` value at the caret. Telling a comment
+- `CompletionControllerHooks.GetScopeAt` answers the `CompletionScopeKinds` value at the caret. Telling a comment
   from code depends on the language, so the host supplies the hook. Without it, every offset counts as code.
   An answer of `None` opens nothing, trigger characters included, so the hook also turns typing triggers off
   at run time.
@@ -273,7 +273,7 @@ Input of more than one character, such as a composition result, triggers nothing
 applies it, as an auto-closing service does, that input triggers nothing either.
 
 A host with its own typing rules sets `CompletionTriggerPolicy.Manual`, then calls `ScheduleRequest` or
-`RequestAsync(context)` itself. A host with a run-time completion setting answers `None` from `ScopeAt` while
+`RequestAsync(context)` itself. A host with a run-time completion setting answers `None` from `GetScopeAt` while
 the setting is off.
 
 A host whose completion items come from its own catalog implements `ICompletionProvider` over that catalog. A

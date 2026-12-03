@@ -25,7 +25,7 @@ var dock = new EditorAvalonDockPresenter(
 	layout,
 	closer,
 	UiDispatcher.FromCurrent(),
-	new EditorAvalonDockPresenterHooks { TitleOf = tab => titles[tab], ContentOf = tab => editors[tab], IsDirtyOf = tab => IsDirty(tab) }
+	new EditorAvalonDockPresenterHooks { GetTitle = tab => titles[tab], GetContent = tab => editors[tab], IsDirty = tab => IsDirty(tab) }
 );
 
 dock.AddPanel(new DockedPanel { Id = "explorer", Title = "Explorer", Content = explorer, Side = DockedPanelSide.Left });
@@ -42,7 +42,7 @@ window.Content = dock.Root;
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the minimum sizes again, so the minimums of the application hold whatever the saved text carries. The tabs of the editor area never come from that text.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **A floating window that closes gives the focus back.** The presenter focuses the content of the active tab,
-  or the element that `FocusTargetOf` answers, so the keyboard does not stay on the window of the host.
+  or the element that `GetFocusTarget` answers, so the keyboard does not stay on the window of the host.
 - **A WinForms host enables the keyboard of a floating window.** It does so from `AttachWindow`, and the
   [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) says how.
 - **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.

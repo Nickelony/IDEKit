@@ -38,7 +38,7 @@ IUiDispatcher dispatcher = hostDispatcher;
 string scriptFolder = Path.Combine(Path.GetTempPath(), "document-store", "scripts");
 string scriptPath = Path.Combine(scriptFolder, "main.lua");
 
-// Create the destination folder first; the store stages every commit through a temporary file
+// Create the destination folder first; the store stages every save through a temporary file
 // beside the target (https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreFileSystemGuide.md#the-atomic-write).
 Directory.CreateDirectory(scriptFolder);
 
@@ -58,8 +58,8 @@ DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(
 if (opened.Outcome == DocumentViewCoordinatorOpenOutcome.Opened)
 {
     DocumentSnapshot snapshot = opened.Snapshot!;
-    DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
-        new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp));
+    DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator.SaveAsync(
+        new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }
 ```
 
@@ -74,9 +74,9 @@ public sealed class MyDocumentView : DocumentTextViewBase
 {
     private readonly MyEditor _editor;
 
-    // The constructor passes the view id, the dispatcher and the publish delay to the base.
+    // The constructor passes the view id, the dispatcher and the publish debounce delay to the base.
     public MyDocumentView(string viewId, MyEditor editor, IUiDispatcher dispatcher)
-        : base(viewId, dispatcher, publishDelay: TimeSpan.FromMilliseconds(300))
+        : base(viewId, dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300))
     {
         _editor = editor;
         _editor.TextChanged += (_, _) => HandleTextChanged();
@@ -96,7 +96,7 @@ public sealed class MyDocumentView : DocumentTextViewBase
 ```
 
 The [document views guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#an-editor-view)
-shows a complete editor view and its publish delay.
+shows a complete editor view and its publish debounce delay.
 
 ## Remarks
 

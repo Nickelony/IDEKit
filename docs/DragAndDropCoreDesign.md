@@ -23,7 +23,7 @@ Section 10 shows how the tree list uses them.
 | `DropRequest` | The input of one decision: the payload, the position, the modifiers, the allowed effects, the pointer position, the target item, the list that receives the items, the insertion index, and whether the target is the source. |
 | `DropTargetRequest` | The input of one pointer event over a target: the fields of a `DropRequest` before the source narrows the allowed effects, and the auto-scroll step. The coordinator turns it into a `DropRequest` when a place is new. |
 | `DropPosition` | Where a drop lands relative to its target: the placement, the level, whether the zone moved to the parent, the segment of a compact row and, for a tree, the key of the target. |
-| `DropDecision` | `Accept(effect)`, `Reject(reason)`, or `Defer(resolve)`, with a hint and `ExpandsTarget`. `Accept` takes exactly one flag. |
+| `DropDecision` | `Accept(effect)`, `Reject(reason)`, or `Defer(resolveAsync)`, with a hint and `ExpandTarget`. `Accept` takes exactly one flag. |
 | `TransferResult` | The outcome of the work behind a drop, with the keys that arrived, a message, and whether only the system reported the effect. |
 | `DropResult` | The effect for the system now and the task of the work behind it. |
 | `DropState` | What the pointer is doing over a target, as an adapter draws it: over, accepted, effect, the kind of indicator, its index, whether a line sits below its item, its level and count, the hint, and the auto-scroll step. |
@@ -51,13 +51,13 @@ are described by `DropItemDescriptor`, not by a row, because a list box has item
 
 | Type | Role |
 | --- | --- |
-| `IDragSourcePolicy` | What a source lets the user drag out: the kind of its items, the items, the allowed effects, the label, the paths of files, and `HandleDragCompleted`. Its items are objects. |
+| `IDragSourcePolicy` | What a source lets the user drag out: the kind of its items, the items, the allowed effects, the label, the paths of files, and `OnDragCompleted`. Its items are objects. |
 | `IDropPolicy` | What a target accepts: `Decide(DropRequest)`, which runs once for each new place (section 5.2) and changes nothing, and `DropAsync`, which carries out an accepted drop. |
 | `DragHub` | The instance that holds the drag in progress for the targets that share it. Two hubs stay apart. It exposes the format name of the descriptor and a `ReadPayload`, so a target that is no control of these packages, such as a WinForms viewport, reads a drag too. |
 | `DragSourceCoordinator` | Turns the items a handler found into a session and a request, and reports how the drag ended to the source policy. |
 | `DropTargetCoordinator` | Turns a position and a payload into an effect and a state, and the drop into a result. It chooses the effect, asks the policy once for each place, holds a deferred answer, times the hover, and starts the work after the callback. It asks the target's `IDropTargetLayout` for the facts of the target (section 4.4). |
 | `ListDragSourcePolicy`, `ListDropPolicy`, `ListDropPolicy<T>`, `ListDropOptions` | The built-in policies over an `IList`: reorder inside one list, and move or copy between lists. The generic policy accepts the items of any list that are a `T`. The options carry the hooks that change a list (section 7). |
-| `TransferEffectResolver`, `AutoScrollCalculator`, `DropIndexOperations`, `DropZoneCalculator` | The static functions of the effect choice, the scroll step, the index arithmetic of a reorder, and the zones of a row. |
+| `TransferEffectResolver`, `AutoScrollCalculator`, `DropIndexOperations`, `DropZoneResolver` | The static functions of the effect choice, the scroll step, the index arithmetic of a reorder, and the zones of a row. |
 
 - **A policy takes objects.** The attached property of a control cannot be generic, so one policy class serves
   a list box and a tree list. A policy reads the items with `DragPayload.TryGetItems<T>` and the target item
@@ -78,7 +78,7 @@ are described by `DropItemDescriptor`, not by a row, because a list box has item
   that holds the pressed item as `DragSession.Origin`, which is the `ItemsSource` of a flat list.
   `ListDropPolicy` reorders when the origin is its own list. Otherwise it inserts into its list and removes
   the items from the origin, so one policy completes a move in this process. A move reported by another
-  application removes nothing (section 5.3). `DragSession.SourceIndexes` names where each item sat, so a list
+  application removes nothing (section 5.3). `DragSession.OriginIndexes` names where each item sat, so a list
   that holds two equal items moves the one that was dragged, not the first of them.
 - **`SourceKind` names the kind of the items.** A target's policy reads `DragSession.SourceKind` to decide
   which sources it accepts. The built-in list policies do not read it. A separate hub keeps two groups of
@@ -119,7 +119,7 @@ namespace, is the one public contract for those facts, and the control that owns
 | Index of a target key | The position of an item in the layout, or -1 when the item is unknown or not shown. |
 | Subtree count | How many layout positions an item and its descendants fill, which a `Subtree` indicator highlights. |
 | Inside the dragged items | Whether a target is one of the dragged keys or a descendant of one. |
-| Descriptor of an item | A `DropItemDescriptor`: the key, the depth, whether it holds items, whether it shows an expander, whether it is expanded, the parent, and the closed ancestors that a drop after it can land beside. |
+| Descriptor of an item | A `DropItemDescriptor`: the key, the depth, whether it holds items, whether it shows an expander, whether it is expanded, the parent, and the ending ancestors that a drop after it can land beside. |
 | Expand | Expands an item and completes when its children exist. |
 
 - **The tree list implements it over its controller.** `TreeListDragCoordinator` stays in the tree list
@@ -133,7 +133,7 @@ namespace, is the one public contract for those facts, and the control that owns
 - **A tree view walks the containers of the nodes that are shown.** It reports the rows under a node as its
   subtree, the ancestry of a row for the refusal of a drop into a dragged node, the ancestors that a row ends
   for the level of a drop, and the expansion of a node. Its key is the index of the row.
-- **`DropItemDescriptor`, `DropZoneCalculator`, and `AutoScrollCalculator` are public in the adapter
+- **`DropItemDescriptor`, `DropZoneResolver`, and `AutoScrollCalculator` are public in the adapter
   namespace.** The engine packages need them too, and an internal helper of the tree list package is out of
   their reach. The [architecture guide](ArchitectureGuide.md) forbids internal access across packages.
 - **The public surface that the engine packages give the tree list packages** is `DragPreviewPresenter`,
@@ -185,7 +185,7 @@ set.
   system's loop.
 - **A result ends the session.** `DragSession.Completion` completes with the `TransferResult`, possibly
   seconds after the system drag ended. The source policy hears the result first, through
-  `HandleDragCompleted`.
+  `OnDragCompleted`.
 - **A target in another application reports only an effect.** `TransferResult.Reported` carries the effect
   that the system returned, and a source deletes nothing because the system reported a move.
 - **A canceled or failed drop leaves the selection alone.** Only a result with keys selects.

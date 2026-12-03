@@ -115,7 +115,7 @@ public sealed record TreeListDecoration
     public TreeListDecorationKind Kind { get; init; }        // None, Dimmed; a later kind adds a member
     public string? Badge { get; init; }                      // a short text at the right edge, such as "M"
     public string? Tooltip { get; init; }                    // a line below the tooltip of the item
-    public bool PropagatesToAncestors { get; init; }         // the folders above show the kind of the item
+    public bool PropagateToAncestors { get; init; }         // the folders above show the kind of the item
     public static TreeListDecoration Dimmed { get; }
 }
 
@@ -165,7 +165,7 @@ public interface ITreeListDecorationSource<TKey> where TKey : notnull
 
 A package that reads the status of a repository implements `ITreeListDecorationSource<string>` over the paths
 of the tree. `GetDecoration(path)` looks the path up in its status table and returns a decoration with the
-kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagatesToAncestors`.
+kind of the status, a badge of one letter, a tooltip such as "Modified" and `PropagateToAncestors`.
 `GetPropagatingKeys` returns the paths of the changed files, and the source raises `DecorationsChanged` after
 each read of the status.
 
@@ -218,7 +218,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
   out with it.
 - **A disabled row cannot be accepted.** A row of the quick pick is either enabled or disabled, and a dimmed
   entry therefore has no row that says "listed, and pickable less".
-- **The walk applies the filter.** `FileTreeWalker.List` uses the filter and enters only shown folders. The tracker
+- **The walk applies the filter.** `FileTreeWalker.EnumerateFiles` uses the filter and enters only shown folders. The tracker
   of the file list passes the filter to every walk, so a hidden folder costs no read.
 - **A change that a watcher reports is checked against the filter.** The tracker reads the attributes of the
   path and of each folder above it, once for each folder in a batch, so a created file in a hidden folder
@@ -262,7 +262,7 @@ where the filter still shows them.
 
 | Part | Package |
 | --- | --- |
-| `FileTreeEntryFilter`, `FileTreeEntryVisibility`, `FileTreeEntry.Attributes`, the filter of `FileTreeWalker.List` | `Nickelony.Toolkit.FileEnumeration` |
+| `FileTreeEntryFilter`, `FileTreeEntryVisibility`, `FileTreeEntry.Attributes`, the filter of `FileTreeWalker.EnumerateFiles` | `Nickelony.Toolkit.FileEnumeration` |
 | `HighlightSplitter` | `Nickelony.Toolkit.FuzzyMatching` |
 | `TreeListFilterMode`, `TreeListFilterQuery`, `TreeListFilterMatcher`, `TreeListRow.MatchRanges`, `TreeListDecoration`, `TreeListDecorationKind`, `ITreeListDecorationSource`, `TreeListItemDescriptor.Decoration`, `TreeListRow.Decoration` | `Nickelony.Toolkit.TreeList` |
 | `FileTreeSourceOptions.EntryFilter`, `FileTreeItem.IsDimmed`, the reload and the fuzzy index | `Nickelony.Toolkit.TreeList.Files` |

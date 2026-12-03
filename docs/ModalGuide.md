@@ -42,7 +42,7 @@ single-view application, shows the modal as an overlay in its overlay layer.
 
 ## One session, one answer
 
-A `ModalSession<TResult>` ends once. The first call of `TryComplete` or `TryDismiss` sets `Result` and `Outcome`,
+A `ModalSession<TResult>` ends once. The first call of `TryComplete` or `TryDismiss` sets `Completion` and `Outcome`,
 raises `Ended` and wins over every later call.
 
 - **The content completes the session.** `TryComplete` carries the answer of a button, or of any other control of
@@ -105,7 +105,7 @@ window or as a layer. A host sets them with `ModalButtonBehavior.SetRoles` on a 
   make the caller wait.
 - **The settings that name a window apply to `Window` only.** They are `WindowStartupLocation`, `ShowInTaskbar`,
   `Topmost`, `ShowTitleBarIcon`, `IsModal`, `CanResize`, `MinWidth`, `MinHeight`, `CanClose`, `OwnerHandle` and
-  `WindowStyleOverrideKey`. The overlay centers itself in its owner.
+  `WindowStyleKey` (WPF) or `WindowStyleClasses` (Avalonia). The overlay centers itself in its owner.
 - **`Opened` runs once the modal is on screen.** A window runs it when it first becomes visible and an overlay right
   after it is laid out, so a host plays a sound or announces the modal there.
 - **A modal that fails to show leaves nothing behind.** The exception of the window or of the `Opened` hook reaches the
@@ -146,7 +146,7 @@ in Light, Dark and high contrast. The [theming guide](ThemingGuide.md) owns how 
   of the overlay for the radius, and retemplates the overlay for a shadow, because a shadow is the look of one theme and
   not a setting of the host.
 - **A style of the window.** The theme leaves `ModalResourceKeys.ModalWindowStyle` undefined. A WPF host defines a `Style`
-  for `Window` under it, and an Avalonia host styles the class `ModalWindowStyleClass`. `WindowStyleOverrideKey` names a
+  for `Window` under it, and an Avalonia host styles the class `ModalWindowStyleClass`. `WindowStyleKey` (WPF) and `WindowStyleClasses` (Avalonia) name a
   style of the host in its place, because an implicit style for `Window` never reaches a derived type in WPF.
 - **Another structure.** WPF sets `Template` of the overlay, and Avalonia sets `Theme` to a `ControlTheme` that declares its
   own template.

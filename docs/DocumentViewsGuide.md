@@ -24,7 +24,7 @@ tool, a service) adopts `Nickelony.CodeKit.Documents` without it.
 
 Three parts have their own pages:
 
-- [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md) owns the held-back edits, the concurrent operations, the views that complete later or run on their own dispatcher, reuse and closure, reading and releasing documents, and the coordinator internals.
+- [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md) owns the held-back edits, the concurrent operations, the views that complete later or run on their own dispatcher, reuse and closure, reading and closing documents, and the coordinator internals.
 - [Language-server edits and mirroring](DocumentViewsEditsGuide.md) owns the edits that a language server asks a view to apply, and the mirroring of documents to a language server.
 - [Undo, review and autosave](DocumentViewsHistoryGuide.md) owns the undo and redo of a document, the review of a change, and autosave with drafts.
 
@@ -52,12 +52,12 @@ await using var coordinator = new DocumentViewCoordinator(store, dispatcher);
   (`IDocumentReader.Options`), so both agree on which URIs name the same document.
 - **Attaching** happens through `OpenWithViewAsync` and `CreateUntitledWithViewAsync`, which open the document
   when the store does not track it yet and attach the view to it.
-- **The open operations** release the document they loaded or created when the view does not end up attached,
+- **The open operations** close the document they loaded or created when the view does not end up attached,
   unless a view shows it or a caller without a view opened it meanwhile.
 - **`AttachViewAsync`** attaches a further view to a document the store already tracks, named by its
   `DocumentUri`, which is how a second view of an untitled document attaches.
 - **`DetachView`** removes the registration and the event subscription, and it does not close the view.
-- **A draft** is the unsaved logical content of a document, which the store keeps beside the persisted
+- **A draft** is the unsaved logical content of a document, which the store keeps beside the saved
   baseline.
 - **Draft ownership** belongs to the document store: `DocumentSnapshot` reports the content with the dirty
   flag and the version pair, and a view publishes its edits by raising `ApplyRequested`. The coordinator never
@@ -133,7 +133,7 @@ public sealed class EditorView : DocumentTextViewBase
     private readonly TextEditor _editor;
 
     public EditorView(string viewId, TextEditor editor, IUiDispatcher dispatcher)
-        : base(viewId, dispatcher, publishDelay: TimeSpan.FromMilliseconds(300))
+        : base(viewId, dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300))
     {
         _editor = editor;
         _editor.TextChanged += (_, _) => HandleTextChanged();
@@ -147,14 +147,14 @@ public sealed class EditorView : DocumentTextViewBase
 
     protected override string ReadText() => _editor.Text;
 
-    // ReplaceContent replaces only the changed runs of lines, each trimmed to the characters that differ, so the caret, the selection and the scroll stay.
-    protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceContent(text);
+    // ReplaceText replaces only the changed runs of lines, each trimmed to the characters that differ, so the caret, the selection and the scroll stay.
+    protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceText(text);
 }
 ```
 
-The publish delay decides when typed text reaches the store:
+The publish debounce delay decides when typed text reaches the store:
 
-| `publishDelay` | The view publishes |
+| `publishDebounceDelay` | The view publishes |
 | --- | --- |
 | `null` | Only when `PublishPendingEditsAsync` asks. |
 | `TimeSpan.Zero` | On each change of the text. |
@@ -173,7 +173,7 @@ The publish delay decides when typed text reaches the store:
   identity and, once applied, the text of the publication.
 - **An apply that throws ends its publication without an acknowledgment.** The text stays pending, and the
   next change or save publishes it again.
-- **The delete leases nest.** The first entry saves `IsReadOnly` and sets it, and the release that reaches
+- **The delete leases nest.** The first acquisition saves `IsReadOnly` and sets it, and the release that reaches
   zero restores it.
 - **A release with none held reports `Released`.** A release counts down even when the restore throws, and the
   next release that reaches zero or a `CloseAsync` retries the restore.
@@ -181,8 +181,8 @@ The publish delay decides when typed text reaches the store:
   outcome, with a code of `DocumentViewOperationFailureCodes` and the exception attached, and the view keeps
   the state it had. A `ReadText` that throws propagates to the caller.
 - **A closed or disposed view answers with a failed outcome.** It answers the coordinator's refresh,
-  acknowledgments and lease entries that way, and it leaves the editor alone. A closed view still releases a
-  lease it entered before the close, so the editor does not stay read-only.
+  acknowledgments and lease acquisitions that way, and it leaves the editor alone. A closed view still releases a
+  lease it acquired before the close, so the editor does not stay read-only.
 - **`DirtyChanged` and `DocumentRenamed` let a tab follow the unsaved state and the path.** The view raises
   `DocumentRenamed` inside the coordinator's acknowledgment, so a handler posts the attach or detach it
   starts.
@@ -239,7 +239,7 @@ the view-synchronization outcome (`ViewSynchronization`). `StoreResult` is `null
 blocked the operation before the store was reached, and then `ViewSynchronization` is `Blocked`; a result
 rejects any other combination when it is created. These sealed results cover the operations:
 
-- **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, release, commit,
+- **`DocumentViewCoordinatorDocumentResult<TStoreResult>`** is the result of a host replacement, close, save,
   reload, conflict resolution and delete, which views can block. A blocked result carries the current snapshot as
   `BlockedSnapshot`.
 - **`DocumentViewCoordinatorFolderResult<TStoreResult>`** is the result of a folder rename and a folder
@@ -288,7 +288,7 @@ holds state from one that failed without probing the view:
 | `Failed` | Failed a call or an earlier synchronization, or threw while the coordinator probed its state. |
 | `PendingEdits` | Holds edits it has not published, and reports no conflict. |
 | `Conflict` | Reports a conflict, whether or not it also holds pending edits. |
-| `Attached` | Is attached to a document that a release would stop tracking, as [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md#releasing-documents) describes. |
+| `Attached` | Is attached to a document that a close would stop tracking, as [View lifecycle and concurrency](DocumentViewsLifecycleGuide.md#closing-documents) describes. |
 
 An issue's `Failure` is populated when the view reported one. That covers a refresh, acknowledgment, apply,
 publication, identity update, delete-lease, close or state-probe failure that the view returned or threw, and
@@ -355,13 +355,13 @@ Operations that destroy the document behind a view consult attached view state f
   afterwards. It reports the views it could not refresh as `Unsynchronized`.
 - Delete and delete-folder report `Blocked` while a view has pending edits, a conflict, or an unsynchronized
   failure.
-- A release reports `Blocked` while any view is attached to the document instance, whatever the view's state,
+- A close reports `Blocked` while any view is attached to the document instance, whatever the view's state,
   because the view shows the document that the store would stop tracking.
-- The check of a delete runs in the dispatched action that enters the delete leases, after they are entered,
+- The check of a delete runs in the dispatched action that acquires the delete leases, after they are acquired,
   so typing cannot land between the check and the leases. A blocked delete releases the leases again.
 - That action reads the views again, so a view that detached since the delete started is neither leased nor
   checked.
-- The recovery operations (commit, reload, and conflict resolution) block only on pending edits and conflicts.
+- The recovery operations (save, reload, and conflict resolution) block only on pending edits and conflicts.
   They deliberately ignore a prior synchronization failure, so they can be retried, and their post-operation
   refresh retries the failed synchronization.
 - Operations that only change the document identity or path (rename, save-as, and folder rename) never block
@@ -383,18 +383,18 @@ reporting, until a successful refresh or identity acknowledgment clears that sta
 ## Delete leases
 
 Delete operations (file and folder) and folder moves ask attached views that implement
-`IDocumentDeleteLeaseView` to enter a delete lease. A lease is a view-defined barrier, for example
+`IDocumentDeleteLeaseView` to acquire a delete lease. A lease is a view-defined barrier, for example
 suspending live updates while the move runs. A view without the capability is skipped, because it cannot hold
 state that one of those operations would lose.
 
-When a view rejects the lease, the operation is reported as `Blocked` before the store is reached; entered
+When a view rejects the lease, the operation is reported as `Blocked` before the store is reached; acquired
 leases are always released, including when the operation throws, and a lease whose release started is not
 released again.
 
 A lease-release failure is reported as an unsynchronized issue on the result, and it is also recorded as
 unsynchronized view state unless the operation closes the view anyway.
 
-The lease is two-phase: the views enter it, the store operation runs, and the views release it, because a
+The lease is two-phase: the views acquire it, the store operation runs, and the views release it, because a
 barrier must hold while the operation runs, which a check made before the operation cannot do. VS Code's
 file-operation participants (`workspace.onWillDeleteFiles`, mirrored by the LSP's `workspace/willDeleteFiles`)
 contribute edits but cannot block a delete, so they do not replace a view-defined barrier.
@@ -409,7 +409,7 @@ A view that attached while a folder move was in flight is acknowledged as well, 
 document by its document key.
 
 The save-as of an untitled document is such a change: the view keeps its `DocumentKey` and receives the
-snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A commit, a reload, a
+snapshot of the `file` document, and a `DocumentTextViewBase` raises `DocumentRenamed`. A save, a reload, a
 conflict resolution or a delete of an untitled document reports the `NotOnDisk` outcome of its store result,
 whatever its views hold, and it leaves the views alone. A host that offers a save for such a document
 publishes the held-back edits first, as [View lifecycle and

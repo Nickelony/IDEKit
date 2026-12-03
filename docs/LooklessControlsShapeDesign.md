@@ -73,7 +73,7 @@ is the worked case:
 - **An attached property writes the highlight runs.** WPF's `TextBlock.Inlines` cannot be bound, so a template
   sets an attached property of the box that builds the inlines from the runs of the model. Avalonia uses the
   same property, so the template reads alike.
-- **A row reads `RowHeight` from itself in WPF.** The property inherits, so the rows take their least height at once, and a
+- **A row reads `MinRowHeight` from itself in WPF.** The property inherits, so the rows take their least height at once, and a
   binding to the box would resolve after the list measured the row and make the list realize more containers than fit.
   Avalonia binds to the box.
 - **The opacities are keys.** The dimmed and the disabled opacity of a row and the opacity of the placeholder

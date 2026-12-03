@@ -17,7 +17,7 @@ using Nickelony.Toolkit.Commands.Mcp;
 
 var agentRunner = new CommandRunner(new CommandCatalog([rotate, clockwise, capture, settings]), new CommandRunnerOptions { Dispatcher = dispatcher });
 
-agentRunner.Ran += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
+agentRunner.CommandRunCompleted += (_, e) => Console.WriteLine($"agent: {e.Request} -> {e.Result.Outcome}");
 
 await using CommandMcpServer bridge = CommandMcpServer.Start(
     "my-app",
@@ -37,8 +37,8 @@ whether a command needs the user and not whether an agent may run it. The rule h
 - The logger passed to `Start` records an attempt to reach a rejected command as a warning.
 - A rule that throws ends the call as `Failed`, so the command stays out of reach.
 
-The runner is the host's own, so its dispatcher puts a handler on the UI thread and its undo factory opens the step.
-`Ran` reports the runs of the agent among those of every other surface of that runner, and a host that wants a trail of
+The runner is the host's own, so its dispatcher puts a handler on the UI thread and its undo group function opens the step.
+`CommandRunCompleted` reports the runs of the agent among those of every other surface of that runner, and a host that wants a trail of
 the agent alone gives the bridge a runner of its own, as above. A host offers the bridge as a setting that is off until
 the user turns it on.
 
@@ -47,7 +47,7 @@ the user turns it on.
 The server raises three events, each on a thread-pool thread, so a handler that shows anything marshals to its
 UI thread. `AgentConnected` and `AgentDisconnected` carry the number of the session in an
 `AgentConnectedEventArgs` and an `AgentDisconnectedEventArgs`, the same number in both, so a host shows that
-an agent is attached and tells the user when it leaves. The audit trail of the runs stays `CommandRunner.Ran`.
+an agent is attached and tells the user when it leaves. The audit trail of the runs stays `CommandRunner.CommandRunCompleted`.
 
 `AcceptLoopStopped` carries the exception in an `AcceptLoopStoppedEventArgs` when the accept loop ended after
 an unexpected error and not by a disposal. The server object then still looks running and is disposable, but
@@ -63,7 +63,7 @@ runner holds no queue, so a key press or a menu click during an agent's action s
 ### Stop the bridge
 
 Disposing the `CommandMcpServer` stops accepting agents, ends the sessions, cancels the token of every command
-that an agent started, and waits for the accept loop and the sessions. `CommandMcpServerOptions.ShutdownGrace`
+that an agent started, and waits for the accept loop and the sessions. `CommandMcpServerOptions.ShutdownTimeout`
 bounds the whole wait: five seconds by default, and from one tick to one day. A host that must exit quickly
 shortens it, and a host whose commands cancel slowly lengthens it.
 
@@ -80,7 +80,7 @@ disposal waits for the handler.
 
 Without an approval, any client that connects runs every command the rule exposes. A host that wants the user to decide
 sets `CommandMcpServerOptions.ApproveAsync`, a callback that receives a `CommandMcpApprovalRequest` (the command, the
-arguments of the call and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Refuse`,
+arguments of the call and the name the client gave itself) and returns a `CommandMcpApprovalDecision`: `Deny`,
 `AllowOnce` or `AllowForSession`:
 
 ```csharp
@@ -91,7 +91,7 @@ var options = new CommandMcpServerOptions
         // The dialog is the host's own. It shows the title of the command and the client's claimed name, and the user decides.
         return await ShowApprovalDialogAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken)
             ? CommandMcpApprovalDecision.AllowForSession
-            : CommandMcpApprovalDecision.Refuse;
+            : CommandMcpApprovalDecision.Deny;
     },
     ApprovalTimeout = TimeSpan.FromMinutes(1),
 };
@@ -114,7 +114,7 @@ The policy is fixed, so an agent can expect it:
 - **A question shows the arguments of its first call.** The arguments the callback sees are those of the call
   that raised the question. A call with other arguments that waited for an `AllowOnce` answer asks for itself,
   because the user did not see its arguments.
-- **A refusal holds the question back for a short time.** A `Refuse` ends the call as `Refused`, and the same
+- **A refusal holds the question back for a short time.** A `Deny` ends the call as `Refused`, and the same
   command for the same client answers `Refused` without a question until `RefusalCooldown` has passed, in the session that
   heard the refusal and in every other session of the server. So an agent that retries at once, or reconnects, raises one
   dialog, not one for each call. The client is the cleaned name that it gave itself.
@@ -189,7 +189,7 @@ args = ["--mcp-relay"]
 
 `CommandMcpAgentSnippetOptions` changes what the text names:
 
-- **`Executable`** is the running executable, or the application host beside the program when it runs through
+- **`ExecutablePath`** is the running executable, or the application host beside the program when it runs through
   `dotnet`. An installed application names its installed path when it runs from elsewhere.
 - **`RelayArguments`** is `--mcp-relay` and must match the flag that the entry point checks. The list may be empty for
   a host that relays without a flag.

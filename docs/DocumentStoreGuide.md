@@ -56,20 +56,20 @@ nothing of this one, so a host that only stores documents takes no quick-pick or
 - **A snapshot** captures the logical content as an immutable string and builds line metadata on first
   line-oriented access. Creating one neither builds the line index nor scans the content, and the dirty
   comparison runs only when a mutating member changes the content or format.
-- **The persisted version** (`PersistedVersion`) trails `Version` when a logical edit advanced the document
-  after an earlier version was persisted, or when a rename or save-as advanced `Version` for the identity
-  change while `PersistedVersion` stayed on the version whose content was persisted.
+- **The saved version** (`SavedVersion`) trails `Version` when a logical edit advanced the document
+  after an earlier version was saved, or when a rename or save-as advanced `Version` for the identity
+  change while `SavedVersion` stayed on the version whose content was saved.
 
 ## Operation model
 
 ### Optimistic concurrency
 
 Requests carry a `DocumentRequestIdentity` (document key, document URI, and expected version).
-The disk-mutating operations (`commit`, `rename`, `save-as`, `delete`) additionally carry the expected
+The disk-mutating operations (`save`, `rename`, `save-as`, `delete`) additionally carry the expected
 `FileStamp`. A conflict-resolution request carries the stamp it observed, a reload validates the tracked
 stamp, and a folder rename or delete validates each tracked descendant's stamp internally.
 
-A stale expectation produces a result outcome such as `StaleDocument` or `ExternalFileConflict` instead
+A stale expectation produces a result outcome such as `StaleVersion` or `ExternalFileConflict` instead
 of mutating a different state; a `null` document URI is an argument error.
 
 The request's document URI is validated after the disposal check, so a disposed store reports
@@ -89,27 +89,27 @@ Only fully qualified paths are accepted; a relative path is invalid input becaus
 the process current directory would bind document identity to ambient process state.
 
 The platform value is an operating-system assumption, not a probe of the volume. On a case-sensitive macOS
-volume, set `FileDefault` of the policy to `LocalPathComparisonPolicy.CaseSensitive`, or declare the volume in
-`Volumes`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that
+volume, set `DefaultPathComparison` of the policy to `LocalPathComparisonPolicy.CaseSensitive`, or declare the volume in
+`VolumePathComparisons`; on a case-insensitive Linux volume, set it to `LocalPathComparisonPolicy.CaseInsensitive`. Pass that
 one `DocumentStoreOptions` value to the store, and the comparison cannot drift between the components that share it:
 
 ```csharp
 var options = new DocumentStoreOptions
 {
-    DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+    IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 };
 
 await using var store = new DocumentStore(new LocalDocumentFileSystem(), options);
 ```
 
-- **The store hands its policy to the file system.** Each move carries the `DocumentIdentity` of the options, so the
+- **The store hands its policy to the file system.** Each move carries the `IdentityPolicy` of the options, so the
   file system holds no copy of it.
 - **A consumer of the store reads `store.Options`.** A reload coordinator, a view coordinator and the other consumers
   take the policy from the store they are given.
 - **A component with no store takes the policy as a required argument.** A diagnostics controller, a
   `Subscribe` extension, a workspace symbol mode and the editor commands each take the `DocumentIdentityPolicy`
   of the host, with no default, so a host that declares a volume cannot miss one of them.
-- **The quick-pick file list takes the `FileDefault` of the policy**, because it lists files and has no documents.
+- **The quick-pick file list takes the `DefaultPathComparison` of the policy**, because it lists files and has no documents.
 
 Every decision about a path reads the volume that holds it: whether two spellings are one document, which
 tracked documents lie under a folder, and whether a move that only changes case is a rename. A folder that
@@ -121,7 +121,7 @@ holds a nested volume with another rule contains that volume's documents, each r
   the document takes the new spelling as its display name.
 - **A folder rename that gathers two documents into one identity is refused.** A case-sensitive volume can hold
   two documents that differ only by case, and the case-insensitive volume that receives them would name them as one.
-  The store then reports `DocumentFolderRenameOutcome.DestinationInUse` and moves nothing.
+  The store then reports `DocumentFolderRenameOutcome.DestinationTracked` and moves nothing.
 
 ### Document scope
 
@@ -129,7 +129,7 @@ A document is a file or an [untitled document](#untitled-documents). A missing p
 can be saved there by default; set `CreateIfMissing` to `false` in the open options to report
 `DocumentOpenOutcome.NotFound` instead.
 
-A commit or a save-as into a folder that does not exist fails with the write failure, because the store never
+A save or a save-as into a folder that does not exist fails with the write failure, because the store never
 creates folders. A host provisions the destination first with `IDocumentFileSystem.CreateDirectoryAsync`, which
 creates the missing folders above the path. Its `FileDirectoryCreationResult` carries a
 `FileDirectoryCreationOutcome` of `Created`, or `AlreadyExists` when nothing changed. A file system that is not the
@@ -146,7 +146,7 @@ A folder rename does the same when the source folder does not exist on disk and 
 has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
 destination.
 
-A rename with `ReplaceExisting` takes these steps once the source file proved current:
+A rename with `Overwrite` takes these steps once the source file proved current:
 
 1. It sets the file at the destination aside as a hidden sibling named `.<8 hex>.replaced`, so that a
    destination whose name takes the whole length of a path component can be replaced.
@@ -164,10 +164,10 @@ everything below it for a folder, and runs once more. A delete that still fails 
 because the move took the path: the result reports `Renamed` and its `LeftoverPath` names the copy, so a host
 can tell the user to remove it.
 
-A destination that another tracked document shows reports `DestinationInUse`, a destination folder reports
+A destination that another tracked document shows reports `DestinationTracked`, a destination folder reports
 `DestinationExists`, and a rename of a document with no file never replaces anything.
 
-A folder rename accepts `ReplaceExisting` too, with the same set-aside order, put-back and `LeftoverPath` for the
+A folder rename accepts `Overwrite` too, with the same set-aside order, put-back and `LeftoverPath` for the
 destination folder and everything below it. It requires the source to be an existing folder before it touches
 the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a folder inside it reports
 `DestinationExists`, and a rename that only changes the case of the folder replaces nothing.
@@ -200,9 +200,9 @@ DocumentSnapshot created = store.CreateUntitled("print('hello')").Snapshot!;   /
 var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
 ```
 
-The document starts clean, with its text as the persisted baseline and the new-file format of the open options.
+The document starts clean, with its text as the saved baseline and the new-file format of the open options.
 It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
-holds, so a document that was saved to a file or released frees its number, and the next untitled document takes
+holds, so a document that was saved to a file or closed frees its number, and the next untitled document takes
 it. Its `DisplayName` is that name, and its stamp is `FileStamp.Missing`.
 
 State that a host keys by an `untitled` URI, such as navigation history or a late diagnostics answer, therefore outlives
@@ -215,12 +215,12 @@ documents of one URI apart.
   internals](ProviderDocumentsInternals.md#untitled-save-as-a-close-followed-by-an-open) describe.
 - **A save-as to a taken path fails.** The request carries the snapshot's missing stamp, so the destination
   must not exist: one that does reports `DestinationExists`, and one that another tracked document holds
-  reports `DestinationInUse`.
-- **An operation that needs the file reports `NotOnDisk`.** A commit, reload, conflict resolution, delete or
+  reports `DestinationTracked`.
+- **An operation that needs the file reports `NotOnDisk`.** A save, reload, conflict resolution, delete or
   rename reports the `NotOnDisk` outcome of its own enum after the identity checks, and touches no file. A
   host routes the save command of such a document to a save-as.
 - **Everything else works as for a file document.** A replacement and a discard track the dirty state, a
-  release refuses a dirty document with `UnsavedChanges`, and a release of a clean one frees the name.
+  close refuses a dirty document with `UnsavedChanges`, and a close of a clean one frees the name.
 - **A folder operation and a file change never reach it.** The folder queries and operations hold only
   documents that have a file, and the reload coordinator reloads paths, which name files.
 
@@ -258,9 +258,9 @@ signature.
 Folder results differ by design: they report a `Snapshots` list and the folder path instead of one
 identity, and logical mutations report neither a stamp nor a failure because they never touch disk.
 
-### Open, replace, commit, and discard
+### Open, replace, save, and discard
 
-A host opens a document, replaces its logical content, and commits the change in three calls. Each later call
+A host opens a document, replaces its logical content, and saves the change in three calls. Each later call
 passes the identity from the previous result, so a call against a stale document is rejected with an outcome;
 see [optimistic concurrency](#optimistic-concurrency).
 
@@ -272,19 +272,19 @@ DocumentSnapshot opened = open.Snapshot!;
 
 DocumentSnapshot edited = store.Replace(new(opened.Identity, newText, opened.FileFormat)).Snapshot!;
 
-var committed = await store.CommitAsync(new(edited.Identity, edited.OnDiskStamp), cancellationToken);
+var saved = await store.SaveAsync(new(edited.Identity, edited.OnDiskStamp), cancellationToken);
 ```
 
 The example reads `Snapshot` with `!` for brevity. Check `Outcome` before you use a snapshot, because a
 failed open has none.
 
 1. `OpenAsync` returns the tracked snapshot. A missing path opens as a new empty document, and nothing
-   reaches disk until the commit.
+   reaches disk until the save.
 2. `Replace` installs the new content and format and advances `Version`. It never writes to disk, so the
    snapshot keeps the `OnDiskStamp` that the open observed.
-3. `CommitAsync` takes the `OnDiskStamp` that the host last observed as its precondition. A write checks that
-   stamp against the file before it replaces the file, and a `Committed` result installs the captured content
-   as the persisted baseline.
+3. `SaveAsync` takes the `OnDiskStamp` that the host last observed as its precondition. A write checks that
+   stamp against the file before it replaces the file, and a `Saved` result installs the captured content
+   as the saved baseline.
 
 | Call and outcome | Meaning |
 | --- | --- |
@@ -296,29 +296,29 @@ failed open has none.
 | `OpenAsync`: `LoadFailed` | The load failed; `Failure` says why, for example `InvalidEncoding` or `BinaryFile`. |
 | `OpenAsync`: `Canceled` | The token was canceled, or the store was disposed while the open was in flight. |
 | `Replace`: `Changed` | The content or format differs, and `Version` advances by one. |
-| `Replace`: `NoChange` | The content and format already match, and `Version` stays the same. |
-| `Replace`: `StaleDocument` | The version differs from the request; `Snapshot` is current. |
-| `Replace`: `StaleDocumentInstance` | The key differs from the tracked instance; `Snapshot` is current. |
+| `Replace`: `Unchanged` | The content and format already match, and `Version` stays the same. |
+| `Replace`: `StaleVersion` | The version differs from the request; `Snapshot` is current. |
+| `Replace`: `StaleInstance` | The key differs from the tracked instance; `Snapshot` is current. |
 | `Replace`: `DocumentNotFound` | No document is tracked at the request's URI. |
 | `Replace`: `OperationInProgress` | A delete of the document is active. |
-| `CommitAsync`: `Committed` | The captured content was written, or a clean document committed as a no-op. |
-| `CommitAsync`: `ExternalFileConflict` | The file differs from the expected stamp; nothing was written. |
-| `CommitAsync`: `WriteFailed` | The write failed, for example because another process kept the file locked through every [retry](DocumentStoreFileSystemGuide.md#sharing-and-lock-violations); `Failure` says why. |
-| `CommitAsync`: `ReplacementStateUnknown` | The write may have completed, but its final state is unknown. |
-| `CommitAsync`: `Canceled` | The commit was canceled, so the file was not written. |
-| `CommitAsync`: `StaleDocument` | The version differs from the request; nothing was written. |
-| `CommitAsync`: `StaleDocumentInstance` | The key differs from the tracked instance; nothing was written. |
-| `CommitAsync`: `DocumentNotFound` | No document is tracked at the request's URI. |
-| `CommitAsync`: `OperationInProgress` | A delete or another disk operation holds the document. |
+| `SaveAsync`: `Saved` | The captured content was written, or a clean document saved as a no-op. |
+| `SaveAsync`: `ExternalFileConflict` | The file differs from the expected stamp; nothing was written. |
+| `SaveAsync`: `WriteFailed` | The write failed, for example because another process kept the file locked through every [retry](DocumentStoreFileSystemGuide.md#sharing-and-lock-violations); `Failure` says why. |
+| `SaveAsync`: `ReplacementStateUnknown` | The write may have completed, but its final state is unknown. |
+| `SaveAsync`: `Canceled` | The save was canceled, so the file was not written. |
+| `SaveAsync`: `StaleVersion` | The version differs from the request; nothing was written. |
+| `SaveAsync`: `StaleInstance` | The key differs from the tracked instance; nothing was written. |
+| `SaveAsync`: `DocumentNotFound` | No document is tracked at the request's URI. |
+| `SaveAsync`: `OperationInProgress` | A delete or another disk operation holds the document. |
 
 Each outcome enum starts with `Unknown = 0`, so a result built without an outcome never reads as a success. No
 operation returns it.
 
-A commit that reports `ExternalFileConflict` or `WriteFailed` leaves the tracked stamp as it was, because
-nothing was written, so the stamp stays that of the file the text was read from. A second commit built from
+A save that reports `ExternalFileConflict` or `WriteFailed` leaves the tracked stamp as it was, because
+nothing was written, so the stamp stays that of the file the text was read from. A second save built from
 the returned snapshot, a reload of the dirty document and the base of a draft therefore still see another
 program's change, and `ObservedOnDiskStamp` carries the stamp that differed for
-`ResolveExternalConflictAsync`. A commit that reports `ReplacementStateUnknown` installs the observed stamp
+`ResolveExternalConflictAsync`. A save that reports `ReplacementStateUnknown` installs the observed stamp
 when the file system reports one, because the write may have happened, and the next explicit save recovers
 from it.
 
@@ -326,38 +326,38 @@ from it.
 
 | Call and outcome | Meaning |
 | --- | --- |
-| `Discard`: `Changed` | The unsaved content and format were restored from the persisted baseline, and `Version` advances by one. |
-| `Discard`: `NoChange` | The document has no unsaved changes, and `Version` stays the same. |
+| `Discard`: `Changed` | The unsaved content and format were restored from the saved baseline, and `Version` advances by one. |
+| `Discard`: `Unchanged` | The document has no unsaved changes, and `Version` stays the same. |
 | `Discard`: `OperationInProgress` | A delete or another disk operation holds the document. |
 
-### Release
+### Close
 
-`Release` stops tracking a document and drops its text from memory, so a host that opens many documents, such
+`Close` stops tracking a document and drops its text from memory, so a host that opens many documents, such
 as one that applies language-server edits, does not keep them all until the store is disposed. `Discard` keeps
-a document tracked, so a host releases it when done. `Release` writes nothing:
+a document tracked, so a host closes it when done. `Close` writes nothing:
 
 ```csharp
-DocumentReleaseResult released = store.Release(new DocumentReleaseRequest(snapshot.Identity));
+DocumentCloseResult closed = store.Close(new DocumentCloseRequest(snapshot.Identity));
 ```
 
 | Call and outcome | Meaning |
 | --- | --- |
-| `Release`: `Released` | The store stopped tracking the document, and `Snapshot` is its state before the removal. |
-| `Release`: `UnsavedChanges` | The document has unsaved changes and stays tracked, so the host commits or discards first. |
-| `Release`: `OperationInProgress` | A commit, reload, rename, save-as, delete, or folder operation holds the document. |
+| `Close`: `Closed` | The store stopped tracking the document, and `Snapshot` is its state before the removal. |
+| `Close`: `UnsavedChanges` | The document has unsaved changes and stays tracked, so the host saves or discards first. |
+| `Close`: `OperationInProgress` | A save, reload, rename, save-as, delete, or folder operation holds the document. |
 
-The stale-version, stale-instance, and not-found outcomes read as they do for `Replace`. A release runs under the
+The stale-version, stale-instance, and not-found outcomes read as they do for `Replace`. A close runs under the
 state lock and takes no disk gate, and it reports `OperationInProgress` while any operation holds the document's gate,
 so it never removes a document from under an operation. A replacement that ran first has made the document dirty or
-advanced its version, and the release reports `UnsavedChanges` or `StaleDocument` accordingly.
+advanced its version, and the close reports `UnsavedChanges` or `StaleVersion` accordingly.
 
-After a release, a request that carries the released identity reports `DocumentNotFound`, and `OpenAsync` of the
+After a close, a request that carries the closed identity reports `DocumentNotFound`, and `OpenAsync` of the
 path reads the file again as a new document with a new `DocumentKey`. The reload coordinator drops a file change
 for the path, because the store tracks nothing at that path.
 
-The store does not know the views of a document. A host with a view coordinator releases through
-`ReleaseAsync`, which the [document views lifecycle guide](DocumentViewsLifecycleGuide.md#releasing-documents)
-describes. It refuses a document that has a view, and it finds the documents to release with `GetSnapshots` of
+The store does not know the views of a document. A host with a view coordinator closes through
+`CloseAsync`, which the [document views lifecycle guide](DocumentViewsLifecycleGuide.md#closing-documents)
+describes. It refuses a document that has a view, and it finds the documents to close with `GetSnapshots` of
 the reader, which lists every tracked document.
 
 ### Cancellation and disposal
@@ -374,7 +374,7 @@ includes a reload of a document with unsaved changes. Only a call made after dis
 `ObjectDisposedException`.
 
 A reload of a document with unsaved changes holds the document's disk gate while it captures the stamp, so a
-commit, rename, save-as, or delete of that document reports `OperationInProgress` while the reload runs, and
+save, rename, save-as, or delete of that document reports `OperationInProgress` while the reload runs, and
 the reload reports `OperationInProgress` while one of them is in flight. The stamp it compares is never one
 that another operation is replacing.
 

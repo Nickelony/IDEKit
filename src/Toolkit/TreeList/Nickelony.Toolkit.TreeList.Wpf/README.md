@@ -34,7 +34,7 @@ var coordinator = new TreeListDragCoordinator<Item, string>(controller, hub, sou
 
 var view = new TreeListView(controller, coordinator)
 {
-    IconGlyphs = key => key == "folder" ? "\u25A0" : "\u25A1",
+    GetIconGlyph = key => key == "folder" ? "\u25A0" : "\u25A1",
 };
 ```
 
@@ -45,7 +45,7 @@ var view = new TreeListView(controller, coordinator)
   `Nickelony.Toolkit.DragAndDrop.Wpf`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml`
   outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
-- **Icons are text, or what the host creates.** `IconGlyphs` returns the text for each icon key, such as an emoji or a glyph of an icon font.
+- **Icons are text, or what the host creates.** `GetIconGlyph` returns the text for each icon key, such as an emoji or a glyph of an icon font.
   `IconFactory` takes the row and returns an `ImageSource`, which the default template draws, or an element, and a row where it returns `null`
   shows the glyph; the view asks when a row comes into view or changes its key, so a host caches the image of each icon.
 - **A drag out and a drop in go through the coordinator.** Trees that share one `DragHub` exchange items across windows and item types,

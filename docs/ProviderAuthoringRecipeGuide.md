@@ -39,7 +39,7 @@ public static class MyLanguageServerProfileFactory
 
             ClientCapabilities = LanguageServerClientCapabilitiesOptions.Default with { CodeActionKinds = ["quickfix"] },
 
-            Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] },
+            Launch = LanguageServerLaunchOptions.Default with { ArgumentList = ["--stdio"] },
 
             Hooks = new LanguageServerProfileHooks
             {
@@ -67,10 +67,10 @@ The provider implements `ILanguageServerFeatureProvider` end to end, which inclu
 semantic-token sources:
 
 - The lifecycle and cached reads cover `IsAvailable`, `GetDiagnostics`, `GetSemanticTokens`.
-- The payload events cover `DiagnosticsUpdated`, `SemanticTokensUpdated`, `CapabilitiesChanged`,
+- The payload events cover `DiagnosticsChanged`, `SemanticTokensChanged`, `CapabilitiesChanged`,
   `StartupFailed`, `WorkspaceFileWatchFailed`.
 - The document lifecycle of `IDocumentSynchronizationTarget` covers `OpenDocument`, `UpdateDocument`,
-  `CloseDocument`, `RenameDocument`, `SaveDocument`.
+  `CloseDocument`, `RenameDocument`, `MarkDocumentSaved`.
 - The provider publishes the `Capabilities` snapshot (step 7).
 
 The provider also exposes the standard LSP implementation of the feature members. Each member is handed to an
@@ -105,7 +105,7 @@ the profile apply only to a client that the provider creates.
   and answered by the same callback. A host changes the roots later through `IWorkspaceFolderTarget`, and the
   `SessionStartNotificationsFactory` of a profile gets the roots as they stand at each start.
 - A null, empty or whitespace server executable path yields no client. The provider then reports a persistent
-  `StartupFailed` with the `MissingClientFailureMessage` of the profile. `StdioLanguageServerTransport` itself
+  `StartupFailed` with the `ClientUnavailableFailureMessage` of the profile. `StdioLanguageServerTransport` itself
   throws for such a path: `ArgumentNullException` for null, and `ArgumentException` otherwise.
 - The profile maps onto the client as follows:
   - `Launch` configures the `StdioLanguageServerTransport` that the provider creates over the executable path:
@@ -122,7 +122,7 @@ the profile apply only to a client that the provider creates.
     client. It also receives a token that is canceled when the start is canceled, so a hook that walks the
     disk observes the cancellation.
   - `Hooks.ClientCodeActionsFactory`, when set, receives each code action whose server command the server does
-    not execute, as a `ClientCodeCommand`, and returns the `ClientCodeAction` entries to offer in its place: a
+    not execute, as a `ClientCodeActionCommand`, and returns the `ClientCodeAction` entries to offer in its place: a
     submenu through `Children`, or an action that resolves through its own request (`ResolveMethod` and
     `ResolveParameters`). Without the hook, the provider omits such an action.
   - `Hooks.ClientCompletionEditFactory`, when set, receives the command of a completion item whose command the
@@ -158,17 +158,17 @@ serialized startup path with these behaviors:
   `Starting` or `Failed`, or while an interrupted replay is pending. The open is then retried as the previous
   bullet describes.
 - An update skipped this way is dropped, and the next update carries the content.
-- Consecutive-failure counting uses the hard failure threshold from `LanguageServerFeatureProviderOptions`. A
+- Consecutive-failure counting uses the startup failure limit from `LanguageServerFeatureProviderOptions`. A
   start that the client reports as not ready counts, and so does an unexpected startup exception.
 - Once the latch engages, the reported failed state holds until `RestartServerAsync` clears the count or the
   provider is recreated. A later connection fault does not downgrade it.
 
 The profile supplies the failure messages: `TransientStartupFailureMessage`, `PersistentStartupFailureMessage`
-and `MissingClientFailureMessage`. They default to sentences built from `ServerDisplayName` and
+and `ClientUnavailableFailureMessage`. They default to sentences built from `ServerDisplayName` and
 `LanguageDisplayName`, and a blank value suppresses that report. A language package sets one only when its
 wording differs, and the Lua and Roslyn packages set none. The report of a server that was restarted too often
 has a message of its own, which these members do not change. The host, not the package, tunes the failure
-threshold through `LanguageServerFeatureProviderOptions.HardStartupFailureThreshold`. The host also tunes the
+limit through `LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures`. The host also tunes the
 cap on the restarts of a server that starts and dies again, through `MaxServerRestarts` and
 `ServerRestartWindow`.
 
@@ -229,7 +229,7 @@ wants to hear about, so the provider sends only the files that its filters selec
 file is left or when the server is not ready. A rename is selected by its old URI. A host that wants the steps
 apart calls `WillRunFileOperationAsync` and `DidRunFileOperationAsync` itself.
 
-A host reports a written file with `SaveDocument`. The provider sends `textDocument/didSave` only when the
+A host reports a written file with `MarkDocumentSaved`. The provider sends `textDocument/didSave` only when the
 server asked for it through the `save` option of `textDocumentSync`. The notification carries the tracked text
 when the option asks for the text, and it goes out only for a document that the server holds open. The save
 changes no text, so it starts no refresh and does not move the deadline of a held one.
@@ -249,8 +249,8 @@ it. A server that answers no deltas, a restart, and a delta whose edits do not f
 back to a full request.
 
 A host that colors only what a reader sees calls `RequestSemanticTokensForRangeAsync` of
-`ISemanticTokenRangeTarget` with the offsets of the visible part. The range tokens arrive through the same
-`SemanticTokensUpdated` event, stamped with the version that they were computed for. The refresh of the whole
+`ISemanticTokensRangeTarget` with the offsets of the visible part. The range tokens arrive through the same
+`SemanticTokensChanged` event, stamped with the version that they were computed for. The refresh of the whole
 document that follows replaces them. A range result never replaces the tokens of a full or delta result for
 the same or a newer version, and a range request for a text whose full or delta result is held sends nothing.
 The version is the host's version, as the [language-features decorations
@@ -293,7 +293,7 @@ The profile supplies:
   settings push before the watched-files notification is forwarded. The provider calls
   `ILanguageServerClient.PushSettingsAsync`, and the client sends the document that its `SettingsFactory`
   returns, the same document that answers `workspace/configuration`. A file name matches anywhere in the
-  workspace, under the file case rule of the provider's `DocumentIdentity`, which is the rule the watchers
+  workspace, under the file case rule of the provider's `IdentityPolicy`, which is the rule the watchers
   apply. A name does not watch a file, so the watch specifications must select it as well.
 - `Hooks.IsConfigurationPath` is the predicate for a configuration rule that a file name cannot state. It
   triggers the same push, and it runs only for a path that no name selects.
@@ -334,7 +334,7 @@ var request = new DocumentRequest<int?>(
     fallbackValue: null
 )
 {
-    SupportsRequest = capabilities => capabilities.ExecuteCommands.Contains("mylang/countStatements"),
+    SupportsRequest = capabilities => capabilities.ExecuteCommandNames.Contains("mylang/countStatements"),
 };
 
 int? count = await provider.SendDocumentRequestAsync(request, cancellationToken);
@@ -384,7 +384,7 @@ available, and `CapabilitiesChanged` announces each change to it.
 
 The pipeline gates each request at dispatch time, with the client flag (the request descriptor's
 `SupportsRequest` gate). A gate that fails returns the feature's documented empty or fallback value, and a
-`null` gate leaves the request ungated. A descriptor whose `UnsupportedValue` is set creates the result for a
+`null` gate leaves the request ungated. A descriptor whose `GetUnsupportedValue` is set creates the result for a
 connected server that fails the gate, in place of the fallback value. Prepare rename uses it. A server that
 supports rename without `prepareProvider` cannot vet a position, so the provider answers the identifier at the
 offset. A `null` answer from a server that does advertise the flag stays "not renameable".

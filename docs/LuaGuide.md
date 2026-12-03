@@ -51,7 +51,7 @@ loads as a plugin, with the rights of the user. The package sends the initializa
 so LuaLS decides itself. It loads a plugin only when the `trusted` file in its log folder lists the path, or when the
 user answers its `window/showMessageRequest` question with yes, and then it records the path in that file.
 
-Without a `ShowMessageRequest` hook the provider answers that the user chose no action, so a plugin that the server has
+Without a `ShowMessageRequestAsync` hook the provider answers that the user chose no action, so a plugin that the server has
 not recorded does not run. A host that sets the hook decides for its user, so it shows the question and does not
 answer yes by itself. A host-supplied client sends the initialization options it was built with.
 
@@ -76,7 +76,7 @@ like `.luarc.json~` does not trigger a reload.
     resolve round trip.
 - **Diagnostics** are per document, with their server messages (a blank message becomes
   `Unknown Lua diagnostic.`) and the protocol `source`/`code` attribution preserved, delivered through
-  `DiagnosticsUpdated` and cached for on-demand reads. The
+  `DiagnosticsChanged` and cached for on-demand reads. The
   [provider guide](ProviderGuide.md#feature-behavior) owns the severity fallback.
 - **Hover** carries rich markdown content.
 - **Navigation** covers go-to-definition and find-references.
@@ -98,7 +98,7 @@ like `.luarc.json~` does not trigger a reload.
   - LuaLS lists its commands in `executeCommandProvider`, so a command action stays, and the host runs it through
     `ICodeActionCommandRunner` after it applied the action's edit.
   - Most commands answer by asking the client to apply an edit (`lua.removeSpace`, `lua.solve`, `lua.autoRequire`,
-    `lua.jsonToLua`), which reaches the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit`.
+    `lua.jsonToLua`), which reaches the host through `LanguageServerFeatureProviderHooks.ApplyWorkspaceEditAsync`.
   - `lua.setConfig` ("Mark as defined global", "Disable diagnostics in the workspace") writes `.luarc.json` itself,
     which the configuration-file watcher then reports.
 - **Rename** returns the server's edits as a `WorkspaceEdit`.
@@ -106,7 +106,7 @@ like `.luarc.json~` does not trigger a reload.
   `WorkspaceEdit`.
 - **Signature help** supplies parameter info for function calls.
 - **Semantic tokens** are shared `SemanticToken` values decoded from the server's full token stream and
-  announced through `SemanticTokensUpdated`, with `GetSemanticTokens` as the pull-side read of the same cache.
+  announced through `SemanticTokensChanged`, with `GetSemanticTokens` as the pull-side read of the same cache.
   - A refresh runs after a successful open, once a run of edits settles, and whenever LuaLS requests one; a failed
     refresh keeps the last cached tokens.
   - The option `LanguageServerFeatureProviderOptions.RefreshDebounceDelay` sets how long a run of edits must stay
@@ -131,7 +131,7 @@ like `.luarc.json~` does not trigger a reload.
   `LanguageServerFeatureProviderOptions.HonorDynamicRegistration` (see the
   [client guide](ClientGuide.md#dynamic-registration)).
 - **Semantic tokens cached for a document reflect the version they were decoded for** and can be briefly stale
-  while a newer refresh is in flight; `SemanticTokensUpdated` announces each new set.
+  while a newer refresh is in flight; `SemanticTokensChanged` announces each new set.
 - **Each workspace root gets its own watcher**; a watcher failure is contained to that root and reported through
   `WorkspaceFileWatchFailed`.
 - **Configuration watching covers `.luarc.json`/`.luarc.jsonc` files in each workspace root only.** A custom

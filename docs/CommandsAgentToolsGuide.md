@@ -18,7 +18,7 @@ An MCP client lists the tools at run time, so a later release can add a tool, as
 
 A call with a key that the schema of the tool does not list, such as `argument` for `arguments`, is an
 `InvalidArguments` error that names the keys the tool takes, and it echoes at most the first five unknown keys. A call
-with an `id` longer than `CommandDescriptor.MaxIdLength` is an `InvalidArguments` error that names that limit. Neither
+with an `id` longer than `CommandDescriptor.MaxIdCharacters` is an `InvalidArguments` error that names that limit. Neither
 call runs anything. The keys of a tool match case-sensitively, unlike the names of command arguments.
 
 A cell of the list holds the text of the host on one line: line breaks and runs of whitespace become one space and a
@@ -64,7 +64,7 @@ An interactive command needs a user who is not there, and a preset hides argumen
 the command itself. So the refusal of a preset names that command (`CommandDescriptor.PresetTargetId`) when
 the agent can run it. A `Query` stays available, because an agent reads one to see what it changed.
 
-A refusal and a missing id start no run, so `Ran` does not report them, and the logger records a refusal as a warning.
+A refusal and a missing id start no run, so `CommandRunCompleted` does not report them, and the logger records a refusal as a warning.
 The rule comes first: a command it rejects is `NotFound` whatever its kind.
 
 ## Describe what a command does
@@ -107,11 +107,11 @@ var hooks = new EditorCommandHooks
 {
     OpenDocumentAsync = ShowDocumentAsync,
     ReadTextAsync = ReadTextAsync,
-    ReadDiagnosticsAsync = ReadDiagnosticsAsync,
+    GetDiagnosticsAsync = ReadDiagnosticsAsync,
     ReviewChangeAsync = ShowReviewAsync,
 };
 
-var editorOptions = new EditorCommandOptions { WorkspaceRoots = [folder] };
+var editorOptions = new EditorCommandOptions { WorkspaceRootFolderPaths = [folder] };
 
 IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCommands(context, hooks, editorOptions);
 ```
@@ -123,9 +123,9 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 | `editor.goTo` | `Action` | Moves the caret to a line and a character and scrolls it into view. |
 | `editor.select` | `Action` | Selects a range, with the caret at its end, and scrolls it into view. |
 | `editor.revealLine` | `Action` | Scrolls a line into view and leaves the caret and the selection. |
-| `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunEditorCommandAsync`, which decides the ids. |
-| `editor.getDiagnostics` | `Query` | Reads the diagnostics of a document, open or not, with the document version they were computed for; it needs `ReadDiagnosticsAsync`. |
-| `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `ReadWorkspaceDiagnosticsAsync`. |
+| `editor.runCommand` | `Action` | Runs an editor command by its id; it exists only when the host gives `RunCommandAsync`, which decides the ids. |
+| `editor.getDiagnostics` | `Query` | Reads the diagnostics of a document, open or not, with the document version they were computed for; it needs `GetDiagnosticsAsync`. |
+| `editor.getWorkspaceDiagnostics` | `Query` | Reads the diagnostics of every document that has some, grouped by document; it needs `GetWorkspaceDiagnosticsAsync`. |
 | `editor.getDocumentSymbols` | `Query` | Lists the symbols of a document as a tree with the range of each and the identifier of its kind, such as `Function`; it needs `GetDocumentSymbolProvider` and `ReadTextAsync`. |
 | `editor.searchWorkspaceSymbols` | `Query` | Searches the symbols of the workspace by name across the providers of `GetWorkspaceSymbolProviders`, and resolves the range of each answer. |
 | `editor.proposeChange` | `Action` | Proposes edits for the user to review and waits until the review closes; it needs `ReviewChangeAsync` and `ReadTextAsync`. |
@@ -136,7 +136,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 - **A path outside the workspace folders is refused.** The check runs before the host sees the path, and a
   relative path starts at the first folder.
 - **A path must be local or listed.** A path is a local path, a `file` URI, or a URI of a scheme that
-  `DocumentSchemes` lists (`untitled` by default). Any other scheme is refused, so no text reaches a hook as a
+  `AdditionalDocumentSchemes` lists (`untitled` by default). Any other scheme is refused, so no text reaches a hook as a
   document that the folders did not test.
 - **A text of one letter and a colon is a drive.** It is a local path, so `C:..` is resolved against the first
   folder and tested like `src/a.cs`.
@@ -167,7 +167,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 - **`editor.runCommand` runs outside the approval.** The bridge asks the user about `editor.runCommand` and
   not about the id it names. The nested run is not a call of the bridge, so it neither asks nor waits for the
   turn of the actions.
-- **`RunEditorCommandAsync` decides the ids.** It answers `false` for each id that the approval of
+- **`RunCommandAsync` decides the ids.** It answers `false` for each id that the approval of
   `editor.runCommand` should not cover. The sample keeps a list of the editing commands that the user can
   undo, and it refuses the ones that close, revert, save or delete.
 - **A command exists only when the host gives its hook.** So a host offers what its editor can answer. A hook
@@ -203,7 +203,7 @@ IReadOnlyList<CommandDescriptor> editorCommands = EditorCommandFactory.CreateCom
 input schema that an agent reads, and a handler. The bridge lists them after its own tools, and a bridge
 without one lists the tools it always listed.
 
-The handler receives a `CommandMcpToolRequest` with the arguments of the call and the commands the agent can
+The handler receives a `CommandMcpToolContext` with the arguments of the call and the commands the agent can
 reach (`GetCommands`). Its `RunCommandAsync` runs a command through the policy of `run_command`: the rule that
 exposes it, the refusal of interactive commands and presets, the approval of the user, and the turn of the
 actions. The answer is a `CommandMcpToolResult`, which carries text and an error flag. The attachments of a
@@ -227,7 +227,7 @@ The script sees the table `commands`, which holds a function for each command th
 its outcome and that `pcall` catches. The script returns its result with `return`, and the tool sends it as JSON. A table
 with only the keys 1 to n is a JSON array, any other table is an object, and an empty table is an empty object.
 
-- **Each call is a run.** It raises `CommandRunner.Ran`, asks the approval of the user, and waits for its turn among
+- **Each call is a run.** It raises `CommandRunner.CommandRunCompleted`, asks the approval of the user, and waits for its turn among
   the actions, so a script cannot do what `run_command` could not. The time that a script waits for the user is not
   part of its `Timeout`.
 - **The interpreter is sandboxed.** It opens the basic, string, table, math, and bit libraries, and it removes
@@ -240,7 +240,7 @@ with only the keys 1 to n is a JSON array, any other table is an object, and an 
     Lua 5.2 and check the time while they backtrack, because the functions of the interpreter do not.
   - **Commands in flight.** The tool cancels the commands in flight too. A command ends when its handler
     honors its token, and it is the one call that the tool cannot cut short.
-  - **Commands.** `MaxCommandCount` raises a Lua error that the script can catch, so a loop that calls a command
+  - **Commands.** `MaxCommands` raises a Lua error that the script can catch, so a loop that calls a command
     cannot run for good.
   - **Memory.** `MaxMemoryBytes` bounds how far the managed heap grows while the script runs, and a script
     that passes the bound ends with `Failed`. The interpreter counts no allocation, so the tool samples the

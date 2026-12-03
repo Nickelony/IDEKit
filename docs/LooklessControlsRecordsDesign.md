@@ -14,7 +14,7 @@ stays as a property or an option.
 
 | Record | Where its look lives | Where its other members are |
 | --- | --- | --- |
-| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `RowHeight` and `TopOffset` are properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host through the `MaxWidth` of the box |
+| `QuickPickTheme` | Keys and standard properties of `QuickPickBox`. The row template is the `ItemTemplate` of the box | `MaxVisibleRows`, `MinRowHeight` and `TopOffset` are properties of the box, and `Width` is its standard `Width`, which the presenter still clamps to the host through the `MaxWidth` of the box |
 | `TreeListTheme` | Keys of `TreeListView` and `TreeListRowElement` for rows, selection, focus and edit, and the keys of the drag-and-drop packages for the drop line, the drop highlight and the preview | Nothing |
 | `FeaturePopupTheme` | Keys and standard properties of `FeaturePopupChrome` | `MaxWidth` is the standard property |
 | `CompletionWindowTheme` | Keys of the completion frame and a style for the engine's completion list | Nothing |
@@ -22,7 +22,7 @@ stays as a property or an option.
 | `CodeActionMenuTheme` | Keys on the menu style | Nothing |
 | `DiffTheme` | Keys of the diff and merge panels and of the highlights, margins and review blocks that read it | Nothing |
 | `EditorVisualPalette` | The keys of each drawn surface it names | Nothing |
-| `MessageBoxWindowOptions`, its look members | Properties and keys of `MessageBoxContent` | The content and behavior members stay |
+| `MessageBoxPresentationOptions`, its look members | Properties and keys of `MessageBoxContent` | The content and behavior members stay |
 
 - **A record and its consumers change together.** A record is removed in the change that makes its last
   consumer read keys, so no record is left without a job, and no look has two homes.
@@ -45,23 +45,23 @@ stays as a property or an option.
 
 The options record keeps what a box says and does. The look moves to the content control.
 
-| Stays in `MessageBoxWindowOptions` | Moves to `MessageBoxContent` as properties and keys |
+| Stays in `MessageBoxPresentationOptions` | Moves to `MessageBoxContent` as properties and keys |
 | --- | --- |
 | `Labels`, `CustomIcon`, the four icon overrides | The path-icon geometries and brushes, as `MessageBoxContent...IconGeometry` and `...IconBrush` keys |
-| `UsePathIcons`, `PlaysSound`, `SoundOverride` (WPF) | `MaxIconWidth`, `MaxIconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
+| `UsePathIcons`, `PlaySound`, `SoundOverride` (WPF) | `IconWidth`, `IconHeight`, `MinButtonWidth`, `MinButtonHeight`, `MaxTextWidth` |
 | `Modal`, the `ModalOptions` that say how the box shows (section 10.2) | The spacings, the paddings, the orientations and the alignments |
 | A `ConfigureContent` hook that receives the content before the box shows | `ButtonsPanelBackground`, which exists in every engine once the look is a template |
 
 - **A setting that one engine had alone is a property of the content in WPF and in Avalonia.** The settings
   `MessagePanelPadding`, `ButtonsPanelPadding`, `ButtonsPanelBackground`, `MessagePanelToButtonsPanelSpacing`,
   `HorizontalButtonContentAlignment` and `VerticalButtonContentAlignment` are properties of the content in
-  every engine, and their defaults differ by engine. `UsePathIcons`, `PlaysSound` and `SoundOverride`
+  every engine, and their defaults differ by engine. `UsePathIcons`, `PlaySound` and `SoundOverride`
   describe the WPF box and stay in the record.
 - **The padding of the window is the standard `Padding` of the content.** A window with a padding of its own
   would show its background around the bar of the buttons. By default the content has no padding and the
   message panel has 20 on every side, so the engines differ only in the sizes of the buttons, the icon gap and
   the button gap.
-- **`WindowStyleOverrideKey` belongs to the modal**, beside `ModalWindowStyle` (WPF) and `ModalWindowStyleClass`
+- **`WindowStyleKey` (WPF) and `WindowStyleClasses` (Avalonia) belong to the modal**, beside `ModalWindowStyle` (WPF) and `ModalWindowStyleClass`
   (Avalonia). The window of a modal is a `Window`, and a WPF implicit style matches the exact type, so a host's
   app-wide `Window` style never reaches it without the key. It names a style the host owns, as
   `MessageBoxButton<TOutcome>.StyleKey` does for one button.
@@ -79,7 +79,7 @@ The options record keeps what a box says and does. The look moves to the content
   change that removes the setting.
 - **`ConfigureContent` is one optional `Action<MessageBoxContent>`.** It runs on the UI thread before the box
   shows (C18), in both presentations, and sets properties of the content or its template. An options record
-  already holds an optional delegate where one is enough (`MarkdownRenderOptions.OpenHyperlink`,
+  already holds an optional delegate where one is enough (`MarkdownRenderOptions.OpenLink`,
   `AutoClosingOptions.GetScopeAt`), and a `...Hooks` bundle needs at least one required delegate, which a
   message box has not.
 - **A style or a theme cannot be passed for one call.** A per-call style or theme replaces the whole look and
@@ -92,7 +92,7 @@ The options record keeps what a box says and does. The look moves to the content
 
 A box has one content and `Nickelony.Toolkit.Modal` shows it in one of two ways. `ModalPresentationMode` has the members
 `Automatic`, `Window` and `Overlay`, and the `Presentation` member of `ModalOptions` selects one. The `Modal` member of
-`MessageBoxWindowOptions` carries those options, so the box and every other content of a modal choose a presentation the
+`MessageBoxPresentationOptions` carries those options, so the box and every other content of a modal choose a presentation the
 same way. The [modal guide](ModalGuide.md) owns the presentations, the owner rule, the overlay and the keys.
 
 - **`Window` is the only mode with the synchronous WPF `Show`**, because a window can run a modal loop on the thread
@@ -152,7 +152,7 @@ A helper pair in `tests/TestSupport` gives a shared test one call shape, as the 
   of through the presenter's `Frame`, `Input` and `List`.
 - **A message box test runs in both presentations.** It asserts the same outcome for the same key, and a
   headless single-view Avalonia test asserts that `Automatic` shows the overlay.
-- **A property that keeps a rule keeps its test on the control**, such as a positive `RowHeight`.
+- **A property that keeps a rule keeps its test on the control**, such as a positive `MinRowHeight`.
 - **The sample tests run with the themes included** and assert the override path through the sample's theme
   picker.
 

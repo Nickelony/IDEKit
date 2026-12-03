@@ -56,7 +56,7 @@ collaborator past that boundary reads a `DocumentUri`.
 - **The volume of a file decides a case-only rename.** `RenameDocument` asks the comparer whether the two URIs
   name one document. On a case-insensitive volume, the rename sends nothing, and the events of the document
   carry the new spelling. On a case-sensitive volume, it is a close followed by an open.
-- **Watching reads `FileDefault` alone, except for routing.** The watchers, the snapshots and the change
+- **Watching reads `DefaultPathComparison` alone, except for routing.** The watchers, the snapshots and the change
   buffers compare file paths under the default rule, whatever volumes the policy declares. The dispatcher
   routes a change to the root that holds it with the comparer. Two roots that differ only by case inside a
   case-sensitive volume therefore keep their own changes.
@@ -150,7 +150,7 @@ follows, the tracker restates the version for the version that the request creat
 
 ## Pull diagnostics sources
 
-`DiagnosticsPullCoordinator` pulls once per entry of `NegotiatedCapabilities.DiagnosticIdentifiers`, all at
+`DiagnosticsPullCoordinator` pulls once per entry of `NegotiatedCapabilities.PullDiagnosticIdentifiers`, all at
 once. It applies each report when it arrives, so the quick source of a document shows before the slow
 project-wide one. A document keeps the result id and the last full report of every source. A full report of
 one source replaces that source's earlier report.
@@ -158,7 +158,7 @@ one source replaces that source's earlier report.
 The payload that reaches the diagnostics cache holds the reports of all the sources, in the order that they
 first reported, so one source never erases another. An unchanged report keeps the report that it refers to. A
 server with a single source gets its payload unchanged. The sources of a document apply one at a time. A
-report that a newer report of another source already covers does not raise the update event.
+report that a newer report of another source already covers does not raise `DiagnosticsChanged`.
 
 A pull drops the sources that the server stopped registering. When a dropped source had reported diagnostics,
 the merged report of the remaining sources is stored and raised at once, because the remaining sources may
@@ -185,7 +185,7 @@ describe.
 4. `VersionFencedCache` rejects a payload older than the cached version. It stores an unversioned payload only
   while no version is cached.
 
-A rejected payload raises no `DiagnosticsUpdated`. A close that removes a record holding diagnostics raises it
+A rejected payload raises no `DiagnosticsChanged`. A close that removes a record holding diagnostics raises it
 once, with the empty set and no version, so a host that builds a problems list from the events drops the
 entry. `InvalidateServerSynchronization` and `MarkServerContentUnknown` reset the cached versions, so the next
 payload is accepted whatever version it reports. An unchanged pull report advances the stored result id only

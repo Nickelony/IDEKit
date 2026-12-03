@@ -80,10 +80,10 @@ call has discarded it:
   the outstanding request alone.
 - A host that awaits its own work begins a request with `Begin`, then publishes only while `IsCurrent`
   or `CanPublish` accepts the handle; `CanPublish` also rejects a handle whose token a newer request or
-  `CancelPendingRequest` canceled.
+  `CancelInFlightRequest` canceled.
 - Cancellation-source ownership belongs to the gate on both paths. A run's source is canceled
-  on supersede and by `CancelPendingRequest`, and it is disposed when the run completes. A host-driven
-  request's source is canceled on supersede and by `CancelPendingRequest`, and it is never disposed.
+  on supersede and by `CancelInFlightRequest`, and it is disposed when the run completes. A host-driven
+  request's source is canceled on supersede and by `CancelInFlightRequest`, and it is never disposed.
 - The host holds only the token of a host-driven request and may still register on it after the request is
   superseded, so disposing its source at supersede time would break those registrations.
 
@@ -192,7 +192,7 @@ bool completed = CallbackContainment.TryRun(
 - **Every exception is contained, `OperationCanceledException` included.** A host callback is synchronous code
   with no cancellation contract. An exception of `reportFault` itself propagates.
 - **`TryRun` returns whether the callback completed**, and the overload with a result returns the result through
-  an `out` parameter. `Invoke` returns a fallback value when the callback throws.
+  an `out` parameter. `RunOrDefault` returns a fallback value when the callback throws.
 - **`TryCancel` cancels a `CancellationTokenSource` the same way.** Every callback registered on its token runs
   even when an earlier one throws, and `reportFault` receives the `AggregateException` that holds their exceptions.
   It returns `false` only for a disposed source, and `true` for a source that was already canceled, which runs

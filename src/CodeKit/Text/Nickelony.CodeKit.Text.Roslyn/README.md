@@ -27,7 +27,7 @@ SourceText source = SourceText.From("one\u0085two\nthree");
 TextLineMap lines = TextLineMap.Build(source.ToString());
 
 // Offsets convert without the text.
-TextIncrementalEdit edit = RoslynTextConversion.ToTextEdit(new TextChange(new TextSpan(4, 3), "2"));
+TextIncrementalEdit edit = RoslynTextConversion.ToTextIncrementalEdit(new TextChange(new TextSpan(4, 3), "2"));
 
 // Roslyn ends a line at U+0085, so its line 1 is the line 0 of the editor's map.
 TextPosition position = RoslynTextConversion.ToTextPosition(new LinePosition(1, 2), source, lines); // line 0, character 6

@@ -20,7 +20,7 @@ using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.CodeKit.Documents.Views.Avalonia;
 
 // The host supplies the editor, the coordinator of its document store and the path of the file.
-var view = new EditorDocumentView("main.lua #1", editor, publishDelay: TimeSpan.FromMilliseconds(300));
+var view = new EditorDocumentView("main.lua #1", editor, publishDebounceDelay: TimeSpan.FromMilliseconds(300));
 
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, DocumentOpenOptions.Default, view);
 ```
@@ -39,7 +39,7 @@ A panel without the include draws no look and logs one warning that names the ad
 
 ## Remarks
 
-- **Publishing.** Typing is a pending edit. The view publishes it after the publish delay, or only when the coordinator asks when the delay is `null`.
+- **Publishing.** Typing is a pending edit. The view publishes it after the publish debounce delay, or only when the coordinator asks when the delay is `null`.
 - **Refreshing.** A refresh replaces only the runs of lines that differ, so the caret, the selection and the scroll position stay on their text.
 - **Threads.** The view runs on the dispatcher of the thread that owns the editor, and one editor shows one view.
 - **Undo.** `EditorUndoRecorder` mirrors the undo stack of the editor into the `Nickelony.Toolkit.Undo` history of its document, merges a run of typed characters into one step, and routes the undo gestures of the editor to the history. The [undo and redo of a document](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsHistoryGuide.md#undo-and-redo-of-a-document) section owns the rules.

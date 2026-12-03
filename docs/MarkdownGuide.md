@@ -147,7 +147,7 @@ scroll (or clip when scrolling is disabled) beyond that. Code blocks take no key
 
 `CreateContent` returns tooltip-shaped elements that are passive by default: not focusable, not selectable,
 with code blocks suppressing mouse selection and drag-and-drop. `AllowContentInteraction` opts the rendered
-content into text selection and keyboard-reachable hyperlinks, and `AllowCodeBlockSelection` opts code blocks
+content into text selection and keyboard-reachable links, and `AllowCodeBlockSelection` opts code blocks
 into mouse selection and drag-and-drop.
 
 Inline code is a bordered chip while the content is passive. The chip is an embedded control, so it lies
@@ -168,8 +168,8 @@ inline elements, and its `CreateContentTree` returns a `FlowDocument`.
 
 The Avalonia binding has no document model, so it builds a native control tree (the standalone
 `CreateContentTree` returns a block panel). Tables, quotes, and lists emit as a `Grid`, a `Border` with a
-left bar, and a `StackPanel` of marker-and-content rows; an inline hyperlink is hosted in an
-`InlineUIContainer` as a small `TextBlock`-derived control, because Avalonia has no inline hyperlink. The control
+left bar, and a `StackPanel` of marker-and-content rows; an inline link is hosted in an
+`InlineUIContainer` as a small `TextBlock`-derived control, because Avalonia has no inline link. The control
 reports the hyperlink role with its text as the name, as the WPF `Hyperlink` does, and an invoke from assistive
 technology opens an openable link like a pointer press.
 
@@ -209,8 +209,8 @@ it resolves to are created lazily on first use, so they are first materialized o
 with the theme.
 
 `MarkdownRenderOptions` controls scrolling, wide content, wheel chaining, content interaction (text selection and
-keyboard-reachable hyperlinks), code-block selection, hyperlink opening, highlighting aliases, and an
-optional logger. Assigned hyperlink scheme sets and alias maps are copied and frozen on assignment and
+keyboard-reachable links), code-block selection, link opening, highlighting aliases, and an
+optional logger. Assigned link scheme sets and alias maps are copied and frozen on assignment and
 always compared case-insensitively.
 
 `AllowScrolling = false` disables scrolling entirely: overflow is clipped at the theme limits.
@@ -225,7 +225,7 @@ always compared case-insensitively.
   leaves it unscrollable. The height clamp stays host-owned, because a standalone editor is not clamped.
 - Wheel chaining follows `AllowWheelChaining`, not this flag.
 
-The render options record carries the render callbacks (`OpenHyperlink`, `OpenExternalUri`, and `Logger`)
+The render options record carries the render callbacks (`OpenLink`, `OpenExternalUri`, and `Logger`)
 rather than a separate hooks object, because `MarkdownRenderer` is a static facade: every render call
 supplies its own options and a hooks object would have no distinct lifetime.
 
@@ -305,10 +305,10 @@ that can grow:
 `MarkdownRenderPlanner.GetRequiredWidth` computes the width from the render plan, so a host emitter reads the same
 number.
 
-## Hyperlinks
+## Links
 
-The renderer never opens a link on its own. Only links whose scheme is in `SupportedHyperlinkSchemes`
-(HTTP and HTTPS by default) can be activated. Activation runs the host's `OpenHyperlink` callback first,
+The renderer never opens a link on its own. Only links whose scheme is in `SupportedLinkSchemes`
+(HTTP and HTTPS by default) can be activated. Activation runs the host's `OpenLink` callback first,
 then `OpenExternalUri`; a callback that returns `false`, or throws a non-fatal exception, counts as not
 handled, and when no callback handles the activation the click is ignored.
 
@@ -322,7 +322,7 @@ Pass the callback in the options that `CreateContent` takes:
 var options = new MarkdownRenderOptions
 {
     // OpenInHostBrowser is the host's own method; it returns true when it opened the link.
-    OpenHyperlink = uri => OpenInHostBrowser(uri),
+    OpenLink = uri => OpenInHostBrowser(uri),
 };
 
 FrameworkElement content = MarkdownRenderer.CreateContent(
@@ -335,16 +335,16 @@ FrameworkElement content = MarkdownRenderer.CreateContent(
 The Avalonia binding's `CreateContent` returns a `Control` instead of a `FrameworkElement`.
 
 Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and
-`HandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an openable link.
+`UseHandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an openable link.
 With the hand cursor off, the link shows the arrow instead. An openable link takes keyboard focus when
-`FocusableLinks` is `true`, or when it is unset and content interaction is enabled, and a link the options
+`AllowLinkFocus` is `true`, or when it is unset and content interaction is enabled, and a link the options
 cannot open shows the arrow cursor and stays out of the tab order.
 
 A target without a scheme never opens. A relative link such as `docs/a.md` and an in-page anchor such as `#heading` draw
 like any other link, with the link brush and the underline, and a click does nothing, because the renderer has no base
 address to resolve them against. A host that wants them to open resolves them to absolute targets before it renders.
 
-The `file` scheme depends on the platform. With `file` in `SupportedHyperlinkSchemes`, a rooted path such as `/etc/x`
+The `file` scheme depends on the platform. With `file` in `SupportedLinkSchemes`, a rooted path such as `/etc/x`
 becomes an openable `file:` link on Linux and macOS and no link on Windows, where it is not absolute, and a UNC path
 becomes an openable link. The open still runs only through the host's callbacks, so a host that lists `file` decides in
 its callback which local paths it opens.
@@ -386,12 +386,12 @@ A block that fails while it is rendered, such as a code block whose highlighting
 block, to the plain-text rendering of the whole content.
 
 The renderer accepts an optional `ILogger` through `MarkdownRenderOptions.Logger`: rendering failures and
-hyperlink-open failures are reported as warnings, and a code-block language left to built-in resolution that
+link-open failures are reported as warnings, and a code-block language left to built-in resolution that
 finds no highlighting is reported at debug level. A failed block is reported once, with the block kind in the
 message and the exception attached, so a host learns which block degraded; a failure of the whole content has an
 event of its own.
 
-A log line that repeats text from a server, such as the target of a hyperlink that failed to open, is cut at
+A log line that repeats text from a server, such as the target of a link that failed to open, is cut at
 `TextTruncator.MaxLoggedCharacters` and ends with `[cut: N characters]`, so a long target cannot grow the log.
 
 Without a logger these failures are not reported, and a rendering failure still falls back to plain text.

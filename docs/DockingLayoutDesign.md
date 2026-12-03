@@ -31,7 +31,7 @@ into operations of the layout, and the layout decides. The adapter does so in fo
    would see a half-floated window. The adapter holds while any `LayoutFloatingWindowControl.IsDragging` is
    true or the left button is pressed, and it reconciles after the drop.
 2. **It reads what the library shows**, as a description with no library type in it: the areas with their
-   bounds, the groups with the strip order of their tabs and the active tab, and the splits with their sizes.
+   bounds, the groups with the strip order of their tabs and the active tab, and the splits with their shares.
 3. **It derives the operations** that turn the layout into that description, by the algorithm of [section
    3.3](#33-deriving-the-operations), and calls them. The layout applies its rules: a tab that moves into a
    group that already shows its document merges, a preview tab that arrives where one exists is kept, and a
@@ -79,7 +79,7 @@ It never matches on the `Id` of a library element, which a drop of Dock creates 
    others join it with `Move`. A lost tab is put back by step 4.
 3. **Arrange.** The adapter builds an `EditorArrangement` from the description, with the id of the group of
    each pane and a fresh id for each new window, and calls `Arrange` once. That call sets the final shape: the
-   order of the groups, the splits with their sizes, and the floating area and bounds of each window. Four
+   order of the groups, the splits with their shares, and the floating area and bounds of each window. Four
    cases need care:
    - A pane that took over the group of another pane, as a drop does for a tab that was alone in its group,
      stands for the group. The empty pane it replaced drops out.
@@ -117,14 +117,14 @@ references of its own.
 ```csharp
 namespace Nickelony.Toolkit.EditorGroups;
 
-public enum EditorSplitKind { Right = 1, Down = 2, Left = 3, Up = 4 }   // the side the new group takes
+public enum EditorSplitDirection { Right = 1, Down = 2, Left = 3, Up = 4 }   // the side the new group takes
 public enum EditorSplitOrientation { Columns = 1, Rows = 2 }
 
 public sealed class EditorSplit : EditorLayoutNode
 {
     public EditorSplitOrientation Orientation { get; }
     public IReadOnlyList<EditorLayoutNode> Children { get; }            // two or more, in order
-    public IReadOnlyList<double> Sizes { get; }                         // one share per child, summing to 1
+    public IReadOnlyList<double> Shares { get; }                        // one share per child, summing to 1
 }
 
 public sealed class EditorGroup : EditorLayoutNode
@@ -151,15 +151,15 @@ public sealed class EditorLayout
     public IReadOnlyList<EditorGroup> Groups { get; }                   // main area, then floating areas
 
     public EditorTab Split(
-        EditorTab tab, EditorSplitKind kind, object? tag = null, DocumentUri? documentUri = null);
-    public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitKind kind);
+        EditorTab tab, EditorSplitDirection direction, object? tag = null, DocumentUri? documentUri = null);
+    public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitDirection direction);
     public EditorTab OpenBeside(
-        DocumentUri documentUri, EditorGroup beside, EditorSplitKind kind,
+        DocumentUri documentUri, EditorGroup beside, EditorSplitDirection direction,
         object? tag = null, bool activate = true, bool isPreview = false);
     public EditorArea Float(EditorTab tab, WindowBounds? bounds = null);
     public EditorArea Float(EditorGroup group, WindowBounds? bounds = null);
-    public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitKind? kind);  // null merges
-    public void SetSizes(EditorSplit split, IReadOnlyList<double> sizes);
+    public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection? direction);  // null merges
+    public void SetShares(EditorSplit split, IReadOnlyList<double> shares);
     public void Arrange(EditorArrangement arrangement);
     public void SetTag(EditorTab tab, object? tag);                     // EditorTab.Tag is read-only
 
@@ -186,7 +186,7 @@ public sealed record EditorArrangementNode                              // a gro
     public string? GroupId { get; init; }
     public EditorSplitOrientation? Orientation { get; init; }
     public IReadOnlyList<EditorArrangementNode>? Children { get; init; }
-    public IReadOnlyList<double>? Sizes { get; init; }                  // null: equal shares
+    public IReadOnlyList<double>? Shares { get; init; }                 // null: equal shares
 }
 
 public sealed record EditorLayoutState
@@ -201,13 +201,13 @@ public sealed record EditorGroupState
 {
     public string Id { get; init; } = string.Empty;
     public IReadOnlyList<EditorTabState> Tabs { get; init; } = [];      // in strip order
-    public string? ActiveDocument { get; init; }
-    public IReadOnlyList<string>? RecentDocuments { get; init; }        // most recent first
+    public string? ActiveDocumentUri { get; init; }
+    public IReadOnlyList<string>? RecentDocumentUris { get; init; }       // most recent first
 }
 
 public sealed record EditorTabState
 {
-    public string Document { get; init; } = string.Empty;
+    public string DocumentUri { get; init; } = string.Empty;
     public bool IsPinned { get; init; }
     public bool IsPreview { get; init; }
 }
@@ -255,7 +255,7 @@ cannot reason about.
 
 ### 4.2 Four edges and an orientation
 
-`EditorSplitKind` names the four edges (`Right`, `Down`, `Left` and `Up`), and `EditorSplit.Orientation` says
+`EditorSplitDirection` names the four edges (`Right`, `Down`, `Left` and `Up`), and `EditorSplit.Orientation` says
 whether a split lays its children out as columns or as rows.
 
 Why the model needs it without AvalonDock or Dock: a drop on any edge of a group and a split command in any
@@ -265,13 +265,13 @@ new group comes first would have no honest value.
 
 ### 4.3 Splits with any number of parts
 
-`EditorSplit` holds its `Children` in order, and one share of the space for each of them in `Sizes`.
+`EditorSplit` holds its `Children` in order, and one share of the space for each of them in `Shares`.
 
 - **A split never holds a split of the same orientation, and never holds fewer than two children.** A `Split`
   of a group inside a split of its own orientation inserts a sibling after it and shares its size. A split of
-  the other orientation nests. A group that closes leaves its sizes to its neighbors, and a split left with
+  the other orientation nests. A group that closes leaves its shares to its neighbors, and a split left with
   one child is replaced by that child.
-- **`SetSizes` takes one positive, finite share per child** and normalizes them to sum to 1. A change under a
+- **`SetShares` takes one positive, finite share per child** and normalizes them to sum to 1. A change under a
   millionth of a share changes nothing and raises nothing, so a splitter that reports every pixel does not
   flood `Changed`.
 
@@ -283,7 +283,7 @@ the layout keeps it.
 ### 4.4 Move a tab or a group
 
 `MoveToNewGroup` moves the tab itself to a new group beside another. `MoveGroup` moves a whole group beside
-another group, into another area, or, with a `null` kind, into the strip of the target. A group that was the
+another group, into another area, or, with a `null` direction, into the strip of the target. A group that was the
 whole of a floating area closes the area.
 
 Why the model needs it without AvalonDock or Dock: dragging a tab to the edge of a group moves that tab, and
@@ -313,7 +313,7 @@ shows its document already.
 - **A target the layout cannot read changes nothing.** `Arrange` throws `ArgumentException` in each of these cases:
   - The arrangement holds no main area or no list of floating areas, or the list holds a null area.
   - A node is null, is both a group and a split, or is neither.
-  - A split has fewer than two children, an orientation that no member names, or sizes that do not match its
+  - A split has fewer than two children, an orientation that no member names, or shares that do not match its
     children or are not positive and finite.
   - A group id or an area id is named twice, or an id is empty.
   - The main area has bounds or is maximized.
@@ -361,7 +361,7 @@ rebuilds the layout from them.
   - A group state holds a null tab.
   - Two group states name one id.
 - **`Restore` repairs what it can.**
-  - Missing sizes become equal shares, and sizes that do not sum to 1 are normalized.
+  - Missing shares become equal shares, and shares that do not sum to 1 are normalized.
   - Pinned tabs move first, and a group keeps its first preview tab.
   - A document text that is no URI, or a second tab of one document in a group, is dropped without asking the
     restorer.
@@ -393,9 +393,9 @@ guide](ArchitectureEvolutionGuide.md#evolution-after-publication):
 
 - **A new type or member is additive**, and so is a new optional `init` property of a state record. The
   records have no positional parameter and no `required` member, so they grow by an optional property.
-- **A changed member is breaking.** `EditorSplitKind` is a closed set of four edges, and
+- **A changed member is breaking.** `EditorSplitDirection` is a closed set of four edges, and
   `EditorSplitOrientation` a closed set of two. A fifth edge or a third orientation therefore needs a major
-  release. `EditorSplit` exposes `Orientation`, `Children` and `Sizes`, and nothing of a binary split.
+  release. `EditorSplit` exposes `Orientation`, `Children` and `Shares`, and nothing of a binary split.
   `EditorTab.Tag` has no public setter, so every change of a tag goes through `SetTag`.
 - **The saved format is persisted state.** A release that raises `Version` reads the older versions too, as
   the persisted-format rule asks. Until then, `Restore` accepts only the version that

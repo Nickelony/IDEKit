@@ -39,7 +39,7 @@ NativeMenu.SetMenu(window, nativeMenu);
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
 - **The shortcut shows in the header of the item**, because the Avalonia menu item displays the text of a key gesture and not the display text of the host's key bindings.
 - **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key.
-- **A native menu follows the surface.** `NativeMenuEmitter.Attach` fills a `NativeMenu` that the host owns, with the plain title of each command and the gesture that `NativeMenuOptions.GetGesture` maps, and writes it again after a rebuild.
+- **A native menu follows the surface.** `NativeMenuEmitter.Attach` fills a `NativeMenu` that the host owns, with the plain title of each command and the gesture that `NativeMenuHooks.GetGesture` maps, and writes it again after a rebuild.
 - **The toolbar is a `StackPanel`** of buttons, because Avalonia has no toolbar control.
 
 The [menus, presets and dynamic commands](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) page owns the rest.

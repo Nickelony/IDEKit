@@ -65,7 +65,7 @@ The provider launches the `roslyn-language-server` executable at `serverExecutab
 - **Nested and fix-all code actions are opt-in.** `RoslynLanguageServerOptions.OfferNestedAndFixAllCodeActions`
   offers "Suppress or configure issues" and the fix-all actions as submenus, which the menus of the editor bindings show
   ([code actions](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#nested-and-fix-all-actions)).
-- **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsUpdated` event
+- **Diagnostics are pull-oriented,** and a host still observes the one `DiagnosticsChanged` event
   ([diagnostics](https://github.com/Nickelony/Toolkit/blob/main/docs/RoslynGuide.md#diagnostics)). The server
   sends no deprecated tag for a call of an obsolete member, so `DiagnosticMappingPolicy.DeprecatedCodes` maps
   the compiler codes of those diagnostics to it.

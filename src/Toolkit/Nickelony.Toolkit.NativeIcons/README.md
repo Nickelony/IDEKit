@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package holds two kinds of work. The writers take paths and bytes and never ask the operating system, so one machine builds the icons of every platform. The host work in `Nickelony.Toolkit.NativeIcons.Host` asks the running machine, and each call says when the machine cannot do it.
+The package holds two kinds of work. The writers take paths and bytes and never ask the operating system, so one machine builds the icons of every platform. The host work in `Nickelony.Toolkit.NativeIcons.Platform` asks the running machine, and each call says when the machine cannot do it.
 
 ## Getting started
 
@@ -23,14 +23,14 @@ using Nickelony.Toolkit.NativeIcons;
 
 ImageDecodeResult decoded = PngCodec.Decode(File.ReadAllBytes("app-1024.png"));
 
-var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Detail))]);
+var source = new IconImageSet([IconImage.FromPng(decoded.Image ?? throw new InvalidDataException(decoded.Message))]);
 
 ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new ApplicationIconRequest
 {
     Source = source,
     ExecutablePath = @"dist\win\Editor.exe",
     BundlePath = "dist/mac/Editor.app",
-    ThemeRootPath = "dist/linux/AppDir/usr",
+    ThemePrefixFolderPath = "dist/linux/AppDir/usr",
     ThemeIconName = "tomb-editor",
 });
 ```
@@ -38,7 +38,7 @@ ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(new Applic
 The icon the operating system shows for any file, as PNG or ICO bytes:
 
 ```csharp
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 FileIconResult icon = new FileIconService().Get(@"C:\Docs\notes.txt", FileIconSizeKind.Jumbo);
 
@@ -50,7 +50,7 @@ if (icon.Outcome is FileIconOutcome.Found)
 
 - **A size the source cannot give is reported, not invented.** `IconTargetResult.MissingSizes` lists it, and `AllowUpscaling` enlarges the largest image when a build asks for it.
 - **Each target keeps its own rules.** The executable gets bitmaps below 256 pixels and a PNG at 256, the bundle gets an `.icns` file and a `CFBundleIconFile` key edited in place in the XML `Info.plist`, and the Linux tree gets one PNG for each size below `share/icons/hicolor`.
-- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature, so the executable writer refuses a signed file unless `ExecutableIconWriteOptions.RemoveSignature` removes the signature, and it grows a full section table or moves the base relocation section when the new resources do not fit in place.
+- **A rewritten executable or bundle needs signing afterwards.** Both rewrites invalidate a signature, so the executable writer refuses a signed file unless `ExecutableIconOptions.RemoveSignature` removes the signature, and it grows a full section table or moves the base relocation section when the new resources do not fit in place.
 - **The lookup answers with image bytes.** `FileIconService` reads the system image lists on Windows, `NSWorkspace` on macOS, and the MIME type and the icon theme on Linux, and a host turns the bytes into `System.Drawing.Icon`, a WPF `BitmapSource` or an Avalonia `WindowIcon`.
 
 The [shell integration guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ShellIntegrationGuide.md) owns the per-platform behavior, the rewrite rules and the move from `IconUtilities`.

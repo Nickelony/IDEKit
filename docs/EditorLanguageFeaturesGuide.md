@@ -95,8 +95,8 @@ var marks = new WordDocumentHighlightProvider(configuration.WordPattern);
 ```
 
 - **`WordCompletionProvider` offers each word once, nearest to the caret first.** The word that is being typed
-  is left out unless the text holds it elsewhere. `OtherDocuments` adds the words of the other open documents
-  after the words of this one, and `MinimumWordLength` and `MaxItems` keep the list short.
+  is left out unless the text holds it elsewhere. `GetOtherDocumentTexts` adds the words of the other open documents
+  after the words of this one, and `MinWordCharacters` and `MaxItems` keep the list short.
 - **`StructuralFoldingRangeProvider` folds by three sources in order.** The region markers come first, then
   the bracket pairs, then the indentation.
   - A line that starts a fold of an earlier source starts no fold of a later one.
@@ -183,12 +183,12 @@ guide](ThemingGuide.md) says how a host includes and overrides the theme. `Compl
 `LanguageFeaturesResourceKeys` restyle them. The options that time or steer requests stay in the options
 records of `Nickelony.CodeKit.LanguageFeatures.Controllers`.
 
-A diagnostic in the popup can offer its quick fixes. Pass `HoverQuickFixHooks` as the `quickFixes` argument of
+A diagnostic in the popup can offer its quick fixes. Pass `HoverQuickFixHooks` as the `quickFixHooks` argument of
 `HoverPresenter`. Once the popup has shown, the presenter asks `HasQuickFixesAsync` whether the diagnostic has
 any quick fixes, so the hover never waits for the provider. When the answer is `true`, the presenter adds a
 row below the content that reads `HoverPresentationOptions.QuickFixLabel` (`Quick Fix...` by default).
 
-Activating the row closes the popup and calls `OpenQuickFixes` with the position that the popup had. A popup
+Activating the row closes the popup and calls `TryOpenQuickFixes` with the position that the popup had. A popup
 without a diagnostic, a diagnostic without quick fixes, and a hook that throws show no row. The [quick fixes
 of a diagnostic](EditorLanguageFeaturesActionsGuide.md#quick-fixes-of-a-diagnostic) section shows the
 controller and the menu that implement both hooks.
@@ -219,7 +219,7 @@ The presenters own these details, which a host would otherwise get wrong:
   open, a caret move schedules a `ContentChange` retrigger, and a `null` answer from it dismisses the popup. A
   move before the offset that opened the popup dismisses it at once. `SignatureHelpPresenter.Hide` dismisses
   that controller too.
-- Without a `ContextVersionProvider`, a controller from `HoverControllerFactory` counts the document's
+- Without a `GetContextVersion`, a controller from `HoverControllerFactory` counts the document's
   changes, so typed text discards the hover in flight.
 - A `null` provider makes a controller that shows the diagnostic of `BuildDecision` under the pointer and
   never asks for hover content, so a host that only marks diagnostics writes no provider and no `BuildRequest`
@@ -273,7 +273,7 @@ replacement would hand the provider one document's text under another document's
   nothing more. A host with its own editor calls `FoldingController.HandleDocumentReplaced`.
 - A controller from `SemanticTokensControllerFactory` clears its tokens, stops listening to the source, and
   removes its colorizer.
-- The click navigation that `AttachPointerNavigation` attaches claims no click after a replacement, so a click
+- The click navigation that `AttachGoToDefinitionOnClick` attaches claims no click after a replacement, so a click
   there is a plain click.
 - The hover, signature-help and code-action controllers take the URI from the host's `BuildRequest` hook, so a
   host whose hook captures one recreates them with the others.
@@ -284,13 +284,13 @@ The XML documentation of `HoverController`, `CompletionController`, and `Signatu
 normative contract for request coordination. This section is an orientation, not the contract.
 
 - `HoverController` - `CancelInFlightRequest` cancels the in-flight request, `InvalidateRequests` rejects
-  outstanding results without canceling their requests, and the optional `ContextVersionProvider` value is
+  outstanding results without canceling their requests, and the optional `GetContextVersion` value is
   captured before a request.
 - `CompletionController` - the latest request wins: `RequestAsync` cancels the in-flight request and rejects
   its result.
   - `CancelInFlightRequest` cancels the provider token without invalidating the request.
   - `InvalidateRequests` rejects results without canceling.
-  - The optional `ContextVersionProvider` value is captured when `RequestAsync` starts, and a decision that
+  - The optional `GetContextVersion` value is captured when `RequestAsync` starts, and a decision that
     arrives after the value changed is discarded.
   - `CancelScheduledRequest` cancels only the debounced scheduled request.
   - A superseded tooltip description resolve of `CompletionPresenter` is canceled through the token passed to
@@ -320,9 +320,9 @@ previous presentation.
 After disposal, the controllers return safe defaults instead of throwing, because the editor can still raise
 their callbacks during teardown. Only argument validation throws.
 
-Each debounce delay has its default on an options record. These are `RequestDebounceDelay` of
+Each debounce delay has its default on an options record. These are `DebounceDelay` of
 `CompletionControllerOptions`, `SignatureHelpControllerOptions` and `CodeActionControllerOptions`, and
-`CompletionPresentationOptions.TooltipResolveDelay` for the tooltip, which the presenter debounces. The hover
+`CompletionPresentationOptions.TooltipResolveDebounceDelay` for the tooltip, which the presenter debounces. The hover
 delay is `HoverPointerOptions.RestDelay` of `Nickelony.CodeKit.LanguageFeatures.Controllers.Hover`, because
 the binding's pointer source decides when the pointer rests. The hover controller has no options record.
 

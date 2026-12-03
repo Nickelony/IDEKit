@@ -78,7 +78,7 @@ and writes one byte back, and `SendAsync` ends as `Delivered` when it reads that
   connects and writes only to a server at medium integrity or above, or at the integrity of its own process, so it
   answers `HeldByAnotherOwner` for such a squatter, and an instance of low integrity still hands over to an owner of
   low integrity. A label that cannot be read, such as the label of a server that hung up at once, ends as `Failed`.
-- **A message is bounded.** It holds at most `SingleInstanceGate.MaxArgumentCount` arguments of
+- **A message is bounded.** It holds at most `SingleInstanceGate.MaxArguments` arguments of
   `SingleInstanceGate.MaxArgumentBytes` bytes each. `SendAsync` rejects a larger one, and the owner refuses it before
   it allocates.
 - **The handler runs once per message, in order, and never twice at once.** It runs on the dispatcher thread when
@@ -100,13 +100,13 @@ application of the install:
 SingleInstanceGate.TryAcquire(
     "tomb-editor",
     out SingleInstanceGate? gate,
-    handleCloseRequest: async (reason, cancellationToken) =>
+    handleCloseRequestAsync: async (reason, cancellationToken) =>
         await SaveOrAskAsync(reason, cancellationToken)
             ? SingleInstanceCloseDecision.Agree(exit: () => Application.Exit())
             : SingleInstanceCloseDecision.Refuse("level.prj2 has unsaved work"));
 
 // In the updater: ask all of them at once.
-SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
     new SingleInstanceCloseRequest { AppNames = ["tomb-editor", "tombide", "wadtool", "soundtool"], Reason = "Updating" });
 
 if (!result.CanProceed)

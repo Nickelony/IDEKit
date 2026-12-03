@@ -1,8 +1,8 @@
-# Nickelony.Toolkit.TextSearch
+# Nickelony.Toolkit.FindPattern
 
 **The find pattern of a find box** for any application, in the [`Nickelony.Toolkit`](https://github.com/Nickelony/Toolkit) family: a find text with its case, whole-word and regular-expression switches becomes one regular expression that treats LF and CRLF text alike.
 
-[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TextSearch.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TextSearch)
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.FindPattern.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.FindPattern)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -11,12 +11,12 @@ The find bar of `Nickelony.CodeKit.Editor` and the search of `Nickelony.Toolkit.
 ## Getting started
 
 ```sh
-dotnet add package Nickelony.Toolkit.TextSearch --prerelease
+dotnet add package Nickelony.Toolkit.FindPattern --prerelease
 ```
 
 ```csharp
 using System.Text.RegularExpressions;
-using Nickelony.Toolkit.TextSearch;
+using Nickelony.Toolkit.FindPattern;
 
 string pattern = FindPatternBuilder.Build("foo$", useRegex: true, matchWholeWord: false);
 RegexOptions options = FindPatternBuilder.BuildOptions(matchCase: false);

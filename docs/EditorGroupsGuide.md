@@ -13,7 +13,7 @@ arranged. It makes no view and touches no control, so a host draws its tab strip
 the view of a tab in `EditorTab.Tag`:
 
 ```csharp
-var layout = new EditorLayout(store.Options.DocumentIdentity);
+var layout = new EditorLayout(store.Options.IdentityPolicy);
 
 layout.Changed += (_, _) => RedrawTabStrips(layout);
 layout.TabClosed += (_, e) => ((MyDocumentView)e.Tab.Tag!).Dispose();
@@ -28,7 +28,7 @@ layout.Pin(tab);
 // A split shows the same document in a second group, with a view of its own.
 var beside = new MyDocumentView("main (2)", otherEditor, dispatcher);
 await coordinator.AttachViewAsync(tab.DocumentUri, beside);
-layout.Split(tab, EditorSplitKind.Right, tag: beside);
+layout.Split(tab, EditorSplitDirection.Right, tag: beside);
 ```
 
 - **A group holds one tab of a document, and a document may have a tab in every group.** `Open` returns the tab a
@@ -57,11 +57,11 @@ layout.Split(tab, EditorSplitKind.Right, tag: beside);
 - **`Select` shows a tab without making its group active.** It leaves the active group and the order of use of
   the groups alone, as a view does for a pane that has no focus. `Activate` also makes the group active.
 - **A split holds any number of groups.** `Split` puts a new group on one of the four sides of a group:
-  `EditorSplitKind.Right`, `Down`, `Left` or `Up`.
+  `EditorSplitDirection.Right`, `Down`, `Left` or `Up`.
 - **A split of the same orientation takes the new group as a sibling.** The new group shares the room of the
   group it stands beside, so three columns are one `EditorSplit` of three `Children`. A group in a split of
   the other orientation, or in none, is replaced by a split of the two.
-- **`Sizes` holds the share of each child.** `SetSizes` keeps the shares when the user drags a splitter, so a
+- **`Shares` holds the share of each child.** `SetShares` keeps the shares when the user drags a splitter, so a
   redraw and a restart show them.
 - **A group that loses its last tab leaves the layout.** Its share goes to the other children in proportion to
   theirs. The only group of the main area stays, even when it is empty.
@@ -109,8 +109,8 @@ EditorLayoutState state = layout.Capture();           // save it as editor-layou
 // at the next start, after the host made the views of the documents that remain
 layout.Restore(
     state,
-    (saved, groupId) => store.Exists(saved.Document)
-        ? EditorTabRestoreDecision.Keep(MakeView(saved.Document))
+    (saved, groupId) => store.Exists(saved.DocumentUri)
+        ? EditorTabRestoreDecision.Keep(MakeView(saved.DocumentUri))
         : EditorTabRestoreDecision.Drop);
 ```
 

@@ -11,7 +11,7 @@ torn down, for example when the editor is closed or the view is replaced. The re
 because the colorizer registers no event handlers.
 
 A host with a color theme of Visual Studio Code needs no resolver of its own: `ThemeSemanticTokenStyleResolver`
-resolves each token through the `SemanticTokenStyleSet` of `ColorTheme.SemanticStyles`, converts the result to the
+resolves each token through the `SemanticTokenStyleSet` of `ColorTheme.SemanticTokenStyles`, converts the result to the
 brush and the decorations of the engine, and shares one brush among the tokens that resolve alike. Assign the
 `Styles` of the next theme and redraw the text view to switch themes, and set `LanguageId` for the rules that name
 a language. A token that no rule styles resolves to a style without formatting, so the TextMate colors show through.
@@ -27,16 +27,16 @@ area that replaces its document retires the controller the same way, so a host c
 document.
 
 `SemanticTokensControllerOptions` holds the behaviors a host opts into. `Changes` takes the `ChangeTracker` of
-the editor's text (`EditorChangeTracker.Tracker`), so the controller carries a set that was computed for
-earlier text through the typing since. `ChangesVersionOf` translates the number that a source gives a text
+the editor's text (`EditorChangeTracker.ChangeTracker`), so the controller carries a set that was computed for
+earlier text through the typing since. `GetChangesVersion` translates the number that a source gives a text
 into a version of that tracker. `RequestRangeAsync` asks the source for the lines on show before the source
 refreshes the whole document.
 
-- **A push redraws only the lines whose tokens changed.** `ApplyTokens` compares the pushed set with the one
+- **A push redraws only the lines whose tokens changed.** `SetTokens` compares the pushed set with the one
   on show, token by token in paint order.
   - It redraws the lines of each token that only one set has, or that the sets give another type or other
     modifiers.
-  - A push that changes nothing redraws nothing, and `ApplyTokens` returns `false`.
+  - A push that changes nothing redraws nothing, and `SetTokens` returns `false`.
   - A push that differs in more than 256 separate ranges redraws the one span that holds them all.
 - **Styles come from the resolver each time a line is drawn.** A resolver that answers from the current theme
   needs no rebuild, and the host only redraws the text view. The resolver runs on the UI thread during the
@@ -54,7 +54,7 @@ refreshes the whole document.
   recorded since the text it describes, with the rules above, so the colors land on the right text while the
   user types against a slow server.
   - A source states the number that names the text the set describes, or none for a text without a number.
-  - The number is the `ChangeTracker.Version` of the text, unless `ChangesVersionOf` maps it. A source of the
+  - The number is the `ChangeTracker.Version` of the text, unless `GetChangesVersion` maps it. A source of the
     host's own, such as the sample's in-process tokenizer, is handed that version with the text it tokenizes.
   - A language-server provider states the `documentVersion` that the host gave `OpenDocument`,
     `UpdateDocument` or `RenameDocument` with the text the server computed the set for, also when the host has
@@ -62,14 +62,14 @@ refreshes the whole document.
   - A document store numbers the texts it publishes, and an edit that the server answers states that number
     for the applier to compare, so the number cannot be the tracker version.
   - The host records the tracker version beside each number it hands the provider, while the editor still
-    shows that text, and gives `ChangesVersionOf` the lookup. A number the lookup does not know drops the set.
+    shows that text, and gives `GetChangesVersion` the lookup. A number the lookup does not know drops the set.
   - A set without a version, or sent to a controller without `Changes`, applies as the text is when it
     arrives. A text the host stated no version for, and a version below zero, state none.
-  - A set whose version the tracker does not hold, or that more than `MaxCarriedChanges` changes outdate, is
+  - A set whose version the tracker does not hold, or that more than `MaxMappedChanges` changes outdate, is
     dropped, and the tokens on show stay until a fresh set arrives.
-  - The tracker keeps every change until the host discards it with `Discard`.
+  - The tracker keeps every change until the host discards it with `DiscardBefore`.
 - **The lines on show are asked for first.** Once the text and the viewport stay unchanged for
-  `RangeSettleDelay`, and once after the controller is created, `RequestRangeAsync` receives the range of the
+  `RangeDebounceDelay`, and once after the controller is created, `RequestRangeAsync` receives the range of the
   lines on show.
   - A redraw that shows the same lines of the same text, such as the one a pushed set causes, asks for
     nothing.
@@ -80,8 +80,8 @@ refreshes the whole document.
 - **A token is drawn on every line it spans.** Each line draws only the part of the token that lies on it.
 - **Tokens on one line are applied in paint order.** That order is ascending start offset, then length, then
   position in the pushed set, so where two tokens overlap, the later one is applied over the earlier one.
-- **`ApplyTokens` copies the collection.** The offsets of the pushed set address the text as it is when the
-  call runs. `ApplyTokens` and `ClearTokens` verify the caller's access and throw `InvalidOperationException`
+- **`SetTokens` copies the collection.** The offsets of the pushed set address the text as it is when the
+  call runs. `SetTokens` and `ClearTokens` verify the caller's access and throw `InvalidOperationException`
   off the UI thread.
 
 ## Diagnostics
@@ -100,7 +100,7 @@ The colors of the renderer are theme keys, which the
 using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
     editor.TextArea,
     documentUri,
-    identity: documentIdentity,
+    identityPolicy: identityPolicy,
     provider: null,
     source: languageServerProvider);
 
@@ -127,7 +127,7 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
   none, and the controller then answers `null`.
 - A set reaches the controller one dispatcher turn after its source raised it, so an edit handled in between
   shows the set at offsets that the edit has already moved, until the next set replaces it.
-- Every edit restarts `DiagnosticsControllerOptions.SettleDelay` and cancels the pull in flight, so typing
+- Every edit restarts `DiagnosticsControllerOptions.DebounceDelay` and cancels the pull in flight, so typing
   pulls once, after the last keystroke.
 - `Current` holds the ranges the producer reported, while `FindAt` and `TryGetShownRange` answer where each
   diagnostic is shown now.
@@ -146,11 +146,11 @@ Diagnostic? diagnostic = diagnostics.FindAt(offset);
 - Build the hover of a diagnostic with `DiagnosticHoverOperations.BuildMarkdown`. It writes the severity and
   the message, then the source and the code, where the code is a link when `Diagnostic.CodeLink` is set, and
   then one link for each related place.
-- Add `DiagnosticHoverOperations.RelatedInformationScheme` to the `SupportedHyperlinkSchemes` of the Markdown
-  render options. The `OpenHyperlink` callback of those options then receives each click on a related place.
+- Add `DiagnosticHoverOperations.RelatedInformationScheme` to the `SupportedLinkSchemes` of the Markdown
+  render options. The `OpenLink` callback of those options then receives each click on a related place.
 - The callback reads the link with `TryGetRelatedInformation` and calls
   `CodeEditor.NavigateToRelatedInformation`. That method selects a place in the document of the editor, and it
-  passes a place in another document to its `navigateToOtherDocument` callback, which the host opens.
+  passes a place in another document to its `tryNavigateToOtherDocument` callback, which the host opens.
 
 ## Document highlights
 
@@ -168,7 +168,7 @@ using DocumentHighlightController highlights = DocumentHighlightControllerFactor
 ```
 
 - The controller asks once on the dispatcher turn after its creation. Every caret move and every edit restarts
-  `DocumentHighlightControllerOptions.SettleDelay` and drops the answer in flight, so a caret that travels
+  `DocumentHighlightControllerOptions.DebounceDelay` and drops the answer in flight, so a caret that travels
   asks once, where it stops.
 - A caret move keeps the shown marks while the caret stays inside one of them, and removes them at once when
   it leaves every one. An edit removes them at once, because their ranges address text that is gone.
@@ -211,7 +211,7 @@ hints.IsEnabled = !hints.IsEnabled;
   document, the undo stack, the selection and a copy of the text never see it.
 - The caret crosses a hint in the same key press that moves it over the next character. A hint at the start or
   the end of a line leaves that line start or end a caret stop of its own.
-- The controller asks for the visible range only, widened by `marginLines` on each side.
+- The controller asks for the visible range only, widened by `overscanLines` on each side.
 - A scroll to lines that an answer for the current text covers, or that a request in flight asks about, asks
   nothing.
 - An answer replaces the hints inside the range it asked about and keeps the others.

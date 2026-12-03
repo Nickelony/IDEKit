@@ -53,7 +53,7 @@ foreach (MarkdownBlock block in model.Blocks)
 - A code block's `NormalizedCode` is the text to show, with line feeds only and no final line feed, whereas
   `Code` holds the source text.
 - `MarkdownRenderTheme` holds fonts, sizes, colors, and layout limits as plain values, and
-  `MarkdownRenderOptions` holds the interaction switches, the hyperlink openers, and the logger. Neither
+  `MarkdownRenderOptions` holds the interaction switches, the link openers, and the logger. Neither
   names a toolkit type, so a host that targets every binding builds each once.
 
 The [Markdown guide](https://github.com/Nickelony/Toolkit/blob/main/docs/MarkdownGuide.md) owns the

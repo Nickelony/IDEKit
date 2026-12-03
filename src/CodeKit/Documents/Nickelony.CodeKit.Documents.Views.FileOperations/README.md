@@ -24,8 +24,8 @@ var participant = new DocumentFileOperationParticipant(
     coordinator,
     new DocumentFileOperationHooks
     {
-        Created = async (step, cancellationToken) => await tabs.OpenAsync(step.FilePath),
-        Moved = async (step, cancellationToken) => await bookmarks.MoveAsync(step.SourcePath!, step.FilePath),
+        Created = async (step, cancellationToken) => await tabs.OpenAsync(step.TargetPath),
+        Moved = async (step, cancellationToken) => await bookmarks.MoveAsync(step.SourcePath!, step.TargetPath),
     });
 
 var service = new FileOperationService(fileSystem, participants: [participant]);

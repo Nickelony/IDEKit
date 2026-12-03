@@ -17,12 +17,12 @@ command runner can use the undo package alone:
 - **Their availability reads `CanUndo` and `CanRedo`.** The reason is "Nothing to undo" or "Nothing to redo",
   and the titles come from `WithContextTitle`, such as "Undo Rename symbol".
 - **It forwards changes in a coalesced form.** A history raises `Changed` for every keystroke, and
-  `RaiseStateChanged` of the runner would then run for every key. The set posts one notification per turn of
+  `RaiseCommandStateChanged` of the runner would then run for every key. The set posts one notification per turn of
   the dispatcher of its options, and that notification raises the state change for both commands. Coalescing
   is safe because the titles and the availability are read again from the history when the notification runs.
   Without a dispatcher in the options, the set raises the notification at once.
-- **It supplies the undo group of a run.** `CommandRunnerOptions.UndoGroupFactory` is the seam, and
-  `UndoCommandSet.CreateGroup` is the function that a host would otherwise write. It opens a group named by
+- **It supplies the undo group of a run.** `CommandRunnerOptions.BeginUndoGroup` is the seam, and
+  `UndoCommandSet.BeginGroup` is the function that a host would otherwise write. It opens a group named by
   the title of the command, without a trailing ellipsis, and it opts the two undo commands out so they record
   nothing.
 - **A `Query` command opens no group, and a run that is `Unavailable` opens none either**, as the runner
@@ -32,7 +32,7 @@ command runner can use the undo package alone:
   group of the run, so an agent that runs the command sees only the typed answer.
 - **The commands answer in data.** `Applied`, `Refused` and `NothingToApply` come back as the
   `UndoCommandResult` of the command, which names the blocking step of a refusal. `Canceled` ends the run as
-  `Canceled`, and `Failed` throws, so the run ends as `Failed` and `Ran` reports it.
+  `Canceled`, and `Failed` throws, so the run ends as `Failed` and `CommandRunCompleted` reports it.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the
   history, such as one that first has the views of a document publish the typing they hold back.
 - **The escapes of a refusal belong to the host.** The set answers a refusal as data and offers no command
@@ -125,8 +125,8 @@ open. The records are:
 - **A deleted folder, a deleted file above the cap and a file that a rename replaced are barriers.** The group
   records the barrier when the apply makes the change, and it ends the histories of the files that the change
   deleted or overwrote. A file that an overwriting create emptied is a text change, so its content comes back.
-- **The entry releases the documents its run opened.** The check and the run open a file that the store did
-  not track so that they can read and replace it. The entry releases the file again when it did not leave it
+- **The entry closes the documents its run opened.** The check and the run open a file that the store did
+  not track so that they can read and replace it. The entry closes the file again when it did not leave it
   dirty or attached to a view, so no result carries a list of opened documents.
 - **A cancellation counts before the first change only.** The store entry checks the token once, before it
   changes a file, and runs every change after that with a token that is never canceled, because files that a

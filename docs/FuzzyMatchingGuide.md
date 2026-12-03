@@ -35,7 +35,7 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
   between equal scores breaks as VS Code breaks it: by the compactness of the match, the length of the label, a match
   in the label, the distance of the match, the length of the text, and the label that sorts first, ignoring case.
   `FuzzyCandidateComparer<T>` applies that order to a list of any type, given a function that reads a
-  `FuzzyCandidate` (the texts, the score, the kind and the extent) from an item, and takes an optional tiebreak of
+  `FuzzyCandidate` (the texts, the score, the kind and the extent) from an item, and takes an optional tie-breaker of
   the host that runs between the score and the other rules.
 - **A host can bring its own matcher.** `IFuzzyMatcher` is what the quick pick asks of a matcher, and `FuzzyMatcher`
   implements it. A host-written matcher builds its `FuzzyMatch` and `FuzzyMatchExtent` with their public constructors.
@@ -161,7 +161,7 @@ IReadOnlyList<NameSuggestion> options = NameSuggester.Suggest("--verson", known,
   bound, and when two or more share the lowest distance, so a host does not guess between them. An empty input
   matches nothing.
 - **`Suggest` lists the names to offer.** It returns each name within the bound as a `NameSuggestion`, ordered by
-  distance and then by the order of the candidates, and cuts the list to `maxCount`, which is `3` unless the host
+  distance and then by the order of the candidates, and cuts the list to `maxSuggestions`, which is `3` unless the host
   passes another.
 - **The bound defaults from the length of the input.** `GetDefaultMaxDistance` is `1` for an input of two or three
   characters, `2` for four to seven and `3` from eight on, and it stays below the length, so an input of one

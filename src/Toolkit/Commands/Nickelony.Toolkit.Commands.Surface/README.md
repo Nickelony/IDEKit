@@ -46,7 +46,7 @@ SurfaceCommand item = (SurfaceCommand)surface.Menus[0].Entries[0];
 Console.WriteLine($"{item.HeaderText} {item.ShortcutText} {item.IsEnabled}"); // _Save Ctrl+S False
 
 hasChanges = true;
-runner.RaiseStateChanged("file.save"); // the host tells the surface that its state changed
+runner.RaiseCommandStateChanged("file.save"); // the host tells the surface that its state changed
 
 Console.WriteLine(item.IsEnabled); // True
 ```
@@ -54,7 +54,7 @@ Console.WriteLine(item.IsEnabled); // True
 ## Remarks
 
 - **The model has no UI framework.** Each item carries an `ICommand` that starts the command and follows its availability, so a `MenuItem` binds to it as to any other command.
-- **State is polled and signaled.** The availability check and the checked state are functions of the host, so the host calls `CommandRunner.RaiseStateChanged` when an answer changes, and `CommandSurface.Refresh` re-reads everything. The emitters refresh when a menu opens.
+- **State is polled and signaled.** The availability check and the checked state are functions of the host, so the host calls `CommandRunner.RaiseCommandStateChanged` when an answer changes, and `CommandSurface.Refresh` re-reads everything. The emitters refresh when a menu opens.
 - **The title stays plain text.** `WithAccessKey` names a character of it, and `HeaderText` marks the first occurrence with an underscore, which WPF and Avalonia display as an access key.
 - **A catalog that changes** implements `INotifyingCommandCatalog`, as `MutableCommandCatalog` does; the surface then rebuilds and raises `Rebuilt`.
 - **A context menu is built from ids.** `CommandSurface.CreateContextMenu` takes the commands, separators and submenus a host names for the moment the menu opens, and keeps the state of each command current until the menu is disposed.

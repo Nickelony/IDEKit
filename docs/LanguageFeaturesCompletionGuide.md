@@ -14,7 +14,7 @@ actions, editing, inline completions and linked editing.
   filters, the options and the presentation state.
 - Under the controllers' `Completion` folder, the `Commit` and `Snippets` folders hold the commit policy and
   planner, and the snippet expander, its model, the snippet session and the placeholder mapper.
-- Completion items carry the protocol ordering data (`SortText`, `IsPreselected`, `Priority`). A
+- Completion items carry the protocol ordering data (`SortText`, `Preselect`, `Priority`). A
   snippet-format item keeps its insertion or edit text verbatim, with raw tabstop syntax, and
   `SnippetExpander.Default.Expand` turns that text into the visible text and a flat placeholder model.
 - A host with another placeholder syntax implements `ISnippetExpander` and passes it to
@@ -42,8 +42,8 @@ actions, editing, inline completions and linked editing.
   terminator, and a `|` not followed by `}`.
 - A `${` without a matching close brace follows the same literal rule, and a default-text body at the maximum
   nesting depth is kept literal while its text is still scanned.
-- `SnippetExpander.WithVariables(variables)` creates an expander that also resolves `$NAME`, `${NAME}`,
-  `${NAME:default}` and `${NAME/regex/format/options}`. The `variables` function returns the value of a name,
+- `SnippetExpander.WithVariables(getVariableValue)` creates an expander that also resolves `$NAME`, `${NAME}`,
+  `${NAME:default}` and `${NAME/regex/format/options}`. The `getVariableValue` function returns the value of a name,
   or `null` for a name it does not know. A value that is `null` or empty takes the default, which may hold
   placeholders, and an unknown name without a default keeps its literal text.
 - A transform reads the match groups as `$1`, `${1:/upcase}`, `${1:+text}`, `${1:-text}` and
@@ -58,7 +58,7 @@ actions, editing, inline completions and linked editing.
 
 ### Session kernel
 
-- The kernel keeps no per-call state and no completion cache: every decision invokes the provider again, so a
+- The kernel keeps no per-call state and no completion cache: every directive invokes the provider again, so a
   host that re-runs the kernel while typing re-queries the provider each time, whether or not the underlying
   protocol marked the list incomplete.
 - Incompleteness, caching, and retriggering are host policy. `GetDirectiveAsync` passes its cancellation token
@@ -84,14 +84,14 @@ contains the word, unless the host passes another filter. `CompletionFilter.Filt
 that holds the word as a subsequence, as a server that ranks by fuzzy match, such as LuaLS, expects. It ranks
 the items by fuzzy score, then by sort text.
 
-Pair `FilterByFuzzyWord` with `FiltersList = false` in the presentation options of an editor binding, because
+Pair `FilterByFuzzyWord` with `FilterList = false` in the presentation options of an editor binding, because
 the engine's own list match would hide the items that hold the word only as a subsequence. With that option
 the list keeps the kernel's order and selects its first item when the engine's match rejects every item.
 `TryRetarget` filters the items again by the word typed since the request.
 
 ## Completion resolve lifecycle and merge rules
 
-A language-server-backed provider attaches `CompletionItem.ResolveCallback`. A host resolves lazily with
+A language-server-backed provider attaches `CompletionItem.ResolveCallbackAsync`. A host resolves lazily with
 `ResolveAsync` and merges the richer response with `WithResolvedContent`. The lifecycle runs on the item and
 in the host: `CompletionController` neither resolves nor merges an item. The table below is the normative
 per-field rule set.
@@ -116,7 +116,7 @@ the current item left them unset. A never-assigned value counts as unset. `Tags`
 | `CommitCharacters`, `AdditionalTextEdits`, `Command` | adopted only when the current item has none |
 | `InsertText` | adopted when the current item has no non-null value and no edit payload (a null assignment is the absent state; assign the label itself to pin the fallback) |
 | `FilterText` | adopted when the current item never set it |
-| `Label`, `Priority`, `IsPreselected`, `ResolveBeforeCommit`, request stamps | always from the current item |
+| `Label`, `Priority`, `Preselect`, `ResolveBeforeCommit`, request stamps | always from the current item |
 
 Both `InsertText` and `FilterText` read as the label when unset. A blank `FilterText` counts as unset, and a
 whitespace-only `InsertText` counts as set.
@@ -153,7 +153,7 @@ async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToke
 {
     var item = new CompletionItem("Parse")
     {
-        ResolveCallback = _ => Task.FromResult(new CompletionItem("Parse") { Detail = "int Parse(string text)" }),
+        ResolveCallbackAsync = _ => Task.FromResult(new CompletionItem("Parse") { Detail = "int Parse(string text)" }),
     };
 
     CompletionItem resolved = await item.ResolveAsync(cancellationToken);
@@ -178,9 +178,9 @@ the listed item with the edit that the command stands for.
   so the library never sets them on its own.
 - A host sets the stamps so that an item which outlives the pipeline, such as an entry of an open completion
   session resolved asynchronously, stays attributable to the document state it was produced for.
-- `WithRequestContext` sets the stamps again on a copy, `WithoutTextEdit` drops a resolved edit payload, and
+- `WithRequestStamps` sets the stamps again on a copy, `WithoutTextEdit` drops a resolved edit payload, and
   `WithAdditionalTextEdits` replaces the secondary edits, and an empty list drops them.
-- A host that rebases an open item onto a newer document version applies `WithRequestContext` and
+- A host that rebases an open item onto a newer document version applies `WithRequestStamps` and
   `WithoutTextEdit`, so the commit uses the plain insertion text instead of an edit range captured against
   older text.
 - `AdditionalTextEdits` stay on a rebased item with their ranges of the older text, so the host drops them
@@ -245,7 +245,7 @@ the listed item with the edit that the command stands for.
   (`Invoked`) or the editor asked after a typing pause (`Automatic`).
 - `ILanguageServerFeatureProvider` extends the provider. The language-server provider sends
   `textDocument/inlineCompletion` only to a server that advertises `inlineCompletionProvider`, and the
-  capability snapshot has `SupportsInlineCompletion`.
+  capability snapshot has `SupportsInlineCompletions`.
 - The [inline completion controller](EditorLanguageFeaturesActionsGuide.md#inline-completions) asks after
   typing pauses, drops an answer for text that has moved on, and accepts a suggestion, a word of it, or a step
   to another suggestion.

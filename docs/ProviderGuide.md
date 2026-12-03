@@ -34,19 +34,19 @@ and its supported range. A host starts from `LanguageServerFeatureProviderOption
 a `with` expression. A property with a supported range validates its value when it is assigned, and it throws
 `ArgumentOutOfRangeException` for a value outside that range.
 
-`DocumentIdentity` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of
+`IdentityPolicy` is the one `DocumentIdentityPolicy` under which the provider decides that two spellings of
 a document URI are one document. The tracked documents, the per-document lanes and request keys, the pending
 closes, and the held refreshes all take its `Comparer`. The workspace watchers and change buffers take its
-`FileDefault`.
+`DefaultPathComparison`.
 
-A host with a case-sensitive store sets `FileDefault` to `LocalPathComparisonPolicy.CaseSensitive`, or
-declares the volume in `Volumes`, because the platform default (case-insensitive on Windows and macOS, ordinal
+A host with a case-sensitive store sets `DefaultPathComparison` to `LocalPathComparisonPolicy.CaseSensitive`, or
+declares the volume in `VolumePathComparisons`, because the platform default (case-insensitive on Windows and macOS, ordinal
 elsewhere) is an operating-system assumption, not a probe of the volume. A case-only rename is a rename
 exactly where the volume that holds the file is case-sensitive.
 
 The provider hands the same instance to the client it creates, and the client rejects duplicate workspace
 roots and coalesces its diagnostics payloads under it. A host that builds the client itself sets
-`LanguageServerClientOptions.DocumentIdentity` to that instance.
+`LanguageServerClientOptions.IdentityPolicy` to that instance.
 
 `FileUriAuthority` decides what a server's `file://server/share/...` URI becomes. The default `LocalOnly`
 drops the definition, reference, workspace symbol, or edit target that names it, so a host never receives a
@@ -61,10 +61,10 @@ wire guide](ClientWireGuide.md#bounds-on-server-output) owns the rules.
 
 `HangReport` tunes the report that the client logs when a request waits for the server's answer, and the
 provider hands it to the client it creates. The provider restarts a server after consecutive request timeouts,
-which is usually sooner than the 30 seconds of the report's default bound, so the client also logs the waiting
+which is usually sooner than the 30 seconds of the report's default threshold, so the client also logs the waiting
 requests when it ends such a session. The [client wire guide](ClientWireGuide.md#hang-report) owns the rules.
 
-`Locale` and `HostApplication` name the language of the user interface and the host application in the
+`Locale` and `ClientInfo` name the language of the user interface and the host application in the
 `initialize` request, and the provider hands both to the client it creates. A server may localize its messages
 by the locale and log the name of the application. A host that sets neither sends neither.
 
@@ -74,7 +74,7 @@ of a running server, and a restart starts the new session with the level set las
 
 `ReportWorkspaceDiagnostics` makes the provider report the diagnostics of documents the host never opened,
 such as the other files of the workspace, whether the server publishes them or answers `workspace/diagnostic`.
-The default drops them. The reports arrive through `WorkspaceDiagnosticsUpdated` and `GetWorkspaceDiagnostics`
+The default drops them. The reports arrive through `WorkspaceDiagnosticsChanged` and `GetWorkspaceDiagnostics`
 of `IWorkspaceDiagnosticsSource`. They are keyed by the `DocumentUri` the server sent, with the line and
 character it gave, because the provider reads no file. A document that the host opens leaves that set and
 reports through `IDiagnosticsSource`. The [document internals
@@ -94,7 +94,7 @@ no such hook refuses an edit that needs confirmation. The [edits that need confi
 
 `FileWatching`, a `FileWatcherOptions`, sets the debounce, the retry limit, and the buffer size of the watcher
 that follows each workspace root, as the [file-watching guide](FileWatchingGuide.md) describes.
-`WorkspaceFolderName` names the folder of a root in the workspace folders that the client advertises. The
+`GetWorkspaceFolderName` names the folder of a root in the workspace folders that the client advertises. The
 default is the last segment of the path. `InitialDocumentVersion` is the version a document gets when the
 provider first mirrors it to the server.
 
@@ -105,7 +105,7 @@ edit before the server answered it. An open, a restart replay, a rename, and a r
 start at once, and `didChange` never waits. A host that wants a request at every change sets the delay to
 zero. The [debouncer](ProviderRequestsInternals.md#documentrefreshdebouncer) owns the rules.
 
-The lifecycle limits are options too. After `HardStartupFailureThreshold` consecutive startup failures, or
+The lifecycle limits are options too. After `MaxConsecutiveStartupFailures` startup failures in a row, or
 `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays failed until `RestartServerAsync`
 starts the server again or the provider is recreated.
 
@@ -120,7 +120,7 @@ The provider hands the host the shared models (`WindowMessage`, `WorkDoneProgres
 instead of the wire payloads. A hook that the host leaves unset keeps the client's default, and it does not
 advertise the capability.
 
-`ServerMessages` is the exception. An extension message has no shared model, so its handlers take the raw
+`ServerMessageHandlers` is the exception. An extension message has no shared model, so its handlers take the raw
 parameters, as the [client guide](ClientGuide.md#host-hooks) describes. The [consumer integration
 guide](ConsumerIntegration.md#server-messages) shows the host side.
 
@@ -141,7 +141,7 @@ of `IFileOperationTarget`. That call asks the server for its edit, applies the e
 operation, and tells the server, as the [provider authoring guide](ProviderAuthoring.md) describes.
 
 A host that writes a file calls `WillSaveDocumentAsync` of `IWillSaveTarget` before the write, and it applies
-the edit that the call returns. It calls `SaveDocument` after the write, so a server that asked for
+the edit that the call returns. It calls `MarkDocumentSaved` after the write, so a server that asked for
 `textDocument/willSaveWaitUntil` and one that asked for `textDocument/didSave` learn of the save.
 
 An editor host that keeps its documents in a `DocumentViewCoordinator` hands the provider to a
@@ -226,12 +226,12 @@ A member answers a request when it serves the document and offers the feature:
 - **The edits of one document address the same text.** Each member computes its edit against the text it was
   given. The host that applies the merged edit checks the edits of one document together, so edits that
   overlap fail there and never apply half.
-- **The events are the members' events** with the composite as sender. `DiagnosticsUpdated` carries the
+- **The events are the members' events** with the composite as sender. `DiagnosticsChanged` carries the
   diagnostics of every member for the document, not only those of the member that raised it, so a handler
   needs no second read.
-- **A merged diagnostics set states the oldest version.** `DiagnosticsUpdated` states the oldest version that
+- **A merged diagnostics set states the oldest version.** `DiagnosticsChanged` states the oldest version that
   the members state, because the merged set describes the oldest text.
-- **`WorkspaceDiagnosticsUpdated` works the same way.** It carries the lists of every member that serves the
+- **`WorkspaceDiagnosticsChanged` works the same way.** It carries the lists of every member that serves the
   document.
 - **The composite owns its members** and disposes them with itself.
 - **The composite implements every resolver of its items.** A host passes the composite to the controller and
@@ -262,7 +262,7 @@ and out, can plug into the composite without a change to any public member that 
   calls of its virtual document, and it rewrites each request to the member's document and position.
 - **The answers map back to the file.** The composite maps diagnostic ranges, locations, edits, completion
   replace ranges, and semantic tokens, which join by position.
-- **The file's diagnostics come from the composite.** `GetDiagnostics` and `DiagnosticsUpdated` already answer
+- **The file's diagnostics come from the composite.** `GetDiagnostics` and `DiagnosticsChanged` already answer
   for the file and not for a member, so a host sees the diagnostics of the file whatever the members raise.
 - **The controllers see the same contract.** The composite stays the one provider of each feature, so no
   controller or binding changes.

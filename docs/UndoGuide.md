@@ -221,7 +221,7 @@ using var commands = new UndoCommandSet(tracker, new UndoCommandOptions { Dispat
 
 var runner = new CommandRunner(
     new CommandCatalog([.. yourCommands, .. commands.Commands]),
-    new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = commands.CreateGroup }
+    new CommandRunnerOptions { Dispatcher = dispatcher, BeginUndoGroup = commands.BeginGroup }
 );
 
 commands.Attach(runner);
@@ -231,11 +231,11 @@ tracker.ActiveHistory = history; // the host sets it as the focus moves
 
 - **The commands follow the active history.** Their availability reads `CanUndo` and `CanRedo`, and the title of a menu item
   or a palette entry is "Undo Rename symbol", from `WithContextTitle`.
-- **A command run is one step.** `CreateGroup` is the `UndoGroupFactory` of the runner: it opens a group named by the title
+- **A command run is one step.** `BeginGroup` is the `BeginUndoGroup` of the runner: it opens a group named by the title
   of the command without a trailing ellipsis, and it opens none for the undo and redo commands, so they record nothing. A query opens none either, as the
   runner decides.
 - **The commands answer in data.** An applied, refused or empty undo comes back as an `UndoCommandResult`, which names the
-  blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `Ran` reports it.
+  blocking step of a refusal. A canceled run ends as canceled, and a failed run throws, so `CommandRunCompleted` reports it.
 - **The notifications are coalesced.** A history raises `Changed` for every keystroke, so the set tells the runner once for
   each turn of the dispatcher in `UndoCommandOptions`, and the runner then reads the titles again.
 - **A host can prepare the run.** `UndoCommandOptions.UndoAsync` and `RedoAsync` replace the call of the history, such as one

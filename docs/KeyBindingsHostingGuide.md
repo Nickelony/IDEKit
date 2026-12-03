@@ -255,7 +255,7 @@ The `CommandId` of a key binding is the id of a command in the runner's catalog,
 this:
 
 - A stroke that completes a bound chord starts the command with `runner.Start`, which returns at once and
-  reports a failure of the command through the `Ran` event, so the key handler never sees one.
+  reports a failure of the command through the `CommandRunCompleted` event, so the key handler never sees one.
 - A stroke bound to an id that the catalog of the runner does not hold, or to a command that needs arguments,
   is not consumed, because `runner.CanRun` is `false`.
 - The next dispatcher of a chain then gets its turn, and the first stroke of a chord that only such commands
@@ -263,11 +263,11 @@ this:
 - A stroke bound to a command whose [availability check](CommandsGuide.md#availability) names a reason is not
   consumed either. The command declares the check once on its descriptor, and the key, the menu and the
   palette read the same answer.
-- A key press appears in `Ran` with the same request as a run from a script or an agent.
+- A key press appears in `CommandRunCompleted` with the same request as a run from a script or an agent.
 
 `KeyStrokeDispatchOutcome.Dispatched` says that the dispatcher handed the command to `RunCommand`, and not how
 the run ended. The check answers whether a run with no arguments can start, and the handler decides what the
-check could not know, so a command can still end as `Unavailable` or `Failed` in `Ran`.
+check could not know, so a command can still end as `Unavailable` or `Failed` in `CommandRunCompleted`.
 
 A binding names an id and nothing else, so a command that needs arguments is bound through a
 [preset](CommandsSurfacesGuide.md#presets).
@@ -344,7 +344,7 @@ var dispatcher = new KeyBindingDispatcher(
 				Run(command);
 		}));
 
-string shortcut = service.GetDisplayText(EditorCommandIds.IdOf(EditorCommand.Save));
+string shortcut = service.GetShortcutText(EditorCommandIds.IdOf(EditorCommand.Save));
 ```
 
 The table holds literals and not `ToString()`, because the override file stores the id and `ToString()` is the
@@ -447,7 +447,7 @@ event ids from its block of the [log event ids](ArchitectureGuide.md#log-event-i
 declares its id and text on the `LoggerMessage` attribute that produces it, in `KeyBindingMapBuilder`,
 `KeyBindingOverrideCodec` and `KeyBindingService`.
 
-A persisted binding of more than `KeyChord.MaxStrokeCount` strokes is skipped whole and logs the
+A persisted binding of more than `KeyChord.MaxStrokes` strokes is skipped whole and logs the
 `ChordTooLong` warning, so a corrupt or hostile document cannot build an unbounded chord. A binding that holds
 a gesture beside another stroke, or a modifier double tap with modifiers, is skipped whole and logs the
 `InvalidGesture` warning.

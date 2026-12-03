@@ -50,7 +50,7 @@ Tomb Editor takes the installed folder as it is, so the steps to a Velopack inst
    catalogs and resources from `ProgramDirectory`, the folder of the executables, so a Velopack update would erase what
    the user changed there. The files the user edits move to a folder below `Environment.SpecialFolder.LocalApplicationData`
    (or `ApplicationData`), and the files the install ships stay below `ProgramDirectory`. A settings file in the new folder is
-   kept with [`JsonDocumentStore`](SettingsGuide.md), and the first start copies the old file when the new one is missing.
+   kept with [`JsonSettingsStore`](SettingsGuide.md), and the first start copies the old file when the new one is missing.
 
 ## Asking the executables to close
 
@@ -65,7 +65,7 @@ SingleInstanceGate.TryAcquire(
     out SingleInstanceGate? gate,
     handleArguments: arguments => OpenFiles(arguments),
     dispatcher: uiDispatcher,
-    handleCloseRequest: async (reason, cancellationToken) =>
+    handleCloseRequestAsync: async (reason, cancellationToken) =>
     {
         if (!await SaveOrAskAsync(reason, cancellationToken))
             return SingleInstanceCloseDecision.Refuse($"{DocumentWithUnsavedWork} has unsaved work");
@@ -84,7 +84,7 @@ if (update is null)
 
 await manager.DownloadUpdatesAsync(update);
 
-SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
     new SingleInstanceCloseRequest
     {
         AppNames = ["tombide", "wadtool", "soundtool"],
@@ -124,7 +124,7 @@ folder beside the project's folder, and the replacer moves the old folder aside,
 the old one:
 
 ```csharp
-string staged = AtomicFolderReplacer.CreateStagingFolderPath(engineFolder);
+string staged = AtomicFolderReplacer.GetStagedFolderPath(engineFolder);
 ZipFile.ExtractToDirectory(engineArchive, staged);
 
 AtomicFolderReplaceResult result = await new AtomicFolderReplacer().ReplaceAsync(

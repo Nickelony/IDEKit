@@ -36,7 +36,7 @@ using Nickelony.Lsp.Lua;
 using Nickelony.Lsp.Provider;
 
 // The host supplies workspaceRoot, luaLanguageServerPath, logger, documentUri, the document texts, caretOffset and
-// token, and the handlers OnDiagnosticsUpdated and OnSemanticTokensUpdated.
+// token, and the handlers OnDiagnosticsChanged and OnSemanticTokensChanged.
 var provider = new LanguageServerFeatureProvider(
     LuaLanguageServerProfileFactory.Create(),
     workspaceRootFolderPaths: [workspaceRoot],
@@ -45,8 +45,8 @@ var provider = new LanguageServerFeatureProvider(
 
 try
 {
-    provider.DiagnosticsUpdated += OnDiagnosticsUpdated;
-    provider.SemanticTokensUpdated += OnSemanticTokensUpdated;
+    provider.DiagnosticsChanged += OnDiagnosticsChanged;
+    provider.SemanticTokensChanged += OnSemanticTokensChanged;
 
     provider.OpenDocument(documentUri, initialText);
 
@@ -89,7 +89,7 @@ Each payload event follows the .NET event pattern (the provider is the sender) a
 (for example `eventArgs.DocumentUri`, `eventArgs.Diagnostics`, or `eventArgs.Failure`).
 
 ```csharp
-provider.DiagnosticsUpdated += (_, eventArgs) =>
+provider.DiagnosticsChanged += (_, eventArgs) =>
 {
     editorDispatcher.Post(() => errorList.Replace(eventArgs.DocumentUri, eventArgs.Diagnostics));
 };
@@ -125,7 +125,7 @@ var hooks = new LanguageServerFeatureProviderHooks
 {
     ShowMessage = message => statusBar.Post($"{message.Kind}: {message.Text}"),
     Progress = progress => statusBar.Post(progress.Title ?? progress.Message ?? progress.Token),
-    ApplyWorkspaceEdit = async (edit, cancellationToken) => await ApplyOnUiThreadAsync(edit),
+    ApplyWorkspaceEditAsync = async (edit, cancellationToken) => await ApplyOnUiThreadAsync(edit),
 };
 
 using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot], serverExecutablePath, hooks, logger: logger);
@@ -141,20 +141,20 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 - `ShowMessage`, `LogTrace` and `Progress` run one at a time on a thread-pool thread, in the order the server sent the
   messages, so they return promptly and post to the UI: a later server message waits for them, while the answers
   to the host's own requests do not.
-- `ShowMessageRequest`, `ApplyWorkspaceEdit` and `ShowDocument` return a task, so no server message waits for them,
+- `ShowMessageRequestAsync`, `ApplyWorkspaceEditAsync` and `ShowDocumentAsync` return a task, so no server message waits for them,
   and they may take as long as the answer needs.
-- `ShowDocument` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is
+- `ShowDocumentAsync` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is
   one, whether it is for an external program such as a web browser, and the selection.
 - A host that opens a tab for the document answers `true`; a host that confines the server refuses a URI it
   does not open.
 - `TelemetryEvent` receives the JSON payload of each telemetry event.
-- `ServerMessages` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
+- `ServerMessageHandlers` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
   servers, to a handler that receives the raw parameters and returns the result; the
   [client guide](ClientGuide.md#host-hooks) owns its rules.
-- `ApplyWorkspaceEdit` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
+- `ApplyWorkspaceEditAsync` receives a `WorkspaceEdit` that names its documents by `DocumentUri`, and a host that
   tracks its documents applies it with `WorkspaceEditApplier`. The edit states no document version, so the applier
   plans it against the text its documents hold.
-- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEdit` hook
+- An edit with a file operation is answered as not applied without reaching the `ApplyWorkspaceEditAsync` hook
   unless `LanguageServerFeatureProviderOptions.ApplyResourceOperations` is set.
 - A host that sets it receives the create, rename and delete steps in `WorkspaceEdit.Changes`, in the order
   the server sent them, and applies them with `WorkspaceEditApplier`.
@@ -167,8 +167,8 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
 - A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Confirmation` is
   `NotRequired` or `Accepted`.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
-  the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEdit` hook.
-- When the `ApplyWorkspaceEdit` hook throws, the server hears only that the host did not apply the edit.
+  the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEditAsync` hook.
+- When the `ApplyWorkspaceEditAsync` hook throws, the server hears only that the host did not apply the edit.
 - The hooks apply to a client that the provider creates. A host that builds its own `LanguageServerClient` passes
   its [client hooks](ClientGuide.md#host-hooks) to the constructor instead.
 
@@ -222,7 +222,7 @@ provider.CapabilitiesChanged += (_, _) =>
 
 Pair each `OpenDocument` call with one `CloseDocument` call, because an open holds a lease until its close and an
 update holds none; the [document lease semantics](ProviderAuthoring.md#document-lease-semantics) own the rules. Call
-`SaveDocument` after the host wrote the file, so a server that asked for `textDocument/didSave` learns of it.
+`MarkDocumentSaved` after the host wrote the file, so a server that asked for `textDocument/didSave` learns of it.
 
 A host that keeps its documents in a document store with attached views makes none of these calls itself: a
 `DocumentSynchronizer` turns the changes of the tracked documents into them, because the provider is its
@@ -241,7 +241,7 @@ names the requested document the way the request did: a definition there carries
 reference or an edit there carries the request's URI, so a host that compares URIs finds its own document.
 Other documents carry the `file` URI of the normalized local path.
 
-A `DiagnosticsUpdated` or `SemanticTokensUpdated` event names its document by the URI the host last opened
+A `DiagnosticsChanged` or `SemanticTokensChanged` event names its document by the URI the host last opened
 or renamed it with, so a diagnostics controller sees the server's pushes too.
 
 ```csharp
@@ -298,7 +298,7 @@ the shape differs.
   - Every failure caused by the connection not being usable derives from
     `LanguageServerConnectionException` (itself an `IOException`), so one `catch` covers "no ready
     session yet", "became unavailable", and "superseded".
-  - A JSON-RPC error response makes `SendRequestAsync` throw `LanguageServerRequestRejectedException`,
+  - A JSON-RPC error response makes `SendRequestAsync` throw `LanguageServerResponseErrorException`,
     which carries the server's `ErrorCode`. It derives from `Exception`, not the connection base,
     because the connection stays usable, so the connection `catch` does not cover it.
   - A send that races disposal either throws `ObjectDisposedException` or surfaces as

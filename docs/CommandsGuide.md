@@ -7,7 +7,7 @@ follows when it writes commands, and what breaks when it ignores one.
 
 The commands are not WPF or Avalonia objects. A UI command object can wrap a run, but the operation lives in
 the catalog, where every surface finds it. The package references `Nickelony.Toolkit.AsyncCoordination` for
-the dispatcher contract and `Nickelony.Toolkit.Operations` for the progress of a run, so a host with no editor
+the dispatcher contract and `Nickelony.Toolkit.OperationTracking` for the progress of a run, so a host with no editor
 can take it as it is.
 
 Three pages hold the parts of a command that a surface or an agent reaches:
@@ -277,7 +277,7 @@ The check answers that question and no other:
 - A run that sends arguments skips the check, and the handler decides, because only the handler can tell whether the
   arguments name something that exists.
 - `CommandRunner.CanRun(id)` is `true` when the catalog holds the command, a request without arguments binds and the
-  check names no reason. A check that throws counts as `true`, so the run starts and reports the fault through `Ran`.
+  check names no reason. A check that throws counts as `true`, so the run starts and reports the fault through `CommandRunCompleted`.
 - A preset has the check of its target.
 - A key press and a palette listing ask the check, so the check must read state and do no work.
 
@@ -296,17 +296,17 @@ parameter with a default, and it sets a flag when it cuts.
 
 ### One run is one undo step
 
-`CommandRunnerOptions.UndoGroupFactory` opens the undo group of a run. The runner calls it with the descriptor that
+`CommandRunnerOptions.BeginUndoGroup` opens the undo group of a run. The runner calls it with the descriptor that
 the request named, which for a preset is the preset, and it disposes the group it returns when the run ends. The order
 of one run is:
 
 1. The runner binds the arguments. A run that cannot bind, or whose command is missing, ends here and opens no step.
 2. A request without arguments asks the [availability check](#availability). A reason ends the run as `Unavailable`, and
    a check that throws ends it as `Failed`. Neither opens a step.
-3. The factory opens the step, for an `Action` or `Interactive` command. A factory that returns `null` opts the command
-   out, and a factory that throws ends the run as `Failed` before the handler starts.
+3. `BeginUndoGroup` opens the step, for an `Action` or `Interactive` command. A function that returns `null` opts the command
+   out, and a function that throws ends the run as `Failed` before the handler starts.
 4. The handler runs.
-5. The runner disposes the group once, whatever the outcome, and then raises `Ran`.
+5. The runner disposes the group once, whatever the outcome, and then raises `CommandRunCompleted`.
 
 ```csharp
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -322,7 +322,7 @@ var uiRunner = new CommandRunner(
     new CommandRunnerOptions
     {
         Dispatcher = dispatcher,
-        UndoGroupFactory = descriptor =>
+        BeginUndoGroup = descriptor =>
         {
             steps.Add($"open {descriptor.Id}");
 
@@ -331,7 +331,7 @@ var uiRunner = new CommandRunner(
     }
 );
 
-uiRunner.Ran += (_, e) => steps.Add($"ran {e.Result.Outcome}");
+uiRunner.CommandRunCompleted += (_, e) => steps.Add($"ran {e.Result.Outcome}");
 
 await uiRunner.RunAsync(CommandRunRequest.Create("rooms.rotate", new RotateRoomsArguments(1, [7])));
 
@@ -353,27 +353,27 @@ to the step, so the user can undo them. A host that wants a command to be atomic
 handler. A group that throws from `Dispose` turns the run into `Failed`, because the step cannot be trusted,
 and when the result already carries an exception, the exception is an `AggregateException` of both faults.
 
-A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.CreateGroup` of
+A host that keeps [undo histories](UndoGuide.md) passes `UndoCommandSet.BeginGroup` of
 [`Nickelony.Toolkit.Undo.Commands`](UndoGuide.md#the-command-bridge) here, or `BeginGroup` of its `UndoTracker`, so one
 command is one undo of everything it records: the typing it makes, the
 [workspace edits](DocumentViewsEditsGuide.md#undoing-an-edit-across-files) it applies across files, renames included, and the
 operations of a tree. The command that undoes a step opens no group itself.
 
-Without the factory, each edit of a command pushes an undo step of its own, and one command takes several
+Without `BeginUndoGroup`, each edit of a command pushes an undo step of its own, and one command takes several
 undos to revert. The runner holds no queue, so overlapping runs open overlapping steps, and a queue in the
 runner would deadlock an interactive handler that waits for a dialog that runs an action. A host whose undo
 history cannot overlap serializes the calls it makes itself. The [agent
 bridge](CommandsAgentBridgeGuide.md#one-action-at-a-time) serializes its own, and a key press or a menu click
 during an agent's action still overlaps it.
 
-The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the factory and registers the undo
+The [undo guide](UndoGuide.md#the-command-bridge) describes the package that supplies the function and registers the undo
 and redo commands.
 
 ### One run at a time
 
 A command that two runs must not share, such as a build or a process, is declared with `WithSingleRun`. While a run of it
 is under way, the runner ends another request for it as `Unavailable` and starts no handler, with the message
-`'Build level' is already running.`. The claim ends when the run does, before `Ran` is raised, so a subscriber of `Ran`
+`'Build level' is already running.`. The claim ends when the run does, before `CommandRunCompleted` is raised, so a subscriber of `CommandRunCompleted`
 can start the command again.
 
 ```csharp
@@ -396,7 +396,7 @@ await first;
 ```
 
 - `CommandRunner.GetUnavailableReason` returns that sentence while the run is under way, and `CanRun` is `false`, so a menu
-  item and a palette entry show the command busy. The runner raises `StateChanged` for the command when the claim starts and
+  item and a palette entry show the command busy. The runner raises `CommandStateChanged` for the command when the claim starts and
   when it ends.
 - The setting is per descriptor. A preset does not take it from its target, and a request under a former id counts as a run
   of the command.
@@ -472,9 +472,9 @@ canceled while the handler runs gives `Canceled` when the handler observes it. A
 `OperationCanceledException` while the caller's token is not canceled ends as `Failed`, because a timeout of its own is
 not a cancellation by the caller. `Start` passes no token.
 
-## Ran: the single history
+## CommandRunCompleted: the single history
 
-`CommandRunner.Ran` is raised once for every run of `Start` and `RunAsync`, whatever the outcome, with the
+`CommandRunner.CommandRunCompleted` is raised once for every run of `Start` and `RunAsync`, whatever the outcome, with the
 request and the result. One event serves the log panel, the macro recorder and the audit trail, and it is the
 only place where a key press can see a failure, because `Start` returns nothing.
 
@@ -486,18 +486,18 @@ only place where a key press can see a failure, because `Start` returns nothing.
   `CommandRunnerOptions.ReportFault` when the host set one, and goes on to the next subscriber.
 - Subscribers can run on several threads at once when there is no dispatcher, because runs overlap.
 
-## Started and operations
+## CommandRunStarted and operations
 
-`CommandRunner.Started` is raised once for every run whose command was found and whose arguments bound. It
+`CommandRunner.CommandRunStarted` is raised once for every run whose command was found and whose arguments bound. It
 comes before the availability check and the undo step, which follow in the same visit, so a run without
-arguments that the check refuses raises `Started` and then `Ran`. A run that ends before the runner starts it,
-such as an unknown command, a busy single run or a canceled token, raises `Ran` alone. With a dispatcher it is
-raised in the same visit that starts the handler, and a subscriber that throws is contained as for `Ran`.
+arguments that the check refuses raises `CommandRunStarted` and then `CommandRunCompleted`. A run that ends before the runner starts it,
+such as an unknown command, a busy single run or a canceled token, raises `CommandRunCompleted` alone. With a dispatcher it is
+raised in the same visit that starts the handler, and a subscriber that throws is contained as for `CommandRunCompleted`.
 
-`CommandRunnerOptions.Operations` takes an `OperationTracker`. The runner then begins a cancelable operation
-for each such run, titled with the command title or its id, and `StartedEventArgs.OperationId` names it. A
+`CommandRunnerOptions.OperationTracker` takes an `OperationTracker`. The runner then begins a cancelable operation
+for each such run, titled with the command title or its id, and `CommandRunStartedEventArgs.OperationId` names it. A
 cancel request of the tracker cancels the token of the run, and the operation ends with the run: completed,
-canceled, or failed with the message of the result. The [operations guide](OperationsGuide.md) owns the
+canceled, or failed with the message of the result. The [operations guide](OperationTrackingGuide.md) owns the
 tracker.
 
 ### Report progress
@@ -518,9 +518,9 @@ CommandDescriptor.Create<CompileResult>("level.compile", CommandKind.Action, asy
 The fraction runs from 0 to 1 and is clamped, and `null` means that the amount of work is unknown. A message of `null` keeps
 the previous status line. Each report goes to two places:
 
-- **The operation of the tracker.** With `CommandRunnerOptions.Operations`, a report sets the progress and the status line of
+- **The operation of the tracker.** With `CommandRunnerOptions.OperationTracker`, a report sets the progress and the status line of
   the operation, so a progress bar of the host follows the run.
-- **The caller of the run.** `CommandRunner.RunWithProgressAsync` takes an `IProgress<CommandProgress>` that receives each
+- **The caller of the run.** `CommandRunner.RunAsync` takes an `IProgress<CommandProgress>` that receives each
   report on the thread that made it. The agent bridge passes the progress of the call it serves.
 
 An exception from a listener never reaches the handler, and a report with no listener costs nothing.
@@ -533,7 +533,7 @@ the id, a space and the arguments as compact JSON.
 - The text is one line. The arguments are ASCII, because the JSON escapes every control and non-ASCII character, so a
   string with spaces, quotes or line breaks survives a log file.
 - A request id holds no whitespace or control character, and prints as it is, so a non-ASCII id stays
-  readable. The id of a descriptor is at most `CommandDescriptor.MaxIdLength` characters long, which parsing
+  readable. The id of a descriptor is at most `CommandDescriptor.MaxIdCharacters` characters long, which parsing
   does not check. `CommandDescriptor.IsValidId` checks both rules, and `Create` and the agent bridge apply it.
 - `TryParse` never throws for text. It fails with a sentence that the user can read for an empty text, a second line,
   arguments that are not exactly one JSON value, and anything after that value. It ignores whitespace around the text.
@@ -547,8 +547,8 @@ A replay parses the recorded text and runs the request against a fresh catalog:
 selection.Clear();
 selection.AddRange([4, 5]);
 
-var recorded = new List<RanEventArgs>();
-runner.Ran += (_, e) => recorded.Add(e);
+var recorded = new List<CommandRunCompletedEventArgs>();
+runner.CommandRunCompleted += (_, e) => recorded.Add(e);
 
 await RunText("""rooms.rotate {"quarterTurns": 1}""");
 await RunText("rooms.rotateClockwise");
@@ -556,7 +556,7 @@ await RunText("rooms.spin");
 
 CommandRunner fresh = new(new CommandCatalog([rotate, clockwise]));
 
-foreach (RanEventArgs entry in recorded)
+foreach (CommandRunCompletedEventArgs entry in recorded)
 {
     string line = entry.Request.ToString();
 
@@ -581,7 +581,7 @@ the same type, and attachments with the same name and media type, but not the sa
   no keyboard, and a host may run commands of its own. The
   [hosting key bindings guide](KeyBindingsHostingGuide.md#connecting-to-the-commands) shows the one line that
   connects them.
-- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo factory
+- The package ships no agent bridge, no script runner and no undo history. The dispatcher and the undo group function
   of `CommandRunnerOptions` are the seams where the host supplies the thread and the history.
 - The package ships no command palette. `Nickelony.Toolkit.QuickPick.Commands` lists a catalog in a quick pick, and the
   [quick pick palette guide](QuickPickPaletteGuide.md#the-command-palette) describes it.

@@ -20,7 +20,7 @@ and the shared source holds the attacher that they drive.
 | `Orientation` | `Orientation?` | Overrides the axis of an items control, which the handler reads from the panel of the control. |
 | `PreviewTemplate` | `DataTemplate?` (`IDataTemplate?` in Avalonia) | The content template of the preview, which receives a `DragPreviewModel`. |
 | `ShowsPreview` | `bool`, default `true` | Whether the source shows a preview at all. |
-| `ReordersWithKeys` | `bool`, default `true` | Alt+Up and Alt+Down move the selected items by one place (section 6.7). |
+| `ReorderWithKeys` | `bool`, default `true` | Alt+Up and Alt+Down move the selected items by one place (section 6.7). |
 | `ReportFault` | `Action<Exception>?` | Receives each failure the behavior contained: a policy that threw and a source under another hub. It runs on the UI thread and must not throw. |
 
 The properties bind, so a view model supplies the policies, as gong's handlers do. The sample element below is
@@ -79,7 +79,7 @@ safe.
 - **The orientation comes from the panel.** A `StackPanel`, `VirtualizingStackPanel`, or `WrapPanel` reports
   its orientation, and the `Orientation` property overrides it. A horizontal list splits an item at half its
   width and honors the right-to-left flow of the control.
-- **The zones come from `DropZoneCalculator`.** The calculator with the `Reorderable` policy splits a leaf at
+- **The zones come from `DropZoneResolver`.** The resolver with the `Reorderable` policy splits a leaf at
   half its extent, and a node of a tree at a quarter and three quarters. The upper zone is `Before`, the lower
   is `After`, and the middle of a node is `Inside`. An expanded node turns its lower zone into `FirstChild`.
   The `Sorted` policy is the tree list's default, and the handler does not use it.
@@ -100,7 +100,7 @@ safe.
   in the control, boxed. `DropRequest.TargetItem` and `InsertIndex` carry the item and the place in the list.
 - **A tree lists its nodes as rows.** The rows of a `TreeView` are the nodes it shows, in drawing order. A
   node is the header of its container, because the container also holds its children. The zones are the
-  `Reorderable` zones of `DropZoneCalculator`, as in the zones bullet above. A leaf splits at half its height,
+  `Reorderable` zones of `DropZoneResolver`, as in the zones bullet above. A leaf splits at half its height,
   and a node that holds items takes the middle half inside, the upper quarter before, and the lower quarter
   after, or it takes the first child when it is expanded. A drop after the last item of a nested node lands at
   the level under the pointer: at the depth of the node, or beside the nearest ancestor that the node closes
@@ -116,7 +116,7 @@ safe.
   lists of different types.
 - **A node cannot go into its own subtree.** The coordinator refuses a drop on a dragged node and on any node
   under one, through the ancestry that the layout reports.
-- **A hovered node expands after a delay.** A decision with `ExpandsTarget` expands the hovered node after the
+- **A hovered node expands after a delay.** A decision with `ExpandTarget` expands the hovered node after the
   delay of the options, from the frame timer that also scrolls. The list policies set it for every drop inside
   a node, so a collapsed node that holds children opens under a pointer that rests on it.
 
@@ -156,10 +156,10 @@ identity afterwards.
 
 A reorder that only a pointer can do fails a keyboard user. The move has two routes that share one path:
 
-- **The policy moves by an offset.** `ListDropPolicy.MoveAsync(list, items, offset)` builds the `DropRequest`
-  of the neighbor that the offset names, with the placement `Before` or `After`. It then runs the policy's own
+- **The policy moves by a delta.** `ListDropPolicy.MoveAsync(list, items, delta)` builds the `DropRequest`
+  of the neighbor that the delta names, with the placement `Before` or `After`. It then runs the policy's own
   `Decide` and `DropAsync`. A host with its own key map binds its keys to the call.
-- **The handler binds Alt+Up and Alt+Down by default.** While `ReordersWithKeys` is on, and the control is a
+- **The handler binds Alt+Up and Alt+Down by default.** While `ReorderWithKeys` is on, and the control is a
   drop target whose items are not in a sorted or grouped view, the keys move the selected items of a list by
   one place. In a tree view they move the items among their siblings. The handler builds the same request that
   `DropRequest.CreateMove` gives, for whatever policy the target has. So a host policy that refuses a drop
@@ -189,7 +189,7 @@ testable without a window.
   change. A host with a model or an undo stack sets each hook to call its commands. A host that needs more
   writes an `IDropPolicy` over `DropRequest.InsertIndex` and `TargetItem`.
 - **No external payload by default.** A list accepts nothing from outside this hub until a host supplies a
-  policy that reads `DragPayload.Files` or `Text`.
+  policy that reads `DragPayload.FilePaths` or `Text`.
 
 The policies keep no state between two drags, so one instance serves several controls of the same item type.
 

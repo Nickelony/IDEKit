@@ -186,7 +186,7 @@ IDisposable subscription = source.Subscribe(documentUri, identity, dispatcher, (
 
 The version is the number that the host gave the text the diagnostics were computed for, or `null` when the
 producer numbers no text. `GetDiagnostics` returns a `DiagnosticsSnapshot`, which holds the diagnostics and
-that version from one read, and `DiagnosticsUpdatedEventArgs` carries the same pair. The first delivery
+that version from one read, and `DiagnosticsChangedEventArgs` carries the same pair. The first delivery
 matters for a second editor of an open document, which would otherwise show nothing until the source publishes
 again. A [diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) subscribes this way
 and pulls from a provider too.
@@ -199,7 +199,7 @@ aggregate language-server provider implements every interface at once.
 `ProjectDiagnosticsSource` is the `IDiagnosticsSource` of a host whose analysis covers a whole project, such
 as a compiler that reads every script and reports problems in any of them. The host calls
 `HandleProjectChanged` for each change, and the source calls the analysis once the project has been quiet for
-`ProjectDiagnosticsSourceOptions.SettleDelay`.
+`ProjectDiagnosticsSourceOptions.DebounceDelay`.
 
 - **The analysis is a host hook.** `ProjectDiagnosticsSourceHooks.AnalyzeAsync` takes a cancellation token and
   returns the diagnostics of each document that has any, keyed by `DocumentUri`.
@@ -213,7 +213,7 @@ as a compiler that reads every script and reports problems in any of them. The h
   it raises a set only when no change was reported after the analysis started. The [`IDiagnosticsSource`
   contract](https://github.com/Nickelony/Toolkit/blob/main/src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures/Diagnostics/IDiagnosticsSource.cs)
   states this rule for every source.
-- **Each changed document raises once.** The source raises `DiagnosticsUpdated` on the dispatcher thread for
+- **Each changed document raises once.** The source raises `DiagnosticsChanged` on the dispatcher thread for
   each document whose diagnostics differ from the previous analysis. A document that had diagnostics and has
   none now gets an empty set, so an editor clears its underlines.
 - **The workspace diagnostics list every document of the analysis.** `ProjectDiagnosticsSource` also implements
@@ -225,7 +225,7 @@ as a compiler that reads every script and reports problems in any of them. The h
   change supersedes stops after the read in progress, even if the hook ignores its token. The hook returns `null` for
   a document the host skips, such as one that an editor shows, and a throw fails the analysis. Without the hook, the
   workspace diagnostics are empty.
-- **`WorkspaceDiagnosticsUpdated` raises like `DiagnosticsUpdated`.** The source raises it on the dispatcher
+- **`WorkspaceDiagnosticsChanged` raises like `DiagnosticsChanged`.** The source raises it on the dispatcher
   thread, once for each document whose workspace diagnostics differ from the previous analysis, with an empty set
   for a document that dropped out.
 - **A change that a subscriber reports during the raise** takes effect from the next analysis, and the rest of
