@@ -456,7 +456,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 			IReadOnlyList<RegisteredWatchPlan> plans = RegisteredWatchPlanner.Plan(
 				watchers: _client.NegotiatedCapabilities.FileWatchers,
-				workspaceRoots: [.. _rootFolderPaths.Select(static root => root.Supervisor.RootFolderPath)],
+				workspaceRootFolderPaths: [.. _rootFolderPaths.Select(static root => root.Supervisor.RootFolderPath)],
 				profileSpecifications: _context.WatchSpecifications,
 				identityPolicy: _context.Options.IdentityPolicy
 			);

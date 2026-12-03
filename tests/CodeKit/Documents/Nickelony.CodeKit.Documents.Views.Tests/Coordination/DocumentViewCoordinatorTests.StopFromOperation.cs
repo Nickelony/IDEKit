@@ -135,9 +135,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 		InvalidOperationException? thrown = null;
 
-		fixture.View.OnDeleteLeaseEntered = () =>
+		fixture.View.OnDeleteLeaseAcquired = () =>
 		{
-			fixture.View.OnDeleteLeaseEntered = null;
+			fixture.View.OnDeleteLeaseAcquired = null;
 			thrown = TryStop(fixture.Coordinator);
 		};
 

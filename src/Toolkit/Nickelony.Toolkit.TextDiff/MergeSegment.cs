@@ -7,8 +7,12 @@ namespace Nickelony.Toolkit.TextDiff;
 /// </param>
 /// <param name="Kind">Which side changed the lines.</param>
 /// <param name="BaseLines">The lines of the common ancestor.</param>
-/// <param name="CurrentLines">What the current side holds in their place; the base lines of an unchanged segment.</param>
-/// <param name="IncomingLines">What the incoming side holds in their place; the base lines of an unchanged segment.</param>
+/// <param name="CurrentLines">
+/// What the current side holds in their place; the base lines of an unchanged segment.
+/// </param>
+/// <param name="IncomingLines">
+/// What the incoming side holds in their place; the base lines of an unchanged segment.
+/// </param>
 /// <remarks>
 /// Lines keep the terminators of the text they came from, and a list can be empty where a side deleted the lines.
 /// </remarks>

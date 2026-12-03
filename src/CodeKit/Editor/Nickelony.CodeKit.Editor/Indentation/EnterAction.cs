@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// The default value keeps the indentation of the line above and appends nothing. A policy starts from a preset
 /// and sets the rest with a <c>with</c> expression, such as <c>EnterAction.None with { AppendText = " * " }</c>.
 /// Every kind but <see cref="EnterActionKind.LeaveUnchanged"/> is relative to the line above, so a line whose text
-/// must stay as it is, such as a line inside a multi-line literal, takes <see cref="LeaveUnchanged"/>. The strategy makes
-/// no edit to it, on a line break and in a range re-indent alike, and ignores <see cref="AppendText"/>.
+/// must stay as it is, such as a line inside a multi-line literal, takes <see cref="LeaveUnchanged"/>. The strategy
+/// makes no edit to it, on a line break and in a range re-indent alike, and ignores <see cref="AppendText"/>.
 /// </remarks>
 public readonly record struct EnterAction
 {

@@ -15,8 +15,8 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <param name="Selection">The selected range by offset; an empty range is a caret without a selection.</param>
 /// <param name="SelectionPositionRange">The selected range by line and character, whose end is exclusive.</param>
 /// <param name="SelectedText">
-/// The selected text, cut to <see cref="EditorContextOptions.MaxSelectedTextCharacters"/>; empty when nothing is selected
-/// or the options expose none.
+/// The selected text, cut to <see cref="EditorContextOptions.MaxSelectedTextCharacters"/>; empty when nothing is
+/// selected or the options expose none.
 /// </param>
 /// <param name="SelectedTextTruncated">Whether <paramref name="SelectedText"/> is shorter than the selection.</param>
 /// <param name="FirstVisibleLineIndex">

@@ -126,10 +126,10 @@ public static class CodeEditorEditingExtensions
 	/// <remarks>
 	/// The replaced line's terminator is preserved, so the caret ends up in front
 	/// of it when one is present, and the caret is always placed at the end of the replacement text even when that text
-	/// spans multiple lines. When <paramref name="selectionMode"/> is <see cref="LineReplacementSelectionMode.Select"/>,
-	/// the replacement stays selected with the caret at its end. Replacing a line with identical text
-	/// leaves the document and its undo stack untouched. The post-edit selection is applied to the editor's document,
-	/// also when <paramref name="editTarget"/> is supplied.
+	/// spans multiple lines. When <paramref name="selectionMode"/> is
+	/// <see cref="LineReplacementSelectionMode.Select"/>, the replacement stays selected with the caret at its end.
+	/// Replacing a line with identical text leaves the document and its undo stack untouched. The post-edit selection
+	/// is applied to the editor's document, also when <paramref name="editTarget"/> is supplied.
 	/// </remarks>
 	public static void ReplaceLine(
 		this CodeEditor editor,

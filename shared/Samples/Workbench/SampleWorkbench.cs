@@ -61,7 +61,12 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		EditApplier = editApplier;
 
-		_projectDiagnostics = new SampleProjectDiagnostics(rootFolderPath: files.RootFolderPath, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
+		_projectDiagnostics = new SampleProjectDiagnostics(
+			rootFolderPath: files.RootFolderPath,
+			captureEditorTexts: panes.CaptureEditorTexts,
+			dispatcher,
+			logger
+		);
 
 		Servers = new SampleServerSet(
 			files,

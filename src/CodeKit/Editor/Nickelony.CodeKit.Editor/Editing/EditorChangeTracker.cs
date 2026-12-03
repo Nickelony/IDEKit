@@ -3,8 +3,8 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>
-/// Records the changes of an editor's document in a <see cref="Text.Editing.ChangeTracker"/>, so a late answer can be carried
-/// through the typing since its request.
+/// Records the changes of an editor's document in a <see cref="Text.Editing.ChangeTracker"/>, so a late answer can be
+/// carried through the typing since its request.
 /// </summary>
 /// <remarks>
 /// <para>

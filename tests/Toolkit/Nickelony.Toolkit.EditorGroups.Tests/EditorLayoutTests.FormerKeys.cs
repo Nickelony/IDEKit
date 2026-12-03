@@ -51,12 +51,46 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void Arrange_AStateSavedUnderTheFormerKeys_ReadsThemUnderTheNewNames(bool camelCase)
+	{
+		EditorLayout source = BuildBusyLayout(out _);
+		JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+		JsonNode saved = JsonSerializer.SerializeToNode(source.Capture(), options)!;
+
+		foreach ((string current, string former) in s_formerKeys)
+			Assert.IsGreaterThan(0, RenameKeys(saved, Name(current, camelCase), Name(former, camelCase)), $"The state holds no '{current}'.");
+
+		EditorLayoutState read = JsonSerializer.Deserialize<EditorLayoutState>(saved.ToJsonString(), options)!;
+		EditorLayout target = OpenInOneGroup(["a", "b", "p", "right", "below", "float"], out _);
+
+		target.Arrange(read);
+
+		Assert.AreEqual(PlainShape(source), Shape(target));
+		Assert.AreEqual(source.ActiveGroup.Id, target.ActiveGroup.Id);
+
+		for (int i = 0; i < source.Groups.Count; i++)
+		{
+			Assert.AreEqual(source.Groups[i].ActiveTab?.DocumentUri, target.Groups[i].ActiveTab?.DocumentUri);
+
+			Assert.AreSequenceEqual(
+				source.Groups[i].RecentTabs.Select(tab => tab.DocumentUri),
+				target.Groups[i].RecentTabs.Select(tab => tab.DocumentUri)
+			);
+		}
+	}
+
+	[TestMethod]
 	public void Restore_AStateThatHoldsBothTheFormerAndTheNewKeys_TakesTheFormerOnes()
 	{
 		var source = new EditorLayout();
 
 		EditorTab a = source.Open(Uri("a"), tag: "a");
-		_ = source.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: Uri("b"));
+
+		_ = source.Open(Uri("b"), tag: "b");
+		_ = source.Open(Uri("c"), tag: "c");
+		_ = source.Split(tab: a, direction: EditorSplitDirection.Right, tag: "d", documentUri: Uri("d"));
 
 		source.SetShares(Assert.IsInstanceOfType<EditorSplit>(source.MainArea.Root), [3, 1]);
 
@@ -66,10 +100,20 @@ public sealed partial class EditorLayoutTests
 		{
 			[Uri("a").ToString()] = Uri("former-a").ToString(),
 			[Uri("b").ToString()] = Uri("former-b").ToString(),
+			[Uri("c").ToString()] = Uri("former-c").ToString(),
+			[Uri("d").ToString()] = Uri("former-d").ToString(),
 		};
 
 		// The JSON of a file that holds both keys: the former key beside the new one, with another value.
 		AddFormerKeys(saved, formerDocuments);
+
+		// In the group of three tabs, the former keys name another tab as the active one and another order of use than the new keys do.
+		JsonObject threeTabs = saved["Groups"]!.AsArray().Select(group => group!.AsObject()).Single(group => group["Tabs"]!.AsArray().Count == 3);
+
+		threeTabs["ActiveDocument"] = Uri("former-b").ToString();
+		threeTabs["RecentDocuments"] = new JsonArray(
+			[.. new[] { "former-c", "former-b", "former-a" }.Select(name => JsonValue.Create(Uri(name).ToString()))]
+		);
 
 		var target = new EditorLayout();
 
@@ -78,16 +122,26 @@ public sealed partial class EditorLayoutTests
 		var split = Assert.IsInstanceOfType<EditorSplit>(target.MainArea.Root);
 
 		Assert.AreSequenceEqual([0.25, 0.75], split.Shares.Select(share => Math.Round(share, 4)));
-		Assert.IsNotNull(target.FindTab(Uri("former-a")));
-		Assert.IsNotNull(target.FindTab(Uri("former-b")));
-		Assert.IsNull(target.FindTab(Uri("a")));
-		Assert.IsNull(target.FindTab(Uri("b")));
 
-		foreach (EditorGroup group in target.Groups)
+		foreach (string name in new[] { "a", "b", "c", "d" })
 		{
-			Assert.StartsWith(Uri("former-").ToString(), group.ActiveTab!.DocumentUri.ToString());
-			Assert.StartsWith(Uri("former-").ToString(), Assert.ContainsSingle(group.RecentTabs).DocumentUri.ToString());
+			Assert.IsNotNull(target.FindTab(Uri("former-" + name)));
+			Assert.IsNull(target.FindTab(Uri(name)));
 		}
+
+		EditorGroup group3 = target.Groups.Single(group => group.Tabs.Count == 3);
+
+		// The new keys name the documents a, b and c, which the restored tabs do not show, so only the former keys can give this order.
+		Assert.AreEqual(Uri("former-b"), group3.ActiveTab!.DocumentUri);
+		Assert.AreSequenceEqual(
+			[Uri("former-b"), Uri("former-c"), Uri("former-a")],
+			group3.RecentTabs.Select(tab => tab.DocumentUri)
+		);
+
+		EditorGroup single = target.Groups.Single(group => group.Tabs.Count == 1);
+
+		Assert.AreEqual(Uri("former-d"), single.ActiveTab!.DocumentUri);
+		Assert.AreEqual(Uri("former-d"), Assert.ContainsSingle(single.RecentTabs).DocumentUri);
 	}
 
 	[TestMethod]

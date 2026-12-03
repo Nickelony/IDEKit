@@ -659,7 +659,8 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Moves the provider to the failed state when the consecutive start failures reached the hard threshold.
+	/// Moves the provider to the failed state when the consecutive start failures reached
+	/// <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>.
 	/// </summary>
 	/// <returns>
 	/// <see langword="true"/> when the latch is set, so no start may run; otherwise, <see langword="false"/>.
@@ -891,7 +892,8 @@ internal sealed class ProviderLifecycleCoordinator
 	/// The completion fails when the client does not hold that generation or the generation
 	/// was reported unavailable, so a session lost or replaced during the replay fails the start. A completed start
 	/// resets the timeout tracking for its generation before it restores workspace watching. A failed start,
-	/// including one whose replay left documents, counts toward <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>.
+	/// including one whose replay left documents, counts toward
+	/// <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>.
 	/// </remarks>
 	private async Task<bool> SettleStartAsync(
 		bool startupSucceeded,

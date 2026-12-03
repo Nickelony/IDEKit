@@ -337,7 +337,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </param>
 	/// <param name="handler">Receives each partial result, in the order the server sent them.</param>
 	/// <returns>A handle whose disposal ends the subscription; dispose it when the request ends.</returns>
-	/// <exception cref="ArgumentException"><paramref name="partialResultToken"/> is empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="partialResultToken"/> is empty or whitespace-only.
+	/// </exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="partialResultToken"/> or <paramref name="handler"/> is <see langword="null"/>.
 	/// </exception>

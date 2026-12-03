@@ -65,7 +65,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 	private readonly ProviderContext _context;
 	private readonly RequestRunner _requestRunner;
 	private readonly bool _isEnabled;
-	private readonly Func<IReadOnlyList<PreviousResultIdPayload>> _previousResultIds;
+	private readonly Func<IReadOnlyList<PreviousResultIdPayload>> _getPreviousResultIds;
 	private readonly Action<WorkspaceDocumentDiagnosticReportPayload> _applyItem;
 	private readonly object _gate = new();
 
@@ -90,7 +90,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 		_context = context;
 		_requestRunner = requestRunner;
 		_isEnabled = isEnabled;
-		_previousResultIds = getPreviousResultIds;
+		_getPreviousResultIds = getPreviousResultIds;
 		_applyItem = applyItem;
 	}
 
@@ -191,7 +191,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 			report => ApplyReport(report, cancellationToken)
 		);
 
-		var parameters = new WorkspaceDiagnosticParams(_previousResultIds()) { PartialResultToken = partialResultToken };
+		var parameters = new WorkspaceDiagnosticParams(_getPreviousResultIds()) { PartialResultToken = partialResultToken };
 
 		(bool succeeded, WorkspaceDiagnosticReportPayload? response) = await _requestRunner
 			.SendOnceAsync(

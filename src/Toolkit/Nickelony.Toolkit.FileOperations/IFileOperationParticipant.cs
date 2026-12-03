@@ -15,11 +15,11 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </list>
 /// <para>
 /// With no participant, an operation is a plain file operation. A delete into the trash
-/// is a <see cref="FileOperationStepKind.Delete"/> step with <see cref="FileOperationStep.ToTrash"/> set, so a participant
-/// that follows deletes follows it too, and the undo of that delete is a <see cref="FileOperationStepKind.Restore"/> step.
-/// The members run on a pool thread, never on the thread that called the service, so a participant marshals to the UI
-/// thread to touch an object of it. A participant that wants the unsaved content of a copy reads it through the host's
-/// own document store, which the package does not know.
+/// is a <see cref="FileOperationStepKind.Delete"/> step with <see cref="FileOperationStep.ToTrash"/> set, so a
+/// participant that follows deletes follows it too, and the undo of that delete is a
+/// <see cref="FileOperationStepKind.Restore"/> step. The members run on a pool thread, never on the thread that called
+/// the service, so a participant marshals to the UI thread to touch an object of it. A participant that wants the
+/// unsaved content of a copy reads it through the host's own document store, which the package does not know.
 /// </para>
 /// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.

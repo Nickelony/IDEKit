@@ -261,7 +261,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, resolution.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, delete.ViewSynchronization.Outcome);
 
-		// The views are left alone: no lease is entered and no refresh or close reaches the view.
+		// The views are left alone: no lease is acquired and no refresh or close reaches the view.
 		Assert.AreEqual(0, fixture.View.DeleteLeaseReleaseCount);
 		Assert.AreEqual(0, fixture.View.RefreshCount);
 		Assert.AreEqual(0, fixture.View.CloseCount);

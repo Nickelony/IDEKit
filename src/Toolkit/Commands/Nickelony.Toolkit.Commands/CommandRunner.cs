@@ -94,10 +94,10 @@ public sealed class CommandRunner
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread, in the same visit
 	/// that starts the handler. The availability check and the undo step follow the event, so a run without arguments
-	/// that the check refuses raises <see cref="CommandRunStarted"/> and then <see cref="CommandRunCompleted"/>. A run that ends
-	/// before the runner starts it, such as one with an unknown command, invalid arguments, a busy single-run
-	/// command or a token canceled at the call, raises only <see cref="CommandRunCompleted"/>. A subscriber that throws changes no run,
-	/// and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// that the check refuses raises <see cref="CommandRunStarted"/> and then <see cref="CommandRunCompleted"/>. A run
+	/// that ends before the runner starts it, such as one with an unknown command, invalid arguments, a busy single-run
+	/// command or a token canceled at the call, raises only <see cref="CommandRunCompleted"/>. A subscriber that throws
+	/// changes no run, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<CommandRunStartedEventArgs>? CommandRunStarted;
 
@@ -120,8 +120,8 @@ public sealed class CommandRunner
 	/// </summary>
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread, and without one on the thread
-	/// of the caller of <see cref="RaiseCommandStateChanged"/>. A subscriber that throws changes nothing, and its exception
-	/// goes to <see cref="CommandRunnerOptions.ReportFault"/>.
+	/// of the caller of <see cref="RaiseCommandStateChanged"/>. A subscriber that throws changes nothing, and its
+	/// exception goes to <see cref="CommandRunnerOptions.ReportFault"/>.
 	/// </remarks>
 	public event EventHandler<CommandStateChangedEventArgs>? CommandStateChanged;
 
@@ -139,7 +139,8 @@ public sealed class CommandRunner
 	/// <remarks>
 	/// The caller is on the dispatcher thread, because the check
 	/// reads host state. A check that throws counts as <see langword="true"/>, so the run starts and reports the fault
-	/// as <see cref="CommandRunOutcome.Failed"/> through <see cref="CommandRunCompleted"/> instead of the stroke falling through.
+	/// as <see cref="CommandRunOutcome.Failed"/> through <see cref="CommandRunCompleted"/> instead of the stroke
+	/// falling through.
 	/// </remarks>
 	public bool CanRun(string commandId)
 	{

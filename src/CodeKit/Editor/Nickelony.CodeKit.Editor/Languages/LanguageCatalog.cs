@@ -55,8 +55,12 @@ public sealed class LanguageCatalog
 
 	/// <summary>Finds a language by its identifier.</summary>
 	/// <param name="id">The identifier, compared without regard to case.</param>
-	/// <param name="language">Receives the definition, or <see langword="null"/> when no language has the identifier.</param>
-	/// <returns><see langword="true"/> when a language has the identifier; otherwise, <see langword="false"/>.</returns>
+	/// <param name="language">
+	/// Receives the definition, or <see langword="null"/> when no language has the identifier.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when a language has the identifier; otherwise, <see langword="false"/>.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
 	public bool TryGetLanguage(string id, [NotNullWhen(true)] out LanguageDefinition? language)
 	{

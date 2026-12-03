@@ -9,8 +9,8 @@ namespace Nickelony.Toolkit.TextDiff;
 /// <remarks>
 /// The result is immutable. <see cref="Decide"/> and <see cref="DecideAll"/> return a new result,
 /// so a host keeps one result per state of its merge view. A conflict without a decision renders as the conflict
-/// markers of a text merge, the current lines between <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> and <c>=======</c> and the incoming lines
-/// between <c>=======</c> and <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c>.
+/// markers of a text merge, the current lines between <c>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</c> and <c>=======</c> and the
+/// incoming lines between <c>=======</c> and <c>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</c>.
 /// </remarks>
 public sealed class MergeResult
 {

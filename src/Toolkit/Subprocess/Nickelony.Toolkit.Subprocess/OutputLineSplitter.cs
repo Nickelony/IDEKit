@@ -8,10 +8,10 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </summary>
 /// <remarks>
 /// A line ends at a line feed, and the carriage return before it is dropped, also when the line
-/// holds exactly <see cref="MaxLineCharacters"/> characters. A line that reaches <see cref="MaxLineCharacters"/> characters
-/// is delivered in pieces, so a stream without line terminators cannot grow the buffer without bound. The callback runs
-/// on the caller's thread; an exception it throws ends the callbacks, and the splitter drops the rest of the text
-/// so the stream keeps draining.
+/// holds exactly <see cref="MaxLineCharacters"/> characters. A line that reaches <see cref="MaxLineCharacters"/>
+/// characters is delivered in pieces, so a stream without line terminators cannot grow the buffer without bound. The
+/// callback runs on the caller's thread; an exception it throws ends the callbacks, and the splitter drops the rest of
+/// the text so the stream keeps draining.
 /// </remarks>
 internal sealed class OutputLineSplitter
 {

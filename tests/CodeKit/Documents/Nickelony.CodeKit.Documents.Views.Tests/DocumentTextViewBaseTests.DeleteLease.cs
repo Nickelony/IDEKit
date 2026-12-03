@@ -12,8 +12,8 @@ public sealed partial class DocumentTextViewBaseTests
 		var view = new TestTextView();
 		view.Open(Snapshot("print(1)"));
 
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.EnterDeleteLease().Outcome);
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.EnterDeleteLease().Outcome);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.AcquireDeleteLease().Outcome);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.AcquireDeleteLease().Outcome);
 		Assert.IsTrue(view.ReadOnly);
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
@@ -33,7 +33,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
 		Assert.IsEmpty(view.ReadOnlyWrites);
 
-		view.EnterDeleteLease();
+		view.AcquireDeleteLease();
 		view.ReleaseDeleteLease();
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
@@ -47,7 +47,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(Snapshot("print(1)"));
 		view.Close();
 
-		DocumentViewDeleteLeaseResult entered = view.EnterDeleteLease();
+		DocumentViewDeleteLeaseResult entered = view.AcquireDeleteLease();
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, entered.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, entered.Failure?.Code);
@@ -55,11 +55,11 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void DeleteLease_EnteredBeforeAClose_IsReleasedAfterIt()
+	public void DeleteLease_AcquiredBeforeAClose_IsReleasedAfterIt()
 	{
 		var view = new TestTextView();
 		view.Open(Snapshot("print(1)"));
-		view.EnterDeleteLease();
+		view.AcquireDeleteLease();
 		view.Close();
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
@@ -116,7 +116,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		typist = null;
 
-		// The first action of the delete enters the lease and checks the view together, so every keystroke after it is refused.
+		// The first action of the delete acquires the lease and checks the view together, so every keystroke after it is refused.
 		Assert.IsTrue(deleted);
 		Assert.AreEqual(0, keystrokes, "A keystroke landed after the check and before the lease, and the delete lost it.");
 	}
@@ -171,7 +171,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public async Task Delete_BlockedByAViewWithPendingEdits_ReleasesTheLeasesItEntered()
+	public async Task Delete_BlockedByAViewWithPendingEdits_ReleasesTheLeasesItAcquired()
 	{
 		await using var host = new CoordinatorTestHost();
 
@@ -204,7 +204,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual("editing", deleted.ViewSynchronization.Issues.Single().ViewId);
 		Assert.IsTrue(File.Exists(host.DocumentPath));
 
-		// The check runs once the leases are entered, so the blocked delete rolls them back.
+		// The check runs once the leases are acquired, so the blocked delete rolls them back.
 		Assert.AreSequenceEqual([true, false], clean.ReadOnlyWrites);
 		Assert.IsFalse(clean.ReadOnly);
 		Assert.IsFalse(editing.ReadOnly);
@@ -217,7 +217,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(Snapshot("print(1)"));
 		view.MakeReadOnly();
 
-		view.EnterDeleteLease();
+		view.AcquireDeleteLease();
 		view.ReleaseDeleteLease();
 
 		Assert.IsTrue(view.ReadOnly);

@@ -20,7 +20,7 @@ internal static class RegisteredWatchPlanner
 {
 	/// <summary>Plans the watches that the registered watchers need beyond the profile's own.</summary>
 	/// <param name="watchers">The watchers the server registered.</param>
-	/// <param name="workspaceRoots">
+	/// <param name="workspaceRootFolderPaths">
 	/// The normalized roots that a pattern without a base is relative to, and that the profile watches.
 	/// </param>
 	/// <param name="profileSpecifications">The file patterns the profile watches below each root.</param>
@@ -30,7 +30,7 @@ internal static class RegisteredWatchPlanner
 	/// <returns>One plan per folder, in the order the registrations first named it.</returns>
 	internal static IReadOnlyList<RegisteredWatchPlan> Plan(
 		IReadOnlyList<FileSystemWatcherPayload> watchers,
-		IReadOnlyList<string> workspaceRoots,
+		IReadOnlyList<string> workspaceRootFolderPaths,
 		IReadOnlyList<FileWatchSpecification> profileSpecifications,
 		DocumentIdentityPolicy identityPolicy
 	)
@@ -42,9 +42,18 @@ internal static class RegisteredWatchPlanner
 			if (watcher.Kind == WatchKinds.None)
 				continue;
 
-			foreach ((string folder, string name, bool recurses) in Derive(watcher, workspaceRoots))
+			foreach ((string folder, string name, bool recurses) in Derive(watcher, workspaceRootFolderPaths))
 			{
-				if (IsCovered(folder, name, recurses, profileRootFolderPaths: workspaceRoots, profileSpecifications, pathComparison: identityPolicy.DefaultPathComparison))
+				bool isCovered = IsCovered(
+					folder,
+					name,
+					recurses,
+					profileRootFolderPaths: workspaceRootFolderPaths,
+					profileSpecifications,
+					pathComparison: identityPolicy.DefaultPathComparison
+				);
+
+				if (isCovered)
 					continue;
 
 				if (!specificationsByFolder.TryGetValue(folder, out List<FileWatchSpecification>? specifications))
@@ -98,7 +107,7 @@ internal static class RegisteredWatchPlanner
 
 	private static IEnumerable<(string Folder, string Name, bool Recurses)> Derive(
 		FileSystemWatcherPayload watcher,
-		IReadOnlyList<string> workspaceRoots
+		IReadOnlyList<string> workspaceRootFolderPaths
 	)
 	{
 		string pattern = watcher.Pattern.Replace('\\', '/');
@@ -128,7 +137,7 @@ internal static class RegisteredWatchPlanner
 		}
 		else
 		{
-			bases = workspaceRoots;
+			bases = workspaceRootFolderPaths;
 			segments = SplitSegments(pattern);
 		}
 

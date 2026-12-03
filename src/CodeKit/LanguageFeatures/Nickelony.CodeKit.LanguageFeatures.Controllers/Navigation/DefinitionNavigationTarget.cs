@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// <summary>Identifies the host action a resolved definition navigation requires.</summary>
 /// <remarks>
 /// A target is produced by <see cref="DefinitionResolver"/>
-/// and names the host action: move to <see cref="NavigationStart"/> in the resolved document, or open the other document
-/// named by <see cref="Location"/>. <see cref="NavigationStart"/> is validated against the resolved document, so a host
-/// need not re-check it; the only tolerance is a column past the end of its line, which the host clamps when applying
-/// the position.
+/// and names the host action: move to <see cref="NavigationStart"/> in the resolved document, or open the other
+/// document named by <see cref="Location"/>. <see cref="NavigationStart"/> is validated against the resolved document,
+/// so a host need not re-check it; the only tolerance is a column past the end of its line, which the host clamps when
+/// applying the position.
 /// </remarks>
 internal sealed record DefinitionNavigationTarget
 {

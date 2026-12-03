@@ -27,7 +27,7 @@ internal sealed class WorkspaceChangeSender
 	private readonly string _providerDisplayName;
 	private readonly ILogger _logger;
 
-	private readonly Func<WorkspaceFoldersSnapshot> _workspaceFolders;
+	private readonly Func<WorkspaceFoldersSnapshot> _getWorkspaceFolders;
 	private readonly DocumentIdentityPolicy _identityPolicy;
 
 	// The filter built for the watcher list of the last send; the client hands out the same list until a registration changes it.
@@ -58,7 +58,7 @@ internal sealed class WorkspaceChangeSender
 		_isConfigurationPath = isConfigurationPath;
 		_providerDisplayName = providerDisplayName;
 		_logger = logger;
-		_workspaceFolders = getWorkspaceFolders ?? (static () => s_noFolders);
+		_getWorkspaceFolders = getWorkspaceFolders ?? (static () => s_noFolders);
 		_identityPolicy = identityPolicy ?? new DocumentIdentityPolicy();
 	}
 
@@ -81,7 +81,7 @@ internal sealed class WorkspaceChangeSender
 		var payloads = new List<FileEventPayload>(changes.Count);
 
 		RegisteredFileWatcherFilter? registeredWatchers = GetRegisteredWatcherFilter(client.NegotiatedCapabilities.FileWatchers);
-		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceFolders().RootFolderPaths;
+		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _getWorkspaceFolders().RootFolderPaths;
 
 		for (int i = 0; i < changes.Count; i++)
 		{

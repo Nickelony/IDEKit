@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// Carries a finished run to the subscribers of <see cref="CommandRunner.CommandRunCompleted"/>: what was asked and how it ended.
+/// Carries a finished run to the subscribers of <see cref="CommandRunner.CommandRunCompleted"/>: what was asked and how
+/// it ended.
 /// </summary>
 public sealed class CommandRunCompletedEventArgs : EventArgs
 {

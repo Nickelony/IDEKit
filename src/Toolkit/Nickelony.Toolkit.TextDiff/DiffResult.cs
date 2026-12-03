@@ -120,7 +120,8 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the first hunk that starts after <paramref name="modifiedLineIndex"/>, or -1 when none does.
+	/// Returns the index of the first hunk that starts after <paramref name="modifiedLineIndex"/>, or -1 when none
+	/// does.
 	/// </summary>
 	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
 	public int FindNextHunkIndex(int modifiedLineIndex)
@@ -135,7 +136,8 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the last hunk that starts before <paramref name="modifiedLineIndex"/>, or -1 when none does.
+	/// Returns the index of the last hunk that starts before <paramref name="modifiedLineIndex"/>, or -1 when none
+	/// does.
 	/// </summary>
 	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
 	public int FindPreviousHunkIndex(int modifiedLineIndex)
@@ -150,7 +152,8 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the hunk that covers <paramref name="modifiedLineIndex"/>, or -1 when the line is unchanged.
+	/// Returns the index of the hunk that covers <paramref name="modifiedLineIndex"/>, or -1 when the line is
+	/// unchanged.
 	/// </summary>
 	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
 	/// <remarks>

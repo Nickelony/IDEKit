@@ -43,7 +43,9 @@ internal static class BmpDecoder
 
 	/// <param name="dib">The bitmap, starting at its header. The pixel data follows the header, any masks and the palette.</param>
 	/// <param name="options">The bounds of the decode; a larger image is refused before any pixel is allocated.</param>
-	/// <param name="bytesConsumed">Receives the offset at which the bitmap ends, or 0 when the decode gave no image.</param>
+	/// <param name="bytesConsumed">
+	/// Receives the offset at which the bitmap ends, or 0 when the decode gave no image.
+	/// </param>
 	/// <exception cref="InvalidDataException">The bitmap is damaged.</exception>
 	internal static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> dib, ImageDecodeOptions options, out int bytesConsumed) =>
 		Decode(dib, options, declaredDataStart: null, out bytesConsumed);

@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <remarks>
 /// <para>
 /// The writer scales the source to each size of <see cref="IconThemeOptions.Sizes"/> and writes
-/// <c>{prefix}/share/icons/{theme}/{N}x{N}/{context}/{name}.png</c> for each, and <c>scalable/{context}/{name}.svg</c>
-/// when the options carry an SVG. The prefix is the folder of a Linux installation, such as a staging folder
-/// for an AppImage, a Debian package or a Flatpak, or <c>~/.local</c> for the current user. The writer creates missing
-/// folders and replaces a file already there.
+/// <c>{prefixFolder}/share/icons/{theme}/{N}x{N}/{context}/{name}.png</c> for each, and
+/// <c>scalable/{context}/{name}.svg</c> when the options carry an SVG. The prefix folder is the prefix of a Linux
+/// installation, such as a staging folder for an AppImage, a Debian package or a Flatpak, or <c>~/.local</c> for
+/// the current user. The writer creates missing folders and replaces a file already there.
 /// </para>
 /// <para>
 /// A desktop entry names the icon without its folder and extension, and the theme

@@ -133,11 +133,13 @@ public static class NameSuggester
 	/// The largest distance to include, or <see langword="null"/> to take
 	/// <see cref="GetDefaultMaxDistance"/> of the length of <paramref name="input"/>.
 	/// </param>
-	/// <param name="maxSuggestions">The most suggestions to return, which is at least <c>1</c>; defaults to <c>3</c>.</param>
+	/// <param name="maxSuggestions">
+	/// The most suggestions to return, which is at least <c>1</c>; defaults to <c>3</c>.
+	/// </param>
 	/// <returns>
 	/// The names within <paramref name="maxDistance"/>, ordered by distance, then by their order in
-	/// <paramref name="candidates"/>, and cut to <paramref name="maxSuggestions"/>. The list is empty when none is close
-	/// enough and for an empty input.
+	/// <paramref name="candidates"/>, and cut to <paramref name="maxSuggestions"/>. The list is empty when none is
+	/// close enough and for an empty input.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="input"/> or <paramref name="candidates"/> is <see langword="null"/>.

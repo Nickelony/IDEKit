@@ -57,7 +57,8 @@ public sealed record NavigationHistoryOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The history takes the policy of the document store of the host, so a place and a store record that name
-	/// one document match. The default is <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the current platform.
+	/// one document match. The default is <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the current
+	/// platform.
 	/// </remarks>
 	public DocumentIdentityPolicy IdentityPolicy
 	{

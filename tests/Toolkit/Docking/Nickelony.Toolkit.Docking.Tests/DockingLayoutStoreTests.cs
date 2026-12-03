@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Nickelony.Toolkit.EditorGroups;
 
 namespace Nickelony.Toolkit.Docking.Tests;
@@ -6,11 +7,36 @@ namespace Nickelony.Toolkit.Docking.Tests;
 [TestClass]
 public sealed class DockingLayoutStoreTests
 {
+	private static readonly JsonSerializerOptions s_camelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+	private static readonly (string Current, string Former)[] s_formerEditorKeys =
+	[
+		("Shares", "Sizes"),
+		("DocumentUri", "Document"),
+		("ActiveDocumentUri", "ActiveDocument"),
+		("RecentDocumentUris", "RecentDocuments"),
+	];
+
 	private static EditorLayoutState Editors(string document)
 	{
 		var layout = new EditorLayout();
 
 		_ = layout.Open(DockingTestHost.Uri(document), tag: document);
+
+		return layout.Capture();
+	}
+
+	// Two groups side by side, so the state holds shares, tabs, an active document and recent documents.
+	private static EditorLayoutState SplitEditors()
+	{
+		var layout = new EditorLayout();
+
+		EditorTab first = layout.Open(DockingTestHost.Uri("a"), tag: "a");
+
+		_ = layout.Open(DockingTestHost.Uri("b"), tag: "b");
+		_ = layout.Split(first, EditorSplitDirection.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+
+		layout.SetShares(Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root), [3, 1]);
 
 		return layout.Capture();
 	}
@@ -216,58 +242,134 @@ public sealed class DockingLayoutStoreTests
 	}
 
 	[TestMethod]
-	public void AFileSavedUnderTheFormerDefaultKey_RestoresItsDefaultLayout()
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AFileSavedUnderTheFormerDefaultKey_RestoresItsDefaultLayout(bool camelCase)
 	{
+		// The Avalonia sample stores its layouts with camelCase keys.
+		JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+		string formerKey = Name("Default", camelCase);
+		string currentKey = Name("DefaultLayout", camelCase);
+
 		string json = JsonSerializer.Serialize(
-			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } }
+			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } },
+			options
 		);
 
 		// A file written before the rename has no DefaultLayout key at all, not a null one.
-		json = json.Replace("\"DefaultLayout\":null,", "", StringComparison.Ordinal);
+		json = json.Replace($"\"{currentKey}\":null,", "", StringComparison.Ordinal);
 
-		Assert.Contains("\"Default\":", json);
-		Assert.DoesNotContain("\"DefaultLayout\":", json);
+		Assert.Contains($"\"{formerKey}\":", json);
+		Assert.DoesNotContain($"\"{currentKey}\":", json);
 
-		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json)!);
+		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json, options)!);
 
 		Assert.AreEqual("former", store.DefaultLayout?.Panels);
 	}
 
 	[TestMethod]
-	public void AFileThatHoldsBothDefaultKeys_RestoresTheFormerOne()
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AFileThatHoldsBothDefaultKeys_RestoresTheFormerOne(bool camelCase)
 	{
+		JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+
 		string json = JsonSerializer.Serialize(
 			new DockingLayoutStoreState
 			{
 				DefaultLayout = new DockingNamedLayout { Editors = Editors("a"), Panels = "current" },
 				Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" },
-			}
+			},
+			options
 		);
 
-		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json)!);
+		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json, options)!);
 
 		Assert.AreEqual("former", store.DefaultLayout?.Panels);
 	}
 
 	[TestMethod]
-	public void ASave_WritesTheDefaultLayoutUnderTheNewKeyAndNeverTheFormerOne()
+	[DataRow(false)]
+	[DataRow(true)]
+	public void ASave_WritesTheDefaultLayoutUnderTheNewKeyAndNeverTheFormerOne(bool camelCase)
 	{
+		JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+
 		string former = JsonSerializer.Serialize(
-			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } }
+			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } },
+			options
 		);
 
-		var restored = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(former)!);
+		var restored = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(former, options)!);
 		var fresh = new DockingLayoutStore();
 
 		fresh.SaveActive(Editors("b"), "fresh");
 
 		foreach (DockingLayoutStore store in new[] { restored, fresh })
 		{
-			string saved = JsonSerializer.Serialize(store.Capture());
+			string saved = JsonSerializer.Serialize(store.Capture(), options);
 
-			Assert.Contains("\"DefaultLayout\":", saved);
-			Assert.DoesNotContain("\"Default\":", saved);
+			Assert.Contains($"\"{Name("DefaultLayout", camelCase)}\":", saved);
+			Assert.DoesNotContain($"\"{Name("Default", camelCase)}\":", saved);
 		}
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public void AFileWhoseEditorAreasHoldTheFormerKeys_RestoresThem_AndASaveWritesTheNewKeysOnly(bool camelCase)
+	{
+		JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+		EditorLayoutState original = SplitEditors();
+
+		var state = new DockingLayoutStoreState
+		{
+			Layouts = [new DockingNamedLayout { Name = "one", Editors = original, Panels = "p" }],
+			DefaultLayout = new DockingNamedLayout { Editors = original, Panels = "d" },
+			ActiveName = "one",
+		};
+
+		// The file of a version before the rename: the editor areas of the saved layouts and of the default layout hold the former keys.
+		JsonNode file = JsonSerializer.SerializeToNode(state, options)!;
+
+		foreach ((string current, string former) in s_formerEditorKeys)
+			Assert.IsGreaterThan(0, RenameKeys(file, Name(current, camelCase), Name(former, camelCase)), $"The file holds no '{current}'.");
+
+		string formerJson = file.ToJsonString();
+
+		foreach ((string _, string former) in s_formerEditorKeys)
+			Assert.Contains($"\"{Name(former, camelCase)}\":", formerJson);
+
+		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(formerJson, options)!);
+
+		// The restore gives the values of the former keys.
+		string expected = JsonSerializer.Serialize(original, options);
+
+		Assert.AreEqual(expected, JsonSerializer.Serialize(store.Find("one")!.Editors, options));
+		Assert.AreEqual(expected, JsonSerializer.Serialize(store.DefaultLayout!.Editors, options));
+
+		// A save writes none of the former keys and no empty document of a tab.
+		string saved = JsonSerializer.Serialize(store.Capture(), options);
+
+		foreach ((string current, string former) in s_formerEditorKeys)
+		{
+			Assert.Contains($"\"{Name(current, camelCase)}\":", saved);
+			Assert.DoesNotContain($"\"{Name(former, camelCase)}\":", saved);
+		}
+
+		Assert.DoesNotContain($"\"{Name("DocumentUri", camelCase)}\":\"\"", saved);
+
+		// The same holds for a layout that the host hands back as it was read.
+		EditorLayoutState read = JsonSerializer.Deserialize<DockingLayoutStoreState>(formerJson, options)!.Layouts[0].Editors;
+		var other = new DockingLayoutStore();
+
+		_ = other.Save("two", read, "p");
+		other.SaveActive(read, "d");
+
+		string savedAgain = JsonSerializer.Serialize(other.Capture(), options);
+
+		foreach ((string _, string former) in s_formerEditorKeys)
+			Assert.DoesNotContain($"\"{Name(former, camelCase)}\":", savedAgain);
 	}
 
 	[TestMethod]
@@ -281,5 +383,39 @@ public sealed class DockingLayoutStoreTests
 		_ = Assert.ThrowsExactly<ArgumentNullException>(() => store.Save("a", new EditorLayoutState(), null!));
 		_ = Assert.ThrowsExactly<ArgumentNullException>(() => store.SaveActive(null!, string.Empty));
 		_ = Assert.ThrowsExactly<ArgumentNullException>(() => store.SaveActive(new EditorLayoutState(), null!));
+	}
+
+	private static string Name(string key, bool camelCase) => camelCase ? JsonNamingPolicy.CamelCase.ConvertName(key) : key;
+
+	// Renames every property called from to to, at any depth, and returns how many it renamed.
+	private static int RenameKeys(JsonNode? node, string from, string to)
+	{
+		int renamed = 0;
+
+		switch (node)
+		{
+			case JsonObject obj:
+				foreach (KeyValuePair<string, JsonNode?> property in obj.ToArray())
+				{
+					renamed += RenameKeys(property.Value, from, to);
+
+					if (property.Key != from)
+						continue;
+
+					_ = obj.Remove(from);
+					obj[to] = property.Value;
+					renamed++;
+				}
+
+				break;
+
+			case JsonArray array:
+				foreach (JsonNode? item in array)
+					renamed += RenameKeys(item, from, to);
+
+				break;
+		}
+
+		return renamed;
 	}
 }

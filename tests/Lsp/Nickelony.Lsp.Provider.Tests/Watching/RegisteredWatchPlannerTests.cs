@@ -18,7 +18,12 @@ public sealed class RegisteredWatchPlannerTests
 		new(pattern, baseUri, kind);
 
 	private static IReadOnlyList<RegisteredWatchPlan> Plan(params FileSystemWatcherPayload[] watchers) =>
-		RegisteredWatchPlanner.Plan(watchers, workspaceRoots: s_roots, profileSpecifications: s_profile, identityPolicy: TestPaths.IdentityPolicy);
+		RegisteredWatchPlanner.Plan(
+			watchers,
+			workspaceRootFolderPaths: s_roots,
+			profileSpecifications: s_profile,
+			identityPolicy: TestPaths.IdentityPolicy
+		);
 
 	private static string Described(RegisteredWatchPlan plan) =>
 		Path.GetRelativePath(TestPaths.Root, plan.FolderPath) + ":" + string.Join(",", plan.Specifications.Select(Described));
@@ -116,7 +121,7 @@ public sealed class RegisteredWatchPlannerTests
 
 		IReadOnlyList<RegisteredWatchPlan> plans = RegisteredWatchPlanner.Plan(
 			watchers: [Watcher("**/*.cfg")],
-			workspaceRoots: s_roots,
+			workspaceRootFolderPaths: s_roots,
 			profileSpecifications: direct,
 			identityPolicy: TestPaths.IdentityPolicy
 		);
@@ -126,7 +131,7 @@ public sealed class RegisteredWatchPlannerTests
 		Assert.IsEmpty(
 			RegisteredWatchPlanner.Plan(
 				watchers: [Watcher("*.cfg", baseUri: null)],
-				workspaceRoots: s_roots,
+				workspaceRootFolderPaths: s_roots,
 				profileSpecifications: [new("*.cfg", IncludeSubdirectories: true)],
 				identityPolicy: TestPaths.IdentityPolicy
 			)

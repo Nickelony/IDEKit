@@ -55,7 +55,8 @@ internal sealed class ProviderComposition
 
 		// Log text uses a folderless label so the workspace-root display string stays non-empty for the logger and the request
 		// runner.
-		string workspaceRootFolderPathsDisplayText = workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
+		string workspaceRootFolderPathsDisplayText =
+			workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
 
 		var startupState = new StartupState(client, Disposal);
 

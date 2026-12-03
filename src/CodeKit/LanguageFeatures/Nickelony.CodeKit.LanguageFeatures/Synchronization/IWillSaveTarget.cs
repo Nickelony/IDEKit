@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// <remarks>
 /// A host that saves documents calls <see cref="WillSaveDocumentAsync"/>
 /// before it writes a file, applies the edit it returns to the document, writes the file, and then reports
-/// the write through <see cref="IDocumentSynchronizationTarget.MarkDocumentSaved"/>. A host that never calls it never sends
-/// the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>.
+/// the write through <see cref="IDocumentSynchronizationTarget.MarkDocumentSaved"/>. A host that never calls it never
+/// sends the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>.
 /// </remarks>
 public interface IWillSaveTarget
 {

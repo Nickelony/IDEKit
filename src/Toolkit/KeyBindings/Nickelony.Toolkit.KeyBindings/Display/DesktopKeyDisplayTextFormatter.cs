@@ -48,10 +48,10 @@ public sealed class DesktopKeyDisplayTextFormatter : KeyDisplayTextFormatter
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A label of <see cref="KeyDisplayProfile.GetKeyLabelOverride"/> wins over the label of the layout, which wins over
-	/// a text of the profile, which wins over the keypad prefix and the name. A text of the profile that is a neutral
-	/// English word gives way to the name, as <see cref="KeyDisplayProfile.Names"/> says. A letter and a main-row digit
-	/// show their key name under every layout, so only a punctuation key shows a label of the layout.
+	/// A label of <see cref="KeyDisplayProfile.GetKeyLabelOverride"/> wins over the label of the layout, which wins
+	/// over a text of the profile, which wins over the keypad prefix and the name. A text of the profile that is a
+	/// neutral English word gives way to the name, as <see cref="KeyDisplayProfile.Names"/> says. A letter and a
+	/// main-row digit show their key name under every layout, so only a punctuation key shows a label of the layout.
 	/// </remarks>
 	protected override string GetKeyText(KeyCode key, KeyLayout? layout)
 	{

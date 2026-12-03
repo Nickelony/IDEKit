@@ -11,9 +11,9 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// The conversions of <see cref="CodeEditorIndentationExtensions"/>
 /// convert every line. These take an <see cref="IndentationConversionOptions"/> that names the lines to leave alone,
 /// such as the lines inside a multi-line string, and the words that open a block of a language whose blocks
-/// are its indentation. Each one applies the plan of <see cref="IndentationConversionPlanner"/> as one batch in one undo step,
-/// by the rules of its counterpart, and returns the plan, so a host can tell how many lines kept their whitespace
-/// and whether a block stopped the conversion.
+/// are its indentation. Each one applies the plan of <see cref="IndentationConversionPlanner"/> as one batch in one
+/// undo step, by the rules of its counterpart, and returns the plan, so a host can tell how many lines kept their
+/// whitespace and whether a block stopped the conversion.
 /// </para>
 /// </remarks>
 public static class CodeEditorIndentationConversionExtensions

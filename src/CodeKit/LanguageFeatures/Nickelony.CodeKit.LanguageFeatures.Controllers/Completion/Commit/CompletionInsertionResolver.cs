@@ -18,9 +18,9 @@ public static class CompletionInsertionResolver
 	/// text-edit semantics require, so an item that carries one inserts its replacement text. A snippet is expanded
 	/// and the caret lands after the text of its final tabstop when it has one. An item that inserts
 	/// plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander
-	/// is not consulted; its caret offset is the <see cref="CompletionTextEdit.CaretOffsetInNewText"/> of the item's edit,
-	/// or <see langword="null"/> when the edit names none. A snippet whose expander returns <see langword="default"/>,
-	/// which the contract forbids, inserts its text as plain text.
+	/// is not consulted; its caret offset is the <see cref="CompletionTextEdit.CaretOffsetInNewText"/> of the item's
+	/// edit, or <see langword="null"/> when the edit names none. A snippet whose expander returns
+	/// <see langword="default"/>, which the contract forbids, inserts its text as plain text.
 	/// </remarks>
 	public static CompletionInsertion Resolve(CompletionItem item, ISnippetExpander? snippetExpander = null)
 	{

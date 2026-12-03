@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// Carries a run that is about to start its handler to the subscribers of <see cref="CommandRunner.CommandRunStarted"/>.
+/// Carries a run that is about to start its handler to the subscribers of
+/// <see cref="CommandRunner.CommandRunStarted"/>.
 /// </summary>
 public sealed class CommandRunStartedEventArgs : EventArgs
 {
@@ -23,7 +24,8 @@ public sealed class CommandRunStartedEventArgs : EventArgs
 
 	/// <summary>
 	/// The <see cref="OperationSnapshot.Id"/> of the operation that tracks
-	/// the run in <see cref="CommandRunnerOptions.OperationTracker"/>, or <see langword="null"/> when the runner tracks none.
+	/// the run in <see cref="CommandRunnerOptions.OperationTracker"/>, or <see langword="null"/> when the runner tracks
+	/// none.
 	/// </summary>
 	public long? OperationId { get; }
 }

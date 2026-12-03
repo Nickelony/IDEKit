@@ -464,7 +464,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		if (_isDisposed)
 			return new ValueTask<DocumentViewDeleteLeaseResult>(FailedLease("The view is disposed."));
 
-		return new ValueTask<DocumentViewDeleteLeaseResult>(_synchronized is null ? FailedLease(NoDocumentMessage) : _leases.Enter());
+		return new ValueTask<DocumentViewDeleteLeaseResult>(_synchronized is null ? FailedLease(NoDocumentMessage) : _leases.Acquire());
 	}
 
 	/// <inheritdoc/>

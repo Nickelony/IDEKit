@@ -37,8 +37,8 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Computes a completion session directive by asking the provider for the snapshot's completion items, with the word
-	/// and replacement range that the configured <see cref="CompletionWordLocator"/> finds at the caret.
+	/// Computes a completion session directive by asking the provider for the snapshot's completion items, with the
+	/// word and replacement range that the configured <see cref="CompletionWordLocator"/> finds at the caret.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="provider">The completion provider to invoke.</param>
@@ -296,8 +296,8 @@ public sealed class CompletionSessionKernel
 	/// The configured filter returned <see langword="null"/> or a list that contains a <see langword="null"/> item.
 	/// </exception>
 	/// <remarks>
-	/// The span
-	/// is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the directive is tested as
+	/// The span is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the directive is
+	/// tested as
 	/// <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/>
 	/// tests it.
 	/// </remarks>

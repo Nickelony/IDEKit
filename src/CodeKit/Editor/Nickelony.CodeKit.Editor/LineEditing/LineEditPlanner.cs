@@ -24,8 +24,8 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 /// The commands
 /// that work on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
 /// excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
-/// <see cref="LineEditKind.TransposeCharacters"/> and <see cref="LineEditKind.TransposeWords"/> act from the caret, and the case
-/// commands act on the selected text, or on the word at the caret when nothing is selected.
+/// <see cref="LineEditKind.TransposeCharacters"/> and <see cref="LineEditKind.TransposeWords"/> act from the caret, and
+/// the case commands act on the selected text, or on the word at the caret when nothing is selected.
 /// </description>
 /// </item>
 /// <item>

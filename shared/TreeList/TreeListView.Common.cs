@@ -121,7 +121,7 @@ public sealed partial class TreeListView : IDisposable
 	private bool _isDisposed;
 
 	private int _lastCurrentRowIndex = -1;
-	private object? _lastFocusKey;
+	private object? _lastCurrentKey;
 
 	private int _lastBoundRowCount = -1;
 	private int _lastShownParts;
@@ -429,24 +429,24 @@ public sealed partial class TreeListView : IDisposable
 		double height = TreeListSeam.GetHeight(canvas);
 		double width = TreeListSeam.GetWidth(canvas);
 
-		int focus = Controller.CurrentRowIndex;
+		int current = Controller.CurrentRowIndex;
 
 		_maxOffset = Math.Max(0.0, (Controller.RowCount * rowHeight) - height);
 
-		if (focus != _lastCurrentRowIndex)
+		if (current != _lastCurrentRowIndex)
 		{
-			object? focusKey = focus >= 0 && Controller.GetRows(focus, 1) is [{ } focusRow] ? focusRow.Key : null;
+			object? currentKey = current >= 0 && Controller.GetRows(current, 1) is [{ } currentRow] ? currentRow.Key : null;
 
 			// A current row whose index changed because rows came or went above it is the same row, so the view stays where it is.
-			bool isSameRow = focusKey is not null && Equals(focusKey, _lastFocusKey);
+			bool isSameRow = currentKey is not null && Equals(currentKey, _lastCurrentKey);
 
-			if (focus >= 0 && !isSameRow && !_isDragging && height > 0.0)
-				EnsureVisible(focus);
+			if (current >= 0 && !isSameRow && !_isDragging && height > 0.0)
+				EnsureVisible(current);
 
-			_lastFocusKey = focusKey;
+			_lastCurrentKey = currentKey;
 		}
 
-		_lastCurrentRowIndex = focus;
+		_lastCurrentRowIndex = current;
 		ScrollOffset = Math.Clamp(ScrollOffset, 0.0, _maxOffset);
 
 		if (VerticalScrollPart is not null)

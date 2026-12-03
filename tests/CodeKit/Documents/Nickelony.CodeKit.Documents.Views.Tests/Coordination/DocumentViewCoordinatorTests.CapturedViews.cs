@@ -116,7 +116,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string destination = fixture.FolderPath + "-moved";
 
-		// The first dispatched action of the rename enters the leases, and the second updates the views after the store call.
+		// The first dispatched action of the rename acquires the leases, and the second updates the views after the store call.
 		countdown = 1;
 
 		try

@@ -227,7 +227,9 @@ internal sealed class SampleFiles
 			""";
 	}
 
-	/// <param name="rootFolderPath">The folder the files live in, which the constructor creates when it is missing.</param>
+	/// <param name="rootFolderPath">
+	/// The folder the files live in, which the constructor creates when it is missing.
+	/// </param>
 	/// <param name="writeStarterFiles">
 	/// Whether each missing starter file is written, which a folder of the user's own, such as a project, does without.
 	/// </param>

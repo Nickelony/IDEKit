@@ -146,7 +146,11 @@ public sealed record LanguageServerFeatureProviderOptions
 		init
 		{
 			if (value < 1)
-				throw new ArgumentOutOfRangeException(nameof(value), value, "The maximum number of consecutive startup failures must be at least one.");
+				throw new ArgumentOutOfRangeException(
+					nameof(value),
+					value,
+					"The maximum number of consecutive startup failures must be at least one."
+				);
 
 			_maxConsecutiveStartupFailures = value;
 		}
@@ -296,9 +300,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <description>
 	/// A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.VolumePathComparisons"/>,
 	/// or sets
-	/// <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>,
-	/// and two paths that differ only by case stay two documents there.
-	/// </description>
+	/// <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> to
+	/// <see cref="LocalPathComparisonPolicy.CaseSensitive"/>, and two paths that differ only by case stay two documents
+	/// there. </description>
 	/// </item>
 	/// <item>
 	/// <description>

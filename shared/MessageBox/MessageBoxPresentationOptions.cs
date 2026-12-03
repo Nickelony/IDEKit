@@ -19,8 +19,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Start from <see cref="Default"/> or from <see cref="MessageBoxPresenter.DefaultOptions"/> and override only the options
-/// needed with a <c>with</c> expression. Each option validates itself when assigned, so a bad value fails
+/// Start from <see cref="Default"/> or from <see cref="MessageBoxPresenter.DefaultOptions"/> and override only the
+/// options needed with a <c>with</c> expression. Each option validates itself when assigned, so a bad value fails
 /// at the object initializer.
 /// </para>
 /// <para>

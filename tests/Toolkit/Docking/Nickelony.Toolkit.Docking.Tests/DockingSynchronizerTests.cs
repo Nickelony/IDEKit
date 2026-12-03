@@ -576,7 +576,7 @@ public sealed class DockingSynchronizerTests
 
 		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitDirection.Down);
 
-		Assert.AreEqual(0, scene.Dispatcher.QueuedCount, "A held reconcile posts nothing.");
+		Assert.AreEqual(0, scene.Dispatcher.QueuedCount, "A deferred reconcile posts nothing.");
 
 		scene.Settle();
 

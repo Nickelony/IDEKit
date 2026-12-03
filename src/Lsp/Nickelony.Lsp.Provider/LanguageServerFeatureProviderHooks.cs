@@ -34,14 +34,14 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message waits
-/// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
-/// </description>
+/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message
+/// waits for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside
+/// them. </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequestAsync"/> is reentrant: a call can start before an earlier one returns, because a host shows
-/// each message on its own.
+/// <see cref="ShowMessageRequestAsync"/> is reentrant: a call can start before an earlier one returns, because a host
+/// shows each message on its own.
 /// </description>
 /// </item>
 /// <item>
@@ -154,8 +154,8 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// does not handle, keyed by that name; <see langword="null"/> means none.
 	/// </summary>
 	/// <remarks>
-	/// The members of <see cref="LanguageServerClientHooks.ServerMessageHandlers"/> apply unchanged: the handler receives
-	/// the raw parameters and returns the result, the extension messages of a server such as Razor or ESLint
+	/// The members of <see cref="LanguageServerClientHooks.ServerMessageHandlers"/> apply unchanged: the handler
+	/// receives the raw parameters and returns the result, the extension messages of a server such as Razor or ESLint
 	/// go through here, and a request whose method has no handler gets the JSON-RPC error <c>MethodNotFound</c>.
 	/// </remarks>
 	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessageHandlers { get; init; }

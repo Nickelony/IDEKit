@@ -12,8 +12,9 @@ namespace Nickelony.Toolkit.OperationTracking;
 /// <para>
 /// <see cref="Begin"/> hands the running code an <see cref="OperationHandle"/> that reports progress and the end,
 /// and the tracker keeps a snapshot of every running operation for a surface to read. Every begin, report and end
-/// raises <see cref="OperationChanged"/> once, in the order the changes were made, so a surface that applies the events in order
-/// stays in step. The tracker coalesces nothing, so a host that reports at a high rate throttles the reports itself.
+/// raises <see cref="OperationChanged"/> once, in the order the changes were made, so a surface that applies the events
+/// in order stays in step. The tracker coalesces nothing, so a host that reports at a high rate throttles the reports
+/// itself.
 /// </para>
 /// <para>
 /// The tracker is safe to use from several threads. A subscriber that throws changes no operation, and its exception
@@ -37,7 +38,8 @@ public sealed class OperationTracker
 
 	/// <summary>Creates a tracker with no operation running.</summary>
 	/// <param name="dispatcher">
-	/// The dispatcher that raises <see cref="OperationChanged"/>, or <see langword="null"/> to raise it on the reporting thread.
+	/// The dispatcher that raises <see cref="OperationChanged"/>, or <see langword="null"/> to raise it on the
+	/// reporting thread.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception of a subscriber or of a cancel callback that threw, or <see langword="null"/> to drop it.

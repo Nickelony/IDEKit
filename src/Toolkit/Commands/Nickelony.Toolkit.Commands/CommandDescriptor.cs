@@ -606,8 +606,8 @@ public sealed class CommandDescriptor
 	/// <summary>Returns a copy of the descriptor with a checked state.</summary>
 	/// <param name="isChecked">
 	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner
-	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.RaiseCommandStateChanged"/>
-	/// when its answer changes.
+	/// and stays cheap, like the availability check, and the host calls
+	/// <see cref="CommandRunner.RaiseCommandStateChanged"/> when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="isChecked"/> is <see langword="null"/>.</exception>

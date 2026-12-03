@@ -10,17 +10,17 @@ public sealed record DropDecision
 	{
 		Effect = effect;
 		Reason = reason;
-		Resolver = resolveAsync;
+		ResolveAsync = resolveAsync;
 	}
 
 	/// <summary>Whether the drop is accepted.</summary>
 	public bool IsAccepted => Effect != TransferEffects.None;
 
 	/// <summary>Whether the answer is still to come, so the drop is refused until it arrives.</summary>
-	public bool IsPending => Resolver is not null;
+	public bool IsPending => ResolveAsync is not null;
 
 	/// <summary>The work that produces the final answer of a pending decision.</summary>
-	internal Func<CancellationToken, Task<DropDecision>>? Resolver { get; }
+	internal Func<CancellationToken, Task<DropDecision>>? ResolveAsync { get; }
 
 	/// <summary>The single effect the drop has; <see cref="TransferEffects.None"/> when it is refused.</summary>
 	public TransferEffects Effect { get; }

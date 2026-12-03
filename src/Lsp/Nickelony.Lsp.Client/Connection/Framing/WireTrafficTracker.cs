@@ -13,8 +13,8 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The formatter of the session records each message it decodes or encodes. A client request that waits past the threshold
-/// for the server's answer makes the tracker log one entry with the waiting requests and the kept messages.
+/// The formatter of the session records each message it decodes or encodes. A client request that waits past the
+/// threshold for the server's answer makes the tracker log one entry with the waiting requests and the kept messages.
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -287,7 +287,10 @@ internal sealed class WireTrafficTracker : IDisposable
 				oldestId,
 				oldest,
 				waited,
-				cause: string.Create(CultureInfo.InvariantCulture, $"that is past the threshold of {(long)_requestWaitThreshold.TotalMilliseconds} ms")
+				cause: string.Create(
+					CultureInfo.InvariantCulture,
+					$"that is past the threshold of {(long)_requestWaitThreshold.TotalMilliseconds} ms"
+				)
 			);
 
 			MarkWaitingRequestsReported(minimumWait: _requestWaitThreshold);

@@ -90,7 +90,8 @@ public static class LocalPath
 	/// <paramref name="rootFolderPaths"/> or <paramref name="identityPolicy"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootFolderPaths"/> contains one of the following, where duplicates follow <paramref name="identityPolicy"/>:
+	/// <paramref name="rootFolderPaths"/> contains one of the following, where duplicates follow
+	/// <paramref name="identityPolicy"/>:
 	/// <list type="bullet">
 	/// <item><description><see langword="null"/>, empty or whitespace-only.</description></item>
 	/// <item><description>Relative.</description></item>

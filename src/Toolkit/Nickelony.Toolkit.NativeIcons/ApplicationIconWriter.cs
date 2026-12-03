@@ -29,8 +29,8 @@ public static class ApplicationIconWriter
 	/// <paramref name="request"/> or its <c>Source</c> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The request names no target, a path of the request is blank, or <c>ThemePrefixFolderPath</c> has no <c>ThemeIconName</c>
-	/// or one that is no icon name. No target is written in any of these cases.
+	/// The request names no target, a path of the request is blank, or <c>ThemePrefixFolderPath</c> has no
+	/// <c>ThemeIconName</c> or one that is no icon name. No target is written in any of these cases.
 	/// </exception>
 	public static async Task<ApplicationIconResult> WriteAsync(ApplicationIconRequest request, CancellationToken cancellationToken = default)
 	{

@@ -97,7 +97,8 @@ public sealed class EditorCommandFactory
 	/// </param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identityPolicy"/> is <see langword="null"/>.
+	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identityPolicy"/> is
+	/// <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A workspace root is blank, relative or a duplicate, or the hooks name a symbol provider or review a change

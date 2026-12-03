@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 
 /// <summary>Supplies the asynchronous hooks of a <see cref="FileReloadCoordinator{TDecision}"/>.</summary>
 /// <typeparam name="TDecision">
-/// The host-neutral value produced by <see cref="DecideConflictAsync"/> and passed back to <see cref="ResolveConflictAsync"/>;
-/// one hooks value serves one decision type.
+/// The host-neutral value produced by <see cref="DecideConflictAsync"/> and passed back to
+/// <see cref="ResolveConflictAsync"/>; one hooks value serves one decision type.
 /// </typeparam>
 /// <remarks>
 /// A hook added later is an optional init-only property, never a <see langword="required"/> one, so an initializer

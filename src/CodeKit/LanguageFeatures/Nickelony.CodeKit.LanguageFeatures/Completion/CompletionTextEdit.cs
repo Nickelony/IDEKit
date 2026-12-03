@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// boundaries without protocol coupling: a provider that receives protocol line and character coordinates translates
 /// them against the request-time snapshot before constructing an item. <see cref="NewText"/> is the committed
 /// text (falling back to <see cref="CompletionItem.InsertText"/>), and <see cref="ReplaceRange"/> must start
-/// at <see cref="InsertRange"/>'s offset and contain it. <see cref="EffectiveReplaceRange"/> falls back to the insert range
-/// when <see cref="ReplaceRange"/> is <see langword="null"/>.
+/// at <see cref="InsertRange"/>'s offset and contain it. <see cref="EffectiveReplaceRange"/> falls back to the insert
+/// range when <see cref="ReplaceRange"/> is <see langword="null"/>.
 /// </remarks>
 public readonly record struct CompletionTextEdit
 {

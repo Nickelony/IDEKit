@@ -21,7 +21,9 @@ internal static class FileOperationFilterMatcher
 	/// <summary>Selects the files that at least one filter asks for.</summary>
 	/// <param name="filters">The filters of the operation.</param>
 	/// <param name="files">The files or folders the operation affects.</param>
-	/// <param name="identityPolicy">The document identity whose file case rule and comparer decide how paths match.</param>
+	/// <param name="identityPolicy">
+	/// The document identity whose file case rule and comparer decide how paths match.
+	/// </param>
 	/// <param name="workspaceRootFolderPaths">The normalized workspace roots.</param>
 	/// <returns>The files a filter selects, in the order of <paramref name="files"/>.</returns>
 	internal static IReadOnlyList<FileOperationDescriptor> Select(

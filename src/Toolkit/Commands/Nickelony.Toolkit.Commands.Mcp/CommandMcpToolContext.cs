@@ -10,8 +10,8 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// A command that the request runs goes through the policy of the bridge,
 /// as a <c>run_command</c> call does: the rule of the host that exposes the command, the refusal of interactive
 /// commands and presets, the approval of the user, and the turn of the actions. The runner reports
-/// the run through <see cref="CommandRunner.CommandRunCompleted"/>. A client that sent a progress token receives the notices
-/// of a command that waits for the user or for the turn of the actions, as it does for <c>run_command</c>.
+/// the run through <see cref="CommandRunner.CommandRunCompleted"/>. A client that sent a progress token receives the
+/// notices of a command that waits for the user or for the turn of the actions, as it does for <c>run_command</c>.
 /// </remarks>
 public sealed class CommandMcpToolContext
 {

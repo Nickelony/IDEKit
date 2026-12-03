@@ -160,8 +160,8 @@ public sealed record ModalOptions
 
 #if AVALONIA
 	/// <summary>
-	/// The space-separated style classes to add to the window, beside the class that <see cref="ModalResourceKeys"/> names,
-	/// which applies to the window presentation only; defaults to <see langword="null"/>.
+	/// The space-separated style classes to add to the window, beside the class that <see cref="ModalResourceKeys"/>
+	/// names, which applies to the window presentation only; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// An Avalonia window adds each name as a style class beside the class <c>ModalWindowStyleClass</c>.

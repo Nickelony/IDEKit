@@ -1507,7 +1507,7 @@ internal sealed class SampleWindow : Window
 				"Deny"
 			);
 
-			// The window closes itself when the bridge stops waiting, and a closed window answers null, which refuses.
+			// The window closes itself when the bridge stops waiting, and a closed window answers null, which denies.
 			using CancellationTokenRegistration registration = cancellationToken.Register(() => Dispatcher.UIThread.Post(question.Close));
 
 			return await question.ShowDialog<int?>(this) == 0;

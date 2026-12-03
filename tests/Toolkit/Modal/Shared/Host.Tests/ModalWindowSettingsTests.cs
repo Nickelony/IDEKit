@@ -59,7 +59,7 @@ public sealed class ModalWindowSettingsTests
 	}
 
 	[TestMethod]
-	public void TheWindowStyleKey_WinsOverTheModalWindowStyle()
+	public void TheWindowStyleOption_AppliesTheHostStyleOnTopOfTheModalWindowStyle()
 	{
 #if AVALONIA
 		ModalWindow window = Open(ModalOptions.Default with { WindowStyleClasses = "custom wide" }, prepare: null);

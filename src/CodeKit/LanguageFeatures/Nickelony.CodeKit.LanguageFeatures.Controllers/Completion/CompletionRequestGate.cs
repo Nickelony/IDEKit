@@ -12,15 +12,15 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <remarks>
 /// <para>
 /// A <see cref="CompletionController"/> owns one gate and forwards its request
-/// members to it. The gate presents nothing: it hands an accepted directive to the delegate it was given, and it reports
-/// the scheduled-request flag through a callback.
+/// members to it. The gate presents nothing: it hands an accepted directive to the delegate it was given, and it
+/// reports the scheduled-request flag through a callback.
 /// </para>
 /// <list type="bullet">
 /// <item><description>A new request cancels the token of the request in flight.</description></item>
 /// <item>
 /// <description>
-/// A directive is applied only while no newer request, cancellation, invalidation, disposal, or host context change made
-/// it stale.
+/// A directive is applied only while no newer request, cancellation, invalidation, disposal, or host context change
+/// made it stale.
 /// </description>
 /// </item>
 /// <item>
@@ -184,7 +184,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 
 		_dispatcher.VerifyAccess();
 
-		bool decisionApplied = false;
+		bool directiveApplied = false;
 
 		try
 		{
@@ -201,7 +201,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 				computeAsync: static (callback, cancellationToken) => callback(cancellationToken),
 
 				apply: directive =>
-					decisionApplied = _dispatcher.Invoke(() =>
+					directiveApplied = _dispatcher.Invoke(() =>
 						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDirective(directive)
 					)
 			);
@@ -209,7 +209,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 			RequestOutcome outcome = await request.ConfigureAwait(true);
 
 			// The run completes only after the directive was applied, so the recorded result carries whether the applied directive produced a popup.
-			return outcome == RequestOutcome.Completed && decisionApplied;
+			return outcome == RequestOutcome.Completed && directiveApplied;
 		}
 		catch (OperationCanceledException)
 		{

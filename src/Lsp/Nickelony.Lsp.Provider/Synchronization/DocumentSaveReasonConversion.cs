@@ -9,7 +9,8 @@ internal static class DocumentSaveReasonConversion
 	/// <summary>Maps a save reason onto the protocol's reason.</summary>
 	/// <param name="reason">The save reason of the host.</param>
 	/// <returns>
-	/// The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a kind this mapping does not know.
+	/// The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a reason this mapping does not
+	/// know.
 	/// </returns>
 	internal static TextDocumentSaveReason ToProtocol(DocumentSaveReason reason)
 	{

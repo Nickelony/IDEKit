@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>
-/// A host's answer for one conflict of a three-way merge: take the current lines, the incoming lines, both, or lines the user wrote.
+/// A host's answer for one conflict of a three-way merge: take the current lines, the incoming lines, both, or lines
+/// the user wrote.
 /// </summary>
 public sealed record MergeDecision
 {

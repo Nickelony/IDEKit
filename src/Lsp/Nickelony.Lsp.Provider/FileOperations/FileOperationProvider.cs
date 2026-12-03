@@ -59,7 +59,9 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 
 			FileOperationKind.Rename => ServerRequest.Create(
 				LspMethodNames.WillRenameFiles,
-				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewDocumentUriOf(file)))]),
+				new RenameFilesParams(
+					[.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewDocumentUriOf(file)))]
+				),
 				LanguageServerClientExtensions.RequestWillRenameFilesAsync
 			),
 

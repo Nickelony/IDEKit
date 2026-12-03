@@ -21,13 +21,13 @@ namespace Nickelony.Toolkit.Dialogs.Wpf;
 /// </remarks>
 public sealed class DialogOwnerResolver : IDialogOwnerResolver<Window>
 {
-	private readonly Func<IEnumerable<Window>> _windows;
+	private readonly Func<IEnumerable<Window>> _getWindows;
 
 	/// <summary>Creates a resolver that searches the windows of the application.</summary>
 	public DialogOwnerResolver()
 		: this(ApplicationWindows) { }
 
-	internal DialogOwnerResolver(Func<IEnumerable<Window>> getWindows) => _windows = getWindows;
+	internal DialogOwnerResolver(Func<IEnumerable<Window>> getWindows) => _getWindows = getWindows;
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
@@ -35,7 +35,7 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<Window>
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 
-		return Resolve(_windows(), viewModel);
+		return Resolve(_getWindows(), viewModel);
 	}
 
 	/// <summary>Resolves the first of the windows that holds the view model as the data context of one of its elements.</summary>

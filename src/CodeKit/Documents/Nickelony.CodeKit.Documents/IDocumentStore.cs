@@ -176,7 +176,8 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// The request is accepted only when its identity matches the current snapshot and no delete operation is active;
 	/// a replacement cannot interleave with a delete. A replacement does not take the per-document disk gate,
 	/// so it can interleave with an in-flight save, reload, rename, or save-as by design: the disk operation
-	/// completes against its captured snapshot, and a later logical edit remains dirty against the installed saved text.
+	/// completes against its captured snapshot, and a later logical edit remains dirty against the installed saved
+	/// text.
 	/// </remarks>
 	DocumentMutationResult Replace(DocumentReplaceRequest request);
 

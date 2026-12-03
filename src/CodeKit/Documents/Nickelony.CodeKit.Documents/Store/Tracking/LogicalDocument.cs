@@ -79,9 +79,9 @@ internal sealed class LogicalDocument
 	// as NoBomEncodings hold.
 	internal Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?>? NoBomEncodingSelector { get; private set; }
 
-	// The encoding that the persisted baseline last decoded or wrote without a byte-order mark, or null when it has a mark. A read of this
+	// The encoding that the saved text last decoded or wrote without a byte-order mark, or null when it has a mark. A read of this
 	// document always accepts it, whatever candidates the selector chooses, because the store must be able to read back what it wrote. The
-	// same lock rules as NoBomEncodings hold, as the baseline changes only under this document's disk gate.
+	// same lock rules as NoBomEncodings hold, as the saved text changes only under this document's disk gate.
 	internal TextEncoding? LastNoBomEncoding => SavedFileFormat.HasBom ? null : SavedFileFormat.Encoding;
 
 	internal SemaphoreSlim DiskOperationGate { get; } = new(1, 1);

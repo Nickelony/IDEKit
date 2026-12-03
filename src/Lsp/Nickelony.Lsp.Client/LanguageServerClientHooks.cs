@@ -25,8 +25,8 @@ namespace Nickelony.Lsp.Client;
 /// <item>
 /// <description>
 /// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message
-/// waits for them. <see cref="ShowMessageRequestAsync"/> calls may overlap, because a host shows each message on its own.
-/// </description>
+/// waits for them. <see cref="ShowMessageRequestAsync"/> calls may overlap, because a host shows each message on its
+/// own. </description>
 /// </item>
 /// <item>
 /// <description>

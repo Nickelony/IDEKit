@@ -85,8 +85,8 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// </param>
 	/// <param name="runner">
 	/// The runner of the host, so its dispatcher and undo step apply to an agent's
-	/// run and its <see cref="CommandRunner.CommandRunCompleted"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/>
-	/// of the runner, narrowed by <paramref name="isExposed"/>.
+	/// run and its <see cref="CommandRunner.CommandRunCompleted"/> reports it. An agent reaches the
+	/// <see cref="CommandRunner.Catalog"/> of the runner, narrowed by <paramref name="isExposed"/>.
 	/// </param>
 	/// <param name="isExposed">
 	/// Decides whether an agent reaches a command. It has no default, so reaching every command is a visible

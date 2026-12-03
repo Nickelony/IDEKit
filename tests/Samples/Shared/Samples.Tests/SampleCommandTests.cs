@@ -14,8 +14,8 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>
 /// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette,
-/// so each of them starts the same request and ends in one entry of <see cref="CommandRunner.CommandRunCompleted"/>, and the commands
-/// follow the rules of the commands guide.
+/// so each of them starts the same request and ends in one entry of <see cref="CommandRunner.CommandRunCompleted"/>,
+/// and the commands follow the rules of the commands guide.
 /// </summary>
 [STATestClass]
 public sealed class SampleCommandTests

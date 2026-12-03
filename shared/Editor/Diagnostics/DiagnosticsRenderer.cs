@@ -128,7 +128,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	private StreamGeometry? _hintGeometry;
 
 	// Advances whenever the applied set changes or is cleared, so the span set and its severities are a component of the key.
-	private int _segmentGeneration;
+	private int _spanGeneration;
 
 	private readonly TextView _textView;
 
@@ -385,7 +385,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		}
 
 		// The set changes below, so a geometry built for the earlier one must not match any key from here on, even if the call throws part-way.
-		_segmentGeneration++;
+		_spanGeneration++;
 
 		TextSegmentCollection<UnderlineSegment> anchored =
 			_segments is not null && ReferenceEquals(_segmentsDocument, document) ? _segments : new TextSegmentCollection<UnderlineSegment>(document);
@@ -427,7 +427,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		if (_segments is null)
 			return;
 
-		_segmentGeneration++;
+		_spanGeneration++;
 		_segments = null;
 		_segmentsByIndex = [];
 		_segmentsDocument = null;
@@ -575,7 +575,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			scrollOffsetX: scrollOffset.X,
 			scrollOffsetY: scrollOffset.Y,
 			documentVersion: document.Version,
-			segmentGeneration: _segmentGeneration
+			segmentGeneration: _spanGeneration
 		);
 
 		if (_geometryKey is not UnderlineCacheKey builtKey || !builtKey.Matches(key))

@@ -287,29 +287,29 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenTypingLandsInAWindowBeforeItsLeaseEntryCompletes_BlocksTheDeleteAndRollsBackTheLeaseOfEveryWindow()
+	public async Task DeleteAsync_WhenTypingLandsInAWindowBeforeItsLeaseAcquisitionCompletes_BlocksTheDeleteAndRollsBackTheLeaseOfEveryWindow()
 	{
 		await using var windows = new Windows();
 		CoordinatorTestHost fixture = windows.Host;
 
 		(GatedWindowView a, GatedWindowView b, DocumentSnapshot snapshot) = await AttachTwoWindowsAsync(windows);
 
-		a.GateOn(EnterLease);
+		a.GateOn(AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await a.StartedAsync(EnterLease);
-		await TestPolling.UntilAsync(() => b.LeaseDepth == 1, s_viewTimeout, "The view in the second window entered its lease.");
+		await a.StartedAsync(AcquireLease);
+		await TestPolling.UntilAsync(() => b.LeaseDepth == 1, s_viewTimeout, "The view in the second window acquired its lease.");
 
-		// The lease of the second window refuses typing, and the first window has not entered its lease yet.
+		// The lease of the second window refuses typing, and the first window has not acquired its lease yet.
 		Assert.IsFalse(b.Type("refused"));
 		Assert.IsTrue(a.Type("typed"));
 		Assert.IsFalse(delete.IsCompleted);
 
-		a.Resume(EnterLease);
+		a.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);

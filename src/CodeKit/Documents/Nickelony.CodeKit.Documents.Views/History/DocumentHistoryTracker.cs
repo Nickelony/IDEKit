@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The histories live in <see cref="UndoTracker"/>, so the typing of an editor, a replacement of the store and a command
-/// sit in one order. A host adds the histories of its other contexts, such as an explorer, to the same tracker.
+/// The histories live in <see cref="UndoTracker"/>, so the typing of an editor, a replacement of the store and a
+/// command sit in one order. A host adds the histories of its other contexts, such as an explorer, to the same tracker.
 /// </para>
 /// <list type="bullet">
 /// <item>

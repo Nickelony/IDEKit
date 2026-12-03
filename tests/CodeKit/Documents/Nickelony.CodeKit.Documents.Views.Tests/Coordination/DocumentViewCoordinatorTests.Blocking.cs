@@ -111,7 +111,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual("DeleteLeaseBlocked", leaseIssue.Failure!.Code);
 		Assert.AreEqual(DocumentViewSynchronizationIssueKind.Failed, leaseIssue.Kind);
-		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "The rollback must attempt to release entered leases.");
+		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "The rollback must attempt to release acquired leases.");
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 
 		// The failed release leaves both views unsynchronized, so the next destructive operation is
@@ -346,7 +346,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Delete_StoreFailureStillReleasesEnteredLeases()
+	public async Task Delete_StoreFailureStillReleasesAcquiredLeases()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
@@ -455,7 +455,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.DeleteLeaseFailure = new DocumentOperationFailure("DeleteLeaseReleaseFailed", "The view cannot release its lease.");
 
 		// The file changed behind the store, so the delete is rejected with a non-Deleted outcome after
-		// the leases were entered: the leases are released, the release failure is reported, and the
+		// the leases were acquired: the leases are released, the release failure is reported, and the
 		// view stays open with the file intact.
 		File.WriteAllText(fixture.DocumentPath, "changed externally");
 
@@ -474,25 +474,25 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Delete_ViewThrowsWhileEnteringTheLeaseBlocksAndReportsTheFailureDetail()
+	public async Task Delete_ViewThrowsWhileAcquiringTheLeaseBlocksAndReportsTheFailureDetail()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
-		fixture.View.ThrowOnDeleteLeaseEntry = true;
+		fixture.View.ThrowOnDeleteLeaseAcquisition = true;
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		// A view that throws while entering its delete lease blocks the operation: the entry is
+		// A view that throws while acquiring its delete lease blocks the operation: the entry is
 		// reported with the lease failure code and its exception detail, the view is never released
 		// because it never entered, and the file is untouched.
 		Assert.IsNull(result.StoreResult);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, result.ViewSynchronization.Issues.Single().Failure?.Code);
 		Assert.IsNotNull(result.ViewSynchronization.Issues.Single().Failure?.Exception);
-		Assert.AreEqual(0, fixture.View.DeleteLeaseReleaseCount, "A view that never entered a lease is not released.");
+		Assert.AreEqual(0, fixture.View.DeleteLeaseReleaseCount, "A view that never acquired a lease is not released.");
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 	}
 
@@ -504,7 +504,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.ThrowOnDeleteLeaseRelease = true;
 
 		// The file changed behind the store, so the delete is rejected with a non-Deleted outcome after
-		// the lease was entered: the release throws, the failure is reported with its exception detail,
+		// the lease was acquired: the release throws, the failure is reported with its exception detail,
 		// and the view stays open with the file intact.
 		File.WriteAllText(fixture.DocumentPath, "changed externally");
 
@@ -524,7 +524,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteFolder_StoreFailureStillReleasesEnteredLeases()
+	public async Task DeleteFolder_StoreFailureStillReleasesAcquiredLeases()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		await fixture.OpenViewAsync();
@@ -532,7 +532,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The lease callback runs after the store snapshots were captured and before the recursive
 		// delete, so the store can be torn down inside the operation's lease window; disposal completes
 		// synchronously because no store operation is in flight yet.
-		fixture.View.OnDeleteLeaseEntered = () => fixture.Store.DisposeAsync().AsTask().GetAwaiter().GetResult();
+		fixture.View.OnDeleteLeaseAcquired = () => fixture.Store.DisposeAsync().AsTask().GetAwaiter().GetResult();
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
 			fixture.Coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(fixture.FolderPath), TestContext.CancellationToken)

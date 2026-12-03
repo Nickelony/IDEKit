@@ -39,8 +39,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// The bar is hidden until <see cref="Open(bool)"/> shows it, and it lives as long as its editor: it subscribes to the editor
-/// and adds a <see cref="FindMatchRenderer"/> to its text view.
+/// The bar is hidden until <see cref="Open(bool)"/> shows it, and it lives as long as its editor: it subscribes to the
+/// editor and adds a <see cref="FindMatchRenderer"/> to its text view.
 /// </description>
 /// </item>
 /// <item>

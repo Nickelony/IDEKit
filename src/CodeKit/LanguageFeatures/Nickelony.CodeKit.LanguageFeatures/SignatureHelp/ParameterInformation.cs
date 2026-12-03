@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// <summary>Represents one parameter entry within a signature-help payload.</summary>
 /// <remarks>
 /// Labels are pre-resolved by the provider: an extracted label is a plain-text fragment of the signature label
-/// and an unresolved one is empty, while an offset-form label carries <see cref="LabelRange"/> for unambiguous highlighting.
-/// The type uses reference equality, so a caller compares the members it needs.
+/// and an unresolved one is empty, while an offset-form label carries <see cref="LabelRange"/> for unambiguous
+/// highlighting. The type uses reference equality, so a caller compares the members it needs.
 /// </remarks>
 public sealed class ParameterInformation
 {

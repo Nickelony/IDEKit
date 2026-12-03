@@ -41,6 +41,30 @@ public sealed class SampleCommandLookupTests
 	}
 
 	[TestMethod]
+	[DataRow(SampleCommandIds.TransposeCharacters, SampleCommandIds.FormerTransposeCharacters)]
+	[DataRow(SampleCommandIds.TransposeWords, SampleCommandIds.FormerTransposeWords)]
+	public async Task ATransposeCommand_StillAnswersToItsFormerId_InTheCatalogAndInTheKeyBindings(string commandId, string formerId)
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			workbench =>
+			{
+				Assert.IsTrue(workbench.Commands.Catalog.TryGetDescriptor(formerId, out CommandDescriptor? found));
+				Assert.AreEqual(commandId, found.Id);
+
+				KeyBindingDescriptor descriptor = workbench.Commands.KeyBindings.Descriptors.Single(entry => entry.CommandId == commandId);
+
+				Assert.AreSequenceEqual([formerId], descriptor.FormerCommandIds);
+
+				return Task.CompletedTask;
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ToggleBookmark_IsTitledByWhatItDoesToTheCaretLine_AndTheSearchFindsItByAnAlias()
 	{
 		using var directory = new TemporaryFolder("sample-");

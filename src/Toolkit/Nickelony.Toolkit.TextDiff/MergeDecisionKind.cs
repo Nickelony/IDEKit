@@ -3,10 +3,10 @@ namespace Nickelony.Toolkit.TextDiff;
 /// <summary>Selects which lines a resolved conflict of a three-way merge takes.</summary>
 public enum MergeDecisionKind
 {
-	/// <summary>Our lines.</summary>
+	/// <summary>The current lines.</summary>
 	Current = 0,
 
-	/// <summary>Their lines.</summary>
+	/// <summary>The incoming lines.</summary>
 	Incoming = 1,
 
 	/// <summary>The current lines, then the incoming lines.</summary>

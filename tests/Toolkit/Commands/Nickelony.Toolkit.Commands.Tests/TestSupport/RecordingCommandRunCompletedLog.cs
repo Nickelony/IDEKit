@@ -1,7 +1,8 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
 /// <summary>
-/// Subscribes to <see cref="CommandRunner.CommandRunCompleted"/> and records each event with the thread it was raised on.
+/// Subscribes to <see cref="CommandRunner.CommandRunCompleted"/> and records each event with the thread it was raised
+/// on.
 /// </summary>
 internal sealed class RecordingCommandRunCompletedLog
 {

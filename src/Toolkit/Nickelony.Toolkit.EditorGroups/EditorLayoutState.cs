@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 namespace Nickelony.Toolkit.EditorGroups;
 
 /// <summary>
@@ -7,9 +9,10 @@ namespace Nickelony.Toolkit.EditorGroups;
 /// <remarks>
 /// <see cref="EditorLayout.Capture"/> writes it and <see cref="EditorLayout.Restore"/> reads it. A release that raises
 /// <see cref="Version"/> reads the older versions too, and a new optional property of a record grows a state
-/// without a new version. A file saved under the former names
-/// of <c>Sizes</c>, <c>Document</c>, <c>ActiveDocument</c> and <c>RecentDocuments</c> restores too: each former name is a hidden
-/// property that <see cref="EditorLayout.Restore"/> reads whenever it is present, and a save never writes it.
+/// without a new version. A state saved before 1.0 stores four values under their former names (<c>Sizes</c>,
+/// <c>Document</c>, <c>ActiveDocument</c> and <c>RecentDocuments</c>) and still works: each former name is a hidden
+/// property that <see cref="EditorLayout.Restore"/> and <see cref="EditorLayout.Arrange(EditorLayoutState)"/> read
+/// whenever it is present, and a save never writes it.
 /// </remarks>
 public sealed record EditorLayoutState
 {
@@ -30,4 +33,18 @@ public sealed record EditorLayoutState
 	/// The id of the group that had the focus, or <see langword="null"/> for the first group that holds a tab.
 	/// </summary>
 	public string? ActiveGroupId { get; init; }
+
+	/// <summary>
+	/// Gives the state the current names: a value that a state saved before 1.0 holds under a former name moves
+	/// to its current property and wins over the value of that property, and the former property becomes
+	/// <see langword="null"/>.
+	/// </summary>
+	/// <returns>
+	/// A state that holds no value under a former name, or this state when it holds none already.
+	/// </returns>
+	/// <remarks>
+	/// A host that keeps a state as it was read calls it so that its next save writes the current names only.
+	/// </remarks>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	public EditorLayoutState FoldFormerNames() => EditorLayoutStateConversion.FoldFormerNames(this);
 }

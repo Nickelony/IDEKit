@@ -9,6 +9,8 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia.Tests;
 [TestClass]
 public sealed class DockedPanelTests
 {
+	private static readonly JsonSerializerOptions s_camelCase = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
 	[TestMethod]
 	public async Task APanel_StandsInAToolDockOnItsSide_AndKeepsItsContent()
 	{
@@ -136,9 +138,11 @@ public sealed class DockedPanelTests
 	}
 
 	[TestMethod]
-	[DataRow(false)]
-	[DataRow(true)]
-	public async Task RestorePanels_AStateSavedUnderTheFormerSizeKey_TakesItsValueAsTheShare(bool alsoHoldsShare)
+	[DataRow(false, false)]
+	[DataRow(true, false)]
+	[DataRow(false, true)]
+	[DataRow(true, true)]
+	public async Task RestorePanels_AStateSavedUnderTheFormerSizeKey_TakesItsValueAsTheShare(bool alsoHoldsShare, bool camelCase)
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
 		{
@@ -148,22 +152,34 @@ public sealed class DockedPanelTests
 				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
 			);
 
-			JsonNode file = JsonSerializer.SerializeToNode(new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Share = 0.3, Size = 0.4 })!;
+			// The Avalonia sample stores its state with camelCase keys.
+			JsonSerializerOptions options = camelCase ? s_camelCase : JsonSerializerOptions.Default;
+			var state = new DockedPanelState
+			{
+				Id = "explorer",
+				Side = DockedPanelSide.Left,
+				Share = 0.3,
+				Size = 0.4,
+			};
+
+			JsonNode file = JsonSerializer.SerializeToNode(state, options)!;
 
 			if (!alsoHoldsShare)
-				_ = file.AsObject().Remove("Share");
+				_ = file.AsObject().Remove(camelCase ? "share" : "Share");
 
-			Assert.IsNotNull(file["Size"]);
+			Assert.IsNotNull(file[camelCase ? "size" : "Size"]);
 
 			// A file that holds both keys is read by the former one, as the file of a version before the rename holds only that.
-			scene.Presenter.RestorePanels([JsonSerializer.Deserialize<DockedPanelState>(file.ToJsonString())!]);
+			scene.Presenter.RestorePanels([JsonSerializer.Deserialize<DockedPanelState>(file.ToJsonString(), options)!]);
 
 			Assert.AreEqual(0.4, scene.Presenter.CapturePanels().Single(static state => state.Id == "explorer").Share, 0.001);
 		});
 	}
 
 	[TestMethod]
-	public async Task CapturePanels_NeverWritesTheFormerSizeKey_EvenAfterARestoreOfAFileThatHeldIt()
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task CapturePanels_NeverWritesTheFormerSizeKey_EvenAfterARestoreOfAFileThatHeldIt(bool camelCase)
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
 		{
@@ -175,10 +191,10 @@ public sealed class DockedPanelTests
 
 			scene.Presenter.RestorePanels([new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Size = 0.4 }]);
 
-			string saved = JsonSerializer.Serialize(scene.Presenter.CapturePanels());
+			string saved = JsonSerializer.Serialize(scene.Presenter.CapturePanels(), camelCase ? s_camelCase : JsonSerializerOptions.Default);
 
-			Assert.Contains("\"Share\":", saved);
-			Assert.DoesNotContain("\"Size\":", saved);
+			Assert.Contains(camelCase ? "\"share\":" : "\"Share\":", saved);
+			Assert.DoesNotContain(camelCase ? "\"size\":" : "\"Size\":", saved);
 		});
 	}
 

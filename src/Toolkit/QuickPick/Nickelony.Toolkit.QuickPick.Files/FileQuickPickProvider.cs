@@ -44,11 +44,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	private readonly FileQuickPickOptions _options;
 	private readonly Action<Exception> _reportFault;
 
-	/// <param name="rootFolderPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
+	/// <param name="rootFolderPaths">
+	/// The root folders, as absolute paths. A path that is not a folder lists no files.
+	/// </param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file and how a glob's casing reads.
-	/// Pass the <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the document store's identity policy, so the list
-	/// and the documents cannot disagree about which paths are one file.
+	/// Pass the <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the document store's identity policy, so
+	/// the list and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
 	/// Opens a file, with the line and column typed after its name,
@@ -174,11 +176,11 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			: CallbackContainment.RunOrDefault<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
 
 		// The recently opened paths of the host belong to the UI thread as well.
-		IReadOnlyList<string> hostRecentPaths = _options.GetRecentlyOpenedPaths is null
+		IReadOnlyList<string> recentlyOpenedPaths = _options.GetRecentlyOpenedPaths is null
 			? []
 			: CallbackContainment.RunOrDefault<IReadOnlyList<string>>(_options.GetRecentlyOpenedPaths, [], _reportFault) ?? [];
 
-		return GetItemsCoreAsync(recentKeys: request.RecentKeys, recentlyOpenedPaths: hostRecentPaths, tabs, cancellationToken);
+		return GetItemsCoreAsync(recentKeys: request.RecentKeys, recentlyOpenedPaths, tabs, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -288,8 +290,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		return items;
 	}
 
-	// Puts the recently picked files, the recent paths of the host and the open documents first, as their own group, and leaves the other files in the
-	// order of the list.
+	// Puts the recently picked files, the recently opened paths of the host and the open documents first, as their own group, and leaves
+	// the other files in the order of the list.
 	private IReadOnlyList<QuickPickItem> Arrange(
 		FileListSnapshot snapshot,
 		IReadOnlyList<string> recentKeys,

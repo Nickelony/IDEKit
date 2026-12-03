@@ -25,8 +25,8 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// </item>
 /// <item>
 /// <description>
-/// Each call of a script is a run that raises <see cref="CommandRunner.CommandRunCompleted"/>, so the approval of the user and the turn
-/// of the actions apply to it.
+/// Each call of a script is a run that raises <see cref="CommandRunner.CommandRunCompleted"/>, so the approval of the
+/// user and the turn of the actions apply to it.
 /// </description>
 /// </item>
 /// </list>

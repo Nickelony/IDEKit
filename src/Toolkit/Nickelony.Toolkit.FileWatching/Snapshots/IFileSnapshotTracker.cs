@@ -43,7 +43,8 @@ public interface IFileSnapshotTracker
 	void ApplyChanges(IReadOnlyList<FileChange> changes);
 
 	/// <summary>
-	/// Compares two snapshots and returns the normalized batch of changes that reconciles them of this tracker's root folder.
+	/// Compares two snapshots of this tracker's root folder and returns the normalized batch of changes that
+	/// reconciles them.
 	/// </summary>
 	/// <param name="previousSnapshot">The baseline snapshot captured before watcher disruption.</param>
 	/// <param name="currentSnapshot">The replacement snapshot captured after watcher recovery.</param>

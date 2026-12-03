@@ -98,6 +98,72 @@ internal static class EditorLayoutStateConversion
 		return recent;
 	}
 
+	// Gives a state the current names: each value that a file saved under a former name holds moves to its current property, wins over the value
+	// of that property, and leaves the former property null. A state that holds no former name is returned as it is, and a null group, tab,
+	// area or node, which no restore accepts, is left out of a state that is folded.
+	internal static EditorLayoutState FoldFormerNames(EditorLayoutState state)
+	{
+		if (!HasFormerNames(state))
+			return state;
+
+		return state with
+		{
+			Arrangement = state.Arrangement is { } arrangement ? FoldFormerNames(arrangement) : state.Arrangement,
+			Groups = state.Groups is { } groups ? [.. groups.OfType<EditorGroupState>().Select(group => FoldFormerNames(group))] : state.Groups,
+		};
+	}
+
+	private static bool HasFormerNames(EditorLayoutState state)
+	{
+		if (state.Arrangement is { } arrangement
+			&& (HasFormerNames(arrangement.Main?.Root) || (arrangement.Floating ?? []).Any(area => HasFormerNames(area?.Root))))
+		{
+			return true;
+		}
+
+		return (state.Groups ?? []).Any(group => HasFormerNames(group));
+	}
+
+	private static bool HasFormerNames(EditorArrangementNode? node) =>
+		node is not null && (node.Sizes is not null || (node.Children ?? []).Any(child => HasFormerNames(child)));
+
+	private static bool HasFormerNames(EditorGroupState? group) =>
+		group is not null
+		&& (group.ActiveDocument is not null || group.RecentDocuments is not null || (group.Tabs ?? []).Any(static tab => tab?.Document is not null));
+
+	private static EditorArrangement FoldFormerNames(EditorArrangement arrangement)
+	{
+		EditorAreaArrangement main = arrangement.Main is { } mainArea ? FoldFormerNames(mainArea) : arrangement.Main;
+
+		IReadOnlyList<EditorAreaArrangement> floating =
+			arrangement.Floating is { } areas
+				? [.. areas.OfType<EditorAreaArrangement>().Select(area => FoldFormerNames(area))]
+				: arrangement.Floating;
+
+		return arrangement with { Main = main, Floating = floating };
+	}
+
+	private static EditorAreaArrangement FoldFormerNames(EditorAreaArrangement area) =>
+		area.Root is { } root ? area with { Root = FoldFormerNames(root) } : area;
+
+	private static EditorArrangementNode FoldFormerNames(EditorArrangementNode node)
+	{
+		IReadOnlyList<EditorArrangementNode>? children =
+			node.Children is { } nodes ? [.. nodes.OfType<EditorArrangementNode>().Select(child => FoldFormerNames(child))] : null;
+
+		return node with { Shares = node.ReadShares(), Sizes = null, Children = children };
+	}
+
+	private static EditorGroupState FoldFormerNames(EditorGroupState group) =>
+		group with
+		{
+			Tabs = group.Tabs is { } tabs ? [.. tabs.OfType<EditorTabState>().Select(static tab => tab.FoldLegacy())] : group.Tabs,
+			ActiveDocumentUri = group.ReadActiveDocumentUri(),
+			RecentDocumentUris = group.ReadRecentDocumentUris(),
+			ActiveDocument = null,
+			RecentDocuments = null,
+		};
+
 	private static Func<string, string?> KeepIf(Func<string, bool> isKept) => id => isKept(id) ? id : null;
 
 	private static EditorAreaArrangement ToArrangement(EditorArea area)

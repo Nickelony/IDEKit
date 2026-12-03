@@ -42,7 +42,9 @@ public sealed class ColorPickerPopup : IDisposable
 	/// <param name="picker">
 	/// The picker that the popup shows, or <see langword="null"/> for a new one with its defaults.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="placementTarget"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="placementTarget"/> is <see langword="null"/>.
+	/// </exception>
 	public ColorPickerPopup(PlacementTarget placementTarget, ColorPicker? picker = null)
 	{
 		ArgumentNullException.ThrowIfNull(placementTarget);

@@ -53,7 +53,9 @@ public sealed class QuickPickPresenter : IDisposable
 	private bool _isSyncingText;
 	private bool _isDisposed;
 
-	/// <param name="placementTarget">The element the popup is placed against, usually the content of the host window.</param>
+	/// <param name="placementTarget">
+	/// The element the popup is placed against, usually the content of the host window.
+	/// </param>
 	/// <param name="controller">The controller whose state the popup shows.</param>
 	/// <param name="hooks">
 	/// The hooks that change what a row draws, or <see langword="null"/> for the default rows.

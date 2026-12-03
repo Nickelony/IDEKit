@@ -67,7 +67,7 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void APress_OnARow_SelectsAndFocusesIt()
+	public void APress_OnARow_SelectsItAndMakesItCurrent()
 	{
 		using ViewTestHost host = new(Flat(10));
 
@@ -157,7 +157,7 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void TheDownKey_MovesTheFocusAndScrollsItIntoView()
+	public void TheDownKey_MovesTheCurrentRowAndScrollsItIntoView()
 	{
 		using ViewTestHost host = new(Flat(40));
 		host.Press(0);
@@ -186,7 +186,7 @@ public sealed class TreeListViewTests
 
 		host.Controller.ToggleRow(0);
 
-		Assert.AreEqual(34, host.Controller.CurrentRowIndex, "The rows of the folder lie above the focused row.");
+		Assert.AreEqual(34, host.Controller.CurrentRowIndex, "The rows of the folder lie above the current row.");
 		Assert.AreEqual(0.0, host.View.ScrollOffset, "A row that moved with the rows above it is no reason to scroll.");
 	}
 

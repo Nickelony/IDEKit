@@ -8,8 +8,8 @@ namespace Nickelony.Lsp.Lua;
 /// A workspace can instead declare them in its own <c>.luarc.json</c>, which LuaLS re-reads on change.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="AdditionalLibraryFolders"/> and <see cref="DisabledDiagnosticCodes"/> by reference,
-/// and each initializer stores its own copy of the list, so two instances that each set a list are not equal
+/// Record equality compares <see cref="AdditionalLibraryFolders"/> and <see cref="DisabledDiagnosticCodes"/> by
+/// reference, and each initializer stores its own copy of the list, so two instances that each set a list are not equal
 /// even when both were built from the same source list.
 /// </para>
 /// </remarks>

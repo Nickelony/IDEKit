@@ -41,7 +41,8 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	/// <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> never calls it.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="providers"/>, one of its elements or <paramref name="identityPolicy"/> is <see langword="null"/>.
+	/// <paramref name="providers"/>, one of its elements or <paramref name="identityPolicy"/> is
+	/// <see langword="null"/>.
 	/// </exception>
 	public WorkspaceSymbolMerger(
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,

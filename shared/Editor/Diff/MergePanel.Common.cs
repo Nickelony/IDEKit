@@ -161,7 +161,9 @@ public sealed partial class MergePanel
 		SetMerge(_session.Result);
 	}
 
-	/// <summary>Raised after the result text changed, whether by setting a merge, by an action or by the user.</summary>
+	/// <summary>
+	/// Raised after the result text changed, whether by setting a merge, by an action or by the user.
+	/// </summary>
 	public event EventHandler? ResultTextChanged;
 
 	/// <summary>

@@ -47,7 +47,8 @@ public static class FileTreeWalker
 	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPath"/>, <paramref name="rootFolderPath"/> or <paramref name="pathFilter"/> is <see langword="null"/>.
+	/// <paramref name="folderPath"/>, <paramref name="rootFolderPath"/> or <paramref name="pathFilter"/> is
+	/// <see langword="null"/>.
 	/// </exception>
 	public static IEnumerable<string> EnumerateFiles(string folderPath, string rootFolderPath, PathGlobFilter pathFilter, CancellationToken cancellationToken) =>
 		EnumerateFiles(folderPath, rootFolderPath, pathFilter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);

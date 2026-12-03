@@ -5,7 +5,8 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Checks and copies the handlers that a host registers in <see cref="LanguageServerClientHooks.ServerMessageHandlers"/>.
+/// Checks and copies the handlers that a host registers in
+/// <see cref="LanguageServerClientHooks.ServerMessageHandlers"/>.
 /// </summary>
 internal static class ServerMessageHandlerValidation
 {

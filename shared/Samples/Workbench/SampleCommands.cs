@@ -18,8 +18,8 @@ namespace Nickelony.Samples;
 /// </summary>
 /// <remarks>
 /// One catalog and one runner serve the keys, the menus, the palette and the dialogs. The runner starts every handler
-/// on the UI thread and raises <see cref="CommandRunner.CommandRunCompleted"/> there, so the output panel is written from the thread
-/// it belongs to.
+/// on the UI thread and raises <see cref="CommandRunner.CommandRunCompleted"/> there, so the output panel is written
+/// from the thread it belongs to.
 /// </remarks>
 internal sealed partial class SampleCommands : IDisposable
 {
@@ -1235,21 +1235,29 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Removes the spaces and tabs at the end of the lines of the selection, or of the caret line, as one undo step, and answers the document after the change. Prefer edit.trimWhitespace for the whole document."
 			),
 
-			Transform(
-				id: SampleCommandIds.TransposeCharacters,
-				caption: "Swap c_haracters",
-				kind: LineEditKind.TransposeCharacters,
-				unchanged: "There are no two characters to swap here",
-				description: "Swaps the characters before and after the caret, or the last two characters of the line when the caret is at its end, as one undo step, and answers the document after the change. The selection plays no part.",
-				beginsGroup: true
+			Described(
+				Transform(
+					id: SampleCommandIds.TransposeCharacters,
+					caption: "Swap c_haracters",
+					kind: LineEditKind.TransposeCharacters,
+					unchanged: "There are no two characters to swap here",
+					description: "Swaps the characters before and after the caret, or the last two characters of the line when the caret is at its end, as one undo step, and answers the document after the change. The selection plays no part.",
+					beginsGroup: true
+				),
+
+				descriptor => descriptor.WithFormerIds(SampleCommandIds.FormerTransposeCharacters)
 			),
 
-			Transform(
-				id: SampleCommandIds.TransposeWords,
-				caption: "Swap _words",
-				kind: LineEditKind.TransposeWords,
-				unchanged: "There are no two words to swap on this line",
-				description: "Swaps the word at the caret with the next word of the line, or the last two words when no word follows, as one undo step, and answers the document after the change. The selection plays no part."
+			Described(
+				Transform(
+					id: SampleCommandIds.TransposeWords,
+					caption: "Swap _words",
+					kind: LineEditKind.TransposeWords,
+					unchanged: "There are no two words to swap on this line",
+					description: "Swaps the word at the caret with the next word of the line, or the last two words when no word follows, as one undo step, and answers the document after the change. The selection plays no part."
+				),
+
+				descriptor => descriptor.WithFormerIds(SampleCommandIds.FormerTransposeWords)
 			),
 
 			WithChecked(

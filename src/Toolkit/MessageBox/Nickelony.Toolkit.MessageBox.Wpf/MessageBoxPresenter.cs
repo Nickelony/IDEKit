@@ -14,7 +14,8 @@ public static partial class MessageBoxPresenter
 	/// <remarks>
 	/// The box is a modal dialog that runs inside the call, so the call
 	/// returns the outcome itself, as <see cref="System.Windows.MessageBox.Show(string)"/> does. It shares its body
-	/// with <c>ShowAsync</c> and differs only in running the dialog in the call and handing back the outcome instead of the task.
+	/// with <c>ShowAsync</c> and differs only in running the dialog in the call and handing back the outcome instead of
+	/// the task.
 	/// </remarks>
 	public static MessageBoxOutcome Show(
 		Window? owner,
@@ -41,7 +42,8 @@ public static partial class MessageBoxPresenter
 	/// <summary>Shows a message box with a text field below its message and blocks until the user closes it.</summary>
 	/// <inheritdoc cref="PromptAsync(Window?, object, string?, MessageBoxIcon, MessageBoxPromptOptions?, MessageBoxPresentationOptions?)" path="/param|/returns|/exception|/remarks"/>
 	/// <exception cref="InvalidOperationException">
-	/// The options select the overlay presentation or a window that is not modal, which only <c>PromptAsync</c> supports.
+	/// The options select the overlay presentation or a window that is not modal, which only <c>PromptAsync</c>
+	/// supports.
 	/// </exception>
 	public static MessageBoxPromptResult Prompt(
 		Window? owner,

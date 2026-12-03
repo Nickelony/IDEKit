@@ -17,8 +17,9 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// </para>
 /// <para>
 /// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>. The trim spares the lines of
-/// the carets, of <see cref="SavePassOptions.ExtraCaretLineNumbers"/> and of <see cref="SavePassOptions.LiteralLineNumbers"/>.
-/// A text that is empty stays empty, and a text whose last line is blank ends with the terminator before it.
+/// the carets, of <see cref="SavePassOptions.ExtraCaretLineNumbers"/> and of
+/// <see cref="SavePassOptions.LiteralLineNumbers"/>. A text that is empty stays empty, and a text whose last line is
+/// blank ends with the terminator before it.
 /// </para>
 /// </remarks>
 public static class SavePassPlanner

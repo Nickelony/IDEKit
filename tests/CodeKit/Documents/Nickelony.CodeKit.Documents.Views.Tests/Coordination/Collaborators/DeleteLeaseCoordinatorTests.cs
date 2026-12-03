@@ -54,83 +54,83 @@ public sealed class DeleteLeaseCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task EnterAsync_EntersTheLeaseOfEveryView()
+	public async Task AcquireAsync_AcquiresTheLeaseOfEveryView()
 	{
 		var fixture = new TestHost();
 
 		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
 		FakeLeaseDocumentView second = fixture.Register(new FakeLeaseDocumentView("b"));
 
-		List<IDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> acquired = [];
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.AcquireAsync([first, second], acquired).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
-		Assert.AreSequenceEqual([first, second], entered);
+		Assert.AreSequenceEqual([first, second], acquired);
 	}
 
 	[TestMethod]
-	public async Task EnterAsync_SkipsAViewWithoutTheLeaseCapability()
+	public async Task AcquireAsync_SkipsAViewWithoutTheLeaseCapability()
 	{
 		var fixture = new TestHost();
 		var plain = new FakeDocumentView("plain");
 
-		List<IDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> acquired = [];
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([plain], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.AcquireAsync([plain], acquired).ConfigureAwait(false);
 
 		Assert.IsEmpty(issues);
-		Assert.IsEmpty(entered);
+		Assert.IsEmpty(acquired);
 	}
 
 	[TestMethod]
-	public async Task EnterAsync_WhenAViewRejects_RollsBackTheEnteredLeasesAndReportsTheRejection()
+	public async Task AcquireAsync_WhenAViewRejects_RollsBackTheAcquiredLeasesAndReportsTheRejection()
 	{
 		var fixture = new TestHost();
 		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a"));
 		var failure = new DocumentOperationFailure("rejected", "The view holds edits.");
 
 		FakeLeaseDocumentView second = fixture.Register(
-			new FakeLeaseDocumentView("b") { EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed, failure) }
+			new FakeLeaseDocumentView("b") { AcquireLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed, failure) }
 		);
 
-		List<IDocumentDeleteLeaseView> entered = [];
+		List<IDocumentDeleteLeaseView> acquired = [];
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.AcquireAsync([first, second], acquired).ConfigureAwait(false);
 
 		Assert.AreEqual("b", issues.Single().ViewId);
 		Assert.AreSame(failure, issues.Single().Failure);
 		Assert.AreEqual(1, first.ReleaseLeaseCount);
 		Assert.AreEqual(0, second.ReleaseLeaseCount);
-		Assert.IsEmpty(entered);
+		Assert.IsEmpty(acquired);
 	}
 
 	[TestMethod]
-	public async Task EnterAsync_WhenAViewThrows_ReportsTheDeleteLeaseFailureWithTheException()
+	public async Task AcquireAsync_WhenAViewThrows_ReportsTheDeleteLeaseFailureWithTheException()
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnEnterLease = true });
-		List<IDocumentDeleteLeaseView> entered = [];
+		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnAcquireLease = true });
+		List<IDocumentDeleteLeaseView> acquired = [];
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([view], entered).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.AcquireAsync([view], acquired).ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, issues.Single().Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(issues.Single().Failure?.Exception);
 	}
 
 	[TestMethod]
-	public async Task EnterAsync_WhenTheRollbackReleaseFails_RecordsTheViewAsUnsynchronizedAndReportsIt()
+	public async Task AcquireAsync_WhenTheRollbackReleaseFails_RecordsTheViewAsUnsynchronizedAndReportsIt()
 	{
 		var fixture = new TestHost();
 
 		FakeLeaseDocumentView first = fixture.Register(new FakeLeaseDocumentView("a") { ThrowOnReleaseLease = true });
 
 		FakeLeaseDocumentView second = fixture.Register(
-			new FakeLeaseDocumentView("b") { EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed) }
+			new FakeLeaseDocumentView("b") { AcquireLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed) }
 		);
 
-		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.EnterAsync([first, second], []).ConfigureAwait(false);
+		List<DocumentViewSynchronizationIssue> issues = await fixture.Leases.AcquireAsync([first, second], []).ConfigureAwait(false);
 
 		Assert.HasCount(2, issues);
 		Assert.IsTrue(fixture.Tracker.IsMarkedUnsynchronized(first));
@@ -216,7 +216,7 @@ public sealed class DeleteLeaseCoordinatorTests
 		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		DeleteLeaseSet scope = new(fixture.Leases);
 
-		await fixture.Leases.EnterAsync([view], scope.EnteredLeases).ConfigureAwait(false);
+		await fixture.Leases.AcquireAsync([view], scope.AcquiredLeases).ConfigureAwait(false);
 		await scope.DisposeAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, view.ReleaseLeaseCount);
@@ -230,10 +230,10 @@ public sealed class DeleteLeaseCoordinatorTests
 		FakeLeaseDocumentView view = fixture.Register(new FakeLeaseDocumentView("a"));
 		DeleteLeaseSet scope = new(fixture.Leases);
 
-		await fixture.Leases.EnterAsync([view], scope.EnteredLeases).ConfigureAwait(false);
-		await fixture.Leases.ReleaseAsync(scope.EnteredLeases, failedViewIssues: []).ConfigureAwait(false);
+		await fixture.Leases.AcquireAsync([view], scope.AcquiredLeases).ConfigureAwait(false);
+		await fixture.Leases.ReleaseAsync(scope.AcquiredLeases, failedViewIssues: []).ConfigureAwait(false);
 
-		Assert.IsEmpty(scope.EnteredLeases);
+		Assert.IsEmpty(scope.AcquiredLeases);
 
 		await scope.DisposeAsync().ConfigureAwait(false);
 
@@ -284,7 +284,7 @@ public sealed class DeleteLeaseCoordinatorTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(1, view.EnterLeaseCount);
+		Assert.AreEqual(1, view.AcquireLeaseCount);
 		Assert.AreEqual(1, view.ReleaseLeaseCount);
 	}
 
@@ -362,7 +362,7 @@ public sealed class DeleteLeaseCoordinatorTests
 
 		Task<string> Store()
 		{
-			observed.Add($"leased:{view.EnterLeaseCount - view.ReleaseLeaseCount}");
+			observed.Add($"leased:{view.AcquireLeaseCount - view.ReleaseLeaseCount}");
 			return Task.FromResult("stored");
 		}
 
@@ -408,19 +408,19 @@ public sealed class DeleteLeaseCoordinatorTests
 	{
 		var fixture = new TestHost();
 
-		FakeLeaseDocumentView entered = fixture.Register(new FakeLeaseDocumentView("a"));
+		FakeLeaseDocumentView acquired = fixture.Register(new FakeLeaseDocumentView("a"));
 		FakeLeaseDocumentView rejecting = fixture.Register(new FakeLeaseDocumentView("b"));
 
-		rejecting.EnterLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed);
+		rejecting.AcquireLeaseResult = new(DocumentViewDeleteLeaseOutcome.Failed);
 		List<string> log = [];
 
 		string result = await fixture
-			.Leases.RunAsync(PlanFor([entered, rejecting], log, DeleteLeaseReleaseMode.BeforeViewUpdates))
+			.Leases.RunAsync(PlanFor([acquired, rejecting], log, DeleteLeaseReleaseMode.BeforeViewUpdates))
 			.ConfigureAwait(false);
 
 		Assert.AreEqual("blocked:1", result);
 		Assert.IsEmpty(log);
-		Assert.AreEqual(1, entered.ReleaseLeaseCount);
+		Assert.AreEqual(1, acquired.ReleaseLeaseCount);
 	}
 
 	[TestMethod]

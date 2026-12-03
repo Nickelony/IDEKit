@@ -37,7 +37,9 @@ internal sealed class StateFolderMarkApplier
 	/// </summary>
 	/// <param name="normalizedRootFolderPath">The normalized root folder of the workspace.</param>
 	/// <param name="normalizedStateFolderPath">The normalized folder that holds the state files.</param>
-	/// <param name="pathComparison">The policy that decides whether the marked folder contains the state folder.</param>
+	/// <param name="pathComparison">
+	/// The policy that decides whether the marked folder contains the state folder.
+	/// </param>
 	/// <param name="options">The options of the store, or <see langword="null"/> for none.</param>
 	/// <param name="hide">Hides a folder, or <see langword="null"/> for the hidden attribute of Windows.</param>
 	/// <returns>The marker, or <see langword="null"/> when the options hide nothing and write no ignore file.</returns>

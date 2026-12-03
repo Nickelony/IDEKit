@@ -33,8 +33,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// </item>
 /// <item>
 /// <description>
-/// The occurrences of one index mirror each other. <see cref="HandleTextChanged"/> returns the edits that copy the occurrence
-/// an edit touched into the others, and the session already counts them as applied.
+/// The occurrences of one index mirror each other. <see cref="HandleTextChanged"/> returns the edits that copy the
+/// occurrence an edit touched into the others, and the session already counts them as applied.
 /// </description>
 /// </item>
 /// </list>

@@ -23,10 +23,10 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 
 #endif // AVALONIA
 
-/// <summary>Paints the changed lines and the changed words of a diff behind the text of a text view.</summary>
+/// <summary>Paints the changed lines and the changed inline runs of a diff behind the text of a text view.</summary>
 /// <remarks>
 /// A line run fills whole lines, an empty line run draws a thin marker where the other side
-/// has lines this side lacks, and a word run paints the characters that differ inside a changed line.
+/// has lines this side lacks, and an inline run paints the characters that differ inside a changed line.
 /// The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. The host adds
 /// the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
 /// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start
@@ -88,14 +88,14 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 	/// <summary>The fill of an added line that the text view resolves now.</summary>
 	internal Brush AddedLineBrush => _addedLine.Value;
 
-	/// <summary>The fill of a changed word on the modified side that the text view resolves now.</summary>
-	internal Brush AddedWordBrush => _addedInline.Value;
+	/// <summary>The fill of a changed inline run on the modified side that the text view resolves now.</summary>
+	internal Brush AddedInlineBrush => _addedInline.Value;
 
 	/// <summary>The fill of a removed line that the text view resolves now.</summary>
 	internal Brush RemovedLineBrush => _removedLine.Value;
 
-	/// <summary>The fill of a changed word on the original side that the text view resolves now.</summary>
-	internal Brush RemovedWordBrush => _removedInline.Value;
+	/// <summary>The fill of a changed inline run on the original side that the text view resolves now.</summary>
+	internal Brush RemovedInlineBrush => _removedInline.Value;
 
 	/// <inheritdoc/>
 	public void Draw(TextView textView, DrawingContext drawingContext)
@@ -129,7 +129,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 			}
 		}
 
-		DrawWords(
+		DrawInlineSpans(
 			textView,
 			drawingContext,
 			firstOffset: textView.VisualLines[0].FirstDocumentLine.Offset,
@@ -171,18 +171,18 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 
 		double y = visualLine.VisualTop + (atEnd ? visualLine.Height : 0.0) - textView.VerticalOffset - (MarkerHeight / 2.0);
 
-		drawingContext.DrawRectangle(GetWordBrush(span.Kind), null, new Rect(x: 0.0, y, width: GetViewWidth(textView), height: MarkerHeight));
+		drawingContext.DrawRectangle(GetInlineBrush(span.Kind), null, new Rect(x: 0.0, y, width: GetViewWidth(textView), height: MarkerHeight));
 	}
 
-	private void DrawWords(TextView textView, DrawingContext drawingContext, int firstOffset, int lastOffset)
+	private void DrawInlineSpans(TextView textView, DrawingContext drawingContext, int firstOffset, int lastOffset)
 	{
-		foreach (DiffInlineSpan word in _highlights.InlineSpans)
+		foreach (DiffInlineSpan inlineSpan in _highlights.InlineSpans)
 		{
-			if (word.Range.EndOffset < firstOffset || word.Range.Offset > lastOffset)
+			if (inlineSpan.Range.EndOffset < firstOffset || inlineSpan.Range.Offset > lastOffset)
 				continue;
 
-			var segment = new TextSegment { StartOffset = word.Range.Offset, EndOffset = word.Range.EndOffset };
-			Brush brush = GetWordBrush(word.Kind);
+			var segment = new TextSegment { StartOffset = inlineSpan.Range.Offset, EndOffset = inlineSpan.Range.EndOffset };
+			Brush brush = GetInlineBrush(inlineSpan.Kind);
 
 			foreach (Rect rect in BackgroundGeometryBuilder.GetRectsForSegment(textView, segment, false))
 				drawingContext.DrawRectangle(brush, null, rect);
@@ -193,7 +193,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 
 	private Brush GetLineBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedLineBrush : RemovedLineBrush;
 
-	private Brush GetWordBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedWordBrush : RemovedWordBrush;
+	private Brush GetInlineBrush(DiffHighlightKind kind) => kind == DiffHighlightKind.Added ? AddedInlineBrush : RemovedInlineBrush;
 
 	private static double GetViewWidth(TextView textView) =>
 #if AVALONIA

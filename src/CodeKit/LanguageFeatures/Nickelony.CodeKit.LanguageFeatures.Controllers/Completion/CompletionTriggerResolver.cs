@@ -16,8 +16,8 @@ internal static class CompletionTriggerResolver
 	/// <see cref="CompletionTriggerMode.Immediate"/> for a trigger character that the policy
 	/// admits in <paramref name="scope"/>; <see cref="CompletionTriggerMode.Scheduled"/> for a character
 	/// that starts a word in a word scope of the policy; otherwise, <see cref="CompletionTriggerMode.None"/>,
-	/// which always holds for <see cref="CompletionScopeKinds.None"/>. A trigger character that also starts a word resolves
-	/// as a trigger character.
+	/// which always holds for <see cref="CompletionScopeKinds.None"/>. A trigger character that also starts a word
+	/// resolves as a trigger character.
 	/// </returns>
 	internal static CompletionTriggerMode Resolve(
 		char typed,

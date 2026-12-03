@@ -398,7 +398,7 @@ public sealed partial class DocumentTextViewBaseTests
 			view.AcknowledgeIdentity(new DocumentViewIdentityChange(opened.DocumentKey, opened.DocumentUri, later)).Outcome
 		);
 
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, view.EnterDeleteLease().Outcome);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, view.AcquireDeleteLease().Outcome);
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, view.ReleaseDeleteLease().Outcome);
 
 		Assert.AreEqual(0, dirtyChanges);
@@ -460,7 +460,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result) => AcknowledgeApplyAsync(result).Completed();
 
-		public DocumentViewDeleteLeaseResult EnterDeleteLease() => AcquireDeleteLeaseAsync().Completed();
+		public DocumentViewDeleteLeaseResult AcquireDeleteLease() => AcquireDeleteLeaseAsync().Completed();
 
 		public DocumentViewDeleteLeaseResult ReleaseDeleteLease() => ReleaseDeleteLeaseAsync().Completed();
 

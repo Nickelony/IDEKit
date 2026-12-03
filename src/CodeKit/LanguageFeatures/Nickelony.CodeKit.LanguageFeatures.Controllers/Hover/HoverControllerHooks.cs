@@ -104,7 +104,8 @@ public sealed class HoverControllerHooks
 	/// <remarks>
 	/// The controller captures the version before a request starts and discards the completed result when the version
 	/// changed while the request was in flight. The function must be cheap to call and return a value that changes
-	/// when pending work admitted for an earlier host state must be abandoned, for example a document session or load counter.
+	/// when pending work admitted for an earlier host state must be abandoned, for example a document session or load
+	/// counter.
 	/// </remarks>
 	public Func<int>? GetContextVersion { get; init; }
 

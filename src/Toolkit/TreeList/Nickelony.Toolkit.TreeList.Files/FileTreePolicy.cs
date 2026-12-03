@@ -225,10 +225,10 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		string target = GetDestinationFolder(request) ?? _source.RootFolderPath;
 		IReadOnlyList<string> sources = GetPaths(request.Payload);
 
-		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm =
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmAsync =
 			decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMoveAsync : null;
 
-		if (confirm is not null && !await confirm(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
+		if (confirmAsync is not null && !await confirmAsync(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
 			return TransferResult.Canceled();
 
 		FileOperationResult result = await _service

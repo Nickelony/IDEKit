@@ -22,14 +22,15 @@ public static class RoslynClientCommandReader
 	public static string PeekReferencesCommandName { get; } = "roslyn.client.peekReferences";
 
 	/// <summary>
-	/// Reads the declaration whose references a <see cref="PeekReferencesCommandName"/> command asks the client to show.
+	/// Reads the declaration whose references a <see cref="PeekReferencesCommandName"/> command asks the client to
+	/// show.
 	/// </summary>
 	/// <param name="command">The command of a lens.</param>
 	/// <param name="uri">Receives the URI of the document the lens belongs to, as the server names it.</param>
 	/// <param name="position">Receives the position of the declaration in that document.</param>
 	/// <returns>
-	/// <see langword="true"/> when <paramref name="command"/> is <see cref="PeekReferencesCommandName"/> with the arguments
-	/// the server sends, the document and the position; otherwise, <see langword="false"/>.
+	/// <see langword="true"/> when <paramref name="command"/> is <see cref="PeekReferencesCommandName"/> with the
+	/// arguments the server sends, the document and the position; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
 	public static bool TryReadPeekReferences(CodeActionCommand command, [NotNullWhen(true)] out string? uri, out TextPosition position)

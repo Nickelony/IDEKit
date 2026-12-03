@@ -36,8 +36,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The bar draws the path that <see cref="SetSegments"/> hands it, and raises <see cref="SymbolActivated"/> for a symbol
-/// the user picks from a list. A <c>BreadcrumbsController</c> connects it to the caret of an editor.
+/// The bar draws the path that <see cref="SetSegments"/> hands it, and raises <see cref="SymbolActivated"/> for a
+/// symbol the user picks from a list. A <c>BreadcrumbsController</c> connects it to the caret of an editor.
 /// </description>
 /// </item>
 /// <item>
@@ -89,8 +89,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <item>
 /// <description>
 /// The segments do not take keyboard focus, but the list of a segment, a context menu, does while it is open.
-/// A host that wants the editor focused after an activation moves the focus when it handles <see cref="SymbolActivated"/>,
-/// as <see cref="BreadcrumbsControllerFactory"/> does.
+/// A host that wants the editor focused after an activation moves the focus when it handles
+/// <see cref="SymbolActivated"/>, as <see cref="BreadcrumbsControllerFactory"/> does.
 /// </description>
 /// </item>
 /// </list>
@@ -141,8 +141,8 @@ public sealed partial class BreadcrumbBar
 	/// 500 icons at each opening, so a host caches one image for each kind and returns it for every call.
 	/// </para>
 	/// <para>
-	/// An exception that the function throws is not caught: it leaves <see cref="SetSegments"/> or the opening of the list
-	/// to its caller, as the icon factory of the tree list does, so the function returns <see langword="null"/>
+	/// An exception that the function throws is not caught: it leaves <see cref="SetSegments"/> or the opening of the
+	/// list to its caller, as the icon factory of the tree list does, so the function returns <see langword="null"/>
 	/// for a symbol that it cannot draw.
 	/// </para>
 	/// <para>

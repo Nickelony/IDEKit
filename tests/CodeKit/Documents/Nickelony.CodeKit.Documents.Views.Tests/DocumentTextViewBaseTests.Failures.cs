@@ -96,7 +96,7 @@ public sealed partial class DocumentTextViewBaseTests
 		var view = new TestTextView { ThrowOnReadOnly = true };
 		view.Open(Snapshot("print(1)"));
 
-		DocumentViewDeleteLeaseResult entered = view.EnterDeleteLease();
+		DocumentViewDeleteLeaseResult entered = view.AcquireDeleteLease();
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, entered.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, entered.Failure?.Code);
@@ -141,7 +141,7 @@ public sealed partial class DocumentTextViewBaseTests
 	{
 		var view = new TestTextView { ThrowOnReadOnlyWrite = 2 };
 		view.Open(Snapshot("print(1)"));
-		view.EnterDeleteLease();
+		view.AcquireDeleteLease();
 
 		DocumentViewDeleteLeaseResult released = view.ReleaseDeleteLease();
 

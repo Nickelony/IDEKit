@@ -52,7 +52,9 @@ public static class CompletionControllerFactory
 	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>,
 	/// its characters open completion when typed.
 	/// </param>
-	/// <param name="presenter">The presenter that shows the directives, created for <paramref name="textArea"/>.</param>
+	/// <param name="presenter">
+	/// The presenter that shows the directives, created for <paramref name="textArea"/>.
+	/// </param>
 	/// <param name="hooks">
 	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret
 	/// and the host context version. The hooks that restyle the popup and build the tooltip go

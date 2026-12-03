@@ -54,7 +54,9 @@ public sealed record GoToLineQuickPickOptions
 	/// is no position.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string that three arguments fill.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	/// <remarks>
 	/// The default is "Current line: {0}, column: {1}. Type a line number between 1 and {2}
 	/// to go to it.", where <c>{0}</c> is the line of the caret, <c>{1}</c> its column and <c>{2}</c> the number
@@ -70,7 +72,9 @@ public sealed record GoToLineQuickPickOptions
 	/// The format of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string that one argument fills.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	public string LineFormat
 	{
 		get => _lineFormat;
@@ -82,7 +86,9 @@ public sealed record GoToLineQuickPickOptions
 	/// where <c>{0}</c> is the line and <c>{1}</c> the column.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The assigned value is no composite format string that two arguments fills.</exception>
+	/// <exception cref="ArgumentException">
+	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
+	/// </exception>
 	public string LineColumnFormat
 	{
 		get => _lineColumnFormat;

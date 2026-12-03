@@ -24,8 +24,8 @@ public static partial class MessageBoxPresenter
 {
 	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
 	/// <remarks>
-	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the dialog
-	/// in the call and returns the completed task. <c>content</c> receives the content that the box shows.
+	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the
+	/// dialog in the call and returns the completed task. <c>content</c> receives the content that the box shows.
 	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -121,7 +121,9 @@ public static partial class MessageBoxPresenter
 		);
 	}
 
-	/// <summary>Returns the outcome of the first button with the cancel role, or the default outcome when none has it.</summary>
+	/// <summary>
+	/// Returns the outcome of the first button with the cancel role, or the default outcome when none has it.
+	/// </summary>
 	private static TOutcome FindCancelOutcome<TOutcome>(IReadOnlyList<MessageBoxButton<TOutcome>> buttons)
 		where TOutcome : struct
 	{

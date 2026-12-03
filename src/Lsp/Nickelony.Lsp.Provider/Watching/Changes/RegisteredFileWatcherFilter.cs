@@ -15,7 +15,9 @@ internal sealed class RegisteredFileWatcherFilter
 	private readonly DocumentIdentityPolicy _identityPolicy;
 
 	/// <param name="watchers">The watchers the server registered.</param>
-	/// <param name="identityPolicy">The document identity whose file case rule and comparer decide how paths match.</param>
+	/// <param name="identityPolicy">
+	/// The document identity whose file case rule and comparer decide how paths match.
+	/// </param>
 	internal RegisteredFileWatcherFilter(IReadOnlyList<FileSystemWatcherPayload> watchers, DocumentIdentityPolicy identityPolicy)
 	{
 		_identityPolicy = identityPolicy;

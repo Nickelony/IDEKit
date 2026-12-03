@@ -6,8 +6,8 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 /// A panel of the application, such as an explorer or a problems list, that the dock hosts beside the editor area.
 /// </summary>
 /// <remarks>
-/// A panel is no tab of the editor layout. The dock owns its side, its share and whether it is shown, and the host keeps
-/// its own content control.
+/// A panel is no tab of the editor layout. The dock owns its side, its share and whether it is shown, and the host
+/// keeps its own content control.
 /// </remarks>
 public sealed record DockedPanel
 {

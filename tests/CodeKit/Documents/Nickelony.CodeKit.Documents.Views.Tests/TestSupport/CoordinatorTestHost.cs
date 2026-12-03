@@ -134,7 +134,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 	{
 		TaskCompletionSource<DocumentViewCoordinatorOpenResult> attach = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		View.OnDeleteLeaseEntered = () =>
+		View.OnDeleteLeaseAcquired = () =>
 		{
 			if (!attach.Task.IsCompleted)
 				_ = AttachAsync();

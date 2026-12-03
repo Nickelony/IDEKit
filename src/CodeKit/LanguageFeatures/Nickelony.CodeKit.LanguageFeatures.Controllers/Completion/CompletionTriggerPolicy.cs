@@ -40,7 +40,8 @@ public sealed record CompletionTriggerPolicy
 	public static CompletionTriggerPolicy Manual { get; } = new() { WordScopes = CompletionScopeKinds.None, AllowTriggerCharactersInEveryScope = false };
 
 	/// <summary>
-	/// The scopes in which a typed word character schedules a request; defaults to <see cref="CompletionScopeKinds.Code"/>.
+	/// The scopes in which a typed word character schedules a request; defaults to
+	/// <see cref="CompletionScopeKinds.Code"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The assigned value holds a flag that <see cref="CompletionScopeKinds"/> does not define.

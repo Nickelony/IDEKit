@@ -129,7 +129,9 @@ public sealed class AtomicFileWriter
 	/// The outcome of the write; an I/O or authorization error is reported through it and not thrown.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
-	/// <exception cref="ArgumentNullException"><paramref name="writeContentAsync"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="writeContentAsync"/> is <see langword="null"/>.
+	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// The precondition or <paramref name="writeContentAsync"/> throws one while <paramref name="cancellationToken"/> is not canceled.
 	/// </exception>

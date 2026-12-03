@@ -19,7 +19,7 @@ public sealed class TreeListControllerKeyboardTests
 	}
 
 	[TestMethod]
-	public void Down_WithoutFocus_SelectsTheFirstRow()
+	public void Down_WithoutACurrentRow_SelectsTheFirstRow()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -30,7 +30,7 @@ public sealed class TreeListControllerKeyboardTests
 	}
 
 	[TestMethod]
-	public void Up_WithoutFocus_SelectsTheLastRow()
+	public void Up_WithoutACurrentRow_SelectsTheLastRow()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -96,7 +96,7 @@ public sealed class TreeListControllerKeyboardTests
 	}
 
 	[TestMethod]
-	public void ControlDown_MovesTheFocusAndKeepsTheSelection()
+	public void ControlDown_MovesTheCurrentRowAndKeepsTheSelection()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);

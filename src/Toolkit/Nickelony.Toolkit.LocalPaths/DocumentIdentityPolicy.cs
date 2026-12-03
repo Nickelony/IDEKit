@@ -7,7 +7,8 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// A <c>file</c> URI is identified by its path
 /// under the case rule of the innermost declared volume that contains it, and every other scheme compares ordinally.
 /// The policy covers case only, and a volume is declared, never probed. Two policies are equal
-/// when they have the same <see cref="DefaultPathComparison"/> and the same <see cref="VolumePathComparisons"/> by content.
+/// when they have the same <see cref="DefaultPathComparison"/> and the same <see cref="VolumePathComparisons"/> by
+/// content.
 /// </remarks>
 public sealed record DocumentIdentityPolicy
 {
@@ -57,8 +58,8 @@ public sealed record DocumentIdentityPolicy
 	public DocumentUriComparer Comparer => _comparer;
 
 	/// <summary>
-	/// Determines whether two policies have the same <see cref="DefaultPathComparison"/> and the same <see cref="VolumePathComparisons"/>
-	/// by content.
+	/// Determines whether two policies have the same <see cref="DefaultPathComparison"/> and the same
+	/// <see cref="VolumePathComparisons"/> by content.
 	/// </summary>
 	/// <param name="other">The policy to compare with, or <see langword="null"/>.</param>
 	/// <returns>
@@ -85,8 +86,8 @@ public sealed record DocumentIdentityPolicy
 	}
 
 	/// <summary>
-	/// Returns a hash code over <see cref="DefaultPathComparison"/> and the content of <see cref="VolumePathComparisons"/>, whatever the order
-	/// of the roots.
+	/// Returns a hash code over <see cref="DefaultPathComparison"/> and the content of
+	/// <see cref="VolumePathComparisons"/>, whatever the order of the roots.
 	/// </summary>
 	/// <returns>The hash code.</returns>
 	public override int GetHashCode()

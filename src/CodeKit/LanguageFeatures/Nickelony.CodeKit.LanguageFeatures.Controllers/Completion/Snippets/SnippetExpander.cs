@@ -41,7 +41,9 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes
 	/// it where the commit path takes an <see cref="ISnippetExpander"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="getVariableValue"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="getVariableValue"/> is <see langword="null"/>.
+	/// </exception>
 	/// <remarks>
 	/// A variable is <c>$NAME</c>, <c>${NAME}</c>,
 	/// <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>. A name is ASCII letters,

@@ -18,7 +18,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 	private static string Close => nameof(GatedDocumentView.CloseAsync);
 
-	private static string EnterLease => nameof(GatedDocumentView.AcquireDeleteLeaseAsync);
+	private static string AcquireLease => nameof(GatedDocumentView.AcquireDeleteLeaseAsync);
 
 	private static string ReleaseLease => nameof(GatedDocumentView.ReleaseDeleteLeaseAsync);
 
@@ -472,47 +472,47 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenTheLeaseEntryCompletesLater_ChecksTheViewAfterTheEntryAndBlocksOnTypingThatLandedMeanwhile()
+	public async Task DeleteAsync_WhenTheLeaseAcquisitionCompletesLater_ChecksTheViewAfterTheAcquisitionAndBlocksOnTypingThatLandedMeanwhile()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 
-		Assert.IsTrue(view.Type("typed while the lease is entered"), "The barrier does not hold before the entry completed.");
+		Assert.IsTrue(view.Type("typed while the lease is acquired"), "The barrier does not hold before the entry completed.");
 		Assert.IsFalse(delete.IsCompleted);
 		Assert.IsTrue(File.Exists(fixture.DocumentPath), "The store is not reached before every entry completed.");
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.IsNull(result.StoreResult);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationIssueKind.PendingEdits, result.ViewSynchronization.Issues.Single().Kind);
-		Assert.AreEqual(1, view.ReleaseCount, "The blocked delete releases the lease it entered.");
+		Assert.AreEqual(1, view.ReleaseCount, "The blocked delete releases the lease it acquired.");
 		Assert.AreEqual(0, view.LeaseDepth);
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 		Assert.IsTrue(fixture.Coordinator.IsViewAttached(view));
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenTheLeaseEntryCompletesLater_DeletesAfterTheEntryHoldsTheBarrier()
+	public async Task DeleteAsync_WhenTheLeaseAcquisitionCompletesLater_DeletesAfterTheAcquisitionHoldsTheBarrier()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
-		view.Resume(EnterLease);
+		await view.StartedAsync(AcquireLease);
+		view.Resume(AcquireLease);
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
@@ -562,10 +562,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
+	public async Task DeleteAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseAcquisitionIsPending_LeavesThatViewOpen()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		DocumentSnapshot other = await OpenOtherDocumentAsync(fixture, "other.txt");
 
@@ -574,10 +574,10 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 		await MoveViewAsync(fixture, view, other);
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, result.StoreResult?.Outcome);
@@ -589,7 +589,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteFolderAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseEntryIsPending_LeavesThatViewOpen()
+	public async Task DeleteFolderAsync_WhenACapturedViewIsAttachedToAnotherDocumentWhileTheLeaseAcquisitionIsPending_LeavesThatViewOpen()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -612,7 +612,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 
-		view.GateOn(EnterLease);
+		view.GateOn(AcquireLease);
 
 		DocumentSnapshot other = await OpenOtherDocumentAsync(fixture, "kept.txt");
 
@@ -621,10 +621,10 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 		await MoveViewAsync(fixture, view, other);
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		DocumentViewCoordinatorFolderResult<DocumentFolderDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(DocumentFolderDeleteOutcome.Deleted, result.StoreResult?.Outcome);
@@ -639,18 +639,18 @@ public sealed partial class DocumentViewCoordinatorTests
 	public async Task DeleteAsync_WhenAViewWasDetachedMeanwhile_StillClosesIt()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 
 		fixture.Coordinator.DetachView(view);
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		await delete.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(1, view.CloseCount, "A detached view that showed the deleted document is closed.");
@@ -658,10 +658,10 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenAnotherViewRejectsTheLeaseWhileAnEntryCompletesLater_RollsBackAfterThatEntry()
+	public async Task DeleteAsync_WhenAnotherViewRejectsTheLeaseWhileAnAcquisitionCompletesLater_RollsBackAfterThatAcquisition()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		var rejecting = new FakeCoordinatorView(fixture, "rejecting") { BlockDeleteLease = true };
 
@@ -677,11 +677,11 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 
 		Assert.AreEqual(0, view.ReleaseCount, "The rollback waits for the entry that is still pending.");
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.IsNull(result.StoreResult);
@@ -693,18 +693,18 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenTheLeaseEntryFaultsLater_BlocksWithTheExceptionAndReleasesNothingItNeverEntered()
+	public async Task DeleteAsync_WhenTheLeaseAcquisitionFaultsLater_BlocksWithTheExceptionAndReleasesNothingItNeverAcquired()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
-		view.Fault(EnterLease, new InvalidOperationException("The view cannot enter the lease."));
+		await view.StartedAsync(AcquireLease);
+		view.Fault(AcquireLease, new InvalidOperationException("The view cannot acquire the lease."));
 
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
@@ -715,17 +715,17 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task DeleteAsync_WhenAReplacementReachesTheStoreWhileTheLeaseEntryIsPending_ReleasesTheLeaseAfterTheStaleDelete()
+	public async Task DeleteAsync_WhenAReplacementReachesTheStoreWhileTheLeaseAcquisitionIsPending_ReleasesTheLeaseAfterTheStaleDelete()
 	{
 		await using var fixture = new CoordinatorTestHost();
-		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", EnterLease);
+		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", AcquireLease);
 
 		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> delete = fixture.Coordinator.DeleteAsync(
 			new DocumentDeleteRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		await view.StartedAsync(EnterLease);
+		await view.StartedAsync(AcquireLease);
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
 			ReplaceRequest(snapshot, "replaced"),
@@ -734,7 +734,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult?.Outcome);
 
-		view.Resume(EnterLease);
+		view.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(DocumentDeleteOutcome.StaleVersion, result.StoreResult?.Outcome);

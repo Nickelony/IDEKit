@@ -164,9 +164,9 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// <exception cref="ObjectDisposedException">The tracker is disposed.</exception>
 	/// <remarks>
 	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved
-	/// text leaves the saved text as it is, and <see cref="SetSavedText"/> still sets one by hand. The saved text changes
-	/// on the thread that raises the source's event, so a source that raises it off the thread of the document makes
-	/// <see cref="Changed"/> fire there.
+	/// text leaves the saved text as it is, and <see cref="SetSavedText"/> still sets one by hand. The saved text
+	/// changes on the thread that raises the source's event, so a source that raises it off the thread of the document
+	/// makes <see cref="Changed"/> fire there.
 	/// </remarks>
 	public void Follow(ISavedTextSource source)
 	{
@@ -185,8 +185,8 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// <summary>Returns the current document line numbers inserted or modified relative to the saved text.</summary>
 	/// <remarks>
 	/// Only lines present in the current document are returned, so deletion-only changes produce no marked line
-	/// and an empty saved text marks every line; the numbers are one-based, ascending, and refer to the current document.
-	/// A result is reused while the document, its version, and the saved text revision are unchanged.
+	/// and an empty saved text marks every line; the numbers are one-based, ascending, and refer to the current
+	/// document. A result is reused while the document, its version, and the saved text revision are unchanged.
 	/// A provider that returns <see langword="null"/> or a disposed tracker yields an empty list, because this read
 	/// runs in a margin's render pass and must not throw.
 	/// </remarks>

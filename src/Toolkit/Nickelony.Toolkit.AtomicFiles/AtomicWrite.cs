@@ -90,7 +90,9 @@ public enum AtomicWriteOutcome
 	/// <summary>The destination holds the complete new content.</summary>
 	Written = 1,
 
-	/// <summary>The <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> declined, and nothing was published.</summary>
+	/// <summary>
+	/// The <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> declined, and nothing was published.
+	/// </summary>
 	Rejected = 2,
 
 	/// <summary>The token was canceled before the destination was touched.</summary>

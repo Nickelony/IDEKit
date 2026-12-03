@@ -142,10 +142,10 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool BlockDeleteLease { get; set; }
 
 	/// <summary>
-	/// Whether the view throws while a delete lease is being entered, so tests can pin that a throwing entry
+	/// Whether the view throws while a delete lease is being acquired, so tests can pin that a throwing entry
 	/// is reported with the lease failure code.
 	/// </summary>
-	public bool ThrowOnDeleteLeaseEntry { get; set; }
+	public bool ThrowOnDeleteLeaseAcquisition { get; set; }
 
 	public bool FailDeleteLeaseRelease { get; set; }
 
@@ -158,10 +158,10 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public DocumentOperationFailure? DeleteLeaseFailure { get; set; }
 
 	/// <summary>
-	/// Runs when a delete lease is entered, after the coordinator captured its view set
+	/// Runs when a delete lease is acquired, after the coordinator captured its view set
 	/// but before the store delete starts; tests use it to attach competing views inside that window.
 	/// </summary>
-	public Action? OnDeleteLeaseEntered { get; set; }
+	public Action? OnDeleteLeaseAcquired { get; set; }
 
 	public DocumentViewOpenOutcome OpenOutcome { get; set; } = DocumentViewOpenOutcome.Opened;
 
@@ -292,9 +292,9 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
-		OnDeleteLeaseEntered?.Invoke();
+		OnDeleteLeaseAcquired?.Invoke();
 
-		if (ThrowOnDeleteLeaseEntry)
+		if (ThrowOnDeleteLeaseAcquisition)
 			throw new InvalidOperationException("Lease entry failed.");
 
 		DocumentViewDeleteLeaseResult result = BlockDeleteLease

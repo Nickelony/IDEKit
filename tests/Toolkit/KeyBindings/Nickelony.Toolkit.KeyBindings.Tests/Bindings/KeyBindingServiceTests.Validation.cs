@@ -186,8 +186,8 @@ public partial class KeyBindingServiceTests
 
 	/// <summary>
 	/// Pins the documented failure precedence: when one call breaks more than one rule at once, the outcome is
-	/// the highest-precedence failure (UnknownCommand, HostReservedCommand, HostManagedCommand, DuplicateInCommand, PrefixConflict,
-	/// then Conflict).
+	/// the highest-precedence failure (UnknownCommand, HostReservedCommand, HostManagedCommand, DuplicateInCommand,
+	/// PrefixConflict, then Conflict).
 	/// </summary>
 	[TestMethod]
 	public void Validate_MultipleFaults_ReportsTheHighestPrecedenceFailure()

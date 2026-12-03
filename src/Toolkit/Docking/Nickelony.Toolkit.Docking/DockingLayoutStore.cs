@@ -27,7 +27,9 @@ public sealed class DockingLayoutStore
 	/// <remarks>
 	/// A saved layout with no name, a second layout of the same name and an active name that no layout has are dropped,
 	/// because a file that the user edited by hand must not stop the host from starting. A list, layout,
-	/// editor area or panel text that the file leaves out (<see langword="null"/>) is dropped too.
+	/// editor area or panel text that the file leaves out (<see langword="null"/>) is dropped too. A layout whose
+	/// editor area a file saved before 1.0 holds under former names takes the current names, so the next save writes
+	/// those only.
 	/// </remarks>
 	public DockingLayoutStore(DockingLayoutStoreState? state = null)
 	{
@@ -42,10 +44,13 @@ public sealed class DockingLayoutStore
 			string name = layout.Name?.Trim() ?? string.Empty;
 
 			if (name.Length > 0 && IndexOf(name) < 0)
-				_layouts.Add(layout with { Name = name });
+				_layouts.Add(layout with { Name = name, Editors = layout.Editors.FoldFormerNames() });
 		}
 
-		DefaultLayout = (state.Default ?? state.DefaultLayout) is { Editors: not null, Panels: not null } fallback ? fallback : null;
+		DefaultLayout = (state.Default ?? state.DefaultLayout) is { Editors: not null, Panels: not null } fallback
+			? fallback with { Editors = fallback.Editors.FoldFormerNames() }
+			: null;
+
 		ActiveName = state.ActiveName is { } active && IndexOf(active.Trim()) is >= 0 and var index ? _layouts[index].Name : null;
 	}
 
@@ -103,7 +108,7 @@ public sealed class DockingLayoutStore
 		var layout = new DockingNamedLayout
 		{
 			Name = trimmed,
-			Editors = editors,
+			Editors = editors.FoldFormerNames(),
 			Panels = panels,
 		};
 
@@ -140,9 +145,9 @@ public sealed class DockingLayoutStore
 		ArgumentNullException.ThrowIfNull(panels);
 
 		if (ActiveName is { } active && IndexOf(active) is >= 0 and var index)
-			_layouts[index] = _layouts[index] with { Editors = editors, Panels = panels };
+			_layouts[index] = _layouts[index] with { Editors = editors.FoldFormerNames(), Panels = panels };
 		else
-			DefaultLayout = new DockingNamedLayout { Editors = editors, Panels = panels };
+			DefaultLayout = new DockingNamedLayout { Editors = editors.FoldFormerNames(), Panels = panels };
 
 		RaiseChanged();
 	}

@@ -473,9 +473,9 @@ public sealed class EditorLayout
 	/// </exception>
 	/// <remarks>
 	/// The tab of the original group stays where it is, so a split of the same document leaves it two tabs
-	/// that each need a view of their own. A group that stands in a split of the orientation of <paramref name="direction"/>
-	/// gets the new group as a sibling and shares its room with it, and a group in a split of the other orientation,
-	/// or in none, is replaced by a new split of the two.
+	/// that each need a view of their own. A group that stands in a split of the orientation of
+	/// <paramref name="direction"/> gets the new group as a sibling and shares its room with it, and a group in a split
+	/// of the other orientation, or in none, is replaced by a new split of the two.
 	/// </remarks>
 	public EditorTab Split(EditorTab tab, EditorSplitDirection direction, object? tag = null, DocumentUri? documentUri = null)
 	{

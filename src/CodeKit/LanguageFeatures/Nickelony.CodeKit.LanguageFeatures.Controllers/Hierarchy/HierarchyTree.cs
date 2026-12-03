@@ -108,7 +108,9 @@ public sealed class HierarchyTree
 	/// </summary>
 	/// <param name="provider">Answers the prepare request and the expansion requests.</param>
 	/// <param name="request">The document and the symbol offset.</param>
-	/// <param name="direction"><see cref="HierarchyDirection.Supertypes"/> or <see cref="HierarchyDirection.Subtypes"/>.</param>
+	/// <param name="direction">
+	/// <see cref="HierarchyDirection.Supertypes"/> or <see cref="HierarchyDirection.Subtypes"/>.
+	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the prepare request.</param>
 	/// <returns>The tree, whose <see cref="Roots"/> are empty when the provider prepared no item.</returns>
 	/// <exception cref="ArgumentNullException">

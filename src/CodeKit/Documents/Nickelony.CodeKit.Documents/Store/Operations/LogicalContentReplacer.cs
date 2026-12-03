@@ -5,7 +5,7 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>
-/// Replaces the logical content of a tracked document, or discards it in favor of the persisted content.
+/// Replaces the logical content of a tracked document, or discards it in favor of the saved content.
 /// </summary>
 /// <remarks>
 /// Both members run synchronously under the store lock and take no disk gate: a replace is refused only while a delete
@@ -65,7 +65,7 @@ internal sealed class LogicalContentReplacer
 		}
 	}
 
-	/// <summary>Restores the persisted content and format of the document the request names.</summary>
+	/// <summary>Restores the saved content and format of the document the request names.</summary>
 	/// <param name="request">The discard request.</param>
 	/// <returns>The outcome and the snapshot of the document after the discard.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>

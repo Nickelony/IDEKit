@@ -4,7 +4,8 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// <para>
 /// The client keeps the last messages of each direction of a session. When a request
-/// has waited for <see cref="RequestWaitThreshold"/>, it logs them at warning level in one entry with the waiting requests.
+/// has waited for <see cref="RequestWaitThreshold"/>, it logs them at warning level in one entry with the waiting
+/// requests.
 /// </para>
 /// <list type="bullet">
 /// <item>

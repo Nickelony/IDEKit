@@ -10,9 +10,9 @@ namespace Nickelony.Toolkit.Docking;
 /// <para>
 /// A library edit is a proposal: <see cref="Reconcile"/> reads what the library shows,
 /// the layout applies its rules to it, and the library then shows the layout
-/// again where the two differ. A change of the layout reaches the library through <see cref="ApplyLayout"/> on its own. The
-/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md#how-an-edit-travels">docking guide</see>
-/// walks through each step.
+/// again where the two differ. A change of the layout reaches the library through <see cref="ApplyLayout"/> on its own.
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md#how-an-edit-travels">docking
+/// guide</see> walks through each step.
 /// </para>
 /// <para>
 /// A synchronizer belongs to the thread of its library and of its layout.
@@ -104,10 +104,10 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
 	/// <remarks>
 	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
-	/// after it read it. During a <see cref="DeferReconcile"/> it asks for the reconcile that runs when the last deferral ends,
-	/// so a change of the layout reaches the library even when the library raised no event meanwhile. A call that fails
-	/// is logged and asks for a reconcile, which repairs the library on the next turn, so no exception reaches the host
-	/// call that changed the layout.
+	/// after it read it. During a <see cref="DeferReconcile"/> it asks for the reconcile that runs when the last
+	/// deferral ends, so a change of the layout reaches the library even when the library raised no event meanwhile. A
+	/// call that fails is logged and asks for a reconcile, which repairs the library on the next turn, so no exception
+	/// reaches the host call that changed the layout.
 	/// </remarks>
 	public void ApplyLayout()
 	{

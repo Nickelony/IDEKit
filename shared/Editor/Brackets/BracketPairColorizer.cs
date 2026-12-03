@@ -62,8 +62,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// </item>
 /// <item>
 /// <description>
-/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextCharacters"/> shows
-/// no bracket colors.
+/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextCharacters"/>
+/// shows no bracket colors.
 /// </description>
 /// </item>
 /// <item><description>Use the colorizer on the thread of its text view.</description></item>

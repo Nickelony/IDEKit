@@ -396,10 +396,10 @@ public sealed class FindController
 	/// so the replacement is one undo step.
 	/// </para>
 	/// <para>
-	/// A result past <see cref="MaxReplaceResultCharacters"/> is refused with <see cref="FindFailureKind.ResultTooLarge"/>
-	/// and a reason in <see cref="FailureMessage"/>. The refusal leaves the matches and the current match alone,
-	/// so a replacement of the current match still works. The walk over the matches runs under the cap
-	/// of <see cref="MatchTimeout"/> on the calling thread.
+	/// A result past <see cref="MaxReplaceResultCharacters"/> is refused with
+	/// <see cref="FindFailureKind.ResultTooLarge"/> and a reason in <see cref="FailureMessage"/>. The refusal leaves
+	/// the matches and the current match alone, so a replacement of the current match still works. The walk over the
+	/// matches runs under the cap of <see cref="MatchTimeout"/> on the calling thread.
 	/// </para>
 	/// </remarks>
 	public IReadOnlyList<TextIncrementalEdit> GetReplaceAllEdits(string replacement, bool preserveCase = false)

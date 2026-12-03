@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// and left of the right edge.
 /// </summary>
 /// <remarks>
-/// The tests move the host window against the working area of its monitor, so they run on a desktop. Sizes and positions
-/// are device pixels, the unit in which the placement callback of the toolkit works.
+/// The tests move the host window against the working area of its monitor, so they run on a desktop. Sizes and
+/// positions are device pixels, the unit in which the placement callback of the toolkit works.
 /// </remarks>
 [STATestClass]
 [TestCategory(TestCategories.InteractiveWindow)]

@@ -56,9 +56,9 @@ public sealed class DiffKeyTests
 		var renderer = new DiffHighlightRenderer(editor.TextArea.TextView);
 
 		Assert.AreEqual(Color.FromArgb(a: 0x30, r: 0x2E, g: 0xA0, b: 0x43), ColorOf(renderer.AddedLineBrush));
-		Assert.AreEqual(Color.FromArgb(a: 0x70, r: 0x2E, g: 0xA0, b: 0x43), ColorOf(renderer.AddedWordBrush));
+		Assert.AreEqual(Color.FromArgb(a: 0x70, r: 0x2E, g: 0xA0, b: 0x43), ColorOf(renderer.AddedInlineBrush));
 		Assert.AreEqual(Color.FromArgb(a: 0x30, r: 0xF8, g: 0x51, b: 0x49), ColorOf(renderer.RemovedLineBrush));
-		Assert.AreEqual(Color.FromArgb(a: 0x70, r: 0xF8, g: 0x51, b: 0x49), ColorOf(renderer.RemovedWordBrush));
+		Assert.AreEqual(Color.FromArgb(a: 0x70, r: 0xF8, g: 0x51, b: 0x49), ColorOf(renderer.RemovedInlineBrush));
 	}
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed class DiffKeyTests
 		SwitchToDark(hostWindow);
 
 		Assert.AreEqual(Color.FromArgb(a: 0x40, r: 0x2E, g: 0xA0, b: 0x43), ColorOf(renderer.AddedLineBrush));
-		Assert.AreEqual(Color.FromArgb(a: 0x80, r: 0xF8, g: 0x51, b: 0x49), ColorOf(renderer.RemovedWordBrush));
+		Assert.AreEqual(Color.FromArgb(a: 0x80, r: 0xF8, g: 0x51, b: 0x49), ColorOf(renderer.RemovedInlineBrush));
 	}
 
 	[TestMethod]

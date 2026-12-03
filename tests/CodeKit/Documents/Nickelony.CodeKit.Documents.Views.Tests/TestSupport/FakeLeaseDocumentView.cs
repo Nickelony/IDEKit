@@ -6,15 +6,15 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// </summary>
 internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocumentView(viewId), IDocumentDeleteLeaseView
 {
-	public DocumentViewDeleteLeaseResult EnterLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Acquired);
+	public DocumentViewDeleteLeaseResult AcquireLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Acquired);
 
 	public DocumentViewDeleteLeaseResult ReleaseLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Released);
 
-	public bool ThrowOnEnterLease { get; set; }
+	public bool ThrowOnAcquireLease { get; set; }
 
 	public bool ThrowOnReleaseLease { get; set; }
 
-	public int EnterLeaseCount { get; private set; }
+	public int AcquireLeaseCount { get; private set; }
 
 	public int ReleaseLeaseCount { get; private set; }
 
@@ -26,11 +26,11 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 
 	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
-		EnterLeaseCount++;
+		AcquireLeaseCount++;
 
-		return ThrowOnEnterLease
+		return ThrowOnAcquireLease
 			? throw new InvalidOperationException("The lease entry failed.")
-			: new ValueTask<DocumentViewDeleteLeaseResult>(EnterLeaseResult);
+			: new ValueTask<DocumentViewDeleteLeaseResult>(AcquireLeaseResult);
 	}
 
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default)

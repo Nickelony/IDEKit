@@ -160,7 +160,8 @@ public sealed class ProblemTracker
 	/// <remarks>
 	/// The problems of a source live beside the problems that <see cref="SetDocumentProblems"/>
 	/// sets and never replace them: a build and a language server can both report on one document.
-	/// <see cref="RemoveDocumentProblems"/> leaves the problems of a source alone, and <see cref="Clear"/> removes them.
+	/// <see cref="RemoveDocumentProblems"/> leaves the problems of a source alone, and <see cref="Clear"/> removes
+	/// them.
 	/// </remarks>
 	public void SetSourceProblems(string source, IReadOnlyList<ProblemEntry> problems)
 	{

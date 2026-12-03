@@ -42,8 +42,8 @@ public readonly record struct LineEditRequest(ITextSnapshot Snapshot, EditorSele
 	/// </summary>
 	/// <remarks>
 	/// The policy is asked as for a line that a line break creates, so a line below a block opener is indented
-	/// a level deeper. With <see langword="null"/>, or when the policy answers <see cref="EnterActionKind.LeaveUnchanged"/>,
-	/// the new line takes the indentation of the line it starts beside.
+	/// a level deeper. With <see langword="null"/>, or when the policy answers
+	/// <see cref="EnterActionKind.LeaveUnchanged"/>, the new line takes the indentation of the line it starts beside.
 	/// </remarks>
 	public IIndentationPolicy? IndentationPolicy { get; init; }
 

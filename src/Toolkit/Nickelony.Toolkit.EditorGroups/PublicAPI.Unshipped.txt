@@ -111,6 +111,7 @@ Nickelony.Toolkit.EditorGroups.EditorLayoutState.Arrangement.get -> Nickelony.To
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.Arrangement.init -> void
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.EditorLayoutState() -> void
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.Equals(Nickelony.Toolkit.EditorGroups.EditorLayoutState? other) -> bool
+Nickelony.Toolkit.EditorGroups.EditorLayoutState.FoldFormerNames() -> Nickelony.Toolkit.EditorGroups.EditorLayoutState!
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.Groups.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorGroupState!>!
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.Groups.init -> void
 Nickelony.Toolkit.EditorGroups.EditorLayoutState.Version.get -> int

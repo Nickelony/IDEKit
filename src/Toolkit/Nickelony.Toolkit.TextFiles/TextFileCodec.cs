@@ -49,8 +49,8 @@ public static class TextFileCodec
 	/// Registering the provider recovers, because nothing is cached for the failure.
 	/// </exception>
 	/// <remarks>
-	/// A recognized UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the no-BOM encodings are, and an invalid
-	/// sequence after the mark fails the decode instead of trying a candidate.
+	/// A recognized UTF-8 or UTF-16 byte-order mark decides the encoding, whatever the no-BOM encodings are, and an
+	/// invalid sequence after the mark fails the decode instead of trying a candidate.
 	/// The UTF-32 check runs first, so a UTF-16 little-endian mark followed by a NUL character is rejected
 	/// as UTF-32 instead of decoding that character. Bytes without a mark decode with the first candidate whose strict
 	/// decoder accepts them, and <paramref name="encoding"/> is that candidate. A UTF-8 candidate before a code

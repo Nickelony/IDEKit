@@ -185,7 +185,7 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return this;
 	}
 
-	/// <summary>Makes <see cref="AcquireDeleteLeaseAsync"/> answer that the view cannot enter the lease.</summary>
+	/// <summary>Makes <see cref="AcquireDeleteLeaseAsync"/> answer that the view cannot acquire the lease.</summary>
 	public GatedDocumentView RejectLease()
 	{
 		_rejectsLease = true;

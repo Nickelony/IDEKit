@@ -117,7 +117,7 @@ public sealed record FileQuickPickOptions
 	/// </para>
 	/// <para>
 	/// The hook runs on the dispatcher thread each time the mode lists, like the callback that lists
-	/// the open documents, and a failure is reported and lists no recent paths.
+	/// the open documents, and a failure is reported and lists no recently opened paths.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<string>>? GetRecentlyOpenedPaths { get; init; }

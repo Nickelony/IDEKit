@@ -22,8 +22,8 @@ public static class ThreeWayMerger
 
 	/// <summary>Merges two texts that both derive from a base text.</summary>
 	/// <param name="baseText">The common ancestor.</param>
-	/// <param name="currentText">Our edit of the base.</param>
-	/// <param name="incomingText">Their edit of the base.</param>
+	/// <param name="currentText">The current edit of the base.</param>
+	/// <param name="incomingText">The incoming edit of the base.</param>
 	/// <returns>The merge, with every conflict still undecided.</returns>
 	/// <exception cref="ArgumentNullException">A text is <see langword="null"/>.</exception>
 	public static MergeResult Merge(string baseText, string currentText, string incomingText)

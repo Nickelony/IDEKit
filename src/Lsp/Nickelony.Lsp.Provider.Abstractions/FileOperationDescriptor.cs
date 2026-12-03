@@ -10,5 +10,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <param name="IsFolder">
 /// Whether the entry is a folder, which the <c>matches</c> member of a server's filter distinguishes from a file.
 /// </param>
-/// <param name="NewDocumentUri">The URI a rename ends at, or <see langword="null"/> for a creation or a deletion.</param>
+/// <param name="NewDocumentUri">
+/// The URI a rename ends at, or <see langword="null"/> for a creation or a deletion.
+/// </param>
 public sealed record FileOperationDescriptor(DocumentUri DocumentUri, bool IsFolder = false, DocumentUri? NewDocumentUri = null);

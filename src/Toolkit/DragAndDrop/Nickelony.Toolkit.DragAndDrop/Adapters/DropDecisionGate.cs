@@ -78,8 +78,8 @@ internal sealed class DropDecisionGate(
 			return Remember(key, DropDecision.Reject(options.CheckFailedText));
 		}
 
-		if (decision.Resolver is { } resolver)
-			return StartPending(key, decision, resolver, allowedEffects: request.AllowedEffects);
+		if (decision.ResolveAsync is { } resolveAsync)
+			return StartPending(key, decision, resolveAsync, allowedEffects: request.AllowedEffects);
 
 		if (decision.IsAccepted && (decision.Effect & request.AllowedEffects) != decision.Effect)
 			return Remember(key, DropDecision.Reject(options.EffectNotAllowedText));
@@ -116,7 +116,7 @@ internal sealed class DropDecisionGate(
 	private DropDecision StartPending(
 		in DecisionKey key,
 		DropDecision decision,
-		Func<CancellationToken, Task<DropDecision>> resolver,
+		Func<CancellationToken, Task<DropDecision>> resolveAsync,
 		TransferEffects allowedEffects
 	)
 	{
@@ -125,7 +125,7 @@ internal sealed class DropDecisionGate(
 
 		try
 		{
-			work = resolver(cancellation.Token);
+			work = resolveAsync(cancellation.Token);
 		}
 		catch (Exception exception)
 		{

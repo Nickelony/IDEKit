@@ -126,9 +126,9 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 
 		// Location links carry a distinct selection range; plain locations carry one range that
 		// serves as the target range.
-		RangePayload? selectionRange = ReadRange(definitionElement, "targetSelectionRange");
+		RangePayload? targetSelectionRange = ReadRange(definitionElement, "targetSelectionRange");
 
-		RangePayload? targetRange = ReadRange(definitionElement, "targetRange") ?? ReadRange(definitionElement, "range") ?? selectionRange;
+		RangePayload? targetRange = ReadRange(definitionElement, "targetRange") ?? ReadRange(definitionElement, "range") ?? targetSelectionRange;
 
 		if (targetRange is null)
 			return false;
@@ -137,7 +137,7 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 		// preserved for hosts that highlight the origin of a location link.
 		RangePayload? originSelectionRange = ReadRange(definitionElement, "originSelectionRange");
 
-		target = new DefinitionTargetPayload(uri, TargetRange: targetRange.Value, selectionRange, originSelectionRange);
+		target = new DefinitionTargetPayload(uri, TargetRange: targetRange.Value, targetSelectionRange, originSelectionRange);
 		return true;
 	}
 

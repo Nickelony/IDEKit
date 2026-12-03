@@ -1325,7 +1325,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
-		("CodeKit.Documents: FileWriteOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
+		("CodeKit.Documents: FileWriteOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build write results with it."),
 		("CodeKit.Documents: FileWriteResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteAsync."),
 
 		(

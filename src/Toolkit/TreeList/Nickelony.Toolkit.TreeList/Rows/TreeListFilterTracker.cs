@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// Owns the filter of a tree list: its text and mode, the rows it keeps, the search in unloaded folders, and the focus
-/// of its first match.
+/// Owns the filter of a tree list: its text and mode, the rows it keeps, the search in unloaded folders, and the
+/// current row of its first match.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -86,14 +86,15 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 		CancelSearch();
 	}
 
-	/// <summary>Notes that the filter moved the focus to a row, so closing the filter can give it back.</summary>
+	/// <summary>Notes that the filter made a row the current row, so closing the filter can give it back.</summary>
 	/// <param name="key">The key of the row.</param>
 	internal void NoteCurrentMoved(TKey key) => _currentOfFilter = ValueTuple.Create(key);
 
 	/// <summary>Closes the filter box and shows every row again.</summary>
 	internal void Close()
 	{
-		// A focus that the filter moved to its first match goes back to the row it left, or goes away when there was none, unless the user moved it since.
+		// A current row that the filter moved to its first match goes back to the row it left, or goes away when there was none, unless the user
+		// moved it since.
 		if (_currentOfFilter is { Item1: var auto } && selection.IsCurrent(auto))
 		{
 			if (_currentBefore is { HadCurrent: true, Current: { } before })
@@ -111,7 +112,7 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 		_isStale = false;
 
 		CancelSearch();
-		RevealFocus();
+		RevealCurrent();
 	}
 
 	/// <summary>Notes that the tree changed, so the next read of the rows rebuilds them.</summary>
@@ -221,8 +222,9 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 		}
 	}
 
-	// A focus that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take the place away.
-	private void RevealFocus()
+	// A current row that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take
+	// the place away.
+	private void RevealCurrent()
 	{
 		if (!selection.HasCurrent || selection.Current is not { } current || nodes.FindNode(current) is not { } node || nodes.Tree.IndexOf(node) >= 0)
 			return;
