@@ -204,6 +204,11 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
+			"Nickelony.Toolkit.NativeIcons.Ico*",
+			"The .ico codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
+		),
+
+		(
 			"Nickelony.Toolkit.NativeIcons.Executable*",
 			"The reader and the writer of the icon group of a Windows executable are part of the surface a build tool imports first."
 		),

@@ -245,6 +245,7 @@ public sealed class TypeNameGuardTests
 		("TextCharSource", "Text is the subject: a source of characters."),
 		("TextDocumentEdit", "The LSP name of the edits to one text document."),
 		("TextDocumentExtensions", "Extends the engine's TextDocument."),
+		("TextDocumentLineStateCache", "Caches a state per line of the engine's TextDocument (D211)."),
 		("TextDocumentSnapshot", "Wraps the engine's TextDocument."),
 		("TextEdit", "Text is the subject: an edit of text."),
 		("TextEditor", "Begins with the engine's TextEditor, which the type extends or adapts."),

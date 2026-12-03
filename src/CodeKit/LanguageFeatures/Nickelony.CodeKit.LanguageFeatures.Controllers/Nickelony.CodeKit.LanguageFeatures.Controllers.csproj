@@ -18,6 +18,7 @@
 		<ProjectReference Include="..\Nickelony.CodeKit.LanguageFeatures\Nickelony.CodeKit.LanguageFeatures.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.FuzzyMatching\Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick\Nickelony.Toolkit.QuickPick.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Localization\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

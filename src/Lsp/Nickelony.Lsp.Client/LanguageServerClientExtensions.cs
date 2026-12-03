@@ -401,7 +401,7 @@ public static class LanguageServerClientExtensions
 	/// The callers of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<CallHierarchyIncomingCallPayload>?> RequestIncomingCallsAsync(
+	public static async Task<IReadOnlyList<CallHierarchyIncomingCallPayload>?> RequestCallHierarchyIncomingCallsAsync(
 		this ILanguageServerClient client,
 		HierarchyItemParams parameters,
 		CancellationToken cancellationToken
@@ -422,7 +422,7 @@ public static class LanguageServerClientExtensions
 	/// The callees of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<CallHierarchyOutgoingCallPayload>?> RequestOutgoingCallsAsync(
+	public static async Task<IReadOnlyList<CallHierarchyOutgoingCallPayload>?> RequestCallHierarchyOutgoingCallsAsync(
 		this ILanguageServerClient client,
 		HierarchyItemParams parameters,
 		CancellationToken cancellationToken
@@ -464,7 +464,7 @@ public static class LanguageServerClientExtensions
 	/// The supertypes of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestSupertypesAsync(
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestTypeHierarchySupertypesAsync(
 		this ILanguageServerClient client,
 		HierarchyItemParams parameters,
 		CancellationToken cancellationToken
@@ -482,7 +482,7 @@ public static class LanguageServerClientExtensions
 	/// The subtypes of the item, or <see langword="null"/> when the server answered with JSON <c>null</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="client"/> is <see langword="null"/>.</exception>
-	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestSubtypesAsync(
+	public static async Task<IReadOnlyList<HierarchyItemPayload>?> RequestTypeHierarchySubtypesAsync(
 		this ILanguageServerClient client,
 		HierarchyItemParams parameters,
 		CancellationToken cancellationToken

@@ -80,7 +80,7 @@ public sealed class EditorCommandFactoryTests
 		JsonElement active = value.GetProperty("active");
 
 		Assert.AreEqual(s_firstPath, active.GetProperty("path").GetString());
-		Assert.AreEqual("lua", active.GetProperty("language").GetString());
+		Assert.AreEqual("lua", active.GetProperty("languageId").GetString());
 		Assert.AreEqual(3, active.GetProperty("lineCount").GetInt32());
 		Assert.AreEqual(13, active.GetProperty("caretOffset").GetInt32());
 		Assert.AreEqual(2, active.GetProperty("caret").GetProperty("line").GetInt32());

@@ -109,7 +109,7 @@ public sealed class CommandRunner
 	/// <remarks>
 	/// With a dispatcher the event is raised on its thread. A subscriber that throws
 	/// changes no result, and its exception goes to <see cref="CommandRunnerOptions.ReportFault"/>. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#ran-the-single-history">commands guide</see>
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#commandruncompleted-the-single-history">commands guide</see>
 	/// owns the rest.
 	/// </remarks>
 	public event EventHandler<CommandRunCompletedEventArgs>? CommandRunCompleted;

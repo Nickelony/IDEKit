@@ -31,6 +31,21 @@ public sealed class PartialFileGuardTests
 		(
 			"src/Lsp/Nickelony.Lsp.Provider/Composite/CompositeLanguageServerFeatureProvider.Resolution.cs",
 			"The part implements the resolver contracts of the items a composite lists, with the walk over its members that serves them."
+		),
+
+		(
+			"shared/MessageBox/MessageBoxPresenter.Modal.Common.cs",
+			"The part runs a box as a modal session of Toolkit.Modal, which the show and prompt parts of the presenter build on (D146)."
+		),
+
+		(
+			"src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/MessageBoxPresenter.Modal.cs",
+			"The Avalonia half of the part that runs a box as a modal session of Toolkit.Modal (D146)."
+		),
+
+		(
+			"src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/MessageBoxPresenter.Modal.cs",
+			"The WPF half of the part that runs a box as a modal session of Toolkit.Modal (D146)."
 		)
 	);
 

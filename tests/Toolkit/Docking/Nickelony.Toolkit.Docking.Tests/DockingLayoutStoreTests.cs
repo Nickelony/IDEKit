@@ -222,6 +222,9 @@ public sealed class DockingLayoutStoreTests
 			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } }
 		);
 
+		// A file written before the rename has no DefaultLayout key at all, not a null one.
+		json = json.Replace("\"DefaultLayout\":null,", "", StringComparison.Ordinal);
+
 		Assert.Contains("\"Default\":", json);
 		Assert.DoesNotContain("\"DefaultLayout\":", json);
 

@@ -240,17 +240,17 @@ public sealed class LanguageServerClientExtensionsTests
 		),
 
 		(
-			nameof(LanguageServerClientExtensions.RequestIncomingCallsAsync),
+			nameof(LanguageServerClientExtensions.RequestCallHierarchyIncomingCallsAsync),
 			LspMethodNames.CallHierarchyIncomingCalls,
 			s_hierarchyItemParams,
-			(c, t) => c.RequestIncomingCallsAsync(s_hierarchyItemParams, t)
+			(c, t) => c.RequestCallHierarchyIncomingCallsAsync(s_hierarchyItemParams, t)
 		),
 
 		(
-			nameof(LanguageServerClientExtensions.RequestOutgoingCallsAsync),
+			nameof(LanguageServerClientExtensions.RequestCallHierarchyOutgoingCallsAsync),
 			LspMethodNames.CallHierarchyOutgoingCalls,
 			s_hierarchyItemParams,
-			(c, t) => c.RequestOutgoingCallsAsync(s_hierarchyItemParams, t)
+			(c, t) => c.RequestCallHierarchyOutgoingCallsAsync(s_hierarchyItemParams, t)
 		),
 
 		(
@@ -261,17 +261,17 @@ public sealed class LanguageServerClientExtensionsTests
 		),
 
 		(
-			nameof(LanguageServerClientExtensions.RequestSupertypesAsync),
+			nameof(LanguageServerClientExtensions.RequestTypeHierarchySupertypesAsync),
 			LspMethodNames.TypeHierarchySupertypes,
 			s_hierarchyItemParams,
-			(c, t) => c.RequestSupertypesAsync(s_hierarchyItemParams, t)
+			(c, t) => c.RequestTypeHierarchySupertypesAsync(s_hierarchyItemParams, t)
 		),
 
 		(
-			nameof(LanguageServerClientExtensions.RequestSubtypesAsync),
+			nameof(LanguageServerClientExtensions.RequestTypeHierarchySubtypesAsync),
 			LspMethodNames.TypeHierarchySubtypes,
 			s_hierarchyItemParams,
-			(c, t) => c.RequestSubtypesAsync(s_hierarchyItemParams, t)
+			(c, t) => c.RequestTypeHierarchySubtypesAsync(s_hierarchyItemParams, t)
 		),
 
 		(

@@ -46,7 +46,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return ExpandAsync(
 			item,
 			method: LspMethodNames.CallHierarchyIncomingCalls,
-			send: LanguageServerClientExtensions.RequestIncomingCallsAsync,
+			send: LanguageServerClientExtensions.RequestCallHierarchyIncomingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, _, response) => parser.ParseIncoming(response),
 			cancellationToken
@@ -59,7 +59,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return ExpandAsync(
 			item,
 			method: LspMethodNames.CallHierarchyOutgoingCalls,
-			send: LanguageServerClientExtensions.RequestOutgoingCallsAsync,
+			send: LanguageServerClientExtensions.RequestCallHierarchyOutgoingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, item, response) => parser.ParseOutgoing(response, item.DocumentUri),
 			cancellationToken
@@ -72,7 +72,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return await ExpandAsync(
 				item,
 				method: LspMethodNames.TypeHierarchySupertypes,
-				send: LanguageServerClientExtensions.RequestSupertypesAsync,
+				send: LanguageServerClientExtensions.RequestTypeHierarchySupertypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
@@ -86,7 +86,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return await ExpandAsync(
 				item,
 				method: LspMethodNames.TypeHierarchySubtypes,
-				send: LanguageServerClientExtensions.RequestSubtypesAsync,
+				send: LanguageServerClientExtensions.RequestTypeHierarchySubtypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
