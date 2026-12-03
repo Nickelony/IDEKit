@@ -26,7 +26,7 @@ internal sealed class RecordingParticipant(string name, List<string> journal) : 
 
 	public ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
 	{
-		journal.Add($"{name} failed {operationStep.Kind} {Path.GetFileName(operationStep.TargetPath)}");
+		journal.Add($"{name} rollback {operationStep.Kind} {Path.GetFileName(operationStep.TargetPath)}");
 		return ValueTask.CompletedTask;
 	}
 }

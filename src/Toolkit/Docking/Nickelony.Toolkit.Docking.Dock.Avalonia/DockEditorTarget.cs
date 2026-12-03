@@ -185,7 +185,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	}
 
 	// The document dock of the editor area with the focus, or null while a panel, a dock with no document, or nothing has it. A dock with no
-	// document stands for an empty group no tab can activate, so the focus on it would otherwise differ from the layout after every realize
+	// document stands for an empty group no tab can activate, so the focus on it would otherwise differ from the layout after every apply
 	// while the active group stands in another window.
 	private IDocumentDock? FocusedPane()
 	{

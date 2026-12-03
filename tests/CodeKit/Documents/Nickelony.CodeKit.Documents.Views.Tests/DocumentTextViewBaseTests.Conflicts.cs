@@ -34,12 +34,12 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.IsTrue(host.Store.TryGetSnapshot(opened.Snapshot.DocumentUri, out DocumentSnapshot? typed));
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
 		Assert.AreEqual("initial, kept", File.ReadAllText(host.DocumentPath));
 	}
 

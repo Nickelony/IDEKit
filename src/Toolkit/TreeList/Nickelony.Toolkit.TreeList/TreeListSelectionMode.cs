@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>How many rows of a tree list the user can select.</summary>
 public enum TreeListSelectionMode
 {
-	/// <summary>No row is selectable; the focus still moves.</summary>
+	/// <summary>No row is selectable; the current row still moves.</summary>
 	None = 0,
 
 	/// <summary>At most one row is selected.</summary>

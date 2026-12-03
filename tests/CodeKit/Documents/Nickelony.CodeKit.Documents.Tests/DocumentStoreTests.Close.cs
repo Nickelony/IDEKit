@@ -45,11 +45,11 @@ public sealed partial class DocumentStoreTests
 		store.Close(CloseOf(opened));
 
 		DocumentMutationResult replaced = store.Replace(new DocumentReplaceRequest(opened.Identity, "late", opened.FileFormat));
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(opened), TestContext.CancellationToken);
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(opened), TestContext.CancellationToken);
 		DocumentCloseResult again = store.Close(CloseOf(opened));
 
 		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, replaced.Outcome);
-		Assert.AreEqual(DocumentSaveOutcome.DocumentNotFound, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.DocumentNotFound, saveResult.Outcome);
 		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, again.Outcome);
 		Assert.IsNull(again.Snapshot);
 	}
@@ -88,10 +88,10 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(refused.Snapshot.IsDirty);
 		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
 
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(edited), TestContext.CancellationToken);
-		DocumentCloseResult closed = store.Close(CloseOf(committed.Snapshot!));
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(edited), TestContext.CancellationToken);
+		DocumentCloseResult closed = store.Close(CloseOf(saveResult.Snapshot!));
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.Outcome);
 		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
 		Assert.IsFalse(store.TryGetSnapshot(edited.DocumentUri, out _));
 	}
@@ -143,7 +143,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
 		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
 
-		Task<DocumentSaveResult> commit = store.SaveAsync(CreateCommitRequest(edited), TestContext.CancellationToken);
+		Task<DocumentSaveResult> save = store.SaveAsync(CreateSaveRequest(edited), TestContext.CancellationToken);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
@@ -159,9 +159,9 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		DocumentSaveResult committed = await commit;
+		DocumentSaveResult saveResult = await save;
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(committed.Snapshot!)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(saveResult.Snapshot!)).Outcome);
 	}
 
 	[TestMethod]

@@ -89,7 +89,7 @@ public sealed class EditorCommandFactory
 	/// <param name="context">The service that captures the context the query command reads.</param>
 	/// <param name="hooks">The host callbacks that reach the documents.</param>
 	/// <param name="identityPolicy">
-	/// The identity policy of the host, which decides whether a path lies inside a workspace root and which documents
+	/// The identity policy of the host, which decides whether a path lies inside a workspace root folder and which documents
 	/// are one document.
 	/// </param>
 	/// <param name="options">
@@ -101,7 +101,7 @@ public sealed class EditorCommandFactory
 	/// <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// A workspace root is blank, relative or a duplicate, or the hooks name a symbol provider or review a change
+	/// A workspace root folder path is blank, relative or a duplicate, or the hooks name a symbol provider or review a change
 	/// without <see cref="EditorCommandHooks.ReadTextAsync"/>.
 	/// </exception>
 	public static IReadOnlyList<CommandDescriptor> CreateCommands(

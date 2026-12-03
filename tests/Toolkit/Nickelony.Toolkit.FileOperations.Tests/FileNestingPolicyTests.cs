@@ -182,7 +182,7 @@ public sealed class FileNestingPolicyTests
 	}
 
 	[TestMethod]
-	public void Constructor_KeepsTheRulesAndTheComparison()
+	public void Constructor_KeepsTheRulesAndThePathComparison()
 	{
 		FileNestingRule rule = new("*.a", ["${capture}.b"]);
 		FileNestingPolicy policy = new([rule], LocalPathComparisonPolicy.CaseSensitive);

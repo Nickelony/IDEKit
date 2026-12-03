@@ -278,7 +278,7 @@ The optional-integration packages follow the same levers, with new shared trees:
   toolkits do differently:
   - a `FlowDocument` block tree against a control tree;
   - a `Table` against a `Grid`;
-  - an inline hyperlink against a link control;
+  - an inline WPF `Hyperlink` against a link control;
   - the walk of a created table cell that applies column alignment through that toolkit's own nested containers.
 - The emitters share their type remarks block. A plan node of an unknown kind throws, because the planner
   already leaves unknown model nodes out.
@@ -298,7 +298,7 @@ The optional-integration packages follow the same levers, with new shared trees:
   and the viewer-level renderer, global-highlighting, and code-block-editor scenarios; every binding
   suite compiles it.
 - The same folder holds `MarkdownRendererTestsBase`, the shared abstract base of section 5.2 for
-  the rendered-content scenarios: the content, theme, code-block, highlighting, hyperlink, and wheel-routing
+  the rendered-content scenarios: the content, theme, code-block, highlighting, link, and wheel-routing
   scenarios that both content models share are declared once.
 - Each binding's `MarkdownRendererTests` answers probes that read its own content tree (a `FlowDocument` or a
   control tree) or raise its own input event into engine-neutral values.

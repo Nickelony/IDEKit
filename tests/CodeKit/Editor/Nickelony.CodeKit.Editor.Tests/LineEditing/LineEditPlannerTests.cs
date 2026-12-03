@@ -64,96 +64,96 @@ public sealed class LineEditPlannerTests
 	}
 
 	[TestMethod]
-	public void DuplicateDown_CopiesTheCaretLineBelowAndMovesTheCaretToTheCopy() =>
+	public void DuplicateLinesDown_CopiesTheCaretLineBelowAndMovesTheCaretToTheCopy() =>
 		Assert.AreEqual("a\nbc\nb|c\nd", Run("a\nb|c\nd", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
-	public void DuplicateUp_CopiesTheCaretLineAboveAndKeepsTheCaretOnTheUpperCopy() =>
+	public void DuplicateLinesUp_CopiesTheCaretLineAboveAndKeepsTheCaretOnTheUpperCopy() =>
 		Assert.AreEqual("a\nb|c\nbc\nd", Run("a\nb|c\nd", LineEditKind.DuplicateLinesUp));
 
 	[TestMethod]
-	public void DuplicateDown_OfTheLastLineWithoutATerminator_AddsOneBetweenTheCopies() =>
+	public void DuplicateLinesDown_OfTheLastLineWithoutATerminator_AddsOneBetweenTheCopies() =>
 		Assert.AreEqual("a\r\nb\r\nb|", Run("a\r\nb|", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
-	public void DuplicateUp_OfTheFirstLine_InsertsAtTheStart() => Assert.AreEqual("a|\na\nb", Run("a|\nb", LineEditKind.DuplicateLinesUp));
+	public void DuplicateLinesUp_OfTheFirstLine_InsertsAtTheStart() => Assert.AreEqual("a|\na\nb", Run("a|\nb", LineEditKind.DuplicateLinesUp));
 
 	[TestMethod]
-	public void DuplicateDown_OfASelectionAcrossLines_CopiesEveryTouchedLine() =>
+	public void DuplicateLinesDown_OfASelectionAcrossLines_CopiesEveryTouchedLine() =>
 		Assert.AreEqual("a\r\nb\r\nc\r\n[b\r\nc]\r\nd", Run("a\r\n[b\r\nc]\r\nd", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
-	public void DuplicateDown_OfASelectionEndingAtALineStart_LeavesThatLineOut() =>
+	public void DuplicateLinesDown_OfASelectionEndingAtALineStart_LeavesThatLineOut() =>
 		Assert.AreEqual("a\nb\n[b\n]c", Run("a\n[b\n]c", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
 	[DataRow(LineTerminatorStyle.Lf, "\n")]
 	[DataRow(LineTerminatorStyle.CrLf, "\r\n")]
 	[DataRow(LineTerminatorStyle.Cr, "\r")]
-	public void DuplicateDown_OfATextWithoutATerminator_TakesTheFallbackLineTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
+	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesTheFallbackLineTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
 		Assert.AreEqual($"a{expected}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
 
 	[TestMethod]
 	[DataRow(LineTerminatorStyle.Mixed)]
 	[DataRow(LineTerminatorStyle.None)]
-	public void DuplicateDown_OfATextWithoutATerminator_TakesThePlatformTerminatorForAFallbackThatNamesNoSingleOne(LineTerminatorStyle fallback) =>
+	public void DuplicateLinesDown_OfATextWithoutATerminator_TakesThePlatformTerminatorForAFallbackThatNamesNoSingleOne(LineTerminatorStyle fallback) =>
 		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
 
 	[TestMethod]
-	public void DuplicateDown_OfATextWithATerminator_IgnoresTheFallbackLineTerminator() =>
+	public void DuplicateLinesDown_OfATextWithATerminator_IgnoresTheFallbackLineTerminator() =>
 		Assert.AreEqual("a\r\na|\r\nb", Run("a|\r\nb", LineEditKind.DuplicateLinesDown, LineTerminatorStyle.Lf));
 
 	[TestMethod]
-	public void DuplicateDown_InAnEmptyText_UsesThePlatformTerminator() =>
+	public void DuplicateLinesDown_InAnEmptyText_UsesThePlatformTerminator() =>
 		Assert.AreEqual(Environment.NewLine + "|", Run("|", LineEditKind.DuplicateLinesDown));
 
 	[TestMethod]
-	public void MoveUp_SwapsTheCaretLineWithTheLineAbove() => Assert.AreEqual("b|c\na\nd", Run("a\nb|c\nd", LineEditKind.MoveLinesUp));
+	public void MoveLinesUp_SwapsTheCaretLineWithTheLineAbove() => Assert.AreEqual("b|c\na\nd", Run("a\nb|c\nd", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveUp_OfTheFirstLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a|\nb", LineEditKind.MoveLinesUp));
+	public void MoveLinesUp_OfTheFirstLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a|\nb", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveUp_OfTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() => Assert.AreEqual("b|\r\na", Run("a\r\nb|", LineEditKind.MoveLinesUp));
+	public void MoveLinesUp_OfTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() => Assert.AreEqual("b|\r\na", Run("a\r\nb|", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveUp_OfASelectedBlock_MovesTheBlockAndKeepsTheSelectionOnIt() =>
+	public void MoveLinesUp_OfASelectedBlock_MovesTheBlockAndKeepsTheSelectionOnIt() =>
 		Assert.AreEqual("[b\nc]\na\nd", Run("a\n[b\nc]\nd", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveUp_OfAnEmptyLine_SwapsItWithTheLineAbove() => Assert.AreEqual("|\na\nb", Run("a\n|\nb", LineEditKind.MoveLinesUp));
+	public void MoveLinesUp_OfAnEmptyLine_SwapsItWithTheLineAbove() => Assert.AreEqual("|\na\nb", Run("a\n|\nb", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveUp_OfAnEmptyLastLine_SwapsItWithTheLineAbove() => Assert.AreEqual("|\na", Run("a\n|", LineEditKind.MoveLinesUp));
+	public void MoveLinesUp_OfAnEmptyLastLine_SwapsItWithTheLineAbove() => Assert.AreEqual("|\na", Run("a\n|", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveDown_SwapsTheCaretLineWithTheLineBelow() => Assert.AreEqual("a\nd\nb|c", Run("a\nb|c\nd", LineEditKind.MoveLinesDown));
+	public void MoveLinesDown_SwapsTheCaretLineWithTheLineBelow() => Assert.AreEqual("a\nd\nb|c", Run("a\nb|c\nd", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OfTheLastLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a\nb|", LineEditKind.MoveLinesDown));
+	public void MoveLinesDown_OfTheLastLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a\nb|", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OverTheEmptyLastLine_KeepsTheSelectionInsideTheText() =>
+	public void MoveLinesDown_OverTheEmptyLastLine_KeepsTheSelectionInsideTheText() =>
 		Assert.AreEqual("\nBarb[Bara]", Run("Barb[Bara\n]", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_IntoTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() =>
+	public void MoveLinesDown_IntoTheLastLineWithoutATerminator_KeepsTheTextWithoutOne() =>
 		Assert.AreEqual("b\r\na|", Run("a|\r\nb", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+	public void MoveLinesDown_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
 		Assert.AreEqual("b\na|\r\n", Run("a|\r\nb\n", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveUp_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+	public void MoveLinesUp_OverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
 		Assert.AreEqual("b|\na\r\n", Run("a\r\nb|\n", LineEditKind.MoveLinesUp));
 
 	[TestMethod]
-	public void MoveDown_OfASelectedBlockOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+	public void MoveLinesDown_OfASelectedBlockOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
 		Assert.AreEqual("c\r\n[a\r\nb]\nd", Run("[a\r\nb]\nc\r\nd", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OfAnEmptyLineOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
+	public void MoveLinesDown_OfAnEmptyLineOverALineWithAnotherTerminator_KeepsTheTerminatorOfEachLine() =>
 		Assert.AreEqual("a\r\nc\r\n|\nd", Run("a\r\n|\nc\r\nd", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
@@ -189,69 +189,69 @@ public sealed class LineEditPlannerTests
 	}
 
 	[TestMethod]
-	public void MoveDown_OfAnEmptyLine_SwapsItWithTheLineBelow() => Assert.AreEqual("a\nc\n|", Run("a\n|\nc", LineEditKind.MoveLinesDown));
+	public void MoveLinesDown_OfAnEmptyLine_SwapsItWithTheLineBelow() => Assert.AreEqual("a\nc\n|", Run("a\n|\nc", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OfASelectedBlock_MovesTheBlockAndKeepsTheSelectionOnIt() =>
+	public void MoveLinesDown_OfASelectedBlock_MovesTheBlockAndKeepsTheSelectionOnIt() =>
 		Assert.AreEqual("d\n[a\nb]\nc", Run("[a\nb]\nd\nc", LineEditKind.MoveLinesDown));
 
 	[TestMethod]
-	public void MoveDown_OverAFoldedRange_StepsOverTheWholeFold()
+	public void MoveLinesDown_OverAFoldedRange_StepsOverTheWholeFold()
 	{
 		// Line b stays visible and lines c and d are hidden by the fold, so the fold counts as one line.
 		Assert.AreEqual("b\nc\nd\na|\ne", Run("a|\nb\nc\nd\ne", LineEditKind.MoveLinesDown, new TextRange(3, 4)));
 	}
 
 	[TestMethod]
-	public void MoveUp_OverAFoldedRange_StepsOverTheWholeFold() =>
+	public void MoveLinesUp_OverAFoldedRange_StepsOverTheWholeFold() =>
 		Assert.AreEqual("a\ne|\nb\nc\nd", Run("a\nb\nc\nd\ne|", LineEditKind.MoveLinesUp, new TextRange(3, 4)));
 
 	[TestMethod]
-	public void MoveDown_OfAFoldedHeaderLine_MovesTheWholeFold() =>
+	public void MoveLinesDown_OfAFoldedHeaderLine_MovesTheWholeFold() =>
 		Assert.AreEqual("a\nd\n|b\nc", Run("a\n|b\nc\nd", LineEditKind.MoveLinesDown, new TextRange(3, 2)));
 
 	[TestMethod]
-	public void Delete_RemovesTheCaretLineAndKeepsTheColumnOnTheLineThatTakesItsPlace() =>
+	public void DeleteLines_RemovesTheCaretLineAndKeepsTheColumnOnTheLineThatTakesItsPlace() =>
 		Assert.AreEqual("a\nde|f\nghi", Run("a\nbc|\ndef\nghi", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_KeepsTheLineEndWhenTheLineThatTakesTheColumnIsShorter() =>
+	public void DeleteLines_KeepsTheLineEndWhenTheLineThatTakesTheColumnIsShorter() =>
 		Assert.AreEqual("a\nd|\nghi", Run("a\nbcd|\nd\nghi", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_OfTheLastLine_RemovesTheTerminatorBeforeIt() => Assert.AreEqual("a\nb|", Run("a\nb\nc|", LineEditKind.DeleteLines));
+	public void DeleteLines_OfTheLastLine_RemovesTheTerminatorBeforeIt() => Assert.AreEqual("a\nb|", Run("a\nb\nc|", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_OfTheOnlyLine_EmptiesTheText() => Assert.AreEqual("|", Run("abc|", LineEditKind.DeleteLines));
+	public void DeleteLines_OfTheOnlyLine_EmptiesTheText() => Assert.AreEqual("|", Run("abc|", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_InAnEmptyText_ChangesNothing() => Assert.AreEqual(Unchanged, Run("|", LineEditKind.DeleteLines));
+	public void DeleteLines_InAnEmptyText_ChangesNothing() => Assert.AreEqual(Unchanged, Run("|", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_OfASelectedBlock_RemovesEveryTouchedLine() => Assert.AreEqual("a\nd|", Run("a\n[b\nc]\nd", LineEditKind.DeleteLines));
+	public void DeleteLines_OfASelectedBlock_RemovesEveryTouchedLine() => Assert.AreEqual("a\nd|", Run("a\n[b\nc]\nd", LineEditKind.DeleteLines));
 
 	[TestMethod]
-	public void Delete_OfAFoldedHeaderLine_RemovesTheWholeFold() =>
+	public void DeleteLines_OfAFoldedHeaderLine_RemovesTheWholeFold() =>
 		Assert.AreEqual("a\n|e", Run("a\n|b\nc\nd\ne", LineEditKind.DeleteLines, new TextRange(3, 4)));
 
 	[TestMethod]
-	public void Join_JoinsTheCaretLineWithTheNextAndTrimsItsIndentation() => Assert.AreEqual("a| b\nc", Run("a|\n    b\nc", LineEditKind.JoinLines));
+	public void JoinLines_JoinsTheCaretLineWithTheNextAndTrimsItsIndentation() => Assert.AreEqual("a| b\nc", Run("a|\n    b\nc", LineEditKind.JoinLines));
 
 	[TestMethod]
-	public void Join_AfterTrailingWhitespace_AddsNoSpace() => Assert.AreEqual("a |b", Run("a |\nb", LineEditKind.JoinLines));
+	public void JoinLines_AfterTrailingWhitespace_AddsNoSpace() => Assert.AreEqual("a |b", Run("a |\nb", LineEditKind.JoinLines));
 
 	[TestMethod]
-	public void Join_WithABlankNextLine_RemovesTheBlankLine() => Assert.AreEqual("a|\n  \nc", Run("a|\n  \n  \nc", LineEditKind.JoinLines));
+	public void JoinLines_WithABlankNextLine_RemovesTheBlankLine() => Assert.AreEqual("a|\n  \nc", Run("a|\n  \n  \nc", LineEditKind.JoinLines));
 
 	[TestMethod]
-	public void Join_OfASelectionAcrossLines_JoinsThemAllAndKeepsTheLastJunction() =>
+	public void JoinLines_OfASelectionAcrossLines_JoinsThemAllAndKeepsTheLastJunction() =>
 		Assert.AreEqual("a b| c\r\nd", Run("[a\r\nb\r\nc]\r\nd", LineEditKind.JoinLines));
 
 	[TestMethod]
-	public void Join_OnTheLastLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a\nb|", LineEditKind.JoinLines));
+	public void JoinLines_OnTheLastLine_ChangesNothing() => Assert.AreEqual(Unchanged, Run("a\nb|", LineEditKind.JoinLines));
 
 	[TestMethod]
-	public void Join_WithAnEmptyFirstLine_AddsNoSpace() => Assert.AreEqual("|b", Run("|\nb", LineEditKind.JoinLines));
+	public void JoinLines_WithAnEmptyFirstLine_AddsNoSpace() => Assert.AreEqual("|b", Run("|\nb", LineEditKind.JoinLines));
 
 	[TestMethod]
 	public void TryPlan_WithAnUnknownCommand_Throws()

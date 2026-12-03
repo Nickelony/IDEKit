@@ -290,13 +290,13 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(other.IsDirty);
 		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentUri!, out DocumentSnapshot? published));
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(published.Identity, published.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
-		Assert.AreEqual(published.Version, committed.StoreResult?.Snapshot?.Version);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
+		Assert.AreEqual(published.Version, saveResult.StoreResult?.Snapshot?.Version);
 		Assert.IsFalse(editing.IsDirty);
 		Assert.IsFalse(other.IsDirty);
 	}

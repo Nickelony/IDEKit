@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <para>
 /// The host owns the data and the controller never changes it. A flat list is a source whose items have no children.
 /// The key of an item must be unique in the whole tree and stable across reloads, because the expand state,
-/// the selection and the focus are kept by key.
+/// the selection and the current row are kept by key.
 /// </para>
 /// <para>
 /// A source raises <see cref="ItemsChanged"/> after its data changed, on any thread, and the controller applies

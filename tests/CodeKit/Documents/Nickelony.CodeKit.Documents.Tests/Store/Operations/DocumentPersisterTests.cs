@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Documents.FileSystem;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Covers the persister directly: what a commit writes and installs, and how an external conflict resolves.
+/// Covers the persister directly: what a save writes and installs, and how an external conflict resolves.
 /// </summary>
 [TestClass]
 public sealed class DocumentPersisterTests
@@ -15,7 +15,7 @@ public sealed class DocumentPersisterTests
 
 	public required TestContext TestContext { get; set; }
 
-	private static DocumentSaveRequest CommitOf(LogicalDocument document, FileStamp expected) =>
+	private static DocumentSaveRequest SaveOf(LogicalDocument document, FileStamp expected) =>
 		new(StoreCollaboratorsTestHost.IdentityOf(document), expected);
 
 	[TestMethod]
@@ -28,7 +28,7 @@ public sealed class DocumentPersisterTests
 		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
 		DocumentSaveResult result = await host
-			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+			.Persister.SaveAsync(SaveOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
@@ -45,7 +45,7 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
 		DocumentSaveResult result = await host
-			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+			.Persister.SaveAsync(SaveOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
@@ -59,7 +59,7 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
 		DocumentSaveResult result = await host
-			.Persister.SaveAsync(CommitOf(document, s_stampB), forceWrite: false, TestContext.CancellationToken)
+			.Persister.SaveAsync(SaveOf(document, s_stampB), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, result.Outcome);
@@ -76,7 +76,7 @@ public sealed class DocumentPersisterTests
 		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
 		DocumentSaveResult result = await host
-			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
+			.Persister.SaveAsync(SaveOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
@@ -92,7 +92,7 @@ public sealed class DocumentPersisterTests
 		host.FileSystem.OnWrite = (_, _, _, _) => throw new IOException("disk full");
 
 		DocumentSaveResult result = await host
-			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+			.Persister.SaveAsync(SaveOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
 		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);

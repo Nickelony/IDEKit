@@ -6,7 +6,7 @@ using Nickelony.Toolkit.TextFiles;
 namespace Nickelony.CodeKit.Documents.Tests;
 
 /// <summary>
-/// Holds a commit of a dirty document at the instant a platform replace leaves no file at the destination,
+/// Holds a save of a dirty document at the instant a platform replace leaves no file at the destination,
 /// and checks that a reload of the same document does not read that state.
 /// </summary>
 [TestClass]
@@ -31,7 +31,7 @@ public sealed class DocumentStoreReloadRaceTests
 		var reached = new TestSignal();
 		using var release = new ManualResetEventSlim();
 
-		// The commit has written its temporary file; this replace unlinks the destination and stops before it links the new file.
+		// The save has written its temporary file; this replace unlinks the destination and stops before it links the new file.
 		var primitives = new FileSystemPrimitives(
 			Atomic: new AtomicFilePrimitives
 			{
@@ -55,7 +55,7 @@ public sealed class DocumentStoreReloadRaceTests
 			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 
-		Task<DocumentSaveResult> commit = Task.Run(
+		Task<DocumentSaveResult> save = Task.Run(
 			() =>
 				store.SaveAsync(
 					new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
@@ -71,7 +71,7 @@ public sealed class DocumentStoreReloadRaceTests
 		{
 			await reached.WhenReachedAsync(1);
 
-			// Without the commit's disk gate, the reload would read a missing destination and report an external deletion.
+			// Without the save's disk gate, the reload would read a missing destination and report an external deletion.
 			reload = await store.ReloadAsync(
 				new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 				TestContext.CancellationToken
@@ -86,9 +86,9 @@ public sealed class DocumentStoreReloadRaceTests
 		Assert.IsTrue(reload.Snapshot!.IsDirty);
 		Assert.AreEqual("logical", reload.Snapshot.Content);
 
-		DocumentSaveResult committed = await commit;
+		DocumentSaveResult saved = await save;
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreEqual("logical", await File.ReadAllTextAsync(path, TestContext.CancellationToken));
 	}
 }

@@ -286,7 +286,7 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
-	public async Task MoveAsync_MovesItemsByAnOffset()
+	public async Task MoveAsync_MovesItemsByADelta()
 	{
 		List<string> list = ["a", "b", "c", "d"];
 		ListDropPolicy policy = new();

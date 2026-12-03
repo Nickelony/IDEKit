@@ -65,10 +65,10 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"run_both",
 
-					async (request, cancellationToken) =>
+					async (context, cancellationToken) =>
 					{
-						await request.RunCommandAsync("a", null, cancellationToken);
-						return await request.RunCommandAsync("b", null, cancellationToken);
+						await context.RunCommandAsync("a", null, cancellationToken);
+						return await context.RunCommandAsync("b", null, cancellationToken);
 					}
 				),
 			],
@@ -91,7 +91,7 @@ public sealed class CommandMcpServerExtraToolTests
 		{
 			ExtraTools =
 			[
-				Tool("echo", (request, _) => Task.FromResult(new CommandMcpToolResult(request.Arguments.GetProperty("word").GetString()!))),
+				Tool("echo", (context, _) => Task.FromResult(new CommandMcpToolResult(context.Arguments.GetProperty("word").GetString()!))),
 			],
 		};
 
@@ -111,13 +111,13 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"probe",
 
-					async (request, cancellationToken) =>
+					async (context, cancellationToken) =>
 						new CommandMcpToolResult(
 							string.Join(
 								"|",
-								(await request.RunCommandAsync("hidden", null, cancellationToken)).Text.Split(':')[0],
-								(await request.RunCommandAsync("pick", null, cancellationToken)).Text.Split(':')[0],
-								string.Join(",", request.GetCommands().Select(command => command.Id))
+								(await context.RunCommandAsync("hidden", null, cancellationToken)).Text.Split(':')[0],
+								(await context.RunCommandAsync("pick", null, cancellationToken)).Text.Split(':')[0],
+								string.Join(",", context.GetCommands().Select(command => command.Id))
 							)
 						)
 				),
@@ -144,7 +144,7 @@ public sealed class CommandMcpServerExtraToolTests
 		var options = new CommandMcpServerOptions
 		{
 			ApproveAsync = (_, _) => Task.FromResult(CommandMcpApprovalDecision.Deny),
-			ExtraTools = [Tool("run_a", async (request, cancellationToken) => await request.RunCommandAsync("a", null, cancellationToken))],
+			ExtraTools = [Tool("run_a", async (context, cancellationToken) => await context.RunCommandAsync("a", null, cancellationToken))],
 		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);
@@ -169,10 +169,10 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"ensure_then_run",
 
-					async (request, cancellationToken) =>
+					async (context, cancellationToken) =>
 					{
-						CommandMcpToolResult? refusal = await request.EnsureApprovedAsync("a", null, cancellationToken);
-						return refusal ?? await request.RunCommandAsync("a", null, cancellationToken);
+						CommandMcpToolResult? refusal = await context.EnsureApprovedAsync("a", null, cancellationToken);
+						return refusal ?? await context.RunCommandAsync("a", null, cancellationToken);
 					}
 				),
 			],
@@ -202,9 +202,9 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"ask_run_run",
 
-					async (request, cancellationToken) =>
+					async (context, cancellationToken) =>
 					{
-						CommandMcpToolResult? refusal = await request.EnsureApprovedAsync("a", null, cancellationToken);
+						CommandMcpToolResult? refusal = await context.EnsureApprovedAsync("a", null, cancellationToken);
 
 						if (refusal is not null)
 							return refusal;
@@ -212,11 +212,11 @@ public sealed class CommandMcpServerExtraToolTests
 						// The host stops exposing the command after the question, so the first run ends before it uses the allowance.
 						isExposed = false;
 
-						CommandMcpToolResult first = await request.RunCommandAsync("a", null, cancellationToken);
+						CommandMcpToolResult first = await context.RunCommandAsync("a", null, cancellationToken);
 
 						isExposed = true;
 
-						CommandMcpToolResult second = await request.RunCommandAsync("a", null, cancellationToken);
+						CommandMcpToolResult second = await context.RunCommandAsync("a", null, cancellationToken);
 
 						return new CommandMcpToolResult($"{first.Text.Split(':')[0]}|{second.Text}");
 					}
@@ -243,11 +243,11 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"ensure_both",
 
-					async (request, cancellationToken) =>
+					async (context, cancellationToken) =>
 					{
-						CommandMcpToolResult? denied = await request.EnsureApprovedAsync("a", null, cancellationToken);
-						CommandMcpToolResult? unknown = await request.EnsureApprovedAsync("missing", null, cancellationToken);
-						CommandMcpToolResult? hidden = await request.EnsureApprovedAsync("hidden", null, cancellationToken);
+						CommandMcpToolResult? denied = await context.EnsureApprovedAsync("a", null, cancellationToken);
+						CommandMcpToolResult? unknown = await context.EnsureApprovedAsync("missing", null, cancellationToken);
+						CommandMcpToolResult? hidden = await context.EnsureApprovedAsync("hidden", null, cancellationToken);
 
 						return new CommandMcpToolResult(
 							string.Join("|", denied?.Text.Split(':')[0], unknown?.Text.Split(':')[0], hidden?.Text.Split(':')[0])
@@ -280,8 +280,8 @@ public sealed class CommandMcpServerExtraToolTests
 				Tool(
 					"ensure",
 
-					async (request, cancellationToken) =>
-						new CommandMcpToolResult((await request.EnsureApprovedAsync("a", null, cancellationToken) is null).ToString())
+					async (context, cancellationToken) =>
+						new CommandMcpToolResult((await context.EnsureApprovedAsync("a", null, cancellationToken) is null).ToString())
 				),
 			],
 		};
@@ -299,7 +299,7 @@ public sealed class CommandMcpServerExtraToolTests
 
 		CommandMcpServerOptions options = probe.Options() with
 		{
-			ExtraTools = [Tool("run_a", (request, cancellationToken) => request.RunCommandAsync("a", null, cancellationToken))],
+			ExtraTools = [Tool("run_a", (context, cancellationToken) => context.RunCommandAsync("a", null, cancellationToken))],
 		};
 
 		await using var host = McpTestHost.Start([Query("a", 1)], serverOptions: options);

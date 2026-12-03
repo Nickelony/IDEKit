@@ -399,8 +399,8 @@ public static class AutoClosingPlanner
 	}
 
 	/// <summary>
-	/// Determines whether the character immediately before the caret counts as a word character under the configured
-	/// identifier policy.
+	/// Determines whether the character immediately before the caret counts as a word character under
+	/// <see cref="AutoClosingOptions.WordCharacters"/>.
 	/// </summary>
 	private static bool IsWordCharacterBeforeCaret(in AutoClosingRequest context) =>
 		context.CaretOffset > 0 && context.Options.WordCharacters.IsPartCharacter(context.Snapshot.GetCharAt(context.CaretOffset - 1));

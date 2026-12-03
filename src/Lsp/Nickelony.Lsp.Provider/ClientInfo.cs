@@ -7,7 +7,7 @@ namespace Nickelony.Lsp.Provider;
 public sealed record ClientInfo
 {
 	/// <summary>
-	/// Creates a host application with its name and an optional version, which <see langword="null"/> leaves unsent.
+	/// Creates the client information of the host application, with its name and an optional version, which <see langword="null"/> leaves unsent.
 	/// </summary>
 	/// <param name="name">The name of the host application.</param>
 	/// <param name="version">The version of the host application, or <see langword="null"/> to send none.</param>

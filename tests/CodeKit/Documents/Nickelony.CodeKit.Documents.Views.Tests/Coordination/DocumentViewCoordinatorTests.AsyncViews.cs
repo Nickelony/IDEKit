@@ -1001,21 +1001,21 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await replace.WaitAsync(s_viewTimeout);
 
-		// The replacement's own refresh finished. The commit moves the persisted version, so the view is refreshed once more.
+		// The replacement's own refresh finished. The save moves the saved version, so the view is refreshed once more.
 		DocumentSnapshot dirty = replaced.StoreResult!.Snapshot!;
 		int touchesBefore = view.Touches.Length;
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> commit = fixture.Coordinator.SaveAsync(
+		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> save = fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(dirty.Identity, dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		await view.StartedAsync(Refresh, count: 2);
 
-		Assert.IsFalse(commit.IsCompleted, "The report waits for the refresh.");
+		Assert.IsFalse(save.IsCompleted, "The report waits for the refresh.");
 
 		view.Resume(Refresh);
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await commit.WaitAsync(s_viewTimeout);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await save.WaitAsync(s_viewTimeout);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);

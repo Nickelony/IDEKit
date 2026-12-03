@@ -337,7 +337,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 		}
 	}
 
-	// Terminates the process tree best-effort and observes the exit within the termination-confirmation grace period. A
+	// Terminates the process tree best-effort and observes the exit within the kill-confirmation grace period. A
 	// terminated child can outlive the kill call, so the exit is observed for at most the period instead of
 	// assumed; a failed kill must not turn into an unbounded wait.
 	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan killConfirmationGracePeriod)

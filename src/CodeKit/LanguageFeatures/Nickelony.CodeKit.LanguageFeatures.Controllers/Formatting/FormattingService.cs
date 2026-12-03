@@ -132,7 +132,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
-				changeTracker: null,
+				editorTracker: null,
 
 				askAsync: (text, token) =>
 					provider.GetRangeFormattingEditsAsync(new RangeFormattingRequest(documentUri, documentText: text, range, options), token),
@@ -192,7 +192,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
-				changeTracker: null,
+				editorTracker: null,
 
 				askAsync: (text, token) =>
 					provider.GetOnTypeFormattingEditsAsync(
@@ -211,7 +211,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		CodeEditor editor,
 		DocumentUri documentUri,
 		ITextEditTarget? editTarget,
-		EditorChangeTracker? changeTracker,
+		EditorChangeTracker? editorTracker,
 		Func<string, CancellationToken, Task<WorkspaceEdit?>> askAsync,
 		CancellationToken cancellationToken
 	)
@@ -223,7 +223,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			return FormattingOutcome.Canceled;
 
 		string requestedText = editor.Text;
-		long requestedVersion = changeTracker?.ChangeTracker.Version ?? 0;
+		long requestedVersion = editorTracker?.ChangeTracker.Version ?? 0;
 		WorkspaceEdit? response;
 
 		try
@@ -243,7 +243,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 
 		bool isTextChanged = !string.Equals(editor.Text, requestedText, StringComparison.Ordinal);
 
-		if (isTextChanged && changeTracker is null)
+		if (isTextChanged && editorTracker is null)
 			return FormattingOutcome.Stale;
 
 		if (
@@ -253,10 +253,10 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			return failure;
 		}
 
-		if (changeTracker is not null && isTextChanged)
+		if (editorTracker is not null && isTextChanged)
 		{
 			PreparedTextEdits? carried = CarryThroughTyping(
-				tracker: changeTracker.ChangeTracker,
+				tracker: editorTracker.ChangeTracker,
 				requestedText,
 				currentText: editor.Text,
 				edits,

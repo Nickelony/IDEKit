@@ -33,7 +33,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// </item>
 /// <item>
 /// <description>
-/// The subscription watches the text input and the paste of one text area, and remembers where a text
+/// The session watches the text input and the paste of one text area, and remembers where a text
 /// with no terminator is about to change. Once the input ends, it replaces every terminator that the input inserted
 /// with the chosen one.
 /// </description>
@@ -49,17 +49,17 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// of the caret's line.
 /// </description>
 /// </item>
-/// <item><description>One subscription lives for each editor, and a new one replaces the old.</description></item>
+/// <item><description>One session lives for each editor, and a new one replaces the old.</description></item>
 /// <item>
 /// <description>
 /// The engines raise no text-input event for a paste. AvalonEdit raises <c>DataObject.Pasting</c> before the paste,
-/// so the subscription records the state then and converts when the dispatcher runs next, which is right
+/// so the session records the state then and converts when the dispatcher runs next, which is right
 /// after the paste command.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// AvaloniaEdit raises <c>TextPasted</c> after the paste, so the subscription
+/// AvaloniaEdit raises <c>TextPasted</c> after the paste, so the session
 /// judges the document the paste left. A paste whose text holds every line break of the document counts as a paste
 /// into a text with none, even when it replaced a selection that held the old terminators.
 /// </description>
@@ -68,7 +68,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 /// </remarks>
 internal sealed class LineTerminatorSession : IDisposable
 {
-	private static readonly ConditionalWeakTable<TextEditor, LineTerminatorSession> s_subscriptions = [];
+	private static readonly ConditionalWeakTable<TextEditor, LineTerminatorSession> s_sessions = [];
 
 	private readonly TextEditor _editor;
 	private readonly LineTerminatorStyle _style;
@@ -95,33 +95,33 @@ internal sealed class LineTerminatorSession : IDisposable
 #endif
 	}
 
-	/// <summary>Starts the subscription for an editor, and ends the one it had.</summary>
-	/// <param name="editor">The editor whose text input the subscription follows.</param>
+	/// <summary>Starts the session for an editor, and ends the one it had.</summary>
+	/// <param name="editor">The editor whose text input the session follows.</param>
 	/// <param name="style">The style of the line breaks the input inserts into a text with no terminator.</param>
-	/// <returns>The subscription, which ends when it is disposed.</returns>
+	/// <returns>The session, which ends when it is disposed.</returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="style"/> is <see cref="LineTerminatorStyle.Mixed"/> or <see cref="LineTerminatorStyle.None"/>.
 	/// </exception>
 	internal static LineTerminatorSession Start(TextEditor editor, LineTerminatorStyle style)
 	{
-		// The planner rejects a style that names no single terminator, so the check happens before the old subscription ends.
+		// The planner rejects a style that names no single terminator, so the check happens before the old session ends.
 		_ = LineTerminatorPlanner.PlanConversion(new StringTextSnapshot(string.Empty), style);
 
-		if (s_subscriptions.TryGetValue(editor, out LineTerminatorSession? previous))
+		if (s_sessions.TryGetValue(editor, out LineTerminatorSession? previous))
 			previous.Dispose();
 
-		var subscription = new LineTerminatorSession(editor, style);
+		var session = new LineTerminatorSession(editor, style);
 
-		s_subscriptions.Add(editor, subscription);
+		s_sessions.Add(editor, session);
 
-		return subscription;
+		return session;
 	}
 
 	/// <summary>Returns the style a host chose for an editor with <see cref="CodeEditor.UseLineTerminator"/>.</summary>
 	/// <param name="editor">The editor to ask.</param>
 	/// <returns>The chosen style, or <see langword="null"/> when the host made no choice.</returns>
 	internal static LineTerminatorStyle? GetChosenStyle(TextEditor editor) =>
-		s_subscriptions.TryGetValue(editor, out LineTerminatorSession? subscription) ? subscription._style : null;
+		s_sessions.TryGetValue(editor, out LineTerminatorSession? session) ? session._style : null;
 
 	/// <summary>Stops following the text input of the editor.</summary>
 	public void Dispose()
@@ -141,8 +141,8 @@ internal sealed class LineTerminatorSession : IDisposable
 		DataObject.RemovePastingHandler(_editor.TextArea, HandlePasting);
 #endif
 
-		if (s_subscriptions.TryGetValue(_editor, out LineTerminatorSession? current) && ReferenceEquals(current, this))
-			s_subscriptions.Remove(_editor);
+		if (s_sessions.TryGetValue(_editor, out LineTerminatorSession? current) && ReferenceEquals(current, this))
+			s_sessions.Remove(_editor);
 	}
 
 	private void HandleTextEntering(object? sender, EventArgs e) => BeginWatching();

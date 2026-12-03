@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package has no UI dependency and takes the button roles from `Nickelony.Toolkit.Modal`. [`Nickelony.Toolkit.MessageBox.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/README.md) and [`Nickelony.Toolkit.MessageBox.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/README.md) show the window.
+The package has no UI dependency and takes the button roles from `Nickelony.Toolkit.Modal`. [`Nickelony.Toolkit.MessageBox.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Wpf/README.md) and [`Nickelony.Toolkit.MessageBox.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/MessageBox/Nickelony.Toolkit.MessageBox.Avalonia/README.md) show the box, in a window or as an overlay.
 
 ## Getting started
 

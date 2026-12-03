@@ -167,7 +167,7 @@ public sealed class WheelZoomSessionTests
 	}
 
 	[TestMethod]
-	public void ACtrlWheelTurn_AfterTheSubscriptionIsDisposed_StaysUnhandled()
+	public void ACtrlWheelTurn_AfterTheSessionIsDisposed_StaysUnhandled()
 	{
 		TextEditor editor = CreateEditor(14.0);
 		var zoom = new WheelZoomSession(editor);

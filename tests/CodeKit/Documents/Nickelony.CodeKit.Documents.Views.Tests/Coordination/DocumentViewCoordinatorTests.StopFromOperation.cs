@@ -146,7 +146,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			CancellationToken.None
 		);
 
-		// The delete leases enter through the same dispatch the coordinator wraps for its own actions.
+		// The delete leases are acquired through the same dispatch the coordinator wraps for its own actions.
 		Assert.IsNotNull(thrown);
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, deleted.StoreResult?.Outcome);
 	}

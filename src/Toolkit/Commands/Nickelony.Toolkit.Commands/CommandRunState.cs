@@ -54,8 +54,8 @@ internal sealed class CommandRunState(
 
 		try
 		{
-			if (descriptor.Kind != CommandKind.Query && options.BeginUndoGroup is { } factory)
-				_scope = factory(descriptor);
+			if (descriptor.Kind != CommandKind.Query && options.BeginUndoGroup is { } beginUndoGroup)
+				_scope = beginUndoGroup(descriptor);
 		}
 		catch (Exception exception)
 		{

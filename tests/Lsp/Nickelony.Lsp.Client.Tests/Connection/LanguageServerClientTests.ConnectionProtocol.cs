@@ -206,7 +206,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task SendRequestAsync_WhenServerReturnsJsonRpcError_ThrowsRejectedExceptionAndKeepsConnectionReady()
+	public async Task SendRequestAsync_WhenServerReturnsJsonRpcError_ThrowsResponseErrorExceptionAndKeepsConnectionReady()
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 

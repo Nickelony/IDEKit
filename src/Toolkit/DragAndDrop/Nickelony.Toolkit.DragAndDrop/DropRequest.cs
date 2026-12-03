@@ -39,8 +39,8 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	public bool IsFromTarget { get; init; }
 
 	/// <summary>
-	/// Builds the request of a move by an offset, as if the user dropped the items beside the neighbor
-	/// that the offset names.
+	/// Builds the request of a move by a delta, as if the user dropped the items beside the neighbor
+	/// that the delta names.
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move.</param>
@@ -52,7 +52,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// the first of the equal ones.
 	/// </param>
 	/// <returns>
-	/// The request, or <see langword="null"/> when an item is not in the list or the offset is zero. Its position names
+	/// The request, or <see langword="null"/> when an item is not in the list or the delta is zero. Its position names
 	/// the neighbor by its index, boxed as the key, because two items of a list can be equal.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">

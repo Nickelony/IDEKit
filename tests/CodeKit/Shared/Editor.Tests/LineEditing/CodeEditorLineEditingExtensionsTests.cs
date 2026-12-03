@@ -29,7 +29,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_DuplicateDown_CopiesTheLineAndMovesTheCaretToTheCopy()
+	public void ApplyLineEdit_DuplicateLinesDown_CopiesTheLineAndMovesTheCaretToTheCopy()
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
@@ -41,7 +41,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_MoveUp_SwapsTheLinesAndKeepsTheSelectionOnTheMovedBlock()
+	public void ApplyLineEdit_MoveLinesUp_SwapsTheLinesAndKeepsTheSelectionOnTheMovedBlock()
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd", caret: 2, selectionLength: 3);
 
@@ -65,7 +65,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_MoveUpOnTheFirstLine_LeavesTheDocumentAndTheUndoStackUntouched()
+	public void ApplyLineEdit_MoveLinesUpOnTheFirstLine_LeavesTheDocumentAndTheUndoStackUntouched()
 	{
 		TextEditor editor = CreateEditor("a\nb", caret: 0);
 
@@ -77,7 +77,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_Join_JoinsTheLineWithTheNextAndPlacesTheCaretAtTheJunction()
+	public void ApplyLineEdit_JoinLines_JoinsTheLineWithTheNextAndPlacesTheCaretAtTheJunction()
 	{
 		TextEditor editor = CreateEditor("a\n   b\nc", caret: 0);
 
@@ -88,7 +88,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_Delete_RemovesTheLine()
+	public void ApplyLineEdit_DeleteLines_RemovesTheLine()
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
@@ -99,7 +99,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_MoveDown_StepsOverACollapsedFold()
+	public void ApplyLineEdit_MoveLinesDown_StepsOverACollapsedFold()
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd\ne", caret: 0);
 		var manager = FoldingManager.Install(editor.TextArea);
@@ -115,7 +115,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLineEdit_MoveDown_StepsOverAnExpandedFoldOneLineAtATime()
+	public void ApplyLineEdit_MoveLinesDown_StepsOverAnExpandedFoldOneLineAtATime()
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd\ne", caret: 0);
 		var manager = FoldingManager.Install(editor.TextArea);

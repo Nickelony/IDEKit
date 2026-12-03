@@ -84,7 +84,7 @@ public sealed class LocalizeExtensionTests
 	}
 
 	[TestMethod]
-	public void ProvideValue_TheDefaultLocalizer_IsReadWhenNoSourceIsSet()
+	public void ProvideValue_TheCurrentLocalizer_IsReadWhenNoSourceIsSet()
 	{
 		Localizer? before = Localizer.Current;
 

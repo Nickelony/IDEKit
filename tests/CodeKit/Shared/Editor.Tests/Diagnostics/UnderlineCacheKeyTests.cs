@@ -43,7 +43,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var same = new UnderlineCacheKey(
@@ -51,7 +51,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		Assert.IsTrue(key.Matches(same));
@@ -65,7 +65,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var other = new UnderlineCacheKey(
@@ -73,7 +73,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		Assert.IsFalse(key.Matches(other));
@@ -87,7 +87,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var other = new UnderlineCacheKey(
@@ -95,7 +95,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.5,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		Assert.IsFalse(key.Matches(other));
@@ -109,7 +109,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var other = new UnderlineCacheKey(
@@ -117,7 +117,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.5,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		Assert.IsFalse(key.Matches(other));
@@ -131,7 +131,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var other = new UnderlineCacheKey(
@@ -139,21 +139,21 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _newerVersion,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		Assert.IsFalse(key.Matches(other));
 	}
 
 	[TestMethod]
-	public void Matches_AnotherSegmentGeneration_IsFalse()
+	public void Matches_AnotherSpanGeneration_IsFalse()
 	{
 		var key = new UnderlineCacheKey(
 			visualLines: _visualLines,
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 2
+			spanGeneration: 2
 		);
 
 		var other = new UnderlineCacheKey(
@@ -161,7 +161,7 @@ public sealed class UnderlineCacheKeyTests
 			scrollOffsetX: 3.0,
 			scrollOffsetY: 4.0,
 			documentVersion: _version,
-			segmentGeneration: 3
+			spanGeneration: 3
 		);
 
 		Assert.IsFalse(key.Matches(other));

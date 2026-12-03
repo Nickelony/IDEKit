@@ -103,13 +103,13 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, refused.ViewSynchronization.Outcome);
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(edited.DocumentUri, out _));
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(edited.Identity, edited.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
-			new DocumentCloseRequest(committed.StoreResult!.Snapshot!.Identity),
+			new DocumentCloseRequest(saved.StoreResult!.Snapshot!.Identity),
 			TestContext.CancellationToken
 		);
 

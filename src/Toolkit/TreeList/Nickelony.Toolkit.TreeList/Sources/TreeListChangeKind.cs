@@ -14,7 +14,7 @@ public enum TreeListChangeKind
 	Invalidated = 1,
 
 	/// <summary>
-	/// An item got a new key, as a rename does; its expand state, selection and focus follow the new key.
+	/// An item got a new key, as a rename does; its expand state, selection and current row follow the new key.
 	/// </summary>
 	Replaced = 2,
 }

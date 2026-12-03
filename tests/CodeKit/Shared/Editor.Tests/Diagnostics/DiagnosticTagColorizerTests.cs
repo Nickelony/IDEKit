@@ -42,7 +42,7 @@ public sealed class DiagnosticTagColorizerTests
 		return (editor, colorizer, window);
 	}
 
-	private static DiagnosticSpan Segment(TextRange range, DiagnosticTags tags) => new(range, DiagnosticSeverity.Hint, tags);
+	private static DiagnosticSpan Span(TextRange range, DiagnosticTags tags) => new(range, DiagnosticSeverity.Hint, tags);
 
 	private static VisualLineElementTextRunProperties GetPropertiesAt(TextEditor editor, int offset)
 	{
@@ -88,13 +88,13 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void AnUnnecessarySegment_FadesItsTextAndLeavesTheRestAlone()
+	public void AnUnnecessarySpan_FadesItsTextAndLeavesTheRestAlone()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, 2), 1e-9);
 			Assert.AreEqual(0.5, OpacityAt(editor, 8), 1e-9);
@@ -104,13 +104,13 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ADeprecatedSegment_StrikesItsTextThrough()
+	public void ADeprecatedSpan_StrikesItsTextThrough()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_obsoleteCall, DiagnosticTags.Deprecated)]);
+			colorizer.SetSpans([Span(s_obsoleteCall, DiagnosticTags.Deprecated)]);
 
 			Assert.IsTrue(IsStruckAt(editor, s_obsoleteCall.Offset + 2));
 			Assert.AreEqual(1.0, OpacityAt(editor, s_obsoleteCall.Offset + 2));
@@ -119,13 +119,13 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ASegmentWithBothTags_FadesAndStrikesTheSameText()
+	public void ASpanWithBothTags_FadesAndStrikesTheSameText()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_obsoleteCall, DiagnosticTags.Unnecessary | DiagnosticTags.Deprecated)]);
+			colorizer.SetSpans([Span(s_obsoleteCall, DiagnosticTags.Unnecessary | DiagnosticTags.Deprecated)]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, s_obsoleteCall.Offset + 2), 1e-9);
 			Assert.IsTrue(IsStruckAt(editor, s_obsoleteCall.Offset + 2));
@@ -133,25 +133,25 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ASegmentWithoutATag_ChangesNothing()
+	public void ASpanWithoutATag_ChangesNothing()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.None)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.None)]);
 			Assert.AreEqual(1.0, OpacityAt(editor, 2));
 		}
 	}
 
 	[TestMethod]
-	public void TwoSegmentsOnTheSameText_FadeItOnce()
+	public void TwoSpansOnTheSameText_FadeItOnce()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary), Segment(new TextRange(0, 5), DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary), Span(new TextRange(0, 5), DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, 2), 1e-9);
 			Assert.AreEqual(0.5, OpacityAt(editor, 8), 1e-9);
@@ -159,15 +159,15 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void OverlappingSegmentsOfDifferentTags_GiveEachRunItsOwnUnion()
+	public void OverlappingSpansOfDifferentTags_GiveEachRunItsOwnUnion()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
 			colorizer.SetSpans([
-				Segment(new TextRange(0, 10), DiagnosticTags.Unnecessary),
-				Segment(new TextRange(5, 8), DiagnosticTags.Deprecated),
+				Span(new TextRange(0, 10), DiagnosticTags.Unnecessary),
+				Span(new TextRange(5, 8), DiagnosticTags.Deprecated),
 			]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, 2), 1e-9);
@@ -186,8 +186,8 @@ public sealed class DiagnosticTagColorizerTests
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary)]);
-			colorizer.SetSpans([Segment(s_obsoleteCall, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_obsoleteCall, DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(1.0, OpacityAt(editor, 2));
 			Assert.AreEqual(0.5, OpacityAt(editor, s_obsoleteCall.Offset + 2), 1e-9);
@@ -199,13 +199,13 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void AnEditBeforeTheSegment_MovesTheFadeWithTheText()
+	public void AnEditBeforeTheSpan_MovesTheFadeWithTheText()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(s_obsoleteCall, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_obsoleteCall, DiagnosticTags.Unnecessary)]);
 
 			editor.Document.Insert(0, "// note\n");
 
@@ -217,13 +217,13 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ASegmentPastTheEndOfTheText_IsClampedAndFadesNothingBeyondIt()
+	public void ASpanPastTheEndOfTheText_IsClampedAndFadesNothingBeyondIt()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
 		using (window)
 		{
-			colorizer.SetSpans([Segment(new TextRange(Text.Length - 4, 100), DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(new TextRange(Text.Length - 4, 100), DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, Text.Length - 3), 1e-9);
 			Assert.AreEqual(1.0, OpacityAt(editor, 2));
@@ -239,7 +239,7 @@ public sealed class DiagnosticTagColorizerTests
 		{
 			editor.Resources[EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity] = 0.25;
 
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(0.25, OpacityAt(editor, 2), 1e-9);
 		}
@@ -254,7 +254,7 @@ public sealed class DiagnosticTagColorizerTests
 		{
 			editor.Resources[EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity] = 3.0;
 
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary)]);
 
 			Assert.AreEqual(0.5, OpacityAt(editor, 2), 1e-9);
 		}
@@ -270,7 +270,7 @@ public sealed class DiagnosticTagColorizerTests
 			var later = new NoopTransformer();
 			editor.TextArea.TextView.LineTransformers.Add(later);
 
-			colorizer.SetSpans([Segment(s_firstUsing, DiagnosticTags.Unnecessary)]);
+			colorizer.SetSpans([Span(s_firstUsing, DiagnosticTags.Unnecessary)]);
 
 			Assert.AreSame(colorizer, editor.TextArea.TextView.LineTransformers[^1]);
 		}

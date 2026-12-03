@@ -1,6 +1,6 @@
 namespace Nickelony.CodeKit.Text.Identifiers;
 
-/// <summary>Determines how an identifier span is located relative to an offset.</summary>
+/// <summary>Determines how an identifier range is located relative to an offset.</summary>
 public enum IdentifierRangeMode
 {
 	/// <summary>

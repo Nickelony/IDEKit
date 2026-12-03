@@ -15,7 +15,7 @@ public sealed class NavigationLocationTests
 		new(documentUri, caretOffset, Selection: new TextRange(caretOffset, 0), PreferredLineNumber: null);
 
 	[TestMethod]
-	public void IsEquivalentTo_IgnoresPreferredDocumentLine()
+	public void IsEquivalentTo_IgnoresPreferredLineNumber()
 	{
 		var first = new NavigationLocation(
 			DocumentUri: TestDocumentUris.Of("Path.lua"),
@@ -125,7 +125,7 @@ public sealed class NavigationLocationTests
 	}
 
 	[TestMethod]
-	public void Equals_IgnoresPreferredDocumentLine()
+	public void Equals_IgnoresPreferredLineNumber()
 	{
 		// Equality is the navigation identity; the preferred line is scroll restoration state carried
 		// alongside it. Untitled documents carry a null file path.

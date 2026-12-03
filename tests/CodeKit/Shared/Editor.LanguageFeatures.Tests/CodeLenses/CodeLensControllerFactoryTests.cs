@@ -244,7 +244,7 @@ public sealed class CodeLensControllerFactoryTests
 			Assert.IsLessThan(
 				debounceDelay / 2,
 				provider.FirstResolveAt!.Value - provider.FirstAnswerAt.Value,
-				"The offsets of the answer are current, so the resolve calls of the lines on show do not wait for the settle delay again."
+				"The offsets of the answer are current, so the resolve calls of the lines on show do not wait for the debounce delay again."
 			);
 		}
 	}

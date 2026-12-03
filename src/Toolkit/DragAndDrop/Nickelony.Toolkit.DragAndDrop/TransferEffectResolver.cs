@@ -10,7 +10,7 @@ public static class TransferEffectResolver
 	/// <param name="options">The keys that mean copy and link.</param>
 	/// <returns>
 	/// The link
-	/// modifiers pick <see cref="TransferEffects.Link"/> and the copy modifier picks <see cref="TransferEffects.Copy"/>
+	/// modifiers pick <see cref="TransferEffects.Link"/> and the copy modifiers pick <see cref="TransferEffects.Copy"/>
 	/// when the effect is allowed; otherwise, the preferred effect, otherwise, the first allowed effect of move,
 	/// copy and link; <see cref="TransferEffects.None"/> when none is allowed.
 	/// </returns>

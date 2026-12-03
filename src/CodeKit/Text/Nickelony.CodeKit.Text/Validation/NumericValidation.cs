@@ -77,15 +77,15 @@ public static class NumericValidation
 		return value > 0.0 ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The value must be greater than zero.");
 	}
 
-	/// <summary>Returns the delay when it is non-negative; otherwise, throws.</summary>
-	/// <param name="value">The delay to validate.</param>
+	/// <summary>Returns the value when it is non-negative; otherwise, throws.</summary>
+	/// <param name="value">The value to validate.</param>
 	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
 	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException">The delay is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
 	public static TimeSpan ValidateNonNegative(TimeSpan value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
-		return value >= TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The delay must not be negative.");
+		return value >= TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The value must not be negative.");
 	}
 }

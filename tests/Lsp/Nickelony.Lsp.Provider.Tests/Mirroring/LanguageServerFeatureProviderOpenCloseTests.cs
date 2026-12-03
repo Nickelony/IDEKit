@@ -130,7 +130,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_AServerThatDeclinedTheOpenAndClose_StillReceivesDidSaveWhenItAskedForIt()
+	public async Task MarkDocumentSaved_AServerThatDeclinedTheOpenAndClose_StillReceivesDidSaveWhenItAskedForIt()
 	{
 		using var client = new FakeStatefulLanguageServerClient
 		{
@@ -152,7 +152,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_WhenTheSendFails_MarksTheProviderUnavailable()
+	public async Task MarkDocumentSaved_WhenTheSendFails_MarksTheProviderUnavailable()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);

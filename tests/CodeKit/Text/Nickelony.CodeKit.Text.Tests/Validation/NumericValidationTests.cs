@@ -131,7 +131,7 @@ public sealed class NumericValidationTests
 
 		Assert.AreEqual("debounce", exception.ParamName);
 		Assert.AreEqual(delay, exception.ActualValue);
-		Assert.Contains("The delay must not be negative.", exception.Message);
+		Assert.Contains("The value must not be negative.", exception.Message);
 	}
 
 	[TestMethod]

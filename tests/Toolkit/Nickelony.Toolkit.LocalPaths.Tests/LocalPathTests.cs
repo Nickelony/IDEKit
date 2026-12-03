@@ -209,7 +209,7 @@ public sealed class LocalPathTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(null!, new DocumentIdentityPolicy()));
 
 	[TestMethod]
-	public void NormalizeRoots_NullIdentity_ThrowsArgumentNullException() =>
+	public void NormalizeRoots_NullIdentityPolicy_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots([s_directory], null!));
 
 	[TestMethod]

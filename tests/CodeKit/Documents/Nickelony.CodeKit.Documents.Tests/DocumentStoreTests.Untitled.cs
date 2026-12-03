@@ -194,7 +194,7 @@ public sealed partial class DocumentStoreTests
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 		DocumentSnapshot dirty = edited.Snapshot!;
 
-		DocumentSaveResult commit = await store.SaveAsync(CreateCommitRequest(dirty), TestContext.CancellationToken);
+		DocumentSaveResult save = await store.SaveAsync(CreateSaveRequest(dirty), TestContext.CancellationToken);
 		DocumentReloadResult reload = await store.ReloadAsync(new DocumentReloadRequest(dirty.Identity), TestContext.CancellationToken);
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
@@ -217,7 +217,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.NotOnDisk, commit.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.NotOnDisk, save.Outcome);
 		Assert.AreEqual(DocumentReloadOutcome.NotOnDisk, reload.Outcome);
 		Assert.AreEqual(DocumentDeleteOutcome.NotOnDisk, delete.Outcome);
 		Assert.AreEqual(DocumentRenameOutcome.NotOnDisk, rename.Outcome);
@@ -227,7 +227,7 @@ public sealed partial class DocumentStoreTests
 		// Each refusal reports the document as it is, and nothing changed it.
 		DocumentSnapshot[] reported =
 		[
-			commit.Snapshot!,
+			save.Snapshot!,
 			reload.Snapshot!,
 			delete.Snapshot!,
 			rename.Snapshot!,
@@ -257,7 +257,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 
-		DocumentSaveResult stale = await store.SaveAsync(CreateCommitRequest(created), TestContext.CancellationToken);
+		DocumentSaveResult stale = await store.SaveAsync(CreateSaveRequest(created), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.StaleVersion, stale.Outcome);
 		Assert.AreEqual(edited.Snapshot!.Version, stale.Snapshot!.Version);
@@ -353,13 +353,13 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot file = saved.Snapshot!;
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(file.Identity, "second", file.FileFormat));
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(edited.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(edited.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.Outcome);
 		Assert.AreEqual("second", File.ReadAllText(path));
 
 		DocumentReloadResult reloaded = await store.ReloadAsync(
-			new DocumentReloadRequest(committed.Snapshot!.Identity),
+			new DocumentReloadRequest(saveResult.Snapshot!.Identity),
 			TestContext.CancellationToken
 		);
 

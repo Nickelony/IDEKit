@@ -297,9 +297,9 @@ public sealed class DocumentStoreEncodingSelectionTests
 		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
 
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreSequenceEqual<byte>([0x63, 0x61, 0x66, 0xE9], File.ReadAllBytes(path));
 	}
 
@@ -316,14 +316,14 @@ public sealed class DocumentStoreEncodingSelectionTests
 		// The options keep the default candidates, which hold only UTF-8, so Windows-1252 comes from the selector alone.
 		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 
 		// Another editor appends a line. The selector returns null for the byte 0xE9, and UTF-8 alone would reject it.
 		File.AppendAllText(path, "\nmore", Encoding.ASCII);
 
-		DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(committed.Snapshot!), TestContext.CancellationToken);
+		DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(saved.Snapshot!), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, changed.Outcome);
 		Assert.AreEqual("café\nmore", changed.Snapshot!.Content);
@@ -342,9 +342,9 @@ public sealed class DocumentStoreEncodingSelectionTests
 
 		DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(edited), TestContext.CancellationToken);
 
-		DocumentSnapshot dirty = store.Replace(ReplaceRequest(committed.Snapshot!, "unsaved")).Snapshot!;
+		DocumentSnapshot dirty = store.Replace(ReplaceRequest(saved.Snapshot!, "unsaved")).Snapshot!;
 
 		File.AppendAllText(path, "\nmore", Encoding.ASCII);
 
@@ -368,9 +368,9 @@ public sealed class DocumentStoreEncodingSelectionTests
 		string path = temp.GetFilePath("script.txt");
 
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
-		DocumentSaveResult committed = await CommitCafeInWindows1252Async(store, path, OptionsOf(s_asciiAsWindows1252));
+		DocumentSaveResult saved = await SaveCafeInWindows1252Async(store, path, OptionsOf(s_asciiAsWindows1252));
 
-		store.Close(new DocumentCloseRequest(new(committed.Snapshot!.DocumentKey, committed.Snapshot.DocumentUri, committed.Snapshot.Version)));
+		store.Close(new DocumentCloseRequest(new(saved.Snapshot!.DocumentKey, saved.Snapshot.DocumentUri, saved.Snapshot.Version)));
 
 		// The guarantee of a document that reads back what it wrote ends with the document, and the selector returns null for the byte 0xE9.
 		DocumentOpenResult reopened = await store.OpenAsync(path, OptionsOf(s_asciiAsWindows1252), TestContext.CancellationToken);
@@ -388,9 +388,9 @@ public sealed class DocumentStoreEncodingSelectionTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentOpenOptions options = OptionsOf(s_asciiAsWindows1252) with { NoBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252] };
-		DocumentSaveResult committed = await CommitCafeInWindows1252Async(store, path, options);
+		DocumentSaveResult saved = await SaveCafeInWindows1252Async(store, path, options);
 
-		store.Close(new DocumentCloseRequest(new(committed.Snapshot!.DocumentKey, committed.Snapshot.DocumentUri, committed.Snapshot.Version)));
+		store.Close(new DocumentCloseRequest(new(saved.Snapshot!.DocumentKey, saved.Snapshot.DocumentUri, saved.Snapshot.Version)));
 
 		DocumentOpenResult reopened = await store.OpenAsync(path, options, TestContext.CancellationToken);
 
@@ -607,14 +607,14 @@ public sealed class DocumentStoreEncodingSelectionTests
 			)
 			.Snapshot!;
 
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(asUtf8), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(asUtf8), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 
-		// An ASCII-only rewrite is what the selector would turn into Windows-1252, and the commit made UTF-8 the only candidate.
+		// An ASCII-only rewrite is what the selector would turn into Windows-1252, and the save made UTF-8 the only candidate.
 		File.WriteAllBytes(path, "plain"u8.ToArray());
 
-		DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(committed.Snapshot!), TestContext.CancellationToken);
+		DocumentReloadResult changed = await store.ReloadAsync(ReloadRequest(saved.Snapshot!), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, changed.Outcome);
 		Assert.AreEqual(TextEncoding.Utf8, changed.Snapshot!.FileFormat.Encoding);
@@ -677,9 +677,9 @@ public sealed class DocumentStoreEncodingSelectionTests
 		Assert.AreEqual(TextEncoding.Windows1252, resolved.Snapshot.FileFormat.Encoding);
 
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(resolved.Snapshot, "café")).Snapshot!;
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreSequenceEqual<byte>([0x63, 0x61, 0x66, 0xE9], File.ReadAllBytes(path));
 	}
 
@@ -874,18 +874,18 @@ public sealed class DocumentStoreEncodingSelectionTests
 		Assert.AreEqual("unsaved", resolved.Snapshot!.Content);
 	}
 
-	// An ASCII script opens as Windows-1252 through the selector, and the typed character is committed as the byte 0xE9.
-	private async Task<DocumentSaveResult> CommitCafeInWindows1252Async(DocumentStore store, string path, DocumentOpenOptions options)
+	// An ASCII script opens as Windows-1252 through the selector, and the typed character is saved as the byte 0xE9.
+	private async Task<DocumentSaveResult> SaveCafeInWindows1252Async(DocumentStore store, string path, DocumentOpenOptions options)
 	{
 		File.WriteAllBytes(path, "name"u8.ToArray());
 
 		DocumentSnapshot opened = (await store.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "café")).Snapshot!;
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 
-		return committed;
+		return saved;
 	}
 
 	private static DocumentOpenOptions OptionsOf(Func<DocumentEncodingContext, IReadOnlyList<TextEncoding>?> select) =>
@@ -894,7 +894,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, snapshot.FileFormat);
 
-	private static DocumentSaveRequest CommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest SaveRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentReloadRequest ReloadRequest(DocumentSnapshot snapshot, TextEncoding? encoding = null) =>

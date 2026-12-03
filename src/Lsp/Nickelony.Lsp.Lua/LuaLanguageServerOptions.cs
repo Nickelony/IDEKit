@@ -52,7 +52,7 @@ public sealed record LuaLanguageServerOptions
 		}
 	}
 
-	/// <summary>The diagnostic names disabled in LuaLS; defaults to an empty list.</summary>
+	/// <summary>The codes of the diagnostics disabled in LuaLS, such as <c>unused-local</c>; defaults to an empty list.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public IReadOnlyList<string> DisabledDiagnosticCodes
 	{

@@ -146,13 +146,13 @@ public sealed class SampleQueryCommandTests
 				workbench.LuaPane().Editor.Text = "0123456789abcdef";
 				workbench.Tabs.ActivePane = workbench.LuaPane();
 
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":10}"""));
+				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextCharacters":10}"""));
 
 				Assert.AreEqual("0123456789", answer.GetProperty("text").GetString());
 				Assert.IsTrue(answer.GetProperty("textTruncated").GetBoolean());
 				Assert.AreEqual(16, answer.GetProperty("textLength").GetInt32());
 
-				JsonElement none = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":0}"""));
+				JsonElement none = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextCharacters":0}"""));
 
 				Assert.AreEqual(string.Empty, none.GetProperty("text").GetString());
 				Assert.IsTrue(none.GetProperty("textTruncated").GetBoolean());
@@ -173,7 +173,7 @@ public sealed class SampleQueryCommandTests
 				workbench.LuaPane().Editor.Text = "ab\U0001F600cd";
 				workbench.Tabs.ActivePane = workbench.LuaPane();
 
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":3}"""));
+				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextCharacters":3}"""));
 
 				Assert.AreEqual("ab", answer.GetProperty("text").GetString());
 			}
@@ -259,7 +259,7 @@ public sealed class SampleQueryCommandTests
 
 				pane.Editor.Select(6, 10);
 
-				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection, """{"maxTextLength":4}"""));
+				JsonElement answer = Answer(await ReadAsync(workbench, SampleCommandIds.ReadSelection, """{"maxTextCharacters":4}"""));
 
 				Assert.AreEqual("beta", answer.GetProperty("text").GetString());
 				Assert.AreEqual(10, answer.GetProperty("length").GetInt32());
@@ -302,10 +302,10 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				CommandRunResult document = await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextLength":-1}""");
+				CommandRunResult document = await ReadAsync(workbench, SampleCommandIds.ReadDocument, """{"maxTextCharacters":-1}""");
 
 				Assert.AreEqual(CommandRunOutcome.InvalidArguments, document.Outcome);
-				Assert.AreEqual("maxTextLength must not be negative.", document.Message);
+				Assert.AreEqual("maxTextCharacters must not be negative.", document.Message);
 			}
 		);
 	}

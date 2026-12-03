@@ -607,7 +607,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	}
 
 	[TestMethod]
-	public async Task UnexpectedStartupException_CountsTowardTheHardFailureThreshold()
+	public async Task UnexpectedStartupException_CountsTowardMaxConsecutiveStartupFailures()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 

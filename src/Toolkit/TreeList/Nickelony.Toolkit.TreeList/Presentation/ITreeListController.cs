@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// </remarks>
 public interface ITreeListController
 {
-	/// <summary>Raised after the rows, the selection, the focus or the edit changed.</summary>
+	/// <summary>Raised after the rows, the selection, the current row or the edit changed.</summary>
 	event EventHandler? StateChanged;
 
 	/// <summary>A number that grows with each change, so an adapter can tell that its rows are stale.</summary>

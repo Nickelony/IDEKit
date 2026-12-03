@@ -79,11 +79,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsNotNull(replaced.StoreResult);
 		DocumentSnapshot current = replaced.StoreResult.Snapshot!;
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(current.Identity, current.OnDiskStamp)
 		);
 
-		Assert.IsNotNull(committed.StoreResult);
+		Assert.IsNotNull(saveResult.StoreResult);
 		Assert.IsEmpty(changes);
 	}
 
@@ -97,9 +97,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.AttachedDocumentChanged += (_, change) => raised.Add(change);
 
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await SaveAsync(fixture, edited);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await SaveAsync(fixture, edited);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
 		Assert.AreSequenceEqual([AttachedDocumentChangeKind.ContentChanged, AttachedDocumentChangeKind.Saved], raised.Select(change => change.Kind));
 
 		DocumentSnapshot saved = raised[1].Snapshot;
@@ -134,7 +134,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> first = await SaveAsync(fixture, edited);
 
-		await SaveAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The commit returned no snapshot."));
+		await SaveAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The save returned no snapshot."));
 
 		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
 	}
@@ -150,9 +150,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		File.WriteAllText(fixture.DocumentPath, "external");
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await SaveAsync(fixture, edited);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await SaveAsync(fixture, edited);
 
-		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, saveResult.StoreResult?.Outcome);
 		Assert.IsEmpty(changes);
 	}
 

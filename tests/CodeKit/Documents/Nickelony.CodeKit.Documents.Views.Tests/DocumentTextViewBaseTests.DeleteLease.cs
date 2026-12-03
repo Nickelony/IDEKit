@@ -47,10 +47,10 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Open(Snapshot("print(1)"));
 		view.Close();
 
-		DocumentViewDeleteLeaseResult entered = view.AcquireDeleteLease();
+		DocumentViewDeleteLeaseResult acquired = view.AcquireDeleteLease();
 
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, entered.Outcome);
-		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, entered.Failure?.Code);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, acquired.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, acquired.Failure?.Code);
 		Assert.IsEmpty(view.ReadOnlyWrites);
 	}
 

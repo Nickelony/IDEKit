@@ -497,7 +497,7 @@ raised in the same visit that starts the handler, and a subscriber that throws i
 `CommandRunnerOptions.OperationTracker` takes an `OperationTracker`. The runner then begins a cancelable operation
 for each such run, titled with the command title or its id, and `CommandRunStartedEventArgs.OperationId` names it. A
 cancel request of the tracker cancels the token of the run, and the operation ends with the run: completed,
-canceled, or failed with the message of the result. The [operations guide](OperationTrackingGuide.md) owns the
+canceled, or failed with the message of the result. The [operation tracking guide](OperationTrackingGuide.md) owns the
 tracker.
 
 ### Report progress

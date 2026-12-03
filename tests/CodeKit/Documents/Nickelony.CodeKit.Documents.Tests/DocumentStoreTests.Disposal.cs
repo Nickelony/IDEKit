@@ -22,17 +22,17 @@ public sealed partial class DocumentStoreTests
 			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
-		Task<DocumentSaveResult> commit = store.SaveAsync(
+		Task<DocumentSaveResult> save = store.SaveAsync(
 			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			CancellationToken.None
 		);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		// Disposal cancels the in-flight commit through the lifetime token, because the call's own token never cancels,
+		// Disposal cancels the in-flight save through the lifetime token, because the call's own token never cancels,
 		// and waits for the registered operation before it disposes the per-document disk gates.
 		ValueTask disposal = store.DisposeAsync();
-		DocumentSaveResult result = await commit.WaitAsync(TestContext.CancellationToken);
+		DocumentSaveResult result = await save.WaitAsync(TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
@@ -484,7 +484,7 @@ public sealed partial class DocumentStoreTests
 			.Replace(new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "logical", snapshot.FileFormat))
 			.Snapshot!;
 
-		// Resolving with the logical content runs the force-write through the commit path, which is
+		// Resolving with the logical content runs the force-write through the save path, which is
 		// registered as an active operation like any other write.
 		Task<DocumentConflictResolutionResult> resolution = store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(

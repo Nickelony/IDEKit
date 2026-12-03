@@ -89,8 +89,8 @@ The controller does the rest, with the rules it applies to any reload:
 | --- | --- |
 | Expanded folder that stays | Stays expanded, with its expanded subfolders. |
 | Expanded folder that a rule hides, then shows again | Expands again, because the expand state is kept by key. |
-| Selected or focused item that stays | Stays selected and focused. |
-| Selected item that goes | Leaves the selection; a focus that goes moves to the nearest row. |
+| Selected or current item that stays | Stays selected and current. |
+| Selected item that goes | Leaves the selection; a current row that goes moves to the nearest row. |
 | Folder that was loaded and is not expanded | Is forgotten and read when it expands. |
 
 The source reads nothing on the calling thread but the top level of a source with no root item; every other

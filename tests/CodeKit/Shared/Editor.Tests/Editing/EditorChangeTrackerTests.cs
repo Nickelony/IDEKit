@@ -27,13 +27,13 @@ public sealed class EditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
+		using var editorTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-		long since = changeTracker.ChangeTracker.Version;
+		long since = editorTracker.ChangeTracker.Version;
 
 		editor.Document.Insert(1, "ab");
 
-		Assert.IsTrue(changeTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out PreparedTextEdits? mapped));
+		Assert.IsTrue(editorTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(6, 3), mapped.Operations[0].Range);
 	}
 
@@ -42,14 +42,14 @@ public sealed class EditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
+		using var editorTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-		long since = changeTracker.ChangeTracker.Version;
+		long since = editorTracker.ChangeTracker.Version;
 
 		// The batch changes offsets 1 and 8 in one document change, so an edit between them moves by the first operation only.
 		new TextEditorEditTarget(editor).Apply(Prepare((1, 1, "ab"), (8, 1, "c")));
 
-		Assert.IsTrue(changeTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out PreparedTextEdits? mapped));
+		Assert.IsTrue(editorTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(5, 3), mapped.Operations[0].Range);
 	}
 
@@ -58,20 +58,20 @@ public sealed class EditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
+		using var editorTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-		long since = changeTracker.ChangeTracker.Version;
+		long since = editorTracker.ChangeTracker.Version;
 
 		editor.Document = new TextDocument("other text");
 
-		Assert.IsFalse(changeTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out _));
+		Assert.IsFalse(editorTracker.ChangeTracker.TryMap(Prepare(4, 3), since, out _));
 
-		long afterSwap = changeTracker.ChangeTracker.Version;
+		long afterSwap = editorTracker.ChangeTracker.Version;
 
 		// The new document is recorded as well.
 		editor.Document.Insert(0, "x");
 
-		Assert.IsTrue(changeTracker.ChangeTracker.TryMap(Prepare(4, 3), afterSwap, out PreparedTextEdits? mapped));
+		Assert.IsTrue(editorTracker.ChangeTracker.TryMap(Prepare(4, 3), afterSwap, out PreparedTextEdits? mapped));
 		Assert.AreEqual(new TextRange(5, 3), mapped.Operations[0].Range);
 	}
 
@@ -80,16 +80,16 @@ public sealed class EditorChangeTrackerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("0123456789");
 
-		var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
+		var editorTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-		changeTracker.Dispose();
-		changeTracker.Dispose();
+		editorTracker.Dispose();
+		editorTracker.Dispose();
 
-		long version = changeTracker.ChangeTracker.Version;
+		long version = editorTracker.ChangeTracker.Version;
 
 		editor.Document.Insert(0, "x");
 
-		Assert.AreEqual(version, changeTracker.ChangeTracker.Version);
+		Assert.AreEqual(version, editorTracker.ChangeTracker.Version);
 	}
 
 	[TestMethod]

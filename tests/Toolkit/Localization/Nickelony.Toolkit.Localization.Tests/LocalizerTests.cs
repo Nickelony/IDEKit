@@ -206,7 +206,7 @@ public sealed class LocalizerTests
 
 		Assert.AreEqual("Item", localizer["List.Item"]);
 		Assert.AreEqual(LocalizationIssueKind.InvalidFile, issues[0].Kind);
-		Assert.AreEqual(LocalizationIssueKind.MissingKey, issues[1].Kind, "The broken file holds no strings, so the key is missing too.");
+		Assert.AreEqual(LocalizationIssueKind.MissingKey, issues[1].Kind, "The invalid file holds no strings, so the key is missing too.");
 	}
 
 	[TestMethod]
@@ -232,7 +232,7 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
-	public void Default_HoldsTheInstanceAHostSets()
+	public void Current_HoldsTheInstanceAHostSets()
 	{
 		Localizer? before = Localizer.Current;
 

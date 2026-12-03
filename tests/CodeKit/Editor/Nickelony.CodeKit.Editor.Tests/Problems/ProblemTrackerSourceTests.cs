@@ -101,21 +101,21 @@ public sealed class ProblemTrackerSourceTests
 	}
 
 	[TestMethod]
-	public void Groups_ADocumentWithProblemsOfTwoChannels_IsOneFileGroupOfEachSource()
+	public void Groups_ADocumentWithProblemsOfTwoChannels_IsOneDocumentGroupOfEachSource()
 	{
 		ProblemTracker tracker = new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Document] });
 
 		tracker.SetDocumentProblems(s_first, [Entry(s_first, "from the server")]);
 		tracker.SetSourceProblems("build", [Entry(s_first, "from the build")]);
 
-		ProblemGroup file = tracker.Groups.Single();
+		ProblemGroup group = tracker.Groups.Single();
 
-		Assert.AreEqual(2, file.Entries.Count);
+		Assert.AreEqual(2, group.Entries.Count);
 		Assert.AreEqual(2, tracker.ShownCounts.Errors);
 	}
 
 	[TestMethod]
-	public void Groups_TwoSpellingsOfOneFileInTwoChannels_ShareOneFileGroupUnderTheIdentityPolicy()
+	public void Groups_TwoSpellingsOfOneDocumentInTwoChannels_ShareOneDocumentGroupUnderTheIdentityPolicy()
 	{
 		var options = new ProblemTrackerOptions
 		{

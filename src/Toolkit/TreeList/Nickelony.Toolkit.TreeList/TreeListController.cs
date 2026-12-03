@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
 /// Drives a tree or list of any items: it flattens the expanded items into rows, keeps the expand state,
-/// selection and focus by key, and runs the keyboard and the inline edit.
+/// selection and current row by key, and runs the keyboard and the inline edit.
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
@@ -25,8 +25,8 @@ namespace Nickelony.Toolkit.TreeList;
 /// </item>
 /// <item>
 /// <description>
-/// A change of the source keeps the expand state, the selection and the focus of every key that survives,
-/// and moves a focus whose item vanished to the nearest row.
+/// A change of the source keeps the expand state, the selection and the current row of every key that survives,
+/// and moves a current row whose item vanished to the nearest row.
 /// </description>
 /// </item>
 /// </list>
@@ -399,7 +399,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		TKey[] list = [.. keys];
 
-		// The mode limits the selection: none takes no key, a single item takes the last one, which is also the focus.
+		// The mode limits the selection: none takes no key, a single item takes the last one, which is also the current row.
 		TKey[] selected = _options.SelectionMode switch
 		{
 			TreeListSelectionMode.None => [],

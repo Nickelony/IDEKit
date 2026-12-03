@@ -533,7 +533,7 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(savedAsPath), out DocumentSnapshot? savedAsSnapshot));
 		Assert.AreEqual(initial.DocumentKey, savedAsSnapshot!.DocumentKey);
 
-		// Save As follows the commit-path convention: the persisted version identifies the
+		// Save As follows the save-path convention: the saved version identifies the
 		// captured content that was written while the retargeted snapshot version is incremented.
 		Assert.AreEqual(renamedSnapshot.Version + 1, savedAsSnapshot.Version);
 		Assert.AreEqual(renamedSnapshot.Version, savedAsSnapshot.SavedVersion);
@@ -901,13 +901,13 @@ public sealed partial class DocumentStoreTests
 			)
 		).Snapshot!;
 
-		// The retargeted document composes with the save flow: a commit against the missing stamp
+		// The retargeted document composes with the save flow: a save against the missing stamp
 		// creates the file at the new path like any other not-yet-written document.
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(retargeted), TestContext.CancellationToken);
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(retargeted), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
-		Assert.AreEqual(TestPath("renamed.lua"), committed.Snapshot!.DocumentUri.LocalPath);
-		Assert.IsFalse(committed.Snapshot.IsDirty);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.Outcome);
+		Assert.AreEqual(TestPath("renamed.lua"), saveResult.Snapshot!.DocumentUri.LocalPath);
+		Assert.IsFalse(saveResult.Snapshot.IsDirty);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 	}
 

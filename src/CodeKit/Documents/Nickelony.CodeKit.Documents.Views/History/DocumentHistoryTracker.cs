@@ -225,7 +225,7 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// The entry checks that the text of the document
 	/// is what the change left and answers blocked otherwise, and it restores no caret. A host uses it for a document
 	/// that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
-	/// A document that the store does not track, such as a closed file that the host closed, is opened from its file,
+	/// A document that the store does not track, such as a file whose document the host closed, is opened from its file,
 	/// written and saved, and closed again, as the entry of a workspace edit does for the files
 	/// that no view shows.
 	/// </remarks>

@@ -32,14 +32,14 @@ public sealed class CompletionScopeTrackerTests
 	[DataRow("--[[ a closed block comment ]]\nlocal name = pri", CompletionScopeKinds.Code)]
 	[DataRow("local text = [[a long string\nover two lines pri", CompletionScopeKinds.StringLiteral)]
 	[DataRow("local text = [[a long string]] -- and a comment\nlocal name = pri", CompletionScopeKinds.Code)]
-	public void ScopeAt_TheEndOfTheText_TellsTheScope(string text, CompletionScopeKinds expected)
+	public void GetScopeAt_TheEndOfTheText_TellsTheScope(string text, CompletionScopeKinds expected)
 	{
 		using CompletionScopeTracker tracker = CreateLua(text, out TextDocument document);
 		Assert.AreEqual(expected, tracker.GetScopeAt(document.TextLength));
 	}
 
 	[TestMethod]
-	public void ScopeAt_ABlockCommentOpenedFarAbove_IsKnownOnTheLastLine()
+	public void GetScopeAt_ABlockCommentOpenedFarAbove_IsKnownOnTheLastLine()
 	{
 		var text = new StringBuilder("--[[ opened here\n");
 
@@ -52,7 +52,7 @@ public sealed class CompletionScopeTrackerTests
 	}
 
 	[TestMethod]
-	public void ScopeAt_AfterALongBlockCommentCloses_IsCode()
+	public void GetScopeAt_AfterALongBlockCommentCloses_IsCode()
 	{
 		var text = new StringBuilder("--[[ opened here\n");
 
@@ -65,7 +65,7 @@ public sealed class CompletionScopeTrackerTests
 	}
 
 	[TestMethod]
-	public void ScopeAt_AfterAnEditOpensACommentAbove_FollowsTheEdit()
+	public void GetScopeAt_AfterAnEditOpensACommentAbove_FollowsTheEdit()
 	{
 		using CompletionScopeTracker tracker = CreateLua("local a = 1\nlocal b = 2\nlocal name = pri", out TextDocument document);
 

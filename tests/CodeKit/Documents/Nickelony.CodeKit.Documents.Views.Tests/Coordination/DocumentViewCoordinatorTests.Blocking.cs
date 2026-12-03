@@ -351,7 +351,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
-		// The leases were already entered when the store call runs; a failing call must still release
+		// The leases were already acquired when the store call runs; a failing call must still release
 		// them through the finally block instead of leaving the views latched.
 		await fixture.Store.DisposeAsync();
 

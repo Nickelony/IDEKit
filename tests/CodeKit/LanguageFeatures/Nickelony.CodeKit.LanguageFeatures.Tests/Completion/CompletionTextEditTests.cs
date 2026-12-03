@@ -7,10 +7,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class CompletionTextEditTests
 {
 	[TestMethod]
-	public void CaretOffset_Default_IsNull() => Assert.IsNull(new CompletionTextEdit(new TextRange(2, 4)).CaretOffsetInNewText);
+	public void CaretOffsetInNewText_Default_IsNull() => Assert.IsNull(new CompletionTextEdit(new TextRange(2, 4)).CaretOffsetInNewText);
 
 	[TestMethod]
-	public void CaretOffset_Set_IsPartOfTheEquality()
+	public void CaretOffsetInNewText_Set_IsPartOfTheEquality()
 	{
 		var first = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffsetInNewText = 2 };
 		var same = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffsetInNewText = 2 };

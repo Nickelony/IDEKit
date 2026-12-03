@@ -96,11 +96,11 @@ public sealed partial class DocumentTextViewBaseTests
 		var view = new TestTextView { ThrowOnReadOnly = true };
 		view.Open(Snapshot("print(1)"));
 
-		DocumentViewDeleteLeaseResult entered = view.AcquireDeleteLease();
+		DocumentViewDeleteLeaseResult acquired = view.AcquireDeleteLease();
 
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, entered.Outcome);
-		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, entered.Failure?.Code);
-		Assert.IsInstanceOfType<InvalidOperationException>(entered.Failure?.Exception);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Failed, acquired.Outcome);
+		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, acquired.Failure?.Code);
+		Assert.IsInstanceOfType<InvalidOperationException>(acquired.Failure?.Exception);
 
 		// No entry is held, so a release does not touch the editor.
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);

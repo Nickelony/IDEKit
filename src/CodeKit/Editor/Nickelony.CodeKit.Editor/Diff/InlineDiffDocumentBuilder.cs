@@ -7,9 +7,9 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// <summary>Builds the unified text of an inline diff view from a diff.</summary>
 /// <remarks>
 /// The document shows the modified text in order. A hunk shows its removed lines first
-/// and its added lines after them, and the changed words inside both are in the highlights. A line that ends the text
-/// without a terminator gets an LF when another line follows, so every line of the document is one line of the editor
-/// that shows it.
+/// and its added lines after them, and the changed inline runs inside both are in the highlights. A line that ends
+/// the text without a terminator gets an LF when another line follows, so every line of the document is one line of the
+/// editor that shows it.
 /// </remarks>
 public static class InlineDiffDocumentBuilder
 {
@@ -41,7 +41,7 @@ public static class InlineDiffDocumentBuilder
 			for (int lineIndex = hunk.Modified.Start; lineIndex < hunk.Modified.End; lineIndex++)
 				writer.Append(result.ModifiedLines[lineIndex], new InlineDiffLine(InlineDiffLineKind.Added, -1, lineIndex), DiffHighlightKind.Added);
 
-			AddWords(writer, result, hunk, removedStart, addedStart);
+			AddInlineSpans(writer, result, hunk, removedStart, addedStart);
 
 			original = hunk.Original.End;
 			modified = hunk.Modified.End;
@@ -55,7 +55,7 @@ public static class InlineDiffDocumentBuilder
 
 	// An inline change holds offsets into the whole text of its side, so the offset inside the hunk moves to where the hunk's lines start in the
 	// unified text.
-	private static void AddWords(DocumentWriter writer, DiffResult result, DiffHunk hunk, int removedStart, int addedStart)
+	private static void AddInlineSpans(DocumentWriter writer, DiffResult result, DiffHunk hunk, int removedStart, int addedStart)
 	{
 		int originalBase = result.GetOriginalSpan(hunk.Original).Start;
 		int modifiedBase = result.GetModifiedSpan(hunk.Modified).Start;
@@ -63,10 +63,10 @@ public static class InlineDiffDocumentBuilder
 		foreach (InlineChange change in hunk.InlineChanges)
 		{
 			if (!change.Original.IsEmpty)
-				writer.AddWord(removedStart + change.Original.Start - originalBase, change.Original.Length, DiffHighlightKind.Removed);
+				writer.AddInlineSpan(removedStart + change.Original.Start - originalBase, change.Original.Length, DiffHighlightKind.Removed);
 
 			if (!change.Modified.IsEmpty)
-				writer.AddWord(addedStart + change.Modified.Start - modifiedBase, change.Modified.Length, DiffHighlightKind.Added);
+				writer.AddInlineSpan(addedStart + change.Modified.Start - modifiedBase, change.Modified.Length, DiffHighlightKind.Added);
 		}
 	}
 
@@ -98,7 +98,7 @@ public static class InlineDiffDocumentBuilder
 			_lines.Add(origin);
 		}
 
-		internal void AddWord(int offset, int length, DiffHighlightKind kind) =>
+		internal void AddInlineSpan(int offset, int length, DiffHighlightKind kind) =>
 			_inlineSpans.Add(new DiffInlineSpan(new TextRange(offset, length), kind));
 
 		internal InlineDiffDocument ToDocument() => new(_text.ToString(), [.. _lines], DiffHighlightMap.Create(_lineSpans, _inlineSpans));

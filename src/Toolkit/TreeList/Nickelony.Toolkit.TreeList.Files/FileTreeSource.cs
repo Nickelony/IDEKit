@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </item>
 /// <item>
 /// <description>
-/// A reload keeps the expand state, selection and focus of the items that survive.
+/// A reload keeps the expand state, selection and current row of the items that survive.
 /// With compact folders on, a change also reloads the folder above the compact chain that holds it, since a new sibling
 /// splits a compact row.
 /// </description>

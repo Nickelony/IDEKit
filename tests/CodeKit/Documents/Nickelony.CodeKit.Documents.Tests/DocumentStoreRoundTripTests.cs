@@ -30,7 +30,7 @@ public sealed class DocumentStoreRoundTripTests
 			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "two", opened.FileFormat)
 		);
 
-		DocumentSaveResult committed = await store.SaveAsync(
+		DocumentSaveResult saved = await store.SaveAsync(
 			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
@@ -39,7 +39,7 @@ public sealed class DocumentStoreRoundTripTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 
 		byte[] bytes = File.ReadAllBytes(filePath);
 

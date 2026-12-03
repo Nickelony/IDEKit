@@ -86,7 +86,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> commit = fixture.Coordinator.SaveAsync(
+		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> save = fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
@@ -97,14 +97,14 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await fileSystem.WriteEntered.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 
-		// The user keeps typing while the commit writes: the view has pending edits when the
-		// post-operation report is composed, so the view is not in sync with the committed document.
+		// The user keeps typing while the save writes: the view has pending edits when the
+		// post-operation report is composed, so the view is not in sync with the saved document.
 		// The view holds its own unpublished buffer, which the refresh must not overwrite.
 		fixture.View.SetText("unpublished");
 		fixture.View.HasPendingEdits = true;
 		fileSystem.ReleaseWrite();
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await commit;
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await save;
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.StoreResult?.Outcome);
 
 		// The report covers view state, not only failures: the entry carries no failure detail,
@@ -142,7 +142,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await refreshed.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 		Assert.AreEqual("behind the view", fixture.View.Text);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(
 				new(behind.Snapshot!.DocumentKey, behind.Snapshot.DocumentUri, behind.Snapshot.Version),
 				behind.Snapshot.OnDiskStamp
@@ -151,8 +151,8 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, committed.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, saved.ViewSynchronization.Outcome);
 		Assert.AreEqual("behind the view", File.ReadAllText(fixture.DocumentPath));
 	}
 

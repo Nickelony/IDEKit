@@ -158,7 +158,7 @@ public sealed class LineStatusInvalidationGateTests
 	}
 
 	[TestMethod]
-	public void QueueInvalidation_AfterTheConnectionVersionBumped_DiscardsTheQueuedInvalidation()
+	public void QueueInvalidation_AfterTheConnectionGenerationAdvanced_DiscardsTheQueuedInvalidation()
 	{
 		var pending = new List<Action>();
 		int invalidations = 0;

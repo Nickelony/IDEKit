@@ -188,7 +188,7 @@ public sealed class WindowCloseGateTests
 	}
 
 	[TestMethod]
-	public void Constructor_OfNoOptions_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new WindowCloseGate(null!));
+	public void Constructor_OfNoHooks_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new WindowCloseGate(null!));
 
 	public required TestContext TestContext { get; set; }
 

@@ -458,7 +458,7 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot opened = (await store.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(opened), TestContext.CancellationToken);
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(opened), TestContext.CancellationToken);
 
 		Assert.IsFalse(opened.ExistsOnDisk);
 		Assert.AreEqual(string.Empty, opened.Content);
@@ -467,12 +467,12 @@ public sealed partial class DocumentStoreTests
 		Assert.IsNull(opened.OnDiskStamp.Length);
 		Assert.IsNull(opened.OnDiskStamp.LastWriteTimeUtc);
 		Assert.IsNull(opened.OnDiskStamp.ContentHash);
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.Outcome);
 		Assert.IsTrue(File.Exists(path));
 		Assert.AreEqual(2, new FileInfo(path).Length);
 		Assert.AreSequenceEqual(new byte[] { 0xFF, 0xFE }, File.ReadAllBytes(path));
-		Assert.IsFalse(committed.Snapshot!.IsDirty);
-		Assert.AreEqual(newFileFormat, committed.Snapshot.FileFormat);
+		Assert.IsFalse(saveResult.Snapshot!.IsDirty);
+		Assert.AreEqual(newFileFormat, saveResult.Snapshot.FileFormat);
 	}
 
 	[TestMethod]
@@ -496,11 +496,11 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "café", opened.FileFormat)
 		);
 
-		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(replaced.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult saveResult = await store.SaveAsync(CreateSaveRequest(replaced.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.Outcome);
 		Assert.AreSequenceEqual(new byte[] { 0x63, 0x61, 0x66, 0xE9 }, File.ReadAllBytes(path));
-		Assert.IsFalse(committed.Snapshot!.IsDirty);
+		Assert.IsFalse(saveResult.Snapshot!.IsDirty);
 	}
 
 	[TestMethod]

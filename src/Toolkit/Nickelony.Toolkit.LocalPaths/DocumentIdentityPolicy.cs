@@ -101,19 +101,19 @@ public sealed record DocumentIdentityPolicy
 	}
 
 	private static FrozenDictionary<string, LocalPathComparisonPolicy> NormalizeVolumes(
-		IReadOnlyDictionary<string, LocalPathComparisonPolicy> volumes
+		IReadOnlyDictionary<string, LocalPathComparisonPolicy> volumePathComparisons
 	)
 	{
 		Dictionary<string, LocalPathComparisonPolicy> normalized = new(StringComparer.Ordinal);
 		HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
 
-		foreach ((string volumeRootFolderPath, LocalPathComparisonPolicy policy) in volumes)
+		foreach ((string volumeRootFolderPath, LocalPathComparisonPolicy policy) in volumePathComparisons)
 		{
 			if (!LocalPath.TryNormalize(volumeRootFolderPath, out string normalizedVolumeRootFolderPath))
-				throw new ArgumentException($"The volume root '{volumeRootFolderPath}' must be a fully qualified local path.", nameof(volumes));
+				throw new ArgumentException($"The volume root '{volumeRootFolderPath}' must be a fully qualified local path.", nameof(volumePathComparisons));
 
 			if (!seen.Add(normalizedVolumeRootFolderPath))
-				throw new ArgumentException($"The volume roots list '{normalizedVolumeRootFolderPath}' twice, ignoring case.", nameof(volumes));
+				throw new ArgumentException($"The volume roots list '{normalizedVolumeRootFolderPath}' twice, ignoring case.", nameof(volumePathComparisons));
 
 			normalized.Add(normalizedVolumeRootFolderPath, policy);
 		}

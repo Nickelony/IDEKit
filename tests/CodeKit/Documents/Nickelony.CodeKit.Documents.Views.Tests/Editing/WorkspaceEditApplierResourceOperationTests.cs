@@ -27,8 +27,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 	private static TextDocumentEdit EditOf(string path, string insertedText) => new(TestDocumentUris.Of(path), [Insert(insertedText)]);
 
-	private static WorkspaceEditApplier Applier(TestHost host, bool commits = true) =>
-		new(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = commits });
+	private static WorkspaceEditApplier Applier(TestHost host, bool saves = true) =>
+		new(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = saves });
 
 	private static ResourceOperationResult Only(WorkspaceEditApplyResult result) => Assert.ContainsSingle(result.ResourceOperations);
 
@@ -236,7 +236,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		using var host = new TestHost();
 		string moved = host.PathOf("moved.lua");
 
-		WorkspaceEditApplyResult result = await Applier(host, commits: false)
+		WorkspaceEditApplyResult result = await Applier(host, saves: false)
 			.ApplyAsync(
 				new WorkspaceEdit([new RenameFile(TestDocumentUris.Of(host.Second), TestDocumentUris.Of(moved))]),
 				TestContext.CancellationToken

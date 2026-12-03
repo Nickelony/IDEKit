@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Editing;
 public static class DocumentChangeConversion
 {
 	// A typed run or a pasted word is short, so a longer insertion states no word characters without its text being read.
-	private const int MaxWordCharacterScanCharacters = 64;
+	private const int MaxScannedInsertionCharacters = 64;
 
 	/// <summary>
 	/// Converts a document change to the replacements it holds, each addressing the text as the ones before it left it.
@@ -50,7 +50,7 @@ public static class DocumentChangeConversion
 
 	private static TextChange Replacement(int offset, int removalLength, int insertionLength, TextChangeEventArgs change)
 	{
-		if (insertionLength is 0 or > MaxWordCharacterScanCharacters)
+		if (insertionLength is 0 or > MaxScannedInsertionCharacters)
 			return new TextChange(offset, removalLength, insertionLength);
 
 		return TextChange.FromInsertedText(offset, removalLength, change.InsertedText.Text);

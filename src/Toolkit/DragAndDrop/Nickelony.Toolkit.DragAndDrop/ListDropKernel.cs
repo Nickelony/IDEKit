@@ -104,7 +104,7 @@ internal static class ListDropKernel
 		return TransferResult.Completed(decision.Effect, [.. arriving]);
 	}
 
-	/// <summary>Moves items of a list by an offset through the decision and the work of a policy.</summary>
+	/// <summary>Moves items of a list by a delta through the decision and the work of a policy.</summary>
 	/// <param name="policy">The policy that decides and carries out the move.</param>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move.</param>

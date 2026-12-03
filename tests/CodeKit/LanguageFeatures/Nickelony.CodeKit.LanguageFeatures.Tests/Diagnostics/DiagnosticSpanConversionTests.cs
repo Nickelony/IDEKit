@@ -20,15 +20,15 @@ public sealed class DiagnosticSpanConversionTests
 			new(severity: DiagnosticSeverity.Hint, message: "second", range: TextRange.FromBounds(7, 7)),
 		};
 
-		IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
+		IReadOnlyList<DiagnosticSpan> spans = DiagnosticSpanConversion.ToSpans(diagnostics);
 
-		Assert.HasCount(2, segments);
-		Assert.AreEqual(1, segments[0].Range.Offset);
-		Assert.AreEqual(5, segments[0].Range.EndOffset);
-		Assert.AreEqual(DiagnosticSeverity.Error, segments[0].Severity);
-		Assert.AreEqual(7, segments[1].Range.Offset);
-		Assert.AreEqual(7, segments[1].Range.EndOffset);
-		Assert.AreEqual(DiagnosticSeverity.Hint, segments[1].Severity);
+		Assert.HasCount(2, spans);
+		Assert.AreEqual(1, spans[0].Range.Offset);
+		Assert.AreEqual(5, spans[0].Range.EndOffset);
+		Assert.AreEqual(DiagnosticSeverity.Error, spans[0].Severity);
+		Assert.AreEqual(7, spans[1].Range.Offset);
+		Assert.AreEqual(7, spans[1].Range.EndOffset);
+		Assert.AreEqual(DiagnosticSeverity.Hint, spans[1].Severity);
 	}
 
 	[TestMethod]

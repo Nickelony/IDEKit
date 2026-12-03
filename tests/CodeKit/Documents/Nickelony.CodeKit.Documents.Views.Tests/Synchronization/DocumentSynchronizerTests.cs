@@ -505,11 +505,11 @@ public sealed class DocumentSynchronizerTests
 		{
 			DocumentSnapshot snapshot = Snapshot(name);
 
-			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await Coordinator.SaveAsync(
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await Coordinator.SaveAsync(
 				new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp)
 			);
 
-			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
 		}
 
 		internal async Task RenameAsync(string name, string newName)

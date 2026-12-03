@@ -55,7 +55,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(expectedOutcome, result.Outcome);
 
-		// No failure outcome advances the document version or the persisted baseline.
+		// No failure outcome advances the document version or the saved baseline.
 		Assert.AreEqual(edited.Snapshot.Version, result.Snapshot!.Version);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 	}
@@ -76,7 +76,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "first", initial.FileFormat)
 		);
 
-		Task<DocumentSaveResult> commitTask = store.SaveAsync(
+		Task<DocumentSaveResult> saveTask = store.SaveAsync(
 			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
@@ -94,7 +94,7 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		DocumentSaveResult result = await commitTask;
+		DocumentSaveResult result = await saveTask;
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual("second", result.Snapshot!.Content);
@@ -163,7 +163,7 @@ public sealed partial class DocumentStoreTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<DocumentSaveResult> commitTask = store.SaveAsync(
+		Task<DocumentSaveResult> saveTask = store.SaveAsync(
 			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			cancellation.Token
 		);
@@ -171,7 +171,7 @@ public sealed partial class DocumentStoreTests
 		await fileSystem.Replacements.WhenReachedAsync(1);
 		cancellation.Cancel();
 
-		DocumentSaveResult result = await commitTask;
+		DocumentSaveResult result = await saveTask;
 
 		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
@@ -187,7 +187,7 @@ public sealed partial class DocumentStoreTests
 		using var cancellation = new CancellationTokenSource();
 		cancellation.Cancel();
 
-		// The token is observed before the clean no-op short-circuit, so a canceled commit reports
+		// The token is observed before the clean no-op short-circuit, so a canceled save reports
 		// Canceled and performs no write even though the document has nothing to persist.
 		DocumentSaveResult result = await store.SaveAsync(
 			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
@@ -211,7 +211,7 @@ public sealed partial class DocumentStoreTests
 			.Snapshot!;
 
 		// The replacement reports success without the resulting stamp, so the store re-captures it
-		// exactly once; the commit itself does not pre-capture the destination, which the
+		// exactly once; the save itself does not pre-capture the destination, which the
 		// conditional replacement validates instead.
 		FileStamp writtenStamp = new(Exists: true, Length: 11, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(5), ContentHash: "written");
 		fileSystem.OmitReplacementStamp = true;
@@ -304,7 +304,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "edited", opened.FileFormat)
 		);
 
-		DocumentSaveResult committed = await store.SaveAsync(
+		DocumentSaveResult saved = await store.SaveAsync(
 			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
@@ -315,7 +315,7 @@ public sealed partial class DocumentStoreTests
 
 		// A file id that is itself a volume root has no parent directory; the root is the same-volume
 		// directory, never the process current directory.
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreEqual(rootPath, fileSystem.LastWriteDestination);
 	}
 
@@ -327,12 +327,12 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(snapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(snapshot), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 
 		// A clean existing document has nothing to write, so the whole-file stamp capture is skipped
-		// as well; only a dirty or force-write commit reads and hashes the file.
+		// as well; only a dirty or force-write save reads and hashes the file.
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.AreEqual(snapshot.Version, result.Snapshot!.SavedVersion);
@@ -373,7 +373,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(initial), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(initial), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.StaleVersion, result.Outcome);
 		Assert.AreEqual(changed.Snapshot!.Content, result.Snapshot!.Content);
@@ -400,7 +400,7 @@ public sealed partial class DocumentStoreTests
 		// the write result.
 		fileSystem.ReplacementResult = new FileWriteResult(FileWriteOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(changedSnapshot), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(fileSystem.CurrentStamp, result.ObservedOnDiskStamp);
@@ -408,7 +408,7 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(result.Snapshot!.IsDirty);
 		Assert.AreEqual(changedSnapshot.SavedVersion, result.Snapshot.SavedVersion);
 
-		// The stamp stays the one the content was read from, so a later commit built from this snapshot still conflicts.
+		// The stamp stays the one the content was read from, so a later save built from this snapshot still conflicts.
 		Assert.AreEqual(snapshot.OnDiskStamp, result.Snapshot.OnDiskStamp);
 		Assert.AreNotEqual(result.ObservedOnDiskStamp, result.Snapshot.OnDiskStamp);
 	}
@@ -437,7 +437,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, "The write failed.")
 		);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(changedSnapshot), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(outside, result.ObservedOnDiskStamp);
@@ -462,8 +462,8 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.ReplacementResult = new FileWriteResult(FileWriteOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
 
-		DocumentSaveResult first = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
-		DocumentSaveResult second = await store.SaveAsync(CreateCommitRequest(first.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult first = await store.SaveAsync(CreateSaveRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult second = await store.SaveAsync(CreateSaveRequest(first.Snapshot!), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, first.Outcome);
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, second.Outcome);
@@ -494,12 +494,12 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
 
 		using var cancellation = new CancellationTokenSource();
-		Task<DocumentSaveResult> commit = store.SaveAsync(CreateCommitRequest(changedSnapshot), cancellation.Token);
+		Task<DocumentSaveResult> save = store.SaveAsync(CreateSaveRequest(changedSnapshot), cancellation.Token);
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
 		cancellation.Cancel();
 
-		DocumentSaveResult result = await commit;
+		DocumentSaveResult result = await save;
 
 		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsFalse(fileSystem.ReplacementBegan);
@@ -526,7 +526,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(changed.Snapshot!), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
@@ -548,7 +548,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(changedSnapshot), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(changedSnapshot.SavedVersion, result.Snapshot!.SavedVersion);
@@ -576,7 +576,7 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(changed.Snapshot!), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentSaveOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.AreEqual(fileSystem.ReplacementResult.ObservedOnDiskStamp, result.ObservedOnDiskStamp);
@@ -602,7 +602,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentSnapshot capturedSnapshot = RequireSnapshot(captured);
-		Task<DocumentSaveResult> commit = store.SaveAsync(CreateCommitRequest(capturedSnapshot), TestContext.CancellationToken);
+		Task<DocumentSaveResult> save = store.SaveAsync(CreateSaveRequest(capturedSnapshot), TestContext.CancellationToken);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
@@ -613,7 +613,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingReplacement!.SetResult(fileSystem.ReplacementResult);
 		DocumentSnapshot laterSnapshot = RequireSnapshot(later);
 
-		DocumentSaveResult result = await commit;
+		DocumentSaveResult result = await save;
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual("later", result.Snapshot!.Content);
@@ -641,8 +641,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
-		DocumentSaveRequest request = CreateCommitRequest(changedSnapshot);
-		Task<DocumentSaveResult> firstCommit = store.SaveAsync(request, TestContext.CancellationToken);
+		DocumentSaveRequest request = CreateSaveRequest(changedSnapshot);
+		Task<DocumentSaveResult> firstSave = store.SaveAsync(request, TestContext.CancellationToken);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
@@ -650,17 +650,17 @@ public sealed partial class DocumentStoreTests
 			new DocumentDiscardRequest(new(changedSnapshot.DocumentKey, changedSnapshot.DocumentUri, changedSnapshot.Version))
 		);
 
-		DocumentSaveResult secondCommit = await store.SaveAsync(request, TestContext.CancellationToken);
+		DocumentSaveResult secondSave = await store.SaveAsync(request, TestContext.CancellationToken);
 
 		fileSystem.PendingReplacement!.SetResult(fileSystem.ReplacementResult);
 
-		DocumentSaveResult completed = await firstCommit;
+		DocumentSaveResult completed = await firstSave;
 
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, discard.Outcome);
-		Assert.AreEqual(DocumentSaveOutcome.OperationInProgress, secondCommit.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.OperationInProgress, secondSave.Outcome);
 
-		// A commit does not pre-capture the destination; the replacement reports its resulting
-		// stamp, so neither commit captures one.
+		// A save does not pre-capture the destination; the replacement reports its resulting
+		// stamp, so neither save captures one.
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 		Assert.AreEqual(DocumentSaveOutcome.Saved, completed.Outcome);
@@ -670,7 +670,7 @@ public sealed partial class DocumentStoreTests
 	public async Task QuickStart_OpenNewDocumentAndSave_CreatesTheFile()
 	{
 		// Mirrors the package README quick start: the destination directory is created first because
-		// the commit writes a temporary file next to the target before replacing it.
+		// the save writes a temporary file next to the target before replacing it.
 		using var temp = new TemporaryFolder();
 
 		string documentDirectory = Path.Combine(temp.Path, "document-store", "documents");
@@ -691,12 +691,12 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot snapshot = opened.Snapshot!;
 
-		DocumentSaveResult committed = await store.SaveAsync(
+		DocumentSaveResult saved = await store.SaveAsync(
 			new DocumentSaveRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.IsTrue(File.Exists(documentPath));
 	}
 

@@ -18,7 +18,7 @@ public sealed partial class DocumentStoreTests
 
 	private static string TestPath(params string[] segments) => Path.Combine([s_testRoot, .. segments]);
 
-	private static DocumentSaveRequest CreateCommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest CreateSaveRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentSnapshot RequireSnapshot(DocumentMutationResult result) =>
@@ -311,15 +311,15 @@ public sealed partial class DocumentStoreTests
 		// A missing document URI must not reach the dictionary lookup; request identities come from a
 		// snapshot, so a missing URI means the caller built the identity incorrectly and every member
 		// reports it as an argument error.
-		ArgumentNullException commitError = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
+		ArgumentNullException saveError = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.SaveAsync(
 				new DocumentSaveRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp),
 				TestContext.CancellationToken
 			)
 		);
 
-		Assert.IsNotNull(commitError.ParamName);
-		Assert.Contains("document URI", commitError.Message);
+		Assert.IsNotNull(saveError.ParamName);
+		Assert.Contains("document URI", saveError.Message);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			store.ReloadAsync(new DocumentReloadRequest(new(initial.DocumentKey, null!, initial.Version)), TestContext.CancellationToken)
@@ -530,7 +530,7 @@ public sealed partial class DocumentStoreTests
 		public Task<FileWriteResult>? PendingReplacement { get; set; }
 
 		/// <summary>
-		/// Signals that a replacement (commit or save-as) started; waiters name the one-based ordinal.
+		/// Signals that a replacement (save or save-as) started; waiters name the one-based ordinal.
 		/// </summary>
 		public TestSignal Replacements { get; } = new();
 

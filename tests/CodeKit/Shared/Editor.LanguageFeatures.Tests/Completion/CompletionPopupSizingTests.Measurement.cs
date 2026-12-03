@@ -73,7 +73,7 @@ public sealed partial class CompletionPopupSizingTests
 	}
 
 	[TestMethod]
-	public void Apply_ItemWiderThanTheMaximumWidth_UsesTheMaximumWidth()
+	public void Apply_ItemWiderThanTheMaxWidth_UsesTheMaxWidth()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 

@@ -125,8 +125,8 @@ public static class WindowExtensions
 		return plan;
 	}
 
-	/// <summary>Reads the bounds of the work area of the screen under the mouse cursor, in the pixels of the virtual desktop.</summary>
-	/// <returns>The work area, which excludes the taskbar, or <see langword="null"/> when Windows reports none.</returns>
+	/// <summary>Reads the bounds of the working area of the screen under the mouse cursor, in the pixels of the virtual desktop.</summary>
+	/// <returns>The working area, which excludes the taskbar, or <see langword="null"/> when Windows reports none.</returns>
 	/// <remarks>
 	/// This is the screen that WPF itself centers a window on for <see cref="WindowStartupLocation.CenterScreen"/>.
 	/// </remarks>
@@ -205,7 +205,7 @@ public static class WindowExtensions
 		return true;
 	}
 
-	/// <summary>Centers the window on the work area of the screen under the mouse cursor.</summary>
+	/// <summary>Centers the window on the working area of the screen under the mouse cursor.</summary>
 	/// <param name="window">The window, whose size is final.</param>
 	/// <returns><see langword="true"/> when the window was centered; <see langword="false"/> when Windows reports no screen.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="window"/> is <see langword="null"/>.</exception>

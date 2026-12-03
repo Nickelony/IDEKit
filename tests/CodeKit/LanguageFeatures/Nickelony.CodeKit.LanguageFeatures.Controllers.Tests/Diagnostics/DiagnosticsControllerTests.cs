@@ -324,7 +324,7 @@ public sealed class DiagnosticsControllerTests
 		host.Dispatcher.PumpUntilIdle();
 		int shownCount = host.Shown.Count;
 
-		// The edit arms the settle timer, which disposal cancels.
+		// The edit arms the debounce timer, which disposal cancels.
 		controller.HandleTextChanged();
 
 		controller.Dispose();
@@ -352,7 +352,7 @@ public sealed class DiagnosticsControllerTests
 
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1);
 
-		// The edit arms the settle timer, which the swap cancels.
+		// The edit arms the debounce timer, which the swap cancels.
 		controller.HandleTextChanged();
 		controller.HandleDocumentReplaced();
 

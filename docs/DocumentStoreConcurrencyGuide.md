@@ -180,7 +180,7 @@ _ = reloads.ProcessQueuedFilesAsync(lifetime);
 > host that wants to report it awaits the task inside a method that catches, as `SampleFileReloader` does.
 
 [`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
-hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the change-marker baseline.
+hooks [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) decorates to move the saved text of the change markers.
 
 ## The document change-set applier
 

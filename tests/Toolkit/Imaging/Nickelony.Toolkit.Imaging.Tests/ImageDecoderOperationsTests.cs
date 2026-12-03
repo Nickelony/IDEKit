@@ -36,8 +36,8 @@ public sealed class ImageDecoderOperationsTests
 	[TestMethod]
 	public void Find_ADataShorterThanTheHeaderOfADecoder_SkipsThatDecoderWithoutAskingIt()
 	{
-		var needsEight = new FakeImageDecoder((byte)'B', minHeaderLength: 8);
-		var needsTwo = new FakeImageDecoder((byte)'B', minHeaderLength: 2);
+		var needsEight = new FakeImageDecoder((byte)'B', minHeaderBytes: 8);
+		var needsTwo = new FakeImageDecoder((byte)'B', minHeaderBytes: 2);
 
 		Assert.AreSame(needsTwo, ImageDecoderOperations.Find([needsEight, needsTwo], s_dataOfB));
 		Assert.AreEqual(0, needsEight.CanDecodeCalls);
@@ -116,7 +116,7 @@ public sealed class ImageDecoderOperationsTests
 		Assert.AreEqual(
 			18,
 			ImageDecoderOperations.GetMinHeaderBytes(
-				[new FakeImageDecoder(1, minHeaderLength: 8), new FakeImageDecoder(2, minHeaderLength: 18), new FakeImageDecoder(3)]
+				[new FakeImageDecoder(1, minHeaderBytes: 8), new FakeImageDecoder(2, minHeaderBytes: 18), new FakeImageDecoder(3)]
 			)
 		);
 

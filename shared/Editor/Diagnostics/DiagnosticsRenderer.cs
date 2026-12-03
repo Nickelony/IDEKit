@@ -575,7 +575,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			scrollOffsetX: scrollOffset.X,
 			scrollOffsetY: scrollOffset.Y,
 			documentVersion: document.Version,
-			segmentGeneration: _spanGeneration
+			spanGeneration: _spanGeneration
 		);
 
 		if (_geometryKey is not UnderlineCacheKey builtKey || !builtKey.Matches(key))

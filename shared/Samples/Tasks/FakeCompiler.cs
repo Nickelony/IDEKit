@@ -44,7 +44,7 @@ internal static class FakeCompiler
 	internal const string LintMode = "lint";
 	internal const string WatchMode = "watch";
 
-	private const int MaxLineLength = 100;
+	private const int MaxLineCharacters = 100;
 
 	private static readonly TimeSpan s_watchInterval = TimeSpan.FromMilliseconds(300);
 
@@ -269,15 +269,15 @@ internal static class FakeCompiler
 		if (!text.TrimStart().StartsWith("--", StringComparison.Ordinal) && text.IndexOf("print(", StringComparison.Ordinal) is var print and >= 0)
 			yield return new Finding(file, lineNumber, ColumnNumber: print + 1, Severity: "warning", Code: "no-print", Message: "Avoid print in library code");
 
-		if (text.Length > MaxLineLength)
+		if (text.Length > MaxLineCharacters)
 		{
 			yield return new Finding(
 				file,
 				lineNumber,
-				ColumnNumber: MaxLineLength + 1,
+				ColumnNumber: MaxLineCharacters + 1,
 				Severity: "warning",
 				Code: "max-line-length",
-				Message: $"Line is {text.Length} characters, over the limit of {MaxLineLength}"
+				Message: $"Line is {text.Length} characters, over the limit of {MaxLineCharacters}"
 			);
 		}
 

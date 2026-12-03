@@ -50,7 +50,7 @@ public partial class BookmarkMargin
 		FollowSourceNotifications(bookmarkSource);
 	}
 
-	/// <summary>Returns the vertices of the sample icon: a flag with a notch 2.5 DIP above its bottom edge.</summary>
+	/// <summary>Returns the vertices of the default icon: a flag with a notch 2.5 DIP above its bottom edge.</summary>
 	/// <returns>
 	/// The vertices in drawing order, starting at the top-left corner; the engine half closes the figure.
 	/// </returns>

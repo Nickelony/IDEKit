@@ -407,7 +407,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLocation_PreferredDocumentLineBeyondDocument_ClampsToDocumentEnd()
+	public void ApplyLocation_PreferredLineNumberBeyondDocument_ClampsToDocumentEnd()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\r\n", Enumerable.Repeat("line", 400)));
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
@@ -441,7 +441,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLocation_WithoutPreferredDocumentLine_ScrollsToTheSelectionStartLine()
+	public void ApplyLocation_WithoutPreferredLineNumber_ScrollsToTheSelectionStartLine()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\r\n", Enumerable.Repeat("line", 400)));
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
@@ -476,7 +476,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void ApplyLocation_WithoutFocus_StillScrollsToPreferredDocumentLine()
+	public void ApplyLocation_WithoutFocus_StillScrollsToPreferredLineNumber()
 	{
 		TextEditor editor = TestHost.CreateEditor(string.Join("\r\n", Enumerable.Repeat("line", 400)));
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);

@@ -23,7 +23,7 @@ public sealed class DocumentHistoryTrackerTests
 		UndoEntryFactory.Create(description, () => log?.Add($"undo {description}"), () => log?.Add($"redo {description}"));
 
 	[TestMethod]
-	public async Task GetHistory_FindsTheHistoryUnderTheIdentityOfTheStore()
+	public async Task GetOrCreateHistory_FindsTheHistoryUnderTheIdentityOfTheStore()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);

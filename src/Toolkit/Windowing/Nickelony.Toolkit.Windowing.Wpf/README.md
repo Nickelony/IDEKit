@@ -34,7 +34,7 @@ progress.Set(TaskbarProgressState.Normal, 0.4);
 ## Remarks
 
 - **`GetBounds` and `FitToScreens` speak pixels of the virtual desktop.** A process that is per-monitor DPI aware reads the real pixels of each monitor, and any other process reads the scaled coordinates of Windows consistently.
-- **A dialog centers over its real owner.** `CenterOverOwner` uses the bounds of the visible owner on screen, which are those of the screen for a maximized owner, and a native owner such as a WinForms form counts as well as a WPF one, which `SetOwner` names. `CenterOnCursorScreen` centers on the work area under the mouse cursor.
+- **A dialog centers over its real owner.** `CenterOverOwner` uses the bounds of the visible owner on screen, which are those of the screen for a maximized owner, and a native owner such as a WinForms form counts as well as a WPF one, which `SetOwner` names. `CenterOnCursorScreen` centers on the working area under the mouse cursor.
 - **`AttachCloseGate` holds a window open for an asynchronous question.** The first close is canceled, the question and the stop are awaited, and the window closes again; the windowing guide has the rules.
 - **The state of the window stays with the host.** A maximized or minimized window reports the bounds it returns to, and the host sets `WindowState` after the fit.
 - **A fit before `Show` needs a manual start location.** The extensions create the handle of the window without showing it.

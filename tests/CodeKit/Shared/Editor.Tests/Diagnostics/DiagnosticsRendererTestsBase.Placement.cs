@@ -72,10 +72,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		for (int length = 1; length <= 40; length++)
 		{
-			var segment = new DiagnosticSpan(new TextRange(10, length), DiagnosticSeverity.Error);
+			var span = new DiagnosticSpan(new TextRange(10, length), DiagnosticSeverity.Error);
 			var renderer = new DiagnosticsRenderer(textView);
 
-			renderer.SetSpans([segment]);
+			renderer.SetSpans([span]);
 
 			Rect stroked = StrokedBoundsOf(renderer, textView);
 			Rect plain = GeometryBoundsOf(renderer, textView);
@@ -188,14 +188,14 @@ public abstract partial class DiagnosticsRendererTestsBase
 		}
 	}
 
-	private Rect StrokedBoundsOf(TextView textView, DiagnosticSpan segment) =>
-		StrokedBoundsOrNullOf(textView, segment) ?? throw new AssertFailedException("The renderer drew nothing.");
+	private Rect StrokedBoundsOf(TextView textView, DiagnosticSpan span) =>
+		StrokedBoundsOrNullOf(textView, span) ?? throw new AssertFailedException("The renderer drew nothing.");
 
-	private Rect? StrokedBoundsOrNullOf(TextView textView, DiagnosticSpan segment)
+	private Rect? StrokedBoundsOrNullOf(TextView textView, DiagnosticSpan span)
 	{
 		var renderer = new DiagnosticsRenderer(textView);
 
-		renderer.SetSpans([segment]);
+		renderer.SetSpans([span]);
 
 		return StrokedBoundsOrNullOf(renderer, textView);
 	}

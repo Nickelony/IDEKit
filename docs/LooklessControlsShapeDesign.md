@@ -154,6 +154,13 @@ this section.
 | `Frame` | `Chrome` |
 | `Caption` | `Title` |
 
+- **`Current` and `Active` name two different rows, and `Focused` names keyboard focus.** `Current` is the
+  keyboard cursor item of a multi-select list whose selection differs from it, as
+  `ICollectionView.CurrentItem` and `DataGrid.CurrentItem` are, so the tree list names its cursor row
+  `CurrentRowIndex` and `IsCurrent`. A single-select quick pick whose cursor row is its selection keeps
+  `Active`, as VS Code's `QuickPick.activeItems` does (`ActiveRowIndex`, `ActiveItem`, `SetActiveRow`,
+  `MoveActiveRow`), and its row keys keep `Selected`, because they style the `ListBoxItem.IsSelected`
+  trigger. Both stay as they are, so a later pass reverses neither.
 - **WPF wraps the string in `ComponentResourceKey(typeof({Owner}), id)`.** A plain string is not reachable,
   and the type tells WPF which assembly's theme dictionary holds the key. One key has one owner type, because
   the type is part of its identity.

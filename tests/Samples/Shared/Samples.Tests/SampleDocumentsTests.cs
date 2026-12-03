@@ -26,7 +26,7 @@ namespace Nickelony.Samples.Wpf.Tests;
 public sealed class SampleDocumentsTests
 {
 	[TestMethod]
-	public async Task ApplyEdit_ToAFileThatNoTabShows_EditsSavesAndReleasesIt()
+	public async Task ApplyEdit_ToAFileThatNoTabShows_EditsSavesAndClosesIt()
 	{
 		using var directory = new TemporaryFolder("sample-");
 		string path = Path.Combine(directory.Path, "closed.lua");

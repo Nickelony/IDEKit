@@ -191,7 +191,7 @@ public sealed class DocumentIdentityPolicyTests
 	}
 
 	[TestMethod]
-	public void Volumes_AreCopiedAndNormalized()
+	public void VolumePathComparisons_AreCopiedAndNormalized()
 	{
 		Dictionary<string, LocalPathComparisonPolicy> declared = new()
 		{
@@ -207,7 +207,7 @@ public sealed class DocumentIdentityPolicyTests
 	}
 
 	[TestMethod]
-	public void Volumes_WithARelativeRootOrADuplicateByCase_AreRejected()
+	public void VolumePathComparisons_WithARelativeRootOrADuplicateByCase_AreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentIdentityPolicy { VolumePathComparisons = null! });
 

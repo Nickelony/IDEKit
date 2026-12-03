@@ -77,7 +77,7 @@ public sealed record QuickPickControllerOptions
 		}
 	}
 
-	/// <summary>The number of recently accepted keys the controller keeps for each mode.</summary>
+	/// <summary>The largest number of recently accepted keys the controller keeps for each mode.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public int MaxRecentItems
 	{

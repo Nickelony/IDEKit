@@ -112,12 +112,12 @@ public sealed class DocumentDraftSynchronizerTests
 
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
 
 		await synchronizer.FlushAsync(TestContext.CancellationToken);
 

@@ -178,13 +178,13 @@ public sealed class DocumentStoreSoakTests
 							Count("Replace", replaced.Outcome);
 							break;
 
-						case 4 when AnyTracked() is { } toCommit:
-							DocumentSaveResult committed = await store.SaveAsync(
-								new DocumentSaveRequest(toCommit.Identity, toCommit.OnDiskStamp)
+						case 4 when AnyTracked() is { } toSave:
+							DocumentSaveResult saved = await store.SaveAsync(
+								new DocumentSaveRequest(toSave.Identity, toSave.OnDiskStamp)
 							);
 
-							log.Observe(committed.Snapshot);
-							Count("Commit", committed.Outcome);
+							log.Observe(saved.Snapshot);
+							Count("Save", saved.Outcome);
 							break;
 
 						case 5 when AnyTracked() is { } toRename:
@@ -330,11 +330,11 @@ public sealed class DocumentStoreSoakTests
 				if (!snapshot.IsDirty)
 					break;
 
-				DocumentSaveResult committed = await store.SaveAsync(new DocumentSaveRequest(identity, snapshot.OnDiskStamp));
+				DocumentSaveResult saved = await store.SaveAsync(new DocumentSaveRequest(identity, snapshot.OnDiskStamp));
 
-				log.Record("Commit", committed.Outcome, committed.Failure);
-				log.Observe(committed.Snapshot);
-				Expect(log, committed.Outcome == DocumentSaveOutcome.Saved, $"The commit of {own.Path} ended {committed.Outcome}.");
+				log.Record("Save", saved.Outcome, saved.Failure);
+				log.Observe(saved.Snapshot);
+				Expect(log, saved.Outcome == DocumentSaveOutcome.Saved, $"The save of {own.Path} ended {saved.Outcome}.");
 				own.Disk = own.Logical;
 				break;
 
@@ -445,11 +445,11 @@ public sealed class DocumentStoreSoakTests
 				break;
 
 			case 3:
-				DocumentSaveResult committed = await store.SaveAsync(new DocumentSaveRequest(identity, basis.OnDiskStamp));
+				DocumentSaveResult saved = await store.SaveAsync(new DocumentSaveRequest(identity, basis.OnDiskStamp));
 
-				log.Record("Commit", committed.Outcome, committed.Failure);
-				log.Observe(committed.Snapshot);
-				Remember(remembered, path, committed.Snapshot);
+				log.Record("Save", saved.Outcome, saved.Failure);
+				log.Observe(saved.Snapshot);
+				Remember(remembered, path, saved.Snapshot);
 				break;
 
 			case 4:

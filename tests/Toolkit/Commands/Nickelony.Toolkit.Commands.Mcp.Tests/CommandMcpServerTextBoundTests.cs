@@ -21,7 +21,7 @@ public sealed class CommandMcpServerTextBoundTests
 
 	private static CommandMcpToolDescriptor Tool(string name, JsonElement schema, Func<CommandMcpToolContext, Task<CommandMcpToolResult>> handlerAsync)
 	{
-		return new(name, description: "An extra tool of the host.", inputSchema: schema, handlerAsync: (request, _) => handlerAsync(request));
+		return new(name, description: "An extra tool of the host.", inputSchema: schema, handlerAsync: (context, _) => handlerAsync(context));
 	}
 
 	[TestMethod]

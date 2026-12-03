@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 /// </remarks>
 public static class SemanticTokenMapper
 {
-	/// <summary>Carries a token set computed for an earlier version of a text through the changes made since.</summary>
+	/// <summary>Maps a token set computed for an earlier version of a text through the changes made since.</summary>
 	/// <param name="tokens">The tokens, whose ranges address the text as it was at <paramref name="version"/>.</param>
 	/// <param name="version">
 	/// The <see cref="ChangeTracker.Version"/> of <paramref name="changes"/> when the text matched the tokens.
@@ -29,14 +29,14 @@ public static class SemanticTokenMapper
 	/// <param name="changes">The changes of the text, which the host records as they happen.</param>
 	/// <param name="textLength">The length of the text now.</param>
 	/// <param name="maxChanges">
-	/// The most changes since <paramref name="version"/> that the carry maps the tokens through.
+	/// The most changes since <paramref name="version"/> that the map goes through.
 	/// </param>
 	/// <param name="mapped">
 	/// The tokens at the positions they have in the text now, which are <paramref name="tokens"/>
-	/// themselves when no change was made since; an empty list when the set cannot be carried.
+	/// themselves when no change was made since; an empty list when the set cannot be mapped.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the tokens were carried; <see langword="false"/> when the tracker
+	/// <see langword="true"/> when the tokens were mapped; <see langword="false"/> when the tracker
 	/// does not hold the changes since <paramref name="version"/>, or more than <paramref name="maxChanges"/>
 	/// were made since, so the tokens wait for a fresh set.
 	/// </returns>

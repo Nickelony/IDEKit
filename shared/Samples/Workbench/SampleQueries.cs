@@ -61,7 +61,7 @@ internal sealed class SampleQueries
 	internal SelectionReading ReadSelection(ReadSelectionArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		ValidateNonNegative(arguments.MaxTextLength, "maxTextLength");
+		ValidateNonNegative(arguments.MaxTextCharacters, "maxTextCharacters");
 
 		string text = pane.Editor.Text;
 
@@ -78,7 +78,7 @@ internal sealed class SampleQueries
 			CaretOffset: caret,
 			Start: PositionAt(map, offset),
 			End: PositionAt(map, offset + length),
-			Text: Cut(text.Substring(offset, length), arguments.MaxTextLength, out bool truncated),
+			Text: Cut(text.Substring(offset, length), arguments.MaxTextCharacters, out bool truncated),
 			TextTruncated: truncated
 		);
 	}
@@ -139,7 +139,7 @@ internal sealed class SampleQueries
 	private async Task<DocumentReading> ReadDocumentAsync(ReadDocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		ValidateNonNegative(arguments.MaxTextLength, "maxTextLength");
+		ValidateNonNegative(arguments.MaxTextCharacters, "maxTextCharacters");
 
 		await _documents.PublishAsync(pane.FilePath);
 
@@ -153,7 +153,7 @@ internal sealed class SampleQueries
 			IsDirty: _documents.IsDirty(pane.FilePath),
 			LineCount: TextLineMap.Build(text).LineCount,
 			TextLength: text.Length,
-			Text: Cut(text, arguments.MaxTextLength, out bool truncated),
+			Text: Cut(text, arguments.MaxTextCharacters, out bool truncated),
 			TextTruncated: truncated
 		);
 	}

@@ -55,7 +55,7 @@ public sealed class ProtocolSenderTests
 	}
 
 	[TestMethod]
-	public async Task SendRequestAsync_ServerRejectsTheRequest_ThrowsRejectedAndKeepsTheConnectionReady()
+	public async Task SendRequestAsync_ServerRejectsTheRequest_ThrowsResponseErrorAndKeepsTheConnectionReady()
 	{
 		var host = new ClientCollaboratorTestHost();
 		using var link = new FakeServerLink();
@@ -75,7 +75,7 @@ public sealed class ProtocolSenderTests
 	}
 
 	[TestMethod]
-	public async Task SendRequestAsync_ServerAnswersRequestCancelledWhileTheCallerDidNotCancel_ThrowsRejectedWithTheCode()
+	public async Task SendRequestAsync_ServerAnswersRequestCancelledWhileTheCallerDidNotCancel_ThrowsResponseErrorWithTheCode()
 	{
 		const int requestCancelled = -32800;
 
@@ -145,7 +145,7 @@ public sealed class ProtocolSenderTests
 	}
 
 	[TestMethod]
-	public async Task SendRequestAsync_RejectionFromASupersededSession_ThrowsSupersededInsteadOfRejected()
+	public async Task SendRequestAsync_RejectionFromASupersededSession_ThrowsSupersededInsteadOfResponseError()
 	{
 		var host = new ClientCollaboratorTestHost();
 

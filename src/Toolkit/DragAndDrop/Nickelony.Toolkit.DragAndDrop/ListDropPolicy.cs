@@ -73,7 +73,7 @@ public sealed class ListDropPolicy : IDropPolicy
 	}
 
 	/// <summary>
-	/// Moves items of a list by an offset through the same decision and work as a drop, so a key can reorder a list
+	/// Moves items of a list by a delta through the same decision and work as a drop, so a key can reorder a list
 	/// as a drag does.
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
@@ -82,7 +82,7 @@ public sealed class ListDropPolicy : IDropPolicy
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the offset points to, or the policy refuses the move.
+	/// that the delta points to, or the policy refuses the move.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.
@@ -168,7 +168,7 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	}
 
 	/// <summary>
-	/// Moves items of a list by an offset through the same decision and work as a drop, so a key can reorder a list
+	/// Moves items of a list by a delta through the same decision and work as a drop, so a key can reorder a list
 	/// as a drag does.
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
@@ -177,7 +177,7 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
-	/// that the offset points to, or the policy refuses the move.
+	/// that the delta points to, or the policy refuses the move.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.

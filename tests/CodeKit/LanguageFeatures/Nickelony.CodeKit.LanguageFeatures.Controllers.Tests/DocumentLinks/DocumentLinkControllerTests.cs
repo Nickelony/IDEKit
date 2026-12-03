@@ -273,7 +273,7 @@ public sealed class DocumentLinkControllerTests
 
 		PendingRequest request = host.StartHeldRequest(controller);
 
-		// The edit arms the settle timer, which disposal cancels.
+		// The edit arms the debounce timer, which disposal cancels.
 		controller.HandleTextChanged();
 
 		controller.Dispose();
@@ -303,7 +303,7 @@ public sealed class DocumentLinkControllerTests
 
 		PendingRequest request = host.StartHeldRequest(controller);
 
-		// The edit arms the settle timer, which the swap cancels, and a second call does nothing.
+		// The edit arms the debounce timer, which the swap cancels, and a second call does nothing.
 		controller.HandleTextChanged();
 
 		controller.HandleDocumentReplaced();

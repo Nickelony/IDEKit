@@ -97,7 +97,7 @@ public sealed partial class CodeLensController : IDisposable
 	/// and asks again when it implements <see cref="IFeatureRefreshSource"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
+	/// <param name="dispatcher">The dispatcher whose thread the members, the debounce timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
@@ -187,7 +187,7 @@ public sealed partial class CodeLensController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// Reports an edit of the document, which drops the answer in flight and restarts the debounce delay.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -211,7 +211,7 @@ public sealed partial class CodeLensController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports that the editor scrolled or resized, which restarts the settle delay of the resolve calls.
+	/// Reports that the editor scrolled or resized, which restarts the debounce delay of the resolve calls.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>

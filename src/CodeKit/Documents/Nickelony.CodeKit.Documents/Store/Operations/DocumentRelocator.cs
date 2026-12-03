@@ -565,12 +565,12 @@ internal sealed class DocumentRelocator
 			);
 		}
 
-		return SaveSavedAs(request, document, capturedSnapshot, destinationUri, resolvedStamp: resolvedStamp.Value);
+		return RecordSavedAs(request, document, capturedSnapshot, destinationUri, resolvedStamp: resolvedStamp.Value);
 	}
 
 	// Retargets the document onto its save-as destination and records the written baseline under the state lock, because the
 	// write that precedes it ran outside the lock.
-	private DocumentSaveAsResult SaveSavedAs(
+	private DocumentSaveAsResult RecordSavedAs(
 		DocumentSaveAsRequest request,
 		LogicalDocument document,
 		DocumentSnapshot capturedSnapshot,

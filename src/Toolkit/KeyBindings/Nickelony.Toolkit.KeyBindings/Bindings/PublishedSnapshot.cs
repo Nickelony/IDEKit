@@ -246,14 +246,14 @@ internal sealed class PublishedSnapshot
 	}
 
 	/// <summary>
-	/// Returns a copy of the maps that carries the display text of each command with a dispatching binding.
+	/// Returns a copy of the maps that carries the shortcut text of each command with a dispatching binding.
 	/// </summary>
 	/// <param name="formatter">The formatter that renders each chord.</param>
 	/// <param name="layout">
 	/// The layout under which the formatter resolves a stroke by position and labels a punctuation key.
 	/// </param>
 	/// <remarks>
-	/// The display text of a command is fixed by its bindings and the layout, so it is computed once when the maps
+	/// The shortcut text of a command is fixed by its bindings and the layout, so it is computed once when the maps
 	/// are published instead of on every read. Each publish formats every command again instead of carrying
 	/// the previous texts forward, so a formatter that reads state outside the chord, such as a culture,
 	/// is current after the next publish, and so is the text of a layout that changed.

@@ -443,7 +443,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		PendingAnalysis first = host.StartHeldAnalysis(source, expectedRuns: 1);
 
-		// Two changes supersede the first run, and the settle delay passes after each, while the first call has not returned.
+		// Two changes supersede the first run, and the debounce delay passes after each, while the first call has not returned.
 		source.HandleProjectChanged();
 		host.Dispatcher.Advance(s_debounceDelay);
 		source.HandleProjectChanged();
@@ -1233,7 +1233,7 @@ public sealed class ProjectDiagnosticsSourceTests
 			return source;
 		}
 
-		// Reports a change, lets the settle delay pass, and waits until the answer of the analysis has been raised.
+		// Reports a change, lets the debounce delay pass, and waits until the answer of the analysis has been raised.
 		internal void RunAnalysis(
 			ProjectDiagnosticsSource source,
 			IReadOnlyDictionary<DocumentUri, IReadOnlyList<Diagnostic>> answer,

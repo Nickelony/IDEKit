@@ -184,7 +184,7 @@ DocumentOpenOptions options = DocumentOpenOptions.Default with
     // Open an ASCII-only game script as Windows-1252, so a character typed later saves in that code page.
     // A Lua file and a file with other content keep the default candidates.
     SelectNoBomEncodings = context =>
-        !context.DocumentUri.GetFilePath().EndsWith(".lua", StringComparison.OrdinalIgnoreCase)
+        context.DocumentUri.LocalPath?.EndsWith(".lua", StringComparison.OrdinalIgnoreCase) != true
         && Ascii.IsValid(context.Bytes.Span)
             ? [TextEncoding.Windows1252]
             : null,

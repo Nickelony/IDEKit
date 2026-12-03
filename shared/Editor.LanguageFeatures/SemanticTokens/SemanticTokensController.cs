@@ -161,7 +161,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		Colorizer.SetTokens(current);
 	}
 
-	// A typed run and a scroll both restart the settle delay, so the controller asks once, for the lines on show after the last of them. The
+	// A typed run and a scroll both restart the debounce delay, so the controller asks once, for the lines on show after the last of them. The
 	// redraw that a pushed set causes raises the same view change, and it shows the lines that were asked for, so it asks for nothing.
 	private void RequestVisibleRange()
 	{

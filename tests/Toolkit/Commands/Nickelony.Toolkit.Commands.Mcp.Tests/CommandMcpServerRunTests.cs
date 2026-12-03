@@ -462,7 +462,7 @@ public sealed class CommandMcpServerRunTests
 	}
 
 	[TestMethod]
-	public async Task RunCommand_EveryRunOfAnAgent_IsReportedByRanWithTheRequestAndTheResult()
+	public async Task RunCommand_EveryRunOfAnAgent_IsReportedByCommandRunCompletedWithTheRequestAndTheResult()
 	{
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 		McpClient client = await host.ConnectAsync();

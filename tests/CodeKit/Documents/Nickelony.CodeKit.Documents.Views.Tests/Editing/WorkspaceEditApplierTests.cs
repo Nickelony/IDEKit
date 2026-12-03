@@ -702,13 +702,13 @@ public sealed class WorkspaceEditApplierTests
 
 			Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
 
-			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await host.Coordinator.SaveAsync(
 				new DocumentSaveRequest(document.Identity, document.OnDiskStamp),
 				TestContext.CancellationToken
 			);
 
 			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await host.Coordinator.CloseAsync(
-				new DocumentCloseRequest(committed.StoreResult!.Snapshot!.Identity),
+				new DocumentCloseRequest(saveResult.StoreResult!.Snapshot!.Identity),
 				TestContext.CancellationToken
 			);
 
@@ -772,12 +772,12 @@ public sealed class WorkspaceEditApplierTests
 
 		DocumentSnapshot edited = host.Coordinator.AttachedDocuments.Single();
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(edited.Identity, edited.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		DocumentSnapshot saved = committed.StoreResult!.Snapshot!;
+		DocumentSnapshot saved = saveResult.StoreResult!.Snapshot!;
 
 		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await host.Coordinator.CloseAsync(
 			new DocumentCloseRequest(saved.Identity),
@@ -880,10 +880,10 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
 
-		DocumentSnapshot committed = result.SavedDocuments.Single();
+		DocumentSnapshot saveResult = result.SavedDocuments.Single();
 
-		Assert.AreEqual(host.Second, committed.DocumentUri.LocalPath);
-		Assert.IsFalse(committed.IsDirty);
+		Assert.AreEqual(host.Second, saveResult.DocumentUri.LocalPath);
+		Assert.IsFalse(saveResult.IsDirty);
 		Assert.IsEmpty(result.FailedSaves);
 	}
 
@@ -967,10 +967,10 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 
 		// The replaced document that no view shows is reported for the host to save or discard, and the apply opened it.
-		DocumentSnapshot uncommitted = Assert.ContainsSingle(result.NotSavedDocuments);
+		DocumentSnapshot notSaved = Assert.ContainsSingle(result.NotSavedDocuments);
 
-		Assert.AreEqual(host.First, uncommitted.DocumentUri.LocalPath);
-		Assert.IsTrue(uncommitted.IsDirty);
+		Assert.AreEqual(host.First, notSaved.DocumentUri.LocalPath);
+		Assert.IsTrue(notSaved.IsDirty);
 		Assert.AreEqual(host.First, Assert.ContainsSingle(result.OpenedDocuments).LocalPath);
 	}
 
@@ -1004,11 +1004,11 @@ public sealed class WorkspaceEditApplierTests
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
 
-		int commits = 0;
+		int saves = 0;
 
 		host.Recorder.OnMember = member =>
 		{
-			if (member == nameof(IDocumentStore.SaveAsync) && ++commits == 2)
+			if (member == nameof(IDocumentStore.SaveAsync) && ++saves == 2)
 				cancellation.Cancel();
 		};
 

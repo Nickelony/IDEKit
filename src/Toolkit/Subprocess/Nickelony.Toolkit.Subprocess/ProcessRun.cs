@@ -337,7 +337,7 @@ public sealed record ProcessRunRequest
 	/// a handle obtained from <see cref="IProcessLauncher.Start"/> is driven by the caller.
 	/// After the timeout elapsed the runner asks the process to stop and waits up to the stop grace period, terminates it if it
 	/// did not exit, and then confirms the exit and drains the output, so a call can last up to the timeout plus the stop,
-	/// termination-confirmation and output-drain grace periods and the time of the stop request itself. That is about a tenth of a
+	/// kill-confirmation and output-drain grace periods and the time of the stop request itself. That is about a tenth of a
 	/// second on Windows for each request ahead of it, up to one second in a host whose Ctrl+C is disabled, and the listings of the
 	/// processes on macOS;
 	/// see <see cref="ProcessRunnerOptions"/>.

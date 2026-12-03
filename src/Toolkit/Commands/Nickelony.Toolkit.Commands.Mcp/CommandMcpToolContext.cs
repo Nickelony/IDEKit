@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// may reach.
 /// </summary>
 /// <remarks>
-/// A command that the request runs goes through the policy of the bridge,
+/// A command that the handler runs through this context goes through the policy of the bridge,
 /// as a <c>run_command</c> call does: the rule of the host that exposes the command, the refusal of interactive
 /// commands and presets, the approval of the user, and the turn of the actions. The runner reports
 /// the run through <see cref="CommandRunner.CommandRunCompleted"/>. A client that sent a progress token receives the
@@ -79,8 +79,8 @@ public sealed class CommandMcpToolContext
 	/// <remarks>
 	/// An allowance for the session holds for the rest of it, so a later <see cref="RunCommandAsync"/>
 	/// of the command asks nothing. An allow-once answer covers one <see cref="RunCommandAsync"/>
-	/// of this request with the same command and arguments, which asks nothing, and the next
-	/// request asks again. The question is the one <see cref="RunCommandAsync"/> would raise:
+	/// of this tool call with the same command and arguments, which asks nothing, and the next
+	/// tool call asks again. The question is the one <see cref="RunCommandAsync"/> would raise:
 	/// concurrent calls share it, and a refusal starts the cooldown
 	/// of <see cref="CommandMcpServerOptions.RefusalCooldown"/>.
 	/// </remarks>

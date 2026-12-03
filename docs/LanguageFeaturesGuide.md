@@ -246,7 +246,7 @@ The adapter below wraps a compiler that reads unsaved text. The compiler reports
 zero-based character and a length for each problem, and a length of 0 means the rest of the line.
 
 The adapter passes the text of every open editor as the unsaved text, because a document store such as
-`IDocumentReader` trails the editors by the publish delay of their views, and a result computed from that
+`IDocumentReader` trails the editors by the publish debounce delay of their views, and a result computed from that
 store can describe text from before the last keystroke:
 
 ```csharp

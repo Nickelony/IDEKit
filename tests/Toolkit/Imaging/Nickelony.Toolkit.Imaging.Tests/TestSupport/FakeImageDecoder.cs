@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Imaging.Tests;
 /// A decoder whose files start with one signature byte, and which records how often the contract was called, so a
 /// test sees which decoders the helper asked and in what order.
 /// </summary>
-internal sealed class FakeImageDecoder(byte signature, int minHeaderLength = 1, ImageDecodeOutcome? declines = null, bool damaged = false) : IImageDecoder
+internal sealed class FakeImageDecoder(byte signature, int minHeaderBytes = 1, ImageDecodeOutcome? declines = null, bool damaged = false) : IImageDecoder
 {
 	/// <summary>The number of times <see cref="CanDecode"/> was called.</summary>
 	internal int CanDecodeCalls { get; private set; }
@@ -15,13 +15,13 @@ internal sealed class FakeImageDecoder(byte signature, int minHeaderLength = 1, 
 	/// <summary>The options of the last <see cref="Decode"/> call.</summary>
 	internal ImageDecodeOptions? LastOptions { get; private set; }
 
-	public int MinHeaderBytes => minHeaderLength;
+	public int MinHeaderBytes => minHeaderBytes;
 
 	public bool CanDecode(ReadOnlySpan<byte> data)
 	{
 		CanDecodeCalls++;
 
-		return data.Length >= minHeaderLength && data[0] == signature;
+		return data.Length >= minHeaderBytes && data[0] == signature;
 	}
 
 	public ImageDecodeResult Decode(ReadOnlySpan<byte> data, ImageDecodeOptions options)

@@ -24,7 +24,7 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 	public bool IsClosed { get; private set; }
 
 	/// <summary>
-	/// Whether the view fails to enter its delete lease, as a view that cannot let go of its file does.
+	/// Whether the view fails to acquire its delete lease, as a view that cannot let go of its file does.
 	/// </summary>
 	public bool RefusesLease { get; init; }
 

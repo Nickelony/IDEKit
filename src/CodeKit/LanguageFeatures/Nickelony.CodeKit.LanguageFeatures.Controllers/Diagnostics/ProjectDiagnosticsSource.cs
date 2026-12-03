@@ -108,7 +108,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether two document URIs name one document.
 	/// </param>
-	/// <param name="dispatcher">The dispatcher whose thread runs the settle timer, the members and the event.</param>
+	/// <param name="dispatcher">The dispatcher whose thread runs the debounce timer, the members and the event.</param>
 	/// <param name="options">The source options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for failed analyses and failed subscribers.</param>
 	/// <exception cref="ArgumentNullException">
@@ -179,7 +179,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 
 	/// <summary>
 	/// Reports a change of any document of the project, which supersedes the analysis in flight and restarts
-	/// the settle delay.
+	/// the debounce delay.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the source's dispatcher thread.</exception>
 	/// <remarks>

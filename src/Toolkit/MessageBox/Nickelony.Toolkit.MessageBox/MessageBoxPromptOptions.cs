@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.MessageBox;
 /// </summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only what is needed with a <c>with</c> expression. The record belongs
-/// to one call, so it is not part of <c>DefaultOptions</c> of the window that shows the prompt.
+/// to one call, so it is not part of <c>MessageBoxPresenter.DefaultOptions</c>.
 /// </remarks>
 public sealed record MessageBoxPromptOptions
 {

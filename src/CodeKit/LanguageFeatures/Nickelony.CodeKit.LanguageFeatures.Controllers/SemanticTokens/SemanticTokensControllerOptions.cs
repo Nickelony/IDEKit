@@ -16,14 +16,14 @@ public sealed record SemanticTokensControllerOptions
 	private readonly TimeSpan _rangeDebounceDelay = TimeSpan.FromMilliseconds(150.0);
 
 	/// <summary>
-	/// The changes of the editor's text, which carry a set computed for an earlier version
+	/// The changes of the editor's text, which map a set computed for an earlier version
 	/// through the typing since; defaults to <see langword="null"/>, which applies each set to the current text.
 	/// </summary>
 	/// <remarks>
 	/// A source states the number that names the text the set describes,
 	/// or none for a text without a number. The number is the <see cref="ChangeTracker.Version"/> of this tracker
 	/// when that text was current, unless <see cref="GetChangesVersion"/> maps it. A set without a number applies
-	/// as the text is now. A set that the tracker cannot carry, because it does not hold the changes since its version
+	/// as the text is now. A set that the tracker cannot map, because it does not hold the changes since its version
 	/// or more than <see cref="MaxMappedChanges"/> were made, is dropped, and the tokens on show stay until a fresh
 	/// set arrives.
 	/// </remarks>
@@ -47,7 +47,7 @@ public sealed record SemanticTokensControllerOptions
 	/// </remarks>
 	public Func<long, long?>? GetChangesVersion { get; init; }
 
-	/// <summary>The most changes that a set is carried through, past which it is dropped; defaults to 200.</summary>
+	/// <summary>The most changes that a set is mapped through, past which it is dropped; defaults to 200.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
 	public int MaxMappedChanges
 	{

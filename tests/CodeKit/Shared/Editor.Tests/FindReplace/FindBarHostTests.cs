@@ -702,7 +702,7 @@ public sealed class FindBarHostTests
 	}
 
 	[TestMethod]
-	public void Adopt_TakesTheStateOfAnotherBar_AndSelectsTheFirstMatchOrTheLastOne()
+	public void Open_TakesTheStateOfAnotherBar_AndSelectsTheFirstMatchOrTheLastOne()
 	{
 		TextEditor editor = TestHost.CreateEditor(Sections);
 		var host = new FakeHost(FindScopeKind.OpenDocuments);
@@ -726,7 +726,7 @@ public sealed class FindBarHostTests
 	}
 
 	[TestMethod]
-	public void Adopt_AScopePastTheDocumentThatTheHostDoesNotOffer_StartsOnTheDocument()
+	public void Open_AScopePastTheDocumentThatTheHostDoesNotOffer_StartsOnTheDocument()
 	{
 		var bar = new FindBar(TestHost.CreateEditor(Sections));
 

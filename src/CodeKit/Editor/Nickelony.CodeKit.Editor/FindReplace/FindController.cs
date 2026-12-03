@@ -157,8 +157,8 @@ public sealed class FindController
 
 	/// <summary>The range that matches must lie inside, or <see langword="null"/> to search the whole text.</summary>
 	/// <remarks>
-	/// A range past the end of the text is clamped to it. The scope is a range of the assigned text, so a host
-	/// that edits the text assigns the moved scope before the text.
+	/// A range past the end of the text is clamped to it. The range belongs to the assigned text, so a host
+	/// that edits the text assigns the moved range before the text.
 	/// </remarks>
 	public TextRange? ScopeRange
 	{

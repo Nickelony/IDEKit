@@ -60,7 +60,7 @@ else if (directive.AllItemsFilteredOut)
 - **The completion kernel keeps no state and no cache.** Every request invokes the provider again, so
   incompleteness, caching, and retriggering are host policy.
 - **A host with another editor drives completion through `CompletionController`.** It passes a delegate that
-  captures the document text and the caret, and an `ICompletionPresenter` that shows the decisions, and it
+  captures the document text and the caret, and an `ICompletionPresenter` that applies the directives, and it
   forwards each typed character and the replacement of its document.
 - **The controller owns the triggers, the debounce and the rule that the newest request wins.** An editor
   binding creates it with its `CompletionControllerFactory.Create`.

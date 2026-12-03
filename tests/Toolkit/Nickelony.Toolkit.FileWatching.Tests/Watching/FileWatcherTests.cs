@@ -119,7 +119,7 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
-	public void Start_MissingRootFolder_ReportsMissingRootWithoutStartingWatchers()
+	public void Start_MissingRootFolder_ReportsRootUnavailableWithoutStartingWatchers()
 	{
 		string rootFolder = Path.Combine(Path.GetTempPath(), "FileWatcherMissing_" + Guid.NewGuid().ToString("N"));
 

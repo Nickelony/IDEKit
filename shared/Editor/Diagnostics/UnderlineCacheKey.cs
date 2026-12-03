@@ -14,13 +14,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 #endif // AVALONIA
 
 /// <summary>
-/// The state of a text view and of the applied segments that a cached underline geometry was built for.
+/// The state of a text view and of the applied spans that a cached underline geometry was built for.
 /// </summary>
 /// <remarks>
-/// Every component moves or changes a rectangle that the text view reports for a segment. The visual-line collection
+/// Every component moves or changes a rectangle that the text view reports for a span. The visual-line collection
 /// is replaced when the view lays out again, which covers text, font, wrapping, size, and flow changes.
 /// The scroll offset shifts every rectangle and changes before the view lays out again. The document version moves
-/// the anchored segments, and the segment generation covers a new applied set and its severities.
+/// the anchored spans, and the span generation covers a new applied set and its severities.
 /// </remarks>
 internal readonly struct UnderlineCacheKey
 {
@@ -30,21 +30,21 @@ internal readonly struct UnderlineCacheKey
 	private readonly double _scrollOffsetY;
 
 	private readonly ITextSourceVersion? _documentVersion;
-	private readonly int _segmentGeneration;
+	private readonly int _spanGeneration;
 
 	internal UnderlineCacheKey(
 		ReadOnlyCollection<VisualLine> visualLines,
 		double scrollOffsetX,
 		double scrollOffsetY,
 		ITextSourceVersion? documentVersion,
-		int segmentGeneration
+		int spanGeneration
 	)
 	{
 		_visualLines = visualLines;
 		_scrollOffsetX = scrollOffsetX;
 		_scrollOffsetY = scrollOffsetY;
 		_documentVersion = documentVersion;
-		_segmentGeneration = segmentGeneration;
+		_spanGeneration = spanGeneration;
 	}
 
 	/// <summary>Determines whether a geometry built for this key is valid for the other key.</summary>
@@ -58,6 +58,6 @@ internal readonly struct UnderlineCacheKey
 			&& _scrollOffsetX.Equals(other._scrollOffsetX)
 			&& _scrollOffsetY.Equals(other._scrollOffsetY)
 			&& ReferenceEquals(_documentVersion, other._documentVersion)
-			&& _segmentGeneration == other._segmentGeneration;
+			&& _spanGeneration == other._spanGeneration;
 	}
 }

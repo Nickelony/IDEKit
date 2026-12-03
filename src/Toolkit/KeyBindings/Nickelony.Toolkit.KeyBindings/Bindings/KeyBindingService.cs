@@ -36,7 +36,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		EventId = 4008,
 		EventName = "LayoutChangeNotApplied",
 		Level = LogLevel.Warning,
-		Message = "The key bindings could not be refreshed for the changed keyboard layout. The previous display text stays."
+		Message = "The key bindings could not be refreshed for the changed keyboard layout. The previous shortcut text stays."
 	)]
 	private static partial void LogLayoutChangeNotApplied(ILogger logger, Exception exception);
 
@@ -555,7 +555,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	public IReadOnlyList<KeyBindingLayoutCollision> GetLayoutCollisions() => KeyBindingConflictDetector.FindLayoutCollisions(_published, Layout);
 
 	/// <summary>
-	/// Builds the display text again for the layout that is active now and tells every subscriber
+	/// Builds the shortcut text again for the layout that is active now and tells every subscriber
 	/// that the bindings changed.
 	/// </summary>
 	/// <remarks>

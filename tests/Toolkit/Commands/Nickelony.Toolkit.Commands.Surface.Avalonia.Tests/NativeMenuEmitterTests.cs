@@ -136,16 +136,16 @@ public sealed class NativeMenuEmitterTests
 	}
 
 	[TestMethod]
-	public void Attach_TheGestureOption_ShowsTheGestureOfACommand()
+	public void Attach_TheGestureHook_ShowsTheGestureOfACommand()
 	{
 		using CommandSurface surface = CreateSurface(out _);
 
 		var menu = new NativeMenu();
 		var gesture = new KeyGesture(Key.S, KeyModifiers.Control);
 
-		var options = new NativeMenuHooks { GetGesture = id => id == "file.save" ? gesture : null };
+		var hooks = new NativeMenuHooks { GetGesture = id => id == "file.save" ? gesture : null };
 
-		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, options);
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, hooks);
 
 		NativeMenu file = Item(menu, 0).Menu!;
 
@@ -154,14 +154,14 @@ public sealed class NativeMenuEmitterTests
 	}
 
 	[TestMethod]
-	public void Attach_TheIconOption_SetsNoIconForACommandWithoutAnIconKey()
+	public void Attach_TheIconHook_SetsNoIconForACommandWithoutAnIconKey()
 	{
 		using CommandSurface surface = CreateSurface(out _);
 
 		var menu = new NativeMenu();
 		var requested = new List<string>();
 
-		var options = new NativeMenuHooks
+		var hooks = new NativeMenuHooks
 		{
 			CreateIcon = key =>
 			{
@@ -170,7 +170,7 @@ public sealed class NativeMenuEmitterTests
 			},
 		};
 
-		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, options);
+		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, hooks);
 
 		Assert.AreSequenceEqual(["new"], requested);
 	}

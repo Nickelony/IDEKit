@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package holds two kinds of work. The writers take paths and bytes and never ask the operating system, so one machine builds the icons of every platform. The host work in `Nickelony.Toolkit.NativeIcons.Platform` asks the running machine, and each call says when the machine cannot do it.
+The package holds two kinds of work. The writers take paths and bytes and never ask the operating system, so one machine builds the icons of every platform. The platform work in `Nickelony.Toolkit.NativeIcons.Platform` asks the running machine, and each call says when the machine cannot do it.
 
 ## Getting started
 

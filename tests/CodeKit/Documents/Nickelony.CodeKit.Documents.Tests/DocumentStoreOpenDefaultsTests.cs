@@ -17,7 +17,7 @@ public sealed class DocumentStoreOpenDefaultsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentStoreOptions { OpenDefaults = null! });
 
 	[TestMethod]
-	public void DocumentIdentity_Null_ThrowsWhereTheValueIsSet() =>
+	public void IdentityPolicy_Null_ThrowsWhereTheValueIsSet() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentStoreOptions { IdentityPolicy = null! });
 
 	[TestMethod]

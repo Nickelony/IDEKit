@@ -13,8 +13,8 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles
 /// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
 /// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
-/// and the runner then reads the titles and the availability again. <see cref="BeginGroup"/> is the undo group factory
-/// of <see cref="CommandRunnerOptions"/>.
+/// and the runner then reads the titles and the availability again. <see cref="BeginGroup"/> is the function to pass as
+/// <see cref="CommandRunnerOptions.BeginUndoGroup"/>.
 /// </para>
 /// </remarks>
 public sealed class UndoCommandSet : IDisposable

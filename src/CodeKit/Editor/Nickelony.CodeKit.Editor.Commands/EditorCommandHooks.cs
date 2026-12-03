@@ -11,8 +11,9 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <remarks>
 /// Only <see cref="OpenDocumentAsync"/> is required. Each other hook adds the command that needs it, and the factory
 /// leaves the command out when the host gives none, so a host offers what its editor can answer. Every hook runs
-/// on the thread of the editors, and only for a file inside the workspace roots of the options or a document
-/// of a scheme that <see cref="EditorCommandOptions.AdditionalDocumentSchemes"/> lists.
+/// on the thread of the editors, and only for a file inside
+/// <see cref="EditorCommandOptions.WorkspaceRootFolderPaths"/> or a document of a scheme that
+/// <see cref="EditorCommandOptions.AdditionalDocumentSchemes"/> lists.
 /// </remarks>
 public sealed class EditorCommandHooks
 {
@@ -85,7 +86,7 @@ public sealed class EditorCommandHooks
 	/// out the command that reads the diagnostics of the workspace.
 	/// </summary>
 	/// <remarks>
-	/// A document without a diagnostic is not listed. The commands drop a document outside the workspace roots.
+	/// A document without a diagnostic is not listed. The commands drop a document outside the workspace root folders.
 	/// </remarks>
 	public Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>>? GetWorkspaceDiagnosticsAsync { get; init; }
 

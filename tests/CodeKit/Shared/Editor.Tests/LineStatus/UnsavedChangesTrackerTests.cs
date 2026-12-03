@@ -82,7 +82,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void EmptyBaseline_MarksEveryLine()
+	public void EmptySavedText_MarksEveryLine()
 	{
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -179,7 +179,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void EmptyBaseline_WithSingleLineDocument_MarksThatLine()
+	public void EmptySavedText_WithSingleLineDocument_MarksThatLine()
 	{
 		var document = new TextDocument("alpha");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -291,7 +291,7 @@ public sealed class UnsavedChangesTrackerTests
 		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 		AssertLineNumbers(tracker, []);
 
-		// SetSavedText is documented as callable from any thread; a baseline replaced off the owner
+		// SetSavedText is documented as callable from any thread; a saved text replaced off the owner
 		// thread must be picked up by the next read instead of being served from the cache. The wait
 		// is blocking so every document read stays on the owner thread, as GetMarkedLineNumbers requires.
 		Task.Run(() => tracker.SetSavedText("alpha\r\nBETA\r\ngamma"), TestContext.CancellationToken).GetAwaiter().GetResult();
@@ -300,17 +300,17 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetSavedText_ConcurrentWithAResultRead_ConvergesToTheFinalBaseline()
+	public void SetSavedText_ConcurrentWithAResultRead_ConvergesToTheFinalSavedText()
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
 		tracker.SetSavedText("one\r\ntwo\r\nthree");
 
-		// A baseline replaced while a read computes its result must not poison the cached result:
-		// readers may observe either baseline mid-flight, but after the writer stops, the final
-		// baseline is authoritative on the next read even though the document never changed. The
-		// reads run on the owner thread; only the baseline writer runs on a background thread.
+		// A saved text replaced while a read computes its result must not poison the cached result:
+		// readers may observe either saved text mid-flight, but after the writer stops, the final
+		// saved text is authoritative on the next read even though the document never changed. The
+		// reads run on the owner thread; only the saved text writer runs on a background thread.
 		var writer = Task.Run(
 			() =>
 			{
@@ -350,54 +350,54 @@ public sealed class UnsavedChangesTrackerTests
 	[TestMethod]
 	public void IncrementalEdits_MatchAFullRebuild()
 	{
-		const string baseline = "one\r\ntwo\r\nthree\r\nfour";
-		var document = new TextDocument(baseline);
+		const string savedText = "one\r\ntwo\r\nthree\r\nfour";
+		var document = new TextDocument(savedText);
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetSavedText(baseline);
+		tracker.SetSavedText(savedText);
 		AssertLineNumbers(tracker, []);
 
 		// The sequence exercises an insertion inside a line, an append, a prefix insertion, a
 		// multi-line join, and a line split; each result must equal a rebuild from the full text.
 		document.Insert(0, "zero ");
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 
 		document.Insert(document.TextLength, "\r\nfive");
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 
 		document.Insert(document.GetLineByNumber(2).Offset, "in this line ");
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 
 		DocumentLine thirdLine = document.GetLineByNumber(3);
 		document.Replace(thirdLine.Offset, thirdLine.Length + thirdLine.DelimiterLength, "merged");
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 
 		document.Insert(4, "\r\n\r\n");
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 	}
 
 	[TestMethod]
 	public void CrlfBoundaryEdits_MatchAFullRebuild()
 	{
-		const string baseline = "a\r\nb";
+		const string savedText = "a\r\nb";
 
 		// Deleting the LF of the CRLF pair: the removed fragment is only half of a line break.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Remove(2, 1));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Remove(2, 1));
 
 		// Deleting the CR of the pair: the unchanged LF becomes a break on its own.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Remove(1, 1));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Remove(1, 1));
 
 		// A replacement that starts mid-pair and removes the LF plus the rest of the line.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Replace(2, 2, "X"));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Replace(2, 2, "X"));
 
 		// Inserting text whose trailing CR pairs with the unchanged LF.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Insert(1, "x\r"));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Insert(1, "x\r"));
 
 		// Inserting a lone CR before the LF completes a CRLF pair by insertion.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Insert(1, "\r"));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Insert(1, "\r"));
 
 		// Deleting the entire pair joins the lines.
-		AssertEditAndUndoMatchFullRebuild(baseline, static document => document.Remove(1, 2));
+		AssertEditAndUndoMatchFullRebuild(savedText, static document => document.Remove(1, 2));
 	}
 
 	[TestMethod]
@@ -614,10 +614,10 @@ public sealed class UnsavedChangesTrackerTests
 	/// Asserts that the tracker's incrementally maintained result matches a fresh tracker that reads the full
 	/// document text.
 	/// </summary>
-	private static void AssertMatchesFullRebuild(TextDocument document, string baseline, UnsavedChangesTracker tracker)
+	private static void AssertMatchesFullRebuild(TextDocument document, string savedText, UnsavedChangesTracker tracker)
 	{
 		UnsavedChangesTracker rebuilt = CreateTracker(document);
-		rebuilt.SetSavedText(baseline);
+		rebuilt.SetSavedText(savedText);
 
 		int[] incremental = [.. tracker.GetMarkedLineNumbers()];
 		int[] full = [.. rebuilt.GetMarkedLineNumbers()];
@@ -629,21 +629,21 @@ public sealed class UnsavedChangesTrackerTests
 	/// Applies one edit to a fresh document and asserts that the incrementally tracked result matches a full rebuild,
 	/// before and after the edit is undone (the reverse edit must be survived as well).
 	/// </summary>
-	private static void AssertEditAndUndoMatchFullRebuild(string baseline, Action<TextDocument> edit)
+	private static void AssertEditAndUndoMatchFullRebuild(string savedText, Action<TextDocument> edit)
 	{
-		var document = new TextDocument(baseline);
+		var document = new TextDocument(savedText);
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetSavedText(baseline);
+		tracker.SetSavedText(savedText);
 		AssertLineNumbers(tracker, []);
 
 		edit(document);
 
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 
 		document.UndoStack.Undo();
 
-		AssertMatchesFullRebuild(document, baseline, tracker);
+		AssertMatchesFullRebuild(document, savedText, tracker);
 	}
 
 	private static UnsavedChangesTracker CreateTracker(TextDocument document) => new(() => document);

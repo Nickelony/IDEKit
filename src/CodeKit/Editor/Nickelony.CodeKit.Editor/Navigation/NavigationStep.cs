@@ -39,7 +39,7 @@ public sealed class NavigationStep : IDisposable
 	}
 
 	/// <summary>
-	/// The place that Back, Forward, the last edit or the next edit leads to, or <see langword="null"/> for a jump,
+	/// The place that Back, Forward, the previous edit or the next edit leads to, or <see langword="null"/> for a jump,
 	/// which the host performs itself.
 	/// </summary>
 	/// <remarks>

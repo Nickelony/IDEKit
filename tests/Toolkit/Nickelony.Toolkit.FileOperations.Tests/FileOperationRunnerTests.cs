@@ -118,7 +118,7 @@ public sealed class FileOperationRunnerTests
 
 		_ = await new FileOperationRunner(_tree, [spy]).RunAsync(PlanCreate("a.txt"), CancellationToken.None);
 
-		Assert.AreSequenceEqual(["spy prepare CreateFile a.txt", "spy failed CreateFile a.txt"], _journal);
+		Assert.AreSequenceEqual(["spy prepare CreateFile a.txt", "spy rollback CreateFile a.txt"], _journal);
 	}
 
 	[TestMethod]
@@ -132,7 +132,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
 		Assert.AreEqual("Vetoed.", result.Message);
 
-		Assert.AreSequenceEqual(["first prepare CreateFile a.txt", "second prepare CreateFile a.txt", "first failed CreateFile a.txt"], _journal);
+		Assert.AreSequenceEqual(["first prepare CreateFile a.txt", "second prepare CreateFile a.txt", "first rollback CreateFile a.txt"], _journal);
 	}
 
 	[TestMethod]
@@ -163,7 +163,7 @@ public sealed class FileOperationRunnerTests
 		Assert.AreEqual(FileOperationOutcome.Refused, result.Outcome);
 		Assert.AreEqual("store is closed", result.Message);
 		Assert.IsEmpty(_tree.Log);
-		Assert.Contains("first failed CreateFile a.txt", _journal);
+		Assert.Contains("first rollback CreateFile a.txt", _journal);
 	}
 
 	[TestMethod]
@@ -185,7 +185,7 @@ public sealed class FileOperationRunnerTests
 
 		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(_tree.Log);
-		Assert.Contains("first failed CreateFile a.txt", _journal);
+		Assert.Contains("first rollback CreateFile a.txt", _journal);
 	}
 
 	[TestMethod]

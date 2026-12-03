@@ -260,14 +260,14 @@ public static class EditorResourceKeys
 	public static ResourceKey DiffPanelAddedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedLineBrush));
 
 	/// <summary>
-	/// The background of a changed word on the modified side of a diff, which stands out from the tint of its line.
+	/// The background of a changed inline run on the modified side of a diff, which stands out from the tint of its line.
 	/// </summary>
 	public static ResourceKey DiffPanelAddedInlineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedInlineBrush));
 
 	/// <summary>The background of a line that the original side of a diff has and the modified side lacks.</summary>
 	public static ResourceKey DiffPanelRemovedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedLineBrush));
 
-	/// <summary>The background of a changed word on the original side of a diff.</summary>
+	/// <summary>The background of a changed inline run on the original side of a diff.</summary>
 	public static ResourceKey DiffPanelRemovedInlineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedInlineBrush));
 
 	/// <summary>

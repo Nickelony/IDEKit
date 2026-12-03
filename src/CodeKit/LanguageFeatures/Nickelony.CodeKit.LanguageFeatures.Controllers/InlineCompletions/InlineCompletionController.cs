@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller asks a provider once the text has stayed unchanged for the settle delay. It cancels the request in flight at the next edit
+/// The controller asks a provider once the text has stayed unchanged for the debounce delay. It cancels the request in flight at the next edit
 /// or caret move.
 /// </para>
 /// <list type="bullet">
@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// </list>
 /// <para>
 /// An edit that inserts, at the caret, text the suggestion continues with keeps the suggestion and shortens the shown text, so typing along asks nothing.
-/// Any other edit and any other caret move removes it, and an edit asks again after the settle delay.
+/// Any other edit and any other caret move removes it, and an edit asks again after the debounce delay.
 /// </para>
 /// <para>
 /// <see cref="Accept"/> and <see cref="AcceptNextWord"/> insert the suggestion through the replace hook, <see cref="ShowNext"/> and <see cref="ShowPrevious"/>
@@ -92,7 +92,7 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
+	/// <param name="dispatcher">The dispatcher whose thread the members, the debounce timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
@@ -188,7 +188,7 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <para>
 	/// An insertion at the caret that the suggestion continues with shortens the shown
 	/// text and asks nothing. A suggestion that the insertion completes ends, and any other edit removes the suggestion
-	/// and restarts the settle delay. The request in flight is canceled in every case.
+	/// and restarts the debounce delay. The request in flight is canceled in every case.
 	/// </para>
 	/// <para>
 	/// A call after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
@@ -275,7 +275,7 @@ public sealed partial class InlineCompletionController : IDisposable
 		Retire();
 	}
 
-	/// <summary>Asks for a suggestion at the caret now, without waiting for the settle delay.</summary>
+	/// <summary>Asks for a suggestion at the caret now, without waiting for the debounce delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The request carries <see cref="InlineCompletionTriggerKind.Invoked"/>.

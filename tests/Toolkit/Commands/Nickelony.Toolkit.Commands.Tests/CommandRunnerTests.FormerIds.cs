@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	[TestMethod]
-	public async Task RunAsync_AFormerId_RunsTheCommandAndRanReportsTheRequestAsSent()
+	public async Task RunAsync_AFormerId_RunsTheCommandAndCommandRunCompletedReportsTheRequestAsSent()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => null).WithFormerIds("view.padding"));
 		var log = new RecordingCommandRunCompletedLog(runner);

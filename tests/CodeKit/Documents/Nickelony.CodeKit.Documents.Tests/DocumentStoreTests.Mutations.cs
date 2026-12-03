@@ -176,7 +176,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(externalStamp, result.ObservedOnDiskStamp);
 
 		// The document keeps its prior stamp: the dirty branch holds no gate, so installing the
-		// observed stamp here could replace a newer record written by a concurrent commit.
+		// observed stamp here could replace a newer record written by a concurrent save.
 		Assert.AreEqual(initial.OnDiskStamp, result.Snapshot.OnDiskStamp);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 	}
@@ -421,8 +421,8 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		// The adopted format is both the current and the persisted format: a stale format would leave
-		// the next commit writing the old encoding and line terminator style.
+		// The adopted format is both the current and the saved format: a stale format would leave
+		// the next save writing the old encoding and line terminator style.
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, result.Outcome);
 		Assert.AreEqual(diskFormat, result.Snapshot!.FileFormat);
 		Assert.IsFalse(result.Snapshot.IsDirty);
@@ -472,16 +472,16 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot dirty = edited.Snapshot!;
 
-		// Hold the document's disk gate with an in-flight commit.
-		Task<DocumentSaveResult> commit = store.SaveAsync(
+		// Hold the document's disk gate with an in-flight save.
+		Task<DocumentSaveResult> save = store.SaveAsync(
 			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		// The commit holds the document's disk gate, so the reload does not capture a stamp of a file that
-		// the commit is about to replace: it reports the contention and leaves the logical content alone.
+		// The save holds the document's disk gate, so the reload does not capture a stamp of a file that
+		// the save is about to replace: it reports the contention and leaves the logical content alone.
 		DocumentReloadResult reload = await store.ReloadAsync(
 			new DocumentReloadRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version)),
 			TestContext.CancellationToken
@@ -500,7 +500,7 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await save).Outcome);
 	}
 
 	[TestMethod]
@@ -776,13 +776,13 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Captures.WhenReachedAsync(1);
 
-		// A commit would replace the file the reload is reading, so the reload's gate refuses it.
-		DocumentSaveResult commit = await store.SaveAsync(
+		// A save would replace the file the reload is reading, so the reload's gate refuses it.
+		DocumentSaveResult save = await store.SaveAsync(
 			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.OperationInProgress, commit.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.OperationInProgress, save.Outcome);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 
 		pendingStamp.SetResult(dirty.OnDiskStamp);

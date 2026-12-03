@@ -93,7 +93,7 @@ public sealed record CommandMcpServerOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The callback answers with a <see cref="CommandMcpApprovalDecision"/>: refuse the run,
+	/// The callback answers with a <see cref="CommandMcpApprovalDecision"/>: deny the run,
 	/// allow it once, or allow the command for the session.
 	/// </description>
 	/// </item>

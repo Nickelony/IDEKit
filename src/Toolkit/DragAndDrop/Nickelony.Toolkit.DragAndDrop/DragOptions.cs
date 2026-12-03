@@ -42,7 +42,7 @@ public sealed record DragOptions
 	}
 
 	/// <summary>
-	/// The modifier that turns a move into a copy; defaults to <see cref="InputModifiers.Control"/>,
+	/// The modifiers that turn a move into a copy; defaults to <see cref="InputModifiers.Control"/>,
 	/// and to <see cref="InputModifiers.Alt"/> on macOS, where it is the Option key.
 	/// </summary>
 	public InputModifiers CopyModifiers { get; init; } = GetCopyModifiers(OperatingSystem.IsMacOS());

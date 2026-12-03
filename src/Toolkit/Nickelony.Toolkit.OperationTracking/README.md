@@ -33,7 +33,7 @@ import.Complete();
 - **The first end wins.** `Complete`, `Fail`, `Cancel` and `Dispose` end a running operation once.
 - **The events keep the order of the changes.** With a dispatcher they are posted to its thread.
 
-The [operations guide](https://github.com/Nickelony/Toolkit/blob/main/docs/OperationTrackingGuide.md) owns the states, the handle and the change event.
+The [operation tracking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/OperationTrackingGuide.md) owns the states, the handle and the change event.
 
 ## License
 

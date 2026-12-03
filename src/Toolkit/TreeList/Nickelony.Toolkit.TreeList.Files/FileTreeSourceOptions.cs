@@ -45,7 +45,7 @@ public sealed record FileTreeSourceOptions
 	/// </summary>
 	/// <remarks>
 	/// A call of <see cref="FileTreeEntryFilter.Invalidate"/> reloads the folders that are open,
-	/// keeping their expand state, selection and focus. A hidden entry stays out, and a dimmed entry is a row
+	/// keeping their expand state, selection and current row. A hidden entry stays out, and a dimmed entry is a row
 	/// that the controller draws muted, as is every entry below a dimmed folder. The source subscribes to the filter
 	/// and lets go of it when it is disposed.
 	/// </remarks>

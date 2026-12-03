@@ -659,7 +659,7 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void GetIconGlyph_AreDrawnForTheRowsOfTheViewport()
+	public void GetIconGlyph_DrawsTheGlyphsOfTheRowsOfTheViewport()
 	{
 		using ViewTestHost host = new(Flat(3));
 		string?[] keys = [];
@@ -674,7 +674,7 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
-	public void GetIconGlyph_AreTheTextOfTheIconOfEveryRealizedRow()
+	public void GetIconGlyph_GivesTheIconTextOfEveryRealizedRow()
 	{
 		using ViewTestHost host = new(Flat(3));
 

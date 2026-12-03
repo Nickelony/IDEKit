@@ -5,7 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Editor.Navigation;
 
 /// <summary>
-/// Keeps the places a user left and the places they edited, so a host can go back, forward and to the last edit.
+/// Keeps the places a user left and the places they edited, so a host can go back, forward and to the previous edit.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -69,7 +69,7 @@ public sealed class NavigationHistory
 	private NavigationPlace? _current;
 	private NavigationStep? _pending;
 
-	// The index of the edit place the last edit step went to, or the count of the edit places when no step went to one since the last edit.
+	// The index of the edit place the latest edit step went to, or the count of the edit places when no step went to one since the last edit.
 	private int _editCursor;
 
 	private AvailabilitySnapshot _published;
@@ -97,7 +97,7 @@ public sealed class NavigationHistory
 	public bool CanGoToPreviousEdit => _editCursor > 0;
 
 	/// <summary>
-	/// Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the last edit step went to.
+	/// Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the latest edit step went to.
 	/// </summary>
 	public bool CanGoToNextEdit => _editCursor < _edits.Count - 1;
 
@@ -303,7 +303,7 @@ public sealed class NavigationHistory
 	public NavigationStep? BeginForward(NavigationLocation here) => BeginList(NavigationStepKind.Forward, _forward, here);
 
 	/// <summary>
-	/// Begins the navigation to an older edit place than the one the last edit step went to, or to the latest
+	/// Begins the navigation to an older edit place than the one the latest edit step went to, or to the latest
 	/// edit place.
 	/// </summary>
 	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
@@ -322,7 +322,7 @@ public sealed class NavigationHistory
 		return BeginEdit(kind: NavigationStepKind.PreviousEdit, here, snapshot, direction: -1);
 	}
 
-	/// <summary>Begins the navigation to a newer edit place than the one the last edit step went to.</summary>
+	/// <summary>Begins the navigation to a newer edit place than the one the latest edit step went to.</summary>
 	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
 	/// <param name="snapshot">
 	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step

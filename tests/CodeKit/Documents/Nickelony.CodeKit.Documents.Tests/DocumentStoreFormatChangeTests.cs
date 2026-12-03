@@ -23,7 +23,7 @@ public sealed class DocumentStoreFormatChangeTests
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content, TextFileFormat format) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, format);
 
-	private static DocumentSaveRequest CommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest SaveRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentDiscardRequest DiscardRequest(DocumentSnapshot snapshot) =>
@@ -52,12 +52,12 @@ public sealed class DocumentStoreFormatChangeTests
 
 		Assert.IsTrue(converted.IsDirty);
 
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(converted), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(converted), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreSequenceEqual("one\ntwo\nthree\n"u8.ToArray(), File.ReadAllBytes(path));
-		Assert.IsFalse(committed.Snapshot!.IsDirty);
-		Assert.AreEqual(LineTerminatorStyle.Lf, committed.Snapshot.FileFormat.LineTerminatorStyle);
+		Assert.IsFalse(saved.Snapshot!.IsDirty);
+		Assert.AreEqual(LineTerminatorStyle.Lf, saved.Snapshot.FileFormat.LineTerminatorStyle);
 	}
 
 	[TestMethod]
@@ -104,9 +104,9 @@ public sealed class DocumentStoreFormatChangeTests
 		Assert.AreEqual(DocumentMutationOutcome.Changed, chosen.Outcome);
 		Assert.IsTrue(chosen.Snapshot!.IsDirty);
 
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(chosen.Snapshot), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(chosen.Snapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 		Assert.AreSequenceEqual("one line"u8.ToArray(), File.ReadAllBytes(path));
 	}
 
@@ -164,12 +164,12 @@ public sealed class DocumentStoreFormatChangeTests
 
 			Assert.IsTrue(reencoded.IsDirty, label);
 
-			DocumentSaveResult committed = await store.SaveAsync(CommitRequest(reencoded), TestContext.CancellationToken);
+			DocumentSaveResult saved = await store.SaveAsync(SaveRequest(reencoded), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome, label);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome, label);
 			Assert.AreSequenceEqual(expected, File.ReadAllBytes(path), label);
-			Assert.AreEqual(label, committed.Snapshot!.FileFormat.EncodingDisplayName);
-			Assert.AreEqual("café", committed.Snapshot.Content, label);
+			Assert.AreEqual(label, saved.Snapshot!.FileFormat.EncodingDisplayName);
+			Assert.AreEqual("café", saved.Snapshot.Content, label);
 		}
 	}
 
@@ -191,14 +191,14 @@ public sealed class DocumentStoreFormatChangeTests
 			.Replace(ReplaceRequest(opened, opened.Content, opened.FileFormat with { Encoding = TextEncoding.Windows1252 }))
 			.Snapshot!;
 
-		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(reencoded), TestContext.CancellationToken);
+		DocumentSaveResult saved = await store.SaveAsync(SaveRequest(reencoded), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, committed.Outcome);
-		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, committed.Failure!.Code);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, saved.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, saved.Failure!.Code);
 		Assert.AreSequenceEqual(original, File.ReadAllBytes(path));
-		Assert.IsTrue(committed.Snapshot!.IsDirty);
+		Assert.IsTrue(saved.Snapshot!.IsDirty);
 
-		DocumentSnapshot discarded = store.Discard(DiscardRequest(committed.Snapshot)).Snapshot!;
+		DocumentSnapshot discarded = store.Discard(DiscardRequest(saved.Snapshot)).Snapshot!;
 
 		Assert.AreEqual(TextEncoding.Utf8, discarded.FileFormat.Encoding);
 		Assert.IsFalse(discarded.IsDirty);

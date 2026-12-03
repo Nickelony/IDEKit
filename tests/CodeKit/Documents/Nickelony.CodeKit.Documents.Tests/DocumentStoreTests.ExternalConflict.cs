@@ -55,9 +55,9 @@ public sealed partial class DocumentStoreTests
 		);
 
 		FileStamp externalStamp = new(Exists: true, Length: 6, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "external");
-		FileStamp committedStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(2), ContentHash: "committed");
+		FileStamp savedStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(2), ContentHash: "committed");
 
-		fileSystem.ReplacementStamp = committedStamp;
+		fileSystem.ReplacementStamp = savedStamp;
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
@@ -74,7 +74,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(1, result.Snapshot.Version);
 		Assert.AreEqual(1, result.Snapshot.SavedVersion);
 		Assert.IsFalse(result.Snapshot.IsDirty);
-		Assert.AreEqual(committedStamp, result.Snapshot.OnDiskStamp);
+		Assert.AreEqual(savedStamp, result.Snapshot.OnDiskStamp);
 		Assert.AreEqual(externalStamp, fileSystem.LastReplacementExpectedStamp);
 	}
 
@@ -123,9 +123,9 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
-		FileStamp committedStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(2), ContentHash: "committed");
+		FileStamp savedStamp = new(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(2), ContentHash: "committed");
 
-		fileSystem.ReplacementStamp = committedStamp;
+		fileSystem.ReplacementStamp = savedStamp;
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
 			new DocumentConflictResolutionRequest(
@@ -141,7 +141,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, result.Outcome);
 		Assert.AreEqual("logical", result.Snapshot!.Content);
 		Assert.AreEqual(FileStamp.Missing, fileSystem.LastReplacementExpectedStamp);
-		Assert.AreEqual(committedStamp, result.Snapshot.OnDiskStamp);
+		Assert.AreEqual(savedStamp, result.Snapshot.OnDiskStamp);
 		Assert.IsFalse(result.Snapshot.IsDirty);
 	}
 
@@ -619,7 +619,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		// The replacement completes but reports no resulting stamp, and the re-capture fails: whether the
-		// write took effect is unknown, so the outcome is state-unknown rather than a failure or a commit.
+		// write took effect is unknown, so the outcome is state-unknown rather than a failure or a save.
 		// The state-unknown failure carries the capture exception for post-mortems.
 		var captureFailure = new IOException("capture failed");
 		fileSystem.OmitReplacementStamp = true;

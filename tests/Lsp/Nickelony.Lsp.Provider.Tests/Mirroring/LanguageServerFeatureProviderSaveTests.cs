@@ -19,7 +19,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	private static readonly string s_filePath = TestPaths.Script("test.test");
 
 	[TestMethod]
-	public async Task SaveDocument_AServerThatAskedForSaves_ReceivesDidSaveWithoutTheText()
+	public async Task MarkDocumentSaved_AServerThatAskedForSaves_ReceivesDidSaveWithoutTheText()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_AServerThatAskedForTheText_ReceivesTheTrackedText()
+	public async Task MarkDocumentSaved_AServerThatAskedForTheText_ReceivesTheTrackedText()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true, DidSaveIncludesText = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -51,7 +51,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_AServerThatAskedForNoSave_ReceivesNothing()
+	public async Task MarkDocumentSaved_AServerThatAskedForNoSave_ReceivesNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -68,7 +68,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_ADocumentTheProviderDoesNotTrack_SendsNothingAndStartsNothing()
+	public async Task MarkDocumentSaved_ADocumentTheProviderDoesNotTrack_SendsNothingAndStartsNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -83,7 +83,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_ADocumentTheHostClosed_SendsNothing()
+	public async Task MarkDocumentSaved_ADocumentTheHostClosed_SendsNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -100,7 +100,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_AfterTheSessionWasLost_SendsNothing()
+	public async Task MarkDocumentSaved_AfterTheSessionWasLost_SendsNothing()
 	{
 		using var logger = new RecordingLogger();
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
@@ -122,7 +122,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_WhileAChangeIsStillBeingSent_ReachesTheServerAfterTheChange()
+	public async Task MarkDocumentSaved_WhileAChangeIsStillBeingSent_ReachesTheServerAfterTheChange()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true, TextDocumentSyncKind = TextDocumentSyncKind.Full };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -148,7 +148,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_CalledRightAfterUpdateDocument_ReachesTheServerAfterTheChange()
+	public async Task MarkDocumentSaved_CalledRightAfterUpdateDocument_ReachesTheServerAfterTheChange()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true, DidSaveIncludesText = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -170,7 +170,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_BeforeTheOpenReachesTheServer_ReachesItAfterTheOpen()
+	public async Task MarkDocumentSaved_BeforeTheOpenReachesTheServer_ReachesItAfterTheOpen()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -192,7 +192,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_WhileTheOpenWaitsForTheConnection_ReachesTheServerAfterTheOpen()
+	public async Task MarkDocumentSaved_WhileTheOpenWaitsForTheConnection_ReachesTheServerAfterTheOpen()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -214,7 +214,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_ForEachSave_SendsOneNotification()
+	public async Task MarkDocumentSaved_ForEachSave_SendsOneNotification()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -232,7 +232,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public void SaveDocument_AfterDisposal_DoesNothing()
+	public void MarkDocumentSaved_AfterDisposal_DoesNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -244,7 +244,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public void SaveDocument_NullId_Throws()
+	public void MarkDocumentSaved_NullId_Throws()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -253,7 +253,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_AnIdThatIsNotALocalPath_SendsNothing()
+	public async Task MarkDocumentSaved_AnIdThatIsNotALocalPath_SendsNothing()
 	{
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
@@ -266,7 +266,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 	}
 
 	[TestMethod]
-	public async Task SaveDocument_ARenamedDocument_IsSavedUnderItsNewPath()
+	public async Task MarkDocumentSaved_ARenamedDocument_IsSavedUnderItsNewPath()
 	{
 		string renamedPath = TestPaths.Script("renamed.test");
 

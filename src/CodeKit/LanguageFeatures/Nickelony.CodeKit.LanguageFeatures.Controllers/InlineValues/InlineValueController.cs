@@ -92,7 +92,7 @@ public sealed partial class InlineValueController : IDisposable
 	/// again when it implements <see cref="IFeatureRefreshSource"/>.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
+	/// <param name="dispatcher">The dispatcher whose thread the members, the debounce timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, evaluation and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
@@ -176,7 +176,7 @@ public sealed partial class InlineValueController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports an edit of the document, which drops the answer in flight and restarts the settle delay.
+	/// Reports an edit of the document, which drops the answer in flight and restarts the debounce delay.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
@@ -199,7 +199,7 @@ public sealed partial class InlineValueController : IDisposable
 			_debouncer.Arm(() => _ = RequestAsync());
 	}
 
-	/// <summary>Reports that the editor scrolled or resized, which restarts the settle delay.</summary>
+	/// <summary>Reports that the editor scrolled or resized, which restarts the debounce delay.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
 	/// The request in flight keeps running when it asks about the lines now on show of the same text;

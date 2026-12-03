@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.KeyBindings;
 
 /// <summary>
-/// Provides runtime key binding lookup, display text, validation, rebinding, and reset operations,
+/// Provides runtime key binding lookup, shortcut text, validation, rebinding, and reset operations,
 /// plus a <see cref="BindingsChanged"/> notification.
 /// </summary>
 /// <remarks>
@@ -70,7 +70,7 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// <summary>
 	/// Raised after the runtime maps are rebuilt by an <see cref="ApplyAsync"/>, <see cref="ResetAsync"/>,
 	/// <see cref="ResetAllAsync"/> or <see cref="ReloadAsync"/> operation, and after a change of the keyboard layout
-	/// rebuilds the display text.
+	/// rebuilds the shortcut text.
 	/// </summary>
 	/// <remarks>
 	/// The event data names the command
@@ -106,13 +106,13 @@ public interface IKeyBindingService : IKeyBindingResolver
 	IReadOnlyList<KeyChord> GetBindings(string commandId);
 
 	/// <summary>
-	/// Returns the display text for a command's current bindings,
+	/// Returns the shortcut text for a command's current bindings,
 	/// rendered by the configured <see cref="IKeyDisplayTextFormatter"/>.
 	/// </summary>
-	/// <param name="commandId">The id of the command whose display text is returned.</param>
+	/// <param name="commandId">The id of the command whose shortcut text is returned.</param>
 	/// <param name="fallbackText">The text returned when the command has no bindings.</param>
 	/// <returns>
-	/// The display text for the command's bindings, or <paramref name="fallbackText"/> when the command
+	/// The shortcut text for the command's bindings, or <paramref name="fallbackText"/> when the command
 	/// has no bindings.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">

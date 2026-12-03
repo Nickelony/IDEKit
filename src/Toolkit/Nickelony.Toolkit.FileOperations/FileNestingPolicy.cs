@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.FileOperations;
 public sealed class FileNestingPolicy
 {
 	private readonly CompiledRule[] _rules;
-	private readonly StringComparison _pathComparison;
+	private readonly StringComparison _comparison;
 	private readonly StringComparer _comparer;
 
 	/// <summary>Creates a policy.</summary>
@@ -49,7 +49,7 @@ public sealed class FileNestingPolicy
 
 		PathComparison = policy;
 
-		_pathComparison = policy.Comparison;
+		_comparison = policy.Comparison;
 		_comparer = policy.Comparer;
 
 		FileNestingRule[] list = [.. rules];
@@ -173,7 +173,7 @@ public sealed class FileNestingPolicy
 		{
 			foreach (NameMatcher child in rule.Children)
 			{
-				if (!child.TryMatch(name, _pathComparison, out string? capture))
+				if (!child.TryMatch(name, _comparison, out string? capture))
 					continue;
 
 				string? parent = rule.Parent.Substitute(capture);
@@ -278,8 +278,8 @@ public sealed class FileNestingPolicy
 		{
 			if (
 				!rule.Parent.HasCapture
-				|| !rule.Parent.TryMatch(parentName, _pathComparison, out string? capture)
-				|| !rule.Parent.TryMatch(newParentName, _pathComparison, out string? newCapture)
+				|| !rule.Parent.TryMatch(parentName, _comparison, out string? capture)
+				|| !rule.Parent.TryMatch(newParentName, _comparison, out string? newCapture)
 			)
 			{
 				continue;

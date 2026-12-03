@@ -84,7 +84,7 @@ public sealed partial class LinkedEditingController : IDisposable
 	/// </param>
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
+	/// <param name="dispatcher">The dispatcher whose thread the members, the debounce timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
 	/// <exception cref="ArgumentNullException">

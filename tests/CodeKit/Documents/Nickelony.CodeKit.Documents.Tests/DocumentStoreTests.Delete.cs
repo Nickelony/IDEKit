@@ -182,13 +182,13 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot second = (await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		// Hold the later document's gate with an in-flight commit so the directory delete acquires the
+		// Hold the later document's gate with an in-flight save so the directory delete acquires the
 		// earlier document's gate and then fails on the later one.
 		DocumentMutationResult edited = store.Replace(
 			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "edited", second.FileFormat)
 		);
 
-		Task<DocumentSaveResult> commit = store.SaveAsync(
+		Task<DocumentSaveResult> save = store.SaveAsync(
 			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
@@ -213,7 +213,7 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await save).Outcome);
 
 		// The failed delete must not leave the earlier document's delete reservation behind; otherwise, it
 		// rejects every later Replace with OperationInProgress.

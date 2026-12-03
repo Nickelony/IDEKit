@@ -142,7 +142,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_MultipleSegmentsWithMixedSeverities_BatchesOneGeometryPerSeverity()
+	public void Draw_MultipleSpansWithMixedSeverities_BatchesOneGeometryPerSeverity()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 60)), FontSize = 12.0 };
 
@@ -162,8 +162,8 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		Assert.IsNotNull(drawing);
 
-		// The two error segments share one batched geometry, so one drawing per severity is produced
-		// instead of one drawing per segment.
+		// The two error spans share one batched geometry, so one drawing per severity is produced
+		// instead of one drawing per span.
 		Assert.HasCount(3, drawing.Children);
 
 		var errorDrawing = (GeometryDrawing)drawing.Children[0];
@@ -174,8 +174,8 @@ public abstract partial class DiagnosticsRendererTestsBase
 		Assert.AreSame(renderer.WarningPen, warningDrawing.Pen);
 		Assert.AreSame(renderer.HintPen, hintDrawing.Pen);
 
-		// The batched error geometry spans both error segments: it must be wider than the geometry
-		// produced for the first error segment alone.
+		// The batched error geometry covers both error spans: it must be wider than the geometry
+		// produced for the first error span alone.
 		double singleErrorWidth = RenderGeometryWidth(editor, [new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)]);
 
 		Assert.IsNotNull(errorDrawing.Geometry);
@@ -183,7 +183,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_EmptyRangeAtTopOfDocument_DrawsTheNormalizedSegment()
+	public void Draw_EmptyRangeAtTopOfDocument_DrawsTheNormalizedSpan()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcdef"), FontSize = 12.0 };
 
@@ -192,7 +192,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 		Assert.AreEqual(0, editor.TextArea.TextView.VisualLines[0].FirstDocumentLine.Offset);
 
-		// An empty range normalizes to a length-1 segment, and the top of the document is visible,
+		// An empty range normalizes to a length-1 span, and the top of the document is visible,
 		// so the underline must be drawn even though the requested range is empty.
 		double width = RenderGeometryWidth(editor, [new DiagnosticSpan(TextRange.FromBounds(0, 0), DiagnosticSeverity.Error)]);
 
@@ -200,7 +200,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_EmptyRangeAtTheFirstVisibleOffset_DrawsTheNormalizedSegment()
+	public void Draw_EmptyRangeAtTheFirstVisibleOffset_DrawsTheNormalizedSpan()
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 400)));
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
@@ -296,7 +296,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_SkipsNoneSeveritySegments()
+	public void Draw_SkipsNoneSeveritySpans()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 1.0 };
 
@@ -313,7 +313,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_SkipsUnrecognizedSeveritySegments()
+	public void Draw_SkipsUnrecognizedSeveritySpans()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 1.0 };
 
@@ -354,7 +354,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_SegmentOutsideVisibleRange_DrawsNothing()
+	public void Draw_SpanOutsideVisibleRange_DrawsNothing()
 	{
 		var document = new TextDocument(string.Join("\r\n", Enumerable.Repeat("line", 400)));
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
@@ -363,7 +363,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		Assert.IsNotEmpty(editor.TextArea.TextView.VisualLines);
 
-		// Premise: the segment's line must not be among the rendered visual lines for the test to mean anything.
+		// Premise: the span's line must not be among the rendered visual lines for the test to mean anything.
 		Assert.IsFalse(
 			editor.TextArea.TextView.VisualLines.Any(line => line.FirstDocumentLine.LineNumber >= 350),
 			"Expected line 350 to be outside the visible range."
@@ -427,7 +427,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	[TestMethod]
 	public void SetSpans_OnAViewWithoutDocument_HoldsNothing()
 	{
-		// An unhosted text view has no document, so there is nothing to anchor the segments to.
+		// An unhosted text view has no document, so there is nothing to anchor the spans to.
 		var textView = new TextView();
 		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSpan(TextRange.FromBounds(0, 1), DiagnosticSeverity.Error));
 
@@ -505,7 +505,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 			new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)
 		);
 
-		// The segment is applied, but the empty visible range filters it out.
+		// The span is applied, but the empty visible range filters it out.
 		Assert.IsTrue(renderer.TryFindSpanAt(0, out _));
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
 	}
@@ -565,7 +565,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_InsertionBeforeASegment_MovesItsUnderlineAndItsLookup()
+	public void SetSpans_InsertionBeforeASpan_MovesItsUnderlineAndItsLookup()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -598,7 +598,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_DeletionInsideASegment_ShrinksItsUnderline()
+	public void SetSpans_DeletionInsideASpan_ShrinksItsUnderline()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call errorous here"), FontSize = 12.0 };
 
@@ -622,7 +622,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_DeletionOverTheWholeSegment_RemovesItsUnderlineUntilTheNextApply()
+	public void SetSpans_DeletionOverTheWholeSpan_RemovesItsUnderlineUntilTheNextApply()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -686,7 +686,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void TryFindSpanAt_OverlappingSegments_AnswersTheFirstInAppliedOrder()
+	public void TryFindSpanAt_OverlappingSpans_AnswersTheFirstInAppliedOrder()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 20)), FontSize = 12.0 };
 
@@ -709,7 +709,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_InsertionAtASegmentsStart_MovesItWithoutGrowingIt()
+	public void SetSpans_InsertionAtASpansStart_MovesItWithoutGrowingIt()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -728,7 +728,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_InsertionAtASegmentsEnd_LeavesItAsItWas()
+	public void SetSpans_InsertionAtASpansEnd_LeavesItAsItWas()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -746,7 +746,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_DeletionSpanningTwoSegments_ShrinksBoth()
+	public void SetSpans_DeletionSpanningTwoSpans_ShrinksBoth()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -758,7 +758,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
-		// "ll er" goes, which leaves "caror here": "ca" of the first segment and "ror" of the second.
+		// "ll er" goes, which leaves "caror here": "ca" of the first span and "ror" of the second.
 		editor.Document.Remove(2, 5);
 
 		Assert.IsTrue(renderer.TryGetSpanRange(0, out TextRange first));
@@ -768,7 +768,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_UndoOfAnInsertion_MovesTheSegmentBack()
+	public void SetSpans_UndoOfAnInsertion_MovesTheSpanBack()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -838,14 +838,14 @@ public abstract partial class DiagnosticsRendererTestsBase
 		return geometryDrawing.Geometry.Bounds;
 	}
 
-	private double RenderGeometryWidth(TextEditor editor, IReadOnlyList<DiagnosticSpan> segments)
+	private double RenderGeometryWidth(TextEditor editor, IReadOnlyList<DiagnosticSpan> spans)
 	{
 		var renderer = new DiagnosticsRenderer(editor.TextArea.TextView);
-		renderer.SetSpans(segments);
+		renderer.SetSpans(spans);
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
 
-		Assert.IsNotNull(drawing, "Expected the renderer to draw the normalized segment.");
+		Assert.IsNotNull(drawing, "Expected the renderer to draw the normalized span.");
 		Assert.HasCount(1, drawing.Children);
 
 		var geometryDrawing = (GeometryDrawing)drawing.Children[0];
@@ -891,10 +891,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 	protected static DiagnosticsRenderer CreateRenderer() => new(new TextView());
 
-	private static DiagnosticsRenderer CreateRenderer(TextView textView, params DiagnosticSpan[] segments)
+	private static DiagnosticsRenderer CreateRenderer(TextView textView, params DiagnosticSpan[] spans)
 	{
 		var renderer = new DiagnosticsRenderer(textView);
-		renderer.SetSpans(segments);
+		renderer.SetSpans(spans);
 
 		return renderer;
 	}

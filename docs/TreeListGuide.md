@@ -41,7 +41,7 @@ An `ITreeListSource<TItem, TKey>` supplies the roots, the children of an item an
 the data and the controller never changes it.
 
 - **A key identifies an item.** It is unique in the whole tree and stable across reloads, because the expand state,
-  the selection and the focus are kept by key. The source supplies the `KeyComparer`, so a file source compares paths
+  the selection and the current row are kept by key. The source supplies the `KeyComparer`, so a file source compares paths
   by the rules of its volume.
 - **Children arrive without waiting or with it.** `TryGetChildren` answers from memory, and `GetChildrenAsync` loads
   what is not at hand while the row shows a loading row. A load runs on a thread that the source chooses, and its
@@ -49,10 +49,10 @@ the data and the controller never changes it.
   reports the exception to the `reportFault` callback of the controller, and collapsing and expanding the item tries again.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
-  focus follow.
+  current row follow.
 - **A key map moves the state below a renamed item.** A source whose keys below the item change with it, such as paths,
   passes a key map, so the state of the items below follows too. The controller keeps the state of every key that survives
-  a reload and moves a focus whose item vanished to the nearest row.
+  a reload and moves a current row whose item vanished to the nearest row.
 - **A change from another thread is handed over.** A source may raise a change on any thread, such as the pool thread
   that finished a file operation. The controller applies it on the thread that owns it: the thread of the
   `IUiDispatcher` it was given, or the creating thread.
@@ -89,12 +89,12 @@ thousand children costs one splice and no rebuild.
   press may start a drag of all of them, and the copy key of `DragOptions` turns that drag into a copy. `CompletePress` then
   selects the row alone, or, for a Control press, toggles it. A press with Shift extends the range at once.
 - **The keyboard model is a method.** `HandleKey` takes a `TreeListKeyKind` and answers whether the controller used it.
-  Arrows, page and edge keys move the focus, Shift extends the selection, and Control moves the focus alone.
+  Arrows, page and edge keys move the current row, Shift extends the selection, and Control moves the current row alone.
 - **Other keys act on the rows and the text.** Left and right collapse, expand and walk the levels, Enter and Delete raise
   `ItemsActivated` and `DeleteRequested`, and F2 begins the rename. The cut, copy and paste keys raise `ClipboardRequested`,
   which a controller with no subscriber leaves unused. `HandleTextInput` jumps to the next row whose label starts with the
   typed text, and a pause ends the text.
-- **The view scrolls to a focus that moved, not to one that shifted.** A new current row scrolls into view. A current row
+- **The view scrolls to a current row that moved, not to one that shifted.** A new current row scrolls into view. A current row
   whose index changed because rows came or went above it, as when a folder expands, is the same row, so the view stays.
 - **Delete and drag carry the roots of the selection.** `GetSelectedRoots` leaves out an item whose ancestor is
   selected too.
@@ -102,8 +102,8 @@ thousand children costs one splice and no rebuild.
   matches the text, and their ancestors, which show expanded. The filter is a view of the rows and reads no expand
   state, so `ClearFilter` shows the tree and the selection as they were. A new item clears the filter, and
   `TreeListKeyKind.Filter` opens the box.
-- **A filter moves the focus and skips the rows it hides.** A focus that the filter moved to the first match goes back to
-  the row it left, and a focus that the user moved to a row inside a collapsed folder opens the folders above it. Selected
+- **A filter moves the current row and skips the rows it hides.** A current row that the filter moved to the first match goes back to
+  the row it left, and a current row that the user moved to a row inside a collapsed folder opens the folders above it. Selected
   rows that the filter hides are not counted and not carried by a delete or a drag.
 - **A filter looks into the folders that the source holds.** The filter looks into the children that the source holds in
   memory and the folders that were opened. A source that lists on demand and implements `ITreeListFilterSource` reaches
@@ -202,7 +202,7 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   not entered, and a dimmed entry, with everything below a dimmed folder, is a row with the `Dimmed` decoration. The same
   filter can serve the file list of `Nickelony.Toolkit.QuickPick.Files`.
 - **A call of `Invalidate` reloads the open folders in place.** It reads the top level again and invalidates each folder that
-  was listed, so the controller reloads the open folders in place and keeps their expand state, selection and focus; a folder
+  was listed, so the controller reloads the open folders in place and keeps their expand state, selection and current row; a folder
   that was hidden expands again when it shows again. The [file tree filtering design](FileTreeFilteringDesign.md) gives the
   reasons.
 - **The watcher is optional and its echo is ignored.** `StartWatching` reloads the folders that changed outside the

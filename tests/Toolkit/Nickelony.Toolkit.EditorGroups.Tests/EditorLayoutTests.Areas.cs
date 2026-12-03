@@ -452,7 +452,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void MoveGroup_WithNoKind_MergesTheTabsByTheRuleOfMove()
+	public void MoveGroup_WithNoDirection_MergesTheTabsByTheRuleOfMove()
 	{
 		var layout = new EditorLayout();
 

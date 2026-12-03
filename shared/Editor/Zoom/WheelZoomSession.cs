@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Zoom;
 /// and dispose it before the editor goes.
 /// </para>
 /// <para>
-/// <see cref="IsEnabled"/> turns the wheel zoom off and on without losing the subscription.
+/// <see cref="IsEnabled"/> turns the wheel zoom off and on without disposing the session.
 /// While it is off, the handler leaves the wheel to the editor, which scrolls, and <see cref="ZoomBy"/> still zooms.
 /// </para>
 /// </remarks>
@@ -68,8 +68,8 @@ public sealed class WheelZoomSession : IDisposable
 	/// <summary>Whether the wheel zooms the font while Ctrl is held; defaults to <see langword="true"/>.</summary>
 	/// <remarks>
 	/// A turn of the wheel while it is <see langword="false"/> is left unhandled, so the editor
-	/// scrolls as it would without the subscription. A host binds it to a setting, so the user turns the wheel zoom
-	/// off without losing the subscription.
+	/// scrolls as it would without the session. A host binds it to a setting, so the user turns the wheel zoom
+	/// off without disposing the session.
 	/// </remarks>
 	public bool IsEnabled { get; set; } = true;
 

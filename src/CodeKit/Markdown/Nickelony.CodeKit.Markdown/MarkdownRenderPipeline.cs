@@ -15,12 +15,12 @@ namespace Nickelony.CodeKit.Markdown;
 public static class MarkdownRenderPipeline
 {
 	/// <summary>
-	/// Renders the content into an element, or into the fallback element when the content is blank or the render fails.
+	/// Renders the content into an element, or into the plain-text element when the content is blank or the render fails.
 	/// </summary>
 	/// <returns>The viewer of the emitted tree, or the plain-text element.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Blank content yields the fallback element for an empty string without parsing the content.
+	/// Blank content yields the plain-text element for an empty string without parsing the content.
 	/// </remarks>
 	public static TContent CreateContent<TTree, TContent>(
 		string markdown,

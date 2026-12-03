@@ -48,7 +48,7 @@ public interface IProcessRunner
 	/// <para>
 	/// After the exit is observed, the capture waits at most one output-drain grace period for the pipes to close;
 	/// when a descendant keeps a pipe open or the capture fails, the corresponding output is reported as unavailable.
-	/// The stop request, the termination confirmation and the output capture can therefore add the configured grace periods after the timeout
+	/// The stop request, the kill confirmation and the output capture can therefore add the configured grace periods after the timeout
 	/// or cancellation ended the wait; see <see cref="ProcessRunnerOptions"/> for the defaults.
 	/// </para>
 	/// </remarks>

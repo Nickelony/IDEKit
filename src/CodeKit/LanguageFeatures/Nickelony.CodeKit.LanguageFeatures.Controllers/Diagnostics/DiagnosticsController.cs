@@ -74,7 +74,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// The source whose pushes the controller shows, or <see langword="null"/> to take no pushes.
 	/// </param>
 	/// <param name="hooks">The editor callbacks; the hook group documents which members are required.</param>
-	/// <param name="dispatcher">The dispatcher whose thread the members, the settle timer and the hooks run on.</param>
+	/// <param name="dispatcher">The dispatcher whose thread the members, the debounce timer and the hooks run on.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
@@ -239,7 +239,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	}
 
 	/// <summary>
-	/// Reports an edit of the document, which drops the answer of the pull in flight and restarts the settle delay.
+	/// Reports an edit of the document, which drops the answer of the pull in flight and restarts the debounce delay.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>

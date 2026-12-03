@@ -17,7 +17,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	private const string DidCloseMethod = "textDocument/didClose";
 
 	[TestMethod]
-	public async Task SaveDocument_AfterAnUpdateThatTheRecoveryStartSkipped_ReachesTheServerAfterTheRetriedChange()
+	public async Task MarkDocumentSaved_AfterAnUpdateThatTheRecoveryStartSkipped_ReachesTheServerAfterTheRetriedChange()
 	{
 		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
 

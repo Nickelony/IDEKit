@@ -319,7 +319,7 @@ public sealed class DockedPanelTests
 	}
 
 	[TestMethod]
-	public async Task AnAddedPanelWithNoSizeThatIsANumber_TakesTheDefaultShare()
+	public async Task AnAddedPanelWithNoShareThatIsANumber_TakesTheDefaultShare()
 	{
 		await HeadlessTestHelpers.RunAsync(async () =>
 		{

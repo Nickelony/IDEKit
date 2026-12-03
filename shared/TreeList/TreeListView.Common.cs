@@ -225,7 +225,7 @@ public sealed partial class TreeListView : IDisposable
 
 	/// <summary>
 	/// The function that creates the icon of a row from the row, or <see langword="null"/> to draw only
-	/// <see cref="GetIconGlyph"/>; defaults to <see langword="null"/>.
+	/// the glyphs that <see cref="GetIconGlyph"/> returns; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>

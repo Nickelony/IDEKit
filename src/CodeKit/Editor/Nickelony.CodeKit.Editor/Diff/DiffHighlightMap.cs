@@ -3,7 +3,7 @@ using Nickelony.Toolkit.TextDiff;
 
 namespace Nickelony.CodeKit.Editor.Diff;
 
-/// <summary>The lines and words of one editor's document that a diff view paints, read from a diff.</summary>
+/// <summary>The lines and inline runs of one editor's document that a diff view paints, read from a diff.</summary>
 /// <remarks>
 /// A changed run on the original side is <see cref="DiffHighlightKind.Removed"/>, and one on the modified
 /// side is <see cref="DiffHighlightKind.Added"/>. A hunk that has no lines on this side becomes an empty line span
@@ -23,7 +23,7 @@ public sealed class DiffHighlightMap
 	/// <summary>The line runs in document order.</summary>
 	public IReadOnlyList<DiffLineSpan> LineSpans { get; }
 
-	/// <summary>The word runs in document order.</summary>
+	/// <summary>The inline runs in document order.</summary>
 	public IReadOnlyList<DiffInlineSpan> InlineSpans { get; }
 
 	/// <summary>Reads the runs of the original text.</summary>
@@ -36,7 +36,7 @@ public sealed class DiffHighlightMap
 		return Create(
 			result,
 			getLines: hunk => hunk.Original,
-			characters: change => change.Original,
+			getCharacters: change => change.Original,
 			kind: DiffHighlightKind.Removed,
 			markerKind: DiffHighlightKind.Added
 		);
@@ -52,7 +52,7 @@ public sealed class DiffHighlightMap
 		return Create(
 			result,
 			getLines: hunk => hunk.Modified,
-			characters: change => change.Modified,
+			getCharacters: change => change.Modified,
 			kind: DiffHighlightKind.Added,
 			markerKind: DiffHighlightKind.Removed
 		);
@@ -62,7 +62,7 @@ public sealed class DiffHighlightMap
 	/// Creates a map from runs that a caller computed, such as those of an <see cref="InlineDiffDocument"/>.
 	/// </summary>
 	/// <param name="lineSpans">The line runs in document order.</param>
-	/// <param name="inlineSpans">The word runs in document order.</param>
+	/// <param name="inlineSpans">The inline runs in document order.</param>
 	/// <exception cref="ArgumentNullException">A list is <see langword="null"/>.</exception>
 	public static DiffHighlightMap Create(IReadOnlyList<DiffLineSpan> lineSpans, IReadOnlyList<DiffInlineSpan> inlineSpans)
 	{
@@ -75,7 +75,7 @@ public sealed class DiffHighlightMap
 	private static DiffHighlightMap Create(
 		DiffResult result,
 		Func<DiffHunk, LineSpan> getLines,
-		Func<InlineChange, CharacterSpan> characters,
+		Func<InlineChange, CharacterSpan> getCharacters,
 		DiffHighlightKind kind,
 		DiffHighlightKind markerKind
 	)
@@ -90,7 +90,7 @@ public sealed class DiffHighlightMap
 
 			foreach (InlineChange change in hunk.InlineChanges)
 			{
-				CharacterSpan run = characters(change);
+				CharacterSpan run = getCharacters(change);
 
 				if (!run.IsEmpty)
 					inlineSpans.Add(new DiffInlineSpan(new TextRange(run.Start, run.Length), kind));

@@ -19,7 +19,7 @@ public sealed class DockingSnapshotTests
 	}
 
 	[TestMethod]
-	public void ASizeThatIsNotANumber_MatchesAnEqualShare()
+	public void AShareThatIsNotANumber_MatchesAnEqualShare()
 	{
 		Assert.IsTrue(Columns([double.NaN, double.NaN]).Matches(Columns([1, 1])));
 		Assert.IsTrue(Columns(null).Matches(Columns([2, 2])));
@@ -27,7 +27,7 @@ public sealed class DockingSnapshotTests
 	}
 
 	[TestMethod]
-	public void AnotherSizeOrOrientationOrCountOrPane_DoesNotMatch()
+	public void AnotherShareOrOrientationOrCountOrPane_DoesNotMatch()
 	{
 		Assert.IsFalse(Columns([1, 1]).Matches(Columns([1, 2])));
 		Assert.IsFalse(Columns([1, 1]).Matches(Split(EditorSplitOrientation.Rows, [1, 1])));

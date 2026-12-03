@@ -129,7 +129,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void OpenBeside_WithAForeignOrStaleGroupOrABadKind_IsRejected()
+	public void OpenBeside_WithAForeignOrStaleGroupOrABadDirection_IsRejected()
 	{
 		var layout = new EditorLayout();
 		var other = new EditorLayout();

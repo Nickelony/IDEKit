@@ -19,7 +19,7 @@ public sealed class UnsavedChangesTrackerFollowTests
 	private static UnsavedChangesTracker CreateTracker(TextDocument document) => new(() => document);
 
 	[TestMethod]
-	public void Follow_ASourceWithSavedText_MakesItTheBaselineAtOnce()
+	public void Follow_ASourceWithSavedText_MakesItTheSavedTextAtOnce()
 	{
 		var document = new TextDocument("a\nb\nc");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -30,19 +30,19 @@ public sealed class UnsavedChangesTrackerFollowTests
 	}
 
 	[TestMethod]
-	public void Follow_ASourceWithoutSavedText_LeavesTheBaselineAlone()
+	public void Follow_ASourceWithoutSavedText_LeavesTheSavedTextAlone()
 	{
 		var document = new TextDocument("a\nb");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
 		tracker.Follow(new FakeSavedTextSource(null));
 
-		// An empty baseline marks every line.
+		// An empty saved text marks every line.
 		Assert.AreSequenceEqual([1, 2], [.. tracker.GetMarkedLineNumbers()]);
 	}
 
 	[TestMethod]
-	public void ANewSavedText_BecomesTheBaseline_AndRaisesChanged()
+	public void ANewSavedText_BecomesTheComparedText_AndRaisesChanged()
 	{
 		var document = new TextDocument("a\nb\nc");
 		UnsavedChangesTracker tracker = CreateTracker(document);

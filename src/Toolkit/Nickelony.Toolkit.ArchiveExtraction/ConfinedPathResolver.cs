@@ -2,15 +2,15 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Toolkit.ArchiveExtraction;
 
-/// <summary>Resolves the path of an archive entry inside a target folder and refuses every path that would leave it.</summary>
+/// <summary>Resolves the path of an archive entry inside a root folder and refuses every path that would leave it.</summary>
 /// <remarks>
-/// An entry is written below the target folder whatever its name says, which is the defense against an archive whose
+/// An entry is written below the root folder whatever its name says, which is the defense against an archive whose
 /// entries climb out of the folder (a zip slip). Containment is decided by <see cref="LocalPath"/>, so a sibling that
 /// shares the name prefix of the folder is outside it.
 /// </remarks>
 public static class ConfinedPathResolver
 {
-	/// <summary>Combines a target folder with the archive-relative path of an entry and checks that the result stays inside the folder.</summary>
+	/// <summary>Combines a root folder with the archive-relative path of an entry and checks that the result stays inside the folder.</summary>
 	/// <param name="rootFolderPath">The folder that everything must stay inside.</param>
 	/// <param name="relativePath">The archive-relative path of an entry, with <c>/</c> as the separator, and <c>\</c> as well on Windows only.</param>
 	/// <param name="pathComparison">How the folder and the path are compared, or <see langword="null"/> for the current platform.</param>
@@ -18,7 +18,7 @@ public static class ConfinedPathResolver
 	/// <exception cref="ArgumentException"><paramref name="rootFolderPath"/> or <paramref name="relativePath"/> is <see langword="null"/>, or blank.</exception>
 	/// <exception cref="InvalidDataException">
 	/// The path is rooted (<c>/abs</c>, and on Windows also <c>\abs</c>, <c>C:rel</c>, <c>C:\abs</c> or <c>\\server\share\x</c>),
-	/// names a stream of a file on Windows (<c>file.txt:stream</c>), or climbs out of the target folder.
+	/// names a stream of a file on Windows (<c>file.txt:stream</c>), or climbs out of the root folder.
 	/// </exception>
 	/// <remarks>
 	/// No rooted path is accepted, also one that would land inside the folder, because a rooted path replaces the folder in a

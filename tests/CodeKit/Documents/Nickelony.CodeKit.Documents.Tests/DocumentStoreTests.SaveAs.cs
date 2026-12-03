@@ -46,7 +46,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveAsOutcome.WriteFailed, failed.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
-		// The failed write must not advance the persisted baseline or mark the document dirty.
+		// The failed write must not advance the saved baseline or mark the document dirty.
 		Assert.AreEqual(initial.SavedVersion, failed.Snapshot!.SavedVersion);
 		Assert.IsFalse(failed.Snapshot.IsDirty);
 	}

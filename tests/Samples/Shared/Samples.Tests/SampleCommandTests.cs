@@ -319,7 +319,7 @@ public sealed class SampleCommandTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
+	public async Task CommandRunCompleted_ArrivesOnTheThreadOfTheDispatcher_AndTheOutputPanelLogsTheRunWithoutComingToTheFront()
 	{
 		using var directory = new TemporaryFolder("sample-");
 

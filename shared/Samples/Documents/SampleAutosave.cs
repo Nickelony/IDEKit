@@ -8,7 +8,7 @@ namespace Nickelony.Samples;
 /// and before a close.
 /// </summary>
 /// <remarks>
-/// An autosave commits the text as it is, so it applies none of the on-save settings that a save of the user applies,
+/// An autosave saves the text as it is, so it applies none of the on-save settings that a save of the user applies,
 /// such as the trailing-whitespace fix. A file that changed on disk since the sample read it stays unsaved and keeps
 /// its draft.
 /// </remarks>

@@ -107,8 +107,8 @@ internal sealed class AttachedDocumentTracker
 	/// </param>
 	/// <remarks>
 	/// A save that wrote moves the saved version past the one the tracker holds, or brings a file into existence,
-	/// whereas a save of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
-	/// or whose snapshot is older than the tracked one, queues no save either, because the file then holds a text
+	/// whereas a save of a clean document writes nothing and queues no Saved change. A write that leaves unsaved changes,
+	/// or whose snapshot is older than the tracked one, queues no Saved change either, because the file then holds a text
 	/// other than the one the document carries.
 	/// </remarks>
 	internal void ObserveWrite(DocumentSnapshot snapshot, bool forcedWrite)

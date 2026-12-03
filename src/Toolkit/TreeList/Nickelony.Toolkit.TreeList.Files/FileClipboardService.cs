@@ -25,7 +25,7 @@ public sealed class FileClipboardService
 	/// <summary>Creates a service that cuts, copies and pastes the files of the tree through the clipboard.</summary>
 	/// <param name="service">The service that carries out a paste.</param>
 	/// <param name="source">
-	/// The source of the tree, which names the folder that receives a paste when no item is focused.
+	/// The source of the tree, which names the folder that receives a paste when no item is current.
 	/// </param>
 	/// <param name="clipboard">The clipboard of the operating system.</param>
 	/// <exception cref="ArgumentNullException">
@@ -72,7 +72,7 @@ public sealed class FileClipboardService
 
 	/// <summary>Brings the files of the clipboard into the folder of an item, as a drop on it does.</summary>
 	/// <param name="targetPath">
-	/// The path of the focused item: a folder receives the files, a file passes them to its folder,
+	/// The path of the current item: a folder receives the files, a file passes them to its folder,
 	/// and <see langword="null"/> means the root folder.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>

@@ -123,14 +123,14 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(LineTerminatorStyle.Lf, publication.Snapshot!.FileFormat.LineTerminatorStyle);
 		Assert.IsTrue(publication.Snapshot.IsDirty);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(publication.Snapshot.Identity, publication.Snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.StoreResult?.Outcome);
 		Assert.AreSequenceEqual("one\ntwo\n"u8.ToArray(), File.ReadAllBytes(host.DocumentPath));
-		Assert.AreEqual(LineTerminatorStyle.Lf, committed.StoreResult!.Snapshot!.FileFormat.LineTerminatorStyle);
+		Assert.AreEqual(LineTerminatorStyle.Lf, saved.StoreResult!.Snapshot!.FileFormat.LineTerminatorStyle);
 		Assert.IsFalse(view.IsDirty);
 	}
 
@@ -193,12 +193,12 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.AreEqual(format, published.Last().FileFormat);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await host.Coordinator.SaveAsync(
 			new DocumentSaveRequest(publication.Snapshot!.Identity, publication.Snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.StoreResult?.Outcome);
 		Assert.AreSequenceEqual(TextFileCodec.Encode("one\r\ntwo", format.Encoding, format.HasBom), File.ReadAllBytes(host.DocumentPath));
 		Assert.IsFalse(view.IsDirty);
 	}

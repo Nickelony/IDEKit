@@ -11,7 +11,7 @@ internal sealed class EditorPathResolver
 	private readonly IReadOnlyList<string>? _workspaceRootFolderPaths;
 	private readonly IReadOnlyList<string> _schemes;
 
-	/// <exception cref="ArgumentException">A workspace root is blank, relative or a duplicate.</exception>
+	/// <exception cref="ArgumentException">A workspace root folder path is blank, relative or a duplicate.</exception>
 	internal EditorPathResolver(EditorContextService context, DocumentIdentityPolicy identityPolicy, EditorCommandOptions options)
 	{
 		_context = context;

@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <summary>Holds the nodes of a tree list by key, and loads their children from the source.</summary>
 /// <remarks>
 /// The tracker keeps the expand state across reloads, so a change of the source moves no expanded node,
-/// selection or focus that survives it.
+/// selection or current row that survives it.
 /// </remarks>
 internal sealed class TreeListNodeTracker<TItem, TKey>
 	where TKey : notnull

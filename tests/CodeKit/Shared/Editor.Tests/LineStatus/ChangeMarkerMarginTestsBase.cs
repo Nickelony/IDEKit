@@ -96,7 +96,7 @@ public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTest
 		IReadOnlyList<VisualLine> visualLines = editor.TextArea.TextView.VisualLines;
 
 		// The premise: word wrap keeps the document line as one visual line made of several
-		// text lines; the empty baseline marks the single line.
+		// text lines; the empty saved text marks the single line.
 		Assert.HasCount(1, visualLines);
 		Assert.IsGreaterThan(1, visualLines[0].TextLines.Count);
 
@@ -144,12 +144,12 @@ public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTest
 		var margin = new ChangeMarkerMargin(tracker);
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
 
-		// The baseline matches the document, so nothing is marked yet.
+		// The saved text matches the document, so nothing is marked yet.
 		tracker.SetSavedText(document.Text);
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
-		// Changing the baseline on a background thread notifies the margin, which must
+		// Changing the saved text on a background thread notifies the margin, which must
 		// marshal its repaint instead of touching the visual from the wrong thread.
 		Task.Run(() => tracker.SetSavedText("one\r\nTWO\r\nthree")).GetAwaiter().GetResult();
 

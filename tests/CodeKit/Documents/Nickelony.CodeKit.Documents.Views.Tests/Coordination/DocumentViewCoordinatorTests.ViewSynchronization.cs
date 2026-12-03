@@ -263,8 +263,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.View.HasPendingEdits = true;
 
-		// The view still holds unpublished edits, so a commit would write content the view has not
-		// published; the commit is blocked before the store is reached.
+		// The view still holds unpublished edits, so a save would write content the view has not
+		// published; the save is blocked before the store is reached.
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
@@ -312,7 +312,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
-		// A first commit writes the document but leaves the view unsynchronized, so the view is retained
+		// A first save writes the document but leaves the view unsynchronized, so the view is retained
 		// as unsynchronized state for later operations.
 		DocumentMutationResult replaced = fixture.Store.Replace(
 			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
@@ -322,16 +322,16 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.View.FailRefresh = true;
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(new(updated.DocumentKey, updated.DocumentUri, updated.Version), updated.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
-		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, committed.ViewSynchronization.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saveResult.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, saveResult.ViewSynchronization.Outcome);
 
-		// The second commit carries a stamp that disagrees with the state the store last observed, so
-		// the store rejects it and the operation never reaches its post-commit refresh.
+		// The second save carries a stamp that disagrees with the state the store last observed, so
+		// the store rejects it and the operation never reaches its post-save refresh.
 		var staleExpectedStamp = new FileStamp(Exists: true, Length: 4, LastWriteTimeUtc: DateTime.UnixEpoch.AddDays(-1), ContentHash: "stale");
 
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> rejected = await fixture.Coordinator.SaveAsync(
@@ -353,7 +353,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
 
-		// Dirty the document behind the view so the commit writes and the view falls behind.
+		// Dirty the document behind the view so the save writes and the view falls behind.
 		DocumentMutationResult replaced = fixture.Store.Replace(
 			new DocumentReplaceRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), "edited", snapshot.FileFormat)
 		);
@@ -373,8 +373,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.View.FailRefresh = false;
 
-		// The retry must not be rejected by the pre-check: the commit itself is a clean no-op and
-		// the post-commit refresh retries the failed view synchronization.
+		// The retry must not be rejected by the pre-check: the save itself is a clean no-op and
+		// the post-save refresh retries the failed view synchronization.
 		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> recovered = await fixture.Coordinator.SaveAsync(
 			new DocumentSaveRequest(new(updated.DocumentKey, updated.DocumentUri, updated.Version), failed.StoreResult!.Snapshot!.OnDiskStamp),
 			TestContext.CancellationToken
