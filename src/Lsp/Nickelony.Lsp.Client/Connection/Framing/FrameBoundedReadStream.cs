@@ -52,14 +52,14 @@ internal sealed class FrameBoundedReadStream : Stream
 	private long _remainingContentBytes;
 
 	/// <param name="inner">The stream the server's output arrives on.</param>
-	/// <param name="maximum">The most bytes one frame may hold, header block and content together.</param>
+	/// <param name="maxFrameBytes">The most bytes one frame may hold, header block and content together.</param>
 	/// <param name="limitExceeded">
 	/// Receives the failure immediately before the stream throws it, or <see langword="null"/> for none.
 	/// </param>
-	internal FrameBoundedReadStream(Stream inner, int maximum, Action<ServerOutputLimitException>? limitExceeded = null)
+	internal FrameBoundedReadStream(Stream inner, int maxFrameBytes, Action<ServerOutputLimitException>? limitExceeded = null)
 	{
 		_inner = inner;
-		_maxFrameBytes = maximum;
+		_maxFrameBytes = maxFrameBytes;
 		_limitExceeded = limitExceeded;
 	}
 
@@ -184,7 +184,7 @@ internal sealed class FrameBoundedReadStream : Stream
 		if (!blockEnds)
 			return;
 
-		EnsureWithinBound(_headerBytes + _announcedContentBytes);
+		ValidateWithinBound(_headerBytes + _announcedContentBytes);
 
 		_remainingContentBytes = _announcedContentBytes;
 		_announcedContentBytes = 0;
@@ -203,10 +203,10 @@ internal sealed class FrameBoundedReadStream : Stream
 		_announcedContentBytes = ParseLength(value);
 		_lengthAnnounced = true;
 
-		EnsureWithinBound(_headerBytes + _announcedContentBytes);
+		ValidateWithinBound(_headerBytes + _announcedContentBytes);
 	}
 
-	private void EnsureWithinBound(long frameBytes)
+	private void ValidateWithinBound(long frameBytes)
 	{
 		if (frameBytes <= _maxFrameBytes)
 			return;

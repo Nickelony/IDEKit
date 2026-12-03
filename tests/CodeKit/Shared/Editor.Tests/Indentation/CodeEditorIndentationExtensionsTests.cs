@@ -592,7 +592,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 			smallerWorkload: () => ConvertAndTrack(lineCount / 4),
 			largerWorkload: () => ConvertAndTrack(lineCount),
 			failureMessageFormat: "The conversion of " + lineCount + " lines took {0}, against {1} for a quarter of them.",
-			maximumFactor: 30
+			maxFactor: 30
 		);
 	}
 

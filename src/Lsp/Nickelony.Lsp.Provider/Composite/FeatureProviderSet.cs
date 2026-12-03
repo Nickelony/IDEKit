@@ -97,7 +97,7 @@ internal sealed class FeatureProviderSet
 	internal async Task<List<TAnswer>> CollectAsync<TAnswer>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool>? offers,
-		Func<ILanguageServerFeatureProvider, Task<TAnswer>> ask,
+		Func<ILanguageServerFeatureProvider, Task<TAnswer>> askAsync,
 		TAnswer fallback,
 		CancellationToken cancellationToken
 	)
@@ -106,7 +106,7 @@ internal sealed class FeatureProviderSet
 		var asking = new Task<TAnswer>[targets.Count];
 
 		for (int index = 0; index < targets.Count; index++)
-			asking[index] = AskAsync(member: targets[index], ask, fallback, cancellationToken);
+			asking[index] = AskAsync(member: targets[index], askAsync, fallback, cancellationToken);
 
 		return [.. await Task.WhenAll(asking).ConfigureAwait(false)];
 	}
@@ -118,12 +118,12 @@ internal sealed class FeatureProviderSet
 	internal async Task<IReadOnlyList<TItem>> CollectListAsync<TItem>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool>? offers,
-		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TItem>>> ask,
+		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TItem>>> askAsync,
 		bool distinct,
 		CancellationToken cancellationToken
 	)
 	{
-		List<IReadOnlyList<TItem>> answers = await CollectAsync(documentUri, offers, ask, fallback: [], cancellationToken).ConfigureAwait(false);
+		List<IReadOnlyList<TItem>> answers = await CollectAsync(documentUri, offers, askAsync, fallback: [], cancellationToken).ConfigureAwait(false);
 		IEnumerable<TItem> joined = answers.SelectMany(static answer => answer);
 
 		return [.. distinct ? joined.Distinct() : joined];
@@ -135,7 +135,7 @@ internal sealed class FeatureProviderSet
 	internal async Task<TAnswer> FirstAsync<TAnswer>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool>? offers,
-		Func<ILanguageServerFeatureProvider, Task<TAnswer>> ask,
+		Func<ILanguageServerFeatureProvider, Task<TAnswer>> askAsync,
 		Func<TAnswer, bool> isAnswer,
 		TAnswer fallback,
 		CancellationToken cancellationToken
@@ -143,7 +143,7 @@ internal sealed class FeatureProviderSet
 	{
 		foreach (ILanguageServerFeatureProvider member in Targets(documentUri, offers))
 		{
-			TAnswer answer = await AskAsync(member, ask, fallback, cancellationToken).ConfigureAwait(false);
+			TAnswer answer = await AskAsync(member, askAsync, fallback, cancellationToken).ConfigureAwait(false);
 
 			if (isAnswer(answer))
 				return answer;
@@ -157,14 +157,14 @@ internal sealed class FeatureProviderSet
 	/// </summary>
 	internal async Task<TAnswer> AskAsync<TAnswer>(
 		ILanguageServerFeatureProvider member,
-		Func<ILanguageServerFeatureProvider, Task<TAnswer>> ask,
+		Func<ILanguageServerFeatureProvider, Task<TAnswer>> askAsync,
 		TAnswer fallback,
 		CancellationToken cancellationToken
 	)
 	{
 		try
 		{
-			return await ask(member).ConfigureAwait(false);
+			return await askAsync(member).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

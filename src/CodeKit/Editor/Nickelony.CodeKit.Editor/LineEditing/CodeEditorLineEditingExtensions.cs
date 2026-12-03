@@ -54,7 +54,7 @@ public static class CodeEditorLineEditingExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		var before = new EditorSelection(editor.CaretOffset, editor.Selection);
 

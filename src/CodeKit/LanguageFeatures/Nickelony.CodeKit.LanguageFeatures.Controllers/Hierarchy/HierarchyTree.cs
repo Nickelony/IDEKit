@@ -18,16 +18,16 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 /// </remarks>
 public sealed class HierarchyTree
 {
-	private readonly Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> _expand;
+	private readonly Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> _expandAsync;
 
 	private HierarchyTree(
 		HierarchyDirection kind,
 		IReadOnlyList<HierarchyItem> items,
-		Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> expand
+		Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> expandAsync
 	)
 	{
 		Direction = kind;
-		_expand = expand;
+		_expandAsync = expandAsync;
 		Roots = [.. items.Select(item => new HierarchyNode(parent: null, item, callRanges: []))];
 	}
 
@@ -97,7 +97,7 @@ public sealed class HierarchyTree
 			direction,
 			items,
 
-			expand: (item, token) =>
+			expandAsync: (item, token) =>
 				direction == HierarchyDirection.IncomingCalls ? provider.GetIncomingCallsAsync(item, token) : provider.GetOutgoingCallsAsync(item, token)
 		);
 	}
@@ -138,7 +138,7 @@ public sealed class HierarchyTree
 			direction,
 			items,
 
-			expand: async (item, token) =>
+			expandAsync: async (item, token) =>
 			{
 				IReadOnlyList<HierarchyItem>? types =
 					direction == HierarchyDirection.Supertypes
@@ -208,7 +208,7 @@ public sealed class HierarchyTree
 
 		try
 		{
-			if (await _expand(node.Item, cancellationToken).ConfigureAwait(true) is { } calls)
+			if (await _expandAsync(node.Item, cancellationToken).ConfigureAwait(true) is { } calls)
 			{
 				node.Children = [.. calls.Select(call => new HierarchyNode(node, call.Item, call.CallRanges))];
 				loaded = true;

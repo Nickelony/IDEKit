@@ -38,7 +38,7 @@ internal static class TextEditorEditApplier
 	{
 		// An editor without a document cannot apply edits (the caret and the default target each need it), so the missing document
 		// fails fast instead of surfacing as a null-reference failure mid-edit.
-		TextEditorValidation.RequireDocument(textEditor);
+		TextEditorValidation.ValidateDocument(textEditor);
 
 		ITextEditTarget target = editTarget ?? textEditor.GetCodeEditor().EditTarget;
 
@@ -60,7 +60,7 @@ internal static class TextEditorEditApplier
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	internal static void ApplyBatch(TextEditor textEditor, IReadOnlyList<TextEditOperation> operations, ITextEditTarget? editTarget)
 	{
-		TextEditorValidation.RequireDocument(textEditor);
+		TextEditorValidation.ValidateDocument(textEditor);
 
 		ITextEditTarget target = editTarget ?? textEditor.GetCodeEditor().EditTarget;
 

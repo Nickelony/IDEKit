@@ -345,7 +345,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 			smallerWorkload: () => ConvertAndTrack(lineCount / 8),
 			largerWorkload: () => ConvertAndTrack(lineCount),
 			failureMessageFormat: "The conversion of " + lineCount + " lines took {0}, against {1} for an eighth of them.",
-			maximumFactor: 20
+			maxFactor: 20
 		);
 	}
 

@@ -50,7 +50,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	private readonly string[] _rootFolderPaths;
 	private readonly FileWatcherFactory _createWatcher;
 	private readonly TimeProvider _timeProvider;
-	private readonly Func<FileChangeBatch, Task> _handleBatch;
+	private readonly Func<FileChangeBatch, Task> _handleBatchAsync;
 	private readonly Action _rescan;
 	private readonly Action<int> _rootMissing;
 	private readonly Func<string, bool> _directoryExists;
@@ -66,7 +66,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	/// <param name="rootFolderPaths">The normalized root folders.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval.</param>
-	/// <param name="handleBatch">Receives the batches of changes that the watchers report.</param>
+	/// <param name="handleBatchAsync">Receives the batches of changes that the watchers report.</param>
 	/// <param name="rescan">Walks the roots again after a replacement watcher started.</param>
 	/// <param name="rootMissing">Receives the index of a root that does not exist and has no watcher.</param>
 	/// <param name="directoryExists">
@@ -77,7 +77,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		IReadOnlyList<string> rootFolderPaths,
 		FileWatcherFactory createWatcher,
 		TimeProvider timeProvider,
-		Func<FileChangeBatch, Task> handleBatch,
+		Func<FileChangeBatch, Task> handleBatchAsync,
 		Action rescan,
 		Action<int> rootMissing,
 		Func<string, bool> directoryExists,
@@ -87,7 +87,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		_rootFolderPaths = [.. rootFolderPaths];
 		_createWatcher = createWatcher;
 		_timeProvider = timeProvider;
-		_handleBatch = handleBatch;
+		_handleBatchAsync = handleBatchAsync;
 		_rescan = rescan;
 		_rootMissing = rootMissing;
 		_directoryExists = directoryExists;
@@ -163,7 +163,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		{
 			watcher = _createWatcher(
 				_rootFolderPaths[index],
-				(batch, _) => _handleBatch(batch),
+				(batch, _) => _handleBatchAsync(batch),
 				(failed, exception) => HandleFailure(index, failed, exception)
 			);
 

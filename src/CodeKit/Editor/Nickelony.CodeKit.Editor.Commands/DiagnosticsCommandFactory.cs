@@ -55,31 +55,31 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 	}
 
 	private async Task<DocumentDiagnosticsReading> ReadDocumentAsync(
-		Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>> read,
+		Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>> readAsync,
 		GetDiagnosticsArguments arguments,
 		CancellationToken cancellationToken
 	)
 	{
-		CommandArgumentValidation.RequireNonNegative(arguments.MaxCount, "maxCount");
+		CommandArgumentValidation.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		DocumentUri uri = paths.ResolveUri(arguments.Path);
 
 		DocumentDiagnostics diagnostics =
-			await read(uri, cancellationToken).ConfigureAwait(true)
+			await readAsync(uri, cancellationToken).ConfigureAwait(true)
 			?? throw new CommandUnavailableException($"{EditorPathResolver.PathOf(uri)} has no diagnostics to read.");
 
 		return Describe(diagnostics, arguments.MaxCount);
 	}
 
 	private async Task<WorkspaceDiagnosticsReading> ReadWorkspaceAsync(
-		Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>> read,
+		Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>> readAsync,
 		GetWorkspaceDiagnosticsArguments arguments,
 		CancellationToken cancellationToken
 	)
 	{
-		CommandArgumentValidation.RequireNonNegative(arguments.MaxCount, "maxCount");
+		CommandArgumentValidation.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
-		IReadOnlyList<DocumentDiagnostics> all = await read(cancellationToken).ConfigureAwait(true);
+		IReadOnlyList<DocumentDiagnostics> all = await readAsync(cancellationToken).ConfigureAwait(true);
 
 		DocumentDiagnostics[] listed =
 		[

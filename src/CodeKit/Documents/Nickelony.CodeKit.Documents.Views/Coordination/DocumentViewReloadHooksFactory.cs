@@ -181,11 +181,11 @@ public static class DocumentViewReloadHooksFactory
 
 	// The hook starts inside the dispatched action, so its code before the first await may touch the UI; its task is awaited off the dispatcher
 	// thread, so a prompt that stays open does not hold the dispatcher.
-	private static async Task<TResult> StartOnDispatcherAsync<TResult>(IUiDispatcher dispatcher, Func<Task<TResult>> hook)
+	private static async Task<TResult> StartOnDispatcherAsync<TResult>(IUiDispatcher dispatcher, Func<Task<TResult>> hookAsync)
 	{
 		Task<TResult>? started = null;
 
-		await dispatcher.InvokeAsync(() => started = hook()).ConfigureAwait(false);
+		await dispatcher.InvokeAsync(() => started = hookAsync()).ConfigureAwait(false);
 
 		return await (started ?? throw new InvalidOperationException("The dispatcher completed the call without running the hook.")).ConfigureAwait(
 			false

@@ -13,20 +13,20 @@ internal sealed class QuickPickAcceptGate
 	private Task _tail = Task.CompletedTask;
 
 	/// <summary>Queues an action behind the earlier ones.</summary>
-	/// <param name="action">The action, which does not fault.</param>
+	/// <param name="actionAsync">The action, which does not fault.</param>
 	/// <returns>A task that completes when the action ended.</returns>
-	internal Task RunAsync(Func<Task> action)
+	internal Task RunAsync(Func<Task> actionAsync)
 	{
-		Task current = RunAfterAsync(_tail, action);
+		Task current = RunAfterAsync(_tail, actionAsync);
 
 		_tail = current;
 
 		return current;
 	}
 
-	private static async Task RunAfterAsync(Task earlier, Func<Task> action)
+	private static async Task RunAfterAsync(Task earlier, Func<Task> actionAsync)
 	{
 		await earlier.ConfigureAwait(true);
-		await action().ConfigureAwait(true);
+		await actionAsync().ConfigureAwait(true);
 	}
 }

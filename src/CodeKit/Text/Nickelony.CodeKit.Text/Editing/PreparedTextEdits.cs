@@ -189,7 +189,7 @@ public sealed class PreparedTextEdits
 
 		// Only the first conflict is needed: the batch is rejected either way, and collecting the rest
 		// would materialize a quadratic diagnostic list for a pathological overlapping batch.
-		foreach (TextEditConflict conflict in TextEditConflictDetector.FindConflicts(operations, maximumConflicts: 1))
+		foreach (TextEditConflict conflict in TextEditConflictDetector.FindConflicts(operations, maxConflicts: 1))
 			throw new ArgumentException(TextEditConflictMessages.GetExceptionMessage(conflict.Kind), nameof(operations));
 	}
 

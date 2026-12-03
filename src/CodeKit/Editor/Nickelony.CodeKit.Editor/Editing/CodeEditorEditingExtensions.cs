@@ -100,8 +100,8 @@ public static class CodeEditorEditingExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
-		CodeEditorValidation.RequireLine(editor, lineNumber);
+		CodeEditorValidation.ValidateDocument(editor);
+		CodeEditorValidation.ValidateLine(editor, lineNumber);
 
 		editor.SetSelection(editor.GetLineOffset(lineNumber), editor.GetLineLength(lineNumber));
 	}
@@ -142,8 +142,8 @@ public static class CodeEditorEditingExtensions
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		CodeEditorValidation.RequireDocument(editor);
-		CodeEditorValidation.RequireLine(editor, lineNumber);
+		CodeEditorValidation.ValidateDocument(editor);
+		CodeEditorValidation.ValidateLine(editor, lineNumber);
 
 		int lineOffset = editor.GetLineOffset(lineNumber);
 
@@ -292,7 +292,7 @@ public static class CodeEditorEditingExtensions
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(newText);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		string currentContent = editor.Text;
 

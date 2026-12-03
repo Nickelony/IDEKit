@@ -32,7 +32,7 @@ public sealed record DefinitionTargetPayload(
 	RangePayload? OriginSelectionRange = null
 )
 {
-	private readonly string _uri = DocumentUriValidation.RequireText(Uri);
+	private readonly string _uri = DocumentUriValidation.ValidateText(Uri);
 
 	/// <summary>The target document URI.</summary>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
@@ -40,6 +40,6 @@ public sealed record DefinitionTargetPayload(
 	public string Uri
 	{
 		get => _uri;
-		init => _uri = DocumentUriValidation.RequireText(value);
+		init => _uri = DocumentUriValidation.ValidateText(value);
 	}
 }

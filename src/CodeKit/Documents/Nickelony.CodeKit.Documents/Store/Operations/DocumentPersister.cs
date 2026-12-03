@@ -56,7 +56,7 @@ internal sealed class DocumentPersister
 						factory: (outcome, snapshot) => CreateSaveResult(request, outcome, snapshot)
 					),
 
-				ExecuteAsync = (operation, token) => WriteAsync(request, forceWrite, operation, cancellationToken: token),
+				RunAsync = (operation, token) => WriteAsync(request, forceWrite, operation, cancellationToken: token),
 
 				CreateCanceled = document =>
 				{
@@ -125,7 +125,7 @@ internal sealed class DocumentPersister
 							factory: (outcome, snapshot) => CreateConflictResolutionResult(request, outcome, snapshot)
 						),
 
-					ExecuteAsync = (operation, token) => AdoptDiskAsync(request, operation, token),
+					RunAsync = (operation, token) => AdoptDiskAsync(request, operation, token),
 				},
 
 				cancellationToken

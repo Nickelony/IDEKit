@@ -261,7 +261,7 @@ internal sealed class DestroyOperationRunner
 								blockingIssues: issues
 							),
 
-						ExecuteStoreAsync = () => _store.DeleteAsync(request, cancellationToken),
+						RunStoreAsync = () => _store.DeleteAsync(request, cancellationToken),
 						// A document the store does not track is gone either way, so it closes its views like a
 						// completed delete: leaving them registered would report them synchronized for a document
 						// that does not exist.
@@ -328,7 +328,7 @@ internal sealed class DestroyOperationRunner
 								blockingIssues: issues
 							),
 
-						ExecuteStoreAsync = () => _store.DeleteFolderAsync(request, cancellationToken),
+						RunStoreAsync = () => _store.DeleteFolderAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentFolderDeleteOutcome.Deleted,
 
 						UpdateViews = (section, result, failedViewIssues) =>

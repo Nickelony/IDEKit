@@ -6,20 +6,20 @@ public sealed class LoggedServerTextTests
 	[TestMethod]
 	public void Cut_TextThatFitsTheBound_IsReturnedUnchanged()
 	{
-		Assert.AreEqual("abcde", LoggedServerText.Cut("abcde", maximum: 5));
-		Assert.AreEqual(string.Empty, LoggedServerText.Cut(string.Empty, maximum: 5));
+		Assert.AreEqual("abcde", LoggedServerText.Cut("abcde", maxCharacters: 5));
+		Assert.AreEqual(string.Empty, LoggedServerText.Cut(string.Empty, maxCharacters: 5));
 	}
 
 	[TestMethod]
 	public void Cut_TextPastTheBound_KeepsTheBoundAndStatesTheLength() =>
-		Assert.AreEqual("abcde [cut: 12 characters]", LoggedServerText.Cut("abcdefghijkl", maximum: 5));
+		Assert.AreEqual("abcde [cut: 12 characters]", LoggedServerText.Cut("abcdefghijkl", maxCharacters: 5));
 
 	[TestMethod]
 	public void Cut_BetweenTheHalvesOfASurrogatePair_KeepsNeitherHalf()
 	{
 		string text = "ab\U0001F600cd";
 
-		string cut = LoggedServerText.Cut(text, maximum: 3)!;
+		string cut = LoggedServerText.Cut(text, maxCharacters: 3)!;
 
 		Assert.StartsWith("ab [cut: ", cut);
 		Assert.DoesNotContain('\uD83D', cut);
@@ -30,7 +30,7 @@ public sealed class LoggedServerTextTests
 	{
 		string longText = new('x', 500_000);
 
-		Assert.AreSame(longText, LoggedServerText.Cut(longText, maximum: null));
-		Assert.IsNull(LoggedServerText.Cut(text: null, maximum: 5));
+		Assert.AreSame(longText, LoggedServerText.Cut(longText, maxCharacters: null));
+		Assert.IsNull(LoggedServerText.Cut(text: null, maxCharacters: 5));
 	}
 }

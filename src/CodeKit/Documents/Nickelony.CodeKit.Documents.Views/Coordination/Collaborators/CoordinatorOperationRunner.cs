@@ -29,14 +29,14 @@ internal sealed class CoordinatorOperationRunner
 
 	/// <summary>Runs an asynchronous operation while it is registered with the stop gate.</summary>
 	/// <returns>
-	/// The result of <paramref name="body"/>, after the raise of the queued changes or after its contained fault.
+	/// The result of <paramref name="bodyAsync"/>, after the raise of the queued changes or after its contained fault.
 	/// </returns>
 	/// <exception cref="ObjectDisposedException">The coordinator began stopping.</exception>
 	/// <remarks>
 	/// A body that changes a document and whose result must reach its caller sets <paramref name="containRaiseFault"/>,
 	/// so a fault of the raise that follows it is contained and the queued changes wait for the next operation.
 	/// </remarks>
-	internal async Task<T> RunAsync<T>(Func<Task<T>> body, bool containRaiseFault = false)
+	internal async Task<T> RunAsync<T>(Func<Task<T>> bodyAsync, bool containRaiseFault = false)
 	{
 		TaskCompletionSource operation = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -49,7 +49,7 @@ internal sealed class CoordinatorOperationRunner
 
 			try
 			{
-				result = await body().ConfigureAwait(false);
+				result = await bodyAsync().ConfigureAwait(false);
 			}
 			catch
 			{

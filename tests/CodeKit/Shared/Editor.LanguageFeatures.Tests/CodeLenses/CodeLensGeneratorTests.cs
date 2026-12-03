@@ -44,7 +44,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CodeLensGeneratorTests
 {
 	// The floor of the row, as a multiple of the lens font size.
-	private const double MinimumRowToFontSizeRatio = 1.3;
+	private const double MinRowToFontSizeRatio = 1.3;
 
 	private const string Source = "local function a() end\nlocal function b() end\nprint(a, b)";
 
@@ -132,7 +132,7 @@ public sealed class CodeLensGeneratorTests
 			VisualLine line = VisualLineOf(editor, 2);
 
 			double textTop = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.TextTop) - line.VisualTop;
-			double band = Math.Max(plain, editor.FontSize * MinimumRowToFontSizeRatio);
+			double band = Math.Max(plain, editor.FontSize * MinRowToFontSizeRatio);
 
 			Assert.AreEqual(
 				expected: plain + band,
@@ -200,7 +200,7 @@ public sealed class CodeLensGeneratorTests
 			Assert.AreEqual(expected: editor.FontSize, actual: row.Title.FontSize, delta: 0.01);
 
 			Assert.AreEqual(
-				expected: Math.Max(row.PlainHeight, editor.FontSize * MinimumRowToFontSizeRatio),
+				expected: Math.Max(row.PlainHeight, editor.FontSize * MinRowToFontSizeRatio),
 				actual: row.BandHeight,
 				delta: 0.5,
 				message: "The row is one editor line tall, or the floor when that is taller."
@@ -255,10 +255,10 @@ public sealed class CodeLensGeneratorTests
 		{
 			RowMeasurement row = MeasureTheRow(editor, generator);
 
-			if (row.PlainHeight >= editor.FontSize * MinimumRowToFontSizeRatio)
+			if (row.PlainHeight >= editor.FontSize * MinRowToFontSizeRatio)
 				Assert.Inconclusive("The system has no Lucida Console, or its line spacing is not below 1.3, which is the editor this test needs.");
 
-			double floor = editor.FontSize * scale * MinimumRowToFontSizeRatio;
+			double floor = editor.FontSize * scale * MinRowToFontSizeRatio;
 
 			Assert.AreEqual(
 				expected: floor,
@@ -290,7 +290,7 @@ public sealed class CodeLensGeneratorTests
 	}
 
 	private static double ExpectedBandHeight(RowMeasurement row, TextEditor editor, double scale) =>
-		Math.Max(row.TitleHeight, Math.Max(row.PlainHeight * scale, editor.FontSize * scale * MinimumRowToFontSizeRatio));
+		Math.Max(row.TitleHeight, Math.Max(row.PlainHeight * scale, editor.FontSize * scale * MinRowToFontSizeRatio));
 
 	[TestMethod]
 	public void TheRow_GrowsAndShrinksWithTheScale_AndKeepsItsTitleCentered()

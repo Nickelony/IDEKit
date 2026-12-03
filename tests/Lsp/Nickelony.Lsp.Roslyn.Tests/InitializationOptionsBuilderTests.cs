@@ -29,13 +29,13 @@ public sealed class InitializationOptionsBuilderTests
 	[DataRow(20, DisplayName = "Capped")]
 	[DataRow(0, DisplayName = "Disabled")]
 	[TestMethod]
-	public void Build_Maximum_IsCarriedUnderAutoLoadProjects(int maximum)
+	public void Build_Maximum_IsCarriedUnderAutoLoadProjects(int maxAutoLoadProjects)
 	{
 		// Zero disables automatic project loading for the session.
 		JsonElement options = JsonSerializer.SerializeToElement(
-			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = maximum })
+			InitializationOptionsBuilder.Build(new RoslynLanguageServerOptions { MaxAutoLoadProjects = maxAutoLoadProjects })
 		);
 
-		Assert.AreEqual(maximum, options.GetProperty("autoLoadProjects").GetInt32());
+		Assert.AreEqual(maxAutoLoadProjects, options.GetProperty("autoLoadProjects").GetInt32());
 	}
 }

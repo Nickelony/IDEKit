@@ -762,7 +762,7 @@ internal sealed partial class SampleCommands : IDisposable
 		if (_tabs.ActivePane is not { } pane)
 			return null;
 
-		return pane.Session.LineStatus.BookmarkedLines.Contains(pane.Editor.TextArea.Caret.Line) ? "Remove bookmark" : "Add bookmark";
+		return pane.Session.LineStatus.BookmarkedLineNumbers.Contains(pane.Editor.TextArea.Caret.Line) ? "Remove bookmark" : "Add bookmark";
 	}
 
 	// The descriptor of the command with a change that the factory methods above have no parameter for.

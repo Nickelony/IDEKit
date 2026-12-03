@@ -16,7 +16,7 @@ public sealed class CommandUnavailableException : Exception
 	/// <paramref name="reason"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
 	public CommandUnavailableException(string reason)
-		: base(RequireReason(reason)) { }
+		: base(ValidateReason(reason)) { }
 
 	/// <param name="reason">Why the command cannot run, in words that say what to change.</param>
 	/// <param name="innerException">
@@ -30,9 +30,9 @@ public sealed class CommandUnavailableException : Exception
 	/// it keeps the cause.
 	/// </remarks>
 	public CommandUnavailableException(string reason, Exception? innerException)
-		: base(RequireReason(reason), innerException) { }
+		: base(ValidateReason(reason), innerException) { }
 
-	private static string RequireReason(string reason)
+	private static string ValidateReason(string reason)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(reason);
 		return reason;

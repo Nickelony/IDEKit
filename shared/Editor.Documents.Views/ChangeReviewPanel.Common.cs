@@ -411,14 +411,14 @@ public sealed partial class ChangeReviewPanel
 		ShowSelectedDocument();
 	}
 
-	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> action)
+	private async Task RunAsync(Func<ChangeReviewSession, CancellationToken, Task<ChangeReviewResult>> actionAsync)
 	{
 		if (_session is not { } session)
 			return;
 
 		try
 		{
-			ChangeReviewResult result = await action(session, CancellationToken.None).ConfigureAwait(true);
+			ChangeReviewResult result = await actionAsync(session, CancellationToken.None).ConfigureAwait(true);
 
 			ShowSession(selectFirstPending: false, result);
 

@@ -138,7 +138,7 @@ public sealed class SampleUntitledTests
 				Assert.IsNull(workbench.Tabs.Panes.Find("untitled:Untitled-1"));
 
 				// The saved text is the baseline now, so the change markers are clear and a later edit is the only dirty state.
-				Assert.IsEmpty(pane.Session.LineStatus.ChangedLines);
+				Assert.IsEmpty(pane.Session.LineStatus.ChangedLineNumbers);
 
 				pane.Editor.Text = "print(2)";
 				Assert.IsTrue(pane.View.IsDirty);

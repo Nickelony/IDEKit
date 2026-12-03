@@ -119,7 +119,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	private async Task<IReadOnlyList<TItem>?> CollectOwnedAsync<TItem>(
 		DocumentUri? documentUri,
 		Func<LanguageServerFeatureProviderCapabilities, bool> offers,
-		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TItem>?>> ask,
+		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TItem>?>> askAsync,
 		CancellationToken cancellationToken
 	)
 		where TItem : class
@@ -127,7 +127,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<(ILanguageServerFeatureProvider? Member, IReadOnlyList<TItem>? Items)> answers = await _set.CollectAsync<(
 			ILanguageServerFeatureProvider?,
 			IReadOnlyList<TItem>?
-		)>(documentUri, offers, ask: async member => (member, await ask(member).ConfigureAwait(false)), fallback: (null, null), cancellationToken)
+		)>(documentUri, offers, askAsync: async member => (member, await askAsync(member).ConfigureAwait(false)), fallback: (null, null), cancellationToken)
 			.ConfigureAwait(false);
 
 		foreach ((ILanguageServerFeatureProvider? member, IReadOnlyList<TItem>? items) in answers)
@@ -142,18 +142,18 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	// Resolves an item through the member that listed it, or through the members in order for an item no member listed.
 	private async Task<TItem> ResolveAsync<TItem, TResolver>(
 		TItem item,
-		Func<TResolver, TItem, CancellationToken, Task<TItem>> resolve,
+		Func<TResolver, TItem, CancellationToken, Task<TItem>> resolveAsync,
 		CancellationToken cancellationToken
 	)
 		where TItem : class
 		where TResolver : class
 	{
 		if (_owners.TryGetOwner(item, out ILanguageServerFeatureProvider? owner))
-			return await ResolveThroughAsync(member: owner, item, resolve, cancellationToken).ConfigureAwait(false);
+			return await ResolveThroughAsync(member: owner, item, resolveAsync, cancellationToken).ConfigureAwait(false);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri: null, offers: null))
 		{
-			TItem resolved = await ResolveThroughAsync(member, item, resolve, cancellationToken).ConfigureAwait(false);
+			TItem resolved = await ResolveThroughAsync(member, item, resolveAsync, cancellationToken).ConfigureAwait(false);
 
 			if (!ReferenceEquals(resolved, item))
 				return resolved;
@@ -165,7 +165,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	private async Task<TItem> ResolveThroughAsync<TItem, TResolver>(
 		ILanguageServerFeatureProvider member,
 		TItem item,
-		Func<TResolver, TItem, CancellationToken, Task<TItem>> resolve,
+		Func<TResolver, TItem, CancellationToken, Task<TItem>> resolveAsync,
 		CancellationToken cancellationToken
 	)
 		where TItem : class
@@ -174,7 +174,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		if (member is not TResolver resolver)
 			return item;
 
-		TItem resolved = await _set.AskAsync(member, ask: _ => resolve(resolver, item, cancellationToken), fallback: item, cancellationToken)
+		TItem resolved = await _set.AskAsync(member, askAsync: _ => resolveAsync(resolver, item, cancellationToken), fallback: item, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (!ReferenceEquals(resolved, item))
@@ -186,7 +186,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	private Task<bool> RunThroughAsync(ILanguageServerFeatureProvider member, CodeActionCommand command, CancellationToken cancellationToken)
 	{
 		return member is ICodeActionCommandRunner runner
-			? _set.AskAsync(member, ask: _ => runner.TryRunAsync(command, cancellationToken), fallback: false, cancellationToken)
+			? _set.AskAsync(member, askAsync: _ => runner.TryRunAsync(command, cancellationToken), fallback: false, cancellationToken)
 			: Task.FromResult(false);
 	}
 
@@ -202,7 +202,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	private async Task<IReadOnlyList<TAnswer>?> ExpandAsync<TAnswer>(
 		HierarchyItem item,
 		Func<LanguageServerFeatureProviderCapabilities, bool> offers,
-		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TAnswer>?>> ask,
+		Func<ILanguageServerFeatureProvider, Task<IReadOnlyList<TAnswer>?>> askAsync,
 		Func<TAnswer, HierarchyItem> itemOf,
 		CancellationToken cancellationToken
 	)
@@ -212,7 +212,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		async Task<IReadOnlyList<TAnswer>?> AskOwningAsync(ILanguageServerFeatureProvider member)
 		{
-			IReadOnlyList<TAnswer>? answer = await ask(member).ConfigureAwait(false);
+			IReadOnlyList<TAnswer>? answer = await askAsync(member).ConfigureAwait(false);
 
 			foreach (TAnswer entry in answer ?? [])
 				_owners.Own(itemOf(entry), member);
@@ -221,12 +221,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		}
 
 		if (_owners.TryGetOwner(item, out ILanguageServerFeatureProvider? owner))
-			return await _set.AskAsync(member: owner, ask: AskOwningAsync, fallback: null, cancellationToken).ConfigureAwait(false);
+			return await _set.AskAsync(member: owner, askAsync: AskOwningAsync, fallback: null, cancellationToken).ConfigureAwait(false);
 
 		return await _set.FirstAsync(
 				documentUri: item.DocumentUri,
 				offers,
-				ask: AskOwningAsync,
+				askAsync: AskOwningAsync,
 				isAnswer: static answer => answer is not null,
 				fallback: null,
 				cancellationToken

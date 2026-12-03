@@ -436,8 +436,8 @@ public sealed partial class ColorPicker
 		}
 	}
 
-	private static double ClampIntensity(double intensity, double maximum) =>
-		double.IsNaN(intensity) ? 1.0 : Math.Clamp(intensity, 1.0, Math.Max(1.0, maximum));
+	private static double ClampIntensity(double intensity, double maxIntensity) =>
+		double.IsNaN(intensity) ? 1.0 : Math.Clamp(intensity, 1.0, Math.Max(1.0, maxIntensity));
 
 	// The editor keeps the hue that it had when the new color has none, so a gray does not send the hue slider back to red.
 	private bool ResetLive(ArgbColor color, double intensity)

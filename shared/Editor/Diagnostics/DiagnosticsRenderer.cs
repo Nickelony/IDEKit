@@ -81,7 +81,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// The width below which an underline rectangle is widened, so a rectangle that would render as a hairline
 	/// stays visible.
 	/// </summary>
-	internal const double MinimumRenderableRectangleWidth = 2.0;
+	internal const double MinRenderableRectangleWidth = 2.0;
 
 	// The thickness that the default squiggle layout is sized for: the inset of a squiggle covers half of it and the miter tip of a trough.
 	private const double SquiggleThickness = 1.0;
@@ -739,16 +739,16 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// Widens a rectangle narrower than <see cref="MinimumRenderableRectangleWidth"/> (an end-of-file diagnostic,
+	/// Widens a rectangle narrower than <see cref="MinRenderableRectangleWidth"/> (an end-of-file diagnostic,
 	/// an empty line, or a thin glyph) so the underline stays visible, and returns one at least that wide unchanged.
 	/// </summary>
 	/// <param name="rect">The rectangle measured for the diagnostic segment.</param>
 	/// <returns>The rectangle to draw.</returns>
 	internal static Rect EnsureRenderableWidth(Rect rect)
 	{
-		return rect.Width >= MinimumRenderableRectangleWidth
+		return rect.Width >= MinRenderableRectangleWidth
 			? rect
-			: new Rect(x: rect.X, y: rect.Y, width: MinimumRenderableRectangleWidth, height: rect.Height);
+			: new Rect(x: rect.X, y: rect.Y, width: MinRenderableRectangleWidth, height: rect.Height);
 	}
 
 	/// <summary>

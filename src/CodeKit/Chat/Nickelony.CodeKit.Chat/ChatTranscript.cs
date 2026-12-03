@@ -84,7 +84,7 @@ public sealed class ChatTranscript
 		ArgumentNullException.ThrowIfNull(message);
 		ArgumentNullException.ThrowIfNull(chunk);
 
-		RequireStreaming(message);
+		ValidateStreaming(message);
 
 		if (chunk.Length == 0)
 			return;
@@ -157,7 +157,7 @@ public sealed class ChatTranscript
 		ArgumentNullException.ThrowIfNull(name);
 		ArgumentNullException.ThrowIfNull(arguments);
 
-		RequireOwned(message);
+		ValidateOwned(message);
 
 		var toolCall = new ChatToolCall(
 			id,
@@ -259,7 +259,7 @@ public sealed class ChatTranscript
 
 	private void Finish(ChatMessage message, ChatMessageState state, string? failureReason)
 	{
-		RequireStreaming(message);
+		ValidateStreaming(message);
 
 		message.Markdown.Complete();
 
@@ -304,15 +304,15 @@ public sealed class ChatTranscript
 			: throw new InvalidOperationException("The call belongs to no message of this transcript.");
 	}
 
-	private void RequireOwned(ChatMessage message)
+	private void ValidateOwned(ChatMessage message)
 	{
 		if (message.Owner != this)
 			throw new InvalidOperationException("The message belongs to another transcript.");
 	}
 
-	private void RequireStreaming(ChatMessage message)
+	private void ValidateStreaming(ChatMessage message)
 	{
-		RequireOwned(message);
+		ValidateOwned(message);
 
 		if (message.State != ChatMessageState.Streaming)
 			throw new InvalidOperationException("The message is not streaming.");

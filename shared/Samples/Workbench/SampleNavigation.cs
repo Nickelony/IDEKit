@@ -224,7 +224,7 @@ internal sealed class SampleNavigation
 	internal async Task<LocationsReading> FindImplementationsAsync(FindReferencesArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
+		SampleQueries.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		_tabs.NavigatedPane = null;
 
@@ -291,7 +291,7 @@ internal sealed class SampleNavigation
 	internal async Task<LocationsReading> FindReferencesAsync(FindReferencesArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
+		SampleQueries.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		return SampleQueries.ReadLocations(await ShowReferencesAsync(pane), _panels.ReferenceLines, arguments.MaxCount);
 	}

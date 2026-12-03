@@ -5,9 +5,9 @@ public sealed class BoundedLineReaderTests
 {
 	public TestContext TestContext { get; set; } = null!;
 
-	private async Task<List<string>> ReadAllLinesAsync(string text, int chunkLength, int? maximum)
+	private async Task<List<string>> ReadAllLinesAsync(string text, int chunkLength, int? maxLineCharacters)
 	{
-		var reader = new BoundedLineReader(new ChunkedTextReader(text, chunkLength), maximum);
+		var reader = new BoundedLineReader(new ChunkedTextReader(text, chunkLength), maxLineCharacters);
 		var lines = new List<string>();
 
 		while (await reader.ReadLineAsync(TestContext.CancellationToken).ConfigureAwait(false) is { } line)
@@ -23,21 +23,21 @@ public sealed class BoundedLineReaderTests
 	[DataRow(4096)]
 	public async Task ReadLineAsync_SplitsOnLineFeedCarriageReturnAndBoth_WhereverTheChunksEnd(int chunkLength)
 	{
-		List<string> lines = await ReadAllLinesAsync("one\ntwo\r\nthree\rfour\r\n\r\nfive", chunkLength, maximum: null).ConfigureAwait(false);
+		List<string> lines = await ReadAllLinesAsync("one\ntwo\r\nthree\rfour\r\n\r\nfive", chunkLength, maxLineCharacters: null).ConfigureAwait(false);
 		Assert.AreSequenceEqual(["one", "two", "three", "four", string.Empty, "five"], lines);
 	}
 
 	[TestMethod]
 	public async Task ReadLineAsync_AtTheEndOfAStreamThatEndsWithATerminator_ReturnsNoEmptyLine()
 	{
-		List<string> lines = await ReadAllLinesAsync("only\n", chunkLength: 4096, maximum: null).ConfigureAwait(false);
+		List<string> lines = await ReadAllLinesAsync("only\n", chunkLength: 4096, maxLineCharacters: null).ConfigureAwait(false);
 		Assert.AreSequenceEqual(["only"], lines);
 	}
 
 	[TestMethod]
 	public async Task ReadLineAsync_ALineOfExactlyTheMaximum_IsReturned()
 	{
-		List<string> lines = await ReadAllLinesAsync("12345\n12345", chunkLength: 2, maximum: 5).ConfigureAwait(false);
+		List<string> lines = await ReadAllLinesAsync("12345\n12345", chunkLength: 2, maxLineCharacters: 5).ConfigureAwait(false);
 		Assert.AreSequenceEqual(["12345", "12345"], lines);
 	}
 
@@ -48,7 +48,7 @@ public sealed class BoundedLineReaderTests
 	{
 		ServerOutputLimitException failure = await Assert
 			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
-				await ReadAllLinesAsync("12345\n123456", chunkLength, maximum: 5).ConfigureAwait(false)
+				await ReadAllLinesAsync("12345\n123456", chunkLength, maxLineCharacters: 5).ConfigureAwait(false)
 			)
 			.ConfigureAwait(false);
 
@@ -61,7 +61,7 @@ public sealed class BoundedLineReaderTests
 	{
 		string longLine = new('z', 200_000);
 
-		List<string> lines = await ReadAllLinesAsync(longLine + "\nnext", chunkLength: 4096, maximum: null).ConfigureAwait(false);
+		List<string> lines = await ReadAllLinesAsync(longLine + "\nnext", chunkLength: 4096, maxLineCharacters: null).ConfigureAwait(false);
 
 		Assert.AreSequenceEqual([longLine, "next"], lines);
 	}

@@ -19,7 +19,7 @@ public static class PixelOperations
 	/// </exception>
 	public static void SwapRedBlue(ReadOnlySpan<byte> source, Span<byte> destination)
 	{
-		Require(source.Length, 4, destination.Length);
+		ValidateBufferLengths(source.Length, 4, destination.Length);
 
 		int i = 0;
 
@@ -49,7 +49,7 @@ public static class PixelOperations
 	/// </exception>
 	public static void ExpandRgb(ReadOnlySpan<byte> rgb, Span<byte> rgba)
 	{
-		Require(rgb.Length, 3, rgba.Length);
+		ValidateBufferLengths(rgb.Length, 3, rgba.Length);
 
 		for (int source = 0, target = 0; source < rgb.Length; source += 3, target += 4)
 		{
@@ -68,7 +68,7 @@ public static class PixelOperations
 	/// </exception>
 	public static void ExpandBgr(ReadOnlySpan<byte> bgr, Span<byte> rgba)
 	{
-		Require(bgr.Length, 3, rgba.Length);
+		ValidateBufferLengths(bgr.Length, 3, rgba.Length);
 
 		for (int source = 0, target = 0; source < bgr.Length; source += 3, target += 4)
 		{
@@ -92,7 +92,7 @@ public static class PixelOperations
 		if (palette.Length % 4 != 0)
 			throw new ArgumentException($"The palette holds {palette.Length} bytes, which is no whole number of 4-byte entries.", nameof(palette));
 
-		Require(indices.Length, 1, rgba.Length);
+		ValidateBufferLengths(indices.Length, 1, rgba.Length);
 
 		int entries = palette.Length / 4;
 
@@ -121,7 +121,7 @@ public static class PixelOperations
 		return true;
 	}
 
-	private static void Require(int sourceLength, int sourceStride, int destinationLength)
+	private static void ValidateBufferLengths(int sourceLength, int sourceStride, int destinationLength)
 	{
 		if (sourceLength % sourceStride != 0)
 			throw new ArgumentException($"The source holds {sourceLength} bytes, which is no whole number of {sourceStride}-byte pixels.");

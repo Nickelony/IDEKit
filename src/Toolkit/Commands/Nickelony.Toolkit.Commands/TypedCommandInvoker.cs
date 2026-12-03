@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Commands;
 /// Binds and serializes the types of one command, by reflection or with the type information
 /// of a source-generated context.
 /// </summary>
-/// <param name="handler">Runs the command.</param>
+/// <param name="handlerAsync">Runs the command.</param>
 /// <param name="argumentsInfo">
 /// The type information of the arguments, or <see langword="null"/> to read the type by reflection.
 /// </param>
@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.Commands;
 /// The type information of the answer, or <see langword="null"/> to read the type by reflection.
 /// </param>
 internal sealed class TypedCommandInvoker<TArguments, TResult>(
-	Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler,
+	Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handlerAsync,
 	JsonTypeInfo<TArguments>? argumentsInfo = null,
 	JsonTypeInfo<TResult>? resultInfo = null
 ) : CommandInvoker
@@ -64,7 +64,7 @@ internal sealed class TypedCommandInvoker<TArguments, TResult>(
 		if (arguments is not TArguments typed)
 			throw new ArgumentException($"The arguments are not a {typeof(TArguments).Name}.", nameof(arguments));
 
-		return await handler(typed, context, cancellationToken).ConfigureAwait(false);
+		return await handlerAsync(typed, context, cancellationToken).ConfigureAwait(false);
 	}
 
 	internal override JsonElement? ToResultElement(object? result)

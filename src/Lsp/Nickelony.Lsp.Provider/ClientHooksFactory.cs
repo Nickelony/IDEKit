@@ -65,13 +65,13 @@ internal static class ClientHooksFactory
 			ServerMessageHandlers = hooks.ServerMessageHandlers,
 
 			ShowDocumentAsync = hooks.ShowDocumentAsync is { } showDocumentAsync
-				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocumentAsync, parameters, authority, positions, cancellationToken)
+				? (parameters, cancellationToken) => ShowDocumentAsync(hookAsync: showDocumentAsync, parameters, authority, positions, cancellationToken)
 				: null,
 
 			ApplyWorkspaceEditAsync = hooks.ApplyWorkspaceEditAsync is { } applyWorkspaceEditAsync
 				? (parameters, cancellationToken) =>
 					ApplyWorkspaceEditAsync(
-						hook: applyWorkspaceEditAsync,
+						hookAsync: applyWorkspaceEditAsync,
 						parameters,
 						identityPolicy,
 						logger,
@@ -87,7 +87,7 @@ internal static class ClientHooksFactory
 	}
 
 	private static async Task<bool> ShowDocumentAsync(
-		Func<ShowDocumentRequest, CancellationToken, Task<bool>> hook,
+		Func<ShowDocumentRequest, CancellationToken, Task<bool>> hookAsync,
 		ShowDocumentParams parameters,
 		FileUriAuthorityPolicy authority,
 		ServerPositionMapper? positions,
@@ -115,7 +115,7 @@ internal static class ClientHooksFactory
 			selection
 		);
 
-		return await hook(request, cancellationToken).ConfigureAwait(false);
+		return await hookAsync(request, cancellationToken).ConfigureAwait(false);
 	}
 
 	private static void ShowMessage(Action<WindowMessage> hook, WindowMessageParams parameters)
@@ -131,7 +131,7 @@ internal static class ClientHooksFactory
 	}
 
 	private static async Task<MessageActionItemPayload?> ShowMessageRequestAsync(
-		Func<WindowMessage, CancellationToken, Task<string?>> hook,
+		Func<WindowMessage, CancellationToken, Task<string?>> hookAsync,
 		ShowMessageRequestParams parameters,
 		CancellationToken cancellationToken
 	)
@@ -149,14 +149,14 @@ internal static class ClientHooksFactory
 
 		var message = new WindowMessage(WindowMessageKindConversion.FromProtocol(parameters.Type), parameters.Message, actions);
 
-		string? chosen = await hook(message, cancellationToken).ConfigureAwait(false);
+		string? chosen = await hookAsync(message, cancellationToken).ConfigureAwait(false);
 
 		// The client rejects a title that names none of the offered actions, so this conversion only wraps the title.
 		return chosen is null ? null : new MessageActionItemPayload(chosen);
 	}
 
 	private static async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(
-		Func<WorkspaceEdit, CancellationToken, Task<bool>> hook,
+		Func<WorkspaceEdit, CancellationToken, Task<bool>> hookAsync,
 		ApplyWorkspaceEditParams parameters,
 		DocumentIdentityPolicy identityPolicy,
 		ILogger logger,
@@ -190,7 +190,7 @@ internal static class ClientHooksFactory
 			);
 		}
 
-		bool applied = await hook(edit, cancellationToken).ConfigureAwait(false);
+		bool applied = await hookAsync(edit, cancellationToken).ConfigureAwait(false);
 
 		return applied
 			? new ApplyWorkspaceEditResponse(Applied: true)

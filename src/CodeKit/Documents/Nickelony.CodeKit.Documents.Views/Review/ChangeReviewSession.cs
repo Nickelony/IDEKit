@@ -523,7 +523,7 @@ public sealed class ChangeReviewSession : IDisposable
 		return state is not null;
 	}
 
-	private async Task<ChangeReviewResult> RunAsync(Func<Task<ChangeReviewResult>> action, CancellationToken cancellationToken)
+	private async Task<ChangeReviewResult> RunAsync(Func<Task<ChangeReviewResult>> actionAsync, CancellationToken cancellationToken)
 	{
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
@@ -543,7 +543,7 @@ public sealed class ChangeReviewSession : IDisposable
 		try
 		{
 			ObjectDisposedException.ThrowIf(_isDisposed, this);
-			return await action().ConfigureAwait(false);
+			return await actionAsync().ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
@@ -564,7 +564,7 @@ public sealed class ChangeReviewSession : IDisposable
 	// Runs a step on every document that is still in the review, in order. A document that closed is skipped and reported once the others took
 	// the step, and any other result that is not a success stops the action at that document.
 	private async Task<ChangeReviewResult> ForEachDocumentAsync(
-		Func<ReviewedState, CancellationToken, Task<ChangeReviewResult>> step,
+		Func<ReviewedState, CancellationToken, Task<ChangeReviewResult>> stepAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -573,7 +573,7 @@ public sealed class ChangeReviewSession : IDisposable
 		foreach (ReviewedState state in _states.Where(state => !state.IsEnded))
 		{
 			ChangeReviewResult result =
-				await SyncAsync(state, cancellationToken).ConfigureAwait(false) ?? await step(state, cancellationToken).ConfigureAwait(false);
+				await SyncAsync(state, cancellationToken).ConfigureAwait(false) ?? await stepAsync(state, cancellationToken).ConfigureAwait(false);
 
 			if (result.Outcome == ChangeReviewOutcome.DocumentClosed)
 				closed ??= result;

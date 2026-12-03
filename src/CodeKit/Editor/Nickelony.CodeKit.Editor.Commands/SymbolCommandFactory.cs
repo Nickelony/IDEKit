@@ -55,18 +55,18 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 
 	private async Task<DocumentSymbolsReading> ListDocumentSymbolsAsync(
 		Func<DocumentUri, IDocumentSymbolProvider?> providerFor,
-		Func<DocumentUri, CancellationToken, Task<string?>> readText,
+		Func<DocumentUri, CancellationToken, Task<string?>> readTextAsync,
 		GetDocumentSymbolsArguments arguments,
 		CancellationToken cancellationToken
 	)
 	{
-		CommandArgumentValidation.RequireNonNegative(arguments.MaxCount, "maxCount");
+		CommandArgumentValidation.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		DocumentUri uri = paths.ResolveUri(arguments.Path);
 		string path = EditorPathResolver.PathOf(uri);
 
 		IDocumentSymbolProvider provider = providerFor(uri) ?? throw new CommandUnavailableException($"No provider lists the symbols of {path}.");
-		string text = await readText(uri, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
+		string text = await readTextAsync(uri, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
 
 		IReadOnlyList<DocumentSymbol> symbols = await provider
 			.GetDocumentSymbolsAsync(new DocumentSymbolRequest(uri, text, arguments.Filter ?? string.Empty), cancellationToken)
@@ -89,7 +89,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		if (string.IsNullOrWhiteSpace(arguments.Query))
 			throw new CommandInvalidArgumentsException("Pass the text to search symbol names for.");
 
-		CommandArgumentValidation.RequireNonNegative(arguments.MaxCount, "maxCount");
+		CommandArgumentValidation.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		IReadOnlyList<IWorkspaceSymbolProvider> providers = providersOf();
 

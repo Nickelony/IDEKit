@@ -91,7 +91,7 @@ public sealed class InlineReviewPresenterTests
 		IReadOnlyList<ReviewBlock> blocks = host.Blocks.Blocks;
 
 		Assert.HasCount(2, blocks);
-		Assert.AreEqual(new ReviewBlock(Line: 0, Below: false, Lines: ["one\n"], Kind: DiffHighlightKind.Removed).Line, blocks[0].Line);
+		Assert.AreEqual(new ReviewBlock(LineIndex: 0, Below: false, Lines: ["one\n"], Kind: DiffHighlightKind.Removed).LineIndex, blocks[0].LineIndex);
 		Assert.AreEqual("one\n", Assert.ContainsSingle(blocks[0].Lines));
 		Assert.AreEqual("eight\n", Assert.ContainsSingle(blocks[1].Lines));
 		Assert.IsTrue(blocks.All(block => !block.Below && block.Kind == DiffHighlightKind.Removed));
@@ -115,10 +115,10 @@ public sealed class InlineReviewPresenterTests
 		IReadOnlyList<ReviewBlock> blocks = host.Blocks.Blocks;
 
 		// The block of a hunk stands above the line that follows the lines it would replace, and below the last line when none follows.
-		Assert.AreEqual(1, blocks[0].Line);
+		Assert.AreEqual(1, blocks[0].LineIndex);
 		Assert.AreEqual("ONE\n", Assert.ContainsSingle(blocks[0].Lines));
 		Assert.AreEqual(DiffHighlightKind.Added, blocks[0].Kind);
-		Assert.AreEqual(8, blocks[1].Line);
+		Assert.AreEqual(8, blocks[1].LineIndex);
 		Assert.IsFalse(blocks[1].Below, "The trailing empty line of the editor is a line to stand above.");
 	}
 
@@ -145,7 +145,7 @@ public sealed class InlineReviewPresenterTests
 
 		Assert.AreEqual("one\ntwo\nthree\nfour\nfive\nsix\nseven\nEIGHT\n", host.Editor.Document.Text);
 		Assert.AreEqual(new LineSpan(7, 1), Assert.ContainsSingle(host.Highlights.Highlights.LineSpans).Lines);
-		Assert.AreEqual(7, Assert.ContainsSingle(host.Blocks.Blocks).Line);
+		Assert.AreEqual(7, Assert.ContainsSingle(host.Blocks.Blocks).LineIndex);
 		Assert.IsTrue(host.Editor.Document.UndoStack.CanUndo, "The earlier lines are one undo step of the editor.");
 
 		host.Editor.Document.UndoStack.Undo();

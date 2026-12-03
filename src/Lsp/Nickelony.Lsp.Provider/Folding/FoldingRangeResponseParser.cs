@@ -33,8 +33,8 @@ internal static class FoldingRangeResponseParser
 
 			if (lines is not null && document is not null)
 			{
-				startLine = lines.ToHostLine(document.DocumentUri, startLine);
-				endLine = lines.ToHostLine(document.DocumentUri, endLine);
+				startLine = lines.ToHostLineIndex(document.DocumentUri, startLine);
+				endLine = lines.ToHostLineIndex(document.DocumentUri, endLine);
 			}
 
 			ranges.Add(

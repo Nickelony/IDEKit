@@ -142,7 +142,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		if (group is not null)
-			return FindTabIn(RequireGroup(group), documentUri);
+			return FindTabIn(ValidateGroup(group), documentUri);
 
 		if (FindTabIn(ActiveGroup, documentUri) is { } active)
 			return active;
@@ -202,7 +202,7 @@ public sealed class EditorLayout
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		EditorGroup target = group is null ? ActiveGroup : RequireGroup(group);
+		EditorGroup target = group is null ? ActiveGroup : ValidateGroup(group);
 
 		if (FindTabIn(target, documentUri) is { } existing)
 		{
@@ -275,8 +275,8 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(beside);
 
-		RequireGroup(beside);
-		RequireDirection(direction);
+		ValidateGroup(beside);
+		ValidateDirection(direction);
 		EditorGroup created = NewGroup(beside.Area);
 		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, direction);
 		var tab = new EditorTab(documentUri, tag, isPinned: false) { IsPreview = isPreview };
@@ -429,7 +429,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(group);
 
 		EditorGroup source = RequireTab(tab);
-		RequireGroup(group);
+		ValidateGroup(group);
 
 		if (source == group)
 		{
@@ -482,7 +482,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(tab);
 
 		EditorGroup source = RequireTab(tab);
-		RequireDirection(direction);
+		ValidateDirection(direction);
 		EditorGroup created = NewGroup(source.Area);
 		EditorTree.InsertBeside(area: source.Area, target: source, node: created, direction);
 		var shown = new EditorTab(documentUri ?? tab.DocumentUri, tag, isPinned: false);
@@ -526,8 +526,8 @@ public sealed class EditorLayout
 
 		EditorGroup source = RequireTab(tab);
 
-		RequireGroup(beside);
-		RequireDirection(direction);
+		ValidateGroup(beside);
+		ValidateDirection(direction);
 
 		if (ReferenceEquals(source, beside) && source.TabList.Count == 1)
 			return source;
@@ -609,7 +609,7 @@ public sealed class EditorLayout
 	{
 		ArgumentNullException.ThrowIfNull(group);
 
-		RequireGroup(group);
+		ValidateGroup(group);
 
 		EditorArea area = FloatGroup(group, bounds);
 
@@ -647,11 +647,11 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(group);
 		ArgumentNullException.ThrowIfNull(target);
 
-		RequireGroup(group);
-		RequireGroup(target);
+		ValidateGroup(group);
+		ValidateGroup(target);
 
 		if (direction is { } side)
-			RequireDirection(side);
+			ValidateDirection(side);
 
 		if (ReferenceEquals(group, target))
 			return;
@@ -1054,7 +1054,7 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	private static void RequireDirection(EditorSplitDirection direction)
+	private static void ValidateDirection(EditorSplitDirection direction)
 	{
 		if (!Enum.IsDefined(direction))
 			throw new InvalidEnumArgumentException(nameof(direction), (int)direction, typeof(EditorSplitDirection));
@@ -1069,7 +1069,7 @@ public sealed class EditorLayout
 	private EditorTab? FindTabIn(EditorGroup group, DocumentUri documentUri) =>
 		group.TabList.FirstOrDefault(tab => _documents.Equals(tab.DocumentUri, documentUri));
 
-	private EditorGroup RequireGroup(EditorGroup group)
+	private EditorGroup ValidateGroup(EditorGroup group)
 	{
 		if (!ReferenceEquals(group.Owner, this) || !group.IsLive)
 			throw new ArgumentException("The group is not a group of this layout.", nameof(group));

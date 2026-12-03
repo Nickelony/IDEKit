@@ -27,7 +27,7 @@ internal sealed class ViewTestHost : IDisposable
 		DragHub? hub = null,
 		double width = 400.0,
 		double height = 110.0,
-		Func<SystemDragRequest, Task<TransferEffects>>? startDrag = null,
+		Func<SystemDragRequest, Task<TransferEffects>>? startDragAsync = null,
 		DropZonePolicy zonePolicy = DropZonePolicy.Sorted,
 		TreeListControllerOptions? options = null,
 		GatedViewSource? gated = null
@@ -87,7 +87,7 @@ internal sealed class ViewTestHost : IDisposable
 			Controller,
 			dragCoordinator: Coordinator,
 			reportFault: Faults.Add,
-			startDrag: (_, _, request) => startDrag is null ? Task.FromResult(TransferEffects.None) : startDrag(request)
+			startDragAsync: (_, _, request) => startDragAsync is null ? Task.FromResult(TransferEffects.None) : startDragAsync(request)
 		);
 
 #if AVALONIA

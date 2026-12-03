@@ -72,7 +72,7 @@ internal sealed class DocumentRenameCoordinator
 				.EnqueueExclusivePerDocumentAsync(
 					firstDocumentUri: oldDocumentUri,
 					secondDocumentUri: newDocumentUri,
-					operation: token => RenameCoreAsync(oldDocumentUri, newDocumentUri, content, hostVersion, cancellationToken: token),
+					operationAsync: token => RenameCoreAsync(oldDocumentUri, newDocumentUri, content, hostVersion, cancellationToken: token),
 					cancellationToken
 				)
 				.ConfigureAwait(false);

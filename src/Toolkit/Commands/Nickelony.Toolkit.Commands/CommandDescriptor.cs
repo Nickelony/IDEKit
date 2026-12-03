@@ -547,7 +547,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithMenuPlacement(string menu, bool beginsGroup = false)
 	{
 		var placement = new CommandPlacement(menu, beginsGroup, isPath: true);
-		RequireRunsWithoutArguments();
+		ValidateRunsWithoutArguments();
 
 		return Copy(GetSurface() with { MenuPlacement = placement });
 	}
@@ -572,7 +572,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithToolbarPlacement(string toolbar, bool beginsGroup = false, int order = 0)
 	{
 		var placement = new CommandPlacement(toolbar, beginsGroup, isPath: false, order);
-		RequireRunsWithoutArguments();
+		ValidateRunsWithoutArguments();
 
 		return Copy(GetSurface() with { ToolbarPlacement = placement });
 	}
@@ -748,7 +748,7 @@ public sealed class CommandDescriptor
 	private CommandDescriptor Copy(DescriptorState state) =>
 		new(Id, Kind, invoker: _invoker, Title, Category, Description, getUnavailableReason: _getUnavailableReason, surface: GetSurface(), state);
 
-	private void RequireRunsWithoutArguments()
+	private void ValidateRunsWithoutArguments()
 	{
 		if (!RunsWithoutArguments)
 			throw new ArgumentException($"The command '{Id}' needs arguments, and a menu or a toolbar sends none, so it cannot be placed on one.");

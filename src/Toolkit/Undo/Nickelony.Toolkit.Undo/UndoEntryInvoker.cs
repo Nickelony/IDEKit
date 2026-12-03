@@ -55,11 +55,11 @@ internal static class UndoEntryInvoker
 	private static async ValueTask<TResult> InvokeOnDispatcherAsync<TResult>(
 		UndoTracker tracker,
 		IUiDispatcher? dispatcher,
-		Func<ValueTask<TResult>> operation
+		Func<ValueTask<TResult>> operationAsync
 	)
 	{
 		if (dispatcher is null || dispatcher.CheckAccess())
-			return await operation().ConfigureAwait(true);
+			return await operationAsync().ConfigureAwait(true);
 
 		UndoRunner? run = tracker.CurrentRun;
 		Task<TResult>? started = null;
@@ -73,7 +73,7 @@ internal static class UndoEntryInvoker
 
 				try
 				{
-					started = operation().AsTask();
+					started = operationAsync().AsTask();
 				}
 				catch (Exception exception)
 				{

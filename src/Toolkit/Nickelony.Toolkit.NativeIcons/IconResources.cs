@@ -66,7 +66,7 @@ internal static class IconResources
 	/// </remarks>
 	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconOptions options)
 	{
-		IcoCodec.EnsureFits(images);
+		IcoCodec.ValidateFits(images);
 
 		ResourceDirectory icons = root.GetOrAddDirectory(ResourceKey.ForId(IconResourceType));
 		ResourceDirectory groups = root.GetOrAddDirectory(ResourceKey.ForId(GroupIconResourceType));

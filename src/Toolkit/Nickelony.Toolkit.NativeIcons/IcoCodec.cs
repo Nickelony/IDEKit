@@ -70,7 +70,7 @@ public static class IcoCodec
 	{
 		ArgumentNullException.ThrowIfNull(images);
 
-		EnsureFits(images);
+		ValidateFits(images);
 
 		int dataOffset = HeaderLength + (images.Count * EntryLength);
 		int total = dataOffset;
@@ -114,7 +114,7 @@ public static class IcoCodec
 	/// <exception cref="ArgumentException">
 	/// An image is wider or higher than <see cref="MaxImageSize"/> pixels.
 	/// </exception>
-	internal static void EnsureFits(IconImageSet images)
+	internal static void ValidateFits(IconImageSet images)
 	{
 		foreach (IconImage image in images)
 		{

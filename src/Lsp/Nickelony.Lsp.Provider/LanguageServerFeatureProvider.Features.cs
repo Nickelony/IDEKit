@@ -717,7 +717,7 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	private async Task<bool> ChangeWorkspaceFolderAsync(
-		Func<ILanguageServerClient, string, CancellationToken, Task<bool>> change,
+		Func<ILanguageServerClient, string, CancellationToken, Task<bool>> changeAsync,
 		string folderPath,
 		CancellationToken cancellationToken
 	)
@@ -727,7 +727,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 		try
 		{
-			return await change(client, folderPath, cancellationToken).ConfigureAwait(false);
+			return await changeAsync(client, folderPath, cancellationToken).ConfigureAwait(false);
 		}
 		catch (ObjectDisposedException)
 		{

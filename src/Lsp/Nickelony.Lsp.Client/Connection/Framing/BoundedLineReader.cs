@@ -27,11 +27,11 @@ internal sealed class BoundedLineReader
 	private bool _skipLineFeed;
 
 	/// <param name="reader">The reader of the text stream.</param>
-	/// <param name="maximum">The most characters one line may hold, or <see langword="null"/> for no bound.</param>
-	internal BoundedLineReader(TextReader reader, int? maximum)
+	/// <param name="maxLineCharacters">The most characters one line may hold, or <see langword="null"/> for no bound.</param>
+	internal BoundedLineReader(TextReader reader, int? maxLineCharacters)
 	{
 		_reader = reader;
-		_maxLineCharacters = maximum;
+		_maxLineCharacters = maxLineCharacters;
 	}
 
 	/// <summary>Reads the next line.</summary>

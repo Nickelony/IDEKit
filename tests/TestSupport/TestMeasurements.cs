@@ -31,14 +31,14 @@ internal static class TestMeasurements
 	}
 
 	/// <summary>
-	/// Asserts that the larger workload costs no more than <paramref name="maximumFactor"/> times the smaller one.
+	/// Asserts that the larger workload costs no more than <paramref name="maxFactor"/> times the smaller one.
 	/// </summary>
 	/// <param name="smallerWorkload">The smaller of the two input sizes.</param>
 	/// <param name="largerWorkload">The larger of the two input sizes.</param>
 	/// <param name="failureMessageFormat">
 	/// A composite format string for the failure message; 0 receives the larger sample, 1 the smaller.
 	/// </param>
-	/// <param name="maximumFactor">The largest accepted ratio between the two samples.</param>
+	/// <param name="maxFactor">The largest accepted ratio between the two samples.</param>
 	/// <param name="sampleCount">The number of samples taken per input size and per attempt.</param>
 	/// <param name="floorMilliseconds">The floor applied to the smaller sample.</param>
 	/// <remarks>
@@ -52,7 +52,7 @@ internal static class TestMeasurements
 		Action smallerWorkload,
 		Action largerWorkload,
 		string failureMessageFormat,
-		int maximumFactor = 10,
+		int maxFactor = 10,
 		int sampleCount = 5,
 		double floorMilliseconds = 5.0
 	)
@@ -67,7 +67,7 @@ internal static class TestMeasurements
 			smaller = BestOf(smallerWorkload, sampleCount);
 			larger = BestOf(largerWorkload, sampleCount);
 
-			if (larger.Ticks <= Math.Max(smaller.Ticks, floorTicks) * maximumFactor)
+			if (larger.Ticks <= Math.Max(smaller.Ticks, floorTicks) * maxFactor)
 				return;
 		}
 

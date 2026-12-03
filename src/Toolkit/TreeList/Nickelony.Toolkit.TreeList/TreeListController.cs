@@ -38,7 +38,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	where TKey : notnull
 {
 	// The longest that the rows of a load that answered wait for the loads that are still out, so a slow folder never holds back the rows of the others.
-	private static readonly TimeSpan s_loadPublishDelay = TimeSpan.FromMilliseconds(50.0);
+	private static readonly TimeSpan s_loadPublishTimeout = TimeSpan.FromMilliseconds(50.0);
 
 	private readonly ITreeListSource<TItem, TKey> _source;
 	private readonly TreeListControllerHooks<TItem> _hooks;
@@ -1329,10 +1329,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	private void DeferLoadPublish()
 	{
 		_isLoadPublishPending = true;
-		_loadPublishTimer ??= _dispatcher.Schedule(s_loadPublishDelay, HandleLoadPublishDelay);
+		_loadPublishTimer ??= _dispatcher.Schedule(s_loadPublishTimeout, HandleLoadPublishTimeout);
 	}
 
-	private void HandleLoadPublishDelay()
+	private void HandleLoadPublishTimeout()
 	{
 		_loadPublishTimer = null;
 

@@ -14,7 +14,7 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 public sealed record SymbolLocationPayload(string Uri, [property: JsonPropertyName("range")] RangePayload Range)
 {
-	private readonly string _uri = DocumentUriValidation.RequireText(Uri);
+	private readonly string _uri = DocumentUriValidation.ValidateText(Uri);
 
 	/// <summary>The target document URI.</summary>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
@@ -23,6 +23,6 @@ public sealed record SymbolLocationPayload(string Uri, [property: JsonPropertyNa
 	public string Uri
 	{
 		get => _uri;
-		init => _uri = DocumentUriValidation.RequireText(value);
+		init => _uri = DocumentUriValidation.ValidateText(value);
 	}
 }

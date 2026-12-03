@@ -111,7 +111,7 @@ internal sealed class ClientComposition
 			responsivenessProbe: options.ResponsivenessProbe
 		);
 
-		FailedSessionDisposer = new FailedSessionDisposer(disposeSession: SessionTeardown.DisposeSessionAsync, logger);
+		FailedSessionDisposer = new FailedSessionDisposer(disposeSessionAsync: SessionTeardown.DisposeSessionAsync, logger);
 
 		Supervisor = new ConnectionSessionSupervisor(Context, SessionTeardown, StandardErrorReader, FailedSessionDisposer);
 

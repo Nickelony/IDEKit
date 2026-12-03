@@ -40,7 +40,7 @@ public sealed partial class FoldingChevronMargin
 {
 	// The chevron's half extent as a fraction of the reserved width, clamped so it stays legible in a narrow margin and modest in a wide one.
 	private const double ChevronExtentFactor = 0.28;
-	private const double MinimumChevronExtent = 2.0;
+	private const double MinChevronExtent = 2.0;
 	private const double MaxChevronExtent = 4.0;
 
 	private const double FallbackThickness = 1.4;
@@ -148,7 +148,7 @@ public sealed partial class FoldingChevronMargin
 		Size pixelSize = PixelSnapHelpers.GetPixelSize(this);
 
 		double centerX = PixelSnapHelpers.PixelAlign(width / 2.0, pixelSize.Width);
-		double extent = Math.Clamp(width * ChevronExtentFactor, MinimumChevronExtent, MaxChevronExtent);
+		double extent = Math.Clamp(width * ChevronExtentFactor, MinChevronExtent, MaxChevronExtent);
 
 		Pen pen = ChevronPen;
 		double expandedOpacity = GetExpandedOpacity();

@@ -37,7 +37,7 @@ public sealed class FrameBoundedReadStreamTests
 			.. Frame(string.Empty),
 		];
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 200);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: 200);
 
 		byte[] output = await ReadAllAsync(bounded, chunkLength, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -49,7 +49,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = Frame("{\"exact\":true}");
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: input.Length);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: input.Length);
 
 		byte[] output = await ReadAllAsync(bounded, chunkLength: 5, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -63,7 +63,7 @@ public sealed class FrameBoundedReadStreamTests
 		int headerLength = "Content-Length: 13\r\n\r\n".Length;
 
 		using var inner = new MemoryStream(input);
-		using var bounded = new FrameBoundedReadStream(inner, maximum: input.Length - 1);
+		using var bounded = new FrameBoundedReadStream(inner, maxFrameBytes: input.Length - 1);
 
 		ServerOutputLimitException failure = await Assert
 			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
@@ -82,7 +82,7 @@ public sealed class FrameBoundedReadStreamTests
 		byte[] input = [.. Encoding.ASCII.GetBytes("Content-Length: 10000000\r\n\r\n"), .. new byte[100_000]];
 
 		using var inner = new MemoryStream(input);
-		using var bounded = new FrameBoundedReadStream(inner, maximum: 1000);
+		using var bounded = new FrameBoundedReadStream(inner, maxFrameBytes: 1000);
 
 		byte[] buffer = new byte[4096];
 
@@ -100,7 +100,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = Encoding.ASCII.GetBytes("Content-Type: application/vscode-jsonrpc; charset=utf-8\r\ncontent-length:   5000\r\n\r\n");
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 100);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: 100);
 
 		await Assert
 			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
@@ -113,9 +113,9 @@ public sealed class FrameBoundedReadStreamTests
 	private static byte[] Raw(string headerLines, int contentBytes, char filler = 'x') =>
 		[.. Encoding.Latin1.GetBytes($"{headerLines}\r\n\r\n"), .. Enumerable.Repeat((byte)filler, contentBytes)];
 
-	private async Task<ServerOutputLimitException> ReadUntilItThrowsAsync(byte[] input, int maximum, int chunkLength = 16)
+	private async Task<ServerOutputLimitException> ReadUntilItThrowsAsync(byte[] input, int maxFrameBytes, int chunkLength = 16)
 	{
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes);
 
 		return await Assert
 			.ThrowsExactlyAsync<ServerOutputLimitException>(() => ReadAllAsync(bounded, chunkLength, TestContext.CancellationToken))
@@ -134,7 +134,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = [.. Raw(headerLine, contentBytes), .. Frame("{}")];
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 200);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: 200);
 
 		byte[] output = await ReadAllAsync(bounded, chunkLength: 3, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -148,7 +148,7 @@ public sealed class FrameBoundedReadStreamTests
 	[DataRow("Content-Length: \t 000000000000000000000999999999999999999 \t ")]
 	public async Task ReadAsync_AZeroPaddedLengthPastTheBound_ThrowsBeforeTheContentIsRead(string headerLine)
 	{
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 2000, filler: '\n'), maximum: 100)
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 2000, filler: '\n'), maxFrameBytes: 100)
 			.ConfigureAwait(false);
 
 		Assert.Contains("announced a frame of", failure.Message);
@@ -169,7 +169,7 @@ public sealed class FrameBoundedReadStreamTests
 	[DataRow("Content-Length: 1000000000 ")]
 	public async Task ReadAsync_AContentLengthThatIsNotPlainDigits_ThrowsWithTheBoundNamed(string headerLine)
 	{
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100)
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maxFrameBytes: 100)
 			.ConfigureAwait(false);
 
 		Assert.Contains("not a plain run of digits", failure.Message);
@@ -183,7 +183,7 @@ public sealed class FrameBoundedReadStreamTests
 	[DataRow("Content-Length: 00000000000000000000000001000000000000000000")]
 	public async Task ReadAsync_AContentLengthOfMoreThanEighteenDigitsAfterTheLeadingZeros_ThrowsWithTheBoundNamed(string headerLine)
 	{
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maximum: 100)
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 10, filler: '\n'), maxFrameBytes: 100)
 			.ConfigureAwait(false);
 
 		Assert.Contains("more than 18 digits", failure.Message);
@@ -195,7 +195,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(
 				Raw("Content-Length: 0000000000000000000999999999999999999", contentBytes: 10, filler: '\n'),
-				maximum: 100
+				maxFrameBytes: 100
 			)
 			.ConfigureAwait(false);
 
@@ -210,7 +210,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		string headerLine = $"Content-Length:{new string(' ', padding)}30";
 
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 30, filler: '\n'), maximum: 1000)
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLine, contentBytes: 30, filler: '\n'), maxFrameBytes: 1000)
 			.ConfigureAwait(false);
 
 		Assert.Contains("longer than 64 bytes", failure.Message);
@@ -222,7 +222,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = Raw($"Content-Length:{new string(' ', 46)}30", contentBytes: 30);
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 1000);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: 1000);
 
 		byte[] output = await ReadAllAsync(bounded, chunkLength: 5, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -235,7 +235,7 @@ public sealed class FrameBoundedReadStreamTests
 	[DataRow("Content-Length: 5\r\nContent-Type: application/vscode-jsonrpc\r\nCONTENT-LENGTH: 50")]
 	public async Task ReadAsync_ASecondContentLengthInOneHeaderBlock_ThrowsWithTheBoundNamed(string headerLines)
 	{
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLines, contentBytes: 5), maximum: 1000).ConfigureAwait(false);
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(Raw(headerLines, contentBytes: 5), maxFrameBytes: 1000).ConfigureAwait(false);
 
 		Assert.Contains("repeats an earlier one", failure.Message);
 		Assert.Contains(nameof(LanguageServerOutputOptions.MaxFrameBytes), failure.Message);
@@ -250,7 +250,7 @@ public sealed class FrameBoundedReadStreamTests
 			.. Raw("Content-Length: 1000000000", contentBytes: 2000, filler: '\n'),
 		];
 
-		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(input, maximum: 200).ConfigureAwait(false);
+		ServerOutputLimitException failure = await ReadUntilItThrowsAsync(input, maxFrameBytes: 200).ConfigureAwait(false);
 
 		Assert.Contains("repeats an earlier one", failure.Message);
 	}
@@ -285,7 +285,7 @@ public sealed class FrameBoundedReadStreamTests
 	[TestMethod]
 	public async Task ReadAsync_AHeaderBlockThatPassesTheBoundWithoutEnding_Throws()
 	{
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(Encoding.ASCII.GetBytes(new string('h', 300))), maximum: 100);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(Encoding.ASCII.GetBytes(new string('h', 300))), maxFrameBytes: 100);
 
 		ServerOutputLimitException failure = await Assert
 			.ThrowsExactlyAsync<ServerOutputLimitException>(async () =>
@@ -302,7 +302,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = [.. Frame("Content-Length: 99999\r\n\r\n"), .. Frame("{}")];
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: 80);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: 80);
 
 		byte[] output = await ReadAllAsync(bounded, chunkLength: 11, TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -316,7 +316,7 @@ public sealed class FrameBoundedReadStreamTests
 
 		using var bounded = new FrameBoundedReadStream(
 			new MemoryStream(Encoding.ASCII.GetBytes("Content-Length: 500\r\n\r\n")),
-			maximum: 100,
+			maxFrameBytes: 100,
 			limitExceeded: failure => received = failure
 		);
 
@@ -334,7 +334,7 @@ public sealed class FrameBoundedReadStreamTests
 	{
 		byte[] input = Frame("{\"sync\":true}");
 
-		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maximum: input.Length);
+		using var bounded = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: input.Length);
 
 		byte[] output = new byte[input.Length];
 		int read = bounded.Read(output, 0, output.Length);
@@ -342,7 +342,7 @@ public sealed class FrameBoundedReadStreamTests
 		Assert.AreEqual(input.Length, read);
 		Assert.AreSequenceEqual(input, output);
 
-		using var tooSmall = new FrameBoundedReadStream(new MemoryStream(input), maximum: input.Length - 1);
+		using var tooSmall = new FrameBoundedReadStream(new MemoryStream(input), maxFrameBytes: input.Length - 1);
 
 		Assert.ThrowsExactly<ServerOutputLimitException>(() => _ = tooSmall.Read(new byte[input.Length], 0, input.Length));
 	}

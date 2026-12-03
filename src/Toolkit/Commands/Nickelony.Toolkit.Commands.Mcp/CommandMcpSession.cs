@@ -42,7 +42,7 @@ internal sealed class CommandMcpSession(
 			logger,
 			turn: tools.ApprovalTurn,
 			cancellationToken: disconnected.Token,
-			invokeOnHandlerThread: tools.InvokeOnHandlerThreadAsync,
+			invokeOnHandlerThreadAsync: tools.InvokeOnHandlerThreadAsync,
 			refusalHold: tools.RefusalHold
 		);
 

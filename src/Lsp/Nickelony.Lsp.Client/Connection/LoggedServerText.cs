@@ -17,14 +17,14 @@ internal static class LoggedServerText
 	/// of the cut otherwise.
 	/// </summary>
 	/// <param name="text">The text a server supplied, or <see langword="null"/>.</param>
-	/// <param name="maximum">The most characters to keep, or <see langword="null"/> to keep all of them.</param>
+	/// <param name="maxCharacters">The most characters to keep, or <see langword="null"/> to keep all of them.</param>
 	/// <returns>The text to log; <see langword="null"/> when <paramref name="text"/> is.</returns>
 	/// <remarks>
 	/// The cut never splits a surrogate pair, so the kept text is at most one character shorter than the bound.
 	/// </remarks>
-	internal static string? Cut(string? text, int? maximum)
+	internal static string? Cut(string? text, int? maxCharacters)
 	{
-		if (text is null || maximum is not { } limit || text.Length <= limit)
+		if (text is null || maxCharacters is not { } limit || text.Length <= limit)
 			return text;
 
 		int kept = char.IsHighSurrogate(text[limit - 1]) ? limit - 1 : limit;

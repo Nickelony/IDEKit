@@ -487,19 +487,19 @@ public sealed partial class DiffPanel
 		return true;
 	}
 
-	private int FindModifiedChange(int caretLine, bool forward)
+	private int FindModifiedChange(int caretLineIndex, bool forward)
 	{
-		int index = forward ? Result.FindNextHunkIndex(caretLine) : Result.FindPreviousHunkIndex(caretLine);
+		int index = forward ? Result.FindNextHunkIndex(caretLineIndex) : Result.FindPreviousHunkIndex(caretLineIndex);
 		return index < 0 ? -1 : Result.Hunks[index].Modified.Start;
 	}
 
-	private int FindInlineChange(int caretLine, bool forward)
+	private int FindInlineChange(int caretLineIndex, bool forward)
 	{
 		for (int index = 0; index < _inlineChangeStarts.Count; index++)
 		{
 			int start = forward ? _inlineChangeStarts[index] : _inlineChangeStarts[^(index + 1)];
 
-			if (forward ? start > caretLine : start < caretLine)
+			if (forward ? start > caretLineIndex : start < caretLineIndex)
 				return start;
 		}
 

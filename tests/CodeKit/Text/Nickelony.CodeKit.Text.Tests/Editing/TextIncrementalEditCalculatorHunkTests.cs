@@ -174,7 +174,7 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 			createTexts: ConversionOfEveryLine,
 			smallerLineCount: 5_000,
 			largerLineCount: 50_000,
-			maximumFactor: 30,
+			maxFactor: 30,
 			floorMilliseconds: 3.0
 		);
 	}
@@ -197,7 +197,7 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 			createTexts: ChangeOfEveryLineWithAnAddedLine,
 			smallerLineCount: 1_000,
 			largerLineCount: 10_000,
-			maximumFactor: 300,
+			maxFactor: 300,
 			floorMilliseconds: 5.0
 		);
 	}
@@ -222,7 +222,7 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 		Func<int, (string OldText, string NewText)> createTexts,
 		int smallerLineCount,
 		int largerLineCount,
-		int maximumFactor,
+		int maxFactor,
 		double floorMilliseconds
 	)
 	{
@@ -236,7 +236,7 @@ public sealed class TextIncrementalEditCalculatorHunkTests
 			smallerWorkload: () => TextIncrementalEditCalculator.ComputeHunkEdits(smallerOld, smallerNew),
 			largerWorkload: () => TextIncrementalEditCalculator.ComputeHunkEdits(largerOld, largerNew),
 			failureMessageFormat: "The diff of " + largerLineCount + " lines took {0}, against {1} for " + smallerLineCount + " lines.",
-			maximumFactor,
+			maxFactor,
 			sampleCount: 3,
 			floorMilliseconds
 		);

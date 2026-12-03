@@ -31,14 +31,14 @@ internal sealed class ClientTraceState
 	/// <summary>
 	/// Sends the current level, after any send that is running, and skips it when the server already holds that level.
 	/// </summary>
-	/// <param name="send">Sends the level to the server.</param>
+	/// <param name="sendAsync">Sends the level to the server.</param>
 	/// <param name="heldLevel">
 	/// The level the server holds, or <see langword="null"/> when the caller knows of none.
 	/// </param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the wait for the gate and is not passed on to <paramref name="send"/>.
+	/// A token that can cancel the wait for the gate and is not passed on to <paramref name="sendAsync"/>.
 	/// </param>
-	internal async Task SendCurrentAsync(Func<TraceValue, Task> send, TraceValue? heldLevel, CancellationToken cancellationToken)
+	internal async Task SendCurrentAsync(Func<TraceValue, Task> sendAsync, TraceValue? heldLevel, CancellationToken cancellationToken)
 	{
 		await SendGate.WaitAsync(cancellationToken).ConfigureAwait(false);
 
@@ -47,7 +47,7 @@ internal sealed class ClientTraceState
 			TraceValue current = Value;
 
 			if (current != heldLevel)
-				await send(current).ConfigureAwait(false);
+				await sendAsync(current).ConfigureAwait(false);
 		}
 		finally
 		{

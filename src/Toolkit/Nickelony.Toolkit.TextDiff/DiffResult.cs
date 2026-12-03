@@ -195,7 +195,7 @@ public sealed class DiffResult
 	/// </remarks>
 	public int MapModifiedLineToOriginal(int modifiedLineIndex) => MapLine(modifiedLineIndex, static hunk => hunk.Modified, static hunk => hunk.Original);
 
-	private int MapLine(int line, Func<DiffHunk, LineSpan> from, Func<DiffHunk, LineSpan> to)
+	private int MapLine(int lineIndex, Func<DiffHunk, LineSpan> from, Func<DiffHunk, LineSpan> to)
 	{
 		int delta = 0;
 
@@ -204,16 +204,16 @@ public sealed class DiffResult
 			LineSpan source = from(hunk);
 			LineSpan target = to(hunk);
 
-			if (line < source.Start)
+			if (lineIndex < source.Start)
 				break;
 
-			if (line < source.End)
-				return target.Start + Math.Min(line - source.Start, Math.Max(target.Count - 1, 0));
+			if (lineIndex < source.End)
+				return target.Start + Math.Min(lineIndex - source.Start, Math.Max(target.Count - 1, 0));
 
 			delta = target.End - source.End;
 		}
 
-		return Math.Max(line + delta, 0);
+		return Math.Max(lineIndex + delta, 0);
 	}
 
 	private static CharacterSpan GetSpan(int[] starts, LineSpan span)

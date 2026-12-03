@@ -71,7 +71,7 @@ internal sealed class DragAndDropListTestHost : IDisposable
 			Lists.Add(box);
 			Items.Add(items);
 
-			_attachers.Add(DragAndDropBehavior.Attach(box, startDrag: (_, _, request) => StartDrag(list, request)));
+			_attachers.Add(DragAndDropBehavior.Attach(box, startDragAsync: (_, _, request) => StartDrag(list, request)));
 
 #if AVALONIA
 			panel.Children.Add(box);

@@ -10,14 +10,14 @@ public sealed class DisposalGateTests
 	public void Execute_NotDisposed_RunsTheOperation()
 	{
 		var guard = new DisposalGate();
-		Assert.AreEqual(42, guard.Execute(new object(), () => 42));
+		Assert.AreEqual(42, guard.Run(new object(), () => 42));
 	}
 
 	[TestMethod]
 	public void Execute_NotDisposed_PropagatesTheFailure()
 	{
 		var guard = new DisposalGate();
-		Assert.ThrowsExactly<InvalidOperationException>(() => guard.Execute<int>(new object(), () => throw new InvalidOperationException()));
+		Assert.ThrowsExactly<InvalidOperationException>(() => guard.Run<int>(new object(), () => throw new InvalidOperationException()));
 	}
 
 	[TestMethod]
@@ -27,8 +27,8 @@ public sealed class DisposalGateTests
 		object instance = new();
 		guard.TryBeginDispose();
 
-		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.Execute(instance, () => 42));
-		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.Execute(instance, static () => { }));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.Run(instance, () => 42));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.Run(instance, static () => { }));
 		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.ThrowIfDisposed(instance));
 	}
 
@@ -40,7 +40,7 @@ public sealed class DisposalGateTests
 		// The operation claims disposal and then fails the way the inner adapter would; the guard must report
 		// the documented ObjectDisposedException instead of the inner failure.
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			guard.Execute(
+			guard.Run(
 				new object(),
 
 				() =>
@@ -58,7 +58,7 @@ public sealed class DisposalGateTests
 		var guard = new DisposalGate();
 
 		ObjectDisposedException exception = Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			guard.Execute<int>(
+			guard.Run<int>(
 				new object(),
 
 				() =>
@@ -87,7 +87,7 @@ public sealed class DisposalGateTests
 			// before the operation runs, which is a different path from the racing one under test.
 			var guard = new DisposalGate();
 
-			_ = guard.Execute<int>(
+			_ = guard.Run<int>(
 				new object(),
 
 				() =>
@@ -103,7 +103,7 @@ public sealed class DisposalGateTests
 	public void ExecuteUnmasked_NotDisposed_RunsTheOperation()
 	{
 		var guard = new DisposalGate();
-		Assert.AreEqual(42, guard.ExecuteUnmasked(new object(), () => 42));
+		Assert.AreEqual(42, guard.RunUnmasked(new object(), () => 42));
 	}
 
 	[TestMethod]
@@ -113,7 +113,7 @@ public sealed class DisposalGateTests
 		object instance = new();
 		guard.TryBeginDispose();
 
-		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.ExecuteUnmasked(instance, () => 42));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => guard.RunUnmasked(instance, () => 42));
 	}
 
 	[TestMethod]
@@ -124,7 +124,7 @@ public sealed class DisposalGateTests
 		// A member whose own failure is meaningful before disposal - an exit code read before the process
 		// exited - must not have that failure reported as the disposal result.
 		InvalidOperationException exception = Assert.ThrowsExactly<InvalidOperationException>(() =>
-			guard.ExecuteUnmasked<int>(
+			guard.RunUnmasked<int>(
 				new object(),
 
 				() =>

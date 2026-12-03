@@ -86,14 +86,14 @@ internal static class FoldingPlanner
 			while (openEndLines.Count > 0 && openEndLines.Peek() < startLine)
 				openEndLines.Pop();
 
-			if (openEndLines.Count > 0 && candidate.EndLine > openEndLines.Peek())
+			if (openEndLines.Count > 0 && candidate.EndLineIndex > openEndLines.Peek())
 				continue;
 
-			openEndLines.Push(candidate.EndLine);
+			openEndLines.Push(candidate.EndLineIndex);
 			previousStartLine = startLine;
 
 			int start = LineEnd(lines, startLine);
-			int end = LineEnd(lines, candidate.EndLine);
+			int end = LineEnd(lines, candidate.EndLineIndex);
 
 			folds.Add(new FoldPlan(TextRange.FromBounds(start, end), candidate.Range.Kind, candidate.Range.CollapsedText));
 		}
@@ -103,5 +103,5 @@ internal static class FoldingPlanner
 
 	private static int LineEnd(TextLineMap lines, int lineIndex) => lines.GetLineStartOffset(lineIndex) + lines.GetLineLength(lineIndex);
 
-	private readonly record struct Candidate(FoldingRange Range, int EndLine, int Order);
+	private readonly record struct Candidate(FoldingRange Range, int EndLineIndex, int Order);
 }

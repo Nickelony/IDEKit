@@ -56,7 +56,7 @@ public sealed class ModifierDoubleTapDetector
 	/// </remarks>
 	public void HandleModifierDown(KeyModifiers modifier)
 	{
-		RequireSingleModifier(modifier);
+		ValidateSingleModifier(modifier);
 
 		if ((_held & modifier) != KeyModifiers.None)
 			return;
@@ -80,7 +80,7 @@ public sealed class ModifierDoubleTapDetector
 	/// <exception cref="ArgumentException"><paramref name="modifier"/> is not exactly one defined modifier.</exception>
 	public KeyStroke? HandleModifierUp(KeyModifiers modifier)
 	{
-		RequireSingleModifier(modifier);
+		ValidateSingleModifier(modifier);
 
 		if ((_held & modifier) == KeyModifiers.None)
 			return null;
@@ -150,7 +150,7 @@ public sealed class ModifierDoubleTapDetector
 			_wasHeldUsed = true;
 	}
 
-	private static void RequireSingleModifier(KeyModifiers modifier)
+	private static void ValidateSingleModifier(KeyModifiers modifier)
 	{
 		if (!KeyModifierRules.IsSingleDefinedModifier(modifier))
 			throw new ArgumentException("The key is exactly one defined modifier.", nameof(modifier));

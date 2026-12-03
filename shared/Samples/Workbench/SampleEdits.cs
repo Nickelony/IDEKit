@@ -242,7 +242,7 @@ internal sealed class SampleEdits
 	private static bool HasLineComments(SamplePane pane) =>
 		pane.Session.Kind is SampleDocumentKind.Lua or SampleDocumentKind.CSharp or SampleDocumentKind.VisualBasic;
 
-	private static void RequireRange(SamplePane pane, int offset, int length)
+	private static void ValidateRange(SamplePane pane, int offset, int length)
 	{
 		int textLength = pane.Editor.Document.TextLength;
 
@@ -258,7 +258,7 @@ internal sealed class SampleEdits
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 
-		await RequireVersionAsync(pane, arguments.ExpectedVersion);
+		await ValidateVersionAsync(pane, arguments.ExpectedVersion);
 
 		string text = pane.Editor.Text;
 		int offset = arguments.OldText.Length == 0 ? -1 : text.IndexOf(arguments.OldText, StringComparison.Ordinal);
@@ -276,8 +276,8 @@ internal sealed class SampleEdits
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 
-		await RequireVersionAsync(pane, arguments.ExpectedVersion);
-		RequireRange(pane, arguments.Offset, arguments.Length);
+		await ValidateVersionAsync(pane, arguments.ExpectedVersion);
+		ValidateRange(pane, arguments.Offset, arguments.Length);
 
 		return await ReplaceAsync(pane, offset: arguments.Offset, length: arguments.Length, text: arguments.Text);
 	}
@@ -305,7 +305,7 @@ internal sealed class SampleEdits
 	}
 
 	// The check needs the store to hold what the editor shows, or it would compare the text from before the last pause in typing.
-	private async Task RequireVersionAsync(SamplePane pane, long? expected)
+	private async Task ValidateVersionAsync(SamplePane pane, long? expected)
 	{
 		await _documents.PublishAsync(pane.FilePath);
 
@@ -317,7 +317,7 @@ internal sealed class SampleEdits
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 
-		RequireRange(pane, arguments.Offset, arguments.Length);
+		ValidateRange(pane, arguments.Offset, arguments.Length);
 		pane.Editor.Select(arguments.Offset, arguments.Length);
 
 		return _queries.ReadSelection(new ReadSelectionArguments(pane.FilePath));

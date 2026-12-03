@@ -94,13 +94,13 @@ public abstract partial class DiagnosticsRendererTestsBase
 	[TestMethod]
 	public void EnsureRenderableWidth_RectangleNarrowerThanMinimum_IsWidenedToTheMinimum()
 	{
-		var rect = new Rect(x: 3.0, y: 4.0, width: DiagnosticsRenderer.MinimumRenderableRectangleWidth - 0.01, height: 5.0);
+		var rect = new Rect(x: 3.0, y: 4.0, width: DiagnosticsRenderer.MinRenderableRectangleWidth - 0.01, height: 5.0);
 
 		Rect widened = DiagnosticsRenderer.EnsureRenderableWidth(rect);
 
 		Assert.AreEqual(3.0, widened.X);
 		Assert.AreEqual(4.0, widened.Y);
-		Assert.AreEqual(DiagnosticsRenderer.MinimumRenderableRectangleWidth, widened.Width);
+		Assert.AreEqual(DiagnosticsRenderer.MinRenderableRectangleWidth, widened.Width);
 		Assert.AreEqual(5.0, widened.Height);
 	}
 
@@ -109,7 +109,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	{
 		// The comparison is inclusive, so a rectangle at the minimum is already renderable and must be
 		// returned as measured; a change from ">=" to ">" is caught here.
-		var rect = new Rect(x: 1.0, y: 2.0, width: DiagnosticsRenderer.MinimumRenderableRectangleWidth, height: 3.0);
+		var rect = new Rect(x: 1.0, y: 2.0, width: DiagnosticsRenderer.MinRenderableRectangleWidth, height: 3.0);
 
 		Rect kept = DiagnosticsRenderer.EnsureRenderableWidth(rect);
 
@@ -119,7 +119,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	[TestMethod]
 	public void EnsureRenderableWidth_RectangleWiderThanTheMinimum_IsKeptUnchanged()
 	{
-		var rect = new Rect(x: 1.0, y: 2.0, width: DiagnosticsRenderer.MinimumRenderableRectangleWidth + 0.01, height: 3.0);
+		var rect = new Rect(x: 1.0, y: 2.0, width: DiagnosticsRenderer.MinRenderableRectangleWidth + 0.01, height: 3.0);
 
 		Rect kept = DiagnosticsRenderer.EnsureRenderableWidth(rect);
 

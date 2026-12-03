@@ -61,7 +61,7 @@ internal sealed class SampleQueries
 	internal SelectionReading ReadSelection(ReadSelectionArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
+		ValidateNonNegative(arguments.MaxTextLength, "maxTextLength");
 
 		string text = pane.Editor.Text;
 
@@ -122,7 +122,7 @@ internal sealed class SampleQueries
 		);
 	}
 
-	internal static void RequireNonNegative(int value, string name)
+	internal static void ValidateNonNegative(int value, string name)
 	{
 		if (value < 0)
 			throw new CommandInvalidArgumentsException($"{name} must not be negative.");
@@ -139,7 +139,7 @@ internal sealed class SampleQueries
 	private async Task<DocumentReading> ReadDocumentAsync(ReadDocumentArguments arguments)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
-		RequireNonNegative(arguments.MaxTextLength, "maxTextLength");
+		ValidateNonNegative(arguments.MaxTextLength, "maxTextLength");
 
 		await _documents.PublishAsync(pane.FilePath);
 

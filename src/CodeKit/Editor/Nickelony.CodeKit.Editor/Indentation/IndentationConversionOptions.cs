@@ -20,9 +20,9 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// </remarks>
 public sealed record IndentationConversionOptions
 {
-	private static readonly IReadOnlySet<int> s_noLines = new HashSet<int>();
+	private static readonly IReadOnlySet<int> s_noLineNumbers = new HashSet<int>();
 
-	private readonly IReadOnlySet<int> _literalLineNumbers = s_noLines;
+	private readonly IReadOnlySet<int> _literalLineNumbers = s_noLineNumbers;
 
 	/// <summary>Converts every line and checks no block.</summary>
 	public static IndentationConversionOptions Default { get; } = new();

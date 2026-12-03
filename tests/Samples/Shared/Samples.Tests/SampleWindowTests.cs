@@ -177,11 +177,11 @@ public sealed class SampleWindowTests
 				SamplePane pane = window.Workbench.SettingsPane();
 				pane.Editor.Text = pane.Editor.Text.Replace("\"fontSize\": 14", "\"fontSize\": 18", StringComparison.Ordinal);
 
-				Assert.IsNotEmpty(pane.Session.LineStatus.ChangedLines);
+				Assert.IsNotEmpty(pane.Session.LineStatus.ChangedLineNumbers);
 
 				await window.Workbench.Persister.SaveAsync(pane);
 
-				Assert.IsEmpty(pane.Session.LineStatus.ChangedLines);
+				Assert.IsEmpty(pane.Session.LineStatus.ChangedLineNumbers);
 				Assert.Contains("\"fontSize\": 18", File.ReadAllText(pane.FilePath));
 				Assert.AreEqual(18, pane.Editor.FontSize);
 			}
@@ -330,7 +330,7 @@ public sealed class SampleWindowTests
 				pane.Editor.Text = edited;
 
 				// Deleted lines mark no line, so the unsaved state is the text compared with the saved text.
-				Assert.IsEmpty(pane.Session.LineStatus.ChangedLines);
+				Assert.IsEmpty(pane.Session.LineStatus.ChangedLineNumbers);
 
 				string? status = null;
 				window.Workbench.StatusBar.StatusChanged += (_, e) => status = e.Message;

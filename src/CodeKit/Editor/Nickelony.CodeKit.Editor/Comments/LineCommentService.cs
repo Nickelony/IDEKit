@@ -100,7 +100,7 @@ public sealed class LineCommentService
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		if (
 			!TryPlan(

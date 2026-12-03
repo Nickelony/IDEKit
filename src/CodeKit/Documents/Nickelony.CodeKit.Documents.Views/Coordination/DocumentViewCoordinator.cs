@@ -89,7 +89,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		var lifetime = new CancellationTokenSource();
 
 		var dispatch = new ViewDispatcher(
-			onCoordinator: DispatchViewActionAsync,
+			invokeOnCoordinatorAsync: DispatchViewActionAsync,
 			coordinatorDispatcher: dispatcher,
 			carry: stopGate.Carry,
 			lifetimeToken: lifetime.Token

@@ -123,8 +123,8 @@ internal sealed class FolderOperationRunner
 			Validate = (documents, ownOperation) => ValidateRename(request, documents, sourceFolderId, destinationFolderId, ownOperation),
 			PostGateSetup = documents => ReserveRebasedDestinations(documents, sourceFolderId, destinationFolderId, reservations),
 
-			ExecuteAsync = (documents, linkedCancellation) =>
-				ExecuteFolderRenameAsync(
+			RunAsync = (documents, linkedCancellation) =>
+				RunFolderRenameAsync(
 					request,
 					sourceFolderId,
 					destinationFolderId,
@@ -338,7 +338,7 @@ internal sealed class FolderOperationRunner
 				}
 			},
 
-			ExecuteAsync = (documents, linkedCancellation) => ExecuteFolderDeleteAsync(request, folderId, documents, linkedCancellation),
+			RunAsync = (documents, linkedCancellation) => RunFolderDeleteAsync(request, folderId, documents, linkedCancellation),
 
 			CreateAbortResult = (documents, reason, conflictFilePath, exception) =>
 				CreateDeleteAbortResult(request, folderId, documents, reason, conflictFilePath, exception),
@@ -522,7 +522,7 @@ internal sealed class FolderOperationRunner
 			if (changedDescendant is { } conflict)
 				return plan.CreateAbortResult(documents, AbortReason.ExternalFileConflict, conflict.FilePath, null);
 
-			return await plan.ExecuteAsync(documents, linkedCancellation).ConfigureAwait(false);
+			return await plan.RunAsync(documents, linkedCancellation).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException)
 		{
@@ -577,7 +577,7 @@ internal sealed class FolderOperationRunner
 		internal Action<List<LogicalDocument>>? PostGateSetup { get; init; }
 
 		/// <summary>Runs the operation's file-system step and tracking update and returns its result.</summary>
-		internal required Func<List<LogicalDocument>, CancellationTokenSource, Task<TResult>> ExecuteAsync { get; init; }
+		internal required Func<List<LogicalDocument>, CancellationTokenSource, Task<TResult>> RunAsync { get; init; }
 
 		/// <summary>Builds the result for one of the runner's shared stop reasons.</summary>
 		internal required Func<List<LogicalDocument>, AbortReason, string?, Exception?, TResult> CreateAbortResult { get; init; }
@@ -602,7 +602,7 @@ internal sealed class FolderOperationRunner
 		Faulted,
 	}
 
-	private async Task<DocumentFolderRenameResult> ExecuteFolderRenameAsync(
+	private async Task<DocumentFolderRenameResult> RunFolderRenameAsync(
 		DocumentFolderRenameRequest request,
 		string sourceFolderId,
 		string destinationFolderId,
@@ -828,7 +828,7 @@ internal sealed class FolderOperationRunner
 		return !stamp.Exists && !stamp.IsDirectory;
 	}
 
-	private async Task<DocumentFolderDeleteResult> ExecuteFolderDeleteAsync(
+	private async Task<DocumentFolderDeleteResult> RunFolderDeleteAsync(
 		DocumentFolderDeleteRequest request,
 		string folderId,
 		List<LogicalDocument> documents,

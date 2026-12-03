@@ -275,13 +275,13 @@ public sealed partial class DocumentOperationSchedulerTests
 					? scheduler.EnqueueExclusivePerDocumentAsync(
 						firstDocumentUri: destination,
 						secondDocumentUri: source,
-						operation: RenameAsync,
+						operationAsync: RenameAsync,
 						cancellationToken: CancellationToken.None
 					)
 					: scheduler.EnqueueExclusivePerDocumentAsync(
 						firstDocumentUri: source,
 						secondDocumentUri: destination,
-						operation: RenameAsync,
+						operationAsync: RenameAsync,
 						cancellationToken: CancellationToken.None
 					)
 			);
@@ -417,13 +417,13 @@ public sealed partial class DocumentOperationSchedulerTests
 					? scheduler.EnqueueExclusivePerDocumentAsync(
 						firstDocumentUri: destination,
 						secondDocumentUri: source,
-						operation: RenameAsync,
+						operationAsync: RenameAsync,
 						cancellationToken: CancellationToken.None
 					)
 					: scheduler.EnqueueExclusivePerDocumentAsync(
 						firstDocumentUri: source,
 						secondDocumentUri: destination,
-						operation: RenameAsync,
+						operationAsync: RenameAsync,
 						cancellationToken: CancellationToken.None
 					)
 			);

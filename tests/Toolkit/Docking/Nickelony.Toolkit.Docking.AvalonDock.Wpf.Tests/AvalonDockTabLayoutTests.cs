@@ -25,7 +25,7 @@ public sealed class AvalonDockTabLayoutTests
 
 	// A tab holds the item of the strip, its border and accent, the library's header with its close button, and the header of the adapter; the
 	// bound leaves room for a theme to add a few elements and fails for a tab that holds a nested panel of its own.
-	private const int MaximumElementsPerTab = 30;
+	private const int MaxElementsPerTab = 30;
 
 	private static IEnumerable<T> Find<T>(DependencyObject root)
 		where T : DependencyObject
@@ -68,7 +68,7 @@ public sealed class AvalonDockTabLayoutTests
 		Assert.HasCount(TabCount, tabs);
 
 		foreach (TabItem tab in tabs)
-			Assert.IsLessThanOrEqualTo(MaximumElementsPerTab, CountElements(tab), "The elements of the tab " + tab.Header);
+			Assert.IsLessThanOrEqualTo(MaxElementsPerTab, CountElements(tab), "The elements of the tab " + tab.Header);
 	}
 
 	[TestMethod]

@@ -85,7 +85,7 @@ internal sealed class RequestAttemptRunner
 
 		try
 		{
-			TResponse response = await request.Send(client, attemptTimeoutCts.Token).ConfigureAwait(false);
+			TResponse response = await request.SendAsync(client, attemptTimeoutCts.Token).ConfigureAwait(false);
 			_timeouts.Reset(connectionGeneration);
 
 			// A caller cancellation observed after the response completed still surfaces as cancellation.

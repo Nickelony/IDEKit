@@ -270,11 +270,11 @@ internal sealed class SampleDocumentFormat
 		_statusBar.NotifyFormatChanged();
 	}
 
-	private async Task RunSafelyAsync(Func<Task> work)
+	private async Task RunSafelyAsync(Func<Task> workAsync)
 	{
 		try
 		{
-			await work();
+			await workAsync();
 		}
 		catch (Exception exception) when (exception is not OutOfMemoryException)
 		{

@@ -66,15 +66,15 @@ internal sealed class ClientLifetime
 	/// Claims disposal for the first caller and returns the teardown it started; every later caller receives
 	/// the completion of that teardown.
 	/// </summary>
-	/// <param name="teardown">The teardown to run once.</param>
+	/// <param name="teardownAsync">The teardown to run once.</param>
 	/// <returns>A task that completes when disposal finishes.</returns>
-	internal Task BeginDisposeAsync(Func<Task> teardown)
+	internal Task BeginDisposeAsync(Func<Task> teardownAsync)
 	{
 		if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
 			return _completion.Task;
 
 		_isDisposed = true;
-		return RunTeardownAsync(teardown);
+		return RunTeardownAsync(teardownAsync);
 	}
 
 	/// <summary>
@@ -120,11 +120,11 @@ internal sealed class ClientLifetime
 		return remainingDisposeBudget > TimeSpan.Zero ? remainingDisposeBudget : TimeSpan.Zero;
 	}
 
-	private async Task RunTeardownAsync(Func<Task> teardown)
+	private async Task RunTeardownAsync(Func<Task> teardownAsync)
 	{
 		try
 		{
-			await teardown().ConfigureAwait(false);
+			await teardownAsync().ConfigureAwait(false);
 		}
 		finally
 		{

@@ -31,7 +31,7 @@ public sealed class TreeListViewPerformanceTests
 	// is far past any ratio, so the ratio only has to survive the noise of two samples of the same work.
 	private const int ShortTreeRows = 100;
 	private const int LongTreeRows = 100_000;
-	private const int MaximumLongToShortRatio = 4;
+	private const int MaxLongToShortRatio = 4;
 
 	// The size of a workspace tree that a host reloads: five hundred folders with eleven files each, all of them expanded.
 	private const int WorkspaceRoots = 500;
@@ -222,7 +222,7 @@ public sealed class TreeListViewPerformanceTests
 			smallerWorkload: Frames(shortTree),
 			largerWorkload: Frames(longTree),
 			failureMessageFormat: frameName + " over a long tree took {0} for a sample, against {1} over a short one.",
-			maximumFactor: MaximumLongToShortRatio,
+			maxFactor: MaxLongToShortRatio,
 			sampleCount: 7
 		);
 	}

@@ -115,7 +115,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	private Pen? _activePen;
 
 	private ActiveScope? _scope;
-	private int _markedCaretLine;
+	private int _markedCaretLineNumber;
 	private bool _isDisposed;
 
 	/// <summary>Creates a renderer that draws the guides alone.</summary>
@@ -158,7 +158,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		: this(textArea?.TextView ?? throw new ArgumentNullException(nameof(textArea)))
 	{
 		_textArea = textArea;
-		_markedCaretLine = textArea.Caret.Line;
+		_markedCaretLineNumber = textArea.Caret.Line;
 
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 	}
@@ -249,7 +249,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 				double offset = (level * indentationSize * columnWidth) - scrollOffset.X;
 				double x = PixelSnapHelpers.PixelAlign(offset, pixelSize.Width);
 
-				bool isActive = active is { } scope && level == scope.Level && lineNumber >= scope.FirstLine && lineNumber <= scope.LastLine;
+				bool isActive = active is { } scope && level == scope.Level && lineNumber >= scope.FirstLineNumber && lineNumber <= scope.LastLineNumber;
 
 				drawingContext.DrawLine(isActive ? activePen : pen, new Point(x, top), new Point(x, bottom));
 			}
@@ -273,11 +273,11 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 
 	private void HandleCaretPositionChanged(object? sender, EventArgs e)
 	{
-		if (_textArea is null || _textArea.Caret.Line == _markedCaretLine)
+		if (_textArea is null || _textArea.Caret.Line == _markedCaretLineNumber)
 			return;
 
 		// The scope depends on the line of the caret alone, so a move along the line leaves the mark where it is.
-		_markedCaretLine = _textArea.Caret.Line;
+		_markedCaretLineNumber = _textArea.Caret.Line;
 		_textArea.TextView.InvalidateLayer(Layer);
 	}
 
@@ -335,16 +335,16 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		return new ActiveGuideSpan(scope.Level, scope.First, scope.Last);
 	}
 
-	private static ActiveScope StartScope(TextDocument document, int caretLine, int indentationSize)
+	private static ActiveScope StartScope(TextDocument document, int caretLineNumber, int indentationSize)
 	{
-		int lineGuides = GetGuideCount(document, document.GetLineByNumber(caretLine), indentationSize);
-		int nextLineGuides = caretLine < document.LineCount ? GetGuideCount(document, document.GetLineByNumber(caretLine + 1), indentationSize) : 0;
+		int lineGuides = GetGuideCount(document, document.GetLineByNumber(caretLineNumber), indentationSize);
+		int nextLineGuides = caretLineNumber < document.LineCount ? GetGuideCount(document, document.GetLineByNumber(caretLineNumber + 1), indentationSize) : 0;
 
 		if (IndentationOperations.GetActiveGuideLevel(lineGuides, nextLineGuides) is not { } level)
-			return new ActiveScope(document, caretLine, indentationSize, level: -1, anchor: caretLine);
+			return new ActiveScope(document, caretLineNumber, indentationSize, level: -1, anchor: caretLineNumber);
 
 		// A line that opens a block starts the scope at the next line, and any other line is inside it.
-		return new ActiveScope(document, caretLine, indentationSize, level, anchor: lineGuides > level ? caretLine : caretLine + 1);
+		return new ActiveScope(document, caretLineNumber, indentationSize, level, anchor: lineGuides > level ? caretLineNumber : caretLineNumber + 1);
 	}
 
 	private static bool IsDeeperThanScope(ActiveScope scope, TextDocument document, int lineNumber, int indentationSize) =>
@@ -409,12 +409,12 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 	}
 
 	/// <summary>The guide that marks the caret's scope, and the document lines it spans within the view.</summary>
-	private readonly record struct ActiveGuideSpan(int Level, int FirstLine, int LastLine);
+	private readonly record struct ActiveGuideSpan(int Level, int FirstLineNumber, int LastLineNumber);
 
 	/// <summary>
 	/// The scope of one caret line in one version of the text, with the reach and the read budget of each side.
 	/// </summary>
-	private sealed class ActiveScope(TextDocument document, int caretLine, int indentationSize, int level, int anchor)
+	private sealed class ActiveScope(TextDocument document, int caretLineNumber, int indentationSize, int level, int anchor)
 	{
 		private readonly ITextSourceVersion _version = document.Version;
 
@@ -431,7 +431,7 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		internal int RemainingReadsAbove { get; set; } = MaxActiveScanLines;
 		internal int RemainingReadsBelow { get; set; } = MaxActiveScanLines;
 
-		internal bool IsFor(TextDocument other, int line, int size) =>
-			ReferenceEquals(document, other) && ReferenceEquals(_version, other.Version) && caretLine == line && indentationSize == size;
+		internal bool IsFor(TextDocument other, int lineNumber, int size) =>
+			ReferenceEquals(document, other) && ReferenceEquals(_version, other.Version) && caretLineNumber == lineNumber && indentationSize == size;
 	}
 }

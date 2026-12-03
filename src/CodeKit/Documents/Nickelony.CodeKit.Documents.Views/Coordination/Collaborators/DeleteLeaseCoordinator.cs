@@ -54,7 +54,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		if (blockingIssues.Count > 0)
 			return plan.CreateBlocked(blockingIssues);
 
-		TStoreResult result = await plan.ExecuteStoreAsync().ConfigureAwait(false);
+		TStoreResult result = await plan.RunStoreAsync().ConfigureAwait(false);
 
 		if (!plan.IsApplied(result))
 		{
@@ -193,7 +193,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 			section.Call(
 				view,
-				start: () => ReleaseLeaseAsync(view, section.Lifetime),
+				startAsync: () => ReleaseLeaseAsync(view, section.Lifetime),
 
 				completed: release =>
 				{
@@ -310,7 +310,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 			section.Call(
 				view: leaseView,
-				start: token => AcquireLeaseAsync(leaseView, token),
+				startAsync: token => AcquireLeaseAsync(leaseView, token),
 
 				completed: lease =>
 				{

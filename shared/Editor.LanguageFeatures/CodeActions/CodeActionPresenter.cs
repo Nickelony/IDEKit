@@ -344,13 +344,13 @@ public sealed class CodeActionPresenter : IDisposable
 		return lines.Count > 0 ? lines[0] : 0;
 	}
 
-	private Point GetIndicatorAnchor(int indicatorLine)
+	private Point GetIndicatorAnchor(int indicatorLineNumber)
 	{
 		Point origin = CodeActionMenuSeam.GetTextViewOrigin(_textArea);
 		double y = origin.Y;
 		TextView textView = _textArea.TextView;
 
-		if (indicatorLine > 0 && textView.VisualLinesValid && textView.GetVisualLine(indicatorLine) is VisualLine line)
+		if (indicatorLineNumber > 0 && textView.VisualLinesValid && textView.GetVisualLine(indicatorLineNumber) is VisualLine line)
 			y += line.VisualTop - textView.VerticalOffset;
 
 		return new Point(origin.X + _menuOptions.AnchorHorizontalOffset, y + _menuOptions.CaretAnchorVerticalOffset);

@@ -134,7 +134,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		{
 			await Composition
 				.TraceLevel.SendCurrentAsync(
-					send: level => Composition.Sender.SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(level), cancellationToken),
+					sendAsync: level => Composition.Sender.SendNotificationAsync(LspMethodNames.SetTrace, new SetTraceParams(level), cancellationToken),
 					heldLevel: null,
 					cancellationToken
 				)

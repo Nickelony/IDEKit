@@ -63,7 +63,7 @@ internal sealed class DocumentDeleter
 						factory: (outcome, snapshot) => CreateDeleteResult(request, outcome, snapshot)
 					),
 
-				ExecuteAsync = (operation, token) => RemoveAsync(request, operation, token),
+				RunAsync = (operation, token) => RemoveAsync(request, operation, token),
 
 				CreateCanceled = document =>
 					CreateDeleteResult(request, DocumentDeleteOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),

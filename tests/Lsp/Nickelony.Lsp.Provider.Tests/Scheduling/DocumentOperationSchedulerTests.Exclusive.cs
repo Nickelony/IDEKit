@@ -17,7 +17,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			firstFilePath: TestPaths.Script("old.ext"),
 			secondFilePath: TestPaths.Script("new.ext"),
 
-			operation: async _ =>
+			operationAsync: async _ =>
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
@@ -85,7 +85,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			firstFilePath: TestPaths.Script("test.ext"),
 			secondFilePath: TestPaths.Script("renamed.ext"),
 
-			operation: _ =>
+			operationAsync: _ =>
 			{
 				Interlocked.Increment(ref exclusiveStarted);
 				return Task.FromResult(true);
@@ -136,7 +136,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			firstFilePath: canonicalFilePath,
 			secondFilePath: aliasedFilePath,
 
-			operation: async _ =>
+			operationAsync: async _ =>
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
@@ -187,7 +187,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			firstFilePath: TestPaths.Script("old.ext"),
 			secondFilePath: TestPaths.Script("new.ext"),
 
-			operation: async _ =>
+			operationAsync: async _ =>
 			{
 				exclusiveStarted.TrySetResult(true);
 				await allowExclusiveToFinish.Task.ConfigureAwait(false);
@@ -225,7 +225,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			firstFilePath: TestPaths.Script("old.ext"),
 			secondFilePath: TestPaths.Script("new.ext"),
 
-			operation: async _ =>
+			operationAsync: async _ =>
 			{
 				firstStarted.TrySetResult(true);
 				await allowFirstToFinish.Task.ConfigureAwait(false);
@@ -241,7 +241,7 @@ public sealed partial class DocumentOperationSchedulerTests
 		Task<bool> secondTask = scheduler.EnqueueExclusivePerDocumentAsync(
 			firstFilePath: TestPaths.Script("other-old.ext"),
 			secondFilePath: TestPaths.Script("other-new.ext"),
-			operation: _ => Task.FromResult(true),
+			operationAsync: _ => Task.FromResult(true),
 			cancellationToken: CancellationToken.None
 		);
 
@@ -273,7 +273,7 @@ public sealed partial class DocumentOperationSchedulerTests
 						scheduler.EnqueueExclusivePerDocumentAsync(
 							firstFilePath: TestPaths.Script("first.ext"),
 							secondFilePath: TestPaths.Script("second.ext"),
-							operation: _ => Task.FromResult(true),
+							operationAsync: _ => Task.FromResult(true),
 							cancellationToken: CancellationToken.None
 						)
 					)

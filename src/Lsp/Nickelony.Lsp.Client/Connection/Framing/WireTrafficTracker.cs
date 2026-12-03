@@ -293,7 +293,7 @@ internal sealed class WireTrafficTracker : IDisposable
 				)
 			);
 
-			MarkWaitingRequestsReported(minimumWait: _requestWaitThreshold);
+			MarkWaitingRequestsReported(minWait: _requestWaitThreshold);
 
 			// A request that waits for less than the threshold is reported when it reaches it.
 			if (TryGetOldestUnreported(out _, out PendingRequest next))
@@ -324,18 +324,18 @@ internal sealed class WireTrafficTracker : IDisposable
 				return;
 
 			report = BuildReport(oldestId, oldest, waited: _timeProvider.GetElapsedTime(oldest.Timestamp), cause: reason);
-			MarkWaitingRequestsReported(minimumWait: TimeSpan.Zero);
+			MarkWaitingRequestsReported(minWait: TimeSpan.Zero);
 		}
 
 		_logger.LogWarning("{HangReport}", report);
 	}
 
 	// The caller holds the lock. The entry lists the waiting requests, so the ones that waited at least the minimum count as reported.
-	private void MarkWaitingRequestsReported(TimeSpan minimumWait)
+	private void MarkWaitingRequestsReported(TimeSpan minWait)
 	{
 		foreach ((RequestId id, PendingRequest request) in _awaitingServer)
 		{
-			if (_timeProvider.GetElapsedTime(request.Timestamp) >= minimumWait)
+			if (_timeProvider.GetElapsedTime(request.Timestamp) >= minWait)
 				_ = _reported.Add(id);
 		}
 

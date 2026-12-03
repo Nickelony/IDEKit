@@ -108,7 +108,7 @@ internal static class PngDecoder
 		if (header.ColorType == 3 && palette is null)
 			throw new InvalidDataException("A palette PNG file holds no PLTE chunk.");
 
-		EnsureEnoughData(header, compressed.Length);
+		ValidateEnoughData(header, compressed.Length);
 
 		compressed.Position = 0;
 
@@ -213,7 +213,7 @@ internal static class PngDecoder
 	/// Refuses an image whose size needs more raw data than the compressed data can honestly hold, before any pixel
 	/// is allocated.
 	/// </summary>
-	private static void EnsureEnoughData(PngLayout header, long compressedLength)
+	private static void ValidateEnoughData(PngLayout header, long compressedLength)
 	{
 		long expected = 0;
 

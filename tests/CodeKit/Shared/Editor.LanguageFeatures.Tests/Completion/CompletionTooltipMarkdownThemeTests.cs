@@ -52,10 +52,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed class CompletionTooltipMarkdownThemeTests
 {
 	// The ratio that the Web Content Accessibility Guidelines ask of body text.
-	private const double MinimumContrast = 4.5;
+	private const double MinContrast = 4.5;
 
 	// The ratio that the guidelines ask of the text of a link and of secondary text, which the theme blends toward its surface.
-	private const double MinimumAccentContrast = 3.0;
+	private const double MinAccentContrast = 3.0;
 
 	private const string Documentation = "**Formats** its arguments, as `string.format` does, see [the manual](https://example.com) ![diagram](diagram.png).";
 
@@ -216,16 +216,16 @@ public sealed class CompletionTooltipMarkdownThemeTests
 	// Names each pairing of the rendered Markdown that falls below the contrast it needs, so one failure lists every unreadable pair.
 	private static IEnumerable<string> Unreadable(MarkdownColors colors, object? background)
 	{
-		if (ContrastRatio(colors.Text, background) < MinimumContrast)
+		if (ContrastRatio(colors.Text, background) < MinContrast)
 			yield return $"body text {ContrastRatio(colors.Text, background):0.0}:1";
 
-		if (ContrastRatio(colors.Link, background) < MinimumAccentContrast)
+		if (ContrastRatio(colors.Link, background) < MinAccentContrast)
 			yield return $"link {ContrastRatio(colors.Link, background):0.0}:1";
 
-		if (ContrastRatio(colors.Muted, background) < MinimumAccentContrast)
+		if (ContrastRatio(colors.Muted, background) < MinAccentContrast)
 			yield return $"muted text {ContrastRatio(colors.Muted, background):0.0}:1";
 
-		if (ContrastRatio(colors.CodeText, colors.CodeBackground) < MinimumContrast)
+		if (ContrastRatio(colors.CodeText, colors.CodeBackground) < MinContrast)
 			yield return $"inline code over its chip {ContrastRatio(colors.CodeText, colors.CodeBackground):0.0}:1";
 	}
 

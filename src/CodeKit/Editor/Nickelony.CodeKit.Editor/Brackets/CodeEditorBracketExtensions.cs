@@ -34,7 +34,7 @@ public static class CodeEditorBracketExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		int caret = editor.CaretOffset;
 

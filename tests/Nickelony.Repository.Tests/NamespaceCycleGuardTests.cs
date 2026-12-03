@@ -27,7 +27,7 @@ public sealed class NamespaceCycleGuardTests
 	private static readonly AllowList s_knownCycles = new("namespace cycles");
 
 	// A package has at least this many namespaces, so a graph that found none fails instead of passing empty.
-	private const int MinimumNamespaces = 1;
+	private const int MinNamespaces = 1;
 
 	// A package with at least this many namespaces has at least one edge between them. The language-feature bindings declare eight namespaces
 	// that name no one another, so the threshold sits above eight.
@@ -46,7 +46,7 @@ public sealed class NamespaceCycleGuardTests
 		{
 			(DependencyGraph graph, int namespaces) = NamespaceGraph.Build(project);
 
-			if (namespaces < MinimumNamespaces || (namespaces >= NamespacesThatImplyAnEdge && graph.EdgeCount == 0))
+			if (namespaces < MinNamespaces || (namespaces >= NamespacesThatImplyAnEdge && graph.EdgeCount == 0))
 				violations.Add($"{project.Name} has {namespaces} namespaces and {graph.EdgeCount} edges, so its namespace graph proves nothing.");
 
 			foreach (IReadOnlyList<string> cycle in graph.Cycles())

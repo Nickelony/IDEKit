@@ -187,7 +187,7 @@ public sealed class TextLineMap
 
 	// Advances the scan to the limit, counting the terminators that end at or before it. A limit between the CR and the LF of a CRLF stops on the
 	// CR without consuming it, so the character is measured from the CR and a later scan sees the terminator as a pair.
-	private static void ScanTo(ReadOnlySpan<char> text, int limit, LineTerminatorMode mode, ref int line, ref int lineStart, ref int scanned)
+	private static void ScanTo(ReadOnlySpan<char> text, int limit, LineTerminatorMode mode, ref int lineIndex, ref int lineStart, ref int scanned)
 	{
 		while (scanned < limit)
 		{
@@ -208,7 +208,7 @@ public sealed class TextLineMap
 				return;
 			}
 
-			line++;
+			lineIndex++;
 			lineStart = terminator + terminatorLength;
 			scanned = lineStart;
 		}

@@ -38,8 +38,8 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 	}
 
 	private async Task<ProposedChangeReading> ProposeAsync(
-		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>> review,
-		Func<DocumentUri, CancellationToken, Task<string?>> readText,
+		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>> reviewAsync,
+		Func<DocumentUri, CancellationToken, Task<string?>> readTextAsync,
 		ProposeChangeArguments arguments,
 		CommandContext context,
 		CancellationToken cancellationToken
@@ -57,7 +57,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 			string path = EditorPathResolver.PathOf(group.Key);
 
 			string text =
-				await readText(group.Key, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
+				await readTextAsync(group.Key, cancellationToken).ConfigureAwait(true) ?? throw new CommandUnavailableException($"{path} cannot be read.");
 
 			string proposed = ProposedTextBuilder.Build(text, group, Path.GetFileName(path));
 
@@ -78,7 +78,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 		try
 		{
-			decisions = await review(new ChangeReviewRequest(title, documents), cancellationToken).ConfigureAwait(true);
+			decisions = await reviewAsync(new ChangeReviewRequest(title, documents), cancellationToken).ConfigureAwait(true);
 		}
 		finally
 		{

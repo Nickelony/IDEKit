@@ -240,18 +240,18 @@ public sealed class MinimapSurface
 		return rows;
 	}
 
-	private void MarkDirty(int windowLine)
+	private void MarkDirty(int windowLineIndex)
 	{
-		_dirtyLines[windowLine] = true;
+		_dirtyLines[windowLineIndex] = true;
 
-		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLine * _options.LineHeight);
-		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLine + 1) * _options.LineHeight) - 1);
+		_dirtyFirstRow = Math.Min(_dirtyFirstRow, windowLineIndex * _options.LineHeight);
+		_dirtyLastRow = Math.Max(_dirtyLastRow, ((windowLineIndex + 1) * _options.LineHeight) - 1);
 	}
 
-	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLine)
+	private void PaintLine(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors, int lineIndex, int windowLineIndex)
 	{
 		int width = Width;
-		int firstRow = windowLine * _options.LineHeight;
+		int firstRow = windowLineIndex * _options.LineHeight;
 
 		Array.Clear(_pixels, firstRow * width, _options.LineHeight * width);
 

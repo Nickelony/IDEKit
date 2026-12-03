@@ -332,7 +332,7 @@ public sealed class DeleteLeaseCoordinatorTests
 		{
 			Views = views,
 
-			ExecuteStoreAsync =
+			RunStoreAsync =
 				executeStore
 				?? (
 					() =>
@@ -388,7 +388,7 @@ public sealed class DeleteLeaseCoordinatorTests
 		LeasedOperationDescriptor<string, string> plan = new()
 		{
 			Views = [view],
-			ExecuteStoreAsync = () => Task.FromResult("stored"),
+			RunStoreAsync = () => Task.FromResult("stored"),
 			IsApplied = _ => true,
 			UpdateViews = (_, _, _) => releasesDuringUpdate = view.ReleaseLeaseCount,
 			Release = DeleteLeaseReleaseMode.AfterViewUpdates,

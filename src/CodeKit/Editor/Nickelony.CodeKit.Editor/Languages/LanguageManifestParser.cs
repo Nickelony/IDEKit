@@ -62,7 +62,7 @@ public static class LanguageManifestParser
 			foreach (JsonElement grammar in grammarElements.EnumerateArray())
 			{
 				string path = $"grammars[{index++}]";
-				RequireObject(grammar, path);
+				ValidateObject(grammar, path);
 
 				// A grammar with no language, such as an injection into the grammars of other languages, belongs to no definition.
 				if (
@@ -87,7 +87,7 @@ public static class LanguageManifestParser
 			foreach (JsonElement language in languageElements.EnumerateArray())
 			{
 				string path = $"languages[{index++}]";
-				RequireObject(language, path);
+				ValidateObject(language, path);
 
 				string id = ReadText(language, "id", path) ?? throw new FormatException($"The manifest member '{path}' has no 'id' member.");
 				(string ScopeName, string Path) grammar = grammars.GetValueOrDefault(id);
@@ -188,7 +188,7 @@ public static class LanguageManifestParser
 
 	private static string Resolve(string baseDirectory, string relativePath) => Path.GetFullPath(Path.Combine(baseDirectory, relativePath));
 
-	private static void RequireObject(JsonElement element, string path)
+	private static void ValidateObject(JsonElement element, string path)
 	{
 		if (element.ValueKind != JsonValueKind.Object)
 			throw Malformed(path, "an object");

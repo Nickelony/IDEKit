@@ -26,13 +26,13 @@ public sealed class ConnectionSessionFactoryTests
 		);
 	}
 
-	private static LanguageServerOutputOptions StandardErrorBound(int maximum)
+	private static LanguageServerOutputOptions StandardErrorBound(int maxLineCharacters)
 	{
-		return LanguageServerOutputOptions.Default with { MaxStandardErrorLineCharacters = maximum };
+		return LanguageServerOutputOptions.Default with { MaxStandardErrorLineCharacters = maxLineCharacters };
 	}
 
-	private static ClientCollaboratorTestHost HostWithStandardErrorBound(int maximum) =>
-		new(options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(maximum) });
+	private static ClientCollaboratorTestHost HostWithStandardErrorBound(int maxLineCharacters) =>
+		new(options: LanguageServerClientOptions.Default with { ServerOutput = StandardErrorBound(maxLineCharacters) });
 
 	private static async Task AssertDisposedAsync(ConnectionSession session) =>
 		await ((RecordingLanguageServerConnection)session.Connection).Disposed.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);

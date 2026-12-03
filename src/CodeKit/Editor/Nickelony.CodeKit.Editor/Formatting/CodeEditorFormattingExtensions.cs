@@ -44,7 +44,7 @@ public static class CodeEditorFormattingExtensions
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(options);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		TextRange selection = editor.Selection;
 		int caret = editor.CaretOffset;

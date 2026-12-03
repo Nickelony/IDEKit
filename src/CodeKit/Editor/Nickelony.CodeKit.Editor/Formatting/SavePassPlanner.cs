@@ -54,7 +54,7 @@ public static class SavePassPlanner
 		if (!options.InsertFinalNewline && !options.TrimTrailingWhitespace && target is null)
 			return [];
 
-		HashSet<int> sparedLines = FindCaretLines(snapshot, request.CaretOffsets);
+		HashSet<int> sparedLines = FindCaretLineNumbers(snapshot, request.CaretOffsets);
 
 		if (options.ExtraCaretLineNumbers is { } extraCaretLineNumbers)
 			sparedLines.UnionWith(extraCaretLineNumbers);
@@ -108,7 +108,7 @@ public static class SavePassPlanner
 		return edits;
 	}
 
-	private static HashSet<int> FindCaretLines(ITextSnapshot snapshot, IReadOnlyList<int>? caretOffsets)
+	private static HashSet<int> FindCaretLineNumbers(ITextSnapshot snapshot, IReadOnlyList<int>? caretOffsets)
 	{
 		HashSet<int> lines = [];
 

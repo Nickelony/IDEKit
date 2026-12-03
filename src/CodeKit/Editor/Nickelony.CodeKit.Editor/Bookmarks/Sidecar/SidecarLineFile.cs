@@ -73,11 +73,11 @@ internal static class SidecarLineFile
 	/// A staged file that the writer kept holds the only copy of lines that stay in memory and that the next
 	/// save writes again, so it is deleted and does not stay in the folder of the document.
 	/// </remarks>
-	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLines, ISidecarFileSystem fileSystem)
+	private static bool TryReplaceSidecar(string sidecarPath, IReadOnlyList<int> orderedLineNumbers, ISidecarFileSystem fileSystem)
 	{
 		try
 		{
-			AtomicWriteResult result = fileSystem.WriteAllText(sidecarPath, SidecarLineSerializer.Serialize(orderedLines));
+			AtomicWriteResult result = fileSystem.WriteAllText(sidecarPath, SidecarLineSerializer.Serialize(orderedLineNumbers));
 
 			if (result.Outcome is AtomicWriteOutcome.Written)
 				return true;

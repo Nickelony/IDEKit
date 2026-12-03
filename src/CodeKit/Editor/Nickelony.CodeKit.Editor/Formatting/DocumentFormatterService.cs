@@ -21,7 +21,7 @@ public sealed class DocumentFormatterService : IDocumentFormatterService
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(formatter);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		// The batch, the caret, the selection and the scroll are expressed in the editor's document, so every offset belongs to one text.
 		// A supplied target is the apply route, not a second content source. A batch applied to a differing target would corrupt that content
@@ -59,7 +59,7 @@ public sealed class DocumentFormatterService : IDocumentFormatterService
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(edits);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		if (editTarget is not null && !string.Equals(editTarget.Text, editor.Text, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");

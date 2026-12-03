@@ -130,8 +130,8 @@ public static class LineEditPlanner
 		private readonly LineTerminatorStyle? _fallbackLineTerminator;
 		private readonly List<(int First, int Last)> _folds;
 
-		private readonly int _firstLine;
-		private readonly int _lastLine;
+		private readonly int _firstLineNumber;
+		private readonly int _lastLineNumber;
 
 		internal IIndentationPolicy? IndentationPolicy { get; init; }
 
@@ -166,34 +166,34 @@ public static class LineEditPlanner
 			if (lastLine > firstLine && endLine.Offset == end)
 				lastLine--;
 
-			(_firstLine, _lastLine) = ExpandOverFolds(firstLine, lastLine);
+			(_firstLineNumber, _lastLineNumber) = ExpandOverFolds(firstLine, lastLine);
 		}
 
 		internal LineEditPlan? DuplicateLinesUp()
 		{
-			string copy = BlockText() + TerminatorAtOrBefore(_lastLine);
-			return new LineEditPlan([Insert(LineStart(_firstLine), copy)], _selection);
+			string copy = BlockText() + TerminatorAtOrBefore(_lastLineNumber);
+			return new LineEditPlan([Insert(LineStart(_firstLineNumber), copy)], _selection);
 		}
 
 		internal LineEditPlan? DuplicateLinesDown()
 		{
-			string copy = TerminatorAtOrBefore(_lastLine) + BlockText();
-			return new LineEditPlan([Insert(LineEnd(_lastLine), copy)], Shift(_selection, copy.Length));
+			string copy = TerminatorAtOrBefore(_lastLineNumber) + BlockText();
+			return new LineEditPlan([Insert(LineEnd(_lastLineNumber), copy)], Shift(_selection, copy.Length));
 		}
 
 		internal LineEditPlan? MoveLinesUp()
 		{
-			if (_firstLine == 1)
+			if (_firstLineNumber == 1)
 				return null;
 
-			int stepFirst = _firstLine - 1;
+			int stepFirst = _firstLineNumber - 1;
 
 			while (FindFold(stepFirst, startsAbove: true) is { } fold)
 				stepFirst = fold.First;
 
 			int stepStart = LineStart(stepFirst);
-			int blockStart = LineStart(_firstLine);
-			int blockEnd = LineEnd(_lastLine);
+			int blockStart = LineStart(_firstLineNumber);
+			int blockEnd = LineEnd(_lastLineNumber);
 
 			// The stepped-over lines leave with their terminator and return after the block. A block that ends the text has no terminator to
 			// return them behind, so they bring the one they left with.
@@ -204,7 +204,7 @@ public static class LineEditPlanner
 
 			if (blockHasTerminator)
 			{
-				insertion = Insert(LineStartAfter(_lastLine), stepped);
+				insertion = Insert(LineStartAfter(_lastLineNumber), stepped);
 			}
 			else
 			{
@@ -220,16 +220,16 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? MoveLinesDown()
 		{
-			if (_lastLine >= _snapshot.LineCount)
+			if (_lastLineNumber >= _snapshot.LineCount)
 				return null;
 
-			int stepLast = _lastLine + 1;
+			int stepLast = _lastLineNumber + 1;
 
 			while (FindFold(stepLast, startsAbove: false) is { } fold)
 				stepLast = fold.Last;
 
-			int blockStart = LineStart(_firstLine);
-			int blockEnd = LineEnd(_lastLine);
+			int blockStart = LineStart(_firstLineNumber);
+			int blockEnd = LineEnd(_lastLineNumber);
 			int stepEnd = LineEnd(stepLast);
 
 			// The stepped-over lines leave and return before the block, and every line keeps its own terminator, as a move up keeps it.
@@ -278,23 +278,23 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? JoinLines()
 		{
-			int lastLine = _lastLine;
+			int lastLine = _lastLineNumber;
 
-			if (_firstLine == lastLine)
+			if (_firstLineNumber == lastLine)
 				lastLine++;
 
 			if (lastLine > _snapshot.LineCount)
 				return null;
 
-			var edits = new List<TextIncrementalEdit>(lastLine - _firstLine);
-			ITextLine first = _snapshot.GetLineByNumber(_firstLine);
+			var edits = new List<TextIncrementalEdit>(lastLine - _firstLineNumber);
+			ITextLine first = _snapshot.GetLineByNumber(_firstLineNumber);
 
 			string leftText = _snapshot.GetText(first.Offset, first.Length);
 
 			int delta = 0;
 			int caret = first.EndOffset;
 
-			for (int number = _firstLine; number < lastLine; number++)
+			for (int number = _firstLineNumber; number < lastLine; number++)
 			{
 				ITextLine next = _snapshot.GetLineByNumber(number + 1);
 				string nextText = _snapshot.GetText(next.Offset, next.Length);
@@ -331,17 +331,17 @@ public static class LineEditPlanner
 			TextRange removed;
 			int caret;
 
-			if (_lastLine < _snapshot.LineCount)
+			if (_lastLineNumber < _snapshot.LineCount)
 			{
 				// The line below takes the place of the block.
-				removed = TextRange.FromBounds(LineStart(_firstLine), LineStart(_lastLine + 1));
-				caret = removed.Offset + Math.Min(column, _snapshot.GetLineByNumber(_lastLine + 1).Length);
+				removed = TextRange.FromBounds(LineStart(_firstLineNumber), LineStart(_lastLineNumber + 1));
+				caret = removed.Offset + Math.Min(column, _snapshot.GetLineByNumber(_lastLineNumber + 1).Length);
 			}
-			else if (_firstLine > 1)
+			else if (_firstLineNumber > 1)
 			{
 				// A block that ends the text takes the terminator before it along, and the line above becomes the last line.
-				removed = TextRange.FromBounds(LineEnd(_firstLine - 1), LineEnd(_lastLine));
-				caret = LineStart(_firstLine - 1) + Math.Min(column, _snapshot.GetLineByNumber(_firstLine - 1).Length);
+				removed = TextRange.FromBounds(LineEnd(_firstLineNumber - 1), LineEnd(_lastLineNumber));
+				caret = LineStart(_firstLineNumber - 1) + Math.Min(column, _snapshot.GetLineByNumber(_firstLineNumber - 1).Length);
 			}
 			else
 			{
@@ -354,20 +354,20 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? InsertLineBelow()
 		{
-			string indentation = IndentationOfNewLine(previousNumber: _lastLine, besideNumber: _lastLine, appendsText: true);
-			string text = TerminatorAtOrBefore(_lastLine) + indentation;
+			string indentation = IndentationOfNewLine(previousNumber: _lastLineNumber, besideNumber: _lastLineNumber, appendsText: true);
+			string text = TerminatorAtOrBefore(_lastLineNumber) + indentation;
 
-			int offset = LineEnd(_lastLine);
+			int offset = LineEnd(_lastLineNumber);
 
 			return new LineEditPlan([Insert(offset, text)], CaretAt(offset + text.Length));
 		}
 
 		internal LineEditPlan? InsertLineAbove()
 		{
-			string indentation = IndentationOfNewLine(previousNumber: _firstLine - 1, besideNumber: _firstLine, appendsText: false);
-			int offset = LineStart(_firstLine);
+			string indentation = IndentationOfNewLine(previousNumber: _firstLineNumber - 1, besideNumber: _firstLineNumber, appendsText: false);
+			int offset = LineStart(_firstLineNumber);
 
-			return new LineEditPlan([Insert(offset, indentation + TerminatorAtOrBefore(_lastLine))], CaretAt(offset + indentation.Length));
+			return new LineEditPlan([Insert(offset, indentation + TerminatorAtOrBefore(_lastLineNumber))], CaretAt(offset + indentation.Length));
 		}
 
 		internal LineEditPlan? DeleteToLineEnd()
@@ -418,7 +418,7 @@ public static class LineEditPlanner
 		internal LineEditPlan? RemoveDuplicateLines() => LineBlockPlanner.RemoveDuplicates(_snapshot, FindUnits());
 
 		internal LineEditPlan? TrimTrailingWhitespace() =>
-			LineBlockPlanner.TrimTrailingWhitespace(snapshot: _snapshot, firstLine: _firstLine, lastLine: _lastLine, selection: _selection);
+			LineBlockPlanner.TrimTrailingWhitespace(snapshot: _snapshot, firstLineNumber: _firstLineNumber, lastLineNumber: _lastLineNumber, selection: _selection);
 
 		internal LineEditPlan? ConvertCase(LineEditKind kind) => CaseConversionPlanner.Plan(_snapshot, _selection, kind);
 
@@ -431,7 +431,7 @@ public static class LineEditPlanner
 		{
 			var units = new List<(int First, int Last)>();
 
-			for (int line = _firstLine; line <= _lastLine; line++)
+			for (int line = _firstLineNumber; line <= _lastLineNumber; line++)
 			{
 				int last = line;
 
@@ -565,18 +565,18 @@ public static class LineEditPlanner
 		/// <summary>
 		/// Finds a fold that holds a line the move steps onto and reaches past it, away from the block.
 		/// </summary>
-		/// <param name="line">The line that the move steps onto.</param>
+		/// <param name="lineNumber">The line that the move steps onto.</param>
 		/// <param name="startsAbove">
 		/// <see langword="true"/> for a fold that starts above the line, otherwise for one that ends below it.
 		/// </param>
-		private (int First, int Last)? FindFold(int line, bool startsAbove)
+		private (int First, int Last)? FindFold(int lineNumber, bool startsAbove)
 		{
 			foreach ((int first, int last) in _folds)
 			{
-				if (first > line || last < line)
+				if (first > lineNumber || last < lineNumber)
 					continue;
 
-				if (startsAbove ? first < line : last > line)
+				if (startsAbove ? first < lineNumber : last > lineNumber)
 					return (first, last);
 			}
 
@@ -590,7 +590,7 @@ public static class LineEditPlanner
 		private int LineStartAfter(int number) => LineEnd(number) + LineTerminatorProbe.GetTerminatorLength(_snapshot, LineEnd(number));
 
 		/// <summary>The text of the block without the terminator of its last line.</summary>
-		private string BlockText() => _snapshot.GetText(LineStart(_firstLine), LineEnd(_lastLine) - LineStart(_firstLine));
+		private string BlockText() => _snapshot.GetText(LineStart(_firstLineNumber), LineEnd(_lastLineNumber) - LineStart(_firstLineNumber));
 
 		/// <summary>
 		/// The terminator after a line, or the nearest earlier one, or the one the request names, or the platform's.

@@ -134,7 +134,7 @@ internal sealed class HandshakeRunner
 		// meanwhile is not followed by the older level this check read.
 		await _traceLevel
 			.SendCurrentAsync(
-				send: level =>
+				sendAsync: level =>
 					_protocolSender.SendNotificationCoreAsync(
 						session,
 						method: LspMethodNames.SetTrace,

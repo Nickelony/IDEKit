@@ -108,7 +108,7 @@ internal sealed class ViewSynchronizer
 		{
 			section.Call(
 				view,
-				start: () => ProbeUnpublishedStateAsync(view),
+				startAsync: () => ProbeUnpublishedStateAsync(view),
 
 				completed: probe =>
 				{
@@ -192,7 +192,7 @@ internal sealed class ViewSynchronizer
 
 			section.Call(
 				view,
-				start: token => ProbeAndRefreshAsync(view, snapshot, token),
+				startAsync: token => ProbeAndRefreshAsync(view, snapshot, token),
 
 				completed: attempt =>
 				{
@@ -382,7 +382,7 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			start: token => AcknowledgeApplyAsync(view, result, token),
+			startAsync: token => AcknowledgeApplyAsync(view, result, token),
 
 			completed: acknowledgment =>
 			{
@@ -586,7 +586,7 @@ internal sealed class ViewSynchronizer
 
 			section.Call(
 				view,
-				start: () => ValueTask.FromResult(TryGetViewDocumentKey(view, out DocumentKey? reported) ? reported : null),
+				startAsync: () => ValueTask.FromResult(TryGetViewDocumentKey(view, out DocumentKey? reported) ? reported : null),
 
 				completed: viewDocumentKey =>
 				{
@@ -623,7 +623,7 @@ internal sealed class ViewSynchronizer
 	{
 		section.Call(
 			view,
-			start: token => AcknowledgeIdentityAsync(view, change, token),
+			startAsync: token => AcknowledgeIdentityAsync(view, change, token),
 
 			completed: acknowledgment =>
 			{

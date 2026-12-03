@@ -109,7 +109,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 			TextPosition closer = lines.GetPosition(token.PartnerOffset);
 
 			// A closer that starts its line stays visible, so the fold ends on the line before it.
-			int endLine = IsFirstOnLine(text, lines, offset: token.PartnerOffset, line: closer.Line) ? closer.Line - 1 : closer.Line;
+			int endLine = IsFirstOnLine(text, lines, offset: token.PartnerOffset, lineIndex: closer.Line) ? closer.Line - 1 : closer.Line;
 
 			if (endLine > startLine)
 				ranges.Add(new FoldingRange(startLine, endLine));
@@ -135,7 +135,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 
 			// A block ends at the first line that is as shallow as the line that opened it.
 			while (open.Count > 0 && open.Peek().Indentation >= indentation)
-				Close(ranges, open.Pop().StartLine, endLine: _options.IncludeTrailingBlankLines ? line - 1 : lastContentLine);
+				Close(ranges, open.Pop().StartLine, endLineIndex: _options.IncludeTrailingBlankLines ? line - 1 : lastContentLine);
 
 			if (lastContentLine >= 0 && indentation > lastIndentation)
 				open.Push((lastIndentation, lastContentLine));
@@ -145,22 +145,22 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 		}
 
 		while (open.Count > 0)
-			Close(ranges, open.Pop().StartLine, endLine: _options.IncludeTrailingBlankLines ? lines.LineCount - 1 : lastContentLine);
+			Close(ranges, open.Pop().StartLine, endLineIndex: _options.IncludeTrailingBlankLines ? lines.LineCount - 1 : lastContentLine);
 
 		return ranges;
 	}
 
-	private static void Close(List<FoldingRange> ranges, int startLine, int endLine)
+	private static void Close(List<FoldingRange> ranges, int startLineIndex, int endLineIndex)
 	{
-		if (endLine > startLine)
-			ranges.Add(new FoldingRange(startLine, endLine));
+		if (endLineIndex > startLineIndex)
+			ranges.Add(new FoldingRange(startLineIndex, endLineIndex));
 	}
 
 	// A blank line has no indentation, and a tab counts up to the next tab stop.
-	private bool TryMeasure(string text, TextLineMap lines, int line, out int indentation)
+	private bool TryMeasure(string text, TextLineMap lines, int lineIndex, out int indentation)
 	{
-		int start = lines.GetLineStartOffset(line);
-		int end = start + lines.GetLineLength(line);
+		int start = lines.GetLineStartOffset(lineIndex);
+		int end = start + lines.GetLineLength(lineIndex);
 
 		indentation = 0;
 
@@ -181,9 +181,9 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 		return false;
 	}
 
-	private static bool IsFirstOnLine(string text, TextLineMap lines, int offset, int line)
+	private static bool IsFirstOnLine(string text, TextLineMap lines, int offset, int lineIndex)
 	{
-		for (int index = lines.GetLineStartOffset(line); index < offset; index++)
+		for (int index = lines.GetLineStartOffset(lineIndex); index < offset; index++)
 		{
 			if (!char.IsWhiteSpace(text[index]))
 				return false;

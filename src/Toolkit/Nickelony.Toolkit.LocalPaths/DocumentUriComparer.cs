@@ -200,7 +200,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	{
 		foreach (VolumeEntry candidate in entry.Children)
 		{
-			if (TryStripRoot(path, root: candidate.RelativeRoot, comparison: entry.PathComparison.Comparison, out below))
+			if (TryStripRoot(path, relativeVolumeRootFolderPath: candidate.RelativeVolumeRootFolderPath, comparison: entry.PathComparison.Comparison, out below))
 			{
 				child = candidate;
 				return true;
@@ -213,21 +213,21 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return false;
 	}
 
-	private static bool TryStripRoot(string path, string root, StringComparison comparison, out string below)
+	private static bool TryStripRoot(string path, string relativeVolumeRootFolderPath, StringComparison comparison, out string below)
 	{
 		below = string.Empty;
 
-		if (!path.StartsWith(root, comparison))
+		if (!path.StartsWith(relativeVolumeRootFolderPath, comparison))
 			return false;
 
-		if (path.Length == root.Length)
+		if (path.Length == relativeVolumeRootFolderPath.Length)
 			return true;
 
-		int start = root.Length;
+		int start = relativeVolumeRootFolderPath.Length;
 
 		// A drive or filesystem root ends with its separator already, and any other root needs one right after it, so a sibling that shares
 		// its name prefix cannot match.
-		if (!Path.EndsInDirectorySeparator(root))
+		if (!Path.EndsInDirectorySeparator(relativeVolumeRootFolderPath))
 		{
 			if (path[start] != Path.DirectorySeparatorChar)
 				return false;
@@ -283,9 +283,9 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 	// One node of the tree of volumes: the part of a file system that follows one case rule, with the volumes declared inside it as children.
 	// RelativeRoot is the root as the enclosing entry spells it, and Prefix is the canonical spelling of the whole root, which every key below it begins with.
-	private sealed class VolumeEntry(string relativeRoot, string prefix, LocalPathComparisonPolicy pathComparison)
+	private sealed class VolumeEntry(string relativeVolumeRootFolderPath, string prefix, LocalPathComparisonPolicy pathComparison)
 	{
-		internal string RelativeRoot { get; } = relativeRoot;
+		internal string RelativeVolumeRootFolderPath { get; } = relativeVolumeRootFolderPath;
 
 		internal string Prefix { get; } = prefix;
 

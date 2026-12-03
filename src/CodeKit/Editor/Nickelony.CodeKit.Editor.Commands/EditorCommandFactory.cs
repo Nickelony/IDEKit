@@ -302,7 +302,7 @@ public sealed class EditorCommandFactory
 
 		var position = new TextPosition(arguments.Line, arguments.Character);
 
-		RequirePosition(target, position, "the position");
+		ValidatePosition(target, position, "the position");
 		target.MoveCaret(position.Line + 1, position.Character + 1);
 
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
@@ -315,8 +315,8 @@ public sealed class EditorCommandFactory
 		var start = new TextPosition(arguments.StartLine, arguments.StartCharacter);
 		var end = new TextPosition(arguments.EndLine, arguments.EndCharacter);
 
-		RequirePosition(target, start, "the start of the range");
-		RequirePosition(target, end, "the end of the range");
+		ValidatePosition(target, start, "the start of the range");
+		ValidatePosition(target, end, "the end of the range");
 
 		if (end < start)
 			throw new CommandInvalidArgumentsException("The range ends before it starts. Pass the start first.");
@@ -334,14 +334,14 @@ public sealed class EditorCommandFactory
 
 		var position = new TextPosition(arguments.Line, 0);
 
-		RequirePosition(target, position, "the line");
+		ValidatePosition(target, position, "the line");
 		target.RevealLine(position.Line + 1);
 
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
 	}
 
 	private static async Task<RanEditorCommandReading> RunCommandAsync(
-		Func<string, CancellationToken, Task<bool>> run,
+		Func<string, CancellationToken, Task<bool>> runAsync,
 		RunEditorCommandArguments arguments,
 		CancellationToken cancellationToken
 	)
@@ -349,7 +349,7 @@ public sealed class EditorCommandFactory
 		if (string.IsNullOrWhiteSpace(arguments.Id))
 			throw new CommandInvalidArgumentsException("The id of the editor command must not be empty.");
 
-		if (!await run(arguments.Id, cancellationToken).ConfigureAwait(true))
+		if (!await runAsync(arguments.Id, cancellationToken).ConfigureAwait(true))
 			throw new CommandInvalidArgumentsException($"No editor command has the id '{arguments.Id}'.");
 
 		return new RanEditorCommandReading(arguments.Id);
@@ -364,7 +364,7 @@ public sealed class EditorCommandFactory
 		return (uri, target ?? throw new CommandUnavailableException($"{EditorPathResolver.PathOf(uri)} cannot be shown."));
 	}
 
-	private static void RequirePosition(CodeEditor target, TextPosition position, string what)
+	private static void ValidatePosition(CodeEditor target, TextPosition position, string what)
 	{
 		if (position.Line < 0 || position.Line >= target.LineCount)
 		{

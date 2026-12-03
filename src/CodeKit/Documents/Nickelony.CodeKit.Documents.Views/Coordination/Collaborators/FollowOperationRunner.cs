@@ -142,7 +142,7 @@ internal sealed class FollowOperationRunner
 					{
 						// A captured view that was detached or attached to another document since is not leased or acknowledged.
 						Views = _synchronizer.GetStillRegisteredViews(pairs),
-						ExecuteStoreAsync = () => _store.RenameFolderAsync(request, cancellationToken),
+						RunStoreAsync = () => _store.RenameFolderAsync(request, cancellationToken),
 						IsApplied = result => result.Outcome == DocumentFolderRenameOutcome.Renamed,
 
 						UpdateViews = (section, result, failedViewIssues) =>

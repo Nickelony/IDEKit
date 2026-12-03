@@ -97,7 +97,7 @@ public sealed partial class TreeListView : IDisposable
 
 	private readonly ITreeListDragCoordinator? _coordinator;
 	private readonly Action<Exception>? _reportFault;
-	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDrag;
+	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDragAsync;
 	private readonly TreeListInputHooks _hooks;
 	private readonly List<TreeListRowElement> _visuals = [];
 	private readonly DragPreviewPresenter _preview = new();
@@ -156,20 +156,20 @@ public sealed partial class TreeListView : IDisposable
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="controller"/> is <see langword="null"/>.</exception>
 	public TreeListView(ITreeListController controller, ITreeListDragCoordinator? dragCoordinator = null, Action<Exception>? reportFault = null)
-		: this(controller, dragCoordinator, reportFault, startDrag: SystemDrag.StartAsync) { }
+		: this(controller, dragCoordinator, reportFault, startDragAsync: SystemDrag.StartAsync) { }
 
 	// The drag of the operating system is a modal loop, so a test replaces it with a collaborator that plays the part of the system.
 	internal TreeListView(
 		ITreeListController controller,
 		ITreeListDragCoordinator? dragCoordinator,
 		Action<Exception>? reportFault,
-		Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag
+		Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDragAsync
 	)
 	{
 		ArgumentNullException.ThrowIfNull(controller);
-		ArgumentNullException.ThrowIfNull(startDrag);
+		ArgumentNullException.ThrowIfNull(startDragAsync);
 
-		_startDrag = startDrag;
+		_startDragAsync = startDragAsync;
 		Controller = controller;
 
 		_coordinator = dragCoordinator;
@@ -858,7 +858,7 @@ public sealed partial class TreeListView : IDisposable
 		try
 		{
 			ShowPreview(request);
-			effect = await _startDrag(canvas, triggerEvent, request).ConfigureAwait(true);
+			effect = await _startDragAsync(canvas, triggerEvent, request).ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{

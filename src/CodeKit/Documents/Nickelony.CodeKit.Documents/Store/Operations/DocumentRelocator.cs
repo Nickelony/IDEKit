@@ -112,7 +112,7 @@ internal sealed class DocumentRelocator
 					);
 				},
 
-				ExecuteAsync = (operation, token) => RenameCoreAsync(request, document: operation.Document, destinationUri, cancellationToken: token),
+				RunAsync = (operation, token) => RenameCoreAsync(request, document: operation.Document, destinationUri, cancellationToken: token),
 
 				CreateCanceled = document =>
 					CreateRenameResult(request, DocumentRenameOutcome.Canceled, CreateSnapshotUnderLock(_syncRoot, document)),
@@ -209,7 +209,7 @@ internal sealed class DocumentRelocator
 					);
 				},
 
-				ExecuteAsync = (operation, token) =>
+				RunAsync = (operation, token) =>
 					WriteToDestinationAsync(request, operation, destinationUri, savesInPlace, cancellationToken: token),
 
 				CreateCanceled = document =>

@@ -4,16 +4,16 @@ namespace Nickelony.Lsp.Protocol.Tests;
 public sealed class DocumentUriValidationTests
 {
 	[TestMethod]
-	public void RequireText_UriWithText_ReturnsItUnchanged() =>
-		Assert.AreEqual("file:///workspace/a.lua", DocumentUriValidation.RequireText("file:///workspace/a.lua"));
+	public void ValidateText_UriWithText_ReturnsItUnchanged() =>
+		Assert.AreEqual("file:///workspace/a.lua", DocumentUriValidation.ValidateText("file:///workspace/a.lua"));
 
 	[TestMethod]
-	public void RequireText_NullUri_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentUriValidation.RequireText(null));
+	public void ValidateText_NullUri_ThrowsArgumentNullException() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentUriValidation.ValidateText(null));
 
 	[TestMethod]
 	[DataRow("", DisplayName = "Empty URI is rejected")]
 	[DataRow("   ", DisplayName = "Blank URI is rejected")]
-	public void RequireText_BlankUri_ThrowsArgumentException(string uri) =>
-		Assert.ThrowsExactly<ArgumentException>(() => DocumentUriValidation.RequireText(uri));
+	public void ValidateText_BlankUri_ThrowsArgumentException(string uri) =>
+		Assert.ThrowsExactly<ArgumentException>(() => DocumentUriValidation.ValidateText(uri));
 }

@@ -13,7 +13,7 @@ public sealed class ServerRequestTests
 		var parameters = new TextDocumentPositionParams(new TextDocumentIdentifier("file:///a.test"), new PositionPayload(1, 2));
 		var request = ServerRequest.Create(LspMethodNames.Hover, parameters, LanguageServerClientExtensions.RequestHoverAsync);
 
-		HoverResponse? response = await request.Send(client, TestContext.CancellationToken);
+		HoverResponse? response = await request.SendAsync(client, TestContext.CancellationToken);
 
 		Assert.IsNull(response);
 		Assert.AreEqual(LspMethodNames.Hover, request.Label);

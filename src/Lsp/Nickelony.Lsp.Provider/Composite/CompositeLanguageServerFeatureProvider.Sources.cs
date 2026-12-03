@@ -124,7 +124,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				documentUri,
 				offers: static capabilities => capabilities.SupportsSemanticTokensRange,
 
-				ask: async member =>
+				askAsync: async member =>
 				{
 					await member.RequestSemanticTokensForRangeAsync(documentUri, startOffset, endOffset, cancellationToken).ConfigureAwait(false);
 					return true;

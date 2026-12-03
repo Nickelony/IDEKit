@@ -22,7 +22,7 @@ public sealed class AdmittedOperationRunnerTests
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			Cancellation = cancellation,
 			CreateRefusal = begin => $"refused:{begin.Outcome}",
-			ExecuteAsync = execute ?? ((_, _) => Task.FromResult("ran")),
+			RunAsync = execute ?? ((_, _) => Task.FromResult("ran")),
 		};
 	}
 
@@ -71,7 +71,7 @@ public sealed class AdmittedOperationRunnerTests
 			Identity = identity,
 			CreateRefusal = begin => $"refused:{begin.Outcome}",
 
-			ExecuteAsync = (_, _) =>
+			RunAsync = (_, _) =>
 			{
 				ran = true;
 				return Task.FromResult("ran");
@@ -97,7 +97,7 @@ public sealed class AdmittedOperationRunnerTests
 		{
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
-			ExecuteAsync = (_, _) => Task.FromResult("ran"),
+			RunAsync = (_, _) => Task.FromResult("ran"),
 			Release = released => gateCountAtRelease = released.DiskOperationGate.CurrentCount,
 		};
 
@@ -117,7 +117,7 @@ public sealed class AdmittedOperationRunnerTests
 		{
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
-			ExecuteAsync = (_, _) => throw new OperationCanceledException(),
+			RunAsync = (_, _) => throw new OperationCanceledException(),
 			CreateCanceled = canceled => $"canceled:{canceled.DocumentUri}",
 		};
 
@@ -138,7 +138,7 @@ public sealed class AdmittedOperationRunnerTests
 		{
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
-			ExecuteAsync = (_, _) => throw new InvalidOperationException("boom"),
+			RunAsync = (_, _) => throw new InvalidOperationException("boom"),
 			CreateFaulted = (_, exception) => $"faulted:{exception.Message}",
 		};
 
@@ -180,7 +180,7 @@ public sealed class AdmittedOperationRunnerTests
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
 
-			ExecuteAsync = (_, _) =>
+			RunAsync = (_, _) =>
 			{
 				ran = true;
 				return Task.FromResult("ran");
@@ -267,7 +267,7 @@ public sealed class AdmittedOperationRunnerTests
 		{
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
-			ExecuteAsync = (_, _) => throw new OperationCanceledException(),
+			RunAsync = (_, _) => throw new OperationCanceledException(),
 			CreateFaulted = (_, _) => "faulted",
 		};
 
@@ -288,7 +288,7 @@ public sealed class AdmittedOperationRunnerTests
 		{
 			Identity = StoreCollaboratorsTestHost.IdentityOf(document),
 			CreateRefusal = _ => "refused",
-			ExecuteAsync = (_, _) => Task.FromResult("ran"),
+			RunAsync = (_, _) => Task.FromResult("ran"),
 			Release = _ => throw new InvalidOperationException("release failed"),
 		};
 

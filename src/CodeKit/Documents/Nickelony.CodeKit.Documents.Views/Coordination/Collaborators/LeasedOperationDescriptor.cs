@@ -20,7 +20,7 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	internal Action<ViewSection, List<DocumentViewSynchronizationIssue>>? CollectBlockingIssues { get; init; }
 
 	/// <summary>Runs the store operation once every lease is acquired.</summary>
-	internal required Func<Task<TStoreResult>> ExecuteStoreAsync { get; init; }
+	internal required Func<Task<TStoreResult>> RunStoreAsync { get; init; }
 
 	/// <summary>Reports whether the store operation took effect, so the views are updated, not only released.</summary>
 	internal required Func<TStoreResult, bool> IsApplied { get; init; }

@@ -242,7 +242,7 @@ internal static class BmpDecoder
 	}
 
 	/// <summary>Refuses an RLE image whose size needs more data than the coded bytes could honestly hold.</summary>
-	internal static void EnsureEnoughRleData(BmpHeader header, long codedLength)
+	internal static void ValidateEnoughRleData(BmpHeader header, long codedLength)
 	{
 		if ((long)header.Width * header.Height > (codedLength * MaxRlePixelsPerByte) + HarmlessRlePixels)
 			throw new InvalidDataException(

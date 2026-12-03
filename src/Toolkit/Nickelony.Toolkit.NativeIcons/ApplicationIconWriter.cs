@@ -135,7 +135,7 @@ public static class ApplicationIconWriter
 				request,
 				kind: IconTargetKind.WindowsExecutable,
 				path,
-				write: (icon, token) => ExecutableIconWriter.ReplaceAsync(path, icon, options: request.ExecutableOptions, cancellationToken: token),
+				writeAsync: (icon, token) => ExecutableIconWriter.ReplaceAsync(path, icon, options: request.ExecutableOptions, cancellationToken: token),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -147,7 +147,7 @@ public static class ApplicationIconWriter
 				request,
 				kind: IconTargetKind.WindowsIconFile,
 				path,
-				write: (icon, token) => TargetFileWriter.WriteAsync(path, IcoCodec.Encode(icon), token),
+				writeAsync: (icon, token) => TargetFileWriter.WriteAsync(path, IcoCodec.Encode(icon), token),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -193,7 +193,7 @@ public static class ApplicationIconWriter
 		ApplicationIconRequest request,
 		IconTargetKind kind,
 		string path,
-		Func<IconImageSet, CancellationToken, Task> write,
+		Func<IconImageSet, CancellationToken, Task> writeAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -224,7 +224,7 @@ public static class ApplicationIconWriter
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			await write(prepared, cancellationToken).ConfigureAwait(false);
+			await writeAsync(prepared, cancellationToken).ConfigureAwait(false);
 
 			return Written(kind, path, sized);
 		}

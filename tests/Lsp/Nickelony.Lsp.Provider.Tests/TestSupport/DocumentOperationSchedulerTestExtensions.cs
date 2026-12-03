@@ -21,25 +21,25 @@ internal static class DocumentOperationSchedulerTestExtensions
 	internal static Task<TResult> EnqueuePerDocumentAsync<TResult>(
 		this DocumentOperationScheduler scheduler,
 		string filePath,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
-		return scheduler.EnqueuePerDocumentAsync(DocumentUri.FromLocalPath(filePath), operation, cancellationToken);
+		return scheduler.EnqueuePerDocumentAsync(DocumentUri.FromLocalPath(filePath), operationAsync, cancellationToken);
 	}
 
 	internal static Task<TResult> EnqueueExclusivePerDocumentAsync<TResult>(
 		this DocumentOperationScheduler scheduler,
 		string firstFilePath,
 		string secondFilePath,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
 		return scheduler.EnqueueExclusivePerDocumentAsync(
 			firstDocumentUri: DocumentUri.FromLocalPath(firstFilePath),
 			secondDocumentUri: DocumentUri.FromLocalPath(secondFilePath),
-			operation,
+			operationAsync,
 			cancellationToken
 		);
 	}
@@ -47,11 +47,11 @@ internal static class DocumentOperationSchedulerTestExtensions
 	internal static Task EnqueueLatestUpdateAsync(
 		this DocumentOperationScheduler scheduler,
 		string filePath,
-		Func<CancellationToken, Task> operation,
+		Func<CancellationToken, Task> operationAsync,
 		CallOrderTracker.CallReservation? reservation = null
 	)
 	{
-		return scheduler.EnqueueLatestUpdateAsync(DocumentUri.FromLocalPath(filePath), operation, reservation);
+		return scheduler.EnqueueLatestUpdateAsync(DocumentUri.FromLocalPath(filePath), operationAsync, reservation);
 	}
 
 	internal static void CancelLatestUpdate(this DocumentOperationScheduler scheduler, string filePath) =>

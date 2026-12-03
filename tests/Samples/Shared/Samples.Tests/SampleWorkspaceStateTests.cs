@@ -80,7 +80,7 @@ public sealed class SampleWorkspaceStateTests
 
 			workbench =>
 			{
-				Assert.AreSequenceEqual([3], [.. workbench.LuaPane().Session.LineStatus.BookmarkedLines]);
+				Assert.AreSequenceEqual([3], [.. workbench.LuaPane().Session.LineStatus.BookmarkedLineNumbers]);
 				return Task.CompletedTask;
 			}
 		);

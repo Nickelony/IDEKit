@@ -219,11 +219,11 @@ internal static class TreeListSeam
 	}
 
 	// The clipboard of a window belongs to the thread of the window, and a paste of cut files empties it from a pool thread.
-	internal static Task InvokeAsync(Element owner, Func<Task> work) =>
-		Dispatcher.UIThread.CheckAccess() ? work() : Dispatcher.UIThread.InvokeAsync(work);
+	internal static Task InvokeAsync(Element owner, Func<Task> workAsync) =>
+		Dispatcher.UIThread.CheckAccess() ? workAsync() : Dispatcher.UIThread.InvokeAsync(workAsync);
 
-	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> work) =>
-		Dispatcher.UIThread.CheckAccess() ? work() : Dispatcher.UIThread.InvokeAsync(work);
+	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> workAsync) =>
+		Dispatcher.UIThread.CheckAccess() ? workAsync() : Dispatcher.UIThread.InvokeAsync(workAsync);
 
 	internal static async Task SetClipboardFilesAsync(Element owner, IReadOnlyList<string> paths, bool isCut)
 	{

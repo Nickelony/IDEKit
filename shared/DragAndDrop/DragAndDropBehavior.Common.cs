@@ -49,13 +49,13 @@ public static partial class DragAndDropBehavior
 	/// that a real pointer ends.
 	/// </summary>
 	/// <param name="element">The element.</param>
-	/// <param name="startDrag">Starts the drag of the operating system and returns the effect it reported.</param>
+	/// <param name="startDragAsync">Starts the drag of the operating system and returns the effect it reported.</param>
 	/// <returns>The new attacher, with the roles that the properties of the element set.</returns>
-	internal static DragAndDropAttacher Attach(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
+	internal static DragAndDropAttacher Attach(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDragAsync)
 	{
 		GetAttacher(element)?.Dispose();
 
-		DragAndDropAttacher attacher = new(element, startDrag);
+		DragAndDropAttacher attacher = new(element, startDragAsync);
 
 		SetAttacher(element, attacher);
 		attacher.Update();

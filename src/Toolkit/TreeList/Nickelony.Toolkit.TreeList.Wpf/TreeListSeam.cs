@@ -185,11 +185,11 @@ internal static class TreeListSeam
 	private static bool IsComposing(TextCompositionEventArgs e) => !string.IsNullOrEmpty(e.TextComposition.CompositionText);
 
 	// The clipboard of WPF needs the thread of its dispatcher, and a paste of cut files empties it from a pool thread.
-	internal static Task InvokeAsync(Element owner, Func<Task> work) =>
-		owner.Dispatcher.CheckAccess() ? work() : owner.Dispatcher.InvokeAsync(work).Task.Unwrap();
+	internal static Task InvokeAsync(Element owner, Func<Task> workAsync) =>
+		owner.Dispatcher.CheckAccess() ? workAsync() : owner.Dispatcher.InvokeAsync(workAsync).Task.Unwrap();
 
-	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> work) =>
-		owner.Dispatcher.CheckAccess() ? work() : owner.Dispatcher.InvokeAsync(work).Task.Unwrap();
+	internal static Task<T> InvokeAsync<T>(Element owner, Func<Task<T>> workAsync) =>
+		owner.Dispatcher.CheckAccess() ? workAsync() : owner.Dispatcher.InvokeAsync(workAsync).Task.Unwrap();
 
 	internal static Task SetClipboardFilesAsync(Element owner, IReadOnlyList<string> paths, bool isCut)
 	{

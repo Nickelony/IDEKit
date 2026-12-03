@@ -7,7 +7,7 @@ internal static class CommandArgumentValidation
 {
 	/// <summary>Refuses a negative count, naming the argument so a caller knows which one to change.</summary>
 	/// <exception cref="CommandInvalidArgumentsException"><paramref name="value"/> is negative.</exception>
-	internal static void RequireNonNegative(int value, string name)
+	internal static void ValidateNonNegative(int value, string name)
 	{
 		if (value < 0)
 			throw new CommandInvalidArgumentsException($"{name} must not be negative.");

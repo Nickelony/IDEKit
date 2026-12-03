@@ -109,7 +109,7 @@ public static class LanguageConfigurationParser
 
 	private static CommentSyntax ReadComments(JsonElement element, StringLiteralStyles styles)
 	{
-		RequireKind(element, kind: JsonValueKind.Object, path: "comments", expected: "an object");
+		ValidateKind(element, kind: JsonValueKind.Object, path: "comments", expected: "an object");
 
 		string? line = null;
 		BlockCommentSyntax? block = null;
@@ -125,7 +125,7 @@ public static class LanguageConfigurationParser
 
 		if (Optional(element, "blockComment") is { } blockElement)
 		{
-			RequireKind(
+			ValidateKind(
 				element: blockElement,
 				kind: JsonValueKind.Array,
 				path: "comments.blockComment",
@@ -149,7 +149,7 @@ public static class LanguageConfigurationParser
 
 	private static List<PairEntry> ReadPairs(JsonElement element, string path)
 	{
-		RequireKind(element, kind: JsonValueKind.Array, path, expected: "an array of pairs");
+		ValidateKind(element, kind: JsonValueKind.Array, path, expected: "an array of pairs");
 
 		List<PairEntry> pairs = [];
 		int index = 0;
@@ -191,7 +191,7 @@ public static class LanguageConfigurationParser
 
 	private static AutoClosingScopeKinds ReadNotIn(JsonElement element, string path)
 	{
-		RequireKind(element, kind: JsonValueKind.Array, path, expected: "an array of the names string and comment");
+		ValidateKind(element, kind: JsonValueKind.Array, path, expected: "an array of the names string and comment");
 
 		AutoClosingScopeKinds kinds = AutoClosingScopeKinds.None;
 		int index = 0;
@@ -280,7 +280,7 @@ public static class LanguageConfigurationParser
 
 	private static StringLiteralStyles ReadStringLiterals(JsonElement element)
 	{
-		RequireKind(element, kind: JsonValueKind.Array, path: "stringLiterals", expected: "an array of style names");
+		ValidateKind(element, kind: JsonValueKind.Array, path: "stringLiterals", expected: "an array of style names");
 
 		StringLiteralStyles styles = StringLiteralStyles.None;
 		int index = 0;
@@ -307,7 +307,7 @@ public static class LanguageConfigurationParser
 
 	private static LanguageIndentationRules ReadIndentationRules(JsonElement element)
 	{
-		RequireKind(element, kind: JsonValueKind.Object, path: "indentationRules", expected: "an object");
+		ValidateKind(element, kind: JsonValueKind.Object, path: "indentationRules", expected: "an object");
 
 		return new LanguageIndentationRules
 		{
@@ -320,14 +320,14 @@ public static class LanguageConfigurationParser
 
 	private static LanguageFoldingRules ReadFolding(JsonElement element)
 	{
-		RequireKind(element, kind: JsonValueKind.Object, path: "folding", expected: "an object");
+		ValidateKind(element, kind: JsonValueKind.Object, path: "folding", expected: "an object");
 
 		Regex? start = null;
 		Regex? end = null;
 
 		if (Optional(element, "markers") is { } markers)
 		{
-			RequireKind(element: markers, kind: JsonValueKind.Object, path: "folding.markers", expected: "an object with a start and an end pattern");
+			ValidateKind(element: markers, kind: JsonValueKind.Object, path: "folding.markers", expected: "an object with a start and an end pattern");
 
 			start = ReadOptionalPattern(markers, "start", "folding.markers");
 			end = ReadOptionalPattern(markers, "end", "folding.markers");
@@ -353,7 +353,7 @@ public static class LanguageConfigurationParser
 
 	private static List<LanguageOnEnterRule> ReadOnEnterRules(JsonElement element)
 	{
-		RequireKind(element, kind: JsonValueKind.Array, path: "onEnterRules", expected: "an array of rules");
+		ValidateKind(element, kind: JsonValueKind.Array, path: "onEnterRules", expected: "an array of rules");
 
 		List<LanguageOnEnterRule> rules = [];
 		int index = 0;
@@ -361,10 +361,10 @@ public static class LanguageConfigurationParser
 		foreach (JsonElement item in element.EnumerateArray())
 		{
 			string path = $"onEnterRules[{index++}]";
-			RequireKind(element: item, kind: JsonValueKind.Object, path, expected: "an object");
+			ValidateKind(element: item, kind: JsonValueKind.Object, path, expected: "an object");
 
 			JsonElement action = Required(item, "action", path);
-			RequireKind(element: action, kind: JsonValueKind.Object, path: $"{path}.action", expected: "an object");
+			ValidateKind(element: action, kind: JsonValueKind.Object, path: $"{path}.action", expected: "an object");
 
 			string? appendText = Optional(action, "appendText") is { } append ? ReadString(append, $"{path}.action.appendText") : null;
 
@@ -456,7 +456,7 @@ public static class LanguageConfigurationParser
 		return element.GetString() ?? string.Empty;
 	}
 
-	private static void RequireKind(JsonElement element, JsonValueKind kind, string path, string expected)
+	private static void ValidateKind(JsonElement element, JsonValueKind kind, string path, string expected)
 	{
 		if (element.ValueKind != kind)
 			throw Malformed(path, expected);

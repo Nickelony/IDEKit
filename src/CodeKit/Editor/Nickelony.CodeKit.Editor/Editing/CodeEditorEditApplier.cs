@@ -29,7 +29,7 @@ internal static class CodeEditorEditApplier
 		// Every editing helper funnels through here; an editor without a document cannot apply edits
 		// (the caret and the default target each need it), so the missing document fails fast instead
 		// of surfacing as a null-reference failure mid-edit.
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 		(editTarget ?? editor.EditTarget).Apply(TextEditKernel.Prepare([operation]).Edits);
 	}
 
@@ -46,7 +46,7 @@ internal static class CodeEditorEditApplier
 	/// </param>
 	internal static void ApplyPreparedEdits(CodeEditor editor, PreparedTextEdits edits, ITextEditTarget? editTarget)
 	{
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 		(editTarget ?? editor.EditTarget).Apply(edits);
 	}
 
@@ -78,7 +78,7 @@ internal static class CodeEditorEditApplier
 		Action<ITextSnapshot, PreparedTextEdits>? afterApply = null
 	)
 	{
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		if (editTarget is not null && !string.Equals(editTarget.Text, editor.Text, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");

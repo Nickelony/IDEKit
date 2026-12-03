@@ -223,7 +223,7 @@ internal sealed class TextEditorEditTarget : ITextEditVersionTarget
 	/// </remarks>
 	private TextDocument BeginApply()
 	{
-		TextDocument document = TextEditorValidation.RequireDocument(_editor);
+		TextDocument document = TextEditorValidation.ValidateDocument(_editor);
 
 		// The pre-edit state is recorded first, so the post-edit observation sees this edit even when
 		// the target was never observed before.

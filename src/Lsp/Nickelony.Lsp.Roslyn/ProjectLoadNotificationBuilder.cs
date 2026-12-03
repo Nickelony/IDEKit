@@ -138,7 +138,7 @@ internal static class ProjectLoadNotificationBuilder
 	/// <param name="projectFileExtensions">
 	/// The project file extension of each language, for example <c>.csproj</c>.
 	/// </param>
-	/// <param name="maximum">
+	/// <param name="maxProjectFiles">
 	/// The cap on the collected project files across every root, or <see langword="null"/> for none.
 	/// </param>
 	/// <param name="folderBudget">The folders still open to the walk across every root.</param>
@@ -150,7 +150,7 @@ internal static class ProjectLoadNotificationBuilder
 	private static void CollectProjectFiles(
 		string root,
 		string[] projectFileExtensions,
-		int? maximum,
+		int? maxProjectFiles,
 		FolderBudget folderBudget,
 		List<string> projectFilePaths,
 		HashSet<string> seenProjectFilePaths,
@@ -162,7 +162,7 @@ internal static class ProjectLoadNotificationBuilder
 		if (folderBudget.TryReserve())
 			pending.Enqueue(root);
 
-		while (pending.Count > 0 && !(projectFilePaths.Count >= maximum))
+		while (pending.Count > 0 && !(projectFilePaths.Count >= maxProjectFiles))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -173,7 +173,7 @@ internal static class ProjectLoadNotificationBuilder
 
 			foreach (string filePath in files)
 			{
-				if (projectFilePaths.Count >= maximum)
+				if (projectFilePaths.Count >= maxProjectFiles)
 					return;
 
 				if (HasProjectFileExtension(filePath, projectFileExtensions) && seenProjectFilePaths.Add(filePath))
@@ -255,9 +255,9 @@ internal static class ProjectLoadNotificationBuilder
 	/// <summary>
 	/// Counts the folders a walk may still queue across every root, so a cap bounds the walk and the queue alike.
 	/// </summary>
-	private sealed class FolderBudget(int? maximum)
+	private sealed class FolderBudget(int? maxFolders)
 	{
-		private int? _remaining = maximum;
+		private int? _remaining = maxFolders;
 
 		/// <summary>Takes one folder from the budget.</summary>
 		/// <returns>

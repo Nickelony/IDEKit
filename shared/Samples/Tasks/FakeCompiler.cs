@@ -141,7 +141,7 @@ internal static class FakeCompiler
 		List<Finding> findings = Scan(path, baseDirectory, CheckLine);
 
 		foreach (Finding finding in findings)
-			Write(output, $"{finding.File}({finding.Line},{finding.Column}): {finding.Severity} {finding.Code}: {finding.Message}");
+			Write(output, $"{finding.File}({finding.LineNumber},{finding.ColumnNumber}): {finding.Severity} {finding.Code}: {finding.Message}");
 
 		Write(output, $"check: {Describe(findings)}");
 
@@ -157,7 +157,7 @@ internal static class FakeCompiler
 			Write(output, file.Key);
 
 			foreach (Finding finding in file)
-				Write(output, $"  {finding.Line}:{finding.Column}  {finding.Severity}  {finding.Message}  {finding.Code}");
+				Write(output, $"  {finding.LineNumber}:{finding.ColumnNumber}  {finding.Severity}  {finding.Message}  {finding.Code}");
 
 			Write(output, string.Empty);
 		}
@@ -185,7 +185,7 @@ internal static class FakeCompiler
 				List<Finding> findings = Scan(path, baseDirectory, CheckLine);
 
 				foreach (Finding finding in findings)
-					Write(output, $"{finding.File}({finding.Line},{finding.Column}): {finding.Severity} {finding.Code}: {finding.Message}");
+					Write(output, $"{finding.File}({finding.LineNumber},{finding.ColumnNumber}): {finding.Severity} {finding.Code}: {finding.Message}");
 
 				Write(output, $"[watch] Found {Describe(findings)}. Watching for changes.");
 			}
@@ -234,14 +234,14 @@ internal static class FakeCompiler
 			.Order(StringComparer.Ordinal);
 	}
 
-	private static IEnumerable<Finding> CheckLine(string file, int line, string text)
+	private static IEnumerable<Finding> CheckLine(string file, int lineNumber, string text)
 	{
 		if (text.IndexOf("FIXME", StringComparison.Ordinal) is var fixme and >= 0)
 		{
 			yield return new Finding(
 				file,
-				line,
-				Column: fixme + 1,
+				lineNumber,
+				ColumnNumber: fixme + 1,
 				Severity: "error",
 				Code: "CHK0001",
 				Message: "FIXME must be resolved before release"
@@ -249,14 +249,14 @@ internal static class FakeCompiler
 		}
 
 		if (text.IndexOf("TODO", StringComparison.Ordinal) is var todo and >= 0)
-			yield return new Finding(file, line, Column: todo + 1, Severity: "warning", Code: "CHK0002", Message: "TODO left in the code");
+			yield return new Finding(file, lineNumber, ColumnNumber: todo + 1, Severity: "warning", Code: "CHK0002", Message: "TODO left in the code");
 
 		if (text.IndexOf("prnt(", StringComparison.Ordinal) is var typo and >= 0)
 		{
 			yield return new Finding(
 				file,
-				line,
-				Column: typo + 1,
+				lineNumber,
+				ColumnNumber: typo + 1,
 				Severity: "error",
 				Code: "CHK0003",
 				Message: "'prnt' is not defined, did you mean 'print'?"
@@ -264,17 +264,17 @@ internal static class FakeCompiler
 		}
 	}
 
-	private static IEnumerable<Finding> LintLine(string file, int line, string text)
+	private static IEnumerable<Finding> LintLine(string file, int lineNumber, string text)
 	{
 		if (!text.TrimStart().StartsWith("--", StringComparison.Ordinal) && text.IndexOf("print(", StringComparison.Ordinal) is var print and >= 0)
-			yield return new Finding(file, line, Column: print + 1, Severity: "warning", Code: "no-print", Message: "Avoid print in library code");
+			yield return new Finding(file, lineNumber, ColumnNumber: print + 1, Severity: "warning", Code: "no-print", Message: "Avoid print in library code");
 
 		if (text.Length > MaxLineLength)
 		{
 			yield return new Finding(
 				file,
-				line,
-				Column: MaxLineLength + 1,
+				lineNumber,
+				ColumnNumber: MaxLineLength + 1,
 				Severity: "warning",
 				Code: "max-line-length",
 				Message: $"Line is {text.Length} characters, over the limit of {MaxLineLength}"
@@ -285,8 +285,8 @@ internal static class FakeCompiler
 		{
 			yield return new Finding(
 				file,
-				line,
-				Column: text.TrimEnd().Length + 1,
+				lineNumber,
+				ColumnNumber: text.TrimEnd().Length + 1,
 				Severity: "warning",
 				Code: "no-trailing-spaces",
 				Message: "Trailing whitespace"
@@ -308,5 +308,5 @@ internal static class FakeCompiler
 		output.Flush();
 	}
 
-	private sealed record Finding(string File, int Line, int Column, string Severity, string Code, string Message);
+	private sealed record Finding(string File, int LineNumber, int ColumnNumber, string Severity, string Code, string Message);
 }

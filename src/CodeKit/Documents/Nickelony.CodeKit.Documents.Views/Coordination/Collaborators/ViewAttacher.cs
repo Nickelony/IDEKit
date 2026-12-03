@@ -126,7 +126,7 @@ internal sealed class ViewAttacher
 
 					section.Call(
 						view,
-						start: () => ProbeOpenStateAsync(view),
+						startAsync: () => ProbeOpenStateAsync(view),
 
 						completed: probe =>
 						{
@@ -448,7 +448,7 @@ internal sealed class ViewAttacher
 
 							section.Call(
 								view,
-								start: token => view.OpenAsync(attached, token),
+								startAsync: token => view.OpenAsync(attached, token),
 								completed: openResult => result = RegisterOpenedView(section, view, opened: attached, openResult),
 								unavailable: unavailable => new DocumentViewOpenResult(DocumentViewOpenOutcome.Unavailable, unavailable)
 							);
@@ -637,7 +637,7 @@ internal sealed class ViewAttacher
 
 		section.Call(
 			view,
-			start: () => CloseAsync(view, section.Lifetime),
+			startAsync: () => CloseAsync(view, section.Lifetime),
 
 			completed: failure =>
 			{
@@ -701,7 +701,7 @@ internal sealed class ViewAttacher
 		{
 			section.Call(
 				view,
-				start: () => ValueTask.FromResult(TargetsDeletedInstance(view, deletedDocumentKey)),
+				startAsync: () => ValueTask.FromResult(TargetsDeletedInstance(view, deletedDocumentKey)),
 
 				completed: targetsDeletedInstance =>
 				{
@@ -769,7 +769,7 @@ internal sealed class ViewAttacher
 			await ViewSection
 				.RunAsync(
 					_dispatch,
-					section => section.Call(view, start: () => view.CloseAsync(section.Lifetime), completed: () => { }, unavailable: _ => { })
+					section => section.Call(view, startAsync: () => view.CloseAsync(section.Lifetime), completed: () => { }, unavailable: _ => { })
 				)
 				.ConfigureAwait(false);
 		}

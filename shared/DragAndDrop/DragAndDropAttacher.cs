@@ -38,7 +38,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 	private readonly DragHub _ownHub = new();
 	private readonly IDragSourcePolicy _defaultSource = new ListDragSourcePolicy();
 	private readonly IDropPolicy _defaultDrop = new ListDropPolicy();
-	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDrag;
+	private readonly Func<Element, object?, SystemDragRequest, Task<TransferEffects>> _startDragAsync;
 
 	private IDisposable? _sourceSubscription;
 	private IDisposable? _targetSubscription;
@@ -63,13 +63,13 @@ internal sealed class DragAndDropAttacher : IDisposable
 	private bool _isDisposed;
 
 	internal DragAndDropAttacher(Element element)
-		: this(element, startDrag: SystemDrag.StartAsync) { }
+		: this(element, startDragAsync: SystemDrag.StartAsync) { }
 
 	// A test replaces the start of the drag of the operating system, which only a real pointer can end.
-	internal DragAndDropAttacher(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDrag)
+	internal DragAndDropAttacher(Element element, Func<Element, object?, SystemDragRequest, Task<TransferEffects>> startDragAsync)
 	{
 		_element = element;
-		_startDrag = startDrag;
+		_startDragAsync = startDragAsync;
 		_layout = ItemsControlSeam.IsTree(element) ? new TreeItemsLayout(element) : new ItemsLayout(element);
 		_indicator = new DropIndicatorPresenter(element, _layout);
 	}
@@ -561,7 +561,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		try
 		{
 			ShowPreview(request);
-			effect = await _startDrag(_element, pressEvent, request).ConfigureAwait(true);
+			effect = await _startDragAsync(_element, pressEvent, request).ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{

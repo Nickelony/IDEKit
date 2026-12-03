@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <summary>Guards a disposable adapter so member calls and disposal can run concurrently.</summary>
 /// <remarks>
 /// Disposal is a one-time claim: the first <see cref="TryBeginDispose"/> caller
-/// owns the teardown and every later caller is a no-op. Members run through <see cref="Execute{T}(object, Func{T})"/>,
+/// owns the teardown and every later caller is a no-op. Members run through <see cref="Run{T}(object, Func{T})"/>,
 /// which gives a racing member one contract instead of the adapter's inner failure: a member called after disposal,
 /// or one whose operation fails because disposal completed while it ran, throws <see cref="ObjectDisposedException"/>.
 /// Only the failure a released resource raises while it tears down is translated
@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.Subprocess;
 /// so a racing <c>Kill</c>'s <see cref="System.ComponentModel.Win32Exception"/> or <see cref="System.IO.IOException"/>,
 /// a genuine read fault, and a caller's <see cref="System.OperationCanceledException"/>
 /// are not masked by the disposal. A member whose own failure is meaningful before disposal
-/// runs through <see cref="ExecuteUnmasked{T}(object, Func{T})"/>, which never translates.
+/// runs through <see cref="RunUnmasked{T}(object, Func{T})"/>, which never translates.
 /// </remarks>
 internal sealed class DisposalGate
 {
@@ -36,7 +36,7 @@ internal sealed class DisposalGate
 	/// <param name="operation">The operation to run.</param>
 	/// <returns>The operation result.</returns>
 	/// <exception cref="ObjectDisposedException">The adapter was disposed before or during the operation.</exception>
-	internal T Execute<T>(object instance, Func<T> operation)
+	internal T Run<T>(object instance, Func<T> operation)
 	{
 		ObjectDisposedException.ThrowIf(IsDisposed, instance);
 
@@ -58,7 +58,7 @@ internal sealed class DisposalGate
 	/// </param>
 	/// <param name="operation">The operation to run.</param>
 	/// <exception cref="ObjectDisposedException">The adapter was disposed before or during the operation.</exception>
-	internal void Execute(object instance, Action operation)
+	internal void Run(object instance, Action operation)
 	{
 		ObjectDisposedException.ThrowIf(IsDisposed, instance);
 
@@ -85,7 +85,7 @@ internal sealed class DisposalGate
 	/// so a member whose failure is meaningful before disposal - an exit code read before the process exited,
 	/// for example - is never reported as the disposal result.
 	/// </remarks>
-	internal T ExecuteUnmasked<T>(object instance, Func<T> operation)
+	internal T RunUnmasked<T>(object instance, Func<T> operation)
 	{
 		ThrowIfDisposed(instance);
 		return operation();

@@ -18,9 +18,9 @@ internal sealed class OperationReentrancyGate
 	/// </summary>
 	/// <typeparam name="TResult">The operation result type.</typeparam>
 	/// <param name="context">The active-operation context to publish.</param>
-	/// <param name="operation">The operation to run.</param>
+	/// <param name="operationAsync">The operation to run.</param>
 	/// <returns>A task that completes with the operation result.</returns>
-	internal async Task<TResult> RunAsync<TResult>(ActiveDocumentContext context, Func<Task<TResult>> operation)
+	internal async Task<TResult> RunAsync<TResult>(ActiveDocumentContext context, Func<Task<TResult>> operationAsync)
 	{
 		// This async method runs in its own copy of the execution context, which the runtime discards when it completes, so the
 		// caller needs no restore of the context that is published here.
@@ -28,7 +28,7 @@ internal sealed class OperationReentrancyGate
 
 		try
 		{
-			return await operation().ConfigureAwait(false);
+			return await operationAsync().ConfigureAwait(false);
 		}
 		finally
 		{

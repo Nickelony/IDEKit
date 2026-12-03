@@ -118,7 +118,7 @@ internal sealed class FileListTracker : IDisposable
 			rootFolderPaths: _rootFolderPaths,
 			createWatcher,
 			timeProvider,
-			handleBatch: HandleBatchAsync,
+			handleBatchAsync: HandleBatchAsync,
 			rescan: () => Walk(isRescan: true, startsQueuedRescan: false),
 			rootMissing: DropRoot,
 			directoryExists: fileSystem.DirectoryExists,

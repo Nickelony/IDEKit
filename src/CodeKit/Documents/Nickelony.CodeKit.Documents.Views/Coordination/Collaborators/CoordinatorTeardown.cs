@@ -154,7 +154,7 @@ internal sealed class CoordinatorTeardown
 
 		try
 		{
-			section.Call(view, start: () => CloseContainedAsync(view, section.Lifetime), completed: () => { }, unavailable: _ => { });
+			section.Call(view, startAsync: () => CloseContainedAsync(view, section.Lifetime), completed: () => { }, unavailable: _ => { });
 		}
 		catch (Exception)
 		{

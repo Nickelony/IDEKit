@@ -52,12 +52,12 @@ internal sealed class AdmittedOperationRunner
 		try
 		{
 			if (plan.Cancellation == AdmittedOperationCancellationMode.Caller)
-				return await plan.ExecuteAsync(new AdmittedOperation(document, capturedSnapshot), cancellationToken).ConfigureAwait(false);
+				return await plan.RunAsync(new AdmittedOperation(document, capturedSnapshot), cancellationToken).ConfigureAwait(false);
 
 			using CancellationTokenSource linkedCancellation = _lifetime.CreateLinkedCancellation(cancellationToken);
 			linkedCancellation.Token.ThrowIfCancellationRequested();
 
-			return await plan.ExecuteAsync(new AdmittedOperation(document, capturedSnapshot), linkedCancellation.Token).ConfigureAwait(false);
+			return await plan.RunAsync(new AdmittedOperation(document, capturedSnapshot), linkedCancellation.Token).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (plan.CreateCanceled is not null)
 		{

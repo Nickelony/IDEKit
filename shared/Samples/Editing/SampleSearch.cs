@@ -61,7 +61,7 @@ internal sealed class SampleSearch
 
 	/// <summary>Returns the range of every match in a text, such as a file that no tab shows, in text order.</summary>
 	internal static IReadOnlyList<TextRange> FindAll(string text, SampleSearchOptions options) =>
-		Require(new FindController { Text = text, Query = options.ToFindQuery() }).Matches;
+		ValidateSearch(new FindController { Text = text, Query = options.ToFindQuery() }).Matches;
 
 	/// <summary>Replaces every match as one undo step and returns how many matches it replaced.</summary>
 	internal int ReplaceAll(SampleSearchOptions options, string replacement)
@@ -71,7 +71,7 @@ internal sealed class SampleSearch
 		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(replacement);
 
 		// A replace-all that would make the text too long is refused with its reason, and so is one that ran too long.
-		_ = Require(controller);
+		_ = ValidateSearch(controller);
 
 		if (edits.Count > 0)
 			_editor.GetCodeEditor().EditTarget.Apply(TextEditKernel.Prepare(new StringTextSnapshot(controller.Text), edits).Edits);
@@ -84,11 +84,11 @@ internal sealed class SampleSearch
 		_controller.Text = _editor.Text;
 		_controller.Query = options.ToFindQuery();
 
-		return Require(_controller);
+		return ValidateSearch(_controller);
 	}
 
 	// A pattern that does not parse or that backtracks past the timeout ends the run as unavailable with the reason, and not as a fault of the sample.
-	private static FindController Require(FindController controller)
+	private static FindController ValidateSearch(FindController controller)
 	{
 		return controller.FailureKind switch
 		{

@@ -200,7 +200,7 @@ public static class CodeEditorIndentationExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		int end =
 			editor.LineCount > IndentationDetector.MaxScannedLines

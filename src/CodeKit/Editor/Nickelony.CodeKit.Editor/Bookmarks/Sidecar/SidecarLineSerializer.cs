@@ -16,13 +16,13 @@ internal static class SidecarLineSerializer
 	/// <summary>
 	/// Builds the file content: one invariant-culture line number per line, each terminated by <c>\n</c>.
 	/// </summary>
-	/// <param name="orderedLines">The de-duplicated, ascending line numbers to write.</param>
+	/// <param name="orderedLineNumbers">The de-duplicated, ascending line numbers to write.</param>
 	/// <returns>The file content.</returns>
-	internal static string Serialize(IReadOnlyList<int> orderedLines)
+	internal static string Serialize(IReadOnlyList<int> orderedLineNumbers)
 	{
-		var builder = new StringBuilder(orderedLines.Count * 8);
+		var builder = new StringBuilder(orderedLineNumbers.Count * 8);
 
-		foreach (int lineNumber in orderedLines)
+		foreach (int lineNumber in orderedLineNumbers)
 			builder.Append(lineNumber.ToString(CultureInfo.InvariantCulture)).Append('\n');
 
 		return builder.ToString();

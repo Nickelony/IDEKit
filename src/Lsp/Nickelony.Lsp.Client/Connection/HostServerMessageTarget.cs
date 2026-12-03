@@ -22,7 +22,7 @@ internal sealed class HostServerMessageTarget
 		?? throw new InvalidOperationException($"{nameof(HostServerMessageTarget)} has no {nameof(HandleAsync)} method.");
 
 	private readonly string _method;
-	private readonly Func<JsonElement, CancellationToken, Task<JsonElement?>> _handler;
+	private readonly Func<JsonElement, CancellationToken, Task<JsonElement?>> _handlerAsync;
 	private readonly Func<long, bool> _canAcceptServerMessagesForGeneration;
 	private readonly long _connectionGeneration;
 	private readonly ILogger _logger;
@@ -31,7 +31,7 @@ internal sealed class HostServerMessageTarget
 
 	private HostServerMessageTarget(
 		string method,
-		Func<JsonElement, CancellationToken, Task<JsonElement?>> handler,
+		Func<JsonElement, CancellationToken, Task<JsonElement?>> handlerAsync,
 		Func<long, bool> canAcceptServerMessagesForGeneration,
 		long connectionGeneration,
 		ILogger logger,
@@ -40,7 +40,7 @@ internal sealed class HostServerMessageTarget
 	)
 	{
 		_method = method;
-		_handler = handler;
+		_handlerAsync = handlerAsync;
 		_canAcceptServerMessagesForGeneration = canAcceptServerMessagesForGeneration;
 		_connectionGeneration = connectionGeneration;
 		_logger = logger;
@@ -124,7 +124,7 @@ internal sealed class HostServerMessageTarget
 			JsonElement copy =
 				parameters.ValueKind == JsonValueKind.Undefined ? JsonSerializer.SerializeToElement<object?>(null) : parameters.Clone();
 
-			return await _handler(copy, linked.Token).ConfigureAwait(false);
+			return await _handlerAsync(copy, linked.Token).ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (linked.IsCancellationRequested)
 		{

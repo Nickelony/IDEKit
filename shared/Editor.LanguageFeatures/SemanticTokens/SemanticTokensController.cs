@@ -179,11 +179,11 @@ public sealed partial class SemanticTokensController : IDisposable
 		_ = RequestRangeAsync(requestRange, range, request);
 	}
 
-	private async Task RequestRangeAsync(Func<TextRange, CancellationToken, Task> requestRange, TextRange range, CancellationTokenSource request)
+	private async Task RequestRangeAsync(Func<TextRange, CancellationToken, Task> requestRangeAsync, TextRange range, CancellationTokenSource request)
 	{
 		try
 		{
-			await requestRange(range, request.Token).ConfigureAwait(true);
+			await requestRangeAsync(range, request.Token).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (request.IsCancellationRequested) { }
 		catch (Exception exception)

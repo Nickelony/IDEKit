@@ -59,7 +59,7 @@ internal static class WindowsStopInterop
 
 	// The longest the call stays attached for the event of its own request and the quiet period together, which a host with Ctrl+C
 	// disabled, and so with no event of its own, uses up.
-	private static readonly TimeSpan s_ownEventWait = TimeSpan.FromSeconds(1);
+	private static readonly TimeSpan s_ownEventTimeout = TimeSpan.FromSeconds(1);
 
 	// How long the host stays attached with no event reaching the handler.
 	private static readonly TimeSpan s_quietPeriod = TimeSpan.FromMilliseconds(100);
@@ -177,7 +177,7 @@ internal static class WindowsStopInterop
 		{
 			while (Volatile.Read(ref s_unansweredEvents) > target)
 			{
-				TimeSpan remaining = s_ownEventWait - Stopwatch.GetElapsedTime(start);
+				TimeSpan remaining = s_ownEventTimeout - Stopwatch.GetElapsedTime(start);
 
 				if (remaining <= TimeSpan.Zero)
 					return;
@@ -188,7 +188,7 @@ internal static class WindowsStopInterop
 
 		long quietStart = Stopwatch.GetTimestamp();
 
-		while (Stopwatch.GetElapsedTime(start) < s_ownEventWait)
+		while (Stopwatch.GetElapsedTime(start) < s_ownEventTimeout)
 		{
 			long lastEvent = Math.Max(Volatile.Read(ref s_lastEventTicks), quietStart);
 

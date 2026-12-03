@@ -51,7 +51,7 @@ internal sealed class CommandMcpApprovalGate
 	private readonly CancellationToken _cancellationToken;
 	private readonly SemaphoreSlim _turn;
 	private readonly CommandMcpRefusalTracker _refusals;
-	private readonly Func<Action, Task> _invokeOnHandlerThread;
+	private readonly Func<Action, Task> _invokeOnHandlerThreadAsync;
 	private readonly ILogger _logger;
 	private readonly object _sync = new();
 	private readonly Dictionary<string, QuestionState> _asks = new(StringComparer.Ordinal);
@@ -62,7 +62,7 @@ internal sealed class CommandMcpApprovalGate
 	/// The turn that every session of the server shares, so that one question is asked at a time.
 	/// </param>
 	/// <param name="cancellationToken">A token that cancels every question when the session ends.</param>
-	/// <param name="invokeOnHandlerThread">
+	/// <param name="invokeOnHandlerThreadAsync">
 	/// Runs an action on the thread of the handlers of the runner and completes after it ran,
 	/// or <see langword="null"/> to call the callback on a bridge thread.
 	/// </param>
@@ -83,7 +83,7 @@ internal sealed class CommandMcpApprovalGate
 		ILogger logger,
 		SemaphoreSlim turn,
 		CancellationToken cancellationToken,
-		Func<Action, Task>? invokeOnHandlerThread = null,
+		Func<Action, Task>? invokeOnHandlerThreadAsync = null,
 		TimeSpan? noticeInterval = null,
 		TimeProvider? timeProvider = null,
 		CommandMcpRefusalTracker? refusalHold = null
@@ -96,7 +96,7 @@ internal sealed class CommandMcpApprovalGate
 
 		_cancellationToken = cancellationToken;
 		_turn = turn;
-		_invokeOnHandlerThread = invokeOnHandlerThread ?? (static action => Task.Run(action));
+		_invokeOnHandlerThreadAsync = invokeOnHandlerThreadAsync ?? (static action => Task.Run(action));
 		_logger = logger;
 		_noticeInterval = noticeInterval ?? DefaultNoticeInterval;
 
@@ -330,7 +330,7 @@ internal sealed class CommandMcpApprovalGate
 	{
 		var started = new TaskCompletionSource<Task<CommandMcpApprovalDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await _invokeOnHandlerThread(() => started.SetResult(_approveAsync(request, cancellationToken))).ConfigureAwait(false);
+		await _invokeOnHandlerThreadAsync(() => started.SetResult(_approveAsync(request, cancellationToken))).ConfigureAwait(false);
 
 		return await (await started.Task.ConfigureAwait(false)).ConfigureAwait(false);
 	}

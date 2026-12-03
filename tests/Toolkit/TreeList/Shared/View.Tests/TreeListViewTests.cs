@@ -477,7 +477,7 @@ public sealed class TreeListViewTests
 		using ViewTestHost host = new(
 			Flat(10),
 
-			startDrag: request =>
+			startDragAsync: request =>
 			{
 				seen = request;
 				return Task.FromResult(TransferEffects.None);
@@ -502,7 +502,7 @@ public sealed class TreeListViewTests
 		using ViewTestHost host = new(
 			Flat(10),
 
-			startDrag: _ =>
+			startDragAsync: _ =>
 			{
 				started = true;
 				return Task.FromResult(TransferEffects.None);
@@ -527,7 +527,7 @@ public sealed class TreeListViewTests
 			Flat(5),
 			hub,
 
-			startDrag: request =>
+			startDragAsync: request =>
 			{
 				completion = request.Session.Completion;
 

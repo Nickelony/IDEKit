@@ -19,6 +19,6 @@ internal static class TextEditorValidation
 	/// <param name="textEditor">The editor to check.</param>
 	/// <returns>The editor's document.</returns>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
-	internal static TextDocument RequireDocument(TextEditor textEditor) =>
+	internal static TextDocument ValidateDocument(TextEditor textEditor) =>
 		textEditor.Document ?? throw new InvalidOperationException("The editor has no document assigned.");
 }

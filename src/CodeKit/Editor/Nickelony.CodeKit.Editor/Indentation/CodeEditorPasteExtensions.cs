@@ -46,7 +46,7 @@ public static class CodeEditorPasteExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		CodeEditorValidation.RequireDocument(editor);
+		CodeEditorValidation.ValidateDocument(editor);
 
 		TextRange selection = editor.Selection;
 		int caret = editor.CaretOffset;

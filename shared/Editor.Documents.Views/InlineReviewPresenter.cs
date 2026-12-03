@@ -269,8 +269,8 @@ public sealed class InlineReviewPresenter : IDisposable
 
 			blocks.Add(
 				anchor < lineCount
-					? new ReviewBlock(Line: anchor, Below: false, Lines: TakeLines(source, lacking), kind)
-					: new ReviewBlock(Line: lineCount - 1, Below: true, Lines: TakeLines(source, lacking), kind)
+					? new ReviewBlock(LineIndex: anchor, Below: false, Lines: TakeLines(source, lacking), kind)
+					: new ReviewBlock(LineIndex: lineCount - 1, Below: true, Lines: TakeLines(source, lacking), kind)
 			);
 		}
 

@@ -43,7 +43,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				documentUri: request.DocumentUri,
 				offers: capabilities => capabilities.SupportsCompletion && (typed is null || Lists(capabilities.CompletionTriggerCharacters, typed)),
 
-				ask: async member =>
+				askAsync: async member =>
 					[.. (await member.GetCompletionItemsAsync(request, cancellationToken).ConfigureAwait(false)).Select(item => (member, item))],
 
 				distinct: false,
@@ -71,7 +71,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<HoverInformation?> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsHover,
-				ask: member => member.GetHoverAsync(request, cancellationToken),
+				askAsync: member => member.GetHoverAsync(request, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -91,7 +91,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsDefinition,
-			ask: member => member.GetDefinitionAsync(request, cancellationToken),
+			askAsync: member => member.GetDefinitionAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -106,7 +106,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsTypeDefinition,
-			ask: member => member.GetTypeDefinitionAsync(request, cancellationToken),
+			askAsync: member => member.GetTypeDefinitionAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -121,7 +121,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsDeclaration,
-			ask: member => member.GetDeclarationAsync(request, cancellationToken),
+			askAsync: member => member.GetDeclarationAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -139,7 +139,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.CollectListAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsImplementation,
-			ask: member => member.GetImplementationsAsync(request, cancellationToken),
+			askAsync: member => member.GetImplementationsAsync(request, cancellationToken),
 			distinct: true,
 			cancellationToken
 		);
@@ -167,7 +167,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 					|| Lists(capabilities.SignatureHelpRetriggerCharacters, typed)
 				),
 
-			ask: member => member.GetSignatureHelpAsync(request, cancellationToken),
+			askAsync: member => member.GetSignatureHelpAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -190,7 +190,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsCodeActions,
 
-				ask: async member =>
+				askAsync: async member =>
 					[.. (await member.GetCodeActionsAsync(request, cancellationToken).ConfigureAwait(false)).Select(action => (member, action))],
 
 				distinct: false,
@@ -215,7 +215,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.CollectListAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsDocumentSymbols,
-			ask: member => member.GetDocumentSymbolsAsync(request, cancellationToken),
+			askAsync: member => member.GetDocumentSymbolsAsync(request, cancellationToken),
 			distinct: false,
 			cancellationToken
 		);
@@ -236,7 +236,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return await CollectOwnedAsync<WorkspaceSymbol>(
 					documentUri: null,
 					offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
-					ask: async member => await member.GetWorkspaceSymbolsAsync(request, cancellationToken).ConfigureAwait(false),
+					askAsync: async member => await member.GetWorkspaceSymbolsAsync(request, cancellationToken).ConfigureAwait(false),
 					cancellationToken
 				)
 				.ConfigureAwait(false)
@@ -254,7 +254,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.CollectListAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsReferences,
-			ask: member => member.GetReferencesAsync(request, cancellationToken),
+			askAsync: member => member.GetReferencesAsync(request, cancellationToken),
 			distinct: true,
 			cancellationToken
 		);
@@ -274,7 +274,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.CollectListAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsDocumentHighlights,
-			ask: member => member.GetDocumentHighlightsAsync(request, cancellationToken),
+			askAsync: member => member.GetDocumentHighlightsAsync(request, cancellationToken),
 			distinct: true,
 			cancellationToken
 		);
@@ -291,7 +291,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync<IReadOnlyList<TextRange>>(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsSelectionRanges,
-			ask: member => member.GetSelectionRangesAsync(request, cancellationToken),
+			askAsync: member => member.GetSelectionRangesAsync(request, cancellationToken),
 			isAnswer: static answer => answer.Count > 0,
 			fallback: [],
 			cancellationToken
@@ -311,7 +311,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		IReadOnlyList<DocumentLink>? links = await CollectOwnedAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsDocumentLinks,
-				ask: member => member.GetDocumentLinksAsync(request, cancellationToken),
+				askAsync: member => member.GetDocumentLinksAsync(request, cancellationToken),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -331,7 +331,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<IReadOnlyList<FoldingRange>?> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsFoldingRanges,
-				ask: member => member.GetFoldingRangesAsync(request, cancellationToken),
+				askAsync: member => member.GetFoldingRangesAsync(request, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -352,7 +352,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<RenamePreparationResult> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsPrepareRename || capabilities.SupportsRename,
-				ask: member => member.PrepareRenameAsync(request, cancellationToken),
+				askAsync: member => member.PrepareRenameAsync(request, cancellationToken),
 				fallback: RenamePreparationResult.Unsupported(),
 				cancellationToken
 			)
@@ -375,7 +375,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsRename,
-			ask: member => member.GetRenameEditsAsync(request, cancellationToken),
+			askAsync: member => member.GetRenameEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -394,7 +394,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsFormatting,
-			ask: member => member.GetFormattingEditsAsync(request, cancellationToken),
+			askAsync: member => member.GetFormattingEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -409,7 +409,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsRangeFormatting,
-			ask: member => member.GetRangeFormattingEditsAsync(request, cancellationToken),
+			askAsync: member => member.GetRangeFormattingEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -430,7 +430,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			offers: capabilities =>
 				capabilities.SupportsOnTypeFormatting && Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
 
-			ask: member => member.GetOnTypeFormattingEditsAsync(request, cancellationToken),
+			askAsync: member => member.GetOnTypeFormattingEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -538,7 +538,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<bool> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				ask: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
+				askAsync: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
 				fallback: false,
 				cancellationToken
 			)
@@ -555,7 +555,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<bool> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				ask: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
+				askAsync: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
 				fallback: false,
 				cancellationToken
 			)
@@ -581,7 +581,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<WorkspaceEdit?> edits = await _set.CollectAsync(
 				documentUri,
 				offers: null,
-				ask: member => member.WillSaveDocumentAsync(documentUri, documentText, reason, cancellationToken),
+				askAsync: member => member.WillSaveDocumentAsync(documentUri, documentText, reason, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -605,7 +605,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<WorkspaceEdit?> edits = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				ask: member => member.WillRunFileOperationAsync(kind, files, cancellationToken),
+				askAsync: member => member.WillRunFileOperationAsync(kind, files, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -627,7 +627,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				documentUri: null,
 				offers: null,
 
-				ask: async member =>
+				askAsync: async member =>
 				{
 					await member.DidRunFileOperationAsync(kind, files, cancellationToken).ConfigureAwait(false);
 					return true;
@@ -660,7 +660,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 					documentUri: null,
 					offers: static capabilities => capabilities.SupportsWorkspaceSymbols,
 
-					ask: async member =>
+					askAsync: async member =>
 						await member
 							.StreamWorkspaceSymbolsAsync(request, new OwningProgress(forwarder, _owners, member), cancellationToken)
 							.ConfigureAwait(false),
@@ -687,7 +687,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				documentUri: null,
 				offers: null,
 
-				ask: async member =>
+				askAsync: async member =>
 				{
 					await member.WaitUntilLoadedAsync(cancellationToken).ConfigureAwait(false);
 					return true;
@@ -711,7 +711,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return CollectOwnedAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsInlayHints,
-			ask: member => member.GetInlayHintsAsync(request, cancellationToken),
+			askAsync: member => member.GetInlayHintsAsync(request, cancellationToken),
 			cancellationToken
 		);
 	}
@@ -731,7 +731,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<IReadOnlyList<InlineCompletionItem>?> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsInlineCompletions,
-				ask: member => member.GetInlineCompletionsAsync(request, cancellationToken),
+				askAsync: member => member.GetInlineCompletionsAsync(request, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -752,7 +752,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return CollectOwnedAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsCodeLenses,
-			ask: member => member.GetCodeLensesAsync(request, cancellationToken),
+			askAsync: member => member.GetCodeLensesAsync(request, cancellationToken),
 			cancellationToken
 		);
 	}
@@ -782,7 +782,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			)>(
 					documentUri: request.DocumentUri,
 					offers: static capabilities => capabilities.SupportsDocumentColors,
-					ask: async member => (member, await member.GetDocumentColorsAsync(request, cancellationToken).ConfigureAwait(false)),
+					askAsync: async member => (member, await member.GetDocumentColorsAsync(request, cancellationToken).ConfigureAwait(false)),
 					fallback: (null, null),
 					cancellationToken
 				)
@@ -827,7 +827,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		{
 			return await _set.AskAsync(
 					member: owner,
-					ask: member => member.GetColorPresentationsAsync(request, cancellationToken),
+					askAsync: member => member.GetColorPresentationsAsync(request, cancellationToken),
 					fallback: [],
 					cancellationToken
 				)
@@ -837,7 +837,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return await _set.FirstAsync<IReadOnlyList<ColorPresentation>>(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsDocumentColors,
-				ask: member => member.GetColorPresentationsAsync(request, cancellationToken),
+				askAsync: member => member.GetColorPresentationsAsync(request, cancellationToken),
 				isAnswer: static answer => answer.Count > 0,
 				fallback: [],
 				cancellationToken
@@ -856,7 +856,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsLinkedEditing,
-			ask: member => member.GetLinkedEditingRangesAsync(request, cancellationToken),
+			askAsync: member => member.GetLinkedEditingRangesAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
 			fallback: null,
 			cancellationToken
@@ -874,7 +874,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<IReadOnlyList<InlineValue>?> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
 				offers: static capabilities => capabilities.SupportsInlineValues,
-				ask: member => member.GetInlineValuesAsync(request, cancellationToken),
+				askAsync: member => member.GetInlineValuesAsync(request, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -894,7 +894,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync<IReadOnlyList<HierarchyItem>>(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsCallHierarchy,
-			ask: async member => Own(await member.PrepareCallHierarchyAsync(request, cancellationToken).ConfigureAwait(false), member),
+			askAsync: async member => Own(await member.PrepareCallHierarchyAsync(request, cancellationToken).ConfigureAwait(false), member),
 			isAnswer: static answer => answer.Count > 0,
 			fallback: [],
 			cancellationToken
@@ -912,7 +912,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return ExpandAsync(
 			item,
 			offers: static capabilities => capabilities.SupportsCallHierarchy,
-			ask: member => member.GetIncomingCallsAsync(item, cancellationToken),
+			askAsync: member => member.GetIncomingCallsAsync(item, cancellationToken),
 			itemOf: static call => call.Item,
 			cancellationToken
 		);
@@ -929,7 +929,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return ExpandAsync(
 			item,
 			offers: static capabilities => capabilities.SupportsCallHierarchy,
-			ask: member => member.GetOutgoingCallsAsync(item, cancellationToken),
+			askAsync: member => member.GetOutgoingCallsAsync(item, cancellationToken),
 			itemOf: static call => call.Item,
 			cancellationToken
 		);
@@ -946,7 +946,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return _set.FirstAsync<IReadOnlyList<HierarchyItem>>(
 			documentUri: request.DocumentUri,
 			offers: static capabilities => capabilities.SupportsTypeHierarchy,
-			ask: async member => Own(await member.PrepareTypeHierarchyAsync(request, cancellationToken).ConfigureAwait(false), member),
+			askAsync: async member => Own(await member.PrepareTypeHierarchyAsync(request, cancellationToken).ConfigureAwait(false), member),
 			isAnswer: static answer => answer.Count > 0,
 			fallback: [],
 			cancellationToken
@@ -964,7 +964,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return ExpandAsync(
 			item,
 			offers: static capabilities => capabilities.SupportsTypeHierarchy,
-			ask: member => member.GetSupertypesAsync(item, cancellationToken),
+			askAsync: member => member.GetSupertypesAsync(item, cancellationToken),
 			itemOf: static other => other,
 			cancellationToken
 		);
@@ -981,7 +981,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return ExpandAsync(
 			item,
 			offers: static capabilities => capabilities.SupportsTypeHierarchy,
-			ask: member => member.GetSubtypesAsync(item, cancellationToken),
+			askAsync: member => member.GetSubtypesAsync(item, cancellationToken),
 			itemOf: static other => other,
 			cancellationToken
 		);

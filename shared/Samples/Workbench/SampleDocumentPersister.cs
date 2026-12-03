@@ -383,9 +383,9 @@ internal sealed class SampleDocumentPersister
 
 	// Runs a close rule, which answers every tab it closed. A tab the window kept open ends the run as unavailable with its reason, after the
 	// tabs before it closed, so a caller with no window does not read a completed run.
-	private async Task<ClosedFiles> CloseByRuleAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> close)
+	private async Task<ClosedFiles> CloseByRuleAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> closeAsync)
 	{
-		(EditorTabCloseResult result, string? stayed) = await RunCloseAsync(close);
+		(EditorTabCloseResult result, string? stayed) = await RunCloseAsync(closeAsync);
 
 		ClosedFiles closed = new([.. result.ClosedTabs.Select(DescribeClosed)]);
 
@@ -400,11 +400,11 @@ internal sealed class SampleDocumentPersister
 
 	// Runs one close of the closer and answers its result with why a tab stayed open, or null when none did, so a caller chooses how the reason
 	// reaches the user.
-	private async Task<(EditorTabCloseResult Result, string? Stayed)> RunCloseAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> close)
+	private async Task<(EditorTabCloseResult Result, string? Stayed)> RunCloseAsync(Func<EditorTabCloser, Task<EditorTabCloseResult>> closeAsync)
 	{
 		_keepReason = null;
 
-		EditorTabCloseResult result = await close(_tabs.Closer);
+		EditorTabCloseResult result = await closeAsync(_tabs.Closer);
 
 		// An untitled document has nothing to reopen, so its last tab takes the document away, and its name is free again.
 		await _tabs.AwaitClosesAsync();

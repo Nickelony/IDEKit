@@ -97,40 +97,40 @@ internal sealed class ProcessHandle : IProcessHandle
 
 	// The genuine failure of an exit read - the process has not exited - is meaningful before disposal and is
 	// indistinguishable from the released-process shape, so it must not be reported as the disposal result.
-	public int ExitCode => _gate.ExecuteUnmasked(this, () => _process.ExitCode);
+	public int ExitCode => _gate.RunUnmasked(this, () => _process.ExitCode);
 
-	public string StandardOutput => _gate.Execute(this, () => RequireStandardOutput(_standardOutputTask).GetAwaiter().GetResult());
+	public string StandardOutput => _gate.Run(this, () => ValidateStandardOutput(_standardOutputTask).GetAwaiter().GetResult());
 
-	public string StandardError => _gate.Execute(this, () => RequireStandardError(_standardErrorTask).GetAwaiter().GetResult());
+	public string StandardError => _gate.Run(this, () => ValidateStandardError(_standardErrorTask).GetAwaiter().GetResult());
 
-	public bool StandardOutputTruncated => _gate.Execute(this, () => _standardOutputTask is not null && _standardOutputTruncation.Truncated);
+	public bool StandardOutputTruncated => _gate.Run(this, () => _standardOutputTask is not null && _standardOutputTruncation.Truncated);
 
-	public bool StandardErrorTruncated => _gate.Execute(this, () => _standardErrorTask is not null && _standardErrorTruncation.Truncated);
+	public bool StandardErrorTruncated => _gate.Run(this, () => _standardErrorTask is not null && _standardErrorTruncation.Truncated);
 
-	public void WaitForExit() => _gate.Execute(this, _process.WaitForExit);
+	public void WaitForExit() => _gate.Run(this, _process.WaitForExit);
 
 	public bool WaitForExit(int timeoutMilliseconds)
 	{
 		// The argument is validated before the disposal guard so an invalid timeout is reported as a range
 		// error even when the handle was already disposed.
 		ArgumentOutOfRangeException.ThrowIfLessThan(timeoutMilliseconds, Timeout.Infinite);
-		return _gate.Execute(this, () => _process.WaitForExit(timeoutMilliseconds));
+		return _gate.Run(this, () => _process.WaitForExit(timeoutMilliseconds));
 	}
 
 	public Task WaitForExitAsync(CancellationToken cancellationToken = default) =>
-		_gate.Execute(this, () => _process.WaitForExitAsync(cancellationToken));
+		_gate.Run(this, () => _process.WaitForExitAsync(cancellationToken));
 
 	public Task<string> ReadStandardOutputAsync(CancellationToken cancellationToken = default) =>
-		_gate.Execute(this, () => RequireStandardOutput(_standardOutputTask).WaitAsync(cancellationToken));
+		_gate.Run(this, () => ValidateStandardOutput(_standardOutputTask).WaitAsync(cancellationToken));
 
 	public Task<string> ReadStandardErrorAsync(CancellationToken cancellationToken = default) =>
-		_gate.Execute(this, () => RequireStandardError(_standardErrorTask).WaitAsync(cancellationToken));
+		_gate.Run(this, () => ValidateStandardError(_standardErrorTask).WaitAsync(cancellationToken));
 
-	public bool TryRequestStop() => _gate.Execute(this, SendStopRequest);
+	public bool TryRequestStop() => _gate.Run(this, SendStopRequest);
 
-	public void Kill() => _gate.Execute(this, _process.Kill);
+	public void Kill() => _gate.Run(this, _process.Kill);
 
-	public void KillEntireProcessTree() => _gate.Execute(this, KillTree);
+	public void KillEntireProcessTree() => _gate.Run(this, KillTree);
 
 	public void Dispose()
 	{
@@ -256,10 +256,10 @@ internal sealed class ProcessHandle : IProcessHandle
 		builder.Append(buffer, 0, read);
 	}
 
-	private static Task<string> RequireStandardOutput(Task<string>? captureTask) =>
+	private static Task<string> ValidateStandardOutput(Task<string>? captureTask) =>
 		captureTask ?? throw new InvalidOperationException("The process was started without standard-output redirection.");
 
-	private static Task<string> RequireStandardError(Task<string>? captureTask) =>
+	private static Task<string> ValidateStandardError(Task<string>? captureTask) =>
 		captureTask ?? throw new InvalidOperationException("The process was started without standard-error redirection.");
 
 	// Writes the text to the redirected input and closes it, so a child that reads its input to the end sees the end. A child that exits

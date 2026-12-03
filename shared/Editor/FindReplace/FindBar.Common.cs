@@ -975,13 +975,13 @@ public partial class FindBar
 
 	// A call of the host can open a document or ask the user, and a key can come again meanwhile, so the bar runs one call of the host at a time
 	// and drops a stroke that arrives while one runs; the members that would call the host again return at once then.
-	private async Task<T> CallHostAsync<T>(Func<Task<T>> call)
+	private async Task<T> CallHostAsync<T>(Func<Task<T>> callAsync)
 	{
 		_isHostCallRunning = true;
 
 		try
 		{
-			return await call().ConfigureAwait(true);
+			return await callAsync().ConfigureAwait(true);
 		}
 		finally
 		{

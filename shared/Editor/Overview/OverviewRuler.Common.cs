@@ -138,8 +138,8 @@ public partial class OverviewRuler
 	private int _lastLineCount;
 
 	// The line numbers of the diagnostics and the find matches, which a change of their source or of the text discards.
-	private IReadOnlyDictionary<DiagnosticSeverity, List<int>>? _diagnosticLines;
-	private List<int>? _findLines;
+	private IReadOnlyDictionary<DiagnosticSeverity, List<int>>? _diagnosticLineNumbers;
+	private List<int>? _findLineNumbers;
 
 	// The bands of the find matches and of each severity of diagnostics at the geometry they were mapped for. A bump of the version, which a
 	// change of a source, of the matches, of the diagnostics or of the text makes, discards them all.
@@ -392,7 +392,7 @@ public partial class OverviewRuler
 				_findController.Changed -= HandleFindControllerChanged;
 
 			_findController = value;
-			_findLines = null;
+			_findLineNumbers = null;
 
 			DiscardBands();
 
@@ -417,7 +417,7 @@ public partial class OverviewRuler
 		ArgumentNullException.ThrowIfNull(spans);
 
 		_diagnostics = [.. spans];
-		_diagnosticLines = null;
+		_diagnosticLineNumbers = null;
 
 		DiscardBands();
 		RequestRender();
@@ -634,7 +634,7 @@ public partial class OverviewRuler
 					lineCount,
 					documentHeight,
 					height,
-					map: () => MapMarks(lineNumbers: GetFindLines(document), lineCount, documentHeight, height)
+					map: () => MapMarks(lineNumbers: GetFindLineNumbers(document), lineCount, documentHeight, height)
 				),
 
 				lane: 1,
@@ -642,7 +642,7 @@ public partial class OverviewRuler
 			);
 		}
 
-		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics = GetDiagnosticLines(document);
+		IReadOnlyDictionary<DiagnosticSeverity, List<int>> diagnostics = GetDiagnosticLineNumbers(document);
 
 		AddDiagnosticBands(frame, severity: DiagnosticSeverity.Hint, diagnostics, brush: HintBrush, version, lineCount, documentHeight, height);
 
@@ -794,10 +794,10 @@ public partial class OverviewRuler
 		return document.GetText(line.Offset, Math.Min(line.Length, _minimapOptions.MaxColumns * 4));
 	}
 
-	private List<int> GetFindLines(TextDocument document)
+	private List<int> GetFindLineNumbers(TextDocument document)
 	{
-		if (_findLines is not null)
-			return _findLines;
+		if (_findLineNumbers is not null)
+			return _findLineNumbers;
 
 		List<int> lines = [];
 		int previous = 0;
@@ -812,15 +812,15 @@ public partial class OverviewRuler
 			previous = lineNumber;
 		}
 
-		_findLines = lines;
+		_findLineNumbers = lines;
 
 		return lines;
 	}
 
-	private IReadOnlyDictionary<DiagnosticSeverity, List<int>> GetDiagnosticLines(TextDocument document)
+	private IReadOnlyDictionary<DiagnosticSeverity, List<int>> GetDiagnosticLineNumbers(TextDocument document)
 	{
-		if (_diagnosticLines is not null)
-			return _diagnosticLines;
+		if (_diagnosticLineNumbers is not null)
+			return _diagnosticLineNumbers;
 
 		var lines = new Dictionary<DiagnosticSeverity, List<int>>
 		{
@@ -836,7 +836,7 @@ public partial class OverviewRuler
 				severityLines.Add(document.GetLineByOffset(Math.Min(span.Range.Offset, document.TextLength)).LineNumber);
 		}
 
-		_diagnosticLines = lines;
+		_diagnosticLineNumbers = lines;
 
 		return lines;
 	}
@@ -848,8 +848,8 @@ public partial class OverviewRuler
 
 		_document = _editor.Document;
 		_lastLineCount = _document?.LineCount ?? 0;
-		_diagnosticLines = null;
-		_findLines = null;
+		_diagnosticLineNumbers = null;
+		_findLineNumbers = null;
 
 		DiscardBands();
 
@@ -870,8 +870,8 @@ public partial class OverviewRuler
 
 		// Marks of earlier lines stay, so only the lines of the diagnostics and the matches below an edit that moved lines are stale, and the
 		// next set of the host or the controller replaces them.
-		_diagnosticLines = null;
-		_findLines = null;
+		_diagnosticLineNumbers = null;
+		_findLineNumbers = null;
 
 		DiscardBands();
 
@@ -902,7 +902,7 @@ public partial class OverviewRuler
 
 	private void HandleFindControllerChanged(object? sender, EventArgs e)
 	{
-		_findLines = null;
+		_findLineNumbers = null;
 
 		DiscardBands();
 		RequestRender();

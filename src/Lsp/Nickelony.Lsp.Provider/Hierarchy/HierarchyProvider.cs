@@ -22,7 +22,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return PrepareAsync(
 			request,
 			method: LspMethodNames.PrepareCallHierarchy,
-			send: LanguageServerClientExtensions.RequestPrepareCallHierarchyAsync,
+			sendAsync: LanguageServerClientExtensions.RequestPrepareCallHierarchyAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			cancellationToken
 		);
@@ -34,7 +34,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return PrepareAsync(
 			request,
 			method: LspMethodNames.PrepareTypeHierarchy,
-			send: LanguageServerClientExtensions.RequestPrepareTypeHierarchyAsync,
+			sendAsync: LanguageServerClientExtensions.RequestPrepareTypeHierarchyAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 			cancellationToken
 		);
@@ -46,7 +46,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return ExpandAsync(
 			item,
 			method: LspMethodNames.CallHierarchyIncomingCalls,
-			send: LanguageServerClientExtensions.RequestCallHierarchyIncomingCallsAsync,
+			sendAsync: LanguageServerClientExtensions.RequestCallHierarchyIncomingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, _, response) => parser.ParseIncoming(response),
 			cancellationToken
@@ -59,7 +59,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return ExpandAsync(
 			item,
 			method: LspMethodNames.CallHierarchyOutgoingCalls,
-			send: LanguageServerClientExtensions.RequestCallHierarchyOutgoingCallsAsync,
+			sendAsync: LanguageServerClientExtensions.RequestCallHierarchyOutgoingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, item, response) => parser.ParseOutgoing(response, item.DocumentUri),
 			cancellationToken
@@ -72,7 +72,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return await ExpandAsync(
 				item,
 				method: LspMethodNames.TypeHierarchySupertypes,
-				send: LanguageServerClientExtensions.RequestTypeHierarchySupertypesAsync,
+				sendAsync: LanguageServerClientExtensions.RequestTypeHierarchySupertypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
@@ -86,7 +86,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		return await ExpandAsync(
 				item,
 				method: LspMethodNames.TypeHierarchySubtypes,
-				send: LanguageServerClientExtensions.RequestTypeHierarchySubtypesAsync,
+				sendAsync: LanguageServerClientExtensions.RequestTypeHierarchySubtypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
 				cancellationToken
@@ -97,7 +97,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	private Task<IReadOnlyList<HierarchyItem>> PrepareAsync(
 		HierarchyRequest request,
 		string method,
-		Func<ILanguageServerClient, TextDocumentPositionParams, CancellationToken, Task<IReadOnlyList<HierarchyItemPayload>?>> send,
+		Func<ILanguageServerClient, TextDocumentPositionParams, CancellationToken, Task<IReadOnlyList<HierarchyItemPayload>?>> sendAsync,
 		Func<ILanguageServerClient, bool> supportsRequest,
 		CancellationToken cancellationToken
 	)
@@ -108,7 +108,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 
 			request: new DocumentRequestDescriptor<IReadOnlyList<HierarchyItemPayload>?, IReadOnlyList<HierarchyItem>>(
 				buildRequest: (textDocument, position, _) =>
-					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
+					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), sendAsync),
 
 				parseResponse: (response, document) =>
 					CreateParser(
@@ -131,7 +131,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	private async Task<IReadOnlyList<TResult>?> ExpandAsync<TPayload, TResult>(
 		HierarchyItem item,
 		string method,
-		Func<ILanguageServerClient, HierarchyItemParams, CancellationToken, Task<IReadOnlyList<TPayload>?>> send,
+		Func<ILanguageServerClient, HierarchyItemParams, CancellationToken, Task<IReadOnlyList<TPayload>?>> sendAsync,
 		Func<ILanguageServerClient, bool> supportsRequest,
 		Func<HierarchyResponseParser, HierarchyItem, IReadOnlyList<TPayload>?, IReadOnlyList<TResult>> parse,
 		CancellationToken cancellationToken
@@ -151,7 +151,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 		try
 		{
 			(bool succeeded, IReadOnlyList<TPayload>? response) = await requestRunner
-				.SendOutcomeAsync(ServerRequest.Create(method, new HierarchyItemParams(offer.Payload), send), cancellationToken)
+				.SendOutcomeAsync(ServerRequest.Create(method, new HierarchyItemParams(offer.Payload), sendAsync), cancellationToken)
 				.ConfigureAwait(false);
 
 			// A connection that changed while the server computed the answer, or that the request was retried on, never saw the data of the item.

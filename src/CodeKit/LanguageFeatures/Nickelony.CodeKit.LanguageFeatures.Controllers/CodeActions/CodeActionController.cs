@@ -96,8 +96,8 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
-	private readonly List<int> _markedLines = [];
-	private readonly IReadOnlyList<int> _markedLinesView;
+	private readonly List<int> _markedLineNumbers = [];
+	private readonly IReadOnlyList<int> _markedLineNumbersView;
 
 	// The actions whose execution is still running, so a second call for one of them does nothing.
 	private readonly HashSet<CodeAction> _running = [];
@@ -153,7 +153,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_logger = logger ?? NullLogger.Instance;
 
 		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, _dispatcher);
-		_markedLinesView = _markedLines.AsReadOnly();
+		_markedLineNumbersView = _markedLineNumbers.AsReadOnly();
 
 		contextSource.Changed += HandleContextChanged;
 		contextSource.DocumentReplaced += HandleDocumentReplaced;
@@ -335,7 +335,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 		_publishedContext = null;
 
-		_markedLines.Clear();
+		_markedLineNumbers.Clear();
 
 		try
 		{
@@ -356,7 +356,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <returns>
 	/// The cached indicator lines; the returned list is a read-only view of the controller's own state.
 	/// </returns>
-	public IReadOnlyList<int> GetMarkedLineNumbers() => _markedLinesView;
+	public IReadOnlyList<int> GetMarkedLineNumbers() => _markedLineNumbersView;
 
 	private void HandleContextChanged(object? sender, EventArgs e) => HandleContextChanged();
 
@@ -671,10 +671,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_publishedContext = context;
 		_indicatorLineNumber = _contextSource.CaretLineNumber ?? 0;
 
-		_markedLines.Clear();
+		_markedLineNumbers.Clear();
 
 		if (_indicatorLineNumber > 0)
-			_markedLines.Add(_indicatorLineNumber);
+			_markedLineNumbers.Add(_indicatorLineNumber);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
@@ -683,7 +683,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 
 	private void ClearState()
 	{
-		bool raisedChange = HasActions || _markedLines.Count > 0;
+		bool raisedChange = HasActions || _markedLineNumbers.Count > 0;
 
 		Actions = [];
 		HasActions = false;
@@ -691,7 +691,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_publishedContext = null;
 		_indicatorLineNumber = 0;
 
-		_markedLines.Clear();
+		_markedLineNumbers.Clear();
 
 		if (raisedChange)
 			Changed?.Invoke(this, EventArgs.Empty);

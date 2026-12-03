@@ -104,20 +104,20 @@ public static class InlineDiffDocumentBuilder
 		internal InlineDiffDocument ToDocument() => new(_text.ToString(), [.. _lines], DiffHighlightMap.Create(_lineSpans, _inlineSpans));
 
 		// A run of the same kind on neighboring lines is one span.
-		private void AddLine(int line, DiffHighlightKind kind)
+		private void AddLine(int lineIndex, DiffHighlightKind kind)
 		{
 			if (
 				_lineSpans.Count > 0
 				&& _lineSpans[^1] is { Kind: var previousKind, Lines: var previous }
 				&& previousKind == kind
-				&& previous.End == line
+				&& previous.End == lineIndex
 			)
 			{
 				_lineSpans[^1] = new DiffLineSpan(new LineSpan(previous.Start, previous.Count + 1), kind);
 			}
 			else
 			{
-				_lineSpans.Add(new DiffLineSpan(new LineSpan(line, 1), kind));
+				_lineSpans.Add(new DiffLineSpan(new LineSpan(lineIndex, 1), kind));
 			}
 		}
 	}

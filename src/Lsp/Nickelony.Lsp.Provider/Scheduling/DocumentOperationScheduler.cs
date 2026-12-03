@@ -79,7 +79,7 @@ internal sealed class DocumentOperationScheduler
 	private Task<TResult> EnqueueOperationAsync<TResult>(
 		DocumentUri[] documentUris,
 		bool joinsExclusiveLane,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -100,7 +100,7 @@ internal sealed class DocumentOperationScheduler
 					node,
 					predecessors,
 					activeContext: new OperationReentrancyGate.ActiveDocumentContext(documentUris),
-					operation,
+					operationAsync,
 					completionSource,
 					cancellationToken,
 					onCompleted: () => _lanes.Release(lanes, node)
@@ -157,7 +157,7 @@ internal sealed class DocumentOperationScheduler
 		OperationLaneTracker.LaneNode node,
 		Task[] predecessors,
 		OperationReentrancyGate.ActiveDocumentContext activeContext,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		TaskCompletionSource<TResult> completionSource,
 		CancellationToken cancellationToken,
 		Action? onCompleted = null
@@ -169,7 +169,7 @@ internal sealed class DocumentOperationScheduler
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			TResult result = await _reentrancy.RunAsync(activeContext, () => operation(cancellationToken)).ConfigureAwait(false);
+			TResult result = await _reentrancy.RunAsync(activeContext, () => operationAsync(cancellationToken)).ConfigureAwait(false);
 			completionSource.TrySetResult(result);
 		}
 		// Cancellation is reported as canceled when it targets the caller's token or when the caller's token
@@ -195,12 +195,12 @@ internal sealed class DocumentOperationScheduler
 	/// </exception>
 	internal Task<TResult> EnqueuePerDocumentAsync<TResult>(
 		DocumentUri documentUri,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
 		_reentrancy.EnsureNotInside(nameof(EnqueuePerDocumentAsync));
-		return EnqueueOperationAsync(documentUris: [documentUri], joinsExclusiveLane: false, operation, cancellationToken);
+		return EnqueueOperationAsync(documentUris: [documentUri], joinsExclusiveLane: false, operationAsync, cancellationToken);
 	}
 
 	/// <summary>
@@ -220,7 +220,7 @@ internal sealed class DocumentOperationScheduler
 	internal Task<TResult> EnqueueExclusivePerDocumentAsync<TResult>(
 		DocumentUri firstDocumentUri,
 		DocumentUri secondDocumentUri,
-		Func<CancellationToken, Task<TResult>> operation,
+		Func<CancellationToken, Task<TResult>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -229,7 +229,7 @@ internal sealed class DocumentOperationScheduler
 		return EnqueueOperationAsync(
 			documentUris: OrderAffectedDocuments(firstDocumentUri, secondDocumentUri),
 			joinsExclusiveLane: true,
-			operation,
+			operationAsync,
 			cancellationToken
 		);
 	}
@@ -273,7 +273,7 @@ internal sealed class DocumentOperationScheduler
 	/// </remarks>
 	internal Task EnqueueLatestUpdateAsync(
 		DocumentUri documentUri,
-		Func<CancellationToken, Task> operation,
+		Func<CancellationToken, Task> operationAsync,
 		CallOrderTracker.CallReservation? reservation = null
 	)
 	{
@@ -300,7 +300,7 @@ internal sealed class DocumentOperationScheduler
 					node,
 					predecessor: lane.TailTask,
 					registration,
-					operation,
+					operationAsync,
 					completionSource
 				);
 
@@ -356,7 +356,7 @@ internal sealed class DocumentOperationScheduler
 		OperationLaneTracker.LaneNode node,
 		Task predecessor,
 		LatestUpdateTracker.UpdateHandle registration,
-		Func<CancellationToken, Task> operation,
+		Func<CancellationToken, Task> operationAsync,
 		TaskCompletionSource<object?> completionSource
 	)
 	{
@@ -381,7 +381,7 @@ internal sealed class DocumentOperationScheduler
 
 					async () =>
 					{
-						await operation(source.Token).ConfigureAwait(false);
+						await operationAsync(source.Token).ConfigureAwait(false);
 						return true;
 					}
 				)

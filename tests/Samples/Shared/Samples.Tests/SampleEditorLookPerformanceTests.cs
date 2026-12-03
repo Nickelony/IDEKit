@@ -44,7 +44,7 @@ public sealed class SampleEditorLookPerformanceTests
 	private const int Samples = 5;
 
 	// The modern frame may cost this many classic frames; the two measure about the same on a quiet machine.
-	private const double MaximumModernToClassicRatio = 3.0;
+	private const double MaxModernToClassicRatio = 3.0;
 
 	// A scroll frame measures 15 to 60 ms on a machine under the load of a whole-solution run, so a frame past this took several times as long as any of those.
 	private const double FrameCeilingMilliseconds = 250.0;
@@ -91,7 +91,7 @@ public sealed class SampleEditorLookPerformanceTests
 				Assert.IsLessThan(FrameCeilingMilliseconds, modern, $"A modern scroll frame took {modern:F3} ms.");
 
 				Assert.IsLessThan(
-					MaximumModernToClassicRatio,
+					MaxModernToClassicRatio,
 					modern / classic,
 					$"A modern scroll frame took {modern:F3} ms against {classic:F3} ms for a classic one."
 				);

@@ -23,7 +23,7 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	internal Action<LogicalDocument>? PostGateSetup { get; init; }
 
 	/// <summary>
-	/// The cancellation mode that selects the token <see cref="ExecuteAsync"/> receives;
+	/// The cancellation mode that selects the token <see cref="RunAsync"/> receives;
 	/// defaults to <see cref="AdmittedOperationCancellationMode.Linked"/>.
 	/// </summary>
 	internal AdmittedOperationCancellationMode Cancellation { get; init; } = AdmittedOperationCancellationMode.Linked;
@@ -32,7 +32,7 @@ internal sealed class AdmittedOperationDescriptor<TResult>
 	internal required Func<OperationBeginResult, TResult> CreateRefusal { get; init; }
 
 	/// <summary>Runs the operation's file-system step and tracking update and returns its result.</summary>
-	internal required Func<AdmittedOperation, CancellationToken, Task<TResult>> ExecuteAsync { get; init; }
+	internal required Func<AdmittedOperation, CancellationToken, Task<TResult>> RunAsync { get; init; }
 
 	/// <summary>Builds the result for a canceled step; without it, the cancellation propagates.</summary>
 	internal Func<LogicalDocument, TResult>? CreateCanceled { get; init; }

@@ -48,11 +48,11 @@ internal sealed class ServerLineMapCache(LineTerminatorMode serverLineTerminator
 
 	/// <summary>Converts a line number the server sent for a document to the host's line numbering.</summary>
 	/// <param name="documentUri">The document the line is in.</param>
-	/// <param name="line">The zero-based line as the server counts it.</param>
+	/// <param name="lineIndex">The zero-based line as the server counts it.</param>
 	/// <returns>
 	/// The zero-based host line that holds the first character of the server's line,
-	/// or <paramref name="line"/> when no conversion applies.
+	/// or <paramref name="lineIndex"/> when no conversion applies.
 	/// </returns>
-	internal int ToHostLine(DocumentUri documentUri, int line) =>
-		ToHost(documentUri, new TextPositionRange(new TextPosition(line, 0), new TextPosition(line, 0))).Start.Line;
+	internal int ToHostLineIndex(DocumentUri documentUri, int lineIndex) =>
+		ToHost(documentUri, new TextPositionRange(new TextPosition(lineIndex, 0), new TextPosition(lineIndex, 0))).Start.Line;
 }

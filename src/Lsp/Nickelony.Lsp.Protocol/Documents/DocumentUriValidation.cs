@@ -8,7 +8,7 @@ internal static class DocumentUriValidation
 	/// <returns><paramref name="uri"/>, unchanged.</returns>
 	/// <exception cref="ArgumentException"><paramref name="uri"/> is empty or whitespace-only.</exception>
 	/// <exception cref="ArgumentNullException"><paramref name="uri"/> is <see langword="null"/>.</exception>
-	internal static string RequireText(string? uri)
+	internal static string ValidateText(string? uri)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(uri, nameof(uri));
 		return uri;

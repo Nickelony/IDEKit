@@ -9,17 +9,17 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class FailedSessionDisposer
 {
-	private readonly Func<ConnectionSession, Task> _disposeSession;
+	private readonly Func<ConnectionSession, Task> _disposeSessionAsync;
 	private readonly ILogger _logger;
 
 	private readonly object _syncRoot = new();
 	private Task _queuedDisposal = Task.CompletedTask;
 
-	/// <param name="disposeSession">Disposes one detached session.</param>
+	/// <param name="disposeSessionAsync">Disposes one detached session.</param>
 	/// <param name="logger">The logger that receives the failures of a disposal.</param>
-	internal FailedSessionDisposer(Func<ConnectionSession, Task> disposeSession, ILogger logger)
+	internal FailedSessionDisposer(Func<ConnectionSession, Task> disposeSessionAsync, ILogger logger)
 	{
-		_disposeSession = disposeSession;
+		_disposeSessionAsync = disposeSessionAsync;
 		_logger = logger;
 	}
 
@@ -67,7 +67,7 @@ internal sealed class FailedSessionDisposer
 	{
 		try
 		{
-			await _disposeSession(session).ConfigureAwait(false);
+			await _disposeSessionAsync(session).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{

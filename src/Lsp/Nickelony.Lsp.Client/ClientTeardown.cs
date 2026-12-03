@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class ClientTeardown
 {
-	private static readonly TimeSpan s_longestGateWait = TimeSpan.FromMilliseconds(int.MaxValue);
+	private static readonly TimeSpan s_maxGateTimeout = TimeSpan.FromMilliseconds(int.MaxValue);
 
 	private readonly ClientLifetime _lifetime;
 	private readonly ConnectionSessionSupervisor _sessionSupervisor;
@@ -109,8 +109,8 @@ internal sealed class ClientTeardown
 		bool startLockHeld = false;
 
 		// A semaphore wait takes at most int.MaxValue milliseconds, and the disposal budget may be longer.
-		if (waitTimeout > s_longestGateWait)
-			waitTimeout = s_longestGateWait;
+		if (waitTimeout > s_maxGateTimeout)
+			waitTimeout = s_maxGateTimeout;
 
 		if (waitTimeout <= TimeSpan.Zero)
 		{

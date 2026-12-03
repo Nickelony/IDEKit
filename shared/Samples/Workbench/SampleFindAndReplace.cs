@@ -158,7 +158,7 @@ internal sealed class SampleFindAndReplace
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		SampleSearchOptions search = RequireSearch(arguments.Search);
 
-		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
+		SampleQueries.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		return SampleQueries.ReadLocations(ListMatches(pane, search), _panels.SearchResultLines, arguments.MaxCount);
 	}
@@ -166,7 +166,7 @@ internal sealed class SampleFindAndReplace
 	internal async Task<LocationsReading> FindInFilesAsync(FindInFilesArguments arguments)
 	{
 		SampleSearchOptions search = RequireSearch(arguments.Search);
-		SampleQueries.RequireNonNegative(arguments.MaxCount, "maxCount");
+		SampleQueries.ValidateNonNegative(arguments.MaxCount, "maxCount");
 
 		IReadOnlyList<SampleLocation> rows = await ListMatchesInFilesAsync(search, arguments.Include, arguments.Exclude);
 

@@ -71,7 +71,7 @@ internal sealed class DocumentReloader
 						factory: (outcome, snapshot) => CreateReloadResult(request, outcome, snapshot)
 					),
 
-				ExecuteAsync = (operation, token) =>
+				RunAsync = (operation, token) =>
 					operation.CapturedSnapshot.IsDirty ? ReloadDirtyAsync(request, operation, token) : ReloadCleanAsync(request, operation, token),
 			},
 

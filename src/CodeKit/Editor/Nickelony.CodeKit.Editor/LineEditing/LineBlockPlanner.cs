@@ -74,11 +74,11 @@ internal static class LineBlockPlanner
 	}
 
 	/// <summary>Removes the spaces and tabs that end each line of the block.</summary>
-	internal static LineEditPlan? TrimTrailingWhitespace(ITextSnapshot snapshot, int firstLine, int lastLine, EditorSelection selection)
+	internal static LineEditPlan? TrimTrailingWhitespace(ITextSnapshot snapshot, int firstLineNumber, int lastLineNumber, EditorSelection selection)
 	{
 		var edits = new List<TextIncrementalEdit>();
 
-		for (int number = firstLine; number <= lastLine; number++)
+		for (int number = firstLineNumber; number <= lastLineNumber; number++)
 		{
 			ITextLine line = snapshot.GetLineByNumber(number);
 			int start = line.EndOffset;
@@ -149,12 +149,12 @@ internal static class LineBlockPlanner
 	}
 
 	// A run that ends the text takes the terminator before it along, so the line above becomes the last line; any other run takes its own.
-	private static TextRange GetRemovedRange(ITextSnapshot snapshot, int firstLine, int lastLine)
+	private static TextRange GetRemovedRange(ITextSnapshot snapshot, int firstLineNumber, int lastLineNumber)
 	{
-		if (lastLine < snapshot.LineCount)
-			return TextRange.FromBounds(snapshot.GetLineByNumber(firstLine).Offset, snapshot.GetLineByNumber(lastLine + 1).Offset);
+		if (lastLineNumber < snapshot.LineCount)
+			return TextRange.FromBounds(snapshot.GetLineByNumber(firstLineNumber).Offset, snapshot.GetLineByNumber(lastLineNumber + 1).Offset);
 
-		return TextRange.FromBounds(snapshot.GetLineByNumber(firstLine - 1).EndOffset, snapshot.GetLineByNumber(lastLine).EndOffset);
+		return TextRange.FromBounds(snapshot.GetLineByNumber(firstLineNumber - 1).EndOffset, snapshot.GetLineByNumber(lastLineNumber).EndOffset);
 	}
 
 	private static int MapThroughRemovals(List<TextIncrementalEdit> removals, int offset)

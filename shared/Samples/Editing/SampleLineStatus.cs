@@ -40,7 +40,7 @@ internal sealed class SampleLineStatus : IDisposable
 	}
 
 	/// <summary>The one-based numbers of the lines that differ from the saved baseline.</summary>
-	internal IReadOnlyList<int> ChangedLines => _unsavedChanges.GetMarkedLineNumbers();
+	internal IReadOnlyList<int> ChangedLineNumbers => _unsavedChanges.GetMarkedLineNumbers();
 
 	/// <summary>The source of the changed lines, which the overview ruler marks.</summary>
 	internal ILineStatusSource ChangeSource => _unsavedChanges;
@@ -49,7 +49,7 @@ internal sealed class SampleLineStatus : IDisposable
 	internal ILineStatusSource BookmarkSource => _bookmarks;
 
 	/// <summary>The one-based numbers of the bookmarked lines.</summary>
-	internal IReadOnlyList<int> BookmarkedLines => _bookmarks.GetMarkedLineNumbers();
+	internal IReadOnlyList<int> BookmarkedLineNumbers => _bookmarks.GetMarkedLineNumbers();
 
 	/// <summary>Binds the trackers to a file that has been loaded: the store restores its bookmarks.</summary>
 	internal void Bind(string filePath)

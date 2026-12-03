@@ -128,7 +128,7 @@ internal sealed class PublicationRunner
 
 			section.Call(
 				view: publishingView,
-				start: () => PublishAsync(publishingView, cancellationToken),
+				startAsync: () => PublishAsync(publishingView, cancellationToken),
 
 				completed: failure =>
 				{
@@ -208,7 +208,7 @@ internal sealed class PublicationRunner
 					section =>
 						section.Call(
 							view,
-							start: () => EndLostPublicationOnViewAsync(view, request),
+							startAsync: () => EndLostPublicationOnViewAsync(view, request),
 							completed: () => { },
 							unavailable: unavailable => _views.RecordFailure(view, unavailable)
 						)

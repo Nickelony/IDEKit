@@ -35,7 +35,7 @@ public sealed class FolderCycleGuardTests
 	private const string ClientProject = "Nickelony.Lsp.Client";
 
 	// A package with folders has at least this many folder nodes, so a graph that found none fails instead of passing empty.
-	private const int MinimumFolders = 1;
+	private const int MinFolders = 1;
 
 	// A package with at least this many folders has at least one edge between them.
 	private const int FoldersThatImplyAnEdge = 5;
@@ -106,7 +106,7 @@ public sealed class FolderCycleGuardTests
 			);
 
 			int folderCount = folders.Nodes.Count(node => !IsRoot(node));
-			bool vacuous = folderCount < MinimumFolders || (folderCount >= FoldersThatImplyAnEdge && folders.Graph.EdgeCount == 0);
+			bool vacuous = folderCount < MinFolders || (folderCount >= FoldersThatImplyAnEdge && folders.Graph.EdgeCount == 0);
 
 			if (vacuous && !s_packagesWithoutFolders.Allows(name))
 			{

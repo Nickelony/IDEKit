@@ -83,7 +83,7 @@ namespace Nickelony.CodeKit.Documents.Views.Wpf;
 internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 {
 	// The tint reaches at least this far, and a longer row reaches as far as its text does.
-	private const double MinimumRowWidth = 4096.0;
+	private const double MinRowWidth = 4096.0;
 
 	private static readonly Brush s_fallbackAddedBrush = new ArgbColor(A: 0x30, R: 0x2E, G: 0xA0, B: 0x43).ToBrush();
 	private static readonly Brush s_fallbackRemovedBrush = new ArgbColor(A: 0x30, R: 0xF8, G: 0x51, B: 0x49).ToBrush();
@@ -112,7 +112,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	}
 
 	/// <summary>The blocks on show, in the order of their lines.</summary>
-	internal IReadOnlyList<ReviewBlock> Blocks => [.. _blocks.Values.OrderBy(block => block.Line)];
+	internal IReadOnlyList<ReviewBlock> Blocks => [.. _blocks.Values.OrderBy(block => block.LineIndex)];
 
 	/// <summary>The tint of the rows that show added lines, as the text view resolves it now.</summary>
 	internal Brush AddedTint => _addedTint.Value;
@@ -129,7 +129,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		var byLine = new Dictionary<int, ReviewBlock>(blocks.Count);
 
 		foreach (ReviewBlock block in blocks)
-			byLine.TryAdd(block.Line, block);
+			byLine.TryAdd(block.LineIndex, block);
 
 		_blocks = byLine;
 		_editor.TextArea.TextView.Redraw();
@@ -259,7 +259,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		backdrop.Child = new Border
 		{
 			Background = tint,
-			Width = Math.Max(MinimumRowWidth, label.DesiredSize.Width),
+			Width = Math.Max(MinRowWidth, label.DesiredSize.Width),
 			Height = lineHeight,
 			Child = label,
 		};

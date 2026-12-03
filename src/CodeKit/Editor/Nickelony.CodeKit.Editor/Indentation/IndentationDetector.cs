@@ -16,7 +16,7 @@ public static class IndentationDetector
 	/// <summary>The number of lines at the start of a text that the detector reads.</summary>
 	public static int MaxScannedLines => 10_000;
 
-	private const int MinimumEvidenceCount = 2;
+	private const int MinEvidenceCount = 2;
 	private const int MaxDetectedSize = 8;
 
 	// Even sizes come first, so a tie between an even and an odd size goes to the even one.
@@ -82,7 +82,7 @@ public static class IndentationDetector
 
 		// A lone tab line stands because nothing contradicts it, while a lone space line can be an alignment, so spaces need two lines.
 		bool tabsWin = tabIndentedLineCount > spaceIndentedLineCount;
-		bool spacesWin = spaceIndentedLineCount > tabIndentedLineCount && spaceIndentedLineCount >= MinimumEvidenceCount;
+		bool spacesWin = spaceIndentedLineCount > tabIndentedLineCount && spaceIndentedLineCount >= MinEvidenceCount;
 
 		if (tabsWin || spacesWin)
 		{
@@ -95,7 +95,7 @@ public static class IndentationDetector
 
 		if (insertSpaces)
 		{
-			int bestVoteCount = MinimumEvidenceCount - 1;
+			int bestVoteCount = MinEvidenceCount - 1;
 
 			foreach (int candidateSize in s_candidateSizes)
 			{

@@ -334,7 +334,7 @@ public sealed class DocumentRequestReleaseRunnerTests
 					firstFilePath: from,
 					secondFilePath: to,
 
-					operation: _ =>
+					operationAsync: _ =>
 					{
 						fixture.Documents.Rename(from, to, content: "local a = 1");
 						fixture.PendingCloses.Rename(from, to);

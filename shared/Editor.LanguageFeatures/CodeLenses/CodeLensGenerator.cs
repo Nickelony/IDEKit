@@ -95,7 +95,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 
 	// The row is never shorter than this multiple of the lens font size, as in Visual Studio Code, so an editor whose line height is tight against its
 	// font would not squeeze the lens row until its text touches the lines around it.
-	private const double MinimumRowToFontSizeRatio = 1.3;
+	private const double MinRowToFontSizeRatio = 1.3;
 
 	private static readonly Brush s_fallbackForeground = new ArgbColor(A: 0xFF, R: 0x80, G: 0x80, B: 0x80).ToBrush();
 
@@ -301,7 +301,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
 		double titleHeight = panel.DesiredSize.Height;
-		double rowHeight = Math.Max(titleHeight, Math.Max(lineHeight * _fontScale, lensFontSize * MinimumRowToFontSizeRatio));
+		double rowHeight = Math.Max(titleHeight, Math.Max(lineHeight * _fontScale, lensFontSize * MinRowToFontSizeRatio));
 
 		// The gap that the engine adds to a line that holds an inline object is taken out, half of it above the row.
 		double halfGap = LineGapOf(_textView) / 2.0;

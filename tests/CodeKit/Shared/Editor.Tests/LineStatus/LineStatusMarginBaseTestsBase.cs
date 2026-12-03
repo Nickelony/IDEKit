@@ -82,7 +82,7 @@ public abstract class LineStatusMarginBaseTestsBase
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
-		margin.SetMarkedLines([3]);
+		margin.SetMarkedLineNumbers([3]);
 		margin.InvalidateVisual();
 
 		RunDrawPass(editor, margin);
@@ -115,7 +115,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		// it must be skipped by the forward-only walk while the first visible line is drawn.
 		Assert.IsGreaterThan(1, firstVisibleLineNumber, "The scroll position must hide the first document line.");
 
-		margin.SetMarkedLines([firstVisibleLineNumber - 1, firstVisibleLineNumber]);
+		margin.SetMarkedLineNumbers([firstVisibleLineNumber - 1, firstVisibleLineNumber]);
 		margin.InvalidateVisual();
 
 		RunDrawPass(editor, margin);
@@ -135,7 +135,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		using var host = new HostedMarginTestHost(editor, margin);
 
 		// Line 390 is far below the visible range.
-		margin.SetMarkedLines([390]);
+		margin.SetMarkedLineNumbers([390]);
 		margin.InvalidateVisual();
 
 		RunDrawPass(editor, margin);
@@ -171,7 +171,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		VisualLine wrappedLine = visualLines[0];
 		double visualTop = wrappedLine.VisualTop - editor.TextArea.TextView.VerticalOffset;
 
-		margin.SetMarkedLines([1]);
+		margin.SetMarkedLineNumbers([1]);
 		margin.InvalidateVisual();
 
 		RunDrawPass(editor, margin);
@@ -195,7 +195,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		{
 			Assert.IsNotEmpty(firstEditor.TextArea.TextView.VisualLines);
 
-			margin.SetMarkedLines([3]);
+			margin.SetMarkedLineNumbers([3]);
 			margin.InvalidateVisual();
 
 			RunDrawPass(firstEditor, margin);
@@ -214,7 +214,7 @@ public abstract class LineStatusMarginBaseTestsBase
 		Assert.IsNotEmpty(secondEditor.TextArea.TextView.VisualLines);
 
 		margin.Draws.Clear();
-		margin.SetMarkedLines([7]);
+		margin.SetMarkedLineNumbers([7]);
 		margin.InvalidateVisual();
 
 		RunDrawPass(secondEditor, margin);
@@ -437,15 +437,15 @@ public abstract class LineStatusMarginBaseTestsBase
 
 	private sealed class RecordingMargin : LineStatusMarginBase
 	{
-		private IReadOnlyList<int> _markedLines = [];
+		private IReadOnlyList<int> _markedLineNumbers = [];
 
 		public List<(int LineNumber, double VisualTop)> Draws { get; } = [];
 
-		public void SetMarkedLines(IReadOnlyList<int> lineNumbers) => _markedLines = [.. lineNumbers];
+		public void SetMarkedLineNumbers(IReadOnlyList<int> lineNumbers) => _markedLineNumbers = [.. lineNumbers];
 
 		public void QueueInvalidation() => QueueVisualInvalidation();
 
-		protected override IReadOnlyList<int> GetMarkedLineNumbers() => _markedLines;
+		protected override IReadOnlyList<int> GetMarkedLineNumbers() => _markedLineNumbers;
 
 		protected internal override void DrawMarker(DrawingContext drawingContext, VisualLine visualLine, double visualTop) =>
 			Draws.Add((visualLine.FirstDocumentLine.LineNumber, visualTop));

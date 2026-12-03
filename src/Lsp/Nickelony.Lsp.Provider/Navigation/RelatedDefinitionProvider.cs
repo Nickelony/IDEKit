@@ -25,7 +25,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 		IReadOnlyList<DefinitionLocation> locations = await SendAsync(
 				request,
 				method: LspMethodNames.TypeDefinition,
-				send: LanguageServerClientExtensions.RequestTypeDefinitionAsync,
+				sendAsync: LanguageServerClientExtensions.RequestTypeDefinitionAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeDefinition,
 				cancellationToken
 			)
@@ -40,7 +40,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 		IReadOnlyList<DefinitionLocation> locations = await SendAsync(
 				request,
 				method: LspMethodNames.Declaration,
-				send: LanguageServerClientExtensions.RequestDeclarationAsync,
+				sendAsync: LanguageServerClientExtensions.RequestDeclarationAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsDeclaration,
 				cancellationToken
 			)
@@ -55,7 +55,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 		return SendAsync(
 			request,
 			method: LspMethodNames.Implementation,
-			send: LanguageServerClientExtensions.RequestImplementationAsync,
+			sendAsync: LanguageServerClientExtensions.RequestImplementationAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsImplementation,
 			cancellationToken
 		);
@@ -64,7 +64,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 	private Task<IReadOnlyList<DefinitionLocation>> SendAsync(
 		DefinitionRequest request,
 		string method,
-		Func<ILanguageServerClient, TextDocumentPositionParams, CancellationToken, Task<DefinitionResponse?>> send,
+		Func<ILanguageServerClient, TextDocumentPositionParams, CancellationToken, Task<DefinitionResponse?>> sendAsync,
 		Func<ILanguageServerClient, bool> supportsRequest,
 		CancellationToken cancellationToken
 	)
@@ -78,7 +78,7 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 
 			request: new DocumentRequestDescriptor<DefinitionResponse?, IReadOnlyList<DefinitionLocation>>(
 				buildRequest: (textDocument, position, _) =>
-					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), send),
+					ServerRequest.Create(method, new TextDocumentPositionParams(textDocument, position), sendAsync),
 
 				parseResponse: (response, document) =>
 					[

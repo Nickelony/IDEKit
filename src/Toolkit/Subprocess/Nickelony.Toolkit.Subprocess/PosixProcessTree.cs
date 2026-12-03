@@ -83,7 +83,7 @@ internal static class PosixProcessTree
 				HashSet<int> known = [.. targets.Select(entry => entry.ProcessId)];
 				bool pausedAny = false;
 
-				foreach (DescendantEntry entry in Descendants(ReadTable(), known, [.. known], minimumStart: null))
+				foreach (DescendantEntry entry in Descendants(ReadTable(), known, [.. known], minStart: null))
 				{
 					if (!PosixStopInterop.TryPause(entry.ProcessId))
 						continue;
@@ -109,7 +109,7 @@ internal static class PosixProcessTree
 
 	// The walk keeps the identifiers it has seen, because a read of /proc is not atomic and an identifier that was reused can close a
 	// cycle. A process that started before the root cannot be its descendant, which is how a reused identifier shows.
-	private static List<DescendantEntry> Descendants(List<TableRow> table, IEnumerable<int> roots, HashSet<int> visited, long? minimumStart)
+	private static List<DescendantEntry> Descendants(List<TableRow> table, IEnumerable<int> roots, HashSet<int> visited, long? minStart)
 	{
 		ILookup<int, TableRow> children = table.ToLookup(row => row.ParentId);
 
@@ -123,7 +123,7 @@ internal static class PosixProcessTree
 				if (!visited.Add(child.ProcessId))
 					continue;
 
-				if (minimumStart is { } minimum && StartOrder(child.StartToken) is { } start && start < minimum)
+				if (minStart is { } minimum && StartOrder(child.StartToken) is { } start && start < minimum)
 					continue;
 
 				descendants.Add(new DescendantEntry(child.ProcessId, child.StartToken));

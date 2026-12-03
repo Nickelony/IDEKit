@@ -21,7 +21,7 @@ internal static class BmpRleDecoder
 	{
 		ReadOnlySpan<byte> coded = dib[dataStart..];
 
-		BmpDecoder.EnsureEnoughRleData(header, coded.Length);
+		BmpDecoder.ValidateEnoughRleData(header, coded.Length);
 
 		byte[] pixels = new byte[header.Width * header.Height * 4];
 		bool fourBit = header.Compression == BmpCompressionKind.Rle4;

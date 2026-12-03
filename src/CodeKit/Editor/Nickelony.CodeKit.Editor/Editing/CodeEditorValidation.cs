@@ -6,7 +6,7 @@ internal static class CodeEditorValidation
 	/// <summary>Checks that the editor shows a document.</summary>
 	/// <param name="editor">The editor to check.</param>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
-	internal static void RequireDocument(CodeEditor editor)
+	internal static void ValidateDocument(CodeEditor editor)
 	{
 		if (!editor.HasDocument)
 			throw new InvalidOperationException("The editor has no document assigned.");
@@ -18,7 +18,7 @@ internal static class CodeEditorValidation
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="lineNumber"/> is not a line of the document.
 	/// </exception>
-	internal static void RequireLine(CodeEditor editor, int lineNumber)
+	internal static void ValidateLine(CodeEditor editor, int lineNumber)
 	{
 		if (lineNumber < 1 || lineNumber > editor.LineCount)
 			throw new ArgumentOutOfRangeException(nameof(lineNumber), lineNumber, $"The document has lines 1 to {editor.LineCount}.");

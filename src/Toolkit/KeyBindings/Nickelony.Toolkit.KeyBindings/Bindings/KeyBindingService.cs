@@ -400,7 +400,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		ValidateProposal(bindings, conflictPolicy);
 
 		return RunExclusiveAsync(
-			operation: token =>
+			operationAsync: token =>
 			{
 				KeyBindingOverrides? candidate = PlanApply(commandId, bindings, conflictPolicy, outcome: out KeyBindingOutcome planOutcome);
 
@@ -514,7 +514,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		ArgumentNullException.ThrowIfNull(commandId);
 
 		return RunExclusiveAsync(
-			operation: token =>
+			operationAsync: token =>
 			{
 				if (!_catalog.TryGetDescriptor(commandId, out KeyBindingDescriptor? descriptor))
 					return Task.FromResult(KeyBindingOutcome.UnknownCommand);
@@ -533,7 +533,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	public Task<KeyBindingOutcome> ResetAllAsync(CancellationToken cancellationToken = default)
 	{
 		return RunExclusiveAsync(
-			operation: token =>
+			operationAsync: token =>
 			{
 				// Every cataloged override is already cleared when only preserved entries remain, so nothing is
 				// persisted and the notification is not raised.
@@ -566,7 +566,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	internal void HandleLayoutChanged()
 	{
 		_ = RunExclusiveAsync(
-			operation: _ =>
+			operationAsync: _ =>
 			{
 				try
 				{
@@ -597,7 +597,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	public Task<KeyBindingOutcome> ReloadAsync(CancellationToken cancellationToken = default)
 	{
 		return RunExclusiveAsync(
-			operation: async token =>
+			operationAsync: async token =>
 			{
 				KeyBindingOverrides loaded;
 
@@ -692,7 +692,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	/// is canceled first.
 	/// </summary>
 	private async Task<KeyBindingOutcome> RunExclusiveAsync(
-		Func<CancellationToken, Task<KeyBindingOutcome>> operation,
+		Func<CancellationToken, Task<KeyBindingOutcome>> operationAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -707,7 +707,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		try
 		{
-			return await operation(cancellationToken).ConfigureAwait(false);
+			return await operationAsync(cancellationToken).ConfigureAwait(false);
 		}
 		finally
 		{

@@ -84,7 +84,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 
 		try
 		{
-			_ = request.Send(capture, CancellationToken.None).GetAwaiter().GetResult();
+			_ = request.SendAsync(capture, CancellationToken.None).GetAwaiter().GetResult();
 		}
 		catch (CapturedRequestException)
 		{

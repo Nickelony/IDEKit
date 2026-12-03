@@ -87,7 +87,7 @@ internal sealed class ViewSection
 	/// </summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="view">The view the call is for.</param>
-	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
+	/// <param name="startAsync">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <param name="completed">
 	/// The continuation, which runs inside a dispatched action of the coordinator's dispatcher.
 	/// </param>
@@ -100,8 +100,8 @@ internal sealed class ViewSection
 	/// when this member returns and the continuation runs in a later action. A call to any other view starts inline
 	/// in the running action.
 	/// </remarks>
-	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> start, Action<T> completed, Func<DocumentOperationFailure, T> unavailable) =>
-		Call(_dispatch.StartAsync(view, start, unavailable), completed);
+	internal void Call<T>(IDocumentView view, Func<ValueTask<T>> startAsync, Action<T> completed, Func<DocumentOperationFailure, T> unavailable) =>
+		Call(_dispatch.StartAsync(view, startAsync, unavailable), completed);
 
 	/// <summary>
 	/// Starts a call to a view that observes the token of the section, and runs <paramref name="completed"/>
@@ -109,7 +109,7 @@ internal sealed class ViewSection
 	/// </summary>
 	/// <typeparam name="T">The result type of the call.</typeparam>
 	/// <param name="view">The view the call is for.</param>
-	/// <param name="start">
+	/// <param name="startAsync">
 	/// The call, which receives the token of the section and touches only the members of <paramref name="view"/>.
 	/// </param>
 	/// <param name="completed">
@@ -125,19 +125,19 @@ internal sealed class ViewSection
 	/// </remarks>
 	internal void Call<T>(
 		IDocumentView view,
-		Func<CancellationToken, ValueTask<T>> start,
+		Func<CancellationToken, ValueTask<T>> startAsync,
 		Action<T> completed,
 		Func<DocumentOperationFailure, T> unavailable
 	)
 	{
-		Call(view, start: () => start(_cancellationToken), completed, unavailable);
+		Call(view, startAsync: () => startAsync(_cancellationToken), completed, unavailable);
 	}
 
 	/// <summary>
 	/// Starts a call to a view where its members may run, and runs <paramref name="completed"/> after it.
 	/// </summary>
 	/// <param name="view">The view the call is for.</param>
-	/// <param name="start">The call, which touches only the members of <paramref name="view"/>.</param>
+	/// <param name="startAsync">The call, which touches only the members of <paramref name="view"/>.</param>
 	/// <param name="completed">
 	/// The continuation, which runs inside a dispatched action of the coordinator's dispatcher.
 	/// </param>
@@ -145,10 +145,10 @@ internal sealed class ViewSection
 	/// Receives the failure when the dispatcher of <paramref name="view"/> refuses the call,
 	/// in place of <paramref name="completed"/>.
 	/// </param>
-	internal void Call(IDocumentView view, Func<ValueTask> start, Action completed, Action<DocumentOperationFailure> unavailable)
+	internal void Call(IDocumentView view, Func<ValueTask> startAsync, Action completed, Action<DocumentOperationFailure> unavailable)
 	{
 		Call(
-			_dispatch.StartAsync(view, start),
+			_dispatch.StartAsync(view, startAsync),
 
 			refusal =>
 			{
