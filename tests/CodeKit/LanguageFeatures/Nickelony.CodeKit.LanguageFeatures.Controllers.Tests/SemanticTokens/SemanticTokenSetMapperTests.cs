@@ -6,10 +6,10 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 
 /// <summary>
-/// Every case carries the tokens "alpha" at [0, 5), "beta" at [10, 14) and "gamma" at [20, 25) of a 30-character text.
+/// Every case maps the tokens "alpha" at [0, 5), "beta" at [10, 14) and "gamma" at [20, 25) of a 30-character text.
 /// </summary>
 [TestClass]
-public sealed class SemanticTokenCarryTests
+public sealed class SemanticTokenSetMapperTests
 {
 	private const int MaxChanges = 200;
 
@@ -27,11 +27,11 @@ public sealed class SemanticTokenCarryTests
 				changes: tracker,
 				textLength: 30,
 				MaxChanges,
-				out IReadOnlyList<SemanticToken> carried
+				out IReadOnlyList<SemanticToken> mapped
 			)
 		);
 
-		Assert.AreSame(s_tokens, carried);
+		Assert.AreSame(s_tokens, mapped);
 	}
 
 	[TestMethod]
@@ -42,13 +42,13 @@ public sealed class SemanticTokenCarryTests
 
 		tracker.Record(TextChange.FromInsertedText(offset: 0, removedLength: 0, insertedText: "x = "));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 34);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 34);
 
-		Assert.HasCount(3, carried);
-		Assert.AreEqual(new TextRange(4, 5), carried[0].Range);
-		Assert.AreEqual(new TextRange(14, 4), carried[1].Range);
-		Assert.AreEqual(new TextRange(24, 5), carried[2].Range);
-		Assert.AreEqual("beta", carried[1].Type);
+		Assert.HasCount(3, mapped);
+		Assert.AreEqual(new TextRange(4, 5), mapped[0].Range);
+		Assert.AreEqual(new TextRange(14, 4), mapped[1].Range);
+		Assert.AreEqual(new TextRange(24, 5), mapped[2].Range);
+		Assert.AreEqual("beta", mapped[1].Type);
 	}
 
 	[TestMethod]
@@ -59,11 +59,11 @@ public sealed class SemanticTokenCarryTests
 
 		tracker.Record(TextChange.FromInsertedText(offset: 15, removedLength: 0, insertedText: "\n\n"));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 32);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 32);
 
-		Assert.AreEqual(new TextRange(0, 5), carried[0].Range);
-		Assert.AreEqual(new TextRange(10, 4), carried[1].Range);
-		Assert.AreEqual(new TextRange(22, 5), carried[2].Range);
+		Assert.AreEqual(new TextRange(0, 5), mapped[0].Range);
+		Assert.AreEqual(new TextRange(10, 4), mapped[1].Range);
+		Assert.AreEqual(new TextRange(22, 5), mapped[2].Range);
 	}
 
 	[TestMethod]
@@ -74,11 +74,11 @@ public sealed class SemanticTokenCarryTests
 
 		tracker.Record(TextChange.FromInsertedText(offset: 12, removedLength: 0, insertedText: "ta"));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 32);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 32);
 
-		Assert.AreEqual(new TextRange(0, 5), carried[0].Range);
-		Assert.AreEqual(new TextRange(10, 6), carried[1].Range);
-		Assert.AreEqual(new TextRange(22, 5), carried[2].Range);
+		Assert.AreEqual(new TextRange(0, 5), mapped[0].Range);
+		Assert.AreEqual(new TextRange(10, 6), mapped[1].Range);
+		Assert.AreEqual(new TextRange(22, 5), mapped[2].Range);
 	}
 
 	[TestMethod]
@@ -89,12 +89,12 @@ public sealed class SemanticTokenCarryTests
 
 		tracker.Record(TextChange.FromInsertedText(offset: 12, removedLength: 0, insertedText: "."));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 31);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 31);
 
-		Assert.HasCount(2, carried);
-		Assert.AreEqual("alpha", carried[0].Type);
-		Assert.AreEqual("gamma", carried[1].Type);
-		Assert.AreEqual(new TextRange(21, 5), carried[1].Range);
+		Assert.HasCount(2, mapped);
+		Assert.AreEqual("alpha", mapped[0].Type);
+		Assert.AreEqual("gamma", mapped[1].Type);
+		Assert.AreEqual(new TextRange(21, 5), mapped[1].Range);
 	}
 
 	[TestMethod]
@@ -109,12 +109,12 @@ public sealed class SemanticTokenCarryTests
 		tracker.Record(new TextChange(Offset: 6, RemovedLength: 2, InsertedLength: 0));
 		tracker.Record(new TextChange(Offset: 25, RemovedLength: 1, InsertedLength: 0));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 25);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 25);
 
-		Assert.HasCount(3, carried);
-		Assert.AreEqual(new TextRange(0, 3), carried[0].Range);
-		Assert.AreEqual(new TextRange(6, 4), carried[1].Range);
-		Assert.AreEqual(new TextRange(16, 5), carried[2].Range);
+		Assert.HasCount(3, mapped);
+		Assert.AreEqual(new TextRange(0, 3), mapped[0].Range);
+		Assert.AreEqual(new TextRange(6, 4), mapped[1].Range);
+		Assert.AreEqual(new TextRange(16, 5), mapped[2].Range);
 	}
 
 	[TestMethod]
@@ -126,9 +126,9 @@ public sealed class SemanticTokenCarryTests
 		// Removing [12, 22) crosses the end of "beta" and the start of "gamma".
 		tracker.Record(new TextChange(Offset: 12, RemovedLength: 10, InsertedLength: 0));
 
-		IReadOnlyList<SemanticToken> carried = Carry(tracker, version, textLength: 20);
+		IReadOnlyList<SemanticToken> mapped = Map(tracker, version, textLength: 20);
 
-		Assert.AreEqual("alpha", carried.Single().Type);
+		Assert.AreEqual("alpha", mapped.Single().Type);
 	}
 
 	[TestMethod]
@@ -147,15 +147,15 @@ public sealed class SemanticTokenCarryTests
 				changes: tracker,
 				textLength: 12,
 				MaxChanges,
-				out IReadOnlyList<SemanticToken> carried
+				out IReadOnlyList<SemanticToken> mapped
 			)
 		);
 
-		Assert.AreEqual(new TextRange(7, 5), carried.Single().Range);
+		Assert.AreEqual(new TextRange(7, 5), mapped.Single().Range);
 	}
 
 	[TestMethod]
-	public void TryMap_MoreChangesThanTheBound_CarriesNothing()
+	public void TryMap_MoreChangesThanTheBound_MapsNothing()
 	{
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
@@ -170,16 +170,16 @@ public sealed class SemanticTokenCarryTests
 				changes: tracker,
 				textLength: 34,
 				maxChanges: 3,
-				out IReadOnlyList<SemanticToken> carried
+				out IReadOnlyList<SemanticToken> mapped
 			)
 		);
 
-		Assert.IsEmpty(carried);
-		Assert.IsTrue(SemanticTokenMapper.TryMap(tokens: s_tokens, version, changes: tracker, textLength: 34, maxChanges: 4, out carried));
+		Assert.IsEmpty(mapped);
+		Assert.IsTrue(SemanticTokenMapper.TryMap(tokens: s_tokens, version, changes: tracker, textLength: 34, maxChanges: 4, out mapped));
 	}
 
 	[TestMethod]
-	public void TryMap_VersionTheTrackerDiscardedOrAheadOfIt_CarriesNothing()
+	public void TryMap_VersionTheTrackerDiscardedOrAheadOfIt_MapsNothing()
 	{
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
@@ -197,7 +197,7 @@ public sealed class SemanticTokenCarryTests
 	}
 
 	[TestMethod]
-	public void TryMap_TextTheTrackerResetSince_CarriesNothing()
+	public void TryMap_TextTheTrackerResetSince_MapsNothing()
 	{
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
@@ -208,7 +208,7 @@ public sealed class SemanticTokenCarryTests
 	}
 
 	[TestMethod]
-	public void TryMap_ChangesThatDisagreeWithTheLengthOfTheText_CarryNothing()
+	public void TryMap_ChangesThatDisagreeWithTheLengthOfTheText_MapNothing()
 	{
 		var tracker = new ChangeTracker();
 		long version = tracker.Version;
@@ -241,7 +241,7 @@ public sealed class SemanticTokenCarryTests
 		);
 	}
 
-	private static IReadOnlyList<SemanticToken> Carry(ChangeTracker tracker, long version, int textLength)
+	private static IReadOnlyList<SemanticToken> Map(ChangeTracker tracker, long version, int textLength)
 	{
 		Assert.IsTrue(
 			SemanticTokenMapper.TryMap(
@@ -250,11 +250,11 @@ public sealed class SemanticTokenCarryTests
 				changes: tracker,
 				textLength,
 				MaxChanges,
-				out IReadOnlyList<SemanticToken> carried
+				out IReadOnlyList<SemanticToken> mapped
 			)
 		);
 
-		return carried;
+		return mapped;
 	}
 
 	private static SemanticToken Token(int offset, int length, string type) => new(new TextRange(offset, length), type);

@@ -19,7 +19,7 @@ Three things narrow what a tree shows, and each is fixed when the source is made
 Hosts need more than that. The script explorer of TombIDE shows only the files of its script language, `*.lua`
 or `*.txt`, and hides one folder by the end of its path. An IDE hides the files that no project owns, and only
 the host knows the projects. A "Show all files" switch must flip between hiding and dimming those files, and
-the tree must keep its expanded folders, its selection and its focus. The filter on type matches a substring
+the tree must keep its expanded folders, its selection and its current row. The filter on type matches a substring
 of the name, but the file list of the quick pick matches fuzzily through `Nickelony.Toolkit.FuzzyMatching`, so
 one folder gets two searches that disagree about what a typed text finds.
 
@@ -233,7 +233,7 @@ controller.SetFilterText("ftsrc");      // keeps FileTreeSource.cs, with F, T, S
 A solution view gives each project its own `FileTreeSource` over its folder, so each project uses its own filter
 and a switch of one project's filter does not reload another. The source of the view forwards the reset and the
 invalidations of a project with the project in the key, which is all the reload needs. The expand state, the
-selection and the focus of the rows of the other projects do not move, and the rows of the project stay expanded
+selection and the current row of the rows of the other projects do not move, and the rows of the project stay expanded
 where the filter still shows them.
 
 ## 8. Rejected alternatives

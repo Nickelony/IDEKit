@@ -29,7 +29,7 @@ public static class SemanticTokenMapper
 	/// <param name="changes">The changes of the text, which the host records as they happen.</param>
 	/// <param name="textLength">The length of the text now.</param>
 	/// <param name="maxChanges">
-	/// The most changes since <paramref name="version"/> that the map goes through.
+	/// The most changes since <paramref name="version"/> that the tokens are mapped through.
 	/// </param>
 	/// <param name="mapped">
 	/// The tokens at the positions they have in the text now, which are <paramref name="tokens"/>

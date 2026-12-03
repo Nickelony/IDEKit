@@ -303,7 +303,7 @@ public sealed class SampleTabGroupTests
 				SamplePane readme = await workbench.Tabs.OpenAsync(Path.Combine(directory.Path, "README.md"));
 
 				// The new tab is the one shown now, and the tabs that stood before it follow in the order they were shown.
-				string[] recent = [.. workbench.Tabs.Layout.ActiveGroup.RecentTabs.Select(tab => SampleTabs.Describe(tab).Title)];
+				string[] recent = [.. workbench.Tabs.Layout.ActiveGroup.RecentTabs.Select(tab => SampleTabs.ToOpenedFile(tab).Title)];
 
 				Assert.HasCount(3, recent);
 				Assert.AreEqual("README.md", recent[0]);

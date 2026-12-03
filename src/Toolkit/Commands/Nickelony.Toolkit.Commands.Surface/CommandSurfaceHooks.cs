@@ -22,9 +22,9 @@ public sealed class CommandSurfaceHooks
 	/// </remarks>
 	public Func<CommandDescriptor, string?>? GetTitle { get; init; }
 
-	/// <summary>Returns the shortcut of a command as display text, or <see langword="null"/> to show none.</summary>
+	/// <summary>Returns the shortcut text of a command, or <see langword="null"/> to show none.</summary>
 	/// <remarks>
-	/// A host that owns key bindings passes the display text of its key
+	/// A host that owns key bindings passes the shortcut text of its key
 	/// binding service here, and calls <see cref="CommandSurface.Refresh"/> when the bindings change.
 	/// </remarks>
 	public Func<CommandDescriptor, string?>? GetShortcutText { get; init; }

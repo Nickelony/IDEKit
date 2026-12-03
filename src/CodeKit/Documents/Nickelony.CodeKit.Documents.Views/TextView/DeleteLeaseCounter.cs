@@ -7,12 +7,12 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <param name="setReadOnly">Writes the read-only value of the editor.</param>
 /// <remarks>
 /// <para>
-/// The first entry saves the read-only value and sets it, and the release to depth zero restores the saved value.
+/// The first acquisition saves the read-only value and sets it, and the release to depth zero restores the saved value.
 /// A release always counts down, because the coordinator never retries one: a restore that throws stays pending,
 /// and the next release to depth zero or a close retries it.
 /// </para>
 /// <para>
-/// An entry while a restore is pending keeps the saved value, because the editor still shows the read-only state
+/// An acquisition while a restore is pending keeps the saved value, because the editor still shows the read-only state
 /// the lease set.
 /// </para>
 /// </remarks>
@@ -23,7 +23,7 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 	private bool _savedReadOnly;
 	private bool _isRestorePending;
 
-	/// <summary>Acquires one lease, saving and setting the read-only value on the first entry.</summary>
+	/// <summary>Acquires one lease, saving and setting the read-only value on the first acquisition.</summary>
 	internal DocumentViewDeleteLeaseResult Acquire()
 	{
 		if (_depth == 0 && !_isRestorePending)

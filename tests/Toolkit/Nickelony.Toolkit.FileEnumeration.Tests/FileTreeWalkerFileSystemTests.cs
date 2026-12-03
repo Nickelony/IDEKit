@@ -182,7 +182,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	[TestMethod]
 	public void EnumerateFiles_AFolderThatThrowsWhileItIsRead_ContributesNoFiles()
 	{
-		var tree = new FailingTree(s_root);
+		var tree = new ThrowingTree(s_root);
 
 		tree.AddFile("a.txt");
 		tree.AddFile("bad/b.txt");
@@ -209,7 +209,7 @@ public sealed class FileTreeWalkerFileSystemTests
 		);
 	}
 
-	private sealed class FailingTree(string root) : IFileTreeFileSystem
+	private sealed class ThrowingTree(string root) : IFileTreeFileSystem
 	{
 		private readonly FakeFileTree _inner = new(root);
 

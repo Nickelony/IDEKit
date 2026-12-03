@@ -432,7 +432,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		_segmentsByIndex = [];
 		_segmentsDocument = null;
 
-		// Nothing draws until the next apply, so the geometry of the cleared set is released.
+		// Nothing draws until the next SetSpans, so the geometry of the cleared set is released.
 		_geometryKey = null;
 		_errorGeometry = null;
 		_warningGeometry = null;

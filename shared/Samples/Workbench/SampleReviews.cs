@@ -260,14 +260,14 @@ internal sealed class SampleReviews : IDisposable
 			if (session.IsResolved)
 			{
 				_statusBar.Report("The proposal changes nothing, so there is nothing to review");
-				return Describe(session);
+				return ToDecisions(session);
 			}
 
 			var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 			ReviewRequested.Invoke(this, new ReviewRequestedEventArgs(session, title, closed));
 			await closed.Task.WaitAsync(cancellationToken);
 
-			IReadOnlyList<DocumentReviewDecision> decisions = Describe(session);
+			IReadOnlyList<DocumentReviewDecision> decisions = ToDecisions(session);
 
 			_statusBar.Report(
 				$"The user accepted {decisions.Sum(decision => decision.AcceptedCount)} hunk(s) and rejected {decisions.Sum(decision => decision.RejectedCount)}; "
@@ -278,7 +278,7 @@ internal sealed class SampleReviews : IDisposable
 		}
 	}
 
-	private static IReadOnlyList<DocumentReviewDecision> Describe(ChangeReviewSession session)
+	private static IReadOnlyList<DocumentReviewDecision> ToDecisions(ChangeReviewSession session)
 	{
 		return
 		[

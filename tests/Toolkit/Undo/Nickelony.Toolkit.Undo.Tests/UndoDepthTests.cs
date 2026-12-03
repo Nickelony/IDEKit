@@ -229,7 +229,7 @@ public sealed class UndoDepthTests
 		UndoHistory history = tracker.CreateHistory("document");
 		RecordingUndoEntry after = new("after");
 
-		history.Record(new FaultingDisposalEntry());
+		history.Record(new ThrowingDisposalEntry());
 		history.Record(after);
 
 		history.Clear();
@@ -238,7 +238,7 @@ public sealed class UndoDepthTests
 		Assert.HasCount(1, faults);
 	}
 
-	private sealed class FaultingDisposalEntry : IUndoEntry, IDisposable
+	private sealed class ThrowingDisposalEntry : IUndoEntry, IDisposable
 	{
 		public string Description => "faulting";
 

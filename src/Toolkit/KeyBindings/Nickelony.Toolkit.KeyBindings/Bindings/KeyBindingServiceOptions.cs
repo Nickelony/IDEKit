@@ -51,8 +51,8 @@ public sealed record KeyBindingServiceOptions
 	/// <remarks>
 	/// <para>
 	/// The service hands the layout of the source to the validation, the conflict check
-	/// and the display text, so a stroke by position shows and collides as the key that the user finds
-	/// at its place. When the source raises <see cref="IKeyLayoutSource.Changed"/>, the service builds the display text
+	/// and the shortcut text, so a stroke by position shows and collides as the key that the user finds
+	/// at its place. When the source raises <see cref="IKeyLayoutSource.Changed"/>, the service builds the shortcut text
 	/// again and raises <see cref="IKeyBindingService.BindingsChanged"/> for every command, and it rewrites no binding.
 	/// </para>
 	/// <para>

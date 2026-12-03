@@ -38,7 +38,7 @@ public static class SemanticTokensControllerFactory
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
 	/// <param name="styleResolver">The resolver that maps tokens to visual styles each time a line is drawn.</param>
 	/// <param name="options">
-	/// The changes of the text that carry a late set through the typing since, the request for the lines on show
+	/// The changes of the text that map a late set through the typing since, the request for the lines on show
 	/// and their limits, or <see langword="null"/> for <see cref="SemanticTokensControllerOptions.Default"/>.
 	/// </param>
 	/// <param name="logger">An optional logger for the failure of a range request.</param>

@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed partial class DocumentTextViewBaseTests
 {
 	[TestMethod]
-	public void DeleteLease_Nested_SetsReadOnlyOnTheFirstEntry_AndRestoresItOnceOnTheLastRelease()
+	public void DeleteLease_Nested_SetsReadOnlyOnTheFirstAcquisition_AndRestoresItOnceOnTheLastRelease()
 	{
 		var view = new TestTextView();
 		view.Open(Snapshot("print(1)"));

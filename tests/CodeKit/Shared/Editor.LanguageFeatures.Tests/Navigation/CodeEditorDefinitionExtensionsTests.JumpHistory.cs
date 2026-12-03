@@ -102,9 +102,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	[TestMethod]
 	public async Task GoToImplementationAsync_SeveralLocations_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
-		IReadOnlyList<DefinitionLocation> locations = await setup.Editor.GoToImplementationAsync(
+		IReadOnlyList<DefinitionLocation> locations = await host.Editor.GoToImplementationAsync(
 			DocumentUri,
 			provider: new RelatedProvider(many: [LocationAt(2, documentUri: DocumentUri), LocationAt(3, documentUri: DocumentUri)]),
 			offset: 0,
@@ -112,16 +112,16 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		);
 
 		Assert.HasCount(2, locations);
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_WithoutALocation_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		Assert.IsFalse(
-			await setup.Editor.GoToDefinitionAsync(
+			await host.Editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(null),
 				offset: 0,
@@ -129,17 +129,17 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			)
 		);
 
-		Assert.AreEqual(CaretBeforeTheJump, setup.Engine.CaretOffset);
-		setup.AssertUntouched();
+		Assert.AreEqual(CaretBeforeTheJump, host.Engine.CaretOffset);
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_ACrossFileLocationWithoutACallback_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		Assert.IsFalse(
-			await setup.Editor.GoToDefinitionAsync(
+			await host.Editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
@@ -147,16 +147,16 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			)
 		);
 
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_ACrossFileLocation_BeginsTheJumpBeforeTheCallbackAndRecordsItWhenTheCallbackShowsTheDocument()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 		bool jumpWasPendingInTheCallback = false;
 
-		bool navigated = await setup.Editor.GoToDefinitionAsync(
+		bool navigated = await host.Editor.GoToDefinitionAsync(
 			DocumentUri,
 			provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 			offset: 0,
@@ -164,7 +164,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			tryNavigateToOtherDocumentAsync: (_, _) =>
 			{
 				// The step is pending while the host opens the other document, so no second jump can begin.
-				jumpWasPendingInTheCallback = setup.Editor.BeginJump(DocumentUri) is null;
+				jumpWasPendingInTheCallback = host.Editor.BeginJump(DocumentUri) is null;
 				return Task.FromResult(true);
 			},
 
@@ -173,16 +173,16 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		Assert.IsTrue(navigated);
 		Assert.IsTrue(jumpWasPendingInTheCallback);
-		Assert.AreEqual(CaretBeforeTheJump, setup.PlaceBeforeTheJump()?.CaretOffset);
+		Assert.AreEqual(CaretBeforeTheJump, host.PlaceBeforeTheJump()?.CaretOffset);
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_ACrossFileCallbackThatShowsNothing_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		Assert.IsFalse(
-			await setup.Editor.GoToDefinitionAsync(
+			await host.Editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
@@ -191,16 +191,16 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			)
 		);
 
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_ACrossFileCallbackThatThrows_EndsTheJumpWithoutARecord()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			setup.Editor.GoToDefinitionAsync(
+			host.Editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
@@ -209,16 +209,16 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			)
 		);
 
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public async Task GoToDefinitionAsync_ACrossFileCallbackThatReturnsNoTask_EndsTheJumpWithoutARecord()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-			setup.Editor.GoToDefinitionAsync(
+			host.Editor.GoToDefinitionAsync(
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
@@ -227,40 +227,40 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			)
 		);
 
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public void GoToDefinitionAsync_DocumentReplacedWhileTheProviderRuns_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 		var answer = new TaskCompletionSource<DefinitionLocation?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		Task<bool> navigation = setup.Editor.GoToDefinitionAsync(
+		Task<bool> navigation = host.Editor.GoToDefinitionAsync(
 			DocumentUri,
 			provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 			offset: 0,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		setup.Engine.Document = new TextDocument("other gamma = 4\nother delta = 5\nother epsilon = 6");
+		host.Engine.Document = new TextDocument("other gamma = 4\nother delta = 5\nother epsilon = 6");
 		answer.SetResult(LocationAt(2, 8));
 
 		DispatcherTestHelpers.PumpUntil(() => navigation.IsCompleted);
 
 		Assert.IsFalse(navigation.GetAwaiter().GetResult());
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
 	public void GoToDefinitionAsync_TokenCanceledWhileTheProviderRuns_LeavesTheHistoryAsItWas()
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
 		var answer = new TaskCompletionSource<DefinitionLocation?>(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var cancellation = new CancellationTokenSource();
 
-		Task<bool> navigation = setup.Editor.GoToDefinitionAsync(
+		Task<bool> navigation = host.Editor.GoToDefinitionAsync(
 			DocumentUri,
 			provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 			offset: 0,
@@ -273,7 +273,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		DispatcherTestHelpers.PumpUntil(() => navigation.IsCompleted);
 
 		Assert.IsTrue(navigation.IsCanceled);
-		setup.AssertUntouched();
+		host.AssertUntouched();
 	}
 
 	[TestMethod]
@@ -300,26 +300,26 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 	private async Task AssertRecordsAJumpAsync(Func<CodeEditor, Task<bool>> goToAsync)
 	{
-		using var setup = JumpSetup.Create();
+		using var host = JumpTestHost.Create();
 
-		Assert.IsTrue(await goToAsync(setup.Editor));
-		Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), setup.Engine.CaretOffset);
+		Assert.IsTrue(await goToAsync(host.Editor));
+		Assert.AreEqual(DocumentText.IndexOf("charlie", StringComparison.Ordinal), host.Engine.CaretOffset);
 
-		NavigationLocation? place = setup.PlaceBeforeTheJump();
+		NavigationLocation? place = host.PlaceBeforeTheJump();
 
 		Assert.AreEqual(CaretBeforeTheJump, place?.CaretOffset);
 		Assert.AreEqual(DocumentUri, place?.DocumentUri);
 	}
 
 	// A hosted editor with the caret at CaretBeforeTheJump and a history attached to it, which counts how often the availability changed.
-	private sealed class JumpSetup : IDisposable
+	private sealed class JumpTestHost : IDisposable
 	{
 		private readonly HostWindow _hostWindow;
 		private readonly IDisposable _attachment;
 
 		private int _availabilityChangedCount;
 
-		private JumpSetup(TextEditor engine, HostWindow hostWindow)
+		private JumpTestHost(TextEditor engine, HostWindow hostWindow)
 		{
 			Engine = engine;
 			Editor = engine.GetCodeEditor();
@@ -338,10 +338,10 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 
 		internal NavigationHistory History { get; }
 
-		internal static JumpSetup Create()
+		internal static JumpTestHost Create()
 		{
 			(TextEditor engine, HostWindow hostWindow) = CreateHostedEditor();
-			return new JumpSetup(engine, hostWindow);
+			return new JumpTestHost(engine, hostWindow);
 		}
 
 		/// <summary>Reads the place the latest jump left from the back list, without changing the history.</summary>

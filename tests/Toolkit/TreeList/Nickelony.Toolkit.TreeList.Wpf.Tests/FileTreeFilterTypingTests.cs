@@ -39,13 +39,13 @@ public sealed class FileTreeFilterTypingTests
 		public void Raise() => DecorationsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private sealed class Explorer : IDisposable
+	private sealed class ExplorerTestHost : IDisposable
 	{
 		private readonly FakeWritableFileTree _tree = new(TestPaths.Root, ignoreCase: true);
 		private readonly FileTreeSource _source;
 		private readonly HostWindow _window;
 
-		public Explorer(TreeListFilterMode mode)
+		public ExplorerTestHost(TreeListFilterMode mode)
 		{
 			SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
 
@@ -128,27 +128,27 @@ public sealed class FileTreeFilterTypingTests
 	[DataRow(TreeListFilterMode.Fuzzy)]
 	public void EachKeyOfAFilterOverAnExplorer_TellsTheViewOnce_AndTheRowsShrinkAsTheTextGrows(TreeListFilterMode mode)
 	{
-		using var explorer = new Explorer(mode);
+		using var host = new ExplorerTestHost(mode);
 
 		int published = 0;
 		int previousRows = RowCount;
 
-		explorer.Controller.StateChanged += (_, _) => published++;
+		host.Controller.StateChanged += (_, _) => published++;
 
 		foreach (string key in s_keys)
 		{
 			published = 0;
 
-			explorer.Controller.SetFilterText(key);
-			Pump(explorer, TimeSpan.FromMilliseconds(300.0));
+			host.Controller.SetFilterText(key);
+			Pump(host, TimeSpan.FromMilliseconds(300.0));
 
 			Assert.AreEqual(1, published, $"The reads of the rows for '{key}'.");
-			Assert.IsLessThanOrEqualTo(previousRows, explorer.Controller.RowCount, $"The rows for '{key}'.");
+			Assert.IsLessThanOrEqualTo(previousRows, host.Controller.RowCount, $"The rows for '{key}'.");
 
-			previousRows = explorer.Controller.RowCount;
+			previousRows = host.Controller.RowCount;
 		}
 
-		Assert.IsEmpty(explorer.Faults);
+		Assert.IsEmpty(host.Faults);
 	}
 
 	[TestMethod]
@@ -157,21 +157,21 @@ public sealed class FileTreeFilterTypingTests
 	[DataRow(TreeListFilterMode.Fuzzy)]
 	public void EachKeyOfAFilterOverAnExplorer_FitsTheBudgetOfAFewFrames(TreeListFilterMode mode)
 	{
-		using var explorer = new Explorer(mode);
+		using var host = new ExplorerTestHost(mode);
 
 		// The first key pays for the first run of the code, which a host sees once.
-		explorer.Controller.SetFilterText("f");
-		Explorer.Idle();
+		host.Controller.SetFilterText("f");
+		ExplorerTestHost.Idle();
 
 		foreach (string key in s_keys.Skip(1))
 		{
 			TimeSpan best = TestMeasurements.BestOf(
 				() =>
 				{
-					explorer.Controller.SetFilterText(string.Empty);
-					Explorer.Idle();
-					explorer.Controller.SetFilterText(key);
-					Explorer.Idle();
+					host.Controller.SetFilterText(string.Empty);
+					ExplorerTestHost.Idle();
+					host.Controller.SetFilterText(key);
+					ExplorerTestHost.Idle();
 				},
 
 				sampleCount: 3
@@ -186,27 +186,27 @@ public sealed class FileTreeFilterTypingTests
 	[TestMethod]
 	public void ABurstOfBadgeChanges_TellsTheViewOnce()
 	{
-		using var explorer = new Explorer(TreeListFilterMode.Substring);
+		using var host = new ExplorerTestHost(TreeListFilterMode.Substring);
 
 		int published = 0;
 
-		explorer.Controller.StateChanged += (_, _) => published++;
+		host.Controller.StateChanged += (_, _) => published++;
 
 		for (int index = 0; index < 20; index++)
-			explorer.Badges.Raise();
+			host.Badges.Raise();
 
-		Explorer.Idle();
+		ExplorerTestHost.Idle();
 
 		Assert.AreEqual(1, published);
 	}
 
-	private static void Pump(Explorer explorer, TimeSpan duration)
+	private static void Pump(ExplorerTestHost host, TimeSpan duration)
 	{
 		var clock = Stopwatch.StartNew();
 
 		while (clock.Elapsed < duration)
 			Dispatcher.CurrentDispatcher.Invoke(DispatcherPriority.Background, static () => { });
 
-		Explorer.Idle();
+		ExplorerTestHost.Idle();
 	}
 }

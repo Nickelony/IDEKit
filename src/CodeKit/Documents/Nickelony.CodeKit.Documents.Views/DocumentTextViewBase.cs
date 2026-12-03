@@ -456,7 +456,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts.
+	/// The first acquisition saves <see cref="IsReadOnly"/> and sets it, and a nested acquisition only counts.
 	/// A view with no open document, or a disposed one, reports a failure and leaves the editor alone.
 	/// </remarks>
 	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
@@ -469,9 +469,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease acquired
+	/// The release of the last acquisition restores <see cref="IsReadOnly"/>, also after a close, so a lease acquired
 	/// before the close does not leave the editor read-only. A release counts down even when the restore throws,
-	/// and the next release of the last entry or <see cref="CloseAsync"/> retries the restore. A disposed view reports
+	/// and the next release of the last acquisition or <see cref="CloseAsync"/> retries the restore. A disposed view reports
 	/// a failure.
 	/// </remarks>
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>

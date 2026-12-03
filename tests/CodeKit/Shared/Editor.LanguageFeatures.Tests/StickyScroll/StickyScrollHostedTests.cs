@@ -75,11 +75,11 @@ public sealed class StickyScrollHostedTests
 
 	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. strip.Rows.Children.OfType<Border>()];
 
-	private sealed class Scenario : IDisposable
+	private sealed class StickyScrollTestHost : IDisposable
 	{
 		private readonly DocumentSymbolController _symbols;
 
-		internal Scenario(bool createsController = true)
+		internal StickyScrollTestHost(bool createsController = true)
 		{
 			string text = BuildText();
 
@@ -137,120 +137,120 @@ public sealed class StickyScrollHostedTests
 	[TestMethod]
 	public void CaretMovedUnderTheRows_ScrollsTheViewUpUntilTheCaretLineIsBelowThem()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
 		// The pinned row covers line 20, the first line of the view.
-		MoveCaretToLine(scenario.Editor, 20);
+		MoveCaretToLine(host.Editor, 20);
 
-		DispatcherTestHelpers.PumpUntil(() => scenario.TextView.ScrollOffset.Y < (20 * scenario.LineHeight) - 0.5);
+		DispatcherTestHelpers.PumpUntil(() => host.TextView.ScrollOffset.Y < (20 * host.LineHeight) - 0.5);
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		double belowTheRows = scenario.TextView.ScrollOffset.Y + (scenario.Strip.Headers.Count * scenario.Strip.RowHeight);
+		double belowTheRows = host.TextView.ScrollOffset.Y + (host.Strip.Headers.Count * host.Strip.RowHeight);
 
-		Assert.IsGreaterThanOrEqualTo(belowTheRows - 0.5, scenario.CaretTop);
+		Assert.IsGreaterThanOrEqualTo(belowTheRows - 0.5, host.CaretTop);
 	}
 
 	[TestMethod]
 	public void CaretMovedUpOneLineAtATime_NeverStaysUnderTheRows()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
 		for (int line = 22; line >= 17; line--)
 		{
-			MoveCaretToLine(scenario.Editor, line);
+			MoveCaretToLine(host.Editor, line);
 
 			DispatcherTestHelpers.PumpUntilIdle();
 			DispatcherTestHelpers.PumpUntilIdle();
 
-			double belowTheRows = scenario.TextView.ScrollOffset.Y + (scenario.Strip.Headers.Count * scenario.Strip.RowHeight);
+			double belowTheRows = host.TextView.ScrollOffset.Y + (host.Strip.Headers.Count * host.Strip.RowHeight);
 
-			Assert.IsGreaterThanOrEqualTo(belowTheRows - 0.5, scenario.CaretTop, $"The caret on line {line} sits under the rows.");
+			Assert.IsGreaterThanOrEqualTo(belowTheRows - 0.5, host.CaretTop, $"The caret on line {line} sits under the rows.");
 		}
 	}
 
 	[TestMethod]
 	public void CaretBelowTheRows_LeavesTheViewWhereItIs()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
-		double offset = scenario.TextView.ScrollOffset.Y;
+		double offset = host.TextView.ScrollOffset.Y;
 
-		MoveCaretToLine(scenario.Editor, 24);
+		MoveCaretToLine(host.Editor, 24);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(offset, scenario.TextView.ScrollOffset.Y, 0.5);
+		Assert.AreEqual(offset, host.TextView.ScrollOffset.Y, 0.5);
 	}
 
 	[TestMethod]
 	public void CaretAboveTheView_LeavesTheViewWhereItIs()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
-		double offset = scenario.TextView.ScrollOffset.Y;
+		double offset = host.TextView.ScrollOffset.Y;
 
 		// The user scrolled away from the caret, so the view does not follow it.
-		MoveCaretToLine(scenario.Editor, 3);
+		MoveCaretToLine(host.Editor, 3);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(offset, scenario.TextView.ScrollOffset.Y, 0.5);
+		Assert.AreEqual(offset, host.TextView.ScrollOffset.Y, 0.5);
 	}
 
 	[TestMethod]
 	public void AZoom_ResizesTheRowsToTheNewLineHeight()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
-		scenario.Editor.FontSize *= 2.0;
+		host.Editor.FontSize *= 2.0;
 
 		DispatcherTestHelpers.PumpUntil(() =>
-			scenario.TextView.DefaultLineHeight > scenario.LineHeight + 1.0 && scenario.Strip.RowHeight > scenario.LineHeight + 1.0
+			host.TextView.DefaultLineHeight > host.LineHeight + 1.0 && host.Strip.RowHeight > host.LineHeight + 1.0
 		);
 
-		Border row = RowsOf(scenario.Strip).Single();
+		Border row = RowsOf(host.Strip).Single();
 
-		Assert.AreEqual(scenario.TextView.DefaultLineHeight, row.Height, 0.001);
-		Assert.AreEqual(scenario.Editor.FontSize, ((TextBlock)row.Child!).FontSize);
+		Assert.AreEqual(host.TextView.DefaultLineHeight, row.Height, 0.001);
+		Assert.AreEqual(host.Editor.FontSize, ((TextBlock)row.Child!).FontSize);
 	}
 
 	[TestMethod]
 	public void ASwitchToDark_RecolorsTheStripAndItsRowsWithoutBuildingTheRowsAgain()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
-		scenario.Strip.UpdateLayout();
+		host.ScrollToLine(20);
+		host.Strip.UpdateLayout();
 
-		Border row = RowsOf(scenario.Strip).Single();
+		Border row = RowsOf(host.Strip).Single();
 
-		Assert.AreEqual(1, scenario.Strip.TemplateApplyCount);
-		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(scenario.Strip.Background));
+		Assert.AreEqual(1, host.Strip.TemplateApplyCount);
+		Assert.AreEqual(Color.FromRgb(0xFF, 0xFF, 0xFF), ColorOf(host.Strip.Background));
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(((TextBlock)row.Child!).Foreground));
 
 #if AVALONIA
-		scenario.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
+		host.HostWindow.RequestedThemeVariant = ThemeVariant.Dark;
 		TestHost.PumpDispatcher(dispatcher: null, DispatcherPriority.Background);
 #else
-		scenario.HostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
-		TestHost.PumpDispatcher(scenario.HostWindow.Dispatcher, DispatcherPriority.Background);
+		host.HostWindow.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = LanguageFeaturesResourceKeys.DarkThemeUri });
+		TestHost.PumpDispatcher(host.HostWindow.Dispatcher, DispatcherPriority.Background);
 #endif
 
-		Assert.AreSame(row, RowsOf(scenario.Strip).Single());
-		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(scenario.Strip.Background));
-		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(scenario.Strip.Foreground));
+		Assert.AreSame(row, RowsOf(host.Strip).Single());
+		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(host.Strip.Background));
+		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(host.Strip.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((TextBlock)row.Child!).Foreground));
 	}
 
@@ -258,75 +258,75 @@ public sealed class StickyScrollHostedTests
 	[TestMethod]
 	public void Create_GivesTheStripItsTemplateThroughTheLogicalParentOfTheTextView()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
-		scenario.Strip.UpdateLayout();
+		host.ScrollToLine(20);
+		host.Strip.UpdateLayout();
 
-		Assert.IsNotNull(scenario.Strip.Template, "A layer of a text view outside the logical tree would draw no look.");
-		Assert.AreSame(scenario.TextView, scenario.Strip.GetLogicalParent());
+		Assert.IsNotNull(host.Strip.Template, "A layer of a text view outside the logical tree would draw no look.");
+		Assert.AreSame(host.TextView, host.Strip.GetLogicalParent());
 	}
 
 	[TestMethod]
 	public void Dispose_ReleasesTheLogicalParentOfTheStrip()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.Controller!.Dispose();
+		host.Controller!.Dispose();
 
-		Assert.IsNull(scenario.Strip.GetLogicalParent());
+		Assert.IsNull(host.Strip.GetLogicalParent());
 	}
 #endif // AVALONIA
 
 	[TestMethod]
 	public void Dispose_StopsFollowingTheFontOfTheEditor()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
-		scenario.Controller!.Dispose();
+		host.ScrollToLine(20);
+		host.Controller!.Dispose();
 
-		double size = ((TextBlock)RowsOf(scenario.Strip).Single().Child!).FontSize;
+		double size = ((TextBlock)RowsOf(host.Strip).Single().Child!).FontSize;
 
-		scenario.Editor.FontSize *= 2.0;
+		host.Editor.FontSize *= 2.0;
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(size, ((TextBlock)RowsOf(scenario.Strip).Single().Child!).FontSize);
+		Assert.AreEqual(size, ((TextBlock)RowsOf(host.Strip).Single().Child!).FontSize);
 	}
 
 	[TestMethod]
 	public void Dispose_StopsRevealingTheCaret()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
-		scenario.Controller!.Dispose();
+		host.ScrollToLine(20);
+		host.Controller!.Dispose();
 
-		double offset = scenario.TextView.ScrollOffset.Y;
+		double offset = host.TextView.ScrollOffset.Y;
 
-		MoveCaretToLine(scenario.Editor, 20);
+		MoveCaretToLine(host.Editor, 20);
 
 		DispatcherTestHelpers.PumpUntilIdle();
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual(offset, scenario.TextView.ScrollOffset.Y, 0.5);
+		Assert.AreEqual(offset, host.TextView.ScrollOffset.Y, 0.5);
 	}
 
 	[TestMethod]
 	public void DocumentReplacedWhileScrolled_ClearsTheRowsWithoutThrowingFromTheScrollEvent()
 	{
-		using var scenario = new Scenario();
+		using var host = new StickyScrollTestHost();
 
-		scenario.ScrollToLine(20);
+		host.ScrollToLine(20);
 
 		// The host reuses the editor for another file, and the view raises its scroll event while it has no visual lines for the new document.
-		scenario.Editor.Document = new TextDocument(BuildText());
+		host.Editor.Document = new TextDocument(BuildText());
 
 		DispatcherTestHelpers.PumpUntilIdle();
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		// The symbols controller asks nothing for a replaced document, so the rows are gone.
-		Assert.IsEmpty(scenario.Strip.Headers);
+		Assert.IsEmpty(host.Strip.Headers);
 	}
 
 	private sealed class FixedSymbolProvider(DocumentSymbol symbol) : IDocumentSymbolProvider

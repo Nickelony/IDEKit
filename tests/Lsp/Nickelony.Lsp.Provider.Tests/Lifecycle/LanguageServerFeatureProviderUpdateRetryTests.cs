@@ -19,26 +19,26 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	[TestMethod]
 	public async Task MarkDocumentSaved_AfterAnUpdateThatTheRecoveryStartSkipped_ReachesTheServerAfterTheRetriedChange()
 	{
-		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
+		await using RetryTestHost host = await RetryTestHost.StartAsync(TestContext.CancellationToken);
 
 		// The save is queued in the document's lane behind the update, which the parked change still holds back.
-		scenario.Provider.MarkDocumentSaved(scenario.TrackedUri);
+		host.Provider.MarkDocumentSaved(host.TrackedUri);
 
-		await scenario.ReleaseParkedChangeAsync();
-		await scenario.SettleStartAsync();
+		await host.ReleaseParkedChangeAsync();
+		await host.SettleStartAsync();
 
-		Assert.IsTrue(await scenario.Client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await host.Client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 
-		string[] methods = [.. scenario.Client.GetSentMethodNames().Where(method => method is DidChangeMethod or DidSaveMethod)];
+		string[] methods = [.. host.Client.GetSentMethodNames().Where(method => method is DidChangeMethod or DidSaveMethod)];
 
 		Assert.AreSequenceEqual([DidChangeMethod, DidChangeMethod, DidSaveMethod], methods);
-		Assert.AreEqual(RetryScenario.ThirdContent, scenario.LastChangedText());
+		Assert.AreEqual(RetryTestHost.ThirdContent, host.LastChangedText());
 	}
 
 	[TestMethod]
 	public async Task CloseDocument_QueuedBehindALaneOperationWhenTheRetryResumes_IsNotUndoneByTheRetry()
 	{
-		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
+		await using RetryTestHost host = await RetryTestHost.StartAsync(TestContext.CancellationToken);
 
 		var laneParked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var laneRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -47,10 +47,10 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 
 		// The retry resumes once the start settled. Before it reaches the lane, an operation parks the lane and the close queues behind it,
 		// so the document is still tracked when the retry resumes and the close has not run.
-		scenario.Provider.TestHooks.UpdateRetryObserver = _ =>
+		host.Provider.TestHooks.UpdateRetryObserver = _ =>
 		{
-			parkedOperation = scenario.Provider.Composition.Scheduler.EnqueuePerDocumentAsync(
-				scenario.TrackedUri,
+			parkedOperation = host.Provider.Composition.Scheduler.EnqueuePerDocumentAsync(
+				host.TrackedUri,
 
 				async token =>
 				{
@@ -63,11 +63,11 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 				CancellationToken.None
 			);
 
-			scenario.Provider.CloseDocument(scenario.TrackedUri);
+			host.Provider.CloseDocument(host.TrackedUri);
 		};
 
-		await scenario.ReleaseParkedChangeAsync();
-		await scenario.SettleStartAsync();
+		await host.ReleaseParkedChangeAsync();
+		await host.SettleStartAsync();
 		await laneParked.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken);
 
 		// The retry queues its update behind the close within a dispatcher turn of the observer returning.
@@ -76,11 +76,11 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 		laneRelease.SetResult();
 		await parkedOperation!;
 
-		Assert.IsTrue(await TestPolling.ForConditionAsync(() => scenario.TrackedCount(DidCloseMethod) == 1, TestPolling.DefaultTimeout));
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.TrackedCount(DidCloseMethod) == 1, TestPolling.DefaultTimeout));
 
 		// The replay opened the document once more, and the closed document is not opened again by the retried update.
-		Assert.IsFalse(await TestPolling.ForConditionAsync(() => scenario.TrackedCount(DidOpenMethod) > 2, TestPolling.AbsenceWindow));
-		Assert.AreEqual(2, scenario.TrackedCount(DidOpenMethod));
+		Assert.IsFalse(await TestPolling.ForConditionAsync(() => host.TrackedCount(DidOpenMethod) > 2, TestPolling.AbsenceWindow));
+		Assert.AreEqual(2, host.TrackedCount(DidOpenMethod));
 	}
 
 	public required TestContext TestContext { get; set; }
@@ -89,7 +89,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 	/// Brings a provider to the point where an update is skipped by a recovery start and its retry waits
 	/// for the held start.
 	/// </summary>
-	private sealed class RetryScenario : IAsyncDisposable
+	private sealed class RetryTestHost : IAsyncDisposable
 	{
 		internal const string ThirdContent = "local tracked = 3";
 
@@ -102,7 +102,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 
 		private Task<HoverInformation?>? _hover;
 
-		private RetryScenario(
+		private RetryTestHost(
 			FakeStatefulLanguageServerClient client,
 			LanguageServerFeatureProvider provider,
 			DocumentUri trackedUri,
@@ -126,7 +126,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 		/// Opens a document, parks its lane inside a change, and queues an update behind it while the connection
 		/// is down.
 		/// </summary>
-		internal static async Task<RetryScenario> StartAsync(CancellationToken cancellationToken)
+		internal static async Task<RetryTestHost> StartAsync(CancellationToken cancellationToken)
 		{
 			var client = new FakeStatefulLanguageServerClient
 			{
@@ -155,7 +155,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 
 			await startupFailed.Task.WaitAsync(TestPolling.DefaultTimeout, cancellationToken);
 
-			return new RetryScenario(client, provider, trackedUri, cancellationToken);
+			return new RetryTestHost(client, provider, trackedUri, cancellationToken);
 		}
 
 		/// <summary>

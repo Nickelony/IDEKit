@@ -18,12 +18,12 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <item>
 /// <description>
 /// The leases of concurrent operations nest: a folder delete and a file delete inside it can each acquire the lease
-/// of one view, so a view counts its entries and lifts its barrier only when the last one is released.
+/// of one view, so a view counts its acquisitions and lifts its barrier only when the last one is released.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The coordinator reads the state of the views only after every entry completed, so the barrier must hold
+/// The coordinator reads the state of the views only after every acquisition completed, so the barrier must hold
 /// once the task of <see cref="AcquireDeleteLeaseAsync"/> completes. Typing the view accepted before that is seen
 /// by the check, and typing after it is refused.
 /// </description>
@@ -34,7 +34,7 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 {
 	/// <summary>Acquires the view's delete lease for an in-flight file delete, folder delete, or folder move.</summary>
 	/// <param name="cancellationToken">
-	/// A token that can cancel the entry, which the coordinator cancels when it stops.
+	/// A token that can cancel the acquisition, which the coordinator cancels when it stops.
 	/// </param>
 	/// <returns>
 	/// <see cref="DocumentViewDeleteLeaseOutcome.Acquired"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/>
@@ -42,9 +42,9 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// </returns>
 	ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default);
 
-	/// <summary>Releases one entry of the view's delete lease after its operation completed or was abandoned.</summary>
+	/// <summary>Releases one acquisition of the view's delete lease after its operation completed or was abandoned.</summary>
 	/// <param name="cancellationToken">
-	/// A token that the coordinator cancels when it stops, and that no caller token cancels, because every entry
+	/// A token that the coordinator cancels when it stops, and that no caller token cancels, because every acquisition
 	/// is released once.
 	/// </param>
 	/// <returns>
@@ -54,7 +54,7 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// <remarks>
 	/// Releasing a lease that is not held
 	/// is a no-op that reports <see cref="DocumentViewDeleteLeaseOutcome.Released"/>. The coordinator releases
-	/// each entry once, whatever the outcome of its operation.
+	/// each acquisition once, whatever the outcome of its operation.
 	/// </remarks>
 	ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default);
 }

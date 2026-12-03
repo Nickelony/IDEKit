@@ -139,7 +139,7 @@ public sealed class TypeNameGuardTests
 
 		(
 			"DeleteLeaseCoordinator",
-			"Keeps the delete leases of several views consistent through entry, rollback and release, and decides which guards an exit path still has to release."
+			"Keeps the delete leases of several views consistent through acquisition, rollback and release, and decides which guards an exit path still has to release."
 		),
 
 		(

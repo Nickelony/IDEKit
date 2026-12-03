@@ -39,7 +39,7 @@ public sealed class QuickPickPresenter : IDisposable
 {
 	private const double HostMargin = 16.0;
 
-	private readonly PlacementTarget _host;
+	private readonly PlacementTarget _placementTarget;
 	private readonly QuickPickController _controller;
 	private readonly QuickPickPresenterHooks _hooks;
 	private readonly Func<string, IconImage?>? _resolveIcon;
@@ -68,7 +68,7 @@ public sealed class QuickPickPresenter : IDisposable
 		ArgumentNullException.ThrowIfNull(placementTarget);
 		ArgumentNullException.ThrowIfNull(controller);
 
-		_host = placementTarget;
+		_placementTarget = placementTarget;
 		_controller = controller;
 		_hooks = hooks ?? new QuickPickPresenterHooks();
 		_resolveIcon = _hooks.ResolveIcon is null ? null : ResolveIcon;
@@ -191,10 +191,10 @@ public sealed class QuickPickPresenter : IDisposable
 
 	private bool Open()
 	{
-		_focusBeforeOpen = QuickPickSeam.GetFocusedElement(_host);
+		_focusBeforeOpen = QuickPickSeam.GetFocusedElement(_placementTarget);
 
 		// A host that is narrower than the box gets a narrower box, and a host that has not been measured gets the width of the box.
-		double room = QuickPickSeam.GetWidth(_host) - (2.0 * HostMargin);
+		double room = QuickPickSeam.GetWidth(_placementTarget) - (2.0 * HostMargin);
 
 		Box.MaxWidth = room > 0.0 ? room : double.PositiveInfinity;
 		QuickPickSeam.SetTopOffset(Popup, Box.TopOffset);
@@ -227,7 +227,7 @@ public sealed class QuickPickPresenter : IDisposable
 			QuickPickSeam.FocusInput(input);
 		}
 
-		_dismissSubscription = QuickPickSeam.SubscribeDismissal(_host, Popup, _controller.Dismiss);
+		_dismissSubscription = QuickPickSeam.SubscribeDismissal(_placementTarget, Popup, _controller.Dismiss);
 
 		return true;
 	}
@@ -265,7 +265,7 @@ public sealed class QuickPickPresenter : IDisposable
 			}
 		}
 
-		QuickPickSeam.RestoreFocus(_focusBeforeOpen, _host);
+		QuickPickSeam.RestoreFocus(_focusBeforeOpen, _placementTarget);
 		_focusBeforeOpen = null;
 	}
 

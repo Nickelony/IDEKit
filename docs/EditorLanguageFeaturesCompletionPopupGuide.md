@@ -265,7 +265,7 @@ instead:
 ```csharp
 using var changeTracker = new EditorChangeTracker(editor.GetCodeEditor());
 
-FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor.GetCodeEditor(), provider, documentUri, options, changeTracker: changeTracker);
+FormattingOutcome outcome = await formatting.FormatDocumentAsync(editor.GetCodeEditor(), provider, documentUri, options, editorTracker: changeTracker);
 ```
 
 The tracker records each change of the document in an engine-free `ChangeTracker` of `Nickelony.CodeKit.Text`.

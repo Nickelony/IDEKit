@@ -10,30 +10,30 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ACleanTab_ClosesWithoutAskingTheHost()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Closed, result.Outcome);
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSame(a, Assert.ContainsSingle(result.ClosedTabs));
 		Assert.IsNull(result.DeclinedTab);
 		Assert.IsFalse(a.IsOpen);
-		Assert.IsEmpty(scene.Asked);
+		Assert.IsEmpty(host.Asked);
 	}
 
 	[TestMethod]
 	public async Task CloseAsync_APinnedTab_ClosesIt()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
-		scene.Layout.Pin(a);
+		host.Layout.Pin(a);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsFalse(a.IsOpen);
@@ -42,13 +42,13 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ATabThatIsClosedAlready_ReportsNothingClosed()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
-		scene.Layout.Remove(a);
+		host.Layout.Remove(a);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsEmpty(result.ClosedTabs);
@@ -57,25 +57,25 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_TheLastTabOfAnUnsavedDocument_AsksTheHostAndClosesOnClose()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab a = host.Open("a", isDirty: true);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.AreSame(a, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(a, Assert.ContainsSingle(host.Asked));
 		Assert.IsFalse(a.IsOpen);
 	}
 
 	[TestMethod]
 	public async Task CloseAsync_TheLastTabOfAnUnsavedDocument_StaysOpenOnKeep()
 	{
-		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var host = new CloserTestHost { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab a = host.Open("a", isDirty: true);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
 		Assert.IsFalse(result.Succeeded);
@@ -87,69 +87,69 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_AsksTheHookAboutTheDocumentOfTheTab()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b", isDirty: true);
 
-		await scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		await host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
-		Assert.AreEqual(a.DocumentUri, Assert.ContainsSingle(scene.Probed));
-		Assert.IsEmpty(scene.Asked);
+		Assert.AreEqual(a.DocumentUri, Assert.ContainsSingle(host.Probed));
+		Assert.IsEmpty(host.Asked);
 
-		await scene.Closer.CloseAsync(b, TestContext.CancellationToken);
+		await host.Closer.CloseAsync(b, TestContext.CancellationToken);
 
-		Assert.AreSame(b, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(b, Assert.ContainsSingle(host.Asked));
 	}
 
 	[TestMethod]
 	public async Task CloseAsync_ATabWhoseDocumentAnotherTabStillShows_ClosesWithoutAsking()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab first = scene.Open("a", isDirty: true);
-		EditorTab beside = scene.Layout.Split(first, EditorSplitDirection.Right, tag: "a2");
+		EditorTab first = host.Open("a", isDirty: true);
+		EditorTab beside = host.Layout.Split(first, EditorSplitDirection.Right, tag: "a2");
 
-		EditorTabCloseResult closeFirst = await scene.Closer.CloseAsync(first, TestContext.CancellationToken);
+		EditorTabCloseResult closeFirst = await host.Closer.CloseAsync(first, TestContext.CancellationToken);
 
 		Assert.IsTrue(closeFirst.Succeeded);
-		Assert.IsEmpty(scene.Asked);
+		Assert.IsEmpty(host.Asked);
 
-		await scene.Closer.CloseAsync(beside, TestContext.CancellationToken);
+		await host.Closer.CloseAsync(beside, TestContext.CancellationToken);
 
-		Assert.AreSame(beside, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(beside, Assert.ContainsSingle(host.Asked));
 	}
 
 	[TestMethod]
 	public async Task CloseOthersAsync_ClosesTheUnpinnedTabsOfTheGroupAndKeepsTheRest()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab p = scene.Open("p");
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
-		EditorTab c = scene.Open("c");
+		EditorTab p = host.Open("p");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
+		EditorTab c = host.Open("c");
 
-		scene.Layout.Pin(p);
+		host.Layout.Pin(p);
 
-		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(b, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseOthersAsync(b, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual([a, c], result.ClosedTabs);
-		Assert.AreEqual("p b", Scene.Names(scene.Layout.ActiveGroup));
-		Assert.AreSame(b, scene.Layout.ActiveTab);
+		Assert.AreEqual("p b", CloserTestHost.Names(host.Layout.ActiveGroup));
+		Assert.AreSame(b, host.Layout.ActiveTab);
 	}
 
 	[TestMethod]
 	public async Task CloseOthersAsync_LeavesTheTabsOfOtherGroupsAlone()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
+		EditorTab beside = host.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
-		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseOthersAsync(a, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([b], result.ClosedTabs);
 		Assert.IsTrue(beside.IsOpen);
@@ -158,122 +158,122 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseToTheRightAsync_ClosesTheUnpinnedTabsAfterTheTab()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab p = scene.Open("p");
-		EditorTab q = scene.Open("q");
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
-		EditorTab c = scene.Open("c");
+		EditorTab p = host.Open("p");
+		EditorTab q = host.Open("q");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
+		EditorTab c = host.Open("c");
 
-		scene.Layout.Pin(p);
-		scene.Layout.Pin(q);
+		host.Layout.Pin(p);
+		host.Layout.Pin(q);
 
-		EditorTabCloseResult fromA = await scene.Closer.CloseToTheRightAsync(a, TestContext.CancellationToken);
+		EditorTabCloseResult fromA = await host.Closer.CloseToTheRightAsync(a, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([b, c], fromA.ClosedTabs);
 
-		EditorTabCloseResult fromP = await scene.Closer.CloseToTheRightAsync(p, TestContext.CancellationToken);
+		EditorTabCloseResult fromP = await host.Closer.CloseToTheRightAsync(p, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([a], fromP.ClosedTabs);
-		Assert.AreEqual("p q", Scene.Names(scene.Layout.ActiveGroup), "A pinned tab to the right of the tab stays open.");
+		Assert.AreEqual("p q", CloserTestHost.Names(host.Layout.ActiveGroup), "A pinned tab to the right of the tab stays open.");
 	}
 
 	[TestMethod]
 	public async Task CloseSavedAsync_ClosesTheTabsWithNoUnsavedChanges()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab p = scene.Open("p");
-		EditorTab dirty = scene.Open("dirty", isDirty: true);
-		EditorTab clean = scene.Open("clean");
+		EditorTab p = host.Open("p");
+		EditorTab dirty = host.Open("dirty", isDirty: true);
+		EditorTab clean = host.Open("clean");
 
-		scene.Layout.Pin(p);
+		host.Layout.Pin(p);
 
-		EditorTabCloseResult result = await scene.Closer.CloseSavedAsync(cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseSavedAsync(cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSame(clean, Assert.ContainsSingle(result.ClosedTabs));
-		Assert.AreEqual("p dirty", Scene.Names(scene.Layout.ActiveGroup));
+		Assert.AreEqual("p dirty", CloserTestHost.Names(host.Layout.ActiveGroup));
 		Assert.IsTrue(dirty.IsOpen);
-		Assert.IsEmpty(scene.Asked);
+		Assert.IsEmpty(host.Asked);
 	}
 
 	[TestMethod]
 	public async Task CloseSavedAsync_WithAGroup_LeavesTheOtherGroupsAlone()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
+		EditorTab beside = host.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
-		EditorTabCloseResult result = await scene.Closer.CloseSavedAsync(a.Group, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseSavedAsync(a.Group, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([a, b], result.ClosedTabs);
 		Assert.IsTrue(beside.IsOpen);
-		Assert.AreSame(beside.Group, scene.Layout.MainArea.Root);
+		Assert.AreSame(beside.Group, host.Layout.MainArea.Root);
 	}
 
 	[TestMethod]
 	public async Task CloseAllAsync_ClosesTheUnpinnedTabsOfTheGroup()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab p = scene.Open("p");
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
+		EditorTab p = host.Open("p");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
 
-		scene.Layout.Pin(p);
+		host.Layout.Pin(p);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(scene.Layout.ActiveGroup, cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAllAsync(host.Layout.ActiveGroup, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual([a, b], result.ClosedTabs);
-		Assert.AreSame(p, scene.Layout.ActiveTab);
+		Assert.AreSame(p, host.Layout.ActiveTab);
 	}
 
 	[TestMethod]
 	public async Task CloseAllAsync_WithIncludePinned_ClosesThePinnedTabsToo()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab p = scene.Open("p");
+		EditorTab p = host.Open("p");
 
-		scene.Layout.Pin(p);
+		host.Layout.Pin(p);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(includePinned: true, cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAllAsync(includePinned: true, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreSame(p, Assert.ContainsSingle(result.ClosedTabs));
-		Assert.IsNull(scene.Layout.ActiveTab);
+		Assert.IsNull(host.Layout.ActiveTab);
 	}
 
 	[TestMethod]
 	public async Task CloseAllAsync_WithNoGroup_ClosesEveryGroupAndLeavesOneEmptyGroup()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Down, tag: "a2");
+		EditorTab a = host.Open("a");
+		EditorTab beside = host.Layout.Split(a, EditorSplitDirection.Down, tag: "a2");
 
-		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
 		Assert.HasCount(2, result.ClosedTabs);
 		Assert.IsFalse(beside.IsOpen);
-		Assert.IsEmpty(Assert.ContainsSingle(scene.Layout.Groups).Tabs);
+		Assert.IsEmpty(Assert.ContainsSingle(host.Layout.Groups).Tabs);
 	}
 
 	[TestMethod]
 	public async Task ARefusal_StopsTheCloseAtThatTab_AndKeepsTheTabsAfterIt()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab dirty = scene.Open("dirty", isDirty: true);
-		EditorTab c = scene.Open("c");
+		EditorTab a = host.Open("a");
+		EditorTab dirty = host.Open("dirty", isDirty: true);
+		EditorTab c = host.Open("c");
 
-		scene.Decision = EditorTabCloseDecision.Keep;
+		host.Decision = EditorTabCloseDecision.Keep;
 
-		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
 		Assert.AreSame(dirty, result.DeclinedTab);
@@ -285,33 +285,33 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task TheHost_IsAskedOnceForTheLastTabOfADocumentThatSeveralGroupsShow()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab a = host.Open("a", isDirty: true);
 
-		scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
-		scene.Layout.Split(a, EditorSplitDirection.Down, tag: "a3");
+		host.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
+		host.Layout.Split(a, EditorSplitDirection.Down, tag: "a3");
 
-		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.HasCount(3, result.ClosedTabs);
-		Assert.HasCount(1, scene.Asked);
+		Assert.HasCount(1, host.Asked);
 	}
 
 	[TestMethod]
 	public async Task TheHost_IsCalledOnTheDispatcher_AndAnAwaitedAnswerNeverBlocksIt()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = scene.Open("a", isDirty: true);
+		EditorTab a = host.Open("a", isDirty: true);
 
-		Task<EditorTabCloseResult> closing = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> closing = host.Closer.CloseAsync(a, TestContext.CancellationToken);
 
 		Assert.IsFalse(closing.IsCompleted);
 		Assert.IsTrue(a.IsOpen);
 
-		scene.Answer.SetResult(EditorTabCloseDecision.Close);
+		host.Answer.SetResult(EditorTabCloseDecision.Close);
 
 		Assert.IsTrue((await closing).Succeeded);
 		Assert.IsFalse(a.IsOpen);
@@ -320,35 +320,35 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task Operations_RunOneAfterAnother_SoTheHostIsNeverAskedTwiceAtOnce()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b", isDirty: true);
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b", isDirty: true);
 
-		Task<EditorTabCloseResult> first = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
-		Task<EditorTabCloseResult> second = scene.Closer.CloseAsync(b, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> first = host.Closer.CloseAsync(a, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> second = host.Closer.CloseAsync(b, TestContext.CancellationToken);
 
-		Assert.AreSame(a, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(a, Assert.ContainsSingle(host.Asked));
 
-		scene.Answer.SetResult(EditorTabCloseDecision.Close);
+		host.Answer.SetResult(EditorTabCloseDecision.Close);
 
 		Assert.IsTrue((await first).Succeeded);
 		Assert.IsTrue((await second).Succeeded);
-		Assert.AreSequenceEqual([a, b], scene.Asked);
+		Assert.AreSequenceEqual([a, b], host.Asked);
 	}
 
 	[TestMethod]
 	public async Task ATabThatClosedWhileTheOperationWaited_IsSkipped()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b");
 
-		Task<EditorTabCloseResult> closing = scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
+		Task<EditorTabCloseResult> closing = host.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
-		scene.Layout.Remove(b);
-		scene.Answer.SetResult(EditorTabCloseDecision.Close);
+		host.Layout.Remove(b);
+		host.Answer.SetResult(EditorTabCloseDecision.Close);
 
 		EditorTabCloseResult result = await closing;
 
@@ -358,15 +358,15 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ACanceledToken_ReportsCanceledAndClosesNothing()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
 		using var cancellation = new CancellationTokenSource();
 
 		await cancellation.CancelAsync();
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync(a, cancellation.Token);
+		EditorTabCloseResult result = await host.Closer.CloseAsync(a, cancellation.Token);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Canceled, result.Outcome);
 		Assert.IsEmpty(result.ClosedTabs);
@@ -376,16 +376,16 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ATokenCanceledWhileTheHostIsAsked_ReportsCanceledAndKeepsTheTab()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab clean = scene.Open("clean");
-		EditorTab dirty = scene.Open("dirty", isDirty: true);
+		EditorTab clean = host.Open("clean");
+		EditorTab dirty = host.Open("dirty", isDirty: true);
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<EditorTabCloseResult> closing = scene.Closer.CloseAllAsync(cancellationToken: cancellation.Token);
+		Task<EditorTabCloseResult> closing = host.Closer.CloseAllAsync(cancellationToken: cancellation.Token);
 
-		Assert.AreSame(dirty, Assert.ContainsSingle(scene.Asked));
+		Assert.AreSame(dirty, Assert.ContainsSingle(host.Asked));
 
 		await cancellation.CancelAsync();
 
@@ -399,22 +399,22 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task ACloseThatWaitsBehindAnother_ReportsCanceledWhenItsTokenIsCanceled()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b");
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<EditorTabCloseResult> first = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
-		Task<EditorTabCloseResult> waiting = scene.Closer.CloseAsync(b, cancellation.Token);
+		Task<EditorTabCloseResult> first = host.Closer.CloseAsync(a, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> waiting = host.Closer.CloseAsync(b, cancellation.Token);
 
 		await cancellation.CancelAsync();
 
 		Assert.AreEqual(EditorTabCloseOutcome.Canceled, (await waiting).Outcome);
 		Assert.IsTrue(b.IsOpen);
 
-		scene.Answer.SetResult(EditorTabCloseDecision.Close);
+		host.Answer.SetResult(EditorTabCloseDecision.Close);
 
 		Assert.IsTrue((await first).Succeeded);
 	}
@@ -422,67 +422,67 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task Dispose_EndsTheRunningOperationAsCanceled_AndRefusesTheNext()
 	{
-		using var scene = new Scene { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
+		using var host = new CloserTestHost { Answer = new TaskCompletionSource<EditorTabCloseDecision>() };
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b");
 
-		Task<EditorTabCloseResult> closing = scene.Closer.CloseAsync(a, TestContext.CancellationToken);
-		Task<EditorTabCloseResult> waiting = scene.Closer.CloseAsync(b, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> closing = host.Closer.CloseAsync(a, TestContext.CancellationToken);
+		Task<EditorTabCloseResult> waiting = host.Closer.CloseAsync(b, TestContext.CancellationToken);
 
-		scene.Closer.Dispose();
+		host.Closer.Dispose();
 
 		Assert.AreEqual(EditorTabCloseOutcome.Canceled, (await waiting).Outcome);
 
-		scene.Answer.SetResult(EditorTabCloseDecision.Close);
+		host.Answer.SetResult(EditorTabCloseDecision.Close);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Canceled, (await closing).Outcome);
 		Assert.IsTrue(a.IsOpen);
-		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => scene.Closer.CloseAsync(b, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() => host.Closer.CloseAsync(b, TestContext.CancellationToken));
 	}
 
 	[TestMethod]
 	public async Task AFaultOfTheHost_ReachesTheCaller_AndTheNextOperationRuns()
 	{
-		using var scene = new Scene { Fault = new InvalidOperationException("The question failed.") };
+		using var host = new CloserTestHost { Fault = new InvalidOperationException("The question failed.") };
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b");
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => scene.Closer.CloseAsync(a, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => host.Closer.CloseAsync(a, TestContext.CancellationToken));
 
 		Assert.IsTrue(a.IsOpen);
-		Assert.IsTrue((await scene.Closer.CloseAsync(b, TestContext.CancellationToken)).Succeeded);
+		Assert.IsTrue((await host.Closer.CloseAsync(b, TestContext.CancellationToken)).Succeeded);
 	}
 
 	[TestMethod]
 	public async Task NullArguments_Throw()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((EditorTab)null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAsync((IReadOnlyList<EditorTab>)null!));
-		Assert.ThrowsExactly<ArgumentException>(() => scene.Closer.CloseAsync([a, null!]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseAreaAsync(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseOthersAsync(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => scene.Closer.CloseToTheRightAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Closer.CloseAsync((EditorTab)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Closer.CloseAsync((IReadOnlyList<EditorTab>)null!));
+		Assert.ThrowsExactly<ArgumentException>(() => host.Closer.CloseAsync([a, null!]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Closer.CloseAreaAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Closer.CloseOthersAsync(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => host.Closer.CloseToTheRightAsync(null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: null!, isDirty: scene.IsDirty, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: null!, isDirty: host.IsDirty, confirmCloseAsync: CloserTestHost.NeverAsked, dispatcher: host.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, isDirty: null!, confirmCloseAsync: Scene.NeverAsked, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: host.Layout, isDirty: null!, confirmCloseAsync: CloserTestHost.NeverAsked, dispatcher: host.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, isDirty: scene.IsDirty, confirmCloseAsync: null!, dispatcher: scene.Dispatcher)
+			new EditorTabCloser(layout: host.Layout, isDirty: host.IsDirty, confirmCloseAsync: null!, dispatcher: host.Dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new EditorTabCloser(layout: scene.Layout, isDirty: scene.IsDirty, confirmCloseAsync: Scene.NeverAsked, dispatcher: null!)
+			new EditorTabCloser(layout: host.Layout, isDirty: host.IsDirty, confirmCloseAsync: CloserTestHost.NeverAsked, dispatcher: null!)
 		);
 
 		Assert.IsTrue(a.IsOpen);
@@ -491,18 +491,18 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ASetOfTabs_AsksOncePerUnsavedDocumentInTheOrderGiven()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a", isDirty: true);
-		EditorTab b = scene.Open("b", isDirty: true);
-		EditorTab clean = scene.Open("clean");
-		EditorTab a2 = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
+		EditorTab a = host.Open("a", isDirty: true);
+		EditorTab b = host.Open("b", isDirty: true);
+		EditorTab clean = host.Open("clean");
+		EditorTab a2 = host.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreSequenceEqual([b, a, clean, a2], result.ClosedTabs);
-		Assert.AreSequenceEqual([b, a2], scene.Asked, "The tab that goes last carries a document away, so only it is asked about.");
+		Assert.AreSequenceEqual([b, a2], host.Asked, "The tab that goes last carries a document away, so only it is asked about.");
 		Assert.IsFalse(a.IsOpen);
 		Assert.IsFalse(a2.IsOpen);
 	}
@@ -510,18 +510,18 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_ASetOfTabs_StopsAtTheTabThatTheHostKeeps()
 	{
-		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var host = new CloserTestHost { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b", isDirty: true);
-		EditorTab c = scene.Open("c", isDirty: true);
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b", isDirty: true);
+		EditorTab c = host.Open("c", isDirty: true);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync([a, b, c], TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync([a, b, c], TestContext.CancellationToken);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
 		Assert.AreSame(b, result.DeclinedTab);
 		Assert.AreSame(a, Assert.ContainsSingle(result.ClosedTabs));
-		Assert.AreSame(b, Assert.ContainsSingle(scene.Asked), "The tabs after the declined one are not asked about.");
+		Assert.AreSame(b, Assert.ContainsSingle(host.Asked), "The tabs after the declined one are not asked about.");
 		Assert.IsTrue(b.IsOpen);
 		Assert.IsTrue(c.IsOpen);
 	}
@@ -529,15 +529,15 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAsync_AnEmptySetOrClosedTabs_ClosesNothing()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
+		EditorTab a = host.Open("a");
 
-		scene.Layout.Remove(a);
+		host.Layout.Remove(a);
 
-		Assert.IsEmpty((await scene.Closer.CloseAsync([], TestContext.CancellationToken)).ClosedTabs);
+		Assert.IsEmpty((await host.Closer.CloseAsync([], TestContext.CancellationToken)).ClosedTabs);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAsync([a], TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAsync([a], TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsEmpty(result.ClosedTabs);
@@ -546,48 +546,48 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_ClosesEveryTabOfAFloatingAreaAndTheAreaLeaves()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b", isDirty: true);
-		EditorTab c = scene.Open("c", isDirty: true);
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b", isDirty: true);
+		EditorTab c = host.Open("c", isDirty: true);
 
-		EditorArea area = scene.Layout.Float(b);
+		EditorArea area = host.Layout.Float(b);
 
-		scene.Layout.Move(c, (EditorGroup)area.Root);
+		host.Layout.Move(c, (EditorGroup)area.Root);
 
-		EditorGroup beside = scene.Layout.Split(tab: c, direction: EditorSplitDirection.Right, tag: "beside", documentUri: c.DocumentUri).Group!;
+		EditorGroup beside = host.Layout.Split(tab: c, direction: EditorSplitDirection.Right, tag: "beside", documentUri: c.DocumentUri).Group!;
 
 		Assert.AreSame(area, beside.Area);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.HasCount(3, result.ClosedTabs);
-		Assert.IsEmpty(scene.Layout.FloatingAreas);
-		Assert.AreSame(a, Assert.ContainsSingle(scene.Layout.Groups.SelectMany(group => group.Tabs)));
-		Assert.AreEqual(2, scene.Asked.Count, "One question for each unsaved document.");
+		Assert.IsEmpty(host.Layout.FloatingAreas);
+		Assert.AreSame(a, Assert.ContainsSingle(host.Layout.Groups.SelectMany(group => group.Tabs)));
+		Assert.AreEqual(2, host.Asked.Count, "One question for each unsaved document.");
 	}
 
 	[TestMethod]
 	public async Task CloseAreaAsync_AnAreaThatLeftTheLayout_ClosesNothingInTheAreaItsGroupMovedTo()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
 
-		scene.Layout.Pin(b);
+		host.Layout.Pin(b);
 
-		EditorArea area = scene.Layout.Float(b);
+		EditorArea area = host.Layout.Float(b);
 		var floated = (EditorGroup)area.Root;
 
-		scene.Layout.MoveGroup(floated, a.Group!, EditorSplitDirection.Right);
+		host.Layout.MoveGroup(floated, a.Group!, EditorSplitDirection.Right);
 
-		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsEmpty(host.Layout.FloatingAreas);
 		Assert.IsEmpty(area.Groups);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsEmpty(result.ClosedTabs);
@@ -598,17 +598,17 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_AnAreaOfAnotherLayout_ClosesNothing()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
 
 		var other = new EditorLayout();
 
 		EditorTab foreign = other.Open(a.DocumentUri, tag: "foreign");
 		EditorArea area = other.MainArea;
 
-		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
 		Assert.IsEmpty(result.ClosedTabs);
@@ -620,63 +620,63 @@ public sealed class EditorTabCloserTests
 	[TestMethod]
 	public async Task CloseAreaAsync_KeepsThePinnedTabsUnlessAskedToCloseThem()
 	{
-		using var scene = new Scene();
+		using var host = new CloserTestHost();
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b");
-		EditorTab c = scene.Open("c");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b");
+		EditorTab c = host.Open("c");
 
-		scene.Layout.Pin(c);
+		host.Layout.Pin(c);
 
-		EditorArea area = scene.Layout.Float(b);
+		EditorArea area = host.Layout.Float(b);
 
-		scene.Layout.Move(c, (EditorGroup)area.Root);
+		host.Layout.Move(c, (EditorGroup)area.Root);
 
-		EditorTabCloseResult kept = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult kept = await host.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsTrue(kept.Succeeded);
 		Assert.AreSame(b, Assert.ContainsSingle(kept.ClosedTabs));
-		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.AreSame(area, Assert.ContainsSingle(host.Layout.FloatingAreas));
 		Assert.IsTrue(c.IsOpen);
 
-		EditorTabCloseResult all = await scene.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
+		EditorTabCloseResult all = await host.Closer.CloseAreaAsync(area, includePinned: true, TestContext.CancellationToken);
 
 		Assert.AreSame(c, Assert.ContainsSingle(all.ClosedTabs));
-		Assert.IsEmpty(scene.Layout.FloatingAreas);
+		Assert.IsEmpty(host.Layout.FloatingAreas);
 		Assert.IsTrue(a.IsOpen);
 	}
 
 	[TestMethod]
 	public async Task CloseAreaAsync_StopsWhenTheHostKeepsAnUnsavedDocument()
 	{
-		using var scene = new Scene { Decision = EditorTabCloseDecision.Keep };
+		using var host = new CloserTestHost { Decision = EditorTabCloseDecision.Keep };
 
-		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Open("b", isDirty: true);
-		EditorTab c = scene.Open("c");
+		EditorTab a = host.Open("a");
+		EditorTab b = host.Open("b", isDirty: true);
+		EditorTab c = host.Open("c");
 
-		EditorArea area = scene.Layout.Float(b);
+		EditorArea area = host.Layout.Float(b);
 
-		scene.Layout.Move(c, (EditorGroup)area.Root);
+		host.Layout.Move(c, (EditorGroup)area.Root);
 
-		EditorTabCloseResult result = await scene.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
+		EditorTabCloseResult result = await host.Closer.CloseAreaAsync(area, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(EditorTabCloseOutcome.Declined, result.Outcome);
 		Assert.AreSame(b, result.DeclinedTab);
 		Assert.IsEmpty(result.ClosedTabs);
-		Assert.AreSame(area, Assert.ContainsSingle(scene.Layout.FloatingAreas));
+		Assert.AreSame(area, Assert.ContainsSingle(host.Layout.FloatingAreas));
 		Assert.IsTrue(c.IsOpen);
 		Assert.IsTrue(a.IsOpen);
 	}
 
-	// A layout over documents that stand in for open files; a document is unsaved while the scene lists it.
-	private sealed class Scene : IDisposable
+	// A layout over documents that stand in for open files; a document is unsaved while the test host lists it.
+	private sealed class CloserTestHost : IDisposable
 	{
 		private readonly HashSet<DocumentUri> _dirty = [];
 
 		private int _documentCount;
 
-		public Scene()
+		public CloserTestHost()
 		{
 			Layout = new EditorLayout();
 			Dispatcher = new FakeUiDispatcher();

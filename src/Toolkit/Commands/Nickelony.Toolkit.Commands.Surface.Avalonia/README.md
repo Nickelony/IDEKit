@@ -37,7 +37,7 @@ NativeMenu.SetMenu(window, nativeMenu);
 - **An item binds to the `ICommand` of its command**, and the emitter copies the text, the shortcut, the check mark and the enabled state onto it each time the command raises a change.
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
-- **The shortcut shows in the header of the item**, because the Avalonia menu item displays the text of a key gesture and not the display text of the host's key bindings.
+- **The shortcut shows in the header of the item**, because the Avalonia menu item displays the text of a key gesture and not the shortcut text of the host's key bindings.
 - **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key.
 - **A native menu follows the surface.** `NativeMenuEmitter.Attach` fills a `NativeMenu` that the host owns, with the plain title of each command and the gesture that `NativeMenuHooks.GetGesture` maps, and writes it again after a rebuild.
 - **The toolbar is a `StackPanel`** of buttons, because Avalonia has no toolbar control.

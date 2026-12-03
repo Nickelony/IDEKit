@@ -143,7 +143,7 @@ public sealed class FormattingServiceTests
 			provider,
 			DocumentUri,
 			options: s_options,
-			changeTracker: changeTracker
+			editorTracker: changeTracker
 		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
@@ -168,7 +168,7 @@ public sealed class FormattingServiceTests
 			provider,
 			DocumentUri,
 			options: s_options,
-			changeTracker: changeTracker
+			editorTracker: changeTracker
 		);
 
 		Assert.AreEqual(FormattingOutcome.Stale, outcome);
@@ -195,7 +195,7 @@ public sealed class FormattingServiceTests
 			provider,
 			DocumentUri,
 			options: s_options,
-			changeTracker: changeTracker
+			editorTracker: changeTracker
 		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
@@ -226,7 +226,7 @@ public sealed class FormattingServiceTests
 				provider,
 				DocumentUri,
 				options: s_options,
-				changeTracker: changeTracker
+				editorTracker: changeTracker
 			);
 
 			Assert.AreEqual(FormattingOutcome.Stale, outcome);

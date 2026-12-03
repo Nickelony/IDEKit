@@ -271,7 +271,7 @@ internal sealed class SampleDocumentPersister
 	internal async Task<ClosedFile> CloseTabAsync(DocumentArguments arguments)
 	{
 		EditorTab tab = _tabs.RequireTab(arguments.Path);
-		OpenedFile described = SampleTabs.Describe(tab);
+		OpenedFile opened = SampleTabs.ToOpenedFile(tab);
 
 		// A tab that stays open ends the run as unavailable, so a caller with no window does not read a completed run.
 		(_, string? stayed) = await RunCloseAsync(closer => closer.CloseAsync(tab));
@@ -279,7 +279,7 @@ internal sealed class SampleDocumentPersister
 		if (stayed is not null)
 			throw new CommandUnavailableException(stayed);
 
-		return new ClosedFile(described.Path, described.Title);
+		return new ClosedFile(opened.Path, opened.Title);
 	}
 
 	internal async Task<ClosedFiles> CloseOtherTabsAsync(DocumentArguments arguments)
@@ -387,15 +387,15 @@ internal sealed class SampleDocumentPersister
 	{
 		(EditorTabCloseResult result, string? stayed) = await RunCloseAsync(closeAsync);
 
-		ClosedFiles closed = new([.. result.ClosedTabs.Select(DescribeClosed)]);
+		ClosedFiles closed = new([.. result.ClosedTabs.Select(ToClosedFile)]);
 
 		return stayed is null ? closed : throw new CommandUnavailableException($"{stayed} Closed {closed.Files.Count} tabs before it.");
 	}
 
-	private static ClosedFile DescribeClosed(EditorTab tab)
+	private static ClosedFile ToClosedFile(EditorTab tab)
 	{
-		OpenedFile described = SampleTabs.Describe(tab);
-		return new ClosedFile(described.Path, described.Title);
+		OpenedFile opened = SampleTabs.ToOpenedFile(tab);
+		return new ClosedFile(opened.Path, opened.Title);
 	}
 
 	// Runs one close of the closer and answers its result with why a tab stayed open, or null when none did, so a caller chooses how the reason
@@ -410,7 +410,7 @@ internal sealed class SampleDocumentPersister
 		await _tabs.AwaitClosesAsync();
 
 		string? stayed = result is { Outcome: EditorTabCloseOutcome.Declined, DeclinedTab: { } declined }
-			? _keepReason ?? $"{SampleTabs.Describe(declined).Title} stays open."
+			? _keepReason ?? $"{SampleTabs.ToOpenedFile(declined).Title} stays open."
 			: null;
 
 		return (result, stayed);

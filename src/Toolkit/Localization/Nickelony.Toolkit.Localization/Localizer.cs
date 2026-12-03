@@ -137,7 +137,7 @@ public sealed class Localizer : INotifyPropertyChanged
 			foreach (string presentTag in present)
 			{
 				foreach (string file in _options.PreloadedFiles)
-					state.GetTable(presentTag, file, ReadTable);
+					state.GetOrAddTable(presentTag, file, ReadTable);
 			}
 
 			_state = state;
@@ -340,7 +340,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		foreach (string languageTag in state.Chain)
 		{
-			IReadOnlyDictionary<string, string>? table = state.GetTable(languageTag, file, ReadTable);
+			IReadOnlyDictionary<string, string>? table = state.GetOrAddTable(languageTag, file, ReadTable);
 
 			if (table is null)
 				continue;
@@ -441,7 +441,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		foreach (string languageTag in state.Chain)
 		{
-			IReadOnlyDictionary<string, string>? table = state.GetTable(languageTag, file, ReadTable);
+			IReadOnlyDictionary<string, string>? table = state.GetOrAddTable(languageTag, file, ReadTable);
 
 			if (table is null)
 				continue;
@@ -593,7 +593,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		/// <summary>The languages that exist in the source, from the most specific to the fallback.</summary>
 		internal IReadOnlyList<string> Chain { get; }
 
-		internal IReadOnlyDictionary<string, string>? GetTable(
+		internal IReadOnlyDictionary<string, string>? GetOrAddTable(
 			string languageTag,
 			string file,
 			Func<string, string, IReadOnlyDictionary<string, string>?> read

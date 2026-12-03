@@ -5,7 +5,7 @@ using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.Documents.Views.Tests;
 
-/// <summary>Covers the delete-lease coordinator's entry, rollback and release rules directly.</summary>
+/// <summary>Covers the delete-lease coordinator's acquisition, rollback and release rules directly.</summary>
 [TestClass]
 public sealed class DeleteLeaseCoordinatorTests
 {

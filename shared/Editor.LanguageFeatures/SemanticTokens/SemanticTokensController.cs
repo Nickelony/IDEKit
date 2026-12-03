@@ -33,8 +33,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// </para>
 /// <para>
 /// A set that the source computed for an earlier version of the text
-/// is carried through the typing since when the options give the controller the changes of the text, and is dropped
-/// when they cannot carry it. With a range request in the options, the controller asks for the lines on show first,
+/// is mapped through the typing since when the options give the controller the changes of the text, and is dropped
+/// when they cannot map it. With a range request in the options, the controller asks for the lines on show first,
 /// and the source refreshes the whole document after.
 /// </para>
 /// <para>
@@ -134,7 +134,7 @@ public sealed partial class SemanticTokensController : IDisposable
 	{
 		IReadOnlyList<SemanticToken> current = tokens;
 
-		// A set that describes an earlier text is carried to the text now. A source that numbers no text, or a host that gives no changes,
+		// A set that describes an earlier text is mapped to the text now. A source that numbers no text, or a host that gives no changes,
 		// leaves the set to describe the text as it is.
 		if (_options.Changes is { } changes && version is { } number)
 		{

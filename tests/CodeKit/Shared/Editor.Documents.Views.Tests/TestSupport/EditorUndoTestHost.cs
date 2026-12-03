@@ -69,7 +69,7 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	/// </param>
 	internal async Task<Pane> OpenAsync(EditorUndoRecorderOptions? options = null, DocumentUri? uri = null)
 	{
-		DocumentUri target = uri ?? _uri ?? throw new InvalidOperationException("The rig has no default document.");
+		DocumentUri target = uri ?? _uri ?? throw new InvalidOperationException("The test host has no default document.");
 
 		var editor = new TextEditor();
 		var view = new EditorDocumentView($"view-{_panes.Count}", editor);

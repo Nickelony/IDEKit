@@ -280,7 +280,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		await host.Provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
 		Assert.AreEqual(1, host.Client.GetSentMethodCount(DidChangeMethod));
-		Assert.AreEqual(2, host.Host.SynchronizedDocumentVersions.Count);
+		Assert.AreEqual(2, host.ProviderHost.SynchronizedDocumentVersions.Count);
 		Assert.AreEqual(1, host.Provider.Composition.Refreshes.HeldCount);
 
 		host.Time.Advance(s_delay);
@@ -308,7 +308,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		await host.AssertNoFurtherRequestsAsync(tokens: 1, diagnostics: 1);
 
 		Assert.AreEqual(1, host.Provider.Composition.Refreshes.HeldCount);
-		Assert.AreEqual(2, host.Host.SynchronizedDocumentVersions.Count);
+		Assert.AreEqual(2, host.ProviderHost.SynchronizedDocumentVersions.Count);
 
 		host.Time.Advance(s_delay);
 
@@ -406,7 +406,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 			// The workspace root does not exist, and a real watcher would arm the missing-root retry on the fake clock that this host counts timers on.
 			var watchers = new RecordingFileWatcherFactory();
 
-			Host = new LanguageServerFeatureProviderTestHost(
+			ProviderHost = new LanguageServerFeatureProviderTestHost(
 				workspaceRootFolderPaths: [TestPaths.Root],
 				Client,
 				options: options ?? LanguageServerFeatureProviderOptions.Default,
@@ -421,9 +421,9 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 
 		internal FakeTimeProvider Time { get; } = new();
 
-		internal LanguageServerFeatureProviderTestHost Host { get; }
+		internal LanguageServerFeatureProviderTestHost ProviderHost { get; }
 
-		internal LanguageServerFeatureProvider Provider => Host.Provider;
+		internal LanguageServerFeatureProvider Provider => ProviderHost.Provider;
 
 		internal int TokenRequests => Client.GetSentMethodCount(SemanticTokensMethod);
 
@@ -433,7 +433,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 			TestPolling.ForConditionAsync(() => TokenRequests >= tokens && DiagnosticRequests >= diagnostics, s_waitTimeout);
 
 		internal Task<bool> WaitForSynchronizedAsync(int count) =>
-			TestPolling.ForConditionAsync(() => Host.SynchronizedDocumentVersions.Count >= count, s_waitTimeout);
+			TestPolling.ForConditionAsync(() => ProviderHost.SynchronizedDocumentVersions.Count >= count, s_waitTimeout);
 
 		/// <summary>
 		/// Waits until the background tasks of the provider settle, then asserts that no request
@@ -447,6 +447,6 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 			Assert.AreEqual(diagnostics, DiagnosticRequests);
 		}
 
-		public void Dispose() => Host.Dispose();
+		public void Dispose() => ProviderHost.Dispose();
 	}
 }

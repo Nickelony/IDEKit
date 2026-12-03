@@ -8,9 +8,9 @@ public sealed class LockedFileGateTests
 	private static readonly string s_first = Path.Combine(Path.GetTempPath(), "gate-tests", "first.ext");
 	private static readonly string s_second = Path.Combine(Path.GetTempPath(), "gate-tests", "second.ext");
 
-	private sealed class TestGate
+	private sealed class GateTestHost
 	{
-		internal TestGate() => Gate = new LockedFileGate(s_maxWait, timeProvider: Time, isLocked: path => LockedPaths.Contains(path));
+		internal GateTestHost() => Gate = new LockedFileGate(s_maxWait, timeProvider: Time, isLocked: path => LockedPaths.Contains(path));
 
 		internal FakeTimeProvider Time { get; } = new();
 
@@ -26,7 +26,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_WhenNoFileIsLocked_ReadiesEveryChange()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), new FileChange(s_second, FileChangeKind.Created));
 
@@ -38,7 +38,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_WhenAFileIsLocked_HoldsItAndReadiesTheOthers()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), Changed(s_second));
@@ -51,7 +51,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_WhenTheFileOpensBeforeTheWaitRunsOut_ReadiesIt()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		host.Split(Changed(s_first));
@@ -68,7 +68,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_WhenTheFileStaysLockedForTheWholeWait_ReportsItAsLockedOnce()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		host.Split(Changed(s_first));
@@ -88,7 +88,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_AfterAFileExpired_StartsANewWaitForItsNextChange()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		host.Split(Changed(s_first));
@@ -102,7 +102,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_ForAChangeThatArrivesWhileTheFileIsHeld_DoesNotRestartTheWait()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		host.Split(Changed(s_first));
@@ -140,7 +140,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_ForADeletedFile_NeverProbesItAndForgetsItsWait()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		host.Split(Changed(s_first));
@@ -157,7 +157,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_ForALockedChangeFollowedByADeletionOfTheSamePath_DropsTheChange()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), new FileChange(s_first, FileChangeKind.Deleted));
@@ -170,7 +170,7 @@ public sealed class LockedFileGateTests
 	[TestMethod]
 	public void Split_ForADeletionFollowedByALockedCreation_DeliversTheDeletionAndHoldsTheCreation()
 	{
-		var host = new TestGate();
+		var host = new GateTestHost();
 		host.LockedPaths.Add(s_first);
 
 		FileChange creation = new(s_first, FileChangeKind.Created);

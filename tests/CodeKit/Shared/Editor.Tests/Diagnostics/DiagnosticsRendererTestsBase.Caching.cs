@@ -249,7 +249,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void Draw_AfterApplyingASetWithAnotherSeverity_DrawsTheNewSeverity()
+	public void Draw_AfterSetSpansWithAnotherSeverity_DrawsTheNewSeverity()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 12.0 };
 

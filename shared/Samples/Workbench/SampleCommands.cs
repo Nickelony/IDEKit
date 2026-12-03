@@ -765,8 +765,8 @@ internal sealed partial class SampleCommands : IDisposable
 		return pane.Session.LineStatus.BookmarkedLineNumbers.Contains(pane.Editor.TextArea.Caret.Line) ? "Remove bookmark" : "Add bookmark";
 	}
 
-	// The descriptor of the command with a change that the factory methods above have no parameter for.
-	private static SampleCommand Described(SampleCommand command, Func<CommandDescriptor, CommandDescriptor> change)
+	// A copy of the command whose descriptor carries a change that the factory methods above have no parameter for.
+	private static SampleCommand WithDescriptor(SampleCommand command, Func<CommandDescriptor, CommandDescriptor> change)
 	{
 		return command with { Descriptor = change(command.Descriptor) };
 	}
@@ -1235,7 +1235,7 @@ internal sealed partial class SampleCommands : IDisposable
 				description: "Removes the spaces and tabs at the end of the lines of the selection, or of the caret line, as one undo step, and answers the document after the change. Prefer edit.trimWhitespace for the whole document."
 			),
 
-			Described(
+			WithDescriptor(
 				Transform(
 					id: SampleCommandIds.TransposeCharacters,
 					caption: "Swap c_haracters",
@@ -1248,7 +1248,7 @@ internal sealed partial class SampleCommands : IDisposable
 				descriptor => descriptor.WithFormerIds(SampleCommandIds.FormerTransposeCharacters)
 			),
 
-			Described(
+			WithDescriptor(
 				Transform(
 					id: SampleCommandIds.TransposeWords,
 					caption: "Swap _words",
@@ -1332,7 +1332,7 @@ internal sealed partial class SampleCommands : IDisposable
 			),
 
 			// The menu says what the command does to the caret line: it reads the bookmarks each time a menu opens or the palette lists.
-			Described(
+			WithDescriptor(
 				Command(
 					id: SampleCommandIds.ToggleBookmark,
 					caption: "Toggle _bookmark",
@@ -1499,7 +1499,7 @@ internal sealed partial class SampleCommands : IDisposable
 				runsAnywhere: true
 			),
 
-			Described(
+			WithDescriptor(
 				Command<DocumentArguments, SelectionReading>(
 					id: SampleCommandIds.GoToDefinition,
 					caption: "Go to _definition",
@@ -1894,7 +1894,7 @@ internal sealed partial class SampleCommands : IDisposable
 				getUnavailableReason: () => _servers.UsesRoslynServer ? null : "No Roslyn language server runs"
 			),
 
-			Described(
+			WithDescriptor(
 				Command(
 					id: SampleCommandIds.Run,
 					caption: "_Run command",
@@ -1906,7 +1906,7 @@ internal sealed partial class SampleCommands : IDisposable
 				descriptor => descriptor.WithSingleRun()
 			),
 
-			Described(
+			WithDescriptor(
 				Command(
 					id: SampleCommandIds.TaskCheck,
 					caption: "_Check the Lua files",
@@ -1920,7 +1920,7 @@ internal sealed partial class SampleCommands : IDisposable
 				descriptor => descriptor.WithSingleRun()
 			),
 
-			Described(
+			WithDescriptor(
 				Command(
 					id: SampleCommandIds.TaskLint,
 					caption: "_Lint the Lua files",
@@ -1933,7 +1933,7 @@ internal sealed partial class SampleCommands : IDisposable
 				descriptor => descriptor.WithSingleRun()
 			),
 
-			Described(
+			WithDescriptor(
 				Command(
 					id: SampleCommandIds.TaskCheckFile,
 					caption: "Check the active _file",
@@ -1966,7 +1966,7 @@ internal sealed partial class SampleCommands : IDisposable
 				getUnavailableReason: () => _tasks.IsWatching ? null : "The watch task is not running"
 			),
 
-			Described(
+			WithDescriptor(
 				ToSampleCommand(
 					created: CommandDescriptor.CreateWithoutResult(
 						id: SampleCommandIds.ShowProgress,

@@ -33,12 +33,12 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderHighContrast_AButtonOfTheBox_KeepsTheBorderBrushOfTheBox_InEveryState(ButtonState state)
 	{
-		using var scene = Scene.Show(ThemeVariantResolver.HighContrast);
+		using var host = TestHost.Show(ThemeVariantResolver.HighContrast);
 
-		scene.Drive(scene.BoxButton, state);
+		host.Drive(host.BoxButton, state);
 
-		AssertSolid(scene.Content.BorderBrush, Scene.PresenterOf(scene.BoxButton).BorderBrush);
-		Assert.AreEqual(new Thickness(1), Scene.PresenterOf(scene.BoxButton).BorderThickness);
+		AssertSolid(host.Content.BorderBrush, TestHost.PresenterOf(host.BoxButton).BorderBrush);
+		Assert.AreEqual(new Thickness(1), TestHost.PresenterOf(host.BoxButton).BorderThickness);
 	}
 
 	[TestMethod]
@@ -48,13 +48,13 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderHighContrast_AButtonOutsideTheBox_KeepsTheFluentBorder(ButtonState state)
 	{
-		using var scene = Scene.Show(ThemeVariantResolver.HighContrast);
+		using var host = TestHost.Show(ThemeVariantResolver.HighContrast);
 
-		scene.Drive(scene.OtherButton, state);
+		host.Drive(host.OtherButton, state);
 
 		// Fluent defines no high-contrast entry, so the variant falls back to the Dark value of the key.
-		Assert.IsTrue(scene.OtherButton.TryFindResource(FluentKeyOf(state), ThemeVariant.Dark, out object? fluent));
-		Assert.AreSame(fluent, Scene.PresenterOf(scene.OtherButton).BorderBrush);
+		Assert.IsTrue(host.OtherButton.TryFindResource(FluentKeyOf(state), ThemeVariant.Dark, out object? fluent));
+		Assert.AreSame(fluent, TestHost.PresenterOf(host.OtherButton).BorderBrush);
 	}
 
 	[TestMethod]
@@ -64,12 +64,12 @@ public sealed class MessageBoxButtonBorderTests
 	[DataRow(ButtonState.Disabled)]
 	public void UnderDark_AButtonOfTheBox_KeepsTheFluentBorder(ButtonState state)
 	{
-		using var scene = Scene.Show(ThemeVariant.Dark);
+		using var host = TestHost.Show(ThemeVariant.Dark);
 
-		scene.Drive(scene.BoxButton, state);
+		host.Drive(host.BoxButton, state);
 
-		Assert.IsTrue(scene.BoxButton.TryFindResource(FluentKeyOf(state), ThemeVariant.Dark, out object? fluent));
-		Assert.AreSame(fluent, Scene.PresenterOf(scene.BoxButton).BorderBrush);
+		Assert.IsTrue(host.BoxButton.TryFindResource(FluentKeyOf(state), ThemeVariant.Dark, out object? fluent));
+		Assert.AreSame(fluent, TestHost.PresenterOf(host.BoxButton).BorderBrush);
 	}
 
 	// The key that the Fluent button reads for the border of its presenter in the state.
@@ -92,11 +92,11 @@ public sealed class MessageBoxButtonBorderTests
 	}
 
 	// A box with two buttons beside a plain button, in a scope of one theme variant, shown in a host window.
-	private sealed class Scene : IDisposable
+	private sealed class TestHost : IDisposable
 	{
 		private readonly HostWindow _host;
 
-		private Scene(HostWindow host, MessageBoxContent content, Button other)
+		private TestHost(HostWindow host, MessageBoxContent content, Button other)
 		{
 			_host = host;
 
@@ -110,7 +110,7 @@ public sealed class MessageBoxButtonBorderTests
 
 		internal Button OtherButton { get; }
 
-		internal static Scene Show(ThemeVariant variant)
+		internal static TestHost Show(ThemeVariant variant)
 		{
 			var content = new MessageBoxContent();
 			var other = new Button { Content = "Other" };
@@ -128,7 +128,7 @@ public sealed class MessageBoxButtonBorderTests
 
 			Settle();
 
-			return new Scene(host, content, other);
+			return new TestHost(host, content, other);
 		}
 
 		internal static ContentPresenter PresenterOf(Button button) =>

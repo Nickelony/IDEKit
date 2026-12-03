@@ -1483,13 +1483,17 @@ renamed or moved public member joins the break list of 10.4.
   checks that rather than looking for work. It runs the full funnel of 10.8 at full size, with the same effort
   levels: the scanners, the judges, the blind second reviewer, the recall check, the verify step, the merger, the
   anti-churn check and the lanes. The owner values the shape of the API at least as much as its names (owner's
-  word of 2026-11-30). It uses the same bar; a finding that would only rename is sent back to the 10.8 list
-  instead. Every break joins the 10.4 break list.
-  Amended 2026-12-03 with the lessons of 10.8 (agreed 2026-12-02): the irreversibility filter comes first, then
-  visibility, then the checks against CONVENTIONS.md; usability probes use real consumer code; every finding meets a
-  concrete bar with the call site before and after; the delegation rule is agreed before the run; each stage has a
-  stop rule but the accepted candidates have no cap; and tooling comes before judging. Names are frozen after 10.8
-  except for members that 10.9 creates or reshapes. A newcomer cold read runs before the scanners: Haiku readers get
+  word of 2026-11-30). It uses the same bar. Every break joins the 10.4 break list.
+  Amended 2026-12-03 with the lessons of 10.8 (agreed 2026-12-02): the irreversibility filter comes first (a finding
+  whose fix would break adopters after 1.0, such as a removal, a changed type, default or shape, goes first, and one
+  that a later additive release could make waits), then visibility, then the checks against CONVENTIONS.md;
+  usability probes use real consumer code; every finding meets a concrete bar with the call site before and after;
+  the delegation rule (which model takes each stage, and what a worker may decide on its own) is agreed before the
+  run; each stage has a stop rule but the accepted candidates have no cap; and tooling comes before judging. Names
+  are frozen after 10.8 except for members that 10.9 creates or reshapes, and for a rename that a 10.9 finding shows
+  misleads a reader: a cold-read confusion that the scanners confirm, or one of the naming notes that 10.8 deferred
+  (`temp\release-1-0\naming\final\DEFERRED-10.9.md`). Such a rename goes through the same funnel and meets the 10.8 bar;
+  any other rename-only finding is recorded for 2.0. A newcomer cold read runs before the scanners: Haiku readers get
   one package's public surface each (signatures and XML summaries, no bodies), once blind and once with
   CONVENTIONS.md, plus one read of the guides and samples, and write what they expect each member to do, what they
   would guess wrong and which names they cannot tell apart. The scanners do their own pass first and then check the

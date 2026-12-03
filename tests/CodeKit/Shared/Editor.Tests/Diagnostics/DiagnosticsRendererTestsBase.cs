@@ -331,7 +331,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ClearSpans_AfterApply_DrawsNothingAndFindsNothing()
+	public void ClearSpans_AfterSetSpans_DrawsNothingAndFindsNothing()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 12.0 };
 
@@ -622,7 +622,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_DeletionOverTheWholeSpan_RemovesItsUnderlineUntilTheNextApply()
+	public void SetSpans_DeletionOverTheWholeSpan_RemovesItsUnderlineUntilTheNextSetSpans()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -663,7 +663,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void SetSpans_ThenADocumentReplacement_DrawsNothingUntilTheNextApply()
+	public void SetSpans_ThenADocumentReplacement_DrawsNothingUntilTheNextSetSpans()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 

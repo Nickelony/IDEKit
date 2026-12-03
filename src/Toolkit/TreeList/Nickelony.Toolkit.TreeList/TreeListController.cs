@@ -369,7 +369,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			CollapseNode(node);
 	}
 
-	/// <summary>Expands the ancestors of an item and selects and focuses it.</summary>
+	/// <summary>Expands the ancestors of an item, selects it and makes it the current row.</summary>
 	/// <param name="ancestorKeys">The keys of the ancestors of the item from the top level down.</param>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>The index of the item's row, or -1 when the item did not appear.</returns>
@@ -387,7 +387,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return FindRowIndex(key);
 	}
 
-	/// <summary>Selects the items with these keys, focuses the last and clears the rest of the selection.</summary>
+	/// <summary>Selects the items with these keys, makes the last one the current row and clears the rest of the selection.</summary>
 	/// <param name="keys">
 	/// The keys. A key that has no row yet stays selected
 	/// and shows as soon as its row appears. In <see cref="TreeListSelectionMode.Single"/> only the last key stays,
@@ -565,58 +565,58 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public bool HandleKey(TreeListKeyKind key, InputModifiers modifiers, int pageSize)
 	{
 		int count = RowCount;
-		int focus = CurrentRowIndex;
+		int currentRowIndex = CurrentRowIndex;
 		int page = Math.Max(1, pageSize);
 
 		switch (key)
 		{
 			case TreeListKeyKind.Up:
-				return MoveFocus(focus < 0 ? count - 1 : focus - 1, -1, modifiers);
+				return MoveCurrentRow(currentRowIndex < 0 ? count - 1 : currentRowIndex - 1, -1, modifiers);
 
 			case TreeListKeyKind.Down:
-				return MoveFocus(focus < 0 ? 0 : focus + 1, 1, modifiers);
+				return MoveCurrentRow(currentRowIndex < 0 ? 0 : currentRowIndex + 1, 1, modifiers);
 
 			case TreeListKeyKind.PageUp:
-				return MoveFocus(focus < 0 ? 0 : focus - page, -1, modifiers);
+				return MoveCurrentRow(currentRowIndex < 0 ? 0 : currentRowIndex - page, -1, modifiers);
 
 			case TreeListKeyKind.PageDown:
-				return MoveFocus(focus < 0 ? 0 : focus + page, 1, modifiers);
+				return MoveCurrentRow(currentRowIndex < 0 ? 0 : currentRowIndex + page, 1, modifiers);
 
 			case TreeListKeyKind.Home:
-				return MoveFocus(0, 1, modifiers);
+				return MoveCurrentRow(0, 1, modifiers);
 
 			case TreeListKeyKind.End:
-				return MoveFocus(count - 1, -1, modifiers);
+				return MoveCurrentRow(count - 1, -1, modifiers);
 
 			case TreeListKeyKind.Left:
-				return HandleLeft(focus);
+				return HandleLeft(currentRowIndex);
 
 			case TreeListKeyKind.Right:
-				return HandleRight(focus);
+				return HandleRight(currentRowIndex);
 
 			case TreeListKeyKind.Space:
-				return HandleSpace(focus, modifiers);
+				return HandleSpace(currentRowIndex, modifiers);
 
 			case TreeListKeyKind.Enter:
-				return HandleEnter(focus);
+				return HandleEnter(currentRowIndex);
 
 			case TreeListKeyKind.Rename:
 				return BeginRename();
 
 			case TreeListKeyKind.Delete:
-				return HandleDelete(focus);
+				return HandleDelete(currentRowIndex);
 
 			case TreeListKeyKind.Cut:
-				return HandleClipboard(TreeListClipboardKind.Cut, focus);
+				return HandleClipboard(TreeListClipboardKind.Cut, currentRowIndex);
 
 			case TreeListKeyKind.Copy:
-				return HandleClipboard(TreeListClipboardKind.Copy, focus);
+				return HandleClipboard(TreeListClipboardKind.Copy, currentRowIndex);
 
 			case TreeListKeyKind.Paste:
-				return HandleClipboard(TreeListClipboardKind.Paste, focus);
+				return HandleClipboard(TreeListClipboardKind.Paste, currentRowIndex);
 
 			case TreeListKeyKind.ExpandSubtree:
-				return HandleExpandSubtree(focus);
+				return HandleExpandSubtree(currentRowIndex);
 
 			case TreeListKeyKind.SelectAll:
 				return HandleSelectAll();
@@ -670,9 +670,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public bool BeginRename()
 	{
-		int focus = CurrentRowIndex;
+		int currentRowIndex = CurrentRowIndex;
 
-		if (_edit is null || focus < 0 || ItemNodeAt(focus) is not { } node || !_edit.BeginRename(node))
+		if (_edit is null || currentRowIndex < 0 || ItemNodeAt(currentRowIndex) is not { } node || !_edit.BeginRename(node))
 			return false;
 
 		Publish();
@@ -758,7 +758,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		_filter.Apply(text);
 
-		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
+		// A current row that is hidden leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
 		if (_filter.Rows is { Count: > 0 } filtered && CurrentRowIndex < 0)
 		{
 			TKey first = filtered.GetNode(Math.Max(0, filtered.FirstMatchIndex)).Key;
@@ -894,7 +894,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return false;
 	}
 
-	// Applies a click or a key press to the selection. Control toggles on a click and only moves the focus on a key, shift extends from the anchor.
+	// Applies a click or a key press to the selection. Control toggles on a click and only moves the current row on a key, shift extends from the anchor.
 	private void ApplySelection(int index, RowNode<TItem, TKey> node, InputModifiers modifiers, bool keyboard)
 	{
 		TKey key = node.Key;
@@ -943,8 +943,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_selection.SelectRange(keys, additive);
 	}
 
-	// Moves the focus to the nearest item row from a target in a direction: with shift it extends the selection, with control it keeps it.
-	private bool MoveFocus(int target, int direction, InputModifiers modifiers)
+	// Moves the current row to the nearest item row from a target in a direction: with shift it extends the selection, with control it keeps it.
+	private bool MoveCurrentRow(int target, int direction, InputModifiers modifiers)
 	{
 		int count = RowCount;
 
@@ -970,9 +970,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleLeft(int focus)
+	private bool HandleLeft(int currentRowIndex)
 	{
-		if (ItemNodeAt(focus) is not { } node)
+		if (ItemNodeAt(currentRowIndex) is not { } node)
 			return false;
 
 		if (!_filter.IsActive && node.IsExpandable && node.IsExpanded)
@@ -990,14 +990,14 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleRight(int focus)
+	private bool HandleRight(int currentRowIndex)
 	{
-		if (ItemNodeAt(focus) is not { } node)
+		if (ItemNodeAt(currentRowIndex) is not { } node)
 			return false;
 
 		// A filter shows a node with kept descendants as expanded, so the right key goes to the first of them.
 		if (Filter is { } filter)
-			return filter.HasChildren(node) && MoveFocus(focus + 1, 1, InputModifiers.None);
+			return filter.HasChildren(node) && MoveCurrentRow(currentRowIndex + 1, 1, InputModifiers.None);
 
 		if (!node.IsExpandable)
 			return false;
@@ -1008,15 +1008,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return true;
 		}
 
-		return node.Children.Count > 0 && node.Children[0].Kind == TreeListRowKind.Item && MoveFocus(focus + 1, 1, InputModifiers.None);
+		return node.Children.Count > 0 && node.Children[0].Kind == TreeListRowKind.Item && MoveCurrentRow(currentRowIndex + 1, 1, InputModifiers.None);
 	}
 
-	private bool HandleSpace(int focus, InputModifiers modifiers)
+	private bool HandleSpace(int currentRowIndex, InputModifiers modifiers)
 	{
 		if ((modifiers & InputModifiers.Control) == InputModifiers.None || _options.SelectionMode != TreeListSelectionMode.Extended)
 			return false;
 
-		if (ItemNodeAt(focus) is not { } node)
+		if (ItemNodeAt(currentRowIndex) is not { } node)
 			return false;
 
 		_selection.Toggle(node.Key);
@@ -1026,9 +1026,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleEnter(int focus)
+	private bool HandleEnter(int currentRowIndex)
 	{
-		IReadOnlyList<TKey> keys = GetActionKeys(focus, rootsOnly: false);
+		IReadOnlyList<TKey> keys = GetActionKeys(currentRowIndex, rootsOnly: false);
 
 		if (keys.Count == 0)
 			return false;
@@ -1037,9 +1037,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleDelete(int focus)
+	private bool HandleDelete(int currentRowIndex)
 	{
-		IReadOnlyList<TKey> keys = GetActionKeys(focus, rootsOnly: true);
+		IReadOnlyList<TKey> keys = GetActionKeys(currentRowIndex, rootsOnly: true);
 
 		if (keys.Count == 0)
 			return false;
@@ -1048,17 +1048,17 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleClipboard(TreeListClipboardKind kind, int focus)
+	private bool HandleClipboard(TreeListClipboardKind kind, int currentRowIndex)
 	{
 		if (ClipboardRequested is not { } handler)
 			return false;
 
 		IReadOnlyList<TKey> keys =
 			kind == TreeListClipboardKind.Paste
-				? ItemNodeAt(focus) is { } node
+				? ItemNodeAt(currentRowIndex) is { } node
 					? [node.Key]
 					: []
-				: GetActionKeys(focus, rootsOnly: true);
+				: GetActionKeys(currentRowIndex, rootsOnly: true);
 
 		if (keys.Count == 0 && kind != TreeListClipboardKind.Paste)
 			return false;
@@ -1067,9 +1067,9 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private bool HandleExpandSubtree(int focus)
+	private bool HandleExpandSubtree(int currentRowIndex)
 	{
-		if (_filter.IsActive || ItemNodeAt(focus) is not { IsExpandable: true } node)
+		if (_filter.IsActive || ItemNodeAt(currentRowIndex) is not { IsExpandable: true } node)
 			return false;
 
 		_ = _nodes.ExpandSubtreeAsync(node);
@@ -1087,14 +1087,14 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return true;
 	}
 
-	private IReadOnlyList<TKey> GetActionKeys(int focus, bool rootsOnly)
+	private IReadOnlyList<TKey> GetActionKeys(int currentRowIndex, bool rootsOnly)
 	{
 		IReadOnlyList<TreeListRowSnapshot<TItem, TKey>> rows = rootsOnly ? GetSelectedRoots() : GetSelectedRows();
 
 		if (rows.Count > 0)
 			return [.. rows.Select(row => row.Key)];
 
-		return ItemNodeAt(focus) is { } node ? [node.Key] : [];
+		return ItemNodeAt(currentRowIndex) is { } node ? [node.Key] : [];
 	}
 
 	private int FindRowStartingWith(string prefix, int startIndex)
@@ -1113,10 +1113,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return -1;
 	}
 
-	// Collapsing hides the rows below the node, so the selection below it goes and a focus below it moves to the node.
+	// Collapsing hides the rows below the node, so the selection below it goes and a current row below it moves to the node.
 	private void CollapseNode(RowNode<TItem, TKey> node)
 	{
-		bool focusBelow = false;
+		bool isCurrentBelow = false;
 
 		foreach (RowNode<TItem, TKey> descendant in EnumerateDescendants(node))
 		{
@@ -1124,10 +1124,10 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 				continue;
 
 			_ = _selection.Remove(descendant.Key);
-			focusBelow |= _selection.IsCurrent(descendant.Key);
+			isCurrentBelow |= _selection.IsCurrent(descendant.Key);
 		}
 
-		if (focusBelow)
+		if (isCurrentBelow)
 		{
 			_selection.SetCurrent(node.Key);
 			_selection.SetAnchor(node.Key);
@@ -1265,21 +1265,21 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		}
 	}
 
-	// The vanished items leave the selection, and a focus that vanished moves to the row that now sits where it was.
+	// The vanished items leave the selection, and a current row that vanished moves to the row that now sits where it was.
 	private void HandleNodesRemoved(IReadOnlyList<TKey> keys)
 	{
-		bool focusLost = false;
+		bool isCurrentLost = false;
 
 		foreach (TKey key in keys)
 		{
 			_ = _selection.Remove(key);
-			focusLost |= _selection.IsCurrent(key);
+			isCurrentLost |= _selection.IsCurrent(key);
 
 			if (_selection.IsAnchor(key))
 				_selection.ClearAnchor();
 		}
 
-		if (!focusLost)
+		if (!isCurrentLost)
 			return;
 
 		_selection.ClearCurrent();

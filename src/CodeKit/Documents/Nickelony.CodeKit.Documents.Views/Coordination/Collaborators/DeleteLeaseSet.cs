@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <remarks>
 /// A view left leased would block every later synchronization, so disposing the set releases the leases
 /// that are still held. A release takes each lease out of <see cref="AcquiredLeases"/> as it starts, so an operation
-/// that released its leases and then faulted, or whose entry rollback already released them, leaves nothing to release
+/// that released its leases and then faulted, or whose acquisition rollback already released them, leaves nothing to release
 /// a second time.
 /// </remarks>
 internal sealed class DeleteLeaseSet(DeleteLeaseCoordinator coordinator) : IAsyncDisposable

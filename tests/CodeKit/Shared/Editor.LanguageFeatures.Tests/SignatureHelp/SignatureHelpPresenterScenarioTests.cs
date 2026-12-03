@@ -66,128 +66,128 @@ public sealed class SignatureHelpPresenterScenarioTests
 	[TestMethod]
 	public void CaretMoveInsideTheCall_SchedulesAContentChangeRetrigger()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
-		scenario.Editor.TextArea.Caret.Offset = 8;
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count >= 2);
+		host.Editor.TextArea.Caret.Offset = 8;
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Count >= 2);
 
-		SignatureHelpContext retrigger = scenario.Provider.Contexts[1];
+		SignatureHelpContext retrigger = host.Provider.Contexts[1];
 
 		Assert.AreEqual(SignatureHelpTriggerKind.ContentChange, retrigger.TriggerKind);
 		Assert.IsTrue(retrigger.IsRetrigger);
-		Assert.AreEqual(8, scenario.Provider.Offsets[1]);
-		Assert.IsTrue(scenario.Presenter.IsOpen);
+		Assert.AreEqual(8, host.Provider.Offsets[1]);
+		Assert.IsTrue(host.Presenter.IsOpen);
 	}
 
 	[TestMethod]
 	public void RetriggerAnsweringNothing_DismissesThePopup()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
 		// The caret left the call, so the provider has no signature for it.
-		scenario.Provider.Answer = null;
-		scenario.Editor.TextArea.Caret.Offset = Text.Length;
+		host.Provider.Answer = null;
+		host.Editor.TextArea.Caret.Offset = Text.Length;
 
-		DispatcherTestHelpers.PumpUntil(() => !scenario.Presenter.IsOpen);
+		DispatcherTestHelpers.PumpUntil(() => !host.Presenter.IsOpen);
 
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void CaretMoveBeforeTheOpenOffset_DismissesAtOnce()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
 		// The dismissal needs no answer of the provider, so it is done before the caret move returns.
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
-		Assert.HasCount(1, scenario.Provider.Contexts);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
+		Assert.HasCount(1, host.Provider.Contexts);
 	}
 
 	[TestMethod]
 	public void CaretMoveBackAfterARetrigger_KeepsTheOffsetThatOpenedThePopup()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
-		scenario.Editor.TextArea.Caret.Offset = 9;
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count >= 2 && !scenario.Controller.CurrentPresentation.IsRequestInFlight);
+		host.Editor.TextArea.Caret.Offset = 9;
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Count >= 2 && !host.Controller.CurrentPresentation.IsRequestInFlight);
 
 		// The retrigger answered at offset 9, and the call still starts at the offset that opened the popup.
-		scenario.Editor.TextArea.Caret.Offset = 7;
+		host.Editor.TextArea.Caret.Offset = 7;
 
-		Assert.IsTrue(scenario.Presenter.IsOpen);
-		Assert.IsTrue(scenario.Controller.CurrentPresentation.IsRequestScheduled);
+		Assert.IsTrue(host.Presenter.IsOpen);
+		Assert.IsTrue(host.Controller.CurrentPresentation.IsRequestScheduled);
 	}
 
 	[TestMethod]
 	public void PopupClosingOnItsOwn_DismissesTheController()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
-		TestPopupEvents.PressEscape(scenario.Editor.TextArea);
+		TestPopupEvents.PressEscape(host.Editor.TextArea);
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void RetriggerAnsweringAfterTheUserDismissed_ShowsNothing()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
 		var answer = new TaskCompletionSource<SignatureHelpInformation?>();
-		scenario.Provider.RespondAsync = () => answer.Task;
+		host.Provider.RespondAsync = () => answer.Task;
 
-		scenario.Editor.TextArea.Caret.Offset = 8;
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count >= 2);
+		host.Editor.TextArea.Caret.Offset = 8;
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Count >= 2);
 
 		// The dismissal invalidates the retrigger in flight, so its answer finds nothing to show.
-		TestPopupEvents.PressEscape(scenario.Editor.TextArea);
+		TestPopupEvents.PressEscape(host.Editor.TextArea);
 		answer.SetResult(s_answer);
 		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(100));
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void ShowRefusedByAnInactivePopup_DismissesTheControllerOnTheNextTurn()
 	{
-		using var scenario = new Scenario(activate: false);
+		using var host = new SignatureHelpPresenterTestHost(activate: false);
 
-		Task<bool> request = scenario.Controller.RequestAsync(OpenOffset);
+		Task<bool> request = host.Controller.RequestAsync(OpenOffset);
 		DispatcherTestHelpers.PumpUntil(() => request.IsCompleted);
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsFalse(host.Presenter.IsOpen);
 
-		DispatcherTestHelpers.PumpUntil(() => !scenario.Controller.CurrentPresentation.IsVisible);
+		DispatcherTestHelpers.PumpUntil(() => !host.Controller.CurrentPresentation.IsVisible);
 
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void PresenterHide_DismissesTheWiredController()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
-		scenario.Presenter.Hide();
+		host.Presenter.Hide();
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 
 		// The controller knows the popup is gone, so a caret move after the host's hide schedules nothing.
-		scenario.Editor.TextArea.Caret.Offset = 8;
+		host.Editor.TextArea.Caret.Offset = 8;
 
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsRequestScheduled);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsRequestScheduled);
 	}
 
 	[TestMethod]
@@ -219,68 +219,68 @@ public sealed class SignatureHelpPresenterScenarioTests
 	public void RefusedShowFollowedByANewerShow_KeepsTheNewerPopup()
 	{
 		var answer = new SignatureHelpInformation([new SignatureInformation("call(alpha)"), new SignatureInformation("call(alpha, beta)")]);
-		using var scenario = new Scenario(activate: false);
+		using var host = new SignatureHelpPresenterTestHost(activate: false);
 
-		scenario.Provider.Answer = answer;
+		host.Provider.Answer = answer;
 
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset;
-		Task<bool> request = scenario.Controller.RequestAsync(OpenOffset);
+		host.Editor.TextArea.Caret.Offset = OpenOffset;
+		Task<bool> request = host.Controller.RequestAsync(OpenOffset);
 
 		// The inactive window refused the show, and the dismissal the refusal posted has not run yet.
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsTrue(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsTrue(host.Controller.CurrentPresentation.IsVisible);
 
-		TestWindowActivation.Activate(scenario.Window);
+		TestWindowActivation.Activate(host.Window);
 
-		Assert.IsTrue(scenario.Controller.ShowNextSignature());
-		Assert.IsTrue(scenario.Presenter.IsOpen);
+		Assert.IsTrue(host.Controller.ShowNextSignature());
+		Assert.IsTrue(host.Presenter.IsOpen);
 
 		DispatcherTestHelpers.PumpUntil(() => request.IsCompleted);
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		// The posted dismissal found the newer popup open and left it.
-		Assert.IsTrue(scenario.Presenter.IsOpen);
-		Assert.IsTrue(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsTrue(host.Presenter.IsOpen);
+		Assert.IsTrue(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void TextRemovedBeforeTheCall_MovesTheOffsetThatOpenedThePopup()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
 		// Two characters before the call go, so the call starts two characters earlier and the caret moved with the text.
-		scenario.Editor.Document.Remove(0, 2);
+		host.Editor.Document.Remove(0, 2);
 
-		Assert.IsTrue(scenario.Presenter.IsOpen);
-		Assert.IsTrue(scenario.Controller.CurrentPresentation.IsRequestScheduled);
+		Assert.IsTrue(host.Presenter.IsOpen);
+		Assert.IsTrue(host.Controller.CurrentPresentation.IsRequestScheduled);
 	}
 
 	[TestMethod]
 	public void TextRemovedAroundTheOffsetThatOpenedThePopup_DismissesTheController()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
 		// The removal strictly contains the offset after the opening parenthesis, which deletes the anchor that marks it.
-		scenario.Editor.Document.Remove(0, 10);
+		host.Editor.Document.Remove(0, 10);
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsVisible);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.IsFalse(host.Controller.CurrentPresentation.IsVisible);
 	}
 
 	[TestMethod]
 	public void TypedTriggerCharacter_OpensThePopup()
 	{
-		using var scenario = new Scenario();
+		using var host = new SignatureHelpPresenterTestHost();
 
-		scenario.Provider.TriggerCharacters = ["("];
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+		host.Provider.TriggerCharacters = ["("];
+		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
-		TypeThroughInputRoute(scenario.Editor, "(");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+		TypeThroughInputRoute(host.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
-		SignatureHelpContext context = scenario.Provider.Contexts[^1];
+		SignatureHelpContext context = host.Provider.Contexts[^1];
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
 		Assert.AreEqual("(", context.TriggerCharacter);
@@ -290,23 +290,23 @@ public sealed class SignatureHelpPresenterScenarioTests
 	[TestMethod]
 	public void TypedTriggerCharacter_BeforeTheProviderNamesItsCharacters_OpensNothingAndTheNextOneOpensThePopup()
 	{
-		using var scenario = new Scenario();
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
 		// A provider over a language server that is still starting names no characters, so the typed parenthesis is not a trigger yet.
-		TypeThroughInputRoute(scenario.Editor, "(");
+		TypeThroughInputRoute(host.Editor, "(");
 		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50));
 
-		Assert.IsEmpty(scenario.Provider.Contexts);
-		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsEmpty(host.Provider.Contexts);
+		Assert.IsFalse(host.Presenter.IsOpen);
 
 		// The factory reads the list when a character is typed, so the parenthesis typed after the server started opens the popup.
-		scenario.Provider.TriggerCharacters = ["("];
-		TypeThroughInputRoute(scenario.Editor, "(");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+		host.Provider.TriggerCharacters = ["("];
+		TypeThroughInputRoute(host.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
-		Assert.HasCount(1, scenario.Provider.Contexts);
-		Assert.AreEqual("(", scenario.Provider.Contexts[0].TriggerCharacter);
+		Assert.HasCount(1, host.Provider.Contexts);
+		Assert.AreEqual("(", host.Provider.Contexts[0].TriggerCharacter);
 	}
 
 	[TestMethod]
@@ -345,42 +345,42 @@ public sealed class SignatureHelpPresenterScenarioTests
 	[TestMethod]
 	public void AnswerRefusedByAnInactivePopup_IsNotShownOnActivation_AndTheNextTriggerCharacterOpensThePopup()
 	{
-		using var scenario = new Scenario(activate: false);
+		using var host = new SignatureHelpPresenterTestHost(activate: false);
 
-		scenario.Provider.TriggerCharacters = ["("];
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset - 1;
+		host.Provider.TriggerCharacters = ["("];
+		host.Editor.TextArea.Caret.Offset = OpenOffset - 1;
 
-		TypeThroughInputRoute(scenario.Editor, "(");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count > 0);
+		TypeThroughInputRoute(host.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Count > 0);
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsFalse(host.Presenter.IsOpen);
 
 		// The refusal dropped the answer, so the window that activates afterwards shows nothing until a trigger asks again.
-		TestWindowActivation.Activate(scenario.Window);
+		TestWindowActivation.Activate(host.Window);
 		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50));
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.HasCount(1, scenario.Provider.Contexts);
+		Assert.IsFalse(host.Presenter.IsOpen);
+		Assert.HasCount(1, host.Provider.Contexts);
 
-		TypeThroughInputRoute(scenario.Editor, "(");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+		TypeThroughInputRoute(host.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
-		Assert.HasCount(2, scenario.Provider.Contexts);
+		Assert.HasCount(2, host.Provider.Contexts);
 	}
 
 	[TestMethod]
 	public void TypedSpaceThatIsATriggerCharacter_ReachesTheProviderVerbatim()
 	{
-		using var scenario = new Scenario();
+		using var host = new SignatureHelpPresenterTestHost();
 
-		scenario.Provider.TriggerCharacters = [" "];
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset;
+		host.Provider.TriggerCharacters = [" "];
+		host.Editor.TextArea.Caret.Offset = OpenOffset;
 
-		TypeThroughInputRoute(scenario.Editor, " ");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Count > 0);
+		TypeThroughInputRoute(host.Editor, " ");
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Count > 0);
 
-		SignatureHelpContext context = scenario.Provider.Contexts[^1];
+		SignatureHelpContext context = host.Provider.Contexts[^1];
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
 		Assert.AreEqual(" ", context.TriggerCharacter);
@@ -393,77 +393,77 @@ public sealed class SignatureHelpPresenterScenarioTests
 		AutoClosingOptions options = AutoClosingOptions.Default with { Pairs = [AutoClosingPair.Parentheses] };
 
 		// The service subscribes before the controller, so it applies the pair and marks the input handled first.
-		using var scenario = new Scenario(beforeController: editor =>
+		using var host = new SignatureHelpPresenterTestHost(beforeController: editor =>
 			editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options)
 		);
 
-		scenario.Provider.TriggerCharacters = ["("];
+		host.Provider.TriggerCharacters = ["("];
 
 		// The end of the text, where the service closes the pair it opens.
-		scenario.Editor.TextArea.Caret.Offset = Text.Length;
+		host.Editor.TextArea.Caret.Offset = Text.Length;
 
-		TypeThroughInputRoute(scenario.Editor, "(");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Presenter.IsOpen);
+		TypeThroughInputRoute(host.Editor, "(");
+		DispatcherTestHelpers.PumpUntil(() => host.Presenter.IsOpen);
 
-		Assert.AreEqual(Text + "()", scenario.Editor.Text);
-		Assert.AreEqual("(", scenario.Provider.Contexts[^1].TriggerCharacter);
+		Assert.AreEqual(Text + "()", host.Editor.Text);
+		Assert.AreEqual("(", host.Provider.Contexts[^1].TriggerCharacter);
 	}
 
 	[TestMethod]
 	public void TypedRetriggerCharacter_WhileThePopupIsOpen_RefreshesIt()
 	{
-		using var scenario = new Scenario();
-		scenario.Provider.RetriggerCharacters = [","];
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Provider.RetriggerCharacters = [","];
+		host.Open();
 
-		TypeThroughInputRoute(scenario.Editor, ",");
-		DispatcherTestHelpers.PumpUntil(() => scenario.Provider.Contexts.Any(context => context.TriggerCharacter == ","));
+		TypeThroughInputRoute(host.Editor, ",");
+		DispatcherTestHelpers.PumpUntil(() => host.Provider.Contexts.Any(context => context.TriggerCharacter == ","));
 
-		SignatureHelpContext retrigger = scenario.Provider.Contexts.Last(context => context.TriggerCharacter == ",");
+		SignatureHelpContext retrigger = host.Provider.Contexts.Last(context => context.TriggerCharacter == ",");
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, retrigger.TriggerKind);
 		Assert.IsTrue(retrigger.IsRetrigger);
-		Assert.IsTrue(scenario.Presenter.IsOpen);
+		Assert.IsTrue(host.Presenter.IsOpen);
 	}
 
 	[TestMethod]
 	public void TypedRetriggerCharacter_WhileThePopupIsClosed_RequestsNothing()
 	{
-		using var scenario = new Scenario();
+		using var host = new SignatureHelpPresenterTestHost();
 
-		scenario.Provider.RetriggerCharacters = [","];
-		scenario.Editor.TextArea.Caret.Offset = OpenOffset;
+		host.Provider.RetriggerCharacters = [","];
+		host.Editor.TextArea.Caret.Offset = OpenOffset;
 
-		TypeThroughInputRoute(scenario.Editor, ",");
+		TypeThroughInputRoute(host.Editor, ",");
 		DispatcherTestHelpers.PumpFrames(TimeSpan.FromMilliseconds(50));
 
-		Assert.IsEmpty(scenario.Provider.Contexts);
-		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsEmpty(host.Provider.Contexts);
+		Assert.IsFalse(host.Presenter.IsOpen);
 	}
 
 	[TestMethod]
 	public void ControllerDisposed_HidesThePopupWithoutReportingADismissal()
 	{
-		using var scenario = new Scenario();
-		scenario.Open();
+		using var host = new SignatureHelpPresenterTestHost();
+		host.Open();
 
 		int dismissed = 0;
-		scenario.Presenter.Dismissed += (_, _) => dismissed++;
+		host.Presenter.Dismissed += (_, _) => dismissed++;
 
-		scenario.Controller.Dispose();
+		host.Controller.Dispose();
 
-		Assert.IsFalse(scenario.Presenter.IsOpen);
+		Assert.IsFalse(host.Presenter.IsOpen);
 		Assert.AreEqual(0, dismissed);
 	}
 
 	/// <summary>
 	/// A controller that the presenter overload created over a shown editor, with a provider that records its requests.
 	/// </summary>
-	private sealed class Scenario : IDisposable
+	private sealed class SignatureHelpPresenterTestHost : IDisposable
 	{
 		private readonly PopupTestHost _host;
 
-		public Scenario(bool activate = true, Action<TextEditor>? beforeController = null)
+		public SignatureHelpPresenterTestHost(bool activate = true, Action<TextEditor>? beforeController = null)
 		{
 			_host = new PopupTestHost(Text, activate);
 			beforeController?.Invoke(_host.Editor);
@@ -511,7 +511,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 			buildRequest: (offset, context) =>
 				new SignatureHelpRequest(
-					documentUri: TestDocumentUris.Of("scenario.lua"),
+					documentUri: TestDocumentUris.Of("host.lua"),
 					documentText: textArea.Document.Text,
 					caretOffset: offset,
 					context

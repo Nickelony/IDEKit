@@ -660,7 +660,7 @@ public sealed class QuickPickController : IDisposable
 				.ConfigureAwait(true);
 
 			if (sequence == _interimSequence && rows.Count > 0 && CanApplyInterim(plan))
-				SetInterimRows(plan.Generation, rows);
+				ApplyInterimRows(plan.Generation, rows);
 		}
 		catch (OperationCanceledException)
 		{
@@ -675,7 +675,7 @@ public sealed class QuickPickController : IDisposable
 	// The query that the interim list answers must still be the newest, and its final answer must not have applied.
 	private bool CanApplyInterim(QueryPlan plan) => _isOpen && _lifetime.IsCurrent(plan.Generation) && _answeredGeneration != plan.Generation;
 
-	private void SetInterimRows(int generation, IReadOnlyList<QuickPickRow> rows)
+	private void ApplyInterimRows(int generation, IReadOnlyList<QuickPickRow> rows)
 	{
 		// The first interim list of a query starts where the final answer would, and a later one keeps the item that is active now.
 		bool isFirstList = _interimGeneration != generation;

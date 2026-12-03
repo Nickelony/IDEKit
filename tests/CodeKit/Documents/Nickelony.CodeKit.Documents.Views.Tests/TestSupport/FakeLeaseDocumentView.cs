@@ -29,7 +29,7 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 		AcquireLeaseCount++;
 
 		return ThrowOnAcquireLease
-			? throw new InvalidOperationException("The lease entry failed.")
+			? throw new InvalidOperationException("The lease acquisition failed.")
 			: new ValueTask<DocumentViewDeleteLeaseResult>(AcquireLeaseResult);
 	}
 

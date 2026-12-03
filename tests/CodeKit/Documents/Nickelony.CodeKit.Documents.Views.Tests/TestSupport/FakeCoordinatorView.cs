@@ -142,7 +142,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 	public bool BlockDeleteLease { get; set; }
 
 	/// <summary>
-	/// Whether the view throws while a delete lease is being acquired, so tests can pin that a throwing entry
+	/// Whether the view throws while a delete lease is being acquired, so tests can pin that a throwing acquisition
 	/// is reported with the lease failure code.
 	/// </summary>
 	public bool ThrowOnDeleteLeaseAcquisition { get; set; }
@@ -295,7 +295,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		OnDeleteLeaseAcquired?.Invoke();
 
 		if (ThrowOnDeleteLeaseAcquisition)
-			throw new InvalidOperationException("Lease entry failed.");
+			throw new InvalidOperationException("Lease acquisition failed.");
 
 		DocumentViewDeleteLeaseResult result = BlockDeleteLease
 			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)

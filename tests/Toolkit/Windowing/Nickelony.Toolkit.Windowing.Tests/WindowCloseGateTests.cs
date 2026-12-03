@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Windowing.Tests;
 [TestClass]
 public sealed class WindowCloseGateTests
 {
-	private sealed class Harness
+	private sealed class GateTestHost
 	{
 		public List<Action> Posted { get; } = [];
 
@@ -55,136 +55,136 @@ public sealed class WindowCloseGateTests
 	[TestMethod]
 	public void Intercept_OfTheFirstClose_CancelsItAndAsksTheQuestion()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
 		bool closes = gate.Intercept(WindowCloseReason.Normal);
 
 		Assert.IsFalse(closes);
-		Assert.AreEqual(1, harness.Questions);
+		Assert.AreEqual(1, host.Questions);
 		Assert.IsTrue(gate.IsClosing);
-		Assert.AreEqual(0, harness.Closes);
+		Assert.AreEqual(0, host.Closes);
 	}
 
 	[TestMethod]
 	public async Task Intercept_OfAClose_WhileTheQuestionIsOpen_AsksItOnce()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
 		gate.Intercept(WindowCloseReason.Normal);
 		gate.Intercept(WindowCloseReason.Normal);
-		harness.Answer.SetResult(false);
+		host.Answer.SetResult(false);
 		await Task.Yield();
 
-		Assert.AreEqual(1, harness.Questions);
+		Assert.AreEqual(1, host.Questions);
 	}
 
 	[TestMethod]
 	public async Task Intercept_WhenTheQuestionIsAgreed_StopsThenClosesAfterTheFirstCloseReturned()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
 		gate.Intercept(WindowCloseReason.Normal);
-		harness.Answer.SetResult(true);
-		await WaitForPostAsync(harness);
+		host.Answer.SetResult(true);
+		await WaitForPostAsync(host);
 
-		Assert.AreEqual(1, harness.Stops);
+		Assert.AreEqual(1, host.Stops);
 		Assert.IsTrue(gate.IsStopped);
-		Assert.AreEqual(0, harness.Closes, "The final close runs only when the posted action runs.");
+		Assert.AreEqual(0, host.Closes, "The final close runs only when the posted action runs.");
 
-		harness.Posted.Single()();
+		host.Posted.Single()();
 
-		Assert.AreEqual(1, harness.Closes);
+		Assert.AreEqual(1, host.Closes);
 		Assert.IsTrue(gate.Intercept(WindowCloseReason.Normal), "The close that the gate started is let through.");
 	}
 
 	[TestMethod]
 	public async Task Intercept_WhenTheQuestionIsRefused_KeepsTheWindowAndAsksAgainOnTheNextClose()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
 		gate.Intercept(WindowCloseReason.Normal);
-		harness.Answer.SetResult(false);
+		host.Answer.SetResult(false);
 		await Task.Delay(20, TestContext.CancellationToken);
 
 		Assert.IsFalse(gate.IsClosing);
-		Assert.IsEmpty(harness.Posted);
-		Assert.AreEqual(0, harness.Stops);
+		Assert.IsEmpty(host.Posted);
+		Assert.AreEqual(0, host.Stops);
 
 		gate.Intercept(WindowCloseReason.Normal);
 
-		Assert.AreEqual(2, harness.Questions);
+		Assert.AreEqual(2, host.Questions);
 	}
 
 	[TestMethod]
 	public async Task ConfirmAsync_WhenTheQuestionThrows_CountsAsARefusalAndReportsTheFault()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
-		harness.Answer.SetException(new InvalidOperationException("question"));
+		host.Answer.SetException(new InvalidOperationException("question"));
 
 		Assert.IsFalse(await gate.ConfirmAsync());
 		Assert.IsFalse(gate.IsClosing);
-		Assert.AreEqual("question", harness.Faults.Single().Message);
+		Assert.AreEqual("question", host.Faults.Single().Message);
 	}
 
 	[TestMethod]
 	public async Task StopAsync_WhenTheStopThrows_ReportsTheFaultAndCountsAsDone()
 	{
-		var harness = new Harness { Stop = () => throw new InvalidOperationException("stop") };
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost { Stop = () => throw new InvalidOperationException("stop") };
+		WindowCloseGate gate = host.CreateGate();
 
 		await gate.StopAsync();
 
 		Assert.IsTrue(gate.IsStopped);
-		Assert.AreEqual("stop", harness.Faults.Single().Message);
+		Assert.AreEqual("stop", host.Faults.Single().Message);
 	}
 
 	[TestMethod]
 	public void Intercept_OfTheEndOfTheSession_WithNothingUnsaved_ClosesAtOnceWithoutAQuestion()
 	{
-		var harness = new Harness { Dirty = false };
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost { Dirty = false };
+		WindowCloseGate gate = host.CreateGate();
 
 		Assert.IsTrue(gate.Intercept(WindowCloseReason.SessionEnding));
-		Assert.AreEqual(0, harness.Questions);
+		Assert.AreEqual(0, host.Questions);
 		Assert.IsTrue(gate.IsStopped);
 	}
 
 	[TestMethod]
 	public void Intercept_OfTheEndOfTheSession_WithUnsavedChanges_AsksTheQuestion()
 	{
-		var harness = new Harness { Dirty = true };
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost { Dirty = true };
+		WindowCloseGate gate = host.CreateGate();
 
 		Assert.IsFalse(gate.Intercept(WindowCloseReason.SessionEnding));
-		Assert.AreEqual(1, harness.Questions);
+		Assert.AreEqual(1, host.Questions);
 	}
 
 	[TestMethod]
 	public async Task ConfirmAsync_WhileAnotherCloseIsUnderWay_Refuses()
 	{
-		var harness = new Harness();
-		WindowCloseGate gate = harness.CreateGate();
+		var host = new GateTestHost();
+		WindowCloseGate gate = host.CreateGate();
 
 		gate.Intercept(WindowCloseReason.Normal);
 
 		Assert.IsFalse(await gate.ConfirmAsync());
-		Assert.AreEqual(1, harness.Questions);
+		Assert.AreEqual(1, host.Questions);
 	}
 
 	[TestMethod]
 	public void Finish_ClosesTheWindow()
 	{
-		var harness = new Harness();
+		var host = new GateTestHost();
 
-		harness.CreateGate().Finish();
+		host.CreateGate().Finish();
 
-		Assert.AreEqual(1, harness.Closes);
+		Assert.AreEqual(1, host.Closes);
 	}
 
 	[TestMethod]
@@ -192,11 +192,11 @@ public sealed class WindowCloseGateTests
 
 	public required TestContext TestContext { get; set; }
 
-	private async Task WaitForPostAsync(Harness harness)
+	private async Task WaitForPostAsync(GateTestHost host)
 	{
-		for (int i = 0; i < 200 && harness.Posted.Count == 0; i++)
+		for (int i = 0; i < 200 && host.Posted.Count == 0; i++)
 			await Task.Delay(5, TestContext.CancellationToken);
 
-		Assert.IsNotEmpty(harness.Posted);
+		Assert.IsNotEmpty(host.Posted);
 	}
 }

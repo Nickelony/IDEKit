@@ -32,30 +32,30 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 	[TestMethod]
 	public async Task ARequestTheServerRejects_KeepsTheFoldsOnShow()
 	{
-		using var scenario = new Scenario();
-		await scenario.StartAsync();
+		using var host = new FoldingTestHost();
+		await host.StartAsync();
 
-		scenario.Client.FoldingRangeHandler = static (_, _) =>
+		host.Client.FoldingRangeHandler = static (_, _) =>
 			Task.FromException<JsonElement>(new LanguageServerResponseErrorException(-32603, "The server failed.", innerException: null));
 
-		scenario.AskAgain();
+		host.AskAgain();
 
-		await scenario.WaitForRequestsAsync(2);
+		await host.WaitForRequestsAsync(2);
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
 
-		Assert.HasCount(1, scenario.Shown);
-		Assert.IsEmpty(scenario.Logger.Entries);
+		Assert.HasCount(1, host.Shown);
+		Assert.IsEmpty(host.Logger.Entries);
 	}
 
 	[TestMethod]
 	public async Task ARequestThatTimesOut_KeepsTheFoldsOnShow()
 	{
-		using var scenario = new Scenario();
-		await scenario.StartAsync();
+		using var host = new FoldingTestHost();
+		await host.StartAsync();
 
 		var timedOut = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		scenario.Client.FoldingRangeHandler = async (_, token) =>
+		host.Client.FoldingRangeHandler = async (_, token) =>
 		{
 			try
 			{
@@ -70,80 +70,80 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 			return s_noRange;
 		};
 
-		scenario.AskAgain();
+		host.AskAgain();
 
 		await timedOut.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken);
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
 
-		Assert.HasCount(1, scenario.Shown);
-		Assert.IsEmpty(scenario.Logger.Entries);
+		Assert.HasCount(1, host.Shown);
+		Assert.IsEmpty(host.Logger.Entries);
 	}
 
 	[TestMethod]
 	public async Task ARequestThatARestartCutsOff_KeepsTheFoldsOnShow()
 	{
-		using var scenario = new Scenario();
-		await scenario.StartAsync();
+		using var host = new FoldingTestHost();
+		await host.StartAsync();
 
 		// The connection changes under the request and again under its one retry, so the provider gives up with its fallback.
-		scenario.Client.ConnectionChangedRequestFailuresRemaining = 2;
+		host.Client.ConnectionChangedRequestFailuresRemaining = 2;
 
-		scenario.AskAgain();
+		host.AskAgain();
 
-		await scenario.WaitForRequestsAsync(3);
+		await host.WaitForRequestsAsync(3);
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
 
-		Assert.HasCount(1, scenario.Shown);
-		Assert.IsEmpty(scenario.Logger.Entries);
+		Assert.HasCount(1, host.Shown);
+		Assert.IsEmpty(host.Logger.Entries);
 	}
 
 	[TestMethod]
 	public async Task ARequestThatThrows_KeepsTheFoldsOnShow_AndIsLogged()
 	{
-		using var scenario = new Scenario();
-		await scenario.StartAsync();
+		using var host = new FoldingTestHost();
+		await host.StartAsync();
 
-		scenario.Client.ThrowInvalidOperationOnNextRequestMethod = "textDocument/foldingRange";
+		host.Client.ThrowInvalidOperationOnNextRequestMethod = "textDocument/foldingRange";
 
-		scenario.AskAgain();
+		host.AskAgain();
 
 		await TestPolling.UntilAsync(
-			() => scenario.Logger.Entries.Any(entry => entry.EventId.Id == RequestFailureEventId),
+			() => host.Logger.Entries.Any(entry => entry.EventId.Id == RequestFailureEventId),
 			TestPolling.DefaultTimeout,
 			"The controller did not log the failed request."
 		);
 
-		Assert.HasCount(1, scenario.Shown);
+		Assert.HasCount(1, host.Shown);
 	}
 
 	[TestMethod]
 	public async Task AnAnswerThatHoldsNoRange_RemovesTheFoldsOnShow()
 	{
-		using var scenario = new Scenario();
-		await scenario.StartAsync();
+		using var host = new FoldingTestHost();
+		await host.StartAsync();
 
-		scenario.Client.FoldingRangeResponse = s_noRange;
+		host.Client.FoldingRangeResponse = s_noRange;
 
-		scenario.AskAgain();
-		await TestPolling.UntilAsync(() => scenario.Shown.Count == 2, TestPolling.DefaultTimeout, "The server's empty answer was not shown.");
+		host.AskAgain();
+		await TestPolling.UntilAsync(() => host.Shown.Count == 2, TestPolling.DefaultTimeout, "The server's empty answer was not shown.");
 
-		Assert.IsEmpty(scenario.Shown.Last());
+		Assert.IsEmpty(host.Shown.Last());
 	}
 
 	public required TestContext TestContext { get; set; }
 
 	/// <summary>
-	/// A folding controller over a provider over a fake server, which has answered one range once the scenario
+	/// A folding controller over a provider over a fake server, which has answered one range once the test host
 	/// has started.
 	/// </summary>
-	private sealed class Scenario : IDisposable
+	private sealed class FoldingTestHost : IDisposable
 	{
 		private readonly FakeUiDispatcher _dispatcher = new();
 		private readonly ConcurrentQueue<IReadOnlyList<FoldPlan>> _shown = new();
 
 		private FoldingController? _controller;
 
-		internal Scenario()
+		internal FoldingTestHost()
 		{
 			Client = new FakeStatefulLanguageServerClient { FoldingRangeResponse = s_oneRange };
 

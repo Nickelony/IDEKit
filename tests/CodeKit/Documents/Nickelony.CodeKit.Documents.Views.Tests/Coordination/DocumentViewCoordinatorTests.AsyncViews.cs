@@ -679,7 +679,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await view.StartedAsync(AcquireLease);
 
-		Assert.AreEqual(0, view.ReleaseCount, "The rollback waits for the entry that is still pending.");
+		Assert.AreEqual(0, view.ReleaseCount, "The rollback waits for the acquisition that is still pending.");
 
 		view.Resume(AcquireLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);

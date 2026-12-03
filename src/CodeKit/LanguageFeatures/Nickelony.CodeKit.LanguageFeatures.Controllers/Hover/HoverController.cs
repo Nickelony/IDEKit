@@ -189,7 +189,7 @@ public sealed partial class HoverController : IDisposable
 			{
 				// The latest evaluation found no hover target, so pending work is superseded before the
 				// "pointer left" result is applied, and the host hides its popup.
-				SupersedePendingRequest();
+				Supersede();
 				_showHover(null, null, null);
 
 				return;
@@ -201,7 +201,7 @@ public sealed partial class HoverController : IDisposable
 			{
 				// The latest evaluation decided that no request should be made, or the controller has no provider to ask, so an older
 				// in-flight request must not publish its result after the fact.
-				SupersedePendingRequest();
+				Supersede();
 				ShowDiagnosticFallback(decision, hoveredOffset.Value);
 
 				return;
@@ -213,7 +213,7 @@ public sealed partial class HoverController : IDisposable
 
 			if (request is null)
 			{
-				SupersedePendingRequest();
+				Supersede();
 				ShowDiagnosticFallback(decision, decision.RequestOffset);
 
 				return;
@@ -274,7 +274,7 @@ public sealed partial class HoverController : IDisposable
 			// The failing evaluation is the newest, so it supersedes the outstanding request, and the fallback shows only when a hovered offset was resolved.
 			if (!requestStarted && hoveredOffset is { } failedOffset)
 			{
-				SupersedePendingRequest();
+				Supersede();
 
 				// A failure after the decision asked for a request, such as a throwing request builder, targets the request offset, and an
 				// earlier one targets the hovered offset.
@@ -295,9 +295,9 @@ public sealed partial class HoverController : IDisposable
 		_lifetime.AdvanceGeneration();
 	}
 
-	// Supersedes pending work: the in-flight request is canceled and its result is rejected as stale.
+	// Supersedes the request in flight: it is canceled and its result is rejected as stale.
 	// The latest hover evaluation applies this when it decides that no request will be made.
-	private void SupersedePendingRequest()
+	private void Supersede()
 	{
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();

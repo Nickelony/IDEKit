@@ -85,7 +85,7 @@ internal sealed class TreeListSelectionTracker<TKey>
 	internal bool IsAnchor(TKey key) => HasAnchor && Anchor is { } anchor && _comparer.Equals(anchor, key);
 
 	/// <summary>
-	/// Moves the selection, the anchor and the focus to the keys that a map gives, which maps a key that did not change
+	/// Moves the selection, the anchor and the current key to the keys that a map gives, which maps a key that did not change
 	/// to itself.
 	/// </summary>
 	internal void Rekey(Func<TKey, TKey> map)

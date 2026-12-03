@@ -720,8 +720,8 @@ internal sealed class SampleTabs : IDisposable
 		return TabOf(RequireDocument(path)) ?? throw new CommandUnavailableException($"{path} is not open.");
 	}
 
-	/// <summary>Describes a tab as a command answers it: the path of its document and the title of the tab.</summary>
-	internal static OpenedFile Describe(EditorTab tab)
+	/// <summary>Converts a tab to the answer a command gives for it: the path of its document and the title of the tab.</summary>
+	internal static OpenedFile ToOpenedFile(EditorTab tab)
 	{
 		return tab.Tag switch
 		{
@@ -741,7 +741,7 @@ internal sealed class SampleTabs : IDisposable
 
 		Layout.Pin(tab);
 
-		return Task.FromResult(Describe(tab));
+		return Task.FromResult(ToOpenedFile(tab));
 	}
 
 	internal Task<OpenedFile> UnpinTabAsync(DocumentArguments arguments)
@@ -750,7 +750,7 @@ internal sealed class SampleTabs : IDisposable
 
 		Layout.Unpin(tab);
 
-		return Task.FromResult(Describe(tab));
+		return Task.FromResult(ToOpenedFile(tab));
 	}
 
 	internal Task<OpenedFile> KeepTabOpenAsync(DocumentArguments arguments)
@@ -759,7 +759,7 @@ internal sealed class SampleTabs : IDisposable
 
 		Layout.KeepOpen(tab);
 
-		return Task.FromResult(Describe(tab));
+		return Task.FromResult(ToOpenedFile(tab));
 	}
 
 	/// <summary>
@@ -772,7 +772,7 @@ internal sealed class SampleTabs : IDisposable
 	internal Task<OpenedFile> ShowRecentTabAsync(int step)
 	{
 		EditorTab tab = Layout.ActivateRecent(step) ?? throw new CommandUnavailableException("Fewer than two tabs are open in the active group.");
-		return Task.FromResult(Describe(tab));
+		return Task.FromResult(ToOpenedFile(tab));
 	}
 
 	/// <summary>

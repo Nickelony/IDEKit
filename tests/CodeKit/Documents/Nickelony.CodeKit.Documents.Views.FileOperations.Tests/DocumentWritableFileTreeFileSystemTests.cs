@@ -84,7 +84,7 @@ public sealed class DocumentWritableFileTreeFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task Move_OfAFolderWhoseViewCannotEnterItsLease_FailsNamingTheLease_AndLeavesTheFolder()
+	public async Task Move_OfAFolderWhoseViewCannotAcquireItsLease_FailsNamingTheLease_AndLeavesTheFolder()
 	{
 		await using DocumentFileTestHost host = new();
 

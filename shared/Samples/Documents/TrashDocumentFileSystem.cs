@@ -56,7 +56,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 			)
 			.ConfigureAwait(false);
 
-		return Describe(moved, path, trashPath);
+		return RecordTrashed(moved, path, trashPath);
 	}
 
 	public override async Task<FileDeleteResult> DeleteDirectoryAsync(string path, CancellationToken cancellationToken = default)
@@ -67,10 +67,10 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 			.MoveDirectoryAsync(sourcePath: path, destinationPath: trashPath, identityPolicy: SampleDocuments.IdentityPolicy, cancellationToken)
 			.ConfigureAwait(false);
 
-		return Describe(moved, path, trashPath);
+		return RecordTrashed(moved, path, trashPath);
 	}
 
-	private FileDeleteResult Describe(FileMoveResult moved, string path, string trashPath)
+	private FileDeleteResult RecordTrashed(FileMoveResult moved, string path, string trashPath)
 	{
 		if (moved.Outcome != FileMoveOutcome.Moved)
 			return new FileDeleteResult(FileDeleteOutcome.DeleteFailed, Failure: moved.Failure);

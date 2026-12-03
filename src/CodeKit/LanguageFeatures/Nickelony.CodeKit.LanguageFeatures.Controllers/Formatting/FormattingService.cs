@@ -37,7 +37,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// The host-owned target to which the edits are applied, or <see langword="null"/> to edit
 	/// the editor's document directly. A supplied target must hold the same content as the editor's document.
 	/// </param>
-	/// <param name="changeTracker">
+	/// <param name="editorTracker">
 	/// The tracker of the editor's changes, or <see langword="null"/> to report a document that changed
 	/// while the provider worked as stale.
 	/// </param>
@@ -54,7 +54,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// The provider's edits for <paramref name="documentUri"/> are the only ones applied,
 	/// and the document text is compared with the text of the request after the provider answers, so an edit
 	/// the user made in the meantime reports <see cref="FormattingOutcome.Stale"/> instead of being overwritten.
-	/// With a <paramref name="changeTracker"/>, the answer's edits move through the typing since the request,
+	/// With a <paramref name="editorTracker"/>, the answer's edits move through the typing since the request,
 	/// and only typing that overlaps the text an edit replaces reports <see cref="FormattingOutcome.Stale"/>.
 	/// A token canceled before the edits are applied reports <see cref="FormattingOutcome.Canceled"/>.
 	/// </remarks>
@@ -64,7 +64,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		DocumentUri documentUri,
 		FormattingOptions options,
 		ITextEditTarget? editTarget = null,
-		EditorChangeTracker? changeTracker = null,
+		EditorChangeTracker? editorTracker = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -78,7 +78,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 				editor,
 				documentUri,
 				editTarget,
-				changeTracker,
+				editorTracker,
 				askAsync: (text, token) => provider.GetFormattingEditsAsync(new FormattingRequest(documentUri, text, options), token),
 				cancellationToken
 			)

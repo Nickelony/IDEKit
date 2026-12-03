@@ -26,11 +26,11 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task ABarrierThatRemovesAStepAboveAnotherEntry_DegradesTheEntryAndRefusesItsUndo()
 	{
-		await using EditorUndoTestHost rig = new();
-		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(rig, "alpha", "beta old");
+		await using EditorUndoTestHost host = new();
+		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(host, "alpha", "beta old");
 
 		b.Editor.Document.Insert(0, "x");
-		RenameAcrossBoth(rig, a, b, bOffset: 6);
+		RenameAcrossBoth(host, a, b, bOffset: 6);
 
 		int epoch = b.Recorder.Epoch;
 
@@ -38,7 +38,7 @@ public sealed class EditorUndoOwnershipTests
 
 		Assert.AreNotEqual(epoch, b.Recorder.Epoch);
 
-		UndoResult result = await rig.Histories.UndoAsync(b.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.UndoAsync(b.History, TestContext.CancellationToken);
 
 		// The rename sits in the text above the typed character, so the typing can no longer be taken back on its own.
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
@@ -51,11 +51,11 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AnEvictionThatRemovesAStepAboveAnotherEntry_DegradesTheEntryAndRefusesItsUndo()
 	{
-		await using EditorUndoTestHost rig = new(historyOptions: new UndoHistoryOptions { MaxDepth = 3 });
-		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(rig, "alpha", "beta old");
+		await using EditorUndoTestHost host = new(historyOptions: new UndoHistoryOptions { MaxDepth = 3 });
+		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(host, "alpha", "beta old");
 
 		b.Editor.Document.Insert(0, "x");
-		RenameAcrossBoth(rig, a, b, bOffset: 6);
+		RenameAcrossBoth(host, a, b, bOffset: 6);
 
 		a.Editor.Document.Insert(0, "1");
 		a.Editor.Document.Insert(0, "2 ");
@@ -63,7 +63,7 @@ public sealed class EditorUndoOwnershipTests
 
 		Assert.AreSequenceEqual(["Typing"], [.. b.History.UndoDescriptions]);
 
-		UndoResult result = await rig.Histories.UndoAsync(b.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.UndoAsync(b.History, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("xbeta new", b.Editor.Text);
@@ -73,21 +73,21 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task ARedoStepThatTypingElsewhereRemoved_DegradesTheRedoEntryBelowItAndRefusesItsRedo()
 	{
-		await using EditorUndoTestHost rig = new();
-		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(rig, "alpha", "beta old");
+		await using EditorUndoTestHost host = new();
+		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(host, "alpha", "beta old");
 
-		RenameAcrossBoth(rig, a, b, bOffset: 5);
+		RenameAcrossBoth(host, a, b, bOffset: 5);
 		b.Editor.Document.Insert(0, "x");
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(b.History, TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(b.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(b.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(b.History, TestContext.CancellationToken)).Outcome);
 
 		// Typing in a clears the redo list of a, which removes the rename from the redo list of b below the typed character.
 		a.Editor.Document.Insert(0, "typed ");
 
 		Assert.AreSequenceEqual(["Typing"], [.. b.History.RedoDescriptions]);
 
-		UndoResult result = await rig.Histories.RedoAsync(b.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.RedoAsync(b.History, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Refused, result.Outcome);
 		Assert.AreEqual("beta old", b.Editor.Text);
@@ -98,8 +98,8 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task TheEvictionOfTheOldestEntry_KeepsTheOthersPlayedByTheEngine()
 	{
-		await using EditorUndoTestHost rig = new(text: "", historyOptions: new UndoHistoryOptions { MaxDepth = 2 });
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new(text: "", historyOptions: new UndoHistoryOptions { MaxDepth = 2 });
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		int epoch = pane.Recorder.Epoch;
 
@@ -110,7 +110,7 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreEqual(2, pane.History.UndoDescriptions.Count);
 		Assert.AreEqual(epoch, pane.Recorder.Epoch);
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 
 		Assert.AreEqual("ab", pane.Editor.Text);
 		Assert.IsTrue(pane.Editor.Document.UndoStack.CanRedo, "The engine played the group, so it holds the group on its redo stack.");
@@ -120,14 +120,14 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationInsideTheGroupOfItsUpdate_UndoesAndRedoesWithTheGroup()
 	{
-		await using EditorUndoTestHost rig = new("keep ");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(5, "earlier");
 
 		int epoch = pane.Recorder.Epoch;
 
-		using (rig.Histories.UndoTracker.BeginGroup("Paste"))
+		using (host.Histories.UndoTracker.BeginGroup("Paste"))
 		{
 			pane.Editor.Document.Insert(0, "ab");
 			Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
@@ -135,14 +135,14 @@ public sealed class EditorUndoOwnershipTests
 
 		Assert.AreEqual("ABkeep earlier", pane.Editor.Text);
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("keep earlier", pane.Editor.Text);
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.RedoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("ABkeep earlier", pane.Editor.Text);
 
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("keep ", pane.Editor.Text);
 		Assert.AreEqual(epoch, pane.Recorder.Epoch);
 	}
@@ -150,14 +150,14 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationAfterTheGroupClosed_ExtendsTheGroupAndUndoesAndRedoesWithIt()
 	{
-		await using EditorUndoTestHost rig = new("keep ");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.History.MarkSaved();
 
 		int epoch = pane.Recorder.Epoch;
 
-		using (rig.Histories.UndoTracker.BeginGroup("Paste"))
+		using (host.Histories.UndoTracker.BeginGroup("Paste"))
 			pane.Editor.Document.Insert(0, "ab");
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
@@ -168,19 +168,19 @@ public sealed class EditorUndoOwnershipTests
 		Assert.IsTrue(pane.History.IsDirty);
 		Assert.AreEqual(epoch, pane.Recorder.Epoch);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
 		Assert.IsFalse(pane.History.IsDirty, "The undo returned to the saved text.");
 		Assert.IsTrue(pane.History.CanRedo);
 
-		await RedoAsync(rig, pane);
+		await RedoAsync(host, pane);
 
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 		Assert.IsTrue(pane.History.IsDirty);
 		Assert.IsFalse(pane.History.CanRedo);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		pane.Editor.Document.Insert(5, "z");
 
@@ -189,13 +189,13 @@ public sealed class EditorUndoOwnershipTests
 
 		Assert.AreSequenceEqual(["Typing"], [.. pane.History.UndoDescriptions]);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
 		Assert.IsFalse(pane.History.IsDirty);
 		Assert.IsTrue(pane.History.CanRedo);
 
-		await RedoAsync(rig, pane);
+		await RedoAsync(host, pane);
 
 		Assert.AreEqual("keep z", pane.Editor.Text);
 		Assert.IsTrue(pane.History.IsDirty);
@@ -206,8 +206,8 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationAfterASave_IsAStepOfItsOwnAndTheSavedTextStaysOneUndoAway()
 	{
-		await using EditorUndoTestHost rig = new("keep ");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(5, "earlier");
 		pane.Editor.Document.Insert(0, "ab");
@@ -222,22 +222,22 @@ public sealed class EditorUndoOwnershipTests
 		Assert.HasCount(3, pane.History.UndoDescriptions);
 		Assert.IsTrue(pane.History.IsDirty);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("abkeep earlier", pane.Editor.Text);
 		Assert.IsFalse(pane.History.IsDirty, "The saved text is one undo away.");
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("keep earlier", pane.Editor.Text);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
 
-		await RedoAsync(rig, pane);
-		await RedoAsync(rig, pane);
-		await RedoAsync(rig, pane);
+		await RedoAsync(host, pane);
+		await RedoAsync(host, pane);
+		await RedoAsync(host, pane);
 
 		Assert.AreEqual("ABkeep earlier", pane.Editor.Text);
 	}
@@ -245,22 +245,22 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationOfAnEntryThatIsNoLongerTheNewest_IsAStepOfItsOwnThatUndoesOnlyItsChange()
 	{
-		await using EditorUndoTestHost rig = new("keep ");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(0, "ab");
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
 		Assert.AreSequenceEqual(["Edit", "Other", "Edit"], [.. pane.History.UndoDescriptions]);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("abkeep ", pane.Editor.Text);
 
-		await UndoAsync(rig, pane);
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("keep ", pane.Editor.Text);
 	}
@@ -268,14 +268,14 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationWhoseOwnerWasEvicted_UndoesOnlyItsOwnChange()
 	{
-		await using EditorUndoTestHost rig = new("keep ", historyOptions: new UndoHistoryOptions { MaxDepth = 2 });
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ", historyOptions: new UndoHistoryOptions { MaxDepth = 2 });
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(0, "ab");
 
 		// The owner leaves the history through the depth before the continuation arrives, so no step holds its group.
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(host.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Assert.AreSequenceEqual(["Other", "Other"], [.. pane.History.UndoDescriptions]);
 
@@ -284,11 +284,11 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreSequenceEqual(["Edit", "Other"], [.. pane.History.UndoDescriptions]);
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 
-		await UndoAsync(rig, pane);
+		await UndoAsync(host, pane);
 
 		Assert.AreEqual("abkeep ", pane.Editor.Text, "The continuation took back its own change and did not play the group of its owner.");
 
-		await RedoAsync(rig, pane);
+		await RedoAsync(host, pane);
 
 		Assert.AreEqual("ABkeep ", pane.Editor.Text);
 	}
@@ -296,10 +296,10 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationWhoseSpanningOwnerLeftWithABarrierOfAnotherHistory_UndoesOnlyItsOwnChange()
 	{
-		await using EditorUndoTestHost rig = new();
-		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(rig, "alpha", "beta old");
+		await using EditorUndoTestHost host = new();
+		(EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b) = await OpenTwoAsync(host, "alpha", "beta old");
 
-		RenameAcrossBoth(rig, a, b, bOffset: 5);
+		RenameAcrossBoth(host, a, b, bOffset: 5);
 
 		// The barrier removes the spanning step that holds the group before the continuation arrives.
 		a.History.RecordBarrier("the file changed while it was closed");
@@ -311,7 +311,7 @@ public sealed class EditorUndoOwnershipTests
 		Assert.AreEqual("BETA new", b.Editor.Text);
 		Assert.AreSequenceEqual(["Edit"], [.. b.History.UndoDescriptions]);
 
-		await UndoAsync(rig, b);
+		await UndoAsync(host, b);
 
 		Assert.AreEqual("beta new", b.Editor.Text, "The rename left the history with the barrier, so the undo takes back the continuation alone.");
 		Assert.IsFalse(b.History.CanUndo);
@@ -320,8 +320,8 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AContinuationThatChangesNoText_JoinsTheGroupBeforeItWithoutAMismatch()
 	{
-		await using EditorUndoTestHost rig = new("keep ");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("keep ");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(5, "earlier");
 		pane.Editor.Document.Insert(0, "ab");
@@ -338,7 +338,7 @@ public sealed class EditorUndoOwnershipTests
 			}
 		);
 
-		UndoResult result = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreEqual("keep earlier", pane.Editor.Text);
@@ -348,8 +348,8 @@ public sealed class EditorUndoOwnershipTests
 	[TestMethod]
 	public async Task AForeignGroupOnTheEngineStack_IsPlayedBackAndTheEntryFallsBackToTheText()
 	{
-		await using EditorUndoTestHost rig = new("one");
-		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
+		await using EditorUndoTestHost host = new("one");
+		EditorUndoTestHost.Pane pane = await host.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Replace(0, 3, "two");
 
@@ -359,44 +359,44 @@ public sealed class EditorUndoOwnershipTests
 
 		int epoch = pane.Recorder.Epoch;
 
-		UndoResult result = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome);
 		Assert.AreEqual("one", pane.Editor.Text);
 		Assert.AreNotEqual(epoch, pane.Recorder.Epoch);
 		Assert.AreEqual((1, 1), (foreign.Undone, foreign.Redone), "The foreign group was played and then played back.");
-		Assert.AreEqual(UndoOutcome.Applied, (await rig.Histories.RedoAsync(pane.History, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(UndoOutcome.Applied, (await host.Histories.RedoAsync(pane.History, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual("two", pane.Editor.Text);
 	}
 
 	private static async Task<(EditorUndoTestHost.Pane A, EditorUndoTestHost.Pane B)> OpenTwoAsync(
-		EditorUndoTestHost rig,
+		EditorUndoTestHost host,
 		string first,
 		string second
 	)
 	{
-		return (await rig.OpenAsync(s_noMerge, rig.NewDocument(first)), await rig.OpenAsync(s_noMerge, rig.NewDocument(second)));
+		return (await host.OpenAsync(s_noMerge, host.NewDocument(first)), await host.OpenAsync(s_noMerge, host.NewDocument(second)));
 	}
 
 	// Replaces the whole of a with a capitalized word and the three characters of b that start at the offset with "new", as one step.
-	private static void RenameAcrossBoth(EditorUndoTestHost rig, EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b, int bOffset)
+	private static void RenameAcrossBoth(EditorUndoTestHost host, EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b, int bOffset)
 	{
-		using (rig.Histories.UndoTracker.BeginGroup("Rename symbol"))
+		using (host.Histories.UndoTracker.BeginGroup("Rename symbol"))
 		{
 			a.Editor.Document.Replace(0, a.Editor.Document.TextLength, a.Editor.Text.ToUpperInvariant());
 			b.Editor.Document.Replace(bOffset, 3, "new");
 		}
 	}
 
-	private async Task UndoAsync(EditorUndoTestHost rig, EditorUndoTestHost.Pane pane)
+	private async Task UndoAsync(EditorUndoTestHost host, EditorUndoTestHost.Pane pane)
 	{
-		UndoResult result = await rig.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.UndoAsync(pane.History, TestContext.CancellationToken);
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
 	}
 
-	private async Task RedoAsync(EditorUndoTestHost rig, EditorUndoTestHost.Pane pane)
+	private async Task RedoAsync(EditorUndoTestHost host, EditorUndoTestHost.Pane pane)
 	{
-		UndoResult result = await rig.Histories.RedoAsync(pane.History, TestContext.CancellationToken);
+		UndoResult result = await host.Histories.RedoAsync(pane.History, TestContext.CancellationToken);
 		Assert.AreEqual(UndoOutcome.Applied, result.Outcome, result.Message);
 	}
 

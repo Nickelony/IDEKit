@@ -485,9 +485,9 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		// A view that throws while acquiring its delete lease blocks the operation: the entry is
+		// A view that throws while acquiring its delete lease blocks the operation: the acquisition is
 		// reported with the lease failure code and its exception detail, the view is never released
-		// because it never entered, and the file is untouched.
+		// because it never acquired the lease, and the file is untouched.
 		Assert.IsNull(result.StoreResult);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Blocked, result.ViewSynchronization.Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, result.ViewSynchronization.Issues.Single().Failure?.Code);

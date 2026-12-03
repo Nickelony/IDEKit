@@ -21,14 +21,14 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </para>
 /// <para>
 /// A view whose lease call completes later keeps the leased operation closed: the check of the views
-/// waits for every entry, because the lease is the barrier that holds once the entry completed, and the release runs
-/// after the store operation whatever the outcome of the entries.
+/// waits for every acquisition, because the lease is the barrier that holds once the acquisition completed, and the release runs
+/// after the store operation whatever the outcome of the acquisitions.
 /// </para>
 /// </remarks>
 internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispatcher dispatch)
 {
 	/// <summary>
-	/// Runs a store operation between the entry and the release of the delete lease on the views it can destroy
+	/// Runs a store operation between the acquisition and the release of the delete lease on the views it can destroy
 	/// or move.
 	/// </summary>
 	/// <typeparam name="TStoreResult">The result type of the store operation.</typeparam>
@@ -99,8 +99,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	/// to the list it receives, or <see langword="null"/> for an operation that no view state blocks.
 	/// </param>
 	/// <remarks>
-	/// The check starts after every entry completed, in the dispatched action of the last entry,
-	/// so typing that the dispatcher runs between two actions cannot land between the entries and the check,
+	/// The check starts after every acquisition completed, in the dispatched action of the last acquisition,
+	/// so typing that the dispatcher runs between two actions cannot land between the acquisitions and the check,
 	/// and a lease that makes an editor read-only already holds when the check reads it. A view with a dispatcher
 	/// of its own answers the check in a later action, and the lease keeps it from changing until then. When any view
 	/// fails or blocks, the leases that were already acquired are rolled back and the rollback's release failures join
@@ -122,7 +122,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 				{
 					Acquire(section, views, acquiredLeases, failedLeaseIssues: issues);
 
-					// A rejected or failed entry rolls back the entries that succeeded, and the check follows the rollback.
+					// A rejected or failed acquisition rolls back the acquisitions that succeeded, and the check follows the rollback.
 					section.Then(() =>
 					{
 						if (issues.Count == 0)
@@ -271,8 +271,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		}
 	}
 
-	// A thrown entry gets the delete-lease failure code with its exception detail, so the reported issue explains the failure instead of being a
-	// code-less entry.
+	// A thrown acquisition gets the delete-lease failure code with its exception detail, so the reported issue explains the failure instead of being a
+	// code-less acquisition.
 	private static async ValueTask<DocumentViewDeleteLeaseResult> AcquireLeaseAsync(
 		IDocumentDeleteLeaseView view,
 		CancellationToken cancellationToken

@@ -32,7 +32,7 @@ editor.ContextMenu = CommandSurfaceEmitter.CreateContextMenu(surface, () => ["ed
 - **A checked item shows the state of the command**, not a toggle of its own, so the check mark follows the host.
 - **A menu that opens refreshes the surface**, and a rebuilt surface fills the controls again.
 - **A context menu fills as it opens**, from the entries the function returns at that moment, and opens on a right click and on the menu key. An empty list does not open it.
-- **The shortcut shows as the `InputGestureText`** of the item, which is the display text of the host's key bindings.
+- **The shortcut shows as the `InputGestureText`** of the item, which is the shortcut text of the host's key bindings.
 
 The [menus, presets and dynamic commands](https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsSurfacesGuide.md#menus-and-toolbars) page owns the rest.
 
