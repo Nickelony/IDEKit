@@ -63,8 +63,8 @@ public sealed class PngCodecTests
 
 		var random = new Random((colorType * 100) + depth);
 
-		int maximum = (1 << depth) - 1;
-		int[] samples = [.. Enumerable.Range(0, Width * Height * channels).Select(_ => random.Next(0, maximum + 1))];
+		int maxSample = (1 << depth) - 1;
+		int[] samples = [.. Enumerable.Range(0, Width * Height * channels).Select(_ => random.Next(0, maxSample + 1))];
 
 		byte[]? palette = null;
 

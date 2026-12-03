@@ -169,9 +169,9 @@ public sealed class CodeActionPresenter : IDisposable
 		if (!_controller.HasActions)
 			return false;
 
-		int indicatorLine = GetIndicatorLineNumber();
+		int indicatorLineNumber = GetIndicatorLineNumber();
 
-		return TryOpenMenu(indicatorLine, GetIndicatorAnchor(indicatorLine));
+		return TryOpenMenu(indicatorLineNumber, GetIndicatorAnchor(indicatorLineNumber));
 	}
 
 	/// <summary>
@@ -340,8 +340,8 @@ public sealed class CodeActionPresenter : IDisposable
 
 	private int GetIndicatorLineNumber()
 	{
-		IReadOnlyList<int> lines = _controller.GetMarkedLineNumbers();
-		return lines.Count > 0 ? lines[0] : 0;
+		IReadOnlyList<int> lineNumbers = _controller.GetMarkedLineNumbers();
+		return lineNumbers.Count > 0 ? lineNumbers[0] : 0;
 	}
 
 	private Point GetIndicatorAnchor(int indicatorLineNumber)

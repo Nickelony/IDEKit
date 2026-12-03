@@ -126,12 +126,12 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 	/// </remarks>
 	internal void SetBlocks(IReadOnlyList<ReviewBlock> blocks)
 	{
-		var byLine = new Dictionary<int, ReviewBlock>(blocks.Count);
+		var byLineIndex = new Dictionary<int, ReviewBlock>(blocks.Count);
 
 		foreach (ReviewBlock block in blocks)
-			byLine.TryAdd(block.LineIndex, block);
+			byLineIndex.TryAdd(block.LineIndex, block);
 
-		_blocks = byLine;
+		_blocks = byLineIndex;
 		_editor.TextArea.TextView.Redraw();
 	}
 

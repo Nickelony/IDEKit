@@ -329,7 +329,7 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 			return null;
 
 		int lineCount = LineList.GetNumberOfLines();
-		var lines = new HashSet<int>();
+		var lineNumbers = new HashSet<int>();
 
 		for (int lineIndex = 0; lineIndex < lineCount; lineIndex++)
 		{
@@ -340,10 +340,10 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 
 			// The first line begins in no string, and a line inside one starts with a token of the string, the whitespace in front of its text included.
 			if (lineIndex > 0 && tokens.Count > 0 && tokens[0].StartIndex == 0 && tokens[0].Scopes.Any(IsStringScope))
-				lines.Add(lineIndex + 1);
+				lineNumbers.Add(lineIndex + 1);
 		}
 
-		return lines;
+		return lineNumbers;
 	}
 
 	private static bool IsStringScope(string scope)

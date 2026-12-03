@@ -458,12 +458,12 @@ public sealed partial class DiffPanel
 	{
 		var starts = new List<int>();
 
-		for (int line = 0; line < document.Lines.Count; line++)
+		for (int lineIndex = 0; lineIndex < document.Lines.Count; lineIndex++)
 		{
-			bool changed = document.Lines[line].Kind != InlineDiffLineKind.Unchanged;
+			bool changed = document.Lines[lineIndex].Kind != InlineDiffLineKind.Unchanged;
 
-			if (changed && (line == 0 || document.Lines[line - 1].Kind == InlineDiffLineKind.Unchanged))
-				starts.Add(line);
+			if (changed && (lineIndex == 0 || document.Lines[lineIndex - 1].Kind == InlineDiffLineKind.Unchanged))
+				starts.Add(lineIndex);
 		}
 
 		return starts;
@@ -472,9 +472,9 @@ public sealed partial class DiffPanel
 	private bool MoveToChange(bool forward)
 	{
 		TextEditor editor = Layout == DiffLayoutMode.Inline ? InlineEditor : ModifiedEditor;
-		int caretLine = editor.TextArea.Caret.Line - 1;
+		int caretLineIndex = editor.TextArea.Caret.Line - 1;
 
-		int target = Layout == DiffLayoutMode.Inline ? FindInlineChange(caretLine, forward) : FindModifiedChange(caretLine, forward);
+		int target = Layout == DiffLayoutMode.Inline ? FindInlineChange(caretLineIndex, forward) : FindModifiedChange(caretLineIndex, forward);
 
 		if (target < 0)
 			return false;
@@ -516,13 +516,13 @@ public sealed partial class DiffPanel
 
 		DocumentLine firstLine = sourceView.GetDocumentLineByVisualTop(sourceView.VerticalOffset);
 
-		int sourceLine = firstLine.LineNumber - 1;
-		int targetLine = sourceIsOriginal ? Result.MapOriginalLineToModified(sourceLine) : Result.MapModifiedLineToOriginal(sourceLine);
+		int sourceLineIndex = firstLine.LineNumber - 1;
+		int targetLineIndex = sourceIsOriginal ? Result.MapOriginalLineToModified(sourceLineIndex) : Result.MapModifiedLineToOriginal(sourceLineIndex);
 
-		targetLine = Math.Clamp(targetLine, 0, target.Document.LineCount - 1);
+		targetLineIndex = Math.Clamp(targetLineIndex, 0, target.Document.LineCount - 1);
 
 		double offset =
-			target.TextArea.TextView.GetVisualTopByDocumentLine(targetLine + 1)
+			target.TextArea.TextView.GetVisualTopByDocumentLine(targetLineIndex + 1)
 			+ (sourceView.VerticalOffset - sourceView.GetVisualTopByDocumentLine(firstLine.LineNumber));
 
 		_isSyncingScroll = true;

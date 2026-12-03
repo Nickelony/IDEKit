@@ -14,7 +14,7 @@ internal static class BookmarkLineNormalizer
 	/// </returns>
 	internal static int[]? Normalize(IEnumerable<int> lineNumbers)
 	{
-		var distinctLines = new SortedSet<int>();
+		var distinctLineNumbers = new SortedSet<int>();
 		bool hasInput = false;
 
 		foreach (int lineNumber in lineNumbers)
@@ -22,9 +22,9 @@ internal static class BookmarkLineNormalizer
 			hasInput = true;
 
 			if (lineNumber >= 1)
-				distinctLines.Add(lineNumber);
+				distinctLineNumbers.Add(lineNumber);
 		}
 
-		return distinctLines.Count == 0 && hasInput ? null : [.. distinctLines];
+		return distinctLineNumbers.Count == 0 && hasInput ? null : [.. distinctLineNumbers];
 	}
 }

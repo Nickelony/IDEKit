@@ -196,7 +196,7 @@ internal sealed class ConnectionSessionFactory
 					: null,
 		};
 
-		Stream boundedReadStream = _maxFrameBytes is { } maximum ? new FrameBoundedReadStream(readStream, maximum, limitExceeded) : readStream;
+		Stream boundedReadStream = _maxFrameBytes is { } maxFrameBytes ? new FrameBoundedReadStream(readStream, maxFrameBytes, limitExceeded) : readStream;
 
 		// The tolerant handler keeps one undecodable server frame (for example a "params" string) from faulting the
 		// whole connection; see its documentation for the exact recovery scope.

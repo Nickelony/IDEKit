@@ -233,13 +233,13 @@ internal sealed class ProcessHandle : IProcessHandle
 		CaptureTruncation truncation
 	)
 	{
-		if (maxCapturedCharactersPerStream is not { } maximum)
+		if (maxCapturedCharactersPerStream is not { } maxCharacters)
 		{
 			builder.Append(buffer, 0, read);
 			return;
 		}
 
-		int remaining = maximum - builder.Length;
+		int remaining = maxCharacters - builder.Length;
 
 		if (remaining <= 0)
 		{

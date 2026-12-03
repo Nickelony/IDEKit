@@ -14,13 +14,13 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 
 	internal IEnumerable<CommandDescriptor> Create()
 	{
-		if (hooks.GetDiagnosticsAsync is { } readDocument)
+		if (hooks.GetDiagnosticsAsync is { } readDocumentAsync)
 		{
 			yield return CommandDescriptor
 				.Create<GetDiagnosticsArguments, DocumentDiagnosticsReading>(
 					GetDiagnostics,
 					CommandKind.Query,
-					(arguments, _, cancellationToken) => ReadDocumentAsync(readDocument, arguments, cancellationToken)
+					(arguments, _, cancellationToken) => ReadDocumentAsync(readDocumentAsync, arguments, cancellationToken)
 				)
 				.WithTitle("Read diagnostics")
 				.WithCategory("Editor")
@@ -35,13 +35,13 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 				);
 		}
 
-		if (hooks.GetWorkspaceDiagnosticsAsync is { } readWorkspace)
+		if (hooks.GetWorkspaceDiagnosticsAsync is { } readWorkspaceAsync)
 		{
 			yield return CommandDescriptor
 				.Create<GetWorkspaceDiagnosticsArguments, WorkspaceDiagnosticsReading>(
 					GetWorkspaceDiagnostics,
 					CommandKind.Query,
-					(arguments, _, cancellationToken) => ReadWorkspaceAsync(readWorkspace, arguments, cancellationToken)
+					(arguments, _, cancellationToken) => ReadWorkspaceAsync(readWorkspaceAsync, arguments, cancellationToken)
 				)
 				.WithTitle("Read workspace diagnostics")
 				.WithCategory("Editor")

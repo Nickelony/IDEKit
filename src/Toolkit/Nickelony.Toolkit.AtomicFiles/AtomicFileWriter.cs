@@ -310,7 +310,7 @@ public sealed class AtomicFileWriter
 		CancellationToken cancellationToken
 	)
 	{
-		Func<CancellationToken, Task<object?>>? declines = AsDeclination(options.CheckPreconditionAsync);
+		Func<CancellationToken, Task<object?>>? checkPreconditionAsync = AsDeclination(options.CheckPreconditionAsync);
 
 		for (int attempt = 0; ; attempt++)
 		{
@@ -331,7 +331,7 @@ public sealed class AtomicFileWriter
 
 			try
 			{
-				if (await SharingViolationRetry.RunAsync(publish, declines, cancellationToken).ConfigureAwait(false) is not null)
+				if (await SharingViolationRetry.RunAsync(publish, checkPreconditionAsync, cancellationToken).ConfigureAwait(false) is not null)
 					return false;
 
 				ApplyUnixFileMode(destinationPath, preservedMode);
@@ -348,7 +348,7 @@ public sealed class AtomicFileWriter
 				// The destination was created after the probe, so the next pick replaces it.
 			}
 
-			if (declines is not null && await declines(cancellationToken).ConfigureAwait(false) is not null)
+			if (checkPreconditionAsync is not null && await checkPreconditionAsync(cancellationToken).ConfigureAwait(false) is not null)
 				return false;
 
 			cancellationToken.ThrowIfCancellationRequested();

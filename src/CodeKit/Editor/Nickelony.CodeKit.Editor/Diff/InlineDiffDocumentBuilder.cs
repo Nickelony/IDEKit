@@ -33,13 +33,13 @@ public static class InlineDiffDocumentBuilder
 
 			int removedStart = writer.Length;
 
-			for (int line = hunk.Original.Start; line < hunk.Original.End; line++)
-				writer.Append(result.OriginalLines[line], new InlineDiffLine(InlineDiffLineKind.Removed, line, -1), DiffHighlightKind.Removed);
+			for (int lineIndex = hunk.Original.Start; lineIndex < hunk.Original.End; lineIndex++)
+				writer.Append(result.OriginalLines[lineIndex], new InlineDiffLine(InlineDiffLineKind.Removed, lineIndex, -1), DiffHighlightKind.Removed);
 
 			int addedStart = writer.Length;
 
-			for (int line = hunk.Modified.Start; line < hunk.Modified.End; line++)
-				writer.Append(result.ModifiedLines[line], new InlineDiffLine(InlineDiffLineKind.Added, -1, line), DiffHighlightKind.Added);
+			for (int lineIndex = hunk.Modified.Start; lineIndex < hunk.Modified.End; lineIndex++)
+				writer.Append(result.ModifiedLines[lineIndex], new InlineDiffLine(InlineDiffLineKind.Added, -1, lineIndex), DiffHighlightKind.Added);
 
 			AddWords(writer, result, hunk, removedStart, addedStart);
 

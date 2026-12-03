@@ -72,22 +72,22 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 
 		Stack<int> open = [];
 
-		for (int line = 0; line < lines.LineCount; line++)
+		for (int lineIndex = 0; lineIndex < lines.LineCount; lineIndex++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			string lineText = lines.GetLineText(line);
+			string lineText = lines.GetLineText(lineIndex);
 
 			if (IsMatch(markerStart, lineText))
 			{
-				open.Push(line);
+				open.Push(lineIndex);
 			}
 			else if (open.Count > 0 && IsMatch(markerEnd, lineText))
 			{
 				int start = open.Pop();
 
-				if (line > start)
-					ranges.Add(new FoldingRange(start, line) { Kind = FoldingRangeKind.Region });
+				if (lineIndex > start)
+					ranges.Add(new FoldingRange(start, lineIndex) { Kind = FoldingRangeKind.Region });
 			}
 		}
 
@@ -105,14 +105,14 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 			if (!token.IsOpening || !token.IsMatched)
 				continue;
 
-			int startLine = lines.GetPosition(token.Offset).Line;
+			int startLineIndex = lines.GetPosition(token.Offset).Line;
 			TextPosition closer = lines.GetPosition(token.PartnerOffset);
 
 			// A closer that starts its line stays visible, so the fold ends on the line before it.
-			int endLine = IsFirstOnLine(text, lines, offset: token.PartnerOffset, lineIndex: closer.Line) ? closer.Line - 1 : closer.Line;
+			int endLineIndex = IsFirstOnLine(text, lines, offset: token.PartnerOffset, lineIndex: closer.Line) ? closer.Line - 1 : closer.Line;
 
-			if (endLine > startLine)
-				ranges.Add(new FoldingRange(startLine, endLine));
+			if (endLineIndex > startLineIndex)
+				ranges.Add(new FoldingRange(startLineIndex, endLineIndex));
 		}
 
 		return ranges;
@@ -121,31 +121,31 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 	private List<FoldingRange> FoldIndentation(string text, TextLineMap lines, CancellationToken cancellationToken)
 	{
 		List<FoldingRange> ranges = [];
-		Stack<(int Indentation, int StartLine)> open = [];
+		Stack<(int Indentation, int StartLineIndex)> open = [];
 
-		int lastContentLine = -1;
+		int lastContentLineIndex = -1;
 		int lastIndentation = 0;
 
-		for (int line = 0; line < lines.LineCount; line++)
+		for (int lineIndex = 0; lineIndex < lines.LineCount; lineIndex++)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (!TryMeasure(text, lines, line, out int indentation))
+			if (!TryMeasure(text, lines, lineIndex, out int indentation))
 				continue;
 
 			// A block ends at the first line that is as shallow as the line that opened it.
 			while (open.Count > 0 && open.Peek().Indentation >= indentation)
-				Close(ranges, open.Pop().StartLine, endLineIndex: _options.IncludeTrailingBlankLines ? line - 1 : lastContentLine);
+				Close(ranges, open.Pop().StartLineIndex, endLineIndex: _options.IncludeTrailingBlankLines ? lineIndex - 1 : lastContentLineIndex);
 
-			if (lastContentLine >= 0 && indentation > lastIndentation)
-				open.Push((lastIndentation, lastContentLine));
+			if (lastContentLineIndex >= 0 && indentation > lastIndentation)
+				open.Push((lastIndentation, lastContentLineIndex));
 
-			lastContentLine = line;
+			lastContentLineIndex = lineIndex;
 			lastIndentation = indentation;
 		}
 
 		while (open.Count > 0)
-			Close(ranges, open.Pop().StartLine, endLineIndex: _options.IncludeTrailingBlankLines ? lines.LineCount - 1 : lastContentLine);
+			Close(ranges, open.Pop().StartLineIndex, endLineIndex: _options.IncludeTrailingBlankLines ? lines.LineCount - 1 : lastContentLineIndex);
 
 		return ranges;
 	}

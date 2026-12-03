@@ -44,11 +44,11 @@ internal sealed class SampleOutputLinks
 		int lineEnd = text.IndexOf('\n', index);
 
 		string line = text[lineStart..(lineEnd < 0 ? text.Length : lineEnd)].TrimEnd('\r');
-		int column = index - lineStart;
+		int character = index - lineStart;
 
 		foreach (OutputLink link in _scanner.Scan(line))
 		{
-			if (column >= link.Start && column < link.Start + link.Length)
+			if (character >= link.Start && character < link.Start + link.Length)
 				return link.Target;
 		}
 

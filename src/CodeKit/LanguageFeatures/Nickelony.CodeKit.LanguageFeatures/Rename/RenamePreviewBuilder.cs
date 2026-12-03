@@ -63,16 +63,16 @@ public static class RenamePreviewBuilder
 		if (text is null || lineMap is null || !lineMap.TryGetOffsetRange(textEdit.Range, out TextRange range))
 			return edit;
 
-		int startLine = lineMap.GetPosition(range.Offset).Line;
-		int endLine = lineMap.GetPosition(range.EndOffset).Line;
+		int startLineIndex = lineMap.GetPosition(range.Offset).Line;
+		int endLineIndex = lineMap.GetPosition(range.EndOffset).Line;
 
-		int lineStart = lineMap.GetLineStartOffset(startLine);
-		int endLineEnd = lineMap.GetLineStartOffset(endLine) + lineMap.GetLineLength(endLine);
+		int lineStart = lineMap.GetLineStartOffset(startLineIndex);
+		int endLineEnd = lineMap.GetLineStartOffset(endLineIndex) + lineMap.GetLineLength(endLineIndex);
 
 		return edit with
 		{
 			OriginalText = text.Substring(range.Offset, range.Length),
-			OriginalLine = lineMap.GetLineText(startLine),
+			OriginalLine = lineMap.GetLineText(startLineIndex),
 
 			ResultLine = string.Concat(
 				text.AsSpan(lineStart, range.Offset - lineStart),

@@ -158,15 +158,15 @@ public static class LineEditPlanner
 			_folds = MapFolds(snapshot, foldedRanges);
 			_fallbackLineTerminator = fallbackLineTerminator;
 
-			int firstLine = snapshot.GetLineByOffset(start).LineNumber;
+			int firstLineNumber = snapshot.GetLineByOffset(start).LineNumber;
 			ITextLine endLine = snapshot.GetLineByOffset(end);
-			int lastLine = endLine.LineNumber;
+			int lastLineNumber = endLine.LineNumber;
 
 			// A non-collapsed selection that ends at the start of a line does not include that line.
-			if (lastLine > firstLine && endLine.Offset == end)
-				lastLine--;
+			if (lastLineNumber > firstLineNumber && endLine.Offset == end)
+				lastLineNumber--;
 
-			(_firstLineNumber, _lastLineNumber) = ExpandOverFolds(firstLine, lastLine);
+			(_firstLineNumber, _lastLineNumber) = ExpandOverFolds(firstLineNumber, lastLineNumber);
 		}
 
 		internal LineEditPlan? DuplicateLinesUp()
@@ -278,15 +278,15 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? JoinLines()
 		{
-			int lastLine = _lastLineNumber;
+			int lastLineNumber = _lastLineNumber;
 
-			if (_firstLineNumber == lastLine)
-				lastLine++;
+			if (_firstLineNumber == lastLineNumber)
+				lastLineNumber++;
 
-			if (lastLine > _snapshot.LineCount)
+			if (lastLineNumber > _snapshot.LineCount)
 				return null;
 
-			var edits = new List<TextIncrementalEdit>(lastLine - _firstLineNumber);
+			var edits = new List<TextIncrementalEdit>(lastLineNumber - _firstLineNumber);
 			ITextLine first = _snapshot.GetLineByNumber(_firstLineNumber);
 
 			string leftText = _snapshot.GetText(first.Offset, first.Length);
@@ -294,7 +294,7 @@ public static class LineEditPlanner
 			int delta = 0;
 			int caret = first.EndOffset;
 
-			for (int number = _firstLineNumber; number < lastLine; number++)
+			for (int number = _firstLineNumber; number < lastLineNumber; number++)
 			{
 				ITextLine next = _snapshot.GetLineByNumber(number + 1);
 				string nextText = _snapshot.GetText(next.Offset, next.Length);
@@ -326,7 +326,7 @@ public static class LineEditPlanner
 			if (textLength == 0)
 				return null;
 
-			int column = _selection.CaretOffset - _snapshot.GetLineByOffset(_selection.CaretOffset).Offset;
+			int character = _selection.CaretOffset - _snapshot.GetLineByOffset(_selection.CaretOffset).Offset;
 
 			TextRange removed;
 			int caret;
@@ -335,13 +335,13 @@ public static class LineEditPlanner
 			{
 				// The line below takes the place of the block.
 				removed = TextRange.FromBounds(LineStart(_firstLineNumber), LineStart(_lastLineNumber + 1));
-				caret = removed.Offset + Math.Min(column, _snapshot.GetLineByNumber(_lastLineNumber + 1).Length);
+				caret = removed.Offset + Math.Min(character, _snapshot.GetLineByNumber(_lastLineNumber + 1).Length);
 			}
 			else if (_firstLineNumber > 1)
 			{
 				// A block that ends the text takes the terminator before it along, and the line above becomes the last line.
 				removed = TextRange.FromBounds(LineEnd(_firstLineNumber - 1), LineEnd(_lastLineNumber));
-				caret = LineStart(_firstLineNumber - 1) + Math.Min(column, _snapshot.GetLineByNumber(_firstLineNumber - 1).Length);
+				caret = LineStart(_firstLineNumber - 1) + Math.Min(character, _snapshot.GetLineByNumber(_firstLineNumber - 1).Length);
 			}
 			else
 			{
@@ -431,18 +431,18 @@ public static class LineEditPlanner
 		{
 			var units = new List<(int First, int Last)>();
 
-			for (int line = _firstLineNumber; line <= _lastLineNumber; line++)
+			for (int lineNumber = _firstLineNumber; lineNumber <= _lastLineNumber; lineNumber++)
 			{
-				int last = line;
+				int last = lineNumber;
 
 				foreach ((int foldFirst, int foldLast) in _folds)
 				{
-					if (foldFirst == line && foldLast > last)
+					if (foldFirst == lineNumber && foldLast > last)
 						last = foldLast;
 				}
 
-				units.Add((line, last));
-				line = last;
+				units.Add((lineNumber, last));
+				lineNumber = last;
 			}
 
 			return units;
@@ -597,9 +597,9 @@ public static class LineEditPlanner
 		/// </summary>
 		private string TerminatorAtOrBefore(int number)
 		{
-			for (int line = number; line >= 1; line--)
+			for (int lineNumber = number; lineNumber >= 1; lineNumber--)
 			{
-				int end = LineEnd(line);
+				int end = LineEnd(lineNumber);
 				int length = LineTerminatorProbe.GetTerminatorLength(_snapshot, end);
 
 				if (length > 0)

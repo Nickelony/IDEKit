@@ -62,14 +62,14 @@ internal static class TaskProblemConversion
 		if (problem.EndLineNumber is null && problem.EndColumnNumber is null)
 			return new TextPositionRange(start, start);
 
-		int endLine = problem.EndLineNumber is { } line ? ZeroBased(line) : start.Line;
+		int endLineIndex = problem.EndLineNumber is { } endLineNumber ? ZeroBased(endLineNumber) : start.Line;
 
 		int endCharacter =
-			problem.EndColumnNumber is { } column ? ZeroBased(column)
+			problem.EndColumnNumber is { } endColumnNumber ? ZeroBased(endColumnNumber)
 			: problem.EndLineNumber is null ? start.Character
 			: 0;
 
-		var end = new TextPosition(endLine, endCharacter);
+		var end = new TextPosition(endLineIndex, endCharacter);
 
 		return new TextPositionRange(start, end < start ? start : end);
 	}

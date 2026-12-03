@@ -66,9 +66,9 @@ internal static class ProjectLoadNotificationBuilder
 		CancellationToken cancellationToken
 	)
 	{
-		int? maximum = options.MaxAutoLoadProjects;
+		int? maxAutoLoadProjects = options.MaxAutoLoadProjects;
 
-		if (maximum is 0)
+		if (maxAutoLoadProjects is 0)
 			return [];
 
 		var notifications = new List<SessionStartNotification>();
@@ -96,7 +96,7 @@ internal static class ProjectLoadNotificationBuilder
 				continue;
 			}
 
-			CollectProjectFiles(root, projectFileExtensions, maximum, folderBudget, projectFilePaths, seenProjectFilePaths, cancellationToken);
+			CollectProjectFiles(root, projectFileExtensions, maxAutoLoadProjects, folderBudget, projectFilePaths, seenProjectFilePaths, cancellationToken);
 		}
 
 		if (projectFilePaths.Count > 0)

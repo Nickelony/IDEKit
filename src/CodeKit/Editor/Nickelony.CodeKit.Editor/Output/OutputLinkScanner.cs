@@ -123,7 +123,7 @@ public sealed partial class OutputLinkScanner
 
 			if (match.Groups["line"].Success && int.TryParse(match.Groups["line"].Value, out int lineNumber))
 			{
-				int character = match.Groups["col"].Success && int.TryParse(match.Groups["col"].Value, out int column) ? Math.Max(0, column - 1) : 0;
+				int character = match.Groups["col"].Success && int.TryParse(match.Groups["col"].Value, out int columnNumber) ? Math.Max(0, columnNumber - 1) : 0;
 				position = new TextPosition(Math.Max(0, lineNumber - 1), character);
 			}
 

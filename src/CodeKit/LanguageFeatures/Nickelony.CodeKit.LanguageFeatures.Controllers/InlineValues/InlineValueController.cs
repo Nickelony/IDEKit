@@ -405,7 +405,7 @@ public sealed partial class InlineValueController : IDisposable
 	// The hook starts on the dispatcher thread, where the host's debugger is reachable, and a failure of it costs only its own value.
 	private async Task<string?> EvaluateAsync(InlineValue value, CancellationToken cancellationToken)
 	{
-		if (_evaluateAsync is not { } evaluate)
+		if (_evaluateAsync is not { } evaluateAsync)
 			return null;
 
 		Task<string?>? evaluation = null;
@@ -416,7 +416,7 @@ public sealed partial class InlineValueController : IDisposable
 				// The hop waits in the dispatcher's queue, and an edit or a disposal in the meantime canceled the request, so the debugger
 				// is not asked for a value that nothing shows.
 				if (!cancellationToken.IsCancellationRequested)
-					CallbackContainment.TryRun(() => evaluation = evaluate(value, cancellationToken), ReportEvaluationFault);
+					CallbackContainment.TryRun(() => evaluation = evaluateAsync(value, cancellationToken), ReportEvaluationFault);
 			})
 			.ConfigureAwait(false);
 

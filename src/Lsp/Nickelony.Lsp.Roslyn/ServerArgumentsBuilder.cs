@@ -23,14 +23,14 @@ internal static class ServerArgumentsBuilder
 	{
 		var arguments = new List<string>(5) { StdioArgument };
 
-		int? maximum = options.MaxAutoLoadProjects;
+		int? maxAutoLoadProjects = options.MaxAutoLoadProjects;
 
-		if (maximum is not 0)
+		if (maxAutoLoadProjects is not 0)
 		{
 			arguments.Add(AutoLoadProjectsArgument);
 
-			if (maximum is > 0)
-				arguments.Add(maximum.Value.ToString(CultureInfo.InvariantCulture));
+			if (maxAutoLoadProjects is > 0)
+				arguments.Add(maxAutoLoadProjects.Value.ToString(CultureInfo.InvariantCulture));
 		}
 
 		arguments.Add(TelemetryLevelArgument);

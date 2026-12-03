@@ -255,9 +255,9 @@ public static class CodeEditorNavigationExtensions
 
 		// The line is clamped to the document, and the column to the bounds of the line, so the offset always lies within the document.
 		int safeLineNumber = Math.Clamp(lineNumber, 1, editor.LineCount);
-		int safeColumn = Math.Clamp(columnNumber, 1, editor.GetLineLength(safeLineNumber) + 1);
+		int safeColumnNumber = Math.Clamp(columnNumber, 1, editor.GetLineLength(safeLineNumber) + 1);
 
-		return editor.GetLineOffset(safeLineNumber) + safeColumn - 1;
+		return editor.GetLineOffset(safeLineNumber) + safeColumnNumber - 1;
 	}
 
 	private sealed class HistoryAttachment(CodeEditor editor, NavigationHistory history) : IDisposable

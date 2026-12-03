@@ -25,12 +25,12 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		// A root is placed below the volumes that contain it, so the shorter roots go first. Within one length the order is ordinal, which
 		// makes the tree the same for the same volumes.
 		foreach (
-			(string root, LocalPathComparisonPolicy policy) in volumePathComparisons
+			(string volumeRootFolderPath, LocalPathComparisonPolicy policy) in volumePathComparisons
 				.OrderBy(volume => volume.Key.Length)
 				.ThenBy(volume => volume.Key, StringComparer.Ordinal)
 		)
 		{
-			VolumeEntry parent = Descend(_defaultEntry, FoldVolumeDesignator(root), out string below);
+			VolumeEntry parent = Descend(_defaultEntry, FoldVolumeDesignator(volumeRootFolderPath), out string below);
 			parent.Children.Add(new VolumeEntry(below, Join(parent.Prefix, Fold(below, parent.PathComparison)), policy));
 		}
 	}
@@ -282,7 +282,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	}
 
 	// One node of the tree of volumes: the part of a file system that follows one case rule, with the volumes declared inside it as children.
-	// RelativeRoot is the root as the enclosing entry spells it, and Prefix is the canonical spelling of the whole root, which every key below it begins with.
+	// RelativeVolumeRootFolderPath is the root as the enclosing entry spells it, and Prefix is the canonical spelling of the whole root, which every key below it begins with.
 	private sealed class VolumeEntry(string relativeVolumeRootFolderPath, string prefix, LocalPathComparisonPolicy pathComparison)
 	{
 		internal string RelativeVolumeRootFolderPath { get; } = relativeVolumeRootFolderPath;

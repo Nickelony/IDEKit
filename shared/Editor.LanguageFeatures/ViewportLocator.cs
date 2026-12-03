@@ -32,9 +32,9 @@ internal static class ViewportLocator
 		if (document is null || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
 			return null;
 
-		int firstLine = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - overscanLines);
-		int lastLine = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + overscanLines);
+		int firstLineNumber = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - overscanLines);
+		int lastLineNumber = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + overscanLines);
 
-		return TextRange.FromBounds(document.GetLineByNumber(firstLine).Offset, document.GetLineByNumber(lastLine).EndOffset);
+		return TextRange.FromBounds(document.GetLineByNumber(firstLineNumber).Offset, document.GetLineByNumber(lastLineNumber).EndOffset);
 	}
 }

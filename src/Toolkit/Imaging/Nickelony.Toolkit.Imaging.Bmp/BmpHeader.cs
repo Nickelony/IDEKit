@@ -65,9 +65,9 @@ internal sealed record BmpHeader(
 			return 0;
 
 		int shift = BitOperations.TrailingZeroCount(mask);
-		uint maximum = mask >> shift;
+		uint maxChannelValue = mask >> shift;
 
-		return (byte)(((((value & mask) >> shift) * 255UL) + (maximum / 2)) / maximum);
+		return (byte)(((((value & mask) >> shift) * 255UL) + (maxChannelValue / 2)) / maxChannelValue);
 	}
 
 	private static BmpHeader ReadOld(ReadOnlySpan<byte> dib)

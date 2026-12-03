@@ -36,7 +36,7 @@ internal static class ThemeJsonParser
 		}
 		catch (JsonException exception)
 		{
-			long offset = exception.LineNumber is { } line && exception.BytePositionInLine is { } position ? OffsetOf(utf8, line, position) : 0;
+			long offset = exception.LineNumber is { } lineIndex && exception.BytePositionInLine is { } position ? OffsetOf(utf8, lineIndex, position) : 0;
 			throw new ColorThemeFormatException(CreateIssue(utf8, filePath, offset, message: FirstSentence(exception.Message)));
 		}
 	}
@@ -57,9 +57,9 @@ internal static class ThemeJsonParser
 		}
 
 		long end = Math.Min(offset, utf8.Length);
-		int column = Encoding.UTF8.GetCharCount(utf8[(int)lineStart..(int)end]) + 1;
+		int columnNumber = Encoding.UTF8.GetCharCount(utf8[(int)lineStart..(int)end]) + 1;
 
-		return new ColorThemeIssue(message, filePath, lineNumber, ColumnNumber: column);
+		return new ColorThemeIssue(message, filePath, lineNumber, ColumnNumber: columnNumber);
 	}
 
 	// The reader counts lines by the line feeds it has passed and the position within the line in bytes.
@@ -67,11 +67,11 @@ internal static class ThemeJsonParser
 	{
 		long lineStart = 0;
 
-		for (long index = 0, line = 0; index < utf8.Length && line < lineIndex; index++)
+		for (long index = 0, currentLineIndex = 0; index < utf8.Length && currentLineIndex < lineIndex; index++)
 		{
 			if (utf8[(int)index] == (byte)'\n')
 			{
-				line++;
+				currentLineIndex++;
 				lineStart = index + 1;
 			}
 		}

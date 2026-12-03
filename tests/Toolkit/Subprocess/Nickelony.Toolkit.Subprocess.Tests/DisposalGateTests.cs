@@ -7,21 +7,21 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 public sealed class DisposalGateTests
 {
 	[TestMethod]
-	public void Execute_NotDisposed_RunsTheOperation()
+	public void Run_NotDisposed_RunsTheOperation()
 	{
 		var guard = new DisposalGate();
 		Assert.AreEqual(42, guard.Run(new object(), () => 42));
 	}
 
 	[TestMethod]
-	public void Execute_NotDisposed_PropagatesTheFailure()
+	public void Run_NotDisposed_PropagatesTheFailure()
 	{
 		var guard = new DisposalGate();
 		Assert.ThrowsExactly<InvalidOperationException>(() => guard.Run<int>(new object(), () => throw new InvalidOperationException()));
 	}
 
 	[TestMethod]
-	public void Execute_Disposed_ThrowsObjectDisposedException()
+	public void Run_Disposed_ThrowsObjectDisposedException()
 	{
 		var guard = new DisposalGate();
 		object instance = new();
@@ -33,7 +33,7 @@ public sealed class DisposalGateTests
 	}
 
 	[TestMethod]
-	public void Execute_DisposalDuringOperation_TranslatesTheFailure()
+	public void Run_DisposalDuringOperation_TranslatesTheFailure()
 	{
 		var guard = new DisposalGate();
 
@@ -53,7 +53,7 @@ public sealed class DisposalGateTests
 	}
 
 	[TestMethod]
-	public void Execute_DisposalDuringOperation_KeepsAnInnerDisposedException()
+	public void Run_DisposalDuringOperation_KeepsAnInnerDisposedException()
 	{
 		var guard = new DisposalGate();
 
@@ -73,7 +73,7 @@ public sealed class DisposalGateTests
 	}
 
 	[TestMethod]
-	public void Execute_DisposalDuringOperation_KeepsANonDisposalFailure()
+	public void Run_DisposalDuringOperation_KeepsANonDisposalFailure()
 	{
 		// A racing failure that is not the released resource's own reaction keeps its type, so disposal never
 		// masks a genuine fault: a racing Kill's Win32Exception, a read fault, or a caller's cancellation.
@@ -100,14 +100,14 @@ public sealed class DisposalGateTests
 	}
 
 	[TestMethod]
-	public void ExecuteUnmasked_NotDisposed_RunsTheOperation()
+	public void RunUnmasked_NotDisposed_RunsTheOperation()
 	{
 		var guard = new DisposalGate();
 		Assert.AreEqual(42, guard.RunUnmasked(new object(), () => 42));
 	}
 
 	[TestMethod]
-	public void ExecuteUnmasked_Disposed_ThrowsObjectDisposedException()
+	public void RunUnmasked_Disposed_ThrowsObjectDisposedException()
 	{
 		var guard = new DisposalGate();
 		object instance = new();
@@ -117,7 +117,7 @@ public sealed class DisposalGateTests
 	}
 
 	[TestMethod]
-	public void ExecuteUnmasked_DisposalDuringOperation_KeepsTheGenuineFailure()
+	public void RunUnmasked_DisposalDuringOperation_KeepsTheGenuineFailure()
 	{
 		var guard = new DisposalGate();
 

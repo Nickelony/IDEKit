@@ -109,12 +109,12 @@ internal sealed class BoundedLineReader
 
 	private void Append(ReadOnlySpan<char> text)
 	{
-		if (_maxLineCharacters is { } maximum && _line.Length + text.Length > maximum)
+		if (_maxLineCharacters is { } maxLineCharacters && _line.Length + text.Length > maxLineCharacters)
 		{
 			throw new ServerOutputLimitException(
 				string.Create(
 					CultureInfo.InvariantCulture,
-					$"The language server wrote more than {maximum} characters of standard error without a line break, which is the {nameof(LanguageServerOutputOptions.MaxStandardErrorLineCharacters)} of {nameof(LanguageServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
+					$"The language server wrote more than {maxLineCharacters} characters of standard error without a line break, which is the {nameof(LanguageServerOutputOptions.MaxStandardErrorLineCharacters)} of {nameof(LanguageServerOutputOptions)}; the session ended. Raise the bound, or set it to null to remove it."
 				)
 			);
 		}

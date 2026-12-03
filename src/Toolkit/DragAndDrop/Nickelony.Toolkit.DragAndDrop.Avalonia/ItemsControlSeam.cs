@@ -353,8 +353,8 @@ internal static class ItemsControlSeam
 			return false;
 
 		double before = isHorizontal ? viewer.Offset.X : viewer.Offset.Y;
-		double maximum = isHorizontal ? viewer.Extent.Width - viewer.Viewport.Width : viewer.Extent.Height - viewer.Viewport.Height;
-		double target = Math.Clamp(before + amount, 0.0, Math.Max(0.0, maximum));
+		double maxOffset = isHorizontal ? viewer.Extent.Width - viewer.Viewport.Width : viewer.Extent.Height - viewer.Viewport.Height;
+		double target = Math.Clamp(before + amount, 0.0, Math.Max(0.0, maxOffset));
 
 		if (target == before)
 			return false;

@@ -71,11 +71,11 @@ internal sealed class HostServerMessageTarget
 		if (hooks.ServerMessageHandlers is not { } handlers)
 			return;
 
-		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handler) in handlers)
+		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handlerAsync) in handlers)
 		{
 			var target = new HostServerMessageTarget(
 				method,
-				handler,
+				handlerAsync,
 				canAcceptServerMessagesForGeneration,
 				connectionGeneration,
 				logger,

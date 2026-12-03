@@ -123,7 +123,7 @@ internal static class PosixProcessTree
 				if (!visited.Add(child.ProcessId))
 					continue;
 
-				if (minStart is { } minimum && StartOrder(child.StartToken) is { } start && start < minimum)
+				if (minStart is { } min && StartOrder(child.StartToken) is { } start && start < min)
 					continue;
 
 				descendants.Add(new DescendantEntry(child.ProcessId, child.StartToken));

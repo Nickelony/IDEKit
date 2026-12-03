@@ -55,7 +55,7 @@ internal static class ServerMessageHandlerValidation
 	{
 		var copy = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>(StringComparer.Ordinal);
 
-		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handler) in handlers)
+		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handlerAsync) in handlers)
 		{
 			if (string.IsNullOrWhiteSpace(method))
 				throw new ArgumentException("A server message handler must name a method.", parameterName);
@@ -71,10 +71,10 @@ internal static class ServerMessageHandlerValidation
 				);
 			}
 
-			if (handler is null)
+			if (handlerAsync is null)
 				throw new ArgumentException($"The handler of '{method}' must not be null.", parameterName);
 
-			copy[method] = handler;
+			copy[method] = handlerAsync;
 		}
 
 		return copy.ToFrozenDictionary(StringComparer.Ordinal);

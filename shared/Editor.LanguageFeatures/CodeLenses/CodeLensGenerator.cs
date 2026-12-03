@@ -248,7 +248,7 @@ internal sealed class CodeLensGenerator : VisualLineElementGenerator
 		}
 	}
 
-	// The row is as tall as the scaled title, with MinimumRowToFontSizeRatio as the floor, and sits on the baseline of the text below, so the lenses
+	// The row is as tall as the scaled title, with MinRowToFontSizeRatio as the floor, and sits on the baseline of the text below, so the lenses
 	// fill the band above it. The title is centered by its measured height, because Avalonia measures a text block shorter than the editor's line,
 	// so a title at the top sits high.
 	private Canvas CreateRow(IReadOnlyList<CodeLens> lenses)

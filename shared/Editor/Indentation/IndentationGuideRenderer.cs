@@ -287,12 +287,12 @@ public sealed class IndentationGuideRenderer : IBackgroundRenderer, IDisposable
 		if (_textArea is null || document.LineCount == 0)
 			return null;
 
-		int caretLine = Math.Clamp(_textArea.Caret.Line, 1, document.LineCount);
+		int caretLineNumber = Math.Clamp(_textArea.Caret.Line, 1, document.LineCount);
 
 		// The scope depends on the text, the caret line and the indentation size alone, so a scroll draws from the lines that the scope read
 		// before and reads only the lines that the view has newly reached.
-		if (_scope is not { } scope || !scope.IsFor(document, caretLine, indentationSize))
-			_scope = scope = StartScope(document, caretLine, indentationSize);
+		if (_scope is not { } scope || !scope.IsFor(document, caretLineNumber, indentationSize))
+			_scope = scope = StartScope(document, caretLineNumber, indentationSize);
 
 		if (scope.Level < 0)
 			return null;

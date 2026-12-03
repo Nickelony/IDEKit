@@ -165,7 +165,7 @@ public sealed partial class SemanticTokensController : IDisposable
 	// redraw that a pushed set causes raises the same view change, and it shows the lines that were asked for, so it asks for nothing.
 	private void RequestVisibleRange()
 	{
-		if (_isRetired || _options.RequestRangeAsync is not { } requestRange || GetVisibleRange() is not { } range || range == _requestedRange)
+		if (_isRetired || _options.RequestRangeAsync is not { } requestRangeAsync || GetVisibleRange() is not { } range || range == _requestedRange)
 			return;
 
 		_requestedRange = range;
@@ -176,7 +176,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		var request = new CancellationTokenSource();
 		_rangeRequest = request;
 
-		_ = RequestRangeAsync(requestRange, range, request);
+		_ = RequestRangeAsync(requestRangeAsync, range, request);
 	}
 
 	private async Task RequestRangeAsync(Func<TextRange, CancellationToken, Task> requestRangeAsync, TextRange range, CancellationTokenSource request)
@@ -202,10 +202,10 @@ public sealed partial class SemanticTokensController : IDisposable
 		if (document is null || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
 			return null;
 
-		int firstLine = textView.VisualLines[0].FirstDocumentLine.LineNumber;
-		int lastLine = textView.VisualLines[^1].LastDocumentLine.LineNumber;
+		int firstLineNumber = textView.VisualLines[0].FirstDocumentLine.LineNumber;
+		int lastLineNumber = textView.VisualLines[^1].LastDocumentLine.LineNumber;
 
-		return TextRange.FromBounds(document.GetLineByNumber(firstLine).Offset, document.GetLineByNumber(lastLine).EndOffset);
+		return TextRange.FromBounds(document.GetLineByNumber(firstLineNumber).Offset, document.GetLineByNumber(lastLineNumber).EndOffset);
 	}
 
 	private void Attach(TextDocument? document)

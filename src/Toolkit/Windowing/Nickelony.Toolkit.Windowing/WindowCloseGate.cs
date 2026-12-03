@@ -106,8 +106,8 @@ public sealed class WindowCloseGate
 	{
 		try
 		{
-			if (_hooks.StopAsync is { } stop)
-				await stop().ConfigureAwait(true);
+			if (_hooks.StopAsync is { } stopAsync)
+				await stopAsync().ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{

@@ -39,7 +39,7 @@ public sealed class FindBarGripPointerTests
 
 		Control grip = bar.GetVisualDescendants().OfType<Control>().Single(element => element.Name == FindBar.ResizeGripPartName);
 		Point start = grip.TranslatePoint(new Point(grip.Bounds.Width / 2.0, grip.Bounds.Height / 2.0), window)!.Value;
-		double minimum = bar.MinBarWidth;
+		double minBarWidth = bar.MinBarWidth;
 		int completed = 0;
 
 		bar.ResizeCompleted += (_, _) => completed++;
@@ -52,7 +52,7 @@ public sealed class FindBarGripPointerTests
 		window.MouseMove(new Point(start.X - 80.0, start.Y));
 		Settle();
 
-		Assert.AreEqual(minimum + 80.0, bar.Bounds.Width, 0.5, "The bar is as much wider as the pointer went left.");
+		Assert.AreEqual(minBarWidth + 80.0, bar.Bounds.Width, 0.5, "The bar is as much wider as the pointer went left.");
 
 		window.MouseMove(new Point(start.X - 30.0, start.Y));
 		Settle();
@@ -60,7 +60,7 @@ public sealed class FindBarGripPointerTests
 		window.MouseUp(new Point(start.X - 30.0, start.Y), MouseButton.Left);
 		Settle();
 
-		Assert.AreEqual(minimum + 30.0, bar.Bounds.Width, 0.5, "A pointer that goes back narrows the bar.");
+		Assert.AreEqual(minBarWidth + 30.0, bar.Bounds.Width, 0.5, "A pointer that goes back narrows the bar.");
 		Assert.AreEqual(1, completed);
 	}
 }

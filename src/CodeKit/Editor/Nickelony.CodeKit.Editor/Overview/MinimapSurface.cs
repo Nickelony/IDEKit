@@ -166,10 +166,10 @@ public sealed class MinimapSurface
 			length: shiftedLines
 		);
 
-		int firstNewLine = delta > 0 ? WindowLineCount - delta : 0;
+		int firstNewWindowLineIndex = delta > 0 ? WindowLineCount - delta : 0;
 
-		for (int line = firstNewLine; line < firstNewLine + Math.Abs(delta); line++)
-			MarkDirty(line);
+		for (int windowLineIndex = firstNewWindowLineIndex; windowLineIndex < firstNewWindowLineIndex + Math.Abs(delta); windowLineIndex++)
+			MarkDirty(windowLineIndex);
 
 		// The kept rows moved on screen too, so the bitmap copy covers the whole window.
 		_dirtyFirstRow = 0;
@@ -184,15 +184,15 @@ public sealed class MinimapSurface
 		int first = Math.Max(firstLineIndex, FirstLineIndex);
 		int last = Math.Min(lastLineIndex, FirstLineIndex + WindowLineCount - 1);
 
-		for (int line = first; line <= last; line++)
-			MarkDirty(line - FirstLineIndex);
+		for (int lineIndex = first; lineIndex <= last; lineIndex++)
+			MarkDirty(lineIndex - FirstLineIndex);
 	}
 
 	/// <summary>Marks every line of the window.</summary>
 	public void InvalidateAll()
 	{
-		for (int line = 0; line < WindowLineCount; line++)
-			MarkDirty(line);
+		for (int windowLineIndex = 0; windowLineIndex < WindowLineCount; windowLineIndex++)
+			MarkDirty(windowLineIndex);
 	}
 
 	/// <summary>Paints the marked lines from the text of the document and the colors of a source.</summary>
@@ -214,14 +214,14 @@ public sealed class MinimapSurface
 
 		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLines ? null : colors;
 
-		for (int windowLine = 0; windowLine < WindowLineCount; windowLine++)
+		for (int windowLineIndex = 0; windowLineIndex < WindowLineCount; windowLineIndex++)
 		{
-			if (!_dirtyLines[windowLine])
+			if (!_dirtyLines[windowLineIndex])
 				continue;
 
-			_dirtyLines[windowLine] = false;
+			_dirtyLines[windowLineIndex] = false;
 
-			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + windowLine, windowLine);
+			PaintLine(documentLineCount, getLineText, colors: usableColors, lineIndex: FirstLineIndex + windowLineIndex, windowLineIndex);
 		}
 	}
 

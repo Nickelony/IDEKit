@@ -58,10 +58,10 @@ internal static class FoldingPlanner
 			if (ranges[order] is not { } range || range.StartLine >= lines.LineCount)
 				continue;
 
-			int endLine = Math.Min(range.EndLine, lines.LineCount - 1);
+			int endLineIndex = Math.Min(range.EndLine, lines.LineCount - 1);
 
-			if (endLine > range.StartLine)
-				candidates.Add(new Candidate(range, endLine, order));
+			if (endLineIndex > range.StartLine)
+				candidates.Add(new Candidate(range, endLineIndex, order));
 		}
 
 		candidates.Sort(
@@ -73,26 +73,26 @@ internal static class FoldingPlanner
 		);
 
 		List<FoldPlan> folds = new(candidates.Count);
-		Stack<int> openEndLines = new();
-		int previousStartLine = -1;
+		Stack<int> openEndLineIndexes = new();
+		int previousStartLineIndex = -1;
 
 		foreach (Candidate candidate in candidates)
 		{
-			int startLine = candidate.Range.StartLine;
+			int startLineIndex = candidate.Range.StartLine;
 
-			if (startLine == previousStartLine)
+			if (startLineIndex == previousStartLineIndex)
 				continue;
 
-			while (openEndLines.Count > 0 && openEndLines.Peek() < startLine)
-				openEndLines.Pop();
+			while (openEndLineIndexes.Count > 0 && openEndLineIndexes.Peek() < startLineIndex)
+				openEndLineIndexes.Pop();
 
-			if (openEndLines.Count > 0 && candidate.EndLineIndex > openEndLines.Peek())
+			if (openEndLineIndexes.Count > 0 && candidate.EndLineIndex > openEndLineIndexes.Peek())
 				continue;
 
-			openEndLines.Push(candidate.EndLineIndex);
-			previousStartLine = startLine;
+			openEndLineIndexes.Push(candidate.EndLineIndex);
+			previousStartLineIndex = startLineIndex;
 
-			int start = LineEnd(lines, startLine);
+			int start = LineEnd(lines, startLineIndex);
 			int end = LineEnd(lines, candidate.EndLineIndex);
 
 			folds.Add(new FoldPlan(TextRange.FromBounds(start, end), candidate.Range.Kind, candidate.Range.CollapsedText));

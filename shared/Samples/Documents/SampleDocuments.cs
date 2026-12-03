@@ -691,7 +691,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	// when their text replaced the file, so the change markers follow.
 	private FileReloadHooks<DocumentConflictResolutionMode?> ObserveReloads(FileReloadHooks<DocumentConflictResolutionMode?> hooks)
 	{
-		Func<DocumentReloadResult, DocumentConflictResolutionMode?, CancellationToken, Task<DocumentConflictResolutionResult?>>? resolve =
+		Func<DocumentReloadResult, DocumentConflictResolutionMode?, CancellationToken, Task<DocumentConflictResolutionResult?>>? resolveAsync =
 			hooks.ResolveConflictAsync;
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
@@ -711,11 +711,11 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 			DecideConflictAsync = hooks.DecideConflictAsync,
 
-			ResolveConflictAsync = resolve is null
+			ResolveConflictAsync = resolveAsync is null
 				? null
 				: async (conflict, mode, cancellationToken) =>
 				{
-					DocumentConflictResolutionResult? resolved = await resolve(conflict, mode, cancellationToken).ConfigureAwait(false);
+					DocumentConflictResolutionResult? resolved = await resolveAsync(conflict, mode, cancellationToken).ConfigureAwait(false);
 					string name = Path.GetFileName(PathOf(conflict.RequestedIdentity.DocumentUri));
 
 					await ReportAsync(

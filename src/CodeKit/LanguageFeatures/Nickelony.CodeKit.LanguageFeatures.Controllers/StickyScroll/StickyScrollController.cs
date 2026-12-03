@@ -118,9 +118,9 @@ public sealed partial class StickyScrollController : IDisposable
 			return false;
 
 		// The headers of the scopes around it stay pinned after the scroll, so it lands below them.
-		int line = Math.Max(0, header.LineIndex - index);
+		int lineIndex = Math.Max(0, header.LineIndex - index);
 
-		CallbackContainment.TryRun(() => _scrollToLineIndex(line), ReportHostCallbackFault);
+		CallbackContainment.TryRun(() => _scrollToLineIndex(lineIndex), ReportHostCallbackFault);
 
 		return true;
 	}

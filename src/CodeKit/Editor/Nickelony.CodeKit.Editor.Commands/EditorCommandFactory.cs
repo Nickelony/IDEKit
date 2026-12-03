@@ -215,14 +215,14 @@ public sealed class EditorCommandFactory
 				),
 		];
 
-		if (_hooks.RunCommandAsync is { } run)
+		if (_hooks.RunCommandAsync is { } runAsync)
 		{
 			commands.Add(
 				CommandDescriptor
 					.Create<RunEditorCommandArguments, RanEditorCommandReading>(
 						RunCommand,
 						CommandKind.Action,
-						(arguments, _, cancellationToken) => RunCommandAsync(run, arguments, cancellationToken)
+						(arguments, _, cancellationToken) => RunCommandAsync(runAsync, arguments, cancellationToken)
 					)
 					.WithTitle("Run editor command")
 					.WithCategory("Editor")
@@ -285,7 +285,7 @@ public sealed class EditorCommandFactory
 	}
 
 	private async Task<long?> GetVersionAsync(DocumentUri uri, CancellationToken cancellationToken) =>
-		_hooks.GetDocumentVersionAsync is { } getVersion ? await getVersion(uri, cancellationToken).ConfigureAwait(true) : null;
+		_hooks.GetDocumentVersionAsync is { } getVersionAsync ? await getVersionAsync(uri, cancellationToken).ConfigureAwait(true) : null;
 
 	private async Task<EditorLocationReading> OpenDocumentAsync(OpenDocumentArguments arguments, CancellationToken cancellationToken)
 	{

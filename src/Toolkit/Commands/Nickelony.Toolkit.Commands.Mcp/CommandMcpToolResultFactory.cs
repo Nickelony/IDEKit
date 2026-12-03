@@ -73,18 +73,18 @@ internal static class CommandMcpToolResultFactory
 			return CreateError(result.Outcome.ToString(), $"{message}{HintAfter(result.Outcome)}");
 		}
 
-		if (maxAttachmentBytes is { } maximum)
+		if (maxAttachmentBytes is { } maxBytes)
 		{
 			foreach (CommandAttachment attachment in result.Attachments)
 			{
-				if (attachment.Data.Length > maximum)
+				if (attachment.Data.Length > maxBytes)
 				{
 					return CreateError(
 						TooLarge,
 
 						string.Create(
 							CultureInfo.InvariantCulture,
-							$"The command ran, but its attachment '{attachment.Name}' holds {attachment.Data.Length:N0} bytes and the bridge sends at most {maximum:N0} bytes for one attachment, so it sent none. Ask for less data, for example a smaller image."
+							$"The command ran, but its attachment '{attachment.Name}' holds {attachment.Data.Length:N0} bytes and the bridge sends at most {maxBytes:N0} bytes for one attachment, so it sent none. Ask for less data, for example a smaller image."
 						)
 					);
 				}
@@ -112,7 +112,7 @@ internal static class CommandMcpToolResultFactory
 	/// <returns>The <c>TooLarge</c> error, or <see langword="null"/> when the text may go out.</returns>
 	internal static CallToolResult? TooLargeText(string text, int? maxTextBytes)
 	{
-		if (maxTextBytes is not { } maximum || text.Length <= maximum / 3 || Encoding.UTF8.GetByteCount(text) <= maximum)
+		if (maxTextBytes is not { } maxBytes || text.Length <= maxBytes / 3 || Encoding.UTF8.GetByteCount(text) <= maxBytes)
 			return null;
 
 		return CreateError(
@@ -120,7 +120,7 @@ internal static class CommandMcpToolResultFactory
 
 			string.Create(
 				CultureInfo.InvariantCulture,
-				$"The answer holds {Encoding.UTF8.GetByteCount(text):N0} bytes of text and the bridge sends at most {maximum:N0} bytes, so it sent none. Ask for less data, for example with a filter or a page."
+				$"The answer holds {Encoding.UTF8.GetByteCount(text):N0} bytes of text and the bridge sends at most {maxBytes:N0} bytes, so it sent none. Ask for less data, for example with a filter or a page."
 			)
 		);
 	}

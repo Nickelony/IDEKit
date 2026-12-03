@@ -16,13 +16,13 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 
 	internal IEnumerable<CommandDescriptor> Create()
 	{
-		if (hooks.ReviewChangeAsync is { } review && hooks.ReadTextAsync is { } readText)
+		if (hooks.ReviewChangeAsync is { } reviewAsync && hooks.ReadTextAsync is { } readTextAsync)
 		{
 			yield return CommandDescriptor
 				.Create<ProposeChangeArguments, ProposedChangeReading>(
 					ProposeChange,
 					CommandKind.Action,
-					(arguments, context, cancellationToken) => ProposeAsync(review, readText, arguments, context, cancellationToken)
+					(arguments, context, cancellationToken) => ProposeAsync(reviewAsync, readTextAsync, arguments, context, cancellationToken)
 				)
 				.WithTitle("Propose change")
 				.WithCategory("Editor")
@@ -117,8 +117,8 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 		foreach (DocumentReviewDecision decision in decisions)
 		{
 			// The version is read after the review, so it numbers the text with the hunks that the user accepted.
-			long? version = hooks.GetDocumentVersionAsync is { } getVersion
-				? await getVersion(decision.DocumentUri, cancellationToken).ConfigureAwait(true)
+			long? version = hooks.GetDocumentVersionAsync is { } getVersionAsync
+				? await getVersionAsync(decision.DocumentUri, cancellationToken).ConfigureAwait(true)
 				: null;
 
 			reviewed.Add(

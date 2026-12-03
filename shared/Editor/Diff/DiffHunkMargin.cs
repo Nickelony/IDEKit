@@ -79,28 +79,28 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 	protected override IReadOnlyList<int> GetMarkedLineNumbers()
 	{
 		int lineCount = TextView?.Document?.LineCount ?? 0;
-		var lines = new List<int>(_hunks.Count);
+		var lineNumbers = new List<int>(_hunks.Count);
 
 		foreach (DiffHunk hunk in _hunks)
 		{
-			int line = Math.Min(_lines(hunk).Start + 1, lineCount);
+			int lineNumber = Math.Min(_lines(hunk).Start + 1, lineCount);
 
-			if (line >= 1 && (lines.Count == 0 || lines[^1] != line))
-				lines.Add(line);
+			if (lineNumber >= 1 && (lineNumbers.Count == 0 || lineNumbers[^1] != lineNumber))
+				lineNumbers.Add(lineNumber);
 		}
 
-		return lines;
+		return lineNumbers;
 	}
 
 	/// <inheritdoc/>
 	protected override bool OnIconClicked(VisualLine visualLine, Point position)
 	{
 		int lineCount = TextView?.Document?.LineCount ?? 0;
-		int line = visualLine.FirstDocumentLine.LineNumber;
+		int lineNumber = visualLine.FirstDocumentLine.LineNumber;
 
 		foreach (DiffHunk hunk in _hunks)
 		{
-			if (Math.Min(_lines(hunk).Start + 1, lineCount) != line)
+			if (Math.Min(_lines(hunk).Start + 1, lineCount) != lineNumber)
 				continue;
 
 			_activate(hunk);

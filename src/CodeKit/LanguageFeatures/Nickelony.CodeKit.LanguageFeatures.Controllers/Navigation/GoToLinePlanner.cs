@@ -28,13 +28,13 @@ internal static class GoToLinePlanner
 		if (!LineColumnQuery.TryParse(query, out LineColumnQuery parsed))
 			return null;
 
-		int clampedLine = LineColumnQuery.ResolveLine(parsed.LineNumber, lineCount);
+		int clampedLineNumber = LineColumnQuery.ResolveLine(parsed.LineNumber, lineCount);
 
-		if (parsed.ColumnNumber is not { } requestedColumn)
-			return new GoToLinePlan(clampedLine, ColumnNumber: 1, HasColumn: false);
+		if (parsed.ColumnNumber is not { } requestedColumnNumber)
+			return new GoToLinePlan(clampedLineNumber, ColumnNumber: 1, HasColumn: false);
 
-		int clampedColumn = Math.Clamp(requestedColumn, 1, getLineLength(clampedLine) + 1);
+		int clampedColumnNumber = Math.Clamp(requestedColumnNumber, 1, getLineLength(clampedLineNumber) + 1);
 
-		return new GoToLinePlan(clampedLine, clampedColumn, HasColumn: true);
+		return new GoToLinePlan(clampedLineNumber, clampedColumnNumber, HasColumn: true);
 	}
 }

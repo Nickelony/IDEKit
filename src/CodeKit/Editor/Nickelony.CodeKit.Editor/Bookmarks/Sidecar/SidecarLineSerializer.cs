@@ -33,7 +33,7 @@ internal static class SidecarLineSerializer
 	/// <returns>The distinct, ascending line numbers; empty when no line holds a valid number.</returns>
 	internal static IReadOnlyList<int> Deserialize(IReadOnlyList<string> lines)
 	{
-		var parsedLines = new SortedSet<int>();
+		var parsedLineNumbers = new SortedSet<int>();
 
 		foreach (string line in lines)
 		{
@@ -42,10 +42,10 @@ internal static class SidecarLineSerializer
 				&& lineNumber >= 1
 			)
 			{
-				parsedLines.Add(lineNumber);
+				parsedLineNumbers.Add(lineNumber);
 			}
 		}
 
-		return [.. parsedLines];
+		return [.. parsedLineNumbers];
 	}
 }

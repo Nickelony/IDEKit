@@ -375,7 +375,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 
 	// A document whose grammar has not read the text yet converts every line, as a document with no grammar does.
 	private IndentationConversionOptions ConversionOptions() =>
-		LiteralLineNumbers?.Invoke() is { } lines ? new IndentationConversionOptions { LiteralLineNumbers = lines } : IndentationConversionOptions.Default;
+		LiteralLineNumbers?.Invoke() is { } lineNumbers ? new IndentationConversionOptions { LiteralLineNumbers = lineNumbers } : IndentationConversionOptions.Default;
 
 	/// <summary>
 	/// Gives the space indentation the text shows the number of columns per level that the editor uses,

@@ -233,12 +233,12 @@ public sealed partial class ColorSlider
 	/// </exception>
 	internal void SetAutomationValue(double value)
 	{
-		double maximum = AutomationScaleEnd;
+		double scaleEnd = AutomationScaleEnd;
 
-		if (!(value >= 0.0 && value <= maximum))
-			throw new ArgumentOutOfRangeException(nameof(value), value, $"The value of the {Channel} channel is from 0 to {maximum}.");
+		if (!(value >= 0.0 && value <= scaleEnd))
+			throw new ArgumentOutOfRangeException(nameof(value), value, $"The value of the {Channel} channel is from 0 to {scaleEnd}.");
 
-		Color = Color.WithChannel(Channel, value / maximum);
+		Color = Color.WithChannel(Channel, value / scaleEnd);
 	}
 
 	internal bool HandleKey(Key key, bool isCoarse)

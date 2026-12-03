@@ -319,11 +319,11 @@ public sealed class TextEditorAdapter : CodeEditor
 		if (Engine.Document is not { } document)
 			return;
 
-		int line = Math.Clamp(lineNumber, 1, document.LineCount);
-		int clampedColumn = Math.Clamp(columnNumber, 1, document.GetLineByNumber(line).Length + 1);
+		int clampedLineNumber = Math.Clamp(lineNumber, 1, document.LineCount);
+		int clampedColumnNumber = Math.Clamp(columnNumber, 1, document.GetLineByNumber(clampedLineNumber).Length + 1);
 
-		Engine.Select(document.GetOffset(line, clampedColumn), 0);
-		Engine.ScrollToLine(line);
+		Engine.Select(document.GetOffset(clampedLineNumber, clampedColumnNumber), 0);
+		Engine.ScrollToLine(clampedLineNumber);
 		Engine.TextArea.Caret.BringCaretToView();
 	}
 

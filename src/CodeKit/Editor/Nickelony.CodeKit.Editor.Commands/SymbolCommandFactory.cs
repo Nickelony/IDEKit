@@ -17,13 +17,13 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 
 	internal IEnumerable<CommandDescriptor> Create()
 	{
-		if (hooks.GetDocumentSymbolProvider is { } providerFor && hooks.ReadTextAsync is { } readText)
+		if (hooks.GetDocumentSymbolProvider is { } providerFor && hooks.ReadTextAsync is { } readTextAsync)
 		{
 			yield return CommandDescriptor
 				.Create<GetDocumentSymbolsArguments, DocumentSymbolsReading>(
 					GetDocumentSymbols,
 					CommandKind.Query,
-					(arguments, _, cancellationToken) => ListDocumentSymbolsAsync(providerFor, readText, arguments, cancellationToken)
+					(arguments, _, cancellationToken) => ListDocumentSymbolsAsync(providerFor, readTextAsync, arguments, cancellationToken)
 				)
 				.WithTitle("List document symbols")
 				.WithCategory("Editor")

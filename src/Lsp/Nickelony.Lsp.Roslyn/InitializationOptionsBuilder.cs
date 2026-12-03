@@ -17,8 +17,8 @@ internal static class InitializationOptionsBuilder
 	/// </returns>
 	internal static object Build(RoslynLanguageServerOptions options)
 	{
-		int? maximum = options.MaxAutoLoadProjects;
-		return maximum is null ? new { } : new AutoLoadProjectsInitializationOptions(maximum.Value);
+		int? maxAutoLoadProjects = options.MaxAutoLoadProjects;
+		return maxAutoLoadProjects is null ? new { } : new AutoLoadProjectsInitializationOptions(maxAutoLoadProjects.Value);
 	}
 
 	/// <summary>The initialization-options document that carries the automatic-project-loading maximum.</summary>

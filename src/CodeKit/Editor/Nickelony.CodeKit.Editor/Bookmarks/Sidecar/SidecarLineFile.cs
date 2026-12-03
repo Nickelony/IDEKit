@@ -44,13 +44,13 @@ internal static class SidecarLineFile
 
 		// The enumeration is read exactly once, so a lazy caller sequence cannot be consumed twice. An empty set clears the sidecar, while a
 		// non-empty set whose entries are all invalid is a caller bug that must not delete saved lines.
-		if (BookmarkLineNormalizer.Normalize(lineNumbers) is not { } orderedLines)
+		if (BookmarkLineNormalizer.Normalize(lineNumbers) is not { } orderedLineNumbers)
 			return false;
 
 		string sidecarPath = GetSidecarPath(filePath, sidecarExtension);
 
-		if (orderedLines.Length > 0)
-			return TryReplaceSidecar(sidecarPath, orderedLines, fileSystem);
+		if (orderedLineNumbers.Length > 0)
+			return TryReplaceSidecar(sidecarPath, orderedLineNumbers, fileSystem);
 
 		try
 		{

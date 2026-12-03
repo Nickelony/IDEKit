@@ -291,7 +291,7 @@ internal sealed class SampleExplorer : IDisposable
 	internal async Task<string> RedoAsync() => Describe("Redo", await Service.History.RedoAsync());
 
 	private Task<bool> ConfirmMoveIfAskedAsync(FileMoveRequest request, CancellationToken cancellationToken) =>
-		AskBeforeMove && ConfirmMoveAsync is { } ask ? ask(request) : Task.FromResult(true);
+		AskBeforeMove && ConfirmMoveAsync is { } askAsync ? askAsync(request) : Task.FromResult(true);
 
 	private async Task RunRevealAsync()
 	{

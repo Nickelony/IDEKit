@@ -61,26 +61,26 @@ internal sealed class MergeConflictMargin : LineStatusIconMarginBase
 
 	protected override IReadOnlyList<int> GetMarkedLineNumbers()
 	{
-		var lines = new List<int>(_conflicts.Count);
+		var lineNumbers = new List<int>(_conflicts.Count);
 
 		foreach ((_, int offset) in _conflicts)
 		{
-			int line = GetLineNumber(offset);
+			int lineNumber = GetLineNumber(offset);
 
-			if (line >= 1 && (lines.Count == 0 || lines[^1] != line))
-				lines.Add(line);
+			if (lineNumber >= 1 && (lineNumbers.Count == 0 || lineNumbers[^1] != lineNumber))
+				lineNumbers.Add(lineNumber);
 		}
 
-		return lines;
+		return lineNumbers;
 	}
 
 	protected override bool OnIconClicked(VisualLine visualLine, Point position)
 	{
-		int line = visualLine.FirstDocumentLine.LineNumber;
+		int lineNumber = visualLine.FirstDocumentLine.LineNumber;
 
 		foreach ((int segmentIndex, int offset) in _conflicts)
 		{
-			if (GetLineNumber(offset) != line)
+			if (GetLineNumber(offset) != lineNumber)
 				continue;
 
 			_activate(segmentIndex);

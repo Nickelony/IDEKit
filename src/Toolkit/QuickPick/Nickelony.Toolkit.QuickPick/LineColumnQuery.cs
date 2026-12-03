@@ -41,19 +41,19 @@ public readonly record struct LineColumnQuery(int LineNumber, int? ColumnNumber)
 
 		string[] parts = text.Split(s_separators);
 
-		if (parts.Length > 2 || !TryParseNumber(parts[0], allowSign: true, out int line))
+		if (parts.Length > 2 || !TryParseNumber(parts[0], allowSign: true, out int lineNumber))
 			return false;
 
 		if (parts.Length == 1 || parts[1].Trim().Length == 0)
 		{
-			query = new LineColumnQuery(line, ColumnNumber: null);
+			query = new LineColumnQuery(lineNumber, ColumnNumber: null);
 			return true;
 		}
 
-		if (!TryParseNumber(parts[1], allowSign: false, out int column))
+		if (!TryParseNumber(parts[1], allowSign: false, out int columnNumber))
 			return false;
 
-		query = new LineColumnQuery(line, column);
+		query = new LineColumnQuery(lineNumber, columnNumber);
 
 		return true;
 	}

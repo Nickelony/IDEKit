@@ -76,9 +76,9 @@ public sealed record DocumentIdentityPolicy
 		if (_defaultPathComparison != other._defaultPathComparison || _volumePathComparisons.Count != other._volumePathComparisons.Count)
 			return false;
 
-		foreach ((string root, LocalPathComparisonPolicy policy) in _volumePathComparisons)
+		foreach ((string volumeRootFolderPath, LocalPathComparisonPolicy policy) in _volumePathComparisons)
 		{
-			if (!other._volumePathComparisons.TryGetValue(root, out LocalPathComparisonPolicy otherPolicy) || policy != otherPolicy)
+			if (!other._volumePathComparisons.TryGetValue(volumeRootFolderPath, out LocalPathComparisonPolicy otherPolicy) || policy != otherPolicy)
 				return false;
 		}
 
@@ -94,8 +94,8 @@ public sealed record DocumentIdentityPolicy
 	{
 		int volumes = 0;
 
-		foreach ((string root, LocalPathComparisonPolicy policy) in _volumePathComparisons)
-			volumes ^= HashCode.Combine(StringComparer.Ordinal.GetHashCode(root), policy);
+		foreach ((string volumeRootFolderPath, LocalPathComparisonPolicy policy) in _volumePathComparisons)
+			volumes ^= HashCode.Combine(StringComparer.Ordinal.GetHashCode(volumeRootFolderPath), policy);
 
 		return HashCode.Combine(_defaultPathComparison, volumes);
 	}
@@ -107,15 +107,15 @@ public sealed record DocumentIdentityPolicy
 		Dictionary<string, LocalPathComparisonPolicy> normalized = new(StringComparer.Ordinal);
 		HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
 
-		foreach ((string root, LocalPathComparisonPolicy policy) in volumes)
+		foreach ((string volumeRootFolderPath, LocalPathComparisonPolicy policy) in volumes)
 		{
-			if (!LocalPath.TryNormalize(root, out string normalizedRoot))
-				throw new ArgumentException($"The volume root '{root}' must be a fully qualified local path.", nameof(volumes));
+			if (!LocalPath.TryNormalize(volumeRootFolderPath, out string normalizedVolumeRootFolderPath))
+				throw new ArgumentException($"The volume root '{volumeRootFolderPath}' must be a fully qualified local path.", nameof(volumes));
 
-			if (!seen.Add(normalizedRoot))
-				throw new ArgumentException($"The volume roots list '{normalizedRoot}' twice, ignoring case.", nameof(volumes));
+			if (!seen.Add(normalizedVolumeRootFolderPath))
+				throw new ArgumentException($"The volume roots list '{normalizedVolumeRootFolderPath}' twice, ignoring case.", nameof(volumes));
 
-			normalized.Add(normalizedRoot, policy);
+			normalized.Add(normalizedVolumeRootFolderPath, policy);
 		}
 
 		return normalized.ToFrozenDictionary(StringComparer.Ordinal);

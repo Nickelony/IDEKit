@@ -163,7 +163,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	/// <inheritdoc/>
 	public bool TryRefresh(IReadOnlyList<CodeAction> actions)
 	{
-		if (_isDisposed || _menu is not { } menu || _runAsync is not { } invoked)
+		if (_isDisposed || _menu is not { } menu || _runAsync is not { } runAsync)
 			return false;
 
 		// The item the user is on is read before the items change, and the new item of the same title takes the focus, else the first one. A menu
@@ -176,7 +176,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		int position = stale.Count > 0 ? menu.Items.IndexOf(stale[0].Item) : menu.Items.Count;
 
 		_actionItems.Clear();
-		_actionItems.AddRange(CreateItems(actions, invoked));
+		_actionItems.AddRange(CreateItems(actions, runAsync));
 
 		// The new items stand beside the stale ones while the focus moves, because an engine hands the focus of a removed item to the editor
 		// that held it before the menu opened.

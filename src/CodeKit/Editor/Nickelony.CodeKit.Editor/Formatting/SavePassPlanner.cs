@@ -54,13 +54,13 @@ public static class SavePassPlanner
 		if (!options.InsertFinalNewline && !options.TrimTrailingWhitespace && target is null)
 			return [];
 
-		HashSet<int> sparedLines = FindCaretLineNumbers(snapshot, request.CaretOffsets);
+		HashSet<int> sparedLineNumbers = FindCaretLineNumbers(snapshot, request.CaretOffsets);
 
 		if (options.ExtraCaretLineNumbers is { } extraCaretLineNumbers)
-			sparedLines.UnionWith(extraCaretLineNumbers);
+			sparedLineNumbers.UnionWith(extraCaretLineNumbers);
 
 		if (options.LiteralLineNumbers is { } literalLineNumbers)
-			sparedLines.UnionWith(literalLineNumbers);
+			sparedLineNumbers.UnionWith(literalLineNumbers);
 
 		string? finalTerminator = null;
 
@@ -72,7 +72,7 @@ public static class SavePassPlanner
 			int terminatorLength = LineTerminatorProbe.GetTerminatorLength(snapshot, contentEnd);
 			int keptEnd = contentEnd;
 
-			if (options.TrimTrailingWhitespace && !sparedLines.Contains(line.LineNumber))
+			if (options.TrimTrailingWhitespace && !sparedLineNumbers.Contains(line.LineNumber))
 			{
 				while (keptEnd > line.Offset && WhitespaceScan.IsSpaceOrTab(snapshot.GetCharAt(keptEnd - 1)))
 					keptEnd--;
@@ -110,15 +110,15 @@ public static class SavePassPlanner
 
 	private static HashSet<int> FindCaretLineNumbers(ITextSnapshot snapshot, IReadOnlyList<int>? caretOffsets)
 	{
-		HashSet<int> lines = [];
+		HashSet<int> lineNumbers = [];
 
 		if (caretOffsets is null)
-			return lines;
+			return lineNumbers;
 
 		foreach (int offset in caretOffsets)
-			lines.Add(snapshot.GetLineByOffset(Math.Clamp(offset, 0, snapshot.TextLength)).LineNumber);
+			lineNumbers.Add(snapshot.GetLineByOffset(Math.Clamp(offset, 0, snapshot.TextLength)).LineNumber);
 
-		return lines;
+		return lineNumbers;
 	}
 
 	private static string? FindLastTerminator(ITextSnapshot snapshot)

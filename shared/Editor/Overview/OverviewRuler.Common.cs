@@ -799,7 +799,7 @@ public partial class OverviewRuler
 		if (_findLineNumbers is not null)
 			return _findLineNumbers;
 
-		List<int> lines = [];
+		List<int> lineNumbers = [];
 		int previous = 0;
 
 		foreach (Nickelony.CodeKit.Text.TextRange match in _findController?.Matches ?? [])
@@ -807,14 +807,14 @@ public partial class OverviewRuler
 			int lineNumber = document.GetLineByOffset(Math.Min(match.Offset, document.TextLength)).LineNumber;
 
 			if (lineNumber != previous)
-				lines.Add(lineNumber);
+				lineNumbers.Add(lineNumber);
 
 			previous = lineNumber;
 		}
 
-		_findLineNumbers = lines;
+		_findLineNumbers = lineNumbers;
 
-		return lines;
+		return lineNumbers;
 	}
 
 	private IReadOnlyDictionary<DiagnosticSeverity, List<int>> GetDiagnosticLineNumbers(TextDocument document)
@@ -822,7 +822,7 @@ public partial class OverviewRuler
 		if (_diagnosticLineNumbers is not null)
 			return _diagnosticLineNumbers;
 
-		var lines = new Dictionary<DiagnosticSeverity, List<int>>
+		var lineNumbers = new Dictionary<DiagnosticSeverity, List<int>>
 		{
 			[DiagnosticSeverity.Error] = [],
 			[DiagnosticSeverity.Warning] = [],
@@ -832,13 +832,13 @@ public partial class OverviewRuler
 
 		foreach (DiagnosticSpan span in _diagnostics)
 		{
-			if (lines.TryGetValue(span.Severity, out List<int>? severityLines))
-				severityLines.Add(document.GetLineByOffset(Math.Min(span.Range.Offset, document.TextLength)).LineNumber);
+			if (lineNumbers.TryGetValue(span.Severity, out List<int>? severityLineNumbers))
+				severityLineNumbers.Add(document.GetLineByOffset(Math.Min(span.Range.Offset, document.TextLength)).LineNumber);
 		}
 
-		_diagnosticLineNumbers = lines;
+		_diagnosticLineNumbers = lineNumbers;
 
-		return lines;
+		return lineNumbers;
 	}
 
 	private void HandleDocumentSwapped()
@@ -866,7 +866,7 @@ public partial class OverviewRuler
 			return;
 
 		int lineCount = document.LineCount;
-		int firstLine = document.GetLineByOffset(Math.Min(e.Offset, document.TextLength)).LineNumber - 1;
+		int firstLineIndex = document.GetLineByOffset(Math.Min(e.Offset, document.TextLength)).LineNumber - 1;
 
 		// Marks of earlier lines stay, so only the lines of the diagnostics and the matches below an edit that moved lines are stale, and the
 		// next set of the host or the controller replaces them.
@@ -877,13 +877,13 @@ public partial class OverviewRuler
 
 		if (lineCount == _lastLineCount)
 		{
-			int lastLine = document.GetLineByOffset(Math.Min(e.Offset + e.InsertionLength, document.TextLength)).LineNumber - 1;
-			_surface.InvalidateLines(firstLine, lastLine);
+			int lastLineIndex = document.GetLineByOffset(Math.Min(e.Offset + e.InsertionLength, document.TextLength)).LineNumber - 1;
+			_surface.InvalidateLines(firstLineIndex, lastLineIndex);
 		}
 		else
 		{
 			// Lines moved, so every line from the edit down shows other text.
-			_surface.InvalidateLines(firstLine, int.MaxValue - 1);
+			_surface.InvalidateLines(firstLineIndex, int.MaxValue - 1);
 		}
 
 		_lastLineCount = lineCount;

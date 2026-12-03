@@ -288,12 +288,12 @@ internal sealed partial class SampleQuickPick : IDisposable
 				tabs.ActivePane = opened;
 		}
 
-		if (opened is not null && request.LineNumber is { } line)
+		if (opened is not null && request.LineNumber is { } lineNumber)
 		{
 			tabs.ActivePane = opened;
 
 			var target = opened.CodeEditor;
-			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.ColumnNumber ?? 1);
+			target.MoveCaret(LineColumnQuery.ResolveLine(lineNumber, target.LineCount), request.ColumnNumber ?? 1);
 		}
 	}
 

@@ -308,10 +308,10 @@ public static class TextIncrementalEditCalculator
 
 	private static int ComputeCommonSuffixLength(string first, string second, int prefixLength)
 	{
-		int maximum = Math.Min(first.Length, second.Length) - prefixLength;
+		int maxSuffixLength = Math.Min(first.Length, second.Length) - prefixLength;
 		int index = 0;
 
-		while (index < maximum && first[first.Length - 1 - index] == second[second.Length - 1 - index])
+		while (index < maxSuffixLength && first[first.Length - 1 - index] == second[second.Length - 1 - index])
 			index++;
 
 		return index;

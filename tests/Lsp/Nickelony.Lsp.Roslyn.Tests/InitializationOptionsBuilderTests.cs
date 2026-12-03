@@ -29,7 +29,7 @@ public sealed class InitializationOptionsBuilderTests
 	[DataRow(20, DisplayName = "Capped")]
 	[DataRow(0, DisplayName = "Disabled")]
 	[TestMethod]
-	public void Build_Maximum_IsCarriedUnderAutoLoadProjects(int maxAutoLoadProjects)
+	public void Build_MaxAutoLoadProjects_IsCarriedUnderAutoLoadProjects(int maxAutoLoadProjects)
 	{
 		// Zero disables automatic project loading for the session.
 		JsonElement options = JsonSerializer.SerializeToElement(

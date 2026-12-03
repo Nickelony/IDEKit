@@ -27,23 +27,23 @@ internal sealed class MarkdownHeadingFoldingProvider : IFoldingRangeProvider
 			FoundHeading heading = headings[index];
 
 			// A Setext heading ends on its underline, so the fold starts there and keeps both lines of the heading visible.
-			int startLine = lines.GetPosition(Math.Max(heading.Range.Offset, heading.Range.EndOffset - 1)).Line;
-			int endLine = lines.LineCount - 1;
+			int startLineIndex = lines.GetPosition(Math.Max(heading.Range.Offset, heading.Range.EndOffset - 1)).Line;
+			int endLineIndex = lines.LineCount - 1;
 
 			for (int following = index + 1; following < headings.Count; following++)
 			{
 				if (headings[following].Level <= heading.Level)
 				{
-					endLine = lines.GetPosition(headings[following].Range.Offset).Line - 1;
+					endLineIndex = lines.GetPosition(headings[following].Range.Offset).Line - 1;
 					break;
 				}
 			}
 
-			while (endLine > startLine && string.IsNullOrWhiteSpace(lines.GetLineText(endLine)))
-				endLine--;
+			while (endLineIndex > startLineIndex && string.IsNullOrWhiteSpace(lines.GetLineText(endLineIndex)))
+				endLineIndex--;
 
-			if (endLine > startLine)
-				ranges.Add(new FoldingRange(startLine, endLine) { Kind = FoldingRangeKind.Region });
+			if (endLineIndex > startLineIndex)
+				ranges.Add(new FoldingRange(startLineIndex, endLineIndex) { Kind = FoldingRangeKind.Region });
 		}
 
 		return Task.FromResult<IReadOnlyList<FoldingRange>?>(ranges);

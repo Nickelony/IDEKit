@@ -634,7 +634,7 @@ internal sealed partial class SampleCommands : IDisposable
 			id,
 			caption,
 			menu: "_Transform",
-			run: arguments => _edits.EditLinesAsync(arguments, kind, unchanged),
+			runAsync: arguments => _edits.EditLinesAsync(arguments, kind, unchanged),
 			description,
 			beginsGroup
 		);
@@ -644,7 +644,7 @@ internal sealed partial class SampleCommands : IDisposable
 		string id,
 		string caption,
 		string menu,
-		Func<Task> run,
+		Func<Task> runAsync,
 		CommandKind kind = CommandKind.Action,
 		bool beginsGroup = false,
 		bool runsAnywhere = false,
@@ -652,7 +652,7 @@ internal sealed partial class SampleCommands : IDisposable
 		Func<string?>? getUnavailableReason = null
 	)
 	{
-		var created = CommandDescriptor.CreateWithoutResult(id, kind, (_, _) => run());
+		var created = CommandDescriptor.CreateWithoutResult(id, kind, (_, _) => runAsync());
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, getUnavailableReason);
 	}
 
@@ -662,14 +662,14 @@ internal sealed partial class SampleCommands : IDisposable
 		string id,
 		string caption,
 		string menu,
-		Func<TArguments, Task<TAnswer>> run,
+		Func<TArguments, Task<TAnswer>> runAsync,
 		string description,
 		bool beginsGroup = false,
 		bool runsAnywhere = false,
 		Func<string?>? getUnavailableReason = null
 	)
 	{
-		var created = CommandDescriptor.Create<TArguments, TAnswer>(id, CommandKind.Action, (arguments, _, _) => run(arguments));
+		var created = CommandDescriptor.Create<TArguments, TAnswer>(id, CommandKind.Action, (arguments, _, _) => runAsync(arguments));
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, getUnavailableReason);
 	}
 
@@ -678,14 +678,14 @@ internal sealed partial class SampleCommands : IDisposable
 		string id,
 		string caption,
 		string menu,
-		Func<Task<TAnswer>> run,
+		Func<Task<TAnswer>> runAsync,
 		string description,
 		bool beginsGroup = false,
 		bool runsAnywhere = false,
 		Func<string?>? getUnavailableReason = null
 	)
 	{
-		var created = CommandDescriptor.Create<TAnswer>(id, CommandKind.Action, (_, _) => run());
+		var created = CommandDescriptor.Create<TAnswer>(id, CommandKind.Action, (_, _) => runAsync());
 		return ToSampleCommand(created, caption, menu, beginsGroup, runsAnywhere, description, getUnavailableReason);
 	}
 
@@ -731,7 +731,7 @@ internal sealed partial class SampleCommands : IDisposable
 			caption,
 			menu,
 
-			run: () =>
+			runAsync: () =>
 			{
 				run();
 				return Task.CompletedTask;
@@ -822,7 +822,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.SaveAs,
 				caption: "Sa_ve as...",
 				menu: "_File",
-				run: _operations.SaveAsWithPromptAsync,
+				runAsync: _operations.SaveAsWithPromptAsync,
 				kind: CommandKind.Interactive,
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -844,7 +844,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.Revert,
 				caption: "_Revert",
 				menu: "_File",
-				run: _operations.RevertDocumentAsync,
+				runAsync: _operations.RevertDocumentAsync,
 				description: "Drops the unsaved changes of a document, in every tab that shows it, and keeps what is on disk. Answers the document after the revert. Prefer edit.undo to step back one change.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -854,7 +854,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CloseTab,
 				caption: "_Close tab",
 				menu: "_File",
-				run: _operations.CloseTabAsync,
+				runAsync: _operations.CloseTabAsync,
 				description: "Closes the tab of a document and answers the tab it closed. When no other tab shows the document and it has unsaved changes, the window asks the user what to do with them, so save with file.save first. A tab that stays open is unavailable, with the reason.",
 				beginsGroup: true,
 				runsAnywhere: true,
@@ -865,7 +865,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CloseOtherTabs,
 				caption: "Close _other tabs",
 				menu: "_File",
-				run: _operations.CloseOtherTabsAsync,
+				runAsync: _operations.CloseOtherTabsAsync,
 				description: "Closes the other tabs of the group that shows a document, and keeps that tab and the pinned tabs. Answers the tabs it closed, in the order they closed. A tab whose document has unsaved changes and no other tab asks the user first, so save with file.saveAll first; a tab that stays open ends the run as unavailable, with the reason.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -875,7 +875,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CloseTabsToTheRight,
 				caption: "Close tabs to the _right",
 				menu: "_File",
-				run: _operations.CloseTabsToTheRightAsync,
+				runAsync: _operations.CloseTabsToTheRightAsync,
 				description: "Closes the tabs that follow the tab of a document in its group, the pinned ones excepted. Answers the tabs it closed. Unsaved changes ask the user first, as file.closeOtherTabs does.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -885,7 +885,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CloseSavedTabs,
 				caption: "Close sa_ved tabs",
 				menu: "_File",
-				run: _operations.CloseSavedTabsAsync,
+				runAsync: _operations.CloseSavedTabsAsync,
 				description: "Closes the tabs of every group whose documents have no unsaved changes, the pinned ones excepted, and answers the tabs it closed.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -895,7 +895,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CloseAllTabs,
 				caption: "Close all _tabs",
 				menu: "_File",
-				run: _operations.CloseAllTabsAsync,
+				runAsync: _operations.CloseAllTabsAsync,
 				description: "Closes every tab of every group, the pinned ones excepted, and answers the tabs it closed. A document with unsaved changes asks the user first, and a tab that stays open ends the run as unavailable, with the reason.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -905,7 +905,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.PinTab,
 				caption: "_Pin tab",
 				menu: "_File",
-				run: _tabs.PinTabAsync,
+				runAsync: _tabs.PinTabAsync,
 				description: "Pins the tab of a document, which moves it to the end of the pinned tabs at the start of its group, and answers the tab. Closing the other tabs, the tabs to the right, the saved tabs or all tabs leaves a pinned tab open.",
 				beginsGroup: true,
 				runsAnywhere: true,
@@ -916,7 +916,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.UnpinTab,
 				caption: "Unpin ta_b",
 				menu: "_File",
-				run: _tabs.UnpinTabAsync,
+				runAsync: _tabs.UnpinTabAsync,
 				description: "Unpins the tab of a document, which moves it to the first place after the pinned tabs of its group, and answers the tab.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindUnpinReason
@@ -926,7 +926,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.KeepTabOpen,
 				caption: "_Keep tab open",
 				menu: "_File",
-				run: _tabs.KeepTabOpenAsync,
+				runAsync: _tabs.KeepTabOpenAsync,
 				description: "Makes the preview tab of a document a tab that the next preview does not replace, and answers the tab. A tab opened by a click or a jump is a preview until it is edited, pinned, opened again or kept open; a tab that is open to stay already is unavailable.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindKeepReason
@@ -940,7 +940,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.UndoHereOnly,
 				caption: "Undo in this _file only",
 				menu: "_Edit",
-				run: UndoHereOnlyAsync,
+				runAsync: UndoHereOnlyAsync,
 				runsAnywhere: true,
 
 				description: "Undoes the part of the newest step that belongs to the history that has the focus, when the step is blocked by newer steps of another file and "
@@ -954,7 +954,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Discard the _blocked step",
 				menu: "_Edit",
 
-				run: () =>
+				runAsync: () =>
 				{
 					DiscardStep();
 					return Task.CompletedTask;
@@ -998,11 +998,11 @@ internal sealed partial class SampleCommands : IDisposable
 				beginsGroup: true,
 				caption: "_Complete word",
 				menu: "_Edit",
-				run: () => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
+				runAsync: () => _tabs.RequirePane().Session.Language.Completion?.RequestAsync() ?? Task.CompletedTask,
 				kind: CommandKind.Interactive
 			),
 
-			Command(id: SampleCommandIds.CodeActions, caption: "_Quick fix", menu: "_Edit", run: _edits.QuickFixAsync, kind: CommandKind.Interactive),
+			Command(id: SampleCommandIds.CodeActions, caption: "_Quick fix", menu: "_Edit", runAsync: _edits.QuickFixAsync, kind: CommandKind.Interactive),
 
 			Command(
 				id: SampleCommandIds.TriggerInlineCompletion,
@@ -1016,7 +1016,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ToggleComment,
 				caption: "Toggle line _comment",
 				menu: "_Edit",
-				run: _edits.ToggleCommentAsync,
+				runAsync: _edits.ToggleCommentAsync,
 				description: "Comments or uncomments the line at the caret, or the selected lines, of a document with the line comment of its language, and answers the document after the change. Only Lua, C# and Visual Basic documents have one.",
 				beginsGroup: true,
 				getUnavailableReason: () => _tabs.ActivePane is { } pane ? SampleEdits.FindLineCommentsReason(pane) : SampleTabs.NoDocumentReason
@@ -1026,7 +1026,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ToggleBlockComment,
 				caption: "Toggle _block comment",
 				menu: "_Edit",
-				run: _edits.ToggleBlockCommentAsync,
+				runAsync: _edits.ToggleBlockCommentAsync,
 				description: "Wraps the selection of a document in a block comment, or removes the block comment around it, and answers the document after the change. A caret with no selection inserts an empty block comment, or removes the one it is in. Lua and C# have block comments, and a Visual Basic document comments the selected lines instead.",
 				getUnavailableReason: () => _tabs.ActivePane is { } pane ? SampleEdits.FindLineCommentsReason(pane) : SampleTabs.NoDocumentReason
 			),
@@ -1035,7 +1035,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.TrimWhitespace,
 				caption: "_Trim trailing whitespace",
 				menu: "_Edit",
-				run: _edits.TrimWhitespaceAsync,
+				runAsync: _edits.TrimWhitespaceAsync,
 				description: "Removes the trailing whitespace of every line of a document as one undo step, and answers the document after the change. Prefer it to edit.replaceText for whitespace-only cleanup."
 			),
 
@@ -1043,7 +1043,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.Format,
 				caption: "_Format document",
 				menu: "_Edit",
-				run: _edits.FormatDocumentAsync,
+				runAsync: _edits.FormatDocumentAsync,
 				description: "Formats a document with the formatting provider of its language, and answers the document after the change. A language with no provider has its trailing whitespace trimmed instead. A formatting that applied no edit because the document changed meanwhile, or because the edits conflict, is unavailable."
 			),
 
@@ -1051,7 +1051,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ExpandSelection,
 				caption: "E_xpand selection",
 				menu: "_Edit",
-				run: _navigation.ExpandSelectionAsync,
+				runAsync: _navigation.ExpandSelectionAsync,
 				description: "Grows the selection of a document to the next syntax range that encloses it, from the ranges of the language server, and answers the selection. Each call grows it one step. A document with no language server, and a selection that is the outermost range, are unavailable.",
 				beginsGroup: true
 			),
@@ -1060,7 +1060,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ShrinkSelection,
 				caption: "S_hrink selection",
 				menu: "_Edit",
-				run: arguments => Task.FromResult(_navigation.ShrinkSelection(arguments)),
+				runAsync: arguments => Task.FromResult(_navigation.ShrinkSelection(arguments)),
 				description: "Restores the selection of a document before its last expansion, one step back at a time, and answers the selection. A selection that the expansion did not make is unavailable."
 			),
 
@@ -1068,7 +1068,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ChangeColor,
 				caption: "Change _color...",
 				menu: "_Edit",
-				run: ChangeColorAsync,
+				runAsync: ChangeColorAsync,
 				description: "Lists the ways to write the color that holds the caret of a document, or that a press on its swatch chose, in the color mode of the quick pick, and answers the color and the labels of its presentations. A press on the swatch of a color does the same. With a presentation index, it writes that presentation as one undo step instead of opening the list. A caret outside a color, a language with no color provider, and a color that nothing can write are unavailable."
 			),
 
@@ -1076,7 +1076,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FormatSelection,
 				caption: "Format _selection",
 				menu: "_Edit",
-				run: _edits.FormatSelectionAsync,
+				runAsync: _edits.FormatSelectionAsync,
 				description: "Formats the selected text of a document with the range formatting of the language server, and answers the document after the change. A language server also formats the line around the caret as a trigger character is typed, such as a closing brace. A document with no language server, and an empty selection, are unavailable."
 			),
 
@@ -1084,7 +1084,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.DuplicateLinesUp,
 				caption: "Duplicate lines _up",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateLinesUp, "Nothing to duplicate"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateLinesUp, "Nothing to duplicate"),
 				description: "Copies the lines of the selection, or the caret line, above themselves as one undo step, and answers the document after the change. A collapsed fold counts as one line.",
 				beginsGroup: true
 			),
@@ -1093,7 +1093,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.DuplicateLinesDown,
 				caption: "Duplicate lines _down",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateLinesDown, "Nothing to duplicate"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DuplicateLinesDown, "Nothing to duplicate"),
 				description: "Copies the lines of the selection, or the caret line, below themselves as one undo step, and answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1101,7 +1101,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.MoveLinesUp,
 				caption: "Move lines u_p",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveLinesUp, "The lines are already at the top"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveLinesUp, "The lines are already at the top"),
 				description: "Swaps the lines of the selection, or the caret line, with the line above as one undo step, and answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1109,7 +1109,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.MoveLinesDown,
 				caption: "Move lines dow_n",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveLinesDown, "The lines are already at the bottom"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.MoveLinesDown, "The lines are already at the bottom"),
 				description: "Swaps the lines of the selection, or the caret line, with the line below as one undo step, and answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1117,7 +1117,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.JoinLines,
 				caption: "_Join lines",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.JoinLines, "There is no next line to join"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.JoinLines, "There is no next line to join"),
 				description: "Joins the lines of the selection, or the caret line with the next line, into one line as one undo step, and answers the document after the change. A joined line loses its indentation and a single space separates the parts."
 			),
 
@@ -1125,7 +1125,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.DeleteLines,
 				caption: "Delete _line",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DeleteLines, "There is no line to delete"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.DeleteLines, "There is no line to delete"),
 				description: "Deletes the lines of the selection, or the caret line, with their line breaks as one undo step, and answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1133,7 +1133,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.InsertLineBelow,
 				caption: "Insert line _below",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineBelow, "There is no line to start below"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineBelow, "There is no line to start below"),
 				description: "Starts a new line below the caret line, or below the lines of the selection, at the indentation the language gives a line there, and puts the caret on it as one undo step. Answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1141,7 +1141,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.InsertLineAbove,
 				caption: "Insert line _above",
 				menu: "_Edit",
-				run: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineAbove, "There is no line to start above"),
+				runAsync: arguments => _edits.EditLinesAsync(arguments, LineEditKind.InsertLineAbove, "There is no line to start above"),
 				description: "Starts a new line above the caret line, or above the lines of the selection, at the indentation the language gives a line there, and puts the caret on it as one undo step. Answers the document after the change. A collapsed fold counts as one line."
 			),
 
@@ -1149,7 +1149,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.CutToLineEnd,
 				caption: "Cut to line _end",
 				menu: "_Edit",
-				run: _edits.CutToLineEndAsync,
+				runAsync: _edits.CutToLineEndAsync,
 				description: "Cuts the text from the caret to the end of its line to the clipboard as one undo step, or the line break when the caret is at the end of the line, and answers the document after the change."
 			),
 
@@ -1278,7 +1278,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Convert indentation to s_paces",
 				menu: "_Edit",
 
-				run: arguments =>
+				runAsync: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
 						change: editing => editing.ConvertIndentationToSpaces(),
@@ -1295,7 +1295,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Convert indentation to t_abs",
 				menu: "_Edit",
 
-				run: arguments =>
+				runAsync: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
 						change: editing => editing.ConvertIndentationToTabs(),
@@ -1311,7 +1311,7 @@ internal sealed partial class SampleCommands : IDisposable
 				caption: "Re_indent spaces to the indent size",
 				menu: "_Edit",
 
-				run: arguments =>
+				runAsync: arguments =>
 					_edits.ChangeIndentationAsync(
 						arguments,
 						change: editing => editing.ReindentSpaces(),
@@ -1370,7 +1370,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindNext,
 				caption: "Find _next",
 				menu: "_Search",
-				run: arguments => Task.FromResult(_find.FindNext(arguments)),
+				runAsync: arguments => Task.FromResult(_find.FindNext(arguments)),
 				description: "Selects the next match of a search in a document, wrapping to the start of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find bar. A search with no match is unavailable.",
 				beginsGroup: true
 			),
@@ -1379,7 +1379,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindPrevious,
 				caption: "Find _previous",
 				menu: "_Search",
-				run: arguments => Task.FromResult(_find.FindPrevious(arguments)),
+				runAsync: arguments => Task.FromResult(_find.FindPrevious(arguments)),
 				description: "Selects the previous match of a search in a document, wrapping to the end of the text, and answers the selection. Pass search, or omit it to use the text and the options of the find bar. A search with no match is unavailable."
 			),
 
@@ -1387,7 +1387,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindAll,
 				caption: "Find _all",
 				menu: "_Search",
-				run: arguments => Task.FromResult(_find.FindAll(arguments)),
+				runAsync: arguments => Task.FromResult(_find.FindAll(arguments)),
 				description: "Lists every match of a search in a document in the search results panel of the window, and answers the matches with their positions and lines. Pass search, or omit it to use the text and the options of the find bar. Offsets are zero-based UTF-16 code units."
 			),
 
@@ -1395,7 +1395,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindInFiles,
 				caption: "Find in f_iles",
 				menu: "_Search",
-				run: arguments => _find.FindInFilesAsync(arguments),
+				runAsync: arguments => _find.FindInFilesAsync(arguments),
 				description: "Lists every match of a search in every file of the open folder in the search results panel of the window, and answers the matches with their files, positions and lines. Pass search, or omit it to use the text and the options of the find bar. Offsets are zero-based UTF-16 code units.",
 				runsAnywhere: true
 			),
@@ -1404,7 +1404,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ReplaceAll,
 				caption: "_Replace all",
 				menu: "_Search",
-				run: _find.ReplaceAllAsync,
+				runAsync: _find.ReplaceAllAsync,
 				description: "Replaces every match of a search in a document with the replacement text as one undo step, leaves the file unsaved, and answers how many matches it replaced and the document after the change. Pass search and replacementText, or omit them to use the find bar. Prefer edit.replaceText for one known edit."
 			),
 
@@ -1412,7 +1412,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.ReplaceInFiles,
 				caption: "Replace in _files...",
 				menu: "_Search",
-				run: arguments => _find.ReplaceInFilesAsync(arguments),
+				runAsync: arguments => _find.ReplaceInFilesAsync(arguments),
 				description: "Replaces every match of a search in every file of the open folder with the replacement text, one change for each file through the document store, and answers how many matches and files it changed. An open document changes in its editor as one undo step and stays unsaved, and a file no tab shows is saved. Pass search or replacementText, or omit both to use the find bar, which asks first. Use include to limit the files, such as [\"*.lua\"].",
 				runsAnywhere: true
 			),
@@ -1421,7 +1421,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoBack,
 				caption: "Go _back",
 				menu: "_Navigate",
-				run: _navigation.GoBackAsync,
+				runAsync: _navigation.GoBackAsync,
 				runsAnywhere: true,
 				description: "Moves the caret to the place before the one it is at, in the same document or in another, which opens in its tab when it is closed. The history keeps the places the caret left by a go to definition, a reference, a search result, a problem or a move of ten lines or more, and it follows the text as it is edited. No earlier place is unavailable.",
 				getUnavailableReason: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoBack ? null : "There is no place to go back to.")
@@ -1431,7 +1431,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoForward,
 				caption: "Go for_ward",
 				menu: "_Navigate",
-				run: _navigation.GoForwardAsync,
+				runAsync: _navigation.GoForwardAsync,
 				runsAnywhere: true,
 				description: "Moves the caret to the place that Go back came from. A new navigation empties the list. No later place is unavailable.",
 				getUnavailableReason: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoForward ? null : "There is no place to go forward to.")
@@ -1441,7 +1441,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToPreviousEdit,
 				caption: "Go to last _edit",
 				menu: "_Navigate",
-				run: _navigation.GoToPreviousEditAsync,
+				runAsync: _navigation.GoToPreviousEditAsync,
 				runsAnywhere: true,
 				description: "Moves the caret to the place that was edited last and away from the caret, and to older edit places when it is run again. An edit within ten lines of the last edit place replaces it. No earlier edit place is unavailable.",
 				getUnavailableReason: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoToPreviousEdit ? null : "There is no earlier edit place.")
@@ -1451,7 +1451,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToNextEdit,
 				caption: "Go to ne_xt edit",
 				menu: "_Navigate",
-				run: _navigation.GoToNextEditAsync,
+				runAsync: _navigation.GoToNextEditAsync,
 				runsAnywhere: true,
 				description: "Moves the caret to the edit place after the one that Go to last edit reached. No later edit place is unavailable.",
 				getUnavailableReason: () => _tabs.FindNoDocumentReason() ?? (_tabs.History.CanGoToNextEdit ? null : "There is no later edit place.")
@@ -1486,7 +1486,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToMatchingBracket,
 				caption: "Go to matching _bracket",
 				menu: "_Navigate",
-				run: arguments => Task.FromResult(_navigation.GoToMatchingBracket(arguments)),
+				runAsync: arguments => Task.FromResult(_navigation.GoToMatchingBracket(arguments)),
 				description: "Moves the caret of a document to the partner of the round, square or curly bracket it touches, on the same side of it, and answers the selection. A caret that touches no bracket, or a bracket with no partner, is unavailable."
 			),
 
@@ -1504,7 +1504,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.GoToDefinition,
 					caption: "Go to _definition",
 					menu: "_Navigate",
-					run: _navigation.GoToDefinitionAsync,
+					runAsync: _navigation.GoToDefinitionAsync,
 					description: "Moves the caret of a document to the definition of the symbol at the caret, when the language provider finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no definition is unavailable.",
 					beginsGroup: true
 				),
@@ -1516,7 +1516,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.FindReferences,
 				caption: "Find all _references",
 				menu: "_Navigate",
-				run: _navigation.FindReferencesAsync,
+				runAsync: _navigation.FindReferencesAsync,
 				description: "Lists the references of the symbol at the caret of a document in the references panel of the window, and answers them with their files, positions and lines. Offsets are zero-based UTF-16 code units."
 			),
 
@@ -1524,7 +1524,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToTypeDefinition,
 				caption: "Go to _type definition",
 				menu: "_Navigate",
-				run: _navigation.GoToTypeDefinitionAsync,
+				runAsync: _navigation.GoToTypeDefinitionAsync,
 				description: "Moves the caret of a document to the definition of the type of the symbol at the caret, when the language server finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no type definition, and a document with no language server, are unavailable."
 			),
 
@@ -1532,7 +1532,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToDeclaration,
 				caption: "Go to d_eclaration",
 				menu: "_Navigate",
-				run: _navigation.GoToDeclarationAsync,
+				runAsync: _navigation.GoToDeclarationAsync,
 				description: "Moves the caret of a document to the declaration of the symbol at the caret, when the language server finds one, and answers the selection where the caret is now, which can be in another document. A symbol with no declaration, and a document with no language server, are unavailable."
 			),
 
@@ -1540,7 +1540,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.GoToImplementation,
 				caption: "Go to _implementations",
 				menu: "_Navigate",
-				run: _navigation.FindImplementationsAsync,
+				runAsync: _navigation.FindImplementationsAsync,
 				description: "Lists the implementations of the symbol at the caret of a document in the references panel of the window, moves the caret there when the language server names exactly one, and answers the locations with their files, positions and lines. Offsets are zero-based UTF-16 code units. A symbol with no implementation, and a document with no language server, are unavailable."
 			),
 
@@ -1548,7 +1548,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.OpenLink,
 				caption: "Open _link",
 				menu: "_Navigate",
-				run: _navigation.OpenLinkAsync,
+				runAsync: _navigation.OpenLinkAsync,
 				description: "Opens the target of the link that holds the caret of a document in a tab, and answers the selection where the caret is now, which is in the tab of the target. A Ctrl+click on a link does the same. A caret outside a link, a link with no target the language resolves, and a document with no link provider are unavailable."
 			),
 
@@ -1556,7 +1556,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.IncomingCalls,
 				caption: "Show _incoming calls",
 				menu: "_Navigate",
-				run: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyDirection.IncomingCalls),
+				runAsync: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyDirection.IncomingCalls),
 				description: "Opens the call hierarchy of the function at the caret of a document in the hierarchy panel, with the functions that call it listed below it, and answers the rows of the panel. Toggle a row with navigate.toggleHierarchyRow to list the callers of that function, one level per request. A caret outside a function, and a document with no call hierarchy, are unavailable."
 			),
 
@@ -1564,7 +1564,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.OutgoingCalls,
 				caption: "Show _outgoing calls",
 				menu: "_Navigate",
-				run: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyDirection.OutgoingCalls),
+				runAsync: arguments => _navigation.ShowCallHierarchyAsync(arguments, HierarchyDirection.OutgoingCalls),
 				description: "Opens the call hierarchy of the function at the caret of a document in the hierarchy panel, with the functions it calls listed below it, and answers the rows of the panel. Toggle a row with navigate.toggleHierarchyRow to list the calls of that function, one level per request. A caret outside a function, and a document with no call hierarchy, are unavailable."
 			),
 
@@ -1572,7 +1572,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.NextProblem,
 				caption: "Next _problem",
 				menu: "_Navigate",
-				run: arguments => Task.FromResult(_navigation.GoToNextProblem(arguments)),
+				runAsync: arguments => Task.FromResult(_navigation.GoToNextProblem(arguments)),
 				description: "Selects the first problem after the caret in a document, wrapping to the first one, and answers the selection. A document with no problems is unavailable. Read the problems themselves with diagnostics.read.",
 				beginsGroup: true
 			),
@@ -1581,7 +1581,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.Split,
 				caption: "_Split editor",
 				menu: "_View",
-				run: _tabs.SplitTabAsync,
+				runAsync: _tabs.SplitTabAsync,
 				description: "Opens a document in a second editor in a new group to the right of the group that shows it, and answers the new tab. Both show one document, so an edit in either one appears in both.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -1591,7 +1591,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.SplitDown,
 				caption: "Split editor _down",
 				menu: "_View",
-				run: _tabs.SplitTabDownAsync,
+				runAsync: _tabs.SplitTabDownAsync,
 				description: "Opens a document in a second editor in a new group below the group that shows it, and answers the new tab. Both show one document, so an edit in either one appears in both.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -1601,7 +1601,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.NextRecentTab,
 				caption: "_Next recent tab",
 				menu: "_View",
-				run: () => _tabs.ShowRecentTabAsync(1),
+				runAsync: () => _tabs.ShowRecentTabAsync(1),
 				description: "Shows the tab that the active group showed before the tab it shows now, as Ctrl+Tab does, and answers it. Run it again to go back, because the tabs keep the order they were shown in. A group with fewer than two tabs is unavailable.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -1611,7 +1611,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.PreviousRecentTab,
 				caption: "Pre_vious recent tab",
 				menu: "_View",
-				run: () => _tabs.ShowRecentTabAsync(-1),
+				runAsync: () => _tabs.ShowRecentTabAsync(-1),
 				description: "Shows the tab that the active group showed least recently, as Ctrl+Shift+Tab does, and answers it. A group with fewer than two tabs is unavailable.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -1621,7 +1621,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.Preview,
 				caption: "Open _preview",
 				menu: "_View",
-				run: _tabs.OpenPreviewTabAsync,
+				runAsync: _tabs.OpenPreviewTabAsync,
 				description: "Opens the rendered Markdown of a document in a preview that follows each edit, and answers the new tab. Only a Markdown document has a preview; any other is unavailable.",
 				runsAnywhere: true,
 				getUnavailableReason: _tabs.FindNoDocumentReason
@@ -1868,7 +1868,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.UseInProcessLua,
 				caption: "Use the _in-process Lua providers",
 				menu: "_Language",
-				run: () => _servers.UseLuaServerAsync(null),
+				runAsync: () => _servers.UseLuaServerAsync(null),
 				runsAnywhere: true,
 				description: "Answers the Lua documents from the in-process providers instead of a Lua language server.",
 				getUnavailableReason: () => _servers.UsesLuaServer ? null : "The in-process providers answer the Lua files already"
@@ -1888,7 +1888,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.StopRoslynServer,
 				caption: "St_op the Roslyn language server",
 				menu: "_Language",
-				run: () => _servers.UseRoslynServerAsync(null),
+				runAsync: () => _servers.UseRoslynServerAsync(null),
 				runsAnywhere: true,
 				description: "Stops the Roslyn language server, so the C# and Visual Basic documents have the providers that need no server.",
 				getUnavailableReason: () => _servers.UsesRoslynServer ? null : "No Roslyn language server runs"
@@ -1899,7 +1899,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.Run,
 					caption: "_Run command",
 					menu: "_Run",
-					run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.RootFolderPath),
+					runAsync: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.RootFolderPath),
 					runsAnywhere: true
 				),
 
@@ -1911,7 +1911,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.TaskCheck,
 					caption: "_Check the Lua files",
 					menu: "_Run",
-					run: () => _tasks.RunAsync(_tasks.Check),
+					runAsync: () => _tasks.RunAsync(_tasks.Check),
 					beginsGroup: true,
 					runsAnywhere: true,
 					description: "Runs the check task: a compiler-like tool reads the Lua files of the folder, and each error and warning it prints, as file(line,column): severity CODE: message, becomes a problem in the Problems tab."
@@ -1925,7 +1925,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.TaskLint,
 					caption: "_Lint the Lua files",
 					menu: "_Run",
-					run: () => _tasks.RunAsync(_tasks.Lint),
+					runAsync: () => _tasks.RunAsync(_tasks.Lint),
 					runsAnywhere: true,
 					description: "Runs the lint task: a style checker prints each Lua file with findings once and then an indented line for each finding, which becomes a problem in the Problems tab."
 				),
@@ -1938,7 +1938,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.TaskCheckFile,
 					caption: "Check the active _file",
 					menu: "_Run",
-					run: () => _tasks.RunAsync(_tasks.CheckFile),
+					runAsync: () => _tasks.RunAsync(_tasks.CheckFile),
 					runsAnywhere: true,
 					description: "Runs the check task on the file of the active tab, which the variable ${file} names, and refuses to run while no file is open."
 				),
@@ -1960,7 +1960,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.TaskStopWatch,
 				caption: "Stop the watch tas_k",
 				menu: "_Run",
-				run: _tasks.StopWatchAsync,
+				runAsync: _tasks.StopWatchAsync,
 				runsAnywhere: true,
 				description: "Stops the watch task and its tool; the problems of its last complete pass stay in the Problems tab.",
 				getUnavailableReason: () => _tasks.IsWatching ? null : "The watch task is not running"
@@ -2007,7 +2007,7 @@ internal sealed partial class SampleCommands : IDisposable
 				id: SampleCommandIds.StopAgentBridge,
 				caption: "Sto_p the agent bridge",
 				menu: "_Run",
-				run: _agentBridge.StopAsync,
+				runAsync: _agentBridge.StopAsync,
 				runsAnywhere: true,
 				getUnavailableReason: () => _agentBridge.IsRunning ? null : "The agent bridge is not running"
 			),

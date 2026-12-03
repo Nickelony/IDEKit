@@ -42,15 +42,15 @@ internal sealed class KeywordHoverProvider : IHoverProvider
 
 		var lineMap = TextLineMap.Build(text);
 
-		int headerLine = lineMap.GetPosition(function.HeaderRange.Offset).Line;
-		string header = lineMap.GetLineText(headerLine).Trim();
+		int headerLineIndex = lineMap.GetPosition(function.HeaderRange.Offset).Line;
+		string header = lineMap.GetLineText(headerLineIndex).Trim();
 
 		// The documentation comment is the run of --- lines right above the header, read upward and shown in text order.
 		List<string> comment = [];
 
-		for (int line = headerLine - 1; line >= 0; line--)
+		for (int lineIndex = headerLineIndex - 1; lineIndex >= 0; lineIndex--)
 		{
-			string current = lineMap.GetLineText(line).TrimStart();
+			string current = lineMap.GetLineText(lineIndex).TrimStart();
 
 			if (!current.StartsWith("---", StringComparison.Ordinal))
 				break;

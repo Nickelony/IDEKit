@@ -123,10 +123,10 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 		if (GoToLinePlanner.Plan(query, target.LineCount, target.GetLineLength) is not { } plan)
 		{
 			// While a preview runs the caret has moved, so the hint tells where it stood before the preview.
-			(int line, int column) = _previewed is null ? (target.CaretLineNumber, target.CaretColumnNumber) : _caretBeforePreview;
+			(int lineNumber, int columnNumber) = _previewed is null ? (target.CaretLineNumber, target.CaretColumnNumber) : _caretBeforePreview;
 
 			return Hint(
-				string.Format(provider: CultureInfo.CurrentCulture, format: _options.HintFormat, arg0: line, arg1: column, arg2: target.LineCount)
+				string.Format(provider: CultureInfo.CurrentCulture, format: _options.HintFormat, arg0: lineNumber, arg1: columnNumber, arg2: target.LineCount)
 			);
 		}
 

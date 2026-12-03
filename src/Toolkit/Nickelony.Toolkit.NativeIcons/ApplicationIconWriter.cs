@@ -77,8 +77,8 @@ public static class ApplicationIconWriter
 
 		List<IconTargetResult> results = [];
 
-		foreach (Func<CancellationToken, Task<IconTargetResult>> target in targets)
-			results.Add(await target(cancellationToken).ConfigureAwait(false));
+		foreach (Func<CancellationToken, Task<IconTargetResult>> writeTargetAsync in targets)
+			results.Add(await writeTargetAsync(cancellationToken).ConfigureAwait(false));
 
 		return new ApplicationIconResult { Targets = results };
 	}

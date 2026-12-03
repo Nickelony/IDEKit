@@ -72,15 +72,15 @@ internal static class StickyScrollPlanner
 			if (segment.Symbol.Range is not { } range || range.EndOffset <= lineStart)
 				break;
 
-			int headerLine = lines.GetPosition(range.Offset).Line;
+			int headerLineIndex = lines.GetPosition(range.Offset).Line;
 
 			// A scope that starts on the line itself or later has not been scrolled past, and neither has anything inside it.
-			if (headerLine >= lineIndex)
+			if (headerLineIndex >= lineIndex)
 				break;
 
 			// Two scopes that start on one line pin that line once, for the outer scope.
-			if (headers.Count == 0 || headers[^1].LineIndex != headerLine)
-				headers.Add(new StickyScrollHeader(segment.Symbol, headerLine, lines.GetLineText(headerLine)));
+			if (headers.Count == 0 || headers[^1].LineIndex != headerLineIndex)
+				headers.Add(new StickyScrollHeader(segment.Symbol, headerLineIndex, lines.GetLineText(headerLineIndex)));
 
 			if (headers.Count == maxLines)
 				break;

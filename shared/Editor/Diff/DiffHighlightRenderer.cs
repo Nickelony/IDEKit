@@ -106,25 +106,25 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		if (!textView.VisualLinesValid || textView.Document is not { } document || textView.VisualLines.Count == 0)
 			return;
 
-		int firstLine = textView.VisualLines[0].FirstDocumentLine.LineNumber - 1;
-		int lastLine = textView.VisualLines[^1].LastDocumentLine.LineNumber - 1;
+		int firstLineIndex = textView.VisualLines[0].FirstDocumentLine.LineNumber - 1;
+		int lastLineIndex = textView.VisualLines[^1].LastDocumentLine.LineNumber - 1;
 
 		foreach (DiffLineSpan span in _highlights.LineSpans)
 		{
 			if (span.Lines.IsEmpty)
 			{
-				if (span.Lines.Start >= firstLine && span.Lines.Start <= lastLine + 1)
+				if (span.Lines.Start >= firstLineIndex && span.Lines.Start <= lastLineIndex + 1)
 					DrawMarker(textView, drawingContext, document, span);
 			}
-			else if (span.Lines.End > firstLine && span.Lines.Start <= lastLine)
+			else if (span.Lines.End > firstLineIndex && span.Lines.Start <= lastLineIndex)
 			{
 				DrawLines(
 					textView,
 					drawingContext,
 					document,
 					span,
-					first: Math.Max(span.Lines.Start, firstLine),
-					last: Math.Min(span.Lines.End - 1, lastLine)
+					first: Math.Max(span.Lines.Start, firstLineIndex),
+					last: Math.Min(span.Lines.End - 1, lastLineIndex)
 				);
 			}
 		}

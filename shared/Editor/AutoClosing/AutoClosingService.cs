@@ -543,11 +543,11 @@ public sealed class AutoClosingService
 	/// </summary>
 	private static TextViewPosition ShiftColumn(TextDocument document, TextViewPosition position, int columnCount)
 	{
-		int column = Math.Clamp(position.Column + columnCount, 1, document.GetLineByNumber(position.Line).Length + 1);
+		int columnNumber = Math.Clamp(position.Column + columnCount, 1, document.GetLineByNumber(position.Line).Length + 1);
 
 		return position.VisualColumn < 0
-			? new TextViewPosition(position.Line, column)
-			: new TextViewPosition(position.Line, column, position.VisualColumn + columnCount);
+			? new TextViewPosition(position.Line, columnNumber)
+			: new TextViewPosition(position.Line, columnNumber, position.VisualColumn + columnCount);
 	}
 
 	/// <summary>Returns the number of closing texts currently tracked for <paramref name="document"/>.</summary>

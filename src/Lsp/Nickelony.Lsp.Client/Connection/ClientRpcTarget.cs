@@ -479,7 +479,7 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ShowMessageRequest, UseSingleObjectParameterDeserialization = true)]
 	public async Task<MessageActionItemPayload?> ShowMessageRequestAsync(ShowMessageRequestParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ShowMessageRequestAsync is not { } hook)
+		if (_hooks.ShowMessageRequestAsync is not { } hookAsync)
 		{
 			LogServerMessage(LspMethodNames.ShowMessageRequest, new WindowMessageParams(parameters.Type, parameters.Message));
 			return null;
@@ -492,7 +492,7 @@ internal sealed class ClientRpcTarget
 
 		try
 		{
-			MessageActionItemPayload? chosen = await hook(parameters, linked.Token).ConfigureAwait(false);
+			MessageActionItemPayload? chosen = await hookAsync(parameters, linked.Token).ConfigureAwait(false);
 
 			if (chosen is not { } answer)
 				return null;
@@ -543,7 +543,7 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ApplyEdit, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(ApplyWorkspaceEditParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ApplyWorkspaceEditAsync is not { } hook)
+		if (_hooks.ApplyWorkspaceEditAsync is not { } hookAsync)
 			return s_noWorkspaceEditsApplied;
 
 		if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
@@ -560,7 +560,7 @@ internal sealed class ClientRpcTarget
 				if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
 					return s_connectionEndedBeforeEdit;
 
-				return await hook(parameters, linked.Token).ConfigureAwait(false);
+				return await hookAsync(parameters, linked.Token).ConfigureAwait(false);
 			}
 			finally
 			{
@@ -625,14 +625,14 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ShowDocument, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ShowDocumentResponse> ShowDocumentAsync(ShowDocumentParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ShowDocumentAsync is not { } hook || !CanAcceptMessage(LspMethodNames.ShowDocument))
+		if (_hooks.ShowDocumentAsync is not { } hookAsync || !CanAcceptMessage(LspMethodNames.ShowDocument))
 			return new ShowDocumentResponse(Success: false);
 
 		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 
 		try
 		{
-			return new ShowDocumentResponse(await hook(parameters, linked.Token).ConfigureAwait(false));
+			return new ShowDocumentResponse(await hookAsync(parameters, linked.Token).ConfigureAwait(false));
 		}
 		catch (OperationCanceledException) when (linked.IsCancellationRequested)
 		{

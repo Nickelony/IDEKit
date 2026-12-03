@@ -129,8 +129,8 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	{
 		ArgumentNullException.ThrowIfNull(document);
 
-		int startLine = Math.Max(1, Math.Min(beginLine, document.LineCount));
-		int lastLine = Math.Max(startLine, Math.Min(endLine, document.LineCount));
+		int startLineNumber = Math.Max(1, Math.Min(beginLine, document.LineCount));
+		int lastLineNumber = Math.Max(startLineNumber, Math.Min(endLine, document.LineCount));
 
 		document.BeginUpdate();
 
@@ -140,7 +140,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 			// options sees the new unit on the next call.
 			string indentationUnit = GetIndentationUnit();
 
-			for (int lineNumber = startLine; lineNumber <= lastLine; lineNumber++)
+			for (int lineNumber = startLineNumber; lineNumber <= lastLineNumber; lineNumber++)
 				IndentLine(document, line: document.GetLineByNumber(lineNumber), indentationUnit, isLineBreak: false);
 		}
 		finally

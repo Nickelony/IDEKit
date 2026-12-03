@@ -48,10 +48,10 @@ public sealed class TextLineMap
 	/// <returns>The absolute document offset.</returns>
 	public int GetOffset(int lineIndex, int character)
 	{
-		int safeLine = ClampLineIndex(lineIndex);
-		int safeCharacter = Math.Clamp(character, 0, _lineLengths[safeLine]);
+		int safeLineIndex = ClampLineIndex(lineIndex);
+		int safeCharacter = Math.Clamp(character, 0, _lineLengths[safeLineIndex]);
 
-		return _lineStartOffsets[safeLine] + safeCharacter;
+		return _lineStartOffsets[safeLineIndex] + safeCharacter;
 	}
 
 	/// <summary>Returns the document offset for the supplied zero-based position.</summary>
@@ -93,8 +93,8 @@ public sealed class TextLineMap
 	/// </remarks>
 	internal ReadOnlyMemory<char> GetLineMemory(int lineIndex)
 	{
-		int safeLine = ClampLineIndex(lineIndex);
-		return _text.AsMemory(_lineStartOffsets[safeLine], _lineLengths[safeLine]);
+		int safeLineIndex = ClampLineIndex(lineIndex);
+		return _text.AsMemory(_lineStartOffsets[safeLineIndex], _lineLengths[safeLineIndex]);
 	}
 
 	/// <summary>
@@ -111,8 +111,8 @@ public sealed class TextLineMap
 	/// <param name="lineIndex">The zero-based line index. Values outside the line range are clamped.</param>
 	public string GetLineText(int lineIndex)
 	{
-		int safeLine = ClampLineIndex(lineIndex);
-		return _text.Substring(_lineStartOffsets[safeLine], _lineLengths[safeLine]);
+		int safeLineIndex = ClampLineIndex(lineIndex);
+		return _text.Substring(_lineStartOffsets[safeLineIndex], _lineLengths[safeLineIndex]);
 	}
 
 	/// <summary>Converts an offset into a zero-based line and character position.</summary>
@@ -172,15 +172,15 @@ public sealed class TextLineMap
 		int endOffset = Math.Min(range.EndOffset, text.Length);
 		int startOffset = Math.Min(range.Offset, endOffset);
 
-		int line = 0;
+		int lineIndex = 0;
 		int lineStart = 0;
 		int scanned = 0;
 
-		ScanTo(text, limit: startOffset, mode, ref line, ref lineStart, ref scanned);
-		var start = new TextPosition(line, scanned - lineStart);
+		ScanTo(text, limit: startOffset, mode, ref lineIndex, ref lineStart, ref scanned);
+		var start = new TextPosition(lineIndex, scanned - lineStart);
 
-		ScanTo(text, limit: endOffset, mode, ref line, ref lineStart, ref scanned);
-		return new TextPositionRange(start, new TextPosition(line, scanned - lineStart));
+		ScanTo(text, limit: endOffset, mode, ref lineIndex, ref lineStart, ref scanned);
+		return new TextPositionRange(start, new TextPosition(lineIndex, scanned - lineStart));
 	}
 
 	private int ClampLineIndex(int lineIndex) => Math.Clamp(lineIndex, 0, _lineLengths.Length - 1);

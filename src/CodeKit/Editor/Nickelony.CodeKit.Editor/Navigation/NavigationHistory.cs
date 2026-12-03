@@ -524,10 +524,10 @@ public sealed class NavigationHistory
 		if (Math.Abs(stored.CaretOffset - other.CaretOffset) < _options.MergeLineDistance)
 			return true;
 
-		int storedLine = snapshot.GetLineByOffset(Math.Clamp(stored.CaretOffset, 0, snapshot.TextLength)).LineNumber;
-		int otherLine = snapshot.GetLineByOffset(Math.Clamp(other.CaretOffset, 0, snapshot.TextLength)).LineNumber;
+		int storedLineNumber = snapshot.GetLineByOffset(Math.Clamp(stored.CaretOffset, 0, snapshot.TextLength)).LineNumber;
+		int otherLineNumber = snapshot.GetLineByOffset(Math.Clamp(other.CaretOffset, 0, snapshot.TextLength)).LineNumber;
 
-		return Math.Abs(storedLine - otherLine) < _options.MergeLineDistance;
+		return Math.Abs(storedLineNumber - otherLineNumber) < _options.MergeLineDistance;
 	}
 
 	private void RaiseAvailabilityChanged()
