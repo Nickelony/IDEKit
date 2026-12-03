@@ -12,15 +12,16 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.Operations\Nickelony.Toolkit.Operations.csproj" />
+		<ProjectReference Include="..\..\..\..\src\CodeKit\ColorThemes\Nickelony.CodeKit.ColorThemes\Nickelony.CodeKit.ColorThemes.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\TestSupport\RecordingUiDispatcher.cs" Link="TestSupport\RecordingUiDispatcher.cs" />
+		<Compile Include="..\..\..\TestSupport\RecordingLogger.cs" Link="TestSupport\RecordingLogger.cs" />
+		<Compile Include="..\..\..\TestSupport\TemporaryFolder.cs" Link="TestSupport\TemporaryFolder.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
-		<Using Include="Nickelony.Toolkit.Testing" />
+		<Using Include="Nickelony.Testing" />
 	</ItemGroup>
 </Project>

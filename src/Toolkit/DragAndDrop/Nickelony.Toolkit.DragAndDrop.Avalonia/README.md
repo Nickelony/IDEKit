@@ -33,7 +33,7 @@ Two attached properties make a list box reorder its items by drag, with no polic
 DragAndDropBehavior.SetHub(window, new DragHub());
 ```
 
-An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` with the single effect to hand back to the system:
+An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` of `Nickelony.Toolkit.DragAndDrop.Adapters` with the single effect to hand back to the system:
 
 ```csharp
 using Nickelony.Toolkit.DragAndDrop;

@@ -1,4 +1,6 @@
-namespace Nickelony.CodeKit.Text.Tests;
+using Nickelony.CodeKit.Editor.Editing;
+
+namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>Verifies the storage and caret default of the edit-request record.</summary>
 [TestClass]

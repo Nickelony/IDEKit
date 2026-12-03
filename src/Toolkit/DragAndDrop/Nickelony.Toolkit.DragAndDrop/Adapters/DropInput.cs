@@ -1,11 +1,5 @@
-#if AVALONIA
-namespace Nickelony.Toolkit.DragAndDrop.Avalonia;
+namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-#else
-
-namespace Nickelony.Toolkit.DragAndDrop.Wpf;
-
-#endif
 /// <summary>A drag over or a drop on a target, in the neutral form that a coordinator reads.</summary>
 /// <param name="DescriptorText">
 /// The text under <see cref="DragHub.DescriptorFormatName"/>, or <see langword="null"/>.

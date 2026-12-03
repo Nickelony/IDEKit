@@ -103,7 +103,7 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.NativeIcons/Host/FileIcon.cs: FileIconResult.ToIcoBytes",
+			"src/Toolkit/Nickelony.Toolkit.NativeIcons/Platform/FileIcon.cs: FileIconResult.ToIcoBytes",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),
 

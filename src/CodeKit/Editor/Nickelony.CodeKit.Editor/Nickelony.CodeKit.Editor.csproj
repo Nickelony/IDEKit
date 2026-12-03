@@ -14,7 +14,7 @@
 		<ProjectReference Include="..\..\..\Toolkit\Localization\Nickelony.Toolkit.Localization\Nickelony.Toolkit.Localization.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextDiff\Nickelony.Toolkit.TextDiff.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
-		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.TextSearch\Nickelony.Toolkit.TextSearch.csproj" />
+		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.FindPattern\Nickelony.Toolkit.FindPattern.csproj" />
 		<ProjectReference Include="..\..\..\Toolkit\Nickelony.Toolkit.WorkspaceState\Nickelony.Toolkit.WorkspaceState.csproj" />
 	</ItemGroup>
 

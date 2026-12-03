@@ -33,13 +33,6 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((DiagnosticTags.None, 0), (DiagnosticTags.Unnecessary, 1), (DiagnosticTags.Deprecated, 2));
 
 	[TestMethod]
-	public void LineEditVocabularyValues_AreStable()
-	{
-		AssertPinnedValues((LineReplacementSelectionMode.Collapse, 0), (LineReplacementSelectionMode.Select, 1));
-		AssertPinnedValues((LineScrollingMode.ScrollToLine, 0), (LineScrollingMode.LeaveUnchanged, 1));
-	}
-
-	[TestMethod]
 	public void TextEditPreparationIssueKindValues_AreStable()
 	{
 		AssertPinnedValues(

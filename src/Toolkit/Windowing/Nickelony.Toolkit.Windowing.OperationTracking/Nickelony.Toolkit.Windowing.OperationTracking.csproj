@@ -1,17 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>Shows the progress of the operations that a Nickelony.Toolkit.Operations tracker runs on the taskbar button of a window, without code in the host: the mean progress of the running operations, or the indeterminate bar while none knows its amount of work.</Description>
+		<Description>Shows the progress of the operations that a Nickelony.Toolkit.OperationTracking tracker runs on the taskbar button of a window, without code in the host: the mean progress of the running operations, or the indeterminate bar while none knows its amount of work.</Description>
 		<PackageTags>progress;operations;taskbar;window;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.csproj" />
-		<ProjectReference Include="..\..\Nickelony.Toolkit.Operations\Nickelony.Toolkit.Operations.csproj" />
+		<ProjectReference Include="..\..\Nickelony.Toolkit.OperationTracking\Nickelony.Toolkit.OperationTracking.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.Windowing\Nickelony.Toolkit.Windowing.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<InternalsVisibleTo Include="Nickelony.Toolkit.Windowing.Operations.Tests" />
+		<InternalsVisibleTo Include="Nickelony.Toolkit.Windowing.OperationTracking.Tests" />
 	</ItemGroup>
 </Project>

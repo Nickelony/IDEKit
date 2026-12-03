@@ -1,4 +1,6 @@
-namespace Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
+
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>The caret and the selection of an editor, as zero-based UTF-16 offsets into its text.</summary>
 /// <param name="CaretOffset">The offset of the caret.</param>

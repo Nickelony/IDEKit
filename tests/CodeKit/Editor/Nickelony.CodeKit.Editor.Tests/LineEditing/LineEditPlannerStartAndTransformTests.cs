@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.Tests;

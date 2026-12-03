@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Markdown.Planning;
+
 namespace Nickelony.CodeKit.Markdown.Tests;
 
 /// <summary>Pins the factories that build the edge widths a render plan carries.</summary>

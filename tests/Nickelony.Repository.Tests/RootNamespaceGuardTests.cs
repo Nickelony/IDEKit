@@ -39,7 +39,7 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.Markdown.MarkdownThickness",
+			"Nickelony.CodeKit.Markdown.MarkdownColorKind",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 

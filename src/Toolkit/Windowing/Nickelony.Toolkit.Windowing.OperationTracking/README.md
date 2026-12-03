@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references no UI framework. It takes [`Nickelony.Toolkit.OperationTracking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.Operations/README.md) for the tracker and [`Nickelony.Toolkit.Windowing`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/README.md) for the taskbar button.
+The package references no UI framework. It takes [`Nickelony.Toolkit.OperationTracking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.OperationTracking/README.md) for the tracker and [`Nickelony.Toolkit.Windowing`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/README.md) for the taskbar button.
 
 ## Getting started
 

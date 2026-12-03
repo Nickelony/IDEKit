@@ -301,7 +301,7 @@ binding owns. A piece identical modulo the engine namespace is single-sourced in
   controller, and the other engine-free controller types and shared session helpers live there as well.
 - **Engine-free pieces** stay out of a binding package. A type that names no engine type belongs in a neutral
   package (`Text`, `Editor`, `LanguageFeatures`, `LanguageFeatures.Controllers`, or a neutral package such as
-  `Markdown`). So the scrolling and selection enums are the `CodeKit.Text.Editing` types `LineScrollingMode`
+  `Markdown`). So the scrolling and selection enums are the `CodeKit.Editor.Editing` types `LineScrollingMode`
   and `LineReplacementSelectionMode`, and the focus enum is `Editor.Navigation.EditorFocusMode`.
 - **Shared engine-free helpers** are not binding types. One that several packages need is public API of the
   lowest package they reference, as lever A of the [editor sharing

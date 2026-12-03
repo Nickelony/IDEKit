@@ -1,6 +1,6 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Text.Editing;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;

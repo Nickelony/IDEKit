@@ -1,4 +1,6 @@
-namespace Nickelony.CodeKit.Text.Tests;
+using Nickelony.CodeKit.Editor.Editing;
+
+namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
 public sealed class EditorSelectionMapperTests

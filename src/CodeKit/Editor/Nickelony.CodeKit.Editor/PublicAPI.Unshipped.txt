@@ -1,4 +1,39 @@
 #nullable enable
+Nickelony.CodeKit.Editor.Editing.EditorSelection
+Nickelony.CodeKit.Editor.Editing.EditorSelection.CaretOffset.get -> int
+Nickelony.CodeKit.Editor.Editing.EditorSelection.CaretOffset.init -> void
+Nickelony.CodeKit.Editor.Editing.EditorSelection.Deconstruct(out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection() -> void
+Nickelony.CodeKit.Editor.Editing.EditorSelection.EditorSelection(int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection) -> void
+Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(Nickelony.CodeKit.Editor.Editing.EditorSelection other) -> bool
+~override Nickelony.CodeKit.Editor.Editing.EditorSelection.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Editing.EditorSelection.ToString() -> string
+Nickelony.CodeKit.Editor.Editing.EditorSelection.Selection.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Editing.EditorSelection.Selection.init -> void
+override Nickelony.CodeKit.Editor.Editing.EditorSelection.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Editing.EditorSelection.operator !=(Nickelony.CodeKit.Editor.Editing.EditorSelection left, Nickelony.CodeKit.Editor.Editing.EditorSelection right) -> bool
+static Nickelony.CodeKit.Editor.Editing.EditorSelection.operator ==(Nickelony.CodeKit.Editor.Editing.EditorSelection left, Nickelony.CodeKit.Editor.Editing.EditorSelection right) -> bool
+Nickelony.CodeKit.Editor.Editing.EditorSelectionMapper
+static Nickelony.CodeKit.Editor.Editing.EditorSelectionMapper.Map(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Editor.Editing.EditorSelection before, int caretLineNumber, Nickelony.CodeKit.Text.ITextSnapshot! editedText) -> Nickelony.CodeKit.Editor.Editing.EditorSelection
+Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode.Collapse = 0 -> Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode.Select = 1 -> Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode
+Nickelony.CodeKit.Editor.Editing.LineScrollingMode
+Nickelony.CodeKit.Editor.Editing.LineScrollingMode.LeaveUnchanged = 1 -> Nickelony.CodeKit.Editor.Editing.LineScrollingMode
+Nickelony.CodeKit.Editor.Editing.LineScrollingMode.ScrollToLine = 0 -> Nickelony.CodeKit.Editor.Editing.LineScrollingMode
+Nickelony.CodeKit.Editor.Editing.TextEditRequest
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.CaretOffsetAfterEdit.get -> int?
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.CaretOffsetAfterEdit.init -> void
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.Equals(Nickelony.CodeKit.Editor.Editing.TextEditRequest other) -> bool
+~override Nickelony.CodeKit.Editor.Editing.TextEditRequest.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Editor.Editing.TextEditRequest.ToString() -> string
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.NewText.get -> string!
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.TextEditRequest() -> void
+Nickelony.CodeKit.Editor.Editing.TextEditRequest.TextEditRequest(Nickelony.CodeKit.Text.TextRange range, string! newText) -> void
+override Nickelony.CodeKit.Editor.Editing.TextEditRequest.GetHashCode() -> int
+static Nickelony.CodeKit.Editor.Editing.TextEditRequest.operator !=(Nickelony.CodeKit.Editor.Editing.TextEditRequest left, Nickelony.CodeKit.Editor.Editing.TextEditRequest right) -> bool
+static Nickelony.CodeKit.Editor.Editing.TextEditRequest.operator ==(Nickelony.CodeKit.Editor.Editing.TextEditRequest left, Nickelony.CodeKit.Editor.Editing.TextEditRequest right) -> bool
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseKeyText.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.CloseKeyText.init -> void
 Nickelony.CodeKit.Editor.FindReplace.FindBarLabels.MatchCaseKeyText.get -> string!
@@ -517,17 +552,17 @@ Nickelony.CodeKit.Editor.LineEditing.LineEditKind.JoinLines = 4 -> Nickelony.Cod
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.MoveLinesDown = 3 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditKind.MoveLinesUp = 2 -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan
-Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, out Nickelony.CodeKit.Text.Editing.EditorSelection Selection) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, out Nickelony.CodeKit.Editor.Editing.EditorSelection Selection) -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Edits.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Edits.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditPlan other) -> bool
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.LineEditPlan() -> void
-Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.LineEditPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, Nickelony.CodeKit.Text.Editing.EditorSelection Selection) -> void
-Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Selection.get -> Nickelony.CodeKit.Text.Editing.EditorSelection
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.LineEditPlan(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>! Edits, Nickelony.CodeKit.Editor.Editing.EditorSelection Selection) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Selection.get -> Nickelony.CodeKit.Editor.Editing.EditorSelection
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlan.Selection.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditPlanner
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest
-Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Text.Editing.EditorSelection Selection, out Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Deconstruct(out Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, out Nickelony.CodeKit.Editor.Editing.EditorSelection Selection, out Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Equals(Nickelony.CodeKit.Editor.LineEditing.LineEditRequest other) -> bool
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FallbackLineTerminator.init -> void
@@ -536,8 +571,8 @@ Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.FoldedRanges.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Kind.get -> Nickelony.CodeKit.Editor.LineEditing.LineEditKind
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Kind.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.LineEditRequest() -> void
-Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.LineEditRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Text.Editing.EditorSelection Selection, Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
-Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Selection.get -> Nickelony.CodeKit.Text.Editing.EditorSelection
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.LineEditRequest(Nickelony.CodeKit.Text.ITextSnapshot! Snapshot, Nickelony.CodeKit.Editor.Editing.EditorSelection Selection, Nickelony.CodeKit.Editor.LineEditing.LineEditKind Kind) -> void
+Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Selection.get -> Nickelony.CodeKit.Editor.Editing.EditorSelection
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Selection.init -> void
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Snapshot.get -> Nickelony.CodeKit.Text.ITextSnapshot!
 Nickelony.CodeKit.Editor.LineEditing.LineEditRequest.Snapshot.init -> void
@@ -1329,12 +1364,12 @@ Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions
 Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationExtensions
 Nickelony.CodeKit.Editor.LineEditing.CodeEditorLineEditingExtensions
 Nickelony.CodeKit.Editor.Navigation.CodeEditorNavigationExtensions
-static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ApplyEdit(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Text.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ApplyEdit(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Editing.TextEditRequest request, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.InsertText(this Nickelony.CodeKit.Editor.CodeEditor! editor, int offset, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ReplaceText(this Nickelony.CodeKit.Editor.CodeEditor! editor, string! newText, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
-static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ReplaceLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, int lineNumber, string! replacement, Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode selectionMode = Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Collapse, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
+static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.ReplaceLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, int lineNumber, string! replacement, Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode selectionMode = Nickelony.CodeKit.Editor.Editing.LineReplacementSelectionMode.Collapse, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> void
 static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.SelectLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, int lineNumber) -> void
-static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Text.Editing.LineScrollingMode scrollingMode = Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
+static Nickelony.CodeKit.Editor.Editing.CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(this Nickelony.CodeKit.Editor.CodeEditor! editor, System.Func<string!, string?>! replacementSelector, Nickelony.CodeKit.Editor.Editing.LineScrollingMode scrollingMode = Nickelony.CodeKit.Editor.Editing.LineScrollingMode.ScrollToLine, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Editing.CodeEditorLineTerminatorExtensions.ConvertLineTerminators(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.Toolkit.TextFiles.LineTerminatorStyle style, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions.ConvertIndentationToSpaces(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!
 static Nickelony.CodeKit.Editor.Indentation.CodeEditorIndentationConversionExtensions.ConvertIndentationToTabs(this Nickelony.CodeKit.Editor.CodeEditor! editor, Nickelony.CodeKit.Editor.Indentation.IndentationConversionOptions! options, Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode caretMode = Nickelony.CodeKit.Editor.Indentation.IndentationCaretMode.Anchored, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.Indentation.IndentationConversionPlan!

@@ -14,14 +14,8 @@ static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererLinkF
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys.MarkdownRendererMutedForeground.get -> System.Windows.ComponentResourceKey!
 virtual Nickelony.CodeKit.Markdown.Wpf.CodeBlockHighlightingInstaller.Invoke(ICSharpCode.AvalonEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Wpf.MarkdownResourceKeys
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.BorderBrush = 2 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.CodeBackground = 3 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.Foreground = 0 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.LinkForeground = 1 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind.MutedForeground = 4 -> Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind
 Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources
-Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.Apply<TElement>(TElement! element, System.Windows.DependencyProperty! property, Nickelony.CodeKit.Markdown.Wpf.MarkdownColorKind kind) -> TElement!
+Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.Apply<TElement>(TElement! element, System.Windows.DependencyProperty! property, Nickelony.CodeKit.Markdown.MarkdownColorKind kind) -> TElement!
 Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.BodyFontFamily.get -> System.Windows.Media.FontFamily!
 Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.CodeFontFamily.get -> System.Windows.Media.FontFamily!
 static Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources.Resolve(Nickelony.CodeKit.Markdown.MarkdownRenderTheme! theme) -> Nickelony.CodeKit.Markdown.Wpf.MarkdownThemeResources!

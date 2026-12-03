@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
-The package references no UI framework and no other package; [`Nickelony.Toolkit.Windowing.OperationTracking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations/README.md) shows the progress of an operation tracker on the button. [`Nickelony.Toolkit.Windowing.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/README.md) and [`Nickelony.Toolkit.Windowing.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/README.md) apply the plan to a `Window` and hand over its native handle.
+The package references no UI framework and no other package; [`Nickelony.Toolkit.Windowing.OperationTracking`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.OperationTracking/README.md) shows the progress of an operation tracker on the button. [`Nickelony.Toolkit.Windowing.Wpf`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/README.md) and [`Nickelony.Toolkit.Windowing.Avalonia`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/README.md) apply the plan to a `Window` and hand over its native handle.
 
 ## Getting started
 

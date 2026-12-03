@@ -219,7 +219,7 @@ public sealed class TestLayoutGuardTests
 			if (!TryGetProjectNames(root, tree, out string[] projectNames))
 			{
 				violations.Add(
-					$"{root}/{tree}: is no Editor{{.Package}}.Tests tree of the editor bindings, Presenter.Tests tree of the quick-pick toolkits, Dispatcher.Tests tree of the UI-dispatcher adapters, Extension.Tests tree of the localization adapters, Emitter.Tests tree of the command-surface adapters, Window.Tests tree of the message box adapters, View.Tests tree of the tree list adapters, Conversion.Tests tree of the key-binding adapters or Samples.Tests tree of the sample heads."
+					$"{root}/{tree}: is no Editor{{.Package}}.Tests tree of the editor bindings, Presenter.Tests tree of the quick-pick toolkits, Dispatcher.Tests tree of the UI-dispatcher adapters, Extension.Tests tree of the localization adapters, Emitter.Tests tree of the command-surface adapters, Presenter.Tests tree of the message box adapters, View.Tests tree of the tree list adapters, Conversion.Tests tree of the key-binding adapters or Samples.Tests tree of the sample heads."
 				);
 
 				continue;
@@ -309,7 +309,7 @@ public sealed class TestLayoutGuardTests
 
 		if (root == RepositoryModel.MessageBoxSharedTreesFolder)
 		{
-			projectNames = tree == "Window.Tests" ? ["Nickelony.Toolkit.MessageBox.Wpf.Tests", "Nickelony.Toolkit.MessageBox.Avalonia.Tests"] : [];
+			projectNames = tree == "Presenter.Tests" ? ["Nickelony.Toolkit.MessageBox.Wpf.Tests", "Nickelony.Toolkit.MessageBox.Avalonia.Tests"] : [];
 			return projectNames.Length > 0;
 		}
 

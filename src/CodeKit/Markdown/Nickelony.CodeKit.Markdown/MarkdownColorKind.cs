@@ -1,12 +1,4 @@
-#if AVALONIA
-
-namespace Nickelony.CodeKit.Markdown.Avalonia;
-
-#else
-
-namespace Nickelony.CodeKit.Markdown.Wpf;
-
-#endif
+namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>The kinds of color that a Markdown render takes from a theme key when its theme sets no color.</summary>
 /// <remarks>

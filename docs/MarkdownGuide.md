@@ -261,7 +261,7 @@ var label = resources.Apply(new TextBlock { FontFamily = resources.BodyFontFamil
 
 - `Resolve` returns one instance for each `MarkdownRenderTheme` instance, found by reference and not by value, so keep the
   theme instance and resolve it for every render. A copy made with `with` is another instance.
-- `Apply` sets a brush property to the color of a `MarkdownColorKind`: `Foreground`, `LinkForeground`, `Border`,
+- `Apply` sets a brush property to the color of a `MarkdownColorKind`: `Foreground`, `LinkForeground`, `BorderBrush`,
   `CodeBackground` or `MutedForeground`. While the theme leaves unset any color that the kind derives from, the element
   refers to the key of the kind in `MarkdownResourceKeys` and follows the theme variant without a new render. Once the
   theme sets every one of them, the element gets the brush the theme resolves to and does not follow the variant. The muted

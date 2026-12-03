@@ -107,6 +107,26 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Editor: EditorSelectionMapper",
+			"scenario: A host formatter service takes the new caret and selection from it after a batch of edits (EditorSharingPerBindingGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineReplacementSelectionMode",
+			"scenario: A host editor binding tells a line replacement whether the result stays selected or collapses to a caret (EditorBindingGuide)."
+		),
+
+		(
+			"CodeKit.Editor: LineScrollingMode",
+			"scenario: A host editor binding tells a line edit whether the view scrolls to the edited line (EditorBindingGuide)."
+		),
+
+		(
+			"CodeKit.Editor: TextEditRequest",
+			"scenario: A host editor binding applies the edit command to the document of its control (TextGuide)."
+		),
+
+		(
 			"CodeKit.Editor: FindReplaceOperations",
 			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
 		),
@@ -629,8 +649,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Operations: OperationState",
-			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationsGuide)."
+			"Toolkit.OperationTracking: OperationState",
+			"scenario: A progress surface of a host tells a running operation from one that completed, failed or was canceled (OperationTrackingGuide)."
 		),
 
 		(

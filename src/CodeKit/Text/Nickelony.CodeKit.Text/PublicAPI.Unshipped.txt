@@ -29,16 +29,6 @@ Nickelony.CodeKit.Text.Editing.ChangeTracker.Reset() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.TryGetChangesSince(long sinceVersion, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>? changes) -> bool
 Nickelony.CodeKit.Text.Editing.ChangeTracker.TryMap(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, long sinceVersion, out Nickelony.CodeKit.Text.Editing.PreparedTextEdits? mapped) -> bool
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Version.get -> long
-Nickelony.CodeKit.Text.Editing.EditorSelection
-Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.get -> int
-Nickelony.CodeKit.Text.Editing.EditorSelection.CaretOffset.init -> void
-Nickelony.CodeKit.Text.Editing.EditorSelection.Deconstruct(out int CaretOffset, out Nickelony.CodeKit.Text.TextRange Selection) -> void
-Nickelony.CodeKit.Text.Editing.EditorSelection.EditorSelection() -> void
-Nickelony.CodeKit.Text.Editing.EditorSelection.EditorSelection(int CaretOffset, Nickelony.CodeKit.Text.TextRange Selection) -> void
-Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(Nickelony.CodeKit.Text.Editing.EditorSelection other) -> bool
-Nickelony.CodeKit.Text.Editing.EditorSelection.Selection.get -> Nickelony.CodeKit.Text.TextRange
-Nickelony.CodeKit.Text.Editing.EditorSelection.Selection.init -> void
-Nickelony.CodeKit.Text.Editing.EditorSelectionMapper
 Nickelony.CodeKit.Text.Editing.ITextEditTarget
 Nickelony.CodeKit.Text.Editing.ITextEditTarget.Apply(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> void
 Nickelony.CodeKit.Text.Editing.ITextEditTarget.Text.get -> string!
@@ -51,12 +41,6 @@ Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation
 Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation.Edits.get -> Nickelony.CodeKit.Text.Editing.PreparedTextEdits!
 Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation.HasSkippedEntries.get -> bool
 Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation.SkippedIssues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
-Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
-Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Collapse = 0 -> Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
-Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode.Select = 1 -> Nickelony.CodeKit.Text.Editing.LineReplacementSelectionMode
-Nickelony.CodeKit.Text.Editing.LineScrollingMode
-Nickelony.CodeKit.Text.Editing.LineScrollingMode.LeaveUnchanged = 1 -> Nickelony.CodeKit.Text.Editing.LineScrollingMode
-Nickelony.CodeKit.Text.Editing.LineScrollingMode.ScrollToLine = 0 -> Nickelony.CodeKit.Text.Editing.LineScrollingMode
 Nickelony.CodeKit.Text.Editing.LineTerminatorPlanner
 Nickelony.CodeKit.Text.Editing.PreparedTextEdits
 Nickelony.CodeKit.Text.Editing.PreparedTextEdits.ApplyTo(string! text) -> string!
@@ -104,14 +88,6 @@ Nickelony.CodeKit.Text.Editing.TextEditPreparationResult
 Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Edits.get -> Nickelony.CodeKit.Text.Editing.PreparedTextEdits!
 Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Issues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>!
 Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Succeeded.get -> bool
-Nickelony.CodeKit.Text.Editing.TextEditRequest
-Nickelony.CodeKit.Text.Editing.TextEditRequest.CaretOffsetAfterEdit.get -> int?
-Nickelony.CodeKit.Text.Editing.TextEditRequest.CaretOffsetAfterEdit.init -> void
-Nickelony.CodeKit.Text.Editing.TextEditRequest.Equals(Nickelony.CodeKit.Text.Editing.TextEditRequest other) -> bool
-Nickelony.CodeKit.Text.Editing.TextEditRequest.NewText.get -> string!
-Nickelony.CodeKit.Text.Editing.TextEditRequest.Range.get -> Nickelony.CodeKit.Text.TextRange
-Nickelony.CodeKit.Text.Editing.TextEditRequest.TextEditRequest() -> void
-Nickelony.CodeKit.Text.Editing.TextEditRequest.TextEditRequest(Nickelony.CodeKit.Text.TextRange range, string! newText) -> void
 Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
 Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out string! NewText) -> void
 Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Equals(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit other) -> bool
@@ -225,7 +201,6 @@ Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
 override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.GetHashCode() -> int
-override Nickelony.CodeKit.Text.Editing.EditorSelection.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextChange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextEditOperation.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Text.Editing.TextEditOperation.GetHashCode() -> int
@@ -233,7 +208,6 @@ override Nickelony.CodeKit.Text.Editing.TextEditOperation.ToString() -> string!
 override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.ToString() -> string!
-override Nickelony.CodeKit.Text.Editing.TextEditRequest.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextPosition.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextPositionRange.GetHashCode() -> int
@@ -242,9 +216,6 @@ override Nickelony.CodeKit.Text.TextRange.ToString() -> string!
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsetRange(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool
 static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool
-static Nickelony.CodeKit.Text.Editing.EditorSelection.operator !=(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
-static Nickelony.CodeKit.Text.Editing.EditorSelection.operator ==(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
-static Nickelony.CodeKit.Text.Editing.EditorSelectionMapper.Map(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.EditorSelection before, int caretLineNumber, Nickelony.CodeKit.Text.ITextSnapshot! editedText) -> Nickelony.CodeKit.Text.Editing.EditorSelection
 static Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation.Create(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! skippedIssues) -> Nickelony.CodeKit.Text.Editing.LenientTextEditPreparation!
 static Nickelony.CodeKit.Text.Editing.LineTerminatorPlanner.PlanConversion(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, Nickelony.Toolkit.TextFiles.LineTerminatorStyle style) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
 static Nickelony.CodeKit.Text.Editing.TextChange.FromInsertedText(int offset, int removedLength, string! insertedText) -> Nickelony.CodeKit.Text.Editing.TextChange
@@ -259,8 +230,6 @@ static Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.operator !=(Nicke
 static Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue.operator ==(Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? left, Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue? right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Failure(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextEditPreparationIssue!>! issues) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
 static Nickelony.CodeKit.Text.Editing.TextEditPreparationResult.Success(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits) -> Nickelony.CodeKit.Text.Editing.TextEditPreparationResult!
-static Nickelony.CodeKit.Text.Editing.TextEditRequest.operator !=(Nickelony.CodeKit.Text.Editing.TextEditRequest left, Nickelony.CodeKit.Text.Editing.TextEditRequest right) -> bool
-static Nickelony.CodeKit.Text.Editing.TextEditRequest.operator ==(Nickelony.CodeKit.Text.Editing.TextEditRequest left, Nickelony.CodeKit.Text.Editing.TextEditRequest right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator !=(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator ==(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.Compute(string? oldText, string? newText) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
@@ -308,12 +277,8 @@ static Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer.Normalize(string
 static Nickelony.CodeKit.Text.WhitespaceScan.IsSpaceOrTab(char character) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.ToString() -> string
-~override Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Text.Editing.EditorSelection.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.TextChange.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Editing.TextChange.ToString() -> string
-~override Nickelony.CodeKit.Text.Editing.TextEditRequest.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Text.Editing.TextEditRequest.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.ToString() -> string
 ~override Nickelony.CodeKit.Text.TextPosition.Equals(object obj) -> bool

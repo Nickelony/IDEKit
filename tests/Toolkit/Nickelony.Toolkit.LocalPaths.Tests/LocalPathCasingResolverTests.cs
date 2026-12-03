@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.LocalPaths.Tests;
 /// it runs in a case-sensitive directory.
 /// </summary>
 [TestClass]
-public sealed class LocalPathResolverTests
+public sealed class LocalPathCasingResolverTests
 {
 	private static LocalPathCasingResolver CreateResolver(bool cached) => cached ? new LocalPathCasingResolver() : LocalPathCasingResolver.Uncached;
 

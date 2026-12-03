@@ -1,5 +1,6 @@
 using Nickelony.CodeKit.Editor.Diagnostics;
 using Nickelony.CodeKit.Editor.Diff;
+using Nickelony.CodeKit.Editor.Editing;
 using static Nickelony.CodeKit.Editor.Tests.EnumValueTestHelpers;
 
 namespace Nickelony.CodeKit.Editor.Tests;
@@ -64,6 +65,13 @@ public sealed class EnumValueStabilityTests
 			(FindFailureKind.TimedOut, 2),
 			(FindFailureKind.ResultTooLarge, 3)
 		);
+	}
+
+	[TestMethod]
+	public void LineEditVocabularyValues_AreStable()
+	{
+		AssertPinnedValues((LineReplacementSelectionMode.Collapse, 0), (LineReplacementSelectionMode.Select, 1));
+		AssertPinnedValues((LineScrollingMode.ScrollToLine, 0), (LineScrollingMode.LeaveUnchanged, 1));
 	}
 
 	[TestMethod]

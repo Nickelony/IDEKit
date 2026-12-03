@@ -79,10 +79,10 @@ that `TextIncrementalEditCalculator` computes and the batch input of `TextEditKe
 a document change and a completion commit each build one on the typing path, and a `default` instance carries
 `null` text, which the kernel reports as a preparation issue instead of throwing.
 
-`TextEditOperation` is the validated unit that a prepared batch holds. `TextEditRequest` is the command an editor binding applies to its
-document, and `LineCommentEdit` of `Nickelony.CodeKit.Editor` is the line-comment planner's output. The language-feature `TextEdit` replaces a
-line and character range, and `CompletionTextEdit` carries a completion item's insert and optional replace
-ranges.
+`TextEditOperation` is the validated unit that a prepared batch holds. `TextEditRequest` of `Nickelony.CodeKit.Editor`
+is the command an editor binding applies to its document, and `LineCommentEdit` of `Nickelony.CodeKit.Editor` is the
+line-comment planner's output. The language-feature `TextEdit` replaces a line and character range, and
+`CompletionTextEdit` carries a completion item's insert and optional replace ranges.
 
 `PreparedTextEdits` takes operations ordered from highest to lowest source offset and validates them once at
 construction, so a target applies the list in order without sorting.

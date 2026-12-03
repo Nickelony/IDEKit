@@ -72,7 +72,12 @@ public sealed class SliceGuardTests
 		("Protocol/Documents", "The document identifiers that every feature request carries are shared wire structures."),
 		("Protocol/Json", "The converters and the read and write helpers that the payloads of every feature share."),
 		("Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
-		("Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
+		("Protocol/Trace", "The trace payloads of $/setTrace and $/logTrace belong to no editor feature."),
+
+		(
+			"Protocol/Window",
+			"The window messages and the work-done progress that a server sends to its client belong to no editor feature."
+		),
 
 		(
 			"Protocol/Workspace",

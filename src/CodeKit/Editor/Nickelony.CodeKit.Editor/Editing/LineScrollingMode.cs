@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text.Editing;
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>Specifies whether a line-level operation scrolls its target line into view.</summary>
 /// <remarks>

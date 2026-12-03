@@ -133,11 +133,11 @@ namespace, is the one public contract for those facts, and the control that owns
 - **A tree view walks the containers of the nodes that are shown.** It reports the rows under a node as its
   subtree, the ancestry of a row for the refusal of a drop into a dragged node, the ancestors that a row ends
   for the level of a drop, and the expansion of a node. Its key is the index of the row.
-- **`DropItemDescriptor`, `DropZoneResolver`, and `AutoScrollCalculator` are public in the adapter
+- **`DropItemDescriptor`, `DropZoneResolver`, `AutoScrollCalculator`, and `DropInput` are public in the adapter
   namespace.** The engine packages need them too, and an internal helper of the tree list package is out of
   their reach. The [architecture guide](ArchitectureGuide.md) forbids internal access across packages.
 - **The public surface that the engine packages give the tree list packages** is `DragPreviewPresenter`,
-  `SystemDrag`, `DropInput`, `DragAndDropResourceKeys`, and the controls of section 8.1.
+  `SystemDrag`, `DragAndDropResourceKeys`, and the controls of section 8.1.
 
 ## 5. The flow of one drag
 

@@ -32,7 +32,7 @@ The Light theme needs no include. For Dark, merge the dictionary into the resour
 Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = DragAndDropResourceKeys.DarkThemeUri });
 ```
 
-An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` with the single effect to hand back to the system:
+An element that is no list takes drops of the system itself, and each event arrives as a `DropInput` of `Nickelony.Toolkit.DragAndDrop.Adapters` with the single effect to hand back to the system:
 
 ```csharp
 using Nickelony.Toolkit.DragAndDrop;

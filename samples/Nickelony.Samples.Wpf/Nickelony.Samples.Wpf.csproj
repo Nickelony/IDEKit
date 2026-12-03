@@ -37,7 +37,7 @@
 		<ProjectReference Include="..\..\src\CodeKit\Chat\Nickelony.CodeKit.Chat\Nickelony.CodeKit.Chat.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Markdown\Nickelony.CodeKit.Markdown\Nickelony.CodeKit.Markdown.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate\Nickelony.CodeKit.TextMate.csproj" />
-		<ProjectReference Include="..\..\src\CodeKit\Themes\Nickelony.CodeKit.Themes\Nickelony.CodeKit.Themes.csproj" />
+		<ProjectReference Include="..\..\src\CodeKit\ColorThemes\Nickelony.CodeKit.ColorThemes\Nickelony.CodeKit.ColorThemes.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents\Nickelony.CodeKit.Documents.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\QuickPick\Nickelony.Toolkit.QuickPick.Files\Nickelony.Toolkit.QuickPick.Files.csproj" />
 		<ProjectReference Include="..\..\src\CodeKit\Documents\Nickelony.CodeKit.Documents.Views\Nickelony.CodeKit.Documents.Views.csproj" />
@@ -79,9 +79,9 @@
 		<ProjectReference Include="..\..\src\CodeKit\TextMate\Nickelony.CodeKit.TextMate.Wpf\Nickelony.CodeKit.TextMate.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\KeyBindings\Nickelony.Toolkit.KeyBindings.Wpf\Nickelony.Toolkit.KeyBindings.Wpf.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\AsyncCoordination\Nickelony.Toolkit.AsyncCoordination.Wpf\Nickelony.Toolkit.AsyncCoordination.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.Operations\Nickelony.Toolkit.Operations.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Nickelony.Toolkit.OperationTracking\Nickelony.Toolkit.OperationTracking.csproj" />
 		<ProjectReference Include="..\..\src\Toolkit\Windowing\Nickelony.Toolkit.Windowing.Wpf\Nickelony.Toolkit.Windowing.Wpf.csproj" />
-		<ProjectReference Include="..\..\src\Toolkit\Windowing\Nickelony.Toolkit.Windowing.Operations\Nickelony.Toolkit.Windowing.Operations.csproj" />
+		<ProjectReference Include="..\..\src\Toolkit\Windowing\Nickelony.Toolkit.Windowing.OperationTracking\Nickelony.Toolkit.Windowing.OperationTracking.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

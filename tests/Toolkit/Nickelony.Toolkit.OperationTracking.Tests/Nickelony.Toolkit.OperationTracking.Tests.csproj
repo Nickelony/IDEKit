@@ -12,11 +12,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\..\src\Toolkit\Windowing\Nickelony.Toolkit.Windowing.Operations\Nickelony.Toolkit.Windowing.Operations.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.OperationTracking\Nickelony.Toolkit.OperationTracking.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<Compile Include="..\..\TestSupport\RecordingUiDispatcher.cs" Link="TestSupport\RecordingUiDispatcher.cs" />
+		<Compile Include="..\TestSupport\RecordingUiDispatcher.cs" Link="TestSupport\RecordingUiDispatcher.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

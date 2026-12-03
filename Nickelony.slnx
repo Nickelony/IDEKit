@@ -7,6 +7,10 @@
 		<Project Path="src/CodeKit/Chat/Nickelony.CodeKit.Chat/Nickelony.CodeKit.Chat.csproj" />
 	</Folder>
 
+	<Folder Name="/src/CodeKit/ColorThemes/">
+		<Project Path="src/CodeKit/ColorThemes/Nickelony.CodeKit.ColorThemes/Nickelony.CodeKit.ColorThemes.csproj" />
+	</Folder>
+
 	<Folder Name="/src/CodeKit/Documents/">
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Avalonia/Nickelony.CodeKit.Documents.Views.Avalonia.csproj" />
 		<Project Path="src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations/Nickelony.CodeKit.Documents.Views.FileOperations.csproj" />
@@ -47,10 +51,6 @@
 		<Project Path="src/CodeKit/TextMate/Nickelony.CodeKit.TextMate/Nickelony.CodeKit.TextMate.csproj" />
 	</Folder>
 
-	<Folder Name="/src/CodeKit/Themes/">
-		<Project Path="src/CodeKit/Themes/Nickelony.CodeKit.Themes/Nickelony.CodeKit.Themes.csproj" />
-	</Folder>
-
 	<Folder Name="/src/Lsp/">
 		<Project Path="src/Lsp/Nickelony.Lsp.Client/Nickelony.Lsp.Client.csproj" />
 		<Project Path="src/Lsp/Nickelony.Lsp.Lua/Nickelony.Lsp.Lua.csproj" />
@@ -71,18 +71,18 @@
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileOperations/Nickelony.Toolkit.FileOperations.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileSearch/Nickelony.Toolkit.FileSearch.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FileWatching/Nickelony.Toolkit.FileWatching.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.FindPattern/Nickelony.Toolkit.FindPattern.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.FuzzyMatching/Nickelony.Toolkit.FuzzyMatching.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.LocalPaths/Nickelony.Toolkit.LocalPaths.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.NativeIcons/Nickelony.Toolkit.NativeIcons.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf/Nickelony.Toolkit.NumericUpDown.Wpf.csproj" />
-		<Project Path="src/Toolkit/Nickelony.Toolkit.Operations/Nickelony.Toolkit.Operations.csproj" />
+		<Project Path="src/Toolkit/Nickelony.Toolkit.OperationTracking/Nickelony.Toolkit.OperationTracking.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.RecycleBin/Nickelony.Toolkit.RecycleBin.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SingleInstance/Nickelony.Toolkit.SingleInstance.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.SpacedPanels.Wpf/Nickelony.Toolkit.SpacedPanels.Wpf.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.Tasks/Nickelony.Toolkit.Tasks.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextDiff/Nickelony.Toolkit.TextDiff.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.TextFiles/Nickelony.Toolkit.TextFiles.csproj" />
-		<Project Path="src/Toolkit/Nickelony.Toolkit.TextSearch/Nickelony.Toolkit.TextSearch.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.UserPipes/Nickelony.Toolkit.UserPipes.csproj" />
 		<Project Path="src/Toolkit/Nickelony.Toolkit.WorkspaceState/Nickelony.Toolkit.WorkspaceState.csproj" />
 	</Folder>
@@ -199,7 +199,7 @@
 	<Folder Name="/src/Toolkit/Windowing/">
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia/Nickelony.Toolkit.Windowing.Avalonia.csproj" />
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/Nickelony.Toolkit.Windowing.csproj" />
-		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations/Nickelony.Toolkit.Windowing.Operations.csproj" />
+		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.OperationTracking/Nickelony.Toolkit.Windowing.OperationTracking.csproj" />
 		<Project Path="src/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf/Nickelony.Toolkit.Windowing.Wpf.csproj" />
 	</Folder>
 
@@ -220,6 +220,10 @@
 		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Avalonia.Tests/Nickelony.CodeKit.Chat.Avalonia.Tests.csproj" />
 		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Tests/Nickelony.CodeKit.Chat.Tests.csproj" />
 		<Project Path="tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Wpf.Tests/Nickelony.CodeKit.Chat.Wpf.Tests.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/CodeKit/ColorThemes/">
+		<Project Path="tests/CodeKit/ColorThemes/Nickelony.CodeKit.ColorThemes.Tests/Nickelony.CodeKit.ColorThemes.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/tests/CodeKit/Documents/">
@@ -262,10 +266,6 @@
 		<Project Path="tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Wpf.Tests/Nickelony.CodeKit.TextMate.Wpf.Tests.csproj" />
 	</Folder>
 
-	<Folder Name="/tests/CodeKit/Themes/">
-		<Project Path="tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests/Nickelony.CodeKit.Themes.Tests.csproj" />
-	</Folder>
-
 	<Folder Name="/tests/Lsp/">
 		<Project Path="tests/Lsp/Nickelony.Lsp.Client.Tests.FakeServer/Nickelony.Lsp.Client.Tests.FakeServer.csproj" />
 		<Project Path="tests/Lsp/Nickelony.Lsp.Client.Tests/Nickelony.Lsp.Client.Tests.csproj" />
@@ -287,11 +287,12 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests/Nickelony.Toolkit.FileOperations.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileSearch.Tests/Nickelony.Toolkit.FileSearch.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FileWatching.Tests/Nickelony.Toolkit.FileWatching.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.FindPattern.Tests/Nickelony.Toolkit.FindPattern.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.FuzzyMatching.Tests/Nickelony.Toolkit.FuzzyMatching.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.LocalPaths.Tests/Nickelony.Toolkit.LocalPaths.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.NativeIcons.Tests/Nickelony.Toolkit.NativeIcons.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.NumericUpDown.Wpf.Tests/Nickelony.Toolkit.NumericUpDown.Wpf.Tests.csproj" />
-		<Project Path="tests/Toolkit/Nickelony.Toolkit.Operations.Tests/Nickelony.Toolkit.Operations.Tests.csproj" />
+		<Project Path="tests/Toolkit/Nickelony.Toolkit.OperationTracking.Tests/Nickelony.Toolkit.OperationTracking.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.RecycleBin.Tests/Nickelony.Toolkit.RecycleBin.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests/Nickelony.Toolkit.SingleInstance.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication/Nickelony.Toolkit.SingleInstance.Tests.FakeApplication.csproj" />
@@ -299,7 +300,6 @@
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.Tasks.Tests/Nickelony.Toolkit.Tasks.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests/Nickelony.Toolkit.TextDiff.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests/Nickelony.Toolkit.TextFiles.Tests.csproj" />
-		<Project Path="tests/Toolkit/Nickelony.Toolkit.TextSearch.Tests/Nickelony.Toolkit.TextSearch.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests/Nickelony.Toolkit.UserPipes.Tests.csproj" />
 		<Project Path="tests/Toolkit/Nickelony.Toolkit.WorkspaceState.Tests/Nickelony.Toolkit.WorkspaceState.Tests.csproj" />
 	</Folder>
@@ -418,7 +418,7 @@
 
 	<Folder Name="/tests/Toolkit/Windowing/">
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Avalonia.Tests/Nickelony.Toolkit.Windowing.Avalonia.Tests.csproj" />
-		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations.Tests/Nickelony.Toolkit.Windowing.Operations.Tests.csproj" />
+		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.OperationTracking.Tests/Nickelony.Toolkit.Windowing.OperationTracking.Tests.csproj" />
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Tests/Nickelony.Toolkit.Windowing.Tests.csproj" />
 		<Project Path="tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Wpf.Tests/Nickelony.Toolkit.Windowing.Wpf.Tests.csproj" />
 	</Folder>

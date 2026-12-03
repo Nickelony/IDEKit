@@ -1,4 +1,4 @@
-using Nickelony.CodeKit.Markdown;
+using Nickelony.CodeKit.Markdown.Planning;
 #if AVALONIA
 using Avalonia;
 

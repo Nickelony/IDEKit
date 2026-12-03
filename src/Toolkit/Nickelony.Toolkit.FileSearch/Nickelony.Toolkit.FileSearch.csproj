@@ -9,7 +9,7 @@
 		<ProjectReference Include="..\Nickelony.Toolkit.FileEnumeration\Nickelony.Toolkit.FileEnumeration.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.LocalPaths\Nickelony.Toolkit.LocalPaths.csproj" />
 		<ProjectReference Include="..\Nickelony.Toolkit.TextFiles\Nickelony.Toolkit.TextFiles.csproj" />
-		<ProjectReference Include="..\Nickelony.Toolkit.TextSearch\Nickelony.Toolkit.TextSearch.csproj" />
+		<ProjectReference Include="..\Nickelony.Toolkit.FindPattern\Nickelony.Toolkit.FindPattern.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

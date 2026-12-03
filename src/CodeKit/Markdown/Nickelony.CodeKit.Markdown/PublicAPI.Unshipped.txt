@@ -4,6 +4,12 @@ Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog<TDefinition>.GetDefiniti
 Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog<TDefinition>.GetDefinitionByExtension(string! extension) -> TDefinition?
 Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog<TDefinition>.GetDefinitions() -> System.Collections.Generic.IReadOnlyList<TDefinition!>!
 Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog<TDefinition>.GetName(TDefinition! definition) -> string!
+Nickelony.CodeKit.Markdown.MarkdownColorKind
+Nickelony.CodeKit.Markdown.MarkdownColorKind.BorderBrush = 2 -> Nickelony.CodeKit.Markdown.MarkdownColorKind
+Nickelony.CodeKit.Markdown.MarkdownColorKind.CodeBackground = 3 -> Nickelony.CodeKit.Markdown.MarkdownColorKind
+Nickelony.CodeKit.Markdown.MarkdownColorKind.Foreground = 0 -> Nickelony.CodeKit.Markdown.MarkdownColorKind
+Nickelony.CodeKit.Markdown.MarkdownColorKind.LinkForeground = 1 -> Nickelony.CodeKit.Markdown.MarkdownColorKind
+Nickelony.CodeKit.Markdown.MarkdownColorKind.MutedForeground = 4 -> Nickelony.CodeKit.Markdown.MarkdownColorKind
 Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownFlowDirection.LeftToRight = 0 -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownFlowDirection.RightToLeft = 1 -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
@@ -70,19 +76,6 @@ Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxWidth.get -> double
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxWidth.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.SurfaceBackground.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderTheme.SurfaceBackground.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor?
-Nickelony.CodeKit.Markdown.MarkdownThickness
-Nickelony.CodeKit.Markdown.MarkdownThickness.Bottom.get -> double
-Nickelony.CodeKit.Markdown.MarkdownThickness.Bottom.init -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.Deconstruct(out double Left, out double Top, out double Right, out double Bottom) -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.Equals(Nickelony.CodeKit.Markdown.MarkdownThickness other) -> bool
-Nickelony.CodeKit.Markdown.MarkdownThickness.Left.get -> double
-Nickelony.CodeKit.Markdown.MarkdownThickness.Left.init -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.MarkdownThickness() -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.MarkdownThickness(double Left, double Top, double Right, double Bottom) -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.Right.get -> double
-Nickelony.CodeKit.Markdown.MarkdownThickness.Right.init -> void
-Nickelony.CodeKit.Markdown.MarkdownThickness.Top.get -> double
-Nickelony.CodeKit.Markdown.MarkdownThickness.Top.init -> void
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode.Clip = 0 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownWideContentMode.ScrollHorizontally = 1 -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
@@ -252,32 +245,32 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.SuppressVerticalSpacing.in
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Block.get -> Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock!
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Block.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.BorderThickness.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.CornerRadius.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.CornerRadius.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock! Block, out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out Nickelony.CodeKit.Markdown.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, out double CornerRadius, out double MaxWidth, out double WrapWidth) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock! Block, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, out double CornerRadius, out double MaxWidth, out double WrapWidth) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan? other) -> bool
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.MarkdownCodeBlockPlan(Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock! Block, Nickelony.CodeKit.Markdown.MarkdownThickness Margin, Nickelony.CodeKit.Markdown.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, double CornerRadius, double MaxWidth, double WrapWidth) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.MarkdownCodeBlockPlan(Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock! Block, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, double CornerRadius, double MaxWidth, double WrapWidth) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.MaxWidth.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.MaxWidth.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Padding.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Padding.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.Padding.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.WrapWidth.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeBlockPlan.WrapWidth.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.BorderThickness.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.CornerRadius.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.CornerRadius.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Deconstruct(out string! Text, out Nickelony.CodeKit.Markdown.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, out double CornerRadius, out double MaxWidth) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Deconstruct(out string! Text, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, out double CornerRadius, out double MaxWidth) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan? other) -> bool
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.MarkdownCodeSpanPlan(string! Text, Nickelony.CodeKit.Markdown.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, double CornerRadius, double MaxWidth) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.MarkdownCodeSpanPlan(string! Text, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, double CornerRadius, double MaxWidth) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.MaxWidth.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.MaxWidth.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Padding.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Padding.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Padding.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Text.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownCodeSpanPlan.Text.init -> void
@@ -304,7 +297,7 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan.Number.init ->
 Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan.Text.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownFootnoteReferencePlan.Text.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out double FontSize, out bool IsBold, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out double FontSize, out bool IsBold, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan? other) -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.FontSize.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.FontSize.init -> void
@@ -312,9 +305,9 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Inlines.get -> System.Co
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Inlines.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.IsBold.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.IsBold.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.MarkdownHeadingPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, double FontSize, bool IsBold, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownHeadingPlan.MarkdownHeadingPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, double FontSize, bool IsBold, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan.Deconstruct(out string! Text) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownImagePlaceholderPlan? other) -> bool
@@ -346,7 +339,7 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.MarkdownListItemPlan(st
 Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.Marker.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.Marker.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out bool IsOrdered, out int StartNumber, out bool HasMarkers, out double MarkerGap, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out bool IsOrdered, out int StartNumber, out bool HasMarkers, out double MarkerGap, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan? other) -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.HasMarkers.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.HasMarkers.init -> void
@@ -354,32 +347,32 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.IsOrdered.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.IsOrdered.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>!
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Items.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkdownListPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, bool IsOrdered, int StartNumber, bool HasMarkers, double MarkerGap, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkdownListPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, bool IsOrdered, int StartNumber, bool HasMarkers, double MarkerGap, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkerGap.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkerGap.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartNumber.get -> int
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartNumber.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan? other) -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Inlines.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>!
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Inlines.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.MarkdownParagraphPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.MarkdownParagraphPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Blocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>!
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Blocks.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.BorderThickness.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out Nickelony.CodeKit.Markdown.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan? other) -> bool
-Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.MarkdownQuotePlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, Nickelony.CodeKit.Markdown.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Padding.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.MarkdownQuotePlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Padding.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownQuotePlan.Padding.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownRenderPlanner
 Nickelony.CodeKit.Markdown.Planning.MarkdownSpanPlan
@@ -394,23 +387,23 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Alignment.get -> Nicke
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Alignment.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Blocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>!
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Blocks.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.BorderThickness.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.BorderThickness.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, out bool IsBold, out Nickelony.CodeKit.Markdown.Model.MarkdownColumnAlignment? Alignment, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, out bool IsBold, out Nickelony.CodeKit.Markdown.Model.MarkdownColumnAlignment? Alignment, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan? other) -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.IsBold.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.IsBold.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.MarkdownTableCellPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.MarkdownThickness BorderThickness, bool IsBold, Nickelony.CodeKit.Markdown.Model.MarkdownColumnAlignment? Alignment, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Padding.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.MarkdownTableCellPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Padding, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness BorderThickness, bool IsBold, Nickelony.CodeKit.Markdown.Model.MarkdownColumnAlignment? Alignment, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan!>! Blocks) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Padding.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableCellPlan.Padding.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.ColumnCount.get -> int
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.ColumnCount.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out int ColumnCount, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan!>! Rows) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out int ColumnCount, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan!>! Rows) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan? other) -> bool
-Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.MarkdownTablePlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, int ColumnCount, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan!>! Rows) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.MarkdownTablePlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, int ColumnCount, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan!>! Rows) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan!>!
 Nickelony.CodeKit.Markdown.Planning.MarkdownTablePlan.Rows.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownTableRowPlan
@@ -435,11 +428,11 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownTextPlan.MarkdownTextPlan(string! Te
 Nickelony.CodeKit.Markdown.Planning.MarkdownTextPlan.Text.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownTextPlan.Text.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out double Thickness) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Deconstruct(out Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, out double Thickness) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan? other) -> bool
-Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Margin.get -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.MarkdownThematicBreakPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, double Thickness) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.MarkdownThematicBreakPlan(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness Margin, double Thickness) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Thickness.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Thickness.init -> void
 abstract Nickelony.CodeKit.Markdown.Model.MarkdownBlock.<Clone>$() -> Nickelony.CodeKit.Markdown.Model.MarkdownBlock!
@@ -452,7 +445,6 @@ override Nickelony.CodeKit.Markdown.MarkdownRenderOptions.ToString() -> string!
 override Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.MarkdownRenderTheme.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.MarkdownRenderTheme.ToString() -> string!
-override Nickelony.CodeKit.Markdown.MarkdownThickness.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.Model.MarkdownBlock.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Markdown.Model.MarkdownBlock.GetHashCode() -> int
 override Nickelony.CodeKit.Markdown.Model.MarkdownBlock.ToString() -> string!
@@ -664,11 +656,6 @@ static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.DefaultCodeFontFamily.get 
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxFontSize.get -> double
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.operator !=(Nickelony.CodeKit.Markdown.MarkdownRenderTheme? left, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? right) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.operator ==(Nickelony.CodeKit.Markdown.MarkdownRenderTheme? left, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? right) -> bool
-static Nickelony.CodeKit.Markdown.MarkdownThickness.Below(double bottom) -> Nickelony.CodeKit.Markdown.MarkdownThickness
-static Nickelony.CodeKit.Markdown.MarkdownThickness.Symmetric(double horizontal, double vertical) -> Nickelony.CodeKit.Markdown.MarkdownThickness
-static Nickelony.CodeKit.Markdown.MarkdownThickness.Uniform(double width) -> Nickelony.CodeKit.Markdown.MarkdownThickness
-static Nickelony.CodeKit.Markdown.MarkdownThickness.operator !=(Nickelony.CodeKit.Markdown.MarkdownThickness left, Nickelony.CodeKit.Markdown.MarkdownThickness right) -> bool
-static Nickelony.CodeKit.Markdown.MarkdownThickness.operator ==(Nickelony.CodeKit.Markdown.MarkdownThickness left, Nickelony.CodeKit.Markdown.MarkdownThickness right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownBlock.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownBlock? left, Nickelony.CodeKit.Markdown.Model.MarkdownBlock? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownBlock.operator ==(Nickelony.CodeKit.Markdown.Model.MarkdownBlock? left, Nickelony.CodeKit.Markdown.Model.MarkdownBlock? right) -> bool
 static Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock.operator !=(Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock? left, Nickelony.CodeKit.Markdown.Model.MarkdownCodeBlock? right) -> bool
@@ -772,8 +759,6 @@ virtual Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan.PrintMembers(Syste
 virtual Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.EqualityContract.get -> System.Type!
 virtual Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
 virtual Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan.PrintMembers(System.Text.StringBuilder! builder) -> bool
-~override Nickelony.CodeKit.Markdown.MarkdownThickness.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Markdown.MarkdownThickness.ToString() -> string
 Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
 Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.Focusable = 1 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
 Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.None = 0 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
@@ -810,3 +795,24 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownLinkPlan.UsesHandCursor.init -> void
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.MaxNestingDepth.get -> int
 static Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModelBuilder.Build(string! markdown, System.Collections.Generic.IReadOnlySet<string!>! supportedSchemes, string! imagePlaceholderText = "image") -> Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Bottom.get -> double
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Bottom.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Deconstruct(out double Left, out double Top, out double Right, out double Bottom) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness other) -> bool
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Left.get -> double
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Left.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.MarkdownThickness() -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.MarkdownThickness(double Left, double Top, double Right, double Bottom) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Right.get -> double
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Right.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Top.get -> double
+Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Top.init -> void
+override Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.GetHashCode() -> int
+static Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Below(double bottom) -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
+static Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Symmetric(double horizontal, double vertical) -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
+static Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Uniform(double width) -> Nickelony.CodeKit.Markdown.Planning.MarkdownThickness
+static Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.operator !=(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness left, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness right) -> bool
+static Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.operator ==(Nickelony.CodeKit.Markdown.Planning.MarkdownThickness left, Nickelony.CodeKit.Markdown.Planning.MarkdownThickness right) -> bool
+~override Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Markdown.Planning.MarkdownThickness.ToString() -> string

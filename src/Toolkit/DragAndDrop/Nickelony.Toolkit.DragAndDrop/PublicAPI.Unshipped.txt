@@ -22,6 +22,30 @@ Nickelony.Toolkit.DragAndDrop.Adapters.DropHit.PointerLevel.get -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.DropHit.PointerLevel.init -> void
 Nickelony.Toolkit.DragAndDrop.Adapters.DropHit.SegmentIndex.get -> int
 Nickelony.Toolkit.DragAndDrop.Adapters.DropHit.SegmentIndex.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragAndDrop.TransferEffects
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.AllowedEffects.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Deconstruct(out string? DescriptorText, out System.Collections.Generic.IReadOnlyList<string!>! FilePaths, out string? Text, out double X, out double Y, out Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, out Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.DescriptorText.get -> string?
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.DescriptorText.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.DropInput() -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.DropInput(string? DescriptorText, System.Collections.Generic.IReadOnlyList<string!>! FilePaths, string? Text, double X, double Y, Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Equals(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput other) -> bool
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.FilePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.FilePaths.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Modifiers.get -> Nickelony.Toolkit.DragAndDrop.InputModifiers
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Modifiers.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Text.get -> string?
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Text.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.get -> double
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.X.init -> void
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.get -> double
+Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Y.init -> void
+override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.GetHashCode() -> int
+static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
+static Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Adapters.DropInput left, Nickelony.Toolkit.DragAndDrop.Adapters.DropInput right) -> bool
+~override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.Equals(object obj) -> bool
+~override Nickelony.Toolkit.DragAndDrop.Adapters.DropInput.ToString() -> string
 Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor
 Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor.<Clone>$() -> Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor!
 Nickelony.Toolkit.DragAndDrop.Adapters.DropItemDescriptor.EndingAncestors.get -> System.Collections.Generic.IReadOnlyList<(object! Key, int Depth)>!

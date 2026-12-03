@@ -12,7 +12,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.TextSearch\Nickelony.Toolkit.TextSearch.csproj" />
+		<ProjectReference Include="..\..\..\src\Toolkit\Nickelony.Toolkit.FindPattern\Nickelony.Toolkit.FindPattern.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

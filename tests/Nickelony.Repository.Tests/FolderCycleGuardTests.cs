@@ -65,7 +65,7 @@ public sealed class FolderCycleGuardTests
 		("Nickelony.Toolkit.TextFiles", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.EditorConfig", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.TextDiff", "The leaf holds its source at the package root."),
-		("Nickelony.Toolkit.TextSearch", "The leaf holds its source at the package root."),
+		("Nickelony.Toolkit.FindPattern", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.WorkspaceState", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.FuzzyMatching", "The leaf holds its source at the package root."),
 		("Nickelony.Toolkit.FileEnumeration", "The leaf holds its source at the package root."),

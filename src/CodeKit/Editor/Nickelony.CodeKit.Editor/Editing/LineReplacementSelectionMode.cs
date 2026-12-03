@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Text.Editing;
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>Specifies what happens to the selection after a line replacement.</summary>
 /// <remarks>

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Markdown;
+namespace Nickelony.CodeKit.Markdown.Planning;
 
 /// <summary>
 /// The four edge widths of a margin, padding or border in a render plan, in device-independent pixels.

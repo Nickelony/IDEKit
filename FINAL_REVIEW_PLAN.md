@@ -39,7 +39,7 @@ regions. Sonnet sweeps a large region for candidates, and Opus verifies them.
 | F3 | 2 | Document store: open, save, reload, rename, the replacing rename, directory operations, stamps and conflicts | Fable |
 | F3b | 2 | Document views: coordinator and its collaborators, layout, history, workspace edits, synchronizer, autosave, drafts, review | Fable |
 | F4 | 2 | Files: file watching, enumeration, file operations, tree list files, atomic files, text files, workspace state, local paths | Fable |
-| O1 | 2 | Text model and editor logic, `Toolkit.TextSearch`, `Toolkit.TextDiff` | Opus |
+| O1 | 2 | Text model and editor logic, `Toolkit.FindPattern`, `Toolkit.TextDiff` | Opus |
 | O2 | 2 | Editor bindings, with the diff and merge panels, folding, brackets, guides and character marks | Opus with Sonnet sweepers |
 | O3 | 2 | Language feature contracts and controllers: completion, code lenses, inlay hints and the rest | Opus |
 | O3b | 2 | Language feature bindings and generators (`shared/Editor.LanguageFeatures/`) | Opus with Sonnet sweepers |

@@ -44,7 +44,7 @@ drop on the core and the engine packages.
 | The coordinator of one tree | `TreeListDragCoordinator<TItem, TKey>` in `Nickelony.Toolkit.TreeList`, built from a `DragSourceCoordinator` and a `DropTargetCoordinator`, with the controller, the press, and the zones. It implements `IDropTargetLayout` over the controller (section 4.4). |
 | The options of the coordinator | `TreeListDragCoordinatorOptions`: the zone policy, and a `DragOptions` in its `Drag` property for the copy and link keys and the hover delay |
 | The insertion line, the highlight, the hint, and the preview | `DropLine`, `DropHighlight`, and `DropHint` of the engine package, which the view places on its own canvas, and its `DragPreviewPresenter`, which shows the preview in a window |
-| The drag of the system and the reading of a drop | `SystemDrag` and `DropInput` of the engine package |
+| The drag of the system and the reading of a drop | `SystemDrag` of the engine package, which reads each event into a `DropInput` of the adapter namespace |
 
 - **The tree list defers a Control press.** A Control press on a selected row of a multi-selection waits, as
   Explorer's does. The release that started no drag toggles the row (section 6.2).

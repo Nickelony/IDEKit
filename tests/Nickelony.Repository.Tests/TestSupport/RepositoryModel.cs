@@ -34,7 +34,7 @@ internal static class RepositoryModel
 		"src/Toolkit/Nickelony.Toolkit.TextFiles/",
 		"src/Toolkit/Nickelony.Toolkit.EditorConfig/",
 		"src/Toolkit/Nickelony.Toolkit.TextDiff/",
-		"src/Toolkit/Nickelony.Toolkit.TextSearch/",
+		"src/Toolkit/Nickelony.Toolkit.FindPattern/",
 		"src/Toolkit/Nickelony.Toolkit.WorkspaceState/",
 		"src/Toolkit/Nickelony.Toolkit.FileEnumeration/",
 		"src/Toolkit/Nickelony.Toolkit.FileSearch/",
@@ -286,7 +286,7 @@ internal static class RepositoryModel
 		),
 
 		new(
-			Folder: $"{MessageBoxSharedTreesFolder}/Window.Tests",
+			Folder: $"{MessageBoxSharedTreesFolder}/Presenter.Tests",
 			Kind: SharedHomeKind.MessageBox,
 			Namespace: "Nickelony.Toolkit.MessageBox.{Engine}.Tests",
 			FolderDerived: false

@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.Editor.Editing;
+
 namespace Nickelony.CodeKit.Editor.Tests;
 
 /// <summary>

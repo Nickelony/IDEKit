@@ -107,7 +107,7 @@ public sealed partial class LooklessParityGuardTests
 
 	private static List<(string Key, string[] Sources, string Dark, string Light)> ReadImportMappings()
 	{
-		string text = File.ReadAllText(RepositoryPaths.Below("src", "CodeKit", "Themes", "Nickelony.CodeKit.Themes", "EditorColorMap.cs"));
+		string text = File.ReadAllText(RepositoryPaths.Below("src", "CodeKit", "ColorThemes", "Nickelony.CodeKit.ColorThemes", "EditorColorMap.cs"));
 
 		return
 		[

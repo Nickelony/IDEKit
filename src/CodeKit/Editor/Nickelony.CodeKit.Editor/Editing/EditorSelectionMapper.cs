@@ -1,4 +1,7 @@
-namespace Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>Maps the caret and the selection of an editor through a batch of prepared edits.</summary>
 /// <remarks>

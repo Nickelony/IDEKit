@@ -1,4 +1,5 @@
 using System.Text;
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Editing;
 using Nickelony.CodeKit.Text.Identifiers;

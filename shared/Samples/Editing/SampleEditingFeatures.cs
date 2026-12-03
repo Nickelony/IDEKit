@@ -2,13 +2,13 @@ using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.Editor.AutoClosing;
 using Nickelony.CodeKit.Editor.Brackets;
 using Nickelony.CodeKit.Editor.Comments;
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Editor.Formatting;
 using Nickelony.CodeKit.Editor.Indentation;
 using Nickelony.CodeKit.Editor.Languages;
 using Nickelony.CodeKit.Editor.LineEditing;
 using Nickelony.CodeKit.Editor.Scanning;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Text.Editing;
 #if AVALONIA
 using Avalonia.Input;
 using Avalonia.Interactivity;

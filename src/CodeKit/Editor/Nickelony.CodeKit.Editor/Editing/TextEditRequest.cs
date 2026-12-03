@@ -1,4 +1,7 @@
-namespace Nickelony.CodeKit.Text.Editing;
+using Nickelony.CodeKit.Text;
+using Nickelony.CodeKit.Text.Editing;
+
+namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>
 /// Describes a single text edit: a replaced range, its replacement text, and an optional caret offset.

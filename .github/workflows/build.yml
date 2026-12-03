@@ -72,7 +72,7 @@ jobs:
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextFiles.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.EditorConfig.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.TextSearch.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.FindPattern.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileEnumeration.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileOperations.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.RecycleBin.Tests
@@ -96,7 +96,7 @@ jobs:
           dotnet build tests/CodeKit/Markdown/Nickelony.CodeKit.Markdown.Tests
           dotnet build tests/CodeKit/Chat/Nickelony.CodeKit.Chat.Tests
           dotnet build tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests
-          dotnet build tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests
+          dotnet build tests/CodeKit/ColorThemes/Nickelony.CodeKit.ColorThemes.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.Tests
           dotnet build tests/CodeKit/Documents/Nickelony.CodeKit.Documents.Views.FileOperations.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.EditorGroups.Tests
@@ -108,10 +108,10 @@ jobs:
           dotnet build tests/Toolkit/Theming/Nickelony.Toolkit.Theming.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Tests
           dotnet build tests/Toolkit/Undo/Nickelony.Toolkit.Undo.Commands.Tests
-          dotnet build tests/Toolkit/Nickelony.Toolkit.Operations.Tests
+          dotnet build tests/Toolkit/Nickelony.Toolkit.OperationTracking.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.Tasks.Tests
           dotnet build tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Tests
-          dotnet build tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations.Tests
+          dotnet build tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.OperationTracking.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.UserPipes.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.SingleInstance.Tests
           dotnet build tests/Toolkit/Nickelony.Toolkit.FileAssociation.Tests
@@ -173,9 +173,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Nickelony.Toolkit.TextDiff.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test TextSearch
+      - name: Test FindPattern
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.TextSearch.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.FindPattern.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test FileEnumeration
         if: success() || failure()
@@ -282,9 +282,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/CodeKit/TextMate/Nickelony.CodeKit.TextMate.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test Themes
+      - name: Test ColorThemes
         if: success() || failure()
-        run: dotnet test tests/CodeKit/Themes/Nickelony.CodeKit.Themes.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/CodeKit/ColorThemes/Nickelony.CodeKit.ColorThemes.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Documents.Views
         if: success() || failure()
@@ -332,7 +332,7 @@ jobs:
 
       - name: Test Operations
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Nickelony.Toolkit.Operations.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Nickelony.Toolkit.OperationTracking.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test Tasks
         if: success() || failure()
@@ -342,9 +342,9 @@ jobs:
         if: success() || failure()
         run: dotnet test tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Tests --no-build --filter "$TEST_FILTER"
 
-      - name: Test Windowing.Operations
+      - name: Test Windowing.OperationTracking
         if: success() || failure()
-        run: dotnet test tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.Operations.Tests --no-build --filter "$TEST_FILTER"
+        run: dotnet test tests/Toolkit/Windowing/Nickelony.Toolkit.Windowing.OperationTracking.Tests --no-build --filter "$TEST_FILTER"
 
       - name: Test UserPipes
         if: success() || failure()

@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor.Editing;
 using Nickelony.CodeKit.Text.Editing;
 
 namespace Nickelony.CodeKit.Editor.LineEditing;

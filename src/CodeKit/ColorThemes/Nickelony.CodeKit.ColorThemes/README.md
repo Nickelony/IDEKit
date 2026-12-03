@@ -1,9 +1,9 @@
-# Nickelony.CodeKit.Themes
+# Nickelony.CodeKit.ColorThemes
 
 **Import of a Visual Studio Code color theme file**: the editor colors keyed by theme resource key, the TextMate token rules
 and the semantic token styles, for any editor engine.
 
-[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.Themes.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.Themes)
+[![NuGet](https://img.shields.io/nuget/v/Nickelony.CodeKit.ColorThemes.svg)](https://www.nuget.org/packages/Nickelony.CodeKit.ColorThemes)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4.svg)](https://dotnet.microsoft.com/download/dotnet/8.0)
 
@@ -16,7 +16,7 @@ editor surfaces.
 ## Getting started
 
 ```powershell
-dotnet add package Nickelony.CodeKit.Themes --prerelease
+dotnet add package Nickelony.CodeKit.ColorThemes --prerelease
 ```
 
 ```csharp
