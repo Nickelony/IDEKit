@@ -199,7 +199,7 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
-	public void Indexer_AFileWhoseRootIsNotAnObject_IsReportedAsBroken()
+	public void Indexer_AFileWhoseRootIsNotAnObject_IsReportedAsAnInvalidFile()
 	{
 		Localizer localizer = LoadedLocalizer(Source().With("en", "List", "[1, 2]"));
 		List<LocalizationIssue> issues = Collect(localizer);

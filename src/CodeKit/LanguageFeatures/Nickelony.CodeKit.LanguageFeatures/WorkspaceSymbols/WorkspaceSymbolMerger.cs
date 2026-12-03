@@ -138,13 +138,13 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 			foreach (WorkspaceSymbol symbol in answers[index].Symbols)
 			{
-				string identity = IdentityOf(symbol);
+				string key = KeyOf(symbol);
 
-				if (!seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? identities))
-					seen[symbol.Location.DocumentUri] = identities = new HashSet<string>(StringComparer.Ordinal);
+				if (!seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? keys))
+					seen[symbol.Location.DocumentUri] = keys = new HashSet<string>(StringComparer.Ordinal);
 
-				if (identities.Add(identity))
-					entries.Add(new WorkspaceSymbolEntry(_providers[index], symbol, identity));
+				if (keys.Add(key))
+					entries.Add(new WorkspaceSymbolEntry(_providers[index], symbol, key));
 			}
 		}
 
@@ -198,7 +198,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 		}
 	}
 
-	private static string IdentityOf(WorkspaceSymbol symbol)
+	private static string KeyOf(WorkspaceSymbol symbol)
 	{
 		string start = symbol.Location.Range is { } range ? $"{range.Start.Line}:{range.Start.Character}" : "?";
 		return string.Create(CultureInfo.InvariantCulture, $"{symbol.Kind.Identifier}|{symbol.ContainerName}|{symbol.Name}|{start}");
@@ -228,13 +228,13 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 
 				foreach (WorkspaceSymbol symbol in batch)
 				{
-					string identity = IdentityOf(symbol);
+					string key = KeyOf(symbol);
 
-					if (!_seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? identities))
-						_seen[symbol.Location.DocumentUri] = identities = new HashSet<string>(StringComparer.Ordinal);
+					if (!_seen.TryGetValue(symbol.Location.DocumentUri, out HashSet<string>? keys))
+						_seen[symbol.Location.DocumentUri] = keys = new HashSet<string>(StringComparer.Ordinal);
 
-					if (identities.Add(identity))
-						_entries.Add(new WorkspaceSymbolEntry(provider, symbol, identity));
+					if (keys.Add(key))
+						_entries.Add(new WorkspaceSymbolEntry(provider, symbol, key));
 				}
 
 				// The report runs under the lock, so two providers cannot deliver their snapshots out of order.

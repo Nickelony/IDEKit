@@ -115,7 +115,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreatePlainTextContent_Fallback_IsNotFocusable()
+	public void CreatePlainTextContent_PlainText_IsNotFocusable()
 	{
 		ScrollViewer viewer = MarkdownRenderer.CreatePlainTextContent("plain text");
 

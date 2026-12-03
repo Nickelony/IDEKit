@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 internal sealed class PublishedSnapshot
 {
 	/// <summary>
-	/// Creates a snapshot of the given maps, with no display text until <see cref="WithShortcutText"/> adds it.
+	/// Creates a snapshot of the given maps, with no shortcut text until <see cref="WithShortcutText"/> adds it.
 	/// </summary>
 	/// <param name="bindingsByCommand">The bindings that dispatch per command, in stored order.</param>
 	/// <param name="commandsByChord">The command a context-and-chord resolves to.</param>
@@ -41,7 +41,7 @@ internal sealed class PublishedSnapshot
 		CommandsByChordPrefix = commandsByChordPrefix;
 		ShadowedCommandsByChordPrefix = shadowedCommandsByChordPrefix;
 		ContextScopedChords = contextScopedChords;
-		DisplayTextByCommand = FrozenDictionary<string, string>.Empty;
+		ShortcutTextByCommand = FrozenDictionary<string, string>.Empty;
 	}
 
 	/// <summary>The bindings that dispatch per command, in stored order.</summary>
@@ -65,13 +65,13 @@ internal sealed class PublishedSnapshot
 	/// <summary>Every chord bound in a context other than the always-active one.</summary>
 	internal FrozenSet<KeyChord> ContextScopedChords { get; }
 
-	/// <summary>The display text of every command that has a dispatching binding, in the form a host renders.</summary>
+	/// <summary>The shortcut text of every command that has a dispatching binding, in the form a host renders.</summary>
 	/// <remarks>
 	/// Precomputed because a host renders it on every menu or toolbar pass, and it travels
 	/// inside the snapshot so a concurrent reader sees the texts and the bindings they were built from together.
 	/// A command without a dispatching binding has no entry and falls back.
 	/// </remarks>
-	internal FrozenDictionary<string, string> DisplayTextByCommand { get; private init; }
+	internal FrozenDictionary<string, string> ShortcutTextByCommand { get; private init; }
 
 	/// <summary>
 	/// The always-active commands that a context cannot reach under a prefix, per context and prefix.
@@ -270,7 +270,7 @@ internal sealed class PublishedSnapshot
 
 		return new PublishedSnapshot(BindingsByCommand, CommandsByChord, CommandsByChordPrefix, ShadowedCommandsByChordPrefix, ContextScopedChords)
 		{
-			DisplayTextByCommand = shortcutTextByCommand.ToFrozenDictionary(StringComparer.Ordinal),
+			ShortcutTextByCommand = shortcutTextByCommand.ToFrozenDictionary(StringComparer.Ordinal),
 		};
 	}
 }

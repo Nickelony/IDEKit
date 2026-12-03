@@ -40,7 +40,7 @@ internal sealed class CommandMcpToolSet(
 	/// The characters of a description that one line of <c>list_commands</c> shows before it is cut, so a long listing
 	/// stays small.
 	/// </summary>
-	internal const int ListedDescriptionLength = 200;
+	internal const int MaxListedDescriptionCharacters = 200;
 
 	private const int MaxKeyEchoCharacters = 64;
 
@@ -398,7 +398,7 @@ internal sealed class CommandMcpToolSet(
 				.Append(" | ")
 				.Append(Cell(descriptor.Category))
 				.Append(" | ")
-				.Append(Cell(descriptor.Description, ListedDescriptionLength));
+				.Append(Cell(descriptor.Description, MaxListedDescriptionCharacters));
 		}
 
 		if (offset + page.Length < matches.Length)

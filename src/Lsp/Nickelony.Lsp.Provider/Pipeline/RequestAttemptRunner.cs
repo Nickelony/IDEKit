@@ -130,7 +130,7 @@ internal sealed class RequestAttemptRunner
 			// streak instead of counting toward the restart threshold.
 			_timeouts.Reset(connectionGeneration);
 
-			LogRequestRejected(method, connectionGeneration, exception);
+			LogResponseError(method, connectionGeneration, exception);
 
 			return new(RequestAttemptOutcome.Fallback, default);
 		}
@@ -265,13 +265,13 @@ internal sealed class RequestAttemptRunner
 	}
 
 	/// <summary>
-	/// Logs a server-side request rejection, reporting a missing method at debug level because a capability mismatch
+	/// Logs an error response of the server, reporting a missing method at debug level because a capability mismatch
 	/// repeats for every request until the capabilities change.
 	/// </summary>
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the attempt observed.</param>
-	/// <param name="exception">The rejection reported by the client.</param>
-	private void LogRequestRejected(string method, long connectionGeneration, LanguageServerResponseErrorException exception)
+	/// <param name="exception">The response error reported by the client.</param>
+	private void LogResponseError(string method, long connectionGeneration, LanguageServerResponseErrorException exception)
 	{
 		if (exception.ErrorCode == MethodNotFoundErrorCode)
 		{

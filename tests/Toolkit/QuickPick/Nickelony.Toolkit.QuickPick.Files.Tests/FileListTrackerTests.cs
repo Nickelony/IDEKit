@@ -216,7 +216,7 @@ public sealed class FileListTrackerTests
 		using var host = new FileListTestHost();
 		using var root = TemporaryFolder.CreateCaseSensitive("quickpick-spelling-");
 
-		FileListTracker tracker = host.CreateTracker(roots: [root.Path]);
+		FileListTracker tracker = host.CreateTracker(rootFolderPaths: [root.Path]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 

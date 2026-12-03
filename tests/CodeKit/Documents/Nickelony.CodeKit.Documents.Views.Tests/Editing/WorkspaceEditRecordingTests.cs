@@ -292,7 +292,7 @@ public sealed class WorkspaceEditRecordingTests
 	[TestMethod]
 	public async Task ADocumentThatAViewShows_ReachesTheStoreThroughTheStepOfAnApplyWithNoRecorder()
 	{
-		using var host = new TestHost(commitsUnattached: false);
+		using var host = new TestHost(saveUnattachedDocuments: false);
 
 		var view = new FakePublishingView("editor");
 
@@ -317,7 +317,7 @@ public sealed class WorkspaceEditRecordingTests
 	[TestMethod]
 	public async Task AViewThatTypedSinceTheEdit_BlocksTheUndo()
 	{
-		using var host = new TestHost(commitsUnattached: false);
+		using var host = new TestHost(saveUnattachedDocuments: false);
 
 		var view = new FakePublishingView("editor");
 
@@ -404,7 +404,7 @@ public sealed class WorkspaceEditRecordingTests
 		private readonly TemporaryFolder _directory = new();
 		private readonly WorkspaceEditApplier _applier;
 
-		internal TestHost(bool commitsUnattached = true, long maxKeptContentBytes = 1024 * 1024, IDocumentFileSystem? fileSystem = null)
+		internal TestHost(bool saveUnattachedDocuments = true, long maxKeptContentBytes = 1024 * 1024, IDocumentFileSystem? fileSystem = null)
 		{
 			First = PathOf("first.lua");
 			Second = PathOf("second.lua");
@@ -432,7 +432,7 @@ public sealed class WorkspaceEditRecordingTests
 				new WorkspaceEditApplierOptions
 				{
 					OpenOptions = s_openOptions,
-					SaveUnattachedDocuments = commitsUnattached,
+					SaveUnattachedDocuments = saveUnattachedDocuments,
 					Histories = Histories,
 					UndoDescription = "Rename symbol",
 					MaxKeptContentBytes = maxKeptContentBytes,

@@ -128,7 +128,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				break;
 
 			case 2:
-				await CommitOwnAsync(coordinator, log, own, snapshot);
+				await SaveOwnAsync(coordinator, log, own, snapshot);
 				break;
 
 			case 3:
@@ -176,7 +176,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		Expect(log, own.View.Text == token, $"The view of {own.Path} shows '{own.View.Text}' after the replacement to '{token}'.");
 	}
 
-	private static async Task CommitOwnAsync(
+	private static async Task SaveOwnAsync(
 		DocumentViewCoordinator coordinator,
 		RecordingSoakLog log,
 		SoakOwnDocument own,
@@ -186,17 +186,17 @@ public sealed partial class DocumentViewCoordinatorTests
 		if (!snapshot.IsDirty)
 			return;
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator.SaveAsync(
 			new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp)
 		);
 
-		ExpectSynchronized(log, "Commit", committed.ViewSynchronization);
+		ExpectSynchronized(log, "Save", saved.ViewSynchronization);
 
-		if (committed.StoreResult is { } commit)
+		if (saved.StoreResult is { } save)
 		{
-			log.Record("Commit", commit.Outcome, commit.Failure);
-			log.Observe(commit.Snapshot);
-			Expect(log, commit.Outcome == DocumentSaveOutcome.Saved, $"The commit of {own.Path} ended {commit.Outcome}.");
+			log.Record("Save", save.Outcome, save.Failure);
+			log.Observe(save.Snapshot);
+			Expect(log, save.Outcome == DocumentSaveOutcome.Saved, $"The save of {own.Path} ended {save.Outcome}.");
 		}
 
 		own.Disk = own.Logical;
@@ -381,17 +381,17 @@ public sealed partial class DocumentViewCoordinatorTests
 				break;
 
 			case 3:
-				DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await coordinator.SaveAsync(
+				DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await coordinator.SaveAsync(
 					new DocumentSaveRequest(identity, basis.OnDiskStamp)
 				);
 
-				ExpectSynchronized(log, "Commit", committed.ViewSynchronization);
+				ExpectSynchronized(log, "Save", saved.ViewSynchronization);
 
-				if (committed.StoreResult is { } commit)
+				if (saved.StoreResult is { } save)
 				{
-					log.Record("Commit", commit.Outcome, commit.Failure);
-					log.Observe(commit.Snapshot);
-					Remember(remembered, path, commit.Snapshot);
+					log.Record("Save", save.Outcome, save.Failure);
+					log.Observe(save.Snapshot);
+					Remember(remembered, path, save.Snapshot);
 				}
 
 				break;

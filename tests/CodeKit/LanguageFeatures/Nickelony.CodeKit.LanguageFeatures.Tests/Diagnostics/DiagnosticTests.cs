@@ -73,7 +73,7 @@ public sealed class DiagnosticTests
 	}
 
 	[TestMethod]
-	public void Range_Intersects_ReachesADiagnosticAtItsBoundariesAndInside()
+	public void Range_IntersectsWith_ReachesADiagnosticAtItsBoundariesAndInside()
 	{
 		var empty = new Diagnostic(severity: DiagnosticSeverity.Error, message: "empty", range: TextRange.FromBounds(7, 7));
 

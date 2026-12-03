@@ -426,7 +426,7 @@ public sealed class NavigationHistory
 		return Start(new NavigationStep(owner: this, kind, origin, target: list[index], consumed: [.. list.Skip(index)]));
 	}
 
-	private NavigationStep? BeginEdit(NavigationStepKind kind, NavigationLocation here, ITextSnapshot text, int direction)
+	private NavigationStep? BeginEdit(NavigationStepKind kind, NavigationLocation here, ITextSnapshot snapshot, int direction)
 	{
 		if (_pending is not null)
 			return null;
@@ -436,7 +436,7 @@ public sealed class NavigationHistory
 		for (int index = Math.Min(_editCursor, _edits.Count) + direction; index >= 0 && index < _edits.Count; index += direction)
 		{
 			// The step passes over the places near the caret, so a user who is at the last edit goes to the one before.
-			if (origin is null || !IsNear(_edits[index], origin, text))
+			if (origin is null || !IsNear(_edits[index], origin, snapshot))
 				return Start(new NavigationStep(owner: this, kind, origin, target: _edits[index], consumed: []));
 		}
 
@@ -516,7 +516,7 @@ public sealed class NavigationHistory
 
 	// Two places of one document are near when they are less than the merge distance apart in lines. The lines are only read when the offsets
 	// are too far apart to decide, because places that are few characters apart are few lines apart.
-	private bool IsNear(NavigationPlace stored, NavigationPlace other, ITextSnapshot text)
+	private bool IsNear(NavigationPlace stored, NavigationPlace other, ITextSnapshot snapshot)
 	{
 		if (!IsSameDocument(stored.DocumentUri, other.DocumentUri))
 			return false;
@@ -524,8 +524,8 @@ public sealed class NavigationHistory
 		if (Math.Abs(stored.CaretOffset - other.CaretOffset) < _options.MergeLineDistance)
 			return true;
 
-		int storedLine = text.GetLineByOffset(Math.Clamp(stored.CaretOffset, 0, text.TextLength)).LineNumber;
-		int otherLine = text.GetLineByOffset(Math.Clamp(other.CaretOffset, 0, text.TextLength)).LineNumber;
+		int storedLine = snapshot.GetLineByOffset(Math.Clamp(stored.CaretOffset, 0, snapshot.TextLength)).LineNumber;
+		int otherLine = snapshot.GetLineByOffset(Math.Clamp(other.CaretOffset, 0, snapshot.TextLength)).LineNumber;
 
 		return Math.Abs(storedLine - otherLine) < _options.MergeLineDistance;
 	}

@@ -167,7 +167,7 @@ public sealed class DocumentRequestPipelineTests
 	}
 
 	[TestMethod]
-	public async Task SendAsync_WithoutAClient_ReturnsTheFallbackAndReportsTheMissingClient()
+	public async Task SendAsync_WithoutAClient_ReturnsTheFallbackAndReportsTheClientUnavailableFailure()
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client: null);
 

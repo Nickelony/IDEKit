@@ -49,9 +49,9 @@ public sealed class PasteReindentSessionTests
 
 		textArea.RaiseEvent(new DataObjectPastingEventArgs(new DataObject(DataFormats.UnicodeText, text), false, DataFormats.UnicodeText));
 
-		string newLine = TextUtilities.GetNewLineFromDocument(editor.Document, textArea.Caret.Line);
+		string lineTerminator = TextUtilities.GetNewLineFromDocument(editor.Document, textArea.Caret.Line);
 
-		textArea.Selection.ReplaceSelectionWithText(TextUtilities.NormalizeNewLines(text, newLine));
+		textArea.Selection.ReplaceSelectionWithText(TextUtilities.NormalizeNewLines(text, lineTerminator));
 		DispatcherTestHelpers.PumpUntilIdle();
 #endif // AVALONIA
 	}

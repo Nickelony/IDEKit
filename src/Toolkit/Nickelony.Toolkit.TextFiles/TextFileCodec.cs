@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.TextFiles;
 /// </remarks>
 public static class TextFileCodec
 {
-	private const int BinaryProbeLength = 8000;
+	private const int MaxBinaryProbeBytes = 8000;
 
 	private static readonly byte[] s_utf16LittleEndianBom = [0xFF, 0xFE];
 	private static readonly byte[] s_utf16BigEndianBom = [0xFE, 0xFF];
@@ -125,7 +125,7 @@ public static class TextFileCodec
 	{
 		ArgumentNullException.ThrowIfNull(noBomEncodings);
 
-		ReadOnlySpan<byte> probe = bytes[..Math.Min(bytes.Length, BinaryProbeLength)];
+		ReadOnlySpan<byte> probe = bytes[..Math.Min(bytes.Length, MaxBinaryProbeBytes)];
 
 		if (!probe.Contains((byte)0))
 			return false;

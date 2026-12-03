@@ -48,15 +48,15 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	[TestMethod]
 	public void IconGeometryProperty_DefaultIsFrozenIcon()
 	{
-		// Reading the sample geometry runs BookmarkMargin's static registration (the metadata override), so
+		// Reading DefaultIconGeometry runs BookmarkMargin's static registration (the metadata override), so
 		// the metadata read below does not depend on another test having created an instance first.
-		Geometry sampleGeometry = BookmarkMargin.DefaultIconGeometry;
+		Geometry defaultIconGeometry = BookmarkMargin.DefaultIconGeometry;
 
 		var metadata = (FrameworkPropertyMetadata)BookmarkMargin.IconGeometryProperty.GetMetadata(typeof(BookmarkMargin));
 		var defaultValue = (Geometry)metadata.DefaultValue;
 
 		Assert.IsNotNull(defaultValue);
-		Assert.AreSame(sampleGeometry, defaultValue);
+		Assert.AreSame(defaultIconGeometry, defaultValue);
 		Assert.IsTrue(defaultValue.IsFrozen);
 		Assert.IsGreaterThan(0.0, defaultValue.Bounds.Width);
 		Assert.IsGreaterThan(0.0, defaultValue.Bounds.Height);

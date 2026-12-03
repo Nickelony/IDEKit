@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.Localization;
 /// </remarks>
 public sealed record PluralText
 {
-	private readonly string _language;
+	private readonly string _languageTag;
 	private readonly string _other;
 
 	/// <summary>Creates a text that has the form <see cref="Other"/> only, which every count takes.</summary>
@@ -37,7 +37,7 @@ public sealed record PluralText
 		ArgumentNullException.ThrowIfNull(languageTag);
 		ArgumentNullException.ThrowIfNull(other);
 
-		_language = languageTag;
+		_languageTag = languageTag;
 		_other = other;
 	}
 
@@ -77,8 +77,8 @@ public sealed record PluralText
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public string LanguageTag
 	{
-		get => _language;
-		init => _language = value ?? throw new ArgumentNullException(nameof(LanguageTag));
+		get => _languageTag;
+		init => _languageTag = value ?? throw new ArgumentNullException(nameof(LanguageTag));
 	}
 
 	/// <summary>

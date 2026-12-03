@@ -52,7 +52,7 @@ public sealed class EnterActionTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.ApplyEnterIndent("", "    ", (EnterActionKind)99));
 
 	[TestMethod]
-	public void ApplyEnterIndent_Keep_Throws() =>
+	public void ApplyEnterIndent_LeaveUnchanged_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.ApplyEnterIndent("  ", "    ", EnterActionKind.LeaveUnchanged));
 
 	[TestMethod]

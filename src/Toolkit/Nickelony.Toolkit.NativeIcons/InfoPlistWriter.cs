@@ -38,13 +38,13 @@ internal static class InfoPlistWriter
 				: (string.Concat(plist.AsSpan(0, existing.ValueStart), element, plist.AsSpan(existing.ValueEnd)), true);
 		}
 
-		string newline = plist.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+		string lineTerminator = plist.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
 		string indent = scan.Indent;
-		string entries = $"{indent}<key>{Escape(key)}</key>{newline}{indent}{element}{newline}";
+		string entries = $"{indent}<key>{Escape(key)}</key>{lineTerminator}{indent}{element}{lineTerminator}";
 
 		if (scan.RootIsEmpty)
 		{
-			string expanded = $"<dict>{newline}{entries}</dict>";
+			string expanded = $"<dict>{lineTerminator}{entries}</dict>";
 			return (string.Concat(plist.AsSpan(0, scan.RootOpenStart), expanded, plist.AsSpan(scan.RootOpenEnd)), true);
 		}
 
@@ -54,7 +54,7 @@ internal static class InfoPlistWriter
 		return closesOwnLine
 			? (string.Concat(plist.AsSpan(0, lineStart), entries, plist.AsSpan(lineStart)), true)
 			: (
-				string.Concat(str0: plist.AsSpan(0, scan.RootCloseStart), str1: newline, str2: entries, str3: plist.AsSpan(scan.RootCloseStart)),
+				string.Concat(str0: plist.AsSpan(0, scan.RootCloseStart), str1: lineTerminator, str2: entries, str3: plist.AsSpan(scan.RootCloseStart)),
 				true
 			);
 	}

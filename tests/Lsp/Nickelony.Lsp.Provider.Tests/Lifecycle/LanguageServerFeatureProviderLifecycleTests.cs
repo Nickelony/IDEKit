@@ -159,7 +159,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 	}
 
 	[TestMethod]
-	public async Task MissingClient_DocumentMembersReportThePersistentFailureWithoutThrowing()
+	public async Task ClientUnavailable_DocumentMembersReportThePersistentFailureWithoutThrowing()
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client: null);
 

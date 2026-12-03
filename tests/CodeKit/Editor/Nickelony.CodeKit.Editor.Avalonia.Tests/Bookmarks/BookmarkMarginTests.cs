@@ -58,20 +58,20 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	}
 
 	[TestMethod]
-	public void IconGeometryProperty_DefaultIsSampleIcon()
+	public void IconGeometryProperty_DefaultMatchesDefaultIconGeometry()
 	{
-		// Reading the sample geometry runs BookmarkMargin's static registration (the metadata override), so
+		// Reading DefaultIconGeometry runs BookmarkMargin's static registration (the metadata override), so
 		// the default-value read below does not depend on another test having created an instance first.
-		Geometry sampleGeometry = BookmarkMargin.DefaultIconGeometry;
+		Geometry defaultIconGeometry = BookmarkMargin.DefaultIconGeometry;
 
 		var defaultValue = (Geometry)BookmarkMargin.IconGeometryProperty.GetDefaultValue(typeof(BookmarkMargin))!;
 
 		Assert.IsNotNull(defaultValue);
 
-		// Avalonia has no Freeze; the sample property hands out a private clone so a host that assigns it
+		// Avalonia has no Freeze; DefaultIconGeometry hands out a private clone so a host that assigns it
 		// cannot mutate the shared default in place, but the clone and the default describe the same shape.
-		Assert.AreNotSame(sampleGeometry, defaultValue);
-		Assert.AreEqual(sampleGeometry.Bounds, defaultValue.Bounds);
+		Assert.AreNotSame(defaultIconGeometry, defaultValue);
+		Assert.AreEqual(defaultIconGeometry.Bounds, defaultValue.Bounds);
 
 		Rect bounds = defaultValue.Bounds;
 

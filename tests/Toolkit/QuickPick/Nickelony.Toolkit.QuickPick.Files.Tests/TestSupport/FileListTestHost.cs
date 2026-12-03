@@ -74,17 +74,17 @@ internal sealed class FileListTestHost : IDisposable
 	}
 
 	/// <summary>
-	/// Creates a tracker over the folder, or over the given roots, that disposal of the host disposes.
+	/// Creates a tracker over the folder, or over the given root folders, that disposal of the host disposes.
 	/// </summary>
 	public FileListTracker CreateTracker(
-		IReadOnlyList<string>? roots = null,
+		IReadOnlyList<string>? rootFolderPaths = null,
 		IReadOnlyList<string>? excludeGlobs = null,
 		int maxFiles = 50_000,
 		QuickPickGroup? fileGroup = null
 	)
 	{
 		var tracker = new FileListTracker(
-			rootFolderPaths: roots ?? [Root],
+			rootFolderPaths: rootFolderPaths ?? [Root],
 			filter: new PathGlobFilter(excludeGlobs ?? [], PathComparison),
 			maxFiles,
 			createWatcher: Watchers.Factory,

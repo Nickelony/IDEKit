@@ -304,7 +304,7 @@ internal sealed class FileSnapshotWalker
 				new WalkedFile(
 					Path: entry.ToFullPath(),
 					Length: entry.Length,
-					LastWriteUtcTicks: entry.LastWriteTimeUtc.UtcTicks,
+					LastWriteTimeUtcTicks: entry.LastWriteTimeUtc.UtcTicks,
 					IsOnlineOnly: OnlineOnlyProbe.IsOnlineOnly(entry.Attributes)
 				),
 
@@ -348,7 +348,7 @@ internal sealed class FileSnapshotWalker
 		{
 			snapshot[normalizedPath] = CreateWalkedFileEntry(
 				normalizedPath,
-				lastWriteTimeUtcTicks: file.LastWriteUtcTicks,
+				lastWriteTimeUtcTicks: file.LastWriteTimeUtcTicks,
 				length: file.Length,
 				isOnlineOnly: file.IsOnlineOnly,
 				fingerprintCache
@@ -398,7 +398,7 @@ internal sealed class FileSnapshotWalker
 	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
-	private readonly record struct WalkedFile(string Path, long Length, long LastWriteUtcTicks, bool IsOnlineOnly);
+	private readonly record struct WalkedFile(string Path, long Length, long LastWriteTimeUtcTicks, bool IsOnlineOnly);
 
 	/// <summary>Opens one file and builds its snapshot entry with a compact content fingerprint.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>

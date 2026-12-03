@@ -89,7 +89,7 @@ internal static class ClientCodeActionBuilder
 			if (entry is null)
 				continue;
 
-			root.Find(GroupsOf(actionData)).Items.Add(entry);
+			root.GetOrCreateSubmenu(GroupsOf(actionData)).Items.Add(entry);
 		}
 
 		return root.Build();
@@ -221,7 +221,7 @@ internal static class ClientCodeActionBuilder
 		internal List<object> Items { get; } = [];
 
 		/// <summary>Returns the submenu for a path of groups, creating the groups that do not exist yet.</summary>
-		internal MenuBuilder Find(IReadOnlyList<string> groups)
+		internal MenuBuilder GetOrCreateSubmenu(IReadOnlyList<string> groups)
 		{
 			MenuBuilder current = this;
 

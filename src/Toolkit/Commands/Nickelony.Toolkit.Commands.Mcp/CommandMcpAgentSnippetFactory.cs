@@ -46,13 +46,13 @@ public static partial class CommandMcpAgentSnippetFactory
 		options ??= CommandMcpAgentSnippetOptions.Default;
 
 		string name = server.Name;
-		string executable = options.ExecutablePath ?? FindRunningExecutable();
+		string executablePath = options.ExecutablePath ?? FindRunningExecutable();
 
 		IReadOnlyList<string> arguments = options.RelayArguments;
 		CommandMcpShellKind shell = options.Shell ?? (OperatingSystem.IsWindows() ? CommandMcpShellKind.PowerShell : CommandMcpShellKind.Posix);
 
 		string commandLine =
-			$"{QuoteWord(name, shell)} -- {string.Join(' ', new[] { executable }.Concat(arguments).Select(word => QuoteWord(word, shell)))}";
+			$"{QuoteWord(name, shell)} -- {string.Join(' ', new[] { executablePath }.Concat(arguments).Select(word => QuoteWord(word, shell)))}";
 
 		string terminal = "Run in a terminal";
 
@@ -64,41 +64,41 @@ public static partial class CommandMcpAgentSnippetFactory
 				Agent: "Claude Code",
 				Target: ".mcp.json of the project",
 				Language: "json",
-				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+				Text: WriteJson(container: "mcpServers", name, executablePath, arguments, includeType: false)
 			),
 
 			new(
 				Agent: "Claude Desktop",
 				Target: "claude_desktop_config.json",
 				Language: "json",
-				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+				Text: WriteJson(container: "mcpServers", name, executablePath, arguments, includeType: false)
 			),
 
 			new(Agent: "Codex", Target: terminal, Language: "shell", Text: $"codex mcp add {commandLine}"),
-			new(Agent: "Codex", Target: "~/.codex/config.toml", Language: "toml", Text: WriteToml(name, executable, arguments)),
+			new(Agent: "Codex", Target: "~/.codex/config.toml", Language: "toml", Text: WriteToml(name, executablePath, arguments)),
 
 			new(
 				Agent: "VS Code",
 				Target: ".vscode/mcp.json",
 				Language: "json",
-				Text: WriteJson(container: "servers", name, executable, arguments, includeType: true)
+				Text: WriteJson(container: "servers", name, executablePath, arguments, includeType: true)
 			),
 
 			new(
 				Agent: "Cursor",
 				Target: ".cursor/mcp.json",
 				Language: "json",
-				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: true)
+				Text: WriteJson(container: "mcpServers", name, executablePath, arguments, includeType: true)
 			),
 
 			new(
 				Agent: "Gemini CLI",
 				Target: "~/.gemini/settings.json",
 				Language: "json",
-				Text: WriteJson(container: "mcpServers", name, executable, arguments, includeType: false)
+				Text: WriteJson(container: "mcpServers", name, executablePath, arguments, includeType: false)
 			),
 
-			new(Agent: "OpenCode", Target: "opencode.json", Language: "json", Text: WriteOpenCode(name, executable, arguments)),
+			new(Agent: "OpenCode", Target: "opencode.json", Language: "json", Text: WriteOpenCode(name, executablePath, arguments)),
 		];
 	}
 

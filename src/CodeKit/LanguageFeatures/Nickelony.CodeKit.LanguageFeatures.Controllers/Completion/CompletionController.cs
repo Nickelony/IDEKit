@@ -35,7 +35,7 @@ public sealed partial class CompletionController : IDisposable
 	private readonly ICompletionProvider _provider;
 	private readonly ICompletionPresenter _presenter;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly Func<int, CompletionScopeKinds>? _scopeAt;
+	private readonly Func<int, CompletionScopeKinds>? _getScopeAt;
 	private readonly CompletionControllerOptions _options;
 	private readonly CompletionSessionKernel _kernel;
 	private readonly ILogger _logger;
@@ -115,7 +115,7 @@ public sealed partial class CompletionController : IDisposable
 		_provider = provider;
 		_presenter = presenter;
 		_dispatcher = dispatcher;
-		_scopeAt = hooks?.GetScopeAt;
+		_getScopeAt = hooks?.GetScopeAt;
 		_options = options ?? CompletionControllerOptions.Default;
 		_kernel = kernel ?? new CompletionSessionKernel();
 		_logger = logger ?? NullLogger.Instance;
@@ -283,7 +283,7 @@ public sealed partial class CompletionController : IDisposable
 		try
 		{
 			IReadOnlyList<string> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
-			CompletionScopeKinds scope = _scopeAt?.Invoke(caretOffset) ?? CompletionScopeKinds.Code;
+			CompletionScopeKinds scope = _getScopeAt?.Invoke(caretOffset) ?? CompletionScopeKinds.Code;
 
 			switch (CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters, policy: _options.Triggers))
 			{
@@ -361,7 +361,7 @@ public sealed partial class CompletionController : IDisposable
 			if (_captureContext() is not { } editor)
 				return false;
 
-			CompletionScopeKinds scope = _scopeAt?.Invoke(editor.CaretOffset) ?? CompletionScopeKinds.Code;
+			CompletionScopeKinds scope = _getScopeAt?.Invoke(editor.CaretOffset) ?? CompletionScopeKinds.Code;
 
 			return (_options.Triggers.WordScopes & scope) != 0 && _kernel.IsCaretInWord(editor.Snapshot, editor.CaretOffset);
 		}

@@ -20,7 +20,7 @@ public sealed class FileListTrackerSyncedFolderTests
 
 		string[] expected = [.. synced.ListFiles(synced.Root).Select(LocalPath.Normalize).Order(StringComparer.Ordinal)];
 
-		FileListTracker tracker = host.CreateTracker(roots: [LocalPath.Normalize(synced.Root)]);
+		FileListTracker tracker = host.CreateTracker(rootFolderPaths: [LocalPath.Normalize(synced.Root)]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -36,7 +36,7 @@ public sealed class FileListTrackerSyncedFolderTests
 
 		string root = LocalPath.Normalize(synced.Root);
 
-		FileListTracker tracker = host.CreateTracker(roots: [root]);
+		FileListTracker tracker = host.CreateTracker(rootFolderPaths: [root]);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 

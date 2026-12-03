@@ -84,8 +84,8 @@ public sealed class CommandMcpServerDescriptionTests
 		string row = Rows((await client.CallAsync("list_commands")).Text()).Single();
 		string cell = row["rooms.list | query | - | - | ".Length..];
 
-		Assert.AreEqual(CommandMcpToolSet.ListedDescriptionLength + 3, cell.Length);
-		Assert.AreEqual(description[..CommandMcpToolSet.ListedDescriptionLength] + "...", cell);
+		Assert.AreEqual(CommandMcpToolSet.MaxListedDescriptionCharacters + 3, cell.Length);
+		Assert.AreEqual(description[..CommandMcpToolSet.MaxListedDescriptionCharacters] + "...", cell);
 
 		using var described = JsonDocument.Parse((await client.CallAsync("describe_command", """{"id":"rooms.list"}""")).Text());
 
@@ -95,7 +95,7 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_ADescriptionOfExactlyTwoHundredCharacters_IsNotCut()
 	{
-		string description = new('x', CommandMcpToolSet.ListedDescriptionLength);
+		string description = new('x', CommandMcpToolSet.MaxListedDescriptionCharacters);
 
 		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
@@ -106,14 +106,14 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_TheCutNeverSplitsASurrogatePair()
 	{
-		string description = new string('x', CommandMcpToolSet.ListedDescriptionLength - 1) + char.ConvertFromUtf32(0x1F600) + "tail";
+		string description = new string('x', CommandMcpToolSet.MaxListedDescriptionCharacters - 1) + char.ConvertFromUtf32(0x1F600) + "tail";
 
 		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();
 
 		string cell = Rows((await client.CallAsync("list_commands")).Text()).Single()["rooms.list | query | - | - | ".Length..];
 
-		Assert.AreEqual(new string('x', CommandMcpToolSet.ListedDescriptionLength - 1) + "...", cell);
+		Assert.AreEqual(new string('x', CommandMcpToolSet.MaxListedDescriptionCharacters - 1) + "...", cell);
 	}
 
 	[TestMethod]
@@ -140,7 +140,7 @@ public sealed class CommandMcpServerDescriptionTests
 	[TestMethod]
 	public async Task ListCommands_TheFilterSearchesTheWholeDescriptionAndNotOnlyTheCutPart()
 	{
-		string description = new string('x', CommandMcpToolSet.ListedDescriptionLength + 50) + " beyondthecut";
+		string description = new string('x', CommandMcpToolSet.MaxListedDescriptionCharacters + 50) + " beyondthecut";
 
 		await using var host = McpTestHost.Start([Query("rooms.list", description: description)]);
 		McpClient client = await host.ConnectAsync();

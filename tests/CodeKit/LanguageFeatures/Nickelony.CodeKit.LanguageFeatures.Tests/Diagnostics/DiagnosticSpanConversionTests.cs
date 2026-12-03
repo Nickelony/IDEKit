@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class DiagnosticSpanConversionTests
 {
 	[TestMethod]
-	public void Project_MapsOffsetsAndSeverityInOrder()
+	public void ToSpans_MapsOffsetsAndSeverityInOrder()
 	{
 		var diagnostics = new List<Diagnostic>
 		{
@@ -32,11 +32,11 @@ public sealed class DiagnosticSpanConversionTests
 	}
 
 	[TestMethod]
-	public void Project_NullDiagnostics_ThrowsArgumentNullException() =>
+	public void ToSpans_NullDiagnostics_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticSpanConversion.ToSpans(null!));
 
 	[TestMethod]
-	public void Project_NullEntry_ThrowsArgumentException()
+	public void ToSpans_NullEntry_ThrowsArgumentException()
 	{
 		// A null entry is a caller error: the host finds out where it projects, not inside a render pass.
 		IReadOnlyList<Diagnostic> diagnostics =

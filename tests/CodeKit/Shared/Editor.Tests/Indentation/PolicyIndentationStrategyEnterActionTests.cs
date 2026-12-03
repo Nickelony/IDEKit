@@ -165,7 +165,7 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 	}
 
 	[TestMethod]
-	public void IndentLine_Keep_LeavesTheTextOfTheNewLineAsItIs()
+	public void IndentLine_LeaveUnchanged_LeavesTheTextOfTheNewLineAsItIs()
 	{
 		PolicyIndentationStrategy strategy = CreateStrategy(new EnterAction { Kind = EnterActionKind.LeaveUnchanged, AppendText = " * " });
 		var document = new TextDocument("  [[\r\n\t rest");
@@ -176,7 +176,7 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 	}
 
 	[TestMethod]
-	public void IndentLines_Keep_LeavesTheLinesAsTheyAre()
+	public void IndentLines_LeaveUnchanged_LeavesTheLinesAsTheyAre()
 	{
 		PolicyIndentationStrategy strategy = CreateStrategy(EnterAction.LeaveUnchanged);
 		var document = new TextDocument("a\r\n  [[\r\n\t  text\r\n   ]]\r\nb");

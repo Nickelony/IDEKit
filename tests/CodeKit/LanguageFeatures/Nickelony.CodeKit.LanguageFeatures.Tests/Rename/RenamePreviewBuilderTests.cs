@@ -15,7 +15,7 @@ public sealed class RenamePreviewBuilderTests
 	private static TextPositionRange Range(int line, int start, int end) => new(new TextPosition(line, start), new TextPosition(line, end));
 
 	[TestMethod]
-	public void Build_ShowsEachChangeWithItsLineBeforeAndAfter()
+	public void Build_ShowsEachEditWithItsLineBeforeAndAfter()
 	{
 		const string Text = "local total = 1\r\nprint(total + total)\r\n";
 
@@ -33,7 +33,7 @@ public sealed class RenamePreviewBuilderTests
 		Assert.AreEqual(First, document.DocumentUri);
 		Assert.AreEqual(3, preview.EditCount);
 
-		// The changes read top to bottom whatever the order of the edit.
+		// The edits read top to bottom whatever the order of the workspace edit.
 		Assert.AreSequenceEqual([Range(0, 6, 11), Range(1, 6, 11), Range(1, 14, 19)], document.Edits.Select(change => change.Range));
 
 		RenamePreviewEdit change = document.Edits[1];
@@ -45,7 +45,7 @@ public sealed class RenamePreviewBuilderTests
 	}
 
 	[TestMethod]
-	public void Build_ADocumentWithoutAText_ListsItsChangesWithoutTheOriginalLines()
+	public void Build_ADocumentWithoutAText_ListsItsEditsWithoutTheOriginalLines()
 	{
 		var edit = new WorkspaceEdit([new TextDocumentEdit(Second, [new TextEdit(Range(3, 0, 4), "renamed")])]);
 
@@ -61,7 +61,7 @@ public sealed class RenamePreviewBuilderTests
 	}
 
 	[TestMethod]
-	public void Build_AReversedRange_KeepsTheChangeWithoutTheOriginalLines()
+	public void Build_AReversedRange_KeepsTheEditWithoutTheOriginalLines()
 	{
 		var edit = new WorkspaceEdit([
 			new TextDocumentEdit(First, [new TextEdit(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 1)), "x")]),

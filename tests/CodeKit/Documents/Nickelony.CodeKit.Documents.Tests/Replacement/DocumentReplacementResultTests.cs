@@ -170,7 +170,7 @@ public sealed class DocumentReplacementResultTests
 	}
 
 	[TestMethod]
-	public void CompletedFactory_ExposesTheCompletedMatrix()
+	public void AppliedFactory_ExposesTheAppliedMatrix()
 	{
 		var first = new DocumentReplacementTargetResult
 		{
@@ -465,7 +465,7 @@ public sealed class DocumentReplacementResultTests
 	}
 
 	[TestMethod]
-	public void CompletedFactory_DerivesPreparedOperationCountFromTargets()
+	public void AppliedFactory_DerivesPreparedOperationCountFromTargets()
 	{
 		var first = new DocumentReplacementTargetResult
 		{

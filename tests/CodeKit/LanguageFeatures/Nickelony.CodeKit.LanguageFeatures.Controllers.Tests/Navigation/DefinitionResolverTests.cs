@@ -77,7 +77,7 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public void ResolveFromSymbol_CrossDocumentLocation_ReturnsATargetWithoutAnInDocumentStart()
+	public void ResolveFromSymbol_CrossDocumentLocation_ReturnsATargetWithoutANavigationStart()
 	{
 		DefinitionLocation location = LocationAt(99, documentUri: TestDocumentUris.Of("other.txt"));
 
@@ -201,7 +201,7 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public async Task ResolveFromSymbolAsync_CrossDocumentLocation_ReturnsATargetWithoutAnInDocumentStart()
+	public async Task ResolveFromSymbolAsync_CrossDocumentLocation_ReturnsATargetWithoutANavigationStart()
 	{
 		DefinitionLocation location = LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"));
 
@@ -262,7 +262,7 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public async Task ResolveAtOffsetAsync_ALocationInAnotherDocument_ReturnsATargetWithoutAnInDocumentStart()
+	public async Task ResolveAtOffsetAsync_ALocationInAnotherDocument_ReturnsATargetWithoutANavigationStart()
 	{
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
 			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"))),
@@ -374,7 +374,7 @@ public sealed class DefinitionResolverTests
 	}
 
 	[TestMethod]
-	public void Target_WithoutAnInDocumentStart_LeavesItNull()
+	public void Target_WithoutANavigationStart_LeavesItNull()
 	{
 		var target = new DefinitionNavigationTarget(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")));
 		Assert.IsNull(target.NavigationStart);

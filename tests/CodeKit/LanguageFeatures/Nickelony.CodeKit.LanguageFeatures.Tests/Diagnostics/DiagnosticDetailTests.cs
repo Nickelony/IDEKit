@@ -138,7 +138,7 @@ public sealed class DiagnosticDetailTests
 	}
 
 	[TestMethod]
-	public void SegmentProjection_CarriesTheTagsOfEachDiagnostic()
+	public void ToSpans_CarriesTheTagsOfEachDiagnostic()
 	{
 		IReadOnlyList<Diagnostic> diagnostics =
 		[
@@ -146,10 +146,10 @@ public sealed class DiagnosticDetailTests
 			new Diagnostic(DiagnosticSeverity.Error, "plain", new TextRange(6, 2)),
 		];
 
-		IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
+		IReadOnlyList<DiagnosticSpan> spans = DiagnosticSpanConversion.ToSpans(diagnostics);
 
-		Assert.AreEqual(DiagnosticTags.Unnecessary, segments[0].Tags);
-		Assert.AreEqual(DiagnosticTags.None, segments[1].Tags);
+		Assert.AreEqual(DiagnosticTags.Unnecessary, spans[0].Tags);
+		Assert.AreEqual(DiagnosticTags.None, spans[1].Tags);
 	}
 
 	[TestMethod]

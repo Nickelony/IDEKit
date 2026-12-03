@@ -175,7 +175,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreatePlainTextContent_ThemeValues_FlowIntoTheFallback()
+	public void CreatePlainTextContent_ThemeValues_FlowIntoThePlainText()
 	{
 		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with
 		{
@@ -203,7 +203,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreatePlainTextContent_ThemeAndOptions_FlowIntoTheFallback()
+	public void CreatePlainTextContent_ThemeAndOptions_FlowIntoThePlainText()
 	{
 		MarkdownRenderTheme theme = MarkdownRenderTheme.Default with
 		{

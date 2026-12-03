@@ -195,12 +195,12 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 
 		if (action.Kind == EnterActionKind.IndentOutdent)
 		{
-			string newLine = TextUtilities.GetNewLineFromDocument(document, previousLine.LineNumber);
+			string lineTerminator = TextUtilities.GetNewLineFromDocument(document, previousLine.LineNumber);
 
 			// BeforeInsertion keeps the caret on the indented line, ahead of the text that moves down.
 			document.Insert(
 				offset: line.Offset + indentation.Length + (action.AppendText?.Length ?? 0),
-				text: newLine + previousIndentation,
+				text: lineTerminator + previousIndentation,
 				defaultAnchorMovementType: AnchorMovementType.BeforeInsertion
 			);
 		}

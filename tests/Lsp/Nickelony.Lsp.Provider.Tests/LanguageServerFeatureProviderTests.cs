@@ -495,7 +495,7 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task MissingClient_IsReportedOnceAsPersistentFailure()
+	public async Task ClientUnavailable_IsReportedOnceAsPersistentFailure()
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client: null);
 		var failures = new List<StartupFailure>();

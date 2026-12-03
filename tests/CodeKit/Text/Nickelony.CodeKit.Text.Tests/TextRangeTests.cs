@@ -124,7 +124,7 @@ public sealed class TextRangeTests
 	}
 
 	[TestMethod]
-	public void Intersects_OverlappingRanges_IsTrueInBothDirections()
+	public void IntersectsWith_OverlappingRanges_IsTrueInBothDirections()
 	{
 		var range = TextRange.FromBounds(5, 10);
 
@@ -135,7 +135,7 @@ public sealed class TextRangeTests
 	}
 
 	[TestMethod]
-	public void Intersects_TouchingRanges_IsTrue()
+	public void IntersectsWith_TouchingRanges_IsTrue()
 	{
 		var range = TextRange.FromBounds(5, 10);
 
@@ -145,7 +145,7 @@ public sealed class TextRangeTests
 	}
 
 	[TestMethod]
-	public void Intersects_EmptyRange_MatchesInsideAndAtEitherBoundaryOfTheOther()
+	public void IntersectsWith_EmptyRange_MatchesInsideAndAtEitherBoundaryOfTheOther()
 	{
 		var range = TextRange.FromBounds(5, 10);
 
@@ -156,7 +156,7 @@ public sealed class TextRangeTests
 	}
 
 	[TestMethod]
-	public void Intersects_DisjointRanges_IsFalse()
+	public void IntersectsWith_DisjointRanges_IsFalse()
 	{
 		var range = TextRange.FromBounds(5, 10);
 
@@ -168,14 +168,14 @@ public sealed class TextRangeTests
 	}
 
 	[TestMethod]
-	public void Intersects_TwoEmptyRanges_MatchWhenTheyShareAnOffset()
+	public void IntersectsWith_TwoEmptyRanges_MatchWhenTheyShareAnOffset()
 	{
 		Assert.IsTrue(new TextRange(7, 0).IntersectsWith(new TextRange(7, 0)));
 		Assert.IsFalse(new TextRange(7, 0).IntersectsWith(new TextRange(8, 0)));
 	}
 
 	[TestMethod]
-	public void Intersects_RangesAtTheMaximumOffset_DoNotOverflow()
+	public void IntersectsWith_RangesAtTheMaximumOffset_DoNotOverflow()
 	{
 		var atMaximum = new TextRange(int.MaxValue, 0);
 

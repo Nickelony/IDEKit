@@ -55,7 +55,7 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Add_PastTheCapacity_DropsTheOldestTexts()
+	public void Add_PastMaxItems_DropsTheOldestTexts()
 	{
 		var history = new FindHistory();
 
@@ -84,7 +84,7 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Restore_ReplacesTheTextsInTheOrderGivenAndKeepsTheCapacity()
+	public void Restore_ReplacesTheTextsInTheOrderGivenUpToMaxItems()
 	{
 		var history = new FindHistory(maxItems: 3);
 
@@ -121,5 +121,5 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Constructor_ACapacityBelowOne_Throws() => Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FindHistory(maxItems: 0));
+	public void Constructor_MaxItemsBelowOne_Throws() => Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FindHistory(maxItems: 0));
 }

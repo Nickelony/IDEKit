@@ -525,7 +525,7 @@ public static class CodeEditorDefinitionExtensions
 			.ConfigureAwait(true);
 	}
 
-	// A target without an in-document start names another document, and its coordinates are not checked, because they address that other document.
+	// A target without a navigation start names another document, and its coordinates are not checked, because they address that other document.
 	// The host opens that document through the callback, on the editor's thread like the resolvers. An in-document target is applied only while the
 	// captured document still carries the snapshot the resolver evaluated.
 	private static async Task<bool> ApplyTargetAsync(

@@ -212,7 +212,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		string absoluteKey = key.TrimStart(LocalizationScope.AbsoluteKeyMarker);
 		FormsSource? source = FindFormsSource(absoluteKey);
-		string form = PluralRules.Select(GetPluralLanguage(source), count);
+		string form = PluralRules.Select(GetPluralLanguageTag(source), count);
 		string pattern = source?.GetForm(form) ?? source?.GetOther() ?? this[absoluteKey];
 
 		var named = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
@@ -257,7 +257,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		FormsSource? source = FindFormsSource(absoluteKey);
 
 		return PluralText.FromForms(
-			GetPluralLanguage(source),
+			GetPluralLanguageTag(source),
 			form => form == "other" ? source?.GetOther() ?? this[absoluteKey] : source?.GetForm(form)
 		);
 	}
@@ -476,10 +476,10 @@ public sealed class Localizer : INotifyPropertyChanged
 		);
 	}
 
-	// The language whose plural rule picks the forms: the loaded tag when the file that holds them is the loaded language or one
+	// The language tag whose plural rule picks the forms: the loaded tag when the file that holds them is the loaded language or one
 	// of its parents, which keeps the rule of a region such as pt-PT; the language of the file when it is another one; or the
 	// loaded one when no file holds them. It is reported once when it has no rule.
-	private string GetPluralLanguage(FormsSource? source)
+	private string GetPluralLanguageTag(FormsSource? source)
 	{
 		string? loaded = LanguageTag;
 		bool isLoadedFamily =

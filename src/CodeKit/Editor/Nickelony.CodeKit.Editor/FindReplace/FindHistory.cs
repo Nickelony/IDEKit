@@ -67,7 +67,7 @@ public sealed class FindHistory
 	}
 
 	/// <summary>Replaces the held texts, for a host that restores what it saved.</summary>
-	/// <param name="items">The texts, newest first; blank and repeated texts and the texts past the capacity are left out.</param>
+	/// <param name="items">The texts, newest first; blank and repeated texts and the texts past MaxItems are left out.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
 	/// <remarks><see cref="Changed"/> is raised when the held texts differ from the ones before.</remarks>
 	public void Restore(IEnumerable<string> items)

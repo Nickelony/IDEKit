@@ -1,19 +1,19 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Pins the diagnostic segment contract: construction, value semantics, and the documented normalization that consumers
-/// apply when they render a segment.
+/// Pins the diagnostic span contract: construction, value semantics, and the documented normalization that consumers
+/// apply when they render a span.
 /// </summary>
 [TestClass]
 public sealed class DiagnosticSpanTests
 {
 	[TestMethod]
-	public void DefaultSegment_CarriesZeroOffsetsAndNoneSeverity()
+	public void DefaultSpan_CarriesZeroOffsetsAndNoneSeverity()
 	{
-		DiagnosticSpan segment = default;
+		DiagnosticSpan span = default;
 
-		Assert.AreEqual(default, segment.Range);
-		Assert.AreEqual(DiagnosticSeverity.None, segment.Severity);
+		Assert.AreEqual(default, span.Range);
+		Assert.AreEqual(DiagnosticSeverity.None, span.Severity);
 	}
 
 	[TestMethod]

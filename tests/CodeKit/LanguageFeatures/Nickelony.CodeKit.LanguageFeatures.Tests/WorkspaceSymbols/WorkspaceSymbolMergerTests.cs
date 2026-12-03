@@ -135,7 +135,7 @@ public sealed class WorkspaceSymbolMergerTests
 	}
 
 	[TestMethod]
-	public async Task MergeAsync_AnIdentityStaysTheSameFromRequestToRequest()
+	public async Task MergeAsync_AKeyStaysTheSameFromRequestToRequest()
 	{
 		var server = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: "util.lua", line: 3));
 		var merger = new WorkspaceSymbolMerger([server], new DocumentIdentityPolicy());

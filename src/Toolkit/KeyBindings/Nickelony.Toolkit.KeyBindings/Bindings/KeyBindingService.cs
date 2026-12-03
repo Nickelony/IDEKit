@@ -320,7 +320,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		// rebuilds the join; a command without a dispatching binding falls back.
 		PublishedSnapshot published = _published;
 
-		return published.DisplayTextByCommand.TryGetValue(commandId, out string? displayText) ? displayText : fallbackText;
+		return published.ShortcutTextByCommand.TryGetValue(commandId, out string? shortcutText) ? shortcutText : fallbackText;
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>

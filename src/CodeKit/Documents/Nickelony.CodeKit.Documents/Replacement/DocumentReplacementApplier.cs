@@ -32,7 +32,7 @@ public sealed class DocumentReplacementApplier
 	/// The store options whose identity policy compares the document URIs of the targets and results;
 	/// the default follows the operating system.
 	/// </param>
-	/// <param name="applierOptions">
+	/// <param name="options">
 	/// The behavior choices of the applier; the default stops at the first target that is not applied.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="replaceAsync"/> is <see langword="null"/>.</exception>
@@ -47,14 +47,14 @@ public sealed class DocumentReplacementApplier
 	public DocumentReplacementApplier(
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
 		DocumentStoreOptions? storeOptions = null,
-		DocumentReplacementApplierOptions? applierOptions = null
+		DocumentReplacementApplierOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(replaceAsync);
 
 		_replaceAsync = replaceAsync;
 		_storeOptions = storeOptions ?? DocumentStoreOptions.Default;
-		_continueOnFailure = (applierOptions ?? DocumentReplacementApplierOptions.Default).ContinueOnFailure;
+		_continueOnFailure = (options ?? DocumentReplacementApplierOptions.Default).ContinueOnFailure;
 	}
 
 	/// <summary>
@@ -103,7 +103,7 @@ public sealed class DocumentReplacementApplier
 	)
 	{
 		if (targets.Count == 0)
-			return CreateCompletedResult([], [], _storeOptions);
+			return CreateAppliedResult([], [], _storeOptions);
 
 		var state = new ApplicationState(_replaceAsync, _storeOptions, targets.Count);
 		DocumentOperationFailure? firstFailure = null;
@@ -159,7 +159,7 @@ public sealed class DocumentReplacementApplier
 		}
 
 		return firstFailure is null
-			? CreateCompletedResult(state.DocumentChanges, state.TargetResults, _storeOptions)
+			? CreateAppliedResult(state.DocumentChanges, state.TargetResults, _storeOptions)
 			: CreatePartialResult(
 				documentChanges: state.DocumentChanges,
 				targetResults: state.TargetResults,
@@ -246,7 +246,7 @@ public sealed class DocumentReplacementApplier
 				or DocumentMutationOutcome.OperationInProgress;
 	}
 
-	private static DocumentReplacementResult CreateCompletedResult(
+	private static DocumentReplacementResult CreateAppliedResult(
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentStoreOptions storeOptions

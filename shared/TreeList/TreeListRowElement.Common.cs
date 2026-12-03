@@ -153,7 +153,7 @@ public sealed partial class TreeListRowElement
 
 		TreeListSeam.SetToolTip(this, JoinTooltips(row.Descriptor.Tooltip, row.Decoration?.Tooltip));
 		SetRow(row, listHasFocus);
-		ShowRow();
+		SetRowContent();
 	}
 
 	/// <summary>
@@ -241,7 +241,7 @@ public sealed partial class TreeListRowElement
 			IconPart.Width = IconWidth;
 
 		TemplateApplyCount++;
-		ShowRow();
+		SetRowContent();
 	}
 
 	// The layout holds the size that the list resolved, so the triangle is on the font that its place is sized for. A layout without
@@ -261,7 +261,7 @@ public sealed partial class TreeListRowElement
 	}
 
 	// The parts hold what the bound row shows, so a template that arrives after the bind shows the row too.
-	private void ShowRow()
+	private void SetRowContent()
 	{
 		if (Row is not { } row)
 			return;

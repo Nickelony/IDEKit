@@ -38,7 +38,7 @@ internal static class IconImageFactory
 			if (pngWidth is < 1 or > MaxEdge || pngHeight is < 1 or > MaxEdge)
 				throw new InvalidDataException("A PNG image of the icon is larger than 256 pixels.");
 
-			return new IconImage(width: pngWidth, height: pngHeight, bitsPerPixel: bitsPerPixel != 0 ? bitsPerPixel : DescribePngDepth(data), data);
+			return new IconImage(width: pngWidth, height: pngHeight, bitsPerPixel: bitsPerPixel != 0 ? bitsPerPixel : GetPngBitsPerPixel(data), data);
 		}
 
 		if (bitsPerPixel == 0 && data.Length >= BitmapHeaderLength)
@@ -47,7 +47,7 @@ internal static class IconImageFactory
 		return bitsPerPixel == image.BitsPerPixel ? image : new IconImage(width, height, bitsPerPixel, data);
 	}
 
-	private static int DescribePngDepth(byte[] data)
+	private static int GetPngBitsPerPixel(byte[] data)
 	{
 		int channels = data[25] switch
 		{

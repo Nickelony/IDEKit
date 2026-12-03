@@ -37,7 +37,7 @@ public sealed class DocumentViewCoordinatorResultTests
 	private static DocumentDeleteResult DeleteStore =>
 		new(Outcome: DocumentDeleteOutcome.Deleted, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
 
-	private static DocumentSaveResult CommitStore =>
+	private static DocumentSaveResult SaveStore =>
 		new(Outcome: DocumentSaveOutcome.Saved, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
 
 	private static DocumentReloadResult ReloadStore =>
@@ -111,7 +111,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		AssertReachedStoreContract(RenameStore, DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore);
 		AssertReachedStoreContract(SaveAsStore, DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore);
 		AssertReachedStoreContract(DeleteStore, DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore);
-		AssertReachedStoreContract(CommitStore, DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore);
+		AssertReachedStoreContract(SaveStore, DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore);
 		AssertReachedStoreContract(ReloadStore, DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore);
 
 		AssertReachedStoreContract(ConflictResolutionStore, DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore);
@@ -223,7 +223,7 @@ public sealed class DocumentViewCoordinatorResultTests
 	public void ABlockableResult_ForwardsTheMembersOfItsStoreResultWhenTheStoreWasReached()
 	{
 		var delete = DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore(DeleteStore, s_unsynchronized);
-		var commit = DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore(CommitStore, s_unsynchronized);
+		var save = DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore(SaveStore, s_unsynchronized);
 		var reload = DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore(ReloadStore, s_unsynchronized);
 
 		var conflict = DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore(ConflictResolutionStore, s_unsynchronized);
@@ -231,9 +231,9 @@ public sealed class DocumentViewCoordinatorResultTests
 		Assert.AreSame(s_snapshot, delete.StoreResult?.Snapshot);
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, delete.StoreResult?.Outcome);
 		Assert.AreSame(s_failure, delete.StoreResult?.Failure);
-		Assert.AreSame(s_snapshot, commit.StoreResult?.Snapshot);
-		Assert.AreEqual(DocumentSaveOutcome.Saved, commit.StoreResult?.Outcome);
-		Assert.AreSame(s_failure, commit.StoreResult?.Failure);
+		Assert.AreSame(s_snapshot, save.StoreResult?.Snapshot);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, save.StoreResult?.Outcome);
+		Assert.AreSame(s_failure, save.StoreResult?.Failure);
 		Assert.AreSame(s_snapshot, reload.StoreResult?.Snapshot);
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, reload.StoreResult?.Outcome);
 		Assert.AreSame(s_failure, reload.StoreResult?.Failure);

@@ -44,7 +44,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	// scores a fixed value, which its kind ranks first.
 	private const int LabelScoreThreshold = 1 << 16;
 	private const int LabelPrefixScoreThreshold = 1 << 17;
-	private const int IdentityScore = 1 << 18;
+	private const int PathIdentityScore = 1 << 18;
 
 	// The working storage of one score lives on the stack up to these sizes and comes from the shared pool beyond them.
 	private const int MaxStackInts = 1024;
@@ -319,7 +319,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 			AddAll(descriptionPositions, description?.Length ?? 0);
 
 			kind = FuzzyMatchKind.PathIdentity;
-			return IdentityScore;
+			return PathIdentityScore;
 		}
 
 		if (_pieces.Length == 1)

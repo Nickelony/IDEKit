@@ -14,7 +14,7 @@ public sealed class PublishedSnapshotTests
 		PublishedSnapshot copy = source.WithShortcutText(KeyDisplayTextFormatter.Default, KeyLayout.UsQwerty);
 
 		Assert.AreNotSame(source, copy);
-		Assert.IsEmpty(source.DisplayTextByCommand);
+		Assert.IsEmpty(source.ShortcutTextByCommand);
 		Assert.AreSame(source.BindingsByCommand, copy.BindingsByCommand);
 		Assert.AreSame(source.CommandsByChord, copy.CommandsByChord);
 		Assert.IsNotEmpty(source.CommandsByChordPrefix);
@@ -35,20 +35,20 @@ public sealed class PublishedSnapshotTests
 		{
 			if (bindings.Count == 0)
 			{
-				Assert.IsFalse(copy.DisplayTextByCommand.ContainsKey(command));
+				Assert.IsFalse(copy.ShortcutTextByCommand.ContainsKey(command));
 			}
 			else
 			{
 				Assert.AreEqual(
 					string.Join(" / ", bindings.Select(binding => formatter.GetDisplayText(binding, KeyLayout.UsQwerty))),
-					copy.DisplayTextByCommand[command]
+					copy.ShortcutTextByCommand[command]
 				);
 			}
 		}
 
 		Assert.IsFalse(copy.BindingsByCommand.TryGetValue(TestCommand.Undo, out IReadOnlyList<KeyChord>? undo) && undo.Count > 0);
-		Assert.IsFalse(copy.DisplayTextByCommand.ContainsKey(TestCommand.Undo));
-		Assert.IsNotEmpty(copy.DisplayTextByCommand);
+		Assert.IsFalse(copy.ShortcutTextByCommand.ContainsKey(TestCommand.Undo));
+		Assert.IsNotEmpty(copy.ShortcutTextByCommand);
 	}
 
 	[TestMethod]
