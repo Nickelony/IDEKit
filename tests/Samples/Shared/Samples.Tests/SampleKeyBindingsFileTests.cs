@@ -29,7 +29,7 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.Save));
 				return Task.CompletedTask;
 			}
 		);
@@ -48,7 +48,7 @@ public sealed class SampleKeyBindingsFileTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.Save));
 				return Task.CompletedTask;
 			}
 		);
@@ -70,7 +70,7 @@ public sealed class SampleKeyBindingsFileTests
 			async workbench =>
 			{
 				SampleKeyBindings keys = workbench.Commands.KeyBindings;
-				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
+				string before = keys.GetShortcutText(SampleCommandIds.FindNext);
 
 				string[] answers =
 				[
@@ -79,7 +79,7 @@ public sealed class SampleKeyBindingsFileTests
 					await keys.ResetAllAsync(),
 				];
 
-				Assert.AreEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext), "A refused rebinding changes no shortcut.");
+				Assert.AreEqual(before, keys.GetShortcutText(SampleCommandIds.FindNext), "A refused rebinding changes no shortcut.");
 				Assert.AreEqual(json, File.ReadAllText(path), "The rejected file stays as the user wrote it.");
 
 				foreach (string answer in answers)

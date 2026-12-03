@@ -24,7 +24,7 @@ public sealed partial class CommandRunnerTests
 		var progress = new RecordingCommandProgress();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 
-		CommandRunResult result = await runner.RunWithProgressAsync(
+		CommandRunResult result = await runner.RunAsync(
 			TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""),
 			progress,
 			CancellationToken.None
@@ -58,15 +58,15 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
 
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { OperationTracker = tracker }, ThreeSteps());
 
 		await runner.RunAsync(TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""));
 
-		OperationSnapshot[] running = [.. changes.Where(change => change.State == OperationState.Running && change.Progress is not null)];
+		OperationSnapshot[] running = [.. changes.Where(change => change.State == OperationState.Running && change.Fraction is not null)];
 
-		Assert.AreSequenceEqual([0.25, 0.5, 1], [.. running.Select(change => change.Progress!.Value)]);
+		Assert.AreSequenceEqual([0.25, 0.5, 1], [.. running.Select(change => change.Fraction!.Value)]);
 		Assert.AreEqual("Compiling the textures.", running[1].Message);
 	}
 
@@ -77,11 +77,11 @@ public sealed partial class CommandRunnerTests
 		var progress = new RecordingCommandProgress();
 
 		List<double?> fractions = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => fractions.Add(e.Operation.Progress);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => fractions.Add(e.Operation.Fraction);
 
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, ThreeSteps());
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { OperationTracker = tracker }, ThreeSteps());
 
-		await runner.RunWithProgressAsync(TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""), progress, CancellationToken.None);
+		await runner.RunAsync(TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""), progress, CancellationToken.None);
 
 		Assert.HasCount(3, progress.Reports);
 		Assert.Contains(0.5, fractions);
@@ -92,7 +92,7 @@ public sealed partial class CommandRunnerTests
 	{
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 
-		CommandRunResult result = await runner.RunWithProgressAsync(
+		CommandRunResult result = await runner.RunAsync(
 			TestCommands.Request("rooms.compile", """{"quarterTurns":1}"""),
 			new ThrowingCommandProgress(),
 			CancellationToken.None
@@ -107,7 +107,7 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			runner.RunWithProgressAsync(TestCommands.Request("rooms.compile"), null!, CancellationToken.None)
+			runner.RunAsync(TestCommands.Request("rooms.compile"), null!, CancellationToken.None)
 		);
 	}
 }

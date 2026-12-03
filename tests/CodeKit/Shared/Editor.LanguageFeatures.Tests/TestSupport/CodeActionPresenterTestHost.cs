@@ -46,7 +46,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// </summary>
 	internal static readonly CodeActionControllerOptions s_fastOptions = CodeActionControllerOptions.Default with
 	{
-		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	/// <summary>
@@ -70,10 +70,10 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal List<CodeActionRequest> Requests { get; } = [];
 
 	/// <summary>The actions the controller passed to the execute hook, in order.</summary>
-	internal List<CodeAction> Executed { get; } = [];
+	internal List<CodeAction> Applied { get; } = [];
 
 	/// <summary>The managed thread ids that ran the execute hook, in order.</summary>
-	internal List<int> ExecutionThreadIds { get; } = [];
+	internal List<int> ApplyThreadIds { get; } = [];
 
 	/// <summary>The menus the presenter created, in order.</summary>
 	internal List<ContextMenu> Menus { get; } = [];
@@ -144,10 +144,10 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 			hooks: new CodeActionControllerHooks(
 				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
 
-				ExecuteActionAsync: (item, _) =>
+				ApplyEditAsync: (item, _) =>
 				{
-					Executed.Add(item);
-					ExecutionThreadIds.Add(Environment.CurrentManagedThreadId);
+					Applied.Add(item);
+					ApplyThreadIds.Add(Environment.CurrentManagedThreadId);
 
 					return ExecuteActionAsync(item);
 				}
@@ -205,7 +205,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 
 			hooks: new CodeActionControllerHooks(
 				BuildRequest: static context => new CodeActionRequest(DocumentUri, context.GetText(), context.Range),
-				ExecuteActionAsync: static (_, _) => Task.CompletedTask
+				ApplyEditAsync: static (_, _) => Task.CompletedTask
 			)
 		);
 	}

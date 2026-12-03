@@ -89,7 +89,7 @@ public sealed class DiagnosticsParserDetailTests
 	[TestMethod]
 	public void TryParse_NamesALocationInTheDocumentOfTheDiagnosticByTheUriOfTheDocument()
 	{
-		var spelledDifferently = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var spelledDifferently = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 		string serverUri = s_document.ToString().ToUpperInvariant().Replace("FILE:", "file:", StringComparison.Ordinal);
 
 		Diagnostic diagnostic = ParseSingle(

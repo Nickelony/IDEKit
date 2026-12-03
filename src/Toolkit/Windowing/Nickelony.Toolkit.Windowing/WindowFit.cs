@@ -12,12 +12,12 @@ public sealed record WindowFitRequest
 	/// <summary>
 	/// The least width of the window, which the fit keeps even when the screen is narrower; the default is 0.
 	/// </summary>
-	public int MinimumWidth { get; init; }
+	public int MinWidth { get; init; }
 
 	/// <summary>
 	/// The least height of the window, which the fit keeps even when the screen is shorter; the default is 0.
 	/// </summary>
-	public int MinimumHeight { get; init; }
+	public int MinHeight { get; init; }
 
 	/// <summary>
 	/// The bounds of the window to center over, such as the owner of a dialog, or <see langword="null"/> to keep

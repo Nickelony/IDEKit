@@ -26,7 +26,7 @@ public sealed class ImageDecodeOptionsTests
 		Assert.AreEqual(ImageDecodeOutcome.Succeeded, result.Outcome);
 		Assert.AreEqual(2, result.Width);
 		Assert.AreEqual(3, result.Height);
-		Assert.IsNull(result.Detail);
+		Assert.IsNull(result.Message);
 	}
 
 	[TestMethod]
@@ -46,7 +46,7 @@ public sealed class ImageDecodeOptionsTests
 		Assert.AreEqual(outcome, result.Outcome);
 		Assert.AreEqual(20000, result.Width);
 		Assert.AreEqual(5, result.Height);
-		Assert.AreEqual("why", result.Detail);
+		Assert.AreEqual("why", result.Message);
 	}
 
 	[TestMethod]

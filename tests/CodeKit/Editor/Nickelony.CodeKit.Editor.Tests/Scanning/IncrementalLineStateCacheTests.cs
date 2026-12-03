@@ -64,7 +64,7 @@ public sealed class IncrementalLineStateCacheTests
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\nb"), CountBrackets);
 		Assert.AreEqual(1, cache.GetLineStartState(2));
 
-		cache.ApplyEdit(new StringTextSnapshot("[[a\nb"), 0);
+		cache.HandleTextChanged(new StringTextSnapshot("[[a\nb"), 0);
 
 		Assert.AreEqual(2, cache.GetLineStartState(2));
 	}
@@ -82,7 +82,7 @@ public sealed class IncrementalLineStateCacheTests
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\nb"), CountBrackets);
 		Assert.AreEqual(1, cache.GetLineStartState(2));
 
-		cache.ApplyEdit(new StringTextSnapshot("[[a\nb"), change.Range.Offset);
+		cache.HandleTextChanged(new StringTextSnapshot("[[a\nb"), change.Range.Offset);
 
 		Assert.AreEqual(2, cache.GetLineStartState(2));
 	}
@@ -96,7 +96,7 @@ public sealed class IncrementalLineStateCacheTests
 		Assert.AreEqual(1, cache.GetLineStartState(3));
 		Assert.AreEqual(1, cache.GetLineStartState(4));
 
-		cache.ApplyEdit(new StringTextSnapshot("a\n[b\n[c\nd]"), 5);
+		cache.HandleTextChanged(new StringTextSnapshot("a\n[b\n[c\nd]"), 5);
 
 		Assert.AreEqual(0, cache.GetLineStartState(2));
 		Assert.AreEqual(1, cache.GetLineStartState(3));
@@ -112,7 +112,7 @@ public sealed class IncrementalLineStateCacheTests
 		Assert.AreEqual(1, cache.GetLineStartState(5));
 		Assert.AreEqual(4, _transitionInvocationCount);
 
-		cache.ApplyEdit(new StringTextSnapshot("a\nb\n[c\nd\ne]"), 10);
+		cache.HandleTextChanged(new StringTextSnapshot("a\nb\n[c\nd\ne]"), 10);
 
 		// The state at the start of the edited line depends only on unchanged text, so no further
 		// transition is needed.
@@ -129,7 +129,7 @@ public sealed class IncrementalLineStateCacheTests
 		Assert.AreEqual(0, cache.GetLineStartState(5));
 		Assert.AreEqual(0, cache.GetLineStartState(6));
 
-		cache.ApplyEdit(new StringTextSnapshot("a\n[b\nX\nY\ne"), 5);
+		cache.HandleTextChanged(new StringTextSnapshot("a\n[b\nX\nY\ne"), 5);
 
 		Assert.AreEqual(1, cache.GetLineStartState(3));
 		Assert.AreEqual(1, cache.GetLineStartState(5));
@@ -145,7 +145,7 @@ public sealed class IncrementalLineStateCacheTests
 		Assert.AreEqual(1, cache.GetLineStartState(4));
 		Assert.AreEqual(3, _transitionInvocationCount);
 
-		cache.ApplyEdit(new StringTextSnapshot("a\n[b\n[c\nd]"), 5);
+		cache.HandleTextChanged(new StringTextSnapshot("a\n[b\n[c\nd]"), 5);
 
 		Assert.AreEqual(0, cache.GetLineStartState(2));
 		Assert.AreEqual(3, _transitionInvocationCount);
@@ -189,7 +189,7 @@ public sealed class IncrementalLineStateCacheTests
 			{
 				if (i % 64 == 0)
 				{
-					cache.ApplyEdit(new StringTextSnapshot("[[a\nb"), firstChangedOffset: 0);
+					cache.HandleTextChanged(new StringTextSnapshot("[[a\nb"), firstChangedOffset: 0);
 				}
 				else
 				{
@@ -212,7 +212,7 @@ public sealed class IncrementalLineStateCacheTests
 
 		// Removing the second line terminator merges the last two lines, so the cached state of the
 		// removed line must not survive the edit.
-		cache.ApplyEdit(new StringTextSnapshot("a\n[b c"), firstChangedOffset: 4);
+		cache.HandleTextChanged(new StringTextSnapshot("a\n[b c"), firstChangedOffset: 4);
 
 		// The removed line's cached state must not survive the edit; the merged line's own start
 		// state is unchanged and stays valid.
@@ -224,7 +224,7 @@ public sealed class IncrementalLineStateCacheTests
 	public void ApplyEdit_NegativeFirstChangedOffset_Throws()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\n[b"), CountBrackets);
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => cache.ApplyEdit(new StringTextSnapshot("[a\n[b"), -1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => cache.HandleTextChanged(new StringTextSnapshot("[a\n[b"), -1));
 	}
 
 	[TestMethod]
@@ -236,7 +236,7 @@ public sealed class IncrementalLineStateCacheTests
 		// An offset past the new text names no position of the edited text - the shape a post-edit
 		// offset takes after a deletion shortened the document - so it must be rejected instead of
 		// silently preserving every cached state.
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => cache.ApplyEdit(new StringTextSnapshot("[a\n[b"), snapshot.TextLength + 1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => cache.HandleTextChanged(new StringTextSnapshot("[a\n[b"), snapshot.TextLength + 1));
 	}
 
 	[TestMethod]
@@ -250,7 +250,7 @@ public sealed class IncrementalLineStateCacheTests
 
 		// An append at the very end leaves all text before the offset unchanged, so the cached
 		// states stay valid and no transition is needed.
-		cache.ApplyEdit(new StringTextSnapshot("[a\n[bc"), snapshot.TextLength);
+		cache.HandleTextChanged(new StringTextSnapshot("[a\n[bc"), snapshot.TextLength);
 
 		Assert.AreEqual(1, cache.GetLineStartState(2));
 		Assert.AreEqual(1, _transitionInvocationCount);
@@ -262,7 +262,7 @@ public sealed class IncrementalLineStateCacheTests
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\nb"), CountBrackets);
 
 		// No states are cached yet, so the change is recorded for the first read.
-		cache.ApplyEdit(new StringTextSnapshot("[[a\nb"), firstChangedOffset: 0);
+		cache.HandleTextChanged(new StringTextSnapshot("[[a\nb"), firstChangedOffset: 0);
 
 		Assert.AreEqual(2, cache.GetLineStartState(2));
 	}

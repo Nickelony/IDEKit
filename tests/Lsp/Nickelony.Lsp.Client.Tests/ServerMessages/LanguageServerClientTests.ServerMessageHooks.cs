@@ -107,7 +107,7 @@ public sealed partial class LanguageServerClientTests
 			await StartHookedClientAsync(
 				new LanguageServerClientHooks
 				{
-					ShowMessageRequest = (parameters, _) => Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]),
+					ShowMessageRequestAsync = (parameters, _) => Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]),
 				}
 			);
 
@@ -237,7 +237,7 @@ public sealed partial class LanguageServerClientTests
 			await StartHookedClientAsync(
 				new LanguageServerClientHooks
 				{
-					ApplyWorkspaceEdit = (parameters, _) =>
+					ApplyWorkspaceEditAsync = (parameters, _) =>
 					{
 						received = parameters;
 						return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
@@ -291,7 +291,7 @@ public sealed partial class LanguageServerClientTests
 			await StartHookedClientAsync(
 				new LanguageServerClientHooks
 				{
-					ApplyWorkspaceEdit = (parameters, _) =>
+					ApplyWorkspaceEditAsync = (parameters, _) =>
 					{
 						applied.TrySetResult(parameters);
 						return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
@@ -454,7 +454,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ApplyWorkspaceEdit = async (_, cancellationToken) =>
+			ApplyWorkspaceEditAsync = async (_, cancellationToken) =>
 			{
 				if (Interlocked.Increment(ref calls) > 1)
 					return new ApplyWorkspaceEditResponse(Applied: true, null);

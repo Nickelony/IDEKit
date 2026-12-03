@@ -27,7 +27,7 @@ public sealed class TgaCodec : IImageCodec
 	public static IImageCodec Instance { get; } = new TgaCodec();
 
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the header.</summary>
-	public static int MinHeaderLength => TgaHeader.Length;
+	public static int MinHeaderBytes => TgaHeader.Length;
 
 	/// <summary>Tests whether the data ends with the footer of a version 2 file, or starts with a header that makes sense.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
@@ -91,7 +91,7 @@ public sealed class TgaCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

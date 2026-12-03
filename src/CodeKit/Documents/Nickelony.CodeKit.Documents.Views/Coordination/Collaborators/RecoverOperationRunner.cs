@@ -28,8 +28,8 @@ internal sealed class RecoverOperationRunner
 		_operations = operations;
 	}
 
-	internal Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
-		DocumentCommitRequest request,
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(
+		DocumentSaveRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -39,8 +39,8 @@ internal sealed class RecoverOperationRunner
 		// that throws still block the commit.
 		return RunRecoveryAsync(
 			documentUri: request.Identity.DocumentUri,
-			executeStoreAsync: () => _store.CommitAsync(request, cancellationToken),
-			getRefreshSnapshot: result => result.Outcome == DocumentCommitOutcome.Committed ? result.Snapshot : null,
+			executeStoreAsync: () => _store.SaveAsync(request, cancellationToken),
+			getRefreshSnapshot: result => result.Outcome == DocumentSaveOutcome.Saved ? result.Snapshot : null,
 			getFileWrite: _ => FileWriteKind.Possible
 		);
 	}

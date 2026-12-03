@@ -266,7 +266,7 @@ public sealed class WorkspaceEditRecordingTests
 	{
 		using var host = new TestHost();
 
-		using (host.Histories.Tracker.BeginGroup("Fix all"))
+		using (host.Histories.UndoTracker.BeginGroup("Fix all"))
 		{
 			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.First, "-- 1\n")]), TestContext.CancellationToken);
 			await host.ApplyAsync(new WorkspaceEdit([InsertInto(host.Second, "-- 2\n")]), TestContext.CancellationToken);
@@ -432,7 +432,7 @@ public sealed class WorkspaceEditRecordingTests
 				new WorkspaceEditApplierOptions
 				{
 					OpenOptions = s_openOptions,
-					CommitsUnattachedDocuments = commitsUnattached,
+					SaveUnattachedDocuments = commitsUnattached,
 					Histories = Histories,
 					UndoDescription = "Rename symbol",
 					MaxKeptContentBytes = maxKeptContentBytes,
@@ -452,7 +452,7 @@ public sealed class WorkspaceEditRecordingTests
 
 		internal string PathOf(string name) => Path.Combine(_directory.Path, name);
 
-		internal UndoHistory HistoryOf(string path) => Histories.GetHistory(DocumentUri.FromLocalPath(path));
+		internal UndoHistory HistoryOf(string path) => Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(path));
 
 		internal Task<WorkspaceEditApplyResult> ApplyAsync(WorkspaceEdit edit, CancellationToken cancellationToken) =>
 			_applier.ApplyAsync(edit, cancellationToken);
@@ -466,14 +466,14 @@ public sealed class WorkspaceEditRecordingTests
 
 			DocumentSnapshot replaced = Store.Replace(new DocumentReplaceRequest(snapshot.Identity, text, snapshot.FileFormat)).Snapshot!;
 
-			await Coordinator.CommitAsync(new DocumentCommitRequest(replaced.Identity, replaced.OnDiskStamp));
+			await Coordinator.SaveAsync(new DocumentSaveRequest(replaced.Identity, replaced.OnDiskStamp));
 		}
 
 		// Stops tracking a document, as closing its last tab does.
 		internal async Task ReleaseAsync(string path)
 		{
 			if (Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot))
-				await Coordinator.ReleaseAsync(new DocumentReleaseRequest(snapshot.Identity));
+				await Coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity));
 		}
 
 		public void Dispose()

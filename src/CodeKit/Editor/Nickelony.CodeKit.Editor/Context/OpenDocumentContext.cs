@@ -20,6 +20,6 @@ public sealed record OpenDocumentContext(
 	string? LanguageId,
 	bool IsActive,
 	bool IsDirty,
-	IReadOnlyList<DiagnosticContext> Diagnostics,
+	IReadOnlyList<ContextDiagnostic> Diagnostics,
 	int DiagnosticCount
 );

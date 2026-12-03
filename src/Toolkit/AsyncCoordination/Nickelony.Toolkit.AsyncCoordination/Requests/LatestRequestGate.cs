@@ -135,7 +135,7 @@ public sealed class LatestRequestGate
 
 	/// <summary>Invalidates all outstanding requests so their results are discarded when they complete.</summary>
 	/// <remarks>
-	/// This does not cancel the outstanding work; use <see cref="CancelPendingRequest()"/> to ask it to stop early.
+	/// This does not cancel the outstanding work; use <see cref="CancelInFlightRequest()"/> to ask it to stop early.
 	/// </remarks>
 	public void Invalidate() => InvalidateCore(canInvalidate: null);
 
@@ -168,7 +168,7 @@ public sealed class LatestRequestGate
 	/// outstanding results instead. The request's <see cref="RequestHandle.CancellationToken"/> stays canceled,
 	/// and a newer request begins with a fresh token.
 	/// </remarks>
-	public void CancelPendingRequest()
+	public void CancelInFlightRequest()
 	{
 		CancellationTokenSource? cancellation;
 
@@ -237,7 +237,7 @@ public sealed class LatestRequestGate
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelPendingRequest()"/> canceled
+	/// <see cref="RequestOutcome.Canceled"/> when the caller token or <see cref="CancelInFlightRequest()"/> canceled
 	/// the work.
 	/// </description>
 	/// </item>

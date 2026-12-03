@@ -15,7 +15,7 @@ public sealed class LinkedEditingControllerTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("linked-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(150.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(150.0);
 
 	private static readonly TextRange[] s_names = [new(0, 4), new(7, 4), new(14, 4)];
 
@@ -213,7 +213,7 @@ public sealed class LinkedEditingControllerTests
 			host.Caret = 18;
 			controller.HandleCaretMoved();
 
-			host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 			host.Settle();
 
 			Assert.HasCount(asked, host.Provider.Requests);
@@ -237,7 +237,7 @@ public sealed class LinkedEditingControllerTests
 			Assert.IsEmpty(host.Shown[^1]);
 			Assert.HasCount(1, host.Provider.Requests);
 
-			host.Dispatcher.Advance(s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(2, host.Provider.Requests);
 			Assert.AreEqual(5, host.Provider.Requests[1].Request.CaretOffset);
@@ -256,7 +256,7 @@ public sealed class LinkedEditingControllerTests
 
 			Assert.IsEmpty(controller.LinkedRanges);
 
-			host.Dispatcher.Advance(s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(2, host.Provider.Requests);
 			Assert.AreEqual("something else entirely", host.Provider.Requests[1].Request.DocumentText);
@@ -367,7 +367,7 @@ public sealed class LinkedEditingControllerTests
 			Assert.IsEmpty(host.Shown[^1]);
 
 			host.Type(controller, offset: 4, removed: 0, inserted: "x");
-			host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 			host.Settle();
 
 			Assert.AreEqual("namex = name + name", host.Text);
@@ -395,7 +395,7 @@ public sealed class LinkedEditingControllerTests
 
 			host.Type(controller, offset: 4, removed: 0, inserted: "x");
 			controller.HandleCaretMoved();
-			host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 			host.Settle();
 
 			Assert.IsEmpty(host.Applied);
@@ -515,12 +515,12 @@ public sealed class LinkedEditingControllerTests
 	[TestMethod]
 	public void Options_DefaultsAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(150.0), LinkedEditingControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(150.0), LinkedEditingControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			LinkedEditingControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 
@@ -631,7 +631,7 @@ public sealed class LinkedEditingControllerTests
 
 				options: LinkedEditingControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -656,7 +656,7 @@ public sealed class LinkedEditingControllerTests
 
 			Provider.Hold = true;
 			controller.HandleCaretMoved();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

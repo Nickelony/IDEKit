@@ -34,7 +34,7 @@ internal sealed class RecordingSynchronizationTarget : IDocumentSynchronizationT
 
 	public void CloseDocument(DocumentUri documentUri) => Calls.Add($"close {NameOf(documentUri)}");
 
-	public void SaveDocument(DocumentUri documentUri) => Calls.Add($"save {NameOf(documentUri)}");
+	public void MarkDocumentSaved(DocumentUri documentUri) => Calls.Add($"save {NameOf(documentUri)}");
 
 	private static string NameOf(DocumentUri documentUri) => documentUri.LocalPath is { } path ? Path.GetFileName(path) : documentUri.ToString();
 }

@@ -13,8 +13,8 @@ public sealed class KeyBindingOverrideValidationTests
 		overrides.Entries.Add(KeyBindingOverrideCodec.CreateEntry("Save", [new KeyChord(new KeyStroke(KeyCode.S, KeyModifiers.Control))]));
 		overrides.Entries.Add(new KeyBindingOverrideEntry { CommandId = "Unbound" });
 
-		KeyBindingOverrideValidation.ThrowIfMalformed(new KeyBindingOverrides(), "overrides");
-		KeyBindingOverrideValidation.ThrowIfMalformed(overrides, "overrides");
+		KeyBindingOverrideValidation.Validate(new KeyBindingOverrides(), "overrides");
+		KeyBindingOverrideValidation.Validate(overrides, "overrides");
 	}
 
 	[TestMethod]
@@ -23,7 +23,7 @@ public sealed class KeyBindingOverrideValidationTests
 		foreach (KeyBindingOverrides malformed in CreateMalformedOverrides())
 		{
 			ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-				KeyBindingOverrideValidation.ThrowIfMalformed(malformed, "overridesStore")
+				KeyBindingOverrideValidation.Validate(malformed, "overridesStore")
 			);
 
 			Assert.AreEqual("overridesStore", exception.ParamName);

@@ -62,7 +62,7 @@ public sealed class FindHistoryTests
 		for (int i = 1; i <= 25; i++)
 			history.Add("text " + i);
 
-		Assert.AreEqual(20, FindHistory.DefaultCapacity);
+		Assert.AreEqual(20, FindHistory.DefaultMaxItems);
 		Assert.HasCount(20, history.Items);
 		Assert.AreEqual("text 25", history.Items[0]);
 		Assert.AreEqual("text 6", history.Items[^1]);
@@ -86,10 +86,10 @@ public sealed class FindHistoryTests
 	[TestMethod]
 	public void Load_ReplacesTheTextsInTheOrderGivenAndKeepsTheCapacity()
 	{
-		var history = new FindHistory(capacity: 3);
+		var history = new FindHistory(maxItems: 3);
 
 		history.Add("old");
-		history.Load(["a", "b", "a", " ", "c", "d"]);
+		history.Restore(["a", "b", "a", " ", "c", "d"]);
 
 		Assert.AreSequenceEqual(["a", "b", "c"], history.Items);
 	}
@@ -100,11 +100,11 @@ public sealed class FindHistoryTests
 		var history = new FindHistory();
 		int raised = 0;
 
-		history.Load(["a", "b"]);
+		history.Restore(["a", "b"]);
 
 		history.Changed += (_, _) => raised++;
 
-		history.Load(["a", "b"]);
+		history.Restore(["a", "b"]);
 
 		Assert.AreEqual(0, raised);
 	}
@@ -121,5 +121,5 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Constructor_ACapacityBelowOne_Throws() => Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FindHistory(capacity: 0));
+	public void Constructor_ACapacityBelowOne_Throws() => Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FindHistory(maxItems: 0));
 }

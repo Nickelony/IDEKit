@@ -178,7 +178,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
-			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 2 }
+			options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 2 }
 		);
 
 		for (int attempt = 0; attempt < 4; attempt++)
@@ -203,7 +203,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			workspaceRootFolderPaths: [TestPaths.Root],
 			client,
-			options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }
+			options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 1 }
 		);
 
 		var failures = new List<StartupFailedEventArgs>();

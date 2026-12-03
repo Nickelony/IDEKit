@@ -6,25 +6,25 @@ namespace Nickelony.CodeKit.Documents;
 /// The release drops the document and its text from memory and writes nothing to disk. The store releases
 /// only a document without unsaved changes, so the caller commits or discards them first.
 /// </remarks>
-public sealed record DocumentReleaseRequest(DocumentRequestIdentity Identity);
+public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity);
 
 /// <summary>Describes how releasing a document ended.</summary>
-public enum DocumentReleaseOutcome
+public enum DocumentCloseOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
 	/// <summary>The store stopped tracking the document.</summary>
-	Released = 1,
+	Closed = 1,
 
 	/// <summary>The document has unsaved changes, so the store still tracks it.</summary>
 	UnsavedChanges = 2,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 3,
+	StaleVersion = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 4,
+	StaleInstance = 4,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
@@ -51,4 +51,4 @@ public enum DocumentReleaseOutcome
 /// The current tracked state; for a released document, the state immediately before removal.
 /// <see langword="null"/> when the document was not found.
 /// </param>
-public sealed record DocumentReleaseResult(DocumentReleaseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot);
+public sealed record DocumentCloseResult(DocumentCloseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot);

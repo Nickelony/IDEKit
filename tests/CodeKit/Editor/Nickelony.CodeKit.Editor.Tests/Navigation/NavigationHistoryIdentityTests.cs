@@ -9,11 +9,11 @@ public sealed class NavigationHistoryIdentityTests
 	// A case-sensitive volume inside a platform whose files are otherwise case-insensitive, such as a Linux volume mounted on Windows.
 	private static readonly DocumentIdentityPolicy s_caseSensitiveVolume = new()
 	{
-		FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-		Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Folder] = LocalPathComparisonPolicy.CaseSensitive },
+		DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+		VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [Folder] = LocalPathComparisonPolicy.CaseSensitive },
 	};
 
-	private static readonly DocumentIdentityPolicy s_caseInsensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static readonly DocumentIdentityPolicy s_caseInsensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	[TestMethod]
 	public void Observe_OnACaseSensitiveVolume_TwoSpellingsAreTwoDocuments()
@@ -116,7 +116,7 @@ public sealed class NavigationHistoryIdentityTests
 	[TestMethod]
 	public void Options_DefaultsAreTheBoundsOfAnEditorHistory()
 	{
-		Assert.AreEqual(50, NavigationHistoryOptions.Default.MaxPlaceCount);
+		Assert.AreEqual(50, NavigationHistoryOptions.Default.MaxPlaces);
 		Assert.AreEqual(10, NavigationHistoryOptions.Default.MergeLineDistance);
 		Assert.IsNotNull(NavigationHistoryOptions.Default.IdentityPolicy);
 	}
@@ -124,7 +124,7 @@ public sealed class NavigationHistoryIdentityTests
 	[TestMethod]
 	public void Options_RejectBoundsBelowOne()
 	{
-		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new NavigationHistoryOptions { MaxPlaceCount = 0 });
+		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new NavigationHistoryOptions { MaxPlaces = 0 });
 		Assert.Throws<ArgumentOutOfRangeException>(() => _ = new NavigationHistoryOptions { MergeLineDistance = 0 });
 		Assert.Throws<ArgumentNullException>(() => _ = new NavigationHistoryOptions { IdentityPolicy = null! });
 	}

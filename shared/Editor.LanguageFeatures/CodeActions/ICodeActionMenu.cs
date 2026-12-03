@@ -36,7 +36,7 @@ public interface ICodeActionMenu : IDisposable
 	/// The actions to present, in order; an action with children is a submenu that shows them.
 	/// </param>
 	/// <param name="anchor">The top-left position of the menu in the coordinate space of the text area.</param>
-	/// <param name="invoked">
+	/// <param name="runAsync">
 	/// The callback that runs the action the user chose, which is never one with children. It may be called
 	/// from any thread, because the presenter runs the action on the text area's thread.
 	/// </param>
@@ -44,10 +44,10 @@ public interface ICodeActionMenu : IDisposable
 	/// <see langword="true"/> when the menu is showing the actions; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The task that <paramref name="invoked"/> returns ends with the outcome of the run,
-	/// such as <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>, which a menu can show.
+	/// The task that <paramref name="runAsync"/> returns ends with the outcome of the run,
+	/// such as <see cref="CodeActionRunOutcome.AlreadyRunning"/>, which a menu can show.
 	/// </remarks>
-	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked);
+	bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionRunOutcome>> runAsync);
 
 	/// <summary>Shows other actions in the open menu without closing it.</summary>
 	/// <param name="actions">The actions to present, in order, as <see cref="TryOpen"/> takes them.</param>

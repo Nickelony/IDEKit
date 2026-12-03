@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Client;
 /// of the client facade: a send that fails with a connection-classified exception (<see cref="System.IO.IOException"/>,
 /// <see cref="ObjectDisposedException"/>, or <see cref="StreamJsonRpc.ConnectionLostException"/>) marks the observed
 /// connection generation unhealthy and is reported as <see cref="LanguageServerConnectionUnavailableException"/>.
-/// A JSON-RPC error response is reported as <see cref="LanguageServerRequestRejectedException"/>,
+/// A JSON-RPC error response is reported as <see cref="LanguageServerResponseErrorException"/>,
 /// including the <c>RequestCancelled</c> answer to a request the caller did not cancel, and any other failure
 /// is rethrown unchanged. Neither invalidates the session. A superseded request result or rejection is discarded
 /// as <see cref="LanguageServerConnectionSupersededException"/>.
@@ -313,7 +313,7 @@ internal sealed class ProtocolSender
 	/// <param name="message">The error message of the answer.</param>
 	/// <param name="innerException">The exception the JSON-RPC instance raised for the answer.</param>
 	/// <returns>
-	/// A <see cref="LanguageServerRequestRejectedException"/>,
+	/// A <see cref="LanguageServerResponseErrorException"/>,
 	/// or a <see cref="LanguageServerConnectionSupersededException"/> when the session was superseded or marked
 	/// unavailable before the answer arrived.
 	/// </returns>
@@ -344,7 +344,7 @@ internal sealed class ProtocolSender
 			session.ConnectionGeneration
 		);
 
-		return new LanguageServerRequestRejectedException(errorCode, message, innerException);
+		return new LanguageServerResponseErrorException(errorCode, message, innerException);
 	}
 
 	/// <summary>Logs one public request or notification failure with connection-generation context.</summary>

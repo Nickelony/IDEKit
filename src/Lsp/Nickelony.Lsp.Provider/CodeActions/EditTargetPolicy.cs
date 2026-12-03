@@ -15,12 +15,12 @@ namespace Nickelony.Lsp.Provider;
 /// Maps the server's version of a document to the host's version, or <see langword="null"/> for an edit that states
 /// no host version.
 /// </param>
-/// <param name="AllowsResourceOperations">
+/// <param name="AllowResourceOperations">
 /// Whether a create, rename or delete in the edit is kept; otherwise, the edit fails closed.
 /// </param>
 internal sealed record EditTargetPolicy(
 	Func<DocumentUri, bool>? IsTracked,
 	ServerPositionMapper? Positions,
 	Func<DocumentUri, int, long?>? HostVersionOf = null,
-	bool AllowsResourceOperations = false
+	bool AllowResourceOperations = false
 );

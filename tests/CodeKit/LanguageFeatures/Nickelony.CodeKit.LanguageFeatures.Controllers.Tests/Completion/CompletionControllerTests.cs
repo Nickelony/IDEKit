@@ -250,7 +250,7 @@ public sealed partial class CompletionControllerTests
 			ScopeAt = _ =>
 			{
 				scopeReads++;
-				return CompletionScopes.Code;
+				return CompletionScopeKinds.Code;
 			},
 		};
 

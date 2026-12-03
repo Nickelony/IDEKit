@@ -245,7 +245,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.Rebased, result.Outcome);
 		Assert.AreEqual(typed, host.ContentOf(host.First), "The proposal was not applied over the typed text.");
 		Assert.AreEqual(typed, session.Documents[0].CurrentText);
-		Assert.AreEqual(typed, session.Documents[0].OriginalText);
+		Assert.AreEqual(typed, session.Documents[0].InitialText);
 		Assert.AreEqual(0, view.ReplaceCount);
 
 		// The hunks now describe the typed text, so the next accept lands on it.
@@ -332,10 +332,10 @@ public sealed class ChangeReviewSessionTests
 
 		ChangeReviewResult again = await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken);
 
-		Assert.AreEqual(ChangeReviewOutcome.UnknownHunk, again.Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.HunkNotFound, again.Outcome);
 
 		Assert.AreEqual(
-			ChangeReviewOutcome.UnknownDocument,
+			ChangeReviewOutcome.DocumentNotFound,
 			(await session.AcceptHunkAsync(TestDocumentUris.Of(host.Second), first, TestContext.CancellationToken)).Outcome
 		);
 	}
@@ -628,7 +628,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.IsTrue((await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Succeeded);
 		Assert.AreEqual(1, raised);
 
-		Assert.AreEqual(ChangeReviewOutcome.UnknownHunk, (await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Outcome);
+		Assert.AreEqual(ChangeReviewOutcome.HunkNotFound, (await session.AcceptHunkAsync(uri, first, TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual(1, raised);
 	}
 
@@ -845,7 +845,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
 
 		Assert.IsTrue(
-			host.Store.Options.DocumentIdentity.Comparer.Equals(renamed, session.Documents[0].DocumentUri),
+			host.Store.Options.IdentityPolicy.Comparer.Equals(renamed, session.Documents[0].DocumentUri),
 			"The review names the document by its new URI."
 		);
 
@@ -884,8 +884,8 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
 
 		Assert.AreEqual(reviewed, session.Documents[0].DocumentKey);
-		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
-		Assert.AreEqual(FirstText, session.Documents[0].OriginalText);
+		Assert.IsTrue(host.Store.Options.IdentityPolicy.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
+		Assert.AreEqual(FirstText, session.Documents[0].InitialText);
 	}
 
 	[TestMethod]
@@ -904,7 +904,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.Completed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
 		Assert.AreEqual(key, session.Documents[0].DocumentKey);
 		Assert.AreNotEqual(before, session.Documents[0].DocumentUri);
-		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
+		Assert.IsTrue(host.Store.Options.IdentityPolicy.Comparer.Equals(TestDocumentUris.Of(renamedPath), session.Documents[0].DocumentUri));
 	}
 
 	[TestMethod]
@@ -926,7 +926,7 @@ public sealed class ChangeReviewSessionTests
 		Assert.AreEqual(ChangeReviewOutcome.DocumentClosed, (await session.RefreshAsync(TestContext.CancellationToken)).Outcome);
 
 		Assert.IsTrue(session.TryGetCurrent(earlierFirst, out ChangeReviewDocument? current));
-		Assert.IsTrue(host.Store.Options.DocumentIdentity.Comparer.Equals(TestDocumentUris.Of(renamedPath), current.DocumentUri));
+		Assert.IsTrue(host.Store.Options.IdentityPolicy.Comparer.Equals(TestDocumentUris.Of(renamedPath), current.DocumentUri));
 		Assert.IsFalse(session.TryGetCurrent(earlierSecond, out _));
 		Assert.ThrowsExactly<ArgumentNullException>(() => session.TryGetCurrent(null!, out _));
 	}
@@ -1189,7 +1189,7 @@ public sealed class ChangeReviewSessionTests
 
 			Assert.IsTrue(Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? closing));
 
-			await Coordinator.ReleaseAsync(new DocumentReleaseRequest(closing.Identity));
+			await Coordinator.CloseAsync(new DocumentCloseRequest(closing.Identity));
 
 			Assert.IsFalse(Store.TryGetSnapshot(TestDocumentUris.Of(path), out _), "The document is closed.");
 		}

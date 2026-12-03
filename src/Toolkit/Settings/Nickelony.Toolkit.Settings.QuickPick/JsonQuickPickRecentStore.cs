@@ -16,12 +16,12 @@ namespace Nickelony.Toolkit.Settings.QuickPick;
 /// </remarks>
 public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 {
-	private readonly JsonDocumentStore<Dictionary<string, List<string>>> _store;
+	private readonly JsonSettingsStore<Dictionary<string, List<string>>> _store;
 
 	/// <summary>Creates an adapter over a store of the recent-items document.</summary>
 	/// <param name="store">The store that reads and replaces the file.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> is <see langword="null"/>.</exception>
-	public JsonQuickPickRecentStore(JsonDocumentStore<Dictionary<string, List<string>>> store)
+	public JsonQuickPickRecentStore(JsonSettingsStore<Dictionary<string, List<string>>> store)
 	{
 		ArgumentNullException.ThrowIfNull(store);
 		_store = store;
@@ -34,7 +34,7 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 	/// <param name="filePath">The path of the file. A missing file means no recent items.</param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <remarks>
-	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/>
+	/// A host that trims or compiles ahead of time builds the <see cref="JsonSettingsStore{T}"/>
 	/// over its own metadata instead.
 	/// </remarks>
 	public static JsonQuickPickRecentStore Create(string filePath)
@@ -44,7 +44,7 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 		var options = new JsonSerializerOptions { WriteIndented = true, TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
 		var typeInfo = (JsonTypeInfo<Dictionary<string, List<string>>>)options.GetTypeInfo(typeof(Dictionary<string, List<string>>));
 
-		return new JsonQuickPickRecentStore(new JsonDocumentStore<Dictionary<string, List<string>>>(filePath, typeInfo, static () => []));
+		return new JsonQuickPickRecentStore(new JsonSettingsStore<Dictionary<string, List<string>>>(filePath, typeInfo, static () => []));
 	}
 
 	/// <inheritdoc/>
@@ -52,11 +52,11 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>> LoadAsync(CancellationToken cancellationToken)
 	{
-		JsonDocumentLoadResult<Dictionary<string, List<string>>> load = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
+		JsonSettingsLoadResult<Dictionary<string, List<string>>> load = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
+		if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
 			throw new InvalidDataException(load.RejectionReason, load.Exception);
 
 		return load.Value.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value);
@@ -69,8 +69,8 @@ public sealed class JsonQuickPickRecentStore : IQuickPickRecentStore
 
 		var document = keysByPrefix.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
 
-		JsonDocumentSaveResult save = await _store.SaveAsync(document).ConfigureAwait(false);
+		JsonSettingsSaveResult save = await _store.SaveAsync(document).ConfigureAwait(false);
 
-		return save.Outcome is JsonDocumentSaveOutcome.Saved or JsonDocumentSaveOutcome.Merged;
+		return save.Outcome is JsonSettingsSaveOutcome.Saved or JsonSettingsSaveOutcome.Merged;
 	}
 }

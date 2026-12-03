@@ -19,9 +19,9 @@ public sealed class StickyScrollControllerTests
 
 		Assert.HasCount(2, headers);
 		Assert.AreEqual("function f()", headers[0].Text);
-		Assert.AreEqual(1, headers[0].Line);
+		Assert.AreEqual(1, headers[0].LineIndex);
 		Assert.AreEqual("  local inner = 1", headers[1].Text);
-		Assert.AreEqual(2, headers[1].Line);
+		Assert.AreEqual(2, headers[1].LineIndex);
 	}
 
 	[TestMethod]
@@ -80,7 +80,7 @@ public sealed class StickyScrollControllerTests
 		using var host = new DocumentSymbolControllerTestHost();
 		using var shown = new Shown(host);
 
-		Assert.IsFalse(shown.Controller.Pick(new StickyScrollHeader(host.G, Line: 5, Text: "function g()")));
+		Assert.IsFalse(shown.Controller.Pick(new StickyScrollHeader(host.G, LineIndex: 5, Text: "function g()")));
 		Assert.IsEmpty(shown.Scrolls);
 	}
 

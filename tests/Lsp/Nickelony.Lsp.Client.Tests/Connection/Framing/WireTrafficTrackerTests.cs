@@ -41,7 +41,7 @@ public sealed class WireTrafficTrackerTests
 	private static WireTrafficTracker CreateTracker(RecordingLogger logger, HangReportOptions? options = null, int? maxLoggedTextCharacters = null)
 	{
 		return new(
-			options: options ?? HangReportOptions.Default with { RequestWaitBound = s_shortBound },
+			options: options ?? HangReportOptions.Default with { RequestWaitThreshold = s_shortBound },
 			maxLoggedTextCharacters,
 			connectionGeneration: 7,
 			timeProvider: TimeProvider.System,
@@ -164,7 +164,7 @@ public sealed class WireTrafficTrackerTests
 			HangReportOptions.Default with
 			{
 				RecentMessagesPerDirection = 2,
-				RequestWaitBound = s_shortBound,
+				RequestWaitThreshold = s_shortBound,
 			}
 		);
 
@@ -194,7 +194,7 @@ public sealed class WireTrafficTrackerTests
 			HangReportOptions.Default with
 			{
 				MaxMessageCharacters = 40,
-				RequestWaitBound = s_shortBound,
+				RequestWaitThreshold = s_shortBound,
 			}
 		);
 
@@ -215,7 +215,7 @@ public sealed class WireTrafficTrackerTests
 
 			HangReportOptions.Default with
 			{
-				RequestWaitBound = s_shortBound,
+				RequestWaitThreshold = s_shortBound,
 			},
 
 			maxLoggedTextCharacters: 20
@@ -262,7 +262,7 @@ public sealed class WireTrafficTrackerTests
 		using var tracker = new WireTrafficTracker(
 			options: HangReportOptions.Default with
 			{
-				RequestWaitBound = s_shortBound,
+				RequestWaitThreshold = s_shortBound,
 			},
 
 			maxLoggedTextCharacters: null,

@@ -67,7 +67,7 @@ public sealed class FileWatchSupervisor : IDisposable
 		_recovery = new WatcherRecoveryCoordinator(context: _context, state: _state, start: _start, reconciliation: _reconciliation);
 
 		if (request.RootRetryInterval is { } interval)
-			_context.RootRetry = new RootRetryTimer(interval, _context.Clock, StartAfterRootRetry);
+			_context.RootRetry = new RootRetryTimer(interval, _context.TimeProvider, StartAfterRootRetry);
 	}
 
 	/// <summary>The normalized root folder this supervisor owns.</summary>

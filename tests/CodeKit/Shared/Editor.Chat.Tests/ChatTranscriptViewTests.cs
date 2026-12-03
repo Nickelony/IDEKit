@@ -394,7 +394,7 @@ public sealed class ChatTranscriptViewTests
 		var view = new ChatTranscriptView();
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => view.MarkdownTheme = null!);
-		Assert.ThrowsExactly<ArgumentNullException>(() => view.RenderOptions = null!);
+		Assert.ThrowsExactly<ArgumentNullException>(() => view.MarkdownOptions = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => view.CodeBlockHooks = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => view.Labels = null!);
 	}

@@ -46,13 +46,13 @@ public sealed class SystemDragTests
 		_ = SystemDrag.AttachTarget(
 			target,
 
-			over: input =>
+			dragOver: input =>
 			{
 				over.Add(input);
 				return TransferEffects.Copy;
 			},
 
-			leave: () => left++,
+			dragLeave: () => left++,
 
 			drop: input =>
 			{
@@ -94,7 +94,7 @@ public sealed class SystemDragTests
 
 		Assert.AreEqual("descriptor", over[1].DescriptorText);
 		Assert.AreEqual("dragged text", over[1].Text);
-		Assert.IsEmpty(over[1].Files);
+		Assert.IsEmpty(over[1].FilePaths);
 		Assert.AreEqual(30.0, over[1].X);
 		Assert.AreEqual(12.0, over[1].Y);
 		Assert.AreEqual(InputModifiers.Control, over[1].Modifiers);
@@ -119,7 +119,7 @@ public sealed class SystemDragTests
 		Border target = new() { Background = Brushes.Transparent };
 		int left = 0;
 
-		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => left++, drop: _ => TransferEffects.Move);
+		_ = SystemDrag.AttachTarget(target, dragOver: _ => TransferEffects.Move, dragLeave: () => left++, drop: _ => TransferEffects.Move);
 
 		using HostWindow window = new()
 		{
@@ -154,7 +154,7 @@ public sealed class SystemDragTests
 	{
 		Border target = new() { Background = Brushes.Transparent };
 
-		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Link, leave: () => { }, drop: _ => TransferEffects.None);
+		_ = SystemDrag.AttachTarget(target, dragOver: _ => TransferEffects.Link, dragLeave: () => { }, drop: _ => TransferEffects.None);
 
 		using HostWindow window = new()
 		{
@@ -187,7 +187,7 @@ public sealed class SystemDragTests
 
 		SystemDragRequest request = new(session, DescriptorText: "descriptor", FilePaths: [], AllowedEffects: TransferEffects.Move, Label: "x");
 
-		TransferEffects effect = await SystemDrag.StartAsync(new Border(), pressSource: null, request);
+		TransferEffects effect = await SystemDrag.StartAsync(new Border(), triggerEvent: null, request);
 
 		Assert.AreEqual(TransferEffects.None, effect);
 	}
@@ -196,22 +196,22 @@ public sealed class SystemDragTests
 	public void SystemDrag_RejectsMissingArguments()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: null!, over: _ => TransferEffects.None, leave: () => { }, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: null!, dragOver: _ => TransferEffects.None, dragLeave: () => { }, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: null!, leave: () => { }, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: null!, dragLeave: () => { }, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: null!, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: _ => TransferEffects.None, dragLeave: null!, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: () => { }, drop: null!)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: _ => TransferEffects.None, dragLeave: () => { }, drop: null!)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = SystemDrag.StartAsync(null!, pressSource: null, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = SystemDrag.StartAsync(null!, triggerEvent: null, null!));
 	}
 
 	private sealed class TestSourcePolicy : IDragSourcePolicy
@@ -226,6 +226,6 @@ public sealed class SystemDragTests
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result) { }
+		public void OnDragCompleted(DragSession session, TransferResult result) { }
 	}
 }

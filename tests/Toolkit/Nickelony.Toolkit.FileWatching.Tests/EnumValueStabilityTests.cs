@@ -17,8 +17,8 @@ public sealed class EnumValueStabilityTests
 			(FileWatcherStartOutcome.Started, 1),
 			(FileWatcherStartOutcome.AlreadyRunning, 2),
 			(FileWatcherStartOutcome.Disposed, 3),
-			(FileWatcherStartOutcome.RootFolderMissing, 4),
-			(FileWatcherStartOutcome.StartupFailed, 5)
+			(FileWatcherStartOutcome.RootUnavailable, 4),
+			(FileWatcherStartOutcome.Failed, 5)
 		);
 	}
 

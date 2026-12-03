@@ -91,7 +91,7 @@ public sealed class HoverPresenterTests
 		using DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 			textArea: host.Editor.TextArea,
 			documentUri: TestDocumentUris.Of("hover-anchor.txt"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null
 		);
@@ -565,7 +565,7 @@ public sealed class HoverPresenterTests
 				textArea: _host.Editor.TextArea,
 				buildContent: buildContent ?? (static (_, _) => new TextBlock { Text = "content" }),
 				presentation,
-				quickFixes: null,
+				quickFixHooks: null,
 				readsPointerOverPopup
 			);
 		}

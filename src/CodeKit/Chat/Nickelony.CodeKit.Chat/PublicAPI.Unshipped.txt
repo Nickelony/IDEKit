@@ -79,7 +79,7 @@ Nickelony.CodeKit.Chat.StreamedMarkdown.IsComplete.get -> bool
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlock.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock?
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockKind.get -> Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind?
 Nickelony.CodeKit.Chat.StreamedMarkdown.OpenBlockLength.get -> int
-Nickelony.CodeKit.Chat.StreamedMarkdown.ReadOpenBlock(int start) -> string!
+Nickelony.CodeKit.Chat.StreamedMarkdown.GetOpenBlockText(int start) -> string!
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock.<Clone>$() -> Nickelony.CodeKit.Chat.StreamedMarkdownBlock!
 Nickelony.CodeKit.Chat.StreamedMarkdownBlock.Deconstruct(out Nickelony.CodeKit.Chat.StreamedMarkdownBlockKind Kind, out string! Text, out string? Language) -> void

@@ -29,7 +29,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <item>
 /// <description>
 /// A binding with a skipped stroke is skipped whole, because a chord with a missing stroke is not the declared chord,
-/// and so is a binding of more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+/// and so is a binding of more than <see cref="KeyChord.MaxStrokes"/> strokes.
 /// </description>
 /// </item>
 /// </list>
@@ -114,7 +114,7 @@ internal sealed partial class KeyBindingOverrideCodec
 	/// <returns>The chords the entry declares, in stored order.</returns>
 	/// <remarks>
 	/// A binding is invalid when it is empty, repeats a chord, contains a stroke that cannot be parsed,
-	/// or holds more than <see cref="KeyChord.MaxStrokeCount"/> strokes.
+	/// or holds more than <see cref="KeyChord.MaxStrokes"/> strokes.
 	/// </remarks>
 	internal List<KeyChord> ParseEntryBindings(KeyBindingOverrideEntry entry, string commandId, bool logDiagnostics)
 	{
@@ -146,10 +146,10 @@ internal sealed partial class KeyBindingOverrideCodec
 		if (binding.Strokes.Count == 0)
 			return null;
 
-		if (binding.Strokes.Count > KeyChord.MaxStrokeCount)
+		if (binding.Strokes.Count > KeyChord.MaxStrokes)
 		{
 			if (logDiagnostics)
-				LogChordTooLong(logger: _logger, commandId, strokeCount: binding.Strokes.Count, maxStrokeCount: KeyChord.MaxStrokeCount);
+				LogChordTooLong(logger: _logger, commandId, strokeCount: binding.Strokes.Count, maxStrokeCount: KeyChord.MaxStrokes);
 
 			return null;
 		}

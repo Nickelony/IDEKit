@@ -20,23 +20,23 @@ public static class UndoableCommandFactory
 	/// <param name="history">
 	/// The history that records the entry; the entry joins the group of the run when one is open.
 	/// </param>
-	/// <param name="handler">
+	/// <param name="handlerAsync">
 	/// Does the change and answers with the result and the entry; the entry may be <see langword="null"/>
 	/// when nothing changed.
 	/// </param>
 	/// <returns>The descriptor.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="history"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// <paramref name="history"/> or <paramref name="handlerAsync"/> is <see langword="null"/>.
 	/// </exception>
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
 		CommandKind kind,
 		UndoHistory history,
-		Func<TArguments, CommandContext, CancellationToken, Task<UndoableAnswer<TResult>>> handler
+		Func<TArguments, CommandContext, CancellationToken, Task<UndoableAnswer<TResult>>> handlerAsync
 	)
 	{
 		ArgumentNullException.ThrowIfNull(history);
-		ArgumentNullException.ThrowIfNull(handler);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
 		return CommandDescriptor.Create<TArguments, TResult>(
 			id,
@@ -44,7 +44,7 @@ public static class UndoableCommandFactory
 
 			async (arguments, context, cancellationToken) =>
 			{
-				UndoableAnswer<TResult> answer = await handler(arguments, context, cancellationToken).ConfigureAwait(false);
+				UndoableAnswer<TResult> answer = await handlerAsync(arguments, context, cancellationToken).ConfigureAwait(false);
 
 				if (answer.Entry is not null)
 					history.Record(answer.Entry);

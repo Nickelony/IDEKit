@@ -22,4 +22,4 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// A caller that edited the document compares <paramref name="Version"/> with the version of its edit:
 /// an older one means the analysis of the edit has not finished, so an empty list is not yet an answer.
 /// </remarks>
-public sealed record DocumentDiagnostics(DocumentUri DocumentUri, bool IsOpen, long? Version, IReadOnlyList<DiagnosticContext> Diagnostics);
+public sealed record DocumentDiagnostics(DocumentUri DocumentUri, bool IsOpen, long? Version, IReadOnlyList<ContextDiagnostic> Diagnostics);

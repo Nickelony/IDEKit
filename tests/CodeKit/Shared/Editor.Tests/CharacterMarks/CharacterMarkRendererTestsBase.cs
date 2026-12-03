@@ -168,7 +168,7 @@ public abstract class CharacterMarkRendererTestsBase
 
 		using (window)
 		using (renderer)
-			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => renderer.MaxTextLength = -1);
+			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => renderer.MaxTextCharacters = -1);
 	}
 
 	[TestMethod]
@@ -395,12 +395,12 @@ public abstract class CharacterMarkRendererTestsBase
 		using (window)
 		using (renderer)
 		{
-			renderer.MaxTextLength = MarkedText.Length - 1;
+			renderer.MaxTextCharacters = MarkedText.Length - 1;
 
 			Assert.IsEmpty(DrawBoxes(renderer, editor.TextArea.TextView));
 			Assert.IsNotInstanceOfType<FormattedTextElement>(ElementAt(editor, 1));
 
-			renderer.MaxTextLength = MarkedText.Length;
+			renderer.MaxTextCharacters = MarkedText.Length;
 
 			Assert.HasCount(3, DrawBoxes(renderer, editor.TextArea.TextView));
 		}
@@ -416,7 +416,7 @@ public abstract class CharacterMarkRendererTestsBase
 		{
 			TextView textView = editor.TextArea.TextView;
 
-			renderer.MaxTextLength = 40;
+			renderer.MaxTextCharacters = 40;
 			textView.EnsureVisualLines();
 
 			editor.Document.Insert(editor.Document.GetLineByNumber(3).EndOffset, new string('q', 50));

@@ -6,13 +6,13 @@ namespace Nickelony.CodeKit.Editor.Tests;
 [TestClass]
 public sealed class NavigationLocationTests
 {
-	private static readonly DocumentIdentityPolicy s_caseSensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
-	private static readonly DocumentIdentityPolicy s_caseInsensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static readonly DocumentIdentityPolicy s_caseSensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+	private static readonly DocumentIdentityPolicy s_caseInsensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	private static DocumentUri FileUri(string fileName) => TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), fileName));
 
 	private static NavigationLocation CreateLocation(DocumentUri documentUri, int caretOffset) =>
-		new(documentUri, caretOffset, Selection: new TextRange(caretOffset, 0), PreferredDocumentLine: null);
+		new(documentUri, caretOffset, Selection: new TextRange(caretOffset, 0), PreferredLineNumber: null);
 
 	[TestMethod]
 	public void IsEquivalentTo_IgnoresPreferredDocumentLine()
@@ -21,21 +21,21 @@ public sealed class NavigationLocationTests
 			DocumentUri: TestDocumentUris.Of("Path.lua"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		var second = new NavigationLocation(
 			DocumentUri: TestDocumentUris.Of("Path.lua"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 9
+			PreferredLineNumber: 9
 		);
 
 		var other = new NavigationLocation(
 			DocumentUri: TestDocumentUris.Of("Other.lua"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 9
+			PreferredLineNumber: 9
 		);
 
 		Assert.IsTrue(first.IsEquivalentTo(second, s_caseSensitive));
@@ -61,7 +61,7 @@ public sealed class NavigationLocationTests
 			DocumentUri: TestDocumentUris.Of("a.lua"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: null
+			PreferredLineNumber: null
 		);
 
 		Assert.IsFalse(
@@ -70,7 +70,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 6,
 					Selection: new TextRange(5, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				),
 
 				identity
@@ -83,7 +83,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(4, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				),
 
 				identity
@@ -96,7 +96,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(5, 4),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				),
 
 				identity
@@ -109,7 +109,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(5, 3),
-					PreferredDocumentLine: 42
+					PreferredLineNumber: 42
 				),
 
 				identity
@@ -121,7 +121,7 @@ public sealed class NavigationLocationTests
 	public void IsEquivalentTo_WithoutAPolicy_Throws()
 	{
 		NavigationLocation location = CreateLocation(FileUri("a.lua"), 5);
-		Assert.ThrowsExactly<ArgumentNullException>(() => location.IsEquivalentTo(location, identity: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => location.IsEquivalentTo(location, identityPolicy: null!));
 	}
 
 	[TestMethod]
@@ -129,8 +129,8 @@ public sealed class NavigationLocationTests
 	{
 		// Equality is the navigation identity; the preferred line is scroll restoration state carried
 		// alongside it. Untitled documents carry a null file path.
-		var first = new NavigationLocation(DocumentUri: null, CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 1);
-		var second = new NavigationLocation(DocumentUri: null, CaretOffset: 5, Selection: new TextRange(5, 3), PreferredDocumentLine: 2);
+		var first = new NavigationLocation(DocumentUri: null, CaretOffset: 5, Selection: new TextRange(5, 3), PreferredLineNumber: 1);
+		var second = new NavigationLocation(DocumentUri: null, CaretOffset: 5, Selection: new TextRange(5, 3), PreferredLineNumber: 2);
 
 		Assert.IsTrue(first.Equals(second));
 		Assert.IsTrue(first == second);
@@ -145,7 +145,7 @@ public sealed class NavigationLocationTests
 			DocumentUri: TestDocumentUris.Of("a.lua"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: null
+			PreferredLineNumber: null
 		);
 
 		Assert.IsFalse(
@@ -154,7 +154,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("b.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(5, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			)
 		);
@@ -165,7 +165,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 6,
 					Selection: new TextRange(5, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			)
 		);
@@ -176,7 +176,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(4, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			)
 		);
@@ -187,7 +187,7 @@ public sealed class NavigationLocationTests
 					DocumentUri: TestDocumentUris.Of("a.lua"),
 					CaretOffset: 5,
 					Selection: new TextRange(5, 4),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			)
 		);
@@ -197,7 +197,7 @@ public sealed class NavigationLocationTests
 	public void Equals_ComparesTheUriByValue_SoAPolicyThatFoldsCaseNeedsIsEquivalentTo()
 	{
 		NavigationLocation first = CreateLocation(FileUri("Path.lua"), 5);
-		NavigationLocation sameSpelling = CreateLocation(FileUri("Path.lua"), 5) with { PreferredDocumentLine = 4 };
+		NavigationLocation sameSpelling = CreateLocation(FileUri("Path.lua"), 5) with { PreferredLineNumber = 4 };
 		NavigationLocation caseVariant = CreateLocation(FileUri("path.lua"), 5);
 
 		Assert.IsFalse(ReferenceEquals(first.DocumentUri, sameSpelling.DocumentUri));

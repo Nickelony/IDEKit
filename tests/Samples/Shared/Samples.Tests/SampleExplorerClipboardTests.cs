@@ -150,7 +150,7 @@ public sealed class SampleExplorerClipboardTests
 
 				explorer.UseClipboard(clipboard);
 
-				explorer.ConflictResolver.Decide = conflicts =>
+				explorer.ConflictResolver.DecideAsync = conflicts =>
 				{
 					questions += conflicts.Count;
 					return Task.FromResult(FileConflictPolicy.Overwrite);

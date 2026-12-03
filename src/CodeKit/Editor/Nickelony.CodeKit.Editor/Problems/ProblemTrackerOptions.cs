@@ -5,10 +5,10 @@ namespace Nickelony.CodeKit.Editor.Problems;
 /// <summary>Holds the choices of a <see cref="ProblemTracker"/>.</summary>
 public sealed record ProblemTrackerOptions
 {
-	private static readonly ProblemGroupKind[] s_defaultGrouping = [ProblemGroupKind.Project, ProblemGroupKind.File];
+	private static readonly ProblemGroupKind[] s_defaultGrouping = [ProblemGroupKind.Project, ProblemGroupKind.Document];
 
 	private IReadOnlyList<ProblemGroupKind> _grouping = s_defaultGrouping;
-	private DocumentIdentityPolicy _identity = new();
+	private DocumentIdentityPolicy _identityPolicy = new();
 
 	/// <summary>The options that group by project and then by document.</summary>
 	public static ProblemTrackerOptions Default { get; } = new();
@@ -34,9 +34,9 @@ public sealed record ProblemTrackerOptions
 
 	/// <summary>The policy that decides which spellings of a document URI name one document.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DocumentIdentityPolicy Identity
+	public DocumentIdentityPolicy IdentityPolicy
 	{
-		get => _identity;
-		init => _identity = value ?? throw new ArgumentNullException(nameof(Identity));
+		get => _identityPolicy;
+		init => _identityPolicy = value ?? throw new ArgumentNullException(nameof(IdentityPolicy));
 	}
 }

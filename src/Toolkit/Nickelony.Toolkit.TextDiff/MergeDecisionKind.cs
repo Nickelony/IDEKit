@@ -4,10 +4,10 @@ namespace Nickelony.Toolkit.TextDiff;
 public enum MergeDecisionKind
 {
 	/// <summary>Our lines.</summary>
-	Ours = 0,
+	Current = 0,
 
 	/// <summary>Their lines.</summary>
-	Theirs = 1,
+	Incoming = 1,
 
 	/// <summary>Our lines, then their lines.</summary>
 	Both = 2,

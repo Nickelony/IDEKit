@@ -77,7 +77,7 @@ public static class CompletionCommitPlanner
 
 			// An entry that omits its replacement text is skipped instead of failing the commit.
 			if (edit.NewText is { } newText)
-				inputs.Add(new TextIncrementalEdit(edit.ReplacementRange, newText));
+				inputs.Add(new TextIncrementalEdit(edit.EffectiveReplaceRange, newText));
 		}
 
 		IReadOnlyList<TextEditOperation> operations = TextEditKernel.PrepareSkippingInvalidEntries(request.Snapshot, inputs).Edits.Operations;
@@ -128,15 +128,15 @@ public static class CompletionCommitPlanner
 		ArgumentNullException.ThrowIfNull(request.Snapshot);
 
 		if (request.PrimaryEdit is not CompletionTextEdit edit)
-			return request.CompletionSegment;
+			return request.ReplacementRange;
 
 		// Overstrike mode replaces the edit's replace range, matching how the editor's own completion popup treats insert versus replace ranges.
-		TextRange range = request.IsOverstrikeMode ? edit.ReplacementRange : edit.InsertRange;
+		TextRange range = request.IsOverstrikeMode ? edit.EffectiveReplaceRange : edit.InsertRange;
 
 		// A range outside the snapshot is stale: the item was produced against an earlier document state, so the commit falls back to the live
 		// completion segment.
 		if (!range.FitsWithin(request.Snapshot.TextLength))
-			return request.CompletionSegment;
+			return request.ReplacementRange;
 
 		// An item answered before the word grew ends before the caret, so the commit extends it to the caret, as an answer after the typing
 		// would. The segment's end bounds the extension, so a segment that spans a whole word never widens an insert range past the typing.
@@ -144,7 +144,7 @@ public static class CompletionCommitPlanner
 		if (request.CaretOffset is not int caret)
 			return range;
 
-		TextRange segment = request.CompletionSegment;
+		TextRange segment = request.ReplacementRange;
 		int end = Math.Min(caret, segment.EndOffset);
 
 		return end > range.EndOffset && segment.Offset <= range.EndOffset && end <= request.Snapshot.TextLength

@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="FileFormat">The format associated with the new content.</param>
 /// <remarks>
 /// The request does not write to disk;
-/// persistence is performed by <see cref="IDocumentStore.CommitAsync(DocumentCommitRequest, CancellationToken)"/>.
+/// persistence is performed by <see cref="IDocumentStore.SaveAsync(DocumentSaveRequest, CancellationToken)"/>.
 /// The supplied format is stored as-is: <see cref="TextFileFormat.LineTerminatorStyle"/> is never recomputed to match
 /// the new content.
 /// </remarks>
@@ -36,13 +36,13 @@ public enum DocumentMutationOutcome
 	Changed = 1,
 
 	/// <summary>The document already held the request's content and format, so nothing changed.</summary>
-	NoChange = 2,
+	Unchanged = 2,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 3,
+	StaleVersion = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 4,
+	StaleInstance = 4,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
@@ -68,7 +68,7 @@ public sealed record DocumentMutationResult(DocumentMutationOutcome Outcome, Doc
 	/// <summary>
 	/// Whether the document holds the requested state,
 	/// because the mutation changed it (<see cref="DocumentMutationOutcome.Changed"/>) or it already held
-	/// it (<see cref="DocumentMutationOutcome.NoChange"/>).
+	/// it (<see cref="DocumentMutationOutcome.Unchanged"/>).
 	/// </summary>
-	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange;
+	public bool Applied => Outcome is DocumentMutationOutcome.Changed or DocumentMutationOutcome.Unchanged;
 }

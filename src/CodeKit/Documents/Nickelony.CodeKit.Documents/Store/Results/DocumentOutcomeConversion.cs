@@ -72,8 +72,8 @@ internal static class DocumentOutcomeConversion
 	{
 		return outcome switch
 		{
-			OperationPreGateOutcome.NoChange => DocumentRenameOutcome.NoChange,
-			OperationPreGateOutcome.DestinationInUse => DocumentRenameOutcome.DestinationInUse,
+			OperationPreGateOutcome.Unchanged => DocumentRenameOutcome.Unchanged,
+			OperationPreGateOutcome.DestinationTracked => DocumentRenameOutcome.DestinationTracked,
 			OperationPreGateOutcome.NotOnDisk => DocumentRenameOutcome.NotOnDisk,
 			_ => DocumentRenameOutcome.DestinationBusy,
 		};
@@ -89,7 +89,7 @@ internal static class DocumentOutcomeConversion
 	{
 		return outcome switch
 		{
-			OperationPreGateOutcome.DestinationInUse => DocumentSaveAsOutcome.DestinationInUse,
+			OperationPreGateOutcome.DestinationTracked => DocumentSaveAsOutcome.DestinationTracked,
 			_ => DocumentSaveAsOutcome.DestinationBusy,
 		};
 	}
@@ -102,10 +102,10 @@ internal static class DocumentOutcomeConversion
 	/// <typeparam name="TResult">The result type of the operation.</typeparam>
 	/// <param name="begin">The failed admission.</param>
 	/// <param name="documentNotFound">The outcome for a request that names no tracked document.</param>
-	/// <param name="staleDocumentInstance">
+	/// <param name="staleInstance">
 	/// The outcome for a request made against another instance of the document.
 	/// </param>
-	/// <param name="staleDocument">The outcome for a request made against an outdated version.</param>
+	/// <param name="staleVersion">The outcome for a request made against an outdated version.</param>
 	/// <param name="notOnDisk">The outcome for a document that has no file.</param>
 	/// <param name="operationInProgress">
 	/// The outcome for every other refusal, such as a held disk gate or a delete in flight.
@@ -120,8 +120,8 @@ internal static class DocumentOutcomeConversion
 	internal static TResult ToFailureResult<TOutcome, TResult>(
 		OperationBeginResult begin,
 		TOutcome documentNotFound,
-		TOutcome staleDocumentInstance,
-		TOutcome staleDocument,
+		TOutcome staleInstance,
+		TOutcome staleVersion,
 		TOutcome notOnDisk,
 		TOutcome operationInProgress,
 		Func<TOutcome, DocumentSnapshot?, TResult> factory
@@ -129,7 +129,7 @@ internal static class DocumentOutcomeConversion
 	{
 		return begin.PreGateOutcome == OperationPreGateOutcome.NotOnDisk
 			? factory(notOnDisk, begin.FailureSnapshot)
-			: ToFailureResult(begin, documentNotFound, staleDocumentInstance, staleDocument, operationInProgress, factory);
+			: ToFailureResult(begin, documentNotFound, staleInstance, staleVersion, operationInProgress, factory);
 	}
 
 	/// <summary>Converts a failed admission onto the result of the operation that was refused.</summary>
@@ -137,10 +137,10 @@ internal static class DocumentOutcomeConversion
 	/// <typeparam name="TResult">The result type of the operation.</typeparam>
 	/// <param name="begin">The failed admission.</param>
 	/// <param name="documentNotFound">The outcome for a request that names no tracked document.</param>
-	/// <param name="staleDocumentInstance">
+	/// <param name="staleInstance">
 	/// The outcome for a request made against another instance of the document.
 	/// </param>
-	/// <param name="staleDocument">The outcome for a request made against an outdated version.</param>
+	/// <param name="staleVersion">The outcome for a request made against an outdated version.</param>
 	/// <param name="operationInProgress">
 	/// The outcome for every other refusal, such as a held disk gate or a delete in flight.
 	/// </param>
@@ -154,8 +154,8 @@ internal static class DocumentOutcomeConversion
 	internal static TResult ToFailureResult<TOutcome, TResult>(
 		OperationBeginResult begin,
 		TOutcome documentNotFound,
-		TOutcome staleDocumentInstance,
-		TOutcome staleDocument,
+		TOutcome staleInstance,
+		TOutcome staleVersion,
 		TOutcome operationInProgress,
 		Func<TOutcome, DocumentSnapshot?, TResult> factory
 	)
@@ -163,8 +163,8 @@ internal static class DocumentOutcomeConversion
 		return begin.Outcome switch
 		{
 			OperationBeginOutcome.DocumentNotFound => factory(documentNotFound, null),
-			OperationBeginOutcome.StaleDocumentInstance => factory(staleDocumentInstance, begin.FailureSnapshot),
-			OperationBeginOutcome.StaleDocument => factory(staleDocument, begin.FailureSnapshot),
+			OperationBeginOutcome.StaleDocumentInstance => factory(staleInstance, begin.FailureSnapshot),
+			OperationBeginOutcome.StaleVersion => factory(staleVersion, begin.FailureSnapshot),
 			_ => factory(operationInProgress, begin.FailureSnapshot),
 		};
 	}

@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// Converts the pixel layouts that the operating systems hand out into the straight alpha

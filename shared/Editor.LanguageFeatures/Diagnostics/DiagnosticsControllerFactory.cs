@@ -44,7 +44,7 @@ public static class DiagnosticsControllerFactory
 	/// <param name="documentUri">
 	/// The document whose diagnostics the controller shows: the URI that each pull carries and each push must name.
 	/// </param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the URI of a pushed set
 	/// names <paramref name="documentUri"/>.
 	/// </param>
@@ -63,7 +63,7 @@ public static class DiagnosticsControllerFactory
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the renderer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="identity"/>
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="identityPolicy"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
@@ -85,7 +85,7 @@ public static class DiagnosticsControllerFactory
 	public static DiagnosticsController Create(
 		TextArea textArea,
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		Action<DiagnosticsRenderer>? configureRenderer = null,
@@ -95,7 +95,7 @@ public static class DiagnosticsControllerFactory
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 
@@ -137,10 +137,10 @@ public static class DiagnosticsControllerFactory
 		{
 			textArea.DocumentChanged -= HandleDocumentChanged;
 			Attach(null);
-			renderer.ClearSegments();
+			renderer.ClearSpans();
 			overlay?.Dispose();
 			textArea.TextView.BackgroundRenderers.Remove(renderer);
-			tagColorizer.ClearSegments();
+			tagColorizer.ClearSpans();
 			textArea.TextView.LineTransformers.Remove(tagColorizer);
 		}
 
@@ -150,14 +150,14 @@ public static class DiagnosticsControllerFactory
 
 			ShowDiagnostics = diagnostics =>
 			{
-				IReadOnlyList<DiagnosticSegment> segments = DiagnosticSegmentConversion.Project(diagnostics);
+				IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
 
-				renderer.ApplySegments(segments);
-				tagColorizer.ApplySegments(segments);
+				renderer.SetSpans(segments);
+				tagColorizer.SetSpans(segments);
 			},
 
-			FindShownIndexAt = offset => renderer.TryFindSegmentAt(offset, out int index) ? index : null,
-			GetShownRange = index => renderer.TryGetSegmentRange(index, out TextRange range) ? range : null,
+			FindShownIndexAt = offset => renderer.TryFindSpanAt(offset, out int index) ? index : null,
+			GetShownRange = index => renderer.TryGetSpanRange(index, out TextRange range) ? range : null,
 			Detach = Detach,
 		};
 
@@ -175,7 +175,7 @@ public static class DiagnosticsControllerFactory
 
 		try
 		{
-			controller = new DiagnosticsController(documentUri, identity, provider, source, hooks, dispatcher, options, logger);
+			controller = new DiagnosticsController(documentUri, identityPolicy, provider, source, hooks, dispatcher, options, logger);
 		}
 		catch
 		{

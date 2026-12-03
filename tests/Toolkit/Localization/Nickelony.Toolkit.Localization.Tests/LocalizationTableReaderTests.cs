@@ -161,7 +161,7 @@ public sealed class LocalizationTableReaderTests
 		LocalizationIssue ordinal = issues.Single(issue => issue.Key == "App.Place");
 
 		Assert.AreEqual(LocalizationIssueKind.UnsupportedMarker, ordinal.Kind);
-		Assert.AreEqual("en", ordinal.Language);
+		Assert.AreEqual("en", ordinal.LanguageTag);
 		Assert.AreEqual("App", ordinal.FileName);
 		Assert.IsTrue(issues.Any(issue => issue.Key == "App.Owner"));
 	}

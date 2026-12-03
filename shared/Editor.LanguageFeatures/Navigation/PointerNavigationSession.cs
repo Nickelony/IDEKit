@@ -85,9 +85,9 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	private readonly CodeEditor _editor;
 	private readonly IDefinitionProvider _provider;
 	private readonly DocumentUri _documentUri;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateCrossFileDefinitionAsync;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 	private readonly PointerModifiers _modifiers;
-	private readonly Func<Point, int?> _textOffsetFromPoint;
+	private readonly Func<Point, int?> _getOffsetOverText;
 	private readonly ILogger _logger;
 	private readonly IDisposable _subscription;
 
@@ -100,16 +100,16 @@ internal sealed partial class PointerNavigationSession : IDisposable
 	/// <param name="textArea">The text area whose clicks navigate.</param>
 	/// <param name="documentUri">The URI of the document the text area shows.</param>
 	/// <param name="provider">The provider that resolves the definitions.</param>
-	/// <param name="tryNavigateCrossFileDefinitionAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// The host callback that shows a definition in another document, or <see langword="null"/>.
 	/// </param>
 	/// <param name="modifiers">The modifier keys a navigating click holds, and no others.</param>
-	/// <param name="textOffsetFromPoint">
+	/// <param name="getOffsetOverText">
 	/// Maps a point in the text area to the offset of the text under it, or to <see langword="null"/> off the text;
-	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces
+	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetOffsetOverText"/>. A test replaces
 	/// it instead of placing a real pointer over rendered text.
 	/// </param>
-	/// <param name="heldModifiers">
+	/// <param name="getHeldModifiers">
 	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read
 	/// them from the input. A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
@@ -118,10 +118,10 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		TextArea textArea,
 		DocumentUri documentUri,
 		IDefinitionProvider provider,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync,
 		PointerModifiers modifiers,
-		Func<Point, int?>? textOffsetFromPoint = null,
-		Func<PointerModifiers>? heldModifiers = null,
+		Func<Point, int?>? getOffsetOverText = null,
+		Func<PointerModifiers>? getHeldModifiers = null,
 		ILogger? logger = null
 	)
 	{
@@ -129,11 +129,11 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		_editor = TextAreaEditorResolver.Resolve(textArea);
 		_provider = provider;
 		_documentUri = documentUri;
-		_tryNavigateCrossFileDefinitionAsync = tryNavigateCrossFileDefinitionAsync;
+		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 		_modifiers = modifiers;
-		_textOffsetFromPoint = textOffsetFromPoint ?? (point => textArea.TryGetTextOffsetFromPoint(point, out int offset) ? offset : null);
+		_getOffsetOverText = getOffsetOverText ?? (point => textArea.TryGetOffsetOverText(point, out int offset) ? offset : null);
 		_logger = logger ?? NullLogger.Instance;
-		_subscription = PointerNavigationSeam.SubscribePress(textArea, HandlePress, heldModifiers);
+		_subscription = PointerNavigationSeam.SubscribePress(textArea, HandlePress, getHeldModifiers);
 		textArea.DocumentChanged += HandleDocumentChanged;
 	}
 
@@ -156,7 +156,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 		if (
 			_isDocumentReplaced
 			|| modifiers != _modifiers
-			|| _textOffsetFromPoint(position) is not { } offset
+			|| _getOffsetOverText(position) is not { } offset
 			|| PointerPressGate.Holds(_textArea, offset, modifiers)
 		)
 		{
@@ -193,7 +193,7 @@ internal sealed partial class PointerNavigationSession : IDisposable
 					documentUri: _documentUri,
 					provider: _provider,
 					offset,
-					tryNavigateCrossFileDefinitionAsync: _tryNavigateCrossFileDefinitionAsync,
+					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync,
 					cancellationToken: navigation.Token
 				)
 				.ConfigureAwait(true);

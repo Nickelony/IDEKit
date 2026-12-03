@@ -18,9 +18,9 @@ public sealed record CommandMcpServerOptions
 
 	private static readonly TimeSpan s_maxRefusalCooldown = TimeSpan.FromDays(1);
 
-	private static readonly TimeSpan s_defaultShutdownGrace = TimeSpan.FromSeconds(5);
+	private static readonly TimeSpan s_defaultShutdownTimeout = TimeSpan.FromSeconds(5);
 
-	private static readonly TimeSpan s_maxShutdownGrace = TimeSpan.FromDays(1);
+	private static readonly TimeSpan s_maxShutdownTimeout = TimeSpan.FromDays(1);
 
 	private int? _maxAttachmentBytes = DefaultMaxAttachmentBytes;
 	private int? _maxTextBytes = DefaultMaxTextBytes;
@@ -29,7 +29,7 @@ public sealed record CommandMcpServerOptions
 
 	private TimeSpan _approvalTimeout = s_defaultApprovalTimeout;
 	private TimeSpan _refusalCooldown = s_defaultRefusalCooldown;
-	private TimeSpan _shutdownGrace = s_defaultShutdownGrace;
+	private TimeSpan _shutdownTimeout = s_defaultShutdownTimeout;
 
 	/// <summary>The options with every member at its default.</summary>
 	/// <remarks>
@@ -55,7 +55,7 @@ public sealed record CommandMcpServerOptions
 	/// </exception>
 	/// <remarks>
 	/// Each tool is listed to every agent after the built-in tools, and its handler
-	/// receives a <see cref="CommandMcpToolRequest"/> that runs commands through the policy of the bridge.
+	/// receives a <see cref="CommandMcpToolContext"/> that runs commands through the policy of the bridge.
 	/// A package such as a script runner plugs in here, so the bridge takes no dependency for it.
 	/// </remarks>
 	public IReadOnlyList<CommandMcpToolDescriptor> ExtraTools
@@ -176,15 +176,15 @@ public sealed record CommandMcpServerOptions
 	/// <remarks>
 	/// A host that must exit quickly shortens it, and a host whose commands cancel slowly lengthens it.
 	/// </remarks>
-	public TimeSpan ShutdownGrace
+	public TimeSpan ShutdownTimeout
 	{
-		get => _shutdownGrace;
+		get => _shutdownTimeout;
 		init
 		{
-			if (value <= TimeSpan.Zero || value > s_maxShutdownGrace)
+			if (value <= TimeSpan.Zero || value > s_maxShutdownTimeout)
 				throw new ArgumentOutOfRangeException(nameof(value), value, "The shutdown grace must be positive and at most one day.");
 
-			_shutdownGrace = value;
+			_shutdownTimeout = value;
 		}
 	}
 

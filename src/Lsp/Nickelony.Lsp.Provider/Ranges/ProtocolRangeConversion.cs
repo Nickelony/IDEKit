@@ -69,7 +69,7 @@ public static class ProtocolRangeConversion
 		ArgumentNullException.ThrowIfNull(lineMap);
 
 		offsetRange = default;
-		return TryGetTextPositionRange(rangePayload, out TextPositionRange positionRange) && lineMap.TryGetOffsets(positionRange, out offsetRange);
+		return TryGetTextPositionRange(rangePayload, out TextPositionRange positionRange) && lineMap.TryGetOffsetRange(positionRange, out offsetRange);
 	}
 
 	/// <summary>Converts a text-position range into a protocol range, clamping negative coordinates to zero.</summary>

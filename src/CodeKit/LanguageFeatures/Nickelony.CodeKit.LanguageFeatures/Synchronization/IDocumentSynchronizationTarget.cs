@@ -81,5 +81,5 @@ public interface IDocumentSynchronizationTarget
 	/// the file passes that text to <see cref="UpdateDocument"/> first, and the target then applies the save
 	/// after that update.
 	/// </remarks>
-	void SaveDocument(DocumentUri documentUri);
+	void MarkDocumentSaved(DocumentUri documentUri);
 }

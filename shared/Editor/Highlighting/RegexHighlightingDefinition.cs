@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Highlighting;
 /// <item>
 /// <description>
 /// A definition is created either from providers through the
-/// <see cref="Create(string, Func{IEnumerable{RegexHighlightingRule}}, Func{IEnumerable{RegexHighlightingSpan}}, RegexHighlightingDefinitionOptions?)"/>
+/// <see cref="Create(string, Func{IEnumerable{RegexHighlightingRule}}, Func{IEnumerable{RegexHighlightingSpan}}, RegexHighlightingDefinitionHooks?)"/>
 /// factories, or by subclassing and supplying the rules and spans
 /// through <see cref="BuildRules"/> and <see cref="BuildSpans"/>. Either shape feeds the same version-aware rule set.
 /// </description>
@@ -80,17 +80,17 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 	/// <param name="name">The definition name and the name of its main rule set.</param>
 	/// <param name="options">
 	/// The optional cache-version setting.
-	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
+	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionHooks"/>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="name"/> is <see langword="null"/>.</exception>
-	protected RegexHighlightingDefinition(string name, RegexHighlightingDefinitionOptions? options = null)
+	protected RegexHighlightingDefinition(string name, RegexHighlightingDefinitionHooks? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(name);
 
-		options ??= RegexHighlightingDefinitionOptions.Default;
+		options ??= RegexHighlightingDefinitionHooks.Default;
 		Name = name;
 
-		_ruleSets = new RuleSetCache<HighlightingRuleSet>(BuildRuleSet, options.CacheVersion);
+		_ruleSets = new RuleSetCache<HighlightingRuleSet>(BuildRuleSet, options.GetCacheVersion);
 		_ruleSets.Changed += (_, _) => RuleSetChanged?.Invoke(this, EventArgs.Empty);
 	}
 
@@ -179,52 +179,52 @@ public abstract class RegexHighlightingDefinition : IHighlightingDefinition
 
 	/// <summary>Creates a definition from rule and optional span providers without subclassing.</summary>
 	/// <param name="name">The definition name and the name of its main rule set.</param>
-	/// <param name="rulesProvider">Provides the rules, invoked while the main rule set is built.</param>
-	/// <param name="spansProvider">
+	/// <param name="buildRules">Provides the rules, invoked while the main rule set is built.</param>
+	/// <param name="buildSpans">
 	/// Provides the spans, invoked while the main rule set is built, or <see langword="null"/> for a definition
 	/// with no spans.
 	/// </param>
 	/// <param name="options">
 	/// The optional cache-version setting.
-	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionOptions"/>.
+	/// <see langword="null"/> builds the rule set once; see <see cref="RegexHighlightingDefinitionHooks"/>.
 	/// </param>
 	/// <returns>The created definition.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="name"/> or <paramref name="rulesProvider"/> is <see langword="null"/>.
+	/// <paramref name="name"/> or <paramref name="buildRules"/> is <see langword="null"/>.
 	/// </exception>
 	public static RegexHighlightingDefinition Create(
 		string name,
-		Func<IEnumerable<RegexHighlightingRule>> rulesProvider,
-		Func<IEnumerable<RegexHighlightingSpan>>? spansProvider = null,
-		RegexHighlightingDefinitionOptions? options = null
+		Func<IEnumerable<RegexHighlightingRule>> buildRules,
+		Func<IEnumerable<RegexHighlightingSpan>>? buildSpans = null,
+		RegexHighlightingDefinitionHooks? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(name);
-		ArgumentNullException.ThrowIfNull(rulesProvider);
+		ArgumentNullException.ThrowIfNull(buildRules);
 
-		return new DelegateRegexHighlightingDefinition(name, rulesProvider, spansProvider, options);
+		return new DelegateRegexHighlightingDefinition(name, buildRules, buildSpans, options);
 	}
 
 	private sealed class DelegateRegexHighlightingDefinition : RegexHighlightingDefinition
 	{
-		private readonly Func<IEnumerable<RegexHighlightingRule>> _rulesProvider;
-		private readonly Func<IEnumerable<RegexHighlightingSpan>>? _spansProvider;
+		private readonly Func<IEnumerable<RegexHighlightingRule>> _buildRules;
+		private readonly Func<IEnumerable<RegexHighlightingSpan>>? _buildSpans;
 
 		internal DelegateRegexHighlightingDefinition(
 			string name,
 			Func<IEnumerable<RegexHighlightingRule>> rulesProvider,
 			Func<IEnumerable<RegexHighlightingSpan>>? spansProvider,
-			RegexHighlightingDefinitionOptions? options
+			RegexHighlightingDefinitionHooks? options
 		)
 			: base(name, options)
 		{
-			_rulesProvider = rulesProvider;
-			_spansProvider = spansProvider;
+			_buildRules = rulesProvider;
+			_buildSpans = spansProvider;
 		}
 
-		protected override IEnumerable<RegexHighlightingRule> BuildRules() => _rulesProvider();
+		protected override IEnumerable<RegexHighlightingRule> BuildRules() => _buildRules();
 
-		protected override IEnumerable<RegexHighlightingSpan> BuildSpans() => _spansProvider is null ? [] : _spansProvider();
+		protected override IEnumerable<RegexHighlightingSpan> BuildSpans() => _buildSpans is null ? [] : _buildSpans();
 	}
 
 	/// <summary>

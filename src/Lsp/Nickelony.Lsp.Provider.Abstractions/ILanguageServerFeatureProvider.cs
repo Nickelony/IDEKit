@@ -108,7 +108,7 @@ public interface ILanguageServerFeatureProvider
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
-		ISemanticTokenRangeTarget
+		ISemanticTokensRangeTarget
 {
 	/// <summary>Whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>

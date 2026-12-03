@@ -9,10 +9,10 @@ public static class FileOperationTargetExtensions
 	/// <param name="target">The provider to ask and to tell.</param>
 	/// <param name="kind">The operation the host performs.</param>
 	/// <param name="files">The files or folders the operation affects.</param>
-	/// <param name="applyEdit">
+	/// <param name="applyEditAsync">
 	/// Applies the edit the server asked for and tells whether it did; the host's own edit path.
 	/// </param>
-	/// <param name="perform">Performs the operation on the file system.</param>
+	/// <param name="performAsync">Performs the operation on the file system.</param>
 	/// <param name="cancellationToken">A token that can cancel the sequence until the operation has run.</param>
 	/// <returns>A task that completes once the server was told, or once the operation failed.</returns>
 	/// <exception cref="ArgumentNullException">An argument other than the token is <see langword="null"/>.</exception>
@@ -32,22 +32,22 @@ public static class FileOperationTargetExtensions
 		this IFileOperationTarget target,
 		FileOperationKind kind,
 		IReadOnlyList<FileOperationDescriptor> files,
-		Func<WorkspaceEdit, CancellationToken, Task<bool>> applyEdit,
-		Func<CancellationToken, Task> perform,
+		Func<WorkspaceEdit, CancellationToken, Task<bool>> applyEditAsync,
+		Func<CancellationToken, Task> performAsync,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(target);
 		ArgumentNullException.ThrowIfNull(files);
-		ArgumentNullException.ThrowIfNull(applyEdit);
-		ArgumentNullException.ThrowIfNull(perform);
+		ArgumentNullException.ThrowIfNull(applyEditAsync);
+		ArgumentNullException.ThrowIfNull(performAsync);
 
 		WorkspaceEdit? edit = await target.WillRunFileOperationAsync(kind, files, cancellationToken).ConfigureAwait(false);
 
 		if (edit is not null)
-			await applyEdit(edit, cancellationToken).ConfigureAwait(false);
+			await applyEditAsync(edit, cancellationToken).ConfigureAwait(false);
 
-		await perform(cancellationToken).ConfigureAwait(false);
+		await performAsync(cancellationToken).ConfigureAwait(false);
 		await target.DidRunFileOperationAsync(kind, files, CancellationToken.None).ConfigureAwait(false);
 	}
 }

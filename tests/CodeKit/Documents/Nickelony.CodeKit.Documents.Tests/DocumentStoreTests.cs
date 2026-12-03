@@ -18,7 +18,7 @@ public sealed partial class DocumentStoreTests
 
 	private static string TestPath(params string[] segments) => Path.Combine([s_testRoot, .. segments]);
 
-	private static DocumentCommitRequest CreateCommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest CreateCommitRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentSnapshot RequireSnapshot(DocumentMutationResult result) =>
@@ -92,7 +92,7 @@ public sealed partial class DocumentStoreTests
 
 		// The default comparison is the operating-system assumption the document identity uses when the
 		// caller does not supply one.
-		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform.Comparison, store.Options.DocumentIdentity.FileDefault.Comparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform.Comparison, store.Options.IdentityPolicy.DefaultPathComparison.Comparison);
 	}
 
 	[TestMethod]
@@ -103,8 +103,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.Replace(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => store.Discard(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => store.Release(null!));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.CommitAsync(null!, TestContext.CancellationToken));
+		Assert.ThrowsExactly<ArgumentNullException>(() => store.Close(null!));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.SaveAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ReloadAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.ResolveExternalConflictAsync(null!, TestContext.CancellationToken));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => store.RenameAsync(null!, TestContext.CancellationToken));
@@ -153,7 +153,7 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		await store.OpenAsync(TestPath("folder", "b.lua"), s_openOptions, TestContext.CancellationToken);
@@ -197,7 +197,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.ThrowsExactly<ObjectDisposedException>(() =>
-			store.Release(new DocumentReleaseRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)))
+			store.Close(new DocumentCloseRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version)))
 		);
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
@@ -312,8 +312,8 @@ public sealed partial class DocumentStoreTests
 		// snapshot, so a missing URI means the caller built the identity incorrectly and every member
 		// reports it as an argument error.
 		ArgumentNullException commitError = await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			store.CommitAsync(
-				new DocumentCommitRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp),
+			store.SaveAsync(
+				new DocumentSaveRequest(new(initial.DocumentKey, null!, initial.Version), initial.OnDiskStamp),
 				TestContext.CancellationToken
 			)
 		);
@@ -363,7 +363,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			store.Release(new DocumentReleaseRequest(new(initial.DocumentKey, null!, initial.Version)))
+			store.Close(new DocumentCloseRequest(new(initial.DocumentKey, null!, initial.Version)))
 		);
 
 		// The identity is validated before the destination path, so the argument error is reported even
@@ -443,8 +443,8 @@ public sealed partial class DocumentStoreTests
 		public virtual Task<FileStamp> CaptureStampAsync(string path, CancellationToken cancellationToken) =>
 			throw new NotSupportedException("This double does not script stamp captures.");
 
-		public virtual Task<FileReplacementResult> WriteFileAsync(
-			string destinationPath,
+		public virtual Task<FileWriteResult> WriteAsync(
+			string path,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
 			CancellationToken cancellationToken
@@ -527,14 +527,14 @@ public sealed partial class DocumentStoreTests
 
 		public bool OmitReplacementStamp { get; set; }
 
-		public Task<FileReplacementResult>? PendingReplacement { get; set; }
+		public Task<FileWriteResult>? PendingReplacement { get; set; }
 
 		/// <summary>
 		/// Signals that a replacement (commit or save-as) started; waiters name the one-based ordinal.
 		/// </summary>
 		public TestSignal Replacements { get; } = new();
 
-		public FileReplacementOutcome ReplacementOutcome { get; set; } = FileReplacementOutcome.Replaced;
+		public FileWriteOutcome ReplacementOutcome { get; set; } = FileWriteOutcome.Replaced;
 
 		public int ReplaceCount => Replacements.Count;
 
@@ -594,7 +594,7 @@ public sealed partial class DocumentStoreTests
 			return Task.FromResult(CreateReadResult().OnDiskStamp);
 		}
 
-		public override Task<FileReplacementResult> WriteFileAsync(
+		public override Task<FileWriteResult> WriteAsync(
 			string destinationPath,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
@@ -612,7 +612,7 @@ public sealed partial class DocumentStoreTests
 				return PendingReplacement.WaitAsync(cancellationToken);
 
 			return Task.FromResult(
-				new FileReplacementResult(
+				new FileWriteResult(
 					ReplacementOutcome,
 
 					OmitReplacementStamp

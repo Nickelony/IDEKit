@@ -39,8 +39,8 @@ internal sealed class FakePublishingView(string viewId) : IDocumentPublishingVie
 		Edited?.Invoke(this, EventArgs.Empty);
 	}
 
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
-		new(new DocumentViewDeleteLeaseResult(RefusesLease ? DocumentViewDeleteLeaseOutcome.Failed : DocumentViewDeleteLeaseOutcome.Entered));
+	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
+		new(new DocumentViewDeleteLeaseResult(RefusesLease ? DocumentViewDeleteLeaseOutcome.Failed : DocumentViewDeleteLeaseOutcome.Acquired));
 
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
 		new(new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Released));

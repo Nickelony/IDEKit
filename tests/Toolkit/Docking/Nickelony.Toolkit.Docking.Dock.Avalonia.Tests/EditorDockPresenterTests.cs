@@ -21,7 +21,7 @@ public sealed class EditorDockPresenterTests
 			EditorTab a = scene.Open("a");
 
 			_ = scene.Open("b");
-			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+			_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
 
 			DockTestHost.Settle();
 
@@ -42,7 +42,7 @@ public sealed class EditorDockPresenterTests
 
 			EditorTab a = scene.Open("a");
 
-			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Down, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Down, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			DockTestHost.Settle();
 
@@ -65,7 +65,7 @@ public sealed class EditorDockPresenterTests
 			await using var scene = new DockTestHost();
 
 			EditorTab a = scene.Open("a");
-			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			DockTestHost.Settle();
 
@@ -160,7 +160,7 @@ public sealed class EditorDockPresenterTests
 
 			EditorTab a = scene.Open("a");
 
-			_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			scene.Presenter.AddPanel(
 				new DockedPanel
@@ -200,7 +200,7 @@ public sealed class EditorDockPresenterTests
 
 			EditorTab a = scene.Open("a");
 
-			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			_ = scene.Open("c", b.Group);
 

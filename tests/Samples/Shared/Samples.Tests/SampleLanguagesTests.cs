@@ -29,11 +29,11 @@ public sealed class SampleLanguagesTests
 		CommentSyntax comments = SampleEditingFeatures.CodeSyntaxOf(SampleDocumentKind.Lua)!.Value;
 
 		Assert.AreEqual("--", comments.LineCommentDelimiter);
-		Assert.AreEqual(new BlockCommentSyntax("--[[", "]]"), comments.BlockComments);
+		Assert.AreEqual(new BlockCommentSyntax("--[[", "]]"), comments.BlockComment);
 
 		Assert.AreEqual(
 			StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted | StringLiteralStyles.LongBracketQuoted,
-			comments.StringStyle
+			comments.StringLiteralStyles
 		);
 	}
 

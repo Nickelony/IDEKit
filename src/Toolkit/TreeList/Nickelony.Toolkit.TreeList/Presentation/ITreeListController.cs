@@ -21,7 +21,7 @@ public interface ITreeListController
 	int RowCount { get; }
 
 	/// <summary>The index of the focused row, or -1.</summary>
-	int FocusIndex { get; }
+	int CurrentRowIndex { get; }
 
 	/// <summary>The number of selected items.</summary>
 	int SelectedCount { get; }

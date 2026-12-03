@@ -51,7 +51,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 	private const int MaxStackChars = 256;
 
 	// A candidate whose score matrix would hold more cells than this does not match, so a pathological text cannot exhaust memory.
-	private const long MaxCellCount = 1 << 22;
+	private const long MaxCells = 1 << 22;
 
 	private readonly FuzzyMatchMode _mode;
 	private readonly Piece[] _pieces;
@@ -318,7 +318,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 			AddAll(labelPositions, label.Length);
 			AddAll(descriptionPositions, description?.Length ?? 0);
 
-			kind = FuzzyMatchKind.Identity;
+			kind = FuzzyMatchKind.PathIdentity;
 			return IdentityScore;
 		}
 
@@ -563,7 +563,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		int queryLength = piece.Text.Length;
 		int targetLength = target.Length;
 
-		if (targetLength < queryLength || (long)queryLength * targetLength > MaxCellCount || !HoldsSubsequence(piece, target))
+		if (targetLength < queryLength || (long)queryLength * targetLength > MaxCells || !HoldsSubsequence(piece, target))
 			return 0;
 
 		int cellCount = queryLength * targetLength;

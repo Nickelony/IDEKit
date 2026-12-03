@@ -21,23 +21,23 @@ internal readonly record struct FingerprintCache(IReadOnlyDictionary<string, Fil
 
 	/// <summary>Looks up the held fingerprint of a file whose current length and last write time are known.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
-	/// <param name="lastWriteUtcTicks">The file's current last write time in ticks.</param>
+	/// <param name="lastWriteTimeUtcTicks">The file's current last write time in ticks.</param>
 	/// <param name="length">The file's current length.</param>
 	/// <param name="fingerprint">Receives the held fingerprint when it is reusable.</param>
 	/// <returns>
 	/// <see langword="true"/> when the held fingerprint describes the file; otherwise, <see langword="false"/>.
 	/// </returns>
-	internal bool TryGetFingerprint(string normalizedPath, long lastWriteUtcTicks, long length, out ulong fingerprint)
+	internal bool TryGetFingerprint(string normalizedPath, long lastWriteTimeUtcTicks, long length, out ulong fingerprint)
 	{
 		fingerprint = 0;
 
 		if (!HeldSnapshot.TryGetValue(normalizedPath, out FileSnapshotEntry held))
 			return false;
 
-		if (held.IsDirectory || held.Length != length || held.LastWriteUtcTicks != lastWriteUtcTicks)
+		if (held.IsDirectory || held.Length != length || held.LastWriteTimeUtcTicks != lastWriteTimeUtcTicks)
 			return false;
 
-		if (lastWriteUtcTicks > CaptureStartUtc.UtcTicks - SafetyMargin.Ticks)
+		if (lastWriteTimeUtcTicks > CaptureStartUtc.UtcTicks - SafetyMargin.Ticks)
 			return false;
 
 		fingerprint = held.ContentFingerprint;

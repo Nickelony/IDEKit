@@ -13,18 +13,18 @@ public sealed class LuaLanguageServerOptionsTests
 		var disabledDiagnostics = new List<string> { "unused-local" };
 		var additionalFolders = new List<string> { Path.Combine(TestPaths.Root, "Libraries", "Extra") };
 
-		var options = new LuaLanguageServerOptions { DisabledDiagnostics = disabledDiagnostics, AdditionalLibraryFolders = additionalFolders };
+		var options = new LuaLanguageServerOptions { DisabledDiagnosticCodes = disabledDiagnostics, AdditionalLibraryFolders = additionalFolders };
 
 		disabledDiagnostics.Add("another");
 		additionalFolders.Clear();
 
-		Assert.HasCount(1, options.DisabledDiagnostics);
+		Assert.HasCount(1, options.DisabledDiagnosticCodes);
 		Assert.HasCount(1, options.AdditionalLibraryFolders);
 
 		// The snapshots are read-only: a downcast mutation must not be able to poison the shared
 		// default options instance (a collection expression targeting IReadOnlyList rejects mutation
 		// through IList with NotSupportedException).
-		Assert.ThrowsExactly<NotSupportedException>(() => ((IList<string>)options.DisabledDiagnostics)[0] = "changed");
+		Assert.ThrowsExactly<NotSupportedException>(() => ((IList<string>)options.DisabledDiagnosticCodes)[0] = "changed");
 		Assert.ThrowsExactly<NotSupportedException>(() => ((IList<string>)options.AdditionalLibraryFolders)[0] = "changed");
 	}
 
@@ -39,6 +39,6 @@ public sealed class LuaLanguageServerOptionsTests
 	public void ListProperties_WithNullValue_AreRejected()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LuaLanguageServerOptions { AdditionalLibraryFolders = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new LuaLanguageServerOptions { DisabledDiagnostics = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new LuaLanguageServerOptions { DisabledDiagnosticCodes = null! });
 	}
 }

@@ -46,7 +46,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 
 		try
 		{
-			AtomicWriteResult written = await PublishAsync(stateFolderPath, filePath, content, precondition: null, cancellationToken)
+			AtomicWriteResult written = await PublishAsync(stateFolderPath, filePath, content, checkPreconditionAsync: null, cancellationToken)
 				.ConfigureAwait(false);
 
 			return Map(written);
@@ -113,7 +113,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 						stateFolderPath,
 						filePath,
 						content,
-						precondition: token => StillHoldsAsync(filePath, read.Result, token),
+						checkPreconditionAsync: token => StillHoldsAsync(filePath, read.Result, token),
 						cancellationToken
 					)
 					.ConfigureAwait(false);
@@ -221,7 +221,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 		string stateFolderPath,
 		string filePath,
 		ReadOnlyMemory<byte> content,
-		Func<CancellationToken, Task<bool>>? precondition,
+		Func<CancellationToken, Task<bool>>? checkPreconditionAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -245,7 +245,7 @@ internal sealed class StateFileWriter(AtomicFilePrimitives primitives, StateFold
 			return new AtomicWriteResult(AtomicWriteOutcome.Failed, exception);
 		}
 
-		AtomicWriteOptions? options = precondition is null ? null : new AtomicWriteOptions { Precondition = precondition };
+		AtomicWriteOptions? options = checkPreconditionAsync is null ? null : new AtomicWriteOptions { CheckPreconditionAsync = checkPreconditionAsync };
 
 		AtomicWriteResult written = await _writer.WriteAsync(destinationPath: filePath, content, options, cancellationToken).ConfigureAwait(false);
 

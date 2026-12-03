@@ -11,9 +11,9 @@ public sealed record GoToLineQuickPickOptions
 	private string _name = "Go to line";
 	private string _placeholder = "Type a line number, or line:column, to go to";
 	private string _noEditorText = "Open a file to go to a line in it.";
-	private string _hintText = "Current line: {0}, column: {1}. Type a line number between 1 and {2} to go to it.";
-	private string _lineText = "Go to line {0}";
-	private string _lineColumnText = "Go to line {0}, column {1}";
+	private string _hintFormat = "Current line: {0}, column: {1}. Type a line number between 1 and {2} to go to it.";
+	private string _lineFormat = "Go to line {0}";
+	private string _lineColumnFormat = "Go to line {0}, column {1}";
 
 	/// <summary>The options with the default of every option.</summary>
 	public static GoToLineQuickPickOptions Default { get; } = new();
@@ -57,20 +57,20 @@ public sealed record GoToLineQuickPickOptions
 	/// to go to it.", where <c>{0}</c> is the line of the caret, <c>{1}</c> its column and <c>{2}</c> the number
 	/// of lines of the document.
 	/// </remarks>
-	public string HintText
+	public string HintFormat
 	{
-		get => _hintText;
-		init => _hintText = value ?? throw new ArgumentNullException(nameof(HintText));
+		get => _hintFormat;
+		init => _hintFormat = value ?? throw new ArgumentNullException(nameof(HintFormat));
 	}
 
 	/// <summary>
 	/// The text of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string LineText
+	public string LineFormat
 	{
-		get => _lineText;
-		init => _lineText = value ?? throw new ArgumentNullException(nameof(LineText));
+		get => _lineFormat;
+		init => _lineFormat = value ?? throw new ArgumentNullException(nameof(LineFormat));
 	}
 
 	/// <summary>
@@ -78,9 +78,9 @@ public sealed record GoToLineQuickPickOptions
 	/// where <c>{0}</c> is the line and <c>{1}</c> the column.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string LineColumnText
+	public string LineColumnFormat
 	{
-		get => _lineColumnText;
-		init => _lineColumnText = value ?? throw new ArgumentNullException(nameof(LineColumnText));
+		get => _lineColumnFormat;
+		init => _lineColumnFormat = value ?? throw new ArgumentNullException(nameof(LineColumnFormat));
 	}
 }

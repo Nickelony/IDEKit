@@ -38,19 +38,19 @@ public sealed class ColorPickerPopup : IDisposable
 	private bool _isEnding;
 	private bool _isDisposed;
 
-	/// <param name="target">The element that the popup is placed against.</param>
+	/// <param name="placementTarget">The element that the popup is placed against.</param>
 	/// <param name="picker">
 	/// The picker that the popup shows, or <see langword="null"/> for a new one with its defaults.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
-	public ColorPickerPopup(PlacementTarget target, ColorPicker? picker = null)
+	/// <exception cref="ArgumentNullException"><paramref name="placementTarget"/> is <see langword="null"/>.</exception>
+	public ColorPickerPopup(PlacementTarget placementTarget, ColorPicker? picker = null)
 	{
-		ArgumentNullException.ThrowIfNull(target);
+		ArgumentNullException.ThrowIfNull(placementTarget);
 
-		_target = target;
+		_target = placementTarget;
 
 		Picker = picker ?? new ColorPicker();
-		Popup = ColorPickerSeam.CreatePopup(target, Picker);
+		Popup = ColorPickerSeam.CreatePopup(placementTarget, Picker);
 
 		Picker.ColorCommitted += HandlePickerEnded;
 		Picker.ColorCanceled += HandlePickerEnded;

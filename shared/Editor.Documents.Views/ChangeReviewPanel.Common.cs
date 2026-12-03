@@ -252,14 +252,14 @@ public sealed partial class ChangeReviewPanel
 			ChangeReviewOutcome.Blocked => labels.BlockedStatusFormat,
 			ChangeReviewOutcome.Failed => labels.FailedStatusFormat,
 			ChangeReviewOutcome.DocumentClosed => labels.DocumentClosedStatusFormat,
-			ChangeReviewOutcome.UnknownHunk => labels.UnknownHunkStatusFormat,
+			ChangeReviewOutcome.HunkNotFound => labels.HunkNotFoundStatusFormat,
 			_ => null,
 		};
 
 		return format is null ? state : string.Format(CultureInfo.CurrentCulture, format, state);
 	}
 
-	private string DescribeFailure(string message) => string.Format(CultureInfo.CurrentCulture, Labels.FailureFormat, message);
+	private string DescribeFailure(string message) => string.Format(CultureInfo.CurrentCulture, Labels.ErrorStatusFormat, message);
 
 	// A change of the labels words the restore button and the status line again. The restore button is worded even before a session, because
 	// applying the template sets its caption. A panel that never showed a review keeps its empty status.
@@ -370,7 +370,7 @@ public sealed partial class ChangeReviewPanel
 		// happens to cover the same lines.
 		if (!session.TryGetCurrent(shown, out ChangeReviewDocument? current) || !ReferenceEquals(current.Diff, shown.Diff))
 		{
-			ShowSession(selectFirstPending: false, new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, shown.DocumentUri));
+			ShowSession(selectFirstPending: false, new ChangeReviewResult(ChangeReviewOutcome.HunkNotFound, shown.DocumentUri));
 			return;
 		}
 
@@ -491,7 +491,7 @@ public sealed partial class ChangeReviewPanel
 		if (RestorePart is not { } restore)
 			return;
 
-		restore.IsEnabled = documents.Any(document => !string.Equals(document.OriginalText, document.CurrentText, StringComparison.Ordinal));
+		restore.IsEnabled = documents.Any(document => !string.Equals(document.InitialText, document.CurrentText, StringComparison.Ordinal));
 		restore.Content = documents.Any(document => document.IsApplied) ? Labels.UndoRejectedCaption : Labels.UndoAcceptedCaption;
 	}
 

@@ -108,7 +108,7 @@ internal sealed class SampleAgentBridge : IAsyncDisposable
 	private async Task<CommandMcpApprovalDecision> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
 	{
 		bool isAllowed = await ApproveAsync(request.Command.Title ?? request.Command.Id, request.ClientName, cancellationToken);
-		return isAllowed ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
+		return isAllowed ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Deny;
 	}
 
 	/// <summary>

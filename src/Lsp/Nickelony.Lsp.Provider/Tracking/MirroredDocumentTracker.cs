@@ -24,7 +24,7 @@ internal sealed class MirroredDocumentTracker
 	private readonly TrackedDocumentSet _documents;
 	private readonly DocumentSynchronizationCommitter _committer;
 
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The policy that decides which spellings of a URI identify one document,
 	/// or <see langword="null"/> for the platform default.
 	/// </param>
@@ -33,15 +33,15 @@ internal sealed class MirroredDocumentTracker
 	/// </param>
 	/// <param name="initialDocumentVersion">The version a document gets when it is first tracked.</param>
 	internal MirroredDocumentTracker(
-		DocumentIdentityPolicy? identity = null,
+		DocumentIdentityPolicy? identityPolicy = null,
 		LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard,
 		int initialDocumentVersion = 1
 	)
 	{
-		identity ??= new DocumentIdentityPolicy();
+		identityPolicy ??= new DocumentIdentityPolicy();
 
-		Comparer = identity.Comparer;
-		_documents = new TrackedDocumentSet(_syncRoot, identity);
+		Comparer = identityPolicy.Comparer;
+		_documents = new TrackedDocumentSet(_syncRoot, identityPolicy);
 
 		_committer = new DocumentSynchronizationCommitter(
 			syncRoot: _syncRoot,

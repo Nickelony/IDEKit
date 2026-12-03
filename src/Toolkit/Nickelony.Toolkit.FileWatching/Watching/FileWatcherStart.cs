@@ -16,13 +16,13 @@ public enum FileWatcherStartOutcome
 	Disposed = 3,
 
 	/// <summary>The watcher could not start because the root folder could not be found or is unavailable.</summary>
-	RootFolderMissing = 4,
+	RootUnavailable = 4,
 
 	/// <summary>
 	/// The watcher failed to start because root folder validation, watcher creation, or activation threw,
 	/// or because a watcher error during activation stopped it.
 	/// </summary>
-	StartupFailed = 5,
+	Failed = 5,
 }
 
 /// <summary>
@@ -34,7 +34,7 @@ public enum FileWatcherStartOutcome
 /// error the owner already received during activation.
 /// </param>
 /// <remarks>
-/// Only <see cref="FileWatcherStartOutcome.StartupFailed"/> carries an exception;
+/// Only <see cref="FileWatcherStartOutcome.Failed"/> carries an exception;
 /// <see cref="FileWatcherStartOutcome.Started"/> and <see cref="FileWatcherStartOutcome.AlreadyRunning"/> count
 /// as a started watcher (see <see cref="Succeeded"/>).
 /// </remarks>

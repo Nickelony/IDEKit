@@ -33,7 +33,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.Failed;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.WriteFailed;
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
@@ -47,14 +47,14 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		// The failed write must not advance the persisted baseline or mark the document dirty.
-		Assert.AreEqual(initial.PersistedVersion, failed.Snapshot!.PersistedVersion);
+		Assert.AreEqual(initial.SavedVersion, failed.Snapshot!.SavedVersion);
 		Assert.IsFalse(failed.Snapshot.IsDirty);
 	}
 
 	[TestMethod]
 	public async Task SaveAs_ReplacementOutcomes_MapToOutcomes()
 	{
-		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ReplacementOutcome = FileReplacementOutcome.DestinationExists };
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ReplacementOutcome = FileWriteOutcome.DestinationExists };
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("source.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
@@ -73,7 +73,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentSaveAsOutcome.DestinationExists, exists.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.Canceled;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.Canceled;
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
@@ -288,7 +288,7 @@ public sealed partial class DocumentStoreTests
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
 
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.ExternalFileConflict;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.ExternalFileConflict;
 		fileSystem.ReplacementStamp = appearedStamp;
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
@@ -357,7 +357,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveAsOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
@@ -388,7 +388,7 @@ public sealed partial class DocumentStoreTests
 	public async Task SaveAs_DestinationReservedByAnotherSaveAs_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -419,8 +419,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "written")
 			)
 		);

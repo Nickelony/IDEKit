@@ -20,10 +20,10 @@ public sealed class FileOperationRunnerTests
 		Assert.AreSequenceEqual(["create-folder a", "create-folder a/b", "create-file a/b/c.txt"], _tree.Log);
 
 		Assert.HasCount(3, result.CompletedSteps);
-		Assert.IsTrue(result.ChangedFolders.Contains(_tree.Root, LocalPathComparisonPolicy.CaseInsensitive.Comparer));
-		Assert.IsTrue(result.ChangedFolders.Contains(_tree.PathOf("a/b"), LocalPathComparisonPolicy.CaseInsensitive.Comparer));
+		Assert.IsTrue(result.ChangedFolderPaths.Contains(_tree.Root, LocalPathComparisonPolicy.CaseInsensitive.Comparer));
+		Assert.IsTrue(result.ChangedFolderPaths.Contains(_tree.PathOf("a/b"), LocalPathComparisonPolicy.CaseInsensitive.Comparer));
 
-		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt")], [.. result.ResultPaths]);
+		Assert.AreSequenceEqual([_tree.PathOf("a/b/c.txt")], [.. result.CreatedPaths]);
 	}
 
 	[TestMethod]
@@ -49,7 +49,7 @@ public sealed class FileOperationRunnerTests
 		Assert.HasCount(2, result.CompletedSteps);
 
 		Assert.Contains("create-file failed", result.Message!);
-		Assert.IsEmpty(result.ResultPaths);
+		Assert.IsEmpty(result.CreatedPaths);
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class FileOperationRunnerTests
 	[TestMethod]
 	public async Task RunAsync_WhenAParticipantRefusesALaterStep_StopsThereWithAPartialOutcome()
 	{
-		RecordingParticipant guard = new("guard", _journal) { Refusal = step => step.Kind == FileOperationKind.CreateFile ? "No files." : null };
+		RecordingParticipant guard = new("guard", _journal) { Refusal = step => step.Kind == FileOperationStepKind.CreateFile ? "No files." : null };
 
 		FileOperationResult result = await new FileOperationRunner(_tree, [guard]).RunAsync(PlanCreate("a/b.txt"), CancellationToken.None);
 
@@ -270,7 +270,7 @@ public sealed class FileOperationRunnerTests
 			return ValueTask.CompletedTask;
 		}
 
-		public ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken) =>
+		public ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken) =>
 			ValueTask.CompletedTask;
 	}
 }

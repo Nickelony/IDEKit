@@ -15,7 +15,7 @@ public sealed class CodeLensControllerTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("lens-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(500.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(500.0);
 
 	private static CodeLens Titled(int offset = 15, string title = "1 reference") =>
 		new(new TextRange(offset, 0), title, new CodeActionCommand(title, "show.references", [offset]));
@@ -53,7 +53,7 @@ public sealed class CodeLensControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(Source + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -83,7 +83,7 @@ public sealed class CodeLensControllerTests
 		host.Provider.Hold = false;
 		host.Provider.Answer = [Titled(offset: 500), Titled(offset: 2)];
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count > shownCount);
 
 		Assert.AreEqual(2, Assert.ContainsSingle(host.Shown[^1]).Range.Offset);
@@ -146,7 +146,7 @@ public sealed class CodeLensControllerTests
 		int showsAfterOpen = host.Shown.Count;
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count > showsAfterOpen && host.Shown[^1].Count(lens => lens.Title is not null) == 21);
 
 		Assert.HasCount(42, host.Provider.Resolved);
@@ -197,7 +197,7 @@ public sealed class CodeLensControllerTests
 		host.VisibleRange = () => new TextRange(1000, 100);
 
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
+		host.Dispatcher.Advance(s_debounceDelay - TimeSpan.FromMilliseconds(1.0));
 		host.Settle();
 
 		Assert.HasCount(6, host.Provider.Resolved);
@@ -209,7 +209,7 @@ public sealed class CodeLensControllerTests
 		host.VisibleRange = () => new TextRange(0, 1100);
 
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 111);
 		host.Settle();
 
@@ -230,7 +230,7 @@ public sealed class CodeLensControllerTests
 		host.Dispatcher.PumpUntil(() => host.Provider.Resolved.Count == 1);
 
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(1, host.Provider.Resolved);
@@ -258,7 +258,7 @@ public sealed class CodeLensControllerTests
 		controller.HandleTextChanged();
 
 		// The edit retires the list the scrolling asked about, so the resolve that the scroll armed does not run for it.
-		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
+		host.Dispatcher.Advance(s_debounceDelay - TimeSpan.FromMilliseconds(1.0));
 		host.Settle();
 
 		Assert.IsEmpty(host.Provider.Resolved);
@@ -331,7 +331,7 @@ public sealed class CodeLensControllerTests
 
 		host.Provider.Answer = null;
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 		host.Settle();
 
@@ -340,14 +340,14 @@ public sealed class CodeLensControllerTests
 
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1]);
 
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1130));
 	}
 
@@ -417,7 +417,7 @@ public sealed class CodeLensControllerTests
 		controller.HandleTextChanged();
 		controller.HandleViewportChanged();
 		host.Provider.RaiseRefresh(FeatureRefreshKinds.CodeLenses);
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(requestCount, host.Provider.Requests);
@@ -633,7 +633,7 @@ public sealed class CodeLensControllerTests
 		Assert.IsEmpty(host.Shown[^1]);
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Shown);
@@ -737,17 +737,17 @@ public sealed class CodeLensControllerTests
 	[TestMethod]
 	public void Options_DefaultsAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), CodeLensControllerOptions.Default.SettleDelay);
-		Assert.AreEqual(4, CodeLensControllerOptions.Default.ResolveParallelism);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), CodeLensControllerOptions.Default.DebounceDelay);
+		Assert.AreEqual(4, CodeLensControllerOptions.Default.MaxConcurrentResolves);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CodeLensControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CodeLensControllerOptions.Default with { ResolveParallelism = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CodeLensControllerOptions.Default with { MaxConcurrentResolves = 0 });
 	}
 
 	public TestContext TestContext { get; set; } = null!;
@@ -889,7 +889,7 @@ public sealed class CodeLensControllerTests
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -902,7 +902,7 @@ public sealed class CodeLensControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

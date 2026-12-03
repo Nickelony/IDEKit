@@ -5,11 +5,11 @@ public sealed partial class DocumentOperationSchedulerTests
 	private static readonly TimeSpan s_identityTimeout = TestPolling.DefaultTimeout;
 
 	private static DocumentOperationScheduler CreateSchedulerFor(DocumentIdentityPolicy identity) =>
-		new(LanguageServerFeatureProviderOptions.Default with { DocumentIdentity = identity });
+		new(LanguageServerFeatureProviderOptions.Default with { IdentityPolicy = identity });
 
-	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
-	private static DocumentIdentityPolicy CaseSensitiveIdentity { get; } = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+	private static DocumentIdentityPolicy CaseSensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
 	[TestMethod]
 	public async Task EnqueuePerDocumentAsync_ForTwoSpellingsThatTheIdentityCallsEqual_TakesOneLane()
@@ -105,8 +105,8 @@ public sealed partial class DocumentOperationSchedulerTests
 
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volumeRoot] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volumeRoot] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
@@ -442,9 +442,9 @@ public sealed partial class DocumentOperationSchedulerTests
 	{
 		return new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy>
 			{
 				[sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive,
 				[insensitiveVolume] = LocalPathComparisonPolicy.CaseInsensitive,

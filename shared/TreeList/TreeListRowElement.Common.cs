@@ -143,7 +143,7 @@ public sealed partial class TreeListRowElement
 
 		IsSelected = row.IsSelected;
 		IsSelectionActive = listHasFocus;
-		IsCurrent = row.IsFocused && listHasFocus;
+		IsCurrent = row.IsCurrent && listHasFocus;
 		IsMuted = row.Kind != TreeListRowKind.Item;
 		IsReadOnly = row.Descriptor.IsReadOnly;
 		DecorationKind = row.Decoration?.Kind ?? TreeListDecorationKind.None;

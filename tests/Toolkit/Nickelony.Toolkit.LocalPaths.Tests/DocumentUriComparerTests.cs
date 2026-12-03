@@ -185,8 +185,8 @@ public sealed class DocumentUriComparerTests
 		Random random = new(20261110);
 		DocumentUri[] uris = GenerateUris(random);
 
-		DocumentUriComparer insensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
-		DocumentUriComparer sensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer;
+		DocumentUriComparer insensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }.Comparer;
+		DocumentUriComparer sensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive }.Comparer;
 
 		int foldedTogether = 0;
 
@@ -240,8 +240,8 @@ public sealed class DocumentUriComparerTests
 
 		return new DocumentIdentityPolicy
 		{
-			FileDefault = random.Next(2) == 0 ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = volumes,
+			DefaultPathComparison = random.Next(2) == 0 ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = volumes,
 		};
 	}
 
@@ -280,8 +280,8 @@ public sealed class DocumentUriComparerTests
 
 	private static string Describe(DocumentIdentityPolicy policy)
 	{
-		IEnumerable<string> volumes = policy.Volumes.Select(volume => $"{volume.Key}={(volume.Value.IgnoreCase ? "ci" : "cs")}");
-		return $"default={(policy.FileDefault.IgnoreCase ? "ci" : "cs")} volumes=[{string.Join("; ", volumes)}]";
+		IEnumerable<string> volumes = policy.VolumePathComparisons.Select(volume => $"{volume.Key}={(volume.Value.IgnoreCase ? "ci" : "cs")}");
+		return $"default={(policy.DefaultPathComparison.IgnoreCase ? "ci" : "cs")} volumes=[{string.Join("; ", volumes)}]";
 	}
 
 	// The reference for a file: walk both paths folder by folder. The case rule of each folder name is the rule of the folder that holds it, and
@@ -304,9 +304,9 @@ public sealed class DocumentUriComparerTests
 
 	private static bool WalkFoldersEqual(DocumentIdentityPolicy policy, string[] firstFolders, string[] secondFolders)
 	{
-		(string[] Folders, LocalPathComparisonPolicy Rule)[] volumes = [.. policy.Volumes.Select(volume => (Folders(volume.Key), volume.Value))];
+		(string[] Folders, LocalPathComparisonPolicy Rule)[] volumes = [.. policy.VolumePathComparisons.Select(volume => (Folders(volume.Key), volume.Value))];
 		List<StringComparison> comparisons = [];
-		StringComparison current = policy.FileDefault.Comparison;
+		StringComparison current = policy.DefaultPathComparison.Comparison;
 
 		for (int i = 0; i < firstFolders.Length; i++)
 		{

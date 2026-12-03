@@ -206,13 +206,13 @@ public sealed class MinimapSurface
 	/// <exception cref="ArgumentNullException"><paramref name="getLineText"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A line past the end of the document paints nothing. A document with more lines
-	/// than <see cref="MinimapOptions.MaxColoredLineCount"/> ignores <paramref name="colors"/>.
+	/// than <see cref="MinimapOptions.MaxColoredLines"/> ignores <paramref name="colors"/>.
 	/// </remarks>
 	public void Render(int documentLineCount, Func<int, string> getLineText, ILineColorSource? colors)
 	{
 		ArgumentNullException.ThrowIfNull(getLineText);
 
-		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLineCount ? null : colors;
+		ILineColorSource? usableColors = documentLineCount > _options.MaxColoredLines ? null : colors;
 
 		for (int windowLine = 0; windowLine < WindowLineCount; windowLine++)
 		{
@@ -285,10 +285,10 @@ public sealed class MinimapSurface
 
 				if (runs is not null)
 				{
-					while (runIndex < runs.Count && runs[runIndex].StartColumn + runs[runIndex].Length <= index)
+					while (runIndex < runs.Count && runs[runIndex].StartCharacter + runs[runIndex].Length <= index)
 						runIndex++;
 
-					if (runIndex < runs.Count && runs[runIndex].StartColumn <= index)
+					if (runIndex < runs.Count && runs[runIndex].StartCharacter <= index)
 						pixel = ToPixel(runs[runIndex].Color);
 				}
 

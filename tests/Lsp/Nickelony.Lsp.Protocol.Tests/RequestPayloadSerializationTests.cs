@@ -87,7 +87,7 @@ public sealed class RequestPayloadSerializationTests
 			new DocumentOnTypeFormattingParams(
 				TextDocument: new TextDocumentIdentifier("file:///workspace/test.ext"),
 				Position: new PositionPayload(5, 6),
-				Character: "}",
+				TriggerCharacter: "}",
 				Options: new FormattingOptionsPayload(TabSize: 4, InsertSpaces: true)
 			)
 		);

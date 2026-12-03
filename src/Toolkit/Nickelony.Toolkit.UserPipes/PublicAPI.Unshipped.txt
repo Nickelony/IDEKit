@@ -1,10 +1,10 @@
 #nullable enable
-Nickelony.Toolkit.UserPipes.UserPipe
-static Nickelony.Toolkit.UserPipes.UserPipe.CreateClient(string! pipeName) -> System.IO.Pipes.NamedPipeClientStream!
-static Nickelony.Toolkit.UserPipes.UserPipe.CreateServer(string! pipeName, bool isFirstInstance) -> System.IO.Pipes.NamedPipeServerStream!
-static Nickelony.Toolkit.UserPipes.UserPipe.IsServed(string! pipeName) -> bool
-static Nickelony.Toolkit.UserPipes.UserPipe.MaxInstances.get -> int
-static Nickelony.Toolkit.UserPipes.UserPipe.MaxNameLength.get -> int
-static Nickelony.Toolkit.UserPipes.UserPipe.PipeName(string! prefix, string! name) -> string!
-static Nickelony.Toolkit.UserPipes.UserPipe.ValidateName(string! name, string! parameterName) -> void
-static Nickelony.Toolkit.UserPipes.UserPipe.VerifyServer(System.IO.Pipes.NamedPipeClientStream! client) -> void
+Nickelony.Toolkit.UserPipes.UserPipeOperations
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.CreateClient(string! pipeName) -> System.IO.Pipes.NamedPipeClientStream!
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.CreateServer(string! pipeName, bool isFirstInstance) -> System.IO.Pipes.NamedPipeServerStream!
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.IsServed(string! pipeName) -> bool
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.MaxInstances.get -> int
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.MaxNameCharacters.get -> int
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.PipeName(string! prefix, string! name) -> string!
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.ValidateName(string! name, string! parameterName) -> void
+static Nickelony.Toolkit.UserPipes.UserPipeOperations.VerifyServer(System.IO.Pipes.NamedPipeClientStream! client) -> void

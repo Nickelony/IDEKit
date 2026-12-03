@@ -42,7 +42,7 @@ internal static class MarkdownScrollChaining
 		if (!options.AllowWheelChaining || !TryMarkAttached(viewer))
 			return;
 
-		viewer.PreviewMouseWheel += options.AllowScrolling ? HandlePreviewMouseWheel : ForwardWheelFromViewer;
+		viewer.PreviewMouseWheel += options.AllowScrolling ? HandlePreviewMouseWheel : HandlePreviewMouseWheelWithoutScrolling;
 	}
 
 	/// <include file="../../../../shared/docs/MarkdownScrollChaining.xml" path="doc/members/member[@name='MarkdownScrollChaining.AttachCodeBlock']/*"/>
@@ -109,7 +109,7 @@ internal static class MarkdownScrollChaining
 
 	// The pass-through handler for a viewer whose scrolling is disabled: the viewer cannot scroll, so the
 	// wheel is re-raised on its parent.
-	private static void ForwardWheelFromViewer(object sender, MouseWheelEventArgs e)
+	private static void HandlePreviewMouseWheelWithoutScrolling(object sender, MouseWheelEventArgs e)
 	{
 		if (e.Delta == 0 || sender is not DependencyObject senderObject)
 			return;

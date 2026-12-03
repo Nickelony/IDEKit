@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class WorkspaceDiagnosticsStoreTests
 {
-	private static readonly DocumentIdentityPolicy s_identity = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static readonly DocumentIdentityPolicy s_identityPolicy = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	private static DocumentUri UriOf(string fileName) => TestDocumentUris.Of(TestPaths.Script(fileName));
 
@@ -25,7 +25,7 @@ public sealed class WorkspaceDiagnosticsStoreTests
 
 	private static Protocol.PreviousResultIdPayload IdOf(string fileName, string value) => new(UriOf(fileName).ToString(), value);
 
-	private static WorkspaceDiagnosticsStore CreateStore() => new(s_identity.Comparer);
+	private static WorkspaceDiagnosticsStore CreateStore() => new(s_identityPolicy.Comparer);
 
 	[TestMethod]
 	public void Remove_ReturnsTheUriTheDocumentIsStoredUnderAndDropsItsResultId()

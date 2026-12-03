@@ -195,7 +195,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 
 		Assert.AreEqual(
 			$"The Roslyn language server executable is unavailable, so {display} language features are disabled until the provider is recreated with a valid executable path.",
-			profile.MissingClientFailureMessage
+			profile.ClientUnavailableFailureMessage
 		);
 	}
 
@@ -243,7 +243,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		LanguageServerProfile profile = RoslynLanguageServerProfileFactory.Create(RoslynLanguage.CSharp, sessionOptions);
 
 		// A dropped registration would otherwise only surface in the opt-in integration tests.
-		Assert.AreSequenceEqual([.. ServerArgumentsBuilder.Build(sessionOptions)], [.. profile.Launch.ServerArguments]);
+		Assert.AreSequenceEqual([.. ServerArgumentsBuilder.Build(sessionOptions)], [.. profile.Launch.ArgumentList]);
 
 		Assert.AreEqual(
 			JsonSerializer.SerializeToElement(InitializationOptionsBuilder.Build(sessionOptions)).GetRawText(),

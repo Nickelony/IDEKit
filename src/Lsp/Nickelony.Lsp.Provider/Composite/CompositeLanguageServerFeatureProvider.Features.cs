@@ -273,7 +273,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		return _set.CollectListAsync(
 			documentUri: request.DocumentUri,
-			offers: static capabilities => capabilities.SupportsDocumentHighlight,
+			offers: static capabilities => capabilities.SupportsDocumentHighlights,
 			ask: member => member.GetDocumentHighlightsAsync(request, cancellationToken),
 			distinct: true,
 			cancellationToken
@@ -290,7 +290,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		return _set.FirstAsync<IReadOnlyList<TextRange>>(
 			documentUri: request.DocumentUri,
-			offers: static capabilities => capabilities.SupportsSelectionRange,
+			offers: static capabilities => capabilities.SupportsSelectionRanges,
 			ask: member => member.GetSelectionRangesAsync(request, cancellationToken),
 			isAnswer: static answer => answer.Count > 0,
 			fallback: [],
@@ -519,12 +519,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public void SaveDocument(DocumentUri documentUri)
+	public void MarkDocumentSaved(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		foreach (ILanguageServerFeatureProvider member in _set.Targets(documentUri, offers: null))
-			Notify(member, nameof(SaveDocument), () => member.SaveDocument(documentUri));
+			Notify(member, nameof(MarkDocumentSaved), () => member.MarkDocumentSaved(documentUri));
 	}
 
 	/// <inheritdoc/>
@@ -571,7 +571,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	public async Task<WorkspaceEdit?> WillSaveDocumentAsync(
 		DocumentUri documentUri,
 		string documentText,
-		DocumentSaveKind kind,
+		DocumentSaveReason reason,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -581,7 +581,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		List<WorkspaceEdit?> edits = await _set.CollectAsync(
 				documentUri,
 				offers: null,
-				ask: member => member.WillSaveDocumentAsync(documentUri, documentText, kind, cancellationToken),
+				ask: member => member.WillSaveDocumentAsync(documentUri, documentText, reason, cancellationToken),
 				fallback: null,
 				cancellationToken
 			)
@@ -730,7 +730,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 		List<IReadOnlyList<InlineCompletionItem>?> answers = await _set.CollectAsync(
 				documentUri: request.DocumentUri,
-				offers: static capabilities => capabilities.SupportsInlineCompletion,
+				offers: static capabilities => capabilities.SupportsInlineCompletions,
 				ask: member => member.GetInlineCompletionsAsync(request, cancellationToken),
 				fallback: null,
 				cancellationToken

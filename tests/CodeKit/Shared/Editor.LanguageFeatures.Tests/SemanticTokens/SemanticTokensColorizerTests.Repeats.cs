@@ -41,7 +41,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 
 			// The theme changes in the resolver only; the styles are read each time the line is drawn, so the redraw shows the new theme.
@@ -52,13 +52,13 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.AreEqual(FontWeights.Bold, GetFirstElementProperties(editor).Typeface.Weight);
 
 			// An unchanged push is still a repeat, and the theme the resolver holds stays in effect.
-			Assert.IsFalse(colorizer.ApplyTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
+			Assert.IsFalse(colorizer.SetTokens([CreateToken(0, SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Lime, GetFirstElementProperties(editor).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_WithIdenticalTokenSet_IsIgnored()
+	public void SetTokens_WithIdenticalTokenSet_IsIgnored()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -66,7 +66,7 @@ public sealed partial class SemanticTokensColorizerTests
 		using (window)
 		{
 			Assert.IsTrue(
-				colorizer.ApplyTokens([
+				colorizer.SetTokens([
 					new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 					new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Property),
 				])
@@ -74,7 +74,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 			// A fresh but equal token set is a repeat: nothing changes, so nothing is redrawn.
 			Assert.IsFalse(
-				colorizer.ApplyTokens([
+				colorizer.SetTokens([
 					new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 					new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Property),
 				])
@@ -85,45 +85,45 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_AfterAnEditOutsideTheTokens_WithTheSetForThatText_IsIgnored()
+	public void SetTokens_AfterAnEditOutsideTheTokens_WithTheSetForThatText_IsIgnored()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 
 			// The replaced character lies outside the token, so the token already stands where the set for the edited text puts it.
 			editor.Document.Replace(8, 1, "L");
 
-			Assert.IsFalse(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsFalse(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 1).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_AfterAnEditDroppedTheToken_WithTheSameSet_PaintsItAgain()
+	public void SetTokens_AfterAnEditDroppedTheToken_WithTheSameSet_PaintsItAgain()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 
 			// Typing punctuation inside the token drops it, and the set the server computes for the edited text names the word again.
 			editor.Document.Insert(2, "(");
 			editor.Document.Remove(2, 1);
 
 			Assert.AreNotEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 1).ForegroundBrush);
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesAtOffset(editor, 1).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_OnAnotherDocument_PaintsNothingUntilThePushStylesIt()
+	public void SetTokens_OnAnotherDocument_PaintsNothingUntilThePushStylesIt()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -132,7 +132,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			var token = new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable);
 
-			Assert.IsTrue(colorizer.ApplyTokens([token]));
+			Assert.IsTrue(colorizer.SetTokens([token]));
 
 			Brush? styledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
@@ -144,24 +144,24 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.AreNotEqual(styledForeground, unstyledForeground);
 			Assert.AreEqual(unstyledForeground, GetFirstElementProperties(editor).ForegroundBrush);
 
-			Assert.IsTrue(colorizer.ApplyTokens([token]));
+			Assert.IsTrue(colorizer.SetTokens([token]));
 			Assert.AreEqual(styledForeground, GetFirstElementProperties(editor).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_AfterClear_ReappliesTheSameTokens()
+	public void SetTokens_AfterClear_ReappliesTheSameTokens()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 			Assert.IsTrue(colorizer.ClearTokens());
 
 			// With nothing shown there is nothing to recognize as a repeat.
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);
 		}
 	}
@@ -177,7 +177,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TakesOwnedSnapshot_AndTheStylesFollowTheMovedSpans()
+	public void SetTokens_TakesOwnedSnapshot_AndTheStylesFollowTheMovedSpans()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -186,7 +186,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			var tokens = new List<SemanticToken> { CreateToken(0, SemanticTokenTypes.Variable) };
 
-			colorizer.ApplyTokens(tokens);
+			colorizer.SetTokens(tokens);
 
 			// Mutating the caller's list after ApplyTokens must not affect the colorizer.
 			tokens.Clear();
@@ -206,29 +206,29 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_RepeatedIdenticalPush_DoesNotRedraw()
+	public void SetTokens_RepeatedIdenticalPush_DoesNotRedraw()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 
 			editor.TextArea.TextView.EnsureVisualLines();
 			Assert.IsTrue(editor.TextArea.TextView.VisualLinesValid);
 
 			// A redraw throws the visual lines away, so lines that stay valid prove the repeat redrew nothing.
-			Assert.IsFalse(colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsFalse(colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]));
 			Assert.IsTrue(editor.TextArea.TextView.VisualLinesValid);
 
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]));
 			Assert.IsFalse(editor.TextArea.TextView.VisualLinesValid);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_ASetThatChangesTheTokenOfOneLine_RedrawsOnlyThatLine()
+	public void SetTokens_ASetThatChangesTheTokenOfOneLine_RedrawsOnlyThatLine()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		resolver.SetStyleFactory(token => new TextRunStyle(Foreground: Brushes.Red, IsBold: false, IsItalic: false, TextDecorations: null));
@@ -238,7 +238,7 @@ public sealed partial class SemanticTokensColorizerTests
 		using (window)
 		{
 			// The first token of each line starts the line, which the redraw of the line before it must not touch.
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4), CreateSpan(28, 5)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4), CreateSpan(28, 5)]));
 
 			VisualLine[] before = GetVisualLines(editor, 4);
 
@@ -250,7 +250,7 @@ public sealed partial class SemanticTokensColorizerTests
 			));
 
 			Assert.IsTrue(
-				colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4, SemanticTokenTypes.Function), CreateSpan(28, 5)])
+				colorizer.SetTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4, SemanticTokenTypes.Function), CreateSpan(28, 5)])
 			);
 
 			VisualLine[] after = GetVisualLines(editor, 4);
@@ -264,18 +264,18 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_ATokenAddedAndATokenRemoved_RedrawTheirLinesOnly()
+	public void SetTokens_ATokenAddedAndATokenRemoved_RedrawTheirLinesOnly()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer(FourLines, resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3), CreateSpan(8, 5), CreateSpan(19, 4)]));
 
 			VisualLine[] before = GetVisualLines(editor, 4);
 
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(19, 4), CreateSpan(28, 5)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3), CreateSpan(19, 4), CreateSpan(28, 5)]));
 
 			VisualLine[] after = GetVisualLines(editor, 4);
 
@@ -287,19 +287,19 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_ATokenThatSpansLines_RedrawsEveryLineItSpans()
+	public void SetTokens_ATokenThatSpansLines_RedrawsEveryLineItSpans()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer(FourLines, resolver);
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3)]));
 
 			VisualLine[] before = GetVisualLines(editor, 4);
 
 			// The token covers the end of the second line, the third line and the start of the fourth.
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), new SemanticToken(new TextRange(14, 17), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3), new SemanticToken(new TextRange(14, 17), SemanticTokenTypes.Variable)]));
 
 			VisualLine[] after = GetVisualLines(editor, 4);
 
@@ -318,7 +318,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			Assert.IsTrue(colorizer.ApplyTokens([CreateSpan(0, 3), CreateSpan(19, 4)]));
+			Assert.IsTrue(colorizer.SetTokens([CreateSpan(0, 3), CreateSpan(19, 4)]));
 
 			VisualLine[] before = GetVisualLines(editor, 4);
 
@@ -334,7 +334,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_WhileTheViewIsDetached_ShowsNothingAndStylesTheDocumentThatArrives()
+	public void SetTokens_WhileTheViewIsDetached_ShowsNothingAndStylesTheDocumentThatArrives()
 	{
 		// A text view without a document is the documented detached state: tokens cannot be positioned, so
 		// nothing is shown and the resolver is not asked until a document exists.
@@ -344,14 +344,14 @@ public sealed partial class SemanticTokensColorizerTests
 
 		var token = new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable);
 
-		Assert.IsFalse(colorizer.ApplyTokens([token]));
+		Assert.IsFalse(colorizer.SetTokens([token]));
 		Assert.IsFalse(colorizer.ClearTokens());
 		Assert.AreEqual(0, resolver.ResolveCallCount);
 
 		// Attaching a document makes the next push of the same set a real application.
 		textView.Document = new TextDocument("final value = 1");
 
-		Assert.IsTrue(colorizer.ApplyTokens([token]));
+		Assert.IsTrue(colorizer.SetTokens([token]));
 		Assert.IsTrue(colorizer.ClearTokens());
 	}
 

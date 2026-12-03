@@ -110,18 +110,18 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// rendered by the configured <see cref="IKeyDisplayTextFormatter"/>.
 	/// </summary>
 	/// <param name="commandId">The id of the command whose display text is returned.</param>
-	/// <param name="fallbackDisplayText">The text returned when the command has no bindings.</param>
+	/// <param name="fallbackText">The text returned when the command has no bindings.</param>
 	/// <returns>
-	/// The display text for the command's bindings, or <paramref name="fallbackDisplayText"/> when the command
+	/// The display text for the command's bindings, or <paramref name="fallbackText"/> when the command
 	/// has no bindings.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="commandId"/> or <paramref name="fallbackDisplayText"/> is <see langword="null"/>.
+	/// <paramref name="commandId"/> or <paramref name="fallbackText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// Multiple bindings are joined with <c> / </c> in stored order.
 	/// </remarks>
-	string GetDisplayText(string commandId, string fallbackDisplayText = "");
+	string GetShortcutText(string commandId, string fallbackText = "");
 
 	/// <summary>
 	/// Validates a proposed binding set for a command without mutating state, under a conflict policy.
@@ -149,7 +149,7 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// </para>
 	/// <para>
 	/// Failures are reported in this order: <see cref="KeyBindingOutcome.UnknownCommand"/>,
-	/// <see cref="KeyBindingOutcome.HostReserved"/>, <see cref="KeyBindingOutcome.HostManaged"/>,
+	/// <see cref="KeyBindingOutcome.HostReservedCommand"/>, <see cref="KeyBindingOutcome.HostManagedCommand"/>,
 	/// <see cref="KeyBindingOutcome.DuplicateInCommand"/>, <see cref="KeyBindingOutcome.PrefixConflict"/>,
 	/// then <see cref="KeyBindingOutcome.Conflict"/>.
 	/// </para>

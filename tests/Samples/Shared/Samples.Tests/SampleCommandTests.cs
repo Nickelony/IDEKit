@@ -14,17 +14,17 @@ namespace Nickelony.Samples.Wpf.Tests;
 
 /// <summary>
 /// Covers what a host sees of the sample commands: one catalog and one runner serve a key, a menu item and the palette,
-/// so each of them starts the same request and ends in one entry of <see cref="CommandRunner.Ran"/>, and the commands
+/// so each of them starts the same request and ends in one entry of <see cref="CommandRunner.CommandRunCompleted"/>, and the commands
 /// follow the rules of the commands guide.
 /// </summary>
 [STATestClass]
 public sealed class SampleCommandTests
 {
-	private static List<RanEventArgs> Record(SampleWorkbench workbench)
+	private static List<CommandRunCompletedEventArgs> Record(SampleWorkbench workbench)
 	{
-		List<RanEventArgs> ran = [];
+		List<CommandRunCompletedEventArgs> ran = [];
 
-		workbench.Commands.Runner.Ran += (_, e) => ran.Add(e);
+		workbench.Commands.Runner.CommandRunCompleted += (_, e) => ran.Add(e);
 
 		return ran;
 	}
@@ -39,7 +39,7 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 				string theme = workbench.Tabs.Theme.Name;
 
 				// The key: the chord Control+K, Control+T, whose second stroke runs the command.
@@ -118,7 +118,7 @@ public sealed class SampleCommandTests
 
 				Assert.IsTrue(file.Entries.OfType<SurfaceSeparator>().Any());
 				Assert.AreEqual("_Save", save.HeaderText);
-				Assert.AreEqual(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.ShortcutText);
+				Assert.AreEqual(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.Save), save.ShortcutText);
 
 				SurfaceCommand theme = surface
 					.Menus.SelectMany(menu => menu.Entries.OfType<SurfaceCommand>())
@@ -332,7 +332,7 @@ public sealed class SampleCommandTests
 				List<int> threads = [];
 				List<OutputChangedEventArgs> outputs = [];
 
-				workbench.Commands.Runner.Ran += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
+				workbench.Commands.Runner.CommandRunCompleted += (_, _) => threads.Add(Environment.CurrentManagedThreadId);
 				workbench.OutputLog.OutputChanged += (_, e) => outputs.Add(e);
 
 				workbench.Commands.RunCommand(SampleCommandIds.ToggleTheme);
@@ -421,7 +421,7 @@ public sealed class SampleCommandTests
 			async workbench =>
 			{
 				List<SampleDialogKind> dialogs = [];
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 				SamplePane pane = workbench.LuaPane();
 
 				workbench.Commands.DialogRequested += (_, e) => dialogs.Add(e.Dialog);
@@ -491,7 +491,7 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 
 				SamplePane script = workbench.LuaPane();
 				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
@@ -518,7 +518,7 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 				string util = Path.Combine(workbench.Files.Root, "lib", "util.lua");
 
 				await workbench.Commands.OpenFromExplorerAsync(util);
@@ -585,7 +585,7 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 				List<string> messages = [];
 
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
@@ -612,7 +612,7 @@ public sealed class SampleCommandTests
 				foreach (SamplePane pane in workbench.Tabs.Panes.ToArray())
 					await workbench.Persister.CloseAsync(pane);
 
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 				List<string> messages = [];
 
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
@@ -702,7 +702,7 @@ public sealed class SampleCommandTests
 
 			async workbench =>
 			{
-				List<RanEventArgs> ran = Record(workbench);
+				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 
 				await workbench.Commands.RenameSymbolAsync("  ");
 				workbench.Commands.RunCommand("edit.missing");
@@ -727,7 +727,7 @@ public sealed class SampleCommandTests
 					workbench.Commands.KeyBindings.FindUnknownCommands(workbench.Commands.Catalog.Descriptors.Select(command => command.Id))
 				);
 
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.Save));
 				Assert.AreEqual("Save", workbench.Commands.GetTitle(SampleCommandIds.Save));
 
 				return Task.CompletedTask;

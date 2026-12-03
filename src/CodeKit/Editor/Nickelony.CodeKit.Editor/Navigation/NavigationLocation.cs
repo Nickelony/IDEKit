@@ -11,18 +11,18 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// </param>
 /// <param name="CaretOffset">The zero-based caret offset within the document.</param>
 /// <param name="Selection">The selected range; an empty range is a caret without a selection.</param>
-/// <param name="PreferredDocumentLine">
+/// <param name="PreferredLineNumber">
 /// The one-based document line the host should prefer when restoring the view, when known.
 /// </param>
 /// <remarks>
 /// Equality compares
 /// the navigation identity - the document by its <see cref="Nickelony.Toolkit.LocalPaths.DocumentUri"/> equality,
-/// the caret offset, and the selection - and ignores <see cref="PreferredDocumentLine"/>,
+/// the caret offset, and the selection - and ignores <see cref="PreferredLineNumber"/>,
 /// which is view state for scroll restoration rather than part of the position. Two locations without a document
 /// URI match when their offsets and selections match. A host whose identity policy folds case compares
 /// with <see cref="IsEquivalentTo(NavigationLocation, DocumentIdentityPolicy)"/> instead.
 /// </remarks>
-public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredDocumentLine)
+public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int CaretOffset, TextRange Selection, int? PreferredLineNumber)
 {
 	/// <summary>
 	/// Determines whether this location describes the same logical position as <paramref name="other"/>.
@@ -43,20 +43,20 @@ public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int C
 	/// ignoring the preferred document line.
 	/// </summary>
 	/// <param name="other">The location to compare with.</param>
-	/// <param name="identity">Decides whether two document URIs name one document.</param>
+	/// <param name="identityPolicy">Decides whether two document URIs name one document.</param>
 	/// <returns>
 	/// <see langword="true"/> when the documents, the caret offsets
 	/// and the selections match; otherwise, <see langword="false"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-	public bool IsEquivalentTo(NavigationLocation other, DocumentIdentityPolicy identity)
+	/// <exception cref="ArgumentNullException"><paramref name="identityPolicy"/> is <see langword="null"/>.</exception>
+	public bool IsEquivalentTo(NavigationLocation other, DocumentIdentityPolicy identityPolicy)
 	{
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		bool sameDocument =
 			DocumentUri is null || other.DocumentUri is null
 				? DocumentUri is null && other.DocumentUri is null
-				: identity.Comparer.Equals(DocumentUri, other.DocumentUri);
+				: identityPolicy.Comparer.Equals(DocumentUri, other.DocumentUri);
 
 		return sameDocument && CaretOffset == other.CaretOffset && Selection == other.Selection;
 	}

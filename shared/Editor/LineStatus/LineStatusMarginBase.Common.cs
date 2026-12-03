@@ -64,7 +64,7 @@ public abstract partial class LineStatusMarginBase
 	}
 
 	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='RejectNullValue']/*"/>
-	protected static bool RejectNullValue(object? value) => value is not null;
+	protected static bool ValidateNotNull(object? value) => value is not null;
 
 	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='GetFontScale']/*"/>
 	protected double GetFontScale()
@@ -102,7 +102,7 @@ public abstract partial class LineStatusMarginBase
 	protected override void OnTextViewChanged(TextView oldTextView, TextView newTextView)
 #endif
 	{
-		_invalidationGate.BumpConnectionVersion();
+		_invalidationGate.AdvanceConnectionGeneration();
 
 		if (oldTextView is not null)
 		{

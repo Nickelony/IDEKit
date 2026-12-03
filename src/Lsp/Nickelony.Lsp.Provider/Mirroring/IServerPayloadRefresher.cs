@@ -28,7 +28,7 @@ internal interface IServerPayloadRefresher
 
 	/// <summary>Raises the update event with the payload cached for a document that is renamed to a new URI.</summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
-	void RaiseUpdatedForRename(DocumentUri documentUri);
+	void RaiseChangedForRename(DocumentUri documentUri);
 
 	/// <summary>Cancels the in-flight work for one document.</summary>
 	/// <param name="documentUri">The document.</param>

@@ -14,13 +14,13 @@ public sealed class EnumValueStabilityTests
 	public void FileNameStyle_Member_KeepsItsValue(FileNameStyle member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
-	[DataRow(FileOperationKind.CreateFolder, 0)]
-	[DataRow(FileOperationKind.CreateFile, 1)]
-	[DataRow(FileOperationKind.Move, 2)]
-	[DataRow(FileOperationKind.Copy, 3)]
-	[DataRow(FileOperationKind.Delete, 4)]
-	[DataRow(FileOperationKind.Restore, 5)]
-	public void FileOperationKind_Member_KeepsItsValue(FileOperationKind member, int value) => Assert.AreEqual(value, (int)member);
+	[DataRow(FileOperationStepKind.CreateFolder, 0)]
+	[DataRow(FileOperationStepKind.CreateFile, 1)]
+	[DataRow(FileOperationStepKind.Move, 2)]
+	[DataRow(FileOperationStepKind.Copy, 3)]
+	[DataRow(FileOperationStepKind.Delete, 4)]
+	[DataRow(FileOperationStepKind.Restore, 5)]
+	public void FileOperationKind_Member_KeepsItsValue(FileOperationStepKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
 	[DataRow(FileConflictPolicy.KeepBoth, 0)]
@@ -52,7 +52,7 @@ public sealed class EnumValueStabilityTests
 	public void TheEnums_HaveNoMemberBeyondThePinnedOnes()
 	{
 		Assert.AreEqual(4, Enum.GetValues<FileNameStyle>().Length);
-		Assert.AreEqual(6, Enum.GetValues<FileOperationKind>().Length);
+		Assert.AreEqual(6, Enum.GetValues<FileOperationStepKind>().Length);
 		Assert.AreEqual(4, Enum.GetValues<FileConflictPolicy>().Length);
 		Assert.AreEqual(6, Enum.GetValues<FileOperationOutcome>().Length);
 		Assert.AreEqual(2, Enum.GetValues<FileTransferMode>().Length);

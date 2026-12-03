@@ -7,7 +7,7 @@ public enum TreeListSelectionMode
 	None = 0,
 
 	/// <summary>At most one row is selected.</summary>
-	SingleItem = 1,
+	Single = 1,
 
 	/// <summary>Control toggles a row and shift extends the selection from its anchor.</summary>
 	Extended = 2,

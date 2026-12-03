@@ -39,7 +39,7 @@ internal sealed class SampleNavigation
 	/// <summary>
 	/// Returns the word at the caret of the pane, which the rename window offers as the new name to edit.
 	/// </summary>
-	internal static string GetSymbolAtCaret(SamplePane pane) => pane.CodeEditor.GetWordFromOffset(pane.Editor.CaretOffset) ?? string.Empty;
+	internal static string GetSymbolAtCaret(SamplePane pane) => pane.CodeEditor.GetWordAt(pane.Editor.CaretOffset) ?? string.Empty;
 
 	/// <summary>
 	/// Asks the language provider whether the symbol at the caret can be renamed, before the rename window opens.
@@ -88,7 +88,7 @@ internal sealed class SampleNavigation
 	/// <exception cref="CommandUnavailableException">
 	/// The language has no call hierarchy, or the caret names no function.
 	/// </exception>
-	internal async Task<HierarchyReading> ShowCallHierarchyAsync(DocumentArguments arguments, HierarchyKind kind)
+	internal async Task<HierarchyReading> ShowCallHierarchyAsync(DocumentArguments arguments, HierarchyDirection direction)
 	{
 		SamplePane pane = _tabs.RequireDocument(arguments.Path);
 		SampleHierarchy hierarchy = pane.Session.Language.Hierarchy;
@@ -96,7 +96,7 @@ internal sealed class SampleNavigation
 		if (!hierarchy.HasCalls)
 			throw new CommandUnavailableException($"No language provider answers a call hierarchy for {pane.Title}.");
 
-		HierarchyTree tree = await hierarchy.OpenCallsAsync(kind);
+		HierarchyTree tree = await hierarchy.OpenCallsAsync(direction);
 
 		if (tree.Roots.Count == 0)
 			throw new CommandUnavailableException($"No function was found at the caret of {pane.Title}.");
@@ -107,7 +107,7 @@ internal sealed class SampleNavigation
 		await tree.ExpandAsync(tree.Roots[0]);
 
 		int count = tree.Roots[0].Children?.Count ?? 0;
-		string side = kind == HierarchyKind.IncomingCalls ? "Incoming" : "Outgoing";
+		string side = direction == HierarchyDirection.IncomingCalls ? "Incoming" : "Outgoing";
 
 		_statusBar.Report($"{side} calls of {tree.Roots[0].Item.Name}: {count}");
 
@@ -169,7 +169,7 @@ internal sealed class SampleNavigation
 
 	/// <summary>Moves the caret to the last place that was edited, and to older ones when it is called again.</summary>
 	/// <exception cref="CommandUnavailableException">The navigation history holds no older edit place.</exception>
-	internal Task GoToLastEditAsync() => GoToPlaceAsync(_tabs.History.BeginLastEdit, "There is no earlier edit place.", "Went to the last edit");
+	internal Task GoToPreviousEditAsync() => GoToPlaceAsync(_tabs.History.BeginPreviousEdit, "There is no earlier edit place.", "Went to the last edit");
 
 	/// <summary>Moves the caret to the edit place after the one that the last edit step reached.</summary>
 	/// <exception cref="CommandUnavailableException">The navigation history holds no newer edit place.</exception>
@@ -199,7 +199,7 @@ internal sealed class SampleNavigation
 		int changed;
 
 		// The step names the new name, so Edit > Undo says which rename it takes back.
-		using (_documents.Undo.Tracker.BeginGroup($"Rename symbol to {newName.Trim()}"))
+		using (_documents.Undo.UndoTracker.BeginGroup($"Rename symbol to {newName.Trim()}"))
 			changed = await _documents.ApplyEditAsync(edit);
 
 		_statusBar.Report($"Renamed in {changed} document(s)");
@@ -404,7 +404,7 @@ internal sealed class SampleNavigation
 				DocumentUri: SampleDocuments.UriOf(pane.FilePath),
 				CaretOffset: target.Offset,
 				Selection: target,
-				PreferredDocumentLine: null
+				PreferredLineNumber: null
 			)
 		);
 

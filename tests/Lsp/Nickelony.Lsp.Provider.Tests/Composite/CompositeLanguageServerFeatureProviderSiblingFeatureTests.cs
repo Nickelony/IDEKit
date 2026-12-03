@@ -487,32 +487,32 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 	}
 
 	[TestMethod]
-	public void WorkspaceDiagnosticsUpdated_CarriesTheListsOfEveryMemberThatServesTheDocument()
+	public void WorkspaceDiagnosticsChanged_CarriesTheListsOfEveryMemberThatServesTheDocument()
 	{
 		StubFeatureProvider raising = Member();
 		StubFeatureProvider other = Member().Return("GetWorkspaceDiagnostics", Diagnostics((s_document, [WorkspaceWarning("other")])));
 
 		using var composite = new CompositeLanguageServerFeatureProvider([other, raising]);
 
-		var received = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+		var received = new List<WorkspaceDiagnosticsChangedEventArgs>();
 		var senders = new List<object?>();
 
-		composite.WorkspaceDiagnosticsUpdated += (sender, eventArgs) =>
+		composite.WorkspaceDiagnosticsChanged += (sender, eventArgs) =>
 		{
 			senders.Add(sender);
 			received.Add(eventArgs);
 		};
 
-		raising.RaiseWorkspaceDiagnosticsUpdated(raising, new WorkspaceDiagnosticsUpdatedEventArgs(s_document, [WorkspaceWarning("raised")]));
+		raising.RaiseWorkspaceDiagnosticsChanged(raising, new WorkspaceDiagnosticsChangedEventArgs(s_document, [WorkspaceWarning("raised")]));
 
-		WorkspaceDiagnosticsUpdatedEventArgs eventArgs = Assert.ContainsSingle(received);
+		WorkspaceDiagnosticsChangedEventArgs eventArgs = Assert.ContainsSingle(received);
 
 		Assert.AreSame(composite, Assert.ContainsSingle(senders));
 		Assert.AreSequenceEqual(["other", "raised"], eventArgs.Diagnostics.Select(diagnostic => diagnostic.Message));
 	}
 
 	[TestMethod]
-	public void WorkspaceDiagnosticsUpdated_FromAMemberThatDoesNotServeTheDocument_LeavesItsListOut()
+	public void WorkspaceDiagnosticsChanged_FromAMemberThatDoesNotServeTheDocument_LeavesItsListOut()
 	{
 		StubFeatureProvider raising = Member();
 		StubFeatureProvider serving = Member().Return("GetWorkspaceDiagnostics", Diagnostics((s_document, [WorkspaceWarning("serving")])));
@@ -522,17 +522,17 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			new CompositeLanguageServerFeatureProviderOptions { Serves = (member, _) => !ReferenceEquals(member, raising) }
 		);
 
-		var received = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
+		var received = new List<WorkspaceDiagnosticsChangedEventArgs>();
 
-		composite.WorkspaceDiagnosticsUpdated += (_, eventArgs) => received.Add(eventArgs);
+		composite.WorkspaceDiagnosticsChanged += (_, eventArgs) => received.Add(eventArgs);
 
-		raising.RaiseWorkspaceDiagnosticsUpdated(raising, new WorkspaceDiagnosticsUpdatedEventArgs(s_document, [WorkspaceWarning("raised")]));
+		raising.RaiseWorkspaceDiagnosticsChanged(raising, new WorkspaceDiagnosticsChangedEventArgs(s_document, [WorkspaceWarning("raised")]));
 
 		Assert.AreSequenceEqual(["serving"], Assert.ContainsSingle(received).Diagnostics.Select(diagnostic => diagnostic.Message));
 	}
 
 	[TestMethod]
-	public void DiagnosticsUpdated_FromAMemberThatDoesNotServeTheDocument_LeavesItsSetOut()
+	public void DiagnosticsChanged_FromAMemberThatDoesNotServeTheDocument_LeavesItsSetOut()
 	{
 		StubFeatureProvider raising = Member();
 
@@ -544,16 +544,16 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			new CompositeLanguageServerFeatureProviderOptions { Serves = (member, _) => !ReferenceEquals(member, raising) }
 		);
 
-		var received = new List<DiagnosticsUpdatedEventArgs>();
+		var received = new List<DiagnosticsChangedEventArgs>();
 
-		composite.DiagnosticsUpdated += (_, eventArgs) => received.Add(eventArgs);
+		composite.DiagnosticsChanged += (_, eventArgs) => received.Add(eventArgs);
 
-		raising.RaiseDiagnosticsUpdated(
+		raising.RaiseDiagnosticsChanged(
 			raising,
-			new DiagnosticsUpdatedEventArgs(s_document, [new Diagnostic(DiagnosticSeverity.Error, "raised", s_range)], version: 9)
+			new DiagnosticsChangedEventArgs(s_document, [new Diagnostic(DiagnosticSeverity.Error, "raised", s_range)], version: 9)
 		);
 
-		DiagnosticsUpdatedEventArgs eventArgs = Assert.ContainsSingle(received);
+		DiagnosticsChangedEventArgs eventArgs = Assert.ContainsSingle(received);
 
 		Assert.AreSequenceEqual(["serving"], eventArgs.Diagnostics.Select(diagnostic => diagnostic.Message));
 		Assert.AreEqual(3, eventArgs.Version);
@@ -692,7 +692,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 		string[] siblingFlags =
 		[
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlayHints),
-			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsInlineCompletions),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsCodeLenses),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentColors),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsLinkedEditing),
@@ -710,8 +710,8 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsImplementation),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsSignatureHelp),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsReferences),
-			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlight),
-			nameof(LanguageServerFeatureProviderCapabilities.SupportsSelectionRange),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlights),
+			nameof(LanguageServerFeatureProviderCapabilities.SupportsSelectionRanges),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsDocumentLinks),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsRename),
 			nameof(LanguageServerFeatureProviderCapabilities.SupportsPrepareRename),
@@ -751,7 +751,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 			new LanguageServerFeatureProviderCapabilities
 			{
 				SupportsInlayHints = true,
-				SupportsInlineCompletion = true,
+				SupportsInlineCompletions = true,
 				SupportsCodeLenses = true,
 				SupportsDocumentColors = true,
 				SupportsLinkedEditing = true,
@@ -765,7 +765,7 @@ public sealed class CompositeLanguageServerFeatureProviderSiblingFeatureTests
 
 		LanguageServerFeatureProviderCapabilities capabilities = composite.Capabilities;
 
-		Assert.IsTrue(capabilities.SupportsInlayHints && capabilities.SupportsInlineCompletion && capabilities.SupportsCodeLenses);
+		Assert.IsTrue(capabilities.SupportsInlayHints && capabilities.SupportsInlineCompletions && capabilities.SupportsCodeLenses);
 		Assert.IsTrue(capabilities.SupportsDocumentColors && capabilities.SupportsLinkedEditing && capabilities.SupportsInlineValues);
 		Assert.IsTrue(capabilities.SupportsCallHierarchy && capabilities.SupportsTypeHierarchy);
 

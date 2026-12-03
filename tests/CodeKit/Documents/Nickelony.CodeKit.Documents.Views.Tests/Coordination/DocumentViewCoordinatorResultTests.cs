@@ -37,8 +37,8 @@ public sealed class DocumentViewCoordinatorResultTests
 	private static DocumentDeleteResult DeleteStore =>
 		new(Outcome: DocumentDeleteOutcome.Deleted, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
 
-	private static DocumentCommitResult CommitStore =>
-		new(Outcome: DocumentCommitOutcome.Committed, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
+	private static DocumentSaveResult CommitStore =>
+		new(Outcome: DocumentSaveOutcome.Saved, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
 
 	private static DocumentReloadResult ReloadStore =>
 		new(Outcome: DocumentReloadOutcome.Reloaded, RequestedIdentity: s_identity, Snapshot: s_snapshot, Failure: s_failure);
@@ -111,7 +111,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		AssertReachedStoreContract(RenameStore, DocumentViewCoordinatorUnblockedResult<DocumentRenameResult>.FromStore);
 		AssertReachedStoreContract(SaveAsStore, DocumentViewCoordinatorUnblockedResult<DocumentSaveAsResult>.FromStore);
 		AssertReachedStoreContract(DeleteStore, DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore);
-		AssertReachedStoreContract(CommitStore, DocumentViewCoordinatorDocumentResult<DocumentCommitResult>.FromStore);
+		AssertReachedStoreContract(CommitStore, DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore);
 		AssertReachedStoreContract(ReloadStore, DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore);
 
 		AssertReachedStoreContract(ConflictResolutionStore, DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore);
@@ -128,9 +128,9 @@ public sealed class DocumentViewCoordinatorResultTests
 			DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.Blocked
 		);
 
-		AssertBlockedContract<DocumentCommitResult, DocumentSnapshot?>(
+		AssertBlockedContract<DocumentSaveResult, DocumentSnapshot?>(
 			s_blockedSnapshot,
-			DocumentViewCoordinatorDocumentResult<DocumentCommitResult>.Blocked
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.Blocked
 		);
 
 		AssertBlockedContract<DocumentReloadResult, DocumentSnapshot?>(
@@ -193,7 +193,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		Type[] blockable =
 		[
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>),
-			typeof(DocumentViewCoordinatorDocumentResult<DocumentCommitResult>),
+			typeof(DocumentViewCoordinatorDocumentResult<DocumentSaveResult>),
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentReloadResult>),
 			typeof(DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>),
 			typeof(DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>),
@@ -223,7 +223,7 @@ public sealed class DocumentViewCoordinatorResultTests
 	public void ABlockableResult_ForwardsTheMembersOfItsStoreResultWhenTheStoreWasReached()
 	{
 		var delete = DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>.FromStore(DeleteStore, s_unsynchronized);
-		var commit = DocumentViewCoordinatorDocumentResult<DocumentCommitResult>.FromStore(CommitStore, s_unsynchronized);
+		var commit = DocumentViewCoordinatorDocumentResult<DocumentSaveResult>.FromStore(CommitStore, s_unsynchronized);
 		var reload = DocumentViewCoordinatorDocumentResult<DocumentReloadResult>.FromStore(ReloadStore, s_unsynchronized);
 
 		var conflict = DocumentViewCoordinatorDocumentResult<DocumentConflictResolutionResult>.FromStore(ConflictResolutionStore, s_unsynchronized);
@@ -232,7 +232,7 @@ public sealed class DocumentViewCoordinatorResultTests
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, delete.StoreResult?.Outcome);
 		Assert.AreSame(s_failure, delete.StoreResult?.Failure);
 		Assert.AreSame(s_snapshot, commit.StoreResult?.Snapshot);
-		Assert.AreEqual(DocumentCommitOutcome.Committed, commit.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, commit.StoreResult?.Outcome);
 		Assert.AreSame(s_failure, commit.StoreResult?.Failure);
 		Assert.AreSame(s_snapshot, reload.StoreResult?.Snapshot);
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, reload.StoreResult?.Outcome);

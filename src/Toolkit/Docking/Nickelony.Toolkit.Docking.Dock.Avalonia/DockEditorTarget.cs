@@ -38,15 +38,15 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 	private readonly ConditionalWeakTable<EditorTab, Document> _documents = [];
 
 	/// <summary>
-	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the closing events to let
+	/// Whether a call of <see cref="Apply"/> is running, which tells the handlers of the closing events to let
 	/// the library's own removals through.
 	/// </summary>
-	internal bool IsRealizing { get; private set; }
+	internal bool IsApplying { get; private set; }
 
 	/// <summary>The number of tabs that the target keeps a document for.</summary>
 	internal int DocumentCount => _documents.Count();
 
-	public DockingSnapshot Describe()
+	public DockingSnapshot Capture()
 	{
 		IDocumentDock? focused = FocusedPane();
 
@@ -58,16 +58,16 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 		return new DockingSnapshot
 		{
-			Main = new DockingAreaSnapshot { Root = DescribeContainer(area) },
-			Floating = [.. (root.Windows ?? []).Select(DescribeWindow)],
+			Main = new DockingAreaSnapshot { Root = CaptureContainer(area) },
+			Floating = [.. (root.Windows ?? []).Select(CaptureWindow)],
 			ActivePaneKey = focused,
 			LastActivePaneKey = _focusedPane,
 		};
 	}
 
-	public void Realize(DockingSnapshot wanted, DockingMap map)
+	public void Apply(DockingSnapshot wanted, DockingMap map)
 	{
-		IsRealizing = true;
+		IsApplying = true;
 
 		try
 		{
@@ -75,7 +75,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 			SetChildren(area, BuildNode(wanted.Main.Root, map));
 
-			RealizeWindows(wanted, map);
+			ApplyWindows(wanted, map);
 
 			// The controls of the rebuilt docks bind the active document of each dock when the layout pass makes them, and the library focuses the
 			// document that the last such binding wrote. The pass runs here, where the presenter ignores those events, so the focus set after it stays.
@@ -84,7 +84,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		}
 		finally
 		{
-			IsRealizing = false;
+			IsApplying = false;
 		}
 	}
 
@@ -103,10 +103,10 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	// The library adds a dock beside the only child of the container, as a sibling, when a split has the orientation of the container, so a container
 	// with several children is a split of its own.
-	private static DockingNodeSnapshot DescribeContainer(IDock container)
+	private static DockingNodeSnapshot CaptureContainer(IDock container)
 	{
 		IDockable[] children = [.. container.VisibleDockables?.Where(static child => child is not IProportionalDockSplitter) ?? []];
-		return children is [var only] || container is not IProportionalDock ? DescribeNode(children.FirstOrDefault()) : DescribeNode(container);
+		return children is [var only] || container is not IProportionalDock ? CaptureNode(children.FirstOrDefault()) : CaptureNode(container);
 	}
 
 	private static bool Holds(IDockable dockable) =>
@@ -114,14 +114,14 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	private static IDockable? FirstChild(IDock dock) => dock.VisibleDockables?.FirstOrDefault(static child => child is not IProportionalDockSplitter);
 
-	private DockingAreaSnapshot DescribeWindow(IDockWindow window)
+	private DockingAreaSnapshot CaptureWindow(IDockWindow window)
 	{
 		(WindowBounds? bounds, bool isMaximized) = ReadPlace(window);
 
 		return new DockingAreaSnapshot
 		{
 			Key = window,
-			Root = DescribeNode(window.Layout is { } layout ? FirstChild(layout) : null),
+			Root = CaptureNode(window.Layout is { } layout ? FirstChild(layout) : null),
 			Bounds = bounds,
 			IsMaximized = isMaximized,
 		};
@@ -148,7 +148,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		);
 	}
 
-	private static DockingNodeSnapshot DescribeNode(IDockable? dockable)
+	private static DockingNodeSnapshot CaptureNode(IDockable? dockable)
 	{
 		switch (dockable)
 		{
@@ -174,8 +174,8 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 				return new DockingNodeSnapshot
 				{
 					Orientation = split.Orientation == DockOrientation.Horizontal ? EditorSplitOrientation.Columns : EditorSplitOrientation.Rows,
-					Children = [.. children.Select(DescribeNode)],
-					Sizes = [.. children.Select(static child => child.Proportion)],
+					Children = [.. children.Select(CaptureNode)],
+					Shares = [.. children.Select(static child => child.Proportion)],
 				};
 			}
 
@@ -306,15 +306,15 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 				Id = NewId(),
 				CanFloat = true,
 				CanClose = true,
-				Content = hooks.ContentOf(key),
+				Content = hooks.GetContent(key),
 			}
 		);
 	}
 
 	private void ShowState(Document document, EditorTab tab)
 	{
-		document.Title = hooks.TitleOf(tab);
-		document.IsModified = hooks.IsDirtyOf?.Invoke(tab) ?? false;
+		document.Title = hooks.GetTitle(tab);
+		document.IsModified = hooks.IsDirty?.Invoke(tab) ?? false;
 	}
 
 	private void SetChildren(IDock parent, IDockable? child)
@@ -330,7 +330,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	// Brings the windows of the library to the floating areas of the layout: a window that no area wants closes, one that an area wants gets its content
 	// and place, and an area with no window gets a new one that opens through the library.
-	private void RealizeWindows(DockingSnapshot wanted, DockingMap map)
+	private void ApplyWindows(DockingSnapshot wanted, DockingMap map)
 	{
 		HashSet<IDockWindow> kept = [.. wanted.Floating.Select(static area => area.Key).OfType<IDockWindow>()];
 

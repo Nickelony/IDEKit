@@ -11,7 +11,7 @@ Nickelony.Toolkit.Tasks.BackgroundPatternPair.End.init -> void
 Nickelony.Toolkit.Tasks.BackgroundPatternPair.Equals(Nickelony.Toolkit.Tasks.BackgroundPatternPair? other) -> bool
 Nickelony.Toolkit.Tasks.ProblemFileLocationMode
 Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Absolute = 1 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
-Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Either = 3 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
+Nickelony.Toolkit.Tasks.ProblemFileLocationMode.AutoDetect = 3 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
 Nickelony.Toolkit.Tasks.ProblemFileLocationMode.Relative = 2 -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
 Nickelony.Toolkit.Tasks.ProblemMatch
 Nickelony.Toolkit.Tasks.ProblemMatch.<Clone>$() -> Nickelony.Toolkit.Tasks.ProblemMatch!
@@ -40,15 +40,15 @@ Nickelony.Toolkit.Tasks.ProblemMatcher
 Nickelony.Toolkit.Tasks.ProblemMatcher.<Clone>$() -> Nickelony.Toolkit.Tasks.ProblemMatcher!
 Nickelony.Toolkit.Tasks.ProblemMatcher.Background.get -> Nickelony.Toolkit.Tasks.BackgroundPatternPair?
 Nickelony.Toolkit.Tasks.ProblemMatcher.Background.init -> void
-Nickelony.Toolkit.Tasks.ProblemMatcher.CreateSession(string? defaultRootPath = null) -> Nickelony.Toolkit.Tasks.ProblemMatchSession!
+Nickelony.Toolkit.Tasks.ProblemMatcher.CreateSession(string? defaultBaseDirectory = null) -> Nickelony.Toolkit.Tasks.ProblemMatchSession!
 Nickelony.Toolkit.Tasks.ProblemMatcher.DefaultSeverity.get -> Nickelony.Toolkit.Tasks.ProblemSeverity
 Nickelony.Toolkit.Tasks.ProblemMatcher.DefaultSeverity.init -> void
 Nickelony.Toolkit.Tasks.ProblemMatcher.Equals(Nickelony.Toolkit.Tasks.ProblemMatcher? other) -> bool
 Nickelony.Toolkit.Tasks.ProblemMatcher.FileLocation.get -> Nickelony.Toolkit.Tasks.ProblemFileLocationMode
 Nickelony.Toolkit.Tasks.ProblemMatcher.FileLocation.init -> void
-Nickelony.Toolkit.Tasks.ProblemMatcher.FileRootPath.get -> string?
-Nickelony.Toolkit.Tasks.ProblemMatcher.FileRootPath.init -> void
-Nickelony.Toolkit.Tasks.ProblemMatcher.FindProblems(System.Collections.Generic.IEnumerable<string!>! lines, string? defaultRootPath = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>!
+Nickelony.Toolkit.Tasks.ProblemMatcher.BaseDirectory.get -> string?
+Nickelony.Toolkit.Tasks.ProblemMatcher.BaseDirectory.init -> void
+Nickelony.Toolkit.Tasks.ProblemMatcher.FindProblems(System.Collections.Generic.IEnumerable<string!>! lines, string? defaultBaseDirectory = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemMatch!>!
 Nickelony.Toolkit.Tasks.ProblemMatcher.Patterns.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Tasks.ProblemPattern!>!
 Nickelony.Toolkit.Tasks.ProblemMatcher.Patterns.init -> void
 Nickelony.Toolkit.Tasks.ProblemMatcher.ProblemMatcher() -> void
@@ -88,8 +88,8 @@ Nickelony.Toolkit.Tasks.TaskContext.Equals(Nickelony.Toolkit.Tasks.TaskContext? 
 Nickelony.Toolkit.Tasks.TaskContext.FilePath.get -> string?
 Nickelony.Toolkit.Tasks.TaskContext.FilePath.init -> void
 Nickelony.Toolkit.Tasks.TaskContext.TaskContext() -> void
-Nickelony.Toolkit.Tasks.TaskContext.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
-Nickelony.Toolkit.Tasks.TaskContext.Values.init -> void
+Nickelony.Toolkit.Tasks.TaskContext.Variables.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Nickelony.Toolkit.Tasks.TaskContext.Variables.init -> void
 Nickelony.Toolkit.Tasks.TaskContext.WorkspaceFolderPath.get -> string?
 Nickelony.Toolkit.Tasks.TaskContext.WorkspaceFolderPath.init -> void
 Nickelony.Toolkit.Tasks.TaskDefinition
@@ -134,8 +134,8 @@ Nickelony.Toolkit.Tasks.TaskRunRequest.OutputLineReceived.get -> System.Action<s
 Nickelony.Toolkit.Tasks.TaskRunRequest.OutputLineReceived.init -> void
 Nickelony.Toolkit.Tasks.TaskRunRequest.ProblemsPublished.get -> System.Action<Nickelony.Toolkit.Tasks.TaskProblemSet!>?
 Nickelony.Toolkit.Tasks.TaskRunRequest.ProblemsPublished.init -> void
-Nickelony.Toolkit.Tasks.TaskRunRequest.Task.get -> Nickelony.Toolkit.Tasks.TaskDefinition!
-Nickelony.Toolkit.Tasks.TaskRunRequest.Task.init -> void
+Nickelony.Toolkit.Tasks.TaskRunRequest.Definition.get -> Nickelony.Toolkit.Tasks.TaskDefinition!
+Nickelony.Toolkit.Tasks.TaskRunRequest.Definition.init -> void
 Nickelony.Toolkit.Tasks.TaskRunRequest.TaskRunRequest() -> void
 Nickelony.Toolkit.Tasks.TaskRunResult
 Nickelony.Toolkit.Tasks.TaskRunResult.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskRunResult!
@@ -158,14 +158,14 @@ Nickelony.Toolkit.Tasks.TaskRunner.TaskRunner(Nickelony.Toolkit.Subprocess.IProc
 Nickelony.Toolkit.Tasks.TaskVariableExpander
 Nickelony.Toolkit.Tasks.TaskVariableExpansion
 Nickelony.Toolkit.Tasks.TaskVariableExpansion.<Clone>$() -> Nickelony.Toolkit.Tasks.TaskVariableExpansion!
-Nickelony.Toolkit.Tasks.TaskVariableExpansion.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyList<string!>! UnresolvedNames) -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.Deconstruct(out string! Text, out System.Collections.Generic.IReadOnlyList<string!>! UnresolvedVariables) -> void
 Nickelony.Toolkit.Tasks.TaskVariableExpansion.Equals(Nickelony.Toolkit.Tasks.TaskVariableExpansion? other) -> bool
 Nickelony.Toolkit.Tasks.TaskVariableExpansion.IsComplete.get -> bool
-Nickelony.Toolkit.Tasks.TaskVariableExpansion.TaskVariableExpansion(string! Text, System.Collections.Generic.IReadOnlyList<string!>! UnresolvedNames) -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.TaskVariableExpansion(string! Text, System.Collections.Generic.IReadOnlyList<string!>! UnresolvedVariables) -> void
 Nickelony.Toolkit.Tasks.TaskVariableExpansion.Text.get -> string!
 Nickelony.Toolkit.Tasks.TaskVariableExpansion.Text.init -> void
-Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedNames.init -> void
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedVariables.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Tasks.TaskVariableExpansion.UnresolvedVariables.init -> void
 override Nickelony.Toolkit.Tasks.BackgroundPatternPair.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Tasks.BackgroundPatternPair.GetHashCode() -> int
 override Nickelony.Toolkit.Tasks.BackgroundPatternPair.ToString() -> string!

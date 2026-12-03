@@ -28,11 +28,11 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 	public DialogOwnerResolver()
 		: this(TopLevels) { }
 
-	internal DialogOwnerResolver(Func<IEnumerable<TopLevel>> topLevels) => _topLevels = topLevels;
+	internal DialogOwnerResolver(Func<IEnumerable<TopLevel>> getTopLevels) => _topLevels = getTopLevels;
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
-	public TopLevel? Find(INotifyPropertyChanged viewModel)
+	public TopLevel? Resolve(INotifyPropertyChanged viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 

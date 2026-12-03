@@ -5,7 +5,7 @@ using Nickelony.Toolkit.ColorSpaces;
 namespace Nickelony.CodeKit.TextMate;
 
 /// <summary>
-/// Resolves TextMate token scopes into <see cref="TextMateTokenStyle"/> values using
+/// Resolves TextMate token scopes into <see cref="TokenStyle"/> values using
 /// a <see cref="TextMateTokenTheme"/>.
 /// </summary>
 /// <remarks>
@@ -23,10 +23,10 @@ namespace Nickelony.CodeKit.TextMate;
 /// </remarks>
 public sealed class TextMateScopeResolver
 {
-	internal const int MaxCacheEntryCount = 4096;
+	internal const int MaxCacheEntries = 4096;
 
 	private readonly TextMateSelectorRuleSet _rules;
-	private readonly ConcurrentDictionary<ScopeCacheKey, TextMateTokenStyle> _cache = new();
+	private readonly ConcurrentDictionary<ScopeCacheKey, TokenStyle> _cache = new();
 
 	private int _cacheMissCount;
 
@@ -48,24 +48,24 @@ public sealed class TextMateScopeResolver
 	/// <summary>Resolves the style for a token's scope sequence.</summary>
 	/// <param name="scopes">The token scopes to resolve, ordered from the root scope to the innermost scope.</param>
 	/// <returns>
-	/// The resolved style, or <see cref="TextMateTokenStyle.Empty"/> when <paramref name="scopes"/>
+	/// The resolved style, or <see cref="TokenStyle.Empty"/> when <paramref name="scopes"/>
 	/// is <see langword="null"/> or empty.
 	/// </returns>
 	/// <exception cref="ArgumentException">The scope list contains a <see langword="null"/> entry.</exception>
 	/// <remarks>
 	/// The method is safe to call from any thread.
 	/// </remarks>
-	public TextMateTokenStyle Resolve(IReadOnlyList<string>? scopes)
+	public TokenStyle Resolve(IReadOnlyList<string>? scopes)
 	{
 		if (scopes is null || scopes.Count == 0)
-			return TextMateTokenStyle.Empty;
+			return TokenStyle.Empty;
 
 		// The null-entry guard is fused into the cache key: the key's hash walk rejects a null entry in
 		// the same pass that produces the hash, so a cache hit costs one walk instead of the separate
 		// validation walk plus the hash walk.
 		var lookupKey = new ScopeCacheKey(scopes);
 
-		if (_cache.TryGetValue(lookupKey, out TextMateTokenStyle cachedStyle))
+		if (_cache.TryGetValue(lookupKey, out TokenStyle cachedStyle))
 			return cachedStyle;
 
 		Interlocked.Increment(ref _cacheMissCount);
@@ -169,7 +169,7 @@ public sealed class TextMateScopeResolver
 				isStrikethrough = pushStrikethrough;
 		}
 
-		var style = new TextMateTokenStyle(
+		var style = new TokenStyle(
 			foreground,
 			IsBold: isBold ?? false,
 			IsItalic: isItalic ?? false,
@@ -181,13 +181,13 @@ public sealed class TextMateScopeResolver
 		return style;
 	}
 
-	private void StoreInCache(IReadOnlyList<string> scopes, TextMateTokenStyle style)
+	private void StoreInCache(IReadOnlyList<string> scopes, TokenStyle style)
 	{
 		// Bounds resolver memory for long sessions that resolve many distinct scope sequences. Cached
 		// styles are cheap to rebuild, so an approximate trim is preferable to tracking usage precisely.
 		int count = _cache.Count;
 
-		if (count >= MaxCacheEntryCount)
+		if (count >= MaxCacheEntries)
 			TrimCache(count);
 
 		_cache[ScopeCacheKey.CreateForStorage(scopes)] = style;
@@ -202,16 +202,16 @@ public sealed class TextMateScopeResolver
 	/// because no caller depends on which sequences stay. Removing a fraction instead of clearing
 	/// keeps the hit rate for the sequences that stay resident, since a resolve repeats its rule walk for each scope
 	/// of a token's stack, and an evicted sequence is rebuilt on its next resolve. The trim runs only when the entry
-	/// count reaches <see cref="MaxCacheEntryCount"/>, so the walk's cost is amortized over the inserts between trims.
+	/// count reaches <see cref="MaxCacheEntries"/>, so the walk's cost is amortized over the inserts between trims.
 	/// </remarks>
 	private void TrimCache(int count)
 	{
-		int removeCount = count - (MaxCacheEntryCount / 2);
+		int removeCount = count - (MaxCacheEntries / 2);
 
 		if (removeCount <= 0)
 			return;
 
-		foreach (KeyValuePair<ScopeCacheKey, TextMateTokenStyle> entry in _cache)
+		foreach (KeyValuePair<ScopeCacheKey, TokenStyle> entry in _cache)
 		{
 			if (removeCount == 0)
 				break;

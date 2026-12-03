@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -41,7 +41,7 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 
 		FileIconResult result = Get(_tree.Write("notes.txt", "hello"), size: 48);
 
-		Assert.AreEqual(FileIconOutcome.Found, result.Outcome, result.Detail);
+		Assert.AreEqual(FileIconOutcome.Found, result.Outcome, result.Message);
 		Assert.AreEqual(48, result.Image!.Width);
 		Assert.AreSequenceEqual(File.ReadAllBytes(expected), result.Image.Data.ToArray());
 	}
@@ -103,9 +103,9 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 		FileIconResult vector = Get(notes);
 		FileIconResult raster = Get(notes, allowVector: false);
 
-		Assert.AreEqual(FileIconOutcome.FoundVector, vector.Outcome, vector.Detail);
+		Assert.AreEqual(FileIconOutcome.FoundVector, vector.Outcome, vector.Message);
 		Assert.AreSequenceEqual("<svg id='breeze'/>"u8.ToArray(), vector.Svg!.Value.ToArray());
-		Assert.AreEqual(FileIconOutcome.Found, raster.Outcome, raster.Detail);
+		Assert.AreEqual(FileIconOutcome.Found, raster.Outcome, raster.Message);
 		Assert.AreSequenceEqual(File.ReadAllBytes(hicolor), raster.Image!.Data.ToArray());
 	}
 
@@ -215,7 +215,7 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 
 		FileIconResult result = Get(_tree.Write("notes.txt", "hello"), size: 2000);
 
-		Assert.AreEqual(FileIconOutcome.Found, result.Outcome, result.Detail);
+		Assert.AreEqual(FileIconOutcome.Found, result.Outcome, result.Message);
 		Assert.AreEqual(2000, result.Image!.Width);
 	}
 
@@ -228,7 +228,7 @@ public sealed class LinuxFileIconPlatformTests : IDisposable
 		FileIconResult result = Get(_tree.Write("data.prj2", "x"));
 
 		Assert.AreEqual(FileIconOutcome.NoIcon, result.Outcome);
-		Assert.Contains("application/x-prj2", result.Detail!);
+		Assert.Contains("application/x-prj2", result.Message!);
 	}
 
 	[TestMethod]

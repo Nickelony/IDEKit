@@ -63,8 +63,8 @@ public sealed class ProtocolSenderTests
 		host.MakeReady(link.Session);
 		link.RejectRequestsWith(errorCode: 7);
 
-		LanguageServerRequestRejectedException exception = await Assert
-			.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+		LanguageServerResponseErrorException exception = await Assert
+			.ThrowsExactlyAsync<LanguageServerResponseErrorException>(() =>
 				host.Sender.SendRequestAsync<string>("test/request", s_parameters, TestContext.CancellationToken)
 			)
 			.ConfigureAwait(false);
@@ -86,8 +86,8 @@ public sealed class ProtocolSenderTests
 		link.RejectRequestsWith(requestCancelled);
 
 		// The server canceled the request on its own, so the caller's token stays unsignaled and the answer is a rejection like any other error.
-		LanguageServerRequestRejectedException exception = await Assert
-			.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+		LanguageServerResponseErrorException exception = await Assert
+			.ThrowsExactlyAsync<LanguageServerResponseErrorException>(() =>
 				host.Sender.SendRequestAsync<string>("test/request", s_parameters, TestContext.CancellationToken)
 			)
 			.ConfigureAwait(false);

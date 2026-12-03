@@ -90,7 +90,7 @@ public sealed class CompletionCommandTests
 		Assert.IsNull(item.Command);
 
 		// The edit starts at the line start, offset 3, and the caret of the server counts from the start of the document: 22 characters into the text.
-		Assert.AreEqual(new CompletionTextEdit(new TextRange(3, 6), newText: Written) { CaretOffset = 22 }, item.TextEdit);
+		Assert.AreEqual(new CompletionTextEdit(new TextRange(3, 6), newText: Written) { CaretOffsetInNewText = 22 }, item.TextEdit);
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.InsertTextMode);
 		Assert.AreEqual(CompletionInsertTextFormat.PlainText, item.InsertTextFormat);
 	}
@@ -105,7 +105,7 @@ public sealed class CompletionCommandTests
 		CompletionItem item = ParseOne(host, ItemWithCommand(ClientCommand), factory: Whole(caret));
 
 		Assert.IsNotNull(item.TextEdit);
-		Assert.IsNull(item.TextEdit.Value.CaretOffset);
+		Assert.IsNull(item.TextEdit.Value.CaretOffsetInNewText);
 	}
 
 	[TestMethod]
@@ -117,7 +117,7 @@ public sealed class CompletionCommandTests
 
 		Assert.AreEqual(CompletionInsertTextFormat.Snippet, item.InsertTextFormat);
 		Assert.IsNotNull(item.TextEdit);
-		Assert.IsNull(item.TextEdit.Value.CaretOffset);
+		Assert.IsNull(item.TextEdit.Value.CaretOffsetInNewText);
 	}
 
 	[TestMethod]
@@ -186,7 +186,7 @@ public sealed class CompletionCommandTests
 		CompletionItem resolved = await CallbackOf(host, Whole(caret: 3 + 22))(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsNull(resolved.Command);
-		Assert.AreEqual(new CompletionTextEdit(new TextRange(3, 6), newText: Written) { CaretOffset = 22 }, resolved.TextEdit);
+		Assert.AreEqual(new CompletionTextEdit(new TextRange(3, 6), newText: Written) { CaretOffsetInNewText = 22 }, resolved.TextEdit);
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, resolved.InsertTextMode);
 		Assert.IsTrue(resolved.ResolveBeforeCommit);
 		Assert.AreEqual("ov", resolved.Label);

@@ -7,8 +7,8 @@ namespace Nickelony.Toolkit.TextDiff;
 /// </param>
 /// <param name="Kind">Which side changed the lines.</param>
 /// <param name="BaseLines">The lines of the common ancestor.</param>
-/// <param name="OurLines">What our side holds in their place; the base lines of an unchanged segment.</param>
-/// <param name="TheirLines">What their side holds in their place; the base lines of an unchanged segment.</param>
+/// <param name="CurrentLines">What our side holds in their place; the base lines of an unchanged segment.</param>
+/// <param name="IncomingLines">What their side holds in their place; the base lines of an unchanged segment.</param>
 /// <remarks>
 /// Lines keep the terminators of the text they came from, and a list can be empty where a side deleted the lines.
 /// </remarks>
@@ -16,8 +16,8 @@ public sealed record MergeSegment(
 	int Index,
 	MergeSegmentKind Kind,
 	IReadOnlyList<string> BaseLines,
-	IReadOnlyList<string> OurLines,
-	IReadOnlyList<string> TheirLines
+	IReadOnlyList<string> CurrentLines,
+	IReadOnlyList<string> IncomingLines
 )
 {
 	/// <summary>Whether the two sides disagree, so the merge cannot choose the lines.</summary>

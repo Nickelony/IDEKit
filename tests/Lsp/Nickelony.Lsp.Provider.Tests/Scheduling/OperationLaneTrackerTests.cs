@@ -16,7 +16,7 @@ public sealed class OperationLaneTrackerTests
 		{
 			Tracker = new OperationLaneTracker(
 				SyncRoot,
-				new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
+				new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
 			);
 		}
 

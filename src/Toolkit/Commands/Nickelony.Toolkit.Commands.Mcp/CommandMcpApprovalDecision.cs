@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// and for how long.
 /// </summary>
 /// <remarks>
-/// The default value is <see cref="Refuse"/>, so an answer that nothing set never allows a run.
+/// The default value is <see cref="Deny"/>, so an answer that nothing set never allows a run.
 /// A value that is none of the members counts as a failure of the callback: the run is refused and the question
 /// is asked again on the next call.
 /// </remarks>
@@ -15,7 +15,7 @@ public enum CommandMcpApprovalDecision
 	/// The agent may not run the command, and the bridge answers <c>Refused</c> and holds the question
 	/// back for the refusal cooldown.
 	/// </summary>
-	Refuse = 0,
+	Deny = 0,
 
 	/// <summary>
 	/// The agent may run the command for the calls that waited for this question with the arguments the request shows.

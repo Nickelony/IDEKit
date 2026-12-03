@@ -118,9 +118,9 @@ public sealed class EditorUndoRecorder : IDisposable
 		_view = view;
 		_histories = histories;
 		_options = options ?? EditorUndoRecorderOptions.Default;
-		_clock = _options.Clock ?? TimeProvider.System;
+		_clock = _options.TimeProvider ?? TimeProvider.System;
 
-		_recording = histories.Join(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."), granted: StartRecording);
+		_recording = histories.JoinRecording(view.DocumentUri ?? throw new InvalidOperationException("The view shows no document."), granted: StartRecording);
 		History = _recording.History;
 		RouteGestures();
 
@@ -292,7 +292,7 @@ public sealed class EditorUndoRecorder : IDisposable
 		// The view held typing that it had not published when the recording came to it, and the engine groups of that typing carry no marker,
 		// so a text entry records the difference and takes it back through the store.
 		if (expectedText is not null && _document is { } document && !string.Equals(expectedText, document.Text, StringComparison.Ordinal))
-			History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", textBefore: expectedText, textAfter: document.Text));
+			History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText: expectedText, afterText: document.Text));
 	}
 
 	private void StopRecording()
@@ -421,7 +421,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		// A change that an undo or a redo made, such as the replacement that a text entry puts through the store, belongs to the running entry,
 		// and its engine group clears the redo stack, so the engine cannot redo the entries recorded before it.
-		if (_histories.Tracker.RunningEntry is not null)
+		if (_histories.UndoTracker.RunningEntry is not null)
 		{
 			BumpEpoch();
 			return;
@@ -469,7 +469,7 @@ public sealed class EditorUndoRecorder : IDisposable
 
 		_topOwner = null;
 
-		History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", textBefore: before.Text, textAfter: after.Text));
+		History.Record(_histories.CreateTextEntry(documentUri: Uri, description: "Edit", beforeText: before.Text, afterText: after.Text));
 	}
 
 	/// <summary>

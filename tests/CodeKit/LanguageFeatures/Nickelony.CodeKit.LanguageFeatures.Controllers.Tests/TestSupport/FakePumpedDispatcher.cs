@@ -82,7 +82,7 @@ internal sealed class FakePumpedDispatcher : IUiDispatcher, IDisposable
 	public IDisposable Schedule(TimeSpan delay, Action callback)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
-		return _thread.Schedule(NumericValidation.NonNegative(delay, nameof(delay)), callback);
+		return _thread.Schedule(NumericValidation.ValidateNonNegative(delay, nameof(delay)), callback);
 	}
 
 	/// <inheritdoc cref="FakePumpedUiThread.PumpUntilIdle"/>

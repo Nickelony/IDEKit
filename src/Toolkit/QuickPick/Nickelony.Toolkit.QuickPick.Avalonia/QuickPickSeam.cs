@@ -26,11 +26,11 @@ internal static class QuickPickSeam
 	private const string HostParameterJustification = "The shared presenter calls this member with one signature in both toolkit packages.";
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='CreatePopup']/*"/>
-	internal static Popup CreatePopup(Control host, QuickPickBox box)
+	internal static Popup CreatePopup(Control placementTarget, QuickPickBox box)
 	{
 		var popup = new Popup
 		{
-			PlacementTarget = host,
+			PlacementTarget = placementTarget,
 			Placement = PlacementMode.AnchorAndGravity,
 			PlacementAnchor = PopupAnchor.Top,
 			PlacementGravity = PopupGravity.Bottom,
@@ -38,7 +38,7 @@ internal static class QuickPickSeam
 			Child = box,
 		};
 
-		((ISetLogicalParent)popup).SetParent(host);
+		((ISetLogicalParent)popup).SetParent(placementTarget);
 		return popup;
 	}
 

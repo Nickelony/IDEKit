@@ -125,9 +125,9 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 				new ReviewedDocumentReading(
 					Path: EditorPathResolver.PathOf(decision.DocumentUri),
 					version,
-					Accepted: decision.Accepted,
-					Rejected: decision.Rejected,
-					Pending: decision.Pending
+					Accepted: decision.AcceptedCount,
+					Rejected: decision.RejectedCount,
+					Pending: decision.PendingCount
 				)
 			);
 		}

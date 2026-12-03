@@ -70,12 +70,12 @@ public sealed class EnumValueStabilityTests
 	public void LineEditingVocabularyValues_AreStable()
 	{
 		AssertPinnedValues(
-			(LineEditKind.DuplicateUp, 0),
-			(LineEditKind.DuplicateDown, 1),
-			(LineEditKind.MoveUp, 2),
-			(LineEditKind.MoveDown, 3),
-			(LineEditKind.Join, 4),
-			(LineEditKind.Delete, 5),
+			(LineEditKind.DuplicateLinesUp, 0),
+			(LineEditKind.DuplicateLinesDown, 1),
+			(LineEditKind.MoveLinesUp, 2),
+			(LineEditKind.MoveLinesDown, 3),
+			(LineEditKind.JoinLines, 4),
+			(LineEditKind.DeleteLines, 5),
 			(LineEditKind.InsertLineBelow, 6),
 			(LineEditKind.InsertLineAbove, 7),
 			(LineEditKind.DeleteToLineEnd, 8),
@@ -89,8 +89,8 @@ public sealed class EnumValueStabilityTests
 			(LineEditKind.ConvertToCamelCase, 16),
 			(LineEditKind.ConvertToSnakeCase, 17),
 			(LineEditKind.ConvertToKebabCase, 18),
-			(LineEditKind.SwapCharacters, 19),
-			(LineEditKind.SwapWords, 20)
+			(LineEditKind.TransposeCharacters, 19),
+			(LineEditKind.TransposeWords, 20)
 		);
 	}
 
@@ -102,7 +102,7 @@ public sealed class EnumValueStabilityTests
 			(EnterActionKind.Indent, 1),
 			(EnterActionKind.IndentOutdent, 2),
 			(EnterActionKind.Outdent, 3),
-			(EnterActionKind.Keep, 4)
+			(EnterActionKind.LeaveUnchanged, 4)
 		);
 
 		AssertPinnedValues((IndentationCaretMode.Anchored, 0), (IndentationCaretMode.VisualColumn, 1));

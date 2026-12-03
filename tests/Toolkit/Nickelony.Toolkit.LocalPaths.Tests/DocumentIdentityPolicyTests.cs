@@ -14,8 +14,8 @@ public sealed class DocumentIdentityPolicyTests
 	{
 		DocumentIdentityPolicy policy = new();
 
-		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, policy.FileDefault);
-		Assert.IsEmpty(policy.Volumes);
+		Assert.AreEqual(LocalPathComparisonPolicy.ForCurrentPlatform, policy.DefaultPathComparison);
+		Assert.IsEmpty(policy.VolumePathComparisons);
 
 		DocumentUriComparer comparer = policy.Comparer;
 
@@ -198,34 +198,34 @@ public sealed class DocumentIdentityPolicyTests
 			[Path.Combine(path1: s_work, path2: "sub", path3: "..", path4: "wsl")] = s_sensitive,
 		};
 
-		DocumentIdentityPolicy policy = new() { FileDefault = s_insensitive, Volumes = declared };
+		DocumentIdentityPolicy policy = new() { DefaultPathComparison = s_insensitive, VolumePathComparisons = declared };
 		declared.Clear();
 
-		Assert.HasCount(1, policy.Volumes);
-		Assert.AreEqual(s_sensitive, policy.Volumes[Path.Combine(s_work, "wsl")]);
+		Assert.HasCount(1, policy.VolumePathComparisons);
+		Assert.AreEqual(s_sensitive, policy.VolumePathComparisons[Path.Combine(s_work, "wsl")]);
 		Assert.IsFalse(policy.Comparer.Equals(Doc("Work", "wsl", "A"), Doc("Work", "wsl", "a")));
 	}
 
 	[TestMethod]
 	public void Volumes_WithARelativeRootOrADuplicateByCase_AreRejected()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentIdentityPolicy { Volumes = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new DocumentIdentityPolicy { VolumePathComparisons = null! });
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new DocumentIdentityPolicy
 			{
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine("relative", "wsl")] = s_sensitive },
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine("relative", "wsl")] = s_sensitive },
 			}
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new DocumentIdentityPolicy { Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [string.Empty] = s_sensitive } }
+			new DocumentIdentityPolicy { VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [string.Empty] = s_sensitive } }
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new DocumentIdentityPolicy
 			{
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy>
 				{
 					[Path.Combine(s_work, "wsl")] = s_sensitive,
 					[Path.Combine(s_work, "WSL", "")] = s_insensitive,
@@ -237,12 +237,12 @@ public sealed class DocumentIdentityPolicyTests
 	[TestMethod]
 	public void WithExpression_RebuildsTheComparerForTheNewRule()
 	{
-		DocumentIdentityPolicy insensitive = new() { FileDefault = s_insensitive };
-		DocumentIdentityPolicy sensitive = insensitive with { FileDefault = s_sensitive };
+		DocumentIdentityPolicy insensitive = new() { DefaultPathComparison = s_insensitive };
+		DocumentIdentityPolicy sensitive = insensitive with { DefaultPathComparison = s_sensitive };
 
 		DocumentIdentityPolicy withVolume = insensitive with
 		{
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [s_work] = s_sensitive },
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [s_work] = s_sensitive },
 		};
 
 		Assert.IsTrue(insensitive.Comparer.Equals(Doc("a.cs"), Doc("A.CS")));
@@ -294,8 +294,8 @@ public sealed class DocumentIdentityPolicyTests
 	{
 		DocumentIdentityPolicy identity = new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		Assert.IsTrue(DocumentUri.TryParse("file:///c%3A/wsl/Src/A.cs", FileUriAuthorityPolicy.LocalOnly, out DocumentUri? fromServer));
@@ -332,7 +332,7 @@ public sealed class DocumentIdentityPolicyTests
 		params (string Root, LocalPathComparisonPolicy Rule)[] volumes
 	)
 	{
-		return new() { FileDefault = fileDefault, Volumes = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) };
+		return new() { DefaultPathComparison = fileDefault, VolumePathComparisons = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) };
 	}
 
 	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)

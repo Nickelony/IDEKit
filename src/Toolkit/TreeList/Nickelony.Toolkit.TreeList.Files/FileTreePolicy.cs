@@ -18,7 +18,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// <description>
 /// A drag inside the tree moves, and files dragged from outside the hub, such as from a file manager, copy.
 /// The copy key of the coordinator options turns a move into a copy; a move into the folder that holds
-/// the items is refused. A host sets <see cref="ConfirmMove"/> to ask before a move.
+/// the items is refused. A host sets <see cref="ConfirmMoveAsync"/> to ask before a move.
 /// </description>
 /// </item>
 /// <item>
@@ -81,7 +81,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	/// once the drop reports a move, so a refusal afterwards would lose them. A host that lets the user stop
 	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings.
 	/// </remarks>
-	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMove { get; init; }
+	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMoveAsync { get; init; }
 
 	/// <inheritdoc/>
 	public bool CanRename(FileTreeItem item)
@@ -119,13 +119,13 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			request.Kind == TreeListEditKind.Rename && request.Item is { } item
 				? await _service.RenameAsync(item.FilePath, request.Text, cancellationToken).ConfigureAwait(false)
 				: await _service
-					.CreateAsync(parentFolder: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken)
+					.CreateAsync(parentFolderPath: GetParentFolder(request), rawInput: request.Text, isFolder: request.IsContainer, cancellationToken)
 					.ConfigureAwait(false);
 
 		ForgetListings();
 
 		if (result.Outcome == FileOperationOutcome.Completed)
-			return result.ResultPaths.Count > 0 ? TreeListEditResult.Committed(result.ResultPaths[0]) : TreeListEditResult.CommittedWithoutKey();
+			return result.CreatedPaths.Count > 0 ? TreeListEditResult.Committed(result.CreatedPaths[0]) : TreeListEditResult.CommittedWithoutKey();
 
 		TreeListEditIssue issue = new(TreeListEditSeverity.Error, result.Message ?? _service.Messages.OperationIncomplete);
 		return result.Outcome == FileOperationOutcome.Refused ? TreeListEditResult.Rejected(issue) : TreeListEditResult.Failed(issue);
@@ -165,7 +165,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	/// <remarks>
 	/// A file tree has nothing to do when a drag ends: the service and the watcher reload the folders that changed.
 	/// </remarks>
-	public void HandleDragCompleted(DragSession session, TransferResult result)
+	public void OnDragCompleted(DragSession session, TransferResult result)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(result);
@@ -211,7 +211,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		return DropDecision.Accept(effect) with
 		{
 			Hint = string.Format(CultureInfo.CurrentCulture, hintFormat, what, folder),
-			ExpandsTarget = true,
+			ExpandTarget = true,
 		};
 	}
 
@@ -226,7 +226,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		IReadOnlyList<string> sources = GetPaths(request.Payload);
 
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirm =
-			decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMove : null;
+			decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMoveAsync : null;
 
 		if (confirm is not null && !await confirm(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
 			return TransferResult.Canceled();
@@ -240,7 +240,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 			)
 			.ConfigureAwait(false);
 
-		object[] arrived = [.. result.ResultPaths];
+		object[] arrived = [.. result.CreatedPaths];
 
 		ForgetListings();
 
@@ -257,7 +257,7 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	{
 		return LocalPath.TryNormalize(path, out string normalizedPath)
 			&& LocalPath.TryNormalize(folder, out string normalizedFolder)
-			&& LocalPath.IsFolderOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.Comparison);
+			&& LocalPath.IsFolderOrDescendant(normalizedFolder, normalizedPath, _service.Planner.NamePolicy.PathComparison);
 	}
 
 	private static TreeListEditIssue ToEditIssue(FileOperationIssue issue) =>
@@ -293,6 +293,6 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		if (payload.TryGetItems(out IReadOnlyList<FileTreeItem> items))
 			return [.. items.Select(item => item.FilePath)];
 
-		return [.. payload.Files.Where(file => LocalPath.TryNormalize(file, out _)).Select(LocalPath.Normalize)];
+		return [.. payload.FilePaths.Where(file => LocalPath.TryNormalize(file, out _)).Select(LocalPath.Normalize)];
 	}
 }

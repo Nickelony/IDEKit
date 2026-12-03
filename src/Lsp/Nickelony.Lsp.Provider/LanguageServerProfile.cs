@@ -40,7 +40,7 @@ public sealed record LanguageServerProfile
 
 	private readonly string? _transientStartupFailureMessage;
 	private readonly string? _persistentStartupFailureMessage;
-	private readonly string? _missingClientFailureMessage;
+	private readonly string? _clientUnavailableFailureMessage;
 
 	/// <summary>
 	/// The language identifier sent as the <c>languageId</c> of opened documents, for example <c>"lua"</c>.
@@ -168,8 +168,8 @@ public sealed record LanguageServerProfile
 	/// <para>
 	/// A change to one of them makes the provider ask the client to push the settings
 	/// before it forwards the change. A name matches a changed file anywhere in the workspace, and the file
-	/// name is compared under the case rule of <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>
-	/// (its <see cref="DocumentIdentityPolicy.FileDefault"/>), the rule the workspace watchers apply.
+	/// name is compared under the case rule of <see cref="LanguageServerFeatureProviderOptions.IdentityPolicy"/>
+	/// (its <see cref="DocumentIdentityPolicy.DefaultPathComparison"/>), the rule the workspace watchers apply.
 	/// The names add to <see cref="LanguageServerProfileHooks.IsConfigurationPath"/>, which stays the home of a rule
 	/// that only code can decide.
 	/// </para>
@@ -382,12 +382,12 @@ public sealed record LanguageServerProfile
 	/// A blank value suppresses the report. The default names <see cref="ServerDisplayName"/>
 	/// and <see cref="LanguageDisplayName"/>.
 	/// </remarks>
-	public string? MissingClientFailureMessage
+	public string? ClientUnavailableFailureMessage
 	{
 		get =>
-			_missingClientFailureMessage
+			_clientUnavailableFailureMessage
 			?? $"The {ServerDisplayName} executable is unavailable, so {LanguageDisplayName} language features are disabled until the provider is recreated with a valid executable path.";
-		init => _missingClientFailureMessage = value;
+		init => _clientUnavailableFailureMessage = value;
 	}
 
 	/// <summary>

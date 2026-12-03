@@ -6,7 +6,7 @@ public sealed partial class CommandRunnerTests
 	public async Task RunAsync_AFormerId_RunsTheCommandAndRanReportsTheRequestAsSent()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => null).WithFormerIds("view.padding"));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.padding"));
 

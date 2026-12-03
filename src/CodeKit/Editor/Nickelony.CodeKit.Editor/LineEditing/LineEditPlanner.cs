@@ -23,14 +23,14 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 /// The commands
 /// that work on lines act on the lines the selection touches: a non-empty selection that ends at the start of a line
 /// excludes that line, and a collapsed selection acts on the caret's line. <see cref="LineEditKind.DeleteToLineEnd"/>,
-/// <see cref="LineEditKind.SwapCharacters"/> and <see cref="LineEditKind.SwapWords"/> act from the caret, and the case
+/// <see cref="LineEditKind.TransposeCharacters"/> and <see cref="LineEditKind.TransposeWords"/> act from the caret, and the case
 /// commands act on the selected text, or on the word at the caret when nothing is selected.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// A copy takes the terminator of the block's last line,
-/// otherwise the nearest earlier terminator, otherwise <see cref="LineEditRequest.FallbackTerminator"/>,
+/// otherwise the nearest earlier terminator, otherwise <see cref="LineEditRequest.FallbackLineTerminator"/>,
 /// otherwise <see cref="Environment.NewLine"/>.
 /// </description>
 /// </item>
@@ -80,7 +80,7 @@ public static class LineEditPlanner
 			snapshot,
 			selection: request.Selection,
 			foldedRanges: request.FoldedRanges,
-			fallbackTerminator: request.FallbackTerminator
+			fallbackTerminator: request.FallbackLineTerminator
 		)
 		{
 			IndentationPolicy = request.IndentationPolicy,
@@ -89,12 +89,12 @@ public static class LineEditPlanner
 
 		LineEditPlan? planned = request.Kind switch
 		{
-			LineEditKind.DuplicateUp => context.DuplicateUp(),
-			LineEditKind.DuplicateDown => context.DuplicateDown(),
-			LineEditKind.MoveUp => context.MoveUp(),
-			LineEditKind.MoveDown => context.MoveDown(),
-			LineEditKind.Join => context.Join(),
-			LineEditKind.Delete => context.Delete(),
+			LineEditKind.DuplicateLinesUp => context.DuplicateUp(),
+			LineEditKind.DuplicateLinesDown => context.DuplicateDown(),
+			LineEditKind.MoveLinesUp => context.MoveUp(),
+			LineEditKind.MoveLinesDown => context.MoveDown(),
+			LineEditKind.JoinLines => context.Join(),
+			LineEditKind.DeleteLines => context.Delete(),
 			LineEditKind.InsertLineBelow => context.InsertLineBelow(),
 			LineEditKind.InsertLineAbove => context.InsertLineAbove(),
 			LineEditKind.DeleteToLineEnd => context.DeleteToLineEnd(),
@@ -110,8 +110,8 @@ public static class LineEditPlanner
 			or LineEditKind.ConvertToSnakeCase
 			or LineEditKind.ConvertToKebabCase => context.ConvertCase(request.Kind),
 
-			LineEditKind.SwapCharacters => context.SwapCharacters(),
-			LineEditKind.SwapWords => context.SwapWords(),
+			LineEditKind.TransposeCharacters => context.SwapCharacters(),
+			LineEditKind.TransposeWords => context.SwapWords(),
 			_ => throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command has no plan."),
 		};
 
@@ -421,9 +421,9 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? ConvertCase(LineEditKind kind) => CaseConversionPlanner.Plan(_snapshot, _selection, kind);
 
-		internal LineEditPlan? SwapCharacters() => TranspositionPlanner.SwapCharacters(_snapshot, _selection.CaretOffset);
+		internal LineEditPlan? SwapCharacters() => TranspositionPlanner.TransposeCharacters(_snapshot, _selection.CaretOffset);
 
-		internal LineEditPlan? SwapWords() => TranspositionPlanner.SwapWords(_snapshot, _selection.CaretOffset);
+		internal LineEditPlan? SwapWords() => TranspositionPlanner.TransposeWords(_snapshot, _selection.CaretOffset);
 
 		// A unit is a line, or the lines of a collapsed fold, so a command that orders lines moves a fold whole.
 		private List<(int First, int Last)> FindUnits()
@@ -467,7 +467,7 @@ public static class LineEditPlanner
 
 			EnterAction action = IndentationPolicy.GetEnterAction(in request);
 
-			if (action.Kind == EnterActionKind.Keep)
+			if (action.Kind == EnterActionKind.LeaveUnchanged)
 				return besideIndentation;
 
 			string indentation = IndentationOperations.ApplyEnterIndent(

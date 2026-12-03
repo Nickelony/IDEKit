@@ -13,16 +13,16 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// </param>
 /// <param name="Caret">The position of <paramref name="CaretOffset"/>.</param>
 /// <param name="Selection">The selected range by offset; an empty range is a caret without a selection.</param>
-/// <param name="SelectionRange">The selected range by line and character, whose end is exclusive.</param>
+/// <param name="SelectionPositionRange">The selected range by line and character, whose end is exclusive.</param>
 /// <param name="SelectedText">
-/// The selected text, cut to <see cref="EditorContextOptions.MaxSelectedTextLength"/>; empty when nothing is selected
+/// The selected text, cut to <see cref="EditorContextOptions.MaxSelectedTextCharacters"/>; empty when nothing is selected
 /// or the options expose none.
 /// </param>
 /// <param name="SelectedTextTruncated">Whether <paramref name="SelectedText"/> is shorter than the selection.</param>
-/// <param name="FirstVisibleLine">
+/// <param name="FirstVisibleLineIndex">
 /// The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>
-/// <param name="LastVisibleLine">
+/// <param name="LastVisibleLineIndex">
 /// The zero-based last line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>
 public sealed record ActiveEditorContext(
@@ -33,9 +33,9 @@ public sealed record ActiveEditorContext(
 	int CaretOffset,
 	TextPosition Caret,
 	TextRange Selection,
-	TextPositionRange SelectionRange,
+	TextPositionRange SelectionPositionRange,
 	string SelectedText,
 	bool SelectedTextTruncated,
-	int? FirstVisibleLine,
-	int? LastVisibleLine
+	int? FirstVisibleLineIndex,
+	int? LastVisibleLineIndex
 );

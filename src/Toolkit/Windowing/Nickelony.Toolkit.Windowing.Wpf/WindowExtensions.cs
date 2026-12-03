@@ -114,8 +114,8 @@ public static class WindowExtensions
 			{
 				Bounds = wanted,
 				Screens = WindowsInterop.GetScreens(),
-				MinimumWidth = (int)Math.Ceiling(window.MinWidth * dpi.DpiScaleX),
-				MinimumHeight = (int)Math.Ceiling(window.MinHeight * dpi.DpiScaleY),
+				MinWidth = (int)Math.Ceiling(window.MinWidth * dpi.DpiScaleX),
+				MinHeight = (int)Math.Ceiling(window.MinHeight * dpi.DpiScaleY),
 				CenterOver = centerOver,
 			}
 		);
@@ -130,7 +130,7 @@ public static class WindowExtensions
 	/// <remarks>
 	/// This is the screen that WPF itself centers a window on for <see cref="WindowStartupLocation.CenterScreen"/>.
 	/// </remarks>
-	public static WindowBounds? GetCursorScreenWorkArea() => WindowsInterop.GetCursorScreenWorkArea();
+	public static WindowBounds? GetCursorScreenWorkingArea() => WindowsInterop.GetCursorScreenWorkingArea();
 
 	/// <summary>Names a native window, such as a WinForms form, as the owner of the window.</summary>
 	/// <param name="window">The window, which is not shown yet.</param>
@@ -213,7 +213,7 @@ public static class WindowExtensions
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		if (GetCursorScreenWorkArea() is not { } screen)
+		if (GetCursorScreenWorkingArea() is not { } screen)
 			return false;
 
 		window.FitToScreens(window.GetBounds(), screen);

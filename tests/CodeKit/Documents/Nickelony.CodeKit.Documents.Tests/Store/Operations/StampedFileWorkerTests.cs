@@ -27,7 +27,7 @@ public sealed class StampedFileWorkerTests
 
 		internal StampedFileWorker Io { get; }
 
-		internal Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteAsync(
+		internal Task<(FileWriteResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteAsync(
 			string content = "text",
 			FileStamp? expectedStamp = null
 		)
@@ -44,8 +44,8 @@ public sealed class StampedFileWorkerTests
 
 	private static FileStamp StampOf(string hash) => new(Exists: true, Length: 1, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: hash);
 
-	private static Task<FileReplacementResult> Replaced(FileStamp? observed = null) =>
-		Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, observed));
+	private static Task<FileWriteResult> Replaced(FileStamp? observed = null) =>
+		Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, observed));
 
 	[TestMethod]
 	public async Task ReadDocumentFileAsync_ReturnsTheFileTheFileSystemRead()
@@ -332,11 +332,11 @@ public sealed class StampedFileWorkerTests
 
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced(reported);
 
-		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
+		(FileWriteResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, replacement.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, replacement.Outcome);
 		Assert.AreEqual(reported, resolved);
 		Assert.IsNull(failure);
 		Assert.AreSequenceEqual(["Write:document"], fixture.FileSystem.Calls);
@@ -367,11 +367,11 @@ public sealed class StampedFileWorkerTests
 		fixture.FileSystem.OnWrite = (_, _, _, _) => Replaced();
 		fixture.FileSystem.OnCaptureStamp = (_, _) => throw exception;
 
-		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
+		(FileWriteResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, replacement.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, replacement.Outcome);
 		Assert.IsNull(resolved);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, failure?.Code);
 		Assert.AreSame(exception, failure?.Exception);
@@ -394,18 +394,18 @@ public sealed class StampedFileWorkerTests
 	}
 
 	[TestMethod]
-	[DataRow(FileReplacementOutcome.ExternalFileConflict)]
-	[DataRow(FileReplacementOutcome.DestinationExists)]
-	[DataRow(FileReplacementOutcome.ReplacementStateUnknown)]
-	[DataRow(FileReplacementOutcome.Failed)]
-	[DataRow(FileReplacementOutcome.Canceled)]
-	public async Task WriteReplacementAsync_WhenTheWriteDidNotReplace_ResolvesNoStampAndCapturesNothing(FileReplacementOutcome outcome)
+	[DataRow(FileWriteOutcome.ExternalFileConflict)]
+	[DataRow(FileWriteOutcome.DestinationExists)]
+	[DataRow(FileWriteOutcome.ReplacementStateUnknown)]
+	[DataRow(FileWriteOutcome.WriteFailed)]
+	[DataRow(FileWriteOutcome.Canceled)]
+	public async Task WriteReplacementAsync_WhenTheWriteDidNotReplace_ResolvesNoStampAndCapturesNothing(FileWriteOutcome outcome)
 	{
 		var fixture = new TestHost();
 
-		fixture.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(outcome, StampOf("observed")));
+		fixture.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(outcome, StampOf("observed")));
 
-		(FileReplacementResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
+		(FileWriteResult replacement, FileStamp? resolved, DocumentOperationFailure? failure) = await fixture
 			.WriteAsync()
 			.ConfigureAwait(false);
 

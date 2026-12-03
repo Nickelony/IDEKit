@@ -6,8 +6,8 @@ Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.CodeBlockHooks.set -> void
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.IsFollowingTail.get -> bool
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Labels.set -> void
-Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
-Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.RenderOptions.set -> void
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.MarkdownOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
+Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.MarkdownOptions.set -> void
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.ScrollToEnd() -> void
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Chat.ChatTranscript?
 Nickelony.CodeKit.Chat.Wpf.ChatTranscriptView.Transcript.set -> void

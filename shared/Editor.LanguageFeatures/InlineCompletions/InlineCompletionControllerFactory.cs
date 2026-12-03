@@ -266,7 +266,7 @@ public static class InlineCompletionControllerFactory
 
 		return key switch
 		{
-			Key.Tab when isPlain => controller.AcceptAll(),
+			Key.Tab when isPlain => controller.Accept(),
 			Key.Right when isControl => controller.AcceptNextWord(),
 			Key.OemCloseBrackets when isAlt => controller.ShowNext(),
 			Key.OemOpenBrackets when isAlt => controller.ShowPrevious(),

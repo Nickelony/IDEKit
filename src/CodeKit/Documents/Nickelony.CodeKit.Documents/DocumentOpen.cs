@@ -149,7 +149,7 @@ public sealed record DocumentOpenOptions
 
 	private static ReadOnlyCollection<TextEncoding> ValidateNoBomEncodings(IReadOnlyList<TextEncoding> value, string parameterName = nameof(NoBomEncodings))
 	{
-		TextFileCodec.ValidateCandidates(value, parameterName);
+		TextFileCodec.ValidateNoBomEncodings(value, parameterName);
 
 		TextEncoding[] copy = [.. value];
 		return Array.AsReadOnly(copy);

@@ -73,7 +73,7 @@ internal sealed class SampleLanguages
 	/// <returns>The configuration, or <see langword="null"/> when the language is unknown or names none.</returns>
 	internal LanguageConfiguration? ConfigurationOf(string languageId)
 	{
-		if (_catalog.FindById(languageId)?.ConfigurationPath is not { } path)
+		if (_catalog.TryGetLanguage(languageId)?.ConfigurationPath is not { } path)
 			return null;
 
 		return _configurations.GetOrAdd(languageId, _ => LanguageConfigurationParser.Parse(File.ReadAllText(path)));
@@ -90,7 +90,7 @@ internal sealed class SampleLanguages
 	/// <returns>The grammar, or <see langword="null"/> when the language is unknown or names none.</returns>
 	internal IGrammar? GrammarOf(string languageId)
 	{
-		if (_catalog.FindById(languageId)?.GrammarPath is not { } path)
+		if (_catalog.TryGetLanguage(languageId)?.GrammarPath is not { } path)
 			return null;
 
 		return _grammars.GetOrAdd(languageId, _ => TextMateGrammarReader.ReadFile(path));

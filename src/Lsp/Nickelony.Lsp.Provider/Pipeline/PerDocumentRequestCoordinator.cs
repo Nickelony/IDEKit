@@ -89,7 +89,7 @@ internal sealed class PerDocumentRequestCoordinator
 		ILogger logger
 	)
 	{
-		_gate = new KeyedLatestRequestGate<DocumentUri>(LanguageServerFeatureProviderOptions.DocumentIdentityOf(options).Comparer);
+		_gate = new KeyedLatestRequestGate<DocumentUri>(LanguageServerFeatureProviderOptions.GetIdentityPolicy(options).Comparer);
 		_documents = documents;
 		_disposal = disposal;
 		_maxConcurrentRequests = maxConcurrentRequests;

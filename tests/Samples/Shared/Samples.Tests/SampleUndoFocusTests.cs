@@ -35,7 +35,7 @@ public sealed class SampleUndoFocusTests
 
 	private static UndoHistory ExplorerHistory(SampleWorkbench workbench)
 	{
-		Assert.IsTrue(workbench.Undo.Tracker.TryGetHistory(SampleExplorer.HistoryKey, out UndoHistory? history));
+		Assert.IsTrue(workbench.Undo.UndoTracker.TryGetHistory(SampleExplorer.HistoryKey, out UndoHistory? history));
 		return history;
 	}
 
@@ -57,16 +57,16 @@ public sealed class SampleUndoFocusTests
 				Assert.IsTrue(File.Exists(renamed));
 
 				SamplePane script = workbench.LuaPane();
-				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
+				UndoHistory scriptHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath));
 
 				workbench.Tabs.ActivePane = script;
 				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed");
 
-				Assert.AreSame(scriptHistory, workbench.Undo.Tracker.ActiveHistory, "The focus is in the editor.");
+				Assert.AreSame(scriptHistory, workbench.Undo.UndoTracker.ActiveHistory, "The focus is in the editor.");
 
 				workbench.Tabs.IsExplorerFocused = true;
 
-				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.Tracker.ActiveHistory, "The focus moved to the explorer.");
+				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.UndoTracker.ActiveHistory, "The focus moved to the explorer.");
 
 				_ = await RunAsync(workbench, UndoCommandSet.UndoCommandId);
 
@@ -80,7 +80,7 @@ public sealed class SampleUndoFocusTests
 
 				workbench.Tabs.IsExplorerFocused = false;
 
-				Assert.AreSame(scriptHistory, workbench.Undo.Tracker.ActiveHistory, "The focus returned to the editor.");
+				Assert.AreSame(scriptHistory, workbench.Undo.UndoTracker.ActiveHistory, "The focus returned to the editor.");
 
 				_ = await RunAsync(workbench, UndoCommandSet.UndoCommandId);
 
@@ -104,15 +104,15 @@ public sealed class SampleUndoFocusTests
 
 				_ = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
 
-				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.Tracker.ActiveHistory);
+				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.UndoTracker.ActiveHistory);
 
 				_ = await workbench.Tabs.Closer.CloseAllAsync();
 
-				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.Tracker.ActiveHistory);
+				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.UndoTracker.ActiveHistory);
 
 				workbench.Tabs.IsExplorerFocused = false;
 
-				Assert.IsNull(workbench.Undo.Tracker.ActiveHistory);
+				Assert.IsNull(workbench.Undo.UndoTracker.ActiveHistory);
 			}
 		);
 	}
@@ -140,7 +140,7 @@ public sealed class SampleUndoFocusTests
 
 				await SampleTestHost.WaitUntilAsync(() => workbench.Tabs.IsExplorerFocused, "The explorer did not take the focus.");
 
-				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.Tracker.ActiveHistory);
+				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.UndoTracker.ActiveHistory);
 
 #if AVALONIA
 				Assert.IsTrue(script.Editor.TextArea.Focus(NavigationMethod.Tab));
@@ -150,7 +150,7 @@ public sealed class SampleUndoFocusTests
 
 				await SampleTestHost.WaitUntilAsync(() => !workbench.Tabs.IsExplorerFocused, "The editor did not take the focus.");
 
-				Assert.AreSame(workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath)), workbench.Undo.Tracker.ActiveHistory);
+				Assert.AreSame(workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath)), workbench.Undo.UndoTracker.ActiveHistory);
 			}
 		);
 	}

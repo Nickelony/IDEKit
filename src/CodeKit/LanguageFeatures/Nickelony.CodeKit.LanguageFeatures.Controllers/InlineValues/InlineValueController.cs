@@ -135,7 +135,7 @@ public sealed partial class InlineValueController : IDisposable
 		_evaluateAsync = hooks.EvaluateAsync;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		if (provider is IFeatureRefreshSource refreshSource)
 			refreshSource.FeatureRefreshRequested += HandleFeatureRefreshRequested;

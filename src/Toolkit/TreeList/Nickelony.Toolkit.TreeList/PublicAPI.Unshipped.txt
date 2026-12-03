@@ -18,13 +18,13 @@ Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>.DeleteRequestedEventAr
 Nickelony.Toolkit.TreeList.DeleteRequestedEventArgs<TKey>.Keys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
 Nickelony.Toolkit.TreeList.FileClipboardSnapshot
 Nickelony.Toolkit.TreeList.FileClipboardSnapshot.<Clone>$() -> Nickelony.Toolkit.TreeList.FileClipboardSnapshot!
-Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! Paths, out bool IsCut) -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Deconstruct(out System.Collections.Generic.IReadOnlyList<string!>! FilePaths, out bool IsCut) -> void
 Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Equals(Nickelony.Toolkit.TreeList.FileClipboardSnapshot? other) -> bool
-Nickelony.Toolkit.TreeList.FileClipboardSnapshot.FileClipboardSnapshot(System.Collections.Generic.IReadOnlyList<string!>! Paths, bool IsCut) -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.FileClipboardSnapshot(System.Collections.Generic.IReadOnlyList<string!>! FilePaths, bool IsCut) -> void
 Nickelony.Toolkit.TreeList.FileClipboardSnapshot.IsCut.get -> bool
 Nickelony.Toolkit.TreeList.FileClipboardSnapshot.IsCut.init -> void
-Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Paths.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Paths.init -> void
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.FilePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.TreeList.FileClipboardSnapshot.FilePaths.init -> void
 Nickelony.Toolkit.TreeList.IFileClipboard
 Nickelony.Toolkit.TreeList.IFileClipboard.ClearAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.TreeList.IFileClipboard.GetAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Toolkit.TreeList.FileClipboardSnapshot?>!
@@ -48,7 +48,7 @@ Nickelony.Toolkit.TreeList.ITreeListController.FilterText.get -> string?
 Nickelony.Toolkit.TreeList.ITreeListController.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.ITreeListController.FilterAccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.ITreeListController.FindRowIndex(object! key) -> int
-Nickelony.Toolkit.TreeList.ITreeListController.FocusIndex.get -> int
+Nickelony.Toolkit.TreeList.ITreeListController.CurrentRowIndex.get -> int
 Nickelony.Toolkit.TreeList.ITreeListController.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.ITreeListController.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.ITreeListController.HandleTextInput(string! text) -> bool
@@ -139,7 +139,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterText.get -> str
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.AccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FilterAccessibleName.get -> string!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FindRowIndex(TKey key) -> int
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.FocusIndex.get -> int
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.CurrentRowIndex.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRowSnapshot(int index) -> Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetRows(int start, int count) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRow!>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRoots() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>!>!
@@ -147,7 +147,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.GetSelectedRows() -> 
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleKey(Nickelony.Toolkit.TreeList.TreeListKeyKind key, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers, int pageSize) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ItemsActivated -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>!>?
-Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorPath, TKey key) -> System.Threading.Tasks.Task<int>!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorKeys, TKey key) -> System.Threading.Tasks.Task<int>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RowCount.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectKeys(System.Collections.Generic.IEnumerable<TKey>! keys) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectRow(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void
@@ -243,7 +243,7 @@ Nickelony.Toolkit.TreeList.TreeListEditResult.<Clone>$() -> Nickelony.Toolkit.Tr
 Nickelony.Toolkit.TreeList.TreeListEditResult.Equals(Nickelony.Toolkit.TreeList.TreeListEditResult? other) -> bool
 Nickelony.Toolkit.TreeList.TreeListEditResult.Issue.get -> Nickelony.Toolkit.TreeList.TreeListEditIssue?
 Nickelony.Toolkit.TreeList.TreeListEditResult.Outcome.get -> Nickelony.Toolkit.TreeList.TreeListEditOutcome
-Nickelony.Toolkit.TreeList.TreeListEditResult.ResultKey.get -> object?
+Nickelony.Toolkit.TreeList.TreeListEditResult.Key.get -> object?
 Nickelony.Toolkit.TreeList.TreeListEditSeverity
 Nickelony.Toolkit.TreeList.TreeListEditSeverity.Error = 0 -> Nickelony.Toolkit.TreeList.TreeListEditSeverity
 Nickelony.Toolkit.TreeList.TreeListEditSeverity.Warning = 1 -> Nickelony.Toolkit.TreeList.TreeListEditSeverity
@@ -326,8 +326,8 @@ Nickelony.Toolkit.TreeList.TreeListRow.IsExpandable.get -> bool
 Nickelony.Toolkit.TreeList.TreeListRow.IsExpandable.init -> void
 Nickelony.Toolkit.TreeList.TreeListRow.IsExpanded.get -> bool
 Nickelony.Toolkit.TreeList.TreeListRow.IsExpanded.init -> void
-Nickelony.Toolkit.TreeList.TreeListRow.IsFocused.get -> bool
-Nickelony.Toolkit.TreeList.TreeListRow.IsFocused.init -> void
+Nickelony.Toolkit.TreeList.TreeListRow.IsCurrent.get -> bool
+Nickelony.Toolkit.TreeList.TreeListRow.IsCurrent.init -> void
 Nickelony.Toolkit.TreeList.TreeListRow.IsSelected.get -> bool
 Nickelony.Toolkit.TreeList.TreeListRow.IsSelected.init -> void
 Nickelony.Toolkit.TreeList.TreeListRow.Key.get -> object?
@@ -371,7 +371,7 @@ Nickelony.Toolkit.TreeList.TreeListRowSnapshot<TItem, TKey>.TreeListRowSnapshot(
 Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.TreeListSelectionMode.Extended = 2 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 Nickelony.Toolkit.TreeList.TreeListSelectionMode.None = 0 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
-Nickelony.Toolkit.TreeList.TreeListSelectionMode.SingleItem = 1 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
+Nickelony.Toolkit.TreeList.TreeListSelectionMode.Single = 1 -> Nickelony.Toolkit.TreeList.TreeListSelectionMode
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.Equals(object? obj) -> bool
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.GetHashCode() -> int
 override Nickelony.Toolkit.TreeList.FileClipboardSnapshot.ToString() -> string!
@@ -420,7 +420,7 @@ static Nickelony.Toolkit.TreeList.TreeListEditIssue.operator !=(Nickelony.Toolki
 static Nickelony.Toolkit.TreeList.TreeListEditIssue.operator ==(Nickelony.Toolkit.TreeList.TreeListEditIssue? left, Nickelony.Toolkit.TreeList.TreeListEditIssue? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>.operator !=(Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>? left, Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>? right) -> bool
 static Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>.operator ==(Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>? left, Nickelony.Toolkit.TreeList.TreeListEditRequest<TItem, TKey>? right) -> bool
-static Nickelony.Toolkit.TreeList.TreeListEditResult.Committed(object! resultKey) -> Nickelony.Toolkit.TreeList.TreeListEditResult!
+static Nickelony.Toolkit.TreeList.TreeListEditResult.Committed(object! key) -> Nickelony.Toolkit.TreeList.TreeListEditResult!
 static Nickelony.Toolkit.TreeList.TreeListEditResult.CommittedWithoutKey() -> Nickelony.Toolkit.TreeList.TreeListEditResult!
 static Nickelony.Toolkit.TreeList.TreeListEditResult.Failed(Nickelony.Toolkit.TreeList.TreeListEditIssue! issue) -> Nickelony.Toolkit.TreeList.TreeListEditResult!
 static Nickelony.Toolkit.TreeList.TreeListEditResult.Rejected(Nickelony.Toolkit.TreeList.TreeListEditIssue! issue) -> Nickelony.Toolkit.TreeList.TreeListEditResult!
@@ -476,9 +476,9 @@ Nickelony.Toolkit.TreeList.TreeListDecoration.Kind.get -> Nickelony.Toolkit.Tree
 Nickelony.Toolkit.TreeList.TreeListDecoration.Kind.init -> void
 Nickelony.Toolkit.TreeList.TreeListDecoration.Badge.get -> string?
 Nickelony.Toolkit.TreeList.TreeListDecoration.Badge.init -> void
-Nickelony.Toolkit.TreeList.TreeListDecoration.PropagatesToAncestors.get -> bool
+Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateToAncestors.get -> bool
 Nickelony.Toolkit.TreeList.TreeListDecoration.Tooltip.get -> string?
-Nickelony.Toolkit.TreeList.TreeListDecoration.PropagatesToAncestors.init -> void
+Nickelony.Toolkit.TreeList.TreeListDecoration.PropagateToAncestors.init -> void
 Nickelony.Toolkit.TreeList.TreeListDecoration.Tooltip.init -> void
 Nickelony.Toolkit.TreeList.TreeListFilterQuery.TreeListFilterQuery(string! Text, Nickelony.Toolkit.TreeList.TreeListFilterMode Mode) -> void
 Nickelony.Toolkit.TreeList.ITreeListController.SetFilterMode(Nickelony.Toolkit.TreeList.TreeListFilterMode mode) -> void

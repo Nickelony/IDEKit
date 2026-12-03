@@ -57,7 +57,7 @@ public sealed class CompletionItem
 	internal CompletionItem(CompletionItem source)
 	{
 		Label = source.Label;
-		IsPreselected = source.IsPreselected;
+		Preselect = source.Preselect;
 		ResolveBeforeCommit = source.ResolveBeforeCommit;
 
 		_insertText = source._insertText;
@@ -123,7 +123,7 @@ public sealed class CompletionItem
 	public double Priority
 	{
 		get => _priority;
-		init => _priority = NumericValidation.Finite(value, nameof(Priority));
+		init => _priority = NumericValidation.ValidateFinite(value, nameof(Priority));
 	}
 
 	/// <summary>The protocol sort text that orders this item relative to other items.</summary>
@@ -157,7 +157,7 @@ public sealed class CompletionItem
 	/// A producer's derived <see cref="Priority"/> may also reflect the flag, so <see cref="Priority"/> ordering alone
 	/// does not identify it.
 	/// </remarks>
-	public bool IsPreselected { get; init; }
+	public bool Preselect { get; init; }
 
 	/// <summary>The item's semantic category.</summary>
 	/// <remarks>
@@ -311,7 +311,7 @@ public sealed class CompletionItem
 	/// <remarks>
 	/// A carrier that the host owns: the library never stamps or reads it, so the value
 	/// means what the host stamps, such as its own document version counter. A host sets it with an object
-	/// initializer or <see cref="WithRequestContext"/> so it can reject or rebase an item that outlived the pipeline.
+	/// initializer or <see cref="WithRequestStamps"/> so it can reject or rebase an item that outlived the pipeline.
 	/// Every copy of the item keeps it, and a merge through <see cref="WithResolvedContent"/> keeps the stamp
 	/// of the current item.
 	/// </remarks>
@@ -384,7 +384,7 @@ public sealed class CompletionItem
 	/// When no resolver is attached, <see cref="ResolveAsync"/> returns this item unchanged. Attach one with an object
 	/// initializer or <see cref="WithResolveCallback"/>.
 	/// </remarks>
-	public Func<CancellationToken, Task<CompletionItem>>? ResolveCallback
+	public Func<CancellationToken, Task<CompletionItem>>? ResolveCallbackAsync
 	{
 		get => _resolveAsync;
 		init => _resolveAsync = value;
@@ -409,7 +409,7 @@ public sealed class CompletionItem
 	/// <remarks>
 	/// This is the raw resolve path: the resolved item
 	/// is returned exactly as the callback supplied it, including any text-edit payload and request stamps it carries.
-	/// Apply <see cref="WithoutTextEdit"/> and <see cref="WithRequestContext"/> to the result when a commit path
+	/// Apply <see cref="WithoutTextEdit"/> and <see cref="WithRequestStamps"/> to the result when a commit path
 	/// must not use a resolved text-edit payload.
 	/// </remarks>
 	public Task<CompletionItem> ResolveAsync(CancellationToken cancellationToken = default)
@@ -444,7 +444,7 @@ public sealed class CompletionItem
 	/// the supplied stamps is returned unchanged. The values are the host's own, because the library never stamps
 	/// or reads them. Combines with <see cref="WithoutTextEdit"/> to keep resolved edit data out of the commit path.
 	/// </remarks>
-	public CompletionItem WithRequestContext(long requestDocumentVersion, int requestGeneration)
+	public CompletionItem WithRequestStamps(long requestDocumentVersion, int requestGeneration)
 	{
 		if (requestDocumentVersion < 0)
 		{
@@ -471,7 +471,7 @@ public sealed class CompletionItem
 	/// </summary>
 	/// <returns>A completion item without a text-edit payload.</returns>
 	/// <remarks>
-	/// An item with no text-edit payload is returned unchanged. Combines with <see cref="WithRequestContext"/>
+	/// An item with no text-edit payload is returned unchanged. Combines with <see cref="WithRequestStamps"/>
 	/// when a commit path must ignore an edit payload a resolve response supplied.
 	/// </remarks>
 	public CompletionItem WithoutTextEdit()

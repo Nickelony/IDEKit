@@ -21,5 +21,5 @@ internal sealed record DocumentDiagnosticsReading(
 	long? Version,
 	int Total,
 	bool Truncated,
-	IReadOnlyList<DiagnosticContext> Diagnostics
+	IReadOnlyList<ContextDiagnostic> Diagnostics
 );

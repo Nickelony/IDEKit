@@ -25,11 +25,11 @@ public sealed class MalformedImageTests
 	[TestMethod]
 	public void Decode_AnIconFileWithAnyDirectoryFieldSetToAnExtremeValue_ThrowsOnlyInvalidData()
 	{
-		byte[] file = IconFileCodec.Encode(
+		byte[] file = IcoCodec.Encode(
 			new IconImageSet([PeImageTestHelpers.Square(16, 1), IconImage.FromBitmap(IcnsTestHelpers.Pattern(16, 2))])
 		);
 
-		Sweep(file, length: 6 + 32, data => IconFileCodec.Decode(data).Select(image => image.BitsPerPixel).ToArray());
+		Sweep(file, length: 6 + 32, data => IcoCodec.Decode(data).Select(image => image.BitsPerPixel).ToArray());
 	}
 
 	[TestMethod]

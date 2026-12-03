@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.Operations;
+namespace Nickelony.Toolkit.OperationTracking;
 
 /// <summary>Where an operation stands.</summary>
 public enum OperationState

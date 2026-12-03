@@ -28,19 +28,19 @@ public static class IcnsCodec
 	public static IReadOnlyList<int> SupportedSizes { get; } = IcnsTypeTable.PngSizes;
 
 	/// <summary>Reads the images of an ICNS file.</summary>
-	/// <param name="icnsBytes">The complete content of the file.</param>
+	/// <param name="data">The complete content of the file.</param>
 	/// <returns>The images, one for each pixel size, and the types of the entries that could not be read.</returns>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no ICNS file, an entry points outside them, or the file holds no readable image.
 	/// </exception>
-	public static IcnsDecodeResult Decode(ReadOnlySpan<byte> icnsBytes)
+	public static IcnsDecodeResult Decode(ReadOnlySpan<byte> data)
 	{
-		if (icnsBytes.Length < HeaderLength || !icnsBytes.StartsWith("icns"u8))
+		if (data.Length < HeaderLength || !data.StartsWith("icns"u8))
 			throw new InvalidDataException("The bytes are no ICNS file.");
 
-		long total = BinaryPrimitives.ReadUInt32BigEndian(icnsBytes[4..]);
+		long total = BinaryPrimitives.ReadUInt32BigEndian(data[4..]);
 
-		if (total < HeaderLength || total > icnsBytes.Length)
+		if (total < HeaderLength || total > data.Length)
 			throw new InvalidDataException("The ICNS file is shorter than its header says.");
 
 		List<(string Type, byte[] Data)> entries = [];
@@ -50,13 +50,13 @@ public static class IcnsCodec
 			if (total - offset < HeaderLength)
 				throw new InvalidDataException("An entry of the ICNS file is shorter than its header.");
 
-			long length = BinaryPrimitives.ReadUInt32BigEndian(icnsBytes[(offset + 4)..]);
+			long length = BinaryPrimitives.ReadUInt32BigEndian(data[(offset + 4)..]);
 
 			if (length < HeaderLength || offset + length > total)
 				throw new InvalidDataException("An entry of the ICNS file points outside the file.");
 
 			entries.Add(
-				(Encoding.Latin1.GetString(icnsBytes.Slice(offset, 4)), icnsBytes.Slice(offset + HeaderLength, (int)length - HeaderLength).ToArray())
+				(Encoding.Latin1.GetString(data.Slice(offset, 4)), data.Slice(offset + HeaderLength, (int)length - HeaderLength).ToArray())
 			);
 
 			offset += (int)length;

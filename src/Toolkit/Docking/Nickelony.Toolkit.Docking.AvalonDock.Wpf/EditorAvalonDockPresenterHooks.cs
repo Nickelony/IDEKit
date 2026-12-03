@@ -12,7 +12,7 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// Gives the text of the tab of a document, which the presenter reads
 	/// again on <see cref="EditorAvalonDockPresenter.Refresh"/>.
 	/// </summary>
-	public required Func<EditorTab, string> TitleOf { get; init; }
+	public required Func<EditorTab, string> GetTitle { get; init; }
 
 	/// <summary>
 	/// Gives the element that a tab shows, which the presenter asks for once, when it makes the document of the tab.
@@ -25,13 +25,13 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// An editor therefore keeps its text and its caret.
 	/// </para>
 	/// </remarks>
-	public required Func<EditorTab, UIElement> ContentOf { get; init; }
+	public required Func<EditorTab, UIElement> GetContent { get; init; }
 
 	/// <summary>
 	/// Answers whether the document of a tab has unsaved changes, which the tab header marks;
 	/// <see langword="null"/> marks none.
 	/// </summary>
-	public Func<EditorTab, bool>? IsDirtyOf { get; init; }
+	public Func<EditorTab, bool>? IsDirty { get; init; }
 
 	/// <summary>
 	/// Gives the context menu of the header of a tab, or <see langword="null"/> for the menu of AvalonDock.
@@ -40,7 +40,7 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// The presenter asks each time the user presses the right button on a header, so a menu may fill
 	/// itself when it opens with the commands that suit the tab as it is then.
 	/// </remarks>
-	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? ContextMenuOf { get; init; }
+	public Func<EditorTab, System.Windows.Controls.ContextMenu?>? GetContextMenu { get; init; }
 
 	/// <summary>
 	/// Gives the element that takes the keyboard focus for a tab when the active floating window closes.
@@ -54,7 +54,7 @@ public sealed class EditorAvalonDockPresenterHooks
 	/// Returning <see langword="null"/> gives the focus to the first element of the tab content that takes it.
 	/// </para>
 	/// </remarks>
-	public Func<EditorTab, IInputElement?>? FocusTargetOf { get; init; }
+	public Func<EditorTab, IInputElement?>? GetFocusTarget { get; init; }
 
 	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.

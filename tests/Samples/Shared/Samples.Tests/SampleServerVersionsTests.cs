@@ -35,7 +35,7 @@ public sealed class SampleServerVersionsTests
 			var editor = new TextEditor { Text = "print(1)" };
 
 			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
-			var versions = new SampleEditorVersions(editor, changes.Tracker);
+			var versions = new SampleEditorVersions(editor, changes.ChangeTracker);
 
 			editor.Document.Insert(0, " ");
 			versions.Note(storeVersion: 7, " print(1)");
@@ -56,7 +56,7 @@ public sealed class SampleServerVersionsTests
 			var editor = new TextEditor { Text = "print(1)" };
 
 			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
-			var versions = new SampleEditorVersions(editor, changes.Tracker);
+			var versions = new SampleEditorVersions(editor, changes.ChangeTracker);
 
 			editor.Document.Insert(0, " ");
 
@@ -79,7 +79,7 @@ public sealed class SampleServerVersionsTests
 			var editor = new TextEditor { Text = "print(1)" };
 
 			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
-			var versions = new SampleEditorVersions(editor, changes.Tracker);
+			var versions = new SampleEditorVersions(editor, changes.ChangeTracker);
 
 			for (int storeVersion = 0; storeVersion < 70; storeVersion++)
 				versions.Note(storeVersion, "print(1)");
@@ -101,7 +101,7 @@ public sealed class SampleServerVersionsTests
 			var editor = new TextEditor { Text = "x" };
 
 			using var changes = new EditorChangeTracker(editor.GetCodeEditor());
-			var versions = new SampleEditorVersions(editor, changes.Tracker);
+			var versions = new SampleEditorVersions(editor, changes.ChangeTracker);
 
 			for (int storeVersion = 0; storeVersion < 100; storeVersion++)
 			{
@@ -112,9 +112,9 @@ public sealed class SampleServerVersionsTests
 			long oldest = versions.Resolve(36) ?? throw new InvalidOperationException("The oldest kept version is missing.");
 
 			Assert.IsNull(versions.Resolve(35));
-			Assert.IsFalse(changes.Tracker.TryGetChangesSince(oldest - 1, out _));
-			Assert.IsTrue(changes.Tracker.TryGetChangesSince(oldest, out _));
-			Assert.IsTrue(changes.Tracker.TryGetChangesSince(versions.Resolve(99) ?? -1L, out _));
+			Assert.IsFalse(changes.ChangeTracker.TryGetChangesSince(oldest - 1, out _));
+			Assert.IsTrue(changes.ChangeTracker.TryGetChangesSince(oldest, out _));
+			Assert.IsTrue(changes.ChangeTracker.TryGetChangesSince(versions.Resolve(99) ?? -1L, out _));
 
 			return Task.CompletedTask;
 		});
@@ -126,7 +126,7 @@ public sealed class SampleServerVersionsTests
 		await SampleTestHost.RunAsync(() =>
 		{
 			var editor = new TextEditor { Text = "x" };
-			SampleTheme theme = SampleThemes.Catalog.GetTheme("Light");
+			SampleTheme theme = SampleThemes.Catalog.GetThemeOrDefault("Light");
 
 			using var tokens = new SampleSemanticTokens(editor, source: new FunctionSemanticTokensSource(), documentUri: s_documentUri, theme);
 
@@ -158,7 +158,7 @@ public sealed class SampleServerVersionsTests
 		mirror.UpdateDocument(s_documentUri, "two", documentVersion: 2);
 		mirror.UpdateDocument(s_documentUri, "no version", documentVersion: null);
 
-		mirror.SaveDocument(s_documentUri);
+		mirror.MarkDocumentSaved(s_documentUri);
 		mirror.CloseDocument(s_documentUri);
 
 		Assert.AreSequenceEqual([(1L, "one"), (2L, "two")], received);
@@ -251,6 +251,6 @@ public sealed class SampleServerVersionsTests
 
 		public void CloseDocument(DocumentUri documentUri) => Calls.Add("close");
 
-		public void SaveDocument(DocumentUri documentUri) => Calls.Add("save");
+		public void MarkDocumentSaved(DocumentUri documentUri) => Calls.Add("save");
 	}
 }

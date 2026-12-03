@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Text.Diagnostics;
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
 /// <summary>
-/// Pins the editor-neutral <see cref="DiagnosticSegmentConversion"/> that every editor binding composes
+/// Pins the editor-neutral <see cref="DiagnosticSpanConversion"/> that every editor binding composes
 /// into its diagnostic renderer.
 /// </summary>
 [TestClass]
@@ -20,7 +20,7 @@ public sealed class DiagnosticSegmentConversionTests
 			new(severity: DiagnosticSeverity.Hint, message: "second", range: TextRange.FromBounds(7, 7)),
 		};
 
-		IReadOnlyList<DiagnosticSegment> segments = DiagnosticSegmentConversion.Project(diagnostics);
+		IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
 
 		Assert.HasCount(2, segments);
 		Assert.AreEqual(1, segments[0].Range.Offset);
@@ -33,7 +33,7 @@ public sealed class DiagnosticSegmentConversionTests
 
 	[TestMethod]
 	public void Project_NullDiagnostics_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticSegmentConversion.Project(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => DiagnosticSpanConversion.ToSpans(null!));
 
 	[TestMethod]
 	public void Project_NullEntry_ThrowsArgumentException()
@@ -45,6 +45,6 @@ public sealed class DiagnosticSegmentConversionTests
 			null!,
 		];
 
-		Assert.ThrowsExactly<ArgumentException>(() => DiagnosticSegmentConversion.Project(diagnostics));
+		Assert.ThrowsExactly<ArgumentException>(() => DiagnosticSpanConversion.ToSpans(diagnostics));
 	}
 }

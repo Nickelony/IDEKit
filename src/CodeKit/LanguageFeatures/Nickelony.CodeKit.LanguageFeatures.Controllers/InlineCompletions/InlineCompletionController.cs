@@ -30,7 +30,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// Any other edit and any other caret move removes it, and an edit asks again after the settle delay.
 /// </para>
 /// <para>
-/// <see cref="AcceptAll"/> and <see cref="AcceptNextWord"/> insert the suggestion through the replace hook, <see cref="ShowNext"/> and <see cref="ShowPrevious"/>
+/// <see cref="Accept"/> and <see cref="AcceptNextWord"/> insert the suggestion through the replace hook, <see cref="ShowNext"/> and <see cref="ShowPrevious"/>
 /// step through the answers, and <see cref="Dismiss"/> removes the suggestion.
 /// </para>
 /// <para>
@@ -136,7 +136,7 @@ public sealed partial class InlineCompletionController : IDisposable
 		_replaceText = hooks.ReplaceText;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 	}
 
 	/// <summary>
@@ -301,13 +301,13 @@ public sealed partial class InlineCompletionController : IDisposable
 	/// <remarks>
 	/// The edit asks for no new suggestion, so the next one follows the next edit the user makes.
 	/// </remarks>
-	public bool AcceptAll()
+	public bool Accept()
 	{
 		if (!TryGetCurrent(out Suggestion? suggestion, out string remainder))
 			return false;
 
 		Clear();
-		Accept(TextRange.FromBounds(_caret, suggestion.End), remainder);
+		Insert(TextRange.FromBounds(_caret, suggestion.End), remainder);
 
 		return true;
 	}
@@ -332,10 +332,10 @@ public sealed partial class InlineCompletionController : IDisposable
 		int length = NextWordLength(shown);
 
 		if (length >= shown.Length)
-			return AcceptAll();
+			return Accept();
 
 		// The host reports the insertion as an edit at the caret, which the suggestion continues with, so the rest stays on show.
-		Accept(new TextRange(_caret, 0), shown[..length]);
+		Insert(new TextRange(_caret, 0), shown[..length]);
 
 		return true;
 	}
@@ -498,7 +498,7 @@ public sealed partial class InlineCompletionController : IDisposable
 		return true;
 	}
 
-	private void Accept(TextRange range, string text)
+	private void Insert(TextRange range, string text)
 	{
 		bool wasAccepting = _isAccepting;
 

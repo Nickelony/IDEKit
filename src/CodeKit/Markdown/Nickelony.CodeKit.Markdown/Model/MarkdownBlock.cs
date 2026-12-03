@@ -59,7 +59,7 @@ public sealed record MarkdownQuote(IReadOnlyList<MarkdownBlock> Blocks) : Markdo
 /// that starts at zero is reported as <c>1</c> because the text marker styles reject a lower start. A loose list
 /// has items separated by blank lines, and a tight list suppresses the block spacing that separates its items.
 /// </remarks>
-public sealed record MarkdownList(bool IsOrdered, int StartIndex, bool IsLoose, IReadOnlyList<MarkdownListItem> Items) : MarkdownBlock;
+public sealed record MarkdownList(bool IsOrdered, int StartNumber, bool IsLoose, IReadOnlyList<MarkdownListItem> Items) : MarkdownBlock;
 
 /// <summary>One item of a <see cref="MarkdownList"/>.</summary>
 /// <param name="Blocks">The item's block content.</param>

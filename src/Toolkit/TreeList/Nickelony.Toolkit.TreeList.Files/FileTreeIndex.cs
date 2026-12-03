@@ -14,7 +14,7 @@ internal sealed class FileTreeIndex : IDisposable
 	private readonly string _rootFolderPath;
 	private readonly Func<string, List<FileTreeEntry>?> _readDirectory;
 	private readonly StringComparer _comparer;
-	private readonly LocalPathComparisonPolicy _comparison;
+	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly FileNestingPolicy? _nesting;
 	private readonly CancellationTokenSource _cancellation;
 	private readonly CancellationToken _token;
@@ -30,7 +30,7 @@ internal sealed class FileTreeIndex : IDisposable
 	/// Reads the visible entries of a folder in the order of the tree, or gives <see langword="null"/> for a folder
 	/// that does not exist.
 	/// </param>
-	/// <param name="comparison">How paths compare.</param>
+	/// <param name="pathComparison">How paths compare.</param>
 	/// <param name="nesting">
 	/// The nesting rules whose parent a match reports, or <see langword="null"/> for none.
 	/// </param>
@@ -38,15 +38,15 @@ internal sealed class FileTreeIndex : IDisposable
 	internal FileTreeIndex(
 		string rootFolderPath,
 		Func<string, List<FileTreeEntry>?> readDirectory,
-		LocalPathComparisonPolicy comparison,
+		LocalPathComparisonPolicy pathComparison,
 		FileNestingPolicy? nesting,
 		CancellationToken cancellationToken
 	)
 	{
 		_rootFolderPath = rootFolderPath;
 		_readDirectory = readDirectory;
-		_comparison = comparison;
-		_comparer = comparison.Comparer;
+		_pathComparison = pathComparison;
+		_comparer = pathComparison.Comparer;
 		_nesting = nesting;
 		_folders = new Dictionary<string, IndexedFolder>(_comparer);
 		_cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -117,14 +117,14 @@ internal sealed class FileTreeIndex : IDisposable
 
 	/// <summary>Finds the names that match a query.</summary>
 	/// <param name="query">The filter text and how a name matches it.</param>
-	/// <param name="limit">The most matches to return.</param>
+	/// <param name="maxMatches">The most matches to return.</param>
 	/// <param name="cancellationToken">A token that can cancel the search.</param>
 	/// <returns>
-	/// The best matches first, at most <paramref name="limit"/> of them: names that start with the text come
+	/// The best matches first, at most <paramref name="maxMatches"/> of them: names that start with the text come
 	/// first in the substring mode, and the highest scores come first in the fuzzy mode, with equal scores in the order
 	/// of the tree.
 	/// </returns>
-	internal IReadOnlyList<FileTreeIndexMatch> Find(TreeListFilterQuery query, int limit, CancellationToken cancellationToken)
+	internal IReadOnlyList<FileTreeIndexMatch> Find(TreeListFilterQuery query, int maxMatches, CancellationToken cancellationToken)
 	{
 		TreeListFilterMatcher matcher = new(query);
 		List<(int Score, string Path, string FolderPath, IndexedFolder Folder, FileTreeEntry Entry)> found = [];
@@ -161,7 +161,7 @@ internal sealed class FileTreeIndex : IDisposable
 		[
 			.. found
 				.OrderByDescending(match => match.Score)
-				.Take(limit)
+				.Take(maxMatches)
 				.Select(match => new FileTreeIndexMatch(
 					match.Path,
 					match.Entry.IsDirectory ? null : GetNestingParentPath(match.FolderPath, match.Folder, match.Entry.Name)
@@ -222,7 +222,7 @@ internal sealed class FileTreeIndex : IDisposable
 	// Forgets a folder and every folder below it.
 	private void Remove(string folderPath)
 	{
-		foreach (string path in _folders.Keys.Where(path => LocalPath.IsFolderOrDescendant(path, folderPath, _comparison)).ToList())
+		foreach (string path in _folders.Keys.Where(path => LocalPath.IsFolderOrDescendant(path, folderPath, _pathComparison)).ToList())
 			_ = _folders.Remove(path);
 	}
 

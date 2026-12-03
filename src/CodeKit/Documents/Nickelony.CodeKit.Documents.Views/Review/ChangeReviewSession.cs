@@ -68,7 +68,7 @@ public sealed class ChangeReviewSession : IDisposable
 	private ChangeReviewSession(IDocumentViewCoordinator coordinator, List<ReviewedState> states)
 	{
 		_coordinator = coordinator;
-		_comparer = coordinator.Documents.Options.DocumentIdentity.Comparer;
+		_comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 		_states = states;
 		_documents = [.. states.Select(state => state.ToDocument())];
 
@@ -215,7 +215,7 @@ public sealed class ChangeReviewSession : IDisposable
 
 		return StartCoreAsync(
 			coordinator,
-			documents: [.. changes.Select(change => (change.DocumentUri, change.TextBefore))],
+			documents: [.. changes.Select(change => (change.DocumentUri, change.BeforeText))],
 			isApplied: true,
 			parameterName: nameof(changes),
 			cancellationToken
@@ -243,7 +243,7 @@ public sealed class ChangeReviewSession : IDisposable
 			async () =>
 			{
 				if (!TryFind(documentUri, out ReviewedState? state))
-					return new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument, documentUri);
+					return new ChangeReviewResult(ChangeReviewOutcome.DocumentNotFound, documentUri);
 
 				if (state.IsEnded)
 					return new ChangeReviewResult(ChangeReviewOutcome.DocumentClosed, state.DocumentUri);
@@ -252,7 +252,7 @@ public sealed class ChangeReviewSession : IDisposable
 					return stopped;
 
 				if (state.FindHunk(hunk) is not { } pending)
-					return new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, state.DocumentUri);
+					return new ChangeReviewResult(ChangeReviewOutcome.HunkNotFound, state.DocumentUri);
 
 				string before = state.Diff.GetStageEdit(pending).ApplyTo(state.Before);
 
@@ -285,7 +285,7 @@ public sealed class ChangeReviewSession : IDisposable
 			async () =>
 			{
 				if (!TryFind(documentUri, out ReviewedState? state))
-					return new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument, documentUri);
+					return new ChangeReviewResult(ChangeReviewOutcome.DocumentNotFound, documentUri);
 
 				if (state.IsEnded)
 					return new ChangeReviewResult(ChangeReviewOutcome.DocumentClosed, state.DocumentUri);
@@ -294,7 +294,7 @@ public sealed class ChangeReviewSession : IDisposable
 					return stopped;
 
 				if (state.FindHunk(hunk) is not { } pending)
-					return new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, state.DocumentUri);
+					return new ChangeReviewResult(ChangeReviewOutcome.HunkNotFound, state.DocumentUri);
 
 				string after = state.Diff.GetRevertEdit(pending).ApplyTo(state.After);
 
@@ -461,7 +461,7 @@ public sealed class ChangeReviewSession : IDisposable
 		if (documents.Length == 0)
 			throw new ArgumentException("A review needs at least one document.", parameterName);
 
-		DocumentUriComparer comparer = coordinator.Documents.Options.DocumentIdentity.Comparer;
+		DocumentUriComparer comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
 		var seen = new HashSet<DocumentUri>(comparer);
 		var states = new List<ReviewedState>(documents.Length);
@@ -678,7 +678,7 @@ public sealed class ChangeReviewSession : IDisposable
 
 			// The stored text becomes the current text before the write stops being the session's own, so no change event of the write reaches
 			// the host as an outside change in between.
-			if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Changed or DocumentMutationOutcome.NoChange, Snapshot: { } stored })
+			if (replaced.StoreResult is { Outcome: DocumentMutationOutcome.Changed or DocumentMutationOutcome.Unchanged, Snapshot: { } stored })
 			{
 				state.Take(stored);
 				return Complete();
@@ -695,7 +695,7 @@ public sealed class ChangeReviewSession : IDisposable
 		return result.Outcome switch
 		{
 			// The document moved on, took another URI or closed between the check and the replacement, so the review looks at it again.
-			DocumentMutationOutcome.StaleDocument or DocumentMutationOutcome.StaleDocumentInstance or DocumentMutationOutcome.DocumentNotFound =>
+			DocumentMutationOutcome.StaleVersion or DocumentMutationOutcome.StaleInstance or DocumentMutationOutcome.DocumentNotFound =>
 				await SyncAsync(state, cancellationToken).ConfigureAwait(false)
 					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri),
 

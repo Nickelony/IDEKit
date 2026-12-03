@@ -12,7 +12,7 @@ public sealed class EditorDockPresenterHooks
 	/// Gives the text of the tab of a document, which the presenter reads
 	/// again on <see cref="EditorDockPresenter.Refresh"/>.
 	/// </summary>
-	public required Func<EditorTab, string> TitleOf { get; init; }
+	public required Func<EditorTab, string> GetTitle { get; init; }
 
 	/// <summary>
 	/// Gives the control that a tab shows, which the presenter asks for once, when the dock first shows the tab.
@@ -25,13 +25,13 @@ public sealed class EditorDockPresenterHooks
 	/// An editor therefore keeps its text and its caret.
 	/// </para>
 	/// </remarks>
-	public required Func<EditorTab, Control> ContentOf { get; init; }
+	public required Func<EditorTab, Control> GetContent { get; init; }
 
 	/// <summary>
 	/// Answers whether the document of a tab has unsaved changes, which the dock marks in the tab;
 	/// <see langword="null"/> marks none.
 	/// </summary>
-	public Func<EditorTab, bool>? IsDirtyOf { get; init; }
+	public Func<EditorTab, bool>? IsDirty { get; init; }
 
 	/// <summary>
 	/// Attaches what the host keeps on its own windows, such as its key dispatch, to a floating window as it opens.

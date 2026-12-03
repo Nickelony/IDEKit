@@ -30,7 +30,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	private readonly CancellationToken _lifetimeToken;
 
 	// Each pipe instance holds a slot, the one that listens and each one that serves an agent, so the instances never pass MaxInstances.
-	private readonly SemaphoreSlim _slots = new(UserPipe.MaxInstances, UserPipe.MaxInstances);
+	private readonly SemaphoreSlim _slots = new(UserPipeOperations.MaxInstances, UserPipeOperations.MaxInstances);
 
 	// A session stays in the dictionary until its last line has run, and the gate closes when the disposal lists the sessions, so the list is complete.
 	private readonly object _sessionsGate = new();
@@ -85,7 +85,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// </param>
 	/// <param name="runner">
 	/// The runner of the host, so its dispatcher and undo step apply to an agent's
-	/// run and its <see cref="CommandRunner.Ran"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/>
+	/// run and its <see cref="CommandRunner.CommandRunCompleted"/> reports it. An agent reaches the <see cref="CommandRunner.Catalog"/>
 	/// of the runner, narrowed by <paramref name="isExposed"/>.
 	/// </param>
 	/// <param name="isExposed">
@@ -122,9 +122,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		ArgumentNullException.ThrowIfNull(runner);
 		ArgumentNullException.ThrowIfNull(isExposed);
 
-		UserPipe.ValidateName(name, nameof(name));
+		UserPipeOperations.ValidateName(name, nameof(name));
 
-		return StartCore(name, runner, isExposed, options, logger, createPipe: UserPipe.CreateServer);
+		return StartCore(name, runner, isExposed, options, logger, createPipe: UserPipeOperations.CreateServer);
 	}
 
 	/// <summary>Starts a server whose pipes come from a function, so a test makes the accept loop fail.</summary>
@@ -183,7 +183,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	/// <summary>
 	/// Stops accepting agents, ends the sessions that are open and waits for the accept loop and the sessions,
-	/// up to <see cref="CommandMcpServerOptions.ShutdownGrace"/> in all.
+	/// up to <see cref="CommandMcpServerOptions.ShutdownTimeout"/> in all.
 	/// </summary>
 	/// <remarks>
 	/// A session counts as running until its pipe is closed, its <see cref="AgentDisconnected"/> handler returned
@@ -212,7 +212,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 		var finished = Task.WhenAll([_acceptLoop, .. sessions.Select(session => session.Task)]);
 
-		if (await Task.WhenAny(finished, Task.Delay(_options.ShutdownGrace)).ConfigureAwait(false) != finished)
+		if (await Task.WhenAny(finished, Task.Delay(_options.ShutdownTimeout)).ConfigureAwait(false) != finished)
 		{
 			_logger.LogWarning("The agent bridge '{Name}' stopped while a session was still running a command.", Name);
 			return;
@@ -224,7 +224,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 
 	private void Listen()
 	{
-		if (UserPipe.IsServed(_pipeName))
+		if (UserPipeOperations.IsServed(_pipeName))
 			throw InUse(null);
 
 		NamedPipeServerStream first;

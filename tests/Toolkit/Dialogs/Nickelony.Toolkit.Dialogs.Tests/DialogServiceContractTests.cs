@@ -74,8 +74,8 @@ public sealed class DialogServiceContractTests
 		var shell = new ShellViewModel(new FakeDialogService());
 		IDialogOwnerResolver<object> resolver = new FakeOwnerResolver(shell, window);
 
-		Assert.AreSame(window, resolver.Find(shell));
-		Assert.IsNull(resolver.Find(new ShellViewModel(new FakeDialogService())));
+		Assert.AreSame(window, resolver.Resolve(shell));
+		Assert.IsNull(resolver.Resolve(new ShellViewModel(new FakeDialogService())));
 	}
 
 	private sealed class ShellViewModel(IDialogService dialogs) : INotifyPropertyChanged
@@ -171,6 +171,6 @@ public sealed class DialogServiceContractTests
 
 	private sealed class FakeOwnerResolver(INotifyPropertyChanged viewModel, object window) : IDialogOwnerResolver<object>
 	{
-		public object? Find(INotifyPropertyChanged candidate) => ReferenceEquals(candidate, viewModel) ? window : null;
+		public object? Resolve(INotifyPropertyChanged candidate) => ReferenceEquals(candidate, viewModel) ? window : null;
 	}
 }

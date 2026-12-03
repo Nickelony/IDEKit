@@ -8,5 +8,5 @@ namespace Nickelony.Samples;
 internal sealed class OutsideWriteAppliedEventArgs(DocumentUri documentUri, string textBefore) : EventArgs
 {
 	internal DocumentUri DocumentUri { get; } = documentUri;
-	internal string TextBefore { get; } = textBefore;
+	internal string BeforeText { get; } = textBefore;
 }

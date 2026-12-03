@@ -53,26 +53,26 @@ public sealed class QuickPickPresenter : IDisposable
 	private bool _isSyncingText;
 	private bool _isDisposed;
 
-	/// <param name="host">The element the popup is placed against, usually the content of the host window.</param>
+	/// <param name="placementTarget">The element the popup is placed against, usually the content of the host window.</param>
 	/// <param name="controller">The controller whose state the popup shows.</param>
 	/// <param name="hooks">
 	/// The hooks that change what a row draws, or <see langword="null"/> for the default rows.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="host"/> or <paramref name="controller"/> is <see langword="null"/>.
+	/// <paramref name="placementTarget"/> or <paramref name="controller"/> is <see langword="null"/>.
 	/// </exception>
-	public QuickPickPresenter(PlacementTarget host, QuickPickController controller, QuickPickPresenterHooks? hooks = null)
+	public QuickPickPresenter(PlacementTarget placementTarget, QuickPickController controller, QuickPickPresenterHooks? hooks = null)
 	{
-		ArgumentNullException.ThrowIfNull(host);
+		ArgumentNullException.ThrowIfNull(placementTarget);
 		ArgumentNullException.ThrowIfNull(controller);
 
-		_host = host;
+		_host = placementTarget;
 		_controller = controller;
 		_hooks = hooks ?? new QuickPickPresenterHooks();
 		_resolveIcon = _hooks.ResolveIcon is null ? null : ResolveIcon;
 
 		Box = new QuickPickBox();
-		Popup = QuickPickSeam.CreatePopup(host, Box);
+		Popup = QuickPickSeam.CreatePopup(placementTarget, Box);
 
 		_controller.Changed += HandleControllerChanged;
 
@@ -121,7 +121,7 @@ public sealed class QuickPickPresenter : IDisposable
 	private IconImage? ResolveIcon(string iconKey)
 	{
 		return _hooks.ResolveIcon is { } resolve
-			? CallbackContainment.Invoke(() => resolve(iconKey), fallbackValue: null, reportFault: ReportHookFault)
+			? CallbackContainment.RunOrDefault(() => resolve(iconKey), fallbackValue: null, reportFault: ReportHookFault)
 			: null;
 	}
 
@@ -274,19 +274,19 @@ public sealed class QuickPickPresenter : IDisposable
 		switch (key)
 		{
 			case Key.Down:
-				_controller.MoveActive(1);
+				_controller.MoveActiveRow(1);
 				return true;
 
 			case Key.Up:
-				_controller.MoveActive(-1);
+				_controller.MoveActiveRow(-1);
 				return true;
 
 			case Key.PageDown:
-				_controller.MoveActive(page, wrap: false);
+				_controller.MoveActiveRow(page, wrap: false);
 				return true;
 
 			case Key.PageUp:
-				_controller.MoveActive(-page, wrap: false);
+				_controller.MoveActiveRow(-page, wrap: false);
 				return true;
 
 			case Key.Enter:

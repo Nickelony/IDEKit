@@ -13,7 +13,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		host.Accept();
 
-		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsFalse(provider.AcceptRequests[0].OpenToSide);
 	}
 
 	[TestMethod]
@@ -28,7 +28,7 @@ public sealed partial class QuickPickControllerTests
 		host.Dispatcher.PumpUntil(() => accept.IsCompleted);
 
 		Assert.IsTrue(accept.Result);
-		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsTrue(provider.AcceptRequests[0].OpenToSide);
 	}
 
 	[TestMethod]

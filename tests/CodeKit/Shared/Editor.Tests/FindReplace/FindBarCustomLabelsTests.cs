@@ -140,7 +140,7 @@ public sealed class FindBarCustomLabelsTests
 
 			bar.Open(showReplace: false);
 			bar.Query = new FindQuery("foo");
-			bar.Controller.UpdateSelection(new TextRange(1, 1));
+			bar.Controller.HandleSelectionChanged(new TextRange(1, 1));
 
 			Assert.AreEqual("- von 2", bar.SummaryText);
 		}

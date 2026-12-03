@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.ColorSpaces;
 using Nickelony.Toolkit.Theming;
 
@@ -86,7 +86,7 @@ internal static class SampleThemes
 			Keyword: TokenColor("keyword.control"),
 			Text: TokenColor("string.quoted.double"),
 			Number: TokenColor("constant.numeric"),
-			Function: imported.SemanticStyles.Resolve("function").Foreground ?? TokenColor("entity.name.function"),
+			Function: imported.SemanticTokenStyles.Resolve("function").Foreground ?? TokenColor("entity.name.function"),
 			TokenTheme: imported.TokenTheme,
 
 			MarkdownTheme: MarkdownRenderTheme.Default with
@@ -95,7 +95,7 @@ internal static class SampleThemes
 			},
 
 			EditorColors: imported.Colors,
-			SemanticStyles: imported.SemanticStyles
+			SemanticTokenStyles: imported.SemanticTokenStyles
 		);
 	}
 

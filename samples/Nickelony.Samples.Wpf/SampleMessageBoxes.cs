@@ -19,7 +19,7 @@ internal static class SampleMessageBoxes
 	/// </summary>
 	internal static async Task<string> AskForFileNameAsync(Window owner)
 	{
-		MessageBoxPromptResult result = await MessageBoxWindow.PromptAsync(
+		MessageBoxPromptResult result = await MessageBoxPresenter.PromptAsync(
 			owner,
 			message: "Name of the new file:",
 			caption: "New file",
@@ -59,7 +59,7 @@ internal static class SampleMessageBoxes
 		AddRow(form, row: 0, label: "User name", field: userName);
 		AddRow(form, row: 1, label: "Password", field: password);
 
-		MessageBoxOutcome outcome = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome outcome = await MessageBoxPresenter.ShowAsync(
 			owner,
 			message: "Sign in to the sample server.",
 			caption: "Sign in",
@@ -67,10 +67,10 @@ internal static class SampleMessageBoxes
 			icon: MessageBoxIcon.Information,
 			defaultButton: MessageBoxDefaultButton.Button1,
 
-			options: MessageBoxWindow.DefaultOptions with
+			options: MessageBoxPresenter.DefaultOptions with
 			{
 				Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
-				Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Sign in" },
+				Labels = MessageBoxPresenter.DefaultOptions.Labels with { OK = "_Sign in" },
 			},
 
 			input: new MessageBoxInput(form, validate: () => CheckCredentials(userName.Text, password.Password))

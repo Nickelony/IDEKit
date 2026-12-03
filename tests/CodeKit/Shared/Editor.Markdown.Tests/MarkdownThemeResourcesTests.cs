@@ -38,7 +38,7 @@ public sealed class MarkdownThemeResourcesTests
 		Color foreground = GetColor(MarkdownThemeResources.Resolve(s_light).Foreground);
 
 		AssertDerived(MarkdownThemeResources.Resolve(s_light).CodeBackground, surface, "code background");
-		AssertDerived(MarkdownThemeResources.Resolve(s_light).Border, surface, "border");
+		AssertDerived(MarkdownThemeResources.Resolve(s_light).BorderBrush, surface, "border");
 		AssertDerived(MarkdownThemeResources.Resolve(s_light).MutedForeground, foreground, "muted foreground");
 	}
 
@@ -49,7 +49,7 @@ public sealed class MarkdownThemeResourcesTests
 		Color foreground = GetColor(MarkdownThemeResources.Resolve(s_dark).Foreground);
 
 		AssertDerived(MarkdownThemeResources.Resolve(s_dark).CodeBackground, surface, "code background");
-		AssertDerived(MarkdownThemeResources.Resolve(s_dark).Border, surface, "border");
+		AssertDerived(MarkdownThemeResources.Resolve(s_dark).BorderBrush, surface, "border");
 		AssertDerived(MarkdownThemeResources.Resolve(s_dark).MutedForeground, foreground, "muted foreground");
 	}
 
@@ -122,7 +122,7 @@ public sealed class MarkdownThemeResourcesTests
 
 		Assert.IsFalse(resources.IsThemed(MarkdownColorKind.Foreground));
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.CodeBackground));
-		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.Border));
+		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.BorderBrush));
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.MutedForeground));
 		Assert.IsTrue(resources.IsThemed(MarkdownColorKind.LinkForeground));
 	}

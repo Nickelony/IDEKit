@@ -151,17 +151,17 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SelectRow(0, InputModifiers.None);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Right, InputModifiers.None, pageSize: 5));
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, pageSize: 5));
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Left, InputModifiers.None, pageSize: 5));
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 
 		// A node with kept descendants is shown expanded, so the left key walks to the parent instead of collapsing it.
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Left, InputModifiers.None, pageSize: 5));
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 		Assert.AreEqual(5, host.Controller.RowCount);
 	}
 
@@ -225,13 +225,13 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("readme");
 
 		// Rows: docs(0), readme(1). The first match is the readme and not the folder above it.
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 		Assert.AreEqual(0, host.Controller.SelectedCount);
 
 		host.Controller.ClearFilter();
 
 		Assert.AreSequenceEqual(["license"], [.. host.Controller.SelectedKeys]);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -243,13 +243,13 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("a.");
 
 		// Rows: src(0), core(1), a.cs(2), tests(3), a.test.cs(4). The first match, a.cs, took the focus; Down moves it to tests.
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, pageSize: 5));
 
 		host.Controller.ClearFilter();
 
-		Assert.AreEqual(host.Controller.FindRowIndex("tests"), host.Controller.FocusIndex);
-		Assert.IsGreaterThanOrEqualTo(0, host.Controller.FocusIndex);
+		Assert.AreEqual(host.Controller.FindRowIndex("tests"), host.Controller.CurrentRowIndex);
+		Assert.IsGreaterThanOrEqualTo(0, host.Controller.CurrentRowIndex);
 
 		Assert.Contains("tests", host.Labels());
 		Assert.DoesNotContain("a.cs", host.Labels());
@@ -263,7 +263,7 @@ public sealed class TreeListControllerFilterTests
 		host.Controller.SetFilterText("a.");
 
 		Assert.IsTrue(host.Controller.HandleTextInput("t"));
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -318,7 +318,7 @@ public sealed class TreeListControllerFilterTests
 	}
 
 	[TestMethod]
-	public void TheSubtreeRowCount_AndTheClosedAncestors_ReadTheFilteredRows()
+	public void TheSubtreeRowCount_AndTheEndingAncestors_ReadTheFilteredRows()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -327,7 +327,7 @@ public sealed class TreeListControllerFilterTests
 		Assert.AreEqual(5, host.Controller.GetSubtreeRowCount(0));
 		Assert.AreEqual(2, host.Controller.GetSubtreeRowCount(1));
 
-		Assert.AreSequenceEqual(["tests", "src"], [.. host.Controller.GetClosedAncestors(4).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual(["tests", "src"], [.. host.Controller.GetEndingAncestors(4).Select(ancestor => (string)ancestor.Key)]);
 	}
 
 	[TestMethod]

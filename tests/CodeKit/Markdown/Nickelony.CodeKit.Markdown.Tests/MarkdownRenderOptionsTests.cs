@@ -10,8 +10,8 @@ public sealed class MarkdownRenderOptionsTests
 		MarkdownRenderOptions options = MarkdownRenderOptions.Default;
 
 		Assert.IsTrue(options.UnderlineLinks);
-		Assert.IsTrue(options.HandCursorOverLinks);
-		Assert.IsNull(options.FocusableLinks);
+		Assert.IsTrue(options.UseHandCursorOverLinks);
+		Assert.IsNull(options.AllowLinkFocus);
 		Assert.AreEqual(MarkdownCodeBlockFocusMode.None, options.CodeBlockFocus);
 		Assert.AreEqual("image", options.ImagePlaceholderText);
 	}
@@ -24,9 +24,9 @@ public sealed class MarkdownRenderOptionsTests
 	}
 
 	[TestMethod]
-	public void DefaultOptions_HyperlinkSchemes_CannotBeMutatedThroughTheInterface()
+	public void DefaultOptions_LinkSchemes_CannotBeMutatedThroughTheInterface()
 	{
-		var schemes = (ICollection<string>)MarkdownRenderOptions.Default.SupportedHyperlinkSchemes;
+		var schemes = (ICollection<string>)MarkdownRenderOptions.Default.SupportedLinkSchemes;
 		Assert.ThrowsExactly<NotSupportedException>(() => schemes.Add("ftp"));
 	}
 
@@ -38,19 +38,19 @@ public sealed class MarkdownRenderOptionsTests
 	}
 
 	[TestMethod]
-	public void Options_AssignedHyperlinkSchemes_AreCopiedFrozenAndCaseInsensitive()
+	public void Options_AssignedLinkSchemes_AreCopiedFrozenAndCaseInsensitive()
 	{
 		var schemes = new HashSet<string>(StringComparer.Ordinal) { "ftp" };
-		var options = new MarkdownRenderOptions { SupportedHyperlinkSchemes = schemes };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = schemes };
 
 		schemes.Add("file");
 
 		// The options hold a frozen case-insensitive copy of the assigned set: the later source change
 		// is not observed, the stored set cannot be mutated, and scheme casing does not matter.
-		Assert.Contains("FTP", options.SupportedHyperlinkSchemes);
-		Assert.DoesNotContain("file", options.SupportedHyperlinkSchemes);
+		Assert.Contains("FTP", options.SupportedLinkSchemes);
+		Assert.DoesNotContain("file", options.SupportedLinkSchemes);
 
-		var storedSchemes = (ICollection<string>)options.SupportedHyperlinkSchemes;
+		var storedSchemes = (ICollection<string>)options.SupportedLinkSchemes;
 
 		Assert.ThrowsExactly<NotSupportedException>(() => storedSchemes.Add("mailto"));
 	}

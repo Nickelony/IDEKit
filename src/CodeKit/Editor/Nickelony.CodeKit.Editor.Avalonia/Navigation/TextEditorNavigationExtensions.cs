@@ -24,7 +24,7 @@ public static partial class TextEditorNavigationExtensions
 	/// never moves the caret for a press elsewhere. A non-empty selection is collapsed at the mapped position,
 	/// as <see cref="TryMoveCaretToPoint"/> does.
 	/// </remarks>
-	public static bool TryMoveCaretToMousePosition(this TextEditor textEditor, PointerEventArgs e)
+	public static bool TryMoveCaretToPointerPosition(this TextEditor textEditor, PointerEventArgs e)
 	{
 		ArgumentNullException.ThrowIfNull(textEditor);
 		ArgumentNullException.ThrowIfNull(e);

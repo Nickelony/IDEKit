@@ -19,21 +19,21 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// The event carries the diagnostics that every member that serves the document holds, in member order,
 	/// not only those of the member that raised it, and the version that <see cref="GetDiagnostics"/> describes.
 	/// </remarks>
-	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The event carries the tokens that <see cref="GetSemanticTokens"/> holds for the document after the change
 	/// of the member that raised it.
 	/// </remarks>
-	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The event carries the diagnostics that every member that serves the document holds for it, in member order,
 	/// not only those of the member that raised it.
 	/// </remarks>
-	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
+	public event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged;
 
 	/// <inheritdoc/>
 	/// <remarks>
@@ -144,9 +144,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		member.StartupFailed += HandleStartupFailed;
 		member.WorkspaceFileWatchFailed += HandleWorkspaceFileWatchFailed;
 		member.CapabilitiesChanged += HandleCapabilitiesChanged;
-		member.DiagnosticsUpdated += HandleDiagnosticsUpdated;
-		member.SemanticTokensUpdated += HandleSemanticTokensUpdated;
-		member.WorkspaceDiagnosticsUpdated += HandleWorkspaceDiagnosticsUpdated;
+		member.DiagnosticsChanged += HandleDiagnosticsChanged;
+		member.SemanticTokensChanged += HandleSemanticTokensChanged;
+		member.WorkspaceDiagnosticsChanged += HandleWorkspaceDiagnosticsChanged;
 		member.FeatureRefreshRequested += HandleFeatureRefreshRequested;
 	}
 
@@ -155,9 +155,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		member.StartupFailed -= HandleStartupFailed;
 		member.WorkspaceFileWatchFailed -= HandleWorkspaceFileWatchFailed;
 		member.CapabilitiesChanged -= HandleCapabilitiesChanged;
-		member.DiagnosticsUpdated -= HandleDiagnosticsUpdated;
-		member.SemanticTokensUpdated -= HandleSemanticTokensUpdated;
-		member.WorkspaceDiagnosticsUpdated -= HandleWorkspaceDiagnosticsUpdated;
+		member.DiagnosticsChanged -= HandleDiagnosticsChanged;
+		member.SemanticTokensChanged -= HandleSemanticTokensChanged;
+		member.WorkspaceDiagnosticsChanged -= HandleWorkspaceDiagnosticsChanged;
 		member.FeatureRefreshRequested -= HandleFeatureRefreshRequested;
 	}
 
@@ -174,9 +174,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			FeatureRefreshRequested?.Invoke(this, eventArgs);
 	}
 
-	private void HandleWorkspaceDiagnosticsUpdated(object? sender, WorkspaceDiagnosticsUpdatedEventArgs eventArgs)
+	private void HandleWorkspaceDiagnosticsChanged(object? sender, WorkspaceDiagnosticsChangedEventArgs eventArgs)
 	{
-		if (_set.IsClosed || WorkspaceDiagnosticsUpdated is not { } handlers)
+		if (_set.IsClosed || WorkspaceDiagnosticsChanged is not { } handlers)
 			return;
 
 		// The raising member sent its list with the event, and the others are read as they stand.
@@ -193,12 +193,12 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 				merged.AddRange(held);
 		}
 
-		handlers.Invoke(this, new WorkspaceDiagnosticsUpdatedEventArgs(eventArgs.DocumentUri, merged));
+		handlers.Invoke(this, new WorkspaceDiagnosticsChangedEventArgs(eventArgs.DocumentUri, merged));
 	}
 
-	private void HandleDiagnosticsUpdated(object? sender, DiagnosticsUpdatedEventArgs eventArgs)
+	private void HandleDiagnosticsChanged(object? sender, DiagnosticsChangedEventArgs eventArgs)
 	{
-		if (_set.IsClosed || DiagnosticsUpdated is not { } handlers)
+		if (_set.IsClosed || DiagnosticsChanged is not { } handlers)
 			return;
 
 		// The raising member sent its set with the event, and the others are read as they stand.
@@ -224,7 +224,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			}
 		}
 
-		handlers.Invoke(this, new DiagnosticsUpdatedEventArgs(eventArgs.DocumentUri, merged, MergeVersions(snapshots)));
+		handlers.Invoke(this, new DiagnosticsChangedEventArgs(eventArgs.DocumentUri, merged, MergeVersions(snapshots)));
 	}
 
 	private static long? MergeVersions(IEnumerable<DiagnosticsSnapshot> snapshots)
@@ -248,13 +248,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 		return oldest;
 	}
 
-	private void HandleSemanticTokensUpdated(object? sender, SemanticTokensUpdatedEventArgs eventArgs)
+	private void HandleSemanticTokensChanged(object? sender, SemanticTokensChangedEventArgs eventArgs)
 	{
-		if (_set.IsClosed || SemanticTokensUpdated is not { } handlers)
+		if (_set.IsClosed || SemanticTokensChanged is not { } handlers)
 			return;
 
 		SemanticTokensSnapshot snapshot = GetSemanticTokens(eventArgs.DocumentUri);
 
-		handlers.Invoke(this, new SemanticTokensUpdatedEventArgs(eventArgs.DocumentUri, snapshot.Tokens, snapshot.Version));
+		handlers.Invoke(this, new SemanticTokensChangedEventArgs(eventArgs.DocumentUri, snapshot.Tokens, snapshot.Version));
 	}
 }

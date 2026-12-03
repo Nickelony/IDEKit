@@ -126,7 +126,7 @@ public sealed partial class DocumentColorController : IDisposable
 		_applyEdits = hooks.ApplyEdits;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}
@@ -302,7 +302,7 @@ public sealed partial class DocumentColorController : IDisposable
 			return false;
 		}
 
-		IReadOnlyList<TextIncrementalEdit> edits = [presentation.Edit, .. presentation.AdditionalEdits];
+		IReadOnlyList<TextIncrementalEdit> edits = [presentation.TextEdit, .. presentation.AdditionalTextEdits];
 
 		// The presentation is spent: its edits address text that the applied edits change.
 		_presented = null;

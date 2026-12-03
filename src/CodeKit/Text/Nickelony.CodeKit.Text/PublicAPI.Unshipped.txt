@@ -1,16 +1,16 @@
 #nullable enable
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags) -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment() -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.DiagnosticSegment(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags = Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.None) -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment other) -> bool
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.get -> Nickelony.CodeKit.Text.TextRange
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Range.init -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Severity.init -> void
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
-Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Tags.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Deconstruct(out Nickelony.CodeKit.Text.TextRange Range, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, out Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.DiagnosticSpan() -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.DiagnosticSpan(Nickelony.CodeKit.Text.TextRange Range, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity Severity, Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags Tags = Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.None) -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Equals(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan other) -> bool
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Range.get -> Nickelony.CodeKit.Text.TextRange
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Range.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Severity.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Severity.init -> void
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Tags.get -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
+Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Tags.init -> void
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Error = 1 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity.Hint = 4 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticSeverity
@@ -23,7 +23,7 @@ Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.None = 0 -> Nickelony.CodeKit.
 Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags.Unnecessary = 1 -> Nickelony.CodeKit.Text.Diagnostics.DiagnosticTags
 Nickelony.CodeKit.Text.Editing.ChangeTracker
 Nickelony.CodeKit.Text.Editing.ChangeTracker.ChangeTracker() -> void
-Nickelony.CodeKit.Text.Editing.ChangeTracker.Discard(long version) -> void
+Nickelony.CodeKit.Text.Editing.ChangeTracker.DiscardBefore(long version) -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Record(Nickelony.CodeKit.Text.Editing.TextChange change) -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.Reset() -> void
 Nickelony.CodeKit.Text.Editing.ChangeTracker.TryGetChangesSince(long sinceVersion, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>? changes) -> bool
@@ -149,11 +149,11 @@ Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy
 Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsPartCharacter(char character) -> bool
 Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.IsStartCharacter(char character) -> bool
 Nickelony.CodeKit.Text.Identifiers.IdentifierOperations
-Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
-Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.AtOffset = 2 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
-Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing = 0 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
-Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.EndingAtOffset = 1 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
-Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Nearest = 3 -> Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode.AtOffset = 2 -> Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode.Touching = 0 -> Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode.EndingAtOffset = 1 -> Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode
+Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode.Nearest = 3 -> Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode
 Nickelony.CodeKit.Text.LineTerminatorProbe
 Nickelony.CodeKit.Text.StringTextSnapshot
 Nickelony.CodeKit.Text.StringTextSnapshot.GetCharAt(int offset) -> char
@@ -181,7 +181,7 @@ Nickelony.CodeKit.Text.TextLineMap.GetPosition(int offset) -> Nickelony.CodeKit.
 Nickelony.CodeKit.Text.TextLineMap.GetPositionRange(Nickelony.CodeKit.Text.TextRange range) -> Nickelony.CodeKit.Text.TextPositionRange
 Nickelony.CodeKit.Text.TextLineMap.LineCount.get -> int
 Nickelony.CodeKit.Text.TextLineMap.TextLength.get -> int
-Nickelony.CodeKit.Text.TextLineMap.TryGetOffsets(Nickelony.CodeKit.Text.TextPositionRange range, out Nickelony.CodeKit.Text.TextRange offsetRange) -> bool
+Nickelony.CodeKit.Text.TextLineMap.TryGetOffsetRange(Nickelony.CodeKit.Text.TextPositionRange range, out Nickelony.CodeKit.Text.TextRange offsetRange) -> bool
 Nickelony.CodeKit.Text.TextLineSplitter
 Nickelony.CodeKit.Text.TextMatchProbe
 Nickelony.CodeKit.Text.TextOffsetValidation
@@ -214,7 +214,7 @@ Nickelony.CodeKit.Text.TextRange.Equals(Nickelony.CodeKit.Text.TextRange other) 
 Nickelony.CodeKit.Text.TextRange.FitsWithin(int textLength) -> bool
 Nickelony.CodeKit.Text.TextRange.GetText(string! text) -> string!
 Nickelony.CodeKit.Text.TextRange.GetTextFrom(Nickelony.CodeKit.Text.ITextSnapshot! snapshot) -> string!
-Nickelony.CodeKit.Text.TextRange.Intersects(Nickelony.CodeKit.Text.TextRange other) -> bool
+Nickelony.CodeKit.Text.TextRange.IntersectsWith(Nickelony.CodeKit.Text.TextRange other) -> bool
 Nickelony.CodeKit.Text.TextRange.IsEmpty.get -> bool
 Nickelony.CodeKit.Text.TextRange.Length.get -> int
 Nickelony.CodeKit.Text.TextRange.Offset.get -> int
@@ -224,7 +224,7 @@ Nickelony.CodeKit.Text.TextTruncator
 Nickelony.CodeKit.Text.Validation.NumericValidation
 Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer
 Nickelony.CodeKit.Text.WhitespaceScan
-override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.GetHashCode() -> int
+override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.EditorSelection.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextChange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.Editing.TextEditOperation.Equals(object? obj) -> bool
@@ -239,9 +239,9 @@ override Nickelony.CodeKit.Text.TextPosition.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextPositionRange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextRange.GetHashCode() -> int
 override Nickelony.CodeKit.Text.TextRange.ToString() -> string!
-static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsets(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
-static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
-static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment right) -> bool
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticAnchorResolver.TryResolveOffsetRange(Nickelony.CodeKit.Text.TextLineMap! lineMap, Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! wordCharacters, out Nickelony.CodeKit.Text.TextRange resolvedRange) -> bool
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator !=(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool
+static Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.operator ==(Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan left, Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan right) -> bool
 static Nickelony.CodeKit.Text.Editing.EditorSelection.operator !=(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
 static Nickelony.CodeKit.Text.Editing.EditorSelection.operator ==(Nickelony.CodeKit.Text.Editing.EditorSelection left, Nickelony.CodeKit.Text.Editing.EditorSelection right) -> bool
 static Nickelony.CodeKit.Text.Editing.EditorSelectionMapper.Map(Nickelony.CodeKit.Text.Editing.PreparedTextEdits! edits, Nickelony.CodeKit.Text.Editing.EditorSelection before, int caretLineNumber, Nickelony.CodeKit.Text.ITextSnapshot! editedText) -> Nickelony.CodeKit.Text.Editing.EditorSelection
@@ -265,10 +265,10 @@ static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator !=(Nickelony.
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEdit.operator ==(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit left, Nickelony.CodeKit.Text.Editing.TextIncrementalEdit right) -> bool
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.Compute(string? oldText, string? newText) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
 static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.ComputeHunkEdits(string? oldText, string? newText) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextIncrementalEdit>!
-static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaxDiffLineCount.get -> int
+static Nickelony.CodeKit.Text.Editing.TextIncrementalEditCalculator.MaxDiffLines.get -> int
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Create(System.Func<char, bool>! isPartCharacter, System.Func<char, bool>? isStartCharacter = null) -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy.Default.get -> Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy!
-static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindTokenSpan(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy, Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode mode = Nickelony.CodeKit.Text.Identifiers.IdentifierSpanMode.Containing) -> Nickelony.CodeKit.Text.TextRange?
+static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindTokenRange(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy, Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode mode = Nickelony.CodeKit.Text.Identifiers.IdentifierRangeMode.Touching) -> Nickelony.CodeKit.Text.TextRange?
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.FindWordParts(string! text) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.TextRange>!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset) -> string!
 static Nickelony.CodeKit.Text.Identifiers.IdentifierOperations.GetWordEndingAt(string! text, int offset, Nickelony.CodeKit.Text.Identifiers.IdentifierCharacterPolicy! policy) -> string!
@@ -297,17 +297,17 @@ static Nickelony.CodeKit.Text.TextRange.operator !=(Nickelony.CodeKit.Text.TextR
 static Nickelony.CodeKit.Text.TextRange.operator ==(Nickelony.CodeKit.Text.TextRange left, Nickelony.CodeKit.Text.TextRange right) -> bool
 static Nickelony.CodeKit.Text.TextTruncator.MaxLoggedCharacters.get -> int
 static Nickelony.CodeKit.Text.TextTruncator.Truncate(string? text, int? maxCharacters) -> string?
-static Nickelony.CodeKit.Text.Validation.NumericValidation.Finite(double value, string! parameterName) -> double
-static Nickelony.CodeKit.Text.Validation.NumericValidation.FiniteNonNegative(double value, string! parameterName) -> double
-static Nickelony.CodeKit.Text.Validation.NumericValidation.FinitePositive(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.ValidateFinite(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.ValidateFiniteNonNegative(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.ValidateFinitePositive(double value, string! parameterName) -> double
 static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFiniteNonNegative(double value) -> bool
 static Nickelony.CodeKit.Text.Validation.NumericValidation.IsFinitePositive(double value) -> bool
-static Nickelony.CodeKit.Text.Validation.NumericValidation.NonNegative(System.TimeSpan delay, string! parameterName) -> System.TimeSpan
-static Nickelony.CodeKit.Text.Validation.NumericValidation.Positive(double value, string! parameterName) -> double
+static Nickelony.CodeKit.Text.Validation.NumericValidation.ValidateNonNegative(System.TimeSpan value, string! parameterName) -> System.TimeSpan
+static Nickelony.CodeKit.Text.Validation.NumericValidation.ValidatePositive(double value, string! parameterName) -> double
 static Nickelony.CodeKit.Text.Validation.OptionalTextNormalizer.Normalize(string? text) -> string?
 static Nickelony.CodeKit.Text.WhitespaceScan.IsSpaceOrTab(char character) -> bool
-~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.Equals(object obj) -> bool
-~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment.ToString() -> string
+~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.Equals(object obj) -> bool
+~override Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.EditorSelection.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Text.Editing.EditorSelection.ToString() -> string
 ~override Nickelony.CodeKit.Text.Editing.TextChange.Equals(object obj) -> bool

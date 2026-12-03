@@ -11,14 +11,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// </remarks>
 public sealed record SignatureHelpControllerOptions
 {
-	private readonly TimeSpan _requestDebounceDelay = TimeSpan.FromMilliseconds(50.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(50.0);
 
 	/// <summary>The debounce delay before a scheduled request runs; defaults to 50 milliseconds.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
-	public TimeSpan RequestDebounceDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _requestDebounceDelay;
-		init => _requestDebounceDelay = NumericValidation.NonNegative(value, nameof(RequestDebounceDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>

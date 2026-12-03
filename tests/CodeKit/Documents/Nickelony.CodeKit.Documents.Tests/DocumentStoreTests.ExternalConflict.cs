@@ -36,7 +36,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithDisk, result.Outcome);
 		Assert.AreEqual("disk", result.Snapshot!.Content);
 		Assert.AreEqual(2, result.Snapshot.Version);
-		Assert.AreEqual(2, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(2, result.Snapshot.SavedVersion);
 		Assert.IsFalse(result.Snapshot.IsDirty);
 		Assert.AreEqual(externalStamp, result.Snapshot.OnDiskStamp);
 		Assert.AreEqual(2, fileSystem.ReadCount);
@@ -72,7 +72,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, result.Outcome);
 		Assert.AreEqual("logical", result.Snapshot!.Content);
 		Assert.AreEqual(1, result.Snapshot.Version);
-		Assert.AreEqual(1, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(1, result.Snapshot.SavedVersion);
 		Assert.IsFalse(result.Snapshot.IsDirty);
 		Assert.AreEqual(committedStamp, result.Snapshot.OnDiskStamp);
 		Assert.AreEqual(externalStamp, fileSystem.LastReplacementExpectedStamp);
@@ -355,7 +355,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentConflictResolutionResult result = await resolutionTask;
 
-		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleVersion, result.Outcome);
 		Assert.AreEqual(laterEdit.Snapshot!.Version, result.Snapshot!.Version);
 		Assert.AreEqual("later logical", result.Snapshot.Content);
 	}
@@ -364,7 +364,7 @@ public sealed partial class DocumentStoreTests
 	public async Task ResolveExternalConflict_UseLogical_KeepsLaterLogicalEditDirty()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -396,8 +396,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
@@ -406,7 +406,7 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentConflictResolutionOutcome.ResolvedWithLogical, result.Outcome);
 		Assert.AreEqual(laterEdit.Snapshot!.Version, result.Snapshot!.Version);
-		Assert.AreEqual(edited.Snapshot.Version, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(edited.Snapshot.Version, result.Snapshot.SavedVersion);
 		Assert.AreEqual("later logical", result.Snapshot.Content);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 	}
@@ -428,7 +428,7 @@ public sealed partial class DocumentStoreTests
 
 		// The destination changed again after the conflict was observed; the conditional replacement
 		// detects it and reports the conflict with the newly observed stamp instead of overwriting.
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.ExternalFileConflict;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.ExternalFileConflict;
 		fileSystem.ReplacementStamp = secondStamp;
 
 		DocumentConflictResolutionResult result = await store.ResolveExternalConflictAsync(
@@ -491,7 +491,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleDocumentInstance, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleInstance, result.Outcome);
 		Assert.IsNotNull(result.Snapshot);
 		Assert.AreEqual(initial.Content, result.Snapshot.Content);
 		Assert.AreEqual(initial.Version, result.Snapshot.Version);
@@ -704,7 +704,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentConflictResolutionOutcome.StaleVersion, result.Outcome);
 		Assert.AreEqual(edited.Snapshot!.Version, result.Snapshot!.Version);
 		Assert.AreEqual(1, fileSystem.ReadCount);
 	}
@@ -714,7 +714,7 @@ public sealed partial class DocumentStoreTests
 	public async Task ResolveExternalConflict_CancellationDuringWrite_ReportsCanceled()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 

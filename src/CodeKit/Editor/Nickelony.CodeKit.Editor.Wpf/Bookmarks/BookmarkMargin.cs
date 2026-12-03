@@ -11,12 +11,12 @@ public partial class BookmarkMargin : LineStatusIconMarginBase
 	{
 		IconGeometryProperty.OverrideMetadata(
 			typeof(BookmarkMargin),
-			new FrameworkPropertyMetadata(SampleIconGeometry, FrameworkPropertyMetadataOptions.AffectsRender)
+			new FrameworkPropertyMetadata(DefaultIconGeometry, FrameworkPropertyMetadataOptions.AffectsRender)
 		);
 	}
 
 	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconGeometry']/*"/>
-	public static Geometry SampleIconGeometry { get; } = CreateIconGeometry();
+	public static Geometry DefaultIconGeometry { get; } = CreateIconGeometry();
 
 	private static StreamGeometry CreateIconGeometry()
 	{

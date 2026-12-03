@@ -55,7 +55,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	private DocumentSnapshot? _synchronized;
 	private DocumentKey? _savedDocumentKey;
-	private long _savedPersistedVersion;
+	private long _savedVersion;
 	private LineTerminatorStyle? _savedLineTerminatorStyle;
 	private bool _wasDirty;
 
@@ -70,7 +70,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The dispatcher of the thread that owns the editor, which runs a debounced publication and every call
 	/// of the coordinator that does not run on that thread already.
 	/// </param>
-	/// <param name="publishDelay">
+	/// <param name="publishDebounceDelay">
 	/// How long
 	/// the text must stay unchanged before the view publishes it; <see cref="TimeSpan.Zero"/> publishes on each change,
 	/// and <see langword="null"/> publishes only when the coordinator asks
@@ -79,8 +79,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="viewId"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="publishDelay"/> is negative.</exception>
-	protected DocumentTextViewBase(string viewId, IUiDispatcher dispatcher, TimeSpan? publishDelay)
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="publishDebounceDelay"/> is negative.</exception>
+	protected DocumentTextViewBase(string viewId, IUiDispatcher dispatcher, TimeSpan? publishDebounceDelay)
 	{
 		ArgumentNullException.ThrowIfNull(viewId);
 		ArgumentNullException.ThrowIfNull(dispatcher);
@@ -90,10 +90,10 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 		_leases = new DeleteLeaseCounter(() => IsReadOnly, value => IsReadOnly = value);
 
-		if (publishDelay is not { } delay)
+		if (publishDebounceDelay is not { } delay)
 			return;
 
-		if (NumericValidation.NonNegative(delay, nameof(publishDelay)) == TimeSpan.Zero)
+		if (NumericValidation.ValidateNonNegative(delay, nameof(publishDebounceDelay)) == TimeSpan.Zero)
 			_publishesOnEachChange = true;
 		else
 			_publishDebouncer = new DispatcherDebouncer(delay, dispatcher);
@@ -459,7 +459,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The first entry saves <see cref="IsReadOnly"/> and sets it, and a nested entry only counts.
 	/// A view with no open document, or a disposed one, reports a failure and leaves the editor alone.
 	/// </remarks>
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		if (_isDisposed)
 			return new ValueTask<DocumentViewDeleteLeaseResult>(FailedLease("The view is disposed."));
@@ -567,7 +567,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// The store rejects a publication as stale when another writer changed the same document instance after the base the publication carries.
 	private bool IsChangedByAnotherWriter(DocumentMutationResult result, DocumentSnapshot snapshot)
 	{
-		return result.Outcome == DocumentMutationOutcome.StaleDocument
+		return result.Outcome == DocumentMutationOutcome.StaleVersion
 			&& _synchronized is { } held
 			&& held.DocumentKey == snapshot.DocumentKey
 			&& snapshot.Version > held.Version;
@@ -595,7 +595,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		{
 			Rebase(snapshot);
 		}
-		else if (ThreeWayMerger.Merge(baseText: SynchronizedText, ourText: typed, theirText: snapshot.Content) is { HasConflicts: false } merge)
+		else if (ThreeWayMerger.Merge(baseText: SynchronizedText, currentText: typed, incomingText: snapshot.Content) is { HasConflicts: false } merge)
 		{
 			// The editor replaces only the lines the other writer changed, so the caret stays where the typing put it.
 			try
@@ -636,8 +636,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		string typed = ReadText();
 
 		string resolved = ThreeWayMerger
-			.Merge(baseText: conflictBaseText, ourText: typed, theirText: snapshot.Content)
-			.DecideAll(keepsViewSide ? MergeDecision.Ours : MergeDecision.Theirs)
+			.Merge(baseText: conflictBaseText, currentText: typed, incomingText: snapshot.Content)
+			.DecideAll(keepsViewSide ? MergeDecision.Current : MergeDecision.Incoming)
 			.GetText();
 
 		if (!string.Equals(resolved, typed, StringComparison.Ordinal))
@@ -734,7 +734,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	{
 		if (
 			snapshot.IsDirty
-			|| (SavedText is not null && snapshot.DocumentKey == _savedDocumentKey && snapshot.PersistedVersion == _savedPersistedVersion)
+			|| (SavedText is not null && snapshot.DocumentKey == _savedDocumentKey && snapshot.SavedVersion == _savedVersion)
 		)
 		{
 			return;
@@ -743,7 +743,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		SavedText = snapshot.Text;
 
 		_savedDocumentKey = snapshot.DocumentKey;
-		_savedPersistedVersion = snapshot.PersistedVersion;
+		_savedVersion = snapshot.SavedVersion;
 		_savedLineTerminatorStyle = snapshot.FileFormat.LineTerminatorStyle;
 
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);
@@ -758,7 +758,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		SavedText = null;
 
 		_savedDocumentKey = null;
-		_savedPersistedVersion = 0;
+		_savedVersion = 0;
 		_savedLineTerminatorStyle = null;
 
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);

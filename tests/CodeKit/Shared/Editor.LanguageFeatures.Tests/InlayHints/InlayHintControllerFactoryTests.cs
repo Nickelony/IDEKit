@@ -30,7 +30,7 @@ public sealed class InlayHintControllerFactoryTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("hint-wiring-test.lua");
 
-	private static readonly InlayHintControllerOptions s_options = InlayHintControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly InlayHintControllerOptions s_options = InlayHintControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 
 	private static string Lines(int count) => string.Join('\n', Enumerable.Range(1, count).Select(number => $"call({number}, {number})"));
 
@@ -81,7 +81,7 @@ public sealed class InlayHintControllerFactoryTests
 				textArea: editor.TextArea,
 				DocumentUri,
 				provider,
-				marginLines: 0,
+				overscanLines: 0,
 				options: s_options
 			);
 
@@ -109,7 +109,7 @@ public sealed class InlayHintControllerFactoryTests
 				textArea: editor.TextArea,
 				DocumentUri,
 				provider,
-				marginLines: 0,
+				overscanLines: 0,
 				options: s_options
 			);
 
@@ -265,7 +265,7 @@ public sealed class InlayHintControllerFactoryTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlayHintControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1)
+			InlayHintControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, overscanLines: -1)
 		);
 	}
 

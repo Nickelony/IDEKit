@@ -67,7 +67,7 @@ public sealed class LanguageServerClientOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromSeconds(20), defaults.InitializeRequestTimeout);
 		Assert.IsTrue(defaults.RequireTextDocumentSynchronization);
-		Assert.AreEqual(new DocumentIdentityPolicy(), defaults.DocumentIdentity);
+		Assert.AreEqual(new DocumentIdentityPolicy(), defaults.IdentityPolicy);
 		Assert.IsEmpty(defaults.SessionStartNotificationsFactory([TestPaths.Root], CancellationToken.None));
 	}
 
@@ -116,7 +116,7 @@ public sealed class LanguageServerClientOptionsTests
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
 			{
-				DocumentIdentity = null!,
+				IdentityPolicy = null!,
 			}
 		);
 

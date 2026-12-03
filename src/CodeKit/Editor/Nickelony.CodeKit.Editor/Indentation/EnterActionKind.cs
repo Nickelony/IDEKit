@@ -24,5 +24,5 @@ public enum EnterActionKind
 	/// <summary>
 	/// The line is left as it is: no indentation edit and no appended text, as inside a multi-line literal.
 	/// </summary>
-	Keep = 4,
+	LeaveUnchanged = 4,
 }

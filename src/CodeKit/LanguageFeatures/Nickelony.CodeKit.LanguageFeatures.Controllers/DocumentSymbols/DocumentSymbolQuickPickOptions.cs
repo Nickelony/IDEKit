@@ -83,10 +83,10 @@ public sealed record DocumentSymbolQuickPickOptions
 	/// The separators are listed in the alphabetical order of their texts, as VS Code orders them, and the text ends
 	/// with the number of symbols of the kind on screen. A <see langword="null"/> text draws no separator for the kind.
 	/// </remarks>
-	public Func<DocumentSymbolKind, string?> GroupLabel
+	public Func<DocumentSymbolKind, string?> GetGroupLabel
 	{
 		get => _groupLabel;
-		init => _groupLabel = value ?? throw new ArgumentNullException(nameof(GroupLabel));
+		init => _groupLabel = value ?? throw new ArgumentNullException(nameof(GetGroupLabel));
 	}
 
 	/// <summary>

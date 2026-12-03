@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// </summary>
 /// <remarks>
 /// The surface updates the state
-/// members when the host calls <see cref="CommandRunner.RaiseStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
+/// members when the host calls <see cref="CommandRunner.RaiseCommandStateChanged"/> or <see cref="CommandSurface.Refresh"/>,
 /// and raises <see cref="Changed"/> once when any of them changed, on the thread that refreshed.
 /// </remarks>
 public sealed class SurfaceCommand : SurfaceEntry
@@ -25,7 +25,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		CommandId = descriptor.Id;
 		Placement = placement;
 		AccessKey = descriptor.AccessKey;
-		IconId = descriptor.IconId;
+		IconKey = descriptor.IconKey;
 		IsCheckable = descriptor.IsCheckable;
 
 		Title = descriptor.Title ?? descriptor.Id;
@@ -64,7 +64,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 	public string HeaderText { get; private set; }
 
 	/// <summary>The host's key of the icon, or <see langword="null"/> when the command has none.</summary>
-	public string? IconId { get; }
+	public string? IconKey { get; }
 
 	/// <summary>
 	/// The display text of the shortcut that runs the command, or an empty string when the host reports none.
@@ -77,7 +77,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 	/// <summary>
 	/// The reason the command cannot start now, or <see langword="null"/> when it can or declares no check.
 	/// </summary>
-	public string? DisabledReason { get; private set; }
+	public string? UnavailableReason { get; private set; }
 
 	/// <summary>Whether the command has a checked state.</summary>
 	public bool IsCheckable { get; }
@@ -105,7 +105,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 			!string.Equals(title, Title, StringComparison.Ordinal)
 			|| !string.Equals(shortcut, ShortcutText, StringComparison.Ordinal)
 			|| enabled != IsEnabled
-			|| reason != DisabledReason
+			|| reason != UnavailableReason
 			|| isChecked != IsChecked;
 
 		if (!changed)
@@ -117,7 +117,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 		HeaderText = AccessKeyText.Mark(title, AccessKey);
 		ShortcutText = shortcut;
 		IsEnabled = enabled;
-		DisabledReason = reason;
+		UnavailableReason = reason;
 		IsChecked = isChecked;
 
 		if (enabledChanged)
@@ -145,7 +145,7 @@ public sealed class SurfaceCommand : SurfaceEntry
 	{
 		try
 		{
-			return descriptor.GetIsChecked();
+			return descriptor.IsChecked();
 		}
 		catch (Exception)
 		{

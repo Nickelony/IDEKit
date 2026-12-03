@@ -9,13 +9,13 @@ namespace Nickelony.Lsp.Provider.Tests;
 public sealed class WorkspaceEditParserTests
 {
 	[TestMethod]
-	public void Parse_NullResponse_ReturnsNull() => Assert.IsNull(WorkspaceEditParser.Parse(null, TestPaths.Identity));
+	public void Parse_NullResponse_ReturnsNull() => Assert.IsNull(WorkspaceEditParser.Parse(null, TestPaths.IdentityPolicy));
 
 	[TestMethod]
 	public void Parse_ResponseWithoutChangesOrDocumentChanges_ReturnsNull()
 	{
 		var response = new WorkspaceEditPayload(changes: null, documentChanges: null);
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy));
 	}
 
 	[TestMethod]
@@ -34,8 +34,8 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("file://server/share/remote.lua", edit)]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity, authority: FileUriAuthorityPolicy.LocalOnly));
-		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity, authority: FileUriAuthorityPolicy.LocalOnly));
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.IdentityPolicy, authority: FileUriAuthorityPolicy.LocalOnly));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.IdentityPolicy, authority: FileUriAuthorityPolicy.LocalOnly));
 	}
 
 	[TestMethod]
@@ -57,8 +57,8 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange(uri, edit)]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity));
-		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.IdentityPolicy));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.IdentityPolicy));
 	}
 
 	[TestMethod]
@@ -78,7 +78,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -100,7 +100,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: []
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -125,7 +125,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -158,7 +158,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -183,7 +183,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity, logger));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, logger));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("could not be resolved to a file or a tracked document", logger.Logs[0]);
 	}
@@ -202,7 +202,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity, logger));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, logger));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("change-map URI could not be resolved", logger.Logs[0]);
 	}
@@ -223,10 +223,10 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [CreateDocumentChange(localUri, edit), CreateDocumentChange("untitled:Untitled-1", edit)]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity));
-		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity));
-		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.Identity, isTracked: static _ => false));
-		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.Identity, isTracked: static _ => false));
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.IdentityPolicy));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.IdentityPolicy));
+		Assert.IsNull(WorkspaceEditParser.Parse(byChanges, TestPaths.IdentityPolicy, isTracked: static _ => false));
+		Assert.IsNull(WorkspaceEditParser.Parse(byDocumentChanges, TestPaths.IdentityPolicy, isTracked: static _ => false));
 	}
 
 	[TestMethod]
@@ -249,7 +249,7 @@ public sealed class WorkspaceEditParserTests
 
 		foreach (WorkspaceEditPayload response in new[] { byChanges, byDocumentChanges })
 		{
-			WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity, isTracked: isTracked);
+			WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, isTracked: isTracked);
 
 			Assert.IsNotNull(workspaceEdit);
 			Assert.HasCount(2, workspaceEdit.DocumentEdits);
@@ -272,7 +272,7 @@ public sealed class WorkspaceEditParserTests
 		Assert.IsNull(
 			WorkspaceEditParser.Parse(
 				response,
-				documentIdentity: TestPaths.Identity,
+				identityPolicy: TestPaths.IdentityPolicy,
 				authority: FileUriAuthorityPolicy.LocalOnly,
 				isTracked: static _ => true
 			)
@@ -289,7 +289,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: null
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy));
 	}
 
 	[TestMethod]
@@ -319,7 +319,7 @@ public sealed class WorkspaceEditParserTests
 
 		LocalPathComparisonPolicy pathComparison = ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive;
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, new DocumentIdentityPolicy { FileDefault = pathComparison });
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, new DocumentIdentityPolicy { DefaultPathComparison = pathComparison });
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(expectedDocumentCount, workspaceEdit.DocumentEdits);
@@ -338,7 +338,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: [new WorkspaceDocumentChangePayload(textDocument: null, edits: null, kind, uri, oldUri: null, newUri: null)]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy));
 	}
 
 	[TestMethod]
@@ -357,7 +357,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy));
 	}
 
 	private static WorkspaceDocumentChangePayload CreateOperation(
@@ -372,7 +372,7 @@ public sealed class WorkspaceEditParserTests
 	}
 
 	private static WorkspaceEdit? ParseAllowingOperations(WorkspaceEditPayload response, ILogger? logger = null) =>
-		WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, logger, allowsResourceOperations: true);
+		WorkspaceEditParser.Parse(response, identityPolicy: TestPaths.IdentityPolicy, logger, allowsResourceOperations: true);
 
 	[TestMethod]
 	public void Parse_AHostThatAppliesResourceOperations_KeepsTheStepsInTheOrderOfTheServer()
@@ -503,7 +503,7 @@ public sealed class WorkspaceEditParserTests
 
 		WorkspaceEdit edit = WorkspaceEditParser.Parse(
 			response,
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			hostVersionOf: (_, serverVersion) => serverVersion * 10L,
 			allowsResourceOperations: true
 		)!;
@@ -617,7 +617,7 @@ public sealed class WorkspaceEditParserTests
 		Assert.IsNotNull(
 			WorkspaceEditParser.Parse(
 				response,
-				documentIdentity: TestPaths.Identity,
+				identityPolicy: TestPaths.IdentityPolicy,
 				isTracked: uri => uri.ToString() == "untitled:Untitled-1",
 				allowsResourceOperations: true
 			)
@@ -666,7 +666,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity, logger));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, logger));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains("unsupported resource operation", logger.Logs[0]);
 		Assert.Contains("workspace edit", logger.Logs[0]);
@@ -690,7 +690,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, logger, maxLoggedTextCharacters: 20));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, identityPolicy: TestPaths.IdentityPolicy, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains(" [cut: 315 characters]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
@@ -712,7 +712,7 @@ public sealed class WorkspaceEditParserTests
 
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, logger, maxLoggedTextCharacters: 20));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, identityPolicy: TestPaths.IdentityPolicy, logger, maxLoggedTextCharacters: 20));
 		Assert.HasCount(1, logger.Logs);
 		Assert.Contains(" [cut: 309 characters]", logger.Logs[0]);
 		Assert.DoesNotContain(new string('u', 100), logger.Logs[0]);
@@ -720,7 +720,7 @@ public sealed class WorkspaceEditParserTests
 		using var unboundedLogger = new RecordingLogger(LogLevel.Warning);
 
 		Assert.IsNull(
-			WorkspaceEditParser.Parse(response, documentIdentity: TestPaths.Identity, logger: unboundedLogger, maxLoggedTextCharacters: null)
+			WorkspaceEditParser.Parse(response, identityPolicy: TestPaths.IdentityPolicy, logger: unboundedLogger, maxLoggedTextCharacters: null)
 		);
 
 		Assert.Contains(longUri, Assert.ContainsSingle(unboundedLogger.Logs));
@@ -745,7 +745,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -776,7 +776,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.Identity));
+		Assert.IsNull(WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy));
 	}
 
 	[TestMethod]
@@ -794,7 +794,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.Identity);
+		WorkspaceEdit? workspaceEdit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy);
 
 		Assert.IsNotNull(workspaceEdit);
 		Assert.HasCount(1, workspaceEdit.DocumentEdits);
@@ -815,13 +815,13 @@ public sealed class WorkspaceEditParserTests
 		// The server computed the edit for the first text, and the host's text moved on while it worked.
 		WorkspaceEdit? earlier = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 1),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
 		WorkspaceEdit? latest = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 2),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
@@ -839,7 +839,7 @@ public sealed class WorkspaceEditParserTests
 
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: null),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
@@ -858,7 +858,7 @@ public sealed class WorkspaceEditParserTests
 		// A request carries the text of the editor, which the host has not published or numbered yet.
 		tracker.Synchronize(filePath, "local a = 2");
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 2), TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 2), TestPaths.IdentityPolicy, hostVersionOf: tracker.GetHostVersion);
 
 		Assert.AreEqual(long.MinValue, Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -877,13 +877,13 @@ public sealed class WorkspaceEditParserTests
 
 		WorkspaceEdit? forgotten = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 1),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
 		WorkspaceEdit? recent = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 200),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: tracker.GetHostVersion
 		);
 
@@ -899,7 +899,7 @@ public sealed class WorkspaceEditParserTests
 		var tracker = new MirroredDocumentTracker();
 		tracker.Synchronize(filePath, "local a = 1", leases: DocumentLeaseKinds.Open);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.IdentityPolicy, hostVersionOf: tracker.GetHostVersion);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -911,7 +911,7 @@ public sealed class WorkspaceEditParserTests
 
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
 			Versioned(uri, serverVersion: 1),
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			hostVersionOf: new MirroredDocumentTracker().GetHostVersion
 		);
 
@@ -923,7 +923,7 @@ public sealed class WorkspaceEditParserTests
 	{
 		(string uri, _) = CreateTarget("versioned-no-tracker.lua");
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.Identity);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(Versioned(uri, serverVersion: 1), TestPaths.IdentityPolicy);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -945,7 +945,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: null
 		);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, hostVersionOf: tracker.GetHostVersion);
 
 		Assert.IsNull(Assert.ContainsSingle(edit?.DocumentEdits ?? []).Version);
 	}
@@ -971,7 +971,7 @@ public sealed class WorkspaceEditParserTests
 			]
 		);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, hostVersionOf: tracker.GetHostVersion);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, hostVersionOf: tracker.GetHostVersion);
 
 		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit?.DocumentEdits ?? []);
 
@@ -1066,7 +1066,7 @@ public sealed class WorkspaceEditParserTests
 		);
 
 		var mapper = new ServerPositionMapper(LineTerminatorMode.Unicode, _ => text);
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, positions: mapper);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, positions: mapper);
 
 		TextDocumentEdit documentEdit = Assert.ContainsSingle(edit!.DocumentEdits);
 
@@ -1088,7 +1088,7 @@ public sealed class WorkspaceEditParserTests
 			documentChanges: null
 		);
 
-		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.Identity, positions: ServerPositionMapper.None);
+		WorkspaceEdit? edit = WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, positions: ServerPositionMapper.None);
 
 		Assert.AreEqual(
 			new TextPositionRange(new TextPosition(1, 4), new TextPosition(1, 5)),

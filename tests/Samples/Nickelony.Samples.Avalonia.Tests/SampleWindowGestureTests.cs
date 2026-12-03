@@ -21,7 +21,7 @@ public sealed class SampleWindowGestureTests
 			{
 				var ran = new List<string>();
 
-				window.Workbench.Commands.Runner.Ran += (_, e) => ran.Add(e.Request.CommandId);
+				window.Workbench.Commands.Runner.CommandRunCompleted += (_, e) => ran.Add(e.Request.CommandId);
 
 				Tap(window);
 				Tap(window);
@@ -45,7 +45,7 @@ public sealed class SampleWindowGestureTests
 			{
 				var ran = new List<string>();
 
-				window.Workbench.Commands.Runner.Ran += (_, e) => ran.Add(e.Request.CommandId);
+				window.Workbench.Commands.Runner.CommandRunCompleted += (_, e) => ran.Add(e.Request.CommandId);
 
 				Tap(window);
 				window.KeyPress(key: Key.A, modifiers: RawInputModifiers.None, physicalKey: PhysicalKey.A, keySymbol: "a");

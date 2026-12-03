@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 /// </remarks>
 public sealed record DocumentHighlightControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(250.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(250.0);
 
 	/// <summary>
 	/// How long the caret must rest after it moved or the text changed before the controller asks for the occurrences;
@@ -21,10 +21,10 @@ public sealed record DocumentHighlightControllerOptions
 	/// Every caret move and every edit restarts the delay, so a caret that travels
 	/// through the text asks once, where it stops.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options with every property at its documented default.</summary>

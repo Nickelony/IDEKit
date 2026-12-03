@@ -28,11 +28,11 @@ public sealed partial class MessageBoxContent : Control
 	/// </summary>
 	public static readonly DependencyProperty CornerRadiusProperty = Border.CornerRadiusProperty.AddOwner(typeof(MessageBoxContent));
 
-	/// <summary>Identifies the <see cref="MaxIconWidth"/> dependency property.</summary>
-	public static readonly DependencyProperty MaxIconWidthProperty = Register(nameof(MaxIconWidth), 32.0, IsFiniteNonNegative);
+	/// <summary>Identifies the <see cref="IconWidth"/> dependency property.</summary>
+	public static readonly DependencyProperty IconWidthProperty = Register(nameof(IconWidth), 32.0, IsFiniteNonNegative);
 
-	/// <summary>Identifies the <see cref="MaxIconHeight"/> dependency property.</summary>
-	public static readonly DependencyProperty MaxIconHeightProperty = Register(nameof(MaxIconHeight), 32.0, IsFiniteNonNegative);
+	/// <summary>Identifies the <see cref="IconHeight"/> dependency property.</summary>
+	public static readonly DependencyProperty IconHeightProperty = Register(nameof(IconHeight), 32.0, IsFiniteNonNegative);
 
 	/// <summary>Identifies the <see cref="MinButtonWidth"/> dependency property.</summary>
 	public static readonly DependencyProperty MinButtonWidthProperty = Register(
@@ -236,20 +236,20 @@ public sealed partial class MessageBoxContent : Control
 
 	/// <summary>The width of the icon area, and the size the system icon is loaded at; defaults to <c>32</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
-	public double MaxIconWidth
+	public double IconWidth
 	{
-		get => (double)GetValue(MaxIconWidthProperty);
-		set => SetValue(MaxIconWidthProperty, value);
+		get => (double)GetValue(IconWidthProperty);
+		set => SetValue(IconWidthProperty, value);
 	}
 
 	/// <summary>
 	/// The height of the icon area, and the size the system icon is loaded at; defaults to <c>32</c>.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
-	public double MaxIconHeight
+	public double IconHeight
 	{
-		get => (double)GetValue(MaxIconHeightProperty);
-		set => SetValue(MaxIconHeightProperty, value);
+		get => (double)GetValue(IconHeightProperty);
+		set => SetValue(IconHeightProperty, value);
 	}
 
 	/// <summary>The least width of a button; defaults to <c>75</c>.</summary>

@@ -25,8 +25,8 @@ public sealed class TransferEffectResolverTests
 	[TestMethod]
 	public void ForPlatform_CopiesWithControlEverywhereButMacOs_WhereItCopiesWithOption()
 	{
-		Assert.AreEqual(InputModifiers.Control, DragOptions.ForPlatform(isMacOS: false).CopyModifier);
-		Assert.AreEqual(InputModifiers.Alt, DragOptions.ForPlatform(isMacOS: true).CopyModifier);
+		Assert.AreEqual(InputModifiers.Control, DragOptions.ForPlatform(isMacOS: false).CopyModifiers);
+		Assert.AreEqual(InputModifiers.Alt, DragOptions.ForPlatform(isMacOS: true).CopyModifiers);
 		Assert.AreEqual(DragOptions.ForPlatform(OperatingSystem.IsMacOS()), DragOptions.Default);
 	}
 
@@ -35,8 +35,8 @@ public sealed class TransferEffectResolverTests
 	{
 		DragOptions overridden = new() { ItemCountFormat = new PluralText("de", "{0} things") };
 
-		Assert.AreEqual(DragOptions.GetCopyModifier(OperatingSystem.IsMacOS()), overridden.CopyModifier);
-		Assert.AreEqual(DragOptions.Default.CopyModifier, overridden.CopyModifier);
+		Assert.AreEqual(DragOptions.GetCopyModifiers(OperatingSystem.IsMacOS()), overridden.CopyModifiers);
+		Assert.AreEqual(DragOptions.Default.CopyModifiers, overridden.CopyModifiers);
 	}
 
 	[TestMethod]

@@ -43,9 +43,9 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), Changed(s_second));
 
-		Assert.AreEqual(Changed(s_second), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(Changed(s_second), Assert.ContainsSingle(ready.Changes));
 		Assert.IsEmpty(ready.LockedChanges);
-		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(held.Entries));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(held.Changes));
 	}
 
 	[TestMethod]
@@ -60,7 +60,7 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first));
 
-		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(ready.Changes));
 		Assert.IsEmpty(ready.LockedChanges);
 		Assert.AreEqual(0, held.Count);
 	}
@@ -74,7 +74,7 @@ public sealed class LockedFileGateTests
 		host.Split(Changed(s_first));
 		host.Time.Advance(s_maxWait - TimeSpan.FromMilliseconds(1));
 
-		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Changes));
 
 		host.Time.Advance(TimeSpan.FromMilliseconds(1));
 
@@ -96,7 +96,7 @@ public sealed class LockedFileGateTests
 
 		Assert.ContainsSingle(host.Split(Changed(s_first)).Ready.LockedChanges);
 
-		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Changes));
 	}
 
 	[TestMethod]
@@ -133,7 +133,7 @@ public sealed class LockedFileGateTests
 		);
 
 		Assert.AreEqual(1, probes);
-		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Changes));
 		Assert.AreEqual(2, held.Count);
 	}
 
@@ -148,10 +148,10 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, _) = host.Split(new FileChange(s_first, FileChangeKind.Deleted));
 
-		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Changes));
 
 		// The deletion cleared the wait, so a later change of a file that is locked again starts a new one.
-		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Entries));
+		Assert.AreEqual(Changed(s_first), Assert.ContainsSingle(host.Split(Changed(s_first)).Held.Changes));
 	}
 
 	[TestMethod]
@@ -162,7 +162,7 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(Changed(s_first), new FileChange(s_first, FileChangeKind.Deleted));
 
-		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Changes));
 		Assert.IsEmpty(ready.LockedChanges);
 		Assert.AreEqual(0, held.Count);
 	}
@@ -177,8 +177,8 @@ public sealed class LockedFileGateTests
 
 		(FileChangeBatch ready, FileChangeBatch held) = host.Split(new FileChange(s_first, FileChangeKind.Deleted), creation);
 
-		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Entries));
-		Assert.AreEqual(creation, Assert.ContainsSingle(held.Entries));
+		Assert.AreEqual(new FileChange(s_first, FileChangeKind.Deleted), Assert.ContainsSingle(ready.Changes));
+		Assert.AreEqual(creation, Assert.ContainsSingle(held.Changes));
 	}
 
 	[TestMethod]
@@ -214,6 +214,6 @@ public sealed class LockedFileGateTests
 		gate.Split(new FileChangeBatch([Changed(s_first)]));
 		time.Advance(s_maxWait);
 
-		Assert.ContainsSingle(gate.Split(new FileChangeBatch([Changed(s_first.ToUpperInvariant())])).Held.Entries);
+		Assert.ContainsSingle(gate.Split(new FileChangeBatch([Changed(s_first.ToUpperInvariant())])).Held.Changes);
 	}
 }

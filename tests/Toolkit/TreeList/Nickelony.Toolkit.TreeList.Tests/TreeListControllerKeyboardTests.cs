@@ -25,7 +25,7 @@ public sealed class TreeListControllerKeyboardTests
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, 10));
 
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 		Assert.AreSequenceEqual(["alpha"], [.. host.Controller.SelectedKeys]);
 	}
 
@@ -36,7 +36,7 @@ public sealed class TreeListControllerKeyboardTests
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Up, InputModifiers.None, 10);
 
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -46,12 +46,12 @@ public sealed class TreeListControllerKeyboardTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, 10);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Up, InputModifiers.None, 10);
 		_ = host.Controller.HandleKey(TreeListKeyKind.Up, InputModifiers.None, 10);
 
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -62,7 +62,7 @@ public sealed class TreeListControllerKeyboardTests
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.None, 10);
 
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -71,16 +71,16 @@ public sealed class TreeListControllerKeyboardTests
 		using TreeListTestHost host = CreateHost();
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.End, InputModifiers.None, 2);
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.PageUp, InputModifiers.None, 2);
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.PageDown, InputModifiers.None, 5);
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Home, InputModifiers.None, 2);
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -103,12 +103,12 @@ public sealed class TreeListControllerKeyboardTests
 
 		_ = host.Controller.HandleKey(TreeListKeyKind.Down, InputModifiers.Control, 10);
 
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 		Assert.AreSequenceEqual(["apple"], [.. host.Controller.SelectedKeys]);
 	}
 
 	[TestMethod]
-	public void ControlSpace_TogglesTheSelectionOfTheFocusedRow()
+	public void ControlSpace_TogglesTheSelectionOfTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
@@ -129,11 +129,11 @@ public sealed class TreeListControllerKeyboardTests
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Right, InputModifiers.None, 10));
 		await host.Controller.ExpandAsync("alpha");
 
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 		Assert.AreEqual(6, host.Controller.RowCount);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Right, InputModifiers.None, 10));
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -144,7 +144,7 @@ public sealed class TreeListControllerKeyboardTests
 		host.Controller.SelectRow(1, InputModifiers.None);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Left, InputModifiers.None, 10));
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 
 		Assert.IsTrue(host.Controller.HandleKey(TreeListKeyKind.Left, InputModifiers.None, 10));
 		Assert.AreEqual(4, host.Controller.RowCount);
@@ -152,7 +152,7 @@ public sealed class TreeListControllerKeyboardTests
 	}
 
 	[TestMethod]
-	public async Task ExpandSubtree_OpensEveryLevelBelowTheFocusedRow()
+	public async Task ExpandSubtree_OpensEveryLevelBelowTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(0, InputModifiers.None);
@@ -217,7 +217,7 @@ public sealed class TreeListControllerKeyboardTests
 	}
 
 	[TestMethod]
-	public void Rename_BeginsTheEditOfTheFocusedRow()
+	public void Rename_BeginsTheEditOfTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
@@ -247,7 +247,7 @@ public sealed class TreeListControllerKeyboardTests
 
 		Assert.IsTrue(host.Controller.HandleTextInput("b"));
 
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -257,10 +257,10 @@ public sealed class TreeListControllerKeyboardTests
 		host.Controller.SelectRow(0, InputModifiers.None);
 
 		_ = host.Controller.HandleTextInput("a");
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 
 		_ = host.Controller.HandleTextInput("a");
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -271,7 +271,7 @@ public sealed class TreeListControllerKeyboardTests
 		_ = host.Controller.HandleTextInput("a");
 		_ = host.Controller.HandleTextInput("p");
 
-		Assert.AreEqual(1, host.Controller.FocusIndex);
+		Assert.AreEqual(1, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -284,7 +284,7 @@ public sealed class TreeListControllerKeyboardTests
 		clock.Advance(TimeSpan.FromSeconds(2));
 		_ = host.Controller.HandleTextInput("c");
 
-		Assert.AreEqual(3, host.Controller.FocusIndex);
+		Assert.AreEqual(3, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]

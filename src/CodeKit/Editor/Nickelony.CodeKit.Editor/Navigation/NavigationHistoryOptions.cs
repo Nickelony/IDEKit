@@ -24,7 +24,7 @@ public sealed record NavigationHistoryOptions
 	/// <remarks>
 	/// The bound holds for the back places, the forward places and the edit places, each on its own.
 	/// </remarks>
-	public int MaxPlaceCount
+	public int MaxPlaces
 	{
 		get => _maxPlaceCount;
 		init
@@ -57,7 +57,7 @@ public sealed record NavigationHistoryOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The history takes the policy of the document store of the host, so a place and a store record that name
-	/// one document match. The default is <see cref="DocumentIdentityPolicy.FileDefault"/> of the current platform.
+	/// one document match. The default is <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the current platform.
 	/// </remarks>
 	public DocumentIdentityPolicy IdentityPolicy
 	{

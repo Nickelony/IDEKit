@@ -10,7 +10,7 @@ public sealed class SystemDragTests
 	{
 		Border target = new();
 
-		_ = SystemDrag.AttachTarget(target, over: _ => TransferEffects.Move, leave: () => { }, drop: _ => TransferEffects.Move);
+		_ = SystemDrag.AttachTarget(target, dragOver: _ => TransferEffects.Move, dragLeave: () => { }, drop: _ => TransferEffects.Move);
 
 		Assert.IsTrue(target.AllowDrop);
 	}
@@ -19,21 +19,21 @@ public sealed class SystemDragTests
 	public void SystemDrag_RejectsMissingArguments()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: null!, over: _ => TransferEffects.None, leave: () => { }, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: null!, dragOver: _ => TransferEffects.None, dragLeave: () => { }, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: null!, leave: () => { }, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: null!, dragLeave: () => { }, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: null!, drop: _ => TransferEffects.None)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: _ => TransferEffects.None, dragLeave: null!, drop: _ => TransferEffects.None)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			SystemDrag.AttachTarget(target: new Border(), over: _ => TransferEffects.None, leave: () => { }, drop: null!)
+			SystemDrag.AttachTarget(target: new Border(), dragOver: _ => TransferEffects.None, dragLeave: () => { }, drop: null!)
 		);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = SystemDrag.StartAsync(null!, pressSource: null, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = SystemDrag.StartAsync(null!, triggerEvent: null, null!));
 	}
 }

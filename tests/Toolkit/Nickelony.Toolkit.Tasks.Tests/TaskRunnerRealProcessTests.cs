@@ -36,7 +36,7 @@ public sealed class TaskRunnerRealProcessTests
 		TaskRunResult result = await new TaskRunner().RunAsync(
 			new TaskRunRequest
 			{
-				Task = ShellTask("src.cs(7,3): warning W9: a real line", TestMatchers.Flat(Path.GetTempPath())),
+				Definition = ShellTask("src.cs(7,3): warning W9: a real line", TestMatchers.Flat(Path.GetTempPath())),
 				OutputLineReceived = lines.Add,
 				ProblemsPublished = published.Add,
 			},
@@ -61,7 +61,7 @@ public sealed class TaskRunnerRealProcessTests
 	{
 		var task = new TaskDefinition { Name = "missing", Command = Path.Combine(Path.GetTempPath(), $"nickelony-no-such-tool-{Guid.NewGuid():N}") };
 
-		TaskRunResult result = await new TaskRunner().RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken);
+		TaskRunResult result = await new TaskRunner().RunAsync(new TaskRunRequest { Definition = task }, TestContext.CancellationToken);
 
 		Assert.AreEqual(TaskRunOutcome.StartFailed, result.Outcome);
 		Assert.IsNotNull(result.Exception);

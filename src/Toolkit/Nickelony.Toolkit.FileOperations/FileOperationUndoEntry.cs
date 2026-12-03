@@ -99,44 +99,44 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 
 		foreach (FileOperationStep step in _inverse.Steps)
 		{
-			if (step.Kind == FileOperationKind.Delete)
+			if (step.Kind == FileOperationStepKind.Delete)
 			{
-				if (!Exists(step.FilePath))
-					return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.ItemGoneFormat, Path.GetFileName(step.FilePath)));
+				if (!Exists(step.TargetPath))
+					return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.ItemGoneFormat, Path.GetFileName(step.TargetPath)));
 
-				if (step.OnlyIfEmpty is false && GetCopyIssue(step.FilePath) is { } issue)
+				if (step.OnlyIfEmpty is false && GetCopyIssue(step.TargetPath) is { } issue)
 					return issue;
 
-				_ = made.Remove(step.FilePath);
-				_ = removed.Add(step.FilePath);
+				_ = made.Remove(step.TargetPath);
+				_ = removed.Add(step.TargetPath);
 
 				continue;
 			}
 
-			if (step.Kind == FileOperationKind.Restore)
+			if (step.Kind == FileOperationStepKind.Restore)
 			{
 				if (GetRestoreIssue(step, Exists) is { } restoreIssue)
 					return restoreIssue;
 
-				_ = removed.Remove(step.FilePath);
-				_ = made.Add(step.FilePath);
+				_ = removed.Remove(step.TargetPath);
+				_ = made.Add(step.TargetPath);
 
 				continue;
 			}
 
-			if (step is not { Kind: FileOperationKind.Move, SourcePath: { } source })
+			if (step is not { Kind: FileOperationStepKind.Move, SourcePath: { } source })
 				continue;
 
 			if (!Exists(source))
 				return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.ItemGoneFormat, Path.GetFileName(source)));
 
-			if (!_pathComparer.Equals(source, step.FilePath) && Exists(step.FilePath))
-				return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.AlreadyExistsFormat, Path.GetFileName(step.FilePath)));
+			if (!_pathComparer.Equals(source, step.TargetPath) && Exists(step.TargetPath))
+				return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.AlreadyExistsFormat, Path.GetFileName(step.TargetPath)));
 
 			_ = made.Remove(source);
 			_ = removed.Add(source);
-			_ = removed.Remove(step.FilePath);
-			_ = made.Add(step.FilePath);
+			_ = removed.Remove(step.TargetPath);
+			_ = made.Add(step.TargetPath);
 		}
 
 		return UndoReadiness.Ready;
@@ -156,15 +156,15 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	// A restore needs the item in the trash, a free path, and the folder above the path.
 	private UndoReadiness? GetRestoreIssue(FileOperationStep step, Func<string, bool> exists)
 	{
-		string name = Path.GetFileName(step.FilePath);
+		string name = Path.GetFileName(step.TargetPath);
 
 		if (_trash is null || step.TrashToken is not { } token || !_trash.CanRestore(token))
 			return UndoReadiness.Obsolete(FileOperationMessages.Format(_messages.GoneFromTrashFormat, name));
 
-		if (exists(step.FilePath))
+		if (exists(step.TargetPath))
 			return UndoReadiness.Blocked(FileOperationMessages.Format(_messages.AlreadyExistsFormat, name));
 
-		return Path.GetDirectoryName(step.FilePath) is { } parent && !exists(parent)
+		return Path.GetDirectoryName(step.TargetPath) is { } parent && !exists(parent)
 			? UndoReadiness.Blocked(FileOperationMessages.Format(_messages.FolderGoneFormat, Path.GetFileName(parent)))
 			: null;
 	}

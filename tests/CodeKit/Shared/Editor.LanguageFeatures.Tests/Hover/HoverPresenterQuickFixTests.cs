@@ -250,7 +250,7 @@ public sealed class HoverPresenterQuickFixTests
 				textArea: host.Editor.TextArea,
 				buildContent: static (_, _) => new TextBlock(),
 				presentation: null,
-				quickFixes: new HoverQuickFixHooks(HasQuickFixesAsync: null!, OpenQuickFixes: static (_, _) => true)
+				quickFixHooks: new HoverQuickFixHooks(HasQuickFixesAsync: null!, TryOpenQuickFixes: static (_, _) => true)
 			)
 		);
 
@@ -259,7 +259,7 @@ public sealed class HoverPresenterQuickFixTests
 				textArea: host.Editor.TextArea,
 				buildContent: static (_, _) => new TextBlock(),
 				presentation: null,
-				quickFixes: new HoverQuickFixHooks(HasQuickFixesAsync: static (_, _) => Task.FromResult(true), OpenQuickFixes: null!)
+				quickFixHooks: new HoverQuickFixHooks(HasQuickFixesAsync: static (_, _) => Task.FromResult(true), TryOpenQuickFixes: null!)
 			)
 		);
 	}
@@ -285,7 +285,7 @@ public sealed class HoverPresenterQuickFixTests
 						return answer.Task;
 					},
 
-					OpenQuickFixes: (diagnostic, origin) =>
+					TryOpenQuickFixes: (diagnostic, origin) =>
 					{
 						OpenedWhilePopupWasOpen = Presenter!.IsOpen;
 						Opened.Add((diagnostic, origin));
@@ -299,7 +299,7 @@ public sealed class HoverPresenterQuickFixTests
 				textArea: _host.Editor.TextArea,
 				buildContent: static (_, _) => new TextBlock { Text = "content" },
 				presentation,
-				quickFixes: hooks
+				quickFixHooks: hooks
 			);
 		}
 

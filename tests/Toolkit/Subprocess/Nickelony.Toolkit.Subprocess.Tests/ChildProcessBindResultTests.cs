@@ -11,7 +11,7 @@ public sealed class ChildProcessBindResultTests
 
 		Assert.AreSame(first, second);
 		Assert.AreEqual(ChildProcessBindOutcome.Bound, first.Outcome);
-		Assert.IsNull(first.FailureReason);
+		Assert.IsNull(first.Message);
 		Assert.IsNull(first.Exception);
 	}
 
@@ -23,7 +23,7 @@ public sealed class ChildProcessBindResultTests
 
 		Assert.AreSame(first, second);
 		Assert.AreEqual(ChildProcessBindOutcome.NotGuarded, first.Outcome);
-		Assert.IsNull(first.FailureReason);
+		Assert.IsNull(first.Message);
 		Assert.IsNull(first.Exception);
 	}
 
@@ -35,11 +35,11 @@ public sealed class ChildProcessBindResultTests
 		var result = new ChildProcessBindResult
 		{
 			Outcome = ChildProcessBindOutcome.Failed,
-			FailureReason = "The job refused the process.",
+			Message = "The job refused the process.",
 			Exception = cause,
 		};
 
-		Assert.AreEqual("The job refused the process.", result.FailureReason);
+		Assert.AreEqual("The job refused the process.", result.Message);
 		Assert.AreSame(cause, result.Exception);
 	}
 }

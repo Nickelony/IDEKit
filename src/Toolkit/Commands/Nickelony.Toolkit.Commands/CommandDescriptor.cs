@@ -15,10 +15,10 @@ namespace Nickelony.Toolkit.Commands;
 public sealed class CommandDescriptor
 {
 	/// <summary>The length of the longest id a command takes, in characters.</summary>
-	public static int MaxIdLength { get; } = 256;
+	public static int MaxIdCharacters { get; } = 256;
 
 	/// <summary>
-	/// Tells whether a string can be the id of a command: one to <see cref="MaxIdLength"/> characters
+	/// Tells whether a string can be the id of a command: one to <see cref="MaxIdCharacters"/> characters
 	/// and no whitespace.
 	/// </summary>
 	/// <remarks>
@@ -26,10 +26,10 @@ public sealed class CommandDescriptor
 	/// checks it here before it logs or echoes it.
 	/// </remarks>
 	public static bool IsValidId([NotNullWhen(true)] string? id) =>
-		!string.IsNullOrEmpty(id) && id.Length <= MaxIdLength && CommandRequestText.IsValidId(id);
+		!string.IsNullOrEmpty(id) && id.Length <= MaxIdCharacters && CommandRequestText.IsValidId(id);
 
 	private readonly CommandInvoker _invoker;
-	private readonly Func<string?>? _availability;
+	private readonly Func<string?>? _getUnavailableReason;
 	private readonly Func<bool>? _isChecked;
 	private readonly DescriptorState _state;
 
@@ -40,7 +40,7 @@ public sealed class CommandDescriptor
 		string? title,
 		string? category,
 		string? description,
-		Func<string?>? availability,
+		Func<string?>? getUnavailableReason,
 		DescriptorSurface surface,
 		DescriptorState state
 	)
@@ -53,10 +53,10 @@ public sealed class CommandDescriptor
 		MenuPlacement = surface.MenuPlacement;
 		ToolbarPlacement = surface.ToolbarPlacement;
 		AccessKey = surface.AccessKey;
-		IconId = surface.IconId;
+		IconKey = surface.IconKey;
 
 		_invoker = invoker;
-		_availability = availability;
+		_getUnavailableReason = getUnavailableReason;
 		_isChecked = surface.IsChecked;
 		_state = state;
 	}
@@ -66,7 +66,7 @@ public sealed class CommandDescriptor
 		CommandPlacement? MenuPlacement,
 		CommandPlacement? ToolbarPlacement,
 		char? AccessKey,
-		string? IconId,
+		string? IconKey,
 		Func<bool>? IsChecked
 	);
 
@@ -75,7 +75,7 @@ public sealed class CommandDescriptor
 	private readonly record struct DescriptorState(
 		IReadOnlyList<string> FormerIds,
 		IReadOnlyList<string> SearchAliases,
-		Func<string?>? ContextTitle,
+		Func<string?>? GetContextTitle,
 		bool IsSingleRun
 	);
 
@@ -156,7 +156,7 @@ public sealed class CommandDescriptor
 	/// <remarks>
 	/// The key is the host's own: the host's icon factory resolves it, and the library never reads it.
 	/// </remarks>
-	public string? IconId { get; }
+	public string? IconKey { get; }
 
 	/// <summary>
 	/// Whether the command has a checked state, which a menu shows as a check mark and a toolbar as a pressed button.
@@ -209,7 +209,7 @@ public sealed class CommandDescriptor
 	/// The arguments record, bound from the JSON of the request. It serializes as a JSON object.
 	/// </typeparam>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
-	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="handlerAsync"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="id"/> is empty or holds whitespace or a control character,
 	/// <paramref name="kind"/> is not a defined value, or <typeparamref name="TArguments"/> does not serialize
@@ -223,15 +223,15 @@ public sealed class CommandDescriptor
 	public static CommandDescriptor Create<TArguments, TResult>(
 		string id,
 		CommandKind kind,
-		Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler
+		Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handlerAsync
 	)
 	{
-		ArgumentNullException.ThrowIfNull(handler);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
 		if (!CommandJson.IsObject(typeof(TArguments)))
 			throw new ArgumentException($"The arguments type {typeof(TArguments).Name} must serialize as a JSON object, so a request can bind it.");
 
-		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler));
+		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handlerAsync));
 	}
 
 	/// <summary>
@@ -251,9 +251,9 @@ public sealed class CommandDescriptor
 	/// <param name="resultInfo">
 	/// The type information of <typeparamref name="TResult"/>, from the same or another context.
 	/// </param>
-	/// <param name="handler">Runs the command.</param>
+	/// <param name="handlerAsync">Runs the command.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="argumentsInfo"/>, <paramref name="resultInfo"/> or <paramref name="handler"/>
+	/// <paramref name="argumentsInfo"/>, <paramref name="resultInfo"/> or <paramref name="handlerAsync"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
@@ -279,17 +279,17 @@ public sealed class CommandDescriptor
 		CommandKind kind,
 		JsonTypeInfo<TArguments> argumentsInfo,
 		JsonTypeInfo<TResult> resultInfo,
-		Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handler
+		Func<TArguments, CommandContext, CancellationToken, Task<TResult>> handlerAsync
 	)
 	{
 		ArgumentNullException.ThrowIfNull(argumentsInfo);
 		ArgumentNullException.ThrowIfNull(resultInfo);
-		ArgumentNullException.ThrowIfNull(handler);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
 		if (!CommandJson.IsObject(argumentsInfo))
 			throw new ArgumentException($"The arguments type {typeof(TArguments).Name} must serialize as a JSON object, so a request can bind it.");
 
-		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handler, argumentsInfo, resultInfo));
+		return Build(id, kind, new TypedCommandInvoker<TArguments, TResult>(handlerAsync, argumentsInfo, resultInfo));
 	}
 
 	/// <summary>
@@ -303,9 +303,9 @@ public sealed class CommandDescriptor
 	/// The type information of <typeparamref name="TResult"/>,
 	/// from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.
 	/// </param>
-	/// <param name="handler">Runs the command.</param>
+	/// <param name="handlerAsync">Runs the command.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="resultInfo"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// <paramref name="resultInfo"/> or <paramref name="handlerAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="id"/> is empty or holds whitespace or a control character,
@@ -320,18 +320,18 @@ public sealed class CommandDescriptor
 		string id,
 		CommandKind kind,
 		JsonTypeInfo<TResult> resultInfo,
-		Func<CommandContext, CancellationToken, Task<TResult>> handler
+		Func<CommandContext, CancellationToken, Task<TResult>> handlerAsync
 	)
 	{
 		ArgumentNullException.ThrowIfNull(resultInfo);
-		ArgumentNullException.ThrowIfNull(handler);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
 		return Build(
 			id,
 			kind,
 
 			new TypedCommandInvoker<NoArguments, TResult>(
-				(_, context, cancellationToken) => handler(context, cancellationToken),
+				(_, context, cancellationToken) => handlerAsync(context, cancellationToken),
 				resultInfo: resultInfo
 			)
 		);
@@ -339,19 +339,19 @@ public sealed class CommandDescriptor
 
 	/// <summary>Creates a command that takes no arguments and answers with data.</summary>
 	/// <typeparam name="TResult">The answer, serialized to JSON.</typeparam>
-	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="handlerAsync"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="id"/> is empty or holds whitespace or a control character,
 	/// or <paramref name="kind"/> is not a defined value.
 	/// </exception>
-	public static CommandDescriptor Create<TResult>(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task<TResult>> handler)
+	public static CommandDescriptor Create<TResult>(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task<TResult>> handlerAsync)
 	{
-		ArgumentNullException.ThrowIfNull(handler);
-		return Build(id, kind, new TypedCommandInvoker<NoArguments, TResult>((_, context, cancellationToken) => handler(context, cancellationToken)));
+		ArgumentNullException.ThrowIfNull(handlerAsync);
+		return Build(id, kind, new TypedCommandInvoker<NoArguments, TResult>((_, context, cancellationToken) => handlerAsync(context, cancellationToken)));
 	}
 
 	/// <summary>Creates a command that takes no arguments and answers with nothing.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="handler"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="handlerAsync"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="id"/> is empty or holds whitespace or a control character,
 	/// <paramref name="kind"/> is not a defined value, or it is <see cref="CommandKind.Query"/>, because a query
@@ -362,9 +362,9 @@ public sealed class CommandDescriptor
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#a-command-returns-data">commands guide</see>
 	/// says when it has nothing to say.
 	/// </remarks>
-	public static CommandDescriptor CreateWithoutResult(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task> handler)
+	public static CommandDescriptor CreateWithoutResult(string id, CommandKind kind, Func<CommandContext, CancellationToken, Task> handlerAsync)
 	{
-		ArgumentNullException.ThrowIfNull(handler);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
 		if (kind == CommandKind.Query)
 			throw new ArgumentException("A query answers with data, so it cannot be created without a result.", nameof(kind));
@@ -376,7 +376,7 @@ public sealed class CommandDescriptor
 			new TypedCommandInvoker<NoArguments, NoResult>(
 				async (_, context, cancellationToken) =>
 				{
-					await handler(context, cancellationToken).ConfigureAwait(false);
+					await handlerAsync(context, cancellationToken).ConfigureAwait(false);
 					return new NoResult();
 				}
 			)
@@ -422,7 +422,7 @@ public sealed class CommandDescriptor
 
 		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target.Id, target._invoker, arguments));
 
-		return target._availability is { } availability ? preset.WithAvailability(availability) : preset;
+		return target._getUnavailableReason is { } availability ? preset.WithAvailability(availability) : preset;
 	}
 
 	/// <summary>Returns a copy of the descriptor with a title.</summary>
@@ -442,7 +442,7 @@ public sealed class CommandDescriptor
 			title,
 			Category,
 			Description,
-			availability: _availability,
+			getUnavailableReason: _getUnavailableReason,
 			surface: GetSurface(),
 			state: _state
 		);
@@ -465,7 +465,7 @@ public sealed class CommandDescriptor
 			Title,
 			category,
 			Description,
-			availability: _availability,
+			getUnavailableReason: _getUnavailableReason,
 			surface: GetSurface(),
 			state: _state
 		);
@@ -488,7 +488,7 @@ public sealed class CommandDescriptor
 			Title,
 			Category,
 			description,
-			availability: _availability,
+			getUnavailableReason: _getUnavailableReason,
 			surface: GetSurface(),
 			state: _state
 		);
@@ -526,7 +526,7 @@ public sealed class CommandDescriptor
 			Title,
 			Category,
 			Description,
-			availability: getUnavailableReason,
+			getUnavailableReason: getUnavailableReason,
 			surface: GetSurface(),
 			state: _state
 		);
@@ -592,29 +592,29 @@ public sealed class CommandDescriptor
 	}
 
 	/// <summary>Returns a copy of the descriptor with the key of the icon that a surface shows beside it.</summary>
-	/// <param name="iconId">The host's key of the icon.</param>
+	/// <param name="iconKey">The host's key of the icon.</param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="iconId"/> is <see langword="null"/>, empty or whitespace-only.
+	/// <paramref name="iconKey"/> is <see langword="null"/>, empty or whitespace-only.
 	/// </exception>
-	public CommandDescriptor WithIcon(string iconId)
+	public CommandDescriptor WithIcon(string iconKey)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(iconId);
-		return Copy(GetSurface() with { IconId = iconId });
+		ArgumentException.ThrowIfNullOrWhiteSpace(iconKey);
+		return Copy(GetSurface() with { IconKey = iconKey });
 	}
 
 	/// <summary>Returns a copy of the descriptor with a checked state.</summary>
-	/// <param name="getIsChecked">
+	/// <param name="isChecked">
 	/// Tells whether the command is on now. It runs on the dispatcher thread of the runner
-	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.RaiseStateChanged"/>
+	/// and stays cheap, like the availability check, and the host calls <see cref="CommandRunner.RaiseCommandStateChanged"/>
 	/// when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="getIsChecked"/> is <see langword="null"/>.</exception>
-	public CommandDescriptor WithChecked(Func<bool> getIsChecked)
+	/// <exception cref="ArgumentNullException"><paramref name="isChecked"/> is <see langword="null"/>.</exception>
+	public CommandDescriptor WithChecked(Func<bool> isChecked)
 	{
-		ArgumentNullException.ThrowIfNull(getIsChecked);
-		return Copy(GetSurface() with { IsChecked = getIsChecked });
+		ArgumentNullException.ThrowIfNull(isChecked);
+		return Copy(GetSurface() with { IsChecked = isChecked });
 	}
 
 	/// <summary>Returns a copy of the descriptor that also answers to the ids it had before.</summary>
@@ -681,7 +681,7 @@ public sealed class CommandDescriptor
 	/// <param name="getContextTitle">
 	/// Returns the title for the state now, or <see langword="null"/> to show <see cref="Title"/>.
 	/// It runs on the dispatcher thread of the runner and stays cheap, like the availability check, and the host calls
-	/// <see cref="CommandRunner.RaiseStateChanged"/> when its answer changes.
+	/// <see cref="CommandRunner.RaiseCommandStateChanged"/> when its answer changes.
 	/// </param>
 	/// <returns>The copy.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -694,7 +694,7 @@ public sealed class CommandDescriptor
 	public CommandDescriptor WithContextTitle(Func<string?> getContextTitle)
 	{
 		ArgumentNullException.ThrowIfNull(getContextTitle);
-		return Copy(_state with { ContextTitle = getContextTitle });
+		return Copy(_state with { GetContextTitle = getContextTitle });
 	}
 
 	/// <summary>Returns a copy of the descriptor that turns a second run away while the first is under way.</summary>
@@ -714,7 +714,7 @@ public sealed class CommandDescriptor
 	/// <remarks>
 	/// The method calls the check of the host, so an exception of the check reaches the caller.
 	/// </remarks>
-	public bool GetIsChecked() => _isChecked?.Invoke() ?? false;
+	public bool IsChecked() => _isChecked?.Invoke() ?? false;
 
 	/// <summary>Asks the context title what the command is called in the state of the host now.</summary>
 	/// <returns>
@@ -723,14 +723,14 @@ public sealed class CommandDescriptor
 	/// <remarks>
 	/// The method calls the function of the host, so an exception of the function reaches the caller.
 	/// </remarks>
-	public string? GetContextTitle() => _state.ContextTitle?.Invoke() is { } title && !string.IsNullOrWhiteSpace(title) ? title : null;
+	public string? GetContextTitle() => _state.GetContextTitle?.Invoke() is { } title && !string.IsNullOrWhiteSpace(title) ? title : null;
 
 	/// <summary>Asks the availability check why a run without arguments cannot start now.</summary>
 	/// <returns>The reason, or <see langword="null"/> when the command can run or declares no check.</returns>
 	/// <remarks>
 	/// The method calls the check of the host, so an exception of the check reaches the caller.
 	/// </remarks>
-	public string? GetUnavailableReason() => _availability?.Invoke();
+	public string? GetUnavailableReason() => _getUnavailableReason?.Invoke();
 
 	internal bool TryBindArguments(JsonElement? json, out object? arguments, out string? error) =>
 		_invoker.TryBindArguments(json, out arguments, out error);
@@ -740,13 +740,13 @@ public sealed class CommandDescriptor
 
 	internal JsonElement? ToResultElement(object? result) => _invoker.ToResultElement(result);
 
-	private DescriptorSurface GetSurface() => new(MenuPlacement, ToolbarPlacement, AccessKey, IconId, IsChecked: _isChecked);
+	private DescriptorSurface GetSurface() => new(MenuPlacement, ToolbarPlacement, AccessKey, IconKey, IsChecked: _isChecked);
 
 	private CommandDescriptor Copy(DescriptorSurface surface) =>
-		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface, state: _state);
+		new(Id, Kind, invoker: _invoker, Title, Category, Description, getUnavailableReason: _getUnavailableReason, surface, state: _state);
 
 	private CommandDescriptor Copy(DescriptorState state) =>
-		new(Id, Kind, invoker: _invoker, Title, Category, Description, availability: _availability, surface: GetSurface(), state);
+		new(Id, Kind, invoker: _invoker, Title, Category, Description, getUnavailableReason: _getUnavailableReason, surface: GetSurface(), state);
 
 	private void RequireRunsWithoutArguments()
 	{
@@ -761,8 +761,8 @@ public sealed class CommandDescriptor
 		if (!IsValidId(id))
 		{
 			throw new ArgumentException(
-				id.Length > MaxIdLength
-					? $"The command id must not be longer than {MaxIdLength} characters."
+				id.Length > MaxIdCharacters
+					? $"The command id must not be longer than {MaxIdCharacters} characters."
 					: $"The command id '{id}' must not hold whitespace or a control character, so it stays one token wherever it is written.",
 
 				nameof(id)
@@ -779,9 +779,9 @@ public sealed class CommandDescriptor
 			title: null,
 			category: null,
 			description: null,
-			availability: null,
+			getUnavailableReason: null,
 			surface: default,
-			state: new DescriptorState(FormerIds: [], SearchAliases: [], ContextTitle: null, IsSingleRun: false)
+			state: new DescriptorState(FormerIds: [], SearchAliases: [], GetContextTitle: null, IsSingleRun: false)
 		);
 	}
 }

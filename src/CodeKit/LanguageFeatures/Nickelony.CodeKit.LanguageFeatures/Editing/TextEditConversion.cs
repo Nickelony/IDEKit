@@ -39,7 +39,7 @@ public static class TextEditConversion
 
 		foreach (TextEdit edit in edits)
 		{
-			if (!lineMap.TryGetOffsets(edit.Range, out TextRange range))
+			if (!lineMap.TryGetOffsetRange(edit.Range, out TextRange range))
 				return TextEditConversionOutcome.InvalidRange;
 
 			inputs.Add(new TextIncrementalEdit(range, edit.NewText));

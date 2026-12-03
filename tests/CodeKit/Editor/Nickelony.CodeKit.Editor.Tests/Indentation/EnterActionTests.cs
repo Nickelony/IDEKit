@@ -28,7 +28,7 @@ public sealed class EnterActionTests
 		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Indent }, EnterAction.Indent);
 		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Outdent }, EnterAction.Outdent);
 		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.IndentOutdent }, EnterAction.IndentOutdent);
-		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.Keep }, EnterAction.Keep);
+		Assert.AreEqual(new EnterAction { Kind = EnterActionKind.LeaveUnchanged }, EnterAction.LeaveUnchanged);
 	}
 
 	[TestMethod]
@@ -53,7 +53,7 @@ public sealed class EnterActionTests
 
 	[TestMethod]
 	public void ApplyEnterIndent_Keep_Throws() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.ApplyEnterIndent("  ", "    ", EnterActionKind.Keep));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationOperations.ApplyEnterIndent("  ", "    ", EnterActionKind.LeaveUnchanged));
 
 	[TestMethod]
 	public void ApplyEnterIndent_NullArgument_Throws()

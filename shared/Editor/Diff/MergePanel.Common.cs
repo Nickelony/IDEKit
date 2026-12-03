@@ -30,7 +30,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="Load(string, string, string)"/> merges the three texts with <see cref="ThreeWayMerger"/>.
+/// <see cref="SetMerge(string, string, string)"/> merges the three texts with <see cref="ThreeWayMerger"/>.
 /// The result editor starts with the merged text, and each conflict shows the conflict markers until it has a decision.
 /// </description>
 /// </item>
@@ -130,7 +130,7 @@ public sealed partial class MergePanel
 	private MergeSession _session = new(ThreeWayMerger.Merge(string.Empty, string.Empty, string.Empty));
 
 	private bool _isApplyingEdit;
-	private bool _isLoading;
+	private bool _isReplacingText;
 
 	/// <summary>Creates a panel that shows a merge of three empty texts.</summary>
 	public MergePanel()
@@ -158,7 +158,7 @@ public sealed partial class MergePanel
 		ResultEditor.Document.Changed += HandleResultChanged;
 		ResultEditor.Document.TextChanged += (_, _) => ResultTextChanged?.Invoke(this, EventArgs.Empty);
 
-		Load(_session.Result);
+		SetMerge(_session.Result);
 	}
 
 	/// <summary>Raised after the result text changed, whether by a load, by an action or by the user.</summary>
@@ -278,7 +278,7 @@ public sealed partial class MergePanel
 	/// <remarks>
 	/// Loading clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
 	/// </remarks>
-	public void Load(string baseText, string currentText, string incomingText) => Load(ThreeWayMerger.Merge(baseText, currentText, incomingText));
+	public void SetMerge(string baseText, string currentText, string incomingText) => SetMerge(ThreeWayMerger.Merge(baseText, currentText, incomingText));
 
 	/// <summary>Shows a merge, with the decisions it already holds applied to the result text.</summary>
 	/// <param name="result">The merge, such as one a host settled with <see cref="MergeResult.DecideAll"/>.</param>
@@ -286,12 +286,12 @@ public sealed partial class MergePanel
 	/// <remarks>
 	/// Loading clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
 	/// </remarks>
-	public void Load(MergeResult result)
+	public void SetMerge(MergeResult result)
 	{
 		ArgumentNullException.ThrowIfNull(result);
 
 		_session = new MergeSession(result);
-		_isLoading = true;
+		_isReplacingText = true;
 
 		try
 		{
@@ -302,7 +302,7 @@ public sealed partial class MergePanel
 		}
 		finally
 		{
-			_isLoading = false;
+			_isReplacingText = false;
 		}
 
 		string baseText = _session.GetSideText(MergeSide.Base);
@@ -481,12 +481,12 @@ public sealed partial class MergePanel
 
 	private void HandleResultChanged(object? sender, DocumentChangeEventArgs e)
 	{
-		if (_isApplyingEdit || _isLoading)
+		if (_isApplyingEdit || _isReplacingText)
 			return;
 
 		TextDocument document = ResultEditor.Document;
 
-		bool changed = _session.ApplyChange(
+		bool changed = _session.HandleTextChanged(
 			offset: e.Offset,
 			removedLength: e.RemovalLength,
 			insertedLength: e.InsertionLength,

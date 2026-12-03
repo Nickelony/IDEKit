@@ -43,8 +43,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		Assert.IsFalse(
 			await editor.GoToDefinitionByHoverAsync(
 				DocumentUri,
-				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
-				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
+				getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+				getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 				offset: 0,
 				cancellationToken: TestContext.CancellationToken
 			)
@@ -62,7 +62,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		Assert.IsFalse(
 			await editor.GoToDefinitionBySymbolAsync(
 				DocumentUri,
-				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+				getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 				symbolName: "alpha",
 				cancellationToken: TestContext.CancellationToken
 			)
@@ -116,8 +116,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	{
 		return editor.GoToDefinitionByHoverAsync(
 			DocumentUri,
-			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
-			hoverResolverAsync: hoverProvider.GetHoverAsync,
+			getDefinitionAsync: definitionProvider.GetDefinitionAsync,
+			getHoverAsync: hoverProvider.GetHoverAsync,
 			offset,
 			cancellationToken: TestContext.CancellationToken
 		);
@@ -132,7 +132,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 	{
 		return editor.GoToDefinitionBySymbolAsync(
 			DocumentUri,
-			definitionResolverAsync: definitionProvider.GetDefinitionAsync,
+			getDefinitionAsync: definitionProvider.GetDefinitionAsync,
 			symbolName,
 			discriminator,
 			cancellationToken: TestContext.CancellationToken

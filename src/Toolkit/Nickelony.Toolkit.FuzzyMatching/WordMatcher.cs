@@ -20,7 +20,7 @@ public static class WordMatcher
 	private const int StepBudget = 50_000;
 
 	// The search for word starts recurses once per matched query character, so a longer query skips it.
-	private const int MaxWordStartQueryLength = 512;
+	private const int MaxWordStartQueryCharacters = 512;
 
 	// A query and a text up to this length are lowercased into stack buffers, so a miss allocates nothing.
 	private const int StackBufferLength = 256;
@@ -69,7 +69,7 @@ public static class WordMatcher
 			ReadOnlySpan<char> lowerQuery = queryBuffer[..query.AsSpan().ToLowerInvariant(queryBuffer)];
 			ReadOnlySpan<char> lowerText = textBuffer[..text.AsSpan().ToLowerInvariant(textBuffer)];
 
-			if (query.Length <= MaxWordStartQueryLength)
+			if (query.Length <= MaxWordStartQueryCharacters)
 			{
 				Span<int> positions = stackalloc int[query.Length];
 

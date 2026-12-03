@@ -89,7 +89,7 @@ internal sealed class DynamicCapabilityMerger
 		return NegotiatedServerCapabilitiesConversion.Read(effective) with
 		{
 			FileWatchers = watchers,
-			DiagnosticIdentifiers = diagnosticIdentifiers,
+			PullDiagnosticIdentifiers = diagnosticIdentifiers,
 		};
 	}
 
@@ -219,7 +219,7 @@ internal sealed class DynamicCapabilityMerger
 
 		try
 		{
-			DidChangeWatchedFilesRegistrationPayload parsed = options.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+			DidChangeWatchedFilesRegistrationOptionsPayload parsed = options.Deserialize<DidChangeWatchedFilesRegistrationOptionsPayload>(
 				LspSerialization.ForPayloads()
 			);
 

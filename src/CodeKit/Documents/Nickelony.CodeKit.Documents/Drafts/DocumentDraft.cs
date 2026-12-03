@@ -15,14 +15,14 @@ namespace Nickelony.CodeKit.Documents.Drafts;
 /// The stamp of the file that the text was typed over, or <see cref="FileStamp.Missing"/> for an untitled document
 /// and for a file not yet saved. A restore compares it with the file as it is now.
 /// </param>
-/// <param name="SavedAt">When the draft was written.</param>
+/// <param name="WrittenAt">When the draft was written.</param>
 public sealed record DocumentDraft(
 	DocumentUri DocumentUri,
 	string DisplayName,
 	string Content,
 	TextFileFormat FileFormat,
 	FileStamp BaseStamp,
-	DateTimeOffset SavedAt
+	DateTimeOffset WrittenAt
 )
 {
 	/// <summary>

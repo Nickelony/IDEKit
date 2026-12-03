@@ -43,7 +43,7 @@ public readonly record struct DropTargetRequest(DragPayload Payload, DropPositio
 	public int InsertIndex { get; init; } = -1;
 
 	/// <summary>Whether the items come from the control that they are dropped on.</summary>
-	public bool IsSameTarget { get; init; }
+	public bool IsFromTarget { get; init; }
 
 	/// <summary>Builds the request that the policy sees.</summary>
 	/// <param name="allowedEffects">The effects that both the source and the operating system allow.</param>
@@ -56,7 +56,7 @@ public readonly record struct DropTargetRequest(DragPayload Payload, DropPositio
 			TargetItem = TargetItem,
 			TargetList = TargetList,
 			InsertIndex = InsertIndex,
-			IsSameTarget = IsSameTarget,
+			IsFromTarget = IsFromTarget,
 		};
 	}
 }

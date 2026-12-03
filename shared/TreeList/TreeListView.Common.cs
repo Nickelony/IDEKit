@@ -106,7 +106,7 @@ public sealed partial class TreeListView : IDisposable
 	private TreeListFilterOverlay? _filter;
 	private TreeListDropOverlay? _drop;
 
-	private Func<string?, string?>? _iconGlyphs;
+	private Func<string?, string?>? _getIconGlyph;
 	private Func<TreeListRow, object?>? _iconFactory;
 	private object[] _icons = [];
 	private bool _isIconRefreshNeeded;
@@ -136,7 +136,7 @@ public sealed partial class TreeListView : IDisposable
 	private double _pressX;
 	private double _pressY;
 
-	private object? _pressSource;
+	private object? _triggerEvent;
 	private bool _isDragging;
 
 	private double _pointerX;
@@ -211,12 +211,12 @@ public sealed partial class TreeListView : IDisposable
 	/// <see cref="IconFactory"/>, which this function backs up for each row where the factory returns
 	/// <see langword="null"/>.
 	/// </remarks>
-	public Func<string?, string?>? IconGlyphs
+	public Func<string?, string?>? GetIconGlyph
 	{
-		get => _iconGlyphs;
+		get => _getIconGlyph;
 		set
 		{
-			_iconGlyphs = value;
+			_getIconGlyph = value;
 			_isIconRefreshNeeded = true;
 
 			Refresh();
@@ -225,7 +225,7 @@ public sealed partial class TreeListView : IDisposable
 
 	/// <summary>
 	/// The function that creates the icon of a row from the row, or <see langword="null"/> to draw only
-	/// <see cref="IconGlyphs"/>; defaults to <see langword="null"/>.
+	/// <see cref="GetIconGlyph"/>; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// <para>
@@ -233,7 +233,7 @@ public sealed partial class TreeListView : IDisposable
 	/// the images of an icon library or the icons that the shell shows for a file. The function returns the content of
 	/// the icon presenter: an <c>ImageSource</c> in WPF or an <c>IImage</c> in Avalonia, which the default template draws
 	/// at its own size up to the width of the icon column, an element, or any value that the template of a host draws.
-	/// It returns <see langword="null"/> to fall back to <see cref="IconGlyphs"/> for that row.
+	/// It returns <see langword="null"/> to fall back to <see cref="GetIconGlyph"/> for that row.
 	/// </para>
 	/// <para>
 	/// The view calls the function when a row comes into view,
@@ -244,7 +244,7 @@ public sealed partial class TreeListView : IDisposable
 	/// for each call or cache one for each <see cref="TreeListRow.Key"/>, never for each icon key, because two visible rows
 	/// of one kind share an icon key and an element has one place. The view takes an element out of the place that
 	/// shows it before another place shows it. Setting this property
-	/// or <see cref="IconGlyphs"/> calls the function again for every visible row, so a host that changes
+	/// or <see cref="GetIconGlyph"/> calls the function again for every visible row, so a host that changes
 	/// what the function returns sets the property again.
 	/// </para>
 	/// </remarks>
@@ -359,7 +359,7 @@ public sealed partial class TreeListView : IDisposable
 
 	// The icon of a row: what the host's factory creates, else the glyph text of its key, else nothing.
 	private object CreateIcon(TreeListRow row) =>
-		_iconFactory?.Invoke(row) ?? (object?)_iconGlyphs?.Invoke(row.Descriptor.IconKey) ?? string.Empty;
+		_iconFactory?.Invoke(row) ?? (object?)_getIconGlyph?.Invoke(row.Descriptor.IconKey) ?? string.Empty;
 
 	// The icons of the rows on screen, in the order of the rows. A row that stays on screen keeps its icon, in the place it had or in another one,
 	// so the factory of a host runs for the rows that arrive and not for each draw.
@@ -429,7 +429,7 @@ public sealed partial class TreeListView : IDisposable
 		double height = TreeListSeam.GetHeight(canvas);
 		double width = TreeListSeam.GetWidth(canvas);
 
-		int focus = Controller.FocusIndex;
+		int focus = Controller.CurrentRowIndex;
 
 		_maxOffset = Math.Max(0.0, (Controller.RowCount * rowHeight) - height);
 
@@ -800,7 +800,7 @@ public sealed partial class TreeListView : IDisposable
 		_pressedRow = row;
 		_pressX = input.X;
 		_pressY = input.Y;
-		_pressSource = input.Source;
+		_triggerEvent = input.Source;
 
 		if (CanvasPart is not null)
 			TreeListSeam.CapturePointer(CanvasPart, input.Source);
@@ -839,7 +839,7 @@ public sealed partial class TreeListView : IDisposable
 			return;
 
 		SystemDragRequest? request = _coordinator.StartDrag();
-		object? source = _pressSource;
+		object? source = _triggerEvent;
 
 		_pressedRow = -1;
 
@@ -849,7 +849,7 @@ public sealed partial class TreeListView : IDisposable
 			_ = RunDragAsync(request, source, canvas);
 	}
 
-	private async Task RunDragAsync(SystemDragRequest request, object? pressSource, Canvas canvas)
+	private async Task RunDragAsync(SystemDragRequest request, object? triggerEvent, Canvas canvas)
 	{
 		TransferEffects effect = TransferEffects.None;
 
@@ -858,7 +858,7 @@ public sealed partial class TreeListView : IDisposable
 		try
 		{
 			ShowPreview(request);
-			effect = await _startDrag(canvas, pressSource, request).ConfigureAwait(true);
+			effect = await _startDrag(canvas, triggerEvent, request).ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{
@@ -896,7 +896,7 @@ public sealed partial class TreeListView : IDisposable
 		_pressedRow = -1;
 
 		if (CanvasPart is not null)
-			TreeListSeam.ReleasePointer(CanvasPart, _pressSource);
+			TreeListSeam.ReleasePointer(CanvasPart, _triggerEvent);
 
 		if (_coordinator is not null)
 			_coordinator.HandleRelease(row, input.Modifiers);
@@ -922,7 +922,7 @@ public sealed partial class TreeListView : IDisposable
 		_pointerY = input.Y;
 		_tick ??= TreeListSeam.StartTimer(TimeSpan.FromMilliseconds(50.0), HandleTick);
 
-		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
+		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.FilePaths, input.Text);
 
 		TransferEffects effect = _coordinator.HandleDragOver(
 			payload,
@@ -951,7 +951,7 @@ public sealed partial class TreeListView : IDisposable
 
 		StopTick();
 
-		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
+		DragPayload payload = _coordinator.Hub.ReadPayload(input.DescriptorText, input.FilePaths, input.Text);
 
 		DropResult result = _coordinator.HandleDrop(
 			payload,

@@ -87,12 +87,12 @@ public sealed class FileOperationService
 	public FileOperationMessages Messages { get; }
 
 	/// <summary>Creates a file or a folder, and the folders above it that do not exist.</summary>
-	/// <param name="parentFolder">The folder that receives the item.</param>
+	/// <param name="parentFolderPath">The folder that receives the item.</param>
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	public Task<FileOperationResult> CreateAsync(string parentFolder, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
-		RunAsync(Planner.PlanCreate(parentFolder, rawInput, isFolder), cancellationToken);
+	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken) =>
+		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
 
 	/// <summary>
 	/// Renames a file or a folder, and the files nested under a file when the service has a nesting policy.
@@ -202,7 +202,7 @@ public sealed class FileOperationService
 				fileSystem: _fileSystem,
 				trash: _trash,
 				changed: RaiseFoldersChanged,
-				pathComparer: Planner.NamePolicy.Comparison.Comparer,
+				pathComparer: Planner.NamePolicy.PathComparison.Comparer,
 				copies,
 				Messages
 			)
@@ -221,12 +221,12 @@ public sealed class FileOperationService
 		{
 			switch (step.Kind)
 			{
-				case FileOperationKind.Delete:
-					deleted.Add(step.FilePath);
+				case FileOperationStepKind.Delete:
+					deleted.Add(step.TargetPath);
 					break;
 
-				case FileOperationKind.Move:
-					created.Add(step.FilePath);
+				case FileOperationStepKind.Move:
+					created.Add(step.TargetPath);
 
 					if (step.SourcePath is not null)
 						deleted.Add(step.SourcePath);
@@ -235,7 +235,7 @@ public sealed class FileOperationService
 
 				default:
 					// A copy leaves its source in place, so it expects no deletion; a restore brings the item back to its path.
-					created.Add(step.FilePath);
+					created.Add(step.TargetPath);
 					break;
 			}
 		}
@@ -244,7 +244,7 @@ public sealed class FileOperationService
 			this,
 
 			new FoldersChangedEventArgs(
-				folderPaths: result.ChangedFolders,
+				folderPaths: result.ChangedFolderPaths,
 				createdPaths: created,
 				deletedPaths: deleted,
 				steps: result.CompletedSteps

@@ -149,16 +149,16 @@ public sealed class CommandSurfaceContextMenuTests
 		Assert.IsTrue(item.IsEnabled);
 
 		reason = "No level is open.";
-		runner.RaiseStateChanged("level.build");
+		runner.RaiseCommandStateChanged("level.build");
 
 		Assert.IsFalse(item.IsEnabled);
-		Assert.AreEqual("No level is open.", item.DisabledReason);
+		Assert.AreEqual("No level is open.", item.UnavailableReason);
 
 		menu.Dispose();
 		menu.Dispose();
 
 		reason = null;
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged();
 
 		Assert.IsFalse(item.IsEnabled, "A disposed menu is no longer refreshed.");
 	}
@@ -194,7 +194,7 @@ public sealed class CommandSurfaceContextMenuTests
 		surface.Rebuild();
 
 		reason = "No level is open.";
-		runner.RaiseStateChanged("level.build");
+		runner.RaiseCommandStateChanged("level.build");
 
 		Assert.IsFalse(item.IsEnabled);
 	}
@@ -216,7 +216,7 @@ public sealed class CommandSurfaceContextMenuTests
 		Assert.AreEqual("Pin tab", item.Title);
 
 		pinned = true;
-		runner.RaiseStateChanged("tab.pin");
+		runner.RaiseCommandStateChanged("tab.pin");
 
 		Assert.AreEqual("Unpin tab", item.Title);
 		Assert.AreEqual("Unpin tab", item.HeaderText);
@@ -268,13 +268,13 @@ public sealed class CommandSurfaceContextMenuTests
 		Task<CommandRunResult> run = runner.RunAsync(new CommandRunRequest("level.build"));
 
 		Assert.IsFalse(item.IsEnabled);
-		Assert.AreEqual("'Build level' is already running.", item.DisabledReason);
+		Assert.AreEqual("'Build level' is already running.", item.UnavailableReason);
 
 		gate.SetResult();
 		await run;
 
 		Assert.IsTrue(item.IsEnabled);
-		Assert.IsNull(item.DisabledReason);
+		Assert.IsNull(item.UnavailableReason);
 	}
 
 	private sealed record ArgumentsWithoutDefault(int QuarterTurns);

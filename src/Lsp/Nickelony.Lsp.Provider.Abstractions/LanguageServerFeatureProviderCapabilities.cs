@@ -51,10 +51,10 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	public bool SupportsReferences { get; init; }
 
 	/// <summary>Whether the server advertises document highlights.</summary>
-	public bool SupportsDocumentHighlight { get; init; }
+	public bool SupportsDocumentHighlights { get; init; }
 
 	/// <summary>Whether the server advertises selection ranges.</summary>
-	public bool SupportsSelectionRange { get; init; }
+	public bool SupportsSelectionRanges { get; init; }
 
 	/// <summary>Whether the server advertises document links.</summary>
 	public bool SupportsDocumentLinks { get; init; }
@@ -63,7 +63,7 @@ public sealed record LanguageServerFeatureProviderCapabilities
 	public bool SupportsInlayHints { get; init; }
 
 	/// <summary>Whether the server advertises inline completions.</summary>
-	public bool SupportsInlineCompletion { get; init; }
+	public bool SupportsInlineCompletions { get; init; }
 
 	/// <summary>Whether the server advertises code lenses.</summary>
 	public bool SupportsCodeLenses { get; init; }
@@ -159,11 +159,11 @@ public sealed record LanguageServerFeatureProviderCapabilities
 			&& SupportsImplementation == other.SupportsImplementation
 			&& SupportsSignatureHelp == other.SupportsSignatureHelp
 			&& SupportsReferences == other.SupportsReferences
-			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
-			&& SupportsSelectionRange == other.SupportsSelectionRange
+			&& SupportsDocumentHighlights == other.SupportsDocumentHighlights
+			&& SupportsSelectionRanges == other.SupportsSelectionRanges
 			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsInlayHints == other.SupportsInlayHints
-			&& SupportsInlineCompletion == other.SupportsInlineCompletion
+			&& SupportsInlineCompletions == other.SupportsInlineCompletions
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsDocumentColors == other.SupportsDocumentColors
 			&& SupportsLinkedEditing == other.SupportsLinkedEditing
@@ -200,11 +200,11 @@ public sealed record LanguageServerFeatureProviderCapabilities
 		hash.Add(SupportsImplementation);
 		hash.Add(SupportsSignatureHelp);
 		hash.Add(SupportsReferences);
-		hash.Add(SupportsDocumentHighlight);
-		hash.Add(SupportsSelectionRange);
+		hash.Add(SupportsDocumentHighlights);
+		hash.Add(SupportsSelectionRanges);
 		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsInlayHints);
-		hash.Add(SupportsInlineCompletion);
+		hash.Add(SupportsInlineCompletions);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsDocumentColors);
 		hash.Add(SupportsLinkedEditing);

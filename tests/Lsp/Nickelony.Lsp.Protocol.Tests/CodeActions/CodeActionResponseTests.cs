@@ -41,9 +41,9 @@ public sealed class CodeActionResponseTests
 			"""
 		);
 
-		Assert.HasCount(2, response.CodeActions);
+		Assert.HasCount(2, response.Actions);
 
-		CodeActionPayload quickFix = response.CodeActions[0];
+		CodeActionPayload quickFix = response.Actions[0];
 
 		Assert.AreEqual("Disable diagnostics on this line", quickFix.Title);
 		Assert.AreEqual("quickfix", quickFix.Kind);
@@ -59,7 +59,7 @@ public sealed class CodeActionResponseTests
 		Assert.AreEqual(Range(startLine: 4, startCharacter: 0, endLine: 4, endCharacter: 0), textEdit.Range);
 		Assert.AreEqual("---@diagnostic disable-next-line: undefined-global\n", textEdit.NewText);
 
-		CodeActionPayload refactor = response.CodeActions[1];
+		CodeActionPayload refactor = response.Actions[1];
 
 		Assert.AreEqual("refactor.rewrite", refactor.Kind);
 		Assert.IsNull(refactor.IsPreferred);
@@ -95,10 +95,10 @@ public sealed class CodeActionResponseTests
 			"""
 		);
 
-		Assert.HasCount(1, response.CodeActions);
-		Assert.IsNotNull(response.CodeActions[0].Edit);
+		Assert.HasCount(1, response.Actions);
+		Assert.IsNotNull(response.Actions[0].Edit);
 
-		IReadOnlyList<WorkspaceDocumentChangePayload> documentChanges = response.CodeActions[0].Edit!.Value.DocumentChanges!;
+		IReadOnlyList<WorkspaceDocumentChangePayload> documentChanges = response.Actions[0].Edit!.Value.DocumentChanges!;
 
 		Assert.HasCount(1, documentChanges);
 
@@ -143,9 +143,9 @@ public sealed class CodeActionResponseTests
 		// Every titled entry is kept: a command-only action stays representable because the host owns the
 		// workspace/executeCommand policy, an action that also carries an edit keeps both, and an entry without
 		// an edit, command, or resolve data stays representable as idle surface.
-		Assert.HasCount(4, response.CodeActions);
+		Assert.HasCount(4, response.Actions);
 
-		CodeActionPayload commandOnly = response.CodeActions[0];
+		CodeActionPayload commandOnly = response.Actions[0];
 
 		Assert.AreEqual("Disable (config)", commandOnly.Title);
 		Assert.IsNull(commandOnly.Edit);
@@ -157,7 +157,7 @@ public sealed class CodeActionResponseTests
 		Assert.AreEqual(1, commandOnly.Command.Value.Arguments![0].GetInt32());
 		Assert.AreEqual("two", commandOnly.Command.Value.Arguments[1].GetString());
 
-		CodeActionPayload withEdit = response.CodeActions[1];
+		CodeActionPayload withEdit = response.Actions[1];
 
 		Assert.AreEqual("Apply edit and command", withEdit.Title);
 		Assert.IsNotNull(withEdit.Edit);
@@ -167,14 +167,14 @@ public sealed class CodeActionResponseTests
 		Assert.IsNotNull(withEdit.Data);
 		Assert.AreEqual("later", withEdit.Data!.Value.GetProperty("resolve").GetString());
 
-		CodeActionPayload titleOnly = response.CodeActions[2];
+		CodeActionPayload titleOnly = response.Actions[2];
 
 		Assert.AreEqual("No edit and no command", titleOnly.Title);
 		Assert.IsNull(titleOnly.Edit);
 		Assert.IsNull(titleOnly.Command);
 		Assert.IsNull(titleOnly.Data);
 
-		CodeActionPayload explicitNullEdit = response.CodeActions[3];
+		CodeActionPayload explicitNullEdit = response.Actions[3];
 
 		Assert.AreEqual("Explicit null edit", explicitNullEdit.Title);
 		Assert.IsNull(explicitNullEdit.Edit);
@@ -200,11 +200,11 @@ public sealed class CodeActionResponseTests
 
 		// Non-object entries and entries without a usable title are skipped; a titled entry is kept even when
 		// its edit payload is malformed (the edit is dropped with a warning and the entry survives).
-		Assert.HasCount(3, response.CodeActions);
-		Assert.AreEqual("noEdit", response.CodeActions[0].Title);
-		Assert.AreEqual("badEdit", response.CodeActions[1].Title);
-		Assert.IsNull(response.CodeActions[1].Edit);
-		Assert.AreEqual("usable", response.CodeActions[2].Title);
+		Assert.HasCount(3, response.Actions);
+		Assert.AreEqual("noEdit", response.Actions[0].Title);
+		Assert.AreEqual("badEdit", response.Actions[1].Title);
+		Assert.IsNull(response.Actions[1].Edit);
+		Assert.AreEqual("usable", response.Actions[2].Title);
 	}
 
 	[TestMethod]
@@ -222,9 +222,9 @@ public sealed class CodeActionResponseTests
 			"""
 		);
 
-		Assert.HasCount(1, response.CodeActions);
+		Assert.HasCount(1, response.Actions);
 
-		CodeActionPayload resolveOnly = response.CodeActions[0];
+		CodeActionPayload resolveOnly = response.Actions[0];
 
 		Assert.AreEqual("Extract function", resolveOnly.Title);
 		Assert.AreEqual("refactor.extract", resolveOnly.Kind);
@@ -241,7 +241,7 @@ public sealed class CodeActionResponseTests
 	public void Deserialize_NonArrayPayload_ReturnsEmptyResponse()
 	{
 		CodeActionResponse response = DeserializeRequired("""{ "codeActions": [] }""");
-		Assert.IsEmpty(response.CodeActions);
+		Assert.IsEmpty(response.Actions);
 	}
 
 	[TestMethod]
@@ -278,9 +278,9 @@ public sealed class CodeActionResponseTests
 
 		CodeActionResponse roundTripped = DeserializeRequired(serialized);
 
-		Assert.HasCount(1, roundTripped.CodeActions);
+		Assert.HasCount(1, roundTripped.Actions);
 
-		CodeActionPayload action = roundTripped.CodeActions[0];
+		CodeActionPayload action = roundTripped.Actions[0];
 
 		Assert.AreEqual("Add semicolon", action.Title);
 		Assert.AreEqual("quickfix", action.Kind);
@@ -312,9 +312,9 @@ public sealed class CodeActionResponseTests
 			"""
 		);
 
-		Assert.HasCount(1, response.CodeActions);
+		Assert.HasCount(1, response.Actions);
 
-		CodeActionPayload literal = response.CodeActions[0];
+		CodeActionPayload literal = response.Actions[0];
 
 		Assert.AreEqual("Fix all", literal.Title);
 		Assert.IsNotNull(literal.Command);
@@ -336,9 +336,9 @@ public sealed class CodeActionResponseTests
 			"""
 		);
 
-		Assert.HasCount(1, response.CodeActions);
+		Assert.HasCount(1, response.Actions);
 
-		CodeActionPayload action = response.CodeActions[0];
+		CodeActionPayload action = response.Actions[0];
 
 		Assert.IsNotNull(action.Diagnostics);
 		Assert.IsEmpty(action.Diagnostics);

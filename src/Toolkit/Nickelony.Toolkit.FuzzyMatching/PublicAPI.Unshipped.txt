@@ -15,7 +15,7 @@ Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.LabelRanges.get -> System.Collections
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatch.Score.get -> int
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.Description = 1 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
-Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.Identity = 4 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
+Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.PathIdentity = 4 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.Label = 2 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.LabelPrefix = 3 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
 Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind.None = 0 -> Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind
@@ -75,7 +75,7 @@ static Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.operator ==(Nickelony.Tool
 override Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.GetHashCode() -> int
 ~override Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Equals(object obj) -> bool
 Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.Equals(Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate other) -> bool
-Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.FuzzyCandidateComparer(System.Func<T, Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate>! select, System.Collections.Generic.IComparer<T>? tiebreak = null) -> void
+Nickelony.Toolkit.FuzzyMatching.FuzzyCandidateComparer<T>.FuzzyCandidateComparer(System.Func<T, Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate>! selector, System.Collections.Generic.IComparer<T>? tieBreaker = null) -> void
 Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher.IsEmpty.get -> bool
 Nickelony.Toolkit.FuzzyMatching.FuzzyCandidate.FuzzyCandidate(string! label, string? description, int score, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent extent) -> void
 Nickelony.Toolkit.FuzzyMatching.IFuzzyMatcher.Score(string! label, string? description, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchKind kind, out Nickelony.Toolkit.FuzzyMatching.FuzzyMatchExtent extent) -> int
@@ -95,7 +95,7 @@ Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator
 static Nickelony.Toolkit.FuzzyMatching.EditDistanceCalculator.TryCalculate(string! source, string! target, int maxDistance, System.StringComparison comparison, out int distance) -> bool
 Nickelony.Toolkit.FuzzyMatching.NameSuggester
 static Nickelony.Toolkit.FuzzyMatching.NameSuggester.GetDefaultMaxDistance(int inputLength) -> int
-static Nickelony.Toolkit.FuzzyMatching.NameSuggester.Suggest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, int? maxDistance = null, int maxCount = 3) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.NameSuggestion!>!
+static Nickelony.Toolkit.FuzzyMatching.NameSuggester.Suggest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, int? maxDistance = null, int maxSuggestions = 3) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FuzzyMatching.NameSuggestion!>!
 static Nickelony.Toolkit.FuzzyMatching.NameSuggester.TryFindNearest(string! input, System.Collections.Generic.IEnumerable<string!>! candidates, System.StringComparison comparison, out string? nearest, int? maxDistance = null) -> bool
 Nickelony.Toolkit.FuzzyMatching.NameSuggestion
 Nickelony.Toolkit.FuzzyMatching.NameSuggestion.<Clone>$() -> Nickelony.Toolkit.FuzzyMatching.NameSuggestion!

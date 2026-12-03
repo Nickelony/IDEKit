@@ -96,7 +96,7 @@ internal static class ProviderRequestTestExtensions
 	/// <exception cref="ArgumentException"><paramref name="range"/> ends before it starts.</exception>
 	internal static TextRange RangeAt(this string documentText, TextPositionRange range)
 	{
-		return TextLineMap.Build(documentText).TryGetOffsets(range, out TextRange offsetRange)
+		return TextLineMap.Build(documentText).TryGetOffsetRange(range, out TextRange offsetRange)
 			? offsetRange
 			: throw new ArgumentException("The range ends before it starts.", nameof(range));
 	}

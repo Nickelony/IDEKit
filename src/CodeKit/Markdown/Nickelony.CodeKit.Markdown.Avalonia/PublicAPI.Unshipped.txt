@@ -2,9 +2,9 @@
 Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateCodeBlockEditor(string? language, string! code, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> AvaloniaEdit.TextEditor!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContentTree(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
-static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreatePlainTextContent(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> Avalonia.Controls.ScrollViewer!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContent(string! markdown, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreateContentTree(string! markdown, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null, Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller? customHighlightingInstaller = null) -> Avalonia.Controls.Control!
+static Nickelony.CodeKit.Markdown.Avalonia.MarkdownRenderer.CreatePlainTextContent(string! text, Nickelony.CodeKit.Markdown.MarkdownRenderTheme? theme = null, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? options = null) -> Avalonia.Controls.ScrollViewer!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererBorderBrush.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererCodeBackground.get -> string!
 static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.MarkdownRendererForeground.get -> string!
@@ -14,7 +14,7 @@ static Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys.ThemeUri.get -> 
 virtual Nickelony.CodeKit.Markdown.Avalonia.CodeBlockHighlightingInstaller.Invoke(AvaloniaEdit.TextEditor! editor, string? language) -> bool
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownResourceKeys
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
-Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.Border = 2 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
+Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.BorderBrush = 2 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.CodeBackground = 3 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.Foreground = 0 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind
 Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind.LinkForeground = 1 -> Nickelony.CodeKit.Markdown.Avalonia.MarkdownColorKind

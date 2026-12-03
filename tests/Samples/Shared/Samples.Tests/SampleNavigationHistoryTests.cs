@@ -468,9 +468,9 @@ public sealed class SampleNavigationHistoryTests
 	{
 		var ran = new TaskCompletionSource<CommandRunResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		void Handle(object? sender, RanEventArgs e) => ran.TrySetResult(e.Result);
+		void Handle(object? sender, CommandRunCompletedEventArgs e) => ran.TrySetResult(e.Result);
 
-		workbench.Commands.Runner.Ran += Handle;
+		workbench.Commands.Runner.CommandRunCompleted += Handle;
 
 		try
 		{
@@ -482,7 +482,7 @@ public sealed class SampleNavigationHistoryTests
 		}
 		finally
 		{
-			workbench.Commands.Runner.Ran -= Handle;
+			workbench.Commands.Runner.CommandRunCompleted -= Handle;
 		}
 	}
 }

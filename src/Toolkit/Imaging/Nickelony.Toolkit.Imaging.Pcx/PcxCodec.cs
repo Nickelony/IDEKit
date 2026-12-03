@@ -22,13 +22,13 @@ public sealed class PcxCodec : IImageCodec
 	public static IImageCodec Instance { get; } = new PcxCodec();
 
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the manufacturer, version, encoding and bit depth.</summary>
-	public static int MinHeaderLength => 4;
+	public static int MinHeaderBytes => 4;
 
 	/// <summary>Tests whether the data starts with the manufacturer byte, a version, the run-length encoding byte and a bit depth of a PCX file.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns><see langword="true"/> when the first four bytes look like a PCX header.</returns>
 	public static bool CanDecode(ReadOnlySpan<byte> data) =>
-		data.Length >= MinHeaderLength && data[0] == 0x0A && data[1] is 0 or 2 or 3 or 4 or 5 && data[2] == 1 && data[3] is 1 or 2 or 4 or 8;
+		data.Length >= MinHeaderBytes && data[0] == 0x0A && data[1] is 0 or 2 or 3 or 4 or 5 && data[2] == 1 && data[3] is 1 or 2 or 4 or 8;
 
 	/// <summary>Decodes a PCX file with the default bounds.</summary>
 	/// <param name="data">The complete content of the file.</param>
@@ -65,7 +65,7 @@ public sealed class PcxCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

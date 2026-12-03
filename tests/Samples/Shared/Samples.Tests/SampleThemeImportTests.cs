@@ -1,5 +1,5 @@
 using System.IO;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 namespace Nickelony.Samples.Avalonia.Tests;
@@ -34,7 +34,7 @@ public sealed class SampleThemeImportTests
 				Assert.IsTrue(theme.IsDark);
 				Assert.AreEqual(ArgbColor.FromRgb(0x16, 0x20, 0x2A), theme.Background);
 				Assert.IsNotNull(theme.EditorColors);
-				Assert.IsNotNull(theme.SemanticStyles);
+				Assert.IsNotNull(theme.SemanticTokenStyles);
 
 				foreach (string file in new[] { SampleThemeFiles.NightFileName, SampleThemeFiles.DayFileName, SampleThemeFiles.DayBaseFileName })
 					Assert.IsTrue(File.Exists(Path.Combine(directory.Path, SampleThemeFiles.FolderName, file)), file);

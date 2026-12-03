@@ -206,7 +206,7 @@ public sealed partial class CompletionRequestGateTests
 
 		IUiDispatcher dispatcher = host.Dispatcher;
 
-		Exception? failure = CaptureOffThreadFailure(() => _ = new CompletionRequestGate(dispatcher, applyDecision: static _ => true));
+		Exception? failure = CaptureOffThreadFailure(() => _ = new CompletionRequestGate(dispatcher, applyDirective: static _ => true));
 
 		Assert.IsInstanceOfType<InvalidOperationException>(failure);
 	}

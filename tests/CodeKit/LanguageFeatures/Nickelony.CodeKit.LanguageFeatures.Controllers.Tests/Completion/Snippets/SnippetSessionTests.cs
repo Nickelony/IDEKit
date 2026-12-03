@@ -46,7 +46,7 @@ public sealed class SnippetSessionTests
 		SnippetSession session = Open("f(${1:a}, ${2:b})$0", "xx", out string text);
 
 		Assert.AreEqual("xxf(a, b)", text);
-		Assert.AreEqual(new TextRange(2, 7), session.Span);
+		Assert.AreEqual(new TextRange(2, 7), session.Range);
 
 		Assert.AreSequenceEqual(
 			[new TextRange(4, 1), new TextRange(7, 1)],
@@ -196,7 +196,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingOverTheSelectedTabstop_ReplacesItAndCopiesItIntoTheRepeats()
+	public void HandleTextChanged_TypingOverTheSelectedTabstop_ReplacesItAndCopiesItIntoTheRepeats()
 	{
 		SnippetSession session = Open("local ${1:x} = $1", "", out string text);
 
@@ -213,7 +213,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingOneCharacterAtATime_KeepsTheRepeatsEqual()
+	public void HandleTextChanged_TypingOneCharacterAtATime_KeepsTheRepeatsEqual()
 	{
 		SnippetSession session = Open("local ${1:x} = $1", "", out string text);
 
@@ -228,12 +228,12 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingInARepeat_CopiesItIntoTheFirstOccurrence()
+	public void HandleTextChanged_TypingInARepeat_CopiesItIntoTheFirstOccurrence()
 	{
 		SnippetSession session = Open("local ${1:x} = $1", "", out string text);
 
 		// A caret inside a tabstop makes it the current one, so the text typed at its end joins it and not the final tabstop that ends there too.
-		session.FollowCaret(11);
+		session.HandleCaretMoved(11);
 
 		Replace(session, ref text, offset: 11, removed: 0, inserted: "y");
 
@@ -241,7 +241,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_DeletingTheTextOfATabstop_LeavesAnEmptyTabstopThatTakesLaterTyping()
+	public void HandleTextChanged_DeletingTheTextOfATabstop_LeavesAnEmptyTabstopThatTakesLaterTyping()
 	{
 		SnippetSession session = Open("f(${1:abc}, $1)", "", out string text);
 
@@ -257,7 +257,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TextTypedAtTheEndOfTheCurrentTabstop_JoinsIt()
+	public void HandleTextChanged_TextTypedAtTheEndOfTheCurrentTabstop_JoinsIt()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b})", "", out string text);
 
@@ -272,7 +272,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TouchingTabstops_NeverTakeTheTextTypedInTheirNeighbor()
+	public void HandleTextChanged_TouchingTabstops_NeverTakeTheTextTypedInTheirNeighbor()
 	{
 		SnippetSession session = Open("${1:name}${2:args}", "", out string text);
 
@@ -300,7 +300,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_EmptyTouchingTabstops_TextTypedInTheCurrentOneStaysInIt()
+	public void HandleTextChanged_EmptyTouchingTabstops_TextTypedInTheCurrentOneStaysInIt()
 	{
 		SnippetSession session = Open("f($1$2)", "", out string text);
 
@@ -324,7 +324,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingInTheInnerTabstop_GrowsTheOuterOne()
+	public void HandleTextChanged_TypingInTheInnerTabstop_GrowsTheOuterOne()
 	{
 		SnippetSession session = Open("f(${1:foo ${2:bar}})", "", out string text);
 
@@ -342,7 +342,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingOverTheOuterTabstop_DropsTheInnerOne()
+	public void HandleTextChanged_TypingOverTheOuterTabstop_DropsTheInnerOne()
 	{
 		SnippetSession session = Open("f(${1:foo ${2:bar}}, ${3:c})", "", out string text);
 
@@ -357,7 +357,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TypingInTheInnerTabstop_UpdatesTheRepeatOfTheOuterOne()
+	public void HandleTextChanged_TypingInTheInnerTabstop_UpdatesTheRepeatOfTheOuterOne()
 	{
 		SnippetSession session = Open("${1:foo ${2:bar}} = $1", "", out string text);
 
@@ -372,7 +372,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TextTypedBeforeTheSnippet_MovesEveryRange()
+	public void HandleTextChanged_TextTypedBeforeTheSnippet_MovesEveryRange()
 	{
 		SnippetSession session = Open("f(${1:a})", "xx", out string text);
 
@@ -380,31 +380,31 @@ public sealed class SnippetSessionTests
 
 		Replace(session, ref text, offset: 0, removed: 0, inserted: "yy");
 
-		Assert.AreEqual(new TextRange(4, 4), session.Span);
+		Assert.AreEqual(new TextRange(4, 4), session.Range);
 		Assert.AreSequenceEqual([new TextRange(6, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
 		Assert.IsFalse(session.IsEnded);
 	}
 
 	[TestMethod]
-	public void Track_TextTypedAfterTheSnippet_LeavesEveryRange()
+	public void HandleTextChanged_TextTypedAfterTheSnippet_LeavesEveryRange()
 	{
 		SnippetSession session = Open(snippet: "f(${1:a})", before: "xx", out string text, after: "; ");
 
 		Replace(session, ref text, offset: text.Length - 1, removed: 0, inserted: "yy");
 
-		Assert.AreEqual(new TextRange(2, 4), session.Span);
+		Assert.AreEqual(new TextRange(2, 4), session.Range);
 		Assert.AreSequenceEqual([new TextRange(4, 1)], [.. session.Placeholders.Select(static placeholder => placeholder.Range)]);
 	}
 
 	[TestMethod]
-	public void Track_TextTypedBetweenTabstops_GrowsTheSnippetAndMovesTheLaterTabstops()
+	public void HandleTextChanged_TextTypedBetweenTabstops_GrowsTheSnippetAndMovesTheLaterTabstops()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b})", "", out string text);
 
 		Replace(session, ref text, offset: 4, removed: 0, inserted: "__");
 
 		Assert.AreEqual("f(a,__ b)", text);
-		Assert.AreEqual(new TextRange(0, 9), session.Span);
+		Assert.AreEqual(new TextRange(0, 9), session.Range);
 
 		Assert.AreSequenceEqual(
 			[new TextRange(2, 1), new TextRange(7, 1)],
@@ -413,17 +413,17 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TextTypedAtTheStartOfTheSnippet_StaysOutsideIt()
+	public void HandleTextChanged_TextTypedAtTheStartOfTheSnippet_StaysOutsideIt()
 	{
 		SnippetSession session = Open("a${1:b}", "xx", out string text);
 
 		Replace(session, ref text, offset: 2, removed: 0, inserted: "yy");
 
-		Assert.AreEqual(new TextRange(4, 2), session.Span);
+		Assert.AreEqual(new TextRange(4, 2), session.Range);
 	}
 
 	[TestMethod]
-	public void Track_AnEditThatCutsAcrossTheEdgeOfATabstop_EndsTheSession()
+	public void HandleTextChanged_AnEditThatCutsAcrossTheEdgeOfATabstop_EndsTheSession()
 	{
 		SnippetSession session = Open("f(${1:abc})", "", out string text);
 
@@ -433,7 +433,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_AnEditThatReplacesTheWholeSnippet_EndsTheSession()
+	public void HandleTextChanged_AnEditThatReplacesTheWholeSnippet_EndsTheSession()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b})", "xx", out string text);
 
@@ -443,7 +443,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_DeletionThatCoversATabstopAndItsSurroundings_DropsOnlyThatTabstop()
+	public void HandleTextChanged_DeletionThatCoversATabstopAndItsSurroundings_DropsOnlyThatTabstop()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b}, ${3:c})", "", out string text);
 
@@ -455,7 +455,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_AnEditThatDropsTheLastTabstop_EndsTheSession()
+	public void HandleTextChanged_AnEditThatDropsTheLastTabstop_EndsTheSession()
 	{
 		SnippetSession session = Open("f(${1:a})", "", out string text);
 
@@ -465,47 +465,47 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void Track_TextTypedAtTheFinalTabstop_GrowsIt()
+	public void HandleTextChanged_TextTypedAtTheFinalTabstop_GrowsIt()
 	{
 		SnippetSession session = Open("f(${1:a})", "", out string text);
 
 		Replace(session, ref text, offset: 4, removed: 0, inserted: "x");
 
 		Assert.AreEqual(new TextRange(4, 1), session.FinalRange);
-		Assert.AreEqual(new TextRange(0, 5), session.Span);
+		Assert.AreEqual(new TextRange(0, 5), session.Range);
 		Assert.AreEqual(new TextRange(2, 1), session.MoveNext());
 	}
 
 	[TestMethod]
-	public void Track_AfterTheSessionEnded_ReturnsNoEdits()
+	public void HandleTextChanged_AfterTheSessionEnded_ReturnsNoEdits()
 	{
 		SnippetSession session = Open("${1:x} = $1", "", out string text);
 
 		session.End();
 
-		Assert.IsEmpty(session.Track([TextChange.FromInsertedText(0, 1, "ab")], new StringTextSnapshot(text[1..].Insert(0, "ab"))));
+		Assert.IsEmpty(session.HandleTextChanged([TextChange.FromInsertedText(0, 1, "ab")], new StringTextSnapshot(text[1..].Insert(0, "ab"))));
 	}
 
 	[TestMethod]
-	public void Track_AChangeThatLeavesTheTextShorterThanTheSnippet_EndsTheSession()
+	public void HandleTextChanged_AChangeThatLeavesTheTextShorterThanTheSnippet_EndsTheSession()
 	{
 		SnippetSession session = Open("f(${1:a})", "", out _);
 
-		IReadOnlyList<TextIncrementalEdit> edits = session.Track([TextChange.FromInsertedText(1, 0, "x")], new StringTextSnapshot("f("));
+		IReadOnlyList<TextIncrementalEdit> edits = session.HandleTextChanged([TextChange.FromInsertedText(1, 0, "x")], new StringTextSnapshot("f("));
 
 		Assert.IsEmpty(edits);
 		Assert.IsTrue(session.IsEnded);
 	}
 
 	[TestMethod]
-	public void Track_SeveralChangesOfOneBatch_AreFollowedInOrder()
+	public void HandleTextChanged_SeveralChangesOfOneBatch_AreFollowedInOrder()
 	{
 		SnippetSession session = Open("f(x ${1:a}, ${2:b})", "", out string text);
 
 		// The batch inserts behind the first tabstop first and in front of its text after it, as an edit of two ranges reports them.
 		string edited = text.Insert(6, "__").Insert(2, "--");
 
-		_ = session.Track([TextChange.FromInsertedText(6, 0, "__"), TextChange.FromInsertedText(2, 0, "--")], new StringTextSnapshot(edited));
+		_ = session.HandleTextChanged([TextChange.FromInsertedText(6, 0, "__"), TextChange.FromInsertedText(2, 0, "--")], new StringTextSnapshot(edited));
 
 		Assert.AreEqual("f(--x a,__ b)", edited);
 
@@ -520,7 +520,7 @@ public sealed class SnippetSessionTests
 	{
 		SnippetSession session = Open("f(${1:a})", "xx", out _);
 
-		session.FollowCaret(1);
+		session.HandleCaretMoved(1);
 
 		Assert.IsTrue(session.IsEnded);
 	}
@@ -530,8 +530,8 @@ public sealed class SnippetSessionTests
 	{
 		SnippetSession session = Open("f(${1:a})", "xx", out _);
 
-		session.FollowCaret(2);
-		session.FollowCaret(6);
+		session.HandleCaretMoved(2);
+		session.HandleCaretMoved(6);
 
 		Assert.IsFalse(session.IsEnded);
 	}
@@ -543,7 +543,7 @@ public sealed class SnippetSessionTests
 
 		_ = session.MoveNext();
 
-		session.FollowCaret(6);
+		session.HandleCaretMoved(6);
 
 		Assert.AreEqual(2, session.ActiveIndex);
 	}
@@ -555,7 +555,7 @@ public sealed class SnippetSessionTests
 
 		_ = session.MoveNext();
 
-		session.FollowCaret(4);
+		session.HandleCaretMoved(4);
 
 		Assert.AreEqual(1, session.ActiveIndex);
 	}
@@ -567,20 +567,20 @@ public sealed class SnippetSessionTests
 
 		_ = session.MoveNext();
 
-		session.FollowCaret(3);
+		session.HandleCaretMoved(3);
 
 		Assert.AreEqual(new TextRange(4, 1), session.MoveNext());
 		Assert.AreEqual(3, session.ActiveIndex);
 	}
 
 	[TestMethod]
-	public void Track_ReturnedEdits_AreInDescendingOrderOfTheirRanges()
+	public void HandleTextChanged_ReturnedEdits_AreInDescendingOrderOfTheirRanges()
 	{
 		SnippetSession session = Open("${1:x} $1 $1", "", out string text);
 
 		string edited = text[1..].Insert(0, "abc");
 
-		IReadOnlyList<TextIncrementalEdit> edits = session.Track([TextChange.FromInsertedText(0, 1, "abc")], new StringTextSnapshot(edited));
+		IReadOnlyList<TextIncrementalEdit> edits = session.HandleTextChanged([TextChange.FromInsertedText(0, 1, "abc")], new StringTextSnapshot(edited));
 
 		Assert.AreEqual(2, edits.Count);
 		Assert.IsGreaterThan(edits[1].Range.Offset, edits[0].Range.Offset);
@@ -604,7 +604,7 @@ public sealed class SnippetSessionTests
 	{
 		string edited = text.Remove(offset, removed).Insert(offset, inserted);
 
-		foreach (TextIncrementalEdit edit in session.Track([TextChange.FromInsertedText(offset, removed, inserted)], new StringTextSnapshot(edited)))
+		foreach (TextIncrementalEdit edit in session.HandleTextChanged([TextChange.FromInsertedText(offset, removed, inserted)], new StringTextSnapshot(edited)))
 			edited = edited.Remove(edit.Range.Offset, edit.Range.Length).Insert(edit.Range.Offset, edit.NewText);
 
 		string result = edited;

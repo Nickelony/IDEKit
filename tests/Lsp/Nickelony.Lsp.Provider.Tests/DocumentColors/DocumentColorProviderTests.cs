@@ -204,8 +204,8 @@ public sealed class DocumentColorProviderTests
 		ColorPresentation presentation = Assert.ContainsSingle(presentations);
 
 		Assert.AreEqual("#ff0000", presentation.Label);
-		Assert.AreEqual(new TextIncrementalEdit(new TextRange(11, 7), "#ff0000"), presentation.Edit);
-		Assert.IsEmpty(presentation.AdditionalEdits);
+		Assert.AreEqual(new TextIncrementalEdit(new TextRange(11, 7), "#ff0000"), presentation.TextEdit);
+		Assert.IsEmpty(presentation.AdditionalTextEdits);
 	}
 
 	[TestMethod]
@@ -251,8 +251,8 @@ public sealed class DocumentColorProviderTests
 
 		ColorPresentation presentation = Assert.ContainsSingle(presentations);
 
-		Assert.AreEqual(new TextIncrementalEdit(new TextRange(11, 7), "rgb(255, 128, 0)"), presentation.Edit);
-		Assert.AreEqual(new TextIncrementalEdit(new TextRange(0, 0), "-- c\n"), Assert.ContainsSingle(presentation.AdditionalEdits));
+		Assert.AreEqual(new TextIncrementalEdit(new TextRange(11, 7), "rgb(255, 128, 0)"), presentation.TextEdit);
+		Assert.AreEqual(new TextIncrementalEdit(new TextRange(0, 0), "-- c\n"), Assert.ContainsSingle(presentation.AdditionalTextEdits));
 	}
 
 	public TestContext TestContext { get; set; } = null!;

@@ -8,46 +8,46 @@ public sealed class LanguageServerLaunchOptionsTests
 	{
 		LanguageServerLaunchOptions defaults = LanguageServerLaunchOptions.Default;
 
-		Assert.IsEmpty(defaults.ServerArguments);
-		Assert.IsNull(defaults.ServerWorkingDirectory);
+		Assert.IsEmpty(defaults.ArgumentList);
+		Assert.IsNull(defaults.WorkingDirectory);
 		Assert.IsEmpty(defaults.EnvironmentVariables);
 		Assert.AreSame(StringComparer.Ordinal, defaults.EnvironmentVariableNameComparer);
 		Assert.IsNull(defaults.ChildProcessLifetimeGuardFactory);
 	}
 
 	[TestMethod]
-	public void ServerArgumentsAndEnvironmentVariables_AreCopiedAndNormalized()
+	public void ArgumentListAndEnvironmentVariables_AreCopiedAndNormalized()
 	{
 		var arguments = new List<string> { "--log=debug" };
 		var variables = new Dictionary<string, string> { ["VAR"] = "value" };
 
 		LanguageServerLaunchOptions configured = LanguageServerLaunchOptions.Default with
 		{
-			ServerArguments = arguments,
+			ArgumentList = arguments,
 			EnvironmentVariables = variables,
 		};
 
 		arguments.Add("--appended-after-assignment");
 		variables["VAR"] = "changed-after-assignment";
 
-		Assert.HasCount(1, configured.ServerArguments);
-		Assert.AreEqual("--log=debug", configured.ServerArguments[0]);
+		Assert.HasCount(1, configured.ArgumentList);
+		Assert.AreEqual("--log=debug", configured.ArgumentList[0]);
 		Assert.AreEqual("value", configured.EnvironmentVariables["VAR"]);
 
 		LanguageServerLaunchOptions nulled = LanguageServerLaunchOptions.Default with
 		{
 			// The options normalize null collections to empty instances.
-			ServerArguments = null!,
+			ArgumentList = null!,
 			EnvironmentVariables = null!,
 		};
 
-		Assert.IsEmpty(nulled.ServerArguments);
+		Assert.IsEmpty(nulled.ArgumentList);
 		Assert.IsEmpty(nulled.EnvironmentVariables);
 	}
 
 	[TestMethod]
-	public void ServerArgumentsWithNullEntry_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { ServerArguments = ["--log=debug", null!] });
+	public void ArgumentListWithNullEntry_Throws() =>
+		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { ArgumentList = ["--log=debug", null!] });
 
 	[TestMethod]
 	public void EnvironmentVariablesWithCasingOnlyDuplicates_UseTheConfiguredComparer()
@@ -83,13 +83,13 @@ public sealed class LanguageServerLaunchOptionsTests
 	}
 
 	[TestMethod]
-	public void ServerWorkingDirectory_RejectsBlankValues()
+	public void WorkingDirectory_RejectsBlankValues()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { ServerWorkingDirectory = " " });
+		Assert.ThrowsExactly<ArgumentException>(() => LanguageServerLaunchOptions.Default with { WorkingDirectory = " " });
 
 		Assert.AreEqual(
 			TestPaths.Root,
-			(LanguageServerLaunchOptions.Default with { ServerWorkingDirectory = TestPaths.Root }).ServerWorkingDirectory
+			(LanguageServerLaunchOptions.Default with { WorkingDirectory = TestPaths.Root }).WorkingDirectory
 		);
 	}
 

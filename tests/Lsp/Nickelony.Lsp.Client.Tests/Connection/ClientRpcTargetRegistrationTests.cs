@@ -176,7 +176,7 @@ public sealed class ClientRpcTargetRegistrationTests
 
 		await refreshed.Task.WaitAsync(TestPolling.DefaultTimeout);
 
-		Assert.AreSequenceEqual(["project"], [.. fixture.Capabilities.DiagnosticIdentifiers]);
+		Assert.AreSequenceEqual(["project"], [.. fixture.Capabilities.PullDiagnosticIdentifiers]);
 	}
 
 	[TestMethod]
@@ -265,7 +265,7 @@ public sealed class ClientRpcTargetRegistrationTests
 	}
 
 	[TestMethod]
-	public async Task RegisterCapability_OfTheSemanticTokenProvider_AsksTheHostToRefreshTheTokens()
+	public async Task RegisterCapability_OfTheSemanticTokensProvider_AsksTheHostToRefreshTheTokens()
 	{
 		using var fixture = new TestHost();
 		var refreshed = new TaskCompletionSource();

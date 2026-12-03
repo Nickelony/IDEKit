@@ -38,7 +38,7 @@ internal sealed class SampleDocumentPersister
 
 		tabs.ConfirmCloseAsync = SettleBeforeCloseAsync;
 
-		documents.DiskTextApplied += (_, e) => ApplyDiskText(e.Path, e.Text);
+		documents.DiskTextApplied += (_, e) => ApplyDiskText(e.FilePath, e.Text);
 	}
 
 	/// <summary>
@@ -99,9 +99,9 @@ internal sealed class SampleDocumentPersister
 
 		pane.Session.Editing.ApplySavePass(SampleSavePass.CreateOptions(pane.FilePath, pane.Session.Kind, _tabs.Settings));
 
-		DocumentCommitResult? committed = await _documents.CommitAsync(pane.FilePath, format);
+		DocumentSaveResult? committed = await _documents.SaveAsync(pane.FilePath, format);
 
-		if (committed is not { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written })
+		if (committed is not { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
 		{
 			string reason = Describe(committed?.Outcome, committed?.Failure);
 
@@ -407,7 +407,7 @@ internal sealed class SampleDocumentPersister
 		EditorTabCloseResult result = await close(_tabs.Closer);
 
 		// An untitled document has nothing to reopen, so its last tab takes the document away, and its name is free again.
-		await _tabs.AwaitReleasesAsync();
+		await _tabs.AwaitClosesAsync();
 
 		string? stayed = result is { Outcome: EditorTabCloseOutcome.Declined, DeclinedTab: { } declined }
 			? _keepReason ?? $"{SampleTabs.Describe(declined).Title} stays open."

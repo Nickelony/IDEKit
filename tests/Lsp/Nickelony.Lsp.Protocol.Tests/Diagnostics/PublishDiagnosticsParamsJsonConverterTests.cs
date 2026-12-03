@@ -93,7 +93,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		Assert.IsNull(parameters.Uri);
 		Assert.IsNull(parameters.Version);
 		Assert.IsNull(parameters.Diagnostics);
-		Assert.IsTrue(parameters.IsDegraded);
+		Assert.IsTrue(parameters.IsMalformed);
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Warning), string.Join(Environment.NewLine, logger.Logs));
 	}
 
@@ -134,7 +134,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		Assert.IsNull(parameters.Uri);
 		Assert.IsNull(parameters.Version);
 		Assert.IsNull(parameters.Diagnostics);
-		Assert.IsTrue(parameters.IsDegraded);
+		Assert.IsTrue(parameters.IsMalformed);
 
 		Assert.Contains(log => log.Contains("'uri' property", StringComparison.Ordinal), logger.Logs, string.Join(Environment.NewLine, logger.Logs));
 
@@ -146,14 +146,14 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 	}
 
 	[TestMethod]
-	public void Deserialize_AbsentDiagnostics_LeavesNullAndMarksPayloadDegraded()
+	public void Deserialize_AbsentDiagnostics_LeavesNullAndMarksPayloadMalformed()
 	{
 		PublishDiagnosticsParams parameters = DeserializeDiagnostics("""{ "uri": "file:///workspace/test.ext" }""");
 
 		Assert.AreEqual("file:///workspace/test.ext", parameters.Uri);
 		Assert.IsNull(parameters.Version);
 		Assert.IsNull(parameters.Diagnostics);
-		Assert.IsTrue(parameters.IsDegraded);
+		Assert.IsTrue(parameters.IsMalformed);
 	}
 
 	[TestMethod]
@@ -219,7 +219,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 
 		PublishDiagnosticsParams parameters = DeserializeDiagnostics(payload);
 
-		Assert.IsFalse(parameters.IsDegraded);
+		Assert.IsFalse(parameters.IsMalformed);
 		Assert.IsNotNull(parameters.Diagnostics);
 
 		DiagnosticPayload diagnostic = parameters.Diagnostics[0];
@@ -235,13 +235,13 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		string serialized = JsonSerializer.Serialize(parameters);
 		PublishDiagnosticsParams roundTrip = DeserializeDiagnostics(serialized);
 
-		Assert.IsFalse(roundTrip.IsDegraded);
+		Assert.IsFalse(roundTrip.IsMalformed);
 		Assert.AreEqual("https://example.invalid/E1", roundTrip.Diagnostics![0].CodeDescription?.Href);
 		Assert.AreEqual(DiagnosticTag.Deprecated, roundTrip.Diagnostics[0].Tags![0]);
 	}
 
 	[TestMethod]
-	public void Deserialize_MalformedDiagnosticsMember_MarksPayloadDegraded()
+	public void Deserialize_MalformedDiagnosticsMember_MarksPayloadMalformed()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);
 
@@ -253,29 +253,29 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 			options
 		);
 
-		Assert.IsTrue(parameters.IsDegraded);
+		Assert.IsTrue(parameters.IsMalformed);
 		Assert.IsNull(parameters.Diagnostics);
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Warning), string.Join(Environment.NewLine, logger.Logs));
 	}
 
 	[TestMethod]
-	public void Deserialize_BlankUri_MarksPayloadDegraded()
+	public void Deserialize_BlankUri_MarksPayloadMalformed()
 	{
 		PublishDiagnosticsParams parameters = DeserializeDiagnostics("""{ "uri": "   ", "diagnostics": [] }""");
 
-		Assert.IsTrue(parameters.IsDegraded);
+		Assert.IsTrue(parameters.IsMalformed);
 		Assert.AreEqual("   ", parameters.Uri);
 	}
 
 	[TestMethod]
-	public void CreateSnapshot_DetachesDiagnosticsAndPreservesTheDegradedFlag()
+	public void CreateSnapshot_DetachesDiagnosticsAndPreservesTheMalformedFlag()
 	{
 		var diagnostics = new List<DiagnosticPayload>
 		{
 			new(Range: null, Severity: DiagnosticSeverity.Warning, Message: "kept", Source: null, Code: null),
 		};
 
-		var parameters = new PublishDiagnosticsParams("file:///workspace/test.ext", 7, diagnostics) { IsDegraded = true };
+		var parameters = new PublishDiagnosticsParams("file:///workspace/test.ext", 7, diagnostics) { IsMalformed = true };
 		PublishDiagnosticsParams snapshot = parameters.CreateSnapshot();
 
 		diagnostics.Clear();
@@ -283,7 +283,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		Assert.AreEqual(7, snapshot.Version);
 		Assert.IsNotNull(snapshot.Diagnostics);
 		Assert.HasCount(1, snapshot.Diagnostics);
-		Assert.IsTrue(snapshot.IsDegraded);
+		Assert.IsTrue(snapshot.IsMalformed);
 	}
 
 	[TestMethod]
@@ -301,7 +301,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 
 		// The version is optional staleness information: a malformed value is ignored like an absent one
 		// instead of dropping the valid diagnostics with a degraded payload.
-		Assert.IsFalse(parameters.IsDegraded);
+		Assert.IsFalse(parameters.IsMalformed);
 		Assert.IsNull(parameters.Version);
 		Assert.IsNotNull(parameters.Diagnostics);
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Warning), string.Join(Environment.NewLine, logger.Logs));

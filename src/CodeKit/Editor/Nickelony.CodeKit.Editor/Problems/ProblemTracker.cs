@@ -58,7 +58,7 @@ public sealed class ProblemTracker
 		options ??= ProblemTrackerOptions.Default;
 
 		_grouping = options.Grouping;
-		_identity = options.Identity.Comparer;
+		_identity = options.IdentityPolicy.Comparer;
 		_documents = new Dictionary<DocumentUri, ProblemEntry[]>(_identity);
 	}
 
@@ -160,7 +160,7 @@ public sealed class ProblemTracker
 	/// <remarks>
 	/// The problems of a source live beside the problems that <see cref="SetDocumentProblems"/>
 	/// sets and never replace them: a build and a language server can both report on one document.
-	/// <see cref="RemoveDocument"/> leaves the problems of a source alone, and <see cref="Clear"/> removes them.
+	/// <see cref="RemoveDocumentProblems"/> leaves the problems of a source alone, and <see cref="Clear"/> removes them.
 	/// </remarks>
 	public void SetSourceProblems(string source, IReadOnlyList<ProblemEntry> problems)
 	{
@@ -195,7 +195,7 @@ public sealed class ProblemTracker
 	/// <param name="documentUri">The document whose problems go.</param>
 	/// <returns><see langword="true"/> when the document had problems; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
-	public bool RemoveDocument(DocumentUri documentUri)
+	public bool RemoveDocumentProblems(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
@@ -249,11 +249,11 @@ public sealed class ProblemTracker
 
 	/// <summary>Moves the problems of a document with an edit of its text.</summary>
 	/// <param name="documentUri">The document that changed.</param>
-	/// <param name="textBefore">The text the problems were positioned in.</param>
+	/// <param name="beforeText">The text the problems were positioned in.</param>
 	/// <param name="changes">
 	/// The changes in the order they were made, each in the text that the changes before it left.
 	/// </param>
-	/// <param name="textAfter">The text after the last change.</param>
+	/// <param name="afterText">The text after the last change.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A start moves right with text inserted at it and an end stays put when text
@@ -262,12 +262,12 @@ public sealed class ProblemTracker
 	/// that deletes all of its text leaves an empty range where the text was. The problems of the document move
 	/// whether a document set or a source set holds them, and a document without problems changes nothing.
 	/// </remarks>
-	public void HandleTextChanged(DocumentUri documentUri, string textBefore, IReadOnlyList<TextChange> changes, string textAfter)
+	public void HandleTextChanged(DocumentUri documentUri, string beforeText, IReadOnlyList<TextChange> changes, string afterText)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(textBefore);
+		ArgumentNullException.ThrowIfNull(beforeText);
 		ArgumentNullException.ThrowIfNull(changes);
-		ArgumentNullException.ThrowIfNull(textAfter);
+		ArgumentNullException.ThrowIfNull(afterText);
 
 		lock (_syncRoot)
 		{
@@ -281,8 +281,8 @@ public sealed class ProblemTracker
 			if (entries is null && movedSources.Length == 0)
 				return;
 
-			var before = TextLineMap.Build(textBefore);
-			var after = TextLineMap.Build(textAfter);
+			var before = TextLineMap.Build(beforeText);
+			var after = TextLineMap.Build(afterText);
 
 			if (entries is not null)
 				_documents[documentUri] = [.. entries.Select(entry => entry with { Range = Move(range: entry.Range, before, changes, after) })];
@@ -406,7 +406,7 @@ public sealed class ProblemTracker
 	// A document is one group whatever spelling of its URI a problem carries, because a source set files its problems under the URIs of the tool.
 	private IEnumerable<(string Key, IEnumerable<ProblemEntry> Members)> Partition(ProblemGroupKind kind, IEnumerable<ProblemEntry> entries)
 	{
-		if (kind == ProblemGroupKind.File)
+		if (kind == ProblemGroupKind.Document)
 			return entries.GroupBy(entry => entry.DocumentUri, _identity).Select(group => (group.Key.ToString(), (IEnumerable<ProblemEntry>)group));
 
 		return entries

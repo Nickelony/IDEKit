@@ -7,11 +7,11 @@ internal static class LanguageFallbackChain
 {
 	/// <summary>Lists the language tags to try for a language, without repeats.</summary>
 	/// <param name="languageTag">The requested tag, such as <c>pt-BR</c>.</param>
-	/// <param name="fallbackLanguage">
+	/// <param name="fallbackLanguageTag">
 	/// The language every chain ends with, such as <c>en</c>, or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>The tags from the most specific to the fallback, such as <c>pt-BR</c>, <c>pt</c>, <c>en</c>.</returns>
-	internal static IReadOnlyList<string> Build(string languageTag, string? fallbackLanguage)
+	internal static IReadOnlyList<string> Build(string languageTag, string? fallbackLanguageTag)
 	{
 		List<string> chain = [];
 		string current = languageTag.Replace('_', '-');
@@ -25,8 +25,8 @@ internal static class LanguageFallbackChain
 			current = separator < 0 ? string.Empty : current[..separator];
 		}
 
-		if (!string.IsNullOrWhiteSpace(fallbackLanguage))
-			AddOnce(chain, fallbackLanguage.Replace('_', '-'));
+		if (!string.IsNullOrWhiteSpace(fallbackLanguageTag))
+			AddOnce(chain, fallbackLanguageTag.Replace('_', '-'));
 
 		return chain;
 	}

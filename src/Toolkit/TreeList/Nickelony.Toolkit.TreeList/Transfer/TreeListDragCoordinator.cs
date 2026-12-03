@@ -183,8 +183,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		key is TKey typed && _controller.IsSelfOrDescendant(typed, [.. draggedKeys.OfType<TKey>()]);
 
 	/// <inheritdoc/>
-	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index, bool includeClosedAncestors) =>
-		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeClosedAncestors) : null;
+	DropItemDescriptor? IDropTargetLayout.GetDescriptor(int index, bool includeEndingAncestors) =>
+		_controller.GetRowSnapshot(index) is { } row ? Describe(row, index, includeEndingAncestors) : null;
 
 	/// <inheritdoc/>
 	Task IDropTargetLayout.ExpandAsync(object key) => key is TKey typed ? _controller.ExpandAsync(typed) : Task.CompletedTask;
@@ -204,8 +204,8 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 		bool choosesLevel =
 			hovered is not null && _options.ZonePolicy == DropZonePolicy.Reorderable && hit.PointerLevel >= 0 && hit.PointerLevel < hovered.Depth;
 
-		DropItemDescriptor? row = hovered is null ? null : Describe(hovered, hit.ItemIndex, includeClosedAncestors: choosesLevel);
-		DropPosition position = DropZoneCalculator.Resolve(hit, row, _options.ZonePolicy);
+		DropItemDescriptor? row = hovered is null ? null : Describe(hovered, hit.ItemIndex, includeEndingAncestors: choosesLevel);
+		DropPosition position = DropZoneResolver.Resolve(hit, row, _options.ZonePolicy);
 
 		TreeListRowSnapshot<TItem, TKey>? target = position.TargetKey is TKey targetKey
 			? _controller.GetRowSnapshot(_controller.FindRowIndex(targetKey))
@@ -217,18 +217,18 @@ public sealed class TreeListDragCoordinator<TItem, TKey> : ITreeListDragCoordina
 			PointerY = pointerY,
 			AutoScrollStep = autoScrollStep,
 			TargetItem = target is null ? null : target.Item,
-			IsSameTarget = payload.Session?.SourceId == _source.SourceId,
+			IsFromTarget = payload.Session?.SourceId == _source.SourceId,
 		};
 	}
 
-	private DropItemDescriptor Describe(TreeListRowSnapshot<TItem, TKey> row, int index, bool includeClosedAncestors)
+	private DropItemDescriptor Describe(TreeListRowSnapshot<TItem, TKey> row, int index, bool includeEndingAncestors)
 	{
 		return new(Key: row.Key, Depth: row.Depth, IsContainer: row.IsContainer, IsExpanded: row.IsExpanded)
 		{
 			IsExpandable = row.IsExpandable,
 			HasParent = row.HasParent,
 			ParentKey = row.ParentKey,
-			ClosedAncestors = includeClosedAncestors ? _controller.GetClosedAncestors(index) : [],
+			EndingAncestors = includeEndingAncestors ? _controller.GetEndingAncestors(index) : [],
 		};
 	}
 

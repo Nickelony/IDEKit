@@ -16,28 +16,28 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentCommitResult missing = await store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, TestDocumentUris.Of(TestPath("missing.lua")), 0), initial.OnDiskStamp),
+		DocumentSaveResult missing = await store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, TestDocumentUris.Of(TestPath("missing.lua")), 0), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		DocumentCommitResult staleInstance = await store.CommitAsync(
-			new DocumentCommitRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version), initial.OnDiskStamp),
+		DocumentSaveResult staleInstance = await store.SaveAsync(
+			new DocumentSaveRequest(new(new DocumentKey(Guid.NewGuid()), initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.DocumentNotFound, missing.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.DocumentNotFound, missing.Outcome);
 		Assert.IsNull(missing.Snapshot);
-		Assert.AreEqual(DocumentCommitOutcome.StaleDocumentInstance, staleInstance.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.StaleInstance, staleInstance.Outcome);
 		Assert.IsNotNull(staleInstance.Snapshot);
 		Assert.AreEqual(initial.Version, staleInstance.Snapshot.Version);
 		Assert.IsFalse(staleInstance.Snapshot.IsDirty);
 	}
 
 	[TestMethod]
-	[DataRow(FileReplacementOutcome.Canceled, DocumentCommitOutcome.Canceled, DisplayName = "Canceled")]
-	[DataRow(FileReplacementOutcome.DestinationExists, DocumentCommitOutcome.WriteFailed, DisplayName = "DestinationExists")]
-	public async Task Commit_ReplacementOutcomes_MapToCommitOutcomes(FileReplacementOutcome replacementOutcome, DocumentCommitOutcome expectedOutcome)
+	[DataRow(FileWriteOutcome.Canceled, DocumentSaveOutcome.Canceled, DisplayName = "Canceled")]
+	[DataRow(FileWriteOutcome.DestinationExists, DocumentSaveOutcome.WriteFailed, DisplayName = "DestinationExists")]
+	public async Task Commit_ReplacementOutcomes_MapToCommitOutcomes(FileWriteOutcome replacementOutcome, DocumentSaveOutcome expectedOutcome)
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat) { ReplacementOutcome = replacementOutcome };
 		await using var store = new DocumentStore(fileSystem);
@@ -48,8 +48,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -64,7 +64,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Commit_EditDuringWrite_KeepsLaterLogicalEditDirtyWithoutRetry()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -76,8 +76,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "first", initial.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commitTask = store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
+		Task<DocumentSaveResult> commitTask = store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -88,18 +88,18 @@ public sealed partial class DocumentStoreTests
 		);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 5, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		DocumentCommitResult result = await commitTask;
+		DocumentSaveResult result = await commitTask;
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual("second", result.Snapshot!.Content);
 		Assert.AreEqual(laterEdit.Snapshot!.Version, result.Snapshot.Version);
-		Assert.AreEqual(edited.Snapshot.Version, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(edited.Snapshot.Version, result.Snapshot.SavedVersion);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 	}
@@ -109,7 +109,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat)
 		{
-			ReplacementOutcome = FileReplacementOutcome.ReplacementStateUnknown,
+			ReplacementOutcome = FileWriteOutcome.ReplacementStateUnknown,
 			ReplacementStamp = new FileStamp(Exists: true, Length: 6, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "unknown"),
 		};
 
@@ -121,16 +121,16 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat)
 		);
 
-		DocumentCommitResult unknown = await store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
+		DocumentSaveResult unknown = await store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.Replaced;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.Replaced;
 		fileSystem.CapturedStamps.Enqueue(unknown.Snapshot!.OnDiskStamp);
 
-		DocumentCommitResult recovered = await store.CommitAsync(
-			new DocumentCommitRequest(
+		DocumentSaveResult recovered = await store.SaveAsync(
+			new DocumentSaveRequest(
 				new(unknown.Snapshot.DocumentKey, unknown.Snapshot.DocumentUri, unknown.Snapshot.Version),
 				unknown.Snapshot.OnDiskStamp
 			),
@@ -138,9 +138,9 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.ReplacementStateUnknown, unknown.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ReplacementStateUnknown, unknown.Outcome);
 		Assert.AreEqual(fileSystem.ReplacementStamp, unknown.ObservedOnDiskStamp);
-		Assert.AreEqual(DocumentCommitOutcome.Committed, recovered.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, recovered.Outcome);
 		Assert.IsFalse(recovered.Snapshot!.IsDirty);
 		Assert.AreEqual(2, fileSystem.ReplaceCount);
 	}
@@ -149,7 +149,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Commit_Cancellation_LeavesLogicalDocumentDirty()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -163,17 +163,17 @@ public sealed partial class DocumentStoreTests
 
 		using var cancellation = new CancellationTokenSource();
 
-		Task<DocumentCommitResult> commitTask = store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
+		Task<DocumentSaveResult> commitTask = store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, edited.Snapshot!.Version), initial.OnDiskStamp),
 			cancellation.Token
 		);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 		cancellation.Cancel();
 
-		DocumentCommitResult result = await commitTask;
+		DocumentSaveResult result = await commitTask;
 
-		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
 	}
 
@@ -189,12 +189,12 @@ public sealed partial class DocumentStoreTests
 
 		// The token is observed before the clean no-op short-circuit, so a canceled commit reports
 		// Canceled and performs no write even though the document has nothing to persist.
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp),
 			cancellation.Token
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 	}
 
@@ -217,12 +217,12 @@ public sealed partial class DocumentStoreTests
 		fileSystem.OmitReplacementStamp = true;
 		fileSystem.CapturedStamps.Enqueue(writtenStamp);
 
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual(writtenStamp, result.Snapshot!.OnDiskStamp);
 		Assert.IsFalse(result.Snapshot.IsDirty);
 		Assert.AreEqual(1, fileSystem.Captures.Count);
@@ -246,12 +246,12 @@ public sealed partial class DocumentStoreTests
 		fileSystem.OmitReplacementStamp = true;
 		fileSystem.CaptureTasks.Enqueue(Task.FromException<FileStamp>(captureFailure));
 
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.IsNotNull(result.Failure);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, result.Failure.Code);
 		Assert.AreSame(captureFailure, result.Failure.Exception);
@@ -274,8 +274,8 @@ public sealed partial class DocumentStoreTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -285,7 +285,7 @@ public sealed partial class DocumentStoreTests
 
 		// The encoding failure is a property of the content and format, so it is classified as an
 		// invalid-encoding write failure instead of a generic write problem.
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, result.Failure!.Code);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
@@ -304,8 +304,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "edited", opened.FileFormat)
 		);
 
-		DocumentCommitResult committed = await store.CommitAsync(
-			new DocumentCommitRequest(
+		DocumentSaveResult committed = await store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -315,7 +315,7 @@ public sealed partial class DocumentStoreTests
 
 		// A file id that is itself a volume root has no parent directory; the root is the same-volume
 		// directory, never the process current directory.
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreEqual(rootPath, fileSystem.LastWriteDestination);
 	}
 
@@ -327,15 +327,15 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(snapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(snapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 
 		// A clean existing document has nothing to write, so the whole-file stamp capture is skipped
 		// as well; only a dirty or force-write commit reads and hashes the file.
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
-		Assert.AreEqual(snapshot.Version, result.Snapshot!.PersistedVersion);
+		Assert.AreEqual(snapshot.Version, result.Snapshot!.SavedVersion);
 	}
 
 	[TestMethod]
@@ -350,12 +350,12 @@ public sealed partial class DocumentStoreTests
 		// The no-op path cannot verify the file without reading it, so the caller's expectation is
 		// validated against the tracked stamp; an expectation that disagrees with the state the store
 		// last observed reports a conflict instead of claiming a match.
-		DocumentCommitResult result = await store.CommitAsync(
-			new DocumentCommitRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), staleExpectedStamp),
+		DocumentSaveResult result = await store.SaveAsync(
+			new DocumentSaveRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), staleExpectedStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(snapshot.OnDiskStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
@@ -373,9 +373,9 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(initial), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(initial), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.StaleVersion, result.Outcome);
 		Assert.AreEqual(changed.Snapshot!.Content, result.Snapshot!.Content);
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
@@ -398,15 +398,15 @@ public sealed partial class DocumentStoreTests
 
 		// The conditional replacement validates the expected stamp, so the conflict surfaces from
 		// the write result.
-		fileSystem.ReplacementResult = new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
+		fileSystem.ReplacementResult = new FileWriteResult(FileWriteOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(fileSystem.CurrentStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
-		Assert.AreEqual(changedSnapshot.PersistedVersion, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(changedSnapshot.SavedVersion, result.Snapshot.SavedVersion);
 
 		// The stamp stays the one the content was read from, so a later commit built from this snapshot still conflicts.
 		Assert.AreEqual(snapshot.OnDiskStamp, result.Snapshot.OnDiskStamp);
@@ -414,9 +414,9 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	[DataRow(FileReplacementOutcome.Failed)]
-	[DataRow(FileReplacementOutcome.DestinationExists)]
-	public async Task WriteFailed_WithAnObservedStampOfAnOutsideChange_KeepsTheTrackedStampSoALaterReloadStillSeesIt(FileReplacementOutcome outcome)
+	[DataRow(FileWriteOutcome.WriteFailed)]
+	[DataRow(FileWriteOutcome.DestinationExists)]
+	public async Task WriteFailed_WithAnObservedStampOfAnOutsideChange_KeepsTheTrackedStampSoALaterReloadStillSeesIt(FileWriteOutcome outcome)
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -431,15 +431,15 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.CurrentStamp = outside;
 
-		fileSystem.ReplacementResult = new FileReplacementResult(
+		fileSystem.ReplacementResult = new FileWriteResult(
 			outcome,
 			outside,
 			new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, "The write failed.")
 		);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(outside, result.ObservedOnDiskStamp);
 		Assert.AreEqual(snapshot.OnDiskStamp, result.Snapshot!.OnDiskStamp, "Nothing was written, so the stamp the text was read from stays.");
 		Assert.IsTrue(result.Snapshot.IsDirty);
@@ -460,13 +460,13 @@ public sealed partial class DocumentStoreTests
 			)
 		);
 
-		fileSystem.ReplacementResult = new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
+		fileSystem.ReplacementResult = new FileWriteResult(FileWriteOutcome.ExternalFileConflict, fileSystem.CurrentStamp);
 
-		DocumentCommitResult first = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
-		DocumentCommitResult second = await store.CommitAsync(CreateCommitRequest(first.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult first = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult second = await store.SaveAsync(CreateCommitRequest(first.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, first.Outcome);
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, second.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, first.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, second.Outcome);
 		Assert.AreEqual(snapshot.OnDiskStamp, second.Snapshot!.OnDiskStamp);
 
 		DocumentReloadResult reload = await store.ReloadAsync(new DocumentReloadRequest(second.Snapshot.Identity), TestContext.CancellationToken);
@@ -480,7 +480,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
-			PendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously),
+			PendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously),
 		};
 
 		await using var store = new DocumentStore(fileSystem);
@@ -494,16 +494,16 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
 
 		using var cancellation = new CancellationTokenSource();
-		Task<DocumentCommitResult> commit = store.CommitAsync(CreateCommitRequest(changedSnapshot), cancellation.Token);
+		Task<DocumentSaveResult> commit = store.SaveAsync(CreateCommitRequest(changedSnapshot), cancellation.Token);
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
 		cancellation.Cancel();
 
-		DocumentCommitResult result = await commit;
+		DocumentSaveResult result = await commit;
 
-		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsFalse(fileSystem.ReplacementBegan);
-		Assert.AreEqual(changedSnapshot.PersistedVersion, result.Snapshot!.PersistedVersion);
+		Assert.AreEqual(changedSnapshot.SavedVersion, result.Snapshot!.SavedVersion);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 	}
 
@@ -512,8 +512,8 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
-			ReplacementResult = new FileReplacementResult(
-				FileReplacementOutcome.Failed,
+			ReplacementResult = new FileWriteResult(
+				FileWriteOutcome.WriteFailed,
 				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, "write failed")
 			),
 		};
@@ -526,11 +526,11 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
-		Assert.AreEqual(initial.PersistedVersion, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(initial.SavedVersion, result.Snapshot.SavedVersion);
 		Assert.IsNotNull(result.Failure);
 	}
 
@@ -548,10 +548,10 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changedSnapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
-		Assert.AreEqual(changedSnapshot.PersistedVersion, result.Snapshot!.PersistedVersion);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(changedSnapshot.SavedVersion, result.Snapshot!.SavedVersion);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 		Assert.IsNotNull(result.Failure);
 	}
@@ -561,8 +561,8 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
-			ReplacementResult = new FileReplacementResult(
-				FileReplacementOutcome.ReplacementStateUnknown,
+			ReplacementResult = new FileWriteResult(
+				FileWriteOutcome.ReplacementStateUnknown,
 				new FileStamp(Exists: true, Length: 9, LastWriteTimeUtc: DateTime.UnixEpoch.AddDays(2), ContentHash: "unknown"),
 				new DocumentOperationFailure(DocumentOperationFailureCodes.ReplacementStateUnknown, "unknown")
 			),
@@ -576,12 +576,12 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
 		);
 
-		DocumentCommitResult result = await store.CommitAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult result = await store.SaveAsync(CreateCommitRequest(changed.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.AreEqual(fileSystem.ReplacementResult.ObservedOnDiskStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual(fileSystem.ReplacementResult.ObservedOnDiskStamp, result.Snapshot!.OnDiskStamp);
-		Assert.AreEqual(initial.PersistedVersion, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(initial.SavedVersion, result.Snapshot.SavedVersion);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 	}
 
@@ -590,7 +590,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
-			PendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously),
+			PendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously),
 		};
 
 		await using var store = new DocumentStore(fileSystem);
@@ -602,7 +602,7 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentSnapshot capturedSnapshot = RequireSnapshot(captured);
-		Task<DocumentCommitResult> commit = store.CommitAsync(CreateCommitRequest(capturedSnapshot), TestContext.CancellationToken);
+		Task<DocumentSaveResult> commit = store.SaveAsync(CreateCommitRequest(capturedSnapshot), TestContext.CancellationToken);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
@@ -613,11 +613,11 @@ public sealed partial class DocumentStoreTests
 		fileSystem.PendingReplacement!.SetResult(fileSystem.ReplacementResult);
 		DocumentSnapshot laterSnapshot = RequireSnapshot(later);
 
-		DocumentCommitResult result = await commit;
+		DocumentSaveResult result = await commit;
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.AreEqual("later", result.Snapshot!.Content);
-		Assert.AreEqual(capturedSnapshot.Version, result.Snapshot.PersistedVersion);
+		Assert.AreEqual(capturedSnapshot.Version, result.Snapshot.SavedVersion);
 		Assert.IsTrue(result.Snapshot.IsDirty);
 		Assert.AreEqual("captured", fileSystem.WrittenContent);
 		Assert.AreEqual(laterSnapshot.Version, result.Snapshot.Version);
@@ -629,7 +629,7 @@ public sealed partial class DocumentStoreTests
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
-			PendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously),
+			PendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously),
 		};
 
 		await using var store = new DocumentStore(fileSystem);
@@ -641,8 +641,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		DocumentSnapshot changedSnapshot = RequireSnapshot(changed);
-		DocumentCommitRequest request = CreateCommitRequest(changedSnapshot);
-		Task<DocumentCommitResult> firstCommit = store.CommitAsync(request, TestContext.CancellationToken);
+		DocumentSaveRequest request = CreateCommitRequest(changedSnapshot);
+		Task<DocumentSaveResult> firstCommit = store.SaveAsync(request, TestContext.CancellationToken);
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
@@ -650,20 +650,20 @@ public sealed partial class DocumentStoreTests
 			new DocumentDiscardRequest(new(changedSnapshot.DocumentKey, changedSnapshot.DocumentUri, changedSnapshot.Version))
 		);
 
-		DocumentCommitResult secondCommit = await store.CommitAsync(request, TestContext.CancellationToken);
+		DocumentSaveResult secondCommit = await store.SaveAsync(request, TestContext.CancellationToken);
 
 		fileSystem.PendingReplacement!.SetResult(fileSystem.ReplacementResult);
 
-		DocumentCommitResult completed = await firstCommit;
+		DocumentSaveResult completed = await firstCommit;
 
 		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, discard.Outcome);
-		Assert.AreEqual(DocumentCommitOutcome.OperationInProgress, secondCommit.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.OperationInProgress, secondCommit.Outcome);
 
 		// A commit does not pre-capture the destination; the replacement reports its resulting
 		// stamp, so neither commit captures one.
 		Assert.AreEqual(0, fileSystem.CaptureCount);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
-		Assert.AreEqual(DocumentCommitOutcome.Committed, completed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, completed.Outcome);
 	}
 
 	[TestMethod]
@@ -691,12 +691,12 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot snapshot = opened.Snapshot!;
 
-		DocumentCommitResult committed = await store.CommitAsync(
-			new DocumentCommitRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
+		DocumentSaveResult committed = await store.SaveAsync(
+			new DocumentSaveRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.IsTrue(File.Exists(documentPath));
 	}
 
@@ -709,14 +709,14 @@ public sealed partial class DocumentStoreTests
 			: base(content, fileFormat)
 		{
 			CurrentStamp = new FileStamp(Exists: true, Length: content.Length, LastWriteTimeUtc: DateTime.UnixEpoch, ContentHash: "disk");
-			ReplacementResult = new FileReplacementResult(FileReplacementOutcome.Replaced, CurrentStamp);
+			ReplacementResult = new FileWriteResult(FileWriteOutcome.Replaced, CurrentStamp);
 		}
 
 		public FileStamp CurrentStamp { get; set; }
 
-		public FileReplacementResult ReplacementResult { get; set; }
+		public FileWriteResult ReplacementResult { get; set; }
 
-		public TaskCompletionSource<FileReplacementResult>? PendingReplacement { get; set; }
+		public TaskCompletionSource<FileWriteResult>? PendingReplacement { get; set; }
 
 		/// <summary>Signals that a replacement started; waiters name the one-based ordinal.</summary>
 		public TestSignal Replacements { get; } = new();
@@ -740,7 +740,7 @@ public sealed partial class DocumentStoreTests
 			return Task.FromResult(CurrentStamp);
 		}
 
-		public override async Task<FileReplacementResult> WriteFileAsync(
+		public override async Task<FileWriteResult> WriteAsync(
 			string destinationPath,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,

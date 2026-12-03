@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Docking;
 /// </summary>
 /// <remarks>
 /// A pane node sets <see cref="Pane"/> and nothing else. A split node
-/// sets <see cref="Orientation"/> and <see cref="Children"/>, and may set <see cref="Sizes"/>. A node that sets
+/// sets <see cref="Orientation"/> and <see cref="Children"/>, and may set <see cref="Shares"/>. A node that sets
 /// neither stands for an area that shows nothing.
 /// </remarks>
 public sealed record DockingNodeSnapshot
@@ -32,17 +32,17 @@ public sealed record DockingNodeSnapshot
 	/// A share that is not positive and finite makes every share equal, such as the not-a-number proportion of a dock
 	/// that no layout pass has measured.
 	/// </remarks>
-	public IReadOnlyList<double>? Sizes { get; init; }
+	public IReadOnlyList<double>? Shares { get; init; }
 
 	/// <summary>
 	/// Reads the share of each child of a split node as a fraction, so a target sets the proportions of the library
 	/// from it.
 	/// </summary>
 	/// <returns>
-	/// One share for each child, which sum to 1 and are equal when <see cref="Sizes"/> cannot be read; an empty list
+	/// One share for each child, which sum to 1 and are equal when <see cref="Shares"/> cannot be read; an empty list
 	/// for a node with no children.
 	/// </returns>
-	public IReadOnlyList<double> GetShares() => Children is { } children ? Shares(Sizes, children.Count) : [];
+	public IReadOnlyList<double> GetShares() => Children is { } children ? NormalizeShares(Shares, children.Count) : [];
 
 	// Compares a snapshot of the layout with a snapshot of the library.
 	internal bool Matches(DockingNodeSnapshot shown)
@@ -62,14 +62,14 @@ public sealed record DockingNodeSnapshot
 				return false;
 		}
 
-		IReadOnlyList<double> mine = Shares(Sizes, children.Count);
-		IReadOnlyList<double> theirs = Shares(shown.Sizes, children.Count);
+		IReadOnlyList<double> mine = NormalizeShares(Shares, children.Count);
+		IReadOnlyList<double> theirs = NormalizeShares(shown.Shares, children.Count);
 
 		return !mine.Where((share, index) => Math.Abs(share - theirs[index]) >= SizeTolerance).Any();
 	}
 
 	// Scales the sizes to sum to 1, and gives every child an equal share when they cannot be read.
-	internal static IReadOnlyList<double> Shares(IReadOnlyList<double>? sizes, int count)
+	internal static IReadOnlyList<double> NormalizeShares(IReadOnlyList<double>? sizes, int count)
 	{
 		if (sizes is null || sizes.Count != count || sizes.Any(static size => !double.IsFinite(size) || size <= 0))
 			return [.. Enumerable.Repeat(1.0 / count, count)];

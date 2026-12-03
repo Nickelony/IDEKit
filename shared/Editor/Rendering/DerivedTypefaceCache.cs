@@ -23,11 +23,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Rendering;
 public sealed class DerivedTypefaceCache
 {
 	/// <summary>The number of entries at which the cache is cleared before it adds another one.</summary>
-	internal static int MaxEntryCount { get; } = 64;
+	internal static int MaxEntries { get; } = 64;
 
 	private readonly Dictionary<(bool IsBold, bool IsItalic, Typeface BaseTypeface), Typeface> _entries = [];
 
-	/// <summary>The number of cached typefaces; never exceeds <see cref="MaxEntryCount"/>.</summary>
+	/// <summary>The number of cached typefaces; never exceeds <see cref="MaxEntries"/>.</summary>
 	internal int Count => _entries.Count;
 
 	/// <summary>Returns the typeface for a style and a base typeface, deriving and caching it on first use.</summary>
@@ -58,7 +58,7 @@ public sealed class DerivedTypefaceCache
 
 		Typeface typeface = style.CreateTypeface(baseTypeface);
 
-		if (_entries.Count >= MaxEntryCount)
+		if (_entries.Count >= MaxEntries)
 			_entries.Clear();
 
 		_entries.Add(key, typeface);

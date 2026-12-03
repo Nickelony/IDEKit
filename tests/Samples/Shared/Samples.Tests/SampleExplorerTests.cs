@@ -165,7 +165,7 @@ public sealed class SampleExplorerTests
 				SampleExplorer explorer = workbench.Explorer;
 				int questions = 0;
 
-				explorer.MoveQuestion = request =>
+				explorer.ConfirmMoveAsync = request =>
 				{
 					questions++;
 					Assert.Contains("README.md", SampleExplorer.DescribeMove(request));
@@ -202,7 +202,7 @@ public sealed class SampleExplorerTests
 				SampleExplorer explorer = workbench.Explorer;
 				int questions = 0;
 
-				explorer.MoveQuestion = _ =>
+				explorer.ConfirmMoveAsync = _ =>
 				{
 					questions++;
 					return Task.FromResult(false);
@@ -215,7 +215,7 @@ public sealed class SampleExplorerTests
 				Assert.AreEqual(TransferOutcome.Completed, copy.Outcome);
 				Assert.AreEqual(0, questions);
 
-				explorer.AsksBeforeMove = false;
+				explorer.AskBeforeMove = false;
 				File.Delete(Path.Combine(lib, "README.md"));
 
 				TransferResult move = await DropOnto(workbench, entry: readme, folder: lib, modifiers: InputModifiers.None).Completion;
@@ -318,7 +318,7 @@ public sealed class SampleExplorerTests
 
 				int questions = 0;
 
-				workbench.Explorer.ConflictResolver.Decide = conflicts =>
+				workbench.Explorer.ConflictResolver.DecideAsync = conflicts =>
 				{
 					questions += conflicts.Count;
 					return Task.FromResult(answer);

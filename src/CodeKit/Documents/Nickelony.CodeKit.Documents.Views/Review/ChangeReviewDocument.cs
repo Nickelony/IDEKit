@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 /// </summary>
 /// <param name="DocumentUri">The URI the document has now, which changes when the document is renamed.</param>
 /// <param name="DocumentKey">The identity of the document, which stays the same through a rename.</param>
-/// <param name="OriginalText">
+/// <param name="InitialText">
 /// The text the document held when the review started or last
 /// diffed it again, which <see cref="ChangeReviewSession.RestoreAsync"/> restores.
 /// </param>
@@ -44,7 +44,7 @@ namespace Nickelony.CodeKit.Documents.Views.Review;
 public sealed record ChangeReviewDocument(
 	DocumentUri DocumentUri,
 	DocumentKey DocumentKey,
-	string OriginalText,
+	string InitialText,
 	string BeforeText,
 	string AfterText,
 	bool IsApplied,

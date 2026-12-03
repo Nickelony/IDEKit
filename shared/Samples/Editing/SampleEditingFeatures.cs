@@ -54,8 +54,8 @@ internal sealed class SampleEditingFeatures : IDisposable
 	private readonly BlockCommentService _blockComments = new();
 	private readonly DocumentFormatterService _formatting = new();
 
-	private readonly WheelZoomSubscription _zoom;
-	private readonly PasteReindentSubscription _pasteReindent;
+	private readonly WheelZoomSession _zoom;
+	private readonly PasteReindentSession _pasteReindent;
 
 	private IIndentationPolicy _policy = new PreviousLineIndentationPolicy();
 	private bool _isPasteReindentEnabled = true;
@@ -78,14 +78,14 @@ internal sealed class SampleEditingFeatures : IDisposable
 		_editor = editor;
 		_codeEditor = editor.GetCodeEditor();
 
-		_zoom = new WheelZoomSubscription(editor);
+		_zoom = new WheelZoomSession(editor);
 		_zoom.FontSizeChanged += (_, _) => Zoomed?.Invoke(this, EventArgs.Empty);
 
-		_pasteReindent = new PasteReindentSubscription(editor);
+		_pasteReindent = new PasteReindentSession(editor);
 
 		ApplyKind(kind);
 
-		_editor.TextArea.TextEntering += (_, e) => _autoClosing.ApplyTextEntering(_editor, e, _autoClosingOptions);
+		_editor.TextArea.TextEntering += (_, e) => _autoClosing.HandleTextEntering(_editor, e, _autoClosingOptions);
 #if AVALONIA
 		_editor.AddHandler(
 			InputElement.KeyDownEvent,
@@ -176,7 +176,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 			Pairs =
 			[
 				AutoClosingPair.Parentheses,
-				AutoClosingPair.Brackets,
+				AutoClosingPair.SquareBrackets,
 				AutoClosingPair.Braces,
 
 				AutoClosingPair.DoubleQuotes with
@@ -218,7 +218,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	{
 		_lineComments.ApplyEdit(
 			editor: _codeEditor,
-			commentSyntax: _comments,
+			syntax: _comments,
 			action: LineCommentActionKind.Toggle,
 			placement: LineCommentPlacementMode.AtMinimumIndentation
 		);
@@ -247,7 +247,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 		int caret = _editor.CaretOffset;
 
 		var request = new LineEditRequest(
-			_codeEditor.CreateSnapshot(),
+			_codeEditor.CaptureSnapshot(),
 			new EditorSelection(caret, new TextRange(caret, 0)),
 			LineEditKind.DeleteToLineEnd
 		);
@@ -345,7 +345,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 	/// the whole text yet.
 	/// </summary>
 	/// <remarks>The indentation of such a line is the string's own, so a conversion of the indentation leaves it as it is.</remarks>
-	internal Func<IReadOnlySet<int>?>? LiteralLines { get; init; }
+	internal Func<IReadOnlySet<int>?>? LiteralLineNumbers { get; init; }
 
 	/// <summary>
 	/// Converts the leading tabs to spaces as one undo step, leaving the lines inside a string, and makes the editor
@@ -375,7 +375,7 @@ internal sealed class SampleEditingFeatures : IDisposable
 
 	// A document whose grammar has not read the text yet converts every line, as a document with no grammar does.
 	private IndentationConversionOptions ConversionOptions() =>
-		LiteralLines?.Invoke() is { } lines ? new IndentationConversionOptions { LiteralLineNumbers = lines } : IndentationConversionOptions.Default;
+		LiteralLineNumbers?.Invoke() is { } lines ? new IndentationConversionOptions { LiteralLineNumbers = lines } : IndentationConversionOptions.Default;
 
 	/// <summary>
 	/// Gives the space indentation the text shows the number of columns per level that the editor uses,

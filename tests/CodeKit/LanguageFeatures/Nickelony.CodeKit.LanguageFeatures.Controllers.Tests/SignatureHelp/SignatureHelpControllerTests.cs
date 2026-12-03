@@ -36,7 +36,7 @@ public sealed partial class SignatureHelpControllerTests
 
 		// Disposal clears the tracked state and asks the host to dismiss its popup.
 		Assert.IsFalse(controller.CurrentPresentation.IsVisible);
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 		Assert.AreEqual(1, host.DismissCount);
 
 		// Disposal is idempotent and does not dismiss twice.

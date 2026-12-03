@@ -160,12 +160,12 @@ public static class StickyScrollControllerFactory
 			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
 		}
 
-		void HandleHeaderClicked(object? sender, HeaderClickedEventArgs e) => controller?.Pick(e.Header);
+		void HandleHeaderClicked(object? sender, HeaderActivatedEventArgs e) => controller?.Pick(e.Header);
 
 		void ShowHeaders(IReadOnlyList<StickyScrollHeader> headers)
 		{
 			SyncStyle();
-			strip.ShowHeaders(headers);
+			strip.SetHeaders(headers);
 		}
 
 		void SetVerticalOffset(double top)
@@ -247,7 +247,7 @@ public static class StickyScrollControllerFactory
 			textView.VisualLinesChanged -= HandleScrolled;
 			textView.DocumentChanged -= HandleViewDocumentChanged;
 			textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-			strip.HeaderClicked -= HandleHeaderClicked;
+			strip.HeaderActivated -= HandleHeaderClicked;
 
 			if (editor is not null)
 			{
@@ -278,7 +278,7 @@ public static class StickyScrollControllerFactory
 		textView.VisualLinesChanged += HandleScrolled;
 		textView.DocumentChanged += HandleViewDocumentChanged;
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
-		strip.HeaderClicked += HandleHeaderClicked;
+		strip.HeaderActivated += HandleHeaderClicked;
 
 		if (editor is not null)
 		{

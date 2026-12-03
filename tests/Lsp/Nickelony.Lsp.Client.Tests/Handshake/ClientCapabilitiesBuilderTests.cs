@@ -105,7 +105,7 @@ public sealed class ClientCapabilitiesBuilderTests
 	public void Build_ApplyEdit_IsAdvertisedOnlyWhenItsHookIsSet(string inputJson, string expectedJson)
 	{
 		AssertBuiltWith(
-			new LanguageServerClientHooks { ApplyWorkspaceEdit = static (_, _) => Task.FromResult(new ApplyWorkspaceEditResponse(true)) },
+			new LanguageServerClientHooks { ApplyWorkspaceEditAsync = static (_, _) => Task.FromResult(new ApplyWorkspaceEditResponse(true)) },
 			inputJson,
 			expectedJson
 		);
@@ -115,7 +115,7 @@ public sealed class ClientCapabilitiesBuilderTests
 			new LanguageServerClientHooks
 			{
 				ShowMessage = static _ => { },
-				ShowMessageRequest = static (_, _) => Task.FromResult<MessageActionItemPayload?>(null),
+				ShowMessageRequestAsync = static (_, _) => Task.FromResult<MessageActionItemPayload?>(null),
 			},
 
 			"""{ "workspace": { "applyEdit": true } }""",
@@ -143,7 +143,7 @@ public sealed class ClientCapabilitiesBuilderTests
 			new LanguageServerClientHooks
 			{
 				ShowMessage = static _ => { },
-				ShowMessageRequest = static (_, _) => Task.FromResult<MessageActionItemPayload?>(null),
+				ShowMessageRequestAsync = static (_, _) => Task.FromResult<MessageActionItemPayload?>(null),
 			},
 
 			"""{ "window": { "workDoneProgress": true } }""",
@@ -187,14 +187,14 @@ public sealed class ClientCapabilitiesBuilderTests
 		"""{ "textDocument": { "semanticTokens": { "requests": {} } }, "general": { "positionEncodings": [ "utf-16" ] } }""",
 		DisplayName = "Absent support flags are not added"
 	)]
-	public void Build_SemanticTokenSupport_IsForcedOffWhenAdvertised(string inputJson, string expectedJson) => AssertBuilt(inputJson, expectedJson);
+	public void Build_SemanticTokensSupport_IsForcedOffWhenAdvertised(string inputJson, string expectedJson) => AssertBuilt(inputJson, expectedJson);
 
 	[TestMethod]
 	public void Build_WithAShowDocumentHook_AdvertisesShowDocumentSupport()
 	{
 		JsonObject actual = ClientCapabilitiesBuilder.Build(
 			clientCapabilities: null,
-			new LanguageServerClientHooks { ShowDocument = static (_, _) => Task.FromResult(true) },
+			new LanguageServerClientHooks { ShowDocumentAsync = static (_, _) => Task.FromResult(true) },
 			NullLogger.Instance
 		);
 

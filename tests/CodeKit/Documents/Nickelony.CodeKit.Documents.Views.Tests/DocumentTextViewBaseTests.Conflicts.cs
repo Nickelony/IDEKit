@@ -34,12 +34,12 @@ public sealed partial class DocumentTextViewBaseTests
 
 		Assert.IsTrue(host.Store.TryGetSnapshot(opened.Snapshot.DocumentUri, out DocumentSnapshot? typed));
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 		Assert.AreEqual("initial, kept", File.ReadAllText(host.DocumentPath));
 	}
 
@@ -61,7 +61,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentSnapshot current = Snapshot(other, version: 1, key: opened.DocumentKey);
 
-		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current));
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, current));
 
 		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
 		Assert.IsFalse(view.HasConflict);
@@ -245,7 +245,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.PublishPendingEdits();
 
 		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
-			Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, Snapshot("two\n", version: 1, key: opened.DocumentKey))
+			Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, Snapshot("two\n", version: 1, key: opened.DocumentKey))
 		);
 
 		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
@@ -267,7 +267,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.ThrowOnReplace = true;
 
 		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(
-			Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, Snapshot("ONE\ntwo\nthree\n", version: 1, key: opened.DocumentKey))
+			Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, Snapshot("ONE\ntwo\nthree\n", version: 1, key: opened.DocumentKey))
 		);
 
 		Assert.AreEqual(DocumentViewApplyOutcome.Failed, acknowledged.Outcome);
@@ -295,7 +295,7 @@ public sealed partial class DocumentTextViewBaseTests
 		view.Type("V1\n2\nV3\n4\n5\n");
 		view.PublishPendingEdits();
 		DocumentSnapshot current = Snapshot("1\n2\nS3\n4\nS5\n", version: 1, key: opened.DocumentKey);
-		view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current));
+		view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, current));
 
 		Assert.IsTrue(view.HasConflict);
 

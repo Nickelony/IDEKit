@@ -18,15 +18,15 @@ public static class DiagnosticQuickFixControllerFactory
 	/// <param name="editor">The editor whose text the diagnostics address.</param>
 	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="executeActionAsync">
+	/// <param name="applyEditAsync">
 	/// Applies the edit of the invoked action on the editor's thread,
-	/// as <see cref="CodeActionControllerHooks.ExecuteActionAsync"/> does for the code actions of the caret.
+	/// as <see cref="CodeActionControllerHooks.ApplyEditAsync"/> does for the code actions of the caret.
 	/// </param>
 	/// <param name="logger">An optional logger for request failures.</param>
 	/// <returns>The controller, which the caller disposes.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="editor"/>, <paramref name="provider"/>,
-	/// <paramref name="documentUri"/> or <paramref name="executeActionAsync"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="applyEditAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="editor"/>.
@@ -35,20 +35,20 @@ public static class DiagnosticQuickFixControllerFactory
 		CodeEditor editor,
 		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<CodeAction, CancellationToken, Task> executeActionAsync,
+		Func<CodeAction, CancellationToken, Task> applyEditAsync,
 		ILogger? logger = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(executeActionAsync);
+		ArgumentNullException.ThrowIfNull(applyEditAsync);
 
 		IUiDispatcher dispatcher = editor.Dispatcher;
 
 		// The source subscribes to the editor, so the thread check comes first and a call from another thread touches nothing.
 		dispatcher.VerifyAccess();
 
-		return new DiagnosticQuickFixController(editor, provider, documentUri, executeActionAsync, dispatcher, logger);
+		return new DiagnosticQuickFixController(editor, provider, documentUri, applyEditAsync, dispatcher, logger);
 	}
 }

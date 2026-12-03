@@ -16,9 +16,9 @@ namespace Nickelony.Toolkit.FileAssociation;
 /// </remarks>
 public sealed record FileAssociationRequest
 {
-	private const int MaxExtensionLength = 32;
-	private const int MaxIdentifierLength = 64;
-	private const int MaxIconNameLength = 128;
+	private const int MaxExtensionCharacters = 32;
+	private const int MaxIdentifierCharacters = 64;
+	private const int MaxIconNameCharacters = 128;
 
 	private static readonly HashSet<string> s_reservedIdentifiers = new(StringComparer.OrdinalIgnoreCase)
 	{
@@ -34,7 +34,7 @@ public sealed record FileAssociationRequest
 	};
 
 	private readonly string _extension = string.Empty;
-	private readonly string _openWith = string.Empty;
+	private readonly string _executablePath = string.Empty;
 	private readonly string _description = string.Empty;
 
 	private readonly string? _iconPath;
@@ -75,13 +75,13 @@ public sealed record FileAssociationRequest
 	/// <item><description>Holds a control character.</description></item>
 	/// </list>
 	/// </exception>
-	public required string OpenWith
+	public required string ExecutablePath
 	{
-		get => _openWith;
+		get => _executablePath;
 		init
 		{
-			ArgumentNullException.ThrowIfNull(value, nameof(OpenWith));
-			_openWith = ValidatePath(value, nameof(OpenWith));
+			ArgumentNullException.ThrowIfNull(value, nameof(ExecutablePath));
+			_executablePath = ValidatePath(value, nameof(ExecutablePath));
 		}
 	}
 
@@ -181,7 +181,7 @@ public sealed record FileAssociationRequest
 	/// this association is never deleted. Platforms other than Windows ignore it.
 	/// </para>
 	/// </remarks>
-	public bool ReplacesUserChoice { get; init; }
+	public bool ReplaceUserChoice { get; init; }
 
 	/// <summary>Validates an extension the way <see cref="Extension"/> does.</summary>
 	/// <param name="extension">The extension to check.</param>
@@ -190,8 +190,8 @@ public sealed record FileAssociationRequest
 	/// <exception cref="ArgumentException">The extension is not valid.</exception>
 	internal static string ValidateExtension(string extension, string parameterName)
 	{
-		if (extension.Length is < 2 or > MaxExtensionLength || extension[0] != '.')
-			throw new ArgumentException($"The extension must be a dot and from 1 to {MaxExtensionLength - 1} characters.", parameterName);
+		if (extension.Length is < 2 or > MaxExtensionCharacters || extension[0] != '.')
+			throw new ArgumentException($"The extension must be a dot and from 1 to {MaxExtensionCharacters - 1} characters.", parameterName);
 
 		foreach (char character in extension.AsSpan(1))
 		{
@@ -205,40 +205,40 @@ public sealed record FileAssociationRequest
 	/// <summary>
 	/// Resolves the identifier of this request as <see cref="ResolveIdentifier(string, string, string?)"/> does.
 	/// </summary>
-	internal string ResolveIdentifier() => ResolveIdentifier(_openWith, _extension, _identifier);
+	internal string ResolveIdentifier() => ResolveIdentifier(_executablePath, _extension, _identifier);
 
 	/// <summary>
 	/// Resolves the identifier that names an association: <paramref name="identifier"/> when given,
 	/// otherwise the one composed from the executable name and the extension.
 	/// </summary>
-	/// <param name="openWith">The full path of the executable.</param>
+	/// <param name="executablePath">The full path of the executable.</param>
 	/// <param name="extension">The extension with its leading dot.</param>
 	/// <param name="identifier">The explicit identifier, or <see langword="null"/>.</param>
 	/// <returns>The identifier.</returns>
 	/// <exception cref="ArgumentException">The extension, the path or the identifier is not valid.</exception>
-	internal static string ResolveIdentifier(string openWith, string extension, string? identifier)
+	internal static string ResolveIdentifier(string executablePath, string extension, string? identifier)
 	{
 		_ = ValidateExtension(extension, nameof(extension));
-		_ = ValidatePath(openWith, nameof(openWith));
+		_ = ValidatePath(executablePath, nameof(executablePath));
 
 		if (identifier is not null)
 			return ValidateIdentifier(identifier, nameof(identifier));
 
-		string name = $"{Path.GetFileNameWithoutExtension(openWith)}.{extension[1..]}";
+		string name = $"{Path.GetFileNameWithoutExtension(executablePath)}.{extension[1..]}";
 		char[] characters = [.. name.Select(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '_' or '-' ? character : '_')];
 
 		string composed =
-			characters.Length > MaxIdentifierLength
-				? new string(characters, characters.Length - MaxIdentifierLength, MaxIdentifierLength)
+			characters.Length > MaxIdentifierCharacters
+				? new string(characters, characters.Length - MaxIdentifierCharacters, MaxIdentifierCharacters)
 				: new string(characters);
 
-		return ValidateIdentifier(composed, nameof(openWith));
+		return ValidateIdentifier(composed, nameof(executablePath));
 	}
 
 	private static string ValidateIdentifier(string value, string parameterName)
 	{
-		if (value.Length is 0 or > MaxIdentifierLength)
-			throw new ArgumentException($"The identifier must be from 1 to {MaxIdentifierLength} characters.", parameterName);
+		if (value.Length is 0 or > MaxIdentifierCharacters)
+			throw new ArgumentException($"The identifier must be from 1 to {MaxIdentifierCharacters} characters.", parameterName);
 
 		foreach (char character in value)
 		{
@@ -255,8 +255,8 @@ public sealed record FileAssociationRequest
 
 	private static string ValidateIconName(string value, string parameterName)
 	{
-		if (value.Length is 0 or > MaxIconNameLength)
-			throw new ArgumentException($"The icon name must be from 1 to {MaxIconNameLength} characters.", parameterName);
+		if (value.Length is 0 or > MaxIconNameCharacters)
+			throw new ArgumentException($"The icon name must be from 1 to {MaxIconNameCharacters} characters.", parameterName);
 
 		foreach (char character in value)
 		{

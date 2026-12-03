@@ -78,12 +78,12 @@ internal static class ClientCapabilitiesBuilder
 			rootObject: capabilitiesObject,
 			parentPropertyName: "workspace",
 			flagPropertyName: "applyEdit",
-			isHandled: hooks.ApplyWorkspaceEdit is not null
+			isHandled: hooks.ApplyWorkspaceEditAsync is not null
 		);
 
-		SetShowDocumentCapability(capabilitiesObject, isHandled: hooks.ShowDocument is not null);
+		SetShowDocumentCapability(capabilitiesObject, isHandled: hooks.ShowDocumentAsync is not null);
 		EnforceUtf16PositionEncoding(capabilitiesObject);
-		EnforceSemanticTokenSupportFalse(capabilitiesObject);
+		EnforceSemanticTokensSupportFalse(capabilitiesObject);
 
 		return capabilitiesObject;
 	}
@@ -147,7 +147,7 @@ internal static class ClientCapabilitiesBuilder
 	/// The semantic-token decoder implements the unsupported-multi-line-token rule (a token is clamped
 	/// to its line end), and the decoded model cannot represent overlapping tokens.
 	/// </remarks>
-	private static void EnforceSemanticTokenSupportFalse(JsonObject rootObject)
+	private static void EnforceSemanticTokensSupportFalse(JsonObject rootObject)
 	{
 		if (
 			!TryGetJsonObjectProperty(rootObject, "textDocument", out JsonObject? textDocumentObject)

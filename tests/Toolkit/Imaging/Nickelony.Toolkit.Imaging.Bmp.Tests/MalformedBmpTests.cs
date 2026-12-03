@@ -124,7 +124,7 @@ public sealed class MalformedBmpTests
 		{
 			int cut = length;
 
-			if (length < BmpCodec.MinHeaderLength)
+			if (length < BmpCodec.MinHeaderBytes)
 				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, BmpCodec.Decode(bmp.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
 			else
 				Assert.ThrowsExactly<InvalidDataException>(() => BmpCodec.Decode(bmp.AsSpan(0, cut)), $"{name}: cut at {length} of {bmp.Length}");

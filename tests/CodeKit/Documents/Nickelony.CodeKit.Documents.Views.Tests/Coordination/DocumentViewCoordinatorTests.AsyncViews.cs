@@ -18,7 +18,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 	private static string Close => nameof(GatedDocumentView.CloseAsync);
 
-	private static string EnterLease => nameof(GatedDocumentView.EnterDeleteLeaseAsync);
+	private static string EnterLease => nameof(GatedDocumentView.AcquireDeleteLeaseAsync);
 
 	private static string ReleaseLease => nameof(GatedDocumentView.ReleaseDeleteLeaseAsync);
 
@@ -130,12 +130,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		await view.StartedAsync(Open);
 
 		// The view is not registered, so nothing blocks the release.
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(StoreSnapshotOf(fixture).Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(StoreSnapshotOf(fixture).Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 
 		view.Resume(Open);
 		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);
@@ -737,7 +737,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		view.Resume(EnterLease);
 		DocumentViewCoordinatorDocumentResult<DocumentDeleteResult> result = await delete.WaitAsync(s_viewTimeout);
 
-		Assert.AreEqual(DocumentDeleteOutcome.StaleDocument, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.StaleVersion, result.StoreResult?.Outcome);
 		Assert.AreEqual(1, view.ReleaseCount);
 		Assert.AreEqual(0, view.LeaseDepth);
 		Assert.AreEqual("replaced", view.Text);
@@ -1005,8 +1005,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot dirty = replaced.StoreResult!.Snapshot!;
 		int touchesBefore = view.Touches.Length;
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> commit = fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(dirty.Identity, dirty.OnDiskStamp),
+		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> commit = fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(dirty.Identity, dirty.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -1015,9 +1015,9 @@ public sealed partial class DocumentViewCoordinatorTests
 		Assert.IsFalse(commit.IsCompleted, "The report waits for the refresh.");
 
 		view.Resume(Refresh);
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await commit.WaitAsync(s_viewTimeout);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await commit.WaitAsync(s_viewTimeout);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, result.ViewSynchronization.Outcome);
 
 		(string What, int ThreadId)[] touches = [.. view.Touches.Skip(touchesBefore)];

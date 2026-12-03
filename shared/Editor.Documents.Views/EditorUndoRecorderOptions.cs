@@ -22,7 +22,7 @@ public sealed record EditorUndoRecorderOptions
 	/// <summary>
 	/// The clock that measures the pause between two typed characters, or <see langword="null"/> for the system clock.
 	/// </summary>
-	public TimeProvider? Clock { get; init; }
+	public TimeProvider? TimeProvider { get; init; }
 
 	/// <summary>The options with the default merge window and the system clock.</summary>
 	public static EditorUndoRecorderOptions Default { get; } = new();

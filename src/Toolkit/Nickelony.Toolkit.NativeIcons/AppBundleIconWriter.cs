@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <item>
 /// <description>
 /// A <c>CFBundleIconName</c> key wins over the file, so the writer leaves it alone and reports
-/// it in <see cref="IconTargetResult.Detail"/>.
+/// it in <see cref="IconTargetResult.Message"/>.
 /// </description>
 /// </item>
 /// <item>
@@ -143,7 +143,7 @@ public static class AppBundleIconWriter
 			return IconTargetResult.Refused(
 				kind: IconTargetKind.MacOSBundle,
 				outcome: IconTargetOutcome.NoImages,
-				detail: "The source has no square image for any size of the icon.",
+				message: "The source has no square image for any size of the icon.",
 				missingSizes: sized.MissingSizes
 			);
 		}
@@ -166,11 +166,11 @@ public static class AppBundleIconWriter
 		{
 			Kind = IconTargetKind.MacOSBundle,
 			Outcome = sized.MissingSizes.Count > 0 ? IconTargetOutcome.WrittenWithMissingSizes : IconTargetOutcome.Written,
-			WrittenFiles = written,
+			WrittenPaths = written,
 			MissingSizes = sized.MissingSizes,
 			UpscaledSizes = sized.UpscaledSizes,
 
-			Detail = namesAssetCatalogIcon
+			Message = namesAssetCatalogIcon
 				? "Info.plist names CFBundleIconName, which macOS prefers to the icon file. Remove that key, or rebuild the asset catalog."
 				: null,
 		};

@@ -265,9 +265,9 @@ public sealed class EditorUndoRecorderTests
 		_ = await rig.Coordinator.PublishPendingEditsAsync(pane.Uri, TestContext.CancellationToken);
 
 		// The second step stands with another history, so the first one cannot be dropped with the view.
-		UndoHistory other = rig.Histories.Tracker.CreateHistory("other");
+		UndoHistory other = rig.Histories.UndoTracker.CreateHistory("other");
 
-		using (rig.Histories.Tracker.BeginGroup("Spanning"))
+		using (rig.Histories.UndoTracker.BeginGroup("Spanning"))
 		{
 			pane.Editor.Document.Replace(0, 3, "six");
 			other.Record(UndoEntryFactory.Create("Other part", () => { }, () => { }));

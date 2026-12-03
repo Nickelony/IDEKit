@@ -21,7 +21,7 @@ public enum MarkdownColorKind
 	LinkForeground,
 
 	/// <summary>The border of a quote, a table, a thematic break, a code block and inline code.</summary>
-	Border,
+	BorderBrush,
 
 	/// <summary>The background of a code block and of inline code.</summary>
 	CodeBackground,

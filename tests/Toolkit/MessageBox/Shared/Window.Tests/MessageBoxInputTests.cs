@@ -64,7 +64,7 @@ public sealed class MessageBoxInputTests
 		Assert.AreEqual("Enter a name.", content.InputProblem);
 		Assert.IsTrue(content.Buttons[1].IsEnabled, "The cancel button answers whatever the input holds.");
 
-		MessageBoxWindowTestHelpers.SetText(field, "Name");
+		MessageBoxPresenterTestHelpers.SetText(field, "Name");
 
 		Assert.IsTrue(content.DefaultButton.IsEnabled);
 		Assert.IsNull(content.InputProblem);
@@ -151,7 +151,7 @@ public sealed class MessageBoxInputTests
 
 		int before = checks;
 
-		MessageBoxWindowTestHelpers.SetText(field, "a");
+		MessageBoxPresenterTestHelpers.SetText(field, "a");
 
 		Assert.IsGreaterThan(before, checks);
 
@@ -159,7 +159,7 @@ public sealed class MessageBoxInputTests
 
 		int after = checks;
 
-		MessageBoxWindowTestHelpers.SetText(field, "b");
+		MessageBoxPresenterTestHelpers.SetText(field, "b");
 
 		Assert.AreEqual(after, checks);
 	}
@@ -187,7 +187,7 @@ public sealed class MessageBoxInputTests
 		double accepted = content.DesiredSize.Width;
 		double acceptedHeight = content.DesiredSize.Height;
 
-		MessageBoxWindowTestHelpers.SetText(field, "long");
+		MessageBoxPresenterTestHelpers.SetText(field, "long");
 
 		content.InvalidateMeasure();
 		content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -201,16 +201,16 @@ public sealed class MessageBoxInputTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void AHostFormOfTwoFields_ValidatesAndReturns_InEveryPresentation(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			var form = new TwoFieldForm();
 
-			Task<MessageBoxOutcome> outcome = MessageBoxWindowTestHelpers.PresentAsync(
+			Task<MessageBoxOutcome> outcome = MessageBoxPresenterTestHelpers.PresentAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = mode },
 				},
@@ -223,18 +223,18 @@ public sealed class MessageBoxInputTests
 			Assert.IsFalse(content.DefaultButton!.IsEnabled);
 			Assert.AreEqual("Enter a user name.", content.InputMessagePart!.Text);
 
-			MessageBoxWindowTestHelpers.SetText(form.UserName, "lara");
+			MessageBoxPresenterTestHelpers.SetText(form.UserName, "lara");
 
 			Assert.IsFalse(content.DefaultButton.IsEnabled);
 			Assert.AreEqual("The password needs four characters.", content.InputMessagePart.Text);
 
-			MessageBoxWindowTestHelpers.SetText(form.Password, "croft");
+			MessageBoxPresenterTestHelpers.SetText(form.Password, "croft");
 
 			Assert.IsTrue(content.DefaultButton.IsEnabled);
 
-			MessageBoxWindowTestHelpers.Click(content.DefaultButton);
+			MessageBoxPresenterTestHelpers.Click(content.DefaultButton);
 
-			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxPresenterTestHelpers.Await(outcome));
 			Assert.AreEqual("lara", form.UserName.Text);
 			Assert.AreEqual("croft", form.Password.Text);
 		}
@@ -249,17 +249,17 @@ public sealed class MessageBoxInputTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void TheControlOfTheHost_LeavesTheBoxWhenTheBoxAnswers_SoAnotherBoxCanShowItAgain(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			var form = new TwoFieldForm(userName: "lara", password: "croft");
 			var input = new MessageBoxInput(form.Panel, form.Check);
 
-			Task<MessageBoxOutcome> first = MessageBoxWindowTestHelpers.PresentAsync(
+			Task<MessageBoxOutcome> first = MessageBoxPresenterTestHelpers.PresentAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = mode },
 				},
@@ -269,16 +269,16 @@ public sealed class MessageBoxInputTests
 				input: input
 			);
 
-			MessageBoxWindowTestHelpers.Click(firstContent.DefaultButton!);
+			MessageBoxPresenterTestHelpers.Click(firstContent.DefaultButton!);
 
-			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxWindowTestHelpers.Await(first));
+			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxPresenterTestHelpers.Await(first));
 			Assert.IsNull(firstContent.InputPart!.Content);
 			Assert.AreEqual("lara", form.UserName.Text, "The host reads its fields after the answer.");
 
-			Task<MessageBoxOutcome> second = MessageBoxWindowTestHelpers.PresentAsync(
+			Task<MessageBoxOutcome> second = MessageBoxPresenterTestHelpers.PresentAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = mode },
 				},
@@ -288,9 +288,9 @@ public sealed class MessageBoxInputTests
 				input: input
 			);
 
-			MessageBoxWindowTestHelpers.PressEscape(secondContent);
+			MessageBoxPresenterTestHelpers.PressEscape(secondContent);
 
-			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(second));
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(second));
 		}
 		finally
 		{
@@ -301,7 +301,7 @@ public sealed class MessageBoxInputTests
 	[TestMethod]
 	public void TheOverlay_AnswersNothingToEnterWhileTheInputIsRefused_ButEscapeStillCancels()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -309,14 +309,14 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> outcome = PresentOverlay(owner, new MessageBoxInput(form.Panel, form.Check), out _);
 
-			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxPresenterTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Enter), "The overlay keeps the key inside the box.");
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(overlay, Key.Enter), "The overlay keeps the key inside the box.");
 			Assert.IsFalse(outcome.IsCompleted);
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Escape));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(overlay, Key.Escape));
 
-			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -327,7 +327,7 @@ public sealed class MessageBoxInputTests
 	[TestMethod]
 	public void TheOverlay_AnswersEnterOnceTheInputIsAccepted_FromAFieldOfTheHost()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -335,9 +335,9 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> outcome = PresentOverlay(owner, new MessageBoxInput(form.Panel, form.Check), out _);
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(form.UserName, Key.Enter));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(form.UserName, Key.Enter));
 
-			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.OK, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -348,7 +348,7 @@ public sealed class MessageBoxInputTests
 	[TestMethod]
 	public void TheOverlay_LeavesEnterToATextBoxThatAcceptsReturn()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -356,7 +356,7 @@ public sealed class MessageBoxInputTests
 
 			Task<MessageBoxOutcome> outcome = PresentOverlay(owner, new MessageBoxInput(notes), out _);
 
-			_ = MessageBoxWindowTestHelpers.RaiseKey(notes, Key.Enter);
+			_ = MessageBoxPresenterTestHelpers.RaiseKey(notes, Key.Enter);
 
 			Assert.IsFalse(outcome.IsCompleted, "The overlay does not answer with the Enter of a text box that accepts Return.");
 		}
@@ -369,7 +369,7 @@ public sealed class MessageBoxInputTests
 	[TestMethod]
 	public void TheOverlay_PutsTheFocusInTheInput()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -377,7 +377,7 @@ public sealed class MessageBoxInputTests
 
 			_ = PresentOverlay(owner, new MessageBoxInput(form.Panel, form.Check), out _);
 
-			Assert.AreSame(form.UserName, MessageBoxWindowTestHelpers.FocusedElementOf(owner));
+			Assert.AreSame(form.UserName, MessageBoxPresenterTestHelpers.FocusedElementOf(owner));
 		}
 		finally
 		{
@@ -387,10 +387,10 @@ public sealed class MessageBoxInputTests
 
 	private static Task<MessageBoxOutcome> PresentOverlay(Window owner, MessageBoxInput input, out MessageBoxContent content)
 	{
-		return MessageBoxWindowTestHelpers.PresentAsync(
+		return MessageBoxPresenterTestHelpers.PresentAsync(
 			owner,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 			},

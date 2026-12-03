@@ -81,7 +81,7 @@ public sealed class MarkdownRenderPipelineTests
 	public void CreateContent_OptionsSchemes_DecideWhichLinksAreOpenable()
 	{
 		var emitted = new List<MarkdownDocumentModel>();
-		var options = new MarkdownRenderOptions { SupportedHyperlinkSchemes = new HashSet<string> { "ftp" } };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string> { "ftp" } };
 
 		RenderContent("[a](ftp://host/file) [b](https://example.com)", model => RecordModel(emitted, model), options);
 
@@ -254,7 +254,7 @@ public sealed class MarkdownRenderPipelineTests
 			options: options ?? MarkdownRenderOptions.Default,
 			emit: emit ?? (_ => "tree"),
 			createViewer: tree => "viewer:" + tree,
-			createFallback: text => "fallback:" + text
+			createPlainText: text => "fallback:" + text
 		);
 	}
 

@@ -119,7 +119,7 @@ internal sealed class AttachedDocumentTracker
 			return;
 
 		DocumentSnapshot previous = document.Snapshot;
-		bool wroteFile = forcedWrite || snapshot.PersistedVersion > previous.PersistedVersion || (!previous.ExistsOnDisk && snapshot.ExistsOnDisk);
+		bool wroteFile = forcedWrite || snapshot.SavedVersion > previous.SavedVersion || (!previous.ExistsOnDisk && snapshot.ExistsOnDisk);
 
 		Advance(document, snapshot);
 

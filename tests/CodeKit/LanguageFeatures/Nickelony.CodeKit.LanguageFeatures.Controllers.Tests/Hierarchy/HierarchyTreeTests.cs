@@ -36,14 +36,14 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		HierarchyNode root = Assert.ContainsSingle(tree.Roots);
 
 		Assert.AreEqual("root", root.Item.Name);
-		Assert.AreEqual(HierarchyKind.IncomingCalls, tree.Kind);
+		Assert.AreEqual(HierarchyDirection.IncomingCalls, tree.Direction);
 		Assert.AreEqual(0, root.Depth);
 		Assert.IsNull(root.Parent);
 		Assert.IsNull(root.Children);
@@ -59,7 +59,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider: new FakeProvider(),
 			request: Request(),
-			kind: HierarchyKind.OutgoingCalls,
+			direction: HierarchyDirection.OutgoingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -79,7 +79,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -110,7 +110,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -139,7 +139,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.OutgoingCalls,
+			direction: HierarchyDirection.OutgoingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -157,7 +157,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -184,7 +184,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -214,7 +214,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -236,7 +236,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -268,7 +268,7 @@ public sealed class HierarchyTreeTests
 		HierarchyTree tree = await HierarchyTree.OpenCallsAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.IncomingCalls,
+			direction: HierarchyDirection.IncomingCalls,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -304,14 +304,14 @@ public sealed class HierarchyTreeTests
 		HierarchyTree supertypes = await HierarchyTree.OpenTypesAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.Supertypes,
+			direction: HierarchyDirection.Supertypes,
 			cancellationToken: TestContext.CancellationToken
 		);
 
 		HierarchyTree subtypes = await HierarchyTree.OpenTypesAsync(
 			provider,
 			request: Request(),
-			kind: HierarchyKind.Subtypes,
+			direction: HierarchyDirection.Subtypes,
 			cancellationToken: TestContext.CancellationToken
 		);
 
@@ -325,14 +325,14 @@ public sealed class HierarchyTreeTests
 	}
 
 	[TestMethod]
-	public async Task OpenCallsAsync_AndOpenTypesAsync_RejectAHierarchyKindOfTheOtherFamilyAndNullArguments()
+	public async Task OpenCallsAsync_AndOpenTypesAsync_RejectAHierarchyDirectionOfTheOtherFamilyAndNullArguments()
 	{
 		var provider = new FakeProvider();
 
-		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => HierarchyTree.OpenCallsAsync(provider, Request(), HierarchyKind.Subtypes));
-		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => HierarchyTree.OpenTypesAsync(provider, Request(), HierarchyKind.IncomingCalls));
-		await Assert.ThrowsAsync<ArgumentNullException>(() => HierarchyTree.OpenCallsAsync(null!, Request(), HierarchyKind.IncomingCalls));
-		await Assert.ThrowsAsync<ArgumentNullException>(() => HierarchyTree.OpenTypesAsync(provider, null!, HierarchyKind.Subtypes));
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => HierarchyTree.OpenCallsAsync(provider, Request(), HierarchyDirection.Subtypes));
+		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => HierarchyTree.OpenTypesAsync(provider, Request(), HierarchyDirection.IncomingCalls));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => HierarchyTree.OpenCallsAsync(null!, Request(), HierarchyDirection.IncomingCalls));
+		await Assert.ThrowsAsync<ArgumentNullException>(() => HierarchyTree.OpenTypesAsync(provider, null!, HierarchyDirection.Subtypes));
 	}
 
 	public TestContext TestContext { get; set; } = null!;

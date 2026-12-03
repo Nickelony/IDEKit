@@ -161,7 +161,7 @@ internal sealed class SampleReviews : IDisposable
 
 		try
 		{
-			session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.TextBefore);
+			session = await _documents.StartAppliedReviewAsync(e.DocumentUri, e.BeforeText);
 		}
 		catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
 		{
@@ -270,8 +270,8 @@ internal sealed class SampleReviews : IDisposable
 			IReadOnlyList<DocumentReviewDecision> decisions = Describe(session);
 
 			_statusBar.Report(
-				$"The user accepted {decisions.Sum(decision => decision.Accepted)} hunk(s) and rejected {decisions.Sum(decision => decision.Rejected)}; "
-					+ $"{decisions.Sum(decision => decision.Pending)} stayed undecided and were not applied"
+				$"The user accepted {decisions.Sum(decision => decision.AcceptedCount)} hunk(s) and rejected {decisions.Sum(decision => decision.RejectedCount)}; "
+					+ $"{decisions.Sum(decision => decision.PendingCount)} stayed undecided and were not applied"
 			);
 
 			return decisions;
@@ -284,9 +284,9 @@ internal sealed class SampleReviews : IDisposable
 		[
 			.. session.Documents.Select(document => new DocumentReviewDecision(
 				DocumentUri: document.DocumentUri,
-				Accepted: document.AcceptedHunkCount,
-				Rejected: document.RejectedHunkCount,
-				Pending: document.Diff.Hunks.Count
+				AcceptedCount: document.AcceptedHunkCount,
+				RejectedCount: document.RejectedHunkCount,
+				PendingCount: document.Diff.Hunks.Count
 			)),
 		];
 	}

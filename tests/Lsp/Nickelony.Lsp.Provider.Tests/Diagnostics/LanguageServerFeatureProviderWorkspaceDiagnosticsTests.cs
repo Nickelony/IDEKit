@@ -39,8 +39,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 2, "Unused local.")));
 
@@ -54,12 +54,12 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (4, 2, "Second."), (1, 0, "First.")));
 
-		WorkspaceDiagnosticsUpdatedEventArgs update = Assert.ContainsSingle(updates);
+		WorkspaceDiagnosticsChangedEventArgs update = Assert.ContainsSingle(updates);
 
 		Assert.AreEqual(TestDocumentUris.Of(TestPaths.Script("other.test")).ToString(), update.DocumentUri.ToString());
 		Assert.AreSequenceEqual(["First.", "Second."], update.Diagnostics.Select(diagnostic => diagnostic.Message));
@@ -78,8 +78,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 2, "Unused local.")));
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 2, "Unused local.")));
@@ -106,8 +106,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(UnopenedUri, (1, 2, "Unused local.")));
 
@@ -139,12 +139,12 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsTests
 
 			s_reporting with
 			{
-				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+				IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 			}
 		);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		client.PublishDiagnostics(Publish(serverSpelling, (1, 2, "Unused local.")));
 

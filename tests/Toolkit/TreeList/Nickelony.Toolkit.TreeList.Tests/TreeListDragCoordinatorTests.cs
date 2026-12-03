@@ -485,7 +485,7 @@ public sealed class TreeListDragCoordinatorTests
 		Assert.HasCount(1, _policy.Dropped);
 		Assert.HasCount(1, _policy.Completed);
 		Assert.AreEqual("docs", _policy.Dropped[0].Position.TargetKey);
-		Assert.IsTrue(_policy.Dropped[0].IsSameTarget);
+		Assert.IsTrue(_policy.Dropped[0].IsFromTarget);
 		Assert.AreEqual(TransferOutcome.Completed, request.Session.Completion.Result.Outcome);
 	}
 
@@ -633,7 +633,7 @@ public sealed class TreeListDragCoordinatorTests
 		DropRequest offer = _policy.Decided[0];
 
 		Assert.IsTrue(offer.Payload.IsExternal);
-		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. offer.Payload.Files]);
+		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. offer.Payload.FilePaths]);
 	}
 
 	[TestMethod]
@@ -702,7 +702,7 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 
 		_ = coordinator.HandleDragOver(
 			payload: ExternalFiles("x"),
@@ -728,7 +728,7 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 
 		_ = coordinator.HandleDragOver(
 			payload: ExternalFiles("x"),
@@ -783,7 +783,7 @@ public sealed class TreeListDragCoordinatorTests
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);
 
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 
 		_ = coordinator.HandleDragOver(
 			payload: ExternalFiles("x"),

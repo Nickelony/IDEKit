@@ -22,7 +22,7 @@ public sealed partial class SignatureHelpControllerTests
 		// A provider failure is contained and leaves signature help hidden with no request pending, and it
 		// carries the documented request event id.
 		Assert.IsFalse(controller.CurrentPresentation.IsVisible);
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 		Assert.AreSequenceEqual([], host.ShownSignatures);
 		Assert.HasCount(1, logger.Entries);
 		Assert.AreEqual(1020, logger.Entries[0].EventId.Id);
@@ -275,11 +275,11 @@ public sealed partial class SignatureHelpControllerTests
 		controller.InvalidateRequests();
 		controller.CancelInFlightRequest();
 
-		Assert.IsFalse(controller.SelectNextSignature());
-		Assert.IsFalse(controller.SelectPreviousSignature());
+		Assert.IsFalse(controller.ShowNextSignature());
+		Assert.IsFalse(controller.ShowPreviousSignature());
 		Assert.AreSequenceEqual([], host.ShownSignatures);
 		Assert.IsFalse(controller.CurrentPresentation.IsVisible);
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 	}
 
 	[TestMethod]
@@ -341,7 +341,7 @@ public sealed partial class SignatureHelpControllerTests
 		host.Dispatcher.PumpUntil(() => request.IsCompleted);
 		request.GetAwaiter().GetResult();
 
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 	}
 
 	[TestMethod]
@@ -364,7 +364,7 @@ public sealed partial class SignatureHelpControllerTests
 		host.Dispatcher.PumpUntil(() => request.IsCompleted);
 		request.GetAwaiter().GetResult();
 
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 	}
 
 	[TestMethod]
@@ -538,7 +538,7 @@ public sealed partial class SignatureHelpControllerTests
 		secondRequest.GetAwaiter().GetResult();
 		thirdRequest.GetAwaiter().GetResult();
 
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 
 		controller.Dispose();
 	}
@@ -578,8 +578,8 @@ public sealed partial class SignatureHelpControllerTests
 		[
 			("Dismiss", controller.Dismiss),
 			("RequestAsync", () => _ = controller.RequestAsync(5, cancellationToken: TestContext.CancellationToken)),
-			("SelectNextSignature", () => _ = controller.SelectNextSignature()),
-			("SelectPreviousSignature", () => _ = controller.SelectPreviousSignature()),
+			("SelectNextSignature", () => _ = controller.ShowNextSignature()),
+			("SelectPreviousSignature", () => _ = controller.ShowPreviousSignature()),
 		];
 
 		foreach ((string name, Action call) in calls)
@@ -607,8 +607,8 @@ public sealed partial class SignatureHelpControllerTests
 			controller.InvalidateRequests();
 			controller.CancelInFlightRequest();
 			_ = controller.RequestAsync(5, cancellationToken: TestContext.CancellationToken);
-			_ = controller.SelectNextSignature();
-			_ = controller.SelectPreviousSignature();
+			_ = controller.ShowNextSignature();
+			_ = controller.ShowPreviousSignature();
 		});
 
 		Assert.IsNull(failure);

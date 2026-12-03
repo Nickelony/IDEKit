@@ -139,8 +139,8 @@ internal sealed class DestroyOperationRunner
 		);
 	}
 
-	internal Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
-		DocumentReleaseRequest request,
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> ReleaseAsync(
+		DocumentCloseRequest request,
 		CancellationToken cancellationToken
 	)
 	{
@@ -149,9 +149,9 @@ internal sealed class DestroyOperationRunner
 		return _operations.RunAsync(async () =>
 		{
 			if (cancellationToken.IsCancellationRequested)
-				return CanceledRelease(request);
+				return CanceledClose(request);
 
-			DocumentReleaseResult? result = null;
+			DocumentCloseResult? result = null;
 			DocumentViewSynchronizationIssue[]? attachedIssues = null;
 
 			await _dispatch
@@ -172,17 +172,17 @@ internal sealed class DestroyOperationRunner
 						return;
 					}
 
-					result = _store.Release(request);
+					result = _store.Close(request);
 				})
 				.ConfigureAwait(false);
 
 			if (result is not null)
-				return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.FromStore(result, Synchronized);
+				return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.FromStore(result, Synchronized);
 
 			if (attachedIssues is null)
 				throw new InvalidOperationException("The dispatcher completed the release without running it.");
 
-			return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.Blocked(
+			return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.Blocked(
 				GetCurrentSnapshot(request.Identity.DocumentUri),
 				Blocked(attachedIssues)
 			);
@@ -215,7 +215,7 @@ internal sealed class DestroyOperationRunner
 						return;
 
 					if (_store.TryGetSnapshot(created.DocumentUri, out DocumentSnapshot? current) && current.DocumentKey == created.DocumentKey)
-						_store.Release(new DocumentReleaseRequest(current.Identity));
+						_store.Close(new DocumentCloseRequest(current.Identity));
 				})
 				.ConfigureAwait(false);
 		}
@@ -385,10 +385,10 @@ internal sealed class DestroyOperationRunner
 	}
 
 	// A release whose token was canceled before the store was reached changed nothing, and no view needs to follow.
-	private DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> CanceledRelease(DocumentReleaseRequest request)
+	private DocumentViewCoordinatorDocumentResult<DocumentCloseResult> CanceledClose(DocumentCloseRequest request)
 	{
-		return DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>.FromStore(
-			new DocumentReleaseResult(DocumentReleaseOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentUri)),
+		return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.FromStore(
+			new DocumentCloseResult(DocumentCloseOutcome.Canceled, request.Identity, GetCurrentSnapshot(request.Identity.DocumentUri)),
 			Synchronized
 		);
 	}

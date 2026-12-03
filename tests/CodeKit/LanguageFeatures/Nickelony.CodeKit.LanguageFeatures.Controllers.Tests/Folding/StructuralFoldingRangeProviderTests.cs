@@ -56,7 +56,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 	[TestMethod]
 	public async Task WithIndentationOff_NoIndentedBlockFolds() =>
-		Assert.IsEmpty(await FoldsAsync("a\n  b\n  c\nd\n", new StructuralFoldingOptions { ByIndentation = false }));
+		Assert.IsEmpty(await FoldsAsync("a\n  b\n  c\nd\n", new StructuralFoldingOptions { FoldByIndentation = false }));
 
 	[TestMethod]
 	public async Task AnEmptyText_FoldsNothing()
@@ -72,7 +72,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		Assert.AreSequenceEqual(
 			[(0, 2)],
-			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+			await FoldsAsync(text, new StructuralFoldingOptions { FoldByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
 		);
 	}
 
@@ -83,7 +83,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		Assert.AreSequenceEqual(
 			[(0, 2)],
-			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+			await FoldsAsync(text, new StructuralFoldingOptions { FoldByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
 		);
 	}
 
@@ -94,7 +94,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		Assert.AreSequenceEqual(
 			[(0, 7), (1, 3), (5, 6)],
-			await FoldsAsync(text, new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+			await FoldsAsync(text, new StructuralFoldingOptions { FoldByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
 		);
 	}
 
@@ -110,7 +110,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 				new StructuralFoldingOptions
 				{
-					ByIndentation = false,
+					FoldByIndentation = false,
 					BracketPairs = BracketOperations.StandardPairs,
 					Comments = comments,
 				}
@@ -122,7 +122,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 	public async Task AnUnmatchedBracket_FoldsNothing()
 	{
 		Assert.IsEmpty(
-			await FoldsAsync("{\n  a\n  b\n", new StructuralFoldingOptions { ByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
+			await FoldsAsync("{\n  a\n  b\n", new StructuralFoldingOptions { FoldByIndentation = false, BracketPairs = BracketOperations.StandardPairs })
 		);
 	}
 
@@ -133,7 +133,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		var options = new StructuralFoldingOptions
 		{
-			ByIndentation = false,
+			FoldByIndentation = false,
 			MarkerStart = LuaRegionStart(),
 			MarkerEnd = LuaRegionEnd(),
 		};
@@ -153,7 +153,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 		var options = new StructuralFoldingOptions
 		{
-			ByIndentation = false,
+			FoldByIndentation = false,
 			MarkerStart = RegionStart(),
 			MarkerEnd = RegionEnd(),
 		};
@@ -166,7 +166,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 	{
 		var options = new StructuralFoldingOptions
 		{
-			ByIndentation = false,
+			FoldByIndentation = false,
 			MarkerStart = RegionStart(),
 			MarkerEnd = RegionEnd(),
 		};
@@ -181,7 +181,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 		Assert.IsEmpty(
 			await FoldsAsync(
 				"#region\nx\n#endregion\n",
-				new StructuralFoldingOptions { ByIndentation = false, MarkerStart = PreprocessorRegionStart() }
+				new StructuralFoldingOptions { FoldByIndentation = false, MarkerStart = PreprocessorRegionStart() }
 			)
 		);
 	}
@@ -218,7 +218,7 @@ public sealed partial class StructuralFoldingRangeProviderTests
 
 				new StructuralFoldingOptions
 				{
-					ByIndentation = false,
+					FoldByIndentation = false,
 					MarkerStart = slow,
 					MarkerEnd = slow,
 				}

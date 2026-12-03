@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed record WorkspaceChangeDispatcherContext(
 	IReadOnlyList<string> WorkspaceRootFolderPaths,
-	string WorkspaceRootsDisplayText,
+	string WorkspaceRootFolderPathsDisplayText,
 	string ProviderDisplayName,
 	IReadOnlyList<FileWatchSpecification> WatchSpecifications,
 	FileWatcherFactory FileWatcherFactory,

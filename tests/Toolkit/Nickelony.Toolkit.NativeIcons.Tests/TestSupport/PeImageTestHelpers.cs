@@ -283,7 +283,7 @@ internal static class PeImageTestHelpers
 	{
 		var tree = new ResourceDirectory();
 
-		IconResources.Replace(tree, icon, ExecutableIconWriteOptions.Default);
+		IconResources.Replace(tree, icon, ExecutableIconOptions.Default);
 		tree.GetOrAddDirectory(ResourceKey.ForId(16)).Replace(new ResourceEntry(ResourceKey.ForId(1), VersionLanguages()));
 
 		return tree;

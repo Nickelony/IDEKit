@@ -44,7 +44,7 @@ public sealed class SampleWindowLayoutTests
 				EditorTab first = layout.Groups[0].Tabs[0];
 				EditorTab second = layout.Groups[0].Tabs[1];
 
-				_ = layout.MoveToNewGroup(second, first.Group!, EditorSplitKind.Right);
+				_ = layout.MoveToNewGroup(second, first.Group!, EditorSplitDirection.Right);
 
 				state.SaveLayout("side by side");
 

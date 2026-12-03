@@ -19,48 +19,48 @@ internal static class LuaServerArchive
 	/// The folder is private to the user, because the sample runs the executable it finds there and trusts
 	/// the stamp beside it. A shared temporary folder would let another local user plant both.
 	/// </remarks>
-	internal static string DefaultExtractionRoot { get; } =
+	internal static string DefaultExtractionFolderPath { get; } =
 		Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nickelony.Samples.LuaLS");
 
 	/// <summary>Returns the executable of an archive, or the path itself when it names no archive.</summary>
 	/// <param name="path">The path of a <c>.zip</c> archive or of a server executable.</param>
-	/// <param name="extractionRoot">The folder the archive extracts into.</param>
+	/// <param name="extractionFolderPath">The folder the archive extracts into.</param>
 	/// <exception cref="FileNotFoundException">The archive holds no <c>lua-language-server</c> executable.</exception>
 	/// <exception cref="IOException">An entry of the archive names a file outside the extraction folder.</exception>
-	internal static string Resolve(string path, string extractionRoot)
+	internal static string Resolve(string path, string extractionFolderPath)
 	{
 		if (!path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
 			return path;
 
 		var archive = new FileInfo(path);
 
-		string stamp = Path.Combine(extractionRoot, ".extracted");
+		string stamp = Path.Combine(extractionFolderPath, ".extracted");
 		string version = $"{archive.FullName}|{archive.Length}|{archive.LastWriteTimeUtc.Ticks}";
 
 		if (!File.Exists(stamp) || File.ReadAllText(stamp) != version)
 		{
-			if (Directory.Exists(extractionRoot))
-				Directory.Delete(extractionRoot, recursive: true);
+			if (Directory.Exists(extractionFolderPath))
+				Directory.Delete(extractionFolderPath, recursive: true);
 
-			ZipFile.ExtractToDirectory(archive.FullName, extractionRoot);
+			ZipFile.ExtractToDirectory(archive.FullName, extractionFolderPath);
 			File.WriteAllText(stamp, version);
 		}
 		else
 		{
-			RestoreMissingFiles(archive.FullName, extractionRoot);
+			RestoreMissingFiles(archive.FullName, extractionFolderPath);
 		}
 
 		string name = OperatingSystem.IsWindows() ? "lua-language-server.exe" : "lua-language-server";
 
-		return Directory.EnumerateFiles(extractionRoot, name, SearchOption.AllDirectories).FirstOrDefault()
+		return Directory.EnumerateFiles(extractionFolderPath, name, SearchOption.AllDirectories).FirstOrDefault()
 			?? throw new FileNotFoundException($"The archive holds no {name}.", path);
 	}
 
-	private static void RestoreMissingFiles(string archivePath, string extractionRoot)
+	private static void RestoreMissingFiles(string archivePath, string extractionFolderPath)
 	{
 		using ZipArchive archive = ZipFile.OpenRead(archivePath);
 
-		string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(extractionRoot));
+		string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(extractionFolderPath));
 
 		foreach (ZipArchiveEntry entry in archive.Entries)
 		{

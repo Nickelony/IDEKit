@@ -16,7 +16,7 @@ public sealed class ExclusiveFileLockTests
 
 		Assert.AreEqual(ExclusiveFileLockOutcome.Acquired, result.Outcome);
 		Assert.IsNotNull(result.Lock);
-		Assert.AreEqual(Path.GetFullPath(path), result.Lock.Path);
+		Assert.AreEqual(Path.GetFullPath(path), result.Lock.FilePath);
 		Assert.IsTrue(File.Exists(path), "The folder of the lock file is created.");
 
 		result.Lock.Dispose();
@@ -36,9 +36,9 @@ public sealed class ExclusiveFileLockTests
 
 		// The exclusive advisory lock of a Unix-like system refuses the read of the contender as well.
 		if (OperatingSystem.IsWindows())
-			Assert.AreEqual("holder-one", Encoding.UTF8.GetString(second.HolderInformation!.Value.Span));
+			Assert.AreEqual("holder-one", Encoding.UTF8.GetString(second.HolderData!.Value.Span));
 		else
-			Assert.IsNull(second.HolderInformation);
+			Assert.IsNull(second.HolderData);
 	}
 
 	[TestMethod]

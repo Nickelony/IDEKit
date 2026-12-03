@@ -51,11 +51,11 @@ public static class HoverControllerFactory
 	/// <remarks>
 	/// <para>
 	/// The pointer maps to an offset only over the text
-	/// of a line (<see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>), so the blank space past the end of a row
+	/// of a line (<see cref="TextAreaExtensions.TryGetOffsetOverText"/>), so the blank space past the end of a row
 	/// hovers nothing.
 	/// </para>
 	/// <para>
-	/// Without a <see cref="HoverControllerHooks.ContextVersionProvider"/>, the controller's context
+	/// Without a <see cref="HoverControllerHooks.GetContextVersion"/>, the controller's context
 	/// version counts the changes of the text area's text and document, so typed text discards the hover in flight.
 	/// Pass <see cref="HoverPresenter.Show"/> as <see cref="HoverControllerHooks.ShowHover"/> to show the hovers
 	/// in the binding's popup.
@@ -78,7 +78,7 @@ public static class HoverControllerFactory
 			hooks,
 			options: options ?? HoverPointerOptions.Default,
 			logger,
-			offsetFromPoint: point => textArea.TryGetTextOffsetFromPoint(point, out int offset) ? offset : null
+			getOffsetOverText: point => textArea.TryGetOffsetOverText(point, out int offset) ? offset : null
 		);
 	}
 
@@ -91,7 +91,7 @@ public static class HoverControllerFactory
 		HoverControllerHooks hooks,
 		HoverPointerOptions options,
 		ILogger? logger,
-		Func<Point, int?> offsetFromPoint
+		Func<Point, int?> getOffsetOverText
 	)
 	{
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
@@ -104,13 +104,13 @@ public static class HoverControllerFactory
 
 		var pointerSource = new HoverPointerSource(
 			textArea,
-			offsetFromPoint,
+			getOffsetOverText,
 			restDelay: options.RestDelay,
 			requestHover: () => _ = controller?.RequestAsync()
 		);
 
 		// Without a host context version, a change of the text or a move of the caret discards the hover in flight, because the text it describes moved.
-		if (hooks.ContextVersionProvider is null)
+		if (hooks.GetContextVersion is null)
 			hooks = hooks.WithContextVersionProvider(() => pointerSource.ContextVersion);
 
 		try

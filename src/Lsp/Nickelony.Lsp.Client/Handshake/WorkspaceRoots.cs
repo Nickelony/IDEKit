@@ -19,17 +19,17 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class WorkspaceRoots
 {
-	private readonly DocumentIdentityPolicy _identity;
-	private readonly Func<string, string>? _folderName;
+	private readonly DocumentIdentityPolicy _identityPolicy;
+	private readonly Func<string, string>? _getFolderName;
 	private readonly object _syncRoot = new();
 
 	private WorkspaceFoldersSnapshot _snapshot;
 
-	private WorkspaceRoots(DocumentIdentityPolicy identity, WorkspaceFoldersSnapshot snapshot, Func<string, string>? folderName)
+	private WorkspaceRoots(DocumentIdentityPolicy identityPolicy, WorkspaceFoldersSnapshot snapshot, Func<string, string>? getFolderName)
 	{
-		_identity = identity;
+		_identityPolicy = identityPolicy;
 		_snapshot = snapshot;
-		_folderName = folderName;
+		_getFolderName = getFolderName;
 	}
 
 	/// <summary>Admits one change and its notification at a time, in the order the changes apply.</summary>
@@ -39,22 +39,22 @@ internal sealed class WorkspaceRoots
 	internal WorkspaceFoldersSnapshot Snapshot => Volatile.Read(ref _snapshot);
 
 	/// <summary>The normalized root folder paths, in the order the roots joined.</summary>
-	internal IReadOnlyList<string> Paths => Snapshot.Paths;
+	internal IReadOnlyList<string> Paths => Snapshot.RootFolderPaths;
 
 	/// <summary>The workspace folders advertised to the server, one per root in the same order.</summary>
 	internal IReadOnlyList<WorkspaceFolder> Folders => Snapshot.Folders;
 
 	/// <summary>The roots as one text for log messages.</summary>
-	internal string DisplayText => string.Join(", ", Snapshot.Paths);
+	internal string DisplayText => string.Join(", ", Snapshot.RootFolderPaths);
 
 	/// <summary>Normalizes the host's root folder paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootFolderPaths">
 	/// The host's root folders, or an empty list for a folderless session.
 	/// </param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The policy that decides whether two roots are duplicates, by the case rule of the volume that holds them.
 	/// </param>
-	/// <param name="folderName">
+	/// <param name="getFolderName">
 	/// Names the folder of a root, or <see langword="null"/> to name it after the last segment of its path.
 	/// </param>
 	/// <exception cref="ArgumentException">
@@ -65,21 +65,21 @@ internal sealed class WorkspaceRoots
 	/// <exception cref="PathTooLongException">A root exceeds the host path-length limit.</exception>
 	internal static WorkspaceRoots Create(
 		IReadOnlyList<string> workspaceRootFolderPaths,
-		DocumentIdentityPolicy identity,
-		Func<string, string>? folderName = null
+		DocumentIdentityPolicy identityPolicy,
+		Func<string, string>? getFolderName = null
 	)
 	{
-		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootFolderPaths, identity, nameof(workspaceRootFolderPaths))];
+		string[] normalizedPaths = [.. LocalPath.NormalizeRoots(workspaceRootFolderPaths, identityPolicy, nameof(workspaceRootFolderPaths))];
 
 		var folders = new WorkspaceFolder[normalizedPaths.Length];
 
 		for (int i = 0; i < normalizedPaths.Length; i++)
-			folders[i] = CreateFolder(normalizedPaths[i], folderName);
+			folders[i] = CreateFolder(normalizedPaths[i], getFolderName);
 
 		return new WorkspaceRoots(
-			identity,
+			identityPolicy,
 			new WorkspaceFoldersSnapshot(Version: 0, Array.AsReadOnly(normalizedPaths), Array.AsReadOnly(folders)),
-			folderName
+			getFolderName
 		);
 	}
 
@@ -93,26 +93,26 @@ internal sealed class WorkspaceRoots
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	internal WorkspaceFoldersChangedEventArgs? Add(string folderPath)
 	{
-		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identity, nameof(folderPath))[0];
+		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identityPolicy, nameof(folderPath))[0];
 
 		lock (_syncRoot)
 		{
 			WorkspaceFoldersSnapshot before = _snapshot;
 
-			if (IndexOf(before.Paths, normalizedPath) >= 0)
+			if (IndexOf(before.RootFolderPaths, normalizedPath) >= 0)
 				return null;
 
-			WorkspaceFolder folder = CreateFolder(normalizedPath, _folderName);
+			WorkspaceFolder folder = CreateFolder(normalizedPath, _getFolderName);
 
 			var after = new WorkspaceFoldersSnapshot(
 				before.Version + 1,
-				Array.AsReadOnly<string>([.. before.Paths, normalizedPath]),
+				Array.AsReadOnly<string>([.. before.RootFolderPaths, normalizedPath]),
 				Array.AsReadOnly<WorkspaceFolder>([.. before.Folders, folder])
 			);
 
 			Volatile.Write(ref _snapshot, after);
 
-			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedPaths: [normalizedPath], removedPaths: []);
+			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedRootFolderPaths: [normalizedPath], removedRootFolderPaths: []);
 		}
 	}
 
@@ -126,27 +126,27 @@ internal sealed class WorkspaceRoots
 	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	internal WorkspaceFoldersChangedEventArgs? Remove(string folderPath)
 	{
-		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identity, nameof(folderPath))[0];
+		string normalizedPath = LocalPath.NormalizeRoots([folderPath], _identityPolicy, nameof(folderPath))[0];
 
 		lock (_syncRoot)
 		{
 			WorkspaceFoldersSnapshot before = _snapshot;
-			int index = IndexOf(before.Paths, normalizedPath);
+			int index = IndexOf(before.RootFolderPaths, normalizedPath);
 
 			if (index < 0)
 				return null;
 
-			string removedPath = before.Paths[index];
+			string removedPath = before.RootFolderPaths[index];
 
 			var after = new WorkspaceFoldersSnapshot(
 				before.Version + 1,
-				Array.AsReadOnly<string>([.. before.Paths.Where((_, i) => i != index)]),
+				Array.AsReadOnly<string>([.. before.RootFolderPaths.Where((_, i) => i != index)]),
 				Array.AsReadOnly<WorkspaceFolder>([.. before.Folders.Where((_, i) => i != index)])
 			);
 
 			Volatile.Write(ref _snapshot, after);
 
-			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedPaths: [], removedPaths: [removedPath]);
+			return new WorkspaceFoldersChangedEventArgs(previous: before, snapshot: after, addedRootFolderPaths: [], removedRootFolderPaths: [removedPath]);
 		}
 	}
 
@@ -177,7 +177,7 @@ internal sealed class WorkspaceRoots
 
 		for (int i = 0; i < paths.Count; i++)
 		{
-			if (_identity.Comparer.Equals(DocumentUri.FromLocalPath(paths[i]), target))
+			if (_identityPolicy.Comparer.Equals(DocumentUri.FromLocalPath(paths[i]), target))
 				return i;
 		}
 

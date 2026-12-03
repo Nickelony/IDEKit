@@ -31,12 +31,12 @@ public sealed class RenamePreviewBuilderTests
 		RenamePreviewDocument document = Assert.ContainsSingle(preview.Documents);
 
 		Assert.AreEqual(First, document.DocumentUri);
-		Assert.AreEqual(3, preview.ChangeCount);
+		Assert.AreEqual(3, preview.EditCount);
 
 		// The changes read top to bottom whatever the order of the edit.
-		Assert.AreSequenceEqual([Range(0, 6, 11), Range(1, 6, 11), Range(1, 14, 19)], document.Changes.Select(change => change.Range));
+		Assert.AreSequenceEqual([Range(0, 6, 11), Range(1, 6, 11), Range(1, 14, 19)], document.Edits.Select(change => change.Range));
 
-		RenamePreviewChange change = document.Changes[1];
+		RenamePreviewEdit change = document.Edits[1];
 
 		Assert.AreEqual("total", change.OriginalText);
 		Assert.AreEqual("sum", change.NewText);
@@ -51,7 +51,7 @@ public sealed class RenamePreviewBuilderTests
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => null);
 
-		RenamePreviewChange change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Changes);
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
 
 		Assert.AreEqual(Range(3, 0, 4), change.Range);
 		Assert.AreEqual("renamed", change.NewText);
@@ -69,7 +69,7 @@ public sealed class RenamePreviewBuilderTests
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abcdef");
 
-		RenamePreviewChange change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Changes);
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
 
 		Assert.IsNull(change.OriginalText);
 		Assert.IsNull(change.ResultLine);
@@ -83,7 +83,7 @@ public sealed class RenamePreviewBuilderTests
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abcd\nefgh\nijkl");
 
-		RenamePreviewChange change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Changes);
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
 
 		Assert.AreEqual("cd\ne", change.OriginalText);
 		Assert.AreEqual("abcd", change.OriginalLine);
@@ -97,7 +97,7 @@ public sealed class RenamePreviewBuilderTests
 
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abc\ndef");
 
-		RenamePreviewChange change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Changes);
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
 
 		Assert.AreEqual(string.Empty, change.OriginalText);
 		Assert.AreEqual("abc!", change.ResultLine);
@@ -115,7 +115,7 @@ public sealed class RenamePreviewBuilderTests
 		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "a");
 
 		Assert.AreSequenceEqual([Second, First], preview.Documents.Select(document => document.DocumentUri));
-		Assert.AreEqual(2, preview.ChangeCount);
+		Assert.AreEqual(2, preview.EditCount);
 	}
 
 	[TestMethod]
@@ -124,7 +124,7 @@ public sealed class RenamePreviewBuilderTests
 		RenamePreview preview = RenamePreviewBuilder.Build(new WorkspaceEdit([]), static _ => "a");
 
 		Assert.IsEmpty(preview.Documents);
-		Assert.AreEqual(0, preview.ChangeCount);
+		Assert.AreEqual(0, preview.EditCount);
 	}
 
 	[TestMethod]
@@ -140,6 +140,6 @@ public sealed class RenamePreviewBuilderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RenamePreview(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RenamePreviewDocument(null!, []));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new RenamePreviewDocument(First, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RenamePreviewChange(default, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new RenamePreviewEdit(default, null!));
 	}
 }

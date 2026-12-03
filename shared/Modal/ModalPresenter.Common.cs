@@ -83,7 +83,7 @@ public static partial class ModalPresenter
 		ArgumentNullException.ThrowIfNull(content);
 		ArgumentNullException.ThrowIfNull(session);
 
-		return session.IsEnded ? session.Result : PresentAsync(owner, content, caption, session, options ?? ModalOptions.Default);
+		return session.IsEnded ? session.Completion : PresentAsync(owner, content, caption, session, options ?? ModalOptions.Default);
 	}
 
 	private static Task<TResult> ShowWindowAsync<TResult>(
@@ -173,7 +173,7 @@ public static partial class ModalPresenter
 			throw;
 		}
 
-		return window.OpensLater(blocks) ? FollowAsync(session.Result, failure) : session.Result;
+		return window.OpensLater(blocks) ? FollowAsync(session.Completion, failure) : session.Completion;
 	}
 
 	// The dialog opens after the call returned, so a failure of the window reaches the caller through the task it holds.

@@ -81,7 +81,7 @@ public sealed class LanguageServerClientHangReportTests
 
 				new LanguageServerLaunchOptions
 				{
-					ServerArguments =
+					ArgumentList =
 					[
 						LanguageServerClientRealProcessTests.GetFakeServerAssemblyPath(),
 						"--capabilities",
@@ -95,7 +95,7 @@ public sealed class LanguageServerClientHangReportTests
 			{
 				InitializeRequestTimeout = TimeSpan.FromSeconds(30),
 				ShutdownRequestTimeout = TimeSpan.FromSeconds(60),
-				HangReport = HangReportOptions.Default with { RequestWaitBound = TimeSpan.FromMilliseconds(300) },
+				HangReport = HangReportOptions.Default with { RequestWaitThreshold = TimeSpan.FromMilliseconds(300) },
 			},
 
 			logger: logger.CreateLogger<LanguageServerClient>()
@@ -167,7 +167,7 @@ public sealed class LanguageServerClientHangReportTests
 
 				new LanguageServerLaunchOptions
 				{
-					ServerArguments =
+					ArgumentList =
 					[
 						LanguageServerClientRealProcessTests.GetFakeServerAssemblyPath(),
 						"--capabilities",

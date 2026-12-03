@@ -31,8 +31,8 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	private readonly IDeclarationProvider? _declarations;
 	private readonly IImplementationProvider? _implementations;
 	private readonly DocumentUri _documentUri;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
-	private readonly IDisposable? _pointerNavigation;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
+	private readonly IDisposable? _goToDefinitionOnClick;
 
 	/// <param name="editor">The editor whose caret moves.</param>
 	/// <param name="provider">
@@ -48,7 +48,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 	/// Answers the implementation requests, or <see langword="null"/> when the document has none.
 	/// </param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="navigateToDocumentAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// Shows a location in another document and reports whether it did, or <see langword="null"/> to report
 	/// such a location as not navigated.
 	/// </param>
@@ -60,7 +60,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 		IDeclarationProvider? declarations,
 		IImplementationProvider? implementations,
 		DocumentUri documentUri,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync,
 		ILogger? logger
 	)
 	{
@@ -70,14 +70,14 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 		_declarations = declarations;
 		_implementations = implementations;
 		_documentUri = documentUri;
-		_navigateToDocumentAsync = navigateToDocumentAsync;
+		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 
-		_pointerNavigation = provider is null
+		_goToDefinitionOnClick = provider is null
 			? null
-			: editor.TextArea.AttachPointerNavigation(
+			: editor.TextArea.AttachGoToDefinitionOnClick(
 				documentUri,
 				provider,
-				tryNavigateCrossFileDefinitionAsync: navigateToDocumentAsync,
+				tryNavigateToOtherDocumentAsync: tryNavigateToOtherDocumentAsync,
 				logger: logger
 			);
 	}
@@ -96,7 +96,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 					documentUri: _documentUri,
 					provider,
 					offset: _editor.CaretOffset,
-					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
 				)
 			: Task.FromResult(false);
 	}
@@ -115,7 +115,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 					documentUri: _documentUri,
 					provider,
 					offset: _editor.CaretOffset,
-					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
 				)
 			: Task.FromResult(false);
 	}
@@ -134,7 +134,7 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 					documentUri: _documentUri,
 					provider,
 					offset: _editor.CaretOffset,
-					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
 				)
 			: Task.FromResult(false);
 	}
@@ -155,10 +155,10 @@ internal sealed class SampleDefinitionNavigation : IDisposable
 					documentUri: _documentUri,
 					provider,
 					offset: _editor.CaretOffset,
-					tryNavigateCrossFileDefinitionAsync: _navigateToDocumentAsync
+					tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync
 				)
 			: Task.FromResult<IReadOnlyList<DefinitionLocation>>([]);
 	}
 
-	public void Dispose() => _pointerNavigation?.Dispose();
+	public void Dispose() => _goToDefinitionOnClick?.Dispose();
 }

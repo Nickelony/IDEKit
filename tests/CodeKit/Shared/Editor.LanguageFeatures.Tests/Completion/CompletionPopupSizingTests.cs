@@ -42,7 +42,7 @@ public sealed partial class CompletionPopupSizingTests
 	{
 		ICompletionData[] items = [new StubCompletionData("a"), new StubCompletionData("bb"), new StubCompletionData("ccc")];
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 3);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxItems: 3);
 
 		Assert.AreSame(items, selected);
 	}
@@ -60,7 +60,7 @@ public sealed partial class CompletionPopupSizingTests
 		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(
 			[shortFirst, medium, shortSecond, longest, shortThird, alsoLongest],
 			getDisplayInfo: null,
-			maxCount: 3
+			maxItems: 3
 		);
 
 		Assert.AreSequenceEqual([medium, longest, alsoLongest], selected);
@@ -71,7 +71,7 @@ public sealed partial class CompletionPopupSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 5).Select(index => new StubCompletionData($"item{index}"))];
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 2);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxItems: 2);
 
 		Assert.AreSequenceEqual([items[0], items[1]], selected);
 	}
@@ -81,7 +81,7 @@ public sealed partial class CompletionPopupSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', 10 - index)))];
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxItems: 4);
 
 		Assert.AreSequenceEqual([items[0], items[1], items[2], items[3]], selected);
 	}
@@ -91,7 +91,7 @@ public sealed partial class CompletionPopupSizingTests
 	{
 		StubCompletionData[] items = [.. Enumerable.Range(0, 10).Select(index => new StubCompletionData(new string('x', index + 1)))];
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxCount: 4);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null, maxItems: 4);
 
 		Assert.AreSequenceEqual([items[6], items[7], items[8], items[9]], selected);
 	}
@@ -105,7 +105,7 @@ public sealed partial class CompletionPopupSizingTests
 		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(
 			[longLabelNoDetail, shortLabelLongDetail],
 			getDisplayInfo: item => (item.Text, ReferenceEquals(item, shortLabelLongDetail) ? new string('d', 20) : null),
-			maxCount: 1
+			maxItems: 1
 		);
 
 		Assert.AreSequenceEqual([shortLabelLongDetail], selected);
@@ -117,7 +117,7 @@ public sealed partial class CompletionPopupSizingTests
 		var filteredItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { FilterText = "a" });
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, filteredItem], getDisplayInfo: null, maxItems: 1);
 
 		// The list shows the label, so the item filters under a shorter text without losing its place.
 		Assert.AreSequenceEqual([filteredItem], selected);
@@ -130,7 +130,7 @@ public sealed partial class CompletionPopupSizingTests
 		var deprecatedItem = new CompletionItemAdapter(new CompletionItem("a very long item name") { Tags = [CompletionItemTag.Deprecated] });
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([mediumItem, deprecatedItem], getDisplayInfo: null, maxItems: 1);
 
 		Assert.AreSequenceEqual([deprecatedItem], selected);
 	}
@@ -148,7 +148,7 @@ public sealed partial class CompletionPopupSizingTests
 #endif
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxItems: 1);
 
 		// A text block whose text lives in Inlines reports an empty Text, so the ranking uses the one-character filter text.
 		Assert.AreSequenceEqual([mediumItem], selected);
@@ -160,7 +160,7 @@ public sealed partial class CompletionPopupSizingTests
 		var richItem = new RichContentCompletionData(filterText: "a", content: new Border());
 		var mediumItem = new StubCompletionData("medium length");
 
-		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxCount: 1);
+		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems([richItem, mediumItem], getDisplayInfo: null, maxItems: 1);
 
 		// An arbitrary element cannot be read as text, so the ranking uses the one-character filter text.
 		Assert.AreSequenceEqual([mediumItem], selected);
@@ -173,7 +173,7 @@ public sealed partial class CompletionPopupSizingTests
 
 		ICompletionData[] selected = CompletionPopupSizing.SelectWidestItems(items, getDisplayInfo: null);
 
-		Assert.HasCount(CompletionPopupSizing.MaxMeasuredItemCount, selected);
+		Assert.HasCount(CompletionPopupSizing.MaxMeasuredItems, selected);
 		Assert.IsTrue(items.All(item => item.ContentReadCount == 1), "Ranking reads the displayed content of every item exactly once.");
 	}
 

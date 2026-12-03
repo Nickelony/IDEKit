@@ -82,15 +82,15 @@ public sealed class DiagnosticsSourceTests
 		string filePath = TestPaths.Script("a.lua");
 		DiagnosticsSource source = CreateSource(fixture);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		await OpenAsync(fixture, filePath);
 
 		source.HandlePublished(sender: null, Publish(filePath));
 
-		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+		DiagnosticsChangedEventArgs eventArguments = Assert.ContainsSingle(raised);
 		Diagnostic raisedDiagnostic = Assert.ContainsSingle(eventArguments.Diagnostics);
 
 		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), eventArguments.DocumentUri.ToString());
@@ -105,9 +105,9 @@ public sealed class DiagnosticsSourceTests
 		using var fixture = new SynchronizerTestHost();
 		DiagnosticsSource source = CreateSource(fixture);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		source.HandlePublished(sender: null, Publish(TestPaths.Script("untracked.lua")));
 
@@ -149,9 +149,9 @@ public sealed class DiagnosticsSourceTests
 		string filePath = TestPaths.Script("a.lua");
 		DiagnosticsSource source = CreateSource(fixture, diagnosticMappingPolicy: null);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		await OpenAsync(fixture, filePath);
 
@@ -182,9 +182,9 @@ public sealed class DiagnosticsSourceTests
 			}
 		);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		await OpenAsync(fixture, filePath);
 
@@ -212,9 +212,9 @@ public sealed class DiagnosticsSourceTests
 		string filePath = TestPaths.Script("a.lua");
 		DiagnosticsSource source = CreateSource(fixture);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		await OpenAsync(fixture, filePath);
 
@@ -241,9 +241,9 @@ public sealed class DiagnosticsSourceTests
 
 		fixture.Disposal.Signal();
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		source.HandlePublished(sender: null, Publish(filePath));
 
@@ -257,9 +257,9 @@ public sealed class DiagnosticsSourceTests
 		using var fixture = new SynchronizerTestHost(documentSchemes: ["file", "untitled"]);
 		DiagnosticsSource source = CreateSource(fixture);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		source.HandlePublished(sender: null, new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:Untitled-1", 1, [])));
 
@@ -272,9 +272,9 @@ public sealed class DiagnosticsSourceTests
 		using var fixture = new SynchronizerTestHost(documentSchemes: ["file", "untitled"]);
 		DiagnosticsSource source = CreateSource(fixture);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		fixture.Synchronizer.Open(TestDocumentUris.NonFile, Content);
 
@@ -285,7 +285,7 @@ public sealed class DiagnosticsSourceTests
 			new DiagnosticsPublishedEventArgs(new PublishDiagnosticsParams("untitled:Untitled-1", 1, [CreatePayload("untitled warning")]))
 		);
 
-		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+		DiagnosticsChangedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
 		Assert.AreEqual("untitled:Untitled-1", eventArguments.DocumentUri.ToString());
 		Assert.IsNull(eventArguments.DocumentUri.LocalPath);
@@ -329,7 +329,7 @@ public sealed class DiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void RaiseUpdatedForRename_RaisesTheTrackedDiagnosticsOfTheNewPath()
+	public void RaiseChangedForRename_RaisesTheTrackedDiagnosticsOfTheNewPath()
 	{
 		using var fixture = new SynchronizerTestHost();
 
@@ -338,13 +338,13 @@ public sealed class DiagnosticsSourceTests
 
 		StoreDiagnostic(fixture, newPath);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		source.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
-		source.RaiseUpdatedForRename(newPath);
+		source.RaiseChangedForRename(newPath);
 
-		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+		DiagnosticsChangedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
 		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
 		Assert.AreEqual("message", Assert.ContainsSingle(eventArguments.Diagnostics).Message);

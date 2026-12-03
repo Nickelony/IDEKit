@@ -45,7 +45,7 @@ internal sealed class TextMateThemeStyleResolver
 	/// </remarks>
 	internal TextRunStyle Resolve(IReadOnlyList<string>? scopes)
 	{
-		TextMateTokenStyle style = _scopeResolver.Resolve(scopes);
+		TokenStyle style = _scopeResolver.Resolve(scopes);
 		return _runStyles.GetOrAdd(style.Foreground, style.IsBold, style.IsItalic, style.IsUnderline, style.IsStrikethrough);
 	}
 }

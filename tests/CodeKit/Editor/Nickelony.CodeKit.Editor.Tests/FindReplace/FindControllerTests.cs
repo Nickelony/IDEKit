@@ -133,37 +133,37 @@ public sealed class FindControllerTests
 	{
 		FindController controller = Create("a b a", "a");
 
-		controller.UpdateSelection(new TextRange(4, 1));
+		controller.HandleSelectionChanged(new TextRange(4, 1));
 
 		Assert.AreEqual(1, controller.CurrentIndex);
 
-		controller.UpdateSelection(new TextRange(4, 0));
+		controller.HandleSelectionChanged(new TextRange(4, 0));
 
 		Assert.AreEqual(-1, controller.CurrentIndex);
 	}
 
 	[TestMethod]
-	public void Scope_LimitsMatchesToTheRangeAndWrapsInsideIt()
+	public void ScopeRange_LimitsMatchesToTheRangeAndWrapsInsideIt()
 	{
 		FindController controller = Create("a a a a", "a");
 
-		controller.Scope = new TextRange(2, 3);
+		controller.ScopeRange = new TextRange(2, 3);
 
 		Assert.AreSequenceEqual([new TextRange(2, 1), new TextRange(4, 1)], controller.Matches);
 		Assert.AreEqual(new TextRange(2, 1), controller.MoveToNext(new TextRange(4, 1)));
 		Assert.AreEqual(new TextRange(4, 1), controller.MoveToPrevious(new TextRange(2, 1)));
 
-		controller.Scope = null;
+		controller.ScopeRange = null;
 
 		Assert.HasCount(4, controller.Matches);
 	}
 
 	[TestMethod]
-	public void Scope_DoesNotListAMatchThatCrossesItsEnd()
+	public void ScopeRange_DoesNotListAMatchThatCrossesItsEnd()
 	{
 		FindController controller = Create("abab", "ab");
 
-		controller.Scope = new TextRange(0, 3);
+		controller.ScopeRange = new TextRange(0, 3);
 
 		Assert.AreSequenceEqual([new TextRange(0, 2)], controller.Matches);
 	}
@@ -233,7 +233,7 @@ public sealed class FindControllerTests
 	[TestMethod]
 	public void Matches_PastTheBound_AreListedUpToTheBoundAndReported()
 	{
-		int bound = FindController.MaxMatchCount;
+		int bound = FindController.MaxMatches;
 		FindController controller = Create(new string('a', bound + 5), "a");
 
 		Assert.HasCount(bound, controller.Matches);
@@ -254,11 +254,11 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
-	public void GetReplaceAllEdits_BuildsOneEditPerMatchInsideTheScope()
+	public void GetReplaceAllEdits_BuildsOneEditPerMatchInsideTheScopeRange()
 	{
 		FindController controller = Create("a a a", "a");
 
-		controller.Scope = new TextRange(2, 3);
+		controller.ScopeRange = new TextRange(2, 3);
 
 		Assert.AreSequenceEqual(
 			[new TextIncrementalEdit(new TextRange(2, 1), "b"), new TextIncrementalEdit(new TextRange(4, 1), "b")],
@@ -547,7 +547,7 @@ public sealed class FindControllerTests
 		Assert.IsEmpty(edits);
 		Assert.AreEqual(FindFailureKind.ResultTooLarge, controller.FailureKind);
 		Assert.Contains("longer than", controller.FailureMessage!);
-		Assert.HasCount(FindController.MaxMatchCount, controller.Matches);
+		Assert.HasCount(FindController.MaxMatches, controller.Matches);
 
 		// The refusal poisons nothing else: the current match still replaces.
 		Assert.AreEqual(new TextIncrementalEdit(new TextRange(0, 1), "x"), controller.GetReplaceCurrentEdit("x"));
@@ -575,7 +575,7 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
-	public void MaxReplaceResultLength_IsOneHundredMillionCharacters() => Assert.AreEqual(100_000_000L, FindController.MaxReplaceResultLength);
+	public void MaxReplaceResultLength_IsOneHundredMillionCharacters() => Assert.AreEqual(100_000_000L, FindController.MaxReplaceResultCharacters);
 
 	// A dispatcher that keeps what is posted to it, so a test decides when the end of a background search arrives.
 	private sealed class QueuedDispatcher : IUiDispatcher

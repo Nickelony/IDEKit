@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// <remarks>
 /// A host that saves documents calls <see cref="WillSaveDocumentAsync"/>
 /// before it writes a file, applies the edit it returns to the document, writes the file, and then reports
-/// the write through <see cref="IDocumentSynchronizationTarget.SaveDocument"/>. A host that never calls it never sends
+/// the write through <see cref="IDocumentSynchronizationTarget.MarkDocumentSaved"/>. A host that never calls it never sends
 /// the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>.
 /// </remarks>
 public interface IWillSaveTarget
@@ -22,7 +22,7 @@ public interface IWillSaveTarget
 	/// <param name="documentText">
 	/// The text the host is about to write, which the server learns before it answers.
 	/// </param>
-	/// <param name="kind">Why the host saves.</param>
+	/// <param name="reason">Why the host saves.</param>
 	/// <param name="cancellationToken">A token that can cancel the wait for the server.</param>
 	/// <returns>
 	/// The edit to apply to the document before it is written, or <see langword="null"/> when the server
@@ -49,7 +49,7 @@ public interface IWillSaveTarget
 	Task<WorkspaceEdit?> WillSaveDocumentAsync(
 		DocumentUri documentUri,
 		string documentText,
-		DocumentSaveKind kind,
+		DocumentSaveReason reason,
 		CancellationToken cancellationToken = default
 	);
 }

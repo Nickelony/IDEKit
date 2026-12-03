@@ -365,7 +365,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="cancellationToken">A token that can cancel the release before it reaches the store.</param>
 	/// <returns>
 	/// The release outcome with the view-synchronization result and the snapshot,
-	/// which is <see cref="DocumentReleaseOutcome.Canceled"/> when <paramref name="cancellationToken"/> was canceled
+	/// which is <see cref="DocumentCloseOutcome.Canceled"/> when <paramref name="cancellationToken"/> was canceled
 	/// before the release reached the store; or a blocked result that names the attached views.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
@@ -376,8 +376,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#releasing-documents">document views lifecycle guide</see>
 	/// describes the release.
 	/// </remarks>
-	Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
-		DocumentReleaseRequest request,
+	Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> CloseAsync(
+		DocumentCloseRequest request,
 		CancellationToken cancellationToken = default
 	);
 
@@ -395,8 +395,8 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// when that retry fails again. A commit that writes the file of an attached document
 	/// raises <see cref="AttachedDocumentChangeKind.Saved"/>.
 	/// </remarks>
-	Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
-		DocumentCommitRequest request,
+	Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(
+		DocumentSaveRequest request,
 		CancellationToken cancellationToken = default
 	);
 

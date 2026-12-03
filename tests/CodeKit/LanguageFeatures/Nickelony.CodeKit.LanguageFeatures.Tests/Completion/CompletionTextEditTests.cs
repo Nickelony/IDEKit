@@ -7,14 +7,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed class CompletionTextEditTests
 {
 	[TestMethod]
-	public void CaretOffset_Default_IsNull() => Assert.IsNull(new CompletionTextEdit(new TextRange(2, 4)).CaretOffset);
+	public void CaretOffset_Default_IsNull() => Assert.IsNull(new CompletionTextEdit(new TextRange(2, 4)).CaretOffsetInNewText);
 
 	[TestMethod]
 	public void CaretOffset_Set_IsPartOfTheEquality()
 	{
-		var first = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 2 };
-		var same = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 2 };
-		var other = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffset = 3 };
+		var first = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffsetInNewText = 2 };
+		var same = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffsetInNewText = 2 };
+		var other = new CompletionTextEdit(new TextRange(2, 4), newText: "text") { CaretOffsetInNewText = 3 };
 
 		Assert.AreEqual(first, same);
 		Assert.AreNotEqual(first, other);
@@ -25,7 +25,7 @@ public sealed class CompletionTextEditTests
 	{
 		var edit = new CompletionTextEdit(new TextRange(2, 4));
 
-		Assert.AreEqual(new TextRange(2, 4), edit.ReplacementRange);
+		Assert.AreEqual(new TextRange(2, 4), edit.EffectiveReplaceRange);
 		Assert.IsNull(edit.ReplaceRange);
 	}
 
@@ -35,7 +35,7 @@ public sealed class CompletionTextEditTests
 		var edit = new CompletionTextEdit(new TextRange(2, 4), new TextRange(2, 10));
 
 		Assert.AreEqual(new TextRange(2, 4), edit.InsertRange);
-		Assert.AreEqual(new TextRange(2, 10), edit.ReplacementRange);
+		Assert.AreEqual(new TextRange(2, 10), edit.EffectiveReplaceRange);
 	}
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed class CompletionTextEditTests
 		var edit = new CompletionTextEdit(new TextRange(2, 2), new TextRange(2, 6));
 
 		Assert.AreEqual(new TextRange(2, 2), edit.InsertRange);
-		Assert.AreEqual(new TextRange(2, 6), edit.ReplacementRange);
+		Assert.AreEqual(new TextRange(2, 6), edit.EffectiveReplaceRange);
 	}
 
 	[TestMethod]
@@ -117,7 +117,7 @@ public sealed class CompletionTextEditTests
 			)
 		);
 
-		Assert.AreEqual(new TextRange(0, 5), edit.ReplacementRange);
+		Assert.AreEqual(new TextRange(0, 5), edit.EffectiveReplaceRange);
 		Assert.AreEqual("text", edit.NewText);
 	}
 

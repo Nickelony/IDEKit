@@ -31,7 +31,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -65,7 +65,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -93,7 +93,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
@@ -121,7 +121,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
@@ -149,7 +149,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -180,7 +180,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "keep.txt"), "the only copy");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
@@ -211,7 +211,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -238,7 +238,7 @@ public sealed partial class DocumentStoreTests
 		File.WriteAllText(Path.Combine(destination, "old.txt"), "old");
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
@@ -262,25 +262,25 @@ public sealed partial class DocumentStoreTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken = default
 		)
 		{
 			return Script() is { } scripted
 				? Task.FromResult(scripted)
-				: base.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity, cancellationToken);
+				: base.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identityPolicy, cancellationToken);
 		}
 
 		public override Task<FileMoveResult> MoveDirectoryAsync(
 			string sourcePath,
 			string destinationPath,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken = default
 		)
 		{
 			return Script() is { } scripted
 				? Task.FromResult(scripted)
-				: base.MoveDirectoryAsync(sourcePath, destinationPath, identity, cancellationToken);
+				: base.MoveDirectoryAsync(sourcePath, destinationPath, identityPolicy, cancellationToken);
 		}
 
 		private FileMoveResult? Script()

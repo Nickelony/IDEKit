@@ -31,7 +31,7 @@ public static class SemanticTokensControllerFactory
 	/// </summary>
 	/// <param name="textArea">The text area whose text view the tokens color.</param>
 	/// <param name="documentUri">The document whose tokens the controller shows.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the document URI of a source's update
 	/// names <paramref name="documentUri"/>.
 	/// </param>
@@ -44,7 +44,7 @@ public static class SemanticTokensControllerFactory
 	/// <param name="logger">An optional logger for the failure of a range request.</param>
 	/// <returns>The controller, which the caller disposes; disposal removes the colorizer from the text view.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="textArea"/>, <paramref name="documentUri"/>, <paramref name="identityPolicy"/>,
 	/// <paramref name="source"/> or <paramref name="styleResolver"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
@@ -58,7 +58,7 @@ public static class SemanticTokensControllerFactory
 	public static SemanticTokensController Create(
 		TextArea textArea,
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
 		SemanticTokensControllerOptions? options = null,
@@ -67,7 +67,7 @@ public static class SemanticTokensControllerFactory
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(styleResolver);
 
@@ -77,7 +77,7 @@ public static class SemanticTokensControllerFactory
 		return new SemanticTokensController(
 			textArea,
 			documentUri,
-			identity,
+			identityPolicy,
 			source,
 			styleResolver,
 			options: options ?? SemanticTokensControllerOptions.Default,

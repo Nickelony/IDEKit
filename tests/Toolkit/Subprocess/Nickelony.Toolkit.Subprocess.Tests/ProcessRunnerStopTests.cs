@@ -12,7 +12,7 @@ public sealed class ProcessRunnerStopTests
 	private static readonly ProcessRunnerOptions s_options = new()
 	{
 		StopGracePeriod = s_period,
-		TerminationConfirmationGracePeriod = TimeSpan.FromMilliseconds(250),
+		KillConfirmationGracePeriod = TimeSpan.FromMilliseconds(250),
 		OutputDrainGracePeriod = TimeSpan.FromMilliseconds(250),
 	};
 

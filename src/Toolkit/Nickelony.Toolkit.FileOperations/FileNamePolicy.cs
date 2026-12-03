@@ -47,7 +47,7 @@ public sealed partial class FileNamePolicy
 	/// The comparison of file names that matches the style: case-insensitive on Windows,
 	/// macOS and in the portable style.
 	/// </summary>
-	public LocalPathComparisonPolicy Comparison => new(Style != FileNameStyle.Linux);
+	public LocalPathComparisonPolicy PathComparison => new(Style != FileNameStyle.Linux);
 
 	/// <summary>Tells whether two names are the same name on a file system of this style.</summary>
 	/// <param name="left">The first name.</param>
@@ -126,7 +126,7 @@ public sealed partial class FileNamePolicy
 	/// </summary>
 	/// <param name="name">The name to copy.</param>
 	/// <param name="exists">Tells whether the folder holds a name.</param>
-	/// <param name="isDirectory">
+	/// <param name="isFolder">
 	/// Whether the item is a folder, whose whole name is the stem, so <c>my.folder</c> becomes <c>my.folder copy</c>;
 	/// defaults to <see langword="false"/>, where the text after the last dot is the extension.
 	/// </param>
@@ -137,7 +137,7 @@ public sealed partial class FileNamePolicy
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="name"/> or <paramref name="exists"/> is <see langword="null"/>.
 	/// </exception>
-	public static string GetUniqueName(string name, Func<string, bool> exists, bool isDirectory = false, FileOperationMessages? messages = null)
+	public static string GetUniqueName(string name, Func<string, bool> exists, bool isFolder = false, FileOperationMessages? messages = null)
 	{
 		ArgumentNullException.ThrowIfNull(name);
 		ArgumentNullException.ThrowIfNull(exists);
@@ -147,7 +147,7 @@ public sealed partial class FileNamePolicy
 
 		messages ??= FileOperationMessages.Default;
 
-		int dot = isDirectory ? -1 : name.LastIndexOf('.');
+		int dot = isFolder ? -1 : name.LastIndexOf('.');
 
 		string stem = dot > 0 ? name[..dot] : name;
 		string extension = dot > 0 ? name[dot..] : string.Empty;

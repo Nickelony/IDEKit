@@ -10,7 +10,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Dispose_WhileCommitWaitsForReplacement_CompletesWithCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -22,8 +22,8 @@ public sealed partial class DocumentStoreTests
 			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat))
 			.Snapshot!;
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 			CancellationToken.None
 		);
 
@@ -32,9 +32,9 @@ public sealed partial class DocumentStoreTests
 		// Disposal cancels the in-flight commit through the lifetime token, because the call's own token never cancels,
 		// and waits for the registered operation before it disposes the per-document disk gates.
 		ValueTask disposal = store.DisposeAsync();
-		DocumentCommitResult result = await commit.WaitAsync(TestContext.CancellationToken);
+		DocumentSaveResult result = await commit.WaitAsync(TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
 
 		await disposal;
@@ -84,7 +84,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Dispose_WhileSaveAsWaitsForReplacement_CompletesWithCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -472,7 +472,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Dispose_WhileConflictResolutionUseLogicalWaitsForReplacement_CompletesWithCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 

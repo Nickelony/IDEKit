@@ -86,7 +86,7 @@ internal sealed class ReviewedState
 
 		int pending = Diff.Hunks.Count;
 
-		Other = ThreeWayMerger.Merge(baseText: Original, ourText: text, theirText: Other).DecideAll(MergeDecision.Both).GetText();
+		Other = ThreeWayMerger.Merge(baseText: Original, currentText: text, incomingText: Other).DecideAll(MergeDecision.Both).GetText();
 		Original = text;
 		Current = text;
 		Diff = Compare();
@@ -140,7 +140,7 @@ internal sealed class ReviewedState
 		return new(
 			DocumentUri,
 			DocumentKey,
-			OriginalText: Original,
+			InitialText: Original,
 			BeforeText: Before,
 			AfterText: After,
 			IsApplied,

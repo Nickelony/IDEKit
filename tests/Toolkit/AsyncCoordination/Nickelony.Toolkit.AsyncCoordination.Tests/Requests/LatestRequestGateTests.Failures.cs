@@ -69,7 +69,7 @@ public sealed partial class LatestRequestGateTests
 
 		// Canceling runs the run token's throwing callback. The fault belongs to the run, so it must
 		// be absorbed exactly like the supersede path absorbs it, not escape this call.
-		gate.CancelPendingRequest();
+		gate.CancelInFlightRequest();
 
 		start.SetResult(42);
 

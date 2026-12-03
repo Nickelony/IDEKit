@@ -111,34 +111,34 @@ public sealed class TextLineMapTests
 	}
 
 	[TestMethod]
-	public void TryGetOffsets_MapsEndpointsAndClamps()
+	public void TryGetOffsetRange_MapsEndpointsAndClamps()
 	{
 		var lineMap = TextLineMap.Build("one\ntwo");
 
-		Assert.IsTrue(lineMap.TryGetOffsets(new TextPositionRange(new TextPosition(0, 1), new TextPosition(1, 2)), out TextRange range));
+		Assert.IsTrue(lineMap.TryGetOffsetRange(new TextPositionRange(new TextPosition(0, 1), new TextPosition(1, 2)), out TextRange range));
 		Assert.AreEqual(new TextRange(1, 5), range);
 
 		// Stale coordinates are clamped like GetOffset(TextPosition), so the conversion still
 		// produces a representable range.
-		Assert.IsTrue(lineMap.TryGetOffsets(new TextPositionRange(new TextPosition(99, 99), new TextPosition(99, 99)), out TextRange clamped));
+		Assert.IsTrue(lineMap.TryGetOffsetRange(new TextPositionRange(new TextPosition(99, 99), new TextPosition(99, 99)), out TextRange clamped));
 		Assert.AreEqual(new TextRange(7, 0), clamped);
 	}
 
 	[TestMethod]
-	public void TryGetOffsets_EmptyRange_SucceedsWithZeroLength()
+	public void TryGetOffsetRange_EmptyRange_SucceedsWithZeroLength()
 	{
 		var lineMap = TextLineMap.Build("one\ntwo");
 
-		Assert.IsTrue(lineMap.TryGetOffsets(new TextPositionRange(new TextPosition(0, 2), new TextPosition(0, 2)), out TextRange range));
+		Assert.IsTrue(lineMap.TryGetOffsetRange(new TextPositionRange(new TextPosition(0, 2), new TextPosition(0, 2)), out TextRange range));
 		Assert.AreEqual(new TextRange(2, 0), range);
 	}
 
 	[TestMethod]
-	public void TryGetOffsets_ReversedRange_Fails()
+	public void TryGetOffsetRange_ReversedRange_Fails()
 	{
 		var lineMap = TextLineMap.Build("one\ntwo");
 
-		Assert.IsFalse(lineMap.TryGetOffsets(new TextPositionRange(new TextPosition(1, 0), new TextPosition(0, 0)), out TextRange range));
+		Assert.IsFalse(lineMap.TryGetOffsetRange(new TextPositionRange(new TextPosition(1, 0), new TextPosition(0, 0)), out TextRange range));
 		Assert.AreEqual(default, range);
 	}
 

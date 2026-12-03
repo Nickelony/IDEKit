@@ -37,7 +37,7 @@ internal sealed class InlineCompletionProvider(IDocumentRequestPipeline pipeline
 
 				parseResponse: static (response, document) => Parse(response, document),
 				fallbackValue: null,
-				supportsRequest: static client => client.NegotiatedCapabilities.SupportsInlineCompletion,
+				supportsRequest: static client => client.NegotiatedCapabilities.SupportsInlineCompletions,
 				offset: request.CaretOffset
 			),
 

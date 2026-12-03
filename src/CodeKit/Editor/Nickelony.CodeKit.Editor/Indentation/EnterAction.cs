@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <remarks>
 /// The default value keeps the indentation of the line above and appends nothing. A policy starts from a preset
 /// and sets the rest with a <c>with</c> expression, such as <c>EnterAction.None with { AppendText = " * " }</c>.
-/// Every kind but <see cref="EnterActionKind.Keep"/> is relative to the line above, so a line whose text
-/// must stay as it is, such as a line inside a multi-line literal, takes <see cref="Keep"/>. The strategy makes
+/// Every kind but <see cref="EnterActionKind.LeaveUnchanged"/> is relative to the line above, so a line whose text
+/// must stay as it is, such as a line inside a multi-line literal, takes <see cref="LeaveUnchanged"/>. The strategy makes
 /// no edit to it, on a line break and in a range re-indent alike, and ignores <see cref="AppendText"/>.
 /// </remarks>
 public readonly record struct EnterAction
@@ -23,7 +23,7 @@ public readonly record struct EnterAction
 	public static EnterAction Outdent => new() { Kind = EnterActionKind.Outdent };
 
 	/// <summary>An action that leaves the line as it is, without an indentation edit.</summary>
-	public static EnterAction Keep => new() { Kind = EnterActionKind.Keep };
+	public static EnterAction LeaveUnchanged => new() { Kind = EnterActionKind.LeaveUnchanged };
 
 	/// <summary>
 	/// An action that indents the new line and moves the text after the caret to a further line at the indentation

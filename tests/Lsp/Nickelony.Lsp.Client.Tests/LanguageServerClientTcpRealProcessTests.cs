@@ -122,8 +122,8 @@ public sealed class LanguageServerClientTcpRealProcessTests
 				).Succeeded
 			);
 
-			LanguageServerRequestRejectedException rejection = await Assert
-				.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+			LanguageServerResponseErrorException rejection = await Assert
+				.ThrowsExactlyAsync<LanguageServerResponseErrorException>(() =>
 					client.SendRequestAsync<JsonElement>("example/unknown", new { }, CancellationToken.None)
 				)
 				.ConfigureAwait(false);
@@ -296,7 +296,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				["razor/provideDynamicFileInfo"] = (parameters, _) =>
 				{
@@ -380,7 +380,7 @@ public sealed class LanguageServerClientTcpRealProcessTests
 		return TcpLanguageServerTransport.Launch(
 			"dotnet",
 			port,
-			new LanguageServerLaunchOptions { ServerArguments = TcpLanguageServerTransportTests.FakeServerArguments(port, extraArguments) }
+			new LanguageServerLaunchOptions { ArgumentList = TcpLanguageServerTransportTests.FakeServerArguments(port, extraArguments) }
 		);
 	}
 }

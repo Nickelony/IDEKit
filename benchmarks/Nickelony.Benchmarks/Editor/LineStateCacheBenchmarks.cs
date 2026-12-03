@@ -49,7 +49,7 @@ public class LineStateCacheBenchmarks
 	public int RescanAfterAnEditInTheMiddle()
 	{
 		_showsOriginal = !_showsOriginal;
-		_warmCache.ApplyEdit(_showsOriginal ? _original : _edited, _editOffset);
+		_warmCache.HandleTextChanged(_showsOriginal ? _original : _edited, _editOffset);
 
 		return _warmCache.GetLineStartState(LineCount);
 	}

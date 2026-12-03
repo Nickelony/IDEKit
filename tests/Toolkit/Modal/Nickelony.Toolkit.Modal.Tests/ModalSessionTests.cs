@@ -10,7 +10,7 @@ public sealed class ModalSessionTests
 
 		Assert.IsFalse(session.IsEnded);
 		Assert.AreEqual(ModalOutcome.Unknown, session.Outcome);
-		Assert.IsFalse(session.Result.IsCompleted);
+		Assert.IsFalse(session.Completion.IsCompleted);
 	}
 
 	[TestMethod]
@@ -22,7 +22,7 @@ public sealed class ModalSessionTests
 
 		Assert.IsTrue(session.IsEnded);
 		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
-		Assert.AreEqual(7, await session.Result);
+		Assert.AreEqual(7, await session.Completion);
 	}
 
 	[TestMethod]
@@ -33,7 +33,7 @@ public sealed class ModalSessionTests
 		Assert.IsTrue(session.TryDismiss());
 
 		Assert.AreEqual(ModalOutcome.Dismissed, session.Outcome);
-		Assert.AreEqual(-1, await session.Result);
+		Assert.AreEqual(-1, await session.Completion);
 	}
 
 	[TestMethod]
@@ -46,7 +46,7 @@ public sealed class ModalSessionTests
 		Assert.IsFalse(session.TryDismiss());
 
 		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
-		Assert.AreEqual("first", await session.Result);
+		Assert.AreEqual("first", await session.Completion);
 	}
 
 	[TestMethod]
@@ -64,7 +64,7 @@ public sealed class ModalSessionTests
 		Assert.HasCount(2, fault.InnerExceptions);
 		Assert.AreEqual(1, ran);
 		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
-		Assert.AreEqual(4, session.Result.Result);
+		Assert.AreEqual(4, session.Completion.Result);
 		Assert.IsFalse(session.TryDismiss());
 	}
 
@@ -85,7 +85,7 @@ public sealed class ModalSessionTests
 		var session = new ModalSession<int>(dismissedResult: 0);
 		var raised = new List<(object? Sender, bool ResultWasSet, ModalOutcome Outcome)>();
 
-		session.Ended += (sender, _) => raised.Add((sender, session.Result.IsCompleted, session.Outcome));
+		session.Ended += (sender, _) => raised.Add((sender, session.Completion.IsCompleted, session.Outcome));
 
 		_ = session.TryComplete(1);
 		_ = session.TryComplete(2);
@@ -107,7 +107,7 @@ public sealed class ModalSessionTests
 
 		Assert.IsTrue(session.TryComplete(5));
 
-		Assert.AreEqual(5, await session.Result);
+		Assert.AreEqual(5, await session.Completion);
 		Assert.AreEqual(ModalOutcome.Completed, session.Outcome);
 	}
 }

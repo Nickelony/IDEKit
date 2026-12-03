@@ -41,7 +41,7 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 		}
 
 		_depth++;
-		return new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Entered);
+		return new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Acquired);
 	}
 
 	/// <summary>Releases one lease, restoring the saved read-only value on the release to depth zero.</summary>

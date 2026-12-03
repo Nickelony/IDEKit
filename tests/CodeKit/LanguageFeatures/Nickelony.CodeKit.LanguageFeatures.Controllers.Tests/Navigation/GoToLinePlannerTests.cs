@@ -12,19 +12,19 @@ public sealed class GoToLinePlannerTests
 		GoToLinePlanner.Plan(query, lineCount, _ => lineLength);
 
 	[TestMethod]
-	public void Plan_ALine_PutsTheCaretAtTheStartOfTheLine() => Assert.AreEqual(new GoToLinePlan(12, Column: 1, HasColumn: false), Plan("12"));
+	public void Plan_ALine_PutsTheCaretAtTheStartOfTheLine() => Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 1, HasColumn: false), Plan("12"));
 
 	[TestMethod]
-	public void Plan_ALineAndAColumn_NamesBoth() => Assert.AreEqual(new GoToLinePlan(12, Column: 5, HasColumn: true), Plan("12:5"));
+	public void Plan_ALineAndAColumn_NamesBoth() => Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 5, HasColumn: true), Plan("12:5"));
 
 	[TestMethod]
-	public void Plan_WhitespaceAroundTheNumbers_IsIgnored() => Assert.AreEqual(new GoToLinePlan(12, Column: 5, HasColumn: true), Plan("  12 : 5  "));
+	public void Plan_WhitespaceAroundTheNumbers_IsIgnored() => Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 5, HasColumn: true), Plan("  12 : 5  "));
 
 	[TestMethod]
 	public void Plan_AnEmptyColumn_IsNoColumn()
 	{
-		Assert.AreEqual(new GoToLinePlan(12, Column: 1, HasColumn: false), Plan("12:"));
-		Assert.AreEqual(new GoToLinePlan(12, Column: 1, HasColumn: false), Plan("12: "));
+		Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 1, HasColumn: false), Plan("12:"));
+		Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 1, HasColumn: false), Plan("12: "));
 	}
 
 	[TestMethod]
@@ -47,7 +47,7 @@ public sealed class GoToLinePlannerTests
 	[DataRow("12#5")]
 	[DataRow("12 , 5")]
 	public void Plan_ACommaOrAHashBetweenTheNumbers_ReadsAsTheColonDoes(string query) =>
-		Assert.AreEqual(new GoToLinePlan(12, Column: 5, HasColumn: true), Plan(query));
+		Assert.AreEqual(new GoToLinePlan(12, ColumnNumber: 5, HasColumn: true), Plan(query));
 
 	[TestMethod]
 	[DataRow("-1", 50)]
@@ -77,7 +77,7 @@ public sealed class GoToLinePlannerTests
 			)!
 			.Value;
 
-		Assert.AreEqual(new GoToLinePlan(49, Column: 7, HasColumn: true), plan);
+		Assert.AreEqual(new GoToLinePlan(49, ColumnNumber: 7, HasColumn: true), plan);
 		Assert.AreSequenceEqual([49], asked);
 	}
 
@@ -98,15 +98,15 @@ public sealed class GoToLinePlannerTests
 		GoToLinePlan plan = Plan("3:999", lineLength: 7)!.Value;
 
 		Assert.AreEqual(3, plan.LineNumber);
-		Assert.AreEqual(8, plan.Column);
+		Assert.AreEqual(8, plan.ColumnNumber);
 		Assert.IsTrue(plan.HasColumn);
 	}
 
 	[TestMethod]
-	public void Plan_ColumnZero_ClampsToTheFirstColumn() => Assert.AreEqual(1, Plan("3:0")!.Value.Column);
+	public void Plan_ColumnZero_ClampsToTheFirstColumn() => Assert.AreEqual(1, Plan("3:0")!.Value.ColumnNumber);
 
 	[TestMethod]
-	public void Plan_AColumnOnAnEmptyLine_ClampsToTheOnlyColumn() => Assert.AreEqual(1, Plan("3:9", lineLength: 0)!.Value.Column);
+	public void Plan_AColumnOnAnEmptyLine_ClampsToTheOnlyColumn() => Assert.AreEqual(1, Plan("3:9", lineLength: 0)!.Value.ColumnNumber);
 
 	[TestMethod]
 	public void Plan_NumbersTooLargeForAnInteger_ClampToTheEnd()
@@ -114,7 +114,7 @@ public sealed class GoToLinePlannerTests
 		GoToLinePlan plan = Plan("99999999999999999999:99999999999999999999", lineLength: 4)!.Value;
 
 		Assert.AreEqual(50, plan.LineNumber);
-		Assert.AreEqual(5, plan.Column);
+		Assert.AreEqual(5, plan.ColumnNumber);
 	}
 
 	[TestMethod]

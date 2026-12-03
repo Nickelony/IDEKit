@@ -26,9 +26,9 @@ public sealed class WorkspaceEditApplier
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly DocumentOpenOptions? _openOptions;
-	private readonly bool _checksDocumentVersions;
+	private readonly bool _checkDocumentVersions;
 	private readonly DocumentReplacementApplierOptions _replacementOptions;
-	private readonly bool _commitsUnattachedDocuments;
+	private readonly bool _saveUnattachedDocuments;
 	private readonly WorkspaceEditApplierOptions _options;
 	private readonly Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>>? _confirmAnnotatedEditAsync;
 
@@ -49,9 +49,9 @@ public sealed class WorkspaceEditApplier
 		_options = options;
 		_coordinator = coordinator;
 		_openOptions = options.OpenOptions;
-		_checksDocumentVersions = options.ChecksDocumentVersions;
-		_replacementOptions = options.Replacement;
-		_commitsUnattachedDocuments = options.CommitsUnattachedDocuments;
+		_checkDocumentVersions = options.CheckDocumentVersions;
+		_replacementOptions = options.ReplacementOptions;
+		_saveUnattachedDocuments = options.SaveUnattachedDocuments;
 		_confirmAnnotatedEditAsync = options.ConfirmAnnotatedEditAsync;
 	}
 
@@ -103,7 +103,7 @@ public sealed class WorkspaceEditApplier
 		CancellationToken cancellationToken
 	)
 	{
-		using UndoGroup group = histories.Tracker.BeginGroup(_options.UndoDescription);
+		using UndoGroup group = histories.UndoTracker.BeginGroup(_options.UndoDescription);
 
 		var recorder = new WorkspaceEditRecorder(histories, _coordinator, _options);
 
@@ -181,7 +181,7 @@ public sealed class WorkspaceEditApplier
 		return new WorkspaceEditApplyResult(
 			new WorkspaceEditPlan(targets: [], issues: []),
 			Replacement: null,
-			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.DocumentIdentity.Comparer)
+			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.IdentityPolicy.Comparer)
 		)
 		{
 			Confirmation = confirmation,
@@ -231,7 +231,7 @@ public sealed class WorkspaceEditApplier
 
 			texts.Add(applied);
 
-			if (!applied.Plan.Succeeded || applied.Replacement is { Outcome: not DocumentReplacementOutcome.Completed })
+			if (!applied.Plan.Succeeded || applied.Replacement is { Outcome: not DocumentReplacementOutcome.Applied })
 				break;
 		}
 
@@ -251,7 +251,7 @@ public sealed class WorkspaceEditApplier
 			issues: [.. texts.SelectMany(static text => text.Plan.Issues)]
 		);
 
-		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization = new(options.DocumentIdentity.Comparer);
+		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization = new(options.IdentityPolicy.Comparer);
 
 		foreach (WorkspaceEditApplyResult text in texts)
 		{
@@ -259,20 +259,20 @@ public sealed class WorkspaceEditApplier
 				viewSynchronization[documentUri] = synchronization;
 		}
 
-		Dictionary<DocumentUri, DocumentCommitResult> failedCommits = new(options.DocumentIdentity.Comparer);
+		Dictionary<DocumentUri, DocumentSaveResult> failedCommits = new(options.IdentityPolicy.Comparer);
 
 		foreach (WorkspaceEditApplyResult text in texts)
 		{
-			foreach ((DocumentUri documentUri, DocumentCommitResult failed) in text.FailedCommits)
+			foreach ((DocumentUri documentUri, DocumentSaveResult failed) in text.FailedSaves)
 				failedCommits[documentUri] = failed;
 		}
 
 		return new WorkspaceEditApplyResult(plan, CombineReplacements(texts, plan.Succeeded, options), viewSynchronization)
 		{
-			OpenedDocuments = [.. texts.SelectMany(static text => text.OpenedDocuments).Distinct(options.DocumentIdentity.Comparer)],
-			CommittedDocuments = [.. texts.SelectMany(static text => text.CommittedDocuments)],
-			UncommittedDocuments = [.. texts.SelectMany(static text => text.UncommittedDocuments)],
-			FailedCommits = failedCommits,
+			OpenedDocuments = [.. texts.SelectMany(static text => text.OpenedDocuments).Distinct(options.IdentityPolicy.Comparer)],
+			SavedDocuments = [.. texts.SelectMany(static text => text.SavedDocuments)],
+			NotSavedDocuments = [.. texts.SelectMany(static text => text.NotSavedDocuments)],
+			FailedSaves = failedCommits,
 			ResourceOperations = operations,
 		};
 	}
@@ -287,7 +287,7 @@ public sealed class WorkspaceEditApplier
 
 		// An edit of file operations alone has no text to replace, which is a completed replacement of nothing, as an edit that changes no text is.
 		if (replacements.Count == 0)
-			return planSucceeded ? DocumentReplacementResult.Completed([], new DocumentReplacementChanges([]), options) : null;
+			return planSucceeded ? DocumentReplacementResult.Applied([], new DocumentReplacementChanges([]), options) : null;
 
 		if (replacements.Count == 1)
 			return replacements[0];
@@ -297,8 +297,8 @@ public sealed class WorkspaceEditApplier
 
 		DocumentReplacementResult last = replacements[^1];
 
-		if (last.Outcome == DocumentReplacementOutcome.Completed)
-			return DocumentReplacementResult.Completed(targetResults, changes, options);
+		if (last.Outcome == DocumentReplacementOutcome.Applied)
+			return DocumentReplacementResult.Applied(targetResults, changes, options);
 
 		if (last.Outcome == DocumentReplacementOutcome.Canceled && !changes.HasChanges)
 			return DocumentReplacementResult.Canceled(targetResults, last.Failure, options);
@@ -342,7 +342,7 @@ public sealed class WorkspaceEditApplier
 	private async Task<WorkspaceEditApplyResult> ApplyTextCoreAsync(WorkspaceEdit edit, List<DocumentUri> opened, CancellationToken cancellationToken)
 	{
 		IDocumentReader documents = _coordinator.Documents;
-		DocumentUriComparer comparer = documents.Options.DocumentIdentity.Comparer;
+		DocumentUriComparer comparer = documents.Options.IdentityPolicy.Comparer;
 		List<DocumentUri> documentUris = [.. edit.DocumentEdits.Select(documentEdit => documentEdit.DocumentUri).Distinct(comparer)];
 		Dictionary<DocumentUri, WorkspaceEditPlanIssue> issues = new(comparer);
 		Dictionary<DocumentUri, long> publishedVersions = new(comparer);
@@ -404,7 +404,7 @@ public sealed class WorkspaceEditApplier
 			documents,
 			preparationIssues: issues,
 			publishedVersions,
-			checksDocumentVersions: _checksDocumentVersions
+			checkDocumentVersions: _checkDocumentVersions
 		);
 
 		Dictionary<DocumentUri, DocumentViewSynchronizationResult> viewSynchronization = new(comparer);
@@ -425,8 +425,8 @@ public sealed class WorkspaceEditApplier
 
 		WorkspaceEditApplyResult applied = new(plan, replacement, viewSynchronization);
 
-		return _commitsUnattachedDocuments
-			? await CommitUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false)
+		return _saveUnattachedDocuments
+			? await SaveUnattachedDocumentsAsync(applied, replacement, documents, cancellationToken).ConfigureAwait(false)
 			: applied;
 	}
 
@@ -434,19 +434,19 @@ public sealed class WorkspaceEditApplier
 	// others. The replacement already reached the store, and a document that a view shows is left for the user who sees it to
 	// save. Only a completed replacement is committed, so a file never holds half of an edit, and the other changed documents
 	// are reported as uncommitted.
-	private async Task<WorkspaceEditApplyResult> CommitUnattachedDocumentsAsync(
+	private async Task<WorkspaceEditApplyResult> SaveUnattachedDocumentsAsync(
 		WorkspaceEditApplyResult applied,
 		DocumentReplacementResult replacement,
 		IDocumentReader documents,
 		CancellationToken cancellationToken
 	)
 	{
-		bool commits = replacement.Outcome == DocumentReplacementOutcome.Completed && !cancellationToken.IsCancellationRequested;
+		bool commits = replacement.Outcome == DocumentReplacementOutcome.Applied && !cancellationToken.IsCancellationRequested;
 
 		List<DocumentSnapshot> committed = [];
 		List<DocumentSnapshot> uncommitted = [];
 
-		Dictionary<DocumentUri, DocumentCommitResult> failed = new(documents.Options.DocumentIdentity.Comparer);
+		Dictionary<DocumentUri, DocumentSaveResult> failed = new(documents.Options.IdentityPolicy.Comparer);
 
 		foreach (DocumentUri changed in replacement.ChangedDocumentUris)
 		{
@@ -459,11 +459,11 @@ public sealed class WorkspaceEditApplier
 				continue;
 			}
 
-			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await _coordinator
-				.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await _coordinator
+				.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 				.ConfigureAwait(false);
 
-			if (result.StoreResult is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written })
+			if (result.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
 				committed.Add(written);
 			else if (result.StoreResult is { } rejected)
 				failed[changed] = rejected;
@@ -471,9 +471,9 @@ public sealed class WorkspaceEditApplier
 
 		return applied with
 		{
-			CommittedDocuments = committed,
-			UncommittedDocuments = uncommitted,
-			FailedCommits = failed,
+			SavedDocuments = committed,
+			NotSavedDocuments = uncommitted,
+			FailedSaves = failed,
 		};
 	}
 
@@ -486,7 +486,7 @@ public sealed class WorkspaceEditApplier
 		return new WorkspaceEditApplyResult(
 			new WorkspaceEditPlan(targets: [], issues: []),
 			DocumentReplacementResult.Canceled(targetResults: [], failure, options),
-			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.DocumentIdentity.Comparer)
+			new Dictionary<DocumentUri, DocumentViewSynchronizationResult>(options.IdentityPolicy.Comparer)
 		);
 	}
 

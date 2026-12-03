@@ -38,7 +38,7 @@ internal sealed class CodeActionEditorContextSource : ICodeActionEditorContextSo
 
 		// The context carries a snapshot of the document: creating it is amortized constant time and copies
 		// no text, so only a request builder that reads the text pays for the copy.
-		ITextSnapshot snapshot = _editor.CreateSnapshot();
+		ITextSnapshot snapshot = _editor.CaptureSnapshot();
 		int caretOffset = Math.Clamp(_editor.CaretOffset, 0, _editor.TextLength);
 
 		return new CodeActionEditorContext(snapshot, caretOffset, _editor.Selection.Length == 0 ? new TextRange(caretOffset, 0) : _editor.Selection);

@@ -154,12 +154,12 @@ public sealed class EditorDockPresenter : IDisposable
 		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 
-		_factory.Hold = _synchronizer.Hold;
+		_factory.Hold = _synchronizer.DeferReconcile;
 		_factory.RequestReconcile = _synchronizer.RequestReconcile;
 
 		Subscribe();
 
-		_synchronizer.Realize();
+		_synchronizer.ApplyLayout();
 	}
 
 	/// <summary>The control to place in the window of the application.</summary>
@@ -288,7 +288,7 @@ public sealed class EditorDockPresenter : IDisposable
 
 	private void HandleDockableClosing(object? sender, global::Dock.Model.Core.Events.DockableClosingEventArgs e)
 	{
-		if (_target.IsRealizing || _synchronizer.Map.TabOf(e.Dockable) is not { } tab)
+		if (_target.IsApplying || _synchronizer.Map.TabOf(e.Dockable) is not { } tab)
 			return;
 
 		e.Cancel = true;
@@ -342,7 +342,7 @@ public sealed class EditorDockPresenter : IDisposable
 
 	private void HandleWindowClosing(object? sender, global::Dock.Model.Core.Events.WindowClosingEventArgs e)
 	{
-		if (_target.IsRealizing || e.Window is null || _factory.OwnerClosing.Contains(e.Window) || _synchronizer.Map.AreaOf(e.Window) is not { } area)
+		if (_target.IsApplying || e.Window is null || _factory.OwnerClosing.Contains(e.Window) || _synchronizer.Map.AreaOf(e.Window) is not { } area)
 			return;
 
 		// The library closes a window that a drop emptied, and no user asked for it, so the close is a change to follow and no tab goes.
@@ -372,7 +372,7 @@ public sealed class EditorDockPresenter : IDisposable
 
 	// A window that the user drags runs the move loop of the window system, which pumps the dispatcher, so the reconcile waits for the drop.
 	private void HandleWindowMoveDragBegin(object? sender, global::Dock.Model.Core.Events.WindowMoveDragBeginEventArgs e) =>
-		_dragHold ??= _synchronizer.Hold();
+		_dragHold ??= _synchronizer.DeferReconcile();
 
 	private void HandleWindowMoveDragEnd(object? sender, global::Dock.Model.Core.Events.WindowMoveDragEndEventArgs e)
 	{

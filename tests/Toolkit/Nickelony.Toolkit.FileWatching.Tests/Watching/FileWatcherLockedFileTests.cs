@@ -14,7 +14,7 @@ public sealed class FileWatcherLockedFileTests
 	{
 		return new()
 		{
-			DispatchDebounce = TimeSpan.FromMilliseconds(20),
+			DispatchDebounceDelay = TimeSpan.FromMilliseconds(20),
 			MaxDispatchDelay = TimeSpan.FromMilliseconds(100),
 			MaxLockedFileWait = maxLockedFileWait,
 		};
@@ -74,7 +74,7 @@ public sealed class FileWatcherLockedFileTests
 		{
 			FileChangeBatch batch = Assert.ContainsSingle(batches);
 
-			Assert.AreEqual(new FileChange(normalizedPath, FileChangeKind.Changed), Assert.ContainsSingle(batch.Entries));
+			Assert.AreEqual(new FileChange(normalizedPath, FileChangeKind.Changed), Assert.ContainsSingle(batch.Changes));
 			Assert.IsEmpty(batch.LockedChanges);
 		}
 	}
@@ -106,7 +106,7 @@ public sealed class FileWatcherLockedFileTests
 
 		FileChangeBatch batch = await reported.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.IsEmpty(batch.Entries);
+		Assert.IsEmpty(batch.Changes);
 		Assert.AreEqual(new FileChange(LocalPath.Normalize(path), FileChangeKind.Created), Assert.ContainsSingle(batch.LockedChanges));
 	}
 
@@ -128,7 +128,7 @@ public sealed class FileWatcherLockedFileTests
 			},
 
 			watchSpecifications: s_specifications,
-			options: new FileWatcherOptions { DispatchDebounce = TimeSpan.FromMilliseconds(20), MaxDispatchDelay = TimeSpan.FromMilliseconds(100) }
+			options: new FileWatcherOptions { DispatchDebounceDelay = TimeSpan.FromMilliseconds(20), MaxDispatchDelay = TimeSpan.FromMilliseconds(100) }
 		);
 
 		using FileStream held = HoldWithoutSharing(path);
@@ -137,7 +137,7 @@ public sealed class FileWatcherLockedFileTests
 
 		FileChangeBatch batch = await reported.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(new FileChange(LocalPath.Normalize(path), FileChangeKind.Changed), Assert.ContainsSingle(batch.Entries));
+		Assert.AreEqual(new FileChange(LocalPath.Normalize(path), FileChangeKind.Changed), Assert.ContainsSingle(batch.Changes));
 		Assert.IsEmpty(batch.LockedChanges);
 	}
 
@@ -173,7 +173,7 @@ public sealed class FileWatcherLockedFileTests
 
 		FileChangeBatch batch = await reported.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual(new FileChange(LocalPath.Normalize(freePath), FileChangeKind.Changed), Assert.ContainsSingle(batch.Entries));
+		Assert.AreEqual(new FileChange(LocalPath.Normalize(freePath), FileChangeKind.Changed), Assert.ContainsSingle(batch.Changes));
 	}
 
 	public required TestContext TestContext { get; set; }

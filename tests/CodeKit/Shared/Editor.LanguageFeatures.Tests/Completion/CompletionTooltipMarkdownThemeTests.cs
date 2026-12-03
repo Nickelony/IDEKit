@@ -3,7 +3,7 @@ using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
 using Nickelony.CodeKit.LanguageFeatures.Markup;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 #if AVALONIA
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;

@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -62,7 +62,7 @@ public sealed class FileIconServiceTests
 	[TestMethod]
 	public void Get_TheResultOfThePlatform_IsReturnedUnchanged()
 	{
-		var expected = new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "none" };
+		var expected = new FileIconResult { Outcome = FileIconOutcome.NoIcon, Message = "none" };
 		Assert.AreSame(expected, new FileIconService(new RecordingPlatform(expected)).Get("a.txt", FileIconSizeKind.Large));
 	}
 
@@ -116,7 +116,7 @@ public sealed class FileIconServiceTests
 		var image = IconImage.FromPng(IcnsTestHelpers.Pattern(32, 1));
 		var result = new FileIconResult { Outcome = FileIconOutcome.Found, Image = image };
 
-		IconImageSet ico = IconFileCodec.Decode(result.ToIcoBytes());
+		IconImageSet ico = IcoCodec.Decode(result.ToIcoBytes());
 
 		Assert.AreSequenceEqual(image.Data.ToArray(), ico[0].Data.ToArray());
 	}

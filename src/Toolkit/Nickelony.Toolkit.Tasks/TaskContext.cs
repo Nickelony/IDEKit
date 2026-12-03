@@ -12,9 +12,9 @@ namespace Nickelony.Toolkit.Tasks;
 /// </remarks>
 public sealed record TaskContext
 {
-	private static readonly IReadOnlyDictionary<string, string> s_emptyValues = FrozenDictionary<string, string>.Empty;
+	private static readonly IReadOnlyDictionary<string, string> s_emptyVariables = FrozenDictionary<string, string>.Empty;
 
-	private IReadOnlyDictionary<string, string> _values = s_emptyValues;
+	private IReadOnlyDictionary<string, string> _variables = s_emptyVariables;
 	private IReadOnlyDictionary<string, string>? _environmentVariables;
 
 	/// <summary>
@@ -37,10 +37,10 @@ public sealed record TaskContext
 	/// A name may hold a colon, so <c>"config:tabSize"</c> supplies <c>${config:tabSize}</c>. A value is used
 	/// as it stands and is not expanded again.
 	/// </remarks>
-	public IReadOnlyDictionary<string, string> Values
+	public IReadOnlyDictionary<string, string> Variables
 	{
-		get => _values;
-		init => _values = value is null || value.Count == 0 ? s_emptyValues : value.ToFrozenDictionary(StringComparer.Ordinal);
+		get => _variables;
+		init => _variables = value is null || value.Count == 0 ? s_emptyVariables : value.ToFrozenDictionary(StringComparer.Ordinal);
 	}
 
 	/// <summary>

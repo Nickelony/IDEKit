@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Finds the MIME type of a file and the names of the icons that the desktop shows for the type.</summary>
 /// <remarks>

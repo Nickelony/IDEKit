@@ -36,7 +36,7 @@ internal sealed class WillSaveProvider(IDocumentRequestPipeline pipeline, Provid
 	internal async Task<WorkspaceEdit?> GetWillSaveEditsAsync(
 		DocumentUri documentUri,
 		string documentText,
-		DocumentSaveKind kind,
+		DocumentSaveReason kind,
 		CancellationToken cancellationToken = default
 	)
 	{

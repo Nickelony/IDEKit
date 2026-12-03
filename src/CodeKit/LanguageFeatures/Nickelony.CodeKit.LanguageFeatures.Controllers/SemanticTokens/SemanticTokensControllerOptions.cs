@@ -12,8 +12,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SemanticTokens;
 /// </remarks>
 public sealed record SemanticTokensControllerOptions
 {
-	private readonly int _maxCarriedChanges = 200;
-	private readonly TimeSpan _rangeSettleDelay = TimeSpan.FromMilliseconds(150.0);
+	private readonly int _maxMappedChanges = 200;
+	private readonly TimeSpan _rangeDebounceDelay = TimeSpan.FromMilliseconds(150.0);
 
 	/// <summary>
 	/// The changes of the editor's text, which carry a set computed for an earlier version
@@ -22,9 +22,9 @@ public sealed record SemanticTokensControllerOptions
 	/// <remarks>
 	/// A source states the number that names the text the set describes,
 	/// or none for a text without a number. The number is the <see cref="ChangeTracker.Version"/> of this tracker
-	/// when that text was current, unless <see cref="ChangesVersionOf"/> maps it. A set without a number applies
+	/// when that text was current, unless <see cref="GetChangesVersion"/> maps it. A set without a number applies
 	/// as the text is now. A set that the tracker cannot carry, because it does not hold the changes since its version
-	/// or more than <see cref="MaxCarriedChanges"/> were made, is dropped, and the tokens on show stay until a fresh
+	/// or more than <see cref="MaxMappedChanges"/> were made, is dropped, and the tokens on show stay until a fresh
 	/// set arrives.
 	/// </remarks>
 	public ChangeTracker? Changes { get; init; }
@@ -45,17 +45,17 @@ public sealed record SemanticTokensControllerOptions
 	/// and does not throw.
 	/// </para>
 	/// </remarks>
-	public Func<long, long?>? ChangesVersionOf { get; init; }
+	public Func<long, long?>? GetChangesVersion { get; init; }
 
 	/// <summary>The most changes that a set is carried through, past which it is dropped; defaults to 200.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
-	public int MaxCarriedChanges
+	public int MaxMappedChanges
 	{
-		get => _maxCarriedChanges;
+		get => _maxMappedChanges;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
-			_maxCarriedChanges = value;
+			_maxMappedChanges = value;
 		}
 	}
 
@@ -66,7 +66,7 @@ public sealed record SemanticTokensControllerOptions
 	/// <remarks>
 	/// <para>
 	/// The controller calls it on the dispatcher thread with the lines on show once the text and the viewport
-	/// stay unchanged for <see cref="RangeSettleDelay"/>, and when the first lines are laid out. A redraw that shows
+	/// stay unchanged for <see cref="RangeDebounceDelay"/>, and when the first lines are laid out. A redraw that shows
 	/// the same lines of the same text, such as the one a pushed set causes, asks for nothing. The answer reaches
 	/// the controller through the source, as the answer for the whole document does, so the range comes first
 	/// and the whole document follows when the source refreshes it.
@@ -86,10 +86,10 @@ public sealed record SemanticTokensControllerOptions
 	/// <remarks>
 	/// Every edit and every scroll restarts the delay, so typing and scrolling ask once, after the last change.
 	/// </remarks>
-	public TimeSpan RangeSettleDelay
+	public TimeSpan RangeDebounceDelay
 	{
-		get => _rangeSettleDelay;
-		init => _rangeSettleDelay = NumericValidation.NonNegative(value, nameof(RangeSettleDelay));
+		get => _rangeDebounceDelay;
+		init => _rangeDebounceDelay = NumericValidation.ValidateNonNegative(value, nameof(RangeDebounceDelay));
 	}
 
 	/// <summary>The options a controller uses when the host passes none.</summary>

@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Protocol;
 /// </summary>
 /// <param name="Uri">The target document URI.</param>
 /// <param name="TargetRange">The zero-based protocol range covering the whole definition.</param>
-/// <param name="SelectionRange">
+/// <param name="TargetSelectionRange">
 /// The optional zero-based protocol range identifying the definition's name, or <see langword="null"/> when the payload
 /// identified the target with a single range.
 /// </param>
@@ -28,7 +28,7 @@ namespace Nickelony.Lsp.Protocol;
 public sealed record DefinitionTargetPayload(
 	string Uri,
 	RangePayload TargetRange,
-	RangePayload? SelectionRange = null,
+	RangePayload? TargetSelectionRange = null,
 	RangePayload? OriginSelectionRange = null
 )
 {

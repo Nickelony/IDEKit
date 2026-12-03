@@ -52,7 +52,7 @@ public sealed partial class MarkdownRendererTests
 	)
 	{
 		return GetParagraphTextsUnder(
-			MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer)
+			MarkdownRenderer.CreateContentTree(markdown: markdown, theme: null, options, customHighlightingInstaller: installer)
 		);
 	}
 

@@ -30,8 +30,8 @@ public sealed class CompletionCommitEditApplierTests
 
 		var request = new CompletionCommitRequest(
 			TextArea: editor.TextArea,
-			CompletionSegment: new TextSegment { StartOffset = 0, Length = 0 },
-			Insertion: new CompletionInsertion("x", CaretOffset: null),
+			ReplacementSegment: new TextSegment { StartOffset = 0, Length = 0 },
+			Insertion: new CompletionInsertion("x", CaretOffsetInText: null),
 			AdditionalTextEdits: [],
 			PrimaryEdit: null
 		);
@@ -47,8 +47,8 @@ public sealed class CompletionCommitEditApplierTests
 		CompletionCommitEditApplier.Apply(
 			new CompletionCommitRequest(
 				TextArea: editor.TextArea,
-				CompletionSegment: new TextSegment { StartOffset = 2, Length = 0 },
-				Insertion: new CompletionInsertion("x", CaretOffset: 40),
+				ReplacementSegment: new TextSegment { StartOffset = 2, Length = 0 },
+				Insertion: new CompletionInsertion("x", CaretOffsetInText: 40),
 				AdditionalTextEdits: [],
 				PrimaryEdit: null
 			)

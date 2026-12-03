@@ -15,13 +15,13 @@ public sealed class FileMoverTests
 	public required TestContext TestContext { get; set; }
 
 	private static PolicyMover CaseSensitiveMover(FileSystemPrimitives? primitives = null) =>
-		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }.Comparer);
+		new(new FileMover(primitives ?? Primitives()), new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive }.Comparer);
 
 	private static PolicyMover CaseInsensitiveMover(FileSystemPrimitives? primitives = null)
 	{
 		return new(
 			new FileMover(primitives ?? Primitives()),
-			new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer
+			new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }.Comparer
 		);
 	}
 

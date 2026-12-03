@@ -1,5 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 #if AVALONIA
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.SemanticTokens;
 using Nickelony.CodeKit.Editor.Avalonia.Media;
@@ -34,9 +34,9 @@ internal sealed class FunctionTokenStyleResolver : ISemanticTokenStyleResolver
 	internal void ApplyTheme(SampleTheme theme)
 	{
 		_functionStyle = CreateStyle(theme);
-		_hasImportedStyles = theme.SemanticStyles is not null;
+		_hasImportedStyles = theme.SemanticTokenStyles is not null;
 
-		if (theme.SemanticStyles is { } styles)
+		if (theme.SemanticTokenStyles is { } styles)
 			_importedResolver.Styles = styles;
 	}
 

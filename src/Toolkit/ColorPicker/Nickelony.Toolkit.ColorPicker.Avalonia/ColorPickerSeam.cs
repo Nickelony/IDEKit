@@ -248,19 +248,19 @@ internal static class ColorPickerSeam
 	internal static void SetInvalid(TextBox field, bool isInvalid) => ColorPicker.SetIsInvalid(field, isInvalid);
 
 	/// <summary>Creates the popup that shows a picker below its placement target.</summary>
-	/// <param name="target">The element that the popup is placed against.</param>
+	/// <param name="placementTarget">The element that the popup is placed against.</param>
 	/// <param name="picker">The content of the popup.</param>
-	internal static Popup CreatePopup(Control target, ColorPicker picker)
+	internal static Popup CreatePopup(Control placementTarget, ColorPicker picker)
 	{
 		var popup = new Popup
 		{
-			PlacementTarget = target,
+			PlacementTarget = placementTarget,
 			Placement = PlacementMode.BottomEdgeAlignedLeft,
 			IsLightDismissEnabled = true,
 			Child = picker,
 		};
 
-		((ISetLogicalParent)popup).SetParent(target);
+		((ISetLogicalParent)popup).SetParent(placementTarget);
 		KeyboardNavigation.SetTabNavigation(picker, KeyboardNavigationMode.Cycle);
 
 		return popup;
@@ -280,13 +280,13 @@ internal static class ColorPickerSeam
 	}
 
 	/// <summary>Reads the element that holds the keyboard focus.</summary>
-	/// <param name="target">An element of the window that holds the focus.</param>
-	internal static object? GetFocusedElement(Control target) => TopLevel.GetTopLevel(target)?.FocusManager?.GetFocusedElement();
+	/// <param name="placementTarget">An element of the window that holds the focus.</param>
+	internal static object? GetFocusedElement(Control placementTarget) => TopLevel.GetTopLevel(placementTarget)?.FocusManager?.GetFocusedElement();
 
 	/// <summary>Gives the focus back to the element that held it before a popup opened.</summary>
 	/// <param name="element">The element that held the focus.</param>
-	/// <param name="target">The placement target.</param>
-	internal static void RestoreFocus(object? element, Control target)
+	/// <param name="placementTarget">The placement target.</param>
+	internal static void RestoreFocus(object? element, Control placementTarget)
 	{
 		if (element is InputElement { IsVisible: true, IsEffectivelyEnabled: true, Focusable: true } focusable)
 			focusable.Focus();

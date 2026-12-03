@@ -28,7 +28,7 @@ internal sealed class FileTreeTestHost : IDisposable
 		);
 
 		Follow = Source.Follow(Service);
-		Policy = new FileTreePolicy(Service, Source) { ConfirmMove = confirmMove };
+		Policy = new FileTreePolicy(Service, Source) { ConfirmMoveAsync = confirmMove };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,

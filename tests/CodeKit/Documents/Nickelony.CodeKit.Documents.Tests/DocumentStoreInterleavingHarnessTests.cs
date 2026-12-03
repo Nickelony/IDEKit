@@ -98,7 +98,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 				return store.Replace(new DocumentReplaceRequest(identity, CreateContent(random), target.FileFormat)).Snapshot;
 
 			case 2:
-				return (await store.CommitAsync(new DocumentCommitRequest(identity, target.OnDiskStamp))).Snapshot;
+				return (await store.SaveAsync(new DocumentSaveRequest(identity, target.OnDiskStamp))).Snapshot;
 
 			case 3:
 				return (await store.SaveAsAsync(new DocumentSaveAsRequest(identity, target.OnDiskStamp, path))).Snapshot;
@@ -175,7 +175,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 			Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? tracked));
 			Assert.AreEqual(snapshot.DocumentKey, tracked!.DocumentKey);
 			Assert.AreEqual(snapshot.Version, tracked.Version);
-			Assert.AreEqual(snapshot.PersistedVersion, tracked.PersistedVersion);
+			Assert.AreEqual(snapshot.SavedVersion, tracked.SavedVersion);
 			Assert.AreEqual(snapshot.Content, tracked.Content);
 		}
 	}

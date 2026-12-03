@@ -339,7 +339,7 @@ public sealed class KeyTextParser
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the text is a valid chord
-	/// of at most <see cref="KeyChord.MaxStrokeCount"/> strokes; otherwise, <see langword="false"/>.
+	/// of at most <see cref="KeyChord.MaxStrokes"/> strokes; otherwise, <see langword="false"/>.
 	/// </returns>
 	public bool TryParseChord(string? text, out KeyChord keyChord)
 	{
@@ -360,7 +360,7 @@ public sealed class KeyTextParser
 
 	private bool MatchChord(string text, int position, List<KeyStroke> strokes)
 	{
-		if (strokes.Count == KeyChord.MaxStrokeCount)
+		if (strokes.Count == KeyChord.MaxStrokes)
 			return false;
 
 		foreach ((int end, KeyStroke stroke) in MatchStrokes(text, position, KeyModifiers.None))

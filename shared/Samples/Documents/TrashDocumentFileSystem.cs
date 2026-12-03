@@ -24,7 +24,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 	private readonly ConcurrentDictionary<string, string> _trashed = new(SampleDocuments.PathComparer);
 
 	/// <summary>The folder that receives the deleted files and folders.</summary>
-	internal string TrashRoot { get; } = trashRoot;
+	internal string TrashFolderPath { get; } = trashRoot;
 
 	/// <summary>Takes the place in the trash of the item that a delete moved from a path.</summary>
 	/// <param name="path">The path the item was deleted from.</param>
@@ -51,7 +51,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 				sourcePath: path,
 				destinationPath: trashPath,
 				expectedSourceStamp: expectedStamp,
-				identity: SampleDocuments.Identity,
+				identityPolicy: SampleDocuments.IdentityPolicy,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -64,7 +64,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 		string trashPath = NextTrashPath(path);
 
 		FileMoveResult moved = await Inner
-			.MoveDirectoryAsync(sourcePath: path, destinationPath: trashPath, identity: SampleDocuments.Identity, cancellationToken)
+			.MoveDirectoryAsync(sourcePath: path, destinationPath: trashPath, identityPolicy: SampleDocuments.IdentityPolicy, cancellationToken)
 			.ConfigureAwait(false);
 
 		return Describe(moved, path, trashPath);
@@ -82,7 +82,7 @@ internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string 
 	// Each deletion gets a folder of its own, so a file deleted twice keeps both copies.
 	private string NextTrashPath(string path)
 	{
-		string folder = Path.Combine(TrashRoot, $"{DateTime.Now:yyyyMMdd-HHmmss-fff}");
+		string folder = Path.Combine(TrashFolderPath, $"{DateTime.Now:yyyyMMdd-HHmmss-fff}");
 		Directory.CreateDirectory(folder);
 
 		return Path.Combine(folder, Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)));

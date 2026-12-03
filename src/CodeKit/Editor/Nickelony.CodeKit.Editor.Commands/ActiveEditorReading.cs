@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="Version">
 /// The version of the text of the document, or <see langword="null"/> when the host numbers none.
 /// </param>
-/// <param name="Language">The language of the document, or <see langword="null"/> when the host names none.</param>
+/// <param name="LanguageId">The language of the document, or <see langword="null"/> when the host names none.</param>
 /// <param name="IsDirty">Whether the document has unsaved changes.</param>
 /// <param name="LineCount">The number of lines of the document.</param>
 /// <param name="CaretOffset">The zero-based offset of the caret, counted in UTF-16 code units.</param>
@@ -19,16 +19,16 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <param name="Selection">The selected range by line and character, whose end is exclusive.</param>
 /// <param name="SelectedText">The selected text, cut to a bound.</param>
 /// <param name="SelectedTextTruncated">Whether <paramref name="SelectedText"/> is shorter than the selection.</param>
-/// <param name="FirstVisibleLine">
+/// <param name="FirstVisibleLineIndex">
 /// The zero-based first line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>
-/// <param name="LastVisibleLine">
+/// <param name="LastVisibleLineIndex">
 /// The zero-based last line the editor shows, or <see langword="null"/> when it has not been laid out.
 /// </param>
 internal sealed record ActiveEditorReading(
 	string Path,
 	long? Version,
-	string? Language,
+	string? LanguageId,
 	bool IsDirty,
 	int LineCount,
 	int CaretOffset,
@@ -38,6 +38,6 @@ internal sealed record ActiveEditorReading(
 	TextPositionRange Selection,
 	string SelectedText,
 	bool SelectedTextTruncated,
-	int? FirstVisibleLine,
-	int? LastVisibleLine
+	int? FirstVisibleLineIndex,
+	int? LastVisibleLineIndex
 );

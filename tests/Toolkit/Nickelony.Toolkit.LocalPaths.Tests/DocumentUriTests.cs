@@ -239,7 +239,7 @@ public sealed class DocumentUriTests
 		Assert.IsFalse(file == fileVariant);
 		Assert.IsFalse(file.Equals(null));
 		Assert.IsFalse(file.Equals("not a uri"));
-		Assert.IsTrue(new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }.Comparer.Equals(file, fileVariant));
+		Assert.IsTrue(new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }.Comparer.Equals(file, fileVariant));
 	}
 
 	[TestMethod]

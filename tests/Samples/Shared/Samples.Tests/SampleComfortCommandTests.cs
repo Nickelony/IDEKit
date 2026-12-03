@@ -123,8 +123,8 @@ public sealed class SampleComfortCommandTests
 					(SampleCommandIds.ConvertToCamelCase, "foo_bar", 0, 7, "fooBar"),
 					(SampleCommandIds.ConvertToSnakeCase, "fooBar", 0, 6, "foo_bar"),
 					(SampleCommandIds.ConvertToKebabCase, "fooBar", 0, 6, "foo-bar"),
-					(SampleCommandIds.SwapCharacters, "abcd", 2, 0, "acbd"),
-					(SampleCommandIds.SwapWords, "foo bar", 3, 0, "bar foo"),
+					(SampleCommandIds.TransposeCharacters, "abcd", 2, 0, "acbd"),
+					(SampleCommandIds.TransposeWords, "foo bar", 3, 0, "bar foo"),
 				];
 
 				foreach ((string id, string text, int start, int length, string expected) in cases)

@@ -19,7 +19,7 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Equals(Nickelony.Toolkit.Undo
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.<Clone>$() -> Nickelony.Toolkit.Undo.Commands.UndoCommandOptions!
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.UndoCommandOptions() -> void
 Nickelony.Toolkit.Undo.Commands.UndoableCommandFactory
-static Nickelony.Toolkit.Undo.Commands.UndoableCommandFactory.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, Nickelony.Toolkit.Undo.UndoHistory! history, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>!>!>! handler) -> Nickelony.Toolkit.Commands.CommandDescriptor!
+static Nickelony.Toolkit.Undo.Commands.UndoableCommandFactory.Create<TArguments, TResult>(string! id, Nickelony.Toolkit.Commands.CommandKind kind, Nickelony.Toolkit.Undo.UndoHistory! history, System.Func<TArguments, Nickelony.Toolkit.Commands.CommandContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Undo.Commands.UndoableAnswer<TResult>!>!>! handlerAsync) -> Nickelony.Toolkit.Commands.CommandDescriptor!
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.UndoCommandSet(Nickelony.Toolkit.Undo.UndoTracker! tracker, Nickelony.Toolkit.Undo.Commands.UndoCommandOptions? options = null) -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandOptions.Dispatcher.init -> void
@@ -34,7 +34,7 @@ Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingDescription.init -> vo
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.init -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.BlockingEntryCount.get -> int
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Commands.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
-Nickelony.Toolkit.Undo.Commands.UndoCommandSet.CreateGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
+Nickelony.Toolkit.Undo.Commands.UndoCommandSet.BeginGroup(Nickelony.Toolkit.Commands.CommandDescriptor! descriptor) -> Nickelony.Toolkit.Undo.UndoGroup?
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Attach(Nickelony.Toolkit.Commands.CommandRunner! runner) -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandSet.Dispose() -> void
 Nickelony.Toolkit.Undo.Commands.UndoCommandResult.Description.get -> string?

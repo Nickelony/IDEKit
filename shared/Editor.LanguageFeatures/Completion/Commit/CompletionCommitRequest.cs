@@ -20,7 +20,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// text edit and secondary edits.
 /// </summary>
 /// <param name="TextArea">The text area whose document receives the commit.</param>
-/// <param name="CompletionSegment">
+/// <param name="ReplacementSegment">
 /// The live segment the completion popup supplies as the fallback replacement range.
 /// </param>
 /// <param name="Insertion">
@@ -32,24 +32,24 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <param name="AdditionalTextEdits">The secondary edits to apply with the insertion.</param>
 /// <param name="PrimaryEdit">
 /// The item's primary text edit; its range is the primary replacement range while the range still fits
-/// the current document, or <see langword="null"/> to use <paramref name="CompletionSegment"/>.
+/// the current document, or <see langword="null"/> to use <paramref name="ReplacementSegment"/>.
 /// </param>
 /// <param name="InsertTextMode">How the whitespace of a multi-line insertion text is treated.</param>
 /// <param name="AdjustInsertion">
 /// The host hook that rewrites the planned insertion for the start offset of the primary range,
 /// or <see langword="null"/> to apply it as planned.
 /// </param>
-/// <param name="SelectsFirstTabstop">
+/// <param name="SelectFirstTabstop">
 /// Whether a snippet commit selects its first tabstop; <see langword="false"/> leaves the caret at the final tabstop,
 /// where the character of a typed commit character lands next.
 /// </param>
 internal readonly record struct CompletionCommitRequest(
 	TextArea TextArea,
-	ISegment CompletionSegment,
+	ISegment ReplacementSegment,
 	CompletionInsertion Insertion,
 	IReadOnlyList<CompletionTextEdit> AdditionalTextEdits,
 	CompletionTextEdit? PrimaryEdit,
 	CompletionInsertTextMode InsertTextMode = CompletionInsertTextMode.AdjustIndentation,
 	Func<ITextSnapshot, int, CompletionInsertion, CompletionInsertion>? AdjustInsertion = null,
-	bool SelectsFirstTabstop = true
+	bool SelectFirstTabstop = true
 );

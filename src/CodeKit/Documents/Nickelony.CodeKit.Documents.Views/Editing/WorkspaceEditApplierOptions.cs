@@ -30,7 +30,7 @@ public sealed record WorkspaceEditApplierOptions
 	/// the provider lost, so it is refused as well. With <see langword="false"/> a stated version is ignored,
 	/// and the edit is planned against the text the document holds.
 	/// </remarks>
-	public bool ChecksDocumentVersions { get; init; } = true;
+	public bool CheckDocumentVersions { get; init; } = true;
 
 	/// <summary>
 	/// The options that open a document the store does not track before the plan; <see langword="null"/> (the default)
@@ -54,17 +54,17 @@ public sealed record WorkspaceEditApplierOptions
 	/// </para>
 	/// <para>
 	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes
-	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.UncommittedDocuments"/>
+	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.NotSavedDocuments"/>
 	/// for the host to save or discard. A document that a view shows keeps its change unsaved, because the user
 	/// who sees it decides whether to save.
 	/// </para>
 	/// <para>
 	/// The result names the documents that were committed and the commits that failed. A committed document is clean,
-	/// so the host releases it through <see cref="Coordination.IDocumentViewCoordinator.ReleaseAsync"/>
+	/// so the host releases it through <see cref="Coordination.IDocumentViewCoordinator.CloseAsync"/>
 	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </para>
 	/// </remarks>
-	public bool CommitsUnattachedDocuments { get; init; }
+	public bool SaveUnattachedDocuments { get; init; }
 
 	/// <summary>
 	/// The hook that asks the user before an edit with a change annotation that needs confirmation is applied,
@@ -138,7 +138,7 @@ public sealed record WorkspaceEditApplierOptions
 	/// The choices of the replacement, such as whether it continues past a document that is not replaced.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public DocumentReplacementApplierOptions Replacement
+	public DocumentReplacementApplierOptions ReplacementOptions
 	{
 		get => _replacement;
 		init

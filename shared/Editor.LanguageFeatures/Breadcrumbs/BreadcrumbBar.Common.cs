@@ -36,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The bar draws the path that <see cref="ShowPath"/> hands it, and raises <see cref="SymbolPicked"/> for a symbol
+/// The bar draws the path that <see cref="SetSegments"/> hands it, and raises <see cref="SymbolActivated"/> for a symbol
 /// the user picks from a list. A <c>BreadcrumbsController</c> connects it to the caret of an editor.
 /// </description>
 /// </item>
@@ -89,7 +89,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <item>
 /// <description>
 /// The segments do not take keyboard focus, but the list of a segment, a context menu, does while it is open.
-/// A host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolPicked"/>,
+/// A host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolActivated"/>,
 /// as <see cref="BreadcrumbsControllerFactory"/> does.
 /// </description>
 /// </item>
@@ -122,7 +122,7 @@ public sealed partial class BreadcrumbBar
 	public BreadcrumbBar() => BuildSegments();
 
 	/// <summary>Raised on the bar's thread after the user picked a symbol from the list of a segment.</summary>
-	public event EventHandler<SymbolPickedEventArgs>? SymbolPicked;
+	public event EventHandler<SymbolActivatedEventArgs>? SymbolActivated;
 
 	/// <summary>
 	/// The function that creates the icon of a symbol, which a segment and an entry of a list show before the name;
@@ -136,12 +136,12 @@ public sealed partial class BreadcrumbBar
 	/// </para>
 	/// <para>
 	/// The bar calls the function once for each segment on every build of the segments, which every
-	/// <see cref="ShowPath"/> does, and once for each sibling of the segment on every opening of its list, which
+	/// <see cref="SetSegments"/> does, and once for each sibling of the segment on every opening of its list, which
 	/// builds an entry for each sibling without virtualization. A file of 500 top-level functions therefore asks for
 	/// 500 icons at each opening, so a host caches one image for each kind and returns it for every call.
 	/// </para>
 	/// <para>
-	/// An exception that the function throws is not caught: it leaves <see cref="ShowPath"/> or the opening of the list
+	/// An exception that the function throws is not caught: it leaves <see cref="SetSegments"/> or the opening of the list
 	/// to its caller, as the icon factory of the tree list does, so the function returns <see langword="null"/>
 	/// for a symbol that it cannot draw.
 	/// </para>
@@ -184,7 +184,7 @@ public sealed partial class BreadcrumbBar
 	}
 
 	/// <summary>The segments on show, from the outermost to the innermost.</summary>
-	public IReadOnlyList<DocumentSymbolPathSegment> Path { get; private set; } = [];
+	public IReadOnlyList<DocumentSymbolPathSegment> Segments { get; private set; } = [];
 
 	/// <summary>
 	/// The number of times the template was applied, which stays at one while the control shows its content
@@ -195,18 +195,18 @@ public sealed partial class BreadcrumbBar
 	/// <summary>
 	/// The panel that holds the segments and the separators, which the template shows in its host part.
 	/// </summary>
-	internal Panel Segments => _segments;
+	internal Panel SegmentsPanel => _segments;
 
 	/// <summary>Replaces the segments on show.</summary>
-	/// <param name="path">
+	/// <param name="segments">
 	/// The segments from the outermost to the innermost; an empty list shows an empty row as high as a row of segments.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
-	public void ShowPath(IReadOnlyList<DocumentSymbolPathSegment> path)
+	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	public void SetSegments(IReadOnlyList<DocumentSymbolPathSegment> segments)
 	{
-		ArgumentNullException.ThrowIfNull(path);
+		ArgumentNullException.ThrowIfNull(segments);
 
-		Path = path;
+		Segments = segments;
 
 		BuildSegments();
 	}
@@ -236,15 +236,15 @@ public sealed partial class BreadcrumbBar
 		// to show keeps one invisible segment that gives the row the height of a row of segments.
 		if (hasFileName)
 			_segments.Children.Add(CreateLabel(_fileName));
-		else if (Path.Count == 0)
+		else if (Segments.Count == 0)
 			_segments.Children.Add(CreateGap());
 
-		for (int i = 0; i < Path.Count; i++)
+		for (int i = 0; i < Segments.Count; i++)
 		{
 			if (i > 0 || hasFileName)
 				_segments.Children.Add(CreateSeparator());
 
-			_segments.Children.Add(CreateSegment(Path[i]));
+			_segments.Children.Add(CreateSegment(Segments[i]));
 		}
 	}
 
@@ -369,7 +369,7 @@ public sealed partial class BreadcrumbBar
 
 	/// <summary>
 	/// Creates the list of the siblings of a segment, with an item for each sibling
-	/// that raises <see cref="SymbolPicked"/>.
+	/// that raises <see cref="SymbolActivated"/>.
 	/// </summary>
 	/// <param name="segment">The segment whose siblings the list shows.</param>
 	/// <returns>The list, which is not open yet.</returns>
@@ -393,7 +393,7 @@ public sealed partial class BreadcrumbBar
 			if (ReferenceEquals(sibling, segment.Symbol))
 				item.FontWeight = FontWeights.Bold;
 
-			item.Click += (_, _) => SymbolPicked?.Invoke(this, new SymbolPickedEventArgs(sibling));
+			item.Click += (_, _) => SymbolActivated?.Invoke(this, new SymbolActivatedEventArgs(sibling));
 			menu.Items.Add(item);
 		}
 

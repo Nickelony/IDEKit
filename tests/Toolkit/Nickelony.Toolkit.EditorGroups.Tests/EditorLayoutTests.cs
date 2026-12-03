@@ -85,7 +85,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(documentUri: Uri("a"), tag: "a", isPreview: true);
-		EditorTab b = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
+		EditorTab b = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: Uri("b"));
 
 		EditorGroup right = b.Group!;
 		EditorGroup left = a.Group!;
@@ -117,7 +117,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab first = layout.Open(Uri("a"), tag: "first");
-		EditorTab beside = layout.Split(first, EditorSplitKind.Right, tag: "beside");
+		EditorTab beside = layout.Split(first, EditorSplitDirection.Right, tag: "beside");
 		EditorTab again = layout.Open(Uri("a"), tag: "again", group: first.Group);
 
 		Assert.AreSame(first, again);
@@ -217,7 +217,7 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
 		EditorTab b = layout.Open(Uri("b"), tag: "b");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		layout.Pin(b);
 		layout.Move(b, beside.Group!);
@@ -236,7 +236,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab b = layout.Open(Uri("b"), tag: "b", group: beside.Group);
 
 		layout.Remove(beside);
@@ -258,7 +258,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
 		layout.Open(Uri("b"), tag: "b");
 
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		layout.TabClosed += (_, e) => closed.Add(e);
 		layout.Move(a, beside.Group!);
@@ -276,13 +276,13 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "first");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "second");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "second");
 
 		EditorSplit split = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreEqual(EditorSplitOrientation.Columns, split.Orientation);
 		Assert.AreSequenceEqual([a.Group, beside.Group], split.Children);
-		Assert.AreSequenceEqual([0.5, 0.5], split.Sizes);
+		Assert.AreSequenceEqual([0.5, 0.5], split.Shares);
 		Assert.AreSame(split, a.Group!.Parent);
 		Assert.AreSame(split, beside.Group!.Parent);
 		Assert.IsNull(split.Parent);
@@ -300,7 +300,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		layout.Split(a, EditorSplitKind.Down);
+		layout.Split(a, EditorSplitDirection.Down);
 
 		Assert.AreEqual(EditorSplitOrientation.Rows, Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root).Orientation);
 	}
@@ -311,7 +311,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab beside = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "other", documentUri: Uri("b"));
+		EditorTab beside = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "other", documentUri: Uri("b"));
 
 		Assert.AreEqual(Uri("b"), beside.DocumentUri);
 		Assert.AreEqual(Uri("a"), a.DocumentUri);
@@ -325,8 +325,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
-		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
+		EditorTab right = layout.Split(a, EditorSplitDirection.Right, tag: "right");
+		EditorTab below = layout.Split(right, EditorSplitDirection.Down, tag: "below");
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		EditorSplit nested = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
@@ -336,8 +336,8 @@ public sealed partial class EditorLayoutTests
 		Assert.AreEqual(EditorSplitOrientation.Rows, nested.Orientation);
 		Assert.AreSequenceEqual([right.Group, below.Group], nested.Children);
 		Assert.AreSame(root, nested.Parent);
-		Assert.AreSequenceEqual([0.5, 0.5], root.Sizes);
-		Assert.AreSequenceEqual([0.5, 0.5], nested.Sizes);
+		Assert.AreSequenceEqual([0.5, 0.5], root.Shares);
+		Assert.AreSequenceEqual([0.5, 0.5], nested.Shares);
 		Assert.AreSequenceEqual([a.Group, right.Group, below.Group], layout.Groups);
 	}
 
@@ -347,13 +347,13 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
-		EditorTab c = layout.Split(a, EditorSplitKind.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
+		EditorTab c = layout.Split(a, EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual([a.Group, c.Group, b.Group], root.Children);
-		Assert.AreSequenceEqual([0.25, 0.25, 0.5], root.Sizes);
+		Assert.AreSequenceEqual([0.25, 0.25, 0.5], root.Shares);
 		Assert.AreSequenceEqual([a.Group, c.Group, b.Group], layout.Groups);
 	}
 
@@ -363,8 +363,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab left = layout.Split(a, EditorSplitKind.Left);
-		EditorTab up = layout.Split(a, EditorSplitKind.Up);
+		EditorTab left = layout.Split(a, EditorSplitDirection.Left);
+		EditorTab up = layout.Split(a, EditorSplitDirection.Up);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		EditorSplit column = Assert.IsInstanceOfType<EditorSplit>(root.Children[1]);
@@ -381,10 +381,10 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab right = layout.Split(a, EditorSplitKind.Right);
-		EditorTab below = layout.Split(right, EditorSplitKind.Down);
+		EditorTab right = layout.Split(a, EditorSplitDirection.Right);
+		EditorTab below = layout.Split(right, EditorSplitDirection.Down);
 
-		layout.Split(a, EditorSplitKind.Down);
+		layout.Split(a, EditorSplitDirection.Down);
 		AssertParents(layout.MainArea.Root, parent: null);
 
 		layout.Remove(below);
@@ -411,7 +411,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Pin(a);
 
-		Assert.IsFalse(layout.Split(a, EditorSplitKind.Right).IsPinned);
+		Assert.IsFalse(layout.Split(a, EditorSplitDirection.Right).IsPinned);
 		Assert.IsTrue(a.IsPinned);
 	}
 
@@ -472,8 +472,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab right = layout.Split(a, EditorSplitKind.Right, tag: "right");
-		EditorTab below = layout.Split(right, EditorSplitKind.Down, tag: "below");
+		EditorTab right = layout.Split(a, EditorSplitDirection.Right, tag: "right");
+		EditorTab below = layout.Split(right, EditorSplitDirection.Down, tag: "below");
 
 		layout.Remove(below);
 
@@ -513,7 +513,7 @@ public sealed partial class EditorLayoutTests
 		List<bool> isLast = [];
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right);
 
 		layout.TabClosed += (_, e) => isLast.Add(e.IsLastTabOfDocument);
 
@@ -666,7 +666,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab beside = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "p", documentUri: Uri("p"));
+		EditorTab beside = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "p", documentUri: Uri("p"));
 		EditorTab preview = layout.Open(documentUri: Uri("q"), tag: "q", group: beside.Group, isPreview: true);
 
 		layout.Remove(beside);
@@ -777,7 +777,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a", isPreview: true);
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab other = layout.Open(documentUri: Uri("b"), tag: "b", group: beside.Group, isPreview: true);
 
 		Assert.IsTrue(a.IsPreview);
@@ -792,7 +792,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab previewA = layout.Open(documentUri: Uri("p"), tag: "p", group: a.Group, isPreview: true);
 		EditorTab previewB = layout.Open(documentUri: Uri("q"), tag: "q", group: beside.Group, isPreview: true);
 
@@ -809,7 +809,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab preview = layout.Open(documentUri: Uri("p"), tag: "p", group: a.Group, isPreview: true);
 
 		layout.Move(preview, beside.Group!);
@@ -851,7 +851,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right);
 
 		Assert.AreSame(beside.Group, layout.ActiveGroup);
 
@@ -868,8 +868,8 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a1 = layout.Open(Uri("a1"));
 		EditorTab a2 = layout.Open(Uri("a2"));
-		EditorTab b = layout.Split(tab: a1, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
-		EditorTab c = layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: Uri("c"));
+		EditorTab b = layout.Split(tab: a1, direction: EditorSplitDirection.Right, tag: "b", documentUri: Uri("b"));
+		EditorTab c = layout.Split(tab: b, direction: EditorSplitDirection.Right, tag: "c", documentUri: Uri("c"));
 
 		int changed = 0;
 
@@ -897,7 +897,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab first = layout.Open(Uri("a"), tag: "first");
-		EditorTab beside = layout.Split(first, EditorSplitKind.Right, tag: "beside");
+		EditorTab beside = layout.Split(first, EditorSplitDirection.Right, tag: "beside");
 
 		Assert.AreSame(beside, layout.FindTab(Uri("a")));
 
@@ -917,7 +917,7 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
 		EditorTab b = layout.Open(Uri("b"), tag: "b");
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		layout.Changed += (_, _) => changes++;
 		layout.RenameDocument(Uri("a"), Uri("renamed"));
@@ -936,7 +936,7 @@ public sealed partial class EditorLayoutTests
 	[TestMethod]
 	public void TheIdentityPolicy_DecidesWhichSpellingsNameOneDocument()
 	{
-		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 		var layout = new EditorLayout(caseInsensitive);
 
 		string folder = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "layout-identity"));
@@ -963,7 +963,7 @@ public sealed partial class EditorLayoutTests
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Select(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Pin(foreign));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Remove(foreign));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.Split(foreign, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Split(foreign, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Move(mine, other.ActiveGroup));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Open(Uri("a"), group: other.ActiveGroup));
 
@@ -983,7 +983,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right);
 
 		EditorGroup gone = beside.Group!;
 
@@ -994,13 +994,13 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void ASplitKindThatIsNoMember_IsRejected()
+	public void ASplitDirectionThatIsNoMember_IsRejected()
 	{
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
 
-		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.Split(a, (EditorSplitKind)0));
+		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.Split(a, (EditorSplitDirection)0));
 		Assert.HasCount(1, layout.Groups);
 	}
 
@@ -1019,7 +1019,7 @@ public sealed partial class EditorLayoutTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Pin(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Unpin(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Remove(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Split(null!, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Split(null!, EditorSplitDirection.Right));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Move(null!, layout.ActiveGroup));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Move(a, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.RenameDocument(null!, Uri("a")));

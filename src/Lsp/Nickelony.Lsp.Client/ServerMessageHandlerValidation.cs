@@ -5,7 +5,7 @@ using Nickelony.Lsp.Protocol;
 namespace Nickelony.Lsp.Client;
 
 /// <summary>
-/// Checks and copies the handlers that a host registers in <see cref="LanguageServerClientHooks.ServerMessages"/>.
+/// Checks and copies the handlers that a host registers in <see cref="LanguageServerClientHooks.ServerMessageHandlers"/>.
 /// </summary>
 internal static class ServerMessageHandlerValidation
 {
@@ -47,7 +47,7 @@ internal static class ServerMessageHandlerValidation
 	/// A method name is empty or whitespace-only, starts with <c>rpc.</c>, is a method
 	/// the client answers itself, or has a <see langword="null"/> handler.
 	/// </exception>
-	internal static IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> Copy(
+	internal static IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> Validate(
 		IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> handlers,
 		string parameterName
 	)

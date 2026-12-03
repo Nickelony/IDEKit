@@ -141,9 +141,9 @@ public sealed partial class CodeLensController : IDisposable
 		_tryRunAsync = hooks.TryRunAsync;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_resolveParallelism = resolvedOptions.ResolveParallelism;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
-		_viewportDebouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_resolveParallelism = resolvedOptions.MaxConcurrentResolves;
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
+		_viewportDebouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		if (provider is IFeatureRefreshSource refreshSource)
 			refreshSource.FeatureRefreshRequested += HandleFeatureRefreshRequested;

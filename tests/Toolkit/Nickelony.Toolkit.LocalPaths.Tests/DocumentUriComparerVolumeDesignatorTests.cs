@@ -9,7 +9,7 @@ public sealed class DocumentUriComparerVolumeDesignatorTests
 {
 	private static readonly DocumentUriComparer s_sensitive = new DocumentIdentityPolicy
 	{
-		FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+		DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
 	}.Comparer;
 
 	[TestMethod]
@@ -59,8 +59,8 @@ public sealed class DocumentUriComparerVolumeDesignatorTests
 	{
 		var policy = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [@"c:\Work\wsl"] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [@"c:\Work\wsl"] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		// Under the volume the rule ignores case, so the two spellings are one document whichever spelling of the drive leads into it.

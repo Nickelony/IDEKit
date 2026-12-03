@@ -30,9 +30,9 @@ internal static class DragAndDropSeam
 
 	private static readonly DataFormat<string> s_descriptorFormat = DataFormat.CreateStringApplicationFormat(DragHub.DescriptorFormatName);
 
-	internal static async Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
+	internal static async Task<TransferEffects> StartDragAsync(Element source, object? triggerEvent, SystemDragRequest request)
 	{
-		if (pressSource is not PointerPressedEventArgs pressed)
+		if (triggerEvent is not PointerPressedEventArgs pressed)
 			return TransferEffects.None;
 
 		DataTransfer data = new();
@@ -59,15 +59,15 @@ internal static class DragAndDropSeam
 
 	internal static IDisposable AttachDropTarget(
 		Element target,
-		Func<DropInput, TransferEffects> over,
-		Action leave,
+		Func<DropInput, TransferEffects> dragOver,
+		Action dragLeave,
 		Func<DropInput, TransferEffects> drop
 	)
 	{
 		bool allowedBefore = DragDrop.GetAllowDrop(target);
 
-		void HandleEnterOrOver(object? sender, DragEventArgs e) => HandleDragOver(e, target, over);
-		void HandleLeave(object? sender, DragEventArgs e) => leave();
+		void HandleEnterOrOver(object? sender, DragEventArgs e) => HandleDragOver(e, target, dragOver);
+		void HandleLeave(object? sender, DragEventArgs e) => dragLeave();
 
 		void HandleDrop(object? sender, DragEventArgs e)
 		{

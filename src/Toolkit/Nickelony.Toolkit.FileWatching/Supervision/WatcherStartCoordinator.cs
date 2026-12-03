@@ -82,9 +82,9 @@ internal sealed class WatcherStartCoordinator
 
 			if (!watcherStarted && !settlement.SupervisorDisposed)
 			{
-				if (startResult.Outcome == FileWatcherStartOutcome.StartupFailed)
+				if (startResult.Outcome == FileWatcherStartOutcome.Failed)
 					ReportStartFailure(startResult.Exception);
-				else if (startResult.Outcome == FileWatcherStartOutcome.RootFolderMissing)
+				else if (startResult.Outcome == FileWatcherStartOutcome.RootUnavailable)
 					ReportRootUnavailable();
 			}
 
@@ -119,7 +119,7 @@ internal sealed class WatcherStartCoordinator
 		{
 			// A throwing watcher factory must not escape into request APIs; classify it as a startup failure so it
 			// surfaces through the watcher-failure report instead.
-			startResult = new(FileWatcherStartOutcome.StartupFailed, exception);
+			startResult = new(FileWatcherStartOutcome.Failed, exception);
 		}
 
 		return startResult.Succeeded;

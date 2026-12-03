@@ -10,11 +10,11 @@ public sealed class DiagnosticAnchorResolverTests
 	);
 
 	[TestMethod]
-	public void TryResolveOffsets_ClampsStaleLineIndicesToDocumentBounds()
+	public void TryResolveOffsetRange_ClampsStaleLineIndicesToDocumentBounds()
 	{
 		var lineMap = TextLineMap.Build("\nvalue");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(99, 99), new TextPosition(99, 99)),
 			wordCharacters: s_identifierRule,
@@ -27,11 +27,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_NonEmptyRange_ReturnsOffsetsUnchanged()
+	public void TryResolveOffsetRange_NonEmptyRange_ReturnsOffsetsUnchanged()
 	{
 		var lineMap = TextLineMap.Build("hello\nworld");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 1), new TextPosition(0, 3)),
 			wordCharacters: s_identifierRule,
@@ -44,11 +44,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_ReversedRange_PrefersWordAtStartPosition()
+	public void TryResolveOffsetRange_ReversedRange_PrefersWordAtStartPosition()
 	{
 		var lineMap = TextLineMap.Build("foo bar");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 2)),
 			wordCharacters: s_identifierRule,
@@ -61,11 +61,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_NegativeCharacter_ClampsToTheLineStart()
+	public void TryResolveOffsetRange_NegativeCharacter_ClampsToTheLineStart()
 	{
 		var lineMap = TextLineMap.Build("foo bar");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, -3), new TextPosition(0, -1)),
 			wordCharacters: s_identifierRule,
@@ -78,11 +78,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_WhitespaceOnlyLine_FallsBackToSingleCharacter()
+	public void TryResolveOffsetRange_WhitespaceOnlyLine_FallsBackToSingleCharacter()
 	{
 		var lineMap = TextLineMap.Build("  \nfoo");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 2), new TextPosition(0, 0)),
 			wordCharacters: s_identifierRule,
@@ -95,11 +95,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_WhitespaceAroundContent_TrimsToContent()
+	public void TryResolveOffsetRange_WhitespaceAroundContent_TrimsToContent()
 	{
 		var lineMap = TextLineMap.Build("  x  ");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 1)),
 			wordCharacters: s_identifierRule,
@@ -112,11 +112,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyMiddleLine_AnchorsToNextNonEmptyLine()
+	public void TryResolveOffsetRange_EmptyMiddleLine_AnchorsToNextNonEmptyLine()
 	{
 		var lineMap = TextLineMap.Build("a\n\nb");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 0)),
 			wordCharacters: s_identifierRule,
@@ -129,11 +129,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyFinalLine_AnchorsToEndOfPreviousLine()
+	public void TryResolveOffsetRange_EmptyFinalLine_AnchorsToEndOfPreviousLine()
 	{
 		var lineMap = TextLineMap.Build("abc\n");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 0)),
 			wordCharacters: s_identifierRule,
@@ -146,11 +146,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_AllLinesEmpty_ReturnsFalse()
+	public void TryResolveOffsetRange_AllLinesEmpty_ReturnsFalse()
 	{
 		var lineMap = TextLineMap.Build("\n");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 0)),
 			wordCharacters: s_identifierRule,
@@ -163,11 +163,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_CustomWordPredicate_RestrictsWordCharacters()
+	public void TryResolveOffsetRange_CustomWordPredicate_RestrictsWordCharacters()
 	{
 		var lineMap = TextLineMap.Build("foo.bar baz");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)),
 			wordCharacters: IdentifierCharacterPolicy.Create(static character => char.IsLetter(character)),
@@ -180,12 +180,12 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyLineBeforeWhitespaceOnlyLine_AnchorsToNextContent()
+	public void TryResolveOffsetRange_EmptyLineBeforeWhitespaceOnlyLine_AnchorsToNextContent()
 	{
 		// The whitespace-only line is skipped so the anchor lands on the content of the next line.
 		var lineMap = TextLineMap.Build("a\n\n   \nb");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(1, 0), new TextPosition(1, 0)),
 			wordCharacters: s_identifierRule,
@@ -198,11 +198,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyLineAfterWhitespaceOnlyLine_AnchorsToLastContent()
+	public void TryResolveOffsetRange_EmptyLineAfterWhitespaceOnlyLine_AnchorsToLastContent()
 	{
 		var lineMap = TextLineMap.Build("a\n   \n");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(2, 0), new TextPosition(2, 0)),
 			wordCharacters: s_identifierRule,
@@ -215,7 +215,7 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_ExtendedRule_TreatsDotsAndQuotesAsWordCharacters()
+	public void TryResolveOffsetRange_ExtendedRule_TreatsDotsAndQuotesAsWordCharacters()
 	{
 		// A caller that extends the identifier rule with '.', ':', '\'', and '"' resolves a dotted
 		// access as one run, while IdentifierCharacterPolicy.Default stops at the dot. The resolver
@@ -223,14 +223,14 @@ public sealed class DiagnosticAnchorResolverTests
 		var lineMap = TextLineMap.Build("obj.field");
 		var snapshot = new StringTextSnapshot("obj.field");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 2), new TextPosition(0, 2)),
 			wordCharacters: s_extendedRule,
 			resolvedRange: out TextRange range
 		);
 
-		TextRange? defaultSpan = IdentifierOperations.FindTokenSpan(snapshot, 2, IdentifierCharacterPolicy.Default);
+		TextRange? defaultSpan = IdentifierOperations.FindTokenRange(snapshot, 2, IdentifierCharacterPolicy.Default);
 
 		Assert.IsTrue(resolved);
 		Assert.AreEqual(0, range.Offset);
@@ -241,7 +241,7 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_IdentifierRule_AgreesWithIdentifierOperationsOnWordProbes()
+	public void TryResolveOffsetRange_IdentifierRule_AgreesWithIdentifierOperationsOnWordProbes()
 	{
 		// The resolver and IdentifierOperations share one boundary walk, so probes inside or right after
 		// letters/digits/underscore tokens resolve the same run through both APIs.
@@ -250,14 +250,14 @@ public sealed class DiagnosticAnchorResolverTests
 
 		foreach (int probe in (int[])[0, 2, 5, 6, 8, 18])
 		{
-			bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+			bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 				lineMap,
 				range: new TextPositionRange(new TextPosition(0, probe), new TextPosition(0, probe)),
 				wordCharacters: s_identifierRule,
 				resolvedRange: out TextRange range
 			);
 
-			TextRange? span = IdentifierOperations.FindTokenSpan(snapshot, probe, IdentifierCharacterPolicy.Default);
+			TextRange? span = IdentifierOperations.FindTokenRange(snapshot, probe, IdentifierCharacterPolicy.Default);
 
 			Assert.IsTrue(resolved);
 			Assert.IsTrue(span.HasValue);
@@ -267,11 +267,11 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyDocument_ReturnsFalse()
+	public void TryResolveOffsetRange_EmptyDocument_ReturnsFalse()
 	{
 		var lineMap = TextLineMap.Build(string.Empty);
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)),
 			wordCharacters: s_identifierRule,
@@ -284,30 +284,30 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_RepresentableRange_AgreesWithLineMapConversion()
+	public void TryResolveOffsetRange_RepresentableRange_AgreesWithLineMapConversion()
 	{
 		// The resolver's representable path is TextLineMap.TryGetOffsets; its fallbacks run only when
 		// that conversion fails or yields a zero-length range.
 		var lineMap = TextLineMap.Build("hello\nworld");
 		var range = new TextPositionRange(new TextPosition(0, 1), new TextPosition(1, 3));
 
-		Assert.IsTrue(lineMap.TryGetOffsets(range, out TextRange expected));
+		Assert.IsTrue(lineMap.TryGetOffsetRange(range, out TextRange expected));
 
 		Assert.IsTrue(
-			DiagnosticAnchorResolver.TryResolveOffsets(lineMap, range, wordCharacters: s_identifierRule, resolvedRange: out TextRange resolved)
+			DiagnosticAnchorResolver.TryResolveOffsetRange(lineMap, range, wordCharacters: s_identifierRule, resolvedRange: out TextRange resolved)
 		);
 
 		Assert.AreEqual(expected, resolved);
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_EmptyRange_AnchorsTheNearestWord()
+	public void TryResolveOffsetRange_EmptyRange_AnchorsTheNearestWord()
 	{
 		var lineMap = TextLineMap.Build("foo bar");
 
 		// On a word character the word itself is anchored.
 		Assert.IsTrue(
-			DiagnosticAnchorResolver.TryResolveOffsets(
+			DiagnosticAnchorResolver.TryResolveOffsetRange(
 				lineMap,
 				range: new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 4)),
 				wordCharacters: s_identifierRule,
@@ -319,7 +319,7 @@ public sealed class DiagnosticAnchorResolverTests
 
 		// On a non-word character the word that immediately precedes it wins.
 		Assert.IsTrue(
-			DiagnosticAnchorResolver.TryResolveOffsets(
+			DiagnosticAnchorResolver.TryResolveOffsetRange(
 				lineMap,
 				range: new TextPositionRange(new TextPosition(0, 3), new TextPosition(0, 3)),
 				wordCharacters: s_identifierRule,
@@ -331,14 +331,14 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_NonWordProbe_SearchesForwardWhenNothingPrecedes()
+	public void TryResolveOffsetRange_NonWordProbe_SearchesForwardWhenNothingPrecedes()
 	{
 		// The fallback also anchors leading whitespace: with no preceding word, the walk advances
 		// to the next word character.
 		var lineMap = TextLineMap.Build(" bar");
 
 		Assert.IsTrue(
-			DiagnosticAnchorResolver.TryResolveOffsets(
+			DiagnosticAnchorResolver.TryResolveOffsetRange(
 				lineMap,
 				range: new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0)),
 				wordCharacters: s_identifierRule,
@@ -350,7 +350,7 @@ public sealed class DiagnosticAnchorResolverTests
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_NonWordProbe_DivergesFromContainingTokenLookup()
+	public void TryResolveOffsetRange_NonWordProbe_DivergesFromContainingTokenLookup()
 	{
 		// Deliberate probe-policy divergence: the resolver searches forward for the nearest word,
 		// while FindTokenSpan(Containing) reports no token when the probe lies outside a token and
@@ -360,7 +360,7 @@ public sealed class DiagnosticAnchorResolverTests
 		var emptyAtSpace = new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 0));
 
 		Assert.IsTrue(
-			DiagnosticAnchorResolver.TryResolveOffsets(
+			DiagnosticAnchorResolver.TryResolveOffsetRange(
 				lineMap,
 				range: emptyAtSpace,
 				wordCharacters: s_identifierRule,
@@ -369,17 +369,17 @@ public sealed class DiagnosticAnchorResolverTests
 		);
 
 		Assert.AreEqual(1, resolved.Offset);
-		Assert.IsNull(IdentifierOperations.FindTokenSpan(snapshot, 0, IdentifierCharacterPolicy.Default));
+		Assert.IsNull(IdentifierOperations.FindTokenRange(snapshot, 0, IdentifierCharacterPolicy.Default));
 	}
 
 	[TestMethod]
-	public void TryResolveOffsets_UnresolvableRange_ReportsTheDefaultRange()
+	public void TryResolveOffsetRange_UnresolvableRange_ReportsTheDefaultRange()
 	{
 		// A reversed range on a document without anchorable content has no fallback: the false return
 		// reports the documented empty default range, never a range an earlier conversion mapped.
 		var lineMap = TextLineMap.Build("\n");
 
-		bool resolved = DiagnosticAnchorResolver.TryResolveOffsets(
+		bool resolved = DiagnosticAnchorResolver.TryResolveOffsetRange(
 			lineMap,
 			range: new TextPositionRange(new TextPosition(1, 0), new TextPosition(0, 0)),
 			wordCharacters: s_identifierRule,

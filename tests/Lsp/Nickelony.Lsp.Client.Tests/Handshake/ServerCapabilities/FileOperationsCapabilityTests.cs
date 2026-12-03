@@ -35,7 +35,7 @@ public sealed class FileOperationsCapabilityTests
 			operations.WillRename!.Value.Filters![0]
 		);
 
-		FileOperationRegistrationPayload noFilters = operations.WillDelete!.Value;
+		FileOperationRegistrationOptionsPayload noFilters = operations.WillDelete!.Value;
 
 		Assert.IsEmpty(noFilters.Filters!);
 		Assert.IsNull(operations.DidCreate);

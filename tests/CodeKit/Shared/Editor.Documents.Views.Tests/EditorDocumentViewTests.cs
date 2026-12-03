@@ -33,7 +33,7 @@ public sealed class EditorDocumentViewTests
 			DocumentUri: TestDocumentUris.Of("view-test.lua"),
 			DisplayName: "view-test.lua",
 			version,
-			PersistedVersion: version,
+			SavedVersion: version,
 			IsDirty: false,
 			Text: new StringTextSnapshot(text),
 			FileFormat: s_format,
@@ -134,7 +134,7 @@ public sealed class EditorDocumentViewTests
 
 			DocumentSnapshot other = Snapshot("first\ntwo\nthree\n", 1, opened.DocumentKey);
 
-			view.AcknowledgeApplyAsync(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, published[0].Identity, other))
+			view.AcknowledgeApplyAsync(new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, published[0].Identity, other))
 				.GetAwaiter()
 				.GetResult();
 
@@ -157,7 +157,7 @@ public sealed class EditorDocumentViewTests
 
 			view.OpenAsync(Snapshot("print(1)")).GetAwaiter().GetResult();
 
-			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLeaseAsync().GetAwaiter().GetResult().Outcome);
+			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.AcquireDeleteLeaseAsync().GetAwaiter().GetResult().Outcome);
 			Assert.IsTrue(editor.IsReadOnly);
 
 			Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLeaseAsync().GetAwaiter().GetResult().Outcome);

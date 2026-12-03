@@ -23,7 +23,7 @@ public enum DocumentReplacementOutcome
 	ValidationFailed = 1,
 
 	/// <summary>Every prepared target applied successfully or was a no-op.</summary>
-	Completed = 2,
+	Applied = 2,
 
 	/// <summary>
 	/// The application was canceled before any target changed a document; a target already satisfied as a no-op
@@ -57,7 +57,7 @@ public sealed class DocumentReplacementResult
 		DocumentStoreOptions? options = null
 	)
 	{
-		DocumentUriComparer comparer = (options ?? DocumentStoreOptions.Default).DocumentIdentity.Comparer;
+		DocumentUriComparer comparer = (options ?? DocumentStoreOptions.Default).IdentityPolicy.Comparer;
 
 		Outcome = outcome;
 		TargetResults = Array.AsReadOnly([.. targetResults]);
@@ -92,7 +92,7 @@ public sealed class DocumentReplacementResult
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="targetResults"/> or <paramref name="changes"/> is <see langword="null"/>.
 	/// </exception>
-	public static DocumentReplacementResult Completed(
+	public static DocumentReplacementResult Applied(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		DocumentReplacementChanges changes,
 		DocumentStoreOptions? options = null
@@ -102,7 +102,7 @@ public sealed class DocumentReplacementResult
 		ArgumentNullException.ThrowIfNull(changes);
 
 		return new(
-			outcome: DocumentReplacementOutcome.Completed,
+			outcome: DocumentReplacementOutcome.Applied,
 			targetResults,
 			unknownDocumentUris: [],
 			issues: [],
@@ -223,7 +223,7 @@ public sealed class DocumentReplacementResult
 
 	/// <summary>The URIs of the documents for which a content change was confirmed.</summary>
 	/// <remarks>
-	/// A target the document store accepted as <see cref="DocumentMutationOutcome.NoChange"/> is not listed,
+	/// A target the document store accepted as <see cref="DocumentMutationOutcome.Unchanged"/> is not listed,
 	/// because the applier did not transform the document. The URIs are derived from <see cref="Changes"/>
 	/// and de-duplicated with the configured identity policy.
 	/// </remarks>

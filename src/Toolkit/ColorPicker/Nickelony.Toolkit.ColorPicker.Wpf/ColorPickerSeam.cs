@@ -256,13 +256,13 @@ internal static class ColorPickerSeam
 	internal static void SetInvalid(TextBox field, bool isInvalid) => ColorPicker.SetIsInvalid(field, isInvalid);
 
 	/// <summary>Creates the popup that shows a picker below its placement target.</summary>
-	/// <param name="target">The element that the popup is placed against.</param>
+	/// <param name="placementTarget">The element that the popup is placed against.</param>
 	/// <param name="picker">The content of the popup.</param>
-	internal static Popup CreatePopup(UIElement target, ColorPicker picker)
+	internal static Popup CreatePopup(UIElement placementTarget, ColorPicker picker)
 	{
 		var popup = new Popup
 		{
-			PlacementTarget = target,
+			PlacementTarget = placementTarget,
 			Placement = PlacementMode.Bottom,
 			StaysOpen = false,
 			AllowsTransparency = false,
@@ -285,13 +285,13 @@ internal static class ColorPickerSeam
 	internal static void ReleasePopup(Popup popup) => popup.PlacementTarget = null;
 
 	/// <summary>Reads the element that holds the keyboard focus.</summary>
-	/// <param name="target">The placement target, which WPF does not need to find the focus.</param>
-	internal static object? GetFocusedElement(UIElement target) => Keyboard.FocusedElement;
+	/// <param name="placementTarget">The placement target, which WPF does not need to find the focus.</param>
+	internal static object? GetFocusedElement(UIElement placementTarget) => Keyboard.FocusedElement;
 
 	/// <summary>Gives the focus back to the element that held it before a popup opened.</summary>
 	/// <param name="element">The element that held the focus.</param>
-	/// <param name="target">The placement target.</param>
-	internal static void RestoreFocus(object? element, UIElement target)
+	/// <param name="placementTarget">The placement target.</param>
+	internal static void RestoreFocus(object? element, UIElement placementTarget)
 	{
 		if (element is UIElement { IsVisible: true, IsEnabled: true, Focusable: true } focusable)
 			Keyboard.Focus(focusable);

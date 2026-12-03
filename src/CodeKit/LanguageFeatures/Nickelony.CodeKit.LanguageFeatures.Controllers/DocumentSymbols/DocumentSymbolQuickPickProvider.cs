@@ -51,7 +51,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		_getDocument = getDocument;
 		_options = options ?? DocumentSymbolQuickPickOptions.Default;
 		_reportFault = reportFault;
-		_symbolsGroup = new QuickPickGroup("symbols", _options.SymbolsLabel, showsCount: true);
+		_symbolsGroup = new QuickPickGroup("symbols", _options.SymbolsLabel, showCount: true);
 	}
 
 	/// <inheritdoc/>
@@ -111,12 +111,12 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	// The entries list parents before their children, so the last entry whose extent holds the caret is the innermost one.
 	private static string? FindSymbolAtCaret(CodeEditor target, IReadOnlyList<OutlineEntry> entries)
 	{
-		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
+		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumnNumber - 1);
 		string? key = null;
 
 		for (int index = 0; index < entries.Count; index++)
 		{
-			if (entries[index].Extent is { } extent && extent.Start <= caret && caret <= extent.End)
+			if (entries[index].Range is { } extent && extent.Start <= caret && caret <= extent.End)
 				key = index.ToString(CultureInfo.InvariantCulture);
 		}
 
@@ -308,8 +308,8 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 					Name: symbol.Name,
 					Kind: symbol.Kind,
 					container,
-					Range: range is { } textRange ? lineMap.GetPositionRange(textRange) : null,
-					Extent: symbol.Range is { } extent ? lineMap.GetPositionRange(extent) : null
+					SelectionRange: range is { } textRange ? lineMap.GetPositionRange(textRange) : null,
+					Range: symbol.Range is { } extent ? lineMap.GetPositionRange(extent) : null
 				)
 			);
 
@@ -370,10 +370,10 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			Description = entry.Container,
 			IconKey = entry.Kind.ToIconKey(),
 			Group = kindGroups is null ? _symbolsGroup : kindGroups[entry.Kind],
-			IsEnabled = entry.Range is not null,
+			IsEnabled = entry.SelectionRange is not null,
 			LabelHighlights = labelHighlights,
 			DescriptionHighlights = descriptionHighlights,
-			Tag = entry.Range is { } range ? new SymbolNavigation(document.Target, range) : null,
+			Tag = entry.SelectionRange is { } range ? new SymbolNavigation(document.Target, range) : null,
 		};
 	}
 
@@ -391,7 +391,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 			.. entries
 				.Select(static entry => entry.Kind)
 				.Distinct()
-				.OrderBy(kind => options.GroupLabel(kind) ?? string.Empty, comparer)
+				.OrderBy(kind => options.GetGroupLabel(kind) ?? string.Empty, comparer)
 				.ThenBy(static kind => kind.Identifier, StringComparer.Ordinal),
 		];
 
@@ -401,8 +401,8 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		{
 			groups[ranked[rank]] = new QuickPickGroup(
 				id: "kind:" + ranked[rank].Identifier,
-				label: options.GroupLabel(ranked[rank]),
-				showsCount: true,
+				label: options.GetGroupLabel(ranked[rank]),
+				showCount: true,
 				order: rank
 			);
 		}
@@ -416,7 +416,7 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		string Name,
 		DocumentSymbolKind Kind,
 		string? Container,
-		TextPositionRange? Range,
-		TextPositionRange? Extent
+		TextPositionRange? SelectionRange,
+		TextPositionRange? Range
 	);
 }

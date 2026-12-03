@@ -45,9 +45,9 @@ internal sealed class SearchTestHost : IDisposable
 	/// <summary>Enumerates the files of a search to the end and awaits its summary.</summary>
 	public static async Task<SearchRun> CollectAsync(FileSearchHandle search)
 	{
-		List<FileSearchFileResult> files = [];
+		List<FileSearchFileMatch> files = [];
 
-		await foreach (FileSearchFileResult file in search.Files)
+		await foreach (FileSearchFileMatch file in search.Files)
 			files.Add(file);
 
 		FileSearchResult summary = await search.Completion;
@@ -58,7 +58,7 @@ internal sealed class SearchTestHost : IDisposable
 	public void Dispose() => _folder.Dispose();
 
 	/// <summary>The files a search streamed in path order and its summary.</summary>
-	public sealed record SearchRun(IReadOnlyList<FileSearchFileResult> Files, FileSearchResult Summary)
+	public sealed record SearchRun(IReadOnlyList<FileSearchFileMatch> Files, FileSearchResult Summary)
 	{
 		/// <summary>The paths of the files with a match, relative to the folder and written with slashes.</summary>
 		public IReadOnlyList<string> RelativePaths(string root) =>

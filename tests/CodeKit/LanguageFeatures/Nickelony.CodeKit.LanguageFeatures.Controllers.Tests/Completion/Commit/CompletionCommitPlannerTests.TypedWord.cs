@@ -206,7 +206,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		var request = new CompletionCommitPlanRequest(
 			Snapshot: new StringTextSnapshot("string.re"),
-			CompletionSegment: new TextRange(7, 2),
+			ReplacementRange: new TextRange(7, 2),
 			InsertText: "rep",
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],

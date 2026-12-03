@@ -94,7 +94,7 @@ public sealed class NativeMenuEmitterTests
 		Assert.IsNull(save.ToolTip);
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 
 		Assert.IsFalse(save.IsEnabled);
 		Assert.AreEqual("Nothing to save.", save.ToolTip);
@@ -116,7 +116,7 @@ public sealed class NativeMenuEmitterTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 		Assert.AreEqual(MenuItemToggleType.None, Item(Item(menu, 1).Menu!, 0).ToggleType);
@@ -143,7 +143,7 @@ public sealed class NativeMenuEmitterTests
 		var menu = new NativeMenu();
 		var gesture = new KeyGesture(Key.S, KeyModifiers.Control);
 
-		var options = new NativeMenuOptions { GetGesture = id => id == "file.save" ? gesture : null };
+		var options = new NativeMenuHooks { GetGesture = id => id == "file.save" ? gesture : null };
 
 		using IDisposable subscription = NativeMenuEmitter.Attach(menu, surface, options);
 
@@ -161,7 +161,7 @@ public sealed class NativeMenuEmitterTests
 		var menu = new NativeMenu();
 		var requested = new List<string>();
 
-		var options = new NativeMenuOptions
+		var options = new NativeMenuHooks
 		{
 			CreateIcon = key =>
 			{
@@ -230,7 +230,7 @@ public sealed class NativeMenuEmitterTests
 		subscription.Dispose();
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.IsFalse(Item(Item(menu, 1).Menu!, 1).IsChecked);
 

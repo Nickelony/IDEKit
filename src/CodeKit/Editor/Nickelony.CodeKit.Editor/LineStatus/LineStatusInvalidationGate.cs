@@ -70,7 +70,7 @@ public sealed class LineStatusInvalidationGate
 	/// <summary>
 	/// Advances the connection stamp so a queued invalidation for the previous connection is discarded.
 	/// </summary>
-	public void BumpConnectionVersion() => Interlocked.Increment(ref _textViewConnectionVersion);
+	public void AdvanceConnectionGeneration() => Interlocked.Increment(ref _textViewConnectionVersion);
 
 	/// <summary>Aligns the source subscription with the margin's connection state.</summary>
 	/// <param name="connected">Whether the margin is connected to a text view.</param>

@@ -25,7 +25,7 @@ public sealed class ModalOptionsTests
 		Assert.AreEqual(WindowStartupLocation.CenterOwner, options.WindowStartupLocation);
 		Assert.IsFalse(options.ShowInTaskbar);
 		Assert.IsFalse(options.Topmost);
-		Assert.IsNull(options.WindowStyleOverrideKey);
+		Assert.IsNull(options.WindowStyleClasses);
 		Assert.IsFalse(options.CanResize);
 		Assert.AreEqual(0.0, options.MinWidth);
 		Assert.AreEqual(0.0, options.MinHeight);

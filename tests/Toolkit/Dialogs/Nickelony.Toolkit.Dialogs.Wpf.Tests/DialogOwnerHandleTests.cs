@@ -121,6 +121,6 @@ public sealed class DialogOwnerHandleTests
 
 	private sealed class NoOwnerResolver : IDialogOwnerResolver<Window>
 	{
-		public Window? Find(INotifyPropertyChanged viewModel) => null;
+		public Window? Resolve(INotifyPropertyChanged viewModel) => null;
 	}
 }

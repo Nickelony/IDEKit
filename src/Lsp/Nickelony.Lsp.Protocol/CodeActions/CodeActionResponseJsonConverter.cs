@@ -45,8 +45,8 @@ internal sealed class CodeActionResponseJsonConverter : TolerantPayloadJsonConve
 	{
 		writer.WriteStartArray();
 
-		for (int i = 0; i < value.CodeActions.Count; i++)
-			JsonSerializer.Serialize(writer, value.CodeActions[i], options);
+		for (int i = 0; i < value.Actions.Count; i++)
+			JsonSerializer.Serialize(writer, value.Actions[i], options);
 
 		writer.WriteEndArray();
 	}

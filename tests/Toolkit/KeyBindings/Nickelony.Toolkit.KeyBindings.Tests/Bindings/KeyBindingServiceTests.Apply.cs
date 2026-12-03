@@ -519,8 +519,8 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.AreEqual(KeyBindingOutcome.HostReserved, await service.ApplyAsync(TestCommand.Exit, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
-		Assert.AreEqual(KeyBindingOutcome.HostManaged, await service.ApplyAsync(TestCommand.Redo, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.HostReservedCommand, await service.ApplyAsync(TestCommand.Exit, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+		Assert.AreEqual(KeyBindingOutcome.HostManagedCommand, await service.ApplyAsync(TestCommand.Redo, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, await service.ApplyAsync(TestCommand.None, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 		Assert.AreEqual(
@@ -640,7 +640,7 @@ public partial class KeyBindingServiceTests
 		};
 
 		service.GetBindings(TestCommand.Save);
-		service.GetDisplayText(TestCommand.Save);
+		service.GetShortcutText(TestCommand.Save);
 		service.Validate(TestCommand.Save, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]);
 		Assert.AreEqual(0, fired);
 
@@ -809,7 +809,7 @@ public partial class KeyBindingServiceTests
 		var chord = new KeyChord(stroke, stroke);
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Undo, [chord]));
-		Assert.AreEqual("Control+K, Control+K", service.GetDisplayText(TestCommand.Undo));
+		Assert.AreEqual("Control+K, Control+K", service.GetShortcutText(TestCommand.Undo));
 
 		Assert.IsNotNull(saved);
 		Assert.HasCount(2, saved.Entries[0].Bindings[0].Strokes);

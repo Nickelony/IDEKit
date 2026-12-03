@@ -32,7 +32,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 
 		bool replaced = editor
 			.GetCodeEditor()
-			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "2" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
+			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "2" : null, scrollingMode: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\n2\r\nthree", editor.Text);
@@ -54,7 +54,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 					return lineText == "two" ? "2" : null;
 				},
 
-				scrollToLine: LineScrollingMode.LeaveUnchanged
+				scrollingMode: LineScrollingMode.LeaveUnchanged
 			);
 
 		Assert.IsTrue(replaced);
@@ -82,7 +82,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 		// Line 300 is beyond the first viewport, so scrolling must move the vertical offset.
 		bool replaced = editor
 			.GetCodeEditor()
-			.TryReplaceFirstMatchingLine(lineText => lineText == "line 300" ? "line 300 edited" : null, scrollToLine: LineScrollingMode.ScrollToLine);
+			.TryReplaceFirstMatchingLine(lineText => lineText == "line 300" ? "line 300 edited" : null, scrollingMode: LineScrollingMode.ScrollToLine);
 
 		Assert.IsTrue(replaced);
 
@@ -100,7 +100,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 		bool replaced = CodeEditorEditingExtensions.TryReplaceFirstMatchingLine(
 			editor.GetCodeEditor(),
 			_ => null,
-			scrollToLine: LineScrollingMode.LeaveUnchanged
+			scrollingMode: LineScrollingMode.LeaveUnchanged
 		);
 
 		Assert.IsFalse(replaced);
@@ -114,7 +114,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 
 		bool replaced = editor
 			.GetCodeEditor()
-			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "twotwo" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
+			.TryReplaceFirstMatchingLine(lineText => lineText == "two" ? "twotwo" : null, scrollingMode: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\ntwotwo", editor.Text);
@@ -129,7 +129,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 	{
 		TextEditor editor = TestHost.CreateEditor("ab");
 
-		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(_ => "abcd", scrollToLine: LineScrollingMode.LeaveUnchanged);
+		bool replaced = editor.GetCodeEditor().TryReplaceFirstMatchingLine(_ => "abcd", scrollingMode: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("abcd", editor.Text);
@@ -143,7 +143,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 
 		bool replaced = editor
 			.GetCodeEditor()
-			.TryReplaceFirstMatchingLine(lineText => lineText == "one" ? "one" : null, scrollToLine: LineScrollingMode.LeaveUnchanged);
+			.TryReplaceFirstMatchingLine(lineText => lineText == "one" ? "one" : null, scrollingMode: LineScrollingMode.LeaveUnchanged);
 
 		Assert.IsTrue(replaced);
 		Assert.AreEqual("one\r\ntwo", editor.Text);
@@ -161,7 +161,7 @@ public sealed class CodeEditorEditingExtensionsFirstMatchingTests
 			.GetCodeEditor()
 			.TryReplaceFirstMatchingLine(
 				lineText => lineText == "one" ? "1" : null,
-				scrollToLine: LineScrollingMode.LeaveUnchanged,
+				scrollingMode: LineScrollingMode.LeaveUnchanged,
 				editTarget: target
 			);
 

@@ -140,7 +140,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		theme.AddValueChanged(Root, HandleThemeChanged);
 		_unsubscribe.Add(() => theme.RemoveValueChanged(Root, HandleThemeChanged));
 
-		_synchronizer.Realize();
+		_synchronizer.ApplyLayout();
 	}
 
 	/// <summary>The control to place in the window of the application.</summary>
@@ -439,7 +439,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	internal void PrepareTabMenu(DependencyObject source)
 	{
-		if (_hooks.ContextMenuOf is not { } menuOf || TabOfHeader(source) is not { } tab)
+		if (_hooks.GetContextMenu is not { } menuOf || TabOfHeader(source) is not { } tab)
 			return;
 
 		if (menuOf(tab) is { } menu)
@@ -470,13 +470,13 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private void Request()
 	{
-		if (_isDisposed || _target.IsRealizing)
+		if (_isDisposed || _target.IsApplying)
 			return;
 
 		// A reconcile that arrives during a gesture waits for it, because the library is half done and the move loop of a window pumps the dispatcher.
 		if (IsGestureActive() && _gestureHold is null)
 		{
-			_gestureHold = _synchronizer.Hold();
+			_gestureHold = _synchronizer.DeferReconcile();
 			_gesturePoll.Start();
 		}
 
@@ -497,7 +497,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private void HandleDocumentClosing(object? sender, DocumentClosingEventArgs e)
 	{
-		if (_target.IsRealizing || _synchronizer.Map.TabOf(e.Document) is not { } tab)
+		if (_target.IsApplying || _synchronizer.Map.TabOf(e.Document) is not { } tab)
 			return;
 
 		e.Cancel = true;
@@ -561,7 +561,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		{
 			if (host.IsDragging)
 			{
-				_gestureHold ??= _synchronizer.Hold();
+				_gestureHold ??= _synchronizer.DeferReconcile();
 				_gesturePoll.Start();
 			}
 			else
@@ -617,7 +617,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		if (Keyboard.FocusedElement is Visual focused && (IsInside(focused, Root) || !IsSameSource(focused, Root)))
 			return;
 
-		if (_hooks.FocusTargetOf?.Invoke(tab) is { } target)
+		if (_hooks.GetFocusTarget?.Invoke(tab) is { } target)
 			_ = Keyboard.Focus(target);
 		else if (!content.Focus())
 			_ = content.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));

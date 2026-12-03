@@ -144,7 +144,7 @@ public sealed partial class QuickPickControllerTests
 		host.Dispatcher.PumpUntilIdle();
 		host.Controller.Refresh();
 
-		Assert.IsTrue(host.Controller.MoveActive(1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(1));
 		Assert.AreEqual("b", host.Controller.State.ActiveItem!.Key);
 
 		answers.Release("", "a", "b", "c");
@@ -306,7 +306,7 @@ public sealed partial class QuickPickControllerTests
 		var store = new RecordingQuickPickRecentStore();
 		using var host = new QuickPickTestHost(provider);
 
-		QuickPickController controller = host.CreateController(QuickPickControllerOptions.Default with { MaxRecentCount = 2 }, store);
+		QuickPickController controller = host.CreateController(QuickPickControllerOptions.Default with { MaxRecentItems = 2 }, store);
 
 		foreach (string key in new[] { "a", "b", "a", "c" })
 		{

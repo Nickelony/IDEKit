@@ -48,7 +48,7 @@ internal sealed class SessionTeardownTestHost
 			CanAcceptServerMessagesForGeneration: static _ => true,
 			TryMarkConnectionUnhealthy: static _ => false,
 			RaiseConnectionUnavailable: static _ => { },
-			Roots: WorkspaceRoots.Create([TestPaths.Root], TestPaths.Identity),
+			Roots: WorkspaceRoots.Create([TestPaths.Root], TestPaths.IdentityPolicy),
 			Lifetime,
 			Hooks: new LanguageServerClientHooks(),
 			ServerOutput: serverOutput ?? LanguageServerOutputOptions.Default,

@@ -5,7 +5,7 @@ public sealed class LocalPathTests
 {
 	private static readonly string s_directory = Path.Combine(Path.GetTempPath(), "LocalPathTests");
 
-	private static DocumentIdentityPolicy Identity(LocalPathComparisonPolicy fileDefault) => new() { FileDefault = fileDefault };
+	private static DocumentIdentityPolicy IdentityPolicy(LocalPathComparisonPolicy fileDefault) => new() { DefaultPathComparison = fileDefault };
 
 	[TestMethod]
 	public void Normalize_FullyQualifiedPath_TrimsTheTrailingSeparatorAndUnifiesSeparators()
@@ -151,8 +151,8 @@ public sealed class LocalPathTests
 		string lower = Path.Combine(s_directory, "root");
 		string upper = Path.Combine(s_directory, "ROOT");
 
-		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([lower, upper], Identity(LocalPathComparisonPolicy.CaseInsensitive)));
-		Assert.HasCount(2, LocalPath.NormalizeRoots([lower, upper], Identity(LocalPathComparisonPolicy.CaseSensitive)));
+		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([lower, upper], IdentityPolicy(LocalPathComparisonPolicy.CaseInsensitive)));
+		Assert.HasCount(2, LocalPath.NormalizeRoots([lower, upper], IdentityPolicy(LocalPathComparisonPolicy.CaseSensitive)));
 	}
 
 	[TestMethod]
@@ -167,8 +167,8 @@ public sealed class LocalPathTests
 
 		DocumentIdentityPolicy insensitiveWithASensitiveVolume = new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		Assert.HasCount(2, LocalPath.NormalizeRoots([insideLower, insideUpper], insensitiveWithASensitiveVolume));
@@ -176,8 +176,8 @@ public sealed class LocalPathTests
 
 		DocumentIdentityPolicy sensitiveWithAnInsensitiveVolume = new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots([insideLower, insideUpper], sensitiveWithAnInsensitiveVolume));
@@ -190,7 +190,7 @@ public sealed class LocalPathTests
 		string root = Path.Combine(s_directory, "root");
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			LocalPath.NormalizeRoots([root, root + Path.DirectorySeparatorChar], Identity(LocalPathComparisonPolicy.CaseSensitive))
+			LocalPath.NormalizeRoots([root, root + Path.DirectorySeparatorChar], IdentityPolicy(LocalPathComparisonPolicy.CaseSensitive))
 		);
 	}
 

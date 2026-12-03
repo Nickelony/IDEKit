@@ -21,7 +21,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -32,7 +32,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nBETA\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, [2]);
 	}
@@ -43,7 +43,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\ninserted\r\nanother\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, [2, 3]);
 	}
@@ -54,7 +54,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma\r\ndelta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 
 		AssertLineNumbers(tracker, [3, 4]);
 	}
@@ -65,7 +65,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -76,7 +76,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -87,7 +87,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("");
+		tracker.SetSavedText("");
 
 		AssertLineNumbers(tracker, [1, 2]);
 	}
@@ -99,8 +99,8 @@ public sealed class UnsavedChangesTrackerTests
 
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
-		tracker.SetBaseline(document.Text);
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText(document.Text);
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -111,7 +111,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nfirst\r\nsecond\r\ndelta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma\r\ndelta");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma\r\ndelta");
 
 		AssertLineNumbers(tracker, [2, 3]);
 	}
@@ -122,7 +122,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\nbeta\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -133,7 +133,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\rbeta\rgamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 	}
@@ -150,14 +150,14 @@ public sealed class UnsavedChangesTrackerTests
 		var documentWithMark = new TextDocument(mark + "alpha\r\nbeta");
 		UnsavedChangesTracker matching = CreateTracker(documentWithMark);
 
-		matching.SetBaseline(mark + "alpha\r\nbeta");
+		matching.SetSavedText(mark + "alpha\r\nbeta");
 
 		AssertLineNumbers(matching, []);
 
 		var documentWithoutMark = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker mismatched = CreateTracker(documentWithoutMark);
 
-		mismatched.SetBaseline(mark + "alpha\r\nbeta");
+		mismatched.SetSavedText(mark + "alpha\r\nbeta");
 
 		// Only line 1 differs: the mark is not normalized away, and the rest of the content matches.
 		AssertLineNumbers(mismatched, [1]);
@@ -169,7 +169,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("one\r\nchanged\r\nthree\r\nchanged2\r\nfive");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("one\r\ntwo\r\nthree\r\nfour\r\nfive");
+		tracker.SetSavedText("one\r\ntwo\r\nthree\r\nfour\r\nfive");
 
 		IReadOnlyList<int> lines = tracker.GetMarkedLineNumbers();
 
@@ -184,7 +184,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("");
+		tracker.SetSavedText("");
 
 		AssertLineNumbers(tracker, [1]);
 	}
@@ -198,7 +198,7 @@ public sealed class UnsavedChangesTrackerTests
 		int changedCalls = 0;
 		tracker.Changed += (_, _) => changedCalls++;
 
-		tracker.SetBaseline("alpha");
+		tracker.SetSavedText("alpha");
 
 		Assert.AreEqual(1, changedCalls);
 	}
@@ -212,7 +212,7 @@ public sealed class UnsavedChangesTrackerTests
 		TextDocument currentDocument = firstDocument;
 		var tracker = new UnsavedChangesTracker(() => currentDocument);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 
 		AssertLineNumbers(tracker, [2]);
 
@@ -237,7 +237,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nBETA");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 
 		IReadOnlyList<int> lines = tracker.GetMarkedLineNumbers();
 
@@ -250,7 +250,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\n");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha");
+		tracker.SetSavedText("alpha");
 
 		AssertLineNumbers(tracker, [2]);
 	}
@@ -261,7 +261,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\n");
+		tracker.SetSavedText("alpha\r\n");
 
 		// Removing a terminator is a deletion-only edit, which is never marked.
 		AssertLineNumbers(tracker, []);
@@ -273,7 +273,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 
 		AssertLineNumbers(tracker, []);
 
@@ -288,13 +288,13 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 		AssertLineNumbers(tracker, []);
 
 		// SetBaseline is documented as callable from any thread; a baseline replaced off the owner
 		// thread must be picked up by the next read instead of being served from the cache. The wait
 		// is blocking so every document read stays on the owner thread, as GetMarkedLineNumbers requires.
-		Task.Run(() => tracker.SetBaseline("alpha\r\nBETA\r\ngamma"), TestContext.CancellationToken).GetAwaiter().GetResult();
+		Task.Run(() => tracker.SetSavedText("alpha\r\nBETA\r\ngamma"), TestContext.CancellationToken).GetAwaiter().GetResult();
 
 		AssertLineNumbers(tracker, [2]);
 	}
@@ -305,7 +305,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("one\r\ntwo\r\nthree");
+		tracker.SetSavedText("one\r\ntwo\r\nthree");
 
 		// A baseline replaced while a read computes its result must not poison the cached result:
 		// readers may observe either baseline mid-flight, but after the writer stops, the final
@@ -315,7 +315,7 @@ public sealed class UnsavedChangesTrackerTests
 			() =>
 			{
 				for (int index = 0; index < 512; index++)
-					tracker.SetBaseline(index % 2 == 0 ? "one\r\nCHANGED\r\nthree" : "one\r\ntwo\r\nthree");
+					tracker.SetSavedText(index % 2 == 0 ? "one\r\nCHANGED\r\nthree" : "one\r\ntwo\r\nthree");
 			},
 
 			TestContext.CancellationToken
@@ -326,7 +326,7 @@ public sealed class UnsavedChangesTrackerTests
 
 		writer.GetAwaiter().GetResult();
 
-		tracker.SetBaseline("one\r\nCHANGED\r\nthree");
+		tracker.SetSavedText("one\r\nCHANGED\r\nthree");
 
 		AssertLineNumbers(tracker, [2]);
 	}
@@ -337,7 +337,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 		AssertLineNumbers(tracker, []);
 
 		document.Insert(0, "X");
@@ -354,7 +354,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument(baseline);
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline(baseline);
+		tracker.SetSavedText(baseline);
 		AssertLineNumbers(tracker, []);
 
 		// The sequence exercises an insertion inside a line, an append, a prefix insertion, a
@@ -412,7 +412,7 @@ public sealed class UnsavedChangesTrackerTests
 			var document = new TextDocument(seedText);
 			UnsavedChangesTracker tracker = CreateTracker(document);
 
-			tracker.SetBaseline(seedText);
+			tracker.SetSavedText(seedText);
 
 			// A fixed seed keeps the differential test deterministic while covering edit shapes beyond
 			// the hand-written cases, including repeated CR/LF boundary edits that reuse the maintained
@@ -439,7 +439,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 
 		// The subscription attaches on the first read; edits can change the marked lines, so the
 		// tracker raises Changed for them as well.
@@ -459,7 +459,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 		AssertLineNumbers(tracker, []);
 
 		int changedCalls = 0;
@@ -473,7 +473,7 @@ public sealed class UnsavedChangesTrackerTests
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
 
 		// Mutations still reject use after disposal.
-		Assert.ThrowsExactly<ObjectDisposedException>(() => tracker.SetBaseline("alpha\r\nbeta"));
+		Assert.ThrowsExactly<ObjectDisposedException>(() => tracker.SetSavedText("alpha\r\nbeta"));
 
 		// A disposed tracker is detached, so later edits must not reach it.
 		document.Insert(0, "changed\r\n");
@@ -498,7 +498,7 @@ public sealed class UnsavedChangesTrackerTests
 		TestThreads.Run(() =>
 		{
 			callingThreadId = Environment.CurrentManagedThreadId;
-			tracker.SetBaseline("alpha\r\nBETA");
+			tracker.SetSavedText("alpha\r\nBETA");
 		});
 
 		Assert.AreNotEqual(Environment.CurrentManagedThreadId, callingThreadId, "The premise: the call must run on another thread.");
@@ -511,7 +511,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta\r\ngamma");
+		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 		AssertLineNumbers(tracker, []);
 
 		int before = tracker.MarkedLinesComputationCount;
@@ -541,7 +541,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 		AssertLineNumbers(tracker, []);
 
 		int before = tracker.MarkedLinesComputationCount;
@@ -562,7 +562,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 		AssertLineNumbers(tracker, []);
 
 		int before = tracker.MarkedLinesComputationCount;
@@ -580,7 +580,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline("alpha\r\nbeta");
+		tracker.SetSavedText("alpha\r\nbeta");
 		AssertLineNumbers(tracker, []);
 
 		// The line-view update runs inside the document's change notification, which is documented to
@@ -617,7 +617,7 @@ public sealed class UnsavedChangesTrackerTests
 	private static void AssertMatchesFullRebuild(TextDocument document, string baseline, UnsavedChangesTracker tracker)
 	{
 		UnsavedChangesTracker rebuilt = CreateTracker(document);
-		rebuilt.SetBaseline(baseline);
+		rebuilt.SetSavedText(baseline);
 
 		int[] incremental = [.. tracker.GetMarkedLineNumbers()];
 		int[] full = [.. rebuilt.GetMarkedLineNumbers()];
@@ -634,7 +634,7 @@ public sealed class UnsavedChangesTrackerTests
 		var document = new TextDocument(baseline);
 		UnsavedChangesTracker tracker = CreateTracker(document);
 
-		tracker.SetBaseline(baseline);
+		tracker.SetSavedText(baseline);
 		AssertLineNumbers(tracker, []);
 
 		edit(document);

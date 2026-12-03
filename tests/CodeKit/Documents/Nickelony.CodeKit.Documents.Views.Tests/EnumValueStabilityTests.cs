@@ -52,8 +52,8 @@ public sealed class EnumValueStabilityTests
 			(ChangeReviewOutcome.Completed, 1),
 			(ChangeReviewOutcome.Rebased, 2),
 			(ChangeReviewOutcome.Blocked, 3),
-			(ChangeReviewOutcome.UnknownHunk, 4),
-			(ChangeReviewOutcome.UnknownDocument, 5),
+			(ChangeReviewOutcome.HunkNotFound, 4),
+			(ChangeReviewOutcome.DocumentNotFound, 5),
 			(ChangeReviewOutcome.Failed, 6),
 			(ChangeReviewOutcome.Canceled, 7),
 			(ChangeReviewOutcome.DocumentClosed, 8)

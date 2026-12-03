@@ -31,5 +31,5 @@ public sealed record DockedPanel
 	/// A share outside the range that the dock allows is brought inside it, and one that is not a number takes
 	/// the default.
 	/// </remarks>
-	public double Size { get; init; } = 0.2;
+	public double Share { get; init; } = 0.2;
 }

@@ -75,7 +75,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 	/// <param name="context">The client, the tracked documents and the logger the provider shares.</param>
 	/// <param name="requestRunner">The runner that sends the request without a timeout.</param>
 	/// <param name="isEnabled">Whether the options and the profile ask for workspace diagnostics.</param>
-	/// <param name="previousResultIds">Reads the result ids of the reports that the next pull sends back.</param>
+	/// <param name="getPreviousResultIds">Reads the result ids of the reports that the next pull sends back.</param>
 	/// <param name="applyItem">
 	/// Stores and announces the report of one document, on the thread that delivers the answer.
 	/// </param>
@@ -83,14 +83,14 @@ internal sealed class WorkspaceDiagnosticsRunner
 		ProviderContext context,
 		RequestRunner requestRunner,
 		bool isEnabled,
-		Func<IReadOnlyList<PreviousResultIdPayload>> previousResultIds,
+		Func<IReadOnlyList<PreviousResultIdPayload>> getPreviousResultIds,
 		Action<WorkspaceDocumentDiagnosticReportPayload> applyItem
 	)
 	{
 		_context = context;
 		_requestRunner = requestRunner;
 		_isEnabled = isEnabled;
-		_previousResultIds = previousResultIds;
+		_previousResultIds = getPreviousResultIds;
 		_applyItem = applyItem;
 	}
 

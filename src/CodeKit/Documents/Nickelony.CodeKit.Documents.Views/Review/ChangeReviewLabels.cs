@@ -119,7 +119,7 @@ public sealed record ChangeReviewLabels
 	public PluralText PendingChangesFormat
 	{
 		get => _pendingChangesFormat;
-		init => _pendingChangesFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(PendingChangesFormat)), nameof(PendingChangesFormat), 1);
+		init => _pendingChangesFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(PendingChangesFormat)), nameof(PendingChangesFormat), 1);
 	}
 
 	/// <summary>
@@ -135,7 +135,7 @@ public sealed record ChangeReviewLabels
 	public PluralText PendingFilesFormat
 	{
 		get => _pendingFilesFormat;
-		init => _pendingFilesFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(PendingFilesFormat)), nameof(PendingFilesFormat), 1);
+		init => _pendingFilesFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(PendingFilesFormat)), nameof(PendingFilesFormat), 1);
 	}
 
 	/// <summary>
@@ -152,7 +152,7 @@ public sealed record ChangeReviewLabels
 	public string PendingSummaryFormat
 	{
 		get => _pendingSummaryFormat;
-		init => _pendingSummaryFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(PendingSummaryFormat)), nameof(PendingSummaryFormat), 2);
+		init => _pendingSummaryFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(PendingSummaryFormat)), nameof(PendingSummaryFormat), 2);
 	}
 
 	/// <summary>
@@ -170,7 +170,7 @@ public sealed record ChangeReviewLabels
 	public string RebasedStatusFormat
 	{
 		get => _rebasedStatusFormat;
-		init => _rebasedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RebasedStatusFormat)), nameof(RebasedStatusFormat), 1);
+		init => _rebasedStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(RebasedStatusFormat)), nameof(RebasedStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -185,7 +185,7 @@ public sealed record ChangeReviewLabels
 	public string BlockedStatusFormat
 	{
 		get => _blockedStatusFormat;
-		init => _blockedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(BlockedStatusFormat)), nameof(BlockedStatusFormat), 1);
+		init => _blockedStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(BlockedStatusFormat)), nameof(BlockedStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -200,7 +200,7 @@ public sealed record ChangeReviewLabels
 	public string FailedStatusFormat
 	{
 		get => _failedStatusFormat;
-		init => _failedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FailedStatusFormat)), nameof(FailedStatusFormat), 1);
+		init => _failedStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FailedStatusFormat)), nameof(FailedStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -215,7 +215,7 @@ public sealed record ChangeReviewLabels
 	public string DocumentClosedStatusFormat
 	{
 		get => _documentClosedStatusFormat;
-		init => _documentClosedStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DocumentClosedStatusFormat)), nameof(DocumentClosedStatusFormat), 1);
+		init => _documentClosedStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DocumentClosedStatusFormat)), nameof(DocumentClosedStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -227,10 +227,10 @@ public sealed record ChangeReviewLabels
 	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
 	/// </exception>
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
-	public string UnknownHunkStatusFormat
+	public string HunkNotFoundStatusFormat
 	{
 		get => _unknownHunkStatusFormat;
-		init => _unknownHunkStatusFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnknownHunkStatusFormat)), nameof(UnknownHunkStatusFormat), 1);
+		init => _unknownHunkStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(HunkNotFoundStatusFormat)), nameof(HunkNotFoundStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -241,9 +241,9 @@ public sealed record ChangeReviewLabels
 	/// The assigned value is no composite format string, or it names an argument past the ones its call supplies.
 	/// </exception>
 	/// <remarks><c>{0}</c> is the message of the exception.</remarks>
-	public string FailureFormat
+	public string ErrorStatusFormat
 	{
 		get => _failureFormat;
-		init => _failureFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FailureFormat)), nameof(FailureFormat), 1);
+		init => _failureFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ErrorStatusFormat)), nameof(ErrorStatusFormat), 1);
 	}
 }

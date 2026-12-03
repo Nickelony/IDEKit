@@ -31,13 +31,13 @@ internal sealed class FakeContextDocument(DocumentUri documentUri, string text) 
 		remove { }
 	}
 
-	public EditorViewSnapshot CaptureView() => new(text, CaretOffset, Selection, FirstVisibleLine: 0, LastVisibleLine: 2);
+	public EditorViewSnapshot CaptureView() => new(text, CaretOffset, Selection, FirstVisibleLineIndex: 0, LastVisibleLineIndex: 2);
 
-	public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
+	public IReadOnlyList<ContextDiagnostic> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
 	{
 		return
 		[
-			.. Warnings.Select(range => new DiagnosticContext(
+			.. Warnings.Select(range => new ContextDiagnostic(
 				Severity: DiagnosticSeverity.Warning,
 				Message: "problem",
 				Code: "W1",

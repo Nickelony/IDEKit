@@ -239,7 +239,7 @@ public sealed class NameSuggesterTests
 	{
 		string[] names = ["abcd", "abce", "abcf", "abcg", "abxx"];
 
-		IReadOnlyList<NameSuggestion> suggestions = NameSuggester.Suggest("abcd", names, StringComparison.Ordinal, maxCount: 2);
+		IReadOnlyList<NameSuggestion> suggestions = NameSuggester.Suggest("abcd", names, StringComparison.Ordinal, maxSuggestions: 2);
 
 		CollectionAssert.AreEqual(new[] { new NameSuggestion("abcd", 0), new NameSuggestion("abce", 1) }, suggestions.ToArray());
 		Assert.AreEqual(3, NameSuggester.Suggest("abcd", names, StringComparison.Ordinal).Count, "The default count is three.");
@@ -306,6 +306,6 @@ public sealed class NameSuggesterTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => NameSuggester.Suggest("a", null!, StringComparison.Ordinal));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NameSuggester.Suggest("a", [], StringComparison.InvariantCulture));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NameSuggester.Suggest("a", [], StringComparison.Ordinal, maxDistance: -1));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NameSuggester.Suggest("a", [], StringComparison.Ordinal, maxCount: 0));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NameSuggester.Suggest("a", [], StringComparison.Ordinal, maxSuggestions: 0));
 	}
 }

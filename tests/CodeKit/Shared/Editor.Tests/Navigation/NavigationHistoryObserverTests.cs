@@ -67,7 +67,7 @@ public sealed class NavigationHistoryObserverTests
 
 		internal NavigationLocation? GoBack()
 		{
-			using NavigationStep? step = History.BeginBack(Observer.CreateLocation());
+			using NavigationStep? step = History.BeginBack(Observer.CaptureLocation());
 			return step?.Target;
 		}
 	}
@@ -139,7 +139,7 @@ public sealed class NavigationHistoryObserverTests
 		var other = DocumentUri.FromLocalPath(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "other.lua"));
 
 		session.History.Observe(
-			new NavigationLocation(DocumentUri: other, CaretOffset: 0, Selection: default, PreferredDocumentLine: null),
+			new NavigationLocation(DocumentUri: other, CaretOffset: 0, Selection: default, PreferredLineNumber: null),
 			new StringTextSnapshot("text")
 		);
 
@@ -161,9 +161,9 @@ public sealed class NavigationHistoryObserverTests
 
 		session.Editor.Document.Insert(OffsetOf(30), "x");
 
-		Assert.IsTrue(session.History.CanGoToLastEdit);
+		Assert.IsTrue(session.History.CanGoToPreviousEdit);
 
-		using NavigationStep? step = session.History.BeginLastEdit(session.Observer.CreateLocation(), new StringTextSnapshot(session.Editor.Text));
+		using NavigationStep? step = session.History.BeginPreviousEdit(session.Observer.CaptureLocation(), new StringTextSnapshot(session.Editor.Text));
 
 		Assert.AreEqual(OffsetOf(30) + 1, step?.Target?.CaretOffset);
 	}
@@ -179,20 +179,20 @@ public sealed class NavigationHistoryObserverTests
 		session.Editor.Document.Insert(0, "abc");
 		session.Focused = true;
 
-		Assert.IsFalse(session.History.CanGoToLastEdit);
+		Assert.IsFalse(session.History.CanGoToPreviousEdit);
 		Assert.AreEqual(OffsetOf(50) + 3, session.GoBack()?.CaretOffset);
 	}
 
 	[TestMethod]
-	public void ReportsTextChanges_False_LeavesTheTextToAnotherObserver()
+	public void ReportTextChanges_False_LeavesTheTextToAnotherObserver()
 	{
 		var session = new Session();
 
-		session.Observer.ReportsTextChanges = false;
+		session.Observer.ReportTextChanges = false;
 		session.WalkTheCaret();
 		session.Editor.Document.Insert(OffsetOf(5), "abc");
 
-		Assert.IsFalse(session.History.CanGoToLastEdit);
+		Assert.IsFalse(session.History.CanGoToPreviousEdit);
 
 		// The history was not told of the insertion above the place, so the place still holds its first offset.
 		Assert.AreEqual(OffsetOf(50), session.GoBack()?.CaretOffset);
@@ -210,11 +210,11 @@ public sealed class NavigationHistoryObserverTests
 		old.Insert(0, "abc");
 
 		// The observer left the old document, so a change of it moves nothing.
-		Assert.IsFalse(session.History.CanGoToLastEdit);
+		Assert.IsFalse(session.History.CanGoToPreviousEdit);
 
 		session.Editor.Document.Insert(0, "abc");
 
-		Assert.IsTrue(session.History.CanGoToLastEdit);
+		Assert.IsTrue(session.History.CanGoToPreviousEdit);
 	}
 
 	[TestMethod]
@@ -228,7 +228,7 @@ public sealed class NavigationHistoryObserverTests
 		editor.Document = new TextDocument(s_text);
 		editor.Document.Insert(OffsetOf(20), "x");
 
-		Assert.IsTrue(history.CanGoToLastEdit);
+		Assert.IsTrue(history.CanGoToPreviousEdit);
 	}
 
 	[TestMethod]
@@ -243,7 +243,7 @@ public sealed class NavigationHistoryObserverTests
 		session.Editor.Document.Insert(OffsetOf(20), "x");
 
 		Assert.IsFalse(session.History.CanGoBack);
-		Assert.IsFalse(session.History.CanGoToLastEdit);
+		Assert.IsFalse(session.History.CanGoToPreviousEdit);
 	}
 
 	[TestMethod]
@@ -253,12 +253,12 @@ public sealed class NavigationHistoryObserverTests
 
 		session.Editor.Select(OffsetOf(3) + 2, 4);
 
-		NavigationLocation location = session.Observer.CreateLocation();
+		NavigationLocation location = session.Observer.CaptureLocation();
 
 		Assert.AreEqual(s_documentUri, location.DocumentUri);
 		Assert.AreEqual(new TextRange(OffsetOf(3) + 2, 4), location.Selection);
 		Assert.AreEqual(OffsetOf(3) + 6, location.CaretOffset);
-		Assert.IsNull(location.PreferredDocumentLine);
+		Assert.IsNull(location.PreferredLineNumber);
 	}
 
 	[TestMethod]
@@ -268,7 +268,7 @@ public sealed class NavigationHistoryObserverTests
 
 		session.Editor.CaretOffset = OffsetOf(7);
 
-		Assert.AreEqual(new TextRange(OffsetOf(7), 0), session.Observer.CreateLocation().Selection);
+		Assert.AreEqual(new TextRange(OffsetOf(7), 0), session.Observer.CaptureLocation().Selection);
 	}
 
 	[TestMethod]

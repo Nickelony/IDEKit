@@ -16,7 +16,7 @@ public sealed class AvalonDockGestureTests
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
-		EditorTab c = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+		EditorTab c = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
 
 		AvalonDockTestHost.Settle();
 
@@ -63,7 +63,7 @@ public sealed class AvalonDockGestureTests
 		await using var scene = new AvalonDockTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 		AvalonDockTestHost.Settle();
 
@@ -153,7 +153,7 @@ public sealed class AvalonDockGestureTests
 		await using var scene = new AvalonDockTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 		_ = scene.Open("c", b.Group);
 

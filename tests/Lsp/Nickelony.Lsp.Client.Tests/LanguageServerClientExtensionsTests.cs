@@ -131,7 +131,7 @@ public sealed class LanguageServerClientExtensionsTests
 			new DocumentOnTypeFormattingParams(
 				TextDocument: s_document,
 				Position: s_position,
-				Character: "}",
+				TriggerCharacter: "}",
 				Options: new FormattingOptionsPayload(4, true)
 			),
 
@@ -140,7 +140,7 @@ public sealed class LanguageServerClientExtensionsTests
 					new DocumentOnTypeFormattingParams(
 						TextDocument: s_document,
 						Position: s_position,
-						Character: "}",
+						TriggerCharacter: "}",
 						Options: new FormattingOptionsPayload(4, true)
 					),
 
@@ -241,14 +241,14 @@ public sealed class LanguageServerClientExtensionsTests
 
 		(
 			nameof(LanguageServerClientExtensions.RequestIncomingCallsAsync),
-			LspMethodNames.IncomingCalls,
+			LspMethodNames.CallHierarchyIncomingCalls,
 			s_hierarchyItemParams,
 			(c, t) => c.RequestIncomingCallsAsync(s_hierarchyItemParams, t)
 		),
 
 		(
 			nameof(LanguageServerClientExtensions.RequestOutgoingCallsAsync),
-			LspMethodNames.OutgoingCalls,
+			LspMethodNames.CallHierarchyOutgoingCalls,
 			s_hierarchyItemParams,
 			(c, t) => c.RequestOutgoingCallsAsync(s_hierarchyItemParams, t)
 		),
@@ -262,14 +262,14 @@ public sealed class LanguageServerClientExtensionsTests
 
 		(
 			nameof(LanguageServerClientExtensions.RequestSupertypesAsync),
-			LspMethodNames.Supertypes,
+			LspMethodNames.TypeHierarchySupertypes,
 			s_hierarchyItemParams,
 			(c, t) => c.RequestSupertypesAsync(s_hierarchyItemParams, t)
 		),
 
 		(
 			nameof(LanguageServerClientExtensions.RequestSubtypesAsync),
-			LspMethodNames.Subtypes,
+			LspMethodNames.TypeHierarchySubtypes,
 			s_hierarchyItemParams,
 			(c, t) => c.RequestSubtypesAsync(s_hierarchyItemParams, t)
 		),
@@ -555,7 +555,7 @@ public sealed class LanguageServerClientExtensionsTests
 
 		public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-		public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler) => throw new NotSupportedException();
+		public IDisposable SubscribePartialResults<TResult>(string partialResultToken, Action<TResult> handler) => throw new NotSupportedException();
 
 		public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken) => throw new NotSupportedException();
 

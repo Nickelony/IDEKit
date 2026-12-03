@@ -6,14 +6,14 @@ namespace Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 /// Produces the semantic tokens of documents without a request, so an editor can render semantic highlighting.
 /// </summary>
 /// <remarks>
-/// A source announces each change with <see cref="SemanticTokensUpdated"/> and holds
+/// A source announces each change with <see cref="SemanticTokensChanged"/> and holds
 /// the latest tokens of each document for <see cref="GetSemanticTokens"/>, with the version of the text they describe.
 /// Handlers run serially on the thread that raises the event.
 /// </remarks>
 public interface ISemanticTokensSource
 {
 	/// <summary>Raised when the semantic tokens that are current for a document have changed.</summary>
-	event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+	event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
 	/// <summary>
 	/// Returns the most recently produced semantic tokens for a document, with the version of the text

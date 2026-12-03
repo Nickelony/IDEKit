@@ -92,9 +92,9 @@ public sealed class EditorSurfaceClassicThemeTests
 		ResourceDictionary classic = Load("Classic");
 
 		var addedLine = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelAddedLineBrush];
-		var addedWord = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelAddedWordBrush];
+		var addedWord = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelAddedInlineBrush];
 		var removedLine = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelRemovedLineBrush];
-		var removedWord = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelRemovedWordBrush];
+		var removedWord = (SolidColorBrush)classic[EditorResourceKeys.DiffPanelRemovedInlineBrush];
 
 		Assert.AreEqual(SystemColors.HighlightColor, addedLine.Color);
 		Assert.AreEqual(SystemColors.HighlightColor, addedWord.Color);

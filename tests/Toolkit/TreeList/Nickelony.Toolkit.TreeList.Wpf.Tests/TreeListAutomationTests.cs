@@ -315,7 +315,7 @@ public sealed class TreeListAutomationTests
 	}
 
 	[TestMethod]
-	public void TheFocusedRow_HasTheKeyboardFocus_OnlyWhileTheListHasIt()
+	public void TheCurrentRow_HasTheKeyboardFocus_OnlyWhileTheListHasIt()
 	{
 		using ViewTestHost host = new(Tree());
 

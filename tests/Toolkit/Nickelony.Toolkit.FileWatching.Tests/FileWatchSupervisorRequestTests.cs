@@ -172,7 +172,7 @@ public sealed class FileWatchSupervisorRequestTests
 			DispatchAsync = (_, batch, _) =>
 			{
 				lock (dispatched)
-					dispatched.AddRange(batch.Entries);
+					dispatched.AddRange(batch.Changes);
 
 				return Task.CompletedTask;
 			},
@@ -224,7 +224,7 @@ public sealed class FileWatchSupervisorRequestTests
 			DispatchAsync = (_, batch, _) =>
 			{
 				lock (dispatched)
-					dispatched.AddRange(batch.Entries);
+					dispatched.AddRange(batch.Changes);
 
 				return Task.CompletedTask;
 			},
@@ -238,7 +238,7 @@ public sealed class FileWatchSupervisorRequestTests
 
 				WatcherOptions: new FileWatcherOptions
 				{
-					DispatchDebounce = TimeSpan.FromMilliseconds(20),
+					DispatchDebounceDelay = TimeSpan.FromMilliseconds(20),
 					MaxLockedFileWait = TimeSpan.FromSeconds(30),
 				}
 			),

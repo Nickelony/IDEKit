@@ -52,7 +52,7 @@ internal static class TestProviderContext
 
 		var runner = new RequestRunner(
 			new RequestRunnerContext(
-				WorkspaceRootsDisplayText: TestPaths.Root,
+				WorkspaceRootFolderPathsDisplayText: TestPaths.Root,
 				client,
 				Options: providerOptions,
 				disposal,

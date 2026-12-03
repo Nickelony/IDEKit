@@ -64,7 +64,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController(
-				hooks: new CompletionPresenterHooks { CompletionItemFactory = _ => mappedItem },
+				hooks: new CompletionPresenterHooks { CompletionDataFactory = _ => mappedItem },
 				provider: ScriptedCompletionProvider.Answering("sample")
 			);
 
@@ -98,7 +98,7 @@ public sealed partial class CompletionControllerFactoryTests
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CreateHostedController(
-				controllerHooks: new CompletionControllerHooks { ContextVersionProvider = () => contextVersion },
+				controllerHooks: new CompletionControllerHooks { GetContextVersion = () => contextVersion },
 				provider: provider
 			);
 

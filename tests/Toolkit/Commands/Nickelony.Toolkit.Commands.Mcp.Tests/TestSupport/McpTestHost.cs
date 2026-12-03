@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Tests;
 /// </summary>
 internal sealed class McpTestHost : IAsyncDisposable
 {
-	private readonly List<RanEventArgs> _ran = [];
+	private readonly List<CommandRunCompletedEventArgs> _ran = [];
 	private readonly List<(McpClient Client, NamedPipeClientStream Pipe)> _clients = [];
 
 	private McpTestHost(string name, CommandRunner runner, CommandMcpServer server)
@@ -21,7 +21,7 @@ internal sealed class McpTestHost : IAsyncDisposable
 		Runner = runner;
 		Server = server;
 
-		runner.Ran += (_, e) =>
+		runner.CommandRunCompleted += (_, e) =>
 		{
 			lock (_ran)
 				_ran.Add(e);
@@ -35,7 +35,7 @@ internal sealed class McpTestHost : IAsyncDisposable
 	public CommandMcpServer Server { get; }
 
 	/// <summary>The runs the runner reported, in order, which is the audit trail of the agents.</summary>
-	public IReadOnlyList<RanEventArgs> Ran
+	public IReadOnlyList<CommandRunCompletedEventArgs> Ran
 	{
 		get
 		{

@@ -27,7 +27,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 	/// <param name="delay">How long the source takes to answer for a text, or zero to answer at once.</param>
 	internal FunctionSemanticTokensSource(TimeSpan delay = default) => _delay = delay;
 
-	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
 	public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 	{
@@ -100,7 +100,7 @@ internal sealed partial class FunctionSemanticTokensSource : ISemanticTokensSour
 			_published[documentUri] = new Published(tokens, version, isWholeDocument);
 		}
 
-		SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version));
+		SemanticTokensChanged?.Invoke(this, new SemanticTokensChangedEventArgs(documentUri, tokens, version));
 	}
 
 	private static List<SemanticToken> Find(string text, TextRange range)

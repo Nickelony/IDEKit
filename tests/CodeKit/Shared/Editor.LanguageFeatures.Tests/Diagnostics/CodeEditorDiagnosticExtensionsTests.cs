@@ -45,7 +45,7 @@ public sealed class CodeEditorDiagnosticExtensionsTests
 					s_document,
 					related,
 
-					navigateToOtherDocument: _ =>
+					tryNavigateToOtherDocument: _ =>
 					{
 						callbackCalled = true;
 						return false;
@@ -79,7 +79,7 @@ public sealed class CodeEditorDiagnosticExtensionsTests
 					s_document,
 					related,
 
-					navigateToOtherDocument: place =>
+					tryNavigateToOtherDocument: place =>
 					{
 						reported = place;
 						return true;

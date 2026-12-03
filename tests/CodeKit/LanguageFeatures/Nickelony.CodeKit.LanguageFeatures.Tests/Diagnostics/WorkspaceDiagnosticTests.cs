@@ -61,7 +61,7 @@ public sealed class WorkspaceDiagnosticTests
 	{
 		IReadOnlyList<WorkspaceDiagnostic> diagnostics = [new(DiagnosticSeverity.Warning, "message", s_range)];
 
-		var eventArgs = new WorkspaceDiagnosticsUpdatedEventArgs(TestDocumentUris.Of("doc.lua"), diagnostics);
+		var eventArgs = new WorkspaceDiagnosticsChangedEventArgs(TestDocumentUris.Of("doc.lua"), diagnostics);
 
 		Assert.AreEqual(TestDocumentUris.Of("doc.lua").ToString(), eventArgs.DocumentUri.ToString());
 		Assert.AreNotSame(diagnostics, eventArgs.Diagnostics);
@@ -71,12 +71,12 @@ public sealed class WorkspaceDiagnosticTests
 	[TestMethod]
 	public void EventArgs_RejectANullArgumentAndANullElement()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceDiagnosticsUpdatedEventArgs(null!, []));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceDiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceDiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceDiagnosticsChangedEventArgs(null!, []));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceDiagnosticsChangedEventArgs(TestDocumentUris.Of("a.lua"), null!));
+		Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceDiagnosticsChangedEventArgs(TestDocumentUris.Of("a.lua"), [null!]));
 	}
 
 	[TestMethod]
 	public void EventArgs_AcceptAnEmptyList() =>
-		Assert.IsEmpty(new WorkspaceDiagnosticsUpdatedEventArgs(TestDocumentUris.Of("a.lua"), []).Diagnostics);
+		Assert.IsEmpty(new WorkspaceDiagnosticsChangedEventArgs(TestDocumentUris.Of("a.lua"), []).Diagnostics);
 }

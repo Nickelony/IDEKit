@@ -74,7 +74,7 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 				features: SampleLanguageFeatures.FromServer(server, onTypeFormatting: roslyn),
 				documentId: filePath,
 				breadcrumbBar: new BreadcrumbBar(),
-				theme: SampleThemes.Catalog.GetTheme("Light"),
+				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
 			);

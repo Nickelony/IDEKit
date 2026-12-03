@@ -34,8 +34,8 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 	/// <summary>The identity policy each directory move carried, oldest first.</summary>
 	public List<DocumentIdentityPolicy> MoveDirectoryIdentities { get; } = [];
 
-	public Func<string, ReadOnlyMemory<byte>, FileStamp, CancellationToken, Task<FileReplacementResult>> OnWrite { get; set; } =
-		static (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced));
+	public Func<string, ReadOnlyMemory<byte>, FileStamp, CancellationToken, Task<FileWriteResult>> OnWrite { get; set; } =
+		static (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced));
 
 	public Func<string, string, FileStamp, CancellationToken, Task<FileMoveResult>> OnMove { get; set; } =
 		static (_, _, _, _) => Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
@@ -64,27 +64,27 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 		return OnCaptureStamp(path, cancellationToken);
 	}
 
-	public Task<FileReplacementResult> WriteFileAsync(
-		string destinationPath,
+	public Task<FileWriteResult> WriteAsync(
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
 	)
 	{
-		Record("Write", destinationPath);
-		return OnWrite(destinationPath, content, expectedStamp, cancellationToken);
+		Record("Write", path);
+		return OnWrite(path, content, expectedStamp, cancellationToken);
 	}
 
 	public Task<FileMoveResult> MoveAsync(
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
 		Record("Move", sourcePath);
-		MoveIdentities.Add(identity);
+		MoveIdentities.Add(identityPolicy);
 
 		return OnMove(sourcePath, destinationPath, expectedSourceStamp, cancellationToken);
 	}
@@ -92,12 +92,12 @@ internal sealed class ScriptedDocumentFileSystem : IDocumentFileSystem
 	public Task<FileMoveResult> MoveDirectoryAsync(
 		string sourcePath,
 		string destinationPath,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
 		Record("MoveDirectory", sourcePath);
-		MoveDirectoryIdentities.Add(identity);
+		MoveDirectoryIdentities.Add(identityPolicy);
 
 		return OnMoveDirectory(sourcePath, destinationPath, cancellationToken);
 	}

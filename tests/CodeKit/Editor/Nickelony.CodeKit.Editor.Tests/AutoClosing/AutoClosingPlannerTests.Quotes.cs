@@ -131,11 +131,11 @@ public sealed partial class AutoClosingPlannerTests
 	}
 
 	[TestMethod]
-	public void TryPlanAction_DoubleQuoteAfterWordCharacter_WithCustomIdentifierPolicy_ReturnsInsertAction()
+	public void TryPlanAction_DoubleQuoteAfterWordCharacter_WithCustomWordCharacters_ReturnsInsertAction()
 	{
 		AutoClosingOptions options = AutoClosingOptions.Default with
 		{
-			IdentifierPolicy = IdentifierCharacterPolicy.Create(static character => char.IsDigit(character)),
+			WordCharacters = IdentifierCharacterPolicy.Create(static character => char.IsDigit(character)),
 		};
 
 		// 'b' is a word character under the default policy but not under the custom one.

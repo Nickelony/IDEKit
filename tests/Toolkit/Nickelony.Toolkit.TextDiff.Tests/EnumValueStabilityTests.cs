@@ -25,15 +25,15 @@ public sealed class EnumValueStabilityTests
 
 	[TestMethod]
 	public void MergeDecisionKindValues_AreStable() =>
-		AssertPinnedValues((MergeDecisionKind.Ours, 0), (MergeDecisionKind.Theirs, 1), (MergeDecisionKind.Both, 2), (MergeDecisionKind.Edited, 3));
+		AssertPinnedValues((MergeDecisionKind.Current, 0), (MergeDecisionKind.Incoming, 1), (MergeDecisionKind.Both, 2), (MergeDecisionKind.Edited, 3));
 
 	[TestMethod]
 	public void MergeSegmentKindValues_AreStable()
 	{
 		AssertPinnedValues(
 			(MergeSegmentKind.Unchanged, 0),
-			(MergeSegmentKind.ChangedByOurs, 1),
-			(MergeSegmentKind.ChangedByTheirs, 2),
+			(MergeSegmentKind.ChangedByCurrent, 1),
+			(MergeSegmentKind.ChangedByIncoming, 2),
 			(MergeSegmentKind.ChangedByBoth, 3),
 			(MergeSegmentKind.Conflict, 4)
 		);

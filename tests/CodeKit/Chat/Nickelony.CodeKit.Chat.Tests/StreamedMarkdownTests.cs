@@ -301,7 +301,7 @@ public sealed class StreamedMarkdownTests
 			Assert.AreEqual(text.Length, markdown.OpenBlockLength);
 
 			foreach (int start in new[] { 0, 1, text.Length / 2, text.Length, text.Length + 1 })
-				Assert.AreEqual(start < text.Length ? text[start..] : string.Empty, markdown.ReadOpenBlock(start), $"from {start} of '{text}'");
+				Assert.AreEqual(start < text.Length ? text[start..] : string.Empty, markdown.GetOpenBlockText(start), $"from {start} of '{text}'");
 
 			if (heldKind == StreamedMarkdownBlockKind.Code && open?.Kind == StreamedMarkdownBlockKind.Code && markdown.ClosedBlocks.Count == closed)
 				Assert.StartsWith(held, text, StringComparison.Ordinal);
@@ -311,7 +311,7 @@ public sealed class StreamedMarkdownTests
 			closed = markdown.ClosedBlocks.Count;
 		}
 
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => markdown.ReadOpenBlock(-1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => markdown.GetOpenBlockText(-1));
 	}
 
 	[TestMethod]
@@ -327,12 +327,12 @@ public sealed class StreamedMarkdownTests
 		int length = markdown.OpenBlockLength;
 
 		Assert.AreEqual(markdown.OpenBlock!.Text.Length, length);
-		Assert.AreEqual(string.Empty, markdown.ReadOpenBlock(length));
+		Assert.AreEqual(string.Empty, markdown.GetOpenBlockText(length));
 
 		markdown.Append("tail");
 
-		Assert.AreEqual("\ntail", markdown.ReadOpenBlock(length), "The line terminator that the earlier read left out comes with the next text.");
-		Assert.AreEqual(markdown.OpenBlock.Text[length..], markdown.ReadOpenBlock(length));
+		Assert.AreEqual("\ntail", markdown.GetOpenBlockText(length), "The line terminator that the earlier read left out comes with the next text.");
+		Assert.AreEqual(markdown.OpenBlock.Text[length..], markdown.GetOpenBlockText(length));
 	}
 
 	[TestMethod]

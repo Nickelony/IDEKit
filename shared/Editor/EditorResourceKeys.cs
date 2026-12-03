@@ -262,13 +262,13 @@ public static class EditorResourceKeys
 	/// <summary>
 	/// The background of a changed word on the modified side of a diff, which stands out from the tint of its line.
 	/// </summary>
-	public static ResourceKey DiffPanelAddedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedWordBrush));
+	public static ResourceKey DiffPanelAddedInlineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelAddedInlineBrush));
 
 	/// <summary>The background of a line that the original side of a diff has and the modified side lacks.</summary>
 	public static ResourceKey DiffPanelRemovedLineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedLineBrush));
 
 	/// <summary>The background of a changed word on the original side of a diff.</summary>
-	public static ResourceKey DiffPanelRemovedWordBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedWordBrush));
+	public static ResourceKey DiffPanelRemovedInlineBrush { get; } = Create(typeof(DiffPanel), nameof(DiffPanelRemovedInlineBrush));
 
 	/// <summary>
 	/// The fill of the revert, stage, accept and reject icons in the gutters of a diff, a merge and an inline review.

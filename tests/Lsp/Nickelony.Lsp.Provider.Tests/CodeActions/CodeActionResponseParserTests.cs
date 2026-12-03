@@ -15,7 +15,7 @@ public sealed class CodeActionResponseParserTests
 			request: new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("test.lua")), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: capabilities ?? NegotiatedServerCapabilities.None,
-			documentIdentity: TestPaths.Identity
+			identityPolicy: TestPaths.IdentityPolicy
 		);
 	}
 
@@ -61,7 +61,7 @@ public sealed class CodeActionResponseParserTests
 			request: new CodeActionRequest(TestDocumentUris.Of(targetPath), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: NegotiatedServerCapabilities.None,
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			targets: new EditTargetPolicy(IsTracked: null, Positions: null, HostVersionOf: tracker.GetHostVersion)
 		);
 
@@ -269,7 +269,7 @@ public sealed class CodeActionResponseParserTests
 	private static readonly NegotiatedServerCapabilities s_resolvingServer = new()
 	{
 		SupportsCodeActionResolve = true,
-		ExecuteCommands = ["lua.setConfig"],
+		ExecuteCommandNames = ["lua.setConfig"],
 	};
 
 	private static JsonElement Element(string json)
@@ -284,7 +284,7 @@ public sealed class CodeActionResponseParserTests
 		var response = new CodeActionResponse([new CodeActionPayload { Title = "Add using", Data = Element("""{ "id": 1 }""") }]);
 
 		Assert.IsEmpty(Parse(response));
-		Assert.IsEmpty(Parse(response, new NegotiatedServerCapabilities { ExecuteCommands = ["lua.setConfig"] }));
+		Assert.IsEmpty(Parse(response, new NegotiatedServerCapabilities { ExecuteCommandNames = ["lua.setConfig"] }));
 		Assert.AreEqual("Add using", Parse(response, s_resolvingServer)[0].Title);
 	}
 
@@ -361,7 +361,7 @@ public sealed class CodeActionResponseParserTests
 
 	private static IReadOnlyList<CodeAction> ParseWithClientActions(
 		CodeActionResponse response,
-		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
+		Func<ClientCodeActionCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
 		NegotiatedServerCapabilities? capabilities = null,
 		ILogger? logger = null
 	)
@@ -371,7 +371,7 @@ public sealed class CodeActionResponseParserTests
 			request: new CodeActionRequest(TestDocumentUris.Of(TestPaths.Script("test.lua")), "local a = 1", new TextRange(0, 0)),
 			connectionGeneration: 1,
 			capabilities: capabilities ?? s_resolvingServer,
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			logger,
 			clientCodeActions: clientCodeActions
 		);
@@ -386,7 +386,7 @@ public sealed class CodeActionResponseParserTests
 			new CodeActionPayload { Title = "Add using", Data = Element("""{ "id": 1 }""") },
 		]);
 
-		ClientCodeCommand? seen = null;
+		ClientCodeActionCommand? seen = null;
 
 		IReadOnlyList<CodeAction> actions = ParseWithClientActions(
 			response,
@@ -493,7 +493,7 @@ public sealed class CodeActionResponseParserTests
 				return [new ClientCodeAction { Title = "Run", ResolveParameters = Element("{}") }];
 			},
 
-			capabilities: new NegotiatedServerCapabilities { ExecuteCommands = ["lua.setConfig"] }
+			capabilities: new NegotiatedServerCapabilities { ExecuteCommandNames = ["lua.setConfig"] }
 		);
 
 		Assert.IsEmpty(actions);
@@ -585,7 +585,7 @@ public sealed class CodeActionResponseParserTests
 			resolved,
 			offer,
 			capabilities: s_resolvingServer,
-			documentIdentity: TestPaths.Identity
+			identityPolicy: TestPaths.IdentityPolicy
 		);
 
 		Assert.IsNotNull(action);
@@ -625,7 +625,7 @@ public sealed class CodeActionResponseParserTests
 			resolved,
 			offer: new CodeActionOffer(Payload: offered, DocumentUri: TestDocumentUris.Of(targetPath), DocumentText: "text", ConnectionGeneration: 1),
 			capabilities: s_resolvingServer,
-			documentIdentity: TestPaths.Identity
+			identityPolicy: TestPaths.IdentityPolicy
 		);
 
 		Assert.AreEqual("Add using", action?.Title);
@@ -646,13 +646,13 @@ public sealed class CodeActionResponseParserTests
 		);
 
 		Assert.IsNull(
-			CodeActionResponseParser.ParseResolved(resolved: offered, offer, capabilities: s_resolvingServer, documentIdentity: TestPaths.Identity)
+			CodeActionResponseParser.ParseResolved(resolved: offered, offer, capabilities: s_resolvingServer, identityPolicy: TestPaths.IdentityPolicy)
 		);
 
 		CodeActionPayload clientSide = offered with { Command = new CommandPayload("Nested", "roslyn.client.nestedCodeAction", null) };
 
 		Assert.IsNull(
-			CodeActionResponseParser.ParseResolved(resolved: clientSide, offer, capabilities: s_resolvingServer, documentIdentity: TestPaths.Identity)
+			CodeActionResponseParser.ParseResolved(resolved: clientSide, offer, capabilities: s_resolvingServer, identityPolicy: TestPaths.IdentityPolicy)
 		);
 	}
 }

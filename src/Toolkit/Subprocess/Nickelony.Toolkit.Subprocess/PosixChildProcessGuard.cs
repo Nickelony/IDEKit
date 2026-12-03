@@ -153,7 +153,7 @@ internal sealed class PosixChildProcessGuard : IChildProcessLifetimeGuard
 		return new()
 		{
 			Outcome = ChildProcessBindOutcome.Failed,
-			FailureReason = reason,
+			Message = reason,
 			Exception = exception,
 		};
 	}

@@ -21,7 +21,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		runner.Start(TestCommands.Request("view.reset"));
 		runner.Start(TestCommands.Request("view.reset"));
@@ -58,7 +58,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 		SynchronizationContext? previous = SynchronizationContext.Current;
 		SynchronizationContext.SetSynchronizationContext(new CapturingSynchronizationContext(posted));
 
@@ -190,7 +190,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		// The dispatcher thread is busy, as a UI thread is while it works.
 		dispatcher.Post(busy.Wait);
@@ -215,7 +215,7 @@ public sealed partial class CommandRunnerTests
 	public void Start_AnUnknownCommandOrBadArguments_NeverReachesTheCaller()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Rotate(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		runner.Start(TestCommands.Request("missing"));
 		runner.Start(TestCommands.Request("rooms.rotate", """{"quarterTurns":"x"}"""));

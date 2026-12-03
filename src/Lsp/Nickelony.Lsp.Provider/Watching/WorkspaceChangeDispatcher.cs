@@ -36,7 +36,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private readonly object _rootsGate = new();
 
 	// The watch of every root. A root that joins or leaves replaces the array, so a reader iterates the array it read without a lock.
-	private RootWatchState[] _roots;
+	private RootWatchState[] _rootFolderPaths;
 
 	// The watch of every folder that the server's registered watchers need beyond the profile's own, replaced the same way as the roots.
 	private RootWatchState[] _registered = [];
@@ -50,10 +50,10 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	internal WorkspaceChangeDispatcher(WorkspaceChangeDispatcherContext context)
 	{
 		_logger = context.Logger;
-		_pathComparer = context.Options.DocumentIdentity.Comparer;
+		_pathComparer = context.Options.IdentityPolicy.Comparer;
 
 		_providerDisplayName = context.ProviderDisplayName;
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_sender = context.Sender;
 		_client = context.Owner.Client;
 		_disposal = context.Owner.Disposal;
@@ -63,7 +63,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		// An empty specification list disables workspace watching: no watch supervisor is created, no snapshot is
 		// tracked, and no replay is produced. A language package that needs no watching passes an empty list
 		// to the provider constructor.
-		_roots = context.WatchSpecifications.Count == 0 ? [] : [.. context.WorkspaceRootFolderPaths.Select(CreateRootWatch)];
+		_rootFolderPaths = context.WatchSpecifications.Count == 0 ? [] : [.. context.WorkspaceRootFolderPaths.Select(CreateRootWatch)];
 
 		_workspaceChangeForwarder = new WorkspaceChangeForwarder(
 			new WorkspaceChangeForwarderContext(
@@ -85,7 +85,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	}
 
 	/// <summary>The normalized paths of the roots the dispatcher watches now.</summary>
-	internal IReadOnlyList<string> RootPaths => [.. Volatile.Read(ref _roots).Select(static root => root.Supervisor.RootFolderPath)];
+	internal IReadOnlyList<string> RootFolderPaths => [.. Volatile.Read(ref _rootFolderPaths).Select(static root => root.Supervisor.RootFolderPath)];
 
 	/// <inheritdoc/>
 	public async Task RestoreWorkspaceWatchingAsync(CancellationToken cancellationToken)
@@ -110,7 +110,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		SyncRegisteredWatching(startAdded: false);
 
-		foreach (RootWatchState root in Volatile.Read(ref _roots))
+		foreach (RootWatchState root in Volatile.Read(ref _rootFolderPaths))
 			await root.Supervisor.EnsureWatcherStartedAsync(cancellationToken).ConfigureAwait(false);
 
 		foreach (RootWatchState registered in Volatile.Read(ref _registered))
@@ -157,7 +157,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		var changes = new List<FileChange>(batch.Count);
 
-		foreach ((string path, FileChangeKind kind) in batch.Entries)
+		foreach ((string path, FileChangeKind kind) in batch.Changes)
 		{
 			FileWatchSupervisor? owningSupervisor = FindOwningSupervisor(path);
 
@@ -209,9 +209,9 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		lock (_rootsGate)
 		{
-			roots = [.. _roots, .. _registered];
+			roots = [.. _rootFolderPaths, .. _registered];
 
-			_roots = [];
+			_rootFolderPaths = [];
 			_registered = [];
 		}
 
@@ -230,7 +230,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private void ApplyTrackedChangesToOwningSupervisors(IReadOnlyList<FileChange> changes)
 	{
 		Dictionary<FileWatchSupervisor, List<FileChange>>? ownedChanges = null;
-		int rootCount = Volatile.Read(ref _roots).Length;
+		int rootCount = Volatile.Read(ref _rootFolderPaths).Length;
 
 		for (int i = 0; i < changes.Count; i++)
 		{
@@ -326,7 +326,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// </remarks>
 	private void StartRequestedRescans()
 	{
-		foreach (RootWatchState root in Volatile.Read(ref _roots).Concat(Volatile.Read(ref _registered)))
+		foreach (RootWatchState root in Volatile.Read(ref _rootFolderPaths).Concat(Volatile.Read(ref _registered)))
 		{
 			if (root.TakeRescanRequest())
 				_observeBackgroundTask(root.Supervisor.RescanAsync(_disposal.Token), $"{_providerDisplayName} workspace rescan");
@@ -354,7 +354,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	/// </remarks>
 	private RootWatchState? FindOwningRoot(string normalizedPath)
 	{
-		RootWatchState? owningRoot = FindLongestPrefix(Volatile.Read(ref _roots), normalizedPath, selectsOnly: false);
+		RootWatchState? owningRoot = FindLongestPrefix(Volatile.Read(ref _rootFolderPaths), normalizedPath, selectsOnly: false);
 		RootWatchState? registeredOwner = FindLongestPrefix(Volatile.Read(ref _registered), normalizedPath, selectsOnly: true);
 
 		if (registeredOwner is null)
@@ -366,7 +366,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 				specifications: _context.WatchSpecifications,
 				folderPath: owningRoot.Supervisor.RootFolderPath,
 				normalizedPath,
-				comparison: _context.Options.DocumentIdentity.FileDefault
+				pathComparison: _context.Options.IdentityPolicy.DefaultPathComparison
 			);
 
 		return profileWatchesPath ? owningRoot : registeredOwner;
@@ -384,7 +384,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			if (
 				folderPath.Length > longestLength
 				&& _pathComparer.IsFolderOrDescendant(normalizedPath, folderPath)
-				&& (!selectsOnly || state.Selects(normalizedPath, _context.Options.DocumentIdentity.FileDefault))
+				&& (!selectsOnly || state.Selects(normalizedPath, _context.Options.IdentityPolicy.DefaultPathComparison))
 			)
 			{
 				owner = state;
@@ -412,10 +412,10 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		if (_disposal.IsDisposed || _context.WatchSpecifications.Count == 0)
 			return;
 
-		foreach (string removedPath in change.RemovedPaths)
+		foreach (string removedPath in change.RemovedRootFolderPaths)
 			RemoveRoot(removedPath);
 
-		foreach (string addedPath in change.AddedPaths)
+		foreach (string addedPath in change.AddedRootFolderPaths)
 			AddRoot(addedPath);
 
 		SyncRegisteredWatching(startAdded: true);
@@ -456,9 +456,9 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 			IReadOnlyList<RegisteredWatchPlan> plans = RegisteredWatchPlanner.Plan(
 				watchers: _client.NegotiatedCapabilities.FileWatchers,
-				workspaceRoots: [.. _roots.Select(static root => root.Supervisor.RootFolderPath)],
+				workspaceRoots: [.. _rootFolderPaths.Select(static root => root.Supervisor.RootFolderPath)],
 				profileSpecifications: _context.WatchSpecifications,
-				identity: _context.Options.DocumentIdentity
+				identityPolicy: _context.Options.IdentityPolicy
 			);
 
 			var current = new List<RootWatchState>(plans.Count);
@@ -512,11 +512,11 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		lock (_rootsGate)
 		{
-			if (_disposal.IsDisposed || IndexOfRoot(_roots, normalizedPath) >= 0)
+			if (_disposal.IsDisposed || IndexOfRoot(_rootFolderPaths, normalizedPath) >= 0)
 				return;
 
 			root = CreateRootWatch(normalizedPath);
-			_roots = [.. _roots, root];
+			_rootFolderPaths = [.. _rootFolderPaths, root];
 		}
 
 		if (Volatile.Read(ref _watchingStarted))
@@ -529,13 +529,13 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		lock (_rootsGate)
 		{
-			int index = IndexOfRoot(_roots, normalizedPath);
+			int index = IndexOfRoot(_rootFolderPaths, normalizedPath);
 
 			if (index < 0)
 				return;
 
-			root = _roots[index];
-			_roots = [.. _roots.Where((_, i) => i != index)];
+			root = _rootFolderPaths[index];
+			_rootFolderPaths = [.. _rootFolderPaths.Where((_, i) => i != index)];
 		}
 
 		root.Supervisor.Dispose();
@@ -644,10 +644,10 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 
 		internal bool IsRetired => Volatile.Read(ref _retired) != 0;
 
-		internal bool Selects(string normalizedPath, LocalPathComparisonPolicy comparison)
+		internal bool Selects(string normalizedPath, LocalPathComparisonPolicy pathComparison)
 		{
 			return Plan is { } plan
-				&& RegisteredWatchPlanner.Watches(specifications: plan.Specifications, folderPath: plan.FolderPath, normalizedPath, comparison);
+				&& RegisteredWatchPlanner.Watches(specifications: plan.Specifications, folderPath: plan.FolderPath, normalizedPath, pathComparison);
 		}
 
 		internal void Retire() => Volatile.Write(ref _retired, 1);

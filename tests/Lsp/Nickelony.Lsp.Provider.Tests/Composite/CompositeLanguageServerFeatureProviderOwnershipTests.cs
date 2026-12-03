@@ -390,7 +390,7 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 				break;
 
 			case "SaveDocument":
-				composite.SaveDocument(s_document);
+				composite.MarkDocumentSaved(s_document);
 				break;
 
 			default:

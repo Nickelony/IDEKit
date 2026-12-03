@@ -138,7 +138,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		// lifetime; the debounce timer is bound to the dispatcher explicitly so a scheduled request runs on
 		// the dispatcher that serves the editor.
 		_options = options ?? SignatureHelpControllerOptions.Default;
-		_requestDebouncer = new DispatcherDebouncer(_options.RequestDebounceDelay, _dispatcher);
+		_requestDebouncer = new DispatcherDebouncer(_options.DebounceDelay, _dispatcher);
 	}
 
 	/// <summary>
@@ -332,14 +332,14 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// on every show sees one recreation per overload step. With cycling disabled, navigating past the last signature
 	/// dismisses the presentation instead of wrapping.
 	/// </remarks>
-	public bool SelectNextSignature()
+	public bool ShowNextSignature()
 	{
 		if (_lifetime.IsDisposed)
 			return false;
 
 		_dispatcher.VerifyAccess();
 
-		return SelectSignature(1);
+		return Step(1);
 	}
 
 	/// <summary>
@@ -354,21 +354,21 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
-	/// Behaves like <see cref="SelectNextSignature"/> in the opposite direction,
+	/// Behaves like <see cref="ShowNextSignature"/> in the opposite direction,
 	/// including the extra host show callback and, with <see cref="SignatureHelpControllerOptions.Cycle"/> disabled,
 	/// the dismissal at the first signature.
 	/// </remarks>
-	public bool SelectPreviousSignature()
+	public bool ShowPreviousSignature()
 	{
 		if (_lifetime.IsDisposed)
 			return false;
 
 		_dispatcher.VerifyAccess();
 
-		return SelectSignature(-1);
+		return Step(-1);
 	}
 
-	private bool SelectSignature(int offset)
+	private bool Step(int direction)
 	{
 		if (_lifetime.IsDisposed || _signatureHelp is not { } currentSignatureHelp)
 			return false;
@@ -378,7 +378,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		if (signatureCount <= 1)
 			return false;
 
-		int targetIndex = currentSignatureHelp.ActiveSignatureIndex + offset;
+		int targetIndex = currentSignatureHelp.ActiveSignatureIndex + direction;
 
 		if (targetIndex < 0 || targetIndex >= signatureCount)
 		{

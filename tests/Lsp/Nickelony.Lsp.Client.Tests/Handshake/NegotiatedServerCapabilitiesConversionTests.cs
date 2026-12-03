@@ -281,13 +281,13 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 		Assert.IsTrue(negotiated.SupportsRangeFormatting);
 		Assert.IsTrue(negotiated.SupportsOnTypeFormatting);
 		Assert.AreSequenceEqual(["}", ";"], [.. negotiated.OnTypeFormattingTriggerCharacters]);
-		Assert.IsTrue(negotiated.SupportsDocumentHighlight);
-		Assert.IsTrue(negotiated.SupportsSelectionRange);
+		Assert.IsTrue(negotiated.SupportsDocumentHighlights);
+		Assert.IsTrue(negotiated.SupportsSelectionRanges);
 		Assert.IsTrue(negotiated.SupportsDocumentLinks);
 		Assert.IsTrue(negotiated.SupportsDocumentLinkResolve);
 		Assert.IsTrue(negotiated.SupportsInlayHints);
 		Assert.IsTrue(negotiated.SupportsInlayHintResolve);
-		Assert.IsTrue(negotiated.SupportsInlineCompletion);
+		Assert.IsTrue(negotiated.SupportsInlineCompletions);
 		Assert.IsTrue(negotiated.SupportsCodeLenses);
 		Assert.IsTrue(negotiated.SupportsCodeLensResolve);
 		Assert.IsTrue(negotiated.SupportsDocumentColors);
@@ -397,16 +397,16 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 			requireTextDocumentSynchronization: true
 		);
 
-		Assert.AreSequenceEqual(["lua.setConfig", "lua.solve"], [.. negotiated.ExecuteCommands]);
+		Assert.AreSequenceEqual(["lua.setConfig", "lua.solve"], [.. negotiated.ExecuteCommandNames]);
 	}
 
 	[TestMethod]
 	[DataRow("{ }")]
 	[DataRow("""{ "executeCommandProvider": { } }""")]
-	public void Negotiate_WithoutExecuteCommands_ListsNone(string extraMembers)
+	public void Negotiate_WithoutExecuteCommandNames_ListsNone(string extraMembers)
 	{
 		NegotiatedServerCapabilities negotiated = Negotiate(Response(extraMembers), requireTextDocumentSynchronization: false);
-		Assert.IsEmpty(negotiated.ExecuteCommands);
+		Assert.IsEmpty(negotiated.ExecuteCommandNames);
 	}
 
 	[TestMethod]

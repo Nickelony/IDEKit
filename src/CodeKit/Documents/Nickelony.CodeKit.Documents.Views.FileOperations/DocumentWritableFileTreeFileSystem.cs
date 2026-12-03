@@ -81,7 +81,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 	public string GetPathOnDisk(string folderPath, string name) => _inner.GetPathOnDisk(folderPath, name);
 
 	/// <inheritdoc/>
-	public string? ReadText(string filePath) => _inner.ReadText(filePath);
+	public string? ReadText(string path) => _inner.ReadText(path);
 
 	/// <inheritdoc/>
 	public bool FileExists(string path) => _inner.FileExists(path);
@@ -146,14 +146,14 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 					Identity: snapshot.Identity,
 					ExpectedOnDiskStamp: snapshot.OnDiskStamp,
 					destinationPath,
-					ReplaceExisting: overwrite
+					Overwrite: overwrite
 				)
 			)
 			.GetAwaiter()
 			.GetResult()
 			.StoreResult;
 
-		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange))
+		if (result.Outcome is not (DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged))
 			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 
@@ -187,13 +187,13 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 
 		DocumentFolderRenameResult? result =
 			_coordinator
-				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath, ReplaceExisting: overwrite))
+				.RenameFolderAsync(new DocumentFolderRenameRequest(sourcePath, destinationPath, Overwrite: overwrite))
 				.GetAwaiter()
 				.GetResult()
 				.StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.MoveLeaseFormat, Path.GetFileName(sourcePath)));
 
-		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange))
+		if (result.Outcome is not (DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged))
 			throw new IOException(DescribeFailure(_messages.MoveFailedFormat, sourcePath, result.Outcome, result.Failure));
 	}
 

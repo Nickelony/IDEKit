@@ -17,7 +17,7 @@ internal sealed class ViewEntry(
 	DocumentUri documentUri,
 	DocumentKey documentKey,
 	long version,
-	long persistedVersion,
+	long savedVersion,
 	ViewEventForwarder forwarder
 )
 {
@@ -29,7 +29,7 @@ internal sealed class ViewEntry(
 
 	internal long Version { get; set; } = version;
 
-	internal long PersistedVersion { get; set; } = persistedVersion;
+	internal long SavedVersion { get; set; } = savedVersion;
 
 	internal bool IsUnsynchronized { get; set; }
 

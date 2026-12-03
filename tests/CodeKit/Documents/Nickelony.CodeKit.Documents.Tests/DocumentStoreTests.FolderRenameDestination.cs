@@ -127,7 +127,7 @@ public sealed partial class DocumentStoreTests
 		public override async Task<FileMoveResult> MoveDirectoryAsync(
 			string sourcePath,
 			string destinationPath,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken = default
 		)
 		{
@@ -137,7 +137,7 @@ public sealed partial class DocumentStoreTests
 				await MoveGate.Task.ConfigureAwait(false);
 			}
 
-			return await base.MoveDirectoryAsync(sourcePath, destinationPath, identity, cancellationToken).ConfigureAwait(false);
+			return await base.MoveDirectoryAsync(sourcePath, destinationPath, identityPolicy, cancellationToken).ConfigureAwait(false);
 		}
 	}
 }

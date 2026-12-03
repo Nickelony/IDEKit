@@ -1,11 +1,11 @@
 #nullable enable
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Column.get -> int?
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.ColumnNumber.get -> int?
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Equals(Nickelony.Toolkit.QuickPick.Files.FileOpenRequest? other) -> bool
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.FileOpenRequest(string! filePath, int? line = null, int? column = null) -> void
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.FileOpenRequest(string! filePath, int? lineNumber = null, int? columnNumber = null) -> void
 Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.FilePath.get -> string!
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.Line.get -> int?
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.LineNumber.get -> int?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.<Clone>$() -> Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.EmptyText.get -> string!
@@ -16,8 +16,8 @@ Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.ExcludeGlobs.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileGroupLabel.get -> string?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileGroupLabel.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileQuickPickOptions() -> void
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.MaxFileCount.get -> int
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.MaxFileCount.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.MaxFiles.get -> int
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.MaxFiles.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Name.get -> string!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Name.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Placeholder.get -> string!
@@ -30,7 +30,7 @@ Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.AcceptAsync(Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.EmptyText.get -> string!
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FileQuickPickProvider(System.Collections.Generic.IReadOnlyList<string!>! rootPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openFileAsync, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>? listOpenTabs = null, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FileQuickPickProvider(System.Collections.Generic.IReadOnlyList<string!>! rootFolderPaths, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<Nickelony.Toolkit.QuickPick.Files.FileOpenRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! openFileAsync, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.OpenTabDescriptor!>!>? listOpenTabs = null, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null, System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilesChanged -> System.EventHandler?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.FilterMode.get -> Nickelony.Toolkit.QuickPick.QuickPickFilterMode
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickProvider.GetFilterText(string! query) -> string!
@@ -50,12 +50,12 @@ static Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.operator ==(Nickelony.T
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.Default.get -> Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions!
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator !=(Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? right) -> bool
 static Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.operator ==(Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? left, Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions? right) -> bool
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.get -> bool
-Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpensToSide.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpenToSide.get -> bool
+Nickelony.Toolkit.QuickPick.Files.FileOpenRequest.OpenToSide.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.get -> bool
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!>?
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetRecentlyOpenedPaths.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!>?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.HonorGitIgnore.init -> void
-Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetHistoryPaths.init -> void
+Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.GetRecentlyOpenedPaths.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.get -> Nickelony.Toolkit.FileEnumeration.IFileTreeFileSystem?
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.FileSystem.init -> void
 Nickelony.Toolkit.QuickPick.Files.FileQuickPickOptions.CreateWatcher.get -> Nickelony.Toolkit.FileWatching.FileWatcherFactory?

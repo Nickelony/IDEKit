@@ -15,11 +15,11 @@ public sealed class FileOperationPlannerRenameTests
 		FileOperationPlan plan = CreatePlanner().PlanRename(file, "b.txt");
 
 		Assert.HasCount(1, plan.Steps);
-		Assert.AreEqual(FileOperationKind.Move, plan.Steps[0].Kind);
+		Assert.AreEqual(FileOperationStepKind.Move, plan.Steps[0].Kind);
 		Assert.AreEqual(file, plan.Steps[0].SourcePath);
-		Assert.AreEqual(_tree.PathOf("src/b.txt"), plan.Steps[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("src/b.txt"), plan.Steps[0].TargetPath);
 
-		Assert.AreSequenceEqual([_tree.PathOf("src/b.txt")], [.. plan.ResultPaths]);
+		Assert.AreSequenceEqual([_tree.PathOf("src/b.txt")], [.. plan.CreatedPaths]);
 	}
 
 	[TestMethod]
@@ -51,8 +51,8 @@ public sealed class FileOperationPlannerRenameTests
 		FileOperationPlan plan = CreatePlanner().PlanRename(file, "A.txt");
 
 		Assert.HasCount(2, plan.Steps);
-		Assert.AreEqual(plan.Steps[0].FilePath, plan.Steps[1].SourcePath);
-		Assert.AreEqual(_tree.PathOf("A.txt"), plan.Steps[1].FilePath);
+		Assert.AreEqual(plan.Steps[0].TargetPath, plan.Steps[1].SourcePath);
+		Assert.AreEqual(_tree.PathOf("A.txt"), plan.Steps[1].TargetPath);
 	}
 
 	[TestMethod]
@@ -94,19 +94,19 @@ public sealed class FileOperationPlannerRenameTests
 		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse(plan.Label, plan.Steps, FileOperationMessages.Default);
 
 		Assert.IsNotNull(inverse);
-		Assert.AreEqual(file, inverse.Steps[0].FilePath);
+		Assert.AreEqual(file, inverse.Steps[0].TargetPath);
 		Assert.AreEqual(_tree.PathOf("b.txt"), inverse.Steps[0].SourcePath);
 	}
 
 	[TestMethod]
 	public void CreateInverse_OfADeleteOrAReplacingMove_IsNotPossible()
 	{
-		Assert.IsNull(FileOperationPlanner.CreateInverse("Delete", [new FileOperationStep(FileOperationKind.Delete, _tree.PathOf("a"))], FileOperationMessages.Default));
+		Assert.IsNull(FileOperationPlanner.CreateInverse("Delete", [new FileOperationStep(FileOperationStepKind.Delete, _tree.PathOf("a"))], FileOperationMessages.Default));
 
 		Assert.IsNull(
 			FileOperationPlanner.CreateInverse(
 				"Move",
-				[new FileOperationStep(FileOperationKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }],
+				[new FileOperationStep(FileOperationStepKind.Move, _tree.PathOf("b")) { SourcePath = _tree.PathOf("a"), Overwrite = true }],
 				FileOperationMessages.Default
 			)
 		);

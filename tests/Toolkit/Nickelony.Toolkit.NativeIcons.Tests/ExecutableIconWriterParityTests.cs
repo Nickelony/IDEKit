@@ -89,7 +89,7 @@ public sealed class ExecutableIconWriterParityTests
 
 			try
 			{
-				await ExecutableIconWriter.ReplaceAsync(managed, icon, new ExecutableIconWriteOptions { RemoveSignature = true }, TestContext.CancellationToken);
+				await ExecutableIconWriter.ReplaceAsync(managed, icon, new ExecutableIconOptions { RemoveSignature = true }, TestContext.CancellationToken);
 			}
 			catch (NotSupportedException exception)
 			{

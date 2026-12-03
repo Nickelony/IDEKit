@@ -23,15 +23,15 @@ internal readonly record struct DiagnosticsDocumentKey(DocumentUri? Document, st
 	/// Creates the comparer that applies the policy's identity rule: the volume's case rule for a <c>file</c> URI,
 	/// and the URI text for any other scheme.
 	/// </summary>
-	/// <param name="identity">The policy that decides whether two URIs identify one document.</param>
+	/// <param name="identityPolicy">The policy that decides whether two URIs identify one document.</param>
 	/// <returns>The comparer that every collection keyed by document shares.</returns>
 	/// <remarks>
 	/// A payload that names no document compares by its exact text. A non-file URI names an opaque document,
 	/// so case-only differences are significant there even on a host whose file system is case-insensitive;
 	/// applying the local-path identity to it would merge two distinct documents.
 	/// </remarks>
-	internal static IEqualityComparer<DiagnosticsDocumentKey> CreateComparer(DocumentIdentityPolicy identity) =>
-		new DiagnosticsDocumentKeyComparer(identity.Comparer);
+	internal static IEqualityComparer<DiagnosticsDocumentKey> CreateComparer(DocumentIdentityPolicy identityPolicy) =>
+		new DiagnosticsDocumentKeyComparer(identityPolicy.Comparer);
 
 	/// <summary>
 	/// Builds the identity for one payload URI: a URI that a <see cref="DocumentUri"/> can name keeps that document,

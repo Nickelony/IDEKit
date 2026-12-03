@@ -37,7 +37,7 @@ public sealed partial class CompletionItemAdapterTests
 
 			new CompletionItemAdapterHooks
 			{
-				ImageFor = candidate =>
+				GetImage = candidate =>
 				{
 					received = candidate;
 					return image;
@@ -159,7 +159,7 @@ public sealed partial class CompletionItemAdapterTests
 
 					// Indents each continuation line to the two spaces of the line the insertion lands on, and the
 					// body line one step further, with the caret on the body line.
-					return new CompletionInsertion("while cond do\n    \n  end", CaretOffset: "while cond do\n    ".Length);
+					return new CompletionInsertion("while cond do\n    \n  end", CaretOffsetInText: "while cond do\n    ".Length);
 				},
 			}
 		);
@@ -170,7 +170,7 @@ public sealed partial class CompletionItemAdapterTests
 		Assert.AreEqual(text, snapshotText);
 		Assert.AreEqual(10, replacementOffset);
 		Assert.AreEqual("while cond do\n  \n  end", resolved.Text);
-		Assert.AreEqual("while cond do\n  ".Length, resolved.CaretOffset);
+		Assert.AreEqual("while cond do\n  ".Length, resolved.CaretOffsetInText);
 
 		const string committed = "-- m\nlocal x\n  while cond do\n    \n  end";
 		Assert.AreEqual(committed, editor.Text);

@@ -53,8 +53,8 @@ public sealed class DocumentOutcomeConversionTests
 	// The pre-gate outcome is internal, so the rows carry its value as an integer.
 	[TestMethod]
 	[DataRow((int)OperationPreGateOutcome.Proceed, DocumentRenameOutcome.DestinationBusy)]
-	[DataRow((int)OperationPreGateOutcome.NoChange, DocumentRenameOutcome.NoChange)]
-	[DataRow((int)OperationPreGateOutcome.DestinationInUse, DocumentRenameOutcome.DestinationInUse)]
+	[DataRow((int)OperationPreGateOutcome.Unchanged, DocumentRenameOutcome.Unchanged)]
+	[DataRow((int)OperationPreGateOutcome.DestinationTracked, DocumentRenameOutcome.DestinationTracked)]
 	[DataRow((int)OperationPreGateOutcome.DestinationBusy, DocumentRenameOutcome.DestinationBusy)]
 	[DataRow((int)OperationPreGateOutcome.NotOnDisk, DocumentRenameOutcome.NotOnDisk)]
 	public void ToRenameOutcome_FromAPreGateOutcome_ConvertsEachDefinedOutcome(int preGate, DocumentRenameOutcome expected) =>
@@ -62,8 +62,8 @@ public sealed class DocumentOutcomeConversionTests
 
 	[TestMethod]
 	[DataRow((int)OperationPreGateOutcome.Proceed, DocumentSaveAsOutcome.DestinationBusy)]
-	[DataRow((int)OperationPreGateOutcome.NoChange, DocumentSaveAsOutcome.DestinationBusy)]
-	[DataRow((int)OperationPreGateOutcome.DestinationInUse, DocumentSaveAsOutcome.DestinationInUse)]
+	[DataRow((int)OperationPreGateOutcome.Unchanged, DocumentSaveAsOutcome.DestinationBusy)]
+	[DataRow((int)OperationPreGateOutcome.DestinationTracked, DocumentSaveAsOutcome.DestinationTracked)]
 	[DataRow((int)OperationPreGateOutcome.DestinationBusy, DocumentSaveAsOutcome.DestinationBusy)]
 	public void ToSaveAsOutcome_ConvertsEachDefinedOutcome(int preGate, DocumentSaveAsOutcome expected) =>
 		Assert.AreEqual(expected, DocumentOutcomeConversion.ToSaveAsOutcome((OperationPreGateOutcome)preGate));
@@ -89,8 +89,8 @@ public sealed class DocumentOutcomeConversionTests
 			return DocumentOutcomeConversion.ToFailureResult(
 				begin,
 				documentNotFound: "NotFound",
-				staleDocumentInstance: "StaleInstance",
-				staleDocument: "Stale",
+				staleInstance: "StaleInstance",
+				staleVersion: "Stale",
 				operationInProgress: "InProgress",
 				factory: (outcome, failureSnapshot) => (outcome, failureSnapshot)
 			);
@@ -103,7 +103,7 @@ public sealed class DocumentOutcomeConversionTests
 			Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocumentInstance, document, snapshot))
 		);
 
-		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, snapshot)));
+		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleVersion, document, snapshot)));
 
 		Assert.AreEqual(
 			("InProgress", snapshot),
@@ -132,8 +132,8 @@ public sealed class DocumentOutcomeConversionTests
 			return DocumentOutcomeConversion.ToFailureResult(
 				begin,
 				documentNotFound: "NotFound",
-				staleDocumentInstance: "StaleInstance",
-				staleDocument: "Stale",
+				staleInstance: "StaleInstance",
+				staleVersion: "Stale",
 				notOnDisk: "NotOnDisk",
 				operationInProgress: "InProgress",
 				factory: (outcome, failureSnapshot) => (outcome, failureSnapshot)
@@ -146,7 +146,7 @@ public sealed class DocumentOutcomeConversionTests
 		);
 
 		Assert.AreEqual(("NotFound", null), Convert(OperationBeginResult.NotFound()));
-		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, snapshot)));
+		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleVersion, document, snapshot)));
 
 		Assert.AreEqual(
 			("InProgress", snapshot),

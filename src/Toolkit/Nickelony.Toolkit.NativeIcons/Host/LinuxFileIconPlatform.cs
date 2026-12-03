@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Looks up the icon of a file from its MIME type and the icon theme of the desktop.</summary>
 /// <remarks>
@@ -55,7 +55,7 @@ internal sealed class LinuxFileIconPlatform : IFileIconPlatform
 	public FileIconResult Get(string filePath, FileIconSizeKind sizeKind, int pixelSize, bool allowVector)
 	{
 		if (!File.Exists(filePath) && !Directory.Exists(filePath))
-			return new FileIconResult { Outcome = FileIconOutcome.NotFound, Detail = $"'{filePath}' does not exist." };
+			return new FileIconResult { Outcome = FileIconOutcome.NotFound, Message = $"'{filePath}' does not exist." };
 
 		string mimeType = _mime.Resolve(filePath);
 
@@ -79,7 +79,7 @@ internal sealed class LinuxFileIconPlatform : IFileIconPlatform
 			}
 		}
 
-		return new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = $"The theme '{_theme.Value}' holds no icon for the type {mimeType}." };
+		return new FileIconResult { Outcome = FileIconOutcome.NoIcon, Message = $"The theme '{_theme.Value}' holds no icon for the type {mimeType}." };
 	}
 
 	private string? LoosePixmap(string name)

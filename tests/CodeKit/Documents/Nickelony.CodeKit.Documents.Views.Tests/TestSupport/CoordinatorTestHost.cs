@@ -122,7 +122,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 
 		View.FailRefresh = false;
 
-		Assert.AreEqual(DocumentMutationOutcome.NoChange, discard.StoreResult.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Unchanged, discard.StoreResult.Outcome);
 	}
 
 	/// <summary>

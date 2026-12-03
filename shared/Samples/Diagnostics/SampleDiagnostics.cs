@@ -28,7 +28,7 @@ internal static class SampleDiagnostics
 		return DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri,
-			identity: SampleDocuments.Identity,
+			identityPolicy: SampleDocuments.IdentityPolicy,
 			provider: features.Diagnostics,
 			source: features.DiagnosticsSource
 		);

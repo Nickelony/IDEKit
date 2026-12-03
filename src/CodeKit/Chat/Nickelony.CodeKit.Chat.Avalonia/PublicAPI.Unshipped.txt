@@ -6,8 +6,8 @@ Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.CodeBlockHooks.set -> void
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.IsFollowingTail.get -> bool
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Labels.get -> Nickelony.CodeKit.Chat.ChatTranscriptLabels!
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Labels.set -> void
-Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.RenderOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
-Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.RenderOptions.set -> void
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.MarkdownOptions.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
+Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.MarkdownOptions.set -> void
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.ScrollToEnd() -> void
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Transcript.get -> Nickelony.CodeKit.Chat.ChatTranscript?
 Nickelony.CodeKit.Chat.Avalonia.ChatTranscriptView.Transcript.set -> void

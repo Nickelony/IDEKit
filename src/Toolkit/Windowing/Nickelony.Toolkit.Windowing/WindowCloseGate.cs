@@ -17,18 +17,18 @@ namespace Nickelony.Toolkit.Windowing;
 /// </remarks>
 public sealed class WindowCloseGate
 {
-	private readonly WindowCloseGateOptions _options;
+	private readonly WindowCloseGateHooks _options;
 
 	private bool _isBusy;
 	private bool _isStopped;
 
 	/// <summary>Creates a gate over the question, the stop and the close of a window.</summary>
-	/// <param name="options">What the gate asks, stops and runs.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
-	public WindowCloseGate(WindowCloseGateOptions options)
+	/// <param name="hooks">What the gate asks, stops and runs.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="hooks"/> is <see langword="null"/>.</exception>
+	public WindowCloseGate(WindowCloseGateHooks hooks)
 	{
-		ArgumentNullException.ThrowIfNull(options);
-		_options = options;
+		ArgumentNullException.ThrowIfNull(hooks);
+		_options = hooks;
 	}
 
 	/// <summary>Whether the stop ran, so the window closes without asking again.</summary>

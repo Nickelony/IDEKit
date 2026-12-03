@@ -74,14 +74,14 @@ internal sealed class ResourceOperationRunner
 		}
 		finally
 		{
-			await ReleaseOpenedAsync().ConfigureAwait(false);
+			await CloseOpenedAsync().ConfigureAwait(false);
 		}
 	}
 
 	// A file operation leaves its files written or moved, so a document it opened holds nothing the store must keep. Left
 	// tracked, the document would answer a later open of the file with its old text, and the host would never learn it was
 	// opened, because no result lists it. The document of a rename is found by its key, which the rename keeps.
-	private async Task ReleaseOpenedAsync()
+	private async Task CloseOpenedAsync()
 	{
 		if (_opened.Count == 0)
 			return;
@@ -95,7 +95,7 @@ internal sealed class ResourceOperationRunner
 			DocumentSnapshot? current = _coordinator.Documents.GetSnapshots().FirstOrDefault(snapshot => snapshot.DocumentKey == documentKey);
 
 			if (current is { IsDirty: false } && _coordinator.GetAttachedViews(current.DocumentUri).Count == 0)
-				_ = await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
+				_ = await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity), CancellationToken.None).ConfigureAwait(false);
 		}
 	}
 
@@ -154,11 +154,11 @@ internal sealed class ResourceOperationRunner
 			current = emptied;
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await _coordinator
-			.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+			.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
+		return committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
 				? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
 			: committed.StoreResult is { } rejected
 				? Failed(
@@ -170,11 +170,11 @@ internal sealed class ResourceOperationRunner
 
 	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)
 	{
-		if (rename.OldUri.LocalPath is not { } sourcePath)
-			return NotLocal(rename, rename.OldUri);
+		if (rename.OldDocumentUri.LocalPath is not { } sourcePath)
+			return NotLocal(rename, rename.OldDocumentUri);
 
-		if (rename.NewUri.LocalPath is not { } destinationPath)
-			return NotLocal(rename, rename.NewUri);
+		if (rename.NewDocumentUri.LocalPath is not { } destinationPath)
+			return NotLocal(rename, rename.NewDocumentUri);
 
 		Probe source = await ProbeAsync(sourcePath, cancellationToken).ConfigureAwait(false);
 
@@ -194,7 +194,7 @@ internal sealed class ResourceOperationRunner
 		DocumentViewCoordinatorUnblockedResult<DocumentRenameResult> moved = await MoveAsync(snapshot, destinationPath, cancellationToken)
 			.ConfigureAwait(false);
 
-		if (moved.StoreResult.Outcome is DocumentRenameOutcome.DestinationExists or DocumentRenameOutcome.DestinationInUse)
+		if (moved.StoreResult.Outcome is DocumentRenameOutcome.DestinationExists or DocumentRenameOutcome.DestinationTracked)
 		{
 			if (!rename.Overwrite)
 			{
@@ -211,7 +211,7 @@ internal sealed class ResourceOperationRunner
 
 		DocumentRenameResult result = moved.StoreResult;
 
-		return result.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange
+		return result.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
 			? new ResourceOperationResult(rename, ResourceOperationOutcome.Applied)
 			: Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
 	}
@@ -279,18 +279,18 @@ internal sealed class ResourceOperationRunner
 
 		return result.Outcome switch
 		{
-			DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange => new ResourceOperationResult(
+			DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged => new ResourceOperationResult(
 				rename,
 				ResourceOperationOutcome.Applied
 			),
 
 			DocumentFolderRenameOutcome.DestinationExists
-			or DocumentFolderRenameOutcome.DestinationInUse when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
+			or DocumentFolderRenameOutcome.DestinationTracked when rename.IgnoreIfExists && !rename.Overwrite => new ResourceOperationResult(
 				rename,
 				ResourceOperationOutcome.Ignored
 			),
 
-			DocumentFolderRenameOutcome.DestinationExists or DocumentFolderRenameOutcome.DestinationInUse => Failed(
+			DocumentFolderRenameOutcome.DestinationExists or DocumentFolderRenameOutcome.DestinationTracked => Failed(
 				rename,
 				DocumentViewOperationFailureCodes.ResourceExists,
 				$"'{destinationPath}' exists, and a folder rename does not overwrite."

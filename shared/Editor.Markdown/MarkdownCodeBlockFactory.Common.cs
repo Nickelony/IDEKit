@@ -42,8 +42,8 @@ internal static partial class MarkdownCodeBlockFactory
 {
 	// Extra height added to the measured code text so the final line's descenders are not clipped, and
 	// the minimum height that keeps a single short line from touching the border.
-	private const double CodeBlockMeasuredHeightTolerance = 2.0;
-	private const double CodeBlockMinimumHeightTolerance = 4.0;
+	private const double CodeBlockMeasuredHeightPadding = 2.0;
+	private const double CodeBlockMinHeightPadding = 4.0;
 
 	// The shared resolver owns the resolution order; this catalog adapts the engine's highlighting
 	// manager to it.
@@ -202,7 +202,7 @@ internal static partial class MarkdownCodeBlockFactory
 
 		resources.Apply(frame, Border.BackgroundProperty, MarkdownColorKind.CodeBackground);
 
-		return resources.Apply(frame, Border.BorderBrushProperty, MarkdownColorKind.Border);
+		return resources.Apply(frame, Border.BorderBrushProperty, MarkdownColorKind.BorderBrush);
 	}
 
 	/// <summary>
@@ -227,11 +227,11 @@ internal static partial class MarkdownCodeBlockFactory
 			double lineHeight = GetEditorLineHeight(editor);
 
 			double maxVisibleHeight = Math.Max(
-				lineHeight + CodeBlockMinimumHeightTolerance,
-				Math.Ceiling(maxVisibleLines * lineHeight) + CodeBlockMeasuredHeightTolerance
+				lineHeight + CodeBlockMinHeightPadding,
+				Math.Ceiling(maxVisibleLines * lineHeight) + CodeBlockMeasuredHeightPadding
 			);
 
-			double measuredHeight = Math.Max(lineHeight + CodeBlockMinimumHeightTolerance, MeasureEditorHeight(editor, wrapWidth, maxVisibleHeight));
+			double measuredHeight = Math.Max(lineHeight + CodeBlockMinHeightPadding, MeasureEditorHeight(editor, wrapWidth, maxVisibleHeight));
 
 			return (maxVisibleHeight, measuredHeight);
 		}
@@ -277,7 +277,7 @@ internal static partial class MarkdownCodeBlockFactory
 		TextView textView = editor.TextArea.TextView;
 		textView.Measure(new Size(width, maxHeight));
 
-		return Math.Ceiling(textView.DesiredSize.Height) + CodeBlockMeasuredHeightTolerance;
+		return Math.Ceiling(textView.DesiredSize.Height) + CodeBlockMeasuredHeightPadding;
 	}
 
 	private sealed class HighlightingCatalog : IMarkdownHighlightingCatalog<IHighlightingDefinition>

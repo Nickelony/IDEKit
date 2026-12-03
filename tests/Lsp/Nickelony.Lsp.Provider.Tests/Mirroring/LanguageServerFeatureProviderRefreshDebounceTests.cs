@@ -301,7 +301,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		rig.Provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local a = 1");
 		Assert.IsTrue(await rig.WaitForSynchronizedAsync(2));
 
-		rig.Provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		rig.Provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
 
 		// The save changes no text, so it neither starts the refresh the change owes nor moves its deadline.
@@ -325,7 +325,7 @@ public sealed class LanguageServerFeatureProviderRefreshDebounceTests
 		rig.Provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local a = 0");
 		Assert.IsTrue(await rig.WaitForRequestsAsync(tokens: 1, diagnostics: 1));
 
-		rig.Provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		rig.Provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await rig.Client.WaitForMethodCountAsync(DidSaveMethod, 1, s_waitTimeout));
 
 		rig.Time.Advance(s_delay * 4);

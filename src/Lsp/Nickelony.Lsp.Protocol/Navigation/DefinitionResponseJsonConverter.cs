@@ -79,7 +79,7 @@ internal sealed class DefinitionResponseJsonConverter : TolerantPayloadJsonConve
 	{
 		writer.WriteStartObject();
 
-		if (target.SelectionRange is { } selectionRange)
+		if (target.TargetSelectionRange is { } selectionRange)
 		{
 			// The parsed payload was a location link, so write its distinct selection range back.
 			writer.WriteString("targetUri", target.Uri);

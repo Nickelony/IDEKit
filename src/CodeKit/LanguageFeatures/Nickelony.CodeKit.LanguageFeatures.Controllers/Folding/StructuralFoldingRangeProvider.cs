@@ -46,7 +46,7 @@ public sealed class StructuralFoldingRangeProvider : IFoldingRangeProvider
 		if (_options.BracketPairs.Count > 0)
 			Add(ranges, started, FoldBrackets(request.DocumentText, lines, cancellationToken));
 
-		if (_options.ByIndentation)
+		if (_options.FoldByIndentation)
 			Add(ranges, started, FoldIndentation(request.DocumentText, lines, cancellationToken));
 
 		return Task.FromResult<IReadOnlyList<FoldingRange>?>(ranges);

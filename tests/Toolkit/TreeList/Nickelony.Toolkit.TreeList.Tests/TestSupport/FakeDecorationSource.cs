@@ -18,7 +18,7 @@ internal sealed class FakeDecorationSource : ITreeListDecorationSource<string>
 		return _decorations.GetValueOrDefault(key);
 	}
 
-	public IReadOnlyList<string> GetPropagatingKeys() => [.. _decorations.Where(pair => pair.Value.PropagatesToAncestors).Select(pair => pair.Key)];
+	public IReadOnlyList<string> GetPropagatingKeys() => [.. _decorations.Where(pair => pair.Value.PropagateToAncestors).Select(pair => pair.Key)];
 
 	/// <summary>Sets the decoration of a key, or removes it, and raises the change.</summary>
 	public void Set(string key, TreeListDecoration? decoration)

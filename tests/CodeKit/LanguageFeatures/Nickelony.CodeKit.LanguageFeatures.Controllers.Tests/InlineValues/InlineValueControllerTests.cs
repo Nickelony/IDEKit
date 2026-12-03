@@ -15,7 +15,7 @@ public sealed class InlineValueControllerTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("values-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	private static readonly InlineValueContext s_stopped = new(FrameId: 1, StoppedLocation: new TextRange(12, 0));
 
@@ -37,7 +37,7 @@ public sealed class InlineValueControllerTests
 		controller.HandleTextChanged();
 		controller.HandleViewportChanged();
 		host.Provider.RaiseRefresh(FeatureRefreshKinds.InlineValues);
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.IsEmpty(host.Provider.Requests);
@@ -254,7 +254,7 @@ public sealed class InlineValueControllerTests
 
 		controller.HandleTextChanged();
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(requestCount, host.Provider.Requests);
@@ -279,7 +279,7 @@ public sealed class InlineValueControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(Source + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -319,7 +319,7 @@ public sealed class InlineValueControllerTests
 
 		host.Visible = new TextRange(10, 6);
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(1, host.Provider.Requests);
@@ -336,7 +336,7 @@ public sealed class InlineValueControllerTests
 
 		host.Visible = new TextRange(10, 12);
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.AreEqual(new TextRange(10, 12), host.Provider.Requests[1].Request.Range);
@@ -358,7 +358,7 @@ public sealed class InlineValueControllerTests
 
 		// The redraw that showing values causes reports the lines that are on show already.
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(1, host.Provider.Requests);
@@ -385,7 +385,7 @@ public sealed class InlineValueControllerTests
 
 		host.Visible = new TextRange(10, 12);
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.IsTrue(first.Token.IsCancellationRequested);
@@ -406,7 +406,7 @@ public sealed class InlineValueControllerTests
 		Assert.HasCount(1, host.Provider.Requests);
 
 		controller.HandleViewportChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Provider.Requests);
@@ -441,7 +441,7 @@ public sealed class InlineValueControllerTests
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 1);
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.HasCount(2, host.Provider.Requests);
@@ -480,7 +480,7 @@ public sealed class InlineValueControllerTests
 
 		host.Provider.Answer = null;
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 		host.Settle();
 
@@ -501,7 +501,7 @@ public sealed class InlineValueControllerTests
 
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1].Values);
@@ -520,7 +520,7 @@ public sealed class InlineValueControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1160));
 
 		Assert.HasCount(1, host.Shown);
@@ -595,7 +595,7 @@ public sealed class InlineValueControllerTests
 		request.Complete([TextValue()]);
 		controller.HandleTextChanged();
 		controller.Context = s_stopped with { FrameId = 2 };
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Shown);
@@ -711,12 +711,12 @@ public sealed class InlineValueControllerTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), InlineValueControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), InlineValueControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			InlineValueControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -827,7 +827,7 @@ public sealed class InlineValueControllerTests
 
 				options: InlineValueControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -840,7 +840,7 @@ public sealed class InlineValueControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

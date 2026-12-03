@@ -84,7 +84,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { BeginUndoGroup = history.Factory },
 			CommandDescriptor.Create<Loop>("view.loop", CommandKind.Action, (_, _) => Task.FromResult(new Loop()))
 		);
 

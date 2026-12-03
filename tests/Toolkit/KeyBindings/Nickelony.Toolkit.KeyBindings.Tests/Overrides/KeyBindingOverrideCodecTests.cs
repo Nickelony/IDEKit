@@ -101,7 +101,7 @@ public sealed class KeyBindingOverrideCodecTests
 	public void BindingWithExactlyTheCap_ParsesToTheChord()
 	{
 		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
-		var chord = new KeyChord([.. Enumerable.Repeat(stroke, KeyChord.MaxStrokeCount)]);
+		var chord = new KeyChord([.. Enumerable.Repeat(stroke, KeyChord.MaxStrokes)]);
 
 		Assert.AreEqual(chord, s_codec.ParseBinding(KeyBindingOverrideCodec.CreateBinding(chord), "Save", logDiagnostics: false));
 	}
@@ -137,7 +137,7 @@ public sealed class KeyBindingOverrideCodecTests
 		var codec = new KeyBindingOverrideCodec(logger);
 		var binding = new KeyBindingOverrideChord();
 
-		for (int index = 0; index <= KeyChord.MaxStrokeCount; index++)
+		for (int index = 0; index <= KeyChord.MaxStrokes; index++)
 			binding.Strokes.Add(new KeyBindingOverrideStroke { KeyName = "A", Modifiers = 0 });
 
 		Assert.IsNull(codec.ParseBinding(binding, "Save", logDiagnostics: false));

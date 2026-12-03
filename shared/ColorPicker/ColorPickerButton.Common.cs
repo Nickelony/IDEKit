@@ -55,7 +55,7 @@ public sealed partial class ColorPickerButton
 	/// The color as hex text in the format of the hex field of the picker, which a screen reader reads as the value
 	/// of the button.
 	/// </summary>
-	internal string AutomationValueText => Color.ToHex(includeAlpha: Picker.HasAlpha);
+	internal string AutomationValueText => Color.ToHex(includeAlpha: Picker.IsAlphaEnabled);
 
 	/// <summary>Raised after <see cref="Color"/> changed, which the automation peer announces.</summary>
 	internal event EventHandler? ColorChanged;

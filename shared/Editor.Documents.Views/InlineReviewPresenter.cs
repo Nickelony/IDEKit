@@ -93,7 +93,7 @@ public sealed class InlineReviewPresenter : IDisposable
 	private const string RejectIconData = "M 1.5,0.5 L 5,4 L 8.5,0.5 L 9.5,1.5 L 6,5 L 9.5,8.5 L 8.5,9.5 L 5,6 L 1.5,9.5 L 0.5,8.5 L 4,5 L 0.5,1.5 Z";
 
 	// How long typing pauses before the presenter has the session diff the new text.
-	private static readonly TimeSpan s_refreshDelay = TimeSpan.FromMilliseconds(300);
+	private static readonly TimeSpan s_refreshDebounceDelay = TimeSpan.FromMilliseconds(300);
 
 	private readonly TextEditor _editor;
 	private readonly UiDispatcher _dispatcher;
@@ -218,7 +218,7 @@ public sealed class InlineReviewPresenter : IDisposable
 		DiffHighlightMap lines = _isApplied ? DiffHighlightMap.ForModified(diff) : DiffHighlightMap.ForOriginal(diff);
 
 		// An empty run marks where the other side has lines, which the block shows in full.
-		_highlights.Highlights = DiffHighlightMap.Create([.. lines.LineSpans.Where(span => !span.Lines.IsEmpty)], lines.WordSpans);
+		_highlights.Highlights = DiffHighlightMap.Create([.. lines.LineSpans.Where(span => !span.Lines.IsEmpty)], lines.InlineSpans);
 
 		_acceptMargin.SetHunks(diff.Hunks);
 		_rejectMargin.SetHunks(diff.Hunks);
@@ -290,12 +290,12 @@ public sealed class InlineReviewPresenter : IDisposable
 			// The marks name hunks of the diff on show. A click that finds another diff in the session decides nothing, and the marks are drawn again.
 			if (FindDocument() is not { } document)
 			{
-				result = new ChangeReviewResult(ChangeReviewOutcome.UnknownDocument);
+				result = new ChangeReviewResult(ChangeReviewOutcome.DocumentNotFound);
 			}
 			else if (!ReferenceEquals(document.Diff, _shownDiff))
 			{
 				Update();
-				result = new ChangeReviewResult(ChangeReviewOutcome.UnknownHunk, document.DocumentUri);
+				result = new ChangeReviewResult(ChangeReviewOutcome.HunkNotFound, document.DocumentUri);
 			}
 			else
 			{
@@ -336,7 +336,7 @@ public sealed class InlineReviewPresenter : IDisposable
 	private void ScheduleRefresh()
 	{
 		_refreshTimer?.Dispose();
-		_refreshTimer = _dispatcher.Schedule(s_refreshDelay, () => _ = RefreshAsync());
+		_refreshTimer = _dispatcher.Schedule(s_refreshDebounceDelay, () => _ = RefreshAsync());
 	}
 
 	private void RunOnEditorThread(Action action)

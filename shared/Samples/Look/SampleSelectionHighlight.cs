@@ -30,8 +30,8 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleSelectionHighlight : IBackgroundRenderer, IDisposable
 {
-	private const int MinimumLength = 2;
-	private const int MaximumLength = 200;
+	private const int MinSelectionCharacters = 2;
+	private const int MaxSelectionCharacters = 200;
 
 	private const double CornerRadius = 2.0;
 	private const KnownLayer Layer = KnownLayer.Selection;
@@ -109,7 +109,7 @@ internal sealed class SampleSelectionHighlight : IBackgroundRenderer, IDisposabl
 		selected = string.Empty;
 		selection = _textArea.Selection.SurroundingSegment;
 
-		if (_textArea.Selection.IsEmpty || _textArea.Selection.IsMultiline || selection.Length is < MinimumLength or > MaximumLength)
+		if (_textArea.Selection.IsEmpty || _textArea.Selection.IsMultiline || selection.Length is < MinSelectionCharacters or > MaxSelectionCharacters)
 			return false;
 
 		selected = document.GetText(selection);

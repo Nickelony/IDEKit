@@ -42,7 +42,7 @@ internal sealed class EditorMcpTestHost : IAsyncDisposable
 	/// <summary>Connects a client to the pipe and completes the MCP handshake.</summary>
 	internal async Task<McpClient> ConnectAsync()
 	{
-		NamedPipeClientStream pipe = UserPipe.CreateClient(UserPipe.PipeName(PipePrefix, _name));
+		NamedPipeClientStream pipe = UserPipeOperations.CreateClient(UserPipeOperations.PipeName(PipePrefix, _name));
 
 		await pipe.ConnectAsync(5000);
 

@@ -8,11 +8,11 @@ internal static class ProblemFileLocator
 	/// <summary>Finds the full path that a printed file name names.</summary>
 	/// <param name="text">The file name as the tool printed it.</param>
 	/// <param name="mode">The rule that reads the name.</param>
-	/// <param name="rootPath">
+	/// <param name="baseDirectory">
 	/// The folder that a relative name is relative to, or <see langword="null"/> when there is none.
 	/// </param>
 	/// <returns>The normalized path, or <see langword="null"/> when the rule forms none.</returns>
-	internal static string? Find(string text, ProblemFileLocationMode mode, string? rootPath)
+	internal static string? Find(string text, ProblemFileLocationMode mode, string? baseDirectory)
 	{
 		string name = text.Trim();
 
@@ -22,15 +22,15 @@ internal static class ProblemFileLocator
 		return mode switch
 		{
 			ProblemFileLocationMode.Absolute => Normalize(AsFullPath(name)),
-			ProblemFileLocationMode.Relative => Normalize(AsFullPath(name) ?? JoinToRoot(name, rootPath)),
-			_ => FindEither(name, rootPath),
+			ProblemFileLocationMode.Relative => Normalize(AsFullPath(name) ?? JoinToRoot(name, baseDirectory)),
+			_ => FindEither(name, baseDirectory),
 		};
 	}
 
-	private static string? FindEither(string name, string? rootPath)
+	private static string? FindEither(string name, string? baseDirectory)
 	{
 		string? asFullPath = Normalize(AsFullPath(name));
-		string? underRoot = Normalize(JoinToRoot(name, rootPath));
+		string? underRoot = Normalize(JoinToRoot(name, baseDirectory));
 
 		if (asFullPath is not null && File.Exists(asFullPath))
 			return asFullPath;
@@ -44,10 +44,10 @@ internal static class ProblemFileLocator
 	private static string? AsFullPath(string name) => Path.IsPathFullyQualified(name) ? name : null;
 
 	// A name that opens with a separator is still relative to the folder here, because a rooted name would make Path.Combine drop the folder.
-	private static string? JoinToRoot(string name, string? rootPath)
+	private static string? JoinToRoot(string name, string? baseDirectory)
 	{
-		return rootPath is { Length: > 0 } && Path.IsPathFullyQualified(rootPath)
-			? Path.Combine(rootPath, name.TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
+		return baseDirectory is { Length: > 0 } && Path.IsPathFullyQualified(baseDirectory)
+			? Path.Combine(baseDirectory, name.TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
 			: null;
 	}
 

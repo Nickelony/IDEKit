@@ -41,11 +41,11 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// <summary>The pane that last had the focus, which a panel that took the focus does not change.</summary>
 	public Pane? LastFocused { get; private set; }
 
-	/// <summary>The number of times that <see cref="Realize"/> ran.</summary>
+	/// <summary>The number of times that <see cref="Apply"/> ran.</summary>
 	public int RealizeCount { get; private set; }
 
 	/// <summary>
-	/// The gestures that <see cref="Realize"/> runs raise <see cref="Changed"/> too, as the events of a real
+	/// The gestures that <see cref="Apply"/> runs raise <see cref="Changed"/> too, as the events of a real
 	/// library do.
 	/// </summary>
 	public bool RaisesChangedWhileRealizing { get; set; }
@@ -56,15 +56,15 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	/// </summary>
 	public bool KeepsEmptyPanes { get; set; }
 
-	/// <summary>Makes <see cref="Describe"/> throw, as a library does that cannot be read.</summary>
+	/// <summary>Makes <see cref="Capture"/> throw, as a library does that cannot be read.</summary>
 	public bool FailsToDescribe { get; set; }
 
 	/// <summary>
-	/// Makes <see cref="Realize"/> throw before it changes the library, as a hook of the host does that fails.
+	/// Makes <see cref="Apply"/> throw before it changes the library, as a hook of the host does that fails.
 	/// </summary>
 	public bool FailsToRealize { get; set; }
 
-	public DockingSnapshot Describe()
+	public DockingSnapshot Capture()
 	{
 		if (FailsToDescribe)
 			throw new InvalidOperationException("The library cannot be read.");
@@ -78,7 +78,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		};
 	}
 
-	public void Realize(DockingSnapshot wanted, DockingMap map)
+	public void Apply(DockingSnapshot wanted, DockingMap map)
 	{
 		if (FailsToRealize)
 			throw new InvalidOperationException("The library cannot be changed.");
@@ -144,7 +144,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	}
 
 	/// <summary>Drops a document on an edge of a pane, which gives it a pane of its own beside the target.</summary>
-	public void DropOnEdge(Document document, Pane target, EditorSplitKind edge)
+	public void DropOnEdge(Document document, Pane target, EditorSplitDirection edge)
 	{
 		RemoveDocument(document);
 
@@ -194,7 +194,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	}
 
 	/// <summary>Docks a whole window on an edge of a pane, which inserts the subtree of its panes.</summary>
-	public void DockWindowOnEdge(Window window, Pane target, EditorSplitKind edge)
+	public void DockWindowOnEdge(Window window, Pane target, EditorSplitDirection edge)
 	{
 		FakeNode root = window.Root ?? throw new InvalidOperationException("The window is empty.");
 
@@ -237,10 +237,10 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		Raise();
 	}
 
-	public void ResizeSplit(Split split, params double[] sizes)
+	public void ResizeSplit(Split split, params double[] shares)
 	{
-		split.Sizes.Clear();
-		split.Sizes.AddRange(sizes);
+		split.Shares.Clear();
+		split.Shares.AddRange(shares);
 
 		Raise();
 	}
@@ -315,7 +315,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			{
 				Orientation = split.Orientation,
 				Children = [.. split.Children.Select(DescribeNode)],
-				Sizes = [.. split.Sizes],
+				Shares = [.. split.Shares],
 			},
 
 			_ => new DockingNodeSnapshot(),
@@ -354,7 +354,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			return null;
 
 		var split = new Split { Orientation = orientation };
-		IReadOnlyList<double> shares = DockingNodeSnapshot.Shares(node.Sizes, children.Count);
+		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 
 		for (int i = 0; i < children.Count; i++)
 		{
@@ -363,7 +363,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 				child.Parent = split;
 
 				split.Children.Add(child);
-				split.Sizes.Add(shares[i]);
+				split.Shares.Add(shares[i]);
 			}
 		}
 
@@ -411,7 +411,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		int index = parent.Children.IndexOf(node);
 
 		parent.Children.RemoveAt(index);
-		parent.Sizes.RemoveAt(index);
+		parent.Shares.RemoveAt(index);
 
 		node.Parent = null;
 
@@ -435,13 +435,13 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	}
 
 	// Puts a node beside a pane, the way a library does on a drop: a sibling when the parent has the orientation, and a new split otherwise.
-	private void InsertBeside(Pane target, FakeNode node, EditorSplitKind edge)
+	private void InsertBeside(Pane target, FakeNode node, EditorSplitDirection edge)
 	{
-		EditorSplitOrientation orientation = edge is EditorSplitKind.Right or EditorSplitKind.Left
+		EditorSplitOrientation orientation = edge is EditorSplitDirection.Right or EditorSplitDirection.Left
 			? EditorSplitOrientation.Columns
 			: EditorSplitOrientation.Rows;
 
-		bool isAfter = edge is EditorSplitKind.Right or EditorSplitKind.Down;
+		bool isAfter = edge is EditorSplitDirection.Right or EditorSplitDirection.Down;
 		Window window = WindowOf(target);
 
 		if (target.Parent is { } parent && parent.Orientation == orientation)
@@ -449,12 +449,12 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			int index = parent.Children.IndexOf(target);
 			int place = isAfter ? index + 1 : index;
 
-			double half = parent.Sizes[index] / 2;
+			double half = parent.Shares[index] / 2;
 
-			parent.Sizes[index] = half;
+			parent.Shares[index] = half;
 
 			parent.Children.Insert(place, node);
-			parent.Sizes.Insert(place, half);
+			parent.Shares.Insert(place, half);
 
 			node.Parent = parent;
 
@@ -474,7 +474,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 		}
 
 		split.Children.AddRange(isAfter ? [target, node] : [node, target]);
-		split.Sizes.AddRange([0.5, 0.5]);
+		split.Shares.AddRange([0.5, 0.5]);
 
 		target.Parent = split;
 		node.Parent = split;
@@ -497,7 +497,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 		public List<FakeNode> Children { get; } = [];
 
-		public List<double> Sizes { get; } = [];
+		public List<double> Shares { get; } = [];
 	}
 
 	internal sealed class Document

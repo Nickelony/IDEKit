@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// Builds the provider request for an editor context, or returns <see langword="null"/> to veto the request,
 /// which clears the published actions until the next context change.
 /// </param>
-/// <param name="ExecuteActionAsync">
+/// <param name="ApplyEditAsync">
 /// Applies the edit of the invoked action on the dispatcher thread, after the provider resolved an action
 /// that it offered without an edit.
 /// </param>
@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// Host hooks should not throw. A failure inside <see cref="ExecuteActionAsync"/> or the provider
+/// Host hooks should not throw. A failure inside <see cref="ApplyEditAsync"/> or the provider
 /// call is contained and logged, and a failure that escapes <see cref="BuildRequest"/> is contained, logged,
 /// and clears the published actions for the current context.
 /// </description>
@@ -29,7 +29,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ExecuteActionAsync"/> applies the edit only. The provider runs the action's command
+/// <see cref="ApplyEditAsync"/> applies the edit only. The provider runs the action's command
 /// after the hook returns, and not when the hook throws.
 /// </description>
 /// </item>
@@ -42,7 +42,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// The token of <see cref="ExecuteActionAsync"/> is canceled when the controller is disposed, so a host can stop work
+/// The token of <see cref="ApplyEditAsync"/> is canceled when the controller is disposed, so a host can stop work
 /// that would otherwise outlive the controller. A failure of the hook is contained and logged.
 /// </description>
 /// </item>
@@ -65,5 +65,5 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </remarks>
 public readonly record struct CodeActionControllerHooks(
 	Func<CodeActionEditorContext, CodeActionRequest?> BuildRequest,
-	Func<CodeAction, CancellationToken, Task> ExecuteActionAsync
+	Func<CodeAction, CancellationToken, Task> ApplyEditAsync
 );

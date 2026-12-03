@@ -17,7 +17,7 @@ public sealed record DockedPanelState
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>The share of the dock that the panel takes.</summary>
-	public double Size { get; init; } = 0.2;
+	public double Share { get; init; } = 0.2;
 
 	/// <summary>Whether the panel is shown.</summary>
 	public bool IsVisible { get; init; } = true;

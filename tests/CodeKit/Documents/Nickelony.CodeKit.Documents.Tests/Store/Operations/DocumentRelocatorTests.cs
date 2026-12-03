@@ -45,7 +45,7 @@ public sealed class DocumentRelocatorTests
 	[TestMethod]
 	public async Task RenameAsync_HandsTheIdentityPolicyOfTheStoreToTheFileSystem()
 	{
-		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var identity = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 		var host = new StoreCollaboratorsTestHost(identity);
 
 		LogicalDocument document = host.AddDocument(PathOf("old.txt"), s_stampA);
@@ -73,7 +73,7 @@ public sealed class DocumentRelocatorTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.Unchanged, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}
@@ -92,7 +92,7 @@ public sealed class DocumentRelocatorTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(PathOf("a.txt"), document.DocumentUri.LocalPath);
 	}
 
@@ -142,7 +142,7 @@ public sealed class DocumentRelocatorTests
 		host.Edit(document, "changed");
 		host.FileSystem.OnCaptureStamp = (path, _) => Task.FromResult(path == PathOf("a.txt") ? s_stampA : FileStamp.Missing);
 
-		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
 		DocumentSaveAsResult result = await host
 			.Relocator.SaveAsAsync(
@@ -153,7 +153,7 @@ public sealed class DocumentRelocatorTests
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, result.Outcome);
 		Assert.AreEqual(PathOf("b.txt"), document.DocumentUri.LocalPath);
-		Assert.AreEqual("changed", document.PersistedContent);
+		Assert.AreEqual("changed", document.SavedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 
 		AssertReleased(host, document, PathOf("b.txt"));
@@ -172,7 +172,7 @@ public sealed class DocumentRelocatorTests
 		host.FileSystem.OnWrite = (_, _, expected, _) =>
 		{
 			expectedByWrite = expected;
-			return Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+			return Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 		};
 
 		DocumentSaveAsResult result = await host

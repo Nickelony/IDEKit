@@ -143,7 +143,7 @@ public sealed partial class CompletionPresenterPopupTests
 			}
 		);
 
-		int count = CountListedItemsForSubsequenceQuery(presentation with { FiltersList = false });
+		int count = CountListedItemsForSubsequenceQuery(presentation with { FilterList = false });
 
 		Assert.AreEqual(1, count);
 	}
@@ -158,7 +158,7 @@ public sealed partial class CompletionPresenterPopupTests
 			}
 		) with
 		{
-			FiltersList = false,
+			FilterList = false,
 		};
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
@@ -198,7 +198,7 @@ public sealed partial class CompletionPresenterPopupTests
 			}
 		) with
 		{
-			FiltersList = false,
+			FilterList = false,
 		};
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
@@ -331,7 +331,7 @@ public sealed partial class CompletionPresenterPopupTests
 					var items = new ICompletionData[]
 					{
 						new CompletionItemAdapter(new CompletionItem("sample") { Priority = 10.0 }),
-						new CompletionItemAdapter(new CompletionItem("second") { IsPreselected = true }),
+						new CompletionItemAdapter(new CompletionItem("second") { Preselect = true }),
 					};
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
@@ -362,7 +362,7 @@ public sealed partial class CompletionPresenterPopupTests
 					var items = new ICompletionData[]
 					{
 						new StubCompletionData("sample"),
-						new StubCompletionData("second") { IsPreselected = true },
+						new StubCompletionData("second") { Preselect = true },
 					};
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 1)));
@@ -396,7 +396,7 @@ public sealed partial class CompletionPresenterPopupTests
 						.. Enumerable
 							.Range(0, 60)
 							.Select(index =>
-								(ICompletionData)new CompletionItemAdapter(new CompletionItem($"item{index:00}") { IsPreselected = index == 59 })
+								(ICompletionData)new CompletionItemAdapter(new CompletionItem($"item{index:00}") { Preselect = index == 59 })
 							),
 					];
 

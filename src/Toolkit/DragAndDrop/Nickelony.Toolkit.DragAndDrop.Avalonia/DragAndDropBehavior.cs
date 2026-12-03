@@ -76,7 +76,7 @@ public static partial class DragAndDropBehavior
 	);
 
 	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
-	public static readonly AttachedProperty<bool> ReordersWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
+	public static readonly AttachedProperty<bool> ReorderWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
 		"ReordersWithKeys",
 		typeof(DragAndDropBehavior),
 		defaultValue: true
@@ -264,19 +264,19 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
-	public static bool GetReordersWithKeys(AvaloniaObject element)
+	public static bool GetReorderWithKeys(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-		return element.GetValue(ReordersWithKeysProperty);
+		return element.GetValue(ReorderWithKeysProperty);
 	}
 
 	/// <summary>Sets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
 	/// <param name="element">The element.</param>
 	/// <param name="value"><see langword="true"/> to move the items with the keys.</param>
-	public static void SetReordersWithKeys(AvaloniaObject element, bool value)
+	public static void SetReorderWithKeys(AvaloniaObject element, bool value)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-		element.SetValue(ReordersWithKeysProperty, value);
+		element.SetValue(ReorderWithKeysProperty, value);
 	}
 
 	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReportFault']/*"/>

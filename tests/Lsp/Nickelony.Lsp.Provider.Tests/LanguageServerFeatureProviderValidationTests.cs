@@ -206,7 +206,7 @@ public sealed class LanguageServerFeatureProviderValidationTests
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.NonFile).Diagnostics);
 		provider.OpenDocument(TestDocumentUris.NonFile, Content);
 		provider.UpdateDocument(TestDocumentUris.NonFile, Content);
-		provider.SaveDocument(TestDocumentUris.NonFile);
+		provider.MarkDocumentSaved(TestDocumentUris.NonFile);
 		provider.CloseDocument(TestDocumentUris.NonFile);
 
 		provider.RenameDocument(TestDocumentUris.NonFile, TestDocumentUris.Of("git:/repo/a.test"), Content);

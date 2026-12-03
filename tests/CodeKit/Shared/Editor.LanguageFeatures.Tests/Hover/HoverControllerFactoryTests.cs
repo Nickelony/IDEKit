@@ -79,7 +79,7 @@ public sealed class HoverControllerFactoryTests
 
 			options: new HoverPointerOptions { RestDelay = null },
 			logger: null,
-			offsetFromPoint: static _ => 2
+			getOffsetOverText: static _ => 2
 		);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
@@ -393,7 +393,7 @@ public sealed class HoverControllerFactoryTests
 
 			options: new HoverPointerOptions { RestDelay = null },
 			logger: null,
-			offsetFromPoint: static _ => 2
+			getOffsetOverText: static _ => 2
 		);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
@@ -408,7 +408,7 @@ public sealed class HoverControllerFactoryTests
 	[TestMethod]
 	public void RequestAsync_HostContextVersion_TakesThePlaceOfTheDocumentCounter()
 	{
-		using var scenario = new InFlightHover(contextVersionProvider: static () => 0);
+		using var scenario = new InFlightHover(getContextVersion: static () => 0);
 
 		// The host's version did not change, and the host owns the decision once it supplies one.
 		scenario.Editor.Document.Insert(0, "x");
@@ -474,7 +474,7 @@ public sealed class HoverControllerFactoryTests
 		private readonly HoverController _controller;
 		private readonly Task _request;
 
-		public InFlightHover(Func<int>? contextVersionProvider = null)
+		public InFlightHover(Func<int>? getContextVersion = null)
 		{
 			Editor = TestHost.CreateEditor("sample");
 
@@ -489,12 +489,12 @@ public sealed class HoverControllerFactoryTests
 					BuildDecision = hooks.BuildDecision,
 					BuildRequest = hooks.BuildRequest,
 					ShowHover = hooks.ShowHover,
-					ContextVersionProvider = contextVersionProvider,
+					GetContextVersion = getContextVersion,
 				},
 
 				options: new HoverPointerOptions { RestDelay = null },
 				logger: null,
-				offsetFromPoint: static _ => 2
+				getOffsetOverText: static _ => 2
 			);
 
 			TestHoverPointerEvents.RaiseMoved(Editor.TextArea);

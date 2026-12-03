@@ -141,7 +141,7 @@ public sealed class DockingCloseCoalescerTests
 
 		Task<EditorTabCloseResult> closing = coalescer.CloseAsync(b);
 
-		layout.MoveGroup((EditorGroup)area.Root, a.Group!, EditorSplitKind.Right);
+		layout.MoveGroup((EditorGroup)area.Root, a.Group!, EditorSplitDirection.Right);
 		dispatcher.Pump();
 
 		Assert.IsTrue((await closing).Succeeded);

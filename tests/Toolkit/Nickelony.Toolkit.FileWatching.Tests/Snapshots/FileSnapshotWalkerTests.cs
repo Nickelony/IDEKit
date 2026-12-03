@@ -92,7 +92,7 @@ public sealed class FileSnapshotWalkerTests
 
 			Assert.IsFalse(entry.IsDirectory);
 			Assert.AreEqual(fileInfo.Length, entry.Length);
-			Assert.AreEqual(fileInfo.LastWriteTimeUtc.Ticks, entry.LastWriteUtcTicks);
+			Assert.AreEqual(fileInfo.LastWriteTimeUtc.Ticks, entry.LastWriteTimeUtcTicks);
 			Assert.IsTrue(FileSnapshotWalker.TryCreateEntry(path, out FileSnapshotEntry statted));
 			Assert.AreEqual(statted, entry, "A walked entry equals the entry a single-path read produces.");
 		}

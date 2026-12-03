@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -52,9 +52,9 @@ public sealed class IconInstallerTests : IDisposable
 
 		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(staging, cancellationToken: TestContext.CancellationToken);
 
-		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome, result.Detail);
+		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome, result.Message);
 		Assert.IsTrue(result.Succeeded);
-		Assert.IsNull(result.Detail);
+		Assert.IsNull(result.Message);
 
 		Assert.AreSequenceEqual(
 			new byte[] { 1, 2, 3 },
@@ -70,7 +70,7 @@ public sealed class IconInstallerTests : IDisposable
 			)
 		);
 
-		Assert.HasCount(2, result.CopiedFiles);
+		Assert.HasCount(2, result.CopiedPaths);
 		Assert.AreSequenceEqual([$"gtk-update-icon-cache -f -t {target}"], [.. _runner.CommandLines]);
 	}
 
@@ -80,7 +80,7 @@ public sealed class IconInstallerTests : IDisposable
 		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(Stage(), cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome);
-		Assert.Contains("not installed", result.Detail!);
+		Assert.Contains("not installed", result.Message!);
 	}
 
 	[TestMethod]
@@ -91,7 +91,7 @@ public sealed class IconInstallerTests : IDisposable
 		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(Stage(), cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome);
-		Assert.Contains("not refreshed", result.Detail!);
+		Assert.Contains("not refreshed", result.Message!);
 	}
 
 	[TestMethod]
@@ -103,7 +103,7 @@ public sealed class IconInstallerTests : IDisposable
 		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(staging, "mytheme", TestContext.CancellationToken);
 
 		Assert.IsTrue(File.Exists(Path.Combine(_tree.DataHome, "icons", "mytheme", "16x16", "apps", "x.png")));
-		Assert.HasCount(1, result.CopiedFiles);
+		Assert.HasCount(1, result.CopiedPaths);
 	}
 
 	[TestMethod]
@@ -182,22 +182,22 @@ public sealed class IconInstallerTests : IDisposable
 	}
 
 	[TestMethod]
-	public void TouchMacBundle_OnMacOS_SetsTheModificationTimeOfTheBundle()
+	public void TouchMacOSBundle_OnMacOS_SetsTheModificationTimeOfTheBundle()
 	{
 		string bundle = Directory.CreateDirectory(Path.Combine(_tree.Home, "Test.app")).FullName;
 		var stamp = new DateTime(year: 2030, month: 1, day: 2, hour: 3, minute: 4, second: 5, kind: DateTimeKind.Utc);
 
-		IconInstallResult result = Installer(mac: true, now: stamp).TouchMacBundle(bundle);
+		IconInstallResult result = Installer(mac: true, now: stamp).TouchMacOSBundle(bundle);
 
 		Assert.AreEqual(IconInstallOutcome.Installed, result.Outcome);
 		Assert.AreEqual(stamp, Directory.GetLastWriteTimeUtc(bundle));
 	}
 
 	[TestMethod]
-	public void TouchMacBundle_AMissingBundle_HasNothingToInstall() =>
-		Assert.AreEqual(IconInstallOutcome.NothingToInstall, Installer(mac: true).TouchMacBundle(Path.Combine(_tree.Home, "Nope.app")).Outcome);
+	public void TouchMacOSBundle_AMissingBundle_HasNothingToInstall() =>
+		Assert.AreEqual(IconInstallOutcome.NothingToInstall, Installer(mac: true).TouchMacOSBundle(Path.Combine(_tree.Home, "Nope.app")).Outcome);
 
 	[TestMethod]
-	public void TouchMacBundle_OnAnotherSystem_IsUnsupported() =>
-		Assert.AreEqual(IconInstallOutcome.Unsupported, Installer(linux: true).TouchMacBundle(_tree.Home).Outcome);
+	public void TouchMacOSBundle_OnAnotherSystem_IsUnsupported() =>
+		Assert.AreEqual(IconInstallOutcome.Unsupported, Installer(linux: true).TouchMacOSBundle(_tree.Home).Outcome);
 }

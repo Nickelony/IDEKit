@@ -67,7 +67,7 @@ public sealed class StickyScrollStripTests
 		var strip = new StickyScrollStrip { RowHeight = 18.0 };
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-		strip.ShowHeaders([new(symbol, 0, "function f()")]);
+		strip.SetHeaders([new(symbol, 0, "function f()")]);
 
 		return strip;
 	}
@@ -108,12 +108,12 @@ public sealed class StickyScrollStripTests
 
 #if AVALONIA
 	[TestMethod]
-	public void Row_PressAndReleaseOfTheLeftButton_RaisesHeaderClicked()
+	public void Row_PressAndReleaseOfTheLeftButton_RaisesHeaderActivated()
 	{
 		StickyScrollStrip strip = CreateStripWithOneHeader();
 		int clicks = 0;
 
-		strip.HeaderClicked += (_, _) => clicks++;
+		strip.HeaderActivated += (_, _) => clicks++;
 
 		Border row = RowsOf(strip).Single();
 
@@ -130,7 +130,7 @@ public sealed class StickyScrollStripTests
 		StickyScrollStrip strip = CreateStripWithOneHeader();
 		int clicks = 0;
 
-		strip.HeaderClicked += (_, _) => clicks++;
+		strip.HeaderActivated += (_, _) => clicks++;
 
 		Border row = RowsOf(strip).Single();
 
@@ -177,7 +177,7 @@ public sealed class StickyScrollStripTests
 	}
 #endif // AVALONIA
 	[TestMethod]
-	public void ShowHeaders_AgainAndAgain_NeverAppliesTheTemplateAgain()
+	public void SetHeaders_AgainAndAgain_NeverAppliesTheTemplateAgain()
 	{
 		StickyScrollStrip strip = CreateStripWithOneHeader();
 
@@ -185,8 +185,8 @@ public sealed class StickyScrollStripTests
 		{
 			var symbol = new DocumentSymbol("g", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-			strip.ShowHeaders([new(symbol, 0, "second"), new(symbol, 1, "third")]);
-			strip.ShowHeaders([new(symbol, 0, "fourth")]);
+			strip.SetHeaders([new(symbol, 0, "second"), new(symbol, 1, "third")]);
+			strip.SetHeaders([new(symbol, 0, "fourth")]);
 
 			Assert.AreEqual(1, strip.TemplateApplyCount);
 		}

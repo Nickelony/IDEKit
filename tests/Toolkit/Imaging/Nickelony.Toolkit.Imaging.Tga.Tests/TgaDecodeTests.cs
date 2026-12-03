@@ -52,7 +52,7 @@ public sealed class TgaDecodeTests
 		byte[] file = TgaTestHelpers.Build(kind, top, right, runLength, footer);
 
 		Assert.IsTrue(TgaCodec.CanDecode(file), "the whole file");
-		Assert.IsTrue(TgaCodec.CanDecode(file.AsSpan(0, TgaCodec.MinHeaderLength)), "the header alone");
+		Assert.IsTrue(TgaCodec.CanDecode(file.AsSpan(0, TgaCodec.MinHeaderBytes)), "the header alone");
 	}
 
 	[TestMethod]

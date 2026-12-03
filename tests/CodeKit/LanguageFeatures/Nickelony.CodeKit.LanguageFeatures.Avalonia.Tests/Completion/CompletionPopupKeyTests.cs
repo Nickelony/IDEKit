@@ -203,7 +203,7 @@ public sealed class CompletionPopupKeyTests
 	public void Down_InAListThatTheEngineDoesNotFilter_MovesTheSelectionThroughEveryItem()
 	{
 		// The list keeps the items that the kernel kept, so the engine never swaps its own filtered list in, and the list box has to be given the items.
-		using Opened opened = Open(["one", "oak", "oats"], new CompletionPresentationOptions { FiltersList = false });
+		using Opened opened = Open(["one", "oak", "oats"], new CompletionPresentationOptions { FilterList = false });
 
 		Assert.AreEqual(3, opened.Popup.CompletionList.ListBox.ItemCount);
 

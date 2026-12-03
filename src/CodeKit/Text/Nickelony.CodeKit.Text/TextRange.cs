@@ -75,7 +75,7 @@ public readonly record struct TextRange
 	/// or has that offset at either boundary, so a caret at the end of a span still reaches it. Two empty ranges
 	/// intersect when they share an offset.
 	/// </remarks>
-	public bool Intersects(TextRange other) => Offset <= other.EndOffset && other.Offset <= EndOffset;
+	public bool IntersectsWith(TextRange other) => Offset <= other.EndOffset && other.Offset <= EndOffset;
 
 	/// <summary>Normalizes a range into a non-empty range within a text of the supplied length.</summary>
 	/// <returns>The normalized range, or <see langword="null"/> when the text is empty.</returns>

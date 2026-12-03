@@ -27,5 +27,5 @@ internal sealed class ScriptedSourcePolicy : IDragSourcePolicy
 
 	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => Files;
 
-	public void HandleDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
+	public void OnDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
 }

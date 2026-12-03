@@ -23,8 +23,8 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Placeholder.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMargin.get -> System.Windows.Thickness
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMargin.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.QuickPickBox() -> void
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.get -> double
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeight.set -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MinRowHeight.get -> double
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MinRowHeight.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Wpf.QuickPickRowModel!>?
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.Rows.set -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.TopOffset.get -> double
@@ -33,7 +33,7 @@ Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Box.get -> Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox!
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.IsOpen.get -> bool
-Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.QuickPickPresenter(System.Windows.UIElement! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks? hooks = null) -> void
+Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenter.QuickPickPresenter(System.Windows.UIElement! placementTarget, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks? hooks = null) -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
 Nickelony.Toolkit.QuickPick.Wpf.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
@@ -88,6 +88,6 @@ static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.ItemTemplatePropert
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MaxVisibleRowsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderMarginProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.PlaceholderProperty -> System.Windows.DependencyProperty!
-static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.MinRowHeightProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.RowsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.QuickPick.Wpf.QuickPickBox.TopOffsetProperty -> System.Windows.DependencyProperty!

@@ -75,7 +75,7 @@ public static class InlineDiffDocumentBuilder
 		private readonly StringBuilder _text = new();
 		private readonly List<InlineDiffLine> _lines = [];
 		private readonly List<DiffLineSpan> _lineSpans = [];
-		private readonly List<DiffWordSpan> _wordSpans = [];
+		private readonly List<DiffInlineSpan> _inlineSpans = [];
 
 		private bool _lastLineIsOpen;
 
@@ -99,9 +99,9 @@ public static class InlineDiffDocumentBuilder
 		}
 
 		internal void AddWord(int offset, int length, DiffHighlightKind kind) =>
-			_wordSpans.Add(new DiffWordSpan(new TextRange(offset, length), kind));
+			_inlineSpans.Add(new DiffInlineSpan(new TextRange(offset, length), kind));
 
-		internal InlineDiffDocument ToDocument() => new(_text.ToString(), [.. _lines], DiffHighlightMap.Create(_lineSpans, _wordSpans));
+		internal InlineDiffDocument ToDocument() => new(_text.ToString(), [.. _lines], DiffHighlightMap.Create(_lineSpans, _inlineSpans));
 
 		// A run of the same kind on neighboring lines is one span.
 		private void AddLine(int line, DiffHighlightKind kind)

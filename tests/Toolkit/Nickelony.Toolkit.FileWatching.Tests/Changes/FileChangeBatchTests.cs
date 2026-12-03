@@ -19,7 +19,7 @@ public sealed class FileChangeBatchTests
 	{
 		var batch = new FileChangeBatch([Change("a.test", FileChangeKind.Created)], [Change("b.test", FileChangeKind.Changed)]);
 
-		Assert.AreEqual(Change("a.test", FileChangeKind.Created), Assert.ContainsSingle(batch.Entries));
+		Assert.AreEqual(Change("a.test", FileChangeKind.Created), Assert.ContainsSingle(batch.Changes));
 		Assert.AreEqual(Change("b.test", FileChangeKind.Changed), Assert.ContainsSingle(batch.LockedChanges));
 		Assert.AreEqual(1, batch.Count);
 	}
@@ -35,7 +35,7 @@ public sealed class FileChangeBatchTests
 		entries.Clear();
 		lockedChanges.Clear();
 
-		Assert.ContainsSingle(batch.Entries);
+		Assert.ContainsSingle(batch.Changes);
 		Assert.ContainsSingle(batch.LockedChanges);
 	}
 

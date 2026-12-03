@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// </remarks>
 internal static class SingleInstanceMessageCodec
 {
-	internal const int MaxArgumentCount = 256;
+	internal const int MaxArguments = 256;
 	internal const int MaxArgumentBytes = 32 * 1024;
 
 	private const int Marker = 0x3149534E;
@@ -45,7 +45,7 @@ internal static class SingleInstanceMessageCodec
 
 		int count = await ReadIntAsync(stream, cancellationToken).ConfigureAwait(false);
 
-		if (count is < 0 or > MaxArgumentCount)
+		if (count is < 0 or > MaxArguments)
 			return null;
 
 		string[] arguments = new string[count];

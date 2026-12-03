@@ -80,7 +80,7 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 
 		// The accept moves the caret itself, so it does not depend on the preview having run.
 		if (request.Item.Tag is GoToLinePlan plan && (_previewed ?? _getTarget()) is { } target)
-			target.MoveCaret(plan.LineNumber, plan.Column);
+			target.MoveCaret(plan.LineNumber, plan.ColumnNumber);
 
 		_previewed = null;
 
@@ -100,12 +100,12 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 			if (_getTarget() is not { } target)
 				return;
 
-			_caretBeforePreview = (target.CaretLineNumber, target.CaretColumn);
+			_caretBeforePreview = (target.CaretLineNumber, target.CaretColumnNumber);
 			target.SaveView();
 			_previewed = target;
 		}
 
-		_previewed.MoveCaret(plan.LineNumber, plan.Column);
+		_previewed.MoveCaret(plan.LineNumber, plan.ColumnNumber);
 	}
 
 	/// <inheritdoc/>
@@ -123,18 +123,18 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 		if (GoToLinePlanner.Plan(query, target.LineCount, target.GetLineLength) is not { } plan)
 		{
 			// While a preview runs the caret has moved, so the hint tells where it stood before the preview.
-			(int line, int column) = _previewed is null ? (target.CaretLineNumber, target.CaretColumn) : _caretBeforePreview;
+			(int line, int column) = _previewed is null ? (target.CaretLineNumber, target.CaretColumnNumber) : _caretBeforePreview;
 
 			return Hint(
-				string.Format(provider: CultureInfo.CurrentCulture, format: _options.HintText, arg0: line, arg1: column, arg2: target.LineCount)
+				string.Format(provider: CultureInfo.CurrentCulture, format: _options.HintFormat, arg0: line, arg1: column, arg2: target.LineCount)
 			);
 		}
 
 		string label = plan.HasColumn
-			? string.Format(provider: CultureInfo.CurrentCulture, format: _options.LineColumnText, arg0: plan.LineNumber, arg1: plan.Column)
-			: string.Format(CultureInfo.CurrentCulture, _options.LineText, plan.LineNumber);
+			? string.Format(provider: CultureInfo.CurrentCulture, format: _options.LineColumnFormat, arg0: plan.LineNumber, arg1: plan.ColumnNumber)
+			: string.Format(CultureInfo.CurrentCulture, _options.LineFormat, plan.LineNumber);
 
-		return new QuickPickItem($"{plan.LineNumber}:{plan.Column}", label) { Tag = plan };
+		return new QuickPickItem($"{plan.LineNumber}:{plan.ColumnNumber}", label) { Tag = plan };
 	}
 
 	private static QuickPickItem Hint(string text) => new("hint", text) { IsEnabled = false };

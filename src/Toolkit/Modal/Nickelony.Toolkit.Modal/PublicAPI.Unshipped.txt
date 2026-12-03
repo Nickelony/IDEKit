@@ -19,6 +19,6 @@ Nickelony.Toolkit.Modal.ModalSession<TResult>.Ended -> System.EventHandler?
 Nickelony.Toolkit.Modal.ModalSession<TResult>.IsEnded.get -> bool
 Nickelony.Toolkit.Modal.ModalSession<TResult>.ModalSession(TResult dismissedResult) -> void
 Nickelony.Toolkit.Modal.ModalSession<TResult>.Outcome.get -> Nickelony.Toolkit.Modal.ModalOutcome
-Nickelony.Toolkit.Modal.ModalSession<TResult>.Result.get -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Toolkit.Modal.ModalSession<TResult>.Completion.get -> System.Threading.Tasks.Task<TResult>!
 Nickelony.Toolkit.Modal.ModalSession<TResult>.TryComplete(TResult result) -> bool
 Nickelony.Toolkit.Modal.ModalSession<TResult>.TryDismiss() -> bool

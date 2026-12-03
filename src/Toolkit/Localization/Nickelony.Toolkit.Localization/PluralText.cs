@@ -25,24 +25,24 @@ public sealed record PluralText
 	private readonly string _other;
 
 	/// <summary>Creates a text that has the form <see cref="Other"/> only, which every count takes.</summary>
-	/// <param name="language">
+	/// <param name="languageTag">
 	/// The language tag the forms are written in, such as <c>en</c> or <c>pl</c>; its plural rule picks the form.
 	/// </param>
 	/// <param name="other">The composite format of the form that no other form covers.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="language"/> or <paramref name="other"/> is <see langword="null"/>.
+	/// <paramref name="languageTag"/> or <paramref name="other"/> is <see langword="null"/>.
 	/// </exception>
-	public PluralText(string language, string other)
+	public PluralText(string languageTag, string other)
 	{
-		ArgumentNullException.ThrowIfNull(language);
+		ArgumentNullException.ThrowIfNull(languageTag);
 		ArgumentNullException.ThrowIfNull(other);
 
-		_language = language;
+		_language = languageTag;
 		_other = other;
 	}
 
 	/// <summary>Builds a text from a lookup of its forms, for a host that keeps its strings in a service of its own.</summary>
-	/// <param name="language">The language tag the forms are written in, as the constructor takes it.</param>
+	/// <param name="languageTag">The language tag the forms are written in, as the constructor takes it.</param>
 	/// <param name="getForm">
 	/// Returns the composite format of a CLDR form by its name (<c>zero</c>, <c>one</c>, <c>two</c>, <c>few</c>,
 	/// <c>many</c> or <c>other</c>), or <see langword="null"/> when the host has none; it is called once per name, and
@@ -50,17 +50,17 @@ public sealed record PluralText
 	/// </param>
 	/// <returns>The text whose forms are the strings that <paramref name="getForm"/> returned.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="language"/> or <paramref name="getForm"/> is <see langword="null"/>.
+	/// <paramref name="languageTag"/> or <paramref name="getForm"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="getForm"/> returns <see langword="null"/> for <c>other</c>.</exception>
-	public static PluralText FromForms(string language, Func<string, string?> getForm)
+	public static PluralText FromForms(string languageTag, Func<string, string?> getForm)
 	{
-		ArgumentNullException.ThrowIfNull(language);
+		ArgumentNullException.ThrowIfNull(languageTag);
 		ArgumentNullException.ThrowIfNull(getForm);
 
 		string other = getForm("other") ?? throw new ArgumentException("The 'other' form is required.", nameof(getForm));
 
-		return new PluralText(language, other)
+		return new PluralText(languageTag, other)
 		{
 			Zero = getForm("zero"),
 			One = getForm("one"),
@@ -75,10 +75,10 @@ public sealed record PluralText
 	/// and a language with no rule takes the English rule, whose forms are <c>one</c> and <c>other</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string Language
+	public string LanguageTag
 	{
 		get => _language;
-		init => _language = value ?? throw new ArgumentNullException(nameof(Language));
+		init => _language = value ?? throw new ArgumentNullException(nameof(LanguageTag));
 	}
 
 	/// <summary>
@@ -121,7 +121,7 @@ public sealed record PluralText
 	/// </summary>
 	public string? Many { get; init; }
 
-	/// <summary>Picks the form of a count by the plural rule of <see cref="Language"/> and fills it.</summary>
+	/// <summary>Picks the form of a count by the plural rule of <see cref="LanguageTag"/> and fills it.</summary>
 	/// <param name="count">The whole count, which fills <c>{0}</c>.</param>
 	/// <param name="provider">
 	/// The provider that formats the numbers, such as a culture, or <see langword="null"/> for the current culture; it
@@ -143,7 +143,7 @@ public sealed record PluralText
 		formatted[0] = count;
 		arguments.CopyTo(formatted, 1);
 
-		return string.Format(provider ?? CultureInfo.CurrentCulture, GetForm(PluralRules.Select(Language, count)) ?? Other, formatted);
+		return string.Format(provider ?? CultureInfo.CurrentCulture, GetForm(PluralRules.Select(LanguageTag, count)) ?? Other, formatted);
 	}
 
 	internal IEnumerable<(string Form, string Text)> GetForms()

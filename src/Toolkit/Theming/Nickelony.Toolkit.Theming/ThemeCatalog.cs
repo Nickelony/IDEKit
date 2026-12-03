@@ -144,7 +144,7 @@ public sealed class ThemeCatalog<TTheme>
 	/// so this method never throws for a missing name. Callers that must distinguish a missing name from a resolved
 	/// one use <see cref="TryGetTheme"/>.
 	/// </remarks>
-	public TTheme GetTheme(string? nameOrAlias) => TryGetTheme(nameOrAlias, out TTheme? theme) ? theme : DefaultTheme;
+	public TTheme GetThemeOrDefault(string? nameOrAlias) => TryGetTheme(nameOrAlias, out TTheme? theme) ? theme : DefaultTheme;
 
 	private static bool IsDefaultSelection(ThemeEntry entry, string defaultThemeName)
 	{

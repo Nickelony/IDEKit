@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -34,7 +34,7 @@ public sealed class DesktopFileIconTests
 		{
 			FileIconResult result = service.Get(new FileIconRequest { FilePath = path, PixelSize = size });
 
-			Assert.AreEqual(FileIconOutcome.Found, result.Outcome, $"{path}: {result.Detail}");
+			Assert.AreEqual(FileIconOutcome.Found, result.Outcome, $"{path}: {result.Message}");
 			Assert.AreEqual(size, result.Image!.Width, path);
 			Assert.AreEqual(size, result.Image.Height, path);
 			Assert.IsTrue(IsVisible(result.Image.Decode()), $"{path} at {size} is blank.");
@@ -67,7 +67,7 @@ public sealed class DesktopFileIconTests
 			}
 			else
 			{
-				Assert.IsTrue(result.Outcome is FileIconOutcome.FoundVector or FileIconOutcome.NoIcon, $"{path}: {result.Outcome} {result.Detail}");
+				Assert.IsTrue(result.Outcome is FileIconOutcome.FoundVector or FileIconOutcome.NoIcon, $"{path}: {result.Outcome} {result.Message}");
 			}
 		}
 

@@ -30,9 +30,9 @@ public sealed class GoToLineQuickPickProviderTests
 			Name = "Zeile",
 			Placeholder = "Zeile eingeben",
 			NoEditorText = "Keine Datei",
-			HintText = "Zeile {0}, Spalte {1} von {2}",
-			LineText = "Zu Zeile {0}",
-			LineColumnText = "Zu Zeile {0}, Spalte {1}",
+			HintFormat = "Zeile {0}, Spalte {1} von {2}",
+			LineFormat = "Zu Zeile {0}",
+			LineColumnFormat = "Zu Zeile {0}, Spalte {1}",
 		};
 
 		using var host = new QuickPickTestHost(new GoToLineQuickPickProvider(() => target, options));
@@ -70,9 +70,9 @@ public sealed class GoToLineQuickPickProviderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { Name = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { Placeholder = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { NoEditorText = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { HintText = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { LineText = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { LineColumnText = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { HintFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { LineFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new GoToLineQuickPickOptions { LineColumnFormat = null! });
 	}
 
 	[TestMethod]
@@ -130,7 +130,7 @@ public sealed class GoToLineQuickPickProviderTests
 
 		Assert.AreSequenceEqual(["save", "move:30:4", "restore"], target.Log);
 		Assert.AreEqual(1, target.CaretLineNumber);
-		Assert.AreEqual(1, target.CaretColumn);
+		Assert.AreEqual(1, target.CaretColumnNumber);
 	}
 
 	[TestMethod]
@@ -276,7 +276,7 @@ public sealed class GoToLineQuickPickProviderTests
 
 		Assert.DoesNotContain("restore", target.Log);
 		Assert.AreEqual(12, target.CaretLineNumber);
-		Assert.AreEqual(3, target.CaretColumn);
+		Assert.AreEqual(3, target.CaretColumnNumber);
 		Assert.IsFalse(host.Controller.State.IsOpen);
 	}
 

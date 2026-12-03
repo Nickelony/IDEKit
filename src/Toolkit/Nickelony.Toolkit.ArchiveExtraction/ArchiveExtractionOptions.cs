@@ -16,10 +16,10 @@ public sealed record ArchiveExtractionOptions
 	/// <remarks>
 	/// The prefix is compared without regard to case, and an entry that does not start with it keeps only its file name.
 	/// </remarks>
-	public string? SubPathToTrim { get; init; }
+	public string? PathPrefixToTrim { get; init; }
 
 	/// <summary>
-	/// Decides which entries are extracted, by the path of the entry after <see cref="SubPathToTrim"/>, or <see langword="null"/> to
+	/// Decides which entries are extracted, by the path of the entry after <see cref="PathPrefixToTrim"/>, or <see langword="null"/> to
 	/// extract all of them.
 	/// </summary>
 	/// <remarks>

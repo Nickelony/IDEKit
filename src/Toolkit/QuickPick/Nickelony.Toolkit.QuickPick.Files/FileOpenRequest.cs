@@ -12,40 +12,40 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 public sealed record FileOpenRequest
 {
 	/// <param name="filePath">The local path of the file.</param>
-	/// <param name="line">
+	/// <param name="lineNumber">
 	/// The line typed after the file name, or <see langword="null"/> when the user typed none.
 	/// </param>
-	/// <param name="column">
+	/// <param name="columnNumber">
 	/// The column typed after the line, or <see langword="null"/> when the user typed none.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="column"/> is set without <paramref name="line"/>.
+	/// <paramref name="columnNumber"/> is set without <paramref name="lineNumber"/>.
 	/// </exception>
-	public FileOpenRequest(string filePath, int? line = null, int? column = null)
+	public FileOpenRequest(string filePath, int? lineNumber = null, int? columnNumber = null)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
 
-		if (column is not null && line is null)
-			throw new ArgumentException("A column needs a line.", nameof(column));
+		if (columnNumber is not null && lineNumber is null)
+			throw new ArgumentException("A column needs a line.", nameof(columnNumber));
 
 		FilePath = filePath;
-		Line = line;
-		Column = column;
+		LineNumber = lineNumber;
+		ColumnNumber = columnNumber;
 	}
 
 	/// <summary>The local path of the file.</summary>
 	public string FilePath { get; }
 
 	/// <summary>The line the user typed after the file name, or <see langword="null"/> when they typed none.</summary>
-	public int? Line { get; }
+	public int? LineNumber { get; }
 
 	/// <summary>The column the user typed after the line, or <see langword="null"/> when they typed none.</summary>
-	public int? Column { get; }
+	public int? ColumnNumber { get; }
 
 	/// <summary>
 	/// Whether the user asked to open the file beside the current view, which a host maps to its second group
 	/// or window.
 	/// </summary>
-	public bool OpensToSide { get; init; }
+	public bool OpenToSide { get; init; }
 }

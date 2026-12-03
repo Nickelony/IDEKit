@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// </remarks>
 public sealed record FileWatcherOptions
 {
-	private readonly TimeSpan _dispatchDebounce = TimeSpan.FromMilliseconds(250);
+	private readonly TimeSpan _dispatchDebounceDelay = TimeSpan.FromMilliseconds(250);
 	private readonly TimeSpan _maxDispatchDelay = TimeSpan.FromSeconds(2);
 
 	private readonly int _maxDispatchAttempts = 3;
@@ -28,20 +28,20 @@ public sealed record FileWatcherOptions
 	/// <remarks>
 	/// It is also the delay before the first retry of a failed dispatch, and each further retry doubles it.
 	/// </remarks>
-	public TimeSpan DispatchDebounce
+	public TimeSpan DispatchDebounceDelay
 	{
-		get => _dispatchDebounce;
+		get => _dispatchDebounceDelay;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
-			_dispatchDebounce = value;
+			_dispatchDebounceDelay = value;
 		}
 	}
 
 	/// <summary>How long a sustained stream of changes may postpone a dispatch; 2 s by default.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
 	/// <remarks>
-	/// A value below <see cref="DispatchDebounce"/> dispatches a batch after this delay
+	/// A value below <see cref="DispatchDebounceDelay"/> dispatches a batch after this delay
 	/// even when no further change arrives.
 	/// </remarks>
 	public TimeSpan MaxDispatchDelay
@@ -80,7 +80,7 @@ public sealed record FileWatcherOptions
 	/// <para>
 	/// Zero reports every change as soon as its debounce
 	/// ends and never opens the file. A greater value holds a change back while the file does not open for reading,
-	/// because the program that saves it may still hold it, and probes again after each <see cref="DispatchDebounce"/>.
+	/// because the program that saves it may still hold it, and probes again after each <see cref="DispatchDebounceDelay"/>.
 	/// The change is reported once the file opens, and a file that stays locked until the wait runs out is reported
 	/// in <see cref="FileChangeBatch.LockedChanges"/>.
 	/// </para>

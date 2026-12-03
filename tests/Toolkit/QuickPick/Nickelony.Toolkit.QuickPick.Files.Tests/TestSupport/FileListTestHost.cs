@@ -22,10 +22,10 @@ internal sealed class FileListTestHost : IDisposable
 		Root = Folder.Path;
 
 		Enumerator = (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-			FileTreeWalker.List(folderPath, root, filter, FileSystem, gitIgnore, entryFilter, cancellationToken);
+			FileTreeWalker.EnumerateFiles(folderPath, root, filter, FileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
-	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	public static LocalPathComparisonPolicy PathComparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 	public static QuickPickGroup FileGroup { get; } = new("files", "file results", order: 1);
 
@@ -84,8 +84,8 @@ internal sealed class FileListTestHost : IDisposable
 	)
 	{
 		var tracker = new FileListTracker(
-			rootPaths: roots ?? [Root],
-			filter: new PathGlobFilter(excludeGlobs ?? [], Comparison),
+			rootFolderPaths: roots ?? [Root],
+			filter: new PathGlobFilter(excludeGlobs ?? [], PathComparison),
 			maxFileCount,
 			createWatcher: Watchers.Factory,
 
@@ -95,7 +95,7 @@ internal sealed class FileListTestHost : IDisposable
 			FileSystem,
 			HonorsGitIgnore,
 			EntryFilter,
-			pathComparison: Comparison,
+			pathComparison: PathComparison,
 			fileGroup: fileGroup ?? FileGroup,
 			timeProvider: Clock,
 			reportFault: Faults.Add
@@ -120,7 +120,7 @@ internal sealed class FileListTestHost : IDisposable
 		FileQuickPickOptions? options = null
 	)
 	{
-		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFileCount = maxFileCount };
+		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFiles = maxFileCount };
 
 		HonorsGitIgnore = options.HonorGitIgnore;
 		EntryFilter = options.EntryFilter;
@@ -128,7 +128,7 @@ internal sealed class FileListTestHost : IDisposable
 		return new(
 			tracker: CreateTracker(
 				excludeGlobs: options.ExcludeGlobs,
-				maxFileCount: options.MaxFileCount,
+				maxFileCount: options.MaxFiles,
 				fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1)
 			),
 

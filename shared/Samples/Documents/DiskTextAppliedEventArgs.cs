@@ -5,6 +5,6 @@ namespace Nickelony.Samples;
 /// <param name="text">The text now on disk.</param>
 internal sealed class DiskTextAppliedEventArgs(string path, string text) : EventArgs
 {
-	internal string Path { get; } = path;
+	internal string FilePath { get; } = path;
 	internal string Text { get; } = text;
 }

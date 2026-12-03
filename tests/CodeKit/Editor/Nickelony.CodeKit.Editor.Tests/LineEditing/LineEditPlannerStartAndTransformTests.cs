@@ -23,7 +23,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 
 		var request = new LineEditRequest(snapshot, selection, kind)
 		{
-			FallbackTerminator = fallback,
+			FallbackLineTerminator = fallback,
 			IndentationPolicy = policy,
 			IndentationUnit = policy is null ? null : Unit,
 		};
@@ -98,7 +98,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 
 	[TestMethod]
 	public void InsertLineBelow_WithAPolicyThatKeeps_CopiesTheIndentationOfTheCaretLine() =>
-		Assert.AreEqual("  a\n  |\nb", Run("  a|\nb", LineEditKind.InsertLineBelow, new StubPolicy(EnterAction.Keep)));
+		Assert.AreEqual("  a\n  |\nb", Run("  a|\nb", LineEditKind.InsertLineBelow, new StubPolicy(EnterAction.LeaveUnchanged)));
 
 	[TestMethod]
 	public void InsertLineBelow_InAnEmptyText_StartsASecondLine() =>

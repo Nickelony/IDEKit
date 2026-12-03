@@ -153,7 +153,7 @@ public sealed partial class CompletionPopup
 			return [new CustomPopupPlacement(new Point(0.0, targetSize.Height), PopupPrimaryAxis.None)];
 
 		Point anchorCorner = textView.PointToScreen(anchorInView.TopLeft);
-		Point corner = CompletionPopupPlacement.Place(new Rect(anchorCorner, targetSize), popupSize, MonitorInterop.GetWorkArea(anchorCorner));
+		Point corner = CompletionPopupPlacement.Place(new Rect(anchorCorner, targetSize), popupSize, MonitorInterop.GetWorkingArea(anchorCorner));
 
 		return [new CustomPopupPlacement(new Point(corner.X - anchorCorner.X, corner.Y - anchorCorner.Y), PopupPrimaryAxis.None)];
 	}

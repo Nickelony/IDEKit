@@ -48,7 +48,7 @@ internal sealed class ProcessHandleFactory : IProcessHandleFactory
 		// construction failure reaches the caller.
 		try
 		{
-			descendantScope = options.EndDescendantsWithRun && OperatingSystem.IsWindows() ? BindDescendantScope(process) : null;
+			descendantScope = options.KillDescendantsWithRun && OperatingSystem.IsWindows() ? BindDescendantScope(process) : null;
 
 			return new ProcessHandle(
 				process,

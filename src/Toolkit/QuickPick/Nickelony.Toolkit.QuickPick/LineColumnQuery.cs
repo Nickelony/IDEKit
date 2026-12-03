@@ -3,16 +3,16 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <summary>
 /// A line, and optionally a one-based column, that a user typed as <c>line</c> or <c>line:column</c>.
 /// </summary>
-/// <param name="Line">
+/// <param name="LineNumber">
 /// The line as typed: a positive line is one-based from the start of the document, and a negative line counts
 /// from its end, so <c>-1</c> is the last line. A mode resolves it with <see cref="ResolveLine"/>.
 /// </param>
-/// <param name="Column">The column, or <see langword="null"/> when the text named none.</param>
+/// <param name="ColumnNumber">The column, or <see langword="null"/> when the text named none.</param>
 /// <remarks>
 /// The go to line mode reads its query with <see cref="TryParse"/>, and a files mode reads the position after a file
 /// name with it, so both accept the same text.
 /// </remarks>
-public readonly record struct LineColumnQuery(int Line, int? Column)
+public readonly record struct LineColumnQuery(int LineNumber, int? ColumnNumber)
 {
 	private static readonly char[] s_separators = [':', ',', '#'];
 
@@ -46,7 +46,7 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 
 		if (parts.Length == 1 || parts[1].Trim().Length == 0)
 		{
-			query = new LineColumnQuery(line, Column: null);
+			query = new LineColumnQuery(line, ColumnNumber: null);
 			return true;
 		}
 
@@ -59,16 +59,16 @@ public readonly record struct LineColumnQuery(int Line, int? Column)
 	}
 
 	/// <summary>Resolves a typed line to a one-based line of a document, clamped to the document.</summary>
-	/// <param name="line">The line as typed, as <see cref="Line"/> holds it.</param>
+	/// <param name="lineNumber">The line as typed, as <see cref="LineNumber"/> holds it.</param>
 	/// <param name="lineCount">The number of lines of the document; a smaller count than one counts as one.</param>
 	/// <returns>
 	/// The line from <c>1</c> to <paramref name="lineCount"/>: a line past the end resolves to the last, a line of zero
 	/// to the first, and a negative line counts back from the end, to the first when it reaches past the start.
 	/// </returns>
-	public static int ResolveLine(int line, int lineCount)
+	public static int ResolveLine(int lineNumber, int lineCount)
 	{
 		long count = Math.Max(1, lineCount);
-		long fromStart = line < 0 ? count + 1 + line : line;
+		long fromStart = lineNumber < 0 ? count + 1 + lineNumber : lineNumber;
 
 		return (int)Math.Clamp(fromStart, 1L, count);
 	}

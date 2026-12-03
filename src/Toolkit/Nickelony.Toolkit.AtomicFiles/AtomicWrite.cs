@@ -13,7 +13,7 @@ public enum AtomicWriteMode
 	/// <remarks>
 	/// The choice is made from an existence probe. A destination that another writer
 	/// created or deleted between the probe and the publish fails the picked operation. The writer then runs
-	/// the <see cref="AtomicWriteOptions.Precondition"/> again, so a check that compares the destination
+	/// the <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> again, so a check that compares the destination
 	/// with what the caller read sees that change, and picks the other operation once. A precondition that declines
 	/// ends the write as <see cref="AtomicWriteOutcome.Rejected"/> with the destination as the other writer left it.
 	/// </remarks>
@@ -68,7 +68,7 @@ public sealed record AtomicWriteOptions
 	/// that it throws ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception propagates
 	/// after the staged file is removed.
 	/// </remarks>
-	public Func<CancellationToken, Task<bool>>? Precondition { get; init; }
+	public Func<CancellationToken, Task<bool>>? CheckPreconditionAsync { get; init; }
 
 	/// <summary>
 	/// The modification time, in UTC, that the published file carries, or <see langword="null"/> for the time of the write.
@@ -90,7 +90,7 @@ public enum AtomicWriteOutcome
 	/// <summary>The destination holds the complete new content.</summary>
 	Written = 1,
 
-	/// <summary>The <see cref="AtomicWriteOptions.Precondition"/> declined, and nothing was published.</summary>
+	/// <summary>The <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> declined, and nothing was published.</summary>
 	Rejected = 2,
 
 	/// <summary>The token was canceled before the destination was touched.</summary>

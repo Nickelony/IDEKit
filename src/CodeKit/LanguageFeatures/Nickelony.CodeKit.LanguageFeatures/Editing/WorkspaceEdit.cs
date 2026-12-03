@@ -163,7 +163,7 @@ public sealed record WorkspaceEdit
 					break;
 
 				case RenameFile rename:
-					Add(rename.Annotation, rename.OldUri, rename.NewUri);
+					Add(rename.Annotation, rename.OldDocumentUri, rename.NewDocumentUri);
 					break;
 			}
 		}

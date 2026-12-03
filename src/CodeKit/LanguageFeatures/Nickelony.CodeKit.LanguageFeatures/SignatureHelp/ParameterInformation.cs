@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
 /// <summary>Represents one parameter entry within a signature-help payload.</summary>
 /// <remarks>
 /// Labels are pre-resolved by the provider: an extracted label is a plain-text fragment of the signature label
-/// and an unresolved one is empty, while an offset-form label carries <see cref="Range"/> for unambiguous highlighting.
+/// and an unresolved one is empty, while an offset-form label carries <see cref="LabelRange"/> for unambiguous highlighting.
 /// The type uses reference equality, so a caller compares the members it needs.
 /// </remarks>
 public sealed class ParameterInformation
@@ -20,19 +20,19 @@ public sealed class ParameterInformation
 	/// <param name="documentation">
 	/// Optional parameter documentation with its markup kind; blank content is treated as absent.
 	/// </param>
-	/// <param name="range">
+	/// <param name="labelRange">
 	/// The exact range of the parameter in its signature label, or <see langword="null"/> when the provider
 	/// gave only a plain label. A host highlights this offset range when it is present, and otherwise searches
 	/// for the label.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
-	public ParameterInformation(string label, MarkupContent? documentation = null, TextRange? range = null)
+	public ParameterInformation(string label, MarkupContent? documentation = null, TextRange? labelRange = null)
 	{
 		ArgumentNullException.ThrowIfNull(label);
 
 		Label = label;
 		Documentation = documentation is { IsBlank: true } ? null : documentation;
-		Range = range;
+		LabelRange = labelRange;
 	}
 
 	/// <summary>The parameter label shown in the signature UI.</summary>
@@ -51,5 +51,5 @@ public sealed class ParameterInformation
 	/// see the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>.
 	/// </remarks>
-	public TextRange? Range { get; }
+	public TextRange? LabelRange { get; }
 }

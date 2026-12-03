@@ -175,11 +175,11 @@ public sealed class OverviewRulerOperationsTests
 	}
 
 	[TestMethod]
-	public void GetMinimapFirstLine_FollowsTheScrollProportionally()
+	public void GetMinimapFirstLineIndex_FollowsTheScrollProportionally()
 	{
-		Assert.AreEqual(0, OverviewRulerOperations.GetMinimapFirstLine(0.0, 1000, 100));
-		Assert.AreEqual(450, OverviewRulerOperations.GetMinimapFirstLine(0.5, 1000, 100));
-		Assert.AreEqual(900, OverviewRulerOperations.GetMinimapFirstLine(1.0, 1000, 100));
-		Assert.AreEqual(0, OverviewRulerOperations.GetMinimapFirstLine(0.7, 50, 100));
+		Assert.AreEqual(0, OverviewRulerOperations.GetMinimapFirstLineIndex(0.0, 1000, 100));
+		Assert.AreEqual(450, OverviewRulerOperations.GetMinimapFirstLineIndex(0.5, 1000, 100));
+		Assert.AreEqual(900, OverviewRulerOperations.GetMinimapFirstLineIndex(1.0, 1000, 100));
+		Assert.AreEqual(0, OverviewRulerOperations.GetMinimapFirstLineIndex(0.7, 50, 100));
 	}
 }

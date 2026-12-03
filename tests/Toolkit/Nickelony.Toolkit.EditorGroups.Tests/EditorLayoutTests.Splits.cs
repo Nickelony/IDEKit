@@ -8,8 +8,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab c = layout.Split(a, EditorSplitKind.Right, tag: "c");
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
+		EditorTab c = layout.Split(a, EditorSplitDirection.Right, tag: "c");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
@@ -24,19 +24,19 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab c = layout.Split(a, EditorSplitKind.Right);
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
+		EditorTab c = layout.Split(a, EditorSplitDirection.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.AreSequenceEqual([0.25, 0.25, 0.5], root.Sizes);
+		Assert.AreSequenceEqual([0.25, 0.25, 0.5], root.Shares);
 
 		layout.Remove(a);
 
 		Assert.AreSequenceEqual([b.Group, c.Group], root.Children);
-		Assert.AreEqual(2, root.Sizes.Count);
-		Assert.AreEqual(1.0 / 3, root.Sizes[0], 1e-9);
-		Assert.AreEqual(2.0 / 3, root.Sizes[1], 1e-9);
+		Assert.AreEqual(2, root.Shares.Count);
+		Assert.AreEqual(1.0 / 3, root.Shares[0], 1e-9);
+		Assert.AreEqual(2.0 / 3, root.Shares[1], 1e-9);
 	}
 
 	[TestMethod]
@@ -45,9 +45,9 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
-		EditorTab c = layout.Split(b, EditorSplitKind.Down);
-		EditorTab d = layout.Split(c, EditorSplitKind.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
+		EditorTab c = layout.Split(b, EditorSplitDirection.Down);
+		EditorTab d = layout.Split(c, EditorSplitDirection.Right);
 
 		// Columns [a, rows [b, columns [c, d]]].
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
@@ -57,9 +57,9 @@ public sealed partial class EditorLayoutTests
 		// The rows split is left with the columns [c, d], which joins the root of the same orientation.
 		Assert.AreSame(layout.MainArea.Root, root);
 		Assert.AreSequenceEqual([a.Group, c.Group, d.Group], root.Children);
-		Assert.AreEqual(0.5, root.Sizes[0], 1e-9);
-		Assert.AreEqual(0.25, root.Sizes[1], 1e-9);
-		Assert.AreEqual(0.25, root.Sizes[2], 1e-9);
+		Assert.AreEqual(0.5, root.Shares[0], 1e-9);
+		Assert.AreEqual(0.25, root.Shares[1], 1e-9);
+		Assert.AreEqual(0.25, root.Shares[2], 1e-9);
 		Assert.IsTrue(root.Children.All(child => ReferenceEquals(child.Parent, root)));
 	}
 
@@ -70,15 +70,15 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"));
 
-		layout.Split(a, EditorSplitKind.Right);
+		layout.Split(a, EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		int changed = 0;
 
 		layout.Changed += (_, _) => changed++;
-		layout.SetSizes(root, [1, 3]);
+		layout.SetShares(root, [1, 3]);
 
-		Assert.AreSequenceEqual([0.25, 0.75], root.Sizes);
+		Assert.AreSequenceEqual([0.25, 0.75], root.Shares);
 		Assert.AreEqual(1, changed);
 	}
 
@@ -89,15 +89,15 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"));
 
-		layout.Split(a, EditorSplitKind.Right);
+		layout.Split(a, EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 		int changed = 0;
 
 		layout.Changed += (_, _) => changed++;
-		layout.SetSizes(root, [0.5 + 1e-7, 0.5 - 1e-7]);
+		layout.SetShares(root, [0.5 + 1e-7, 0.5 - 1e-7]);
 
-		Assert.AreSequenceEqual([0.5, 0.5], root.Sizes);
+		Assert.AreSequenceEqual([0.5, 0.5], root.Shares);
 		Assert.AreEqual(0, changed);
 	}
 
@@ -108,26 +108,26 @@ public sealed partial class EditorLayoutTests
 		var other = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right);
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right);
 
-		other.Split(other.Open(Uri("a")), EditorSplitKind.Right);
+		other.Split(other.Open(Uri("a")), EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, 2, 3]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, 0]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, -1]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, double.NaN]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, double.PositiveInfinity]));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(other.MainArea.Root), [1, 1]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.SetSizes(null!, [1, 1]));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.SetSizes(root, null!));
-		Assert.AreSequenceEqual([0.5, 0.5], root.Sizes);
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, 2, 3]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, 0]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, -1]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, double.NaN]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, double.PositiveInfinity]));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(Assert.IsInstanceOfType<EditorSplit>(other.MainArea.Root), [1, 1]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.SetShares(null!, [1, 1]));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.SetShares(root, null!));
+		Assert.AreSequenceEqual([0.5, 0.5], root.Shares);
 
 		layout.Remove(beside);
 
-		Assert.ThrowsExactly<ArgumentException>(() => layout.SetSizes(root, [1, 1]), "A split that the layout replaced is no part of it.");
+		Assert.ThrowsExactly<ArgumentException>(() => layout.SetShares(root, [1, 1]), "A split that the layout replaced is no part of it.");
 	}
 
 	[TestMethod]

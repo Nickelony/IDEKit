@@ -159,7 +159,7 @@ public sealed class ColorConversionTests
 
 		Assert.AreEqual(2.0, intensity);
 		Assert.AreEqual(new RgbColor(Red: 1.0, Green: 0.5, Blue: 0.25, Alpha: 0.25), split);
-		Assert.AreEqual(color, split.WithIntensity(intensity));
+		Assert.AreEqual(color, split.ApplyIntensity(intensity));
 	}
 
 	[TestMethod]
@@ -173,7 +173,7 @@ public sealed class ColorConversionTests
 		Assert.AreEqual(1.0, hsv.Value, Tolerance);
 		Assert.AreEqual(1.6, intensity, Tolerance);
 
-		RgbColor restored = hsv.ToRgb().WithIntensity(intensity);
+		RgbColor restored = hsv.ToRgb().ApplyIntensity(intensity);
 
 		Assert.AreEqual(color.Red, restored.Red, Tolerance);
 		Assert.AreEqual(color.Green, restored.Green, Tolerance);

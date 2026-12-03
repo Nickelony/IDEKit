@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Nickelony.Toolkit.TextSearch;
+using Nickelony.Toolkit.FindPattern;
 
 namespace Nickelony.CodeKit.Editor.Tests;
 

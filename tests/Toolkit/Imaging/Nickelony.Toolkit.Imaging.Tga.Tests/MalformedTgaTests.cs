@@ -72,7 +72,7 @@ public sealed class MalformedTgaTests
 		{
 			int cut = length;
 
-			if (length < TgaCodec.MinHeaderLength)
+			if (length < TgaCodec.MinHeaderBytes)
 				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, TgaCodec.Decode(tga.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
 			else
 				Assert.ThrowsExactly<InvalidDataException>(() => TgaCodec.Decode(tga.AsSpan(0, cut)), $"{name}: cut at {length} of {dataEnd}");

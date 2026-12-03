@@ -75,7 +75,7 @@ public sealed class LanguageServerFeatureProviderPrepareRenameTests
 	{
 		using FakeLanguageServerClient client = CreateClient(
 			(_, _, _) =>
-				throw new LanguageServerRequestRejectedException(errorCode: -32803, message: "You cannot rename this element", innerException: null)
+				throw new LanguageServerResponseErrorException(errorCode: -32803, message: "You cannot rename this element", innerException: null)
 		);
 
 		RenamePreparationResult result = await PrepareAsync(client, TestContext.CancellationToken);
@@ -87,7 +87,7 @@ public sealed class LanguageServerFeatureProviderPrepareRenameTests
 	public async Task ARejectionOfAMissingMethod_IsUnsupported()
 	{
 		using FakeLanguageServerClient client = CreateClient(
-			(_, _, _) => throw new LanguageServerRequestRejectedException(errorCode: -32601, message: "Unhandled method", innerException: null)
+			(_, _, _) => throw new LanguageServerResponseErrorException(errorCode: -32601, message: "Unhandled method", innerException: null)
 		);
 
 		RenamePreparationResult result = await PrepareAsync(client, TestContext.CancellationToken);
@@ -101,7 +101,7 @@ public sealed class LanguageServerFeatureProviderPrepareRenameTests
 	public async Task ARequestTheServerDropped_IsFailed(int errorCode)
 	{
 		using FakeLanguageServerClient client = CreateClient(
-			(_, _, _) => throw new LanguageServerRequestRejectedException(errorCode, message: "Content modified", innerException: null)
+			(_, _, _) => throw new LanguageServerResponseErrorException(errorCode, message: "Content modified", innerException: null)
 		);
 
 		RenamePreparationResult result = await PrepareAsync(client, TestContext.CancellationToken);

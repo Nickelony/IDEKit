@@ -86,7 +86,7 @@ public sealed class LocalizerTests
 
 		Assert.AreEqual("Title", localizer["Editor.MainWindow.Title"]);
 		Assert.IsFalse(localizer.IsLanguageLoaded);
-		Assert.IsNull(localizer.Language);
+		Assert.IsNull(localizer.LanguageTag);
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class LocalizerTests
 		Assert.AreEqual("Dica", localizer["Editor.MainWindow.Hint"]);
 		Assert.AreEqual("English only", localizer["Editor.Only"], "A string only English holds comes last.");
 
-		Assert.AreEqual("pt-BR", localizer.Language);
+		Assert.AreEqual("pt-BR", localizer.LanguageTag);
 
 		localizer.LoadLanguage("pt");
 
@@ -125,7 +125,7 @@ public sealed class LocalizerTests
 
 		Assert.IsFalse(localizer.LoadLanguage("de"));
 
-		Assert.AreEqual("en", localizer.Language);
+		Assert.AreEqual("en", localizer.LanguageTag);
 		Assert.AreEqual(LocalizationIssueKind.MissingLanguage, Assert.ContainsSingle(issues).Kind);
 		Assert.AreEqual("Editor", localizer["Editor.MainWindow.Title"]);
 	}
@@ -151,7 +151,7 @@ public sealed class LocalizerTests
 
 		Assert.Contains("Item[]", names);
 		Assert.Contains("Item", names, "Avalonia listens for the second spelling of the indexer.");
-		Assert.Contains(nameof(Localizer.Language), names);
+		Assert.Contains(nameof(Localizer.LanguageTag), names);
 	}
 
 	[TestMethod]
@@ -194,8 +194,8 @@ public sealed class LocalizerTests
 		Assert.AreEqual("B", localizer["Locked.B"]);
 		Assert.AreEqual("Close", localizer["Common.Close"], "Common is a missing file, so the last segment shows.");
 
-		Assert.AreEqual(2, issues.Count(issue => issue.Kind == LocalizationIssueKind.BrokenFile));
-		Assert.IsNotNull(issues.First(issue => issue.Kind == LocalizationIssueKind.BrokenFile).Exception);
+		Assert.AreEqual(2, issues.Count(issue => issue.Kind == LocalizationIssueKind.InvalidFile));
+		Assert.IsNotNull(issues.First(issue => issue.Kind == LocalizationIssueKind.InvalidFile).Exception);
 	}
 
 	[TestMethod]
@@ -205,7 +205,7 @@ public sealed class LocalizerTests
 		List<LocalizationIssue> issues = Collect(localizer);
 
 		Assert.AreEqual("Item", localizer["List.Item"]);
-		Assert.AreEqual(LocalizationIssueKind.BrokenFile, issues[0].Kind);
+		Assert.AreEqual(LocalizationIssueKind.InvalidFile, issues[0].Kind);
 		Assert.AreEqual(LocalizationIssueKind.MissingKey, issues[1].Kind, "The broken file holds no strings, so the key is missing too.");
 	}
 
@@ -234,19 +234,19 @@ public sealed class LocalizerTests
 	[TestMethod]
 	public void Default_HoldsTheInstanceAHostSets()
 	{
-		Localizer? before = Localizer.Default;
+		Localizer? before = Localizer.Current;
 
 		try
 		{
 			var localizer = new Localizer(Source());
 
-			Localizer.Default = localizer;
+			Localizer.Current = localizer;
 
-			Assert.AreSame(localizer, Localizer.Default);
+			Assert.AreSame(localizer, Localizer.Current);
 		}
 		finally
 		{
-			Localizer.Default = before;
+			Localizer.Current = before;
 		}
 	}
 

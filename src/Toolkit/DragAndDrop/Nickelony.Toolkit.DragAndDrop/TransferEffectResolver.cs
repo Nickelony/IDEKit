@@ -20,8 +20,8 @@ public static class TransferEffectResolver
 		ArgumentNullException.ThrowIfNull(options);
 
 		if (
-			options.LinkModifier != InputModifiers.None
-			&& (modifiers & options.LinkModifier) == options.LinkModifier
+			options.LinkModifiers != InputModifiers.None
+			&& (modifiers & options.LinkModifiers) == options.LinkModifiers
 			&& allowed.HasFlag(TransferEffects.Link)
 		)
 		{
@@ -29,8 +29,8 @@ public static class TransferEffectResolver
 		}
 
 		if (
-			options.CopyModifier != InputModifiers.None
-			&& (modifiers & options.CopyModifier) == options.CopyModifier
+			options.CopyModifiers != InputModifiers.None
+			&& (modifiers & options.CopyModifiers) == options.CopyModifiers
 			&& allowed.HasFlag(TransferEffects.Copy)
 		)
 		{

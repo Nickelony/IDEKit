@@ -24,7 +24,7 @@ internal static class RegisteredWatchPlanner
 	/// The normalized roots that a pattern without a base is relative to, and that the profile watches.
 	/// </param>
 	/// <param name="profileSpecifications">The file patterns the profile watches below each root.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The document identity whose file case rule decides how patterns and folders compare.
 	/// </param>
 	/// <returns>One plan per folder, in the order the registrations first named it.</returns>
@@ -32,10 +32,10 @@ internal static class RegisteredWatchPlanner
 		IReadOnlyList<FileSystemWatcherPayload> watchers,
 		IReadOnlyList<string> workspaceRoots,
 		IReadOnlyList<FileWatchSpecification> profileSpecifications,
-		DocumentIdentityPolicy identity
+		DocumentIdentityPolicy identityPolicy
 	)
 	{
-		var specificationsByFolder = new Dictionary<string, List<FileWatchSpecification>>(identity.FileDefault.Comparer);
+		var specificationsByFolder = new Dictionary<string, List<FileWatchSpecification>>(identityPolicy.DefaultPathComparison.Comparer);
 
 		foreach (FileSystemWatcherPayload watcher in watchers)
 		{
@@ -44,7 +44,7 @@ internal static class RegisteredWatchPlanner
 
 			foreach ((string folder, string name, bool recurses) in Derive(watcher, workspaceRoots))
 			{
-				if (IsCovered(folder, name, recurses, profileRoots: workspaceRoots, profileSpecifications, comparison: identity.FileDefault))
+				if (IsCovered(folder, name, recurses, profileRootFolderPaths: workspaceRoots, profileSpecifications, pathComparison: identityPolicy.DefaultPathComparison))
 					continue;
 
 				if (!specificationsByFolder.TryGetValue(folder, out List<FileWatchSpecification>? specifications))
@@ -53,7 +53,7 @@ internal static class RegisteredWatchPlanner
 					specificationsByFolder.Add(folder, specifications);
 				}
 
-				Add(specifications, new FileWatchSpecification(name, recurses), identity.FileDefault);
+				Add(specifications, new FileWatchSpecification(name, recurses), identityPolicy.DefaultPathComparison);
 			}
 		}
 
@@ -64,7 +64,7 @@ internal static class RegisteredWatchPlanner
 	/// <param name="specifications">The file patterns watched below the folder.</param>
 	/// <param name="folderPath">The normalized folder.</param>
 	/// <param name="normalizedPath">The normalized path of the file.</param>
-	/// <param name="comparison">The comparison that decides whether casing matters.</param>
+	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
 	/// <returns>
 	/// <see langword="true"/> when the path lies below the folder, directly or as deep as a pattern recurses,
 	/// and its name matches a pattern; otherwise, <see langword="false"/>.
@@ -73,20 +73,20 @@ internal static class RegisteredWatchPlanner
 		IReadOnlyList<FileWatchSpecification> specifications,
 		string folderPath,
 		string normalizedPath,
-		LocalPathComparisonPolicy comparison
+		LocalPathComparisonPolicy pathComparison
 	)
 	{
-		if (normalizedPath.Length <= folderPath.Length || !LocalPath.IsFolderOrDescendant(normalizedPath, folderPath, comparison))
+		if (normalizedPath.Length <= folderPath.Length || !LocalPath.IsFolderOrDescendant(normalizedPath, folderPath, pathComparison))
 			return false;
 
 		string fileName = Path.GetFileName(normalizedPath);
-		bool isDirectChild = comparison.Comparer.Equals(Path.GetDirectoryName(normalizedPath), folderPath);
+		bool isDirectChild = pathComparison.Comparer.Equals(Path.GetDirectoryName(normalizedPath), folderPath);
 
 		foreach (FileWatchSpecification specification in specifications)
 		{
 			if (
 				(specification.IncludeSubdirectories || isDirectChild)
-				&& FileSystemName.MatchesSimpleExpression(MatchFilter(specification.Filter), fileName, comparison.IgnoreCase)
+				&& FileSystemName.MatchesSimpleExpression(MatchFilter(specification.Filter), fileName, pathComparison.IgnoreCase)
 			)
 			{
 				return true;
@@ -180,23 +180,23 @@ internal static class RegisteredWatchPlanner
 		string folder,
 		string name,
 		bool recurses,
-		IReadOnlyList<string> profileRoots,
+		IReadOnlyList<string> profileRootFolderPaths,
 		IReadOnlyList<FileWatchSpecification> profileSpecifications,
-		LocalPathComparisonPolicy comparison
+		LocalPathComparisonPolicy pathComparison
 	)
 	{
-		string? root = profileRoots.FirstOrDefault(candidate => LocalPath.IsFolderOrDescendant(folder, candidate, comparison));
+		string? root = profileRootFolderPaths.FirstOrDefault(candidate => LocalPath.IsFolderOrDescendant(folder, candidate, pathComparison));
 
 		if (root is null)
 			return false;
 
-		bool isRoot = comparison.Comparer.Equals(folder, root);
+		bool isRoot = pathComparison.Comparer.Equals(folder, root);
 
 		foreach (FileWatchSpecification specification in profileSpecifications)
 		{
 			string filter = MatchFilter(specification.Filter);
 
-			if (filter != "*" && !comparison.Comparer.Equals(filter, name))
+			if (filter != "*" && !pathComparison.Comparer.Equals(filter, name))
 				continue;
 
 			if (specification.IncludeSubdirectories || (isRoot && !recurses))
@@ -206,15 +206,15 @@ internal static class RegisteredWatchPlanner
 		return false;
 	}
 
-	private static void Add(List<FileWatchSpecification> specifications, FileWatchSpecification added, LocalPathComparisonPolicy comparison)
+	private static void Add(List<FileWatchSpecification> specifications, FileWatchSpecification added, LocalPathComparisonPolicy pathComparison)
 	{
 		foreach (FileWatchSpecification existing in specifications)
 		{
-			if (comparison.Comparer.Equals(existing.Filter, added.Filter) && (existing.IncludeSubdirectories || !added.IncludeSubdirectories))
+			if (pathComparison.Comparer.Equals(existing.Filter, added.Filter) && (existing.IncludeSubdirectories || !added.IncludeSubdirectories))
 				return;
 		}
 
-		specifications.RemoveAll(existing => comparison.Comparer.Equals(existing.Filter, added.Filter));
+		specifications.RemoveAll(existing => pathComparison.Comparer.Equals(existing.Filter, added.Filter));
 		specifications.Add(added);
 	}
 

@@ -79,7 +79,7 @@ public sealed class CommandPaletteRecipeTests
 
 		var provider = new CommandQuickPickProvider(
 			new CommandRunner(catalog),
-			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id) }
+			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetShortcutText(descriptor.Id) }
 		);
 
 		using var host = new QuickPickTestHost(provider);

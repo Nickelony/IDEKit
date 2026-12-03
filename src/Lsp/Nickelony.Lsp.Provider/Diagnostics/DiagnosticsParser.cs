@@ -194,11 +194,11 @@ internal static class DiagnosticsParser
 		// A malformed range instead falls back to the word or content anchor of its start position: an inverted range, whose
 		// zero length is fabricated, or a range that is reversed once clamped. That span is truthful, whereas clamping the end
 		// would fabricate a range the server never sent.
-		if (!lineMap.TryGetOffsets(positionRange, out TextRange resolvedRange) || isInverted)
+		if (!lineMap.TryGetOffsetRange(positionRange, out TextRange resolvedRange) || isInverted)
 		{
 			var anchorRange = new TextPositionRange(positionRange.Start, positionRange.Start);
 
-			if (!DiagnosticAnchorResolver.TryResolveOffsets(lineMap, range: anchorRange, wordCharacters: policy.WordCharacters, out resolvedRange))
+			if (!DiagnosticAnchorResolver.TryResolveOffsetRange(lineMap, range: anchorRange, wordCharacters: policy.WordCharacters, out resolvedRange))
 				return false;
 		}
 

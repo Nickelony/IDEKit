@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// Runs a desktop command-line tool, such as <c>gsettings</c> or <c>xdg-mime</c>, and returns what it printed.

@@ -33,9 +33,9 @@ public static class CodeEditorNavigationExtensions
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
 	/// <para>
-	/// The word is resolved by <see cref="IdentifierOperations.FindTokenSpan"/>
-	/// in <see cref="IdentifierSpanMode.AtOffset"/> mode, so the preceding-token preference
-	/// of <see cref="IdentifierSpanMode.Containing"/> does not apply.
+	/// The word is resolved by <see cref="IdentifierOperations.FindTokenRange"/>
+	/// in <see cref="IdentifierRangeMode.AtOffset"/> mode, so the preceding-token preference
+	/// of <see cref="IdentifierRangeMode.Touching"/> does not apply.
 	/// </para>
 	/// <para>
 	/// An offset at the end of the document belongs to the word that ends there, unless the document
@@ -44,17 +44,17 @@ public static class CodeEditorNavigationExtensions
 	/// with a digit is returned.
 	/// </para>
 	/// </remarks>
-	public static string? GetWordFromOffset(this CodeEditor editor, int offset, IdentifierCharacterPolicy? policy = null)
+	public static string? GetWordAt(this CodeEditor editor, int offset, IdentifierCharacterPolicy? policy = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		ITextSnapshot snapshot = editor.CreateSnapshot();
+		ITextSnapshot snapshot = editor.CaptureSnapshot();
 
-		TextRange? word = IdentifierOperations.FindTokenSpan(
+		TextRange? word = IdentifierOperations.FindTokenRange(
 			snapshot,
 			offset,
 			policy: policy ?? IdentifierCharacterPolicy.Default,
-			mode: IdentifierSpanMode.AtOffset
+			mode: IdentifierRangeMode.AtOffset
 		);
 
 		return word is { } span ? snapshot.GetText(span.Offset, span.Length) : null;
@@ -66,7 +66,7 @@ public static class CodeEditorNavigationExtensions
 	/// The URI of the target document, or <see langword="null"/> for a document that has none.
 	/// </param>
 	/// <param name="lineNumber">The one-based line to navigate to.</param>
-	/// <param name="column">The one-based column to navigate to.</param>
+	/// <param name="columnNumber">The one-based column to navigate to.</param>
 	/// <returns>The created location.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
@@ -75,13 +75,13 @@ public static class CodeEditorNavigationExtensions
 	/// before that line's terminator. The original line number is stored as the preferred scroll line and clamped
 	/// to the document's line range (at least 1) when the location is applied.
 	/// </remarks>
-	public static NavigationLocation CreateCaretLocation(this CodeEditor editor, DocumentUri? documentUri, int lineNumber, int column)
+	public static NavigationLocation CreateCaretLocation(this CodeEditor editor, DocumentUri? documentUri, int lineNumber, int columnNumber)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		int offset = GetOffset(editor, lineNumber, column);
+		int offset = GetOffset(editor, lineNumber, columnNumber);
 
-		return new NavigationLocation(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: lineNumber);
+		return new NavigationLocation(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredLineNumber: lineNumber);
 	}
 
 	/// <summary>Creates a location that selects a one-based editor position range.</summary>
@@ -90,9 +90,9 @@ public static class CodeEditorNavigationExtensions
 	/// The URI of the target document, or <see langword="null"/> for a document that has none.
 	/// </param>
 	/// <param name="startLineNumber">The one-based line of the start position.</param>
-	/// <param name="startColumn">The one-based column of the start position.</param>
+	/// <param name="startColumnNumber">The one-based column of the start position.</param>
 	/// <param name="endLineNumber">The one-based line of the end position.</param>
-	/// <param name="endColumn">The one-based column of the end position.</param>
+	/// <param name="endColumnNumber">The one-based column of the end position.</param>
 	/// <returns>The created location.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
@@ -107,29 +107,29 @@ public static class CodeEditorNavigationExtensions
 		this CodeEditor editor,
 		DocumentUri? documentUri,
 		int startLineNumber,
-		int startColumn,
+		int startColumnNumber,
 		int endLineNumber,
-		int endColumn
+		int endColumnNumber
 	)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		int startOffset = GetOffset(editor, startLineNumber, startColumn);
-		int endOffset = GetOffset(editor, endLineNumber, endColumn);
+		int startOffset = GetOffset(editor, startLineNumber, startColumnNumber);
+		int endOffset = GetOffset(editor, endLineNumber, endColumnNumber);
 		int selectionLength = Math.Max(0, endOffset - startOffset);
 
 		return new NavigationLocation(
 			documentUri,
 			CaretOffset: startOffset,
 			Selection: new TextRange(startOffset, selectionLength),
-			PreferredDocumentLine: startLineNumber
+			PreferredLineNumber: startLineNumber
 		);
 	}
 
 	/// <summary>Applies a navigation location to the editor and reveals the target line.</summary>
 	/// <param name="editor">The editor to update.</param>
 	/// <param name="location">The location to apply.</param>
-	/// <param name="focus">
+	/// <param name="focusMode">
 	/// <see cref="EditorFocusMode.Focus"/> to focus the editor before applying the location;
 	/// <see cref="EditorFocusMode.LeaveUnchanged"/> to leave focus unchanged.
 	/// </param>
@@ -168,20 +168,20 @@ public static class CodeEditorNavigationExtensions
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public static void ApplyLocation(this CodeEditor editor, NavigationLocation location, EditorFocusMode focus = EditorFocusMode.Focus)
+	public static void ApplyLocation(this CodeEditor editor, NavigationLocation location, EditorFocusMode focusMode = EditorFocusMode.Focus)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		NavigationLocationPlan plan = NavigationLocationPlanner.Plan(editor.CreateSnapshot(), editor.LineCount, location);
+		NavigationLocationPlan plan = NavigationLocationPlanner.Plan(editor.CaptureSnapshot(), editor.LineCount, location);
 
-		if (focus == EditorFocusMode.Focus)
+		if (focusMode == EditorFocusMode.Focus)
 			editor.Focus();
 
 		// The selection is set first, because it puts the caret at its end, and the recorded caret is then assigned inside it.
 		editor.SetSelection(plan.Selection.Offset, plan.Selection.Length);
 		editor.CaretOffset = plan.CaretOffset;
 
-		editor.RevealLine(plan.ScrollLine ?? editor.GetLineNumber(plan.Selection.Offset));
+		editor.RevealLine(plan.ScrollLineNumber ?? editor.GetLineNumber(plan.Selection.Offset));
 	}
 
 	/// <summary>Attaches a history to an editor, so each go-to of the editor records its jump in it.</summary>
@@ -244,18 +244,18 @@ public static class CodeEditorNavigationExtensions
 			return null;
 
 		return attachment.History.BeginJump(
-			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection, PreferredDocumentLine: null)
+			new NavigationLocation(documentUri, CaretOffset: editor.CaretOffset, Selection: editor.Selection, PreferredLineNumber: null)
 		);
 	}
 
-	private static int GetOffset(CodeEditor editor, int lineNumber, int column)
+	private static int GetOffset(CodeEditor editor, int lineNumber, int columnNumber)
 	{
 		if (!editor.HasDocument)
 			throw new InvalidOperationException("The editor has no document assigned.");
 
 		// The line is clamped to the document, and the column to the bounds of the line, so the offset always lies within the document.
 		int safeLineNumber = Math.Clamp(lineNumber, 1, editor.LineCount);
-		int safeColumn = Math.Clamp(column, 1, editor.GetLineLength(safeLineNumber) + 1);
+		int safeColumn = Math.Clamp(columnNumber, 1, editor.GetLineLength(safeLineNumber) + 1);
 
 		return editor.GetLineOffset(safeLineNumber) + safeColumn - 1;
 	}

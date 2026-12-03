@@ -222,7 +222,7 @@ public sealed class CommandMcpRelayTests
 		// The server hangs the pipe up after the client connected and before the label is read, so the read fails for certain.
 		string name = McpTestHost.UniqueName();
 
-		await using NamedPipeServerStream server = UserPipe.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
+		await using NamedPipeServerStream server = UserPipeOperations.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
 
 		using var input = new AnonymousPipeServerStream(PipeDirection.In);
 		using var output = new MemoryStream();
@@ -244,7 +244,7 @@ public sealed class CommandMcpRelayTests
 
 					server.Disconnect();
 
-					UserPipe.VerifyServer(pipe);
+					UserPipeOperations.VerifyServer(pipe);
 				},
 				CancellationToken.None
 			)
@@ -294,7 +294,7 @@ public sealed class CommandMcpRelayTests
 		{
 			string name = McpTestHost.UniqueName();
 
-			await using NamedPipeServerStream server = UserPipe.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
+			await using NamedPipeServerStream server = UserPipeOperations.CreateServer(CommandMcpPipe.PipeName(name), isFirstInstance: true);
 
 			Task hangingUp = Task.Run(async () =>
 			{

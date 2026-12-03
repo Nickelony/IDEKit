@@ -42,7 +42,7 @@ public static class RenamePreviewBuilder
 			string? text = getDocumentText(documentEdit.DocumentUri);
 			TextLineMap? lineMap = text is null ? null : TextLineMap.Build(text);
 
-			RenamePreviewChange[] changes =
+			RenamePreviewEdit[] changes =
 			[
 				.. documentEdit
 					.TextEdits.Select(textEdit => CreateChange(textEdit, text, lineMap))
@@ -56,11 +56,11 @@ public static class RenamePreviewBuilder
 		return new RenamePreview(documents);
 	}
 
-	private static RenamePreviewChange CreateChange(TextEdit textEdit, string? text, TextLineMap? lineMap)
+	private static RenamePreviewEdit CreateChange(TextEdit textEdit, string? text, TextLineMap? lineMap)
 	{
-		var change = new RenamePreviewChange(textEdit.Range, textEdit.NewText);
+		var change = new RenamePreviewEdit(textEdit.Range, textEdit.NewText);
 
-		if (text is null || lineMap is null || !lineMap.TryGetOffsets(textEdit.Range, out TextRange range))
+		if (text is null || lineMap is null || !lineMap.TryGetOffsetRange(textEdit.Range, out TextRange range))
 			return change;
 
 		int startLine = lineMap.GetPosition(range.Offset).Line;

@@ -200,7 +200,7 @@ public static class SignatureHelpControllerFactory
 			},
 
 			typedText: provider is ISignatureHelpTriggerCharacters
-				? new TypedTextSubscription(textArea, (typed, _) => controller.HandleCharacterTyped(typed))
+				? new TypedTextSession(textArea, (typed, _) => controller.HandleCharacterTyped(typed))
 				: null
 		);
 

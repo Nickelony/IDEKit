@@ -13,7 +13,7 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 
 	private static CommandMcpAgentSnippetOptions Options(CommandMcpShellKind shell = CommandMcpShellKind.PowerShell, string executable = Executable)
 	{
-		return new() { Executable = executable, Shell = shell };
+		return new() { ExecutablePath = executable, Shell = shell };
 	}
 
 	private static CommandMcpAgentSnippet Find(IReadOnlyList<CommandMcpAgentSnippet> snippets, string agent, string target) =>
@@ -264,12 +264,12 @@ public sealed class CommandMcpAgentSnippetFactoryTests
 	[TestMethod]
 	public void TheOptions_ValidateEachMember()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => _ = new CommandMcpAgentSnippetOptions { Executable = " " });
+		Assert.ThrowsExactly<ArgumentException>(() => _ = new CommandMcpAgentSnippetOptions { ExecutablePath = " " });
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new CommandMcpAgentSnippetOptions { RelayArguments = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new CommandMcpAgentSnippetOptions { RelayArguments = ["a", null!] });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new CommandMcpAgentSnippetOptions { Shell = (CommandMcpShellKind)9 });
 
-		Assert.IsNull(CommandMcpAgentSnippetOptions.Default.Executable);
+		Assert.IsNull(CommandMcpAgentSnippetOptions.Default.ExecutablePath);
 		Assert.IsNull(CommandMcpAgentSnippetOptions.Default.Shell);
 		Assert.AreSequenceEqual(["--mcp-relay"], CommandMcpAgentSnippetOptions.Default.RelayArguments);
 	}

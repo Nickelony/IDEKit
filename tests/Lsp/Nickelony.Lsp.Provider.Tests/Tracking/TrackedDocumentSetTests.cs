@@ -12,7 +12,7 @@ public sealed class TrackedDocumentSetTests
 		private readonly object _syncRoot = new();
 
 		internal TrackedDocumentSet Create() =>
-			new(_syncRoot, new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
+			new(_syncRoot, new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive });
 
 		internal T Locked<T>(Func<T> action)
 		{

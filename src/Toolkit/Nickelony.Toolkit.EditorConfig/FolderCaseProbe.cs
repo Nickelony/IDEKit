@@ -21,18 +21,18 @@ internal static class FolderCaseProbe
 	private const uint CaseSensitiveDirectory = 0x1;
 
 	/// <summary>Tells whether a folder that holds an <c>.editorconfig</c> file ignores the case of names.</summary>
-	/// <param name="directory">The folder, which holds the file.</param>
+	/// <param name="folderPath">The folder, which holds the file.</param>
 	/// <param name="fileName">The name of the file, with its own case.</param>
-	internal static bool IgnoresCase(string directory, string fileName) =>
-		IgnoresCase(directory, fileName, static folder => OperatingSystem.IsWindows() ? ReadFlag(folder) : null);
+	internal static bool IgnoresCase(string folderPath, string fileName) =>
+		IgnoresCase(folderPath, fileName, static folder => OperatingSystem.IsWindows() ? ReadFlag(folder) : null);
 
 	// The flag is a parameter so a test can answer it where the system would not, and see that it decides before the names of the folder do.
-	internal static bool IgnoresCase(string directory, string fileName, Func<string, bool?> readFlag)
+	internal static bool IgnoresCase(string folderPath, string fileName, Func<string, bool?> readFlag)
 	{
-		if (readFlag(directory) is { } isCaseSensitive)
+		if (readFlag(folderPath) is { } isCaseSensitive)
 			return !isCaseSensitive;
 
-		return ProbeSpellings(directory, fileName);
+		return ProbeSpellings(folderPath, fileName);
 	}
 
 	// A system that cannot be asked, such as one before the flag existed, leaves the answer to the names in the folder.

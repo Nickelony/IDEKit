@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </remarks>
 internal static class RegexCache
 {
-	private const int MaxCachedRegexCount = 64;
+	private const int MaxCachedRegexes = 64;
 
 	private static readonly ConcurrentDictionary<RegexCacheKey, Regex> s_regexCache = new();
 
@@ -57,7 +57,7 @@ internal static class RegexCache
 		// cannot leave the cache permanently above its bound. Every overflowing insert drains the
 		// overflow, and a lost eviction race cannot leak an entry, unlike a check-then-evict pass
 		// whose loser discards a failed removal and still inserts.
-		if (s_regexCache.Count > MaxCachedRegexCount)
+		if (s_regexCache.Count > MaxCachedRegexes)
 			TrimToMaxCount();
 
 		return regex;
@@ -72,7 +72,7 @@ internal static class RegexCache
 	{
 		lock (s_evictionLock)
 		{
-			while (s_regexCache.Count > MaxCachedRegexCount)
+			while (s_regexCache.Count > MaxCachedRegexes)
 			{
 				if (!EvictOldestCachedRegex())
 					return;

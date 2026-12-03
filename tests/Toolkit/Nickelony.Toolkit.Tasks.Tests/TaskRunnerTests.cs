@@ -30,12 +30,12 @@ public sealed class TaskRunnerTests
 		{
 			WorkspaceFolderPath = s_folder,
 			FilePath = Path.Combine(s_folder, "a.lua"),
-			Values = new Dictionary<string, string> { ["target"] = "net8.0" },
+			Variables = new Dictionary<string, string> { ["target"] = "net8.0" },
 			EnvironmentVariables = new Dictionary<string, string> { ["TOOLS"] = "tools" },
 		};
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = task, Context = context },
+			new TaskRunRequest { Definition = task, Context = context },
 			TestContext.CancellationToken
 		);
 
@@ -55,7 +55,7 @@ public sealed class TaskRunnerTests
 	{
 		var runner = ScriptedProcessRunner.Printing([]);
 
-		_ = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = TestMatchers.Task() }, TestContext.CancellationToken);
+		_ = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Definition = TestMatchers.Task() }, TestContext.CancellationToken);
 
 		ProcessRunRequest request = runner.Requests.Single();
 
@@ -74,7 +74,7 @@ public sealed class TaskRunnerTests
 		_ = await new TaskRunner(runner).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(),
+				Definition = TestMatchers.Task(),
 				Context = new TaskContext { WorkspaceFolderPath = s_folder },
 			},
 
@@ -89,7 +89,7 @@ public sealed class TaskRunnerTests
 	{
 		var runner = ScriptedProcessRunner.Printing([]);
 
-		_ = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = TestMatchers.Task() }, TestContext.CancellationToken);
+		_ = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Definition = TestMatchers.Task() }, TestContext.CancellationToken);
 
 		Assert.IsNull(runner.Requests.Single().WorkingDirectory);
 	}
@@ -106,7 +106,7 @@ public sealed class TaskRunnerTests
 			ArgumentList = ["${file}", "${config:x}", "${file}"],
 		};
 
-		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken);
+		TaskRunResult result = await new TaskRunner(runner).RunAsync(new TaskRunRequest { Definition = task }, TestContext.CancellationToken);
 
 		Assert.AreEqual(TaskRunOutcome.UnresolvedVariables, result.Outcome);
 		Assert.AreSequenceEqual(["file", "config:x"], [.. result.UnresolvedVariables]);
@@ -121,7 +121,7 @@ public sealed class TaskRunnerTests
 		var runner = ScriptedProcessRunner.Printing([]);
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Flat("${workspaceFolder}/src")) },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Flat("${workspaceFolder}/src")) },
 			TestContext.CancellationToken
 		);
 
@@ -137,7 +137,7 @@ public sealed class TaskRunnerTests
 		var context = new TaskContext { EnvironmentVariables = new Dictionary<string, string>() };
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = task, Context = context },
+			new TaskRunRequest { Definition = task, Context = context },
 			TestContext.CancellationToken
 		);
 
@@ -157,7 +157,7 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Flat(s_folder)), ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Flat(s_folder)), ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 
@@ -180,7 +180,7 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 
@@ -209,7 +209,7 @@ public sealed class TaskRunnerTests
 		_ = await new TaskRunner(runner).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(TestMatchers.Flat(), TestMatchers.Report()),
+				Definition = TestMatchers.Task(TestMatchers.Flat(), TestMatchers.Report()),
 				OutputLineReceived = lines.Add,
 				ProblemsPublished = published.Add,
 			},
@@ -233,7 +233,7 @@ public sealed class TaskRunnerTests
 		_ = await new TaskRunner(runner).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(TestMatchers.Flat("${workspaceFolder}/src")),
+				Definition = TestMatchers.Task(TestMatchers.Flat("${workspaceFolder}/src")),
 				Context = new TaskContext { WorkspaceFolderPath = s_folder },
 				ProblemsPublished = published.Add,
 			},
@@ -253,7 +253,7 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		_ = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = task, ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = task, ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 
@@ -278,7 +278,7 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
 			canceled.Token
 		);
 
@@ -295,7 +295,7 @@ public sealed class TaskRunnerTests
 		var runner = new ScriptedProcessRunner((_, _) => Task.FromResult(new ProcessRunResult { Outcome = ProcessRunOutcome.CanceledBeforeStart }));
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task() },
+			new TaskRunRequest { Definition = TestMatchers.Task() },
 			new CancellationToken(canceled: true)
 		);
 
@@ -314,7 +314,7 @@ public sealed class TaskRunnerTests
 		List<TaskProblemSet> published = [];
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Flat()), ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 
@@ -334,7 +334,7 @@ public sealed class TaskRunnerTests
 		TaskRunResult result = await new TaskRunner(runner, faults.Add).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(TestMatchers.Flat()),
+				Definition = TestMatchers.Task(TestMatchers.Flat()),
 				OutputLineReceived = _ => throw new InvalidOperationException($"line {++lines}"),
 				ProblemsPublished = _ => throw new InvalidOperationException("published"),
 			},
@@ -360,7 +360,7 @@ public sealed class TaskRunnerTests
 		_ = await new TaskRunner(runner).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(),
+				Definition = TestMatchers.Task(),
 				OutputLineReceived = lines.Add,
 				ProblemsPublished = published.Add,
 			},
@@ -394,7 +394,7 @@ public sealed class TaskRunnerTests
 		_ = await new TaskRunner(runner).RunAsync(
 			new TaskRunRequest
 			{
-				Task = TestMatchers.Task(TestMatchers.Flat()),
+				Definition = TestMatchers.Task(TestMatchers.Flat()),
 
 				OutputLineReceived = _ =>
 				{
@@ -435,7 +435,7 @@ public sealed class TaskRunnerTests
 		TaskDefinition task = TestMatchers.Task(TestMatchers.Flat()) with { IsBackground = true };
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			new TaskRunner(runner).RunAsync(new TaskRunRequest { Task = task }, TestContext.CancellationToken)
+			new TaskRunner(runner).RunAsync(new TaskRunRequest { Definition = task }, TestContext.CancellationToken)
 		);
 
 		Assert.IsEmpty(runner.Requests);

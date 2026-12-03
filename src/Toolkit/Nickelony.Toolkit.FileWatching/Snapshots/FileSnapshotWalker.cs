@@ -165,7 +165,7 @@ internal sealed class FileSnapshotWalker
 
 				entry = new FileSnapshotEntry(
 					IsDirectory: true,
-					LastWriteUtcTicks: directoryInfo.LastWriteTimeUtc.Ticks,
+					LastWriteTimeUtcTicks: directoryInfo.LastWriteTimeUtc.Ticks,
 					Length: 0,
 					ContentFingerprint: 0
 				);
@@ -178,7 +178,7 @@ internal sealed class FileSnapshotWalker
 			entry = OnlineOnlyProbe.IsOnlineOnly(attributes)
 				? new FileSnapshotEntry(
 					IsDirectory: false,
-					LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
+					LastWriteTimeUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
 					Length: fileInfo.Length,
 					ContentFingerprint: 0
 				)
@@ -348,7 +348,7 @@ internal sealed class FileSnapshotWalker
 		{
 			snapshot[normalizedPath] = CreateWalkedFileEntry(
 				normalizedPath,
-				lastWriteUtcTicks: file.LastWriteUtcTicks,
+				lastWriteTimeUtcTicks: file.LastWriteUtcTicks,
 				length: file.Length,
 				isOnlineOnly: file.IsOnlineOnly,
 				fingerprintCache
@@ -364,7 +364,7 @@ internal sealed class FileSnapshotWalker
 	// file reuses its held fingerprint when the reuse rule allows it, and any other file is opened and fingerprinted.
 	private static FileSnapshotEntry CreateWalkedFileEntry(
 		string normalizedPath,
-		long lastWriteUtcTicks,
+		long lastWriteTimeUtcTicks,
 		long length,
 		bool isOnlineOnly,
 		FingerprintCache? fingerprintCache
@@ -375,26 +375,26 @@ internal sealed class FileSnapshotWalker
 		// the handle it fingerprints. On Unix, the enumeration's metadata comes from lstat and is current.
 		if (
 			fingerprintCache is { } reuse
-			&& reuse.TryGetFingerprint(normalizedPath, lastWriteUtcTicks, length, fingerprint: out ulong heldFingerprint)
+			&& reuse.TryGetFingerprint(normalizedPath, lastWriteTimeUtcTicks, length, fingerprint: out ulong heldFingerprint)
 		)
 		{
 			if (!OperatingSystem.IsWindows())
-				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
+				return new FileSnapshotEntry(IsDirectory: false, lastWriteTimeUtcTicks, length, ContentFingerprint: heldFingerprint);
 
 			var fileInfo = new FileInfo(normalizedPath);
 
 			long statLastWriteUtcTicks = fileInfo.LastWriteTimeUtc.Ticks;
 			long statLength = fileInfo.Length;
 
-			if (statLastWriteUtcTicks == lastWriteUtcTicks && statLength == length)
-				return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: heldFingerprint);
+			if (statLastWriteUtcTicks == lastWriteTimeUtcTicks && statLength == length)
+				return new FileSnapshotEntry(IsDirectory: false, lastWriteTimeUtcTicks, length, ContentFingerprint: heldFingerprint);
 		}
 
 		// Opening a file that the provider keeps online only would download it, so the entry rests on its metadata alone.
 		if (isOnlineOnly)
-			return new FileSnapshotEntry(IsDirectory: false, lastWriteUtcTicks, length, ContentFingerprint: 0);
+			return new FileSnapshotEntry(IsDirectory: false, lastWriteTimeUtcTicks, length, ContentFingerprint: 0);
 
-		return ReadFileEntry(normalizedPath, lastWriteUtcTicks, length);
+		return ReadFileEntry(normalizedPath, lastWriteTimeUtcTicks, length);
 	}
 
 	/// <summary>One file as the enumeration reports it, before its content fingerprint is read.</summary>
@@ -402,7 +402,7 @@ internal sealed class FileSnapshotWalker
 
 	/// <summary>Opens one file and builds its snapshot entry with a compact content fingerprint.</summary>
 	/// <param name="normalizedPath">The normalized file path.</param>
-	/// <param name="lastWriteUtcTicks">
+	/// <param name="lastWriteTimeUtcTicks">
 	/// The last write time to record on a platform whose file metadata is current.
 	/// </param>
 	/// <param name="length">The length to record on a platform whose file metadata is current.</param>
@@ -418,7 +418,7 @@ internal sealed class FileSnapshotWalker
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileWatchingGuide.md#the-snapshot-tracker">the file-watching guide</see>
 	/// explains.
 	/// </remarks>
-	private static FileSnapshotEntry ReadFileEntry(string normalizedPath, long lastWriteUtcTicks, long length)
+	private static FileSnapshotEntry ReadFileEntry(string normalizedPath, long lastWriteTimeUtcTicks, long length)
 	{
 		// A writer or a deleter that holds the file must not drop its entry from the snapshot.
 		using var stream = new FileStream(
@@ -435,14 +435,14 @@ internal sealed class FileSnapshotWalker
 		if (OperatingSystem.IsWindows())
 		{
 			length = stream.Length;
-			lastWriteUtcTicks = File.GetLastWriteTimeUtc(stream.SafeFileHandle).Ticks;
+			lastWriteTimeUtcTicks = File.GetLastWriteTimeUtc(stream.SafeFileHandle).Ticks;
 		}
 
 		byte[] hash = stream.Length <= FingerprintSampleLength * 2 ? SHA256.HashData(stream) : HashHeadAndTailFingerprint(stream);
 
 		return new FileSnapshotEntry(
 			IsDirectory: false,
-			lastWriteUtcTicks,
+			lastWriteTimeUtcTicks,
 			length,
 			ContentFingerprint: BinaryPrimitives.ReadUInt64LittleEndian(hash.AsSpan(0, sizeof(ulong)))
 		);

@@ -36,12 +36,12 @@ internal sealed class StartupFailureReporter
 	{
 		_startupState = context.StartupState;
 		_events = context.Events;
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_providerDisplayName = context.ProviderDisplayName;
 		_serverDisplayName = context.ServerDisplayName;
 		_transientStartupFailureMessage = context.TransientStartupFailureMessage;
 		_persistentStartupFailureMessage = context.PersistentStartupFailureMessage;
-		_missingClientFailureMessage = context.MissingClientFailureMessage;
+		_missingClientFailureMessage = context.ClientUnavailableFailureMessage;
 		_options = context.Options;
 		_logger = context.Logger;
 	}
@@ -77,7 +77,7 @@ internal sealed class StartupFailureReporter
 				_providerDisplayName,
 				_workspaceRootsDisplayText,
 				consecutiveStartupFailures,
-				_options.HardStartupFailureThreshold
+				_options.MaxConsecutiveStartupFailures
 			);
 		}
 
@@ -148,7 +148,7 @@ internal sealed class StartupFailureReporter
 	/// <remarks>
 	/// Idempotent: the failure is logged and raised at most once.
 	/// </remarks>
-	internal void ReportMissingClientFailure()
+	internal void ReportClientUnavailableFailure()
 	{
 		if (!_startupState.TryMarkStartupFailureReported(isPersistentFailure: true))
 			return;

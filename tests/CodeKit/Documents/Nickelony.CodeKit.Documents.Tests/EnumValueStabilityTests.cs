@@ -12,20 +12,20 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void DocumentCommitOutcomeValues_AreStable()
+	public void DocumentSaveOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(DocumentCommitOutcome.Unknown, 0),
-			(DocumentCommitOutcome.Committed, 1),
-			(DocumentCommitOutcome.StaleDocument, 2),
-			(DocumentCommitOutcome.StaleDocumentInstance, 3),
-			(DocumentCommitOutcome.DocumentNotFound, 4),
-			(DocumentCommitOutcome.OperationInProgress, 5),
-			(DocumentCommitOutcome.ExternalFileConflict, 6),
-			(DocumentCommitOutcome.WriteFailed, 7),
-			(DocumentCommitOutcome.ReplacementStateUnknown, 8),
-			(DocumentCommitOutcome.Canceled, 9),
-			(DocumentCommitOutcome.NotOnDisk, 10)
+			(DocumentSaveOutcome.Unknown, 0),
+			(DocumentSaveOutcome.Saved, 1),
+			(DocumentSaveOutcome.StaleVersion, 2),
+			(DocumentSaveOutcome.StaleInstance, 3),
+			(DocumentSaveOutcome.DocumentNotFound, 4),
+			(DocumentSaveOutcome.OperationInProgress, 5),
+			(DocumentSaveOutcome.ExternalFileConflict, 6),
+			(DocumentSaveOutcome.WriteFailed, 7),
+			(DocumentSaveOutcome.ReplacementStateUnknown, 8),
+			(DocumentSaveOutcome.Canceled, 9),
+			(DocumentSaveOutcome.NotOnDisk, 10)
 		);
 	}
 
@@ -40,8 +40,8 @@ public sealed class EnumValueStabilityTests
 			(DocumentConflictResolutionOutcome.Unknown, 0),
 			(DocumentConflictResolutionOutcome.ResolvedWithDisk, 1),
 			(DocumentConflictResolutionOutcome.ResolvedWithLogical, 2),
-			(DocumentConflictResolutionOutcome.StaleDocument, 3),
-			(DocumentConflictResolutionOutcome.StaleDocumentInstance, 4),
+			(DocumentConflictResolutionOutcome.StaleVersion, 3),
+			(DocumentConflictResolutionOutcome.StaleInstance, 4),
 			(DocumentConflictResolutionOutcome.DocumentNotFound, 5),
 			(DocumentConflictResolutionOutcome.OperationInProgress, 6),
 			(DocumentConflictResolutionOutcome.ExternalFileConflict, 7),
@@ -59,8 +59,8 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(DocumentDeleteOutcome.Unknown, 0),
 			(DocumentDeleteOutcome.Deleted, 1),
-			(DocumentDeleteOutcome.StaleDocument, 2),
-			(DocumentDeleteOutcome.StaleDocumentInstance, 3),
+			(DocumentDeleteOutcome.StaleVersion, 2),
+			(DocumentDeleteOutcome.StaleInstance, 3),
 			(DocumentDeleteOutcome.DocumentNotFound, 4),
 			(DocumentDeleteOutcome.OperationInProgress, 5),
 			(DocumentDeleteOutcome.ExternalFileConflict, 6),
@@ -90,12 +90,12 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(DocumentFolderRenameOutcome.Unknown, 0),
 			(DocumentFolderRenameOutcome.Renamed, 1),
-			(DocumentFolderRenameOutcome.NoChange, 2),
+			(DocumentFolderRenameOutcome.Unchanged, 2),
 			(DocumentFolderRenameOutcome.InvalidPath, 3),
 			(DocumentFolderRenameOutcome.OperationInProgress, 4),
 			(DocumentFolderRenameOutcome.ExternalFileConflict, 5),
 			(DocumentFolderRenameOutcome.DestinationExists, 6),
-			(DocumentFolderRenameOutcome.DestinationInUse, 7),
+			(DocumentFolderRenameOutcome.DestinationTracked, 7),
 			(DocumentFolderRenameOutcome.DestinationBusy, 8),
 			(DocumentFolderRenameOutcome.MoveFailed, 9),
 			(DocumentFolderRenameOutcome.MoveStateUnknown, 10),
@@ -109,9 +109,9 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(DocumentMutationOutcome.Unknown, 0),
 			(DocumentMutationOutcome.Changed, 1),
-			(DocumentMutationOutcome.NoChange, 2),
-			(DocumentMutationOutcome.StaleDocument, 3),
-			(DocumentMutationOutcome.StaleDocumentInstance, 4),
+			(DocumentMutationOutcome.Unchanged, 2),
+			(DocumentMutationOutcome.StaleVersion, 3),
+			(DocumentMutationOutcome.StaleInstance, 4),
 			(DocumentMutationOutcome.DocumentNotFound, 5),
 			(DocumentMutationOutcome.OperationInProgress, 6),
 			(DocumentMutationOutcome.Canceled, 7)
@@ -134,17 +134,17 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void DocumentReleaseOutcomeValues_AreStable()
+	public void DocumentCloseOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(DocumentReleaseOutcome.Unknown, 0),
-			(DocumentReleaseOutcome.Released, 1),
-			(DocumentReleaseOutcome.UnsavedChanges, 2),
-			(DocumentReleaseOutcome.StaleDocument, 3),
-			(DocumentReleaseOutcome.StaleDocumentInstance, 4),
-			(DocumentReleaseOutcome.DocumentNotFound, 5),
-			(DocumentReleaseOutcome.OperationInProgress, 6),
-			(DocumentReleaseOutcome.Canceled, 7)
+			(DocumentCloseOutcome.Unknown, 0),
+			(DocumentCloseOutcome.Closed, 1),
+			(DocumentCloseOutcome.UnsavedChanges, 2),
+			(DocumentCloseOutcome.StaleVersion, 3),
+			(DocumentCloseOutcome.StaleInstance, 4),
+			(DocumentCloseOutcome.DocumentNotFound, 5),
+			(DocumentCloseOutcome.OperationInProgress, 6),
+			(DocumentCloseOutcome.Canceled, 7)
 		);
 	}
 
@@ -155,8 +155,8 @@ public sealed class EnumValueStabilityTests
 			(DocumentReloadOutcome.Unknown, 0),
 			(DocumentReloadOutcome.Reloaded, 1),
 			(DocumentReloadOutcome.Unchanged, 2),
-			(DocumentReloadOutcome.StaleDocument, 3),
-			(DocumentReloadOutcome.StaleDocumentInstance, 4),
+			(DocumentReloadOutcome.StaleVersion, 3),
+			(DocumentReloadOutcome.StaleInstance, 4),
 			(DocumentReloadOutcome.DocumentNotFound, 5),
 			(DocumentReloadOutcome.OperationInProgress, 6),
 			(DocumentReloadOutcome.ExternalFileConflict, 7),
@@ -174,15 +174,15 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(DocumentRenameOutcome.Unknown, 0),
 			(DocumentRenameOutcome.Renamed, 1),
-			(DocumentRenameOutcome.NoChange, 2),
+			(DocumentRenameOutcome.Unchanged, 2),
 			(DocumentRenameOutcome.InvalidPath, 3),
-			(DocumentRenameOutcome.StaleDocument, 4),
-			(DocumentRenameOutcome.StaleDocumentInstance, 5),
+			(DocumentRenameOutcome.StaleVersion, 4),
+			(DocumentRenameOutcome.StaleInstance, 5),
 			(DocumentRenameOutcome.DocumentNotFound, 6),
 			(DocumentRenameOutcome.OperationInProgress, 7),
 			(DocumentRenameOutcome.ExternalFileConflict, 8),
 			(DocumentRenameOutcome.DestinationExists, 9),
-			(DocumentRenameOutcome.DestinationInUse, 10),
+			(DocumentRenameOutcome.DestinationTracked, 10),
 			(DocumentRenameOutcome.DestinationBusy, 11),
 			(DocumentRenameOutcome.MoveFailed, 12),
 			(DocumentRenameOutcome.MoveStateUnknown, 13),
@@ -198,12 +198,12 @@ public sealed class EnumValueStabilityTests
 			(DocumentSaveAsOutcome.Unknown, 0),
 			(DocumentSaveAsOutcome.SavedAs, 1),
 			(DocumentSaveAsOutcome.InvalidPath, 2),
-			(DocumentSaveAsOutcome.StaleDocument, 3),
-			(DocumentSaveAsOutcome.StaleDocumentInstance, 4),
+			(DocumentSaveAsOutcome.StaleVersion, 3),
+			(DocumentSaveAsOutcome.StaleInstance, 4),
 			(DocumentSaveAsOutcome.DocumentNotFound, 5),
 			(DocumentSaveAsOutcome.OperationInProgress, 6),
 			(DocumentSaveAsOutcome.DestinationExists, 7),
-			(DocumentSaveAsOutcome.DestinationInUse, 8),
+			(DocumentSaveAsOutcome.DestinationTracked, 8),
 			(DocumentSaveAsOutcome.DestinationBusy, 9),
 			(DocumentSaveAsOutcome.ExternalFileConflict, 10),
 			(DocumentSaveAsOutcome.WriteFailed, 11),
@@ -266,13 +266,13 @@ public sealed class EnumValueStabilityTests
 	public void FileReplacementOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(FileReplacementOutcome.Unknown, 0),
-			(FileReplacementOutcome.Replaced, 1),
-			(FileReplacementOutcome.ExternalFileConflict, 2),
-			(FileReplacementOutcome.DestinationExists, 3),
-			(FileReplacementOutcome.ReplacementStateUnknown, 4),
-			(FileReplacementOutcome.Failed, 5),
-			(FileReplacementOutcome.Canceled, 6)
+			(FileWriteOutcome.Unknown, 0),
+			(FileWriteOutcome.Replaced, 1),
+			(FileWriteOutcome.ExternalFileConflict, 2),
+			(FileWriteOutcome.DestinationExists, 3),
+			(FileWriteOutcome.ReplacementStateUnknown, 4),
+			(FileWriteOutcome.WriteFailed, 5),
+			(FileWriteOutcome.Canceled, 6)
 		);
 	}
 
@@ -282,7 +282,7 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues(
 			(DocumentReplacementOutcome.Unknown, 0),
 			(DocumentReplacementOutcome.ValidationFailed, 1),
-			(DocumentReplacementOutcome.Completed, 2),
+			(DocumentReplacementOutcome.Applied, 2),
 			(DocumentReplacementOutcome.Canceled, 3),
 			(DocumentReplacementOutcome.PartiallyApplied, 4)
 		);

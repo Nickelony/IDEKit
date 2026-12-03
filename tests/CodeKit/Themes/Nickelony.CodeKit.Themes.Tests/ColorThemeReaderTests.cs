@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes.Tests;
+namespace Nickelony.CodeKit.ColorThemes.Tests;
 
 /// <summary>
 /// Pins what <see cref="ColorThemeReader"/> reads from the text of a theme file: the syntax, the colors,
@@ -71,7 +71,7 @@ public sealed class ColorThemeReaderTests
 	{
 		ColorTheme theme = Read(DarkTheme);
 
-		TextMateTokenStyle style = new TextMateScopeResolver(theme.TokenTheme).Resolve(["source.cs", "comment.line"]);
+		TokenStyle style = new TextMateScopeResolver(theme.TokenTheme).Resolve(["source.cs", "comment.line"]);
 
 		Assert.AreEqual(new ArgbColor(A: 255, R: 0x6A, G: 0x99, B: 0x55), style.Foreground);
 		Assert.IsTrue(style.IsItalic);
@@ -651,7 +651,7 @@ public sealed class ColorThemeReaderTests
 		Assert.AreEqual("#999999", theme.TokenTheme.Rules[0].Foreground);
 		Assert.AreEqual("#AAAAAA", theme.TokenTheme.Rules[1].Foreground);
 
-		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x22, 0x22), theme.SemanticStyles.Resolve("function").Foreground);
+		Assert.AreEqual(ArgbColor.FromRgb(0x22, 0x22, 0x22), theme.SemanticTokenStyles.Resolve("function").Foreground);
 	}
 
 	[TestMethod]

@@ -41,7 +41,7 @@ public sealed class DragHubTests
 		hub.End(first);
 
 		Assert.IsNull(hub.Active);
-		Assert.IsFalse(hub.TryGetSession(first.SessionId, out _));
+		Assert.IsFalse(hub.TryGetSession(first.Id, out _));
 		Assert.IsTrue(hub.TryBegin(CreateSession()));
 	}
 
@@ -77,7 +77,7 @@ public sealed class DragHubTests
 		Assert.IsFalse(payload.IsExternal);
 		Assert.IsFalse(payload.IsFromOtherHub);
 
-		Assert.AreSequenceEqual(["C:\\x"], [.. payload.Files]);
+		Assert.AreSequenceEqual(["C:\\x"], [.. payload.FilePaths]);
 		Assert.AreEqual("text", payload.Text);
 	}
 

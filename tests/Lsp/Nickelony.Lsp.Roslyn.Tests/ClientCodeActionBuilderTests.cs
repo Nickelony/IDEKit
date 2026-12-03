@@ -13,12 +13,12 @@ public sealed class ClientCodeActionBuilderTests
 	private const string DocumentUri = "file:///C:/ws/Probe.cs";
 
 	// The code action of the response as the provider hands it to the profile: the title, the kind and the command with its arguments.
-	private static ClientCodeCommand Action(string title)
+	private static ClientCodeActionCommand Action(string title)
 	{
-		CodeActionPayload action = RoslynCodeActionTestHelpers.Response(DocumentUri).CodeActions.Single(candidate => candidate.Title == title);
+		CodeActionPayload action = RoslynCodeActionTestHelpers.Response(DocumentUri).Actions.Single(candidate => candidate.Title == title);
 		CommandPayload command = action.Command.GetValueOrDefault();
 
-		return new ClientCodeCommand(title, Kind: action.Kind, Name: command.Command ?? string.Empty, Arguments: command.Arguments ?? []);
+		return new ClientCodeActionCommand(title, Kind: action.Kind, Name: command.Command ?? string.Empty, Arguments: command.Arguments ?? []);
 	}
 
 	[TestMethod]
@@ -91,23 +91,23 @@ public sealed class ClientCodeActionBuilderTests
 		JsonElement empty = JsonSerializer.SerializeToElement(new { });
 
 		Assert.IsNull(
-			ClientCodeActionBuilder.Build(new ClientCodeCommand(Title: "Other", Kind: null, Name: "some.other.command", Arguments: [empty]))
+			ClientCodeActionBuilder.Build(new ClientCodeActionCommand(Title: "Other", Kind: null, Name: "some.other.command", Arguments: [empty]))
 		);
 	}
 
 	[TestMethod]
 	public void Build_ForACommandWithoutTheDataTheServerSends_OffersNothing()
 	{
-		static ClientCodeCommand With(string command, params JsonElement[] arguments) => new(Title: "Menu", Kind: null, Name: command, arguments);
+		static ClientCodeActionCommand With(string command, params JsonElement[] arguments) => new(Title: "Menu", Kind: null, Name: command, arguments);
 
 		JsonElement empty = JsonSerializer.SerializeToElement(new { });
 		JsonElement noScopes = JsonSerializer.SerializeToElement(new { FixAllFlavors = Array.Empty<string>() });
 		JsonElement text = JsonSerializer.SerializeToElement("text");
 
-		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommand)));
-		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommand, text)));
-		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommand, empty)));
-		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.FixAllCommand, empty)));
-		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.FixAllCommand, noScopes)));
+		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommandName)));
+		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommandName, text)));
+		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.NestedCommandName, empty)));
+		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.FixAllCommandName, empty)));
+		Assert.IsNull(ClientCodeActionBuilder.Build(With(ClientCodeActionBuilder.FixAllCommandName, noScopes)));
 	}
 }

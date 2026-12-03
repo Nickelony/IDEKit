@@ -14,8 +14,8 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 	public FileAssociationResult Set(FileAssociationRequest request)
 	{
 		string identifier = request.ResolveIdentifier();
-		string command = $"\"{request.OpenWith}\" \"%1\"";
-		string icon = request.IconPath is { } iconPath ? $"\"{iconPath}\"" : $"\"{request.OpenWith}\",0";
+		string command = $"\"{request.ExecutablePath}\" \"%1\"";
+		string icon = request.IconPath is { } iconPath ? $"\"{iconPath}\"" : $"\"{request.ExecutablePath}\",0";
 		string commandPath = $@"{identifier}\{OpenCommandPath}";
 		string iconKey = $@"{identifier}\{IconPath}";
 
@@ -33,7 +33,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 			if (registered && !choiceNamesOther)
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
 
-			if (registered && !request.ReplacesUserChoice)
+			if (registered && !request.ReplaceUserChoice)
 				return new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice);
 
 			if (!registered)
@@ -45,7 +45,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 			}
 
 			// The choice of the user overrides every registration, so the association takes effect only once the choice goes.
-			bool replacesChoice = choiceNamesOther && request.ReplacesUserChoice;
+			bool replacesChoice = choiceNamesOther && request.ReplaceUserChoice;
 
 			if (replacesChoice)
 				registry.DeleteUserChoice(request.Extension);
@@ -62,12 +62,12 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 	}
 
-	public FileAssociationResult Clear(string extension, string openWith, string identifier)
+	public FileAssociationResult Clear(string extension, string executablePath, string identifier)
 	{
 		try
 		{
 			// Another copy of the executable, such as a portable one, resolves the same identifier and registers its own command.
-			if (!OpensWith(identifier, openWith))
+			if (!OpensWith(identifier, executablePath))
 				return new FileAssociationResult(FileAssociationOutcome.Unchanged);
 
 			bool removed = false;
@@ -95,7 +95,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 	}
 
-	public string? GetAssociatedExecutable(string extension)
+	public string? GetAssociatedExecutablePath(string extension)
 	{
 		string? identifier = registry.GetUserChoice(extension);
 
@@ -111,13 +111,13 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 	}
 
 	// Whether the registration of an identifier opens files with the executable, which is how this application tells its own from another's.
-	private bool OpensWith(string identifier, string openWith)
+	private bool OpensWith(string identifier, string executablePath)
 	{
 		if (registry.GetValue($@"{identifier}\{OpenCommandPath}", string.Empty) is not { } command)
 			return false;
 
 		return ExecutableCommandLine.ExtractExecutable(command) is { } executable
-			&& string.Equals(executable, openWith, StringComparison.OrdinalIgnoreCase);
+			&& string.Equals(executable, executablePath, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private static bool IsRegistryFailure(Exception exception) =>

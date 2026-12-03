@@ -304,7 +304,7 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void Rows_DrawTheSeparatorOfAGroupWithItsCount()
 	{
-		var group = new QuickPickGroup("function", "Functions", showsCount: true);
+		var group = new QuickPickGroup("function", "Functions", showCount: true);
 		var provider = new ScriptedQuickPickProvider();
 
 		provider.Items.Add(ScriptedQuickPickProvider.Item("f1", group));
@@ -475,13 +475,13 @@ public sealed class QuickPickPresenterTests
 	[TestMethod]
 	public void RowHeight_AssignedWhileOpen_ChangesTheLeastHeightOfTheRealizedRows()
 	{
-		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), box => box.RowHeight = 24.0);
+		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), box => box.MinRowHeight = 24.0);
 
 		host.Open();
 
 		Assert.AreEqual(24.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
 
-		host.Presenter.Box.RowHeight = 40.0;
+		host.Presenter.Box.MinRowHeight = 40.0;
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual(40.0, TestQuickPickInput.RowMinHeightOf(TestQuickPickInput.ContainerOf(host.Presenter.List, 0)));
@@ -637,7 +637,7 @@ public sealed class QuickPickPresenterTests
 
 		Assert.HasCount(1, provider.AcceptRequests);
 		Assert.AreEqual("alpha", provider.AcceptRequests[0].Item.Key);
-		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsTrue(provider.AcceptRequests[0].OpenToSide);
 	}
 
 	[TestMethod]
@@ -650,7 +650,7 @@ public sealed class QuickPickPresenterTests
 		TestQuickPickInput.PressKey(host.Presenter.Input, Key.Enter);
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsFalse(provider.AcceptRequests[0].OpenToSide);
 	}
 
 	[TestMethod]
@@ -704,7 +704,7 @@ public sealed class QuickPickPresenterTests
 		TestQuickPickInput.ClickRow(host.Presenter.List, 1);
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.IsFalse(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsFalse(provider.AcceptRequests[0].OpenToSide);
 	}
 
 #if AVALONIA
@@ -720,7 +720,7 @@ public sealed class QuickPickPresenterTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		Assert.AreEqual("beta", provider.AcceptRequests[0].Item.Key);
-		Assert.IsTrue(provider.AcceptRequests[0].OpensToSide);
+		Assert.IsTrue(provider.AcceptRequests[0].OpenToSide);
 	}
 #endif // AVALONIA
 
@@ -886,7 +886,7 @@ public sealed class QuickPickPresenterTests
 			box =>
 			{
 				box.MaxVisibleRows = 3;
-				box.RowHeight = 20.0;
+				box.MinRowHeight = 20.0;
 			}
 		);
 

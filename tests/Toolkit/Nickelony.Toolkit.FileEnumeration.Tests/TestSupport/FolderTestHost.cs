@@ -7,7 +7,7 @@ internal sealed class FolderTestHost : IDisposable
 {
 	private readonly TemporaryFolder _folder = new("file-enumeration-");
 
-	public static LocalPathComparisonPolicy Comparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
+	public static LocalPathComparisonPolicy PathComparison { get; } = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 	/// <summary>The folder that holds the files.</summary>
 	public string Root => _folder.Path;

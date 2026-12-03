@@ -36,7 +36,7 @@ public sealed class DocumentHighlightControllerFactoryTests
 
 	private static readonly DocumentHighlightControllerOptions s_options = DocumentHighlightControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.Zero,
+		DebounceDelay = TimeSpan.Zero,
 	};
 
 	private static readonly DocumentHighlight[] s_count =

@@ -38,7 +38,7 @@ public static class CommandMcpRelay
 	/// </remarks>
 	public static async Task<int> RunAsync(string name, CancellationToken cancellationToken = default)
 	{
-		UserPipe.ValidateName(name, nameof(name));
+		UserPipeOperations.ValidateName(name, nameof(name));
 
 		using Stream input = Console.OpenStandardInput();
 		using Stream output = Console.OpenStandardOutput();
@@ -68,7 +68,7 @@ public static class CommandMcpRelay
 		CancellationToken cancellationToken
 	)
 	{
-		using NamedPipeClientStream pipe = UserPipe.CreateClient(CommandMcpPipe.PipeName(name));
+		using NamedPipeClientStream pipe = UserPipeOperations.CreateClient(CommandMcpPipe.PipeName(name));
 
 		try
 		{
@@ -127,7 +127,7 @@ public static class CommandMcpRelay
 		await pipe.ConnectAsync((int)connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
 
 		// A process of low integrity can serve the name while the bridge is off, and its owner is the current user, so the label tells it apart.
-		UserPipe.VerifyServer(pipe);
+		UserPipeOperations.VerifyServer(pipe);
 	}
 
 	private static async Task CopyAsync(Stream source, Stream destination, CancellationToken cancellationToken)

@@ -22,7 +22,7 @@ internal static class WindowsIconOperations
 		foreach (IconImage image in icon)
 		{
 			RasterImage pixels = Read(image);
-			bool large = image.Width >= IconFileCodec.MaxImageSize || image.Height >= IconFileCodec.MaxImageSize;
+			bool large = image.Width >= IcoCodec.MaxImageSize || image.Height >= IcoCodec.MaxImageSize;
 
 			if (large == image.IsPng)
 				prepared.Add(image);

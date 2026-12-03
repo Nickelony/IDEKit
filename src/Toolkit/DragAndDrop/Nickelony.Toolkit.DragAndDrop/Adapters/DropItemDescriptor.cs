@@ -22,5 +22,5 @@ public sealed record DropItemDescriptor(object Key, int Depth, bool IsContainer,
 	/// The ancestors whose subtree ends with this item, the nearest first, which a drop after this item
 	/// can land beside.
 	/// </summary>
-	public IReadOnlyList<(object Key, int Depth)> ClosedAncestors { get; init; } = [];
+	public IReadOnlyList<(object Key, int Depth)> EndingAncestors { get; init; } = [];
 }

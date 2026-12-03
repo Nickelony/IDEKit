@@ -108,7 +108,7 @@ internal sealed class OperationGate
 				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocumentInstance, document, CreateSnapshot(document));
 
 			if (document.Version != identity.Version)
-				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocument, document, CreateSnapshot(document));
+				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleVersion, document, CreateSnapshot(document));
 
 			if (requiresFile && !document.DocumentUri.IsFile)
 				return OperationBeginResult.StoppedBeforeGate(OperationPreGateOutcome.NotOnDisk, document, CreateSnapshot(document));

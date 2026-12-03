@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </remarks>
 public sealed record DiagnosticsControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	/// <summary>
 	/// How long the text must stay unchanged after an edit before the controller pulls diagnostics;
@@ -20,10 +20,10 @@ public sealed record DiagnosticsControllerOptions
 	/// <remarks>
 	/// Every edit restarts the delay, so typing pulls once, after the last keystroke.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options with every property at its documented default.</summary>

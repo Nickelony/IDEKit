@@ -78,7 +78,7 @@ internal static class DocumentColorResponseParser
 			if (!TryGetEdits(payload.AdditionalTextEdits, document, out IReadOnlyList<TextIncrementalEdit> additional))
 				continue;
 
-			presentations.Add(new ColorPresentation(label, edit) { AdditionalEdits = additional });
+			presentations.Add(new ColorPresentation(label, edit) { AdditionalTextEdits = additional });
 		}
 
 		return presentations;

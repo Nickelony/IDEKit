@@ -84,7 +84,7 @@ public sealed class DockingLayoutStoreTests
 	{
 		var store = new DockingLayoutStore();
 
-		Assert.IsNull(store.Default);
+		Assert.IsNull(store.DefaultLayout);
 
 		store.SaveActive(Editors("a"), "default-panels");
 
@@ -92,11 +92,11 @@ public sealed class DockingLayoutStoreTests
 
 		store.SaveActive(Editors("c"), "changed-one");
 
-		Assert.AreEqual("default-panels", store.Default!.Panels);
+		Assert.AreEqual("default-panels", store.DefaultLayout!.Panels);
 		Assert.AreEqual("changed-one", store.Find("one")!.Panels);
 
 		Assert.IsTrue(store.TrySwitch(null, out DockingNamedLayout? layout));
-		Assert.AreSame(store.Default, layout);
+		Assert.AreSame(store.DefaultLayout, layout);
 		Assert.IsNull(store.ActiveName);
 	}
 
@@ -170,7 +170,7 @@ public sealed class DockingLayoutStoreTests
 
 		Assert.AreSequenceEqual(["one", "two"], [.. again.Layouts.Select(layout => layout.Name)]);
 		Assert.AreEqual("two", again.ActiveName);
-		Assert.AreEqual("default", again.Default!.Panels);
+		Assert.AreEqual("default", again.DefaultLayout!.Panels);
 		Assert.AreEqual("1", again.Find("one")!.Panels);
 	}
 
@@ -210,7 +210,7 @@ public sealed class DockingLayoutStoreTests
 		var store = new DockingLayoutStore(state);
 
 		Assert.HasCount(expectedCount, store.Layouts);
-		Assert.IsNull(store.Default);
+		Assert.IsNull(store.DefaultLayout);
 		Assert.AreEqual(expectedCount == 1 ? "one" : null, store.ActiveName);
 	}
 

@@ -45,7 +45,7 @@ internal sealed class OnTypeFormattingSession : IDisposable
 	private readonly Func<FormattingOptions> _optionsFactory;
 	private readonly Action<Exception>? _reportFault;
 	private readonly TextDocument? _document;
-	private readonly TypedTextSubscription _typedText;
+	private readonly TypedTextSession _typedText;
 
 	// The request in flight, or null when none is; a later trigger and the disposal cancel it, and the request disposes its own source when it ends.
 	private CancellationTokenSource? _inFlight;
@@ -75,7 +75,7 @@ internal sealed class OnTypeFormattingSession : IDisposable
 		_optionsFactory = optionsFactory;
 		_reportFault = reportFault;
 		_document = editor.Document;
-		_typedText = new TypedTextSubscription(editor.TextArea, HandleCharacterTyped);
+		_typedText = new TypedTextSession(editor.TextArea, HandleCharacterTyped);
 	}
 
 	/// <summary>Detaches the editor and cancels the request in flight.</summary>

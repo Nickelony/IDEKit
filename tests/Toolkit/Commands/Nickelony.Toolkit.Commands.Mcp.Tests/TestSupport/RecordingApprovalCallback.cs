@@ -86,7 +86,7 @@ internal sealed class RecordingApprovalCallback
 	}
 
 	private static CommandMcpApprovalDecision ToDecision(bool allow) =>
-		allow ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Refuse;
+		allow ? CommandMcpApprovalDecision.AllowForSession : CommandMcpApprovalDecision.Deny;
 
 	private async Task<CommandMcpApprovalDecision> AskAsync(CommandMcpApprovalRequest request, CancellationToken cancellationToken)
 	{

@@ -14,14 +14,14 @@ namespace Nickelony.Samples;
 /// The path of the Roslyn language server executable, or <see langword="null"/> to leave the C# and Visual Basic files
 /// without language features.
 /// </param>
-/// <param name="StartsAgentBridge">Whether the agent bridge starts with the window.</param>
+/// <param name="StartAgentBridge">Whether the agent bridge starts with the window.</param>
 /// <param name="ServerTrace">
 /// The trace level the language servers start with, whose messages the Output tab shows.
 /// </param>
 internal sealed record SampleServerOptions(
 	string? LuaServerPath,
 	string? RoslynServerPath,
-	bool StartsAgentBridge = false,
+	bool StartAgentBridge = false,
 	ServerTraceMode ServerTrace = ServerTraceMode.Off
 )
 {
@@ -49,7 +49,7 @@ internal sealed record SampleServerOptions(
 		return new(
 			LuaServerPath: Read(LuaVariable) ?? Read(LuaArchiveVariable),
 			RoslynServerPath: Read(RoslynVariable),
-			StartsAgentBridge: Read(AgentBridgeVariable) is not null,
+			StartAgentBridge: Read(AgentBridgeVariable) is not null,
 
 			ServerTrace: Enum.TryParse(Read(ServerTraceVariable), ignoreCase: true, out ServerTraceMode trace) && Enum.IsDefined(trace)
 				? trace

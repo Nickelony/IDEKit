@@ -19,9 +19,9 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// </summary>
 	private const int MaxNestingDepth = 32;
 
-	private readonly Func<string, string?>? _variables;
+	private readonly Func<string, string?>? _getVariableValue;
 
-	private SnippetExpander(Func<string, string?>? variables) => _variables = variables;
+	private SnippetExpander(Func<string, string?>? getVariableValue) => _getVariableValue = getVariableValue;
 
 	/// <summary>
 	/// The expander of the LSP snippet dialect, which the commit path uses unless a host supplies another.
@@ -29,19 +29,19 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <remarks>
 	/// It resolves no variable, so <see cref="WithVariables"/> creates the expander of a host that does.
 	/// </remarks>
-	public static SnippetExpander Default { get; } = new(variables: null);
+	public static SnippetExpander Default { get; } = new(getVariableValue: null);
 
 	/// <summary>
-	/// Creates an expander that resolves the variables of a snippet through <paramref name="variables"/>.
+	/// Creates an expander that resolves the variables of a snippet through <paramref name="getVariableValue"/>.
 	/// </summary>
-	/// <param name="variables">
+	/// <param name="getVariableValue">
 	/// Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.
 	/// </param>
 	/// <returns>
 	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes
 	/// it where the commit path takes an <see cref="ISnippetExpander"/>.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="variables"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="getVariableValue"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A variable is <c>$NAME</c>, <c>${NAME}</c>,
 	/// <c>${NAME:default}</c> or <c>${NAME/regex/format/options}</c>. A name is ASCII letters,
@@ -52,10 +52,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// A transform that does not apply, such as one on a tabstop, on an unknown variable, or with a regular expression
 	/// that does not compile, keeps its source text as written, and its format creates no tabstop.
 	/// </remarks>
-	public static SnippetExpander WithVariables(Func<string, string?> variables)
+	public static SnippetExpander WithVariables(Func<string, string?> getVariableValue)
 	{
-		ArgumentNullException.ThrowIfNull(variables);
-		return new(variables);
+		ArgumentNullException.ThrowIfNull(getVariableValue);
+		return new(getVariableValue);
 	}
 
 	/// <summary>Expands <paramref name="snippet"/> into its visible text and placeholder model.</summary>
@@ -68,10 +68,10 @@ public sealed class SnippetExpander : ISnippetExpander
 	public SnippetExpansion Expand(string snippet)
 	{
 		ArgumentNullException.ThrowIfNull(snippet);
-		return ExpandCore(snippet, _variables);
+		return ExpandCore(snippet, _getVariableValue);
 	}
 
-	private static SnippetExpansion ExpandCore(string snippet, Func<string, string?>? variables)
+	private static SnippetExpansion ExpandCore(string snippet, Func<string, string?>? getVariableValue)
 	{
 		if (snippet.Length == 0 || (snippet.IndexOf('$') < 0 && snippet.IndexOf('\\') < 0))
 			return new(snippet, []);
@@ -87,7 +87,7 @@ public sealed class SnippetExpander : ISnippetExpander
 			startIndex: 0,
 			endIndex: snippet.Length,
 			depth: 0,
-			variables
+			getVariableValue
 		);
 
 		if (placeholders.Count > 1)
@@ -129,7 +129,7 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="startIndex">The inclusive start index of the range to process.</param>
 	/// <param name="endIndex">The exclusive end index of the range to process.</param>
 	/// <param name="depth">The nesting depth the range was reached at.</param>
-	/// <param name="variables">
+	/// <param name="getVariableValue">
 	/// Returns the value of a variable by name,
 	/// or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion has no variables.
 	/// </param>
@@ -141,7 +141,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		int startIndex,
 		int endIndex,
 		int depth,
-		Func<string, string?>? variables
+		Func<string, string?>? getVariableValue
 	)
 	{
 		int index = startIndex;
@@ -227,7 +227,7 @@ public sealed class SnippetExpander : ISnippetExpander
 					continue;
 				}
 
-				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth, variables))
+				if (TryExpandBracedConstruct(builder, placeholders, scanner, snippet, constructStartIndex: index, closeIndex, depth, getVariableValue))
 				{
 					index = closeIndex + 1;
 					continue;
@@ -268,8 +268,8 @@ public sealed class SnippetExpander : ISnippetExpander
 			}
 
 			if (
-				variables is not null
-				&& TryExpandSimpleVariable(builder, snippet, dollarIndex: index, endIndex, variables, nextIndex: out int variableEndIndex)
+				getVariableValue is not null
+				&& TryExpandSimpleVariable(builder, snippet, dollarIndex: index, endIndex, getVariableValue, nextIndex: out int variableEndIndex)
 			)
 			{
 				index = variableEndIndex;
@@ -332,7 +332,7 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
 	/// <param name="depth">The nesting depth of the enclosing range.</param>
-	/// <param name="variables">
+	/// <param name="getVariableValue">
 	/// Returns the value of a variable by name,
 	/// or <see langword="null"/> for an unknown one, and is <see langword="null"/> when the expansion has no variables.
 	/// </param>
@@ -348,7 +348,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		int constructStartIndex,
 		int closeIndex,
 		int depth,
-		Func<string, string?>? variables
+		Func<string, string?>? getVariableValue
 	)
 	{
 		int contentStartIndex = constructStartIndex + 2;
@@ -363,8 +363,8 @@ public sealed class SnippetExpander : ISnippetExpander
 			)
 		)
 		{
-			return variables is not null
-				&& TryExpandVariable(builder, placeholders, scanner, snippet, constructStartIndex, closeIndex, depth, variables);
+			return getVariableValue is not null
+				&& TryExpandVariable(builder, placeholders, scanner, snippet, constructStartIndex, closeIndex, depth, getVariableValue);
 		}
 
 		if (digitEndIndex == closeIndex)
@@ -380,7 +380,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		// ${n:default} - the default text may contain nested placeholders.
 		int textStart = builder.Length;
 
-		AppendExpanded(builder, placeholders, scanner, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1, variables);
+		AppendExpanded(builder, placeholders, scanner, snippet, startIndex: digitEndIndex + 1, endIndex: closeIndex, depth: depth + 1, getVariableValue);
 
 		placeholders.Add(new(tabstopIndex, TextRange.FromBounds(textStart, builder.Length), null));
 		return true;
@@ -391,7 +391,7 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="snippet">The full snippet text.</param>
 	/// <param name="dollarIndex">The index of the <c>$</c> character.</param>
 	/// <param name="endIndex">The exclusive end of the enclosing range.</param>
-	/// <param name="variables">
+	/// <param name="getVariableValue">
 	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one.
 	/// </param>
 	/// <param name="nextIndex">
@@ -406,7 +406,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		string snippet,
 		int dollarIndex,
 		int endIndex,
-		Func<string, string?> variables,
+		Func<string, string?> getVariableValue,
 		out int nextIndex
 	)
 	{
@@ -414,7 +414,7 @@ public sealed class SnippetExpander : ISnippetExpander
 
 		nextIndex = SnippetSyntaxProbe.ScanVariableName(snippet, nameStart, endIndex);
 
-		if (nextIndex == nameStart || variables(snippet[nameStart..nextIndex]) is not { } value)
+		if (nextIndex == nameStart || getVariableValue(snippet[nameStart..nextIndex]) is not { } value)
 			return false;
 
 		builder.Append(value);
@@ -434,7 +434,7 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// <param name="constructStartIndex">The index of the construct's <c>$</c> character.</param>
 	/// <param name="closeIndex">The index of the construct's close brace.</param>
 	/// <param name="depth">The nesting depth of the enclosing range.</param>
-	/// <param name="variables">
+	/// <param name="getVariableValue">
 	/// Returns the value of a variable by name, or <see langword="null"/> for an unknown one.
 	/// </param>
 	/// <returns>
@@ -448,7 +448,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		int constructStartIndex,
 		int closeIndex,
 		int depth,
-		Func<string, string?> variables
+		Func<string, string?> getVariableValue
 	)
 	{
 		int nameStart = constructStartIndex + 2;
@@ -457,7 +457,7 @@ public sealed class SnippetExpander : ISnippetExpander
 		if (nameEnd == nameStart)
 			return false;
 
-		string? value = variables(snippet[nameStart..nameEnd]);
+		string? value = getVariableValue(snippet[nameStart..nameEnd]);
 
 		if (nameEnd == closeIndex)
 		{
@@ -476,7 +476,7 @@ public sealed class SnippetExpander : ISnippetExpander
 				return true;
 			}
 
-			AppendExpanded(builder, placeholders, scanner, snippet, startIndex: nameEnd + 1, endIndex: closeIndex, depth: depth + 1, variables);
+			AppendExpanded(builder, placeholders, scanner, snippet, startIndex: nameEnd + 1, endIndex: closeIndex, depth: depth + 1, getVariableValue);
 			return true;
 		}
 

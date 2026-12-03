@@ -320,7 +320,7 @@ public sealed class FileTreeSourceFilterTests
 		await TestPolling.UntilAsync(() => host.Tree.ReadCount > 0, TestPolling.DefaultTimeout);
 
 		FileOperationResult result = await host.Service.CreateAsync(
-			parentFolder: host.Tree.Root,
+			parentFolderPath: host.Tree.Root,
 			rawInput: "src/deep/fresh.txt",
 			isFolder: false,
 			cancellationToken: CancellationToken.None

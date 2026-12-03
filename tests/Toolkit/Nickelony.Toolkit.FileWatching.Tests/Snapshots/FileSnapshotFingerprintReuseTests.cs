@@ -58,7 +58,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 		using var folder = new TemporaryFolder("FingerprintReuse_");
 
 		string path = CreateFile(folder, name: "touched.txt", content: "return 1", writtenAt: s_captureStart.AddHours(-1));
-		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint) with { LastWriteUtcTicks = s_captureStart.AddHours(-2).UtcTicks };
+		FileSnapshotEntry held = HeldEntry(path, HeldFingerprint) with { LastWriteTimeUtcTicks = s_captureStart.AddHours(-2).UtcTicks };
 
 		Dictionary<string, FileSnapshotEntry> snapshot = Walk(folder, held, path);
 
@@ -317,7 +317,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 
 		return new FileSnapshotEntry(
 			IsDirectory: false,
-			LastWriteUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
+			LastWriteTimeUtcTicks: fileInfo.LastWriteTimeUtc.Ticks,
 			Length: fileInfo.Length,
 			ContentFingerprint: fingerprint
 		);
@@ -338,7 +338,7 @@ public sealed class FileSnapshotFingerprintReuseTests
 	}
 
 	private static FileSnapshotTracker CreateTracker(string rootFolderPath, TimeProvider clock) =>
-		new(LocalPath.Normalize(rootFolderPath), [new FileWatchSpecification("*.txt", IncludeSubdirectories: true)]) { Clock = clock };
+		new(LocalPath.Normalize(rootFolderPath), [new FileWatchSpecification("*.txt", IncludeSubdirectories: true)]) { TimeProvider = clock };
 
 	public required TestContext TestContext { get; set; }
 }

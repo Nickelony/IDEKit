@@ -25,10 +25,10 @@ internal static class EditorTree
 		}
 	}
 
-	internal static EditorSplitOrientation OrientationOf(EditorSplitKind kind) =>
-		kind is EditorSplitKind.Right or EditorSplitKind.Left ? EditorSplitOrientation.Columns : EditorSplitOrientation.Rows;
+	internal static EditorSplitOrientation OrientationOf(EditorSplitDirection direction) =>
+		direction is EditorSplitDirection.Right or EditorSplitDirection.Left ? EditorSplitOrientation.Columns : EditorSplitOrientation.Rows;
 
-	internal static bool IsAfter(EditorSplitKind kind) => kind is EditorSplitKind.Right or EditorSplitKind.Down;
+	internal static bool IsAfter(EditorSplitDirection direction) => direction is EditorSplitDirection.Right or EditorSplitDirection.Down;
 
 	// Points a node at an area as its root, together with every group below it.
 	internal static EditorLayoutNode Adopt(EditorArea area, EditorLayoutNode root)
@@ -56,7 +56,7 @@ internal static class EditorTree
 		if (node.Children is not { } children || node.Orientation is not { } orientation)
 			throw new InvalidOperationException("The arrangement was not checked.");
 
-		IReadOnlyList<double> shares = node.Sizes is { } sizes ? Normalize(sizes) : [.. children.Select(_ => 1.0 / children.Count)];
+		IReadOnlyList<double> shares = node.Shares is { } sizes ? Normalize(sizes) : [.. children.Select(_ => 1.0 / children.Count)];
 		var split = new EditorSplit(orientation);
 
 		for (int i = 0; i < children.Count; i++)
@@ -68,13 +68,13 @@ internal static class EditorTree
 				for (int j = 0; j < inner.ChildList.Count; j++)
 				{
 					split.ChildList.Add(inner.ChildList[j]);
-					split.SizeList.Add(shares[i] * inner.SizeList[j]);
+					split.ShareList.Add(shares[i] * inner.ShareList[j]);
 				}
 			}
 			else
 			{
 				split.ChildList.Add(child);
-				split.SizeList.Add(shares[i]);
+				split.ShareList.Add(shares[i]);
 			}
 		}
 
@@ -99,21 +99,21 @@ internal static class EditorTree
 
 	// Puts a node beside a group on the side the kind names. The group splits its share with the node when its parent has the orientation,
 	// and otherwise a new split of two takes the group's place.
-	internal static void InsertBeside(EditorArea area, EditorGroup target, EditorLayoutNode node, EditorSplitKind kind)
+	internal static void InsertBeside(EditorArea area, EditorGroup target, EditorLayoutNode node, EditorSplitDirection direction)
 	{
-		EditorSplitOrientation orientation = OrientationOf(kind);
-		bool isAfter = IsAfter(kind);
+		EditorSplitOrientation orientation = OrientationOf(direction);
+		bool isAfter = IsAfter(direction);
 
 		if (target.Parent is { } parent && parent.Orientation == orientation)
 		{
 			int index = parent.ChildList.IndexOf(target);
-			double half = parent.SizeList[index] / 2;
+			double half = parent.ShareList[index] / 2;
 			int place = isAfter ? index + 1 : index;
 
-			parent.SizeList[index] = half;
+			parent.ShareList[index] = half;
 
 			parent.ChildList.Insert(place, node);
-			parent.SizeList.Insert(place, half);
+			parent.ShareList.Insert(place, half);
 
 			node.Parent = parent;
 			return;
@@ -124,7 +124,7 @@ internal static class EditorTree
 		Replace(area, target, split);
 
 		split.ChildList.AddRange(isAfter ? [target, node] : [node, target]);
-		split.SizeList.AddRange([0.5, 0.5]);
+		split.ShareList.AddRange([0.5, 0.5]);
 
 		target.Parent = split;
 		node.Parent = split;
@@ -135,15 +135,15 @@ internal static class EditorTree
 	{
 		EditorSplit parent = node.Parent ?? throw new InvalidOperationException("The root of an area has no split to leave.");
 		int index = parent.ChildList.IndexOf(node);
-		double kept = 1 - parent.SizeList[index];
+		double kept = 1 - parent.ShareList[index];
 
 		parent.ChildList.RemoveAt(index);
-		parent.SizeList.RemoveAt(index);
+		parent.ShareList.RemoveAt(index);
 
 		node.Parent = null;
 
-		for (int i = 0; i < parent.SizeList.Count; i++)
-			parent.SizeList[i] /= kept;
+		for (int i = 0; i < parent.ShareList.Count; i++)
+			parent.ShareList[i] /= kept;
 
 		Collapse(area, parent);
 	}
@@ -159,7 +159,7 @@ internal static class EditorTree
 		Replace(area, split, only);
 
 		split.ChildList.Clear();
-		split.SizeList.Clear();
+		split.ShareList.Clear();
 
 		split.Parent = null;
 
@@ -171,21 +171,21 @@ internal static class EditorTree
 	internal static void Flatten(EditorSplit parent, EditorSplit child)
 	{
 		int index = parent.ChildList.IndexOf(child);
-		double share = parent.SizeList[index];
+		double share = parent.ShareList[index];
 
 		parent.ChildList.RemoveAt(index);
-		parent.SizeList.RemoveAt(index);
+		parent.ShareList.RemoveAt(index);
 
 		for (int i = 0; i < child.ChildList.Count; i++)
 		{
 			parent.ChildList.Insert(index + i, child.ChildList[i]);
-			parent.SizeList.Insert(index + i, share * child.SizeList[i]);
+			parent.ShareList.Insert(index + i, share * child.ShareList[i]);
 
 			child.ChildList[i].Parent = parent;
 		}
 
 		child.ChildList.Clear();
-		child.SizeList.Clear();
+		child.ShareList.Clear();
 
 		child.Parent = null;
 	}
@@ -196,7 +196,7 @@ internal static class EditorTree
 		return [.. sizes.Select(size => size / sum)];
 	}
 
-	internal static bool AreSameSizes(IReadOnlyList<double> left, IReadOnlyList<double> right)
+	internal static bool AreSameShares(IReadOnlyList<double> left, IReadOnlyList<double> right)
 	{
 		if (left.Count != right.Count)
 			return false;

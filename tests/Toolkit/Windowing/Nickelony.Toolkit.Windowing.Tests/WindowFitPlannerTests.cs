@@ -73,8 +73,8 @@ public sealed class WindowFitPlannerTests
 		{
 			Bounds = new WindowBounds(X: 500, Y: 500, Width: 400, Height: 300),
 			Screens = [new ScreenDescriptor(new WindowBounds(X: 10, Y: 20, Width: 640, Height: 480), IsPrimary: true)],
-			MinimumWidth = 800,
-			MinimumHeight = 600,
+			MinWidth = 800,
+			MinHeight = 600,
 		};
 
 		WindowFitPlan plan = WindowFitPlanner.Plan(request);
@@ -89,8 +89,8 @@ public sealed class WindowFitPlannerTests
 		{
 			Bounds = new WindowBounds(X: 100, Y: 100, Width: 200, Height: 100),
 			Screens = [s_primary],
-			MinimumWidth = 640,
-			MinimumHeight = 480,
+			MinWidth = 640,
+			MinHeight = 480,
 		};
 
 		Assert.AreEqual(new WindowBounds(X: 100, Y: 100, Width: 640, Height: 480), WindowFitPlanner.Plan(request).Bounds);

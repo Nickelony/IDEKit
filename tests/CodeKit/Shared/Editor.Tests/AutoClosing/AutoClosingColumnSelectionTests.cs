@@ -31,7 +31,7 @@ public sealed class AutoClosingColumnSelectionTests
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
 
 		Assert.IsTrue(result.DidWrapSelection);
 		Assert.AreEqual("a(bc)d\ne(fg)h", Lf(editor.Text));
@@ -45,8 +45,8 @@ public sealed class AutoClosingColumnSelectionTests
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
-		_ = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
-		_ = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "["), AutoClosingOptions.Default);
+		_ = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
+		_ = _service.HandleTextEntering(editor, CreateTextArgs(editor, "["), AutoClosingOptions.Default);
 
 		Assert.AreEqual("a([bc])d\ne([fg])h", Lf(editor.Text));
 	}
@@ -56,7 +56,7 @@ public sealed class AutoClosingColumnSelectionTests
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
-		_ = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
+		_ = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
 
 		editor.Document.UndoStack.Undo();
 
@@ -68,7 +68,7 @@ public sealed class AutoClosingColumnSelectionTests
 	{
 		TextEditor editor = CreateEditor("abcd\ne\nghij", new TextViewPosition(1, 2), new TextViewPosition(3, 4));
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "["), AutoClosingOptions.Default);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, CreateTextArgs(editor, "["), AutoClosingOptions.Default);
 
 		Assert.IsTrue(result.DidWrapSelection);
 		Assert.AreEqual("a[bc]d\ne\ng[hi]j", Lf(editor.Text));
@@ -79,7 +79,7 @@ public sealed class AutoClosingColumnSelectionTests
 	{
 		TextEditor editor = CreateEditor("a  d\ne  h", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), AutoClosingOptions.Default);
 
 		Assert.IsFalse(result.DidWrapSelection);
 		Assert.AreEqual("a  d\ne  h", Lf(editor.Text));

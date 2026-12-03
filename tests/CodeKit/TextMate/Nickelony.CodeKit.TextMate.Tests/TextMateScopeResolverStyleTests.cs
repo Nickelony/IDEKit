@@ -13,7 +13,7 @@ public sealed class TextMateScopeResolverStyleTests
 
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "bold sparkle" }), logger);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsTrue(style.IsBold);
 		Assert.Contains(message => message.Contains("sparkle", StringComparison.Ordinal), logger.Messages);
@@ -34,7 +34,7 @@ public sealed class TextMateScopeResolverStyleTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.IsBold, $"'{resetValue}' must reset bold.");
 		Assert.IsFalse(style.IsItalic, $"'{resetValue}' must reset italic.");
@@ -54,7 +54,7 @@ public sealed class TextMateScopeResolverStyleTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsTrue(style.IsBold);
 		Assert.AreEqual("#FF123456", GetForegroundColor(style));
@@ -66,7 +66,7 @@ public sealed class TextMateScopeResolverStyleTests
 		// TextMate theme data spells eight-digit colors as #RRGGBBAA, with the alpha component last.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#E7C0C0FF" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(new ArgbColor(A: 0xFF, R: 0xE7, G: 0xC0, B: 0xC0), style.Foreground);
 	}
@@ -76,7 +76,7 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#FF000080" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(new ArgbColor(A: 0x80, R: 0xFF, G: 0x00, B: 0x00), style.Foreground);
 	}
@@ -86,16 +86,16 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#123456" }));
 
-		TextMateTokenStyle cachedStyle = resolver.Resolve(["source.lua", "keyword"]);
+		TokenStyle cachedStyle = resolver.Resolve(["source.lua", "keyword"]);
 
 		// Fill the bounded cache past its entry limit so the trim path runs. The trim itself
 		// is not observable through the returned values, because equal scope sequences always resolve to
 		// equal styles; the contract after an overflow is that both the overflow scopes and the earlier
 		// scopes still resolve correctly.
-		for (int i = 0; i <= TextMateScopeResolver.MaxCacheEntryCount; i++)
+		for (int i = 0; i <= TextMateScopeResolver.MaxCacheEntries; i++)
 			resolver.Resolve(["source.lua", $"scope{i}", "keyword"]);
 
-		TextMateTokenStyle refreshedStyle = resolver.Resolve(["source.lua", "keyword"]);
+		TokenStyle refreshedStyle = resolver.Resolve(["source.lua", "keyword"]);
 
 		Assert.AreEqual("#FF123456", GetForegroundColor(refreshedStyle));
 		Assert.AreEqual(cachedStyle, refreshedStyle);
@@ -121,7 +121,7 @@ public sealed class TextMateScopeResolverStyleTests
 			{
 				int caseIndex = index % 2;
 
-				TextMateTokenStyle style =
+				TokenStyle style =
 					caseIndex == 0 ? resolver.Resolve(["source.lua", "keyword.control.lua"]) : resolver.Resolve(["source.lua", "string.quoted.lua"]);
 
 				Assert.AreEqual(expectedColors[caseIndex], GetForegroundColor(style));
@@ -135,7 +135,7 @@ public sealed class TextMateScopeResolverStyleTests
 		// TextMate theme data spells four-digit colors as #RGBA; every digit is doubled and the alpha component is last.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#F00A" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(new ArgbColor(A: 0xAA, R: 0xFF, G: 0x00, B: 0x00), style.Foreground);
 	}
@@ -147,7 +147,7 @@ public sealed class TextMateScopeResolverStyleTests
 		// leading byte looks like an alpha component is reinterpreted.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#800000FF" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(new ArgbColor(A: 0xFF, R: 0x80, G: 0x00, B: 0x00), style.Foreground);
 	}
@@ -158,7 +158,7 @@ public sealed class TextMateScopeResolverStyleTests
 		// A four-digit value is read as #RGBA, never with the alpha digit first.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#8F00" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(new ArgbColor(A: 0x00, R: 0x88, G: 0xFF, B: 0x00), style.Foreground);
 	}
@@ -170,7 +170,7 @@ public sealed class TextMateScopeResolverStyleTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "bold italic underline strikethrough" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsTrue(style.IsBold);
 		Assert.IsTrue(style.IsItalic);
@@ -183,7 +183,7 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "underline" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsTrue(style.IsUnderline);
 		Assert.IsFalse(style.IsStrikethrough);
@@ -194,7 +194,7 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "strikethrough" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsTrue(style.IsStrikethrough);
 		Assert.IsFalse(style.IsUnderline);
@@ -205,10 +205,10 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "none" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
-		Assert.AreEqual(TextMateTokenStyle.Empty, style);
+		Assert.AreEqual(TokenStyle.Empty, style);
 	}
 
 	[TestMethod]
@@ -218,7 +218,7 @@ public sealed class TextMateScopeResolverStyleTests
 
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "not-a-color" }), logger);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsNull(style.Foreground);
 		Assert.Contains(message => message.Contains("Invalid foreground color", StringComparison.Ordinal), logger.Messages);
@@ -231,7 +231,7 @@ public sealed class TextMateScopeResolverStyleTests
 
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "red" }), logger);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// Only the hexadecimal spellings of TextMate theme data are colors; a name that a toolkit would accept is not.
 		Assert.IsNull(style.Foreground);
@@ -243,8 +243,8 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme());
 
-		Assert.AreEqual(TextMateTokenStyle.Empty, resolver.Resolve(null));
-		Assert.AreEqual(TextMateTokenStyle.Empty, resolver.Resolve([]));
+		Assert.AreEqual(TokenStyle.Empty, resolver.Resolve(null));
+		Assert.AreEqual(TokenStyle.Empty, resolver.Resolve([]));
 	}
 
 	[TestMethod]
@@ -252,9 +252,9 @@ public sealed class TextMateScopeResolverStyleTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#123456" }));
 
-		TextMateTokenStyle first = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle first = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 		int missesAfterFirstResolution = resolver.CacheMissCount;
-		TextMateTokenStyle second = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle second = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// The first resolution misses the cache and stores the style; the repeated resolution is served
 		// from the cache without recomputing it.
@@ -274,13 +274,13 @@ public sealed class TextMateScopeResolverStyleTests
 		);
 
 		var scopes = new List<string> { "source.lua", "keyword.control.lua" };
-		TextMateTokenStyle keywordStyle = resolver.Resolve(scopes);
+		TokenStyle keywordStyle = resolver.Resolve(scopes);
 
 		// Stored keys snapshot the sequence, so reusing and mutating the caller's list resolves the new
 		// scopes instead of returning the style cached for the previous sequence.
 		scopes[1] = "string.quoted.lua";
 
-		TextMateTokenStyle stringStyle = resolver.Resolve(scopes);
+		TokenStyle stringStyle = resolver.Resolve(scopes);
 
 		Assert.AreEqual("#FF123456", GetForegroundColor(keywordStyle));
 		Assert.AreEqual("#FF654321", GetForegroundColor(stringStyle));
@@ -327,7 +327,7 @@ public sealed class TextMateScopeResolverStyleTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// Rules that repeat a selector merge per property: the later rule's foreground is adopted while
 		// the earlier rule's bold trait survives because the later rule does not set fontStyle.
@@ -341,7 +341,7 @@ public sealed class TextMateScopeResolverStyleTests
 		var logger = new RecordingLogger();
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = "BOLD" }), logger);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// The recognized trait names are case-sensitive, matching the TextMate data convention: an
 		// unrecognized spelling resets the traits and is reported.
@@ -356,7 +356,7 @@ public sealed class TextMateScopeResolverStyleTests
 
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#GGGGGGGG" }), logger);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsNull(style.Foreground);
 		Assert.Contains(message => message.Contains("Invalid foreground color", StringComparison.Ordinal), logger.Messages);
@@ -373,7 +373,7 @@ public sealed class TextMateScopeResolverStyleTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 	}

@@ -90,7 +90,7 @@ internal sealed class SampleDockState
 		}
 
 		// The default layout is the arrangement that the sample starts with, so a switch back to it has a state to apply.
-		if (Layouts.Default is null && Layouts.ActiveName is null)
+		if (Layouts.DefaultLayout is null && Layouts.ActiveName is null)
 			Layouts.SaveActive(_workbench.Tabs.Layout.Capture(), _dock.CapturePanels());
 
 		_isRestored = true;

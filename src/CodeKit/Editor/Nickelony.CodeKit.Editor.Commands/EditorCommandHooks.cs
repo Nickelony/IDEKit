@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// Only <see cref="OpenDocumentAsync"/> is required. Each other hook adds the command that needs it, and the factory
 /// leaves the command out when the host gives none, so a host offers what its editor can answer. Every hook runs
 /// on the thread of the editors, and only for a file inside the workspace roots of the options or a document
-/// of a scheme that <see cref="EditorCommandOptions.DocumentSchemes"/> lists.
+/// of a scheme that <see cref="EditorCommandOptions.AdditionalDocumentSchemes"/> lists.
 /// </remarks>
 public sealed class EditorCommandHooks
 {
@@ -41,7 +41,7 @@ public sealed class EditorCommandHooks
 	/// has not accepted with that approval, such as one that closes, reverts or deletes.
 	/// </para>
 	/// </remarks>
-	public Func<string, CancellationToken, Task<bool>>? RunEditorCommandAsync { get; init; }
+	public Func<string, CancellationToken, Task<bool>>? RunCommandAsync { get; init; }
 
 	/// <summary>
 	/// Reads the text of a document as the user sees it now, or returns <see langword="null"/> when the host
@@ -78,7 +78,7 @@ public sealed class EditorCommandHooks
 	/// An empty answer for such a document means that the source holds no diagnostic, not that the document
 	/// was analyzed.
 	/// </remarks>
-	public Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>>? ReadDiagnosticsAsync { get; init; }
+	public Func<DocumentUri, CancellationToken, Task<DocumentDiagnostics?>>? GetDiagnosticsAsync { get; init; }
 
 	/// <summary>
 	/// Reads the diagnostics of every document that has some, open or not, or <see langword="null"/> to leave
@@ -87,7 +87,7 @@ public sealed class EditorCommandHooks
 	/// <remarks>
 	/// A document without a diagnostic is not listed. The commands drop a document outside the workspace roots.
 	/// </remarks>
-	public Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>>? ReadWorkspaceDiagnosticsAsync { get; init; }
+	public Func<CancellationToken, Task<IReadOnlyList<DocumentDiagnostics>>>? GetWorkspaceDiagnosticsAsync { get; init; }
 
 	/// <summary>
 	/// Returns the provider that lists the symbols of a document, or <see langword="null"/> when none serves it.

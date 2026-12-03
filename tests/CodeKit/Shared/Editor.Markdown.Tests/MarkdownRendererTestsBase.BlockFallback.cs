@@ -38,7 +38,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: SurroundedCodeBlock,
+			markdown: SurroundedCodeBlock,
 			theme: null,
 			options: new MarkdownRenderOptions { Logger = logger },
 			customHighlightingInstaller: s_throwingInstaller
@@ -65,7 +65,7 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_OnlyBlockFails_RendersTheViewerWithItsSource()
 	{
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: "```lua\nx = 1\n```",
+			markdown: "```lua\nx = 1\n```",
 			theme: null,
 			options: null,
 			customHighlightingInstaller: s_throwingInstaller
@@ -79,7 +79,7 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_BlockFailsWithoutALogger_StillKeepsTheBlocksAroundIt()
 	{
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: SurroundedCodeBlock,
+			markdown: SurroundedCodeBlock,
 			theme: null,
 			options: null,
 			customHighlightingInstaller: s_throwingInstaller
@@ -94,7 +94,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: "1. first\n2. second\n   ```lua\n   x = 1\n   ```\n3. third",
+			markdown: "1. first\n2. second\n   ```lua\n   x = 1\n   ```\n3. third",
 			theme: null,
 			options: new MarkdownRenderOptions { Logger = logger },
 			customHighlightingInstaller: s_throwingInstaller
@@ -117,7 +117,7 @@ public abstract partial class MarkdownRendererTestsBase
 	public void CreateContent_BlockFailsInsideAQuote_KeepsTheQuoteAndItsOtherBlocks()
 	{
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: "> quoted\n>\n> ```lua\n> x = 1\n> ```",
+			markdown: "> quoted\n>\n> ```lua\n> x = 1\n> ```",
 			theme: null,
 			options: null,
 			customHighlightingInstaller: s_throwingInstaller
@@ -133,7 +133,7 @@ public abstract partial class MarkdownRendererTestsBase
 		var logger = new RecordingLogger();
 
 		SharedControl content = MarkdownRenderer.CreateContent(
-			content: "```lua\na\n```\n\nmiddle\n\n```lua\nb\n```",
+			markdown: "```lua\na\n```\n\nmiddle\n\n```lua\nb\n```",
 			theme: null,
 			options: new MarkdownRenderOptions { Logger = logger },
 			customHighlightingInstaller: s_throwingInstaller

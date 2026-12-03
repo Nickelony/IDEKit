@@ -130,8 +130,8 @@ public sealed class CodeActionMarginTests
 
 		CodeActionMenuOptions menuOptions = CodeActionMenuOptions.Default with
 		{
-			AnchorXOffset = CodeActionMenuOptions.Default.AnchorXOffset + 6.0,
-			MarginAnchorYOffset = CodeActionMenuOptions.Default.MarginAnchorYOffset + 9.0,
+			AnchorHorizontalOffset = CodeActionMenuOptions.Default.AnchorHorizontalOffset + 6.0,
+			MarginAnchorVerticalOffset = CodeActionMenuOptions.Default.MarginAnchorVerticalOffset + 9.0,
 		};
 
 		using var hosted = new HostedMargin(menuOptions);
@@ -206,7 +206,7 @@ public sealed class CodeActionMarginTests
 	{
 		using var hosted = new HostedMargin();
 
-		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.OpenOnLeftClick = false;
 
 		var raise = CodeActionTestHelpers.RaisePointerPressed(
 			hosted.Margin,
@@ -241,7 +241,7 @@ public sealed class CodeActionMarginTests
 
 		Point clickPoint = new(8.0, GetLineTop(hosted.Host, 2) + 1.0);
 
-		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.OpenOnLeftClick = false;
 
 		// The host owns the gesture now, so the click stays unhandled and nothing opens; the presenter's
 		// host-driven entry point still opens the same menu.
@@ -288,7 +288,7 @@ public sealed class CodeActionMarginTests
 
 		IndicatorPressedEventArgs? report = null;
 
-		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.OpenOnLeftClick = false;
 		hosted.Margin.IndicatorPressed += (_, args) => report = args;
 
 		Assert.IsFalse(hosted.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(hosted.Host, 2) + 1.0)));
@@ -307,7 +307,7 @@ public sealed class CodeActionMarginTests
 
 		int lineNumber = 0;
 
-		hosted.Margin.OpensOnLeftClick = false;
+		hosted.Margin.OpenOnLeftClick = false;
 		hosted.Margin.IndicatorPressed += (_, args) => lineNumber = args.LineNumber;
 
 		Assert.IsFalse(hosted.Margin.TryHandleClickAt(new Point(8.0, GetLineTop(hosted.Host, 2) + 1.0)));

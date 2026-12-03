@@ -61,7 +61,7 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 	public bool IsInsideDragged(object key, IReadOnlyList<object> draggedKeys) => false;
 
 	/// <inheritdoc/>
-	public DropItemDescriptor? GetDescriptor(int index, bool includeClosedAncestors) =>
+	public DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors) =>
 		index >= 0 && index < ItemCount ? new DropItemDescriptor(Key: index, Depth: 0, IsContainer: false, IsExpanded: false) : null;
 
 	/// <inheritdoc/>
@@ -139,9 +139,9 @@ internal sealed class ItemsLayout(Element element) : IItemsLayout
 
 		DropHit hit = new(ItemIndex: nearest.Index, fraction, Offset: isHorizontal ? y - nearest.Top : x - nearest.Left, SegmentIndex: -1);
 
-		DropPosition position = DropZoneCalculator.Resolve(
+		DropPosition position = DropZoneResolver.Resolve(
 			hit,
-			GetDescriptor(nearest.Index, includeClosedAncestors: false),
+			GetDescriptor(nearest.Index, includeEndingAncestors: false),
 			DropZonePolicy.Reorderable
 		);
 

@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// One value of a theme file with the offset of its first byte, so a problem in the value reports its place.

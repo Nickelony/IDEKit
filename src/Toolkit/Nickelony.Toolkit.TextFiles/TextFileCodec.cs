@@ -61,7 +61,7 @@ public static class TextFileCodec
 	{
 		ArgumentNullException.ThrowIfNull(noBomEncodings);
 
-		ValidateCandidates(noBomEncodings);
+		ValidateNoBomEncodings(noBomEncodings);
 
 		if (bytes.StartsWith(s_utf32LittleEndianBom) || bytes.StartsWith(s_utf32BigEndianBom))
 			throw new DecoderFallbackException("UTF-32 input is not supported.");
@@ -224,38 +224,38 @@ public static class TextFileCodec
 	/// Checks that a candidate list can drive <see cref="Decode"/>: it holds at least one encoding and lists
 	/// none twice.
 	/// </summary>
-	/// <param name="candidates">The candidate encodings to check.</param>
-	/// <param name="candidatesExpression">
+	/// <param name="noBomEncodings">The candidate encodings to check.</param>
+	/// <param name="noBomEncodingsExpression">
 	/// The name that the exception reports for the argument or property that holds the list, which the compiler
-	/// fills in with the text of the <paramref name="candidates"/> argument; a host that checks a property passes
+	/// fills in with the text of the <paramref name="noBomEncodings"/> argument; a host that checks a property passes
 	/// the property name.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="candidates"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="noBomEncodings"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="candidates"/> is empty or lists an encoding twice.
+	/// <paramref name="noBomEncodings"/> is empty or lists an encoding twice.
 	/// </exception>
 	/// <remarks>
 	/// A host that accepts a candidate list from a setting calls this where it receives the list, so a bad list fails
 	/// there and not at the first decode.
 	/// </remarks>
-	public static void ValidateCandidates(
-		IReadOnlyList<TextEncoding> candidates,
-		[CallerArgumentExpression(nameof(candidates))] string? candidatesExpression = null
+	public static void ValidateNoBomEncodings(
+		IReadOnlyList<TextEncoding> noBomEncodings,
+		[CallerArgumentExpression(nameof(noBomEncodings))] string? noBomEncodingsExpression = null
 	)
 	{
-		string paramName = candidatesExpression ?? nameof(candidates);
+		string paramName = noBomEncodingsExpression ?? nameof(noBomEncodings);
 
-		ArgumentNullException.ThrowIfNull(candidates, paramName);
+		ArgumentNullException.ThrowIfNull(noBomEncodings, paramName);
 
-		if (candidates.Count == 0)
+		if (noBomEncodings.Count == 0)
 			throw new ArgumentException("At least one candidate encoding is required.", paramName);
 
-		for (int index = 1; index < candidates.Count; index++)
+		for (int index = 1; index < noBomEncodings.Count; index++)
 		{
 			for (int earlier = 0; earlier < index; earlier++)
 			{
-				if (candidates[index] == candidates[earlier])
-					throw new ArgumentException($"The candidate encoding {candidates[index].DisplayName} is listed twice.", paramName);
+				if (noBomEncodings[index] == noBomEncodings[earlier])
+					throw new ArgumentException($"The candidate encoding {noBomEncodings[index].DisplayName} is listed twice.", paramName);
 			}
 		}
 	}

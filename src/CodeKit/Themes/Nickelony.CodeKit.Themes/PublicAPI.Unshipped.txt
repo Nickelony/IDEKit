@@ -1,55 +1,55 @@
 #nullable enable
-Nickelony.CodeKit.Themes.ColorTheme
-Nickelony.CodeKit.Themes.ColorTheme.<Clone>$() -> Nickelony.CodeKit.Themes.ColorTheme!
-Nickelony.CodeKit.Themes.ColorTheme.ColorTheme(string! Name, Nickelony.CodeKit.Themes.ColorThemeKind Kind, Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, Nickelony.CodeKit.Themes.SemanticTokenStyleSet! SemanticStyles, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
-Nickelony.CodeKit.Themes.ColorTheme.Colors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
-Nickelony.CodeKit.Themes.ColorTheme.Colors.init -> void
-Nickelony.CodeKit.Themes.ColorTheme.Deconstruct(out string! Name, out Nickelony.CodeKit.Themes.ColorThemeKind Kind, out Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, out Nickelony.CodeKit.Themes.SemanticTokenStyleSet! SemanticStyles, out System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
-Nickelony.CodeKit.Themes.ColorTheme.Equals(Nickelony.CodeKit.Themes.ColorTheme? other) -> bool
-Nickelony.CodeKit.Themes.ColorTheme.Kind.get -> Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorTheme.Kind.init -> void
-Nickelony.CodeKit.Themes.ColorTheme.Name.get -> string!
-Nickelony.CodeKit.Themes.ColorTheme.Name.init -> void
-Nickelony.CodeKit.Themes.ColorTheme.SemanticStyles.get -> Nickelony.CodeKit.Themes.SemanticTokenStyleSet!
-Nickelony.CodeKit.Themes.ColorTheme.SemanticStyles.init -> void
-Nickelony.CodeKit.Themes.ColorTheme.TokenTheme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
-Nickelony.CodeKit.Themes.ColorTheme.TokenTheme.init -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue
-Nickelony.CodeKit.Themes.ColorThemeIssue.<Clone>$() -> Nickelony.CodeKit.Themes.ColorThemeIssue!
-Nickelony.CodeKit.Themes.ColorThemeIssue.ColorThemeIssue(string! Message, string? FilePath, int LineNumber, int ColumnNumber) -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue.ColumnNumber.get -> int
-Nickelony.CodeKit.Themes.ColorThemeIssue.ColumnNumber.init -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue.Deconstruct(out string! Message, out string? FilePath, out int LineNumber, out int ColumnNumber) -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue.Equals(Nickelony.CodeKit.Themes.ColorThemeIssue? other) -> bool
-Nickelony.CodeKit.Themes.ColorThemeIssue.FilePath.get -> string?
-Nickelony.CodeKit.Themes.ColorThemeIssue.FilePath.init -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue.LineNumber.get -> int
-Nickelony.CodeKit.Themes.ColorThemeIssue.LineNumber.init -> void
-Nickelony.CodeKit.Themes.ColorThemeIssue.Message.get -> string!
-Nickelony.CodeKit.Themes.ColorThemeIssue.Message.init -> void
-Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorThemeKind.Dark = 0 -> Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorThemeKind.HighContrast = 2 -> Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorThemeKind.HighContrastLight = 3 -> Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorThemeKind.Light = 1 -> Nickelony.CodeKit.Themes.ColorThemeKind
-Nickelony.CodeKit.Themes.ColorThemeReadResult
-Nickelony.CodeKit.Themes.ColorThemeReadResult.Issue.get -> Nickelony.CodeKit.Themes.ColorThemeIssue?
-Nickelony.CodeKit.Themes.ColorThemeReadResult.Succeeded.get -> bool
-Nickelony.CodeKit.Themes.ColorThemeReadResult.Theme.get -> Nickelony.CodeKit.Themes.ColorTheme?
-Nickelony.CodeKit.Themes.ColorThemeReader
-Nickelony.CodeKit.Themes.ColorThemeReader.ColorThemeReader(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
-Nickelony.CodeKit.Themes.ColorThemeReader.Read(string! json, string? baseDirectory = null, Nickelony.CodeKit.Themes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.Themes.ColorThemeReadResult!
-Nickelony.CodeKit.Themes.ColorThemeReader.ReadFile(string! path, Nickelony.CodeKit.Themes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.Themes.ColorThemeReadResult!
-Nickelony.CodeKit.Themes.SemanticTokenStyleSet
-Nickelony.CodeKit.Themes.SemanticTokenStyleSet.Resolve(string! tokenType, System.Collections.Generic.IReadOnlyList<string!>? modifiers = null, string? languageId = null) -> Nickelony.CodeKit.TextMate.TextMateTokenStyle
-override Nickelony.CodeKit.Themes.ColorTheme.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Themes.ColorTheme.GetHashCode() -> int
-override Nickelony.CodeKit.Themes.ColorTheme.ToString() -> string!
-override Nickelony.CodeKit.Themes.ColorThemeIssue.Equals(object? obj) -> bool
-override Nickelony.CodeKit.Themes.ColorThemeIssue.GetHashCode() -> int
-override Nickelony.CodeKit.Themes.ColorThemeIssue.ToString() -> string!
-static Nickelony.CodeKit.Themes.ColorTheme.operator !=(Nickelony.CodeKit.Themes.ColorTheme? left, Nickelony.CodeKit.Themes.ColorTheme? right) -> bool
-static Nickelony.CodeKit.Themes.ColorTheme.operator ==(Nickelony.CodeKit.Themes.ColorTheme? left, Nickelony.CodeKit.Themes.ColorTheme? right) -> bool
-static Nickelony.CodeKit.Themes.ColorThemeIssue.operator !=(Nickelony.CodeKit.Themes.ColorThemeIssue? left, Nickelony.CodeKit.Themes.ColorThemeIssue? right) -> bool
-static Nickelony.CodeKit.Themes.ColorThemeIssue.operator ==(Nickelony.CodeKit.Themes.ColorThemeIssue? left, Nickelony.CodeKit.Themes.ColorThemeIssue? right) -> bool
-static Nickelony.CodeKit.Themes.SemanticTokenStyleSet.Empty.get -> Nickelony.CodeKit.Themes.SemanticTokenStyleSet!
+Nickelony.CodeKit.ColorThemes.ColorTheme
+Nickelony.CodeKit.ColorThemes.ColorTheme.<Clone>$() -> Nickelony.CodeKit.ColorThemes.ColorTheme!
+Nickelony.CodeKit.ColorThemes.ColorTheme.ColorTheme(string! Name, Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.Colors.get -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>!
+Nickelony.CodeKit.ColorThemes.ColorTheme.Colors.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.Deconstruct(out string! Name, out Nickelony.CodeKit.ColorThemes.ColorThemeKind Kind, out Nickelony.CodeKit.TextMate.TextMateTokenTheme! TokenTheme, out Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet! SemanticTokenStyles, out System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.ColorSpaces.ArgbColor>! Colors) -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.Equals(Nickelony.CodeKit.ColorThemes.ColorTheme? other) -> bool
+Nickelony.CodeKit.ColorThemes.ColorTheme.Kind.get -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorTheme.Kind.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.Name.get -> string!
+Nickelony.CodeKit.ColorThemes.ColorTheme.Name.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.get -> Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet!
+Nickelony.CodeKit.ColorThemes.ColorTheme.SemanticTokenStyles.init -> void
+Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.get -> Nickelony.CodeKit.TextMate.TextMateTokenTheme!
+Nickelony.CodeKit.ColorThemes.ColorTheme.TokenTheme.init -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.<Clone>$() -> Nickelony.CodeKit.ColorThemes.ColorThemeIssue!
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColorThemeIssue(string! Message, string? FilePath, int LineNumber, int ColumnNumber) -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.get -> int
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ColumnNumber.init -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Deconstruct(out string! Message, out string? FilePath, out int LineNumber, out int ColumnNumber) -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Equals(Nickelony.CodeKit.ColorThemes.ColorThemeIssue? other) -> bool
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.get -> string?
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.FilePath.init -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.LineNumber.get -> int
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.LineNumber.init -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Message.get -> string!
+Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Message.init -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorThemeKind.Dark = 0 -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorThemeKind.HighContrast = 2 -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorThemeKind.HighContrastLight = 3 -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorThemeKind.Light = 1 -> Nickelony.CodeKit.ColorThemes.ColorThemeKind
+Nickelony.CodeKit.ColorThemes.ColorThemeReadResult
+Nickelony.CodeKit.ColorThemes.ColorThemeReadResult.Issue.get -> Nickelony.CodeKit.ColorThemes.ColorThemeIssue?
+Nickelony.CodeKit.ColorThemes.ColorThemeReadResult.Succeeded.get -> bool
+Nickelony.CodeKit.ColorThemes.ColorThemeReadResult.Theme.get -> Nickelony.CodeKit.ColorThemes.ColorTheme?
+Nickelony.CodeKit.ColorThemes.ColorThemeReader
+Nickelony.CodeKit.ColorThemes.ColorThemeReader.ColorThemeReader(Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.CodeKit.ColorThemes.ColorThemeReader.Read(string! json, string? baseDirectory = null, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
+Nickelony.CodeKit.ColorThemes.ColorThemeReader.ReadFile(string! path, Nickelony.CodeKit.ColorThemes.ColorThemeKind? kind = null) -> Nickelony.CodeKit.ColorThemes.ColorThemeReadResult!
+Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet
+Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet.Resolve(string! tokenType, System.Collections.Generic.IReadOnlyList<string!>? modifiers = null, string? languageId = null) -> Nickelony.CodeKit.TextMate.TokenStyle
+override Nickelony.CodeKit.ColorThemes.ColorTheme.Equals(object? obj) -> bool
+override Nickelony.CodeKit.ColorThemes.ColorTheme.GetHashCode() -> int
+override Nickelony.CodeKit.ColorThemes.ColorTheme.ToString() -> string!
+override Nickelony.CodeKit.ColorThemes.ColorThemeIssue.Equals(object? obj) -> bool
+override Nickelony.CodeKit.ColorThemes.ColorThemeIssue.GetHashCode() -> int
+override Nickelony.CodeKit.ColorThemes.ColorThemeIssue.ToString() -> string!
+static Nickelony.CodeKit.ColorThemes.ColorTheme.operator !=(Nickelony.CodeKit.ColorThemes.ColorTheme? left, Nickelony.CodeKit.ColorThemes.ColorTheme? right) -> bool
+static Nickelony.CodeKit.ColorThemes.ColorTheme.operator ==(Nickelony.CodeKit.ColorThemes.ColorTheme? left, Nickelony.CodeKit.ColorThemes.ColorTheme? right) -> bool
+static Nickelony.CodeKit.ColorThemes.ColorThemeIssue.operator !=(Nickelony.CodeKit.ColorThemes.ColorThemeIssue? left, Nickelony.CodeKit.ColorThemes.ColorThemeIssue? right) -> bool
+static Nickelony.CodeKit.ColorThemes.ColorThemeIssue.operator ==(Nickelony.CodeKit.ColorThemes.ColorThemeIssue? left, Nickelony.CodeKit.ColorThemes.ColorThemeIssue? right) -> bool
+static Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet.Empty.get -> Nickelony.CodeKit.ColorThemes.SemanticTokenStyleSet!

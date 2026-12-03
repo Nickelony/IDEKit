@@ -50,14 +50,14 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 
 	/// <summary>Runs the work of a key, or joins the flight that runs it.</summary>
 	/// <param name="key">The key of the work.</param>
-	/// <param name="work">
+	/// <param name="workAsync">
 	/// Starts the work with the token of the flight; it runs only when no flight of the key exists, and it runs
 	/// at most once for a flight.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the wait of this caller.</param>
 	/// <returns>The result of the work, which every caller of the flight shares.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="key"/> or <paramref name="work"/> is <see langword="null"/>.
+	/// <paramref name="key"/> or <paramref name="workAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">
 	/// The token canceled the wait, or the work ended by cancellation.
@@ -65,12 +65,12 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 	/// <remarks>
 	/// An exception that the work throws reaches every caller of its flight, and the next call starts the work again.
 	/// </remarks>
-	public async Task<TResult> RunAsync(TKey key, Func<CancellationToken, Task<TResult>> work, CancellationToken cancellationToken = default)
+	public async Task<TResult> RunAsync(TKey key, Func<CancellationToken, Task<TResult>> workAsync, CancellationToken cancellationToken = default)
 	{
 		if (key is null)
 			throw new ArgumentNullException(nameof(key));
 
-		ArgumentNullException.ThrowIfNull(work);
+		ArgumentNullException.ThrowIfNull(workAsync);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
@@ -89,7 +89,7 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 		}
 
 		if (starts)
-			_ = RunFlightAsync(key, flight, work);
+			_ = RunFlightAsync(key, flight, workAsync);
 
 		try
 		{
@@ -102,11 +102,11 @@ public sealed class KeyedSingleFlightGate<TKey, TResult>
 		}
 	}
 
-	private async Task RunFlightAsync(TKey key, FlightState flight, Func<CancellationToken, Task<TResult>> work)
+	private async Task RunFlightAsync(TKey key, FlightState flight, Func<CancellationToken, Task<TResult>> workAsync)
 	{
 		try
 		{
-			TResult result = await work(flight.Cancellation.Token).ConfigureAwait(false);
+			TResult result = await workAsync(flight.Cancellation.Token).ConfigureAwait(false);
 
 			End(key, flight);
 			flight.Result.TrySetResult(result);

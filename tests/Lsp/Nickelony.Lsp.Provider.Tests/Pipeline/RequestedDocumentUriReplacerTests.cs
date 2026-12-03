@@ -17,7 +17,7 @@ public sealed class RequestedDocumentUriReplacerTests
 	private static readonly DocumentUriComparer s_insensitive = ComparerOf(LocalPathComparisonPolicy.CaseInsensitive);
 
 	private static DocumentUriComparer ComparerOf(LocalPathComparisonPolicy comparison) =>
-		new DocumentIdentityPolicy { FileDefault = comparison }.Comparer;
+		new DocumentIdentityPolicy { DefaultPathComparison = comparison }.Comparer;
 
 	private static TextPositionRange RangeOf(int line, int start, int end) => new(new TextPosition(line, start), new TextPosition(line, end));
 

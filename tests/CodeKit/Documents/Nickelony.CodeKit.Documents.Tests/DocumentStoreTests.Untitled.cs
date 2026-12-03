@@ -47,7 +47,7 @@ public sealed partial class DocumentStoreTests
 		Assert.IsFalse(snapshot.ExistsOnDisk);
 		Assert.IsFalse(snapshot.IsDirty);
 		Assert.AreEqual(0, snapshot.Version);
-		Assert.AreEqual(0, snapshot.PersistedVersion);
+		Assert.AreEqual(0, snapshot.SavedVersion);
 		Assert.AreNotEqual(Guid.Empty, snapshot.DocumentKey.Value);
 
 		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out DocumentSnapshot? tracked));
@@ -71,7 +71,7 @@ public sealed partial class DocumentStoreTests
 			[first.DocumentUri.ToString(), second.DocumentUri.ToString(), third.DocumentUri.ToString()]
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, store.Release(ReleaseOf(second)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(second)).Outcome);
 
 		// The released number is free again, and the numbers the other documents hold stay taken.
 		DocumentSnapshot reused = CreateUntitledSnapshot(store);
@@ -171,15 +171,15 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 
-		DocumentReleaseResult refused = store.Release(ReleaseOf(edited.Snapshot!));
+		DocumentCloseResult refused = store.Close(ReleaseOf(edited.Snapshot!));
 
-		Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(created.DocumentUri, out _));
 
 		DocumentMutationResult discarded = store.Discard(new DocumentDiscardRequest(edited.Snapshot!.Identity));
-		DocumentReleaseResult released = store.Release(ReleaseOf(discarded.Snapshot!));
+		DocumentCloseResult released = store.Close(ReleaseOf(discarded.Snapshot!));
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.Outcome);
 		Assert.AreEqual("initial", released.Snapshot!.Content);
 		Assert.IsFalse(store.TryGetSnapshot(created.DocumentUri, out _));
 	}
@@ -194,7 +194,7 @@ public sealed partial class DocumentStoreTests
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 		DocumentSnapshot dirty = edited.Snapshot!;
 
-		DocumentCommitResult commit = await store.CommitAsync(CreateCommitRequest(dirty), TestContext.CancellationToken);
+		DocumentSaveResult commit = await store.SaveAsync(CreateCommitRequest(dirty), TestContext.CancellationToken);
 		DocumentReloadResult reload = await store.ReloadAsync(new DocumentReloadRequest(dirty.Identity), TestContext.CancellationToken);
 
 		DocumentDeleteResult delete = await store.DeleteAsync(
@@ -217,7 +217,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.NotOnDisk, commit.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.NotOnDisk, commit.Outcome);
 		Assert.AreEqual(DocumentReloadOutcome.NotOnDisk, reload.Outcome);
 		Assert.AreEqual(DocumentDeleteOutcome.NotOnDisk, delete.Outcome);
 		Assert.AreEqual(DocumentRenameOutcome.NotOnDisk, rename.Outcome);
@@ -257,9 +257,9 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 
-		DocumentCommitResult stale = await store.CommitAsync(CreateCommitRequest(created), TestContext.CancellationToken);
+		DocumentSaveResult stale = await store.SaveAsync(CreateCommitRequest(created), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.StaleDocument, stale.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.StaleVersion, stale.Outcome);
 		Assert.AreEqual(edited.Snapshot!.Version, stale.Snapshot!.Version);
 	}
 
@@ -325,7 +325,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual("typed text", snapshot.Content);
 		Assert.IsFalse(snapshot.IsDirty);
 		Assert.IsTrue(snapshot.ExistsOnDisk);
-		Assert.AreEqual(dirty.Version, snapshot.PersistedVersion);
+		Assert.AreEqual(dirty.Version, snapshot.SavedVersion);
 		Assert.IsGreaterThan(dirty.Version, snapshot.Version);
 		Assert.AreEqual("typed text", File.ReadAllText(path));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path).Where(file => !string.Equals(file, path, StringComparison.Ordinal)));
@@ -353,9 +353,9 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot file = saved.Snapshot!;
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(file.Identity, "second", file.FileFormat));
-		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(edited.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(edited.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreEqual("second", File.ReadAllText(path));
 
 		DocumentReloadResult reloaded = await store.ReloadAsync(
@@ -408,7 +408,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveAsOutcome.DestinationInUse, saved.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.DestinationTracked, saved.Outcome);
 		Assert.AreEqual("untitled:Untitled-1", saved.Snapshot!.DocumentUri.ToString());
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
 		Assert.IsTrue(store.TryGetSnapshot(file.DocumentUri, out DocumentSnapshot? held));

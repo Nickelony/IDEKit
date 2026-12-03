@@ -43,7 +43,7 @@ public sealed class FileAssociationService
 	/// <param name="request">What to associate.</param>
 	/// <returns>
 	/// The result; a refusal of the operating system is in it and is not thrown. On Windows, a choice that the user
-	/// made in the settings stays unless <see cref="FileAssociationRequest.ReplacesUserChoice"/> is set,
+	/// made in the settings stays unless <see cref="FileAssociationRequest.ReplaceUserChoice"/> is set,
 	/// and the outcome is then <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>.
 	/// </returns>
 	public FileAssociationResult Set(FileAssociationRequest request)
@@ -57,7 +57,7 @@ public sealed class FileAssociationService
 	/// of every other program alone.
 	/// </summary>
 	/// <param name="extension">The extension with its leading dot, such as <c>.prj2</c>.</param>
-	/// <param name="openWith">The full path of the executable that <see cref="Set"/> registered.</param>
+	/// <param name="executablePath">The full path of the executable that <see cref="Set"/> registered.</param>
 	/// <param name="identifier">
 	/// The <see cref="FileAssociationRequest.Identifier"/> that <see cref="Set"/> used,
 	/// or <see langword="null"/> when the request left it unset.
@@ -68,7 +68,7 @@ public sealed class FileAssociationService
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="extension"/> is not a valid extension,
-	/// <paramref name="openWith"/> is not a fully qualified path,
+	/// <paramref name="executablePath"/> is not a fully qualified path,
 	/// or <paramref name="identifier"/> is not a valid identifier.
 	/// </exception>
 	/// <remarks>
@@ -86,7 +86,7 @@ public sealed class FileAssociationService
 	/// </item>
 	/// <item>
 	/// <description>
-	/// Windows acts only when the open command of the identifier names <paramref name="openWith"/>.
+	/// Windows acts only when the open command of the identifier names <paramref name="executablePath"/>.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -107,12 +107,12 @@ public sealed class FileAssociationService
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public FileAssociationResult Clear(string extension, string openWith, string? identifier = null)
+	public FileAssociationResult Clear(string extension, string executablePath, string? identifier = null)
 	{
 		ArgumentNullException.ThrowIfNull(extension);
-		ArgumentNullException.ThrowIfNull(openWith);
+		ArgumentNullException.ThrowIfNull(executablePath);
 
-		return _platform.Clear(extension, openWith, FileAssociationRequest.ResolveIdentifier(openWith, extension, identifier));
+		return _platform.Clear(extension, executablePath, FileAssociationRequest.ResolveIdentifier(executablePath, extension, identifier));
 	}
 
 	/// <summary>Finds the executable that opens files of an extension.</summary>
@@ -122,12 +122,12 @@ public sealed class FileAssociationService
 	/// as macOS cannot.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="extension"/> is not a valid extension.</exception>
-	public string? GetAssociatedExecutable(string extension)
+	public string? GetAssociatedExecutablePath(string extension)
 	{
 		ArgumentNullException.ThrowIfNull(extension);
 
 		FileAssociationRequest.ValidateExtension(extension, nameof(extension));
-		return _platform.GetAssociatedExecutable(extension);
+		return _platform.GetAssociatedExecutablePath(extension);
 	}
 
 	/// <summary>Tells whether a particular executable opens files of an extension.</summary>
@@ -141,7 +141,7 @@ public sealed class FileAssociationService
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
 
-		if (GetAssociatedExecutable(extension) is not { } associated)
+		if (GetAssociatedExecutablePath(extension) is not { } associated)
 			return false;
 
 		StringComparison comparison =
@@ -156,7 +156,7 @@ public sealed class FileAssociationService
 			return new WindowsFileAssociationPlatform(new UserFileClassStore());
 
 		if (OperatingSystem.IsMacOS())
-			return new MacFileAssociationPlatform();
+			return new MacOSFileAssociationPlatform();
 
 		if (OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD())
 			return new LinuxFileAssociationPlatform(LinuxFileAssociationPlatform.DefaultDataHome(), new ProcessRunner());

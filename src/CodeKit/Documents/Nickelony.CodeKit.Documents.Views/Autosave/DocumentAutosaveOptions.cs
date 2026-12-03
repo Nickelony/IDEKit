@@ -12,7 +12,7 @@ public sealed record DocumentAutosaveOptions
 	/// Whether <see cref="DocumentAutosaver.HandleFocusLost"/> saves every document with unsaved changes;
 	/// <see langword="true"/> by default.
 	/// </summary>
-	public bool SavesOnFocusLoss { get; init; } = true;
+	public bool SaveOnFocusLoss { get; init; } = true;
 
 	/// <summary>
 	/// How long after the last change the autosaver saves, or <see langword="null"/> (the default)

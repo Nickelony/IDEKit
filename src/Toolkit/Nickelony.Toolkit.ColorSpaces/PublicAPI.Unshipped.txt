@@ -71,7 +71,7 @@ Nickelony.Toolkit.ColorSpaces.RgbColor.SplitIntensity(out double intensity) -> N
 Nickelony.Toolkit.ColorSpaces.RgbColor.ToArgb() -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.Toolkit.ColorSpaces.RgbColor.ToHsl(double achromaticHue = 0) -> Nickelony.Toolkit.ColorSpaces.HslColor
 Nickelony.Toolkit.ColorSpaces.RgbColor.ToHsv(double achromaticHue = 0) -> Nickelony.Toolkit.ColorSpaces.HsvColor
-Nickelony.Toolkit.ColorSpaces.RgbColor.WithIntensity(double intensity) -> Nickelony.Toolkit.ColorSpaces.RgbColor
+Nickelony.Toolkit.ColorSpaces.RgbColor.ApplyIntensity(double intensity) -> Nickelony.Toolkit.ColorSpaces.RgbColor
 override Nickelony.Toolkit.ColorSpaces.ArgbColor.GetHashCode() -> int
 override Nickelony.Toolkit.ColorSpaces.HslColor.GetHashCode() -> int
 override Nickelony.Toolkit.ColorSpaces.HsvColor.GetHashCode() -> int

@@ -189,7 +189,7 @@ public sealed class NavigationHistoryBackForwardTests
 		host.MoveTo(a, 20);
 
 		host.History.Observe(
-			new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null),
+			new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredLineNumber: null),
 			host.Snapshot(a)
 		);
 
@@ -199,7 +199,7 @@ public sealed class NavigationHistoryBackForwardTests
 	[TestMethod]
 	public void Observe_ABoundedListKeepsTheNewestPlaces()
 	{
-		var host = new NavigationHistoryTestHost(new NavigationHistoryOptions { MaxPlaceCount = 5 });
+		var host = new NavigationHistoryTestHost(new NavigationHistoryOptions { MaxPlaces = 5 });
 		DocumentUri a = host.Open("a.lua", lineCount: 400);
 
 		for (int line = 0; line <= 380; line += 20)
@@ -405,7 +405,7 @@ public sealed class NavigationHistoryBackForwardTests
 		var host = new NavigationHistoryTestHost();
 
 		Assert.IsNull(
-			host.History.BeginJump(new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredDocumentLine: null))
+			host.History.BeginJump(new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: default, PreferredLineNumber: null))
 		);
 	}
 
@@ -479,9 +479,9 @@ public sealed class NavigationHistoryBackForwardTests
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
 
-		Assert.Throws<ArgumentNullException>(() => host.History.Observe(At(a, 1), text: null!));
-		Assert.Throws<ArgumentNullException>(() => host.History.RecordEdit(At(a, 1), text: null!));
-		Assert.Throws<ArgumentNullException>(() => host.History.BeginLastEdit(At(a, 1), text: null!));
-		Assert.Throws<ArgumentNullException>(() => host.History.BeginNextEdit(At(a, 1), text: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.Observe(At(a, 1), snapshot: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.RecordEdit(At(a, 1), snapshot: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.BeginPreviousEdit(At(a, 1), snapshot: null!));
+		Assert.Throws<ArgumentNullException>(() => host.History.BeginNextEdit(At(a, 1), snapshot: null!));
 	}
 }

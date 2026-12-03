@@ -76,7 +76,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 		return new CompletionRequestGate(
 			Dispatcher,
 
-			applyDecision: decision =>
+			applyDirective: decision =>
 			{
 				Applied.Add(decision);
 				ApplyThreadIds.Add(Environment.CurrentManagedThreadId);
@@ -90,7 +90,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 
 			options: CompletionControllerOptions.Default with
 			{
-				RequestDebounceDelay = s_debounceDelay,
+				DebounceDelay = s_debounceDelay,
 			},
 
 			Logger

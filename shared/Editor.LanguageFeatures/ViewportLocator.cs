@@ -19,12 +19,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf;
 internal static class ViewportLocator
 {
 	/// <summary>
-	/// The range of the lines the text view built visual lines for, widened by <paramref name="marginLines"/>
+	/// The range of the lines the text view built visual lines for, widened by <paramref name="overscanLines"/>
 	/// above and below, or <see langword="null"/> when the view is not laid out or shows nothing.
 	/// </summary>
 	/// <param name="textArea">The text area whose lines are read.</param>
-	/// <param name="marginLines">The number of lines to add above and below the shown lines.</param>
-	internal static TextRange? GetRange(TextArea textArea, int marginLines)
+	/// <param name="overscanLines">The number of lines to add above and below the shown lines.</param>
+	internal static TextRange? GetRange(TextArea textArea, int overscanLines)
 	{
 		TextDocument? document = textArea.Document;
 		TextView textView = textArea.TextView;
@@ -32,8 +32,8 @@ internal static class ViewportLocator
 		if (document is null || !textView.VisualLinesValid || textView.VisualLines.Count == 0)
 			return null;
 
-		int firstLine = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - marginLines);
-		int lastLine = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + marginLines);
+		int firstLine = Math.Max(1, textView.VisualLines[0].FirstDocumentLine.LineNumber - overscanLines);
+		int lastLine = Math.Min(document.LineCount, textView.VisualLines[^1].LastDocumentLine.LineNumber + overscanLines);
 
 		return TextRange.FromBounds(document.GetLineByNumber(firstLine).Offset, document.GetLineByNumber(lastLine).EndOffset);
 	}

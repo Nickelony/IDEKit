@@ -13,7 +13,7 @@ public static class DiagnosticsSourceExtensions
 	/// </summary>
 	/// <param name="source">The source that pushes the diagnostics of every document it knows.</param>
 	/// <param name="documentUri">The document whose diagnostics reach the callback.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the document URI of a source's update
 	/// names <paramref name="documentUri"/>.
 	/// </param>
@@ -25,7 +25,7 @@ public static class DiagnosticsSourceExtensions
 	/// </param>
 	/// <returns>The subscription, which stops the deliveries when it is disposed on any thread.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="source"/>, <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="source"/>, <paramref name="documentUri"/>, <paramref name="identityPolicy"/>,
 	/// <paramref name="dispatcher"/> or <paramref name="onChanged"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -38,37 +38,37 @@ public static class DiagnosticsSourceExtensions
 	public static IDisposable Subscribe(
 		this IDiagnosticsSource source,
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		IUiDispatcher dispatcher,
 		Action<IReadOnlyList<Diagnostic>, long?> onChanged
 	)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(onChanged);
 
 		var subscription = new DocumentUpdateSubscription<(IReadOnlyList<Diagnostic> Diagnostics, long? Version)>(
 			documentUri,
-			documentUriComparer: identity.Comparer,
+			documentUriComparer: identityPolicy.Comparer,
 			dispatcher,
 			onChanged: update => onChanged(update.Diagnostics, update.Version)
 		);
 
-		void Handler(object? _, DiagnosticsUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentUri, (e.Diagnostics, e.Version));
+		void Handler(object? _, DiagnosticsChangedEventArgs e) => subscription.HandleChanged(e.DocumentUri, (e.Diagnostics, e.Version));
 
-		source.DiagnosticsUpdated += Handler;
+		source.DiagnosticsChanged += Handler;
 
 		try
 		{
 			DiagnosticsSnapshot current = source.GetDiagnostics(documentUri);
-			subscription.Start(() => source.DiagnosticsUpdated -= Handler, (current.Diagnostics, current.Version));
+			subscription.Start(() => source.DiagnosticsChanged -= Handler, (current.Diagnostics, current.Version));
 		}
 		catch
 		{
 			// A source that fails to read its current diagnostics leaves no handler behind for a subscription the caller never received.
-			source.DiagnosticsUpdated -= Handler;
+			source.DiagnosticsChanged -= Handler;
 			throw;
 		}
 

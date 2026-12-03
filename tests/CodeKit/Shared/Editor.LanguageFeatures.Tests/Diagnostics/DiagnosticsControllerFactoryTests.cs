@@ -42,7 +42,7 @@ public sealed class DiagnosticsControllerFactoryTests
 
 	private static readonly DiagnosticsControllerOptions s_fastOptions = DiagnosticsControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	[TestMethod]
@@ -55,7 +55,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => attachedWhenConfigured = editor.TextArea.TextView.BackgroundRenderers.Contains(renderer),
@@ -82,7 +82,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => renderer.Layer = KnownLayer.Selection,
@@ -104,7 +104,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => hostAttachment = renderer.AttachAboveSelection(),
@@ -133,7 +133,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			configureRenderer: renderer => renderer.Layer = KnownLayer.Background,
@@ -152,7 +152,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: new ErrorWordProvider(),
 			source: null,
 			options: s_fastOptions
@@ -175,7 +175,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -216,7 +216,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -242,7 +242,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -262,7 +262,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -288,7 +288,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -325,7 +325,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		using DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			options: s_fastOptions
@@ -373,7 +373,7 @@ public sealed class DiagnosticsControllerFactoryTests
 			DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
 				DocumentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: null,
 				source: null
 			)
@@ -391,7 +391,7 @@ public sealed class DiagnosticsControllerFactoryTests
 		DiagnosticsController controller = DiagnosticsControllerFactory.Create(
 			textArea: editor.TextArea,
 			DocumentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider,
 			source: null,
 			options: s_fastOptions
@@ -414,7 +414,7 @@ public sealed class DiagnosticsControllerFactoryTests
 			DiagnosticsControllerFactory.Create(
 				textArea: null!,
 				DocumentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: new ErrorWordProvider(),
 				source: null
 			)
@@ -424,7 +424,7 @@ public sealed class DiagnosticsControllerFactoryTests
 			DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: TestDocumentUris.Of(" "),
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: new ErrorWordProvider(),
 				source: null
 			)
@@ -460,9 +460,9 @@ public sealed class DiagnosticsControllerFactoryTests
 	/// <summary>Raises the updates a test pushes for the test document, and starts with none.</summary>
 	private sealed class FakeDiagnosticsSource : IDiagnosticsSource
 	{
-		private EventHandler<DiagnosticsUpdatedEventArgs>? _updated;
+		private EventHandler<DiagnosticsChangedEventArgs>? _updated;
 
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
+		public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged
 		{
 			add => _updated += value;
 			remove => _updated -= value;
@@ -473,12 +473,12 @@ public sealed class DiagnosticsControllerFactoryTests
 		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
 		internal void Raise(params Diagnostic[] diagnostics) =>
-			_updated?.Invoke(this, new DiagnosticsUpdatedEventArgs(DocumentUri, diagnostics, version: null));
+			_updated?.Invoke(this, new DiagnosticsChangedEventArgs(DocumentUri, diagnostics, version: null));
 	}
 
 	private sealed class StaticDiagnosticsSource(params Diagnostic[] diagnostics) : IDiagnosticsSource
 	{
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
+		public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged
 		{
 			add { }
 			remove { }

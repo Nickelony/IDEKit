@@ -45,22 +45,22 @@ internal static class CodeActionResponseParser
 		CodeActionRequest request,
 		long connectionGeneration,
 		NegotiatedServerCapabilities capabilities,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
 		EditTargetPolicy? targets = null,
-		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActions = null
+		Func<ClientCodeActionCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActions = null
 	)
 	{
-		if (response is null || response.CodeActions.Count == 0)
+		if (response is null || response.Actions.Count == 0)
 			return [];
 
-		var result = new List<CodeAction>(response.CodeActions.Count);
+		var result = new List<CodeAction>(response.Actions.Count);
 
-		for (int i = 0; i < response.CodeActions.Count; i++)
+		for (int i = 0; i < response.Actions.Count; i++)
 		{
-			CodeActionPayload payload = response.CodeActions[i];
+			CodeActionPayload payload = response.Actions[i];
 			var offer = new CodeActionOffer(payload, DocumentUri: request.DocumentUri, DocumentText: request.DocumentText, connectionGeneration);
 
 			// A command that only the client can run is offered as the actions the profile builds from it, and is skipped otherwise.
@@ -75,7 +75,7 @@ internal static class CodeActionResponseParser
 				continue;
 			}
 
-			if (ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets) is not { } action)
+			if (ParseAction(payload, offer, capabilities, identityPolicy, logger, authority, maxLoggedTextCharacters, targets) is not { } action)
 				continue;
 
 			bool canBeResolved = payload.Data is not null && capabilities.SupportsCodeActionResolve;
@@ -100,7 +100,7 @@ internal static class CodeActionResponseParser
 		CodeActionPayload resolved,
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
@@ -114,7 +114,7 @@ internal static class CodeActionResponseParser
 			IsPreferred = resolved.IsPreferred ?? offer.Payload.IsPreferred,
 		};
 
-		CodeAction? action = ParseAction(payload, offer, capabilities, documentIdentity, logger, authority, maxLoggedTextCharacters, targets);
+		CodeAction? action = ParseAction(payload, offer, capabilities, identityPolicy, logger, authority, maxLoggedTextCharacters, targets);
 
 		return action is { Edit: not null } or { Command: not null } ? action : null;
 	}
@@ -123,13 +123,13 @@ internal static class CodeActionResponseParser
 	{
 		return !string.IsNullOrWhiteSpace(payload.Title)
 			&& payload.Command is { Command: { } name }
-			&& !capabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal);
+			&& !capabilities.ExecuteCommandNames.Contains(name, StringComparer.Ordinal);
 	}
 
 	private static List<CodeAction>? Expand(
 		CodeActionPayload payload,
 		CodeActionOffer offer,
-		Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
+		Func<ClientCodeActionCommand, IReadOnlyList<ClientCodeAction>?> clientCodeActions,
 		ILogger? logger,
 		int? maxLoggedTextCharacters
 	)
@@ -142,7 +142,7 @@ internal static class CodeActionResponseParser
 			CommandPayload command = payload.Command.GetValueOrDefault();
 
 			entries = clientCodeActions(
-				new ClientCodeCommand(
+				new ClientCodeActionCommand(
 					Title: payload.Title ?? string.Empty,
 					Kind: payload.Kind,
 					Name: command.Command ?? string.Empty,
@@ -206,7 +206,7 @@ internal static class CodeActionResponseParser
 		CodeActionPayload payload,
 		CodeActionOffer offer,
 		NegotiatedServerCapabilities capabilities,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
@@ -222,14 +222,14 @@ internal static class CodeActionResponseParser
 		{
 			edit = WorkspaceEditParser.Parse(
 				response: editPayload,
-				documentIdentity,
+				identityPolicy,
 				logger,
 				hostVersionOf: targets?.HostVersionOf,
 				authority,
 				maxLoggedTextCharacters,
 				isTracked: targets?.IsTracked,
 				positions: targets?.Positions,
-				allowsResourceOperations: targets?.AllowsResourceOperations == true
+				allowsResourceOperations: targets?.AllowResourceOperations == true
 			);
 
 			if (edit is null)
@@ -247,7 +247,7 @@ internal static class CodeActionResponseParser
 
 		if (payload.Command is { } commandPayload)
 		{
-			if (commandPayload.Command is not { } name || !capabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal))
+			if (commandPayload.Command is not { } name || !capabilities.ExecuteCommandNames.Contains(name, StringComparer.Ordinal))
 			{
 				logger?.LogDebug(
 					"Ignoring code action '{Title}' because the server does not execute its command '{Command}'.",

@@ -30,11 +30,11 @@ internal sealed class ReferenceProvider(IDocumentRequestPipeline pipeline, Provi
 							locations: ReferenceResponseParser.Parse(
 								response,
 								context.Options.FileUriAuthority,
-								document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+								document.BeginLocationPositions(context.PositionMapper, context.Options.IdentityPolicy.Comparer)
 							),
 
 							requestDocumentUri: request.DocumentUri,
-							comparer: context.Options.DocumentIdentity.Comparer
+							comparer: context.Options.IdentityPolicy.Comparer
 						),
 
 					fallbackValue: [],

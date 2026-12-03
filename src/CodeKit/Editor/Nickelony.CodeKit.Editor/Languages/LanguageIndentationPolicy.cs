@@ -27,7 +27,7 @@ internal sealed class LanguageIndentationPolicy(LanguageIndentationRules? rules,
 			return EnterAction.None;
 
 		if (IsMatch(rules.UnindentedLinePattern, request.CurrentLineText))
-			return EnterAction.Keep;
+			return EnterAction.LeaveUnchanged;
 
 		bool opens = IsMatch(rules.IncreaseIndentPattern, request.PreviousLineText) || IsMatch(rules.IndentNextLinePattern, request.PreviousLineText);
 		bool closes = IsMatch(rules.DecreaseIndentPattern, request.CurrentLineText);

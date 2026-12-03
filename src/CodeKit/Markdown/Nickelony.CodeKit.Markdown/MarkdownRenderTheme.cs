@@ -158,7 +158,7 @@ public sealed record MarkdownRenderTheme
 	public double MaxWidth
 	{
 		get => _maxWidth;
-		init => _maxWidth = NumericValidation.Positive(value, nameof(MaxWidth));
+		init => _maxWidth = NumericValidation.ValidatePositive(value, nameof(MaxWidth));
 	}
 
 	/// <summary>
@@ -169,7 +169,7 @@ public sealed record MarkdownRenderTheme
 	public double MaxHeight
 	{
 		get => _maxHeight;
-		init => _maxHeight = NumericValidation.Positive(value, nameof(MaxHeight));
+		init => _maxHeight = NumericValidation.ValidatePositive(value, nameof(MaxHeight));
 	}
 
 	/// <summary>
@@ -185,7 +185,7 @@ public sealed record MarkdownRenderTheme
 	public double MaxCodeWidth
 	{
 		get => _maxCodeWidth;
-		init => _maxCodeWidth = NumericValidation.Positive(value, nameof(MaxCodeWidth));
+		init => _maxCodeWidth = NumericValidation.ValidatePositive(value, nameof(MaxCodeWidth));
 	}
 
 	/// <summary>
@@ -258,7 +258,7 @@ public sealed record MarkdownRenderTheme
 	public double BlockSpacing
 	{
 		get => _blockSpacing;
-		init => _blockSpacing = NumericValidation.FiniteNonNegative(value, nameof(BlockSpacing));
+		init => _blockSpacing = NumericValidation.ValidateFiniteNonNegative(value, nameof(BlockSpacing));
 	}
 
 	/// <summary>
@@ -283,7 +283,7 @@ public sealed record MarkdownRenderTheme
 			ArgumentNullException.ThrowIfNull(value);
 
 			foreach (double scale in value)
-				NumericValidation.FinitePositive(scale, nameof(HeadingFontSizeScales));
+				NumericValidation.ValidateFinitePositive(scale, nameof(HeadingFontSizeScales));
 
 			_headingFontSizeScales = Array.AsReadOnly([.. value]);
 		}
@@ -294,7 +294,7 @@ public sealed record MarkdownRenderTheme
 	public double CodeBlockCornerRadius
 	{
 		get => _codeBlockCornerRadius;
-		init => _codeBlockCornerRadius = NumericValidation.FiniteNonNegative(value, nameof(CodeBlockCornerRadius));
+		init => _codeBlockCornerRadius = NumericValidation.ValidateFiniteNonNegative(value, nameof(CodeBlockCornerRadius));
 	}
 
 	/// <summary>The thickness of a code block's border; defaults to <c>1.0</c>.</summary>
@@ -302,7 +302,7 @@ public sealed record MarkdownRenderTheme
 	public double CodeBlockBorderThickness
 	{
 		get => _codeBlockBorderThickness;
-		init => _codeBlockBorderThickness = NumericValidation.FiniteNonNegative(value, nameof(CodeBlockBorderThickness));
+		init => _codeBlockBorderThickness = NumericValidation.ValidateFiniteNonNegative(value, nameof(CodeBlockBorderThickness));
 	}
 
 	/// <summary>The thickness of the bar at the left of a quote; defaults to <c>3.0</c>.</summary>
@@ -310,7 +310,7 @@ public sealed record MarkdownRenderTheme
 	public double QuoteBarThickness
 	{
 		get => _quoteBarThickness;
-		init => _quoteBarThickness = NumericValidation.FiniteNonNegative(value, nameof(QuoteBarThickness));
+		init => _quoteBarThickness = NumericValidation.ValidateFiniteNonNegative(value, nameof(QuoteBarThickness));
 	}
 
 	/// <summary>The indent of a list from the left edge of its container; defaults to <c>18.0</c>.</summary>
@@ -318,7 +318,7 @@ public sealed record MarkdownRenderTheme
 	public double ListIndent
 	{
 		get => _listIndent;
-		init => _listIndent = NumericValidation.FiniteNonNegative(value, nameof(ListIndent));
+		init => _listIndent = NumericValidation.ValidateFiniteNonNegative(value, nameof(ListIndent));
 	}
 
 	/// <summary>The padding at the left and right of a table cell; defaults to <c>6.0</c>.</summary>
@@ -326,7 +326,7 @@ public sealed record MarkdownRenderTheme
 	public double TableCellHorizontalPadding
 	{
 		get => _tableCellHorizontalPadding;
-		init => _tableCellHorizontalPadding = NumericValidation.FiniteNonNegative(value, nameof(TableCellHorizontalPadding));
+		init => _tableCellHorizontalPadding = NumericValidation.ValidateFiniteNonNegative(value, nameof(TableCellHorizontalPadding));
 	}
 
 	/// <summary>The padding above and below the content of a table cell; defaults to <c>2.0</c>.</summary>
@@ -334,7 +334,7 @@ public sealed record MarkdownRenderTheme
 	public double TableCellVerticalPadding
 	{
 		get => _tableCellVerticalPadding;
-		init => _tableCellVerticalPadding = NumericValidation.FiniteNonNegative(value, nameof(TableCellVerticalPadding));
+		init => _tableCellVerticalPadding = NumericValidation.ValidateFiniteNonNegative(value, nameof(TableCellVerticalPadding));
 	}
 
 	/// <summary>The padding at the left and right of inline code; defaults to <c>4.0</c>.</summary>
@@ -342,7 +342,7 @@ public sealed record MarkdownRenderTheme
 	public double InlineCodeHorizontalPadding
 	{
 		get => _inlineCodeHorizontalPadding;
-		init => _inlineCodeHorizontalPadding = NumericValidation.FiniteNonNegative(value, nameof(InlineCodeHorizontalPadding));
+		init => _inlineCodeHorizontalPadding = NumericValidation.ValidateFiniteNonNegative(value, nameof(InlineCodeHorizontalPadding));
 	}
 
 	/// <summary>The padding above and below inline code; defaults to <c>1.0</c>.</summary>
@@ -350,12 +350,12 @@ public sealed record MarkdownRenderTheme
 	public double InlineCodeVerticalPadding
 	{
 		get => _inlineCodeVerticalPadding;
-		init => _inlineCodeVerticalPadding = NumericValidation.FiniteNonNegative(value, nameof(InlineCodeVerticalPadding));
+		init => _inlineCodeVerticalPadding = NumericValidation.ValidateFiniteNonNegative(value, nameof(InlineCodeVerticalPadding));
 	}
 
 	private static double ValidateFontSize(double value, string propertyName)
 	{
-		double fontSize = NumericValidation.FinitePositive(value, propertyName);
+		double fontSize = NumericValidation.ValidateFinitePositive(value, propertyName);
 
 		if (fontSize > MaxFontSize)
 		{

@@ -28,7 +28,7 @@ internal static class SampleMarkdown
 	internal static PopupContent Render(string markdown, SampleTheme theme, MarkdownRenderOptions? options = null)
 	{
 		return MarkdownRenderer.CreateContent(
-			content: markdown,
+			markdown: markdown,
 			theme: theme.MarkdownTheme,
 			options,
 			customHighlightingInstaller: (editor, language) => Highlight(editor, language, theme)
@@ -52,7 +52,7 @@ internal static class SampleMarkdown
 		};
 
 		return MarkdownRenderer.CreateContent(
-			content: markdown,
+			markdown: markdown,
 			theme: pageTheme,
 			options: new MarkdownRenderOptions { AllowContentInteraction = true },
 			customHighlightingInstaller: (editor, language) => Highlight(editor, language, theme)

@@ -25,11 +25,11 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"));
 		EditorTab b = layout.Open(Uri("b"));
-		EditorTab right = layout.Split(a, EditorSplitKind.Right);
+		EditorTab right = layout.Split(a, EditorSplitDirection.Right);
 
 		layout.Float(b);
 		layout.Remove(right);
-		layout.Split(a, EditorSplitKind.Down);
+		layout.Split(a, EditorSplitDirection.Down);
 		layout.Float(a);
 
 		Assert.HasCount(layout.Groups.Count, layout.Groups.Select(group => group.Id).Distinct());
@@ -121,7 +121,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
 
 		EditorGroup group = b.Group!;
 		string id = group.Id;
@@ -148,7 +148,7 @@ public sealed partial class EditorLayoutTests
 		layout.Activate(c);
 
 		EditorGroup group = a.Group!;
-		EditorTab beside = layout.Split(a, EditorSplitKind.Right, tag: "beside");
+		EditorTab beside = layout.Split(a, EditorSplitDirection.Right, tag: "beside");
 
 		EditorArea area = layout.Float(group);
 
@@ -214,7 +214,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab b = layout.Open(Uri("b"));
 
 		EditorArea first = layout.Float(b);
-		EditorTab c = layout.Split(b, EditorSplitKind.Right, tag: "c");
+		EditorTab c = layout.Split(b, EditorSplitDirection.Right, tag: "c");
 
 		Assert.AreSame(first, c.Group!.Area, "A floating area splits like the main area.");
 		Assert.IsInstanceOfType<EditorSplit>(first.Root);
@@ -302,7 +302,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.TabClosed += (_, e) => closed.Add(e);
 
-		EditorGroup created = layout.MoveToNewGroup(b, a.Group!, EditorSplitKind.Left);
+		EditorGroup created = layout.MoveToNewGroup(b, a.Group!, EditorSplitDirection.Left);
 
 		Assert.AreSame(b, Assert.ContainsSingle(created.Tabs));
 		Assert.AreSame(created, b.Group);
@@ -325,11 +325,11 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
 
 		EditorGroup source = b.Group!;
 
-		EditorGroup created = layout.MoveToNewGroup(b, a.Group!, EditorSplitKind.Down);
+		EditorGroup created = layout.MoveToNewGroup(b, a.Group!, EditorSplitDirection.Down);
 
 		Assert.AreNotSame(source, created);
 		Assert.AreSequenceEqual([a.Group, created], layout.Groups);
@@ -348,7 +348,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		Assert.AreSame(group, layout.MoveToNewGroup(a, group, EditorSplitKind.Right));
+		Assert.AreSame(group, layout.MoveToNewGroup(a, group, EditorSplitDirection.Right));
 		Assert.AreSame(group, layout.MainArea.Root);
 		Assert.AreEqual(0, changed);
 	}
@@ -364,7 +364,7 @@ public sealed partial class EditorLayoutTests
 		EditorArea area = layout.Float(b);
 		EditorTab c = layout.Open(Uri("c"), tag: "c");
 
-		EditorGroup created = layout.MoveToNewGroup(c, (EditorGroup)area.Root, EditorSplitKind.Right);
+		EditorGroup created = layout.MoveToNewGroup(c, (EditorGroup)area.Root, EditorSplitDirection.Right);
 
 		Assert.AreSame(area, created.Area);
 		Assert.AreSame(created, c.Group);
@@ -378,13 +378,13 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
-		EditorTab c = layout.Split(b, EditorSplitKind.Right, tag: "c");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
+		EditorTab c = layout.Split(b, EditorSplitDirection.Right, tag: "c");
 
 		EditorGroup moved = a.Group!;
 		string id = moved.Id;
 
-		layout.MoveGroup(moved, c.Group!, EditorSplitKind.Right);
+		layout.MoveGroup(moved, c.Group!, EditorSplitDirection.Right);
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
@@ -392,7 +392,7 @@ public sealed partial class EditorLayoutTests
 		Assert.AreEqual(id, moved.Id);
 		Assert.AreSame(a, Assert.ContainsSingle(moved.Tabs));
 		Assert.AreSame(moved, a.Group);
-		Assert.AreEqual(1.0, root.Sizes.Sum(), 1e-9);
+		Assert.AreEqual(1.0, root.Shares.Sum(), 1e-9);
 	}
 
 	[TestMethod]
@@ -411,7 +411,7 @@ public sealed partial class EditorLayoutTests
 
 		var floated = (EditorGroup)area.Root;
 
-		layout.MoveGroup(floated, group, EditorSplitKind.Right);
+		layout.MoveGroup(floated, group, EditorSplitDirection.Right);
 
 		Assert.IsEmpty(layout.FloatingAreas, "A group that was the whole of a floating area closes the area.");
 		Assert.IsEmpty(area.Groups, "An area that left the layout lists no group, though the group it held lives on in another area.");
@@ -440,7 +440,7 @@ public sealed partial class EditorLayoutTests
 		EditorArea area = layout.Float(b);
 		EditorGroup main = a.Group!;
 
-		layout.MoveGroup(main, (EditorGroup)area.Root, EditorSplitKind.Down);
+		layout.MoveGroup(main, (EditorGroup)area.Root, EditorSplitDirection.Down);
 
 		Assert.AreSame(area, main.Area);
 
@@ -462,7 +462,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Pin(pinned);
 
-		EditorTab a2 = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab a2 = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab c = layout.Open(Uri("c"), tag: "c", group: a2.Group);
 		EditorTab y = layout.Open(Uri("y"), tag: "y", group: a2.Group);
 
@@ -473,7 +473,7 @@ public sealed partial class EditorLayoutTests
 		layout.TabClosed += (_, e) => closed.Add(e);
 		layout.Activate(c);
 
-		layout.MoveGroup(a2.Group!, a.Group!, kind: null);
+		layout.MoveGroup(a2.Group!, a.Group!, direction: null);
 
 		Assert.AreSame(layout.MainArea.Root, a.Group, "The group that merged left the layout.");
 		Assert.AreEqual("x y a b c", Names(a.Group!));
@@ -495,8 +495,8 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		layout.MoveGroup(a.Group!, a.Group!, EditorSplitKind.Right);
-		layout.MoveGroup(a.Group!, a.Group!, kind: null);
+		layout.MoveGroup(a.Group!, a.Group!, EditorSplitDirection.Right);
+		layout.MoveGroup(a.Group!, a.Group!, direction: null);
 
 		Assert.AreEqual(0, changed);
 		Assert.AreSame(a.Group, layout.MainArea.Root);
@@ -529,7 +529,7 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"));
 		EditorTab b = layout.Open(Uri("b"));
-		EditorTab a2 = layout.Split(a, EditorSplitKind.Right);
+		EditorTab a2 = layout.Split(a, EditorSplitDirection.Right);
 
 		layout.Float(a2);
 		layout.RenameDocument(Uri("a"), Uri("renamed"));
@@ -550,24 +550,24 @@ public sealed partial class EditorLayoutTests
 		EditorTab b = layout.Open(Uri("b"));
 		EditorTab foreign = other.Open(Uri("a"));
 
-		EditorGroup stale = layout.Split(a, EditorSplitKind.Right).Group!;
+		EditorGroup stale = layout.Split(a, EditorSplitDirection.Right).Group!;
 
 		layout.Remove(stale.Tabs[0]);
 
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Float(foreign.Group!));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Float(stale));
 		Assert.ThrowsExactly<ArgumentException>(() => layout.Float(foreign));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(a.Group!, foreign.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(stale, a.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(b, foreign.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(foreign, a.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.MoveToNewGroup(b, a.Group!, (EditorSplitKind)9));
-		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.MoveGroup(b.Group!, a.Group!, (EditorSplitKind)0));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(a.Group!, foreign.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveGroup(stale, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(b, foreign.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.MoveToNewGroup(foreign, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.MoveToNewGroup(b, a.Group!, (EditorSplitDirection)9));
+		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.MoveGroup(b.Group!, a.Group!, (EditorSplitDirection)0));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Float((EditorTab)null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => layout.Float((EditorGroup)null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(null!, a.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(a.Group!, null!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(null!, a.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(b, null!, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(null!, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveGroup(a.Group!, null!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(null!, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.MoveToNewGroup(b, null!, EditorSplitDirection.Right));
 	}
 }

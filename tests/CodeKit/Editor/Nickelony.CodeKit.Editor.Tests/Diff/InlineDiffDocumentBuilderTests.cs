@@ -39,9 +39,9 @@ public sealed class InlineDiffDocumentBuilderTests
 			[.. document.Highlights.LineSpans]
 		);
 
-		Assert.HasCount(2, document.Highlights.WordSpans);
+		Assert.HasCount(2, document.Highlights.InlineSpans);
 
-		foreach (DiffWordSpan word in document.Highlights.WordSpans)
+		foreach (DiffInlineSpan word in document.Highlights.InlineSpans)
 		{
 			string painted = document.Text.Substring(word.Range.Offset, word.Range.Length);
 			Assert.AreEqual(word.Kind == DiffHighlightKind.Removed ? "first" : "second", painted);
@@ -65,11 +65,11 @@ public sealed class InlineDiffDocumentBuilderTests
 		InlineDiffDocument insertion = Build("a\nc\n", "a\nb\nc\n");
 		InlineDiffDocument deletion = Build("a\nb\nc\n", "a\nc\n");
 
-		Assert.IsTrue(insertion.Lines.Any(line => line.Kind == InlineDiffLineKind.Added && line.ModifiedLine == 1));
+		Assert.IsTrue(insertion.Lines.Any(line => line.Kind == InlineDiffLineKind.Added && line.ModifiedLineIndex == 1));
 		Assert.IsFalse(insertion.Lines.Any(line => line.Kind == InlineDiffLineKind.Removed));
-		Assert.IsTrue(deletion.Lines.Any(line => line.Kind == InlineDiffLineKind.Removed && line.OriginalLine == 1));
+		Assert.IsTrue(deletion.Lines.Any(line => line.Kind == InlineDiffLineKind.Removed && line.OriginalLineIndex == 1));
 		Assert.IsFalse(deletion.Lines.Any(line => line.Kind == InlineDiffLineKind.Added));
-		Assert.IsEmpty(insertion.Highlights.WordSpans);
+		Assert.IsEmpty(insertion.Highlights.InlineSpans);
 	}
 
 	[TestMethod]

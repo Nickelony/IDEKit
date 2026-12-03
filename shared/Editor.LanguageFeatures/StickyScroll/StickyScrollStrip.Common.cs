@@ -75,7 +75,7 @@ public sealed partial class StickyScrollStrip
 	private double _editorFontSize = 12.0;
 
 	/// <summary>Raised on the strip's thread after the user clicked a row.</summary>
-	public event EventHandler<HeaderClickedEventArgs>? HeaderClicked;
+	public event EventHandler<HeaderActivatedEventArgs>? HeaderActivated;
 
 	/// <summary>The height of a row; assign the line height of the text view.</summary>
 	/// <remarks>
@@ -124,7 +124,7 @@ public sealed partial class StickyScrollStrip
 	/// <summary>Replaces the rows on show.</summary>
 	/// <param name="headers">The headers from the outermost to the innermost; an empty list hides the strip.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="headers"/> is <see langword="null"/>.</exception>
-	public void ShowHeaders(IReadOnlyList<StickyScrollHeader> headers)
+	public void SetHeaders(IReadOnlyList<StickyScrollHeader> headers)
 	{
 		ArgumentNullException.ThrowIfNull(headers);
 
@@ -214,7 +214,7 @@ public sealed partial class StickyScrollStrip
 				return;
 
 			e.Handled = true;
-			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
+			HeaderActivated?.Invoke(this, new HeaderActivatedEventArgs(header));
 		};
 #else
 		row.MouseLeftButtonDown += (_, e) => e.Handled = true;
@@ -222,7 +222,7 @@ public sealed partial class StickyScrollStrip
 		row.MouseLeftButtonUp += (_, e) =>
 		{
 			e.Handled = true;
-			HeaderClicked?.Invoke(this, new HeaderClickedEventArgs(header));
+			HeaderActivated?.Invoke(this, new HeaderActivatedEventArgs(header));
 		};
 #endif // AVALONIA
 

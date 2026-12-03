@@ -8,24 +8,24 @@ namespace Nickelony.CodeKit.Editor.Commands;
 internal sealed class EditorPathResolver
 {
 	private readonly EditorContextService _context;
-	private readonly IReadOnlyList<string>? _roots;
+	private readonly IReadOnlyList<string>? _workspaceRootFolderPaths;
 	private readonly IReadOnlyList<string> _schemes;
 
 	/// <exception cref="ArgumentException">A workspace root is blank, relative or a duplicate.</exception>
-	internal EditorPathResolver(EditorContextService context, DocumentIdentityPolicy identity, EditorCommandOptions options)
+	internal EditorPathResolver(EditorContextService context, DocumentIdentityPolicy identityPolicy, EditorCommandOptions options)
 	{
 		_context = context;
-		_schemes = options.DocumentSchemes;
+		_schemes = options.AdditionalDocumentSchemes;
 
-		Identity = identity;
+		IdentityPolicy = identityPolicy;
 
-		_roots = options.WorkspaceRoots is { } roots ? LocalPath.NormalizeRoots(roots, identity) : null;
+		_workspaceRootFolderPaths = options.WorkspaceRootFolderPaths is { } roots ? LocalPath.NormalizeRoots(roots, identityPolicy) : null;
 	}
 
 	/// <summary>The identity policy of the host, which decides whether two document URIs name one document.</summary>
-	internal DocumentIdentityPolicy Identity { get; }
+	internal DocumentIdentityPolicy IdentityPolicy { get; }
 
-	internal DocumentUriComparer DocumentComparer => Identity.Comparer;
+	internal DocumentUriComparer DocumentComparer => IdentityPolicy.Comparer;
 
 	internal static string PathOf(DocumentUri uri) => uri.LocalPath ?? uri.ToString();
 
@@ -67,7 +67,7 @@ internal sealed class EditorPathResolver
 		if (!IsReachable(uri))
 		{
 			throw new CommandInvalidArgumentsException(
-				$"{uri.LocalPath} is outside the workspace folders or leads out of them through a link. Pass a path inside {string.Join(", ", _roots ?? [])}."
+				$"{uri.LocalPath} is outside the workspace folders or leads out of them through a link. Pass a path inside {string.Join(", ", _workspaceRootFolderPaths ?? [])}."
 			);
 		}
 
@@ -86,7 +86,7 @@ internal sealed class EditorPathResolver
 		if (!uri.IsFile)
 			return IsServedScheme(uri);
 
-		return _roots is null || _roots.Any(root => LocalPath.IsFolderOrDescendantThroughLinks(uri.LocalPath, root, DocumentComparer));
+		return _workspaceRootFolderPaths is null || _workspaceRootFolderPaths.Any(root => LocalPath.IsFolderOrDescendantThroughLinks(uri.LocalPath, root, DocumentComparer));
 	}
 
 	/// <summary>Keeps the items whose document may be reached, asking the disk once for each document.</summary>
@@ -146,10 +146,10 @@ internal sealed class EditorPathResolver
 			if (Path.IsPathFullyQualified(path))
 				return DocumentUri.FromLocalPath(path);
 
-			if (_roots is not { Count: > 0 })
+			if (_workspaceRootFolderPaths is not { Count: > 0 })
 				throw new CommandInvalidArgumentsException($"{path} is not a full path. Pass the full path.");
 
-			return DocumentUri.FromLocalPath(Path.GetFullPath(path, _roots[0]));
+			return DocumentUri.FromLocalPath(Path.GetFullPath(path, _workspaceRootFolderPaths[0]));
 		}
 		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException or UriFormatException)
 		{

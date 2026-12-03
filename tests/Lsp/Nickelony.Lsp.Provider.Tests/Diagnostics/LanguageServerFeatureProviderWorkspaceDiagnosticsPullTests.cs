@@ -135,8 +135,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		await StartAsync(provider, client);
 
@@ -268,7 +268,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 		var time = new FakeTimeProvider();
 		using var client = new FakeStatefulLanguageServerClient { SupportsWorkspaceDiagnostics = true };
 
-		client.CustomRequestHandlers[Method] = (_, _) => throw new LanguageServerRequestRejectedException(-32603, "The server failed.", null);
+		client.CustomRequestHandlers[Method] = (_, _) => throw new LanguageServerResponseErrorException(-32603, "The server failed.", null);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			workspaceRootFolderPaths: [TestPaths.Root],
@@ -346,8 +346,8 @@ public sealed class LanguageServerFeatureProviderWorkspaceDiagnosticsPullTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, s_reporting);
 
-		var updates = new List<WorkspaceDiagnosticsUpdatedEventArgs>();
-		provider.WorkspaceDiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs);
+		var updates = new List<WorkspaceDiagnosticsChangedEventArgs>();
+		provider.WorkspaceDiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs);
 
 		await StartAsync(provider, client);
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => provider.GetWorkspaceDiagnostics().Count == 1, TestPolling.DefaultTimeout));

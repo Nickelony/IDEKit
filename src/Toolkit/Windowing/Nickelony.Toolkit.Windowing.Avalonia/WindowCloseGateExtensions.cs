@@ -39,7 +39,7 @@ public static class WindowCloseGateExtensions
 		ArgumentNullException.ThrowIfNull(confirmAsync);
 
 		var gate = new WindowCloseGate(
-			new WindowCloseGateOptions
+			new WindowCloseGateHooks
 			{
 				ConfirmAsync = confirmAsync,
 				StopAsync = stopAsync,

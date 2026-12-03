@@ -44,8 +44,8 @@ public sealed class SampleWorkspaceEditUndoTests
 				Assert.Contains("function util.yell(text)", moduleAfter);
 				Assert.Contains("util.yell(", scriptAfter);
 
-				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
-				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
+				UndoHistory scriptHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath));
+				UndoHistory moduleHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(module.FilePath));
 
 				Assert.AreEqual("Rename symbol to yell", scriptHistory.NextUndoDescription);
 				Assert.AreEqual("Rename symbol to yell", moduleHistory.NextUndoDescription);
@@ -84,8 +84,8 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				script.Editor.Document.Insert(script.Editor.Document.TextLength, "\n-- typed after the rename");
 
-				UndoHistory scriptHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath));
-				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
+				UndoHistory scriptHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath));
+				UndoHistory moduleHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(module.FilePath));
 
 				UndoResult refused = await workbench.Undo.UndoAsync(moduleHistory);
 
@@ -173,7 +173,7 @@ public sealed class SampleWorkspaceEditUndoTests
 				Assert.Contains("function util.shout(text)", module.Editor.Text);
 				Assert.Contains("util.yell(", script.Editor.Text);
 
-				UndoHistory moduleHistory = workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath));
+				UndoHistory moduleHistory = workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(module.FilePath));
 
 				Assert.IsFalse(moduleHistory.CanUndo);
 				Assert.IsTrue(moduleHistory.CanRedo);
@@ -208,8 +208,8 @@ public sealed class SampleWorkspaceEditUndoTests
 
 				Assert.AreEqual(CommandRunOutcome.Completed, discarded.Outcome, discarded.Message);
 				Assert.Contains("function util.yell(text)", module.Editor.Text);
-				Assert.IsFalse(workbench.Undo.GetHistory(SampleDocuments.UriOf(module.FilePath)).CanUndo);
-				Assert.IsTrue(workbench.Undo.GetHistory(SampleDocuments.UriOf(script.FilePath)).CanUndo, "The typing above the step stays.");
+				Assert.IsFalse(workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(module.FilePath)).CanUndo);
+				Assert.IsTrue(workbench.Undo.GetOrCreateHistory(SampleDocuments.UriOf(script.FilePath)).CanUndo, "The typing above the step stays.");
 			}
 		);
 	}

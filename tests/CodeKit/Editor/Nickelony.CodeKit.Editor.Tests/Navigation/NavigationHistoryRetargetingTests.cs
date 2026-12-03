@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 [TestClass]
 public sealed class NavigationHistoryRetargetingTests
 {
-	private static readonly DocumentIdentityPolicy s_caseSensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+	private static readonly DocumentIdentityPolicy s_caseSensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
 	private static DocumentUri FileUri(params string[] parts) => DocumentUri.FromLocalPath(Path.Combine([Folder, .. parts]));
 

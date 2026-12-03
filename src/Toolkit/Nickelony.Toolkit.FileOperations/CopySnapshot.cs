@@ -24,12 +24,12 @@ internal sealed class CopySnapshot
 		{
 			foreach (FileOperationStep step in steps)
 			{
-				if (step.Kind != FileOperationKind.Copy)
+				if (step.Kind != FileOperationStepKind.Copy)
 					continue;
 
-				CopySnapshot snapshot = new(step.FilePath);
-				snapshot.Add(fileSystem, step.FilePath);
-				copies[step.FilePath] = snapshot;
+				CopySnapshot snapshot = new(step.TargetPath);
+				snapshot.Add(fileSystem, step.TargetPath);
+				copies[step.TargetPath] = snapshot;
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

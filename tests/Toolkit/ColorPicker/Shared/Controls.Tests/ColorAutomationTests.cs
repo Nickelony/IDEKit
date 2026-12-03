@@ -222,7 +222,7 @@ public sealed class ColorAutomationTests
 	[TestMethod]
 	public void TheDefaultTemplateOfThePicker_NamesEachChannelApartFromItsShortCaption()
 	{
-		var picker = new ColorPicker { HasAlpha = true, MaxIntensity = 4.0 };
+		var picker = new ColorPicker { IsAlphaEnabled = true, MaxIntensity = 4.0 };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -242,7 +242,7 @@ public sealed class ColorAutomationTests
 	{
 		var picker = new ColorPicker
 		{
-			HasAlpha = true,
+			IsAlphaEnabled = true,
 			Labels = ColorPickerLabels.Default with { RedName = "Rot", GreenName = "Gruen", BlueName = "Blau", AlphaName = "Deckkraft", Red = "Ro" },
 		};
 
@@ -258,7 +258,7 @@ public sealed class ColorAutomationTests
 	[TestMethod]
 	public void TheDefaultTemplateOfThePicker_NamesTheSquareAndTheSlidersFromTheLabels()
 	{
-		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Square = "Flaeche", Hue = "Farbton", AlphaName = "Deckkraft" } };
+		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { SquareName = "Flaeche", HueName = "Farbton", AlphaName = "Deckkraft" } };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -333,7 +333,7 @@ public sealed class ColorAutomationTests
 		var grid = new ColorSwatchGrid
 		{
 			Palette = new ColorPalette("Basic", [null]),
-			Labels = ColorPickerLabels.Default with { SwatchGrid = "Farbfelder", EmptySwatch = "Leer" },
+			Labels = ColorPickerLabels.Default with { SwatchGridName = "Farbfelder", EmptySwatchName = "Leer" },
 		};
 
 		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(grid, 200.0, 100.0);
@@ -348,7 +348,7 @@ public sealed class ColorAutomationTests
 	{
 		var button = new ColorPickerButton();
 
-		button.Picker.Labels = ColorPickerLabels.Default with { ColorButton = "Farbe" };
+		button.Picker.Labels = ColorPickerLabels.Default with { ColorButtonName = "Farbe" };
 
 		Assert.AreEqual("Farbe", NameOf(button));
 	}
@@ -366,7 +366,7 @@ public sealed class ColorAutomationTests
 
 		List<ColorSwatchActionKind> gestures = [];
 
-		grid.SwatchInvoked += (_, e) => gestures.Add(e.Action);
+		grid.SwatchActionRequested += (_, e) => gestures.Add(e.Action);
 
 		AutomationPeer item = ChildrenOf(grid)[1];
 
@@ -397,7 +397,7 @@ public sealed class ColorAutomationTests
 
 		List<(int Index, ColorSwatchActionKind Action)> gestures = [];
 
-		grid.SwatchInvoked += (_, e) => gestures.Add((e.Index, e.Action));
+		grid.SwatchActionRequested += (_, e) => gestures.Add((e.Index, e.Action));
 
 		AutomationPeer[] items = ChildrenOf(grid);
 
@@ -460,10 +460,10 @@ public sealed class ColorAutomationTests
 
 		IValueProvider value = ValueOf(button);
 
-		Assert.IsTrue(button.Picker.HasAlpha);
+		Assert.IsTrue(button.Picker.IsAlphaEnabled);
 		Assert.AreEqual("#FFFF8800", value.Value);
 
-		button.Picker.HasAlpha = false;
+		button.Picker.IsAlphaEnabled = false;
 
 		Assert.AreEqual("#FF8800", value.Value);
 	}
@@ -515,7 +515,7 @@ public sealed class ColorAutomationTests
 	[TestMethod]
 	public void TheDefaultTemplateOfThePicker_NamesTheRecentGridFromTheLabels()
 	{
-		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { Recent = "Zuletzt" } };
+		var picker = new ColorPicker { Labels = ColorPickerLabels.Default with { RecentColors = "Zuletzt" } };
 
 		using IDisposable scope = TestHost.Realize(picker);
 

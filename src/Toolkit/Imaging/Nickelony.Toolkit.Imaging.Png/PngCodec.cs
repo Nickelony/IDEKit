@@ -27,7 +27,7 @@ public sealed class PngCodec : IImageCodec
 	public static IImageCodec Instance { get; } = new PngCodec();
 
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the signature.</summary>
-	public static int MinHeaderLength => PngChunkOperations.SignatureLength;
+	public static int MinHeaderBytes => PngChunkOperations.SignatureLength;
 
 	/// <summary>Tests whether the data starts with the signature of a PNG file.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
@@ -129,7 +129,7 @@ public sealed class PngCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

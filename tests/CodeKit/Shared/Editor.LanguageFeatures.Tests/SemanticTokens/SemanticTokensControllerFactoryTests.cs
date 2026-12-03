@@ -45,7 +45,7 @@ public sealed class SemanticTokensControllerFactoryTests
 		using SemanticTokensController controller = Create(editor, source);
 
 		// The first delivery applies the set on the dispatcher, so pushing it again is a repeat once it ran.
-		DispatcherTestHelpers.PumpUntil(() => !controller.Colorizer.ApplyTokens(tokens));
+		DispatcherTestHelpers.PumpUntil(() => !controller.Colorizer.SetTokens(tokens));
 	}
 
 	[TestMethod]
@@ -60,7 +60,7 @@ public sealed class SemanticTokensControllerFactoryTests
 
 		source.Raise(s_documentUri, tokens);
 
-		DispatcherTestHelpers.PumpUntil(() => !controller.Colorizer.ApplyTokens(tokens));
+		DispatcherTestHelpers.PumpUntil(() => !controller.Colorizer.SetTokens(tokens));
 	}
 
 	[TestMethod]
@@ -92,7 +92,7 @@ public sealed class SemanticTokensControllerFactoryTests
 		DispatcherTestHelpers.PumpUntilIdle();
 
 		// A set that nothing applied is not a repeat.
-		Assert.IsTrue(controller.Colorizer.ApplyTokens(tokens));
+		Assert.IsTrue(controller.Colorizer.SetTokens(tokens));
 	}
 
 	[TestMethod]
@@ -140,7 +140,7 @@ public sealed class SemanticTokensControllerFactoryTests
 			SemanticTokensControllerFactory.Create(
 				textArea: null!,
 				documentUri: s_documentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				source,
 				styleResolver: resolver
 			)
@@ -150,7 +150,7 @@ public sealed class SemanticTokensControllerFactoryTests
 			SemanticTokensControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: null!,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				source,
 				styleResolver: resolver
 			)
@@ -160,7 +160,7 @@ public sealed class SemanticTokensControllerFactoryTests
 			SemanticTokensControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: s_documentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				source: null!,
 				styleResolver: resolver
 			)
@@ -170,7 +170,7 @@ public sealed class SemanticTokensControllerFactoryTests
 			SemanticTokensControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: s_documentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				source,
 				styleResolver: null!
 			)
@@ -182,7 +182,7 @@ public sealed class SemanticTokensControllerFactoryTests
 		return SemanticTokensControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri: s_documentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			source,
 			styleResolver: new StubSemanticTokenStyleResolver()
 		);
@@ -190,15 +190,15 @@ public sealed class SemanticTokensControllerFactoryTests
 
 	private sealed class RecordingSource : ISemanticTokensSource
 	{
-		public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+		public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
 		internal IReadOnlyList<SemanticToken> Current { get; init; } = [];
 
-		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
+		internal int HandlerCount => SemanticTokensChanged?.GetInvocationList().Length ?? 0;
 
 		public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri) => new(Current, version: null);
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version: null));
+			SemanticTokensChanged?.Invoke(this, new SemanticTokensChangedEventArgs(documentUri, tokens, version: null));
 	}
 }

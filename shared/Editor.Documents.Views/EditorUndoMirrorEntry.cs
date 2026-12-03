@@ -267,8 +267,8 @@ internal sealed class EditorUndoMirrorEntry : IUndoEntry, IDisposable
 		_textEntry ??= _histories.CreateTextEntry(
 			documentUri: (DocumentUri)_history.Key,
 			Description,
-			textBefore: _before.Text,
-			textAfter: AfterText
+			beforeText: _before.Text,
+			afterText: AfterText
 		);
 
 	// A merge that runs on the thread of a record that waited for a run changes the text after the entry, so the text is read under the lock.

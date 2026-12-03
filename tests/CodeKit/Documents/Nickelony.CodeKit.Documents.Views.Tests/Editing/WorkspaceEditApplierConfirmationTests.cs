@@ -55,7 +55,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 			new WorkspaceEditApplierOptions
 			{
 				OpenOptions = s_openOptions,
-				CommitsUnattachedDocuments = true,
+				SaveUnattachedDocuments = true,
 				ConfirmAnnotatedEditAsync = confirm,
 			}
 		);
@@ -66,7 +66,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		Assert.IsTrue(result.Plan.Succeeded);
 		Assert.IsEmpty(result.Plan.Targets);
 		Assert.IsEmpty(result.OpenedDocuments);
-		Assert.IsEmpty(result.CommittedDocuments);
+		Assert.IsEmpty(result.SavedDocuments);
 		Assert.IsEmpty(result.ResourceOperations);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
@@ -117,8 +117,8 @@ public sealed class WorkspaceEditApplierConfirmationTests
 
 		Assert.AreEqual(1, asked);
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Accepted, result.Confirmation);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.HasCount(2, result.CommittedDocuments);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
+		Assert.HasCount(2, result.SavedDocuments);
 		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual("-- b\n" + SecondText, File.ReadAllText(host.Second));
 	}
@@ -377,7 +377,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 			new WorkspaceEditApplierOptions
 			{
 				OpenOptions = s_openOptions,
-				CommitsUnattachedDocuments = true,
+				SaveUnattachedDocuments = true,
 				Histories = histories,
 				ConfirmAnnotatedEditAsync = (_, _) => Task.FromResult(false),
 			}
@@ -386,7 +386,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Declined, result.Confirmation);
-		Assert.IsFalse(histories.GetHistory(DocumentUri.FromLocalPath(host.First)).CanUndo);
+		Assert.IsFalse(histories.GetOrCreateHistory(DocumentUri.FromLocalPath(host.First)).CanUndo);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 	}
 

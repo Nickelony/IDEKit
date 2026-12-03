@@ -8,7 +8,7 @@ public sealed partial class SignatureHelpControllerTests
 {
 	private static readonly SignatureHelpControllerOptions s_oneMillisecondDebounce = SignatureHelpControllerOptions.Default with
 	{
-		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	[TestMethod]

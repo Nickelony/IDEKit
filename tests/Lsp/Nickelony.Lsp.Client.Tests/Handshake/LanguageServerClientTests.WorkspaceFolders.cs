@@ -42,10 +42,10 @@ public sealed partial class LanguageServerClientTests
 		Assert.AreEqual(0, change.GetProperty("removed").GetArrayLength());
 
 		Assert.AreEqual(before.Version + 1, scripted.Client.WorkspaceFolders.Version);
-		Assert.AreSequenceEqual([TestPaths.Root, FolderPath("second")], [.. scripted.Client.WorkspaceFolders.Paths]);
-		Assert.AreEqual(1, before.Paths.Count);
+		Assert.AreSequenceEqual([TestPaths.Root, FolderPath("second")], [.. scripted.Client.WorkspaceFolders.RootFolderPaths]);
+		Assert.AreEqual(1, before.RootFolderPaths.Count);
 		Assert.IsNotNull(raised);
-		Assert.AreSequenceEqual([FolderPath("second")], [.. raised.AddedPaths]);
+		Assert.AreSequenceEqual([FolderPath("second")], [.. raised.AddedRootFolderPaths]);
 		Assert.AreEqual(before.Version, raised.Previous.Version);
 	}
 
@@ -70,7 +70,7 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.AreEqual(0, change.GetProperty("added").GetArrayLength());
 		Assert.AreSequenceEqual([FileUriConversion.FromPath(FolderPath("second"))], WorkspaceFolderUris(change.GetProperty("removed")));
-		Assert.AreSequenceEqual([TestPaths.Root], [.. scripted.Client.WorkspaceFolders.Paths]);
+		Assert.AreSequenceEqual([TestPaths.Root], [.. scripted.Client.WorkspaceFolders.RootFolderPaths]);
 	}
 
 	[TestMethod]
@@ -81,7 +81,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.IsTrue(await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), CancellationToken.None).ConfigureAwait(false));
 
 		Assert.DoesNotContain("didChangeWorkspaceFolders", scripted.Server.Recording.GetWrittenText());
-		Assert.AreSequenceEqual([TestPaths.Root, FolderPath("second")], [.. scripted.Client.WorkspaceFolders.Paths]);
+		Assert.AreSequenceEqual([TestPaths.Root, FolderPath("second")], [.. scripted.Client.WorkspaceFolders.RootFolderPaths]);
 	}
 
 	[TestMethod]

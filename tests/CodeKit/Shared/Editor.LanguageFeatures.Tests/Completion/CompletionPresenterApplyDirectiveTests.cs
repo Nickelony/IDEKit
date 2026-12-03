@@ -144,7 +144,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 					{
 						InsertText = "sample_insert",
 						ResolveBeforeCommit = true,
-						ResolveCallback = _ => pending.Task,
+						ResolveCallbackAsync = _ => pending.Task,
 					};
 
 					Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 6))));
@@ -168,9 +168,9 @@ public sealed class CompletionPresenterApplyDirectiveTests
 
 		var hooks = new CompletionPresenterHooks
 		{
-			ItemAdapter = new CompletionItemAdapterHooks
+			ItemAdapterHooks = new CompletionItemAdapterHooks
 			{
-				ImageFor = _ => image,
+				GetImage = _ => image,
 				AdjustInsertion = static (_, _, insertion) => insertion with { Text = insertion.Text + "()" },
 			},
 		};
@@ -299,7 +299,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 	{
 		CompletionSession session = CompletionTestHelpers.CreateController(
 			CompletionTestHelpers.CreateEditor(),
-			hooks: new CompletionPresenterHooks { CompletionItemFactory = _ => null! }
+			hooks: new CompletionPresenterHooks { CompletionDataFactory = _ => null! }
 		);
 
 		try
@@ -324,7 +324,7 @@ public sealed class CompletionPresenterApplyDirectiveTests
 		var mappedItem = new StubCompletionData("sample");
 
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CompletionTestHelpers.CreateHostedController(hooks: new CompletionPresenterHooks { CompletionItemFactory = _ => mappedItem });
+			CompletionTestHelpers.CreateHostedController(hooks: new CompletionPresenterHooks { CompletionDataFactory = _ => mappedItem });
 
 		using (hosted.HostWindow)
 		{

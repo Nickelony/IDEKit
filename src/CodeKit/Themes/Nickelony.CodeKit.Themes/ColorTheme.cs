@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// A color theme read from a file: its token rules, its semantic token styles and its colors keyed by theme
@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Themes;
 /// <param name="TokenTheme">
 /// The TextMate rules of the <c>tokenColors</c> of the file, in the order that the file and its includes give them.
 /// </param>
-/// <param name="SemanticStyles">
+/// <param name="SemanticTokenStyles">
 /// The styles of the <c>semanticTokenColors</c> of the file, which a host resolves a semantic token through.
 /// </param>
 /// <param name="Colors">The colors of the <c>colors</c> of the file, keyed by the name of a theme resource key.</param>
@@ -40,6 +40,6 @@ public sealed record ColorTheme(
 	string Name,
 	ColorThemeKind Kind,
 	TextMateTokenTheme TokenTheme,
-	SemanticTokenStyleSet SemanticStyles,
+	SemanticTokenStyleSet SemanticTokenStyles,
 	IReadOnlyDictionary<string, ArgbColor> Colors
 );

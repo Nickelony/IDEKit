@@ -62,7 +62,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 			hooks: new LanguageServerFeatureProviderHooks
 			{
-				ApplyWorkspaceEdit = (edit, _) =>
+				ApplyWorkspaceEditAsync = (edit, _) =>
 				{
 					received.Add(edit);
 					return Task.FromResult(true);
@@ -70,7 +70,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			}
 		);
 
-		Assert.IsNotNull(provider.ClientHooks?.ApplyWorkspaceEdit);
+		Assert.IsNotNull(provider.ClientHooks?.ApplyWorkspaceEditAsync);
 
 		var parameters = new ApplyWorkspaceEditParams(
 			Label: null,
@@ -85,7 +85,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			)
 		);
 
-		ApplyWorkspaceEditResponse untracked = await provider.ClientHooks.ApplyWorkspaceEdit(parameters, TestContext.CancellationToken);
+		ApplyWorkspaceEditResponse untracked = await provider.ClientHooks.ApplyWorkspaceEditAsync(parameters, TestContext.CancellationToken);
 
 		Assert.IsFalse(untracked.Applied);
 		Assert.IsEmpty(received);
@@ -98,7 +98,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			requestLease: null
 		);
 
-		ApplyWorkspaceEditResponse tracked = await provider.ClientHooks.ApplyWorkspaceEdit(parameters, TestContext.CancellationToken);
+		ApplyWorkspaceEditResponse tracked = await provider.ClientHooks.ApplyWorkspaceEditAsync(parameters, TestContext.CancellationToken);
 
 		Assert.IsTrue(tracked.Applied);
 		Assert.AreEqual("untitled:Untitled-1", Assert.ContainsSingle(received).DocumentEdits[0].DocumentUri.ToString());
@@ -158,7 +158,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		var launch = new LanguageServerLaunchOptions
 		{
-			ServerArguments = ["--stdio", "--probe"],
+			ArgumentList = ["--stdio", "--probe"],
 			EnvironmentVariables = new Dictionary<string, string> { ["PROBE_VARIABLE"] = "probe" },
 		};
 
@@ -167,7 +167,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 		LanguageServerLaunchOptions handedOver = RequireSpecification(provider).Launch;
 
 		Assert.AreSame(launch, handedOver);
-		Assert.AreSequenceEqual(["--stdio", "--probe"], [.. handedOver.ServerArguments]);
+		Assert.AreSequenceEqual(["--stdio", "--probe"], [.. handedOver.ArgumentList]);
 		Assert.AreEqual("probe", handedOver.EnvironmentVariables["PROBE_VARIABLE"]);
 	}
 
@@ -193,7 +193,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	[TestMethod]
 	public void Constructor_HandsTheHangReportOfTheProviderOptionsToTheClient()
 	{
-		HangReportOptions hangReport = HangReportOptions.Default with { RequestWaitBound = TimeSpan.FromSeconds(7) };
+		HangReportOptions hangReport = HangReportOptions.Default with { RequestWaitThreshold = TimeSpan.FromSeconds(7) };
 
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
@@ -221,9 +221,9 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	{
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
 
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy>
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy>
 			{
 				[Path.Combine(TestPaths.Root, "Insensitive")] = LocalPathComparisonPolicy.CaseInsensitive,
 			},
@@ -236,18 +236,18 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 			options: LanguageServerFeatureProviderOptions.Default with
 			{
-				DocumentIdentity = identity,
+				IdentityPolicy = identity,
 			}
 		);
 
-		Assert.AreSame(identity, RequireSpecification(provider).Options.DocumentIdentity);
+		Assert.AreSame(identity, RequireSpecification(provider).Options.IdentityPolicy);
 	}
 
 	[TestMethod]
 	public void Constructor_WithoutProviderOptions_HandsThePlatformDocumentIdentityToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
-		Assert.AreSame(LanguageServerFeatureProviderOptions.Default.DocumentIdentity, RequireSpecification(provider).Options.DocumentIdentity);
+		Assert.AreSame(LanguageServerFeatureProviderOptions.Default.IdentityPolicy, RequireSpecification(provider).Options.IdentityPolicy);
 	}
 
 	[TestMethod]
@@ -260,7 +260,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 			options: LanguageServerFeatureProviderOptions.Default with
 			{
-				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 			}
 		);
 
@@ -342,10 +342,10 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 			profile: TestProviders.Profile,
 			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
-			options: new LanguageServerFeatureProviderOptions { WorkspaceFolderName = name }
+			options: new LanguageServerFeatureProviderOptions { GetWorkspaceFolderName = name }
 		);
 
-		Assert.AreSame(name, RequireSpecification(provider).Options.WorkspaceFolderName);
+		Assert.AreSame(name, RequireSpecification(provider).Options.GetWorkspaceFolderName);
 	}
 
 	[TestMethod]
@@ -405,13 +405,13 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithALocaleAndAHostApplication_HandsThemToTheClient()
+	public void Constructor_WithALocaleAndClientInfo_HandsThemToTheClient()
 	{
 		using var provider = new LanguageServerFeatureProvider(
 			profile: TestProviders.Profile,
 			workspaceRootFolderPaths: [TestPaths.Root],
 			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
-			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", HostApplication = new HostApplication("Tomb Editor", "2.0") }
+			options: new LanguageServerFeatureProviderOptions { Locale = "de-DE", ClientInfo = new ClientInfo("Tomb Editor", "2.0") }
 		);
 
 		LanguageServerClientOptions options = RequireSpecification(provider).Options;
@@ -421,7 +421,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutALocaleOrAHostApplication_SendsNeither()
+	public void Constructor_WithoutALocaleOrClientInfo_SendsNeither()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.CreateProfile());
 		LanguageServerClientOptions options = RequireSpecification(provider).Options;

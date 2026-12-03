@@ -69,7 +69,7 @@ internal sealed class SampleFindAndReplace
 	/// The parameters are the number of files and the number of matches. Only a replacement that takes its search
 	/// and its replacement from the find bar asks.
 	/// </remarks>
-	internal Func<int, int, Task<bool>> ConfirmReplaceInFiles { get; set; } = (_, _) => Task.FromResult(true);
+	internal Func<int, int, Task<bool>> ConfirmReplaceInFilesAsync { get; set; } = (_, _) => Task.FromResult(true);
 
 	/// <summary>
 	/// Opens the find bar of the active pane on <see cref="Search"/>, and shows its replace box for a replacement.
@@ -190,9 +190,9 @@ internal sealed class SampleFindAndReplace
 		FileSearchQuery query = CreateQuery(search, arguments.Include, arguments.Exclude);
 
 		FileSearchHandle handle = FileSearchOperations.StartSearch(_files.Root, query, CreateOptions());
-		List<FileSearchFileResult> found = [];
+		List<FileSearchFileMatch> found = [];
 
-		await foreach (FileSearchFileResult file in handle.Files)
+		await foreach (FileSearchFileMatch file in handle.Files)
 			found.Add(file);
 
 		FileSearchResult result = await handle.Completion;
@@ -206,7 +206,7 @@ internal sealed class SampleFindAndReplace
 			);
 		}
 
-		FileSearchFileResult[] files = [.. found.OrderBy(file => file.FilePath, StringComparer.Ordinal)];
+		FileSearchFileMatch[] files = [.. found.OrderBy(file => file.FilePath, StringComparer.Ordinal)];
 		int matches = files.Sum(file => file.Matches.Count);
 
 		if (files.Length == 0)
@@ -215,7 +215,7 @@ internal sealed class SampleFindAndReplace
 			return new ReplacedInFiles(FileCount: 0, Replacements: 0);
 		}
 
-		if (arguments.Search is null && arguments.ReplacementText is null && !await ConfirmReplaceInFiles(files.Length, matches))
+		if (arguments.Search is null && arguments.ReplacementText is null && !await ConfirmReplaceInFilesAsync(files.Length, matches))
 		{
 			_statusBar.Report("Replace in files canceled");
 			return new ReplacedInFiles(FileCount: 0, Replacements: 0, Canceled: true);
@@ -223,7 +223,7 @@ internal sealed class SampleFindAndReplace
 
 		List<TextDocumentEdit> documentEdits = [];
 
-		foreach (FileSearchFileResult file in files)
+		foreach (FileSearchFileMatch file in files)
 		{
 			// The store holds the text a view published, and the plan addresses that text, so a view that holds typed text publishes it first.
 			await _documents.PublishAsync(file.FilePath);
@@ -252,7 +252,7 @@ internal sealed class SampleFindAndReplace
 		int changed = documentEdits.Count > 0 ? await _documents.ApplyEditAsync(new WorkspaceEdit(documentEdits)) : 0;
 
 		// A file that was opened only to plan keeps no tracking when nothing changed it.
-		foreach (FileSearchFileResult file in files)
+		foreach (FileSearchFileMatch file in files)
 			await _documents.ReleaseAsync(file.FilePath);
 
 		int replacements = documentEdits.Sum(documentEdit => documentEdit.TextEdits.Count);
@@ -316,7 +316,7 @@ internal sealed class SampleFindAndReplace
 		_filesSearch?.Cancel();
 		using var cancellation = new CancellationTokenSource();
 		_filesSearch = cancellation;
-		List<FileSearchFileResult> found = [];
+		List<FileSearchFileMatch> found = [];
 
 		_panels.BeginSearchResults();
 		_statusBar.Report($"Searching '{search.FindText}'...");
@@ -326,7 +326,7 @@ internal sealed class SampleFindAndReplace
 		try
 		{
 			FileSearchHandle handle = FileSearchOperations.StartSearch(
-				root: _files.Root,
+				rootFolderPath: _files.Root,
 				query,
 				options: CreateOptions(),
 				cancellationToken: cancellation.Token
@@ -334,7 +334,7 @@ internal sealed class SampleFindAndReplace
 
 			// The loop runs on the UI thread, so the panel and the status bar need no marshaling, and a file the search found before a newer
 			// search canceled it is dropped here and never reaches the list of the newer one.
-			await foreach (FileSearchFileResult file in handle.Files)
+			await foreach (FileSearchFileMatch file in handle.Files)
 			{
 				cancellation.Token.ThrowIfCancellationRequested();
 
@@ -362,7 +362,7 @@ internal sealed class SampleFindAndReplace
 
 		_panels.BeginSearchResults();
 
-		foreach (FileSearchFileResult file in found.OrderBy(file => file.FilePath, StringComparer.Ordinal))
+		foreach (FileSearchFileMatch file in found.OrderBy(file => file.FilePath, StringComparer.Ordinal))
 			_panels.AddSearchFile(file);
 
 		_panels.EndSearchResults(_tabs.Panes.ReadText);
@@ -403,7 +403,7 @@ internal sealed class SampleFindAndReplace
 		foreach (SamplePane pane in _tabs.Panes)
 			texts.TryAdd(pane.FilePath, pane.Editor.Text);
 
-		return new FileSearchOptions { UnsavedText = path => texts.GetValueOrDefault(path), NoBomEncodings = SampleEncodings.Candidates };
+		return new FileSearchOptions { GetUnsavedText = path => texts.GetValueOrDefault(path), NoBomEncodings = SampleEncodings.Candidates };
 	}
 
 	private int ReplaceMatches(SamplePane pane, SampleSearchOptions search, string replacement)

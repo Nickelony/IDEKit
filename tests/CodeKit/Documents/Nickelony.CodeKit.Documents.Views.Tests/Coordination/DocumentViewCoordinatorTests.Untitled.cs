@@ -179,8 +179,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot snapshot = created.Snapshot!;
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> commit = await fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> commit = await fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -194,7 +194,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.NotOnDisk, commit.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.NotOnDisk, commit.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentReloadOutcome.NotOnDisk, reload.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentDeleteOutcome.NotOnDisk, delete.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, commit.ViewSynchronization.Outcome);
@@ -232,8 +232,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasPendingEdits = hasPendingEdits;
 		fixture.View.HasConflict = hasConflict;
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> commit = await fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> commit = await fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
@@ -252,7 +252,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.NotOnDisk, commit.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.NotOnDisk, commit.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentReloadOutcome.NotOnDisk, reload.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentConflictResolutionOutcome.NotOnDisk, resolution.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentDeleteOutcome.NotOnDisk, delete.StoreResult?.Outcome);
@@ -367,12 +367,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.Coordinator.DetachView(fixture.View);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(snapshot.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(snapshot.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		Assert.IsEmpty(fixture.Store.GetSnapshots());
 		Assert.AreSequenceEqual(["Opened untitled:Untitled-1", "Closed untitled:Untitled-1"], changes);
 	}

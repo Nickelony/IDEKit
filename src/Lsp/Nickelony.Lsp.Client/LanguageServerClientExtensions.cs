@@ -410,7 +410,7 @@ public static class LanguageServerClientExtensions
 		ArgumentNullException.ThrowIfNull(client);
 
 		return await client
-			.SendRequestAsync<CallHierarchyIncomingCallPayload[]?>(LspMethodNames.IncomingCalls, parameters, cancellationToken)
+			.SendRequestAsync<CallHierarchyIncomingCallPayload[]?>(LspMethodNames.CallHierarchyIncomingCalls, parameters, cancellationToken)
 			.ConfigureAwait(false);
 	}
 
@@ -431,7 +431,7 @@ public static class LanguageServerClientExtensions
 		ArgumentNullException.ThrowIfNull(client);
 
 		return await client
-			.SendRequestAsync<CallHierarchyOutgoingCallPayload[]?>(LspMethodNames.OutgoingCalls, parameters, cancellationToken)
+			.SendRequestAsync<CallHierarchyOutgoingCallPayload[]?>(LspMethodNames.CallHierarchyOutgoingCalls, parameters, cancellationToken)
 			.ConfigureAwait(false);
 	}
 
@@ -471,7 +471,7 @@ public static class LanguageServerClientExtensions
 	)
 	{
 		ArgumentNullException.ThrowIfNull(client);
-		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.Supertypes, parameters, cancellationToken).ConfigureAwait(false);
+		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.TypeHierarchySupertypes, parameters, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>Sends <c>typeHierarchy/subtypes</c>.</summary>
@@ -489,7 +489,7 @@ public static class LanguageServerClientExtensions
 	)
 	{
 		ArgumentNullException.ThrowIfNull(client);
-		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.Subtypes, parameters, cancellationToken).ConfigureAwait(false);
+		return await client.SendRequestAsync<HierarchyItemPayload[]?>(LspMethodNames.TypeHierarchySubtypes, parameters, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>Sends <c>textDocument/inlineCompletion</c>.</summary>

@@ -11,8 +11,8 @@ public sealed class CommentSyntaxTests
 		var syntax = new CommentSyntax("//", blockComments, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted);
 
 		Assert.AreEqual("//", syntax.LineCommentDelimiter);
-		Assert.AreEqual(blockComments, syntax.BlockComments);
-		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted, syntax.StringStyle);
+		Assert.AreEqual(blockComments, syntax.BlockComment);
+		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted, syntax.StringLiteralStyles);
 	}
 
 	[TestMethod]
@@ -22,9 +22,9 @@ public sealed class CommentSyntaxTests
 		var emptyDelimiter = new CommentSyntax(string.Empty, null, StringLiteralStyles.None);
 
 		Assert.IsNull(nullDelimiter.LineCommentDelimiter);
-		Assert.IsNull(nullDelimiter.BlockComments);
+		Assert.IsNull(nullDelimiter.BlockComment);
 		Assert.IsNull(emptyDelimiter.LineCommentDelimiter);
-		Assert.IsNull(emptyDelimiter.BlockComments);
+		Assert.IsNull(emptyDelimiter.BlockComment);
 	}
 
 	[TestMethod]

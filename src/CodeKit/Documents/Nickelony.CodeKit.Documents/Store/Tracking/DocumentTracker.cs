@@ -36,7 +36,7 @@ internal sealed class DocumentTracker
 	/// </param>
 	internal DocumentTracker(object syncRoot, DocumentStoreOptions options)
 	{
-		DocumentUriComparer comparer = options.DocumentIdentity.Comparer;
+		DocumentUriComparer comparer = options.IdentityPolicy.Comparer;
 
 		_syncRoot = syncRoot;
 		_comparer = comparer;

@@ -142,9 +142,9 @@ public sealed class DocumentStoreEncodingTests
 			DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(encoding), TestContext.CancellationToken)).Snapshot!;
 			DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, replacement)).Snapshot!;
 
-			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+			DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome, encoding.DisplayName);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome, encoding.DisplayName);
 			Assert.AreEqual(encoding, committed.Snapshot!.FileFormat.Encoding, encoding.DisplayName);
 			Assert.AreSequenceEqual(expected, File.ReadAllBytes(path));
 		}
@@ -171,9 +171,9 @@ public sealed class DocumentStoreEncodingTests
 			DocumentSnapshot opened = (await store.OpenAsync(path, OptionsOf(encoding), TestContext.CancellationToken)).Snapshot!;
 			DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, unencodable)).Snapshot!;
 
-			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+			DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentCommitOutcome.WriteFailed, committed.Outcome, encoding.DisplayName);
+			Assert.AreEqual(DocumentSaveOutcome.WriteFailed, committed.Outcome, encoding.DisplayName);
 			Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, committed.Failure!.Code, encoding.DisplayName);
 			Assert.IsTrue(committed.Snapshot!.IsDirty, encoding.DisplayName);
 			Assert.AreSequenceEqual(initial, File.ReadAllBytes(path));
@@ -454,9 +454,9 @@ public sealed class DocumentStoreEncodingTests
 				)
 				.Snapshot!;
 
-			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+			DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 			Assert.AreSequenceEqual(new byte[] { 0x93, 0xFA, 0x96, 0x7B }, File.ReadAllBytes(path));
 
 			// A watcher reads the host's own save, and then an external tool rewrites the file in the same encoding.
@@ -532,9 +532,9 @@ public sealed class DocumentStoreEncodingTests
 		Assert.AreEqual(TextEncoding.Windows1252, opened.FileFormat.Encoding);
 
 		DocumentSnapshot edited = store.Replace(ReplaceRequest(opened, "\u00E9\u00E9")).Snapshot!;
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 
 		// The save did not change the encoding, so the detection the host configured still applies to what an external tool writes next.
 		File.WriteAllBytes(path, [0xC3, 0xA9]);
@@ -662,9 +662,9 @@ public sealed class DocumentStoreEncodingTests
 			)
 			.Snapshot!;
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(edited), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(edited), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, committed.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.EncodingUnavailable, committed.Failure!.Code);
 		Assert.IsTrue(committed.Snapshot!.IsDirty);
 
@@ -685,7 +685,7 @@ public sealed class DocumentStoreEncodingTests
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, snapshot.FileFormat);
 
-	private static DocumentCommitRequest CommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest CommitRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentReloadRequest ReloadRequest(DocumentSnapshot snapshot, TextEncoding? encoding = null) =>

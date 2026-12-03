@@ -19,9 +19,9 @@ public sealed class CommandMcpServerTextBoundTests
 	private static CommandDescriptor Text(string id, int length) =>
 		CommandDescriptor.Create<string>(id, CommandKind.Query, (_, _) => Task.FromResult(new string('x', length)));
 
-	private static CommandMcpToolDescriptor Tool(string name, JsonElement schema, Func<CommandMcpToolRequest, Task<CommandMcpToolResult>> callAsync)
+	private static CommandMcpToolDescriptor Tool(string name, JsonElement schema, Func<CommandMcpToolContext, Task<CommandMcpToolResult>> callAsync)
 	{
-		return new(name, description: "An extra tool of the host.", inputSchema: schema, callAsync: (request, _) => callAsync(request));
+		return new(name, description: "An extra tool of the host.", inputSchema: schema, handlerAsync: (request, _) => callAsync(request));
 	}
 
 	[TestMethod]

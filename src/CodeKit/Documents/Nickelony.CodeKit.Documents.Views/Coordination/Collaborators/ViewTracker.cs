@@ -63,7 +63,7 @@ internal sealed class ViewTracker
 		_stopGate = stopGate;
 		_onApplyRequested = onApplyRequested;
 		_onViewEdited = onViewEdited;
-		_viewsByDocument = new Dictionary<DocumentUri, List<IDocumentView>>(options.DocumentIdentity.Comparer);
+		_viewsByDocument = new Dictionary<DocumentUri, List<IDocumentView>>(options.IdentityPolicy.Comparer);
 		_attachedDocuments = new AttachedDocumentTracker(syncRoot);
 	}
 
@@ -219,7 +219,7 @@ internal sealed class ViewTracker
 				documentUri: snapshot.DocumentUri,
 				documentKey: snapshot.DocumentKey,
 				version: snapshot.Version,
-				persistedVersion: snapshot.PersistedVersion,
+				savedVersion: snapshot.SavedVersion,
 				forwarder: new ViewEventForwarder(_onApplyRequested, _onViewEdited)
 			);
 
@@ -419,7 +419,7 @@ internal sealed class ViewTracker
 			return _registrations.TryGetValue(view, out ViewEntry? registration)
 				&& (
 					registration.Version < snapshot.Version
-					|| (registration.Version == snapshot.Version && registration.PersistedVersion != snapshot.PersistedVersion)
+					|| (registration.Version == snapshot.Version && registration.SavedVersion != snapshot.SavedVersion)
 				);
 		}
 	}
@@ -466,7 +466,7 @@ internal sealed class ViewTracker
 				if (snapshot is not null && snapshot.Version >= registration.Version)
 				{
 					registration.Version = snapshot.Version;
-					registration.PersistedVersion = snapshot.PersistedVersion;
+					registration.SavedVersion = snapshot.SavedVersion;
 				}
 			}
 			else
@@ -533,7 +533,7 @@ internal sealed class ViewTracker
 
 			registration.DocumentUri = snapshot.DocumentUri;
 			registration.Version = snapshot.Version;
-			registration.PersistedVersion = snapshot.PersistedVersion;
+			registration.SavedVersion = snapshot.SavedVersion;
 			registration.IsUnsynchronized = false;
 			registration.LastFailure = null;
 

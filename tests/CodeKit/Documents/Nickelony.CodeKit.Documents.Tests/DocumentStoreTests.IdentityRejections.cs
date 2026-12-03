@@ -35,14 +35,14 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.StaleDocumentInstance, staleInstance.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.StaleInstance, staleInstance.Outcome);
 
 		DocumentRenameResult staleVersion = await store.RenameAsync(
 			new DocumentRenameRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.StaleDocument, staleVersion.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.StaleVersion, staleVersion.Outcome);
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
@@ -80,14 +80,14 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveAsOutcome.StaleDocumentInstance, staleInstance.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.StaleInstance, staleInstance.Outcome);
 
 		DocumentSaveAsResult staleVersion = await store.SaveAsAsync(
 			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp, destinationPath),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentSaveAsOutcome.StaleDocument, staleVersion.Outcome);
+		Assert.AreEqual(DocumentSaveAsOutcome.StaleVersion, staleVersion.Outcome);
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.ReplaceCount);
@@ -113,14 +113,14 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDeleteOutcome.StaleDocumentInstance, staleInstance.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.StaleInstance, staleInstance.Outcome);
 
 		DocumentDeleteResult staleVersion = await store.DeleteAsync(
 			new DocumentDeleteRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version + 1), initial.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentDeleteOutcome.StaleDocument, staleVersion.Outcome);
+		Assert.AreEqual(DocumentDeleteOutcome.StaleVersion, staleVersion.Outcome);
 
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.Deletes.Count);

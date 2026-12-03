@@ -12,12 +12,12 @@ public sealed class FileAssociationServiceTests
 	[TestMethod]
 	public void Set_OnMacOs_WritesNothingAndReportsTheDeclarationAtBuildTime()
 	{
-		var service = new FileAssociationService(new MacFileAssociationPlatform());
+		var service = new FileAssociationService(new MacOSFileAssociationPlatform());
 
 		Assert.IsFalse(service.CanApplyAtRunTime);
 		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Set(FileAssociationTestHelpers.Request()).Outcome);
 		Assert.AreEqual(FileAssociationOutcome.DeclaredAtBuildTime, service.Clear(".prj2", FileAssociationTestHelpers.Executable).Outcome);
-		Assert.IsNull(service.GetAssociatedExecutable(".prj2"));
+		Assert.IsNull(service.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]
@@ -141,7 +141,7 @@ public sealed class FileAssociationServiceTests
 
 	[TestMethod]
 	public void GetAssociatedExecutable_AnInvalidExtension_Throws() =>
-		Assert.ThrowsExactly<ArgumentException>(() => Windows(new FakeFileClassStore()).GetAssociatedExecutable(".a b"));
+		Assert.ThrowsExactly<ArgumentException>(() => Windows(new FakeFileClassStore()).GetAssociatedExecutablePath(".a b"));
 
 	[TestMethod]
 	public void Set_ANullRequest_ThrowsArgumentNull() =>

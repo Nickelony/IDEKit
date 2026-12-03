@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes.Tests;
+namespace Nickelony.CodeKit.ColorThemes.Tests;
 
 /// <summary>Pins how the <c>semanticTokenColors</c> of a theme file style a semantic token.</summary>
 [TestClass]
@@ -28,7 +28,7 @@ public sealed class SemanticTokenStyleSetTests
 
 		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
 
-		return result.Theme.SemanticStyles;
+		return result.Theme.SemanticTokenStyles;
 	}
 
 	private static ArgbColor Color(string text)
@@ -40,8 +40,8 @@ public sealed class SemanticTokenStyleSetTests
 	[TestMethod]
 	public void Resolve_NoRules_ReturnsAStyleWithoutFormatting()
 	{
-		TextMateTokenStyle style = SemanticTokenStyleSet.Empty.Resolve("function", ["declaration"]);
-		Assert.AreEqual(TextMateTokenStyle.Empty, style);
+		TokenStyle style = SemanticTokenStyleSet.Empty.Resolve("function", ["declaration"]);
+		Assert.AreEqual(TokenStyle.Empty, style);
 	}
 
 	[TestMethod]
@@ -53,7 +53,7 @@ public sealed class SemanticTokenStyleSetTests
 	[TestMethod]
 	public void Resolve_AMoreSpecificRule_WinsEachPropertyItSets()
 	{
-		TextMateTokenStyle style = Read().Resolve("function", ["deprecated"]);
+		TokenStyle style = Read().Resolve("function", ["deprecated"]);
 
 		// The modifier rule sets no color, so the color of the type rule stays; the modifier rule sets the strikethrough.
 		Assert.AreEqual(Color("#DCDCAA"), style.Foreground);
@@ -74,7 +74,7 @@ public sealed class SemanticTokenStyleSetTests
 	[TestMethod]
 	public void Resolve_AFontStyleString_SetsEachTraitItNames()
 	{
-		TextMateTokenStyle style = Read().Resolve("type");
+		TokenStyle style = Read().Resolve("type");
 
 		Assert.IsTrue(style.IsBold);
 		Assert.IsTrue(style.IsItalic);
@@ -131,7 +131,7 @@ public sealed class SemanticTokenStyleSetTests
 
 		SemanticTokenStyleSet styles = Read("""{ "semanticTokenColors": { "function": { "foreground": "blue", "bold": true } } }""", logger);
 
-		TextMateTokenStyle style = styles.Resolve("function");
+		TokenStyle style = styles.Resolve("function");
 
 		Assert.IsNull(style.Foreground);
 		Assert.IsTrue(style.IsBold);

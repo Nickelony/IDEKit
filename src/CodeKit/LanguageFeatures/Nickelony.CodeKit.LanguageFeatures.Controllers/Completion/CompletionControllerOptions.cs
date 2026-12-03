@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </remarks>
 public sealed record CompletionControllerOptions
 {
-	private readonly TimeSpan _requestDebounceDelay = TimeSpan.FromMilliseconds(120.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(120.0);
 
 	private readonly CompletionTriggerPolicy _triggers = CompletionTriggerPolicy.Default;
 
@@ -25,10 +25,10 @@ public sealed record CompletionControllerOptions
 	/// The debounce collapses a burst of keystrokes into one provider round trip; a host can lower the delay
 	/// for a snappier popup at the cost of more requests.
 	/// </remarks>
-	public TimeSpan RequestDebounceDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _requestDebounceDelay;
-		init => _requestDebounceDelay = NumericValidation.NonNegative(value, nameof(RequestDebounceDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>
@@ -38,7 +38,7 @@ public sealed record CompletionControllerOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A host that starts every request itself sets <see cref="CompletionTriggerPolicy.Manual"/>; one that turns typing
-	/// triggers off at run time answers <see cref="CompletionScopes.None"/> from the controller's scope hook.
+	/// triggers off at run time answers <see cref="CompletionScopeKinds.None"/> from the controller's scope hook.
 	/// </remarks>
 	public CompletionTriggerPolicy Triggers
 	{
@@ -57,7 +57,7 @@ public sealed record CompletionControllerOptions
 	/// whose items the word filtered out (<see cref="CompletionSessionDirective.NoMatches"/>), unless the presenter
 	/// does not filter its list, which it then closes.
 	/// </remarks>
-	public bool ClosesOnEmptyAnswer { get; init; } = true;
+	public bool CloseOnEmptyAnswer { get; init; } = true;
 
 	/// <summary>The options with every property at its documented default.</summary>
 	public static CompletionControllerOptions Default { get; } = new();

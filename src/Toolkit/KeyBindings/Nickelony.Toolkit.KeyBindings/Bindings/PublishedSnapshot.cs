@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 internal sealed class PublishedSnapshot
 {
 	/// <summary>
-	/// Creates a snapshot of the given maps, with no display text until <see cref="WithDisplayText"/> adds it.
+	/// Creates a snapshot of the given maps, with no display text until <see cref="WithShortcutText"/> adds it.
 	/// </summary>
 	/// <param name="bindingsByCommand">The bindings that dispatch per command, in stored order.</param>
 	/// <param name="commandsByChord">The command a context-and-chord resolves to.</param>
@@ -258,7 +258,7 @@ internal sealed class PublishedSnapshot
 	/// the previous texts forward, so a formatter that reads state outside the chord, such as a culture,
 	/// is current after the next publish, and so is the text of a layout that changed.
 	/// </remarks>
-	internal PublishedSnapshot WithDisplayText(IKeyDisplayTextFormatter formatter, KeyLayout layout)
+	internal PublishedSnapshot WithShortcutText(IKeyDisplayTextFormatter formatter, KeyLayout layout)
 	{
 		var displayTextByCommand = new Dictionary<string, string>(BindingsByCommand.Count, StringComparer.Ordinal);
 

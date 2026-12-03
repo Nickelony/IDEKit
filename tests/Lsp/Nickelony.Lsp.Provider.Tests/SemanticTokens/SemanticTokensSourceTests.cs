@@ -73,9 +73,9 @@ public sealed class SemanticTokensSourceTests
 
 		using var fixture = new SynchronizerTestHost(client);
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -88,7 +88,7 @@ public sealed class SemanticTokensSourceTests
 
 		Assert.IsTrue(await TestPolling.ForConditionAsync(() => raised.Count == 1, s_waitTimeout));
 
-		SemanticToken token = Assert.ContainsSingle(raised[0].SemanticTokens);
+		SemanticToken token = Assert.ContainsSingle(raised[0].Tokens);
 
 		Assert.AreEqual(TestDocumentUris.Of(filePath).ToString(), raised[0].DocumentUri.ToString());
 		Assert.AreEqual(new TextRange(0, 5), token.Range);
@@ -113,9 +113,9 @@ public sealed class SemanticTokensSourceTests
 
 		using var fixture = new SynchronizerTestHost(client);
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -145,9 +145,9 @@ public sealed class SemanticTokensSourceTests
 
 		using var fixture = new SynchronizerTestHost(client);
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -173,9 +173,9 @@ public sealed class SemanticTokensSourceTests
 		using var fixture = new SynchronizerTestHost(client);
 
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -211,9 +211,9 @@ public sealed class SemanticTokensSourceTests
 		using var fixture = new SynchronizerTestHost(client);
 
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -245,9 +245,9 @@ public sealed class SemanticTokensSourceTests
 		using var fixture = new SynchronizerTestHost(client);
 
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) =>
+		source.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (raised)
 				raised.Add(eventArgs);
@@ -270,7 +270,7 @@ public sealed class SemanticTokensSourceTests
 	}
 
 	[TestMethod]
-	public async Task Trigger_OnAServerWithoutSemanticTokenSupport_SendsNoRequest()
+	public async Task Trigger_OnAServerWithoutSemanticTokensSupport_SendsNoRequest()
 	{
 		using var fixture = new SynchronizerTestHost();
 
@@ -312,22 +312,22 @@ public sealed class SemanticTokensSourceTests
 	}
 
 	[TestMethod]
-	public void RaiseUpdatedForRename_RaisesTheTokensCachedForTheNewPath()
+	public void RaiseChangedForRename_RaisesTheTokensCachedForTheNewPath()
 	{
 		using var fixture = new SynchronizerTestHost();
 		SemanticTokensSource source = CreateSource(fixture);
-		var raised = new List<SemanticTokensUpdatedEventArgs>();
+		var raised = new List<SemanticTokensChangedEventArgs>();
 
-		source.SemanticTokensUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		source.SemanticTokensChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		string newPath = TestPaths.Script("new.lua");
 
-		source.RaiseUpdatedForRename(newPath);
+		source.RaiseChangedForRename(newPath);
 
-		SemanticTokensUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+		SemanticTokensChangedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
 		Assert.AreEqual(TestDocumentUris.Of(newPath).ToString(), eventArguments.DocumentUri.ToString());
-		Assert.IsEmpty(eventArguments.SemanticTokens);
+		Assert.IsEmpty(eventArguments.Tokens);
 		Assert.IsNull(eventArguments.Version);
 	}
 }

@@ -63,7 +63,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					provider: new RelatedProvider(single: location),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (found, _) =>
+					tryNavigateToOtherDocumentAsync: (found, _) =>
 					{
 						reported = found;
 						return Task.FromResult(true);
@@ -141,7 +141,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					provider: new RelatedProvider(many: found),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					tryNavigateToOtherDocumentAsync: (_, _) =>
 					{
 						callbackCalled = true;
 						return Task.FromResult(true);

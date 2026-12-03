@@ -2,12 +2,12 @@ namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>The outcome of a request to set or clear an association, with the reason when it failed.</summary>
 /// <param name="Outcome">How the request ended.</param>
-/// <param name="Detail">
+/// <param name="Message">
 /// What went wrong for <see cref="FileAssociationOutcome.Failed"/>,
 /// the identifier of the program the user chose for <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>,
 /// and <see langword="null"/> for every other outcome.
 /// </param>
-public sealed record FileAssociationResult(FileAssociationOutcome Outcome, string? Detail = null)
+public sealed record FileAssociationResult(FileAssociationOutcome Outcome, string? Message = null)
 {
 	/// <summary>
 	/// Whether the operating system holds the requested state,

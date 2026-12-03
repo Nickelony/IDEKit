@@ -131,7 +131,7 @@ public sealed class SampleCommandLookupTests
 			{
 				var ran = new List<string>();
 
-				workbench.Commands.Runner.Ran += (_, e) => ran.Add(e.Request.CommandId);
+				workbench.Commands.Runner.CommandRunCompleted += (_, e) => ran.Add(e.Request.CommandId);
 
 				Assert.AreEqual(
 					KeyStrokeDispatchOutcome.Dispatched,
@@ -149,7 +149,7 @@ public sealed class SampleCommandLookupTests
 					[.. definition.DefaultBindings.Select(chord => chord.Strokes[0])]
 				);
 
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.CommandPalette), "The palette shows its shortcut.");
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.CommandPalette), "The palette shows its shortcut.");
 
 				return Task.CompletedTask;
 			}

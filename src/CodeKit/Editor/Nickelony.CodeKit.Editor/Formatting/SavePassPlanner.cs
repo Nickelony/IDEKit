@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// </para>
 /// <para>
 /// Only spaces and tabs count as trailing whitespace, as for <see cref="TrimTrailingWhitespaceFormatter"/>. The trim spares the lines of
-/// the carets, of <see cref="SavePassOptions.ExtraCaretLines"/> and of <see cref="SavePassOptions.LiteralLines"/>.
+/// the carets, of <see cref="SavePassOptions.ExtraCaretLineNumbers"/> and of <see cref="SavePassOptions.LiteralLineNumbers"/>.
 /// A text that is empty stays empty, and a text whose last line is blank ends with the terminator before it.
 /// </para>
 /// </remarks>
@@ -35,7 +35,7 @@ public static class SavePassPlanner
 	/// </exception>
 	/// <remarks>
 	/// The final newline takes <see cref="SavePassOptions.LineTerminator"/>,
-	/// otherwise the last terminator of the text, otherwise <see cref="SavePassRequest.FallbackTerminator"/>,
+	/// otherwise the last terminator of the text, otherwise <see cref="SavePassRequest.FallbackLineTerminator"/>,
 	/// otherwise <see cref="Environment.NewLine"/>.
 	/// </remarks>
 	public static IReadOnlyList<TextIncrementalEdit> Plan(in SavePassRequest request)
@@ -55,10 +55,10 @@ public static class SavePassPlanner
 
 		HashSet<int> sparedLines = FindCaretLines(snapshot, request.CaretOffsets);
 
-		if (options.ExtraCaretLines is { } extraCaretLines)
+		if (options.ExtraCaretLineNumbers is { } extraCaretLines)
 			sparedLines.UnionWith(extraCaretLines);
 
-		if (options.LiteralLines is { } literalLines)
+		if (options.LiteralLineNumbers is { } literalLines)
 			sparedLines.UnionWith(literalLines);
 
 		string? finalTerminator = null;
@@ -95,7 +95,7 @@ public static class SavePassPlanner
 			}
 			else if (endsWithoutTerminator)
 			{
-				finalTerminator ??= target ?? FindLastTerminator(snapshot) ?? GetTerminator(request.FallbackTerminator) ?? Environment.NewLine;
+				finalTerminator ??= target ?? FindLastTerminator(snapshot) ?? GetTerminator(request.FallbackLineTerminator) ?? Environment.NewLine;
 				edits.Add(new TextIncrementalEdit(TextRange.FromBounds(keptEnd, contentEnd), finalTerminator));
 			}
 			else

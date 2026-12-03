@@ -19,7 +19,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -34,7 +34,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -49,7 +49,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment
 		);
 
@@ -64,7 +64,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment
 		);
 
@@ -77,7 +77,7 @@ public sealed class LineCommentPlannerTests
 		var snapshot = new StringTextSnapshot("first");
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, snapshot.TextLength),
@@ -98,7 +98,7 @@ public sealed class LineCommentPlannerTests
 	{
 		var snapshot = new StringTextSnapshot(string.Empty);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, 0),
@@ -120,7 +120,7 @@ public sealed class LineCommentPlannerTests
 		const string text = "first\r\nsecond";
 		var snapshot = new StringTextSnapshot(text);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, text.Length),
@@ -149,7 +149,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment
 		);
 
@@ -162,7 +162,7 @@ public sealed class LineCommentPlannerTests
 		const string text = "one\r\ntwo\nthree";
 		var snapshot = new StringTextSnapshot(text);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, text.Length),
@@ -186,7 +186,7 @@ public sealed class LineCommentPlannerTests
 		const string text = "one\r\ntwo";
 		var snapshot = new StringTextSnapshot(text);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, text.Length),
@@ -213,7 +213,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment
 		);
 
@@ -230,7 +230,7 @@ public sealed class LineCommentPlannerTests
 		int selectionStart = snapshot.GetLineByNumber(2).Offset;
 		int selectionLength = snapshot.GetLineByNumber(3).EndOffset - selectionStart;
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(selectionStart, selectionLength),
@@ -254,7 +254,7 @@ public sealed class LineCommentPlannerTests
 		const string text = "first\r\nsecond";
 		var snapshot = new StringTextSnapshot(text);
 
-		bool created = LineCommentPlanner.TryCreateEdit(
+		bool created = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(text.Length + 10, 5),
@@ -284,7 +284,7 @@ public sealed class LineCommentPlannerTests
 
 		int selectionLength = snapshot.GetLineByNumber(2).Offset;
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, selectionLength),
@@ -310,7 +310,7 @@ public sealed class LineCommentPlannerTests
 
 		// The selection end sits on the LF character of the first line's CRLF terminator, which
 		// belongs to the preceding line, so the selection still covers the first line only.
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, 4),
@@ -334,7 +334,7 @@ public sealed class LineCommentPlannerTests
 		const string text = "one\r\ntwo\r\nthree";
 		var snapshot = new StringTextSnapshot(text);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
+		bool success = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(snapshot.GetLineByNumber(2).Offset, 0),
@@ -366,7 +366,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(selectionStart, selectionEnd - selectionStart),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment
 		);
 
@@ -381,7 +381,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -397,7 +397,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -413,7 +413,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -429,7 +429,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment
 		);
 
@@ -444,7 +444,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment
 		);
 
@@ -461,16 +461,16 @@ public sealed class LineCommentPlannerTests
 		string first = ApplyEdit(
 			text: "//first",
 			selection: new TextRange(0, 7),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
-		string second = ApplyEdit(text: "--second", selection: new TextRange(0, 8), commentSyntax: dashSyntax, action: LineCommentActionKind.Toggle);
+		string second = ApplyEdit(text: "--second", selection: new TextRange(0, 8), syntax: dashSyntax, action: LineCommentActionKind.Toggle);
 
 		string third = ApplyEdit(
 			text: "//third",
 			selection: new TextRange(0, 7),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -490,7 +490,7 @@ public sealed class LineCommentPlannerTests
 		string commented = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -499,7 +499,7 @@ public sealed class LineCommentPlannerTests
 		string restored = ApplyEdit(
 			text: commented,
 			selection: new TextRange(0, commented.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -514,7 +514,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -529,7 +529,7 @@ public sealed class LineCommentPlannerTests
 		string result = ApplyEdit(
 			text,
 			selection: new TextRange(0, text.Length),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Toggle
 		);
 
@@ -544,7 +544,7 @@ public sealed class LineCommentPlannerTests
 		var syntax = new CommentSyntax(" ", null, StringLiteralStyles.None);
 		var snapshot = new StringTextSnapshot("a");
 
-		bool created = LineCommentPlanner.TryCreateEdit(
+		bool created = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, snapshot.TextLength),
@@ -565,7 +565,7 @@ public sealed class LineCommentPlannerTests
 		var syntax = new CommentSyntax("//", null, StringLiteralStyles.None);
 		var snapshot = new StringTextSnapshot("value");
 
-		bool created = LineCommentPlanner.TryCreateEdit(
+		bool created = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				snapshot,
 				Selection: new TextRange(0, snapshot.TextLength),
@@ -582,7 +582,7 @@ public sealed class LineCommentPlannerTests
 
 		var commented = new StringTextSnapshot("// value");
 
-		created = LineCommentPlanner.TryCreateEdit(
+		created = LineCommentPlanner.TryPlan(
 			new LineCommentRequest(
 				Snapshot: commented,
 				Selection: new TextRange(0, commented.TextLength),
@@ -602,12 +602,12 @@ public sealed class LineCommentPlannerTests
 	/// Runs the planner over a snapshot of the supplied text and applies the created edit to the original text,
 	/// so tests can assert the transformed document text directly.
 	/// </summary>
-	private static string ApplyEdit(string text, TextRange selection, CommentSyntax commentSyntax, LineCommentActionKind action)
+	private static string ApplyEdit(string text, TextRange selection, CommentSyntax syntax, LineCommentActionKind action)
 	{
 		var snapshot = new StringTextSnapshot(text);
 
-		bool success = LineCommentPlanner.TryCreateEdit(
-			new LineCommentRequest(snapshot, selection, Syntax: commentSyntax, action, Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter),
+		bool success = LineCommentPlanner.TryPlan(
+			new LineCommentRequest(snapshot, selection, Syntax: syntax, action, Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter),
 			out LineCommentEdit edit
 		);
 

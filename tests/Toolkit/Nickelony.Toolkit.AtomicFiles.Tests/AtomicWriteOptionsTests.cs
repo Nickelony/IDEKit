@@ -11,7 +11,7 @@ public sealed class AtomicWriteOptionsTests
 	public void Default_ReplacesOrCreatesWithNoPrecondition()
 	{
 		Assert.AreEqual(AtomicWriteMode.ReplaceOrCreate, AtomicWriteOptions.Default.Mode);
-		Assert.IsNull(AtomicWriteOptions.Default.Precondition);
+		Assert.IsNull(AtomicWriteOptions.Default.CheckPreconditionAsync);
 	}
 
 	[TestMethod]

@@ -22,7 +22,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// On Unix the folder and the file are readable by their owner alone, and one that another user owns is refused.
 /// </para>
 /// <para>
-/// The pipe admits the current user alone, as <see cref="UserPipe"/> says, and the owner reads one bounded
+/// The pipe admits the current user alone, as <see cref="UserPipeOperations"/> says, and the owner reads one bounded
 /// message per connection, so a peer that sends garbage costs one refused message. Another user on the same machine
 /// has a pipe and a lock of its own.
 /// </para>
@@ -74,19 +74,19 @@ public sealed class SingleInstanceGate : IDisposable
 			_closeListener = Task.Run(() => closeListener.ListenAsync(firstCloseServer, cancellationToken));
 	}
 
-	internal static string PipeNameOf(string appName) => UserPipe.PipeName(PipePrefix, appName);
+	internal static string PipeNameOf(string appName) => UserPipeOperations.PipeName(PipePrefix, appName);
 
-	internal static string ClosePipeNameOf(string appName) => UserPipe.PipeName(ClosePipePrefix, appName);
+	internal static string ClosePipeNameOf(string appName) => UserPipeOperations.PipeName(ClosePipePrefix, appName);
 
 	/// <summary>The most arguments that one hand-over carries.</summary>
-	public static int MaxArgumentCount => SingleInstanceMessageCodec.MaxArgumentCount;
+	public static int MaxArguments => SingleInstanceMessageCodec.MaxArguments;
 
 	/// <summary>The most bytes that one argument holds once it is encoded as UTF-8.</summary>
 	public static int MaxArgumentBytes => SingleInstanceMessageCodec.MaxArgumentBytes;
 
 	/// <summary>Takes the name for this instance when no other instance of the current user owns it.</summary>
 	/// <param name="appName">
-	/// The name of the application, which follows the rules of <see cref="UserPipe.ValidateName"/>.
+	/// The name of the application, which follows the rules of <see cref="UserPipeOperations.ValidateName"/>.
 	/// </param>
 	/// <param name="gate">
 	/// The gate of the owner, which the caller disposes when the application exits; otherwise, <see langword="null"/>.
@@ -96,14 +96,14 @@ public sealed class SingleInstanceGate : IDisposable
 	/// or <see langword="null"/> to ignore them. An exception it throws goes to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="dispatcher">
-	/// The dispatcher that runs <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/>,
+	/// The dispatcher that runs <paramref name="handleArguments"/> and <paramref name="handleCloseRequestAsync"/>,
 	/// or <see langword="null"/> for a thread-pool thread.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequest"/>
+	/// Receives the exception of <paramref name="handleArguments"/> and <paramref name="handleCloseRequestAsync"/>
 	/// and the I/O fault of a connection, or <see langword="null"/> to drop them.
 	/// </param>
-	/// <param name="handleCloseRequest">
+	/// <param name="handleCloseRequestAsync">
 	/// Answers a request of <see cref="SingleInstanceCloser"/> to close, or <see langword="null"/> for an application
 	/// that does not listen for such requests. The handler saves the work or asks the user,
 	/// and answers <see cref="SingleInstanceCloseDecision.Agree"/> with the action that ends the application,
@@ -115,7 +115,7 @@ public sealed class SingleInstanceGate : IDisposable
 	/// and exits.
 	/// </returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>.
+	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipeOperations.ValidateName"/>.
 	/// </exception>
 	/// <exception cref="UnauthorizedAccessException">
 	/// The instance lock cannot be taken, for one of these reasons:
@@ -166,16 +166,16 @@ public sealed class SingleInstanceGate : IDisposable
 		Action<IReadOnlyList<string>>? handleArguments = null,
 		IUiDispatcher? dispatcher = null,
 		Action<Exception>? reportFault = null,
-		Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>>? handleCloseRequest = null
+		Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>>? handleCloseRequestAsync = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(appName);
 
 		gate = null;
 
-		UserPipe.ValidateName(appName, nameof(appName));
+		UserPipeOperations.ValidateName(appName, nameof(appName));
 
-		string pipeName = UserPipe.PipeName(PipePrefix, appName);
+		string pipeName = UserPipeOperations.PipeName(PipePrefix, appName);
 		FileStream? lockFile = InstanceLockFolder.OpenLock(pipeName);
 
 		if (lockFile is null)
@@ -186,18 +186,18 @@ public sealed class SingleInstanceGate : IDisposable
 
 		try
 		{
-			firstServer = UserPipe.CreateServer(pipeName, isFirstInstance: true);
+			firstServer = UserPipeOperations.CreateServer(pipeName, isFirstInstance: true);
 			CloseRequestServer? closeListener = null;
 
-			if (handleCloseRequest is not null)
+			if (handleCloseRequestAsync is not null)
 			{
 				string closePipeName = ClosePipeNameOf(appName);
 
-				firstCloseServer = UserPipe.CreateServer(closePipeName, isFirstInstance: true);
+				firstCloseServer = UserPipeOperations.CreateServer(closePipeName, isFirstInstance: true);
 
 				closeListener = new CloseRequestServer(
 					pipeName: closePipeName,
-					handler: handleCloseRequest,
+					handleCloseRequestAsync: handleCloseRequestAsync,
 					dispatcher,
 					reportFault: reportFault ?? (static _ => { })
 				);
@@ -226,8 +226,8 @@ public sealed class SingleInstanceGate : IDisposable
 	/// <returns>How the hand-over ended. The task never faults for an I/O failure of the pipe.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="arguments"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipe.ValidateName"/>,
-	/// <paramref name="arguments"/> holds more than <see cref="MaxArgumentCount"/> arguments, or one of them holds
+	/// <paramref name="appName"/> breaks the rules of <see cref="UserPipeOperations.ValidateName"/>,
+	/// <paramref name="arguments"/> holds more than <see cref="MaxArguments"/> arguments, or one of them holds
 	/// more than <see cref="MaxArgumentBytes"/> bytes.
 	/// </exception>
 	/// <remarks>
@@ -248,10 +248,10 @@ public sealed class SingleInstanceGate : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(arguments);
 
-		UserPipe.ValidateName(appName, nameof(appName));
+		UserPipeOperations.ValidateName(appName, nameof(appName));
 		ValidateBounds(arguments);
 
-		using NamedPipeClientStream client = UserPipe.CreateClient(UserPipe.PipeName(PipePrefix, appName));
+		using NamedPipeClientStream client = UserPipeOperations.CreateClient(UserPipeOperations.PipeName(PipePrefix, appName));
 
 		try
 		{
@@ -262,7 +262,7 @@ public sealed class SingleInstanceGate : IDisposable
 			// to, but it is not a pipe of another owner either, so it ends the hand-over as a failure.
 			try
 			{
-				UserPipe.VerifyServer(client);
+				UserPipeOperations.VerifyServer(client);
 			}
 			catch (UnauthorizedAccessException exception) when (exception.InnerException is not null)
 			{
@@ -324,8 +324,8 @@ public sealed class SingleInstanceGate : IDisposable
 
 	private static void ValidateBounds(IReadOnlyList<string> arguments)
 	{
-		if (arguments.Count > MaxArgumentCount)
-			throw new ArgumentException($"A hand-over carries at most {MaxArgumentCount} arguments.", nameof(arguments));
+		if (arguments.Count > MaxArguments)
+			throw new ArgumentException($"A hand-over carries at most {MaxArguments} arguments.", nameof(arguments));
 
 		if (arguments.Any(argument => Encoding.UTF8.GetByteCount(argument) > MaxArgumentBytes))
 			throw new ArgumentException($"An argument holds at most {MaxArgumentBytes} bytes.", nameof(arguments));
@@ -360,7 +360,7 @@ public sealed class SingleInstanceGate : IDisposable
 
 			try
 			{
-				server = UserPipe.CreateServer(_pipeName, isFirstInstance: false);
+				server = UserPipeOperations.CreateServer(_pipeName, isFirstInstance: false);
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{

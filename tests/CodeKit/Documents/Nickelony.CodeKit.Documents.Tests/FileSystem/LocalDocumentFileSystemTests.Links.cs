@@ -21,14 +21,14 @@ public sealed partial class LocalDocumentFileSystemTests
 		var fileSystem = new LocalDocumentFileSystem();
 		FileStamp expected = await fileSystem.CaptureStampAsync(link, CancellationToken.None);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
-			destinationPath: link,
+		FileWriteResult result = await fileSystem.WriteAsync(
+			path: link,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("replacement", File.ReadAllText(target), "The write reaches the file that the link points to.");
 		Assert.AreEqual("replacement", File.ReadAllText(link));
 		Assert.IsNotNull(new FileInfo(link).LinkTarget, "The link stays a link.");

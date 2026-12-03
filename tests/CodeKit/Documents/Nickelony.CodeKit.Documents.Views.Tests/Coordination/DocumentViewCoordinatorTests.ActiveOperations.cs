@@ -82,7 +82,7 @@ public sealed partial class DocumentViewCoordinatorTests
 				"CommitAsync",
 
 				(host, snapshot) =>
-					host.Coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
+					host.Coordinator.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			),
 
 			("ReloadAsync", (host, snapshot) => host.Coordinator.ReloadAsync(new DocumentReloadRequest(snapshot.Identity), cancellationToken)),

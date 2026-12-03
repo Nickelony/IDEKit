@@ -92,7 +92,7 @@ public sealed class DocumentDraftStore
 			BaseLength = snapshot.OnDiskStamp.Length,
 			BaseLastWriteTimeUtc = snapshot.OnDiskStamp.LastWriteTimeUtc,
 			BaseContentHash = snapshot.OnDiskStamp.ContentHash,
-			SavedAt = DateTimeOffset.UtcNow,
+			WrittenAt = DateTimeOffset.UtcNow,
 		};
 
 		try
@@ -179,7 +179,7 @@ public sealed class DocumentDraftStore
 
 		unreadable.Sort(StringComparer.Ordinal);
 
-		return new DocumentDraftReadResult([.. drafts.OrderBy(static draft => draft.SavedAt)], unreadable);
+		return new DocumentDraftReadResult([.. drafts.OrderBy(static draft => draft.WrittenAt)], unreadable);
 	}
 
 	private static async Task<DocumentDraft?> ReadFileAsync(string path, CancellationToken cancellationToken)
@@ -212,7 +212,7 @@ public sealed class DocumentDraftStore
 				Content: file.Content,
 				FileFormat: format,
 				BaseStamp: stamp,
-				SavedAt: file.SavedAt
+				WrittenAt: file.WrittenAt
 			);
 		}
 		catch (OperationCanceledException)

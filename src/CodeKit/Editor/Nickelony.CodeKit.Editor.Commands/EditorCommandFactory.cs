@@ -15,14 +15,14 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <c>editor.revealLine</c>. The hooks of the host add the others:
 /// <list type="bullet">
 /// <item>
-/// <description><c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunEditorCommandAsync"/></description>
+/// <description><c>editor.runCommand</c> with <see cref="EditorCommandHooks.RunCommandAsync"/></description>
 /// </item>
 /// <item>
-/// <description><c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.ReadDiagnosticsAsync"/></description>
+/// <description><c>editor.getDiagnostics</c> with <see cref="EditorCommandHooks.GetDiagnosticsAsync"/></description>
 /// </item>
 /// <item>
 /// <description>
-/// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.ReadWorkspaceDiagnosticsAsync"/>
+/// <c>editor.getWorkspaceDiagnostics</c> with <see cref="EditorCommandHooks.GetWorkspaceDiagnosticsAsync"/>
 /// </description>
 /// </item>
 /// <item>
@@ -67,7 +67,7 @@ public sealed class EditorCommandFactory
 	private EditorCommandFactory(
 		EditorContextService context,
 		EditorCommandHooks hooks,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		EditorCommandOptions options,
 		TimeSpan reviewNoticeInterval
 	)
@@ -75,7 +75,7 @@ public sealed class EditorCommandFactory
 		_context = context;
 		_hooks = hooks;
 		_options = options;
-		_paths = new EditorPathResolver(context, identity, options);
+		_paths = new EditorPathResolver(context, identityPolicy, options);
 		_reviewNoticeInterval = reviewNoticeInterval;
 	}
 
@@ -88,7 +88,7 @@ public sealed class EditorCommandFactory
 	/// <summary>Creates the editor commands.</summary>
 	/// <param name="context">The service that captures the context the query command reads.</param>
 	/// <param name="hooks">The host callbacks that reach the documents.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether a path lies inside a workspace root and which documents
 	/// are one document.
 	/// </param>
@@ -97,7 +97,7 @@ public sealed class EditorCommandFactory
 	/// </param>
 	/// <returns>The descriptors to add to the catalog of the command runner.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="context"/>, <paramref name="hooks"/> or <paramref name="identityPolicy"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A workspace root is blank, relative or a duplicate, or the hooks name a symbol provider or review a change
@@ -106,18 +106,18 @@ public sealed class EditorCommandFactory
 	public static IReadOnlyList<CommandDescriptor> CreateCommands(
 		EditorContextService context,
 		EditorCommandHooks hooks,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		EditorCommandOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(context);
 		ArgumentNullException.ThrowIfNull(hooks);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		return new EditorCommandFactory(
 			context,
 			hooks,
-			identity,
+			identityPolicy,
 			options: options ?? EditorCommandOptions.Default,
 			reviewNoticeInterval: DefaultReviewNoticeInterval
 		).Create();
@@ -129,12 +129,12 @@ public sealed class EditorCommandFactory
 	internal static IReadOnlyList<CommandDescriptor> CreateCommands(
 		EditorContextService context,
 		EditorCommandHooks hooks,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		EditorCommandOptions? options,
 		TimeSpan reviewNoticeInterval
 	)
 	{
-		return new EditorCommandFactory(context, hooks, identity, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval).Create();
+		return new EditorCommandFactory(context, hooks, identityPolicy, options: options ?? EditorCommandOptions.Default, reviewNoticeInterval).Create();
 	}
 
 	private List<CommandDescriptor> Create()
@@ -214,7 +214,7 @@ public sealed class EditorCommandFactory
 				),
 		];
 
-		if (_hooks.RunEditorCommandAsync is { } run)
+		if (_hooks.RunCommandAsync is { } run)
 		{
 			commands.Add(
 				CommandDescriptor
@@ -249,18 +249,18 @@ public sealed class EditorCommandFactory
 			: new ActiveEditorReading(
 				Path: EditorPathResolver.PathOf(current.DocumentUri),
 				Version: await GetVersionAsync(current.DocumentUri, cancellationToken).ConfigureAwait(true),
-				Language: current.LanguageId,
+				LanguageId: current.LanguageId,
 				IsDirty: current.IsDirty,
 				LineCount: current.LineCount,
 				CaretOffset: current.CaretOffset,
 				Caret: current.Caret,
 				SelectionOffset: current.Selection.Offset,
 				SelectionLength: current.Selection.Length,
-				Selection: current.SelectionRange,
+				Selection: current.SelectionPositionRange,
 				SelectedText: current.SelectedText,
 				SelectedTextTruncated: current.SelectedTextTruncated,
-				FirstVisibleLine: current.FirstVisibleLine,
-				LastVisibleLine: current.LastVisibleLine
+				FirstVisibleLineIndex: current.FirstVisibleLineIndex,
+				LastVisibleLineIndex: current.LastVisibleLineIndex
 			);
 
 		List<OpenDocumentReading> open = [];
@@ -271,7 +271,7 @@ public sealed class EditorCommandFactory
 				new OpenDocumentReading(
 					Path: EditorPathResolver.PathOf(document.DocumentUri),
 					Version: await GetVersionAsync(document.DocumentUri, cancellationToken).ConfigureAwait(true),
-					Language: document.LanguageId,
+					LanguageId: document.LanguageId,
 					IsActive: document.IsActive,
 					IsDirty: document.IsDirty,
 					DiagnosticCount: document.DiagnosticCount,
@@ -290,7 +290,7 @@ public sealed class EditorCommandFactory
 	{
 		(DocumentUri uri, CodeEditor target) = await RequireTargetAsync(arguments.Path, cancellationToken).ConfigureAwait(true);
 
-		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumn - 1);
+		var caret = new TextPosition(target.CaretLineNumber - 1, target.CaretColumnNumber - 1);
 
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(caret, caret));
 	}

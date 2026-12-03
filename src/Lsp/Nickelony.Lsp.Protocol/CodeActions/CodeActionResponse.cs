@@ -10,10 +10,10 @@ namespace Nickelony.Lsp.Protocol;
 [JsonConverter(typeof(CodeActionResponseJsonConverter))]
 public sealed class CodeActionResponse
 {
-	/// <param name="codeActions">The usable code-action entries returned by the server.</param>
-	public CodeActionResponse(IReadOnlyList<CodeActionPayload>? codeActions) =>
-		CodeActions = codeActions is null ? [] : Array.AsReadOnly([.. codeActions]);
+	/// <param name="actions">The usable code-action entries returned by the server.</param>
+	public CodeActionResponse(IReadOnlyList<CodeActionPayload>? actions) =>
+		Actions = actions is null ? [] : Array.AsReadOnly([.. actions]);
 
 	/// <summary>The usable code-action entries returned by the server, in response order.</summary>
-	public IReadOnlyList<CodeActionPayload> CodeActions { get; }
+	public IReadOnlyList<CodeActionPayload> Actions { get; }
 }

@@ -43,7 +43,7 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <item>
 /// <description>
 /// Nothing coordinates two writers of one destination: the last publish wins,
-/// and an <see cref="AtomicWriteOptions.Precondition"/> detects a change that happened before the publish.
+/// and an <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> detects a change that happened before the publish.
 /// </description>
 /// </item>
 /// </list>
@@ -108,7 +108,7 @@ public sealed class AtomicFileWriter
 	{
 		return WriteStreamAsync(
 			destinationPath,
-			writeContent: (stream, token) => stream.WriteAsync(content, token).AsTask(),
+			writeContentAsync: (stream, token) => stream.WriteAsync(content, token).AsTask(),
 			options,
 			cancellationToken
 		);
@@ -118,7 +118,7 @@ public sealed class AtomicFileWriter
 	/// Writes the content that a callback streams to the destination so that the destination is never left partial.
 	/// </summary>
 	/// <param name="destinationPath">The path of the file to write.</param>
-	/// <param name="writeContent">
+	/// <param name="writeContentAsync">
 	/// Writes the complete new content to the staged stream, which is positioned at the start and writable.
 	/// </param>
 	/// <param name="options">
@@ -129,9 +129,9 @@ public sealed class AtomicFileWriter
 	/// The outcome of the write; an I/O or authorization error is reported through it and not thrown.
 	/// </returns>
 	/// <exception cref="ArgumentException"><paramref name="destinationPath"/> is blank.</exception>
-	/// <exception cref="ArgumentNullException"><paramref name="writeContent"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="writeContentAsync"/> is <see langword="null"/>.</exception>
 	/// <exception cref="OperationCanceledException">
-	/// The precondition or <paramref name="writeContent"/> throws one while <paramref name="cancellationToken"/> is not canceled.
+	/// The precondition or <paramref name="writeContentAsync"/> throws one while <paramref name="cancellationToken"/> is not canceled.
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -149,13 +149,13 @@ public sealed class AtomicFileWriter
 	/// </remarks>
 	public async Task<AtomicWriteResult> WriteStreamAsync(
 		string destinationPath,
-		Func<Stream, CancellationToken, Task> writeContent,
+		Func<Stream, CancellationToken, Task> writeContentAsync,
 		AtomicWriteOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(destinationPath);
-		ArgumentNullException.ThrowIfNull(writeContent);
+		ArgumentNullException.ThrowIfNull(writeContentAsync);
 
 		options ??= AtomicWriteOptions.Default;
 
@@ -214,7 +214,7 @@ public sealed class AtomicFileWriter
 
 			await StageAsync(
 					stagedPath,
-					writeContent,
+					writeContentAsync,
 					lastWriteTimeUtc: options.LastWriteTimeUtc,
 					destinationMode,
 					destinationSecurity,
@@ -224,7 +224,7 @@ public sealed class AtomicFileWriter
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (options.Precondition is { } precondition && !await precondition(cancellationToken).ConfigureAwait(false))
+			if (options.CheckPreconditionAsync is { } precondition && !await precondition(cancellationToken).ConfigureAwait(false))
 				return new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 
 			cancellationToken.ThrowIfCancellationRequested();
@@ -308,7 +308,7 @@ public sealed class AtomicFileWriter
 		CancellationToken cancellationToken
 	)
 	{
-		Func<CancellationToken, Task<object?>>? declines = AsDeclination(options.Precondition);
+		Func<CancellationToken, Task<object?>>? declines = AsDeclination(options.CheckPreconditionAsync);
 
 		for (int attempt = 0; ; attempt++)
 		{

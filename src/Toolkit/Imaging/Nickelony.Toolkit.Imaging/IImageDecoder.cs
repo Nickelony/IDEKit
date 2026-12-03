@@ -17,7 +17,7 @@ public interface IImageDecoder
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs to decide.</summary>
 	/// <remarks>
 	/// A host that reads only the start of a file to find its format reads at least this many bytes, and
-	/// <see cref="ImageDecoderOperations.GetMinHeaderLength"/> gives the most that a list of decoders needs.
+	/// <see cref="ImageDecoderOperations.GetMinHeaderBytes"/> gives the most that a list of decoders needs.
 	/// </remarks>
 	int MinHeaderLength { get; }
 

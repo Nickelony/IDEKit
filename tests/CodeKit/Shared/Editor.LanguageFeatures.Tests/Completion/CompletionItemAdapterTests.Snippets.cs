@@ -136,7 +136,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		Assert.AreEqual(3, replacementOffset);
 		Assert.AreEqual(":rep(s, n)", received.Text);
-		Assert.AreEqual(":rep(s, n)".Length, received.CaretOffset);
+		Assert.AreEqual(":rep(s, n)".Length, received.CaretOffsetInText);
 		Assert.IsNotNull(received.Placeholders);
 		Assert.AreEqual("obj:rep(s, n)", editor.Text);
 		Assert.AreEqual("s", editor.SelectedText);
@@ -153,7 +153,7 @@ public sealed partial class CompletionItemAdapterTests
 
 			new CompletionItemAdapterHooks
 			{
-				AdjustInsertion = static (_, _, insertion) => new CompletionInsertion(insertion.Text + ";", CaretOffset: 4),
+				AdjustInsertion = static (_, _, insertion) => new CompletionInsertion(insertion.Text + ";", CaretOffsetInText: 4),
 			}
 		);
 

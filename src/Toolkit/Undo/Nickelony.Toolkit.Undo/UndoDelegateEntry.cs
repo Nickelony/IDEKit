@@ -1,15 +1,15 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>The entry that <see cref="UndoEntryFactory"/> builds from delegates.</summary>
-internal sealed class UndoDelegateEntry(string description, Func<CancellationToken, ValueTask> undo, Func<CancellationToken, ValueTask>? redo)
+internal sealed class UndoDelegateEntry(string description, Func<CancellationToken, ValueTask> undoAsync, Func<CancellationToken, ValueTask>? redoAsync)
 	: IUndoEntry
 {
 	public string Description => description;
 
-	public bool CanRedo => redo is not null;
+	public bool CanRedo => redoAsync is not null;
 
-	public ValueTask UndoAsync(CancellationToken cancellationToken) => undo(cancellationToken);
+	public ValueTask UndoAsync(CancellationToken cancellationToken) => undoAsync(cancellationToken);
 
 	public ValueTask RedoAsync(CancellationToken cancellationToken) =>
-		redo?.Invoke(cancellationToken) ?? throw new InvalidOperationException($"'{description}' cannot be done again.");
+		redoAsync?.Invoke(cancellationToken) ?? throw new InvalidOperationException($"'{description}' cannot be done again.");
 }

@@ -65,7 +65,7 @@ public sealed class StdioLanguageServerTransportTests
 	public async Task ConnectAsync_WithAStartableExecutable_ReturnsALiveConnection()
 	{
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
-		var transport = new StdioLanguageServerTransport(fileName, new LanguageServerLaunchOptions { ServerArguments = arguments });
+		var transport = new StdioLanguageServerTransport(fileName, new LanguageServerLaunchOptions { ArgumentList = arguments });
 
 		// Spawns a long-running child so the transport's success path is exercised on every platform.
 		ILanguageServerConnection connection = await transport.ConnectAsync(s_request, CancellationToken.None).ConfigureAwait(false);
@@ -94,7 +94,7 @@ public sealed class StdioLanguageServerTransportTests
 
 			new LanguageServerLaunchOptions
 			{
-				ServerArguments = arguments,
+				ArgumentList = arguments,
 				EnvironmentVariables = new Dictionary<string, string> { ["LS_TEST_VARIABLE"] = "ls-test-value" },
 			}
 		);
@@ -119,7 +119,7 @@ public sealed class StdioLanguageServerTransportTests
 	public async Task ConnectAsync_WithoutAWorkingDirectory_StartsInTheExecutableDirectory()
 	{
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
-		var transport = new StdioLanguageServerTransport(fileName, new LanguageServerLaunchOptions { ServerArguments = arguments });
+		var transport = new StdioLanguageServerTransport(fileName, new LanguageServerLaunchOptions { ArgumentList = arguments });
 
 		ILanguageServerConnection connection = await transport.ConnectAsync(s_request, CancellationToken.None).ConfigureAwait(false);
 
@@ -140,7 +140,7 @@ public sealed class StdioLanguageServerTransportTests
 		(string fileName, string[] arguments) = CreateLongRunningCommand();
 
 		// The bare name resolves through the search path, and it has no directory part to start in.
-		var transport = new StdioLanguageServerTransport(Path.GetFileName(fileName), new LanguageServerLaunchOptions { ServerArguments = arguments });
+		var transport = new StdioLanguageServerTransport(Path.GetFileName(fileName), new LanguageServerLaunchOptions { ArgumentList = arguments });
 
 		ILanguageServerConnection connection = await transport.ConnectAsync(s_request, CancellationToken.None).ConfigureAwait(false);
 
@@ -163,7 +163,7 @@ public sealed class StdioLanguageServerTransportTests
 
 		var transport = new StdioLanguageServerTransport(
 			fileName,
-			new LanguageServerLaunchOptions { ServerArguments = arguments, ServerWorkingDirectory = workingDirectory }
+			new LanguageServerLaunchOptions { ArgumentList = arguments, WorkingDirectory = workingDirectory }
 		);
 
 		ILanguageServerConnection connection = await transport.ConnectAsync(s_request, CancellationToken.None).ConfigureAwait(false);
@@ -193,7 +193,7 @@ public sealed class StdioLanguageServerTransportTests
 
 			new LanguageServerLaunchOptions
 			{
-				ServerArguments = arguments,
+				ArgumentList = arguments,
 
 				ChildProcessLifetimeGuardFactory = () =>
 				{
@@ -237,7 +237,7 @@ public sealed class StdioLanguageServerTransportTests
 
 		var transport = new StdioLanguageServerTransport(
 			fileName,
-			new LanguageServerLaunchOptions { ServerArguments = arguments, ChildProcessLifetimeGuardFactory = () => guard }
+			new LanguageServerLaunchOptions { ArgumentList = arguments, ChildProcessLifetimeGuardFactory = () => guard }
 		);
 
 		InvalidOperationException exception = await Assert
@@ -283,7 +283,7 @@ public sealed class StdioLanguageServerTransportTests
 			new ChildProcessBindResult
 			{
 				Outcome = ChildProcessBindOutcome.Failed,
-				FailureReason = "AssignProcessToJobObject failed with Win32 error 5.",
+				Message = "AssignProcessToJobObject failed with Win32 error 5.",
 				Exception = cause,
 			}
 		);
@@ -292,7 +292,7 @@ public sealed class StdioLanguageServerTransportTests
 
 		var transport = new StdioLanguageServerTransport(
 			fileName,
-			new LanguageServerLaunchOptions { ServerArguments = arguments, ChildProcessLifetimeGuardFactory = () => guard }
+			new LanguageServerLaunchOptions { ArgumentList = arguments, ChildProcessLifetimeGuardFactory = () => guard }
 		);
 
 		ILanguageServerConnection connection = await transport
@@ -331,7 +331,7 @@ public sealed class StdioLanguageServerTransportTests
 
 		var transport = new StdioLanguageServerTransport(
 			fileName,
-			new LanguageServerLaunchOptions { ServerArguments = arguments, ChildProcessLifetimeGuardFactory = () => guard }
+			new LanguageServerLaunchOptions { ArgumentList = arguments, ChildProcessLifetimeGuardFactory = () => guard }
 		);
 
 		ILanguageServerConnection connection = await transport

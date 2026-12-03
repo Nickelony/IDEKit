@@ -464,10 +464,10 @@ public abstract class BookmarkMarginTestsBase : LineStatusMarginContractTestsBas
 		public int? LastRequestedOffset { get; private set; }
 
 		/// <inheritdoc/>
-		protected override bool OnBookmarkToggleRequested(int documentOffset)
+		protected override bool OnBookmarkToggleRequested(int offset)
 		{
-			LastRequestedOffset = documentOffset;
-			return HookResult && base.OnBookmarkToggleRequested(documentOffset);
+			LastRequestedOffset = offset;
+			return HookResult && base.OnBookmarkToggleRequested(offset);
 		}
 	}
 }

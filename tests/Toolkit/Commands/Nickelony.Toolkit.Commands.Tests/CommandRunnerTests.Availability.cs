@@ -78,7 +78,7 @@ public sealed partial class CommandRunnerTests
 	public async Task CanRun_ACheckThatThrows_IsTrueSoTheRunReportsTheFaultThroughRan()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => throw new InvalidOperationException("The selection is gone.")));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		Assert.IsTrue(runner.CanRun("view.margin"));
 
@@ -102,11 +102,11 @@ public sealed partial class CommandRunnerTests
 		int handlerRuns = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { BeginUndoGroup = history.Factory },
 			Margin(() => "Open a document first.", () => handlerRuns++)
 		);
 
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin"));
 
@@ -125,7 +125,7 @@ public sealed partial class CommandRunnerTests
 		var history = new RecordingUndoHistory();
 		int handlerRuns = 0;
 
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, Margin(() => null, () => handlerRuns++));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { BeginUndoGroup = history.Factory }, Margin(() => null, () => handlerRuns++));
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("view.margin"));
 
@@ -184,7 +184,7 @@ public sealed partial class CommandRunnerTests
 		var cause = new InvalidOperationException("The selection is gone.");
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { BeginUndoGroup = history.Factory },
 			Margin(() => throw cause, () => handlerRuns++)
 		);
 
@@ -236,7 +236,7 @@ public sealed partial class CommandRunnerTests
 		int checkThread = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, BeginUndoGroup = history.Factory },
 
 			Margin(() =>
 			{
@@ -258,7 +258,7 @@ public sealed partial class CommandRunnerTests
 	public async Task Start_AnUnavailableCommand_ReportsTheReasonThroughRan()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => "Open a document first."));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		runner.Start(TestCommands.Request("view.margin"));
 		await log.WaitForAsync(1);

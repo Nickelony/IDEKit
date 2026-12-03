@@ -3,7 +3,7 @@ using Nickelony.Toolkit.AtomicFiles;
 namespace Nickelony.Toolkit.Settings;
 
 /// <summary>How the save of a settings file ended.</summary>
-public enum JsonDocumentSaveOutcome
+public enum JsonSettingsSaveOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
 	Unknown = 0,
@@ -37,11 +37,11 @@ public enum JsonDocumentSaveOutcome
 
 	/// <summary>
 	/// The file changed after the store last read or wrote it, and the save wrote the merge of the document
-	/// with the file, as <see cref="JsonDocumentConflictPolicy.Merge"/> says.
+	/// with the file, as <see cref="JsonSettingsConflictPolicy.Merge"/> says.
 	/// </summary>
 	/// <remarks>
 	/// The store holds the merged document and raises <c>Changed</c> with it, so the caller reads
-	/// <see cref="JsonDocumentStore{T}.Current"/> and not the document it passed.
+	/// <see cref="JsonSettingsStore{T}.Current"/> and not the document it passed.
 	/// </remarks>
 	Merged = 6,
 }
@@ -49,11 +49,11 @@ public enum JsonDocumentSaveOutcome
 /// <summary>How a save ended, and why when it did not save.</summary>
 /// <param name="Outcome">How the save ended.</param>
 /// <param name="RejectionReason">
-/// Why the file is rejected: the outcome is <see cref="JsonDocumentSaveOutcome.Rejected"/>,
-/// or it is <see cref="JsonDocumentSaveOutcome.Conflict"/> and the changed file cannot be read
+/// Why the file is rejected: the outcome is <see cref="JsonSettingsSaveOutcome.Rejected"/>,
+/// or it is <see cref="JsonSettingsSaveOutcome.Conflict"/> and the changed file cannot be read
 /// as the document; otherwise, <see langword="null"/>.
 /// </param>
 /// <param name="Exception">
 /// The exception of a failed write, or of the unreadable file that ended a conflict; otherwise, <see langword="null"/>.
 /// </param>
-public sealed record JsonDocumentSaveResult(JsonDocumentSaveOutcome Outcome, string? RejectionReason = null, Exception? Exception = null);
+public sealed record JsonSettingsSaveResult(JsonSettingsSaveOutcome Outcome, string? RejectionReason = null, Exception? Exception = null);

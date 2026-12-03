@@ -52,7 +52,7 @@ public sealed class AtomicFolderReplacer
 	/// <exception cref="ArgumentException">
 	/// <paramref name="destinationFolderPath"/> is blank or names a volume root.
 	/// </exception>
-	public static string CreateStagingFolderPath(string destinationFolderPath) => SiblingPath(destinationFolderPath, "staged");
+	public static string GetStagedFolderPath(string destinationFolderPath) => SiblingPath(destinationFolderPath, "staged");
 
 	/// <summary>Replaces the destination folder with the staged folder.</summary>
 	/// <param name="request">The staged folder, the destination and the backup.</param>

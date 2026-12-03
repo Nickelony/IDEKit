@@ -1135,12 +1135,12 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Wpf: HeaderClickedEventArgs",
+			"CodeKit.LanguageFeatures.Wpf: HeaderActivatedEventArgs",
 			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Avalonia: HeaderClickedEventArgs",
+			"CodeKit.LanguageFeatures.Avalonia: HeaderActivatedEventArgs",
 			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 

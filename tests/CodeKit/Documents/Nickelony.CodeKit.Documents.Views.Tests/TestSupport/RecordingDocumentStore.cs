@@ -48,10 +48,10 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.CreateUntitled(initialText, options);
 	}
 
-	public Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default)
+	public Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken cancellationToken = default)
 	{
-		Visit(nameof(CommitAsync));
-		return inner.CommitAsync(request, cancellationToken);
+		Visit(nameof(SaveAsync));
+		return inner.SaveAsync(request, cancellationToken);
 	}
 
 	public Task<DocumentReloadResult> ReloadAsync(DocumentReloadRequest request, CancellationToken cancellationToken = default)
@@ -81,10 +81,10 @@ internal sealed class RecordingDocumentStore(IDocumentStore inner) : IDocumentSt
 		return inner.Discard(request);
 	}
 
-	public DocumentReleaseResult Release(DocumentReleaseRequest request)
+	public DocumentCloseResult Close(DocumentCloseRequest request)
 	{
-		Visit(nameof(Release));
-		return inner.Release(request);
+		Visit(nameof(Close));
+		return inner.Close(request);
 	}
 
 	public Task<DocumentRenameResult> RenameAsync(DocumentRenameRequest request, CancellationToken cancellationToken = default)

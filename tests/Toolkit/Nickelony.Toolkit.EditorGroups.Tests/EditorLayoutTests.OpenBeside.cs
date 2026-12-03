@@ -12,7 +12,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.TabClosed += (_, e) => closed.Add(e);
 
-		EditorTab lookup = layout.OpenBeside(documentUri: Uri("lookup"), beside: code.Group!, kind: EditorSplitKind.Right, tag: "lookup", isPreview: true);
+		EditorTab lookup = layout.OpenBeside(documentUri: Uri("lookup"), beside: code.Group!, direction: EditorSplitDirection.Right, tag: "lookup", isPreview: true);
 
 		Assert.IsTrue(code.IsOpen);
 		Assert.IsTrue(code.IsPreview);
@@ -34,7 +34,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab code = layout.Open(Uri("code"), isPreview: true);
-		EditorTab first = layout.OpenBeside(documentUri: Uri("first"), beside: code.Group!, kind: EditorSplitKind.Down, isPreview: true);
+		EditorTab first = layout.OpenBeside(documentUri: Uri("first"), beside: code.Group!, direction: EditorSplitDirection.Down, isPreview: true);
 		EditorTab second = layout.Open(Uri("second"), group: first.Group, isPreview: true);
 
 		Assert.IsTrue(code.IsOpen);
@@ -49,7 +49,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab code = layout.Open(Uri("code"));
-		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, kind: EditorSplitKind.Left);
+		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, direction: EditorSplitDirection.Left);
 
 		Assert.IsFalse(beside.IsPreview);
 		Assert.IsFalse(beside.IsPinned);
@@ -62,7 +62,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab code = layout.Open(Uri("code"));
-		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, kind: EditorSplitKind.Right);
+		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, direction: EditorSplitDirection.Right);
 
 		Assert.AreSame(beside.Group, layout.ActiveGroup);
 		Assert.AreSame(beside, layout.ActiveTab);
@@ -77,7 +77,7 @@ public sealed partial class EditorLayoutTests
 		EditorTab code = layout.Open(Uri("code"));
 		EditorGroup codeGroup = code.Group!;
 
-		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: codeGroup, kind: EditorSplitKind.Right, activate: false);
+		EditorTab beside = layout.OpenBeside(documentUri: Uri("beside"), beside: codeGroup, direction: EditorSplitDirection.Right, activate: false);
 
 		Assert.AreSame(codeGroup, layout.ActiveGroup);
 		Assert.AreSame(code, layout.ActiveTab);
@@ -91,7 +91,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab code = layout.Open(Uri("a"), tag: "code");
-		EditorTab beside = layout.OpenBeside(documentUri: Uri("a"), beside: code.Group!, kind: EditorSplitKind.Right, tag: "beside");
+		EditorTab beside = layout.OpenBeside(documentUri: Uri("a"), beside: code.Group!, direction: EditorSplitDirection.Right, tag: "beside");
 
 		Assert.AreNotSame(code, beside);
 		Assert.AreEqual(2, layout.FindTabs(Uri("a")).Count);
@@ -107,7 +107,7 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab b = layout.Open(Uri("b"));
 		EditorArea area = layout.Float(b);
-		EditorTab c = layout.OpenBeside(documentUri: Uri("c"), beside: (EditorGroup)area.Root, kind: EditorSplitKind.Right);
+		EditorTab c = layout.OpenBeside(documentUri: Uri("c"), beside: (EditorGroup)area.Root, direction: EditorSplitDirection.Right);
 
 		Assert.AreSame(area, c.Group!.Area);
 		Assert.IsInstanceOfType<EditorSplit>(area.Root);
@@ -123,7 +123,7 @@ public sealed partial class EditorLayoutTests
 
 		layout.Changed += (_, _) => changed++;
 
-		layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, kind: EditorSplitKind.Right, isPreview: true);
+		layout.OpenBeside(documentUri: Uri("beside"), beside: code.Group!, direction: EditorSplitDirection.Right, isPreview: true);
 
 		Assert.AreEqual(1, changed);
 	}
@@ -137,15 +137,15 @@ public sealed partial class EditorLayoutTests
 		EditorTab a = layout.Open(Uri("a"));
 		EditorTab foreign = other.Open(Uri("a"));
 
-		EditorGroup stale = layout.Split(a, EditorSplitKind.Right).Group!;
+		EditorGroup stale = layout.Split(a, EditorSplitDirection.Right).Group!;
 
 		layout.Remove(stale.Tabs[0]);
 
-		Assert.ThrowsExactly<ArgumentException>(() => layout.OpenBeside(Uri("b"), foreign.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentException>(() => layout.OpenBeside(Uri("b"), stale, EditorSplitKind.Right));
-		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.OpenBeside(Uri("b"), a.Group!, (EditorSplitKind)9));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.OpenBeside(null!, a.Group!, EditorSplitKind.Right));
-		Assert.ThrowsExactly<ArgumentNullException>(() => layout.OpenBeside(Uri("b"), null!, EditorSplitKind.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.OpenBeside(Uri("b"), foreign.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.OpenBeside(Uri("b"), stale, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<System.ComponentModel.InvalidEnumArgumentException>(() => layout.OpenBeside(Uri("b"), a.Group!, (EditorSplitDirection)9));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.OpenBeside(null!, a.Group!, EditorSplitDirection.Right));
+		Assert.ThrowsExactly<ArgumentNullException>(() => layout.OpenBeside(Uri("b"), null!, EditorSplitDirection.Right));
 		Assert.AreSequenceEqual([a.Group], layout.Groups);
 	}
 }

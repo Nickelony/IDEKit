@@ -32,15 +32,15 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	/// The runner that sends each refresh request under the timeout and restart policy.
 	/// </param>
 	/// <param name="scheduler">The scheduler whose active context a detached refresh must not inherit.</param>
-	/// <param name="events">The events that raise <see cref="SemanticTokensUpdated"/>.</param>
+	/// <param name="events">The events that raise <see cref="SemanticTokensChanged"/>.</param>
 	internal SemanticTokensSource(ProviderContext context, RequestRunner requestRunner, DocumentOperationScheduler scheduler, ProviderEvents events)
 	{
 		_context = context;
 		_requestRunner = requestRunner;
 		_scheduler = scheduler;
 		_events = events;
-		_streams = new ConcurrentDictionary<DocumentUri, TokenStream>(context.Options.DocumentIdentity.Comparer);
-		_fullVersions = new ConcurrentDictionary<DocumentUri, int>(context.Options.DocumentIdentity.Comparer);
+		_streams = new ConcurrentDictionary<DocumentUri, TokenStream>(context.Options.IdentityPolicy.Comparer);
+		_fullVersions = new ConcurrentDictionary<DocumentUri, int>(context.Options.IdentityPolicy.Comparer);
 
 		RangeRequests = new PerDocumentRequestCoordinator(
 			documents: context.Documents,
@@ -68,10 +68,10 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 	}
 
 	/// <inheritdoc/>
-	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated
+	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged
 	{
-		add => _events.SemanticTokensUpdated += value;
-		remove => _events.SemanticTokensUpdated -= value;
+		add => _events.SemanticTokensChanged += value;
+		remove => _events.SemanticTokensChanged -= value;
 	}
 
 	/// <summary>The runner of the per-document refreshes, for tests that drive its admission.</summary>
@@ -116,13 +116,13 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		_context.ObserveBackgroundTask(RefreshTrackedAsync(CancellationToken.None), "Semantic tokens refresh");
 
 	/// <summary>
-	/// Raises <see cref="SemanticTokensUpdated"/> with the tokens cached for a document that is renamed to a new URI.
+	/// Raises <see cref="SemanticTokensChanged"/> with the tokens cached for a document that is renamed to a new URI.
 	/// </summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
-	public void RaiseUpdatedForRename(DocumentUri documentUri)
+	public void RaiseChangedForRename(DocumentUri documentUri)
 	{
 		SemanticTokensSnapshot cached = _context.Documents.GetSemanticTokens(documentUri);
-		_events.RaiseSemanticTokensUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Tokens, cached.Version);
+		_events.RaiseSemanticTokensChanged(_context.Documents.GetHostDocumentUri(documentUri), cached.Tokens, cached.Version);
 	}
 
 	/// <summary>Cancels the in-flight refresh for one document.</summary>
@@ -264,7 +264,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 		// the list raised here is the freshly decoded one rather than the stored instance, whereas the
 		// diagnostics source raises the very snapshot the tracker adopts. Each is a stable read-only view
 		// for a subscriber, and neither lets a later store mutate what was already raised.
-		_events.RaiseSemanticTokensUpdated(
+		_events.RaiseSemanticTokensChanged(
 			document.HostDocumentUri,
 			semanticTokens,
 			_context.Documents.GetVersionNumber(document.DocumentUri, document.Version)
@@ -494,7 +494,7 @@ internal sealed class SemanticTokensSource : ISemanticTokensSource, IServerPaylo
 
 		if (_context.Documents.TryStoreSemanticTokens(document.DocumentUri, document.Version, semanticTokens))
 		{
-			_events.RaiseSemanticTokensUpdated(
+			_events.RaiseSemanticTokensChanged(
 				document.HostDocumentUri,
 				semanticTokens,
 				_context.Documents.GetVersionNumber(document.DocumentUri, document.Version)

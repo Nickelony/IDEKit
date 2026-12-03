@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>The <c>NSRect</c> of AppKit: an origin and a size, in four doubles.</summary>
 [StructLayout(LayoutKind.Sequential)]

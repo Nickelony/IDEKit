@@ -14,9 +14,9 @@ public sealed partial class CommandQuickPickProviderTests
 		var catalog = new CommandCatalog([TestCommands.Simple("file.save", "Save", ran: ran), TestCommands.Simple("file.open", "Open", ran: ran)]);
 		var runner = new CommandRunner(catalog);
 
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.open"));
 
@@ -31,9 +31,9 @@ public sealed partial class CommandQuickPickProviderTests
 		var catalog = new CommandCatalog([TestCommands.WithHandler("file.save", (_, _) => throw new InvalidOperationException("The disk is full."))]);
 		var runner = new CommandRunner(catalog);
 
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		Task accept = new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
 
@@ -53,9 +53,9 @@ public sealed partial class CommandQuickPickProviderTests
 
 		var runner = new CommandRunner(catalog);
 
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("edit.format"));
 
@@ -67,9 +67,9 @@ public sealed partial class CommandQuickPickProviderTests
 	public async Task AcceptAsync_AnItemWhoseCommandLeftTheCatalogSinceTheListing_IsReportedAsNotFound()
 	{
 		var runner = new CommandRunner(new CommandCatalog([]));
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
 
@@ -85,7 +85,7 @@ public sealed partial class CommandQuickPickProviderTests
 		var catalog = new CommandCatalog([TestCommands.WithHandler("window.settings", (_, _) => release.Task, CommandKind.Interactive)]);
 		var runner = new CommandRunner(catalog);
 
-		runner.Ran += (_, e) => finished.TrySetResult(e.Result.Outcome);
+		runner.CommandRunCompleted += (_, e) => finished.TrySetResult(e.Result.Outcome);
 
 		Task accept = new CommandQuickPickProvider(runner).AcceptAsync(Accepting("window.settings"));
 
@@ -125,9 +125,9 @@ public sealed partial class CommandQuickPickProviderTests
 		var catalog = new CommandCatalog([TestCommands.WithHandler("file.save", (_, _) => throw new InvalidOperationException("The disk is full."))]);
 		var runner = new CommandRunner(catalog);
 
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		using var host = new QuickPickTestHost(new CommandQuickPickProvider(runner));
 
@@ -170,9 +170,9 @@ public sealed partial class CommandQuickPickProviderTests
 
 		var runner = new CommandRunner(catalog);
 
-		List<RanEventArgs> reported = [];
+		List<CommandRunCompletedEventArgs> reported = [];
 
-		runner.Ran += (_, e) => reported.Add(e);
+		runner.CommandRunCompleted += (_, e) => reported.Add(e);
 
 		await new CommandQuickPickProvider(runner).AcceptAsync(Accepting("file.save"));
 

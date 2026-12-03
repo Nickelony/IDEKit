@@ -41,8 +41,8 @@ public sealed class SampleFilesTests
 		);
 
 		Assert.HasCount(2, merged.Conflicts);
-		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByOurs));
-		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByTheirs));
+		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByCurrent));
+		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByIncoming));
 		Assert.IsTrue(merged.Segments.Any(segment => segment.Kind == MergeSegmentKind.ChangedByBoth));
 	}
 

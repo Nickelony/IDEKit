@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.Operations;
+namespace Nickelony.Toolkit.OperationTracking;
 
 /// <summary>An immutable copy of one operation at one moment: what a progress surface shows.</summary>
 /// <param name="Id">The identifier of the operation, unique in its tracker.</param>
@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Operations;
 /// <param name="IsCancelable">
 /// Whether <see cref="OperationTracker.RequestCancel"/> can ask the operation to stop.
 /// </param>
-/// <param name="Progress">
+/// <param name="Fraction">
 /// The fraction done, from 0 to 1, or <see langword="null"/> while the amount of work is unknown.
 /// </param>
 /// <param name="Message">
@@ -19,6 +19,6 @@ public sealed record OperationSnapshot(
 	string Title,
 	OperationState State,
 	bool IsCancelable,
-	double? Progress = null,
+	double? Fraction = null,
 	string? Message = null
 );

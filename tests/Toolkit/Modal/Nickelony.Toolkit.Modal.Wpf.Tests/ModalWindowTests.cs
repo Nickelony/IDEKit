@@ -158,7 +158,7 @@ public sealed class ModalWindowTests
 
 			Assert.AreEqual("answered", answer);
 			Assert.IsTrue(shownInTheLoop, "The call waited for a window that was open.");
-			Assert.IsTrue(session.Result.IsCompleted);
+			Assert.IsTrue(session.Completion.IsCompleted);
 		}
 		finally
 		{

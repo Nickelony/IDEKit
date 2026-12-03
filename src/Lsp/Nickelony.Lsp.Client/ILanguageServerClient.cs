@@ -247,7 +247,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </para>
 	/// <para>
 	/// Two roots are one folder when the document identity
-	/// of <see cref="LanguageServerClientOptions.DocumentIdentity"/> treats their paths as one. Calls take turns,
+	/// of <see cref="LanguageServerClientOptions.IdentityPolicy"/> treats their paths as one. Calls take turns,
 	/// so the server hears of the changes in the order they applied.
 	/// </para>
 	/// </remarks>
@@ -331,15 +331,15 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <typeparam name="TResult">
 	/// The type that each partial result reads as, such as the response type of the request that carried the token.
 	/// </typeparam>
-	/// <param name="token">
+	/// <param name="partialResultToken">
 	/// The partial-result token that the request carries. Subscribe before the request goes out, so no result
 	/// is missed.
 	/// </param>
 	/// <param name="handler">Receives each partial result, in the order the server sent them.</param>
 	/// <returns>A handle whose disposal ends the subscription; dispose it when the request ends.</returns>
-	/// <exception cref="ArgumentException"><paramref name="token"/> is empty or whitespace-only.</exception>
+	/// <exception cref="ArgumentException"><paramref name="partialResultToken"/> is empty or whitespace-only.</exception>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="token"/> or <paramref name="handler"/> is <see langword="null"/>.
+	/// <paramref name="partialResultToken"/> or <paramref name="handler"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">A subscription of the token is still active.</exception>
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
@@ -369,7 +369,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// no notification.
 	/// </para>
 	/// </remarks>
-	IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler);
+	IDisposable SubscribePartialResults<TResult>(string partialResultToken, Action<TResult> handler);
 
 	/// <summary>Sends a JSON-RPC request to the language server and waits for a typed response payload.</summary>
 	/// <typeparam name="TResult">The typed response payload to deserialize.</typeparam>
@@ -392,7 +392,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// No ready connection is available, such as before <see cref="EnsureStartedAsync"/> completes
 	/// or after the connection was marked unhealthy, or the request fails on an unusable connection.
 	/// </exception>
-	/// <exception cref="LanguageServerRequestRejectedException">
+	/// <exception cref="LanguageServerResponseErrorException">
 	/// The server answered with a JSON-RPC error response, such as <c>RequestCancelled</c> (<c>-32800</c>)
 	/// for a request the caller did not cancel. The connection stays ready, so the caller can map the rejection
 	/// to a fallback value.

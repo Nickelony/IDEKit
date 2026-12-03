@@ -55,7 +55,7 @@ public sealed class DragHub
 	internal static DragDescriptor DescribeSession(DragSession session)
 	{
 		return new(
-			SessionId: session.SessionId,
+			SessionId: session.Id,
 			ProcessId: Environment.ProcessId,
 			SourceId: session.SourceId,
 			SourceKind: session.SourceKind,
@@ -77,24 +77,24 @@ public sealed class DragHub
 	/// <param name="descriptorText">
 	/// The text under <see cref="DescriptorFormatName"/>, or <see langword="null"/>.
 	/// </param>
-	/// <param name="files">The paths of the files in the data.</param>
+	/// <param name="filePaths">The paths of the files in the data.</param>
 	/// <param name="text">The plain text in the data, or <see langword="null"/>.</param>
 	/// <returns>
 	/// The payload. A descriptor of a session in progress resolves to its session, so the items stay typed;
 	/// a descriptor of another process or of an ended session leaves only the files and the text.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="files"/> is <see langword="null"/>.</exception>
-	public DragPayload ReadPayload(string? descriptorText, IReadOnlyList<string> files, string? text)
+	/// <exception cref="ArgumentNullException"><paramref name="filePaths"/> is <see langword="null"/>.</exception>
+	public DragPayload ReadPayload(string? descriptorText, IReadOnlyList<string> filePaths, string? text)
 	{
-		ArgumentNullException.ThrowIfNull(files);
+		ArgumentNullException.ThrowIfNull(filePaths);
 
 		if (!DragDescriptor.TryParse(descriptorText, out DragDescriptor? descriptor))
-			return new DragPayload(session: null, foreign: null, files, text);
+			return new DragPayload(session: null, foreign: null, filePaths, text);
 
 		if (descriptor.ProcessId == Environment.ProcessId && TryGetSession(descriptor.SessionId, out DragSession? session))
-			return new DragPayload(session, foreign: null, files, text);
+			return new DragPayload(session, foreign: null, filePaths, text);
 
-		return new DragPayload(session: null, foreign: descriptor, files, text);
+		return new DragPayload(session: null, foreign: descriptor, filePaths, text);
 	}
 
 	internal bool TryBegin(DragSession session)
@@ -105,7 +105,7 @@ public sealed class DragHub
 				return false;
 
 			_active = session;
-			_sessions[session.SessionId] = session;
+			_sessions[session.Id] = session;
 		}
 
 		Changed?.Invoke(this, EventArgs.Empty);
@@ -130,7 +130,7 @@ public sealed class DragHub
 	{
 		lock (_syncRoot)
 		{
-			if (!_sessions.Remove(session.SessionId))
+			if (!_sessions.Remove(session.Id))
 				return;
 
 			if (_active == session)

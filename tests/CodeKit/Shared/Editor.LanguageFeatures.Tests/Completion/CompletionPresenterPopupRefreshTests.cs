@@ -102,7 +102,7 @@ public sealed class CompletionPresenterPopupRefreshTests
 					var items = new ICompletionData[]
 					{
 						new CompletionItemAdapter(new CompletionItem("sample") { Priority = 10.0 }),
-						new CompletionItemAdapter(new CompletionItem("second") { IsPreselected = true }),
+						new CompletionItemAdapter(new CompletionItem("second") { Preselect = true }),
 					};
 
 					// The refresh re-applies the preselection policy synchronously: the provider's hint wins over

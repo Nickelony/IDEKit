@@ -151,6 +151,6 @@ public sealed class SampleDocumentsTests
 
 		public void CloseDocument(DocumentUri documentUri) => Calls.Add("close");
 
-		public void SaveDocument(DocumentUri documentUri) => Calls.Add("save");
+		public void MarkDocumentSaved(DocumentUri documentUri) => Calls.Add("save");
 	}
 }

@@ -43,7 +43,7 @@ internal static class SampleLanguageServers
 
 				options: new LanguageServerFeatureProviderOptions
 				{
-					DocumentIdentity = SampleDocuments.Identity,
+					IdentityPolicy = SampleDocuments.IdentityPolicy,
 					Trace = trace,
 					ReportWorkspaceDiagnostics = true,
 					ApplyResourceOperations = true,
@@ -91,7 +91,7 @@ internal static class SampleLanguageServers
 
 				options: new LanguageServerFeatureProviderOptions
 				{
-					DocumentIdentity = SampleDocuments.Identity,
+					IdentityPolicy = SampleDocuments.IdentityPolicy,
 					Trace = trace,
 					ReportWorkspaceDiagnostics = true,
 					ApplyResourceOperations = true,
@@ -133,8 +133,8 @@ internal static class SampleLanguageServers
 			ShowMessage = message => report(DescribeMessage(serverName, message)),
 			LogTrace = message => logTrace(DescribeTrace(serverName, message)),
 			Progress = progress => report(DescribeProgress(serverName, progress, titles)),
-			ApplyWorkspaceEdit = (edit, _) => applyEditAsync(edit),
-			ShowDocument = (request, _) => showDocumentAsync(request),
+			ApplyWorkspaceEditAsync = (edit, _) => applyEditAsync(edit),
+			ShowDocumentAsync = (request, _) => showDocumentAsync(request),
 			TelemetryEvent = payload => logTrace($"{serverName} telemetry: {payload.GetRawText()}"),
 		};
 	}

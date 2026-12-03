@@ -39,7 +39,7 @@ public sealed class StickyScrollControllerFactoryTests
 
 	private static readonly DocumentSymbolControllerOptions s_fastOptions = DocumentSymbolControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	private static string BuildText() => "function f()\n" + string.Concat(Enumerable.Range(0, 30).Select(i => $"  line{i}\n")) + "end\n";
@@ -79,18 +79,18 @@ public sealed class StickyScrollControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void Strip_ShowHeaders_KeepsTheHeadersOnShow()
+	public void Strip_SetHeaders_KeepsTheHeadersOnShow()
 	{
 		var strip = new StickyScrollStrip();
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
 		StickyScrollHeader[] headers = [new(symbol, 0, "function f()"), new(symbol, 1, "\tinner")];
 
-		strip.ShowHeaders(headers);
+		strip.SetHeaders(headers);
 
 		Assert.AreSequenceEqual(headers, [.. strip.Headers]);
 
-		strip.ShowHeaders([]);
+		strip.SetHeaders([]);
 
 		Assert.IsEmpty(strip.Headers);
 	}
@@ -105,7 +105,7 @@ public sealed class StickyScrollControllerFactoryTests
 		var strip = new StickyScrollStrip { RowHeight = LineHeight };
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-		strip.ShowHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "\tinner"), new(symbol, 2, "\t\tdeeper")]);
+		strip.SetHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "\tinner"), new(symbol, 2, "\t\tdeeper")]);
 
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(strip);
 
@@ -118,7 +118,7 @@ public sealed class StickyScrollControllerFactoryTests
 		var strip = new StickyScrollStrip();
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-		strip.ShowHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "\tinner")]);
+		strip.SetHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "\tinner")]);
 
 		strip.RowHeight = 31.5;
 		Assert.IsTrue(RowsOf(strip).All(row => row.Height == 31.5));
@@ -133,12 +133,12 @@ public sealed class StickyScrollControllerFactoryTests
 	private static IReadOnlyList<Border> RowsOf(StickyScrollStrip strip) => [.. strip.Rows.Children.OfType<Border>()];
 
 	[TestMethod]
-	public void HeaderClickedEventArgs_CarryTheHeader_AndRejectNull()
+	public void HeaderActivatedEventArgs_CarryTheHeader_AndRejectNull()
 	{
 		var header = new StickyScrollHeader(new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5)), 0, "function f()");
 
-		Assert.AreSame(header, new HeaderClickedEventArgs(header).Header);
-		Assert.ThrowsExactly<ArgumentNullException>(() => new HeaderClickedEventArgs(null!));
+		Assert.AreSame(header, new HeaderActivatedEventArgs(header).Header);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new HeaderActivatedEventArgs(null!));
 	}
 
 	[TestMethod]

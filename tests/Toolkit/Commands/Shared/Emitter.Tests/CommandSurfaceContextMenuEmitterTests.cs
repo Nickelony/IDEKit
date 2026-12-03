@@ -179,7 +179,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		Assert.IsTrue(IsEnabled(save));
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 		Flush();
 
 		Assert.IsFalse(IsEnabled(save));
@@ -207,7 +207,7 @@ public sealed class CommandSurfaceContextMenuEmitterTests
 		Assert.IsFalse(menu.IsOpen);
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 		Flush();
 
 		Assert.IsTrue(IsEnabled(save), "A closed menu is written again when it opens, and not before.");

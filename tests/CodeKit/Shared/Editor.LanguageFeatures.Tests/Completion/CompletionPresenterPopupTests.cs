@@ -315,7 +315,7 @@ public sealed partial class CompletionPresenterPopupTests
 			{
 				using (hosted.Controller)
 				{
-					int itemCount = CompletionPopupSizing.MaxMeasuredItemCount + 8;
+					int itemCount = CompletionPopupSizing.MaxMeasuredItems + 8;
 					ICompletionData[] items = [.. Enumerable.Range(0, itemCount).Select(index => CreateItem($"item{index}"))];
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh(items, TextRange.FromBounds(0, 0)));

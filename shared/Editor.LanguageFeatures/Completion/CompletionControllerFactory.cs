@@ -119,7 +119,7 @@ public static class CompletionControllerFactory
 			logger
 		);
 
-		var typedText = new TypedTextSubscription(textArea, controller.HandleCharacterTyped);
+		var typedText = new TypedTextSession(textArea, controller.HandleCharacterTyped);
 
 		void HandleDocumentChanged(object? sender, EventArgs e) => controller.HandleDocumentReplaced();
 

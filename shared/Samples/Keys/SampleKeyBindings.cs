@@ -215,7 +215,7 @@ internal sealed class SampleKeyBindings
 	internal IDisposable CancelPendingChordsOnFocusLoss(FocusScope scope) => _chain.CancelPendingChordOnFocusLoss(scope);
 
 	/// <summary>The shortcut of a command as display text, or an empty string when it has none.</summary>
-	internal string GetDisplayText(string commandId) => _service.GetDisplayText(commandId);
+	internal string GetShortcutText(string commandId) => _service.GetShortcutText(commandId);
 
 	/// <summary>The chords that run a command now, or none when it has no binding.</summary>
 	/// <param name="commandId">The identifier of a command in <see cref="SampleCommandIds"/>.</param>
@@ -287,7 +287,7 @@ internal sealed class SampleKeyBindings
 			outcome = await _service.ApplyAsync(commandId, [chord], policy);
 
 		return outcome == KeyBindingOutcome.Succeeded
-			? $"{commandId} is bound to {_service.GetDisplayText(commandId)}"
+			? $"{commandId} is bound to {_service.GetShortcutText(commandId)}"
 			: $"The shortcut was not applied: {outcome}";
 	}
 
@@ -358,8 +358,8 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.ConvertToCamelCase),
 			Descriptor(SampleCommandIds.ConvertToSnakeCase),
 			Descriptor(SampleCommandIds.ConvertToKebabCase),
-			Descriptor(SampleCommandIds.SwapCharacters),
-			Descriptor(SampleCommandIds.SwapWords),
+			Descriptor(SampleCommandIds.TransposeCharacters),
+			Descriptor(SampleCommandIds.TransposeWords),
 			Descriptor(SampleCommandIds.TogglePasteReindent),
 			Descriptor(SampleCommandIds.Format, primary.Stroke(KeyCode.F, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.FormatSelection, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.F))),
@@ -392,7 +392,7 @@ internal sealed class SampleKeyBindings
 				new KeyStroke(KeyCode.RightBracket, KeyModifiers.Alt, KeyStrokeKind.Position)
 			),
 
-			Descriptor(SampleCommandIds.GoToLastEdit, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.Q))),
+			Descriptor(SampleCommandIds.GoToPreviousEdit, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.Q))),
 			Descriptor(SampleCommandIds.GoToNextEdit),
 			Descriptor(SampleCommandIds.QuickOpen, primary.Stroke(KeyCode.P)),
 			Descriptor(SampleCommandIds.GoToLine, primary.Stroke(KeyCode.G)),

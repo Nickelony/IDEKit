@@ -22,10 +22,10 @@ internal sealed class SampleEditApplier
 	/// The question that an edit with a change annotation that needs confirmation asks the user,
 	/// which accepts until a window sets it.
 	/// </summary>
-	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit
+	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEditAsync
 	{
-		get => _documents.ConfirmAnnotatedEdit;
-		set => _documents.ConfirmAnnotatedEdit = value;
+		get => _documents.ConfirmAnnotatedEditAsync;
+		set => _documents.ConfirmAnnotatedEditAsync = value;
 	}
 
 	/// <summary>Applies the edit and reports how many documents changed.</summary>

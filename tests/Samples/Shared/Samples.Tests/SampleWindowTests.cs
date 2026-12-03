@@ -394,11 +394,11 @@ public sealed class SampleWindowTests
 			async window =>
 			{
 				SampleKeyBindings keys = window.Workbench.Commands.KeyBindings;
-				string before = keys.GetDisplayText(SampleCommandIds.FindNext);
+				string before = keys.GetShortcutText(SampleCommandIds.FindNext);
 
 				await window.Workbench.Commands.KeyBindings.RebindAsync(SampleCommandIds.FindNext, "Control+Shift+G");
 
-				Assert.AreNotEqual(before, keys.GetDisplayText(SampleCommandIds.FindNext));
+				Assert.AreNotEqual(before, keys.GetShortcutText(SampleCommandIds.FindNext));
 				Assert.IsTrue(File.Exists(Path.Combine(directory.Path, SampleFiles.KeyBindingsFileName)));
 			}
 		);

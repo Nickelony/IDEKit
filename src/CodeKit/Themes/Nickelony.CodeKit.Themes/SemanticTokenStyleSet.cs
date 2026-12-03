@@ -1,7 +1,7 @@
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>The styles that the <c>semanticTokenColors</c> of a color theme give to semantic tokens.</summary>
 /// <remarks>
@@ -43,7 +43,7 @@ public sealed class SemanticTokenStyleSet
 	/// The style of the most specific rule that sets each property: the foreground, and each of bold, italic,
 	/// underline and strikethrough come from the first rule in the order of specificity that sets it.
 	/// </returns>
-	public TextMateTokenStyle Resolve(string tokenType, IReadOnlyList<string>? modifiers = null, string? languageId = null)
+	public TokenStyle Resolve(string tokenType, IReadOnlyList<string>? modifiers = null, string? languageId = null)
 	{
 		ArgumentNullException.ThrowIfNull(tokenType);
 
@@ -66,7 +66,7 @@ public sealed class SemanticTokenStyleSet
 			isStrikethrough ??= rule.IsStrikethrough;
 		}
 
-		return new TextMateTokenStyle(
+		return new TokenStyle(
 			foreground,
 			IsBold: isBold ?? false,
 			IsItalic: isItalic ?? false,

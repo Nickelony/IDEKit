@@ -51,7 +51,7 @@ public sealed class DocumentFileOperationMessagesTests
 	{
 		PluralText forms = DocumentFileOperationMessages.Default.UnsavedOthersFormat;
 
-		Assert.AreEqual("en", forms.Language);
+		Assert.AreEqual("en", forms.LanguageTag);
 		Assert.AreEqual("\"a.txt\" and 21 more documents have unsaved changes.", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU"), "a.txt"));
 		Assert.AreEqual("\"a.txt\" and 2 more documents have unsaved changes.", forms.Format(2, CultureInfo.GetCultureInfo("fil-PH"), "a.txt"));
 	}

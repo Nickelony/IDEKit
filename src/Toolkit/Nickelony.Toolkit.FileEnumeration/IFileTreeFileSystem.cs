@@ -67,7 +67,7 @@ public interface IFileTreeFileSystem
 	string GetPathOnDisk(string folderPath, string name);
 
 	/// <summary>Reads the text of a file, such as a <c>.gitignore</c>.</summary>
-	/// <param name="filePath">The file.</param>
+	/// <param name="path">The file.</param>
 	/// <returns>The text; <see langword="null"/> when the file does not exist or cannot be read.</returns>
-	string? ReadText(string filePath);
+	string? ReadText(string path);
 }

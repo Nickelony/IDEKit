@@ -17,8 +17,8 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListView.FirstVisibleRow.get -> int
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasEditError.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasEditWarning.get -> bool
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.HasNoMatches.get -> bool
-Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconGlyphs.get -> System.Func<string?, string?>?
-Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconGlyphs.set -> void
+Nickelony.Toolkit.TreeList.Avalonia.TreeListView.GetIconGlyph.get -> System.Func<string?, string?>?
+Nickelony.Toolkit.TreeList.Avalonia.TreeListView.GetIconGlyph.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconFactory.get -> System.Func<Nickelony.Toolkit.TreeList.TreeListRow!, object?>?
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IconFactory.set -> void
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.IndentWidth.get -> double

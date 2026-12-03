@@ -40,20 +40,20 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 	private readonly IComparer<T>? _tiebreak;
 
 	/// <summary>
-	/// Creates a comparer that orders items by the candidate that <paramref name="select"/> reads from each one.
+	/// Creates a comparer that orders items by the candidate that <paramref name="selector"/> reads from each one.
 	/// </summary>
-	/// <param name="select">Reads the candidate of an item.</param>
-	/// <param name="tiebreak">
+	/// <param name="selector">Reads the candidate of an item.</param>
+	/// <param name="tieBreaker">
 	/// Orders two items of equal kind and score before the remaining rules, as the recency of an item
 	/// does in a quick pick, or <see langword="null"/> for none.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="select"/> is <see langword="null"/>.</exception>
-	public FuzzyCandidateComparer(Func<T, FuzzyCandidate> select, IComparer<T>? tiebreak = null)
+	/// <exception cref="ArgumentNullException"><paramref name="selector"/> is <see langword="null"/>.</exception>
+	public FuzzyCandidateComparer(Func<T, FuzzyCandidate> selector, IComparer<T>? tieBreaker = null)
 	{
-		ArgumentNullException.ThrowIfNull(select);
+		ArgumentNullException.ThrowIfNull(selector);
 
-		_select = select;
-		_tiebreak = tiebreak;
+		_select = selector;
+		_tiebreak = tieBreaker;
 	}
 
 	/// <inheritdoc/>

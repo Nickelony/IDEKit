@@ -42,7 +42,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		TextView textView = editor.TextArea.TextView;
 
 		// The range covers "alpha" and its line break, so it ends at the first column of the second line.
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(0, 5 + lineBreak.Length), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(0, 5 + lineBreak.Length), DiagnosticSeverity.Error));
 
 		(double top, double bottom) = RowOf(textView, offset: 0);
 
@@ -64,7 +64,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		TextView textView = editor.TextArea.TextView;
 
 		// An empty range at the end of the first line marks the position before its line break.
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(5, 0), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(5, 0), DiagnosticSeverity.Error));
 
 		(double top, double bottom) = RowOf(textView, offset: 0);
 
@@ -87,7 +87,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		int emptyLine = 5 + lineBreak.Length;
 
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(emptyLine, lineBreak.Length), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(emptyLine, lineBreak.Length), DiagnosticSeverity.Error));
 
 		(double top, double bottom) = RowOf(textView, emptyLine);
 
@@ -111,7 +111,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		int beta = 5 + lineBreak.Length;
 
 		// The range covers "beta" and the final line break, so it ends at the first column of the empty last line.
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(TextRange.FromBounds(beta, text.Length), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(TextRange.FromBounds(beta, text.Length), DiagnosticSeverity.Error));
 
 		(double top, double bottom) = RowOf(textView, beta);
 
@@ -132,7 +132,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		TextView textView = editor.TextArea.TextView;
 
-		Rect? stroked = StrokedBoundsOrNullOf(textView, new DiagnosticSegment(new TextRange(text.Length, 0), DiagnosticSeverity.Error));
+		Rect? stroked = StrokedBoundsOrNullOf(textView, new DiagnosticSpan(new TextRange(text.Length, 0), DiagnosticSeverity.Error));
 
 		Assert.IsNotNull(stroked, "A position at the end of the document stays visible.");
 		Assert.IsGreaterThan(0.0, stroked.Value.Width);
@@ -160,7 +160,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		Assert.IsGreaterThan(secondRow, thirdRow, "The premise: the text wraps onto a third row.");
 
 		// The range covers the first two rows and ends at the first column of the third.
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(TextRange.FromBounds(0, thirdRow), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(TextRange.FromBounds(0, thirdRow), DiagnosticSeverity.Error));
 
 		(double top, _) = RowOf(textView, offset: 0);
 		(_, double secondBottom) = RowOf(textView, secondRow);
@@ -183,7 +183,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		TextView textView = editor.TextArea.TextView;
 
-		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSegment(TextRange.FromBounds(6, 18), DiagnosticSeverity.Error));
+		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSpan(TextRange.FromBounds(6, 18), DiagnosticSeverity.Error));
 
 		renderer.ErrorPen = CreateFrozenPen(Colors.Magenta);
 

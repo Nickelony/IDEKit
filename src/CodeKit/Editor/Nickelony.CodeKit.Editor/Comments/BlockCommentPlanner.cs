@@ -47,7 +47,7 @@ public static class BlockCommentPlanner
 		int start = Math.Clamp(request.Selection.Offset, 0, snapshot.TextLength);
 		int end = Math.Clamp(request.Selection.EndOffset, start, snapshot.TextLength);
 
-		if (request.Syntax.BlockComments is not { } block)
+		if (request.Syntax.BlockComment is not { } block)
 			return TryPlanLineFallback(snapshot, request, selection: TextRange.FromBounds(start, end), out plan);
 
 		string text = snapshot.GetText(0, snapshot.TextLength);
@@ -78,7 +78,7 @@ public static class BlockCommentPlanner
 			Placement = LineCommentPlacementMode.AtMinimumIndentation,
 		};
 
-		if (!LineCommentPlanner.TryCreateEdit(lineRequest, out LineCommentEdit edit))
+		if (!LineCommentPlanner.TryPlan(lineRequest, out LineCommentEdit edit))
 			return false;
 
 		if (string.Equals(snapshot.GetText(edit.ReplaceRange.Offset, edit.ReplaceRange.Length), edit.NewText, StringComparison.Ordinal))

@@ -14,7 +14,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	private static readonly DocumentUri s_firstId = TestDocumentUris.Of("first.script");
 	private static readonly DocumentUri s_secondId = TestDocumentUris.Of("second.script");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(200.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(200.0);
 
 	// The text of "first" on one line and "second" on the next, which the workspace diagnostics of a document are counted in.
 	private const string TwoLineText = "first\nsecond";
@@ -36,7 +36,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay - TimeSpan.FromMilliseconds(1.0));
+		host.Dispatcher.Advance(s_debounceDelay - TimeSpan.FromMilliseconds(1.0));
 
 		Assert.IsEmpty(host.Analyzer.Runs);
 
@@ -73,7 +73,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsEmpty(host.Analyzer.Runs);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 1);
 
 		Assert.HasCount(1, host.Analyzer.Runs);
@@ -149,7 +149,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		Assert.IsTrue(superseded.Token.IsCancellationRequested);
 
 		// The analysis ignores the token and completes anyway, and the next run starts only after that.
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		superseded.Complete(Result((s_firstId, [s_firstError])));
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 		host.Settle();
@@ -234,7 +234,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.AreEqual(0, host.Dispatcher.PendingTimerCount);
 
-		host.Dispatcher.Advance(s_settleDelay * 3);
+		host.Dispatcher.Advance(s_debounceDelay * 3);
 		host.Settle();
 
 		Assert.IsEmpty(host.Analyzer.Runs);
@@ -309,17 +309,17 @@ public sealed class ProjectDiagnosticsSourceTests
 		int laterSubscriberCalls = 0;
 		int disposingSubscriberCalls = 0;
 
-		source.DiagnosticsUpdated += (_, _) =>
+		source.DiagnosticsChanged += (_, _) =>
 		{
 			disposingSubscriberCalls++;
 			source.Dispose();
 		};
 
-		source.DiagnosticsUpdated += (_, _) => laterSubscriberCalls++;
+		source.DiagnosticsChanged += (_, _) => laterSubscriberCalls++;
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => disposingSubscriberCalls > 0);
 		host.Settle();
 
@@ -339,7 +339,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetFailure(new InvalidOperationException("the compiler crashed"));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == 1);
 		host.Settle();
 
@@ -381,7 +381,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		{
 			host.Analyzer.SetAnswer(invalid);
 			source.HandleProjectChanged();
-			host.Dispatcher.Advance(s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay);
 			host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == expectedLogs + 1);
 
 			expectedLogs++;
@@ -402,8 +402,8 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		int laterSubscriberCalls = 0;
 
-		source.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("the subscriber failed");
-		source.DiagnosticsUpdated += (_, _) => laterSubscriberCalls++;
+		source.DiagnosticsChanged += (_, _) => throw new InvalidOperationException("the subscriber failed");
+		source.DiagnosticsChanged += (_, _) => laterSubscriberCalls++;
 
 		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
 
@@ -424,7 +424,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		// The timer turn called the hook, so the host captures its text before the dispatcher runs anything else.
 		Assert.HasCount(1, host.Analyzer.Runs);
@@ -445,9 +445,9 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		// Two changes supersede the first run, and the settle delay passes after each, while the first call has not returned.
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.IsTrue(first.Token.IsCancellationRequested);
@@ -503,13 +503,13 @@ public sealed class ProjectDiagnosticsSourceTests
 		// A timeout inside the host cancels its own work while the source's token is not canceled.
 		host.Analyzer.SetFailure(new TaskCanceledException("a timeout inside the host"));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == 1);
 
 		host.Analyzer.SetFailure(null);
 		host.Analyzer.SetReturnsNoTask();
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == 2);
 		host.Settle();
 
@@ -544,7 +544,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		int notifications = 0;
 
-		source.DiagnosticsUpdated += (_, _) =>
+		source.DiagnosticsChanged += (_, _) =>
 		{
 			if (notifications++ == 0)
 				source.HandleProjectChanged();
@@ -552,14 +552,14 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Updates.Count == 2);
 
 		// The subscriber's change did not stop the second document's set, and it armed the next analysis.
 		Assert.AreEqual(2, notifications);
 		Assert.AreEqual(1, host.Dispatcher.PendingTimerCount);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 	}
 
@@ -602,7 +602,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		using var controller = new DiagnosticsController(
 			documentUri: s_firstId,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			provider: null,
 			source,
 			hooks: new DiagnosticsControllerHooks { GetText = static () => "text", ShowDiagnostics = shown.Add },
@@ -635,7 +635,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		caseSensitive.HandleProjectChanged();
 		ignoringCase.HandleProjectChanged();
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		host.Dispatcher.PumpUntil(() =>
 			caseSensitive.GetDiagnostics(first).Diagnostics.Count == 1 && ignoringCase.GetDiagnostics(first).Diagnostics.Count == 1
@@ -750,7 +750,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void WorkspaceDiagnosticsUpdated_FiresOncePerChangedDocument_OfARunThatChangedTheResults()
+	public void WorkspaceDiagnosticsChanged_FiresOncePerChangedDocument_OfARunThatChangedTheResults()
 	{
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create(readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
@@ -779,7 +779,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void WorkspaceDiagnosticsUpdated_AVanishedDocument_RaisesTheEmptySetUnderTheListedKey()
+	public void WorkspaceDiagnosticsChanged_AVanishedDocument_RaisesTheEmptySetUnderTheListedKey()
 	{
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create(identity: CaseInsensitive, readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
@@ -830,7 +830,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
 
 		lock (readThreadIds)
@@ -859,7 +859,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		fail = true;
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstChanged])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == 1);
 		host.Settle();
 
@@ -892,7 +892,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		host.Analyzer.SetAnswer(Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])));
 		source.HandleProjectChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.IsTrue(firstReadStarted.Wait(TestPolling.DefaultTimeout), "The first read never started.");
 
@@ -902,7 +902,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		// A change supersedes the run while the read of the first document is still going on.
 		source.HandleProjectChanged();
 		releaseFirstRead.Set();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Analyzer.Runs.Count == 2);
 
 		// The next run starts only after the superseded one ended, and the superseded run read the first document and no other.
@@ -936,7 +936,7 @@ public sealed class ProjectDiagnosticsSourceTests
 			mode = failingMode;
 			host.Analyzer.SetAnswer(Result((s_firstId, [s_firstChanged])));
 			source.HandleProjectChanged();
-			host.Dispatcher.Advance(s_settleDelay);
+			host.Dispatcher.Advance(s_debounceDelay);
 			host.Dispatcher.PumpUntil(() => host.Logger.Entries.Count == failingMode);
 		}
 
@@ -969,18 +969,18 @@ public sealed class ProjectDiagnosticsSourceTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			ProjectDiagnosticsSourceOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
 
-	private static readonly DocumentIdentityPolicy CaseSensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
-	private static readonly DocumentIdentityPolicy CaseInsensitive = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static readonly DocumentIdentityPolicy CaseSensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+	private static readonly DocumentIdentityPolicy CaseInsensitive = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	private static DocumentUri PathUri(string fileName) => DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "p", fileName));
 
@@ -1135,9 +1135,9 @@ public sealed class ProjectDiagnosticsSourceTests
 	private sealed class Host(bool installSynchronizationContext = true) : IDisposable
 	{
 		private readonly object _sync = new();
-		private readonly List<DiagnosticsUpdatedEventArgs> _updates = [];
+		private readonly List<DiagnosticsChangedEventArgs> _updates = [];
 		private readonly List<int> _updateThreadIds = [];
-		private readonly List<WorkspaceDiagnosticsUpdatedEventArgs> _workspaceUpdates = [];
+		private readonly List<WorkspaceDiagnosticsChangedEventArgs> _workspaceUpdates = [];
 		private readonly List<int> _workspaceUpdateThreadIds = [];
 
 		internal FakePumpedDispatcher Dispatcher { get; } = new(installSynchronizationContext);
@@ -1146,7 +1146,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		internal RecordingLogger Logger { get; } = new();
 
-		internal IReadOnlyList<DiagnosticsUpdatedEventArgs> Updates
+		internal IReadOnlyList<DiagnosticsChangedEventArgs> Updates
 		{
 			get
 			{
@@ -1155,7 +1155,7 @@ public sealed class ProjectDiagnosticsSourceTests
 			}
 		}
 
-		internal IReadOnlyList<WorkspaceDiagnosticsUpdatedEventArgs> WorkspaceUpdates
+		internal IReadOnlyList<WorkspaceDiagnosticsChangedEventArgs> WorkspaceUpdates
 		{
 			get
 			{
@@ -1201,18 +1201,18 @@ public sealed class ProjectDiagnosticsSourceTests
 		{
 			var source = new ProjectDiagnosticsSource(
 				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync, readTextAsync),
-				identity: identity ?? new DocumentIdentityPolicy(),
+				identityPolicy: identity ?? new DocumentIdentityPolicy(),
 				Dispatcher,
 
 				options: (options ?? ProjectDiagnosticsSourceOptions.Default) with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
 			);
 
-			source.DiagnosticsUpdated += (_, e) =>
+			source.DiagnosticsChanged += (_, e) =>
 			{
 				lock (_sync)
 				{
@@ -1221,7 +1221,7 @@ public sealed class ProjectDiagnosticsSourceTests
 				}
 			};
 
-			source.WorkspaceDiagnosticsUpdated += (_, e) =>
+			source.WorkspaceDiagnosticsChanged += (_, e) =>
 			{
 				lock (_sync)
 				{
@@ -1244,7 +1244,7 @@ public sealed class ProjectDiagnosticsSourceTests
 
 			Analyzer.SetAnswer(answer);
 			source.HandleProjectChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Dispatcher.PumpUntil(() => Analyzer.Runs.Count == runs + 1);
 			Dispatcher.PumpUntil(() => Updates.Count >= expectedUpdates);
@@ -1258,7 +1258,7 @@ public sealed class ProjectDiagnosticsSourceTests
 			if (notify)
 				source.HandleProjectChanged();
 
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 			Dispatcher.PumpUntil(() => Analyzer.Runs.Count == expectedRuns);
 
 			return Analyzer.Runs[^1];

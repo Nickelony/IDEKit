@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </remarks>
 public sealed record CodeActionControllerOptions
 {
-	private readonly TimeSpan _requestDebounceDelay = TimeSpan.FromMilliseconds(250.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(250.0);
 
 	/// <summary>The debounce delay before a context change schedules a request.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
@@ -19,10 +19,10 @@ public sealed record CodeActionControllerOptions
 	/// Caret, selection, and document changes restart the delay, so holding an arrow key or typing settles
 	/// before the controller asks the host for actions.
 	/// </remarks>
-	public TimeSpan RequestDebounceDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _requestDebounceDelay;
-		init => _requestDebounceDelay = NumericValidation.NonNegative(value, nameof(RequestDebounceDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The default options: a 250-millisecond request debounce delay.</summary>

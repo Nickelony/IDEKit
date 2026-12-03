@@ -76,7 +76,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseSensitivePathComparison_TracksPathsThatDifferOnlyByCaseSeparately()
 	{
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.IdentityPolicy);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
@@ -88,7 +88,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_CaseInsensitivePathComparison_TreatsPathsThatDifferOnlyByCaseAsOneDocument()
 	{
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.IdentityPolicy);
 
 		tracker.Synchronize(TestPaths.Script("Case.ext"), "return 1");
 		tracker.Synchronize(TestPaths.Script("CASE.ext"), "return 2");
@@ -99,7 +99,7 @@ public sealed partial class MirroredDocumentTrackerTests
 	[TestMethod]
 	public void Synchronize_AnOpenSpelledInAnotherCase_KeepsTheFirstSpellingForTheServerAndTheLatestForTheHost()
 	{
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.IdentityPolicy);
 
 		var first = DocumentUri.FromLocalPath(TestPaths.Script("spelling.ext"));
 		var second = DocumentUri.FromLocalPath(TestPaths.Script("SPELLING.EXT"));
@@ -490,7 +490,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseSensitive.IdentityPolicy);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");
@@ -508,7 +508,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.IdentityPolicy);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 1");
@@ -533,8 +533,8 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		var tracker = new MirroredDocumentTracker(identity);
@@ -567,8 +567,8 @@ public sealed partial class MirroredDocumentTrackerTests
 
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		var tracker = new MirroredDocumentTracker(identity);
@@ -893,7 +893,7 @@ public sealed partial class MirroredDocumentTrackerTests
 		string originalFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "test.ext"));
 		string renamedFilePath = LocalPath.Normalize(Path.Combine(directoryPath, "TEST.ext"));
 
-		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.DocumentIdentity);
+		var tracker = new MirroredDocumentTracker(TestOptions.CaseInsensitive.IdentityPolicy);
 		tracker.Synchronize(originalFilePath, "return 1", leases: DocumentLeaseKinds.Open);
 
 		MirroredDocumentRenameResult result = tracker.Rename(originalFilePath, renamedFilePath, "return 2");

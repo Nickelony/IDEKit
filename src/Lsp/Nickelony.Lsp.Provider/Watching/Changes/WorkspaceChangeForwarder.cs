@@ -81,7 +81,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 		_logForwardingFailure = context.LogForwardingFailure;
 		_reportOverflow = context.ReportOverflow;
 		_maxBufferedPaths = context.MaxBufferedPaths;
-		_bufferedChanges = new FileChangeBuffer(context.Options?.DocumentIdentity.FileDefault);
+		_bufferedChanges = new FileChangeBuffer(context.Options?.IdentityPolicy.DefaultPathComparison);
 	}
 
 	/// <summary>
@@ -325,7 +325,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 			if (!_canForwardAccessor() || _bufferedChanges.IsEmpty)
 				return [];
 
-			bufferedChanges = _bufferedChanges.DrainBatch().Entries;
+			bufferedChanges = _bufferedChanges.DrainBatch().Changes;
 
 			if (bufferedChanges.Count == 0)
 				return [];
@@ -429,7 +429,7 @@ internal sealed class WorkspaceChangeForwarder : IDisposable
 			return;
 
 		// Two callers past the limit each drain a part, and the hook receives both parts, so no path escapes it.
-		IReadOnlyList<FileChange> collapsed = _bufferedChanges.DrainBatch().Entries;
+		IReadOnlyList<FileChange> collapsed = _bufferedChanges.DrainBatch().Changes;
 
 		if (collapsed.Count > 0)
 			_reportOverflow(collapsed);

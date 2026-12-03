@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 public interface IBookmarkToggler
 {
 	/// <summary>Adds or removes the bookmark on the line containing the specified offset.</summary>
-	/// <param name="documentOffset">
+	/// <param name="offset">
 	/// The zero-based document offset that locates the line. Values outside the document are clamped.
 	/// </param>
-	void ToggleBookmark(int documentOffset);
+	void ToggleBookmark(int offset);
 }

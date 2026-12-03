@@ -8,25 +8,25 @@ namespace Nickelony.CodeKit.Editor.LineEditing;
 public enum LineEditKind
 {
 	/// <summary>Copies the lines of the selection above themselves; the selection stays on the upper copy.</summary>
-	DuplicateUp = 0,
+	DuplicateLinesUp = 0,
 
 	/// <summary>Copies the lines of the selection below themselves; the selection moves to the lower copy.</summary>
-	DuplicateDown = 1,
+	DuplicateLinesDown = 1,
 
 	/// <summary>Swaps the lines of the selection with the line above them.</summary>
-	MoveUp = 2,
+	MoveLinesUp = 2,
 
 	/// <summary>Swaps the lines of the selection with the line below them.</summary>
-	MoveDown = 3,
+	MoveLinesDown = 3,
 
 	/// <summary>
 	/// Joins the lines of the selection into one line, or the caret's line with the next line when the selection spans
 	/// one line.
 	/// </summary>
-	Join = 4,
+	JoinLines = 4,
 
 	/// <summary>Deletes the lines of the selection together with their terminators.</summary>
-	Delete = 5,
+	DeleteLines = 5,
 
 	/// <summary>
 	/// Starts a new line below the lines of the selection and puts the caret on it, at the indentation that the request
@@ -95,10 +95,10 @@ public enum LineEditKind
 	/// Swaps the characters before and after the caret, or the last two characters of the line when the caret
 	/// is at its end.
 	/// </summary>
-	SwapCharacters = 19,
+	TransposeCharacters = 19,
 
 	/// <summary>
 	/// Swaps the word at the caret with the next word of the line, or the last two words when no word follows.
 	/// </summary>
-	SwapWords = 20,
+	TransposeWords = 20,
 }

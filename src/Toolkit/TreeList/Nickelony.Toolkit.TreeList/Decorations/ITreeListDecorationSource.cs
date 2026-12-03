@@ -34,7 +34,7 @@ public interface ITreeListDecorationSource<TKey>
 
 	/// <summary>Returns the keys whose decorations propagate to the rows above them.</summary>
 	/// <returns>
-	/// The keys of the items that carry a decoration with <see cref="TreeListDecoration.PropagatesToAncestors"/>;
+	/// The keys of the items that carry a decoration with <see cref="TreeListDecoration.PropagateToAncestors"/>;
 	/// none by default.
 	/// </returns>
 	/// <remarks>

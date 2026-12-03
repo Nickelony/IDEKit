@@ -438,7 +438,7 @@ public sealed class DocumentSynchronizerTests
 
 		public void CloseDocument(DocumentUri documentUri) => throw new InvalidOperationException("The target is down.");
 
-		public void SaveDocument(DocumentUri documentUri) => throw new InvalidOperationException("The target is down.");
+		public void MarkDocumentSaved(DocumentUri documentUri) => throw new InvalidOperationException("The target is down.");
 	}
 
 	private sealed class TestHost : IAsyncDisposable
@@ -505,11 +505,11 @@ public sealed class DocumentSynchronizerTests
 		{
 			DocumentSnapshot snapshot = Snapshot(name);
 
-			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await Coordinator.CommitAsync(
-				new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp)
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await Coordinator.SaveAsync(
+				new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp)
 			);
 
-			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 		}
 
 		internal async Task RenameAsync(string name, string newName)

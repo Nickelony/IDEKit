@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// </remarks>
 public sealed record CommandMcpAgentSnippetOptions
 {
-	private string? _executable;
+	private string? _executablePath;
 	private IReadOnlyList<string> _relayArguments = ["--mcp-relay"];
 	private CommandMcpShellKind? _shell;
 
@@ -24,15 +24,15 @@ public sealed record CommandMcpAgentSnippetOptions
 	/// when the program runs through <c>dotnet</c>. A host that is packed or installed elsewhere than it runs
 	/// from names the installed path.
 	/// </remarks>
-	public string? Executable
+	public string? ExecutablePath
 	{
-		get => _executable;
+		get => _executablePath;
 		init
 		{
 			if (value is not null)
 				ArgumentException.ThrowIfNullOrWhiteSpace(value);
 
-			_executable = value;
+			_executablePath = value;
 		}
 	}
 

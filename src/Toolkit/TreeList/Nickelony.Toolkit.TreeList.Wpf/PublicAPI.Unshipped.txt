@@ -17,8 +17,8 @@ Nickelony.Toolkit.TreeList.Wpf.TreeListView.FirstVisibleRow.get -> int
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasEditError.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasEditWarning.get -> bool
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.HasNoMatches.get -> bool
-Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconGlyphs.get -> System.Func<string?, string?>?
-Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconGlyphs.set -> void
+Nickelony.Toolkit.TreeList.Wpf.TreeListView.GetIconGlyph.get -> System.Func<string?, string?>?
+Nickelony.Toolkit.TreeList.Wpf.TreeListView.GetIconGlyph.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconFactory.get -> System.Func<Nickelony.Toolkit.TreeList.TreeListRow!, object?>?
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IconFactory.set -> void
 Nickelony.Toolkit.TreeList.Wpf.TreeListView.IndentWidth.get -> double

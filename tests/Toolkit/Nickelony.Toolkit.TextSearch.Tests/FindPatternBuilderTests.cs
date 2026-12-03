@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Nickelony.Toolkit.TextSearch.Tests;
+namespace Nickelony.Toolkit.FindPattern.Tests;
 
 /// <summary>
 /// Covers the pattern and the options that the find bar of an editor and the search of a folder both build.

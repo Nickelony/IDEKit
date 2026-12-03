@@ -86,7 +86,7 @@ public static class CodeEditorIndentationExtensions
 
 		bool changed = ApplyConversion(
 			editor,
-			plan: snapshot => IndentationPlanner.PlanToSpaces(snapshot, editor.IndentationSize),
+			plan: snapshot => IndentationConversionPlanner.PlanToSpaces(snapshot, editor.IndentationSize),
 			caretMode,
 			editTarget
 		);
@@ -130,7 +130,7 @@ public static class CodeEditorIndentationExtensions
 
 		bool changed = ApplyConversion(
 			editor,
-			plan: snapshot => IndentationPlanner.PlanToTabs(snapshot, editor.IndentationSize),
+			plan: snapshot => IndentationConversionPlanner.PlanToTabs(snapshot, editor.IndentationSize),
 			caretMode,
 			editTarget
 		);
@@ -169,7 +169,7 @@ public static class CodeEditorIndentationExtensions
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
-		bool changed = CodeEditorEditApplier.ApplyPlan(editor, snapshot => IndentationPlanner.PlanResize(snapshot, currentSize, newSize), editTarget);
+		bool changed = CodeEditorEditApplier.ApplyPlan(editor, snapshot => IndentationConversionPlanner.PlanResize(snapshot, currentSize, newSize), editTarget);
 
 		editor.InsertSpaces = true;
 		editor.IndentationSize = newSize;
@@ -192,7 +192,7 @@ public static class CodeEditorIndentationExtensions
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
 	/// <remarks>
 	/// The call copies the lines that <see cref="IndentationDetector"/> reads,
-	/// up to <see cref="IndentationDetector.MaxScannedLineCount"/>, and not the rest of the document.
+	/// up to <see cref="IndentationDetector.MaxScannedLines"/>, and not the rest of the document.
 	/// It sets <see cref="CodeEditor.InsertSpaces"/> and <see cref="CodeEditor.IndentationSize"/> and leaves
 	/// the text alone.
 	/// </remarks>
@@ -203,8 +203,8 @@ public static class CodeEditorIndentationExtensions
 		CodeEditorValidation.RequireDocument(editor);
 
 		int end =
-			editor.LineCount > IndentationDetector.MaxScannedLineCount
-				? editor.GetLineOffset(IndentationDetector.MaxScannedLineCount + 1)
+			editor.LineCount > IndentationDetector.MaxScannedLines
+				? editor.GetLineOffset(IndentationDetector.MaxScannedLines + 1)
 				: editor.TextLength;
 
 		IndentationDetection detection = IndentationDetector.Detect(editor.GetText(0, end), defaultInsertSpaces, defaultSize);

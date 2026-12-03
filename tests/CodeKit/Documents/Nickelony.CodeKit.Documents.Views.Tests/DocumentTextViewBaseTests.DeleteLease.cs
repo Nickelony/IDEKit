@@ -12,8 +12,8 @@ public sealed partial class DocumentTextViewBaseTests
 		var view = new TestTextView();
 		view.Open(Snapshot("print(1)"));
 
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLease().Outcome);
-		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Entered, view.EnterDeleteLease().Outcome);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.EnterDeleteLease().Outcome);
+		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Acquired, view.EnterDeleteLease().Outcome);
 		Assert.IsTrue(view.ReadOnly);
 
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);

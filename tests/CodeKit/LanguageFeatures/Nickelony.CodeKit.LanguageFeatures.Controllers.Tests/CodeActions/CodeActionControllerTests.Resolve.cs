@@ -86,9 +86,9 @@ public sealed partial class CodeActionControllerTests
 		host.RunToCompletion(controller.RequestAsync());
 	}
 
-	private static CodeActionExecutionOutcome Execute(CodeActionTestHost host, CodeActionController controller, CodeAction action)
+	private static CodeActionRunOutcome Execute(CodeActionTestHost host, CodeActionController controller, CodeAction action)
 	{
-		Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(action);
+		Task<CodeActionRunOutcome> execution = controller.RunAsync(action);
 
 		host.RunToCompletion(execution);
 
@@ -110,7 +110,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Add using", kind: "quickfix", data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
 				Assert.HasCount(1, host.Executed);
 				Assert.AreSame(resolved, host.Executed[0]);
@@ -137,7 +137,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Suppress or configure issues") { Children = [group] });
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, leaf));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, leaf));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
 				Assert.AreSame(resolved, Assert.ContainsSingle(host.Executed));
 			}
@@ -155,7 +155,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("More") { Children = [new CodeAction("One", data: "offer")] });
 
-				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 				Assert.IsEmpty(provider.Resolved);
 				Assert.IsEmpty(events);
 				Assert.IsEmpty(host.Executed);
@@ -174,7 +174,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("More") { Children = [new CodeAction("One", data: "offer")] });
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, new CodeAction("Other", data: "offer")));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, new CodeAction("Other", data: "offer")));
 				Assert.IsEmpty(provider.Resolved);
 				Assert.IsEmpty(events);
 			}
@@ -221,7 +221,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("Fix it", s_edit, data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.IsEmpty(provider.Resolved);
 				Assert.AreSequenceEqual(["apply"], events);
 			}
@@ -239,7 +239,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply", "run"], events);
 				Assert.AreSame(s_command, provider.Ran[0]);
 			}
@@ -257,7 +257,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("Mark as defined global", command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply", "run"], events);
 				Assert.IsNull(host.Executed[0].Edit);
 			}
@@ -285,7 +285,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.HookFailed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.HookFailed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply"], events);
 				Assert.IsEmpty(provider.Ran);
 				Assert.AreEqual(1031, logger.Entries[^1].EventId.Id);
@@ -307,7 +307,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Mark as defined global", command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreEqual(1034, logger.Entries[^1].EventId.Id);
 			}
 		}
@@ -327,7 +327,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Mark as defined global", command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreEqual(1030, logger.Entries[^1].EventId.Id);
 			}
 		}
@@ -350,8 +350,8 @@ public sealed partial class CodeActionControllerTests
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[1]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[1]));
 
 				// Neither the resolution, the hook nor the command ran against the newer text.
 				Assert.IsEmpty(events);
@@ -375,7 +375,7 @@ public sealed partial class CodeActionControllerTests
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
 				Assert.IsEmpty(events);
 				Assert.IsEmpty(host.Executed);
 				Assert.AreEqual(1032, logger.Entries[^1].EventId.Id);
@@ -397,12 +397,12 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Fix it", s_edit));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply"], events);
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply"], events);
 			}
 		}
@@ -423,7 +423,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("New", data: "new"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, old));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, old));
 				Assert.IsEmpty(events);
 				Assert.IsEmpty(provider.Resolved);
 			}
@@ -439,7 +439,7 @@ public sealed partial class CodeActionControllerTests
 		{
 			using (controller)
 			{
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, new CodeAction("Fix it", s_edit)));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, new CodeAction("Fix it", s_edit)));
 				Assert.IsEmpty(events);
 			}
 		}
@@ -464,13 +464,13 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-				Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(controller.Actions[0]);
+				Task<CodeActionRunOutcome> execution = controller.RunAsync(controller.Actions[0]);
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 				gate.SetResult(new CodeAction("Add using", s_edit));
 				host.RunToCompletion(execution);
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, execution.Result);
+				Assert.AreEqual(CodeActionRunOutcome.Stale, execution.Result);
 				Assert.AreSequenceEqual(["resolve"], events);
 				Assert.IsEmpty(host.Executed);
 				Assert.AreEqual(1032, logger.Entries[^1].EventId.Id);
@@ -494,7 +494,7 @@ public sealed partial class CodeActionControllerTests
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
 				CodeAction offered = controller.Actions[0];
-				Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(offered);
+				Task<CodeActionRunOutcome> execution = controller.RunAsync(offered);
 
 				// The user types, the debounce settles, and the controller publishes the actions it requested for the newer text.
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
@@ -502,7 +502,7 @@ public sealed partial class CodeActionControllerTests
 				host.RequestCodeActionsAsync = static (_, _) =>
 					Task.FromResult<IReadOnlyList<CodeAction>>([new CodeAction("Add using", data: "newer offer")]);
 
-				host.SettleDebounce();
+				host.PassDebounce();
 				host.Dispatcher.PumpUntilIdle();
 
 				Assert.AreEqual("one\ntwo\nthree\nfour", host.Requests[^1].DocumentText);
@@ -511,7 +511,7 @@ public sealed partial class CodeActionControllerTests
 				gate.SetResult(new CodeAction("Add using", s_edit));
 				host.RunToCompletion(execution);
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, execution.Result);
+				Assert.AreEqual(CodeActionRunOutcome.Stale, execution.Result);
 				Assert.AreSequenceEqual(["resolve"], events);
 				Assert.IsEmpty(host.Executed);
 			}
@@ -533,13 +533,13 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-				Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(controller.Actions[0]);
+				Task<CodeActionRunOutcome> execution = controller.RunAsync(controller.Actions[0]);
 
 				host.Source.MoveCaret(2);
 				gate.SetResult(new CodeAction("Add using", s_edit));
 				host.RunToCompletion(execution);
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, execution.Result);
+				Assert.AreEqual(CodeActionRunOutcome.Completed, execution.Result);
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
 			}
 		}
@@ -562,16 +562,16 @@ public sealed partial class CodeActionControllerTests
 
 				CodeAction action = controller.Actions[0];
 
-				Task<CodeActionExecutionOutcome> first = controller.ExecuteActionAsync(action);
-				Task<CodeActionExecutionOutcome> second = controller.ExecuteActionAsync(action);
+				Task<CodeActionRunOutcome> first = controller.RunAsync(action);
+				Task<CodeActionRunOutcome> second = controller.RunAsync(action);
 
 				Assert.IsTrue(second.IsCompleted);
-				Assert.AreEqual(CodeActionExecutionOutcome.AlreadyRunning, second.Result);
+				Assert.AreEqual(CodeActionRunOutcome.AlreadyRunning, second.Result);
 
 				gate.SetResult(new CodeAction("Add using", s_edit));
 				host.RunToCompletion(first);
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, first.Result);
+				Assert.AreEqual(CodeActionRunOutcome.Completed, first.Result);
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
 				Assert.HasCount(1, host.Executed);
 			}
@@ -600,9 +600,9 @@ public sealed partial class CodeActionControllerTests
 
 				CodeAction action = controller.Actions[0];
 
-				Assert.AreEqual(CodeActionExecutionOutcome.HookFailed, Execute(host, controller, action));
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, action));
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, action));
+				Assert.AreEqual(CodeActionRunOutcome.HookFailed, Execute(host, controller, action));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
 				Assert.AreSequenceEqual(["apply", "apply", "apply"], events);
 			}
 		}
@@ -620,7 +620,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve"], events);
 				Assert.IsEmpty(host.Executed);
 				Assert.AreEqual(1033, logger.Entries[^1].EventId.Id);
@@ -646,7 +646,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve"], events);
 				Assert.AreEqual(1030, logger.Entries[^1].EventId.Id);
 			}
@@ -666,7 +666,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve", "apply", "run"], events);
 			}
 		}
@@ -682,7 +682,7 @@ public sealed partial class CodeActionControllerTests
 
 		CodeAction action = controller.Actions[0];
 
-		Assert.AreEqual(CodeActionExecutionOutcome.Completed, Execute(host, controller, action));
+		Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
 		Assert.HasCount(1, host.Executed);
 		Assert.AreSame(action, host.Executed[0]);
 	}
@@ -706,12 +706,12 @@ public sealed partial class CodeActionControllerTests
 
 			Publish(host, controller, new CodeAction("Add using", data: "offer"));
 
-			Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(controller.Actions[0]);
+			Task<CodeActionRunOutcome> execution = controller.RunAsync(controller.Actions[0]);
 
 			controller.Dispose();
 			host.RunToCompletion(execution);
 
-			Assert.AreEqual(CodeActionExecutionOutcome.Disposed, execution.Result);
+			Assert.AreEqual(CodeActionRunOutcome.Canceled, execution.Result);
 			Assert.AreSequenceEqual(["resolve"], events);
 			Assert.IsEmpty(logger.Entries.Where(static entry => entry.EventId.Id is 1030 or 1031 or 1033));
 		}
@@ -734,7 +734,7 @@ public sealed partial class CodeActionControllerTests
 
 			Publish(host, controller, new CodeAction("Fix and clean", s_edit, command: s_command));
 
-			Assert.AreEqual(CodeActionExecutionOutcome.Disposed, Execute(host, controller, controller.Actions[0]));
+			Assert.AreEqual(CodeActionRunOutcome.Canceled, Execute(host, controller, controller.Actions[0]));
 			Assert.AreSequenceEqual(["apply"], events);
 			Assert.IsEmpty(provider.Ran);
 		}
@@ -754,7 +754,7 @@ public sealed partial class CodeActionControllerTests
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
 				Assert.Contains("'Add using'", logger.Entries[^1].Message);
 				Assert.DoesNotContain("[cut:", logger.Entries[^1].Message);
 			}
@@ -776,7 +776,7 @@ public sealed partial class CodeActionControllerTests
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
 
 				RecordingLogger.LogEntry entry = logger.Entries[^1];
 
@@ -804,13 +804,13 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction(title, data: "offer"));
 
-				Task<CodeActionExecutionOutcome> execution = controller.ExecuteActionAsync(controller.Actions[0]);
+				Task<CodeActionRunOutcome> execution = controller.RunAsync(controller.Actions[0]);
 
 				host.Source.EditDocument("one\ntwo\nthree\nfour");
 				gate.SetResult(new CodeAction(title, s_edit));
 				host.RunToCompletion(execution);
 
-				Assert.AreEqual(CodeActionExecutionOutcome.Stale, execution.Result);
+				Assert.AreEqual(CodeActionRunOutcome.Stale, execution.Result);
 
 				RecordingLogger.LogEntry entry = logger.Entries[^1];
 
@@ -833,7 +833,7 @@ public sealed partial class CodeActionControllerTests
 			{
 				Publish(host, controller, new CodeAction(title, data: "offer"));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 
 				RecordingLogger.LogEntry entry = logger.Entries[^1];
 
@@ -859,7 +859,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction("Short title", command: new CodeActionCommand("Run", longText)));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
 
 				RecordingLogger.LogEntry cutCommand = logger.Entries[^1];
 
@@ -870,7 +870,7 @@ public sealed partial class CodeActionControllerTests
 
 				Publish(host, controller, new CodeAction(longText, command: s_command));
 
-				Assert.AreEqual(CodeActionExecutionOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
+				Assert.AreEqual(CodeActionRunOutcome.CommandFailed, Execute(host, controller, controller.Actions[0]));
 
 				RecordingLogger.LogEntry cutTitle = logger.Entries[^1];
 
@@ -889,7 +889,7 @@ public sealed partial class CodeActionControllerTests
 
 		controller.Dispose();
 
-		Assert.AreEqual(CodeActionExecutionOutcome.Disposed, Execute(host, controller, new CodeAction("Fix it", s_edit)));
+		Assert.AreEqual(CodeActionRunOutcome.Canceled, Execute(host, controller, new CodeAction("Fix it", s_edit)));
 		Assert.IsEmpty(host.Executed);
 	}
 }

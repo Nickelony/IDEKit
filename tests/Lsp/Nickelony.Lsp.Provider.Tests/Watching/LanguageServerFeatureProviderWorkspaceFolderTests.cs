@@ -14,7 +14,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		Assert.IsTrue(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
-		Assert.AreSequenceEqual([TestPaths.SecondaryRoot], [.. client.WorkspaceFolders.Paths]);
+		Assert.AreSequenceEqual([TestPaths.SecondaryRoot], [.. client.WorkspaceFolders.RootFolderPaths]);
 
 		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 	}
@@ -28,7 +28,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 		await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot);
 
 		Assert.IsTrue(await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
-		Assert.IsEmpty(client.WorkspaceFolders.Paths);
+		Assert.IsEmpty(client.WorkspaceFolders.RootFolderPaths);
 		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 	}
 
@@ -42,7 +42,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 
 		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.Root));
-		Assert.IsEmpty(client.WorkspaceFolders.Paths);
+		Assert.IsEmpty(client.WorkspaceFolders.RootFolderPaths);
 	}
 
 	[TestMethod]

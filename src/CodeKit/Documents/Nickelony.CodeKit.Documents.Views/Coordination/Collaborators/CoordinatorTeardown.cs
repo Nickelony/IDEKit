@@ -120,7 +120,7 @@ internal sealed class CoordinatorTeardown
 						section =>
 						{
 							foreach ((IDocumentView view, ViewEntry registration) in registeredViews)
-								ReleaseContained(section, view, registration);
+								CloseContained(section, view, registration);
 						}
 					)
 					.ConfigureAwait(false);
@@ -141,7 +141,7 @@ internal sealed class CoordinatorTeardown
 
 	// Whatever one view throws, from its event accessor, its dispatcher or its close, must not fault the memoized stop task for later callers,
 	// and the teardown has no logger or result to report it through; the remaining views are still unsubscribed and closed.
-	private static void ReleaseContained(ViewSection section, IDocumentView view, ViewEntry registration)
+	private static void CloseContained(ViewSection section, IDocumentView view, ViewEntry registration)
 	{
 		try
 		{

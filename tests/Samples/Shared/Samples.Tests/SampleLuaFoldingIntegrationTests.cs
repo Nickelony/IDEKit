@@ -45,7 +45,7 @@ public sealed class SampleLuaFoldingIntegrationTests
 
 		using var directory = new TemporaryFolder("sample-");
 
-		string executable = LuaServerArchive.Resolve(archivePath, extractionRoot: Path.Combine(directory.Path, "server"));
+		string executable = LuaServerArchive.Resolve(archivePath, extractionFolderPath: Path.Combine(directory.Path, "server"));
 		string filePath = Path.Combine(directory.Path, "folding.lua");
 
 		File.WriteAllText(filePath, Script);
@@ -62,7 +62,7 @@ public sealed class SampleLuaFoldingIntegrationTests
 				features: SampleLanguageFeatures.FromServer(server),
 				documentId: filePath,
 				breadcrumbBar: new BreadcrumbBar(),
-				theme: SampleThemes.Catalog.GetTheme("Light"),
+				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
 				applyEditAsync: static _ => Task.CompletedTask
 			);

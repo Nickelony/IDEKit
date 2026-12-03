@@ -273,7 +273,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		int diagnosticsUpdates = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdates++;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdates++;
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout).ConfigureAwait(false));
@@ -288,7 +288,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		Assert.AreEqual(0, client.DiagnosticsPublishedSubscriberCount, "The provider must detach from the client when it is disposed.");
 
 		client.PublishDiagnostics(new PublishDiagnosticsParams(new Uri(s_filePath).AbsoluteUri, null, []));
-		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdates++;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdates++;
 
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 

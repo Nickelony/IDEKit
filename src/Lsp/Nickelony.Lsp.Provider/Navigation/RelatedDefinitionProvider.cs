@@ -86,10 +86,10 @@ internal sealed class RelatedDefinitionProvider(IDocumentRequestPipeline pipelin
 							.ParseAll(
 								response,
 								context.Options.FileUriAuthority,
-								document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+								document.BeginLocationPositions(context.PositionMapper, context.Options.IdentityPolicy.Comparer)
 							)
 							.Select(location =>
-								RequestedDocumentUriReplacer.Replace(location, document.DocumentUri, context.Options.DocumentIdentity.Comparer)
+								RequestedDocumentUriReplacer.Replace(location, document.DocumentUri, context.Options.IdentityPolicy.Comparer)
 							)
 							.OfType<DefinitionLocation>(),
 					],

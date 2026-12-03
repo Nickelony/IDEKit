@@ -10,8 +10,8 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		StubFileWatcher started = fixture.EnqueueWatcher();
 
@@ -49,7 +49,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -66,7 +66,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 		fixture.EnqueueWatcher(TestHost.FailingWatcher());
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -88,7 +88,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);
 
-		StubFileWatcher unused = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		StubFileWatcher unused = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -107,7 +107,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -136,7 +136,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 		fixture.EnqueueWatcher();
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
@@ -155,7 +155,7 @@ public sealed partial class FileWatchSupervisorTests
 		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
 
 		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
-		Assert.AreSequenceEqual([new FileChange(createdPath, FileChangeKind.Created)], [.. Assert.ContainsSingle(fixture.Dispatches).Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(createdPath, FileChangeKind.Created)], [.. Assert.ContainsSingle(fixture.Dispatches).Batch.Changes]);
 		Assert.ContainsSingle(fixture.Failures);
 	}
 
@@ -164,9 +164,9 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);
 
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 		StubFileWatcher started = fixture.EnqueueWatcher();
-		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 

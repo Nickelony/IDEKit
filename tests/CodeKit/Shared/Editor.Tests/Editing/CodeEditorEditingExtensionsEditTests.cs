@@ -174,7 +174,7 @@ public sealed class CodeEditorEditingExtensionsEditTests
 	}
 
 	[TestMethod]
-	public void InsertText_NegativeInsertOffset_ThrowsArgumentOutOfRangeException()
+	public void InsertText_NegativeOffset_ThrowsArgumentOutOfRangeException()
 	{
 		var editor = TestHost.CreateEditor("ab");
 

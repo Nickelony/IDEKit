@@ -1,21 +1,21 @@
 #nullable enable
 Nickelony.Toolkit.Commands.Surface.Avalonia.CommandSurfaceEmitter
 Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuEmitter
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions!
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.CreateIcon.get -> System.Func<string!, Avalonia.Media.Imaging.Bitmap?>?
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.CreateIcon.init -> void
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.Equals(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? other) -> bool
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.GetGesture.get -> System.Func<string!, Avalonia.Input.KeyGesture?>?
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.GetGesture.init -> void
-Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.NativeMenuOptions() -> void
-override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.GetHashCode() -> int
-override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.ToString() -> string!
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.<Clone>$() -> Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks!
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.CreateIcon.get -> System.Func<string!, Avalonia.Media.Imaging.Bitmap?>?
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.CreateIcon.init -> void
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.Equals(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? other) -> bool
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.GetGesture.get -> System.Func<string!, Avalonia.Input.KeyGesture?>?
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.GetGesture.init -> void
+Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.NativeMenuHooks() -> void
+override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.GetHashCode() -> int
+override Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.ToString() -> string!
 static Nickelony.Toolkit.Commands.Surface.Avalonia.CommandSurfaceEmitter.CreateContextMenu(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, System.Func<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Surface.ContextMenuEntry!>!>! getEntries, System.Func<string!, object?>? createIcon = null) -> Avalonia.Controls.ContextMenu!
 static Nickelony.Toolkit.Commands.Surface.Avalonia.CommandSurfaceEmitter.CreateMenu(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, System.Func<string!, object?>? createIcon = null) -> Avalonia.Controls.Menu!
 static Nickelony.Toolkit.Commands.Surface.Avalonia.CommandSurfaceEmitter.CreateToolbar(Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, string! name, System.Func<string!, object?>? createIcon = null, System.Func<Nickelony.Toolkit.Commands.Surface.SurfaceCommand!, object?>? createContent = null) -> Avalonia.Controls.StackPanel!
-static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuEmitter.Attach(Avalonia.Controls.NativeMenu! menu, Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? options = null) -> System.IDisposable!
-static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.Default.get -> Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions!
-static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.operator !=(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? left, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? right) -> bool
-static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions.operator ==(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? left, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuOptions? right) -> bool
+static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuEmitter.Attach(Avalonia.Controls.NativeMenu! menu, Nickelony.Toolkit.Commands.Surface.CommandSurface! surface, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? hooks = null) -> System.IDisposable!
+static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.Default.get -> Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks!
+static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.operator !=(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? left, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? right) -> bool
+static Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks.operator ==(Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? left, Nickelony.Toolkit.Commands.Surface.Avalonia.NativeMenuHooks? right) -> bool

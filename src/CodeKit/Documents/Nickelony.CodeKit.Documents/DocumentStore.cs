@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <para>
 /// A document is named by the <c>file</c> <see cref="DocumentUri"/> of its normalized full path,
 /// or by an <c>untitled</c> URI until a save-as gives it a file, and identity comparison uses
-/// the <see cref="DocumentStoreOptions.DocumentIdentity"/> of the options passed to the constructor.
+/// the <see cref="DocumentStoreOptions.IdentityPolicy"/> of the options passed to the constructor.
 /// </para>
 /// <para>
 /// Public operations are safe to call concurrently: document mutations and snapshot creation
@@ -31,7 +31,7 @@ public sealed class DocumentStore : IDocumentStore
 	private readonly DocumentDeleter _deleter;
 	private readonly FolderOperationRunner _folders;
 	private readonly LogicalContentReplacer _replacer;
-	private readonly DocumentReleaser _releaser;
+	private readonly DocumentCloser _closer;
 	private readonly DocumentSnapshotReader _reader;
 	private readonly StoreTeardown _teardown;
 
@@ -73,7 +73,7 @@ public sealed class DocumentStore : IDocumentStore
 			operationGate: _operationGate,
 			runner,
 			fileSystem,
-			identity: Options.DocumentIdentity,
+			identityPolicy: Options.IdentityPolicy,
 			io
 		);
 
@@ -91,7 +91,7 @@ public sealed class DocumentStore : IDocumentStore
 		);
 
 		_replacer = new LogicalContentReplacer(_stateLock, tracker, _operationGate);
-		_releaser = new DocumentReleaser(_stateLock, tracker, _operationGate);
+		_closer = new DocumentCloser(_stateLock, tracker, _operationGate);
 		_reader = new DocumentSnapshotReader(syncRoot: _stateLock, tracker, operationGate: _operationGate, Options);
 		_teardown = new StoreTeardown(syncRoot: _stateLock, tracker, stopGate, lifetime);
 	}
@@ -129,13 +129,13 @@ public sealed class DocumentStore : IDocumentStore
 	}
 
 	/// <inheritdoc/>
-	public async Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default)
+	public async Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
 
-		return await _persister.CommitAsync(request, forceWrite: false, cancellationToken).ConfigureAwait(false);
+		return await _persister.SaveAsync(request, forceWrite: false, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
@@ -242,14 +242,14 @@ public sealed class DocumentStore : IDocumentStore
 	}
 
 	/// <inheritdoc/>
-	public DocumentReleaseResult Release(DocumentReleaseRequest request)
+	public DocumentCloseResult Close(DocumentCloseRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
 		_operationGate.EnsureNotStopping();
 		ArgumentNullException.ThrowIfNull(request.Identity.DocumentUri);
 
-		return _releaser.Release(request);
+		return _closer.Release(request);
 	}
 
 	/// <inheritdoc/>

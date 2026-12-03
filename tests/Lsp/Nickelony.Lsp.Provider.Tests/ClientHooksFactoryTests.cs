@@ -14,7 +14,7 @@ public sealed class ClientHooksFactoryTests
 		ServerPositionMapper? positions = null
 	)
 	{
-		return ClientHooksFactory.Create(hooks, documentIdentity: TestPaths.Identity, logger: logger ?? NullLogger.Instance, positions: positions);
+		return ClientHooksFactory.Create(hooks, identityPolicy: TestPaths.IdentityPolicy, logger: logger ?? NullLogger.Instance, positions: positions);
 	}
 
 	[TestMethod]
@@ -23,13 +23,13 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks());
 
 		Assert.IsNull(hooks.ShowMessage);
-		Assert.IsNull(hooks.ShowMessageRequest);
+		Assert.IsNull(hooks.ShowMessageRequestAsync);
 		Assert.IsNull(hooks.LogTrace);
 		Assert.IsNull(hooks.Progress);
-		Assert.IsNull(hooks.ApplyWorkspaceEdit);
-		Assert.IsNull(hooks.ShowDocument);
+		Assert.IsNull(hooks.ApplyWorkspaceEditAsync);
+		Assert.IsNull(hooks.ShowDocumentAsync);
 		Assert.IsNull(hooks.TelemetryEvent);
-		Assert.IsNull(hooks.ServerMessages);
+		Assert.IsNull(hooks.ServerMessageHandlers);
 	}
 
 	[TestMethod]
@@ -41,7 +41,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowDocument = (request, _) =>
+				ShowDocumentAsync = (request, _) =>
 				{
 					received = request;
 					return Task.FromResult(true);
@@ -51,11 +51,11 @@ public sealed class ClientHooksFactoryTests
 
 		var selection = new RangePayload(new PositionPayload(1, 2), new PositionPayload(1, 5));
 
-		bool shown = await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+		bool shown = await hooks.ShowDocumentAsync!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
 
 		Assert.IsTrue(shown);
 		Assert.AreEqual(uri, received!.Uri);
-		Assert.AreEqual(TestPaths.Script("a.cs"), received.Document!.LocalPath);
+		Assert.AreEqual(TestPaths.Script("a.cs"), received.DocumentUri!.LocalPath);
 		Assert.IsFalse(received.IsExternal);
 		Assert.IsTrue(received.TakeFocus);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 2), new TextPosition(1, 5)), received.Selection);
@@ -75,7 +75,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowDocument = (request, _) =>
+				ShowDocumentAsync = (request, _) =>
 				{
 					received = request;
 					return Task.FromResult(true);
@@ -87,7 +87,7 @@ public sealed class ClientHooksFactoryTests
 
 		var selection = new RangePayload(new PositionPayload(1, 4), new PositionPayload(2, 5));
 
-		await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+		await hooks.ShowDocumentAsync!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
 
 		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 12), new TextPosition(1, 5)), received!.Selection);
 	}
@@ -101,7 +101,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowDocument = (request, _) =>
+				ShowDocumentAsync = (request, _) =>
 				{
 					received = request;
 					return Task.FromResult(true);
@@ -113,7 +113,7 @@ public sealed class ClientHooksFactoryTests
 
 		var selection = new RangePayload(new PositionPayload(1, 4), new PositionPayload(2, 5));
 
-		await hooks.ShowDocument!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
+		await hooks.ShowDocumentAsync!(new ShowDocumentParams(uri, External: false, TakeFocus: true, selection), CancellationToken.None);
 
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 4), new TextPosition(2, 5)), received!.Selection);
 	}
@@ -126,7 +126,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowDocument = (request, _) =>
+				ShowDocumentAsync = (request, _) =>
 				{
 					received = request;
 					return Task.FromResult(true);
@@ -134,7 +134,7 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		await hooks.ShowDocument!(
+		await hooks.ShowDocumentAsync!(
 			new ShowDocumentParams(Uri: "https://example.com/docs", External: true, TakeFocus: null, Selection: null),
 			CancellationToken.None
 		);
@@ -153,7 +153,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowDocument = (_, _) =>
+				ShowDocumentAsync = (_, _) =>
 				{
 					calls++;
 					return Task.FromResult(true);
@@ -162,7 +162,7 @@ public sealed class ClientHooksFactoryTests
 		);
 
 		Assert.IsFalse(
-			await hooks.ShowDocument!(new ShowDocumentParams(Uri: " ", External: null, TakeFocus: null, Selection: null), CancellationToken.None)
+			await hooks.ShowDocumentAsync!(new ShowDocumentParams(Uri: " ", External: null, TakeFocus: null, Selection: null), CancellationToken.None)
 		);
 
 		Assert.AreEqual(0, calls);
@@ -183,9 +183,9 @@ public sealed class ClientHooksFactoryTests
 			["razor/provideDynamicFileInfo"] = static (_, _) => Task.FromResult<System.Text.Json.JsonElement?>(null),
 		};
 
-		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { ServerMessages = handlers });
+		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { ServerMessageHandlers = handlers });
 
-		Assert.AreSame(handlers["razor/provideDynamicFileInfo"], Assert.ContainsSingle(hooks.ServerMessages!).Value);
+		Assert.AreSame(handlers["razor/provideDynamicFileInfo"], Assert.ContainsSingle(hooks.ServerMessageHandlers!).Value);
 	}
 
 	[TestMethod]
@@ -194,9 +194,9 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(new LanguageServerFeatureProviderHooks { Progress = static _ => { } });
 
 		Assert.IsNull(hooks.ShowMessage);
-		Assert.IsNull(hooks.ShowMessageRequest);
+		Assert.IsNull(hooks.ShowMessageRequestAsync);
 		Assert.IsNotNull(hooks.Progress);
-		Assert.IsNull(hooks.ApplyWorkspaceEdit);
+		Assert.IsNull(hooks.ApplyWorkspaceEditAsync);
 	}
 
 	[TestMethod]
@@ -238,7 +238,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ShowMessageRequest = (message, _) =>
+				ShowMessageRequestAsync = (message, _) =>
 				{
 					received = message;
 					return Task.FromResult<string?>("No");
@@ -246,7 +246,7 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		MessageActionItemPayload? answer = await hooks.ShowMessageRequest!(
+		MessageActionItemPayload? answer = await hooks.ShowMessageRequestAsync!(
 			new ShowMessageRequestParams(MessageType.Info, "Reload?", [new MessageActionItemPayload("Yes"), new MessageActionItemPayload("No")]),
 			CancellationToken.None
 		);
@@ -260,10 +260,10 @@ public sealed class ClientHooksFactoryTests
 	public async Task ShowMessageRequest_AnswersNullWhenTheHostChoosesNothing()
 	{
 		LanguageServerClientHooks hooks = Create(
-			new LanguageServerFeatureProviderHooks { ShowMessageRequest = static (_, _) => Task.FromResult<string?>(null) }
+			new LanguageServerFeatureProviderHooks { ShowMessageRequestAsync = static (_, _) => Task.FromResult<string?>(null) }
 		);
 
-		MessageActionItemPayload? answer = await hooks.ShowMessageRequest!(
+		MessageActionItemPayload? answer = await hooks.ShowMessageRequestAsync!(
 			new ShowMessageRequestParams(MessageType.Info, "Reload?", [new MessageActionItemPayload("Yes")]),
 			CancellationToken.None
 		);
@@ -323,7 +323,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ApplyWorkspaceEdit = (edit, _) =>
+				ApplyWorkspaceEditAsync = (edit, _) =>
 				{
 					received = edit;
 					return Task.FromResult(true);
@@ -331,7 +331,7 @@ public sealed class ClientHooksFactoryTests
 			}
 		);
 
-		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEdit!(
+		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEditAsync!(
 			new ApplyWorkspaceEditParams(
 				"Fix",
 
@@ -397,7 +397,7 @@ public sealed class ClientHooksFactoryTests
 
 		LanguageServerFeatureProviderHooks hooks = new()
 		{
-			ApplyWorkspaceEdit = (edit, _) =>
+			ApplyWorkspaceEditAsync = (edit, _) =>
 			{
 				received.Add(edit);
 				return Task.FromResult(true);
@@ -405,15 +405,15 @@ public sealed class ClientHooksFactoryTests
 		};
 
 		ApplyWorkspaceEditResponse refused = await ClientHooksFactory
-			.Create(hooks, TestPaths.Identity, NullLogger.Instance)
-			.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+			.Create(hooks, TestPaths.IdentityPolicy, NullLogger.Instance)
+			.ApplyWorkspaceEditAsync!(parameters, CancellationToken.None);
 
 		Assert.IsFalse(refused.Applied);
 		Assert.IsEmpty(received);
 
 		ApplyWorkspaceEditResponse accepted = await ClientHooksFactory
-			.Create(hooks, documentIdentity: TestPaths.Identity, logger: NullLogger.Instance, allowsResourceOperations: true)
-			.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+			.Create(hooks, identityPolicy: TestPaths.IdentityPolicy, logger: NullLogger.Instance, allowsResourceOperations: true)
+			.ApplyWorkspaceEditAsync!(parameters, CancellationToken.None);
 
 		Assert.IsTrue(accepted.Applied);
 
@@ -432,14 +432,14 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = ClientHooksFactory.Create(
 			hooks: new LanguageServerFeatureProviderHooks
 			{
-				ApplyWorkspaceEdit = (edit, _) =>
+				ApplyWorkspaceEditAsync = (edit, _) =>
 				{
 					received.Add(edit);
 					return Task.FromResult(true);
 				},
 			},
 
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			logger: NullLogger.Instance,
 			isTracked: documentUri => tracked && documentUri.ToString() == "untitled:Untitled-1"
 		);
@@ -457,14 +457,14 @@ public sealed class ClientHooksFactoryTests
 			)
 		);
 
-		ApplyWorkspaceEditResponse untracked = await hooks.ApplyWorkspaceEdit!(parameters, CancellationToken.None);
+		ApplyWorkspaceEditResponse untracked = await hooks.ApplyWorkspaceEditAsync!(parameters, CancellationToken.None);
 
 		Assert.IsFalse(untracked.Applied);
 		Assert.IsEmpty(received);
 
 		tracked = true;
 
-		ApplyWorkspaceEditResponse trackedResponse = await hooks.ApplyWorkspaceEdit(parameters, CancellationToken.None);
+		ApplyWorkspaceEditResponse trackedResponse = await hooks.ApplyWorkspaceEditAsync(parameters, CancellationToken.None);
 
 		Assert.IsTrue(trackedResponse.Applied);
 		Assert.AreEqual("untitled:Untitled-1", Assert.ContainsSingle(received).DocumentEdits[0].DocumentUri.ToString());
@@ -474,10 +474,10 @@ public sealed class ClientHooksFactoryTests
 	public async Task ApplyWorkspaceEdit_WhenTheHostDoesNotApplyTheEdit_AnswersNotApplied()
 	{
 		LanguageServerClientHooks hooks = Create(
-			new LanguageServerFeatureProviderHooks { ApplyWorkspaceEdit = static (_, _) => Task.FromResult(false) }
+			new LanguageServerFeatureProviderHooks { ApplyWorkspaceEditAsync = static (_, _) => Task.FromResult(false) }
 		);
 
-		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEdit!(
+		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEditAsync!(
 			new ApplyWorkspaceEditParams(
 				Label: null,
 
@@ -509,7 +509,7 @@ public sealed class ClientHooksFactoryTests
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ApplyWorkspaceEdit = (_, _) =>
+				ApplyWorkspaceEditAsync = (_, _) =>
 				{
 					calls++;
 					return Task.FromResult(true);
@@ -540,10 +540,10 @@ public sealed class ClientHooksFactoryTests
 					},
 				}
 			)!
-			.CodeActions[0]
+			.Actions[0]
 			.Edit!.Value;
 
-		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEdit!(
+		ApplyWorkspaceEditResponse response = await hooks.ApplyWorkspaceEditAsync!(
 			new ApplyWorkspaceEditParams(Label: null, rename),
 			CancellationToken.None
 		);

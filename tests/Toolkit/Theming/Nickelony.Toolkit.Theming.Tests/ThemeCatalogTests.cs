@@ -85,7 +85,7 @@ public sealed class ThemeCatalogTests
 		TestTheme alpha = Theme("Alpha");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
 
-		Assert.AreSame(alpha, catalog.GetTheme("Alpha"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Alpha"));
 	}
 
 	[TestMethod]
@@ -94,7 +94,7 @@ public sealed class ThemeCatalogTests
 		TestTheme alpha = Theme("Alpha", "Al");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
 
-		Assert.AreSame(alpha, catalog.GetTheme("Al"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Al"));
 	}
 
 	[TestMethod]
@@ -103,8 +103,8 @@ public sealed class ThemeCatalogTests
 		TestTheme alpha = Theme("Alpha", "Al");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
 
-		Assert.AreSame(alpha, catalog.GetTheme("aLpHa"));
-		Assert.AreSame(alpha, catalog.GetTheme("aL"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("aLpHa"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("aL"));
 	}
 
 	[TestMethod]
@@ -117,8 +117,8 @@ public sealed class ThemeCatalogTests
 
 		// A caller-supplied spelling with surrounding whitespace resolves instead of falling back to the
 		// default theme, matching the normalization applied to the captured names and aliases.
-		Assert.AreSame(alpha, catalog.GetTheme("  Alpha  "));
-		Assert.AreSame(alpha, catalog.GetTheme("\tAl "));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("  Alpha  "));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("\tAl "));
 		Assert.IsTrue(catalog.TryGetTheme(" Beta ", out TestTheme? resolved));
 		Assert.AreSame(beta, resolved);
 	}
@@ -140,7 +140,7 @@ public sealed class ThemeCatalogTests
 			CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
 			CultureInfo.CurrentUICulture = new CultureInfo("tr-TR");
 
-			Assert.AreSame(theme, catalog.GetTheme("il"));
+			Assert.AreSame(theme, catalog.GetThemeOrDefault("il"));
 			Assert.IsTrue(catalog.TryGetTheme("il", out TestTheme? resolved));
 			Assert.AreSame(theme, resolved);
 		}
@@ -157,7 +157,7 @@ public sealed class ThemeCatalogTests
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");
 
-		Assert.AreSame(beta, catalog.GetTheme("DoesNotExist"));
+		Assert.AreSame(beta, catalog.GetThemeOrDefault("DoesNotExist"));
 	}
 
 	[TestMethod]
@@ -166,8 +166,8 @@ public sealed class ThemeCatalogTests
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");
 
-		Assert.AreSame(beta, catalog.GetTheme(string.Empty));
-		Assert.AreSame(beta, catalog.GetTheme("   "));
+		Assert.AreSame(beta, catalog.GetThemeOrDefault(string.Empty));
+		Assert.AreSame(beta, catalog.GetThemeOrDefault("   "));
 	}
 
 	[TestMethod]
@@ -176,7 +176,7 @@ public sealed class ThemeCatalogTests
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");
 
-		Assert.AreSame(beta, catalog.GetTheme(null));
+		Assert.AreSame(beta, catalog.GetThemeOrDefault(null));
 	}
 
 	[TestMethod]
@@ -202,7 +202,7 @@ public sealed class ThemeCatalogTests
 
 		Assert.HasCount(1, catalog.Themes);
 		Assert.AreSame("Valid", catalog.Themes[0].Name);
-		Assert.AreSame(catalog.Themes[0], catalog.GetTheme("Valid"));
+		Assert.AreSame(catalog.Themes[0], catalog.GetThemeOrDefault("Valid"));
 		Assert.IsFalse(catalog.TryGetTheme("", out _));
 	}
 
@@ -212,7 +212,7 @@ public sealed class ThemeCatalogTests
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([null!, Theme("Alpha")], "Alpha");
 
 		Assert.HasCount(1, catalog.Themes);
-		Assert.AreSame("Alpha", catalog.GetTheme("Alpha").Name);
+		Assert.AreSame("Alpha", catalog.GetThemeOrDefault("Alpha").Name);
 	}
 
 	[TestMethod]
@@ -230,8 +230,8 @@ public sealed class ThemeCatalogTests
 
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([first, second], "Gamma");
 
-		Assert.AreSame(first, catalog.GetTheme("Shared"));
-		Assert.AreSame(second, catalog.GetTheme("Beta"));
+		Assert.AreSame(first, catalog.GetThemeOrDefault("Shared"));
+		Assert.AreSame(second, catalog.GetThemeOrDefault("Beta"));
 	}
 
 	[TestMethod]
@@ -242,7 +242,7 @@ public sealed class ThemeCatalogTests
 
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([first, second], "Beta");
 
-		Assert.AreSame(first, catalog.GetTheme("Alpha"));
+		Assert.AreSame(first, catalog.GetThemeOrDefault("Alpha"));
 	}
 
 	[TestMethod]
@@ -251,9 +251,9 @@ public sealed class ThemeCatalogTests
 		TestTheme alpha = Theme("Alpha", "Al", "AL", "al");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha], "Alpha");
 
-		Assert.AreSame(alpha, catalog.GetTheme("Al"));
-		Assert.AreSame(alpha, catalog.GetTheme("AL"));
-		Assert.AreSame(alpha, catalog.GetTheme("al"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Al"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("AL"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("al"));
 		Assert.HasCount(1, catalog.Themes);
 	}
 
@@ -267,8 +267,8 @@ public sealed class ThemeCatalogTests
 
 		// The name of the earlier-ordered theme is indexed before the later theme's alias, so the
 		// name keeps the lookup and the alias cannot shadow it.
-		Assert.AreSame(alpha, catalog.GetTheme("Alpha"));
-		Assert.AreSame(beta, catalog.GetTheme("Beta"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Alpha"));
+		Assert.AreSame(beta, catalog.GetThemeOrDefault("Beta"));
 	}
 
 	[TestMethod]
@@ -286,7 +286,7 @@ public sealed class ThemeCatalogTests
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha], "Alpha");
 
 		Assert.IsFalse(catalog.TryGetTheme(string.Empty, out _));
-		Assert.AreSame(alpha, catalog.GetTheme("Al"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Al"));
 	}
 
 	[TestMethod]
@@ -299,8 +299,8 @@ public sealed class ThemeCatalogTests
 
 		// "Beta" is registered as an alias of "Alpha" before the theme named "Beta" is indexed,
 		// so the alias wins the lookup.
-		Assert.AreSame(alpha, catalog.GetTheme("Beta"));
-		Assert.AreSame(alpha, catalog.GetTheme("Alpha"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Beta"));
+		Assert.AreSame(alpha, catalog.GetThemeOrDefault("Alpha"));
 
 		// The shadowed theme stays in the ordered list even though its own name resolves elsewhere.
 		Assert.Contains(beta, catalog.Themes);
@@ -311,7 +311,7 @@ public sealed class ThemeCatalogTests
 	{
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha", null)], "Alpha");
 
-		Assert.AreSame("Alpha", catalog.GetTheme("Alpha").Name);
+		Assert.AreSame("Alpha", catalog.GetThemeOrDefault("Alpha").Name);
 		Assert.HasCount(1, catalog.Themes);
 	}
 

@@ -117,7 +117,7 @@ public sealed class CompletionSessionKernel
 
 		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentUri, snapshot, caretOffset, context, wordSpan: null);
 
-		return GetDecisionCoreAsync(provider, request, word, cancellationToken);
+		return GetDirectiveCoreAsync(provider, request, word, cancellationToken);
 	}
 
 	/// <summary>
@@ -174,7 +174,7 @@ public sealed class CompletionSessionKernel
 
 		(CompletionRequest request, CompletionWordSpan word) = ValidateAndBuildRequest(documentUri, snapshot, caretOffset, context, wordSpan);
 
-		return GetDecisionCoreAsync(provider, request, word, cancellationToken);
+		return GetDirectiveCoreAsync(provider, request, word, cancellationToken);
 	}
 
 	/// <summary>
@@ -433,7 +433,7 @@ public sealed class CompletionSessionKernel
 		return word.Offset < caretOffset && caretOffset <= word.EndOffset;
 	}
 
-	private async Task<CompletionSessionDirective> GetDecisionCoreAsync(
+	private async Task<CompletionSessionDirective> GetDirectiveCoreAsync(
 		ICompletionProvider provider,
 		CompletionRequest request,
 		CompletionWordSpan word,
@@ -447,7 +447,7 @@ public sealed class CompletionSessionKernel
 		// A provider that ignores the token still must not turn a canceled request into a decision.
 		cancellationToken.ThrowIfCancellationRequested();
 
-		return CreateDecision(items, word);
+		return CreateDirective(items, word);
 	}
 
 	private (CompletionRequest Request, CompletionWordSpan Word) ValidateAndBuildRequest(
@@ -495,7 +495,7 @@ public sealed class CompletionSessionKernel
 		return (request, word);
 	}
 
-	private CompletionSessionDirective CreateDecision(IReadOnlyList<CompletionItem> items, CompletionWordSpan wordSpan)
+	private CompletionSessionDirective CreateDirective(IReadOnlyList<CompletionItem> items, CompletionWordSpan wordSpan)
 	{
 		if (items is null)
 			throw new InvalidOperationException("The completion provider returned null instead of an item list.");
@@ -544,11 +544,11 @@ public sealed class CompletionSessionKernel
 	{
 		// Resolves the identifier run that ends at the caret; the character rule comes from
 		// IdentifierCharacterPolicy.Default so completion, hover, and navigation share one definition.
-		TextRange? span = IdentifierOperations.FindTokenSpan(
+		TextRange? span = IdentifierOperations.FindTokenRange(
 			snapshot,
 			offset: caretOffset,
 			policy: IdentifierCharacterPolicy.Default,
-			mode: IdentifierSpanMode.EndingAtOffset
+			mode: IdentifierRangeMode.EndingAtOffset
 		);
 
 		if (span is null)

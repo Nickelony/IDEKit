@@ -419,7 +419,7 @@ public sealed class DragAndDropBehaviorTests
 		Assert.AreEqual(string.Join(",", ["a", "b", "c", "d"]), string.Join(",", host.Items[0]));
 
 		DragAndDropBehavior.SetDropPolicy(host.Lists[0], null);
-		DragAndDropBehavior.SetReordersWithKeys(host.Lists[0], false);
+		DragAndDropBehavior.SetReorderWithKeys(host.Lists[0], false);
 
 		Assert.IsFalse(host.AttacherOf(0).HandleKey(1));
 	}

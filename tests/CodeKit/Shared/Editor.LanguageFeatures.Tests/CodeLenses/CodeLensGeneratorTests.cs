@@ -384,7 +384,7 @@ public sealed class CodeLensGeneratorTests
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = TimeSpan.Zero,
+					DebounceDelay = TimeSpan.Zero,
 				}
 			);
 
@@ -571,7 +571,7 @@ public sealed class CodeLensGeneratorTests
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = TimeSpan.Zero,
+					DebounceDelay = TimeSpan.Zero,
 				}
 			);
 

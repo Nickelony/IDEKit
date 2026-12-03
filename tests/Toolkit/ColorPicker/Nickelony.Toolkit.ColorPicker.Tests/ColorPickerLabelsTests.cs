@@ -21,13 +21,13 @@ public sealed class ColorPickerLabelsTests
 		Assert.AreEqual("Green", labels.GreenName);
 		Assert.AreEqual("Blue", labels.BlueName);
 		Assert.AreEqual("Alpha", labels.AlphaName);
-		Assert.AreEqual("Hue", labels.Hue);
+		Assert.AreEqual("Hue", labels.HueName);
 		Assert.AreEqual("Intensity", labels.Intensity);
-		Assert.AreEqual("Saturation and value", labels.Square);
-		Assert.AreEqual("Recent", labels.Recent);
-		Assert.AreEqual("Color swatches", labels.SwatchGrid);
-		Assert.AreEqual("Empty", labels.EmptySwatch);
-		Assert.AreEqual("Color", labels.ColorButton);
+		Assert.AreEqual("Saturation and value", labels.SquareName);
+		Assert.AreEqual("Recent", labels.RecentColors);
+		Assert.AreEqual("Color swatches", labels.SwatchGridName);
+		Assert.AreEqual("Empty", labels.EmptySwatchName);
+		Assert.AreEqual("Color", labels.ColorButtonName);
 		Assert.AreEqual("Details", labels.Details);
 		Assert.AreEqual("OK", labels.Accept);
 		Assert.AreEqual("Cancel", labels.Cancel);
@@ -36,12 +36,12 @@ public sealed class ColorPickerLabelsTests
 	[TestMethod]
 	public void AWithExpression_ReplacesOneTextAndLeavesTheOthers()
 	{
-		ColorPickerLabels labels = ColorPickerLabels.Default with { Recent = "Zuletzt", Accept = "Anwenden" };
+		ColorPickerLabels labels = ColorPickerLabels.Default with { RecentColors = "Zuletzt", Accept = "Anwenden" };
 
-		Assert.AreEqual("Zuletzt", labels.Recent);
+		Assert.AreEqual("Zuletzt", labels.RecentColors);
 		Assert.AreEqual("Anwenden", labels.Accept);
 		Assert.AreEqual("Hex", labels.Hex);
-		Assert.AreEqual("Recent", ColorPickerLabels.Default.Recent);
+		Assert.AreEqual("Recent", ColorPickerLabels.Default.RecentColors);
 	}
 
 	[TestMethod]
@@ -56,13 +56,13 @@ public sealed class ColorPickerLabelsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { GreenName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { BlueName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { AlphaName = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Hue = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { HueName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Intensity = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Square = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Recent = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { SwatchGrid = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { EmptySwatch = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { ColorButton = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { SquareName = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { RecentColors = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { SwatchGridName = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { EmptySwatchName = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { ColorButtonName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Details = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Accept = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ColorPickerLabels.Default with { Cancel = null! });

@@ -38,8 +38,8 @@ public sealed class EditorUndoWorkspaceEditTests
 		Assert.AreEqual("-- alpha", a.Editor.Text);
 		Assert.AreEqual("-- beta", File.ReadAllText(pathB));
 
-		UndoHistory historyB = host.Histories.GetHistory(DocumentUri.FromLocalPath(pathB));
-		UndoHistory historyC = host.Histories.GetHistory(DocumentUri.FromLocalPath(pathC));
+		UndoHistory historyB = host.Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(pathB));
+		UndoHistory historyC = host.Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(pathC));
 
 		historyC.Record(UndoEntryFactory.Create("Typing in c", () => { }, () => { }));
 
@@ -76,8 +76,8 @@ public sealed class EditorUndoWorkspaceEditTests
 
 		await ApplyAsync(host, pathA, pathB, pathC);
 
-		UndoHistory historyB = host.Histories.GetHistory(DocumentUri.FromLocalPath(pathB));
-		UndoHistory historyC = host.Histories.GetHistory(DocumentUri.FromLocalPath(pathC));
+		UndoHistory historyB = host.Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(pathB));
+		UndoHistory historyC = host.Histories.GetOrCreateHistory(DocumentUri.FromLocalPath(pathC));
 
 		a.Editor.Document.Insert(0, "typed ");
 
@@ -116,7 +116,7 @@ public sealed class EditorUndoWorkspaceEditTests
 			new WorkspaceEditApplierOptions
 			{
 				OpenOptions = DocumentOpenOptions.Default,
-				CommitsUnattachedDocuments = true,
+				SaveUnattachedDocuments = true,
 				Histories = host.Histories,
 				UndoDescription = "Rename symbol",
 			}

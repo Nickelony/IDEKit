@@ -12,7 +12,7 @@ public sealed class NumericValidationTests
 	[DataRow(-1.5)]
 	[DataRow(double.MaxValue)]
 	[DataRow(double.MinValue)]
-	public void Finite_AcceptsEveryFiniteValue(double value) => Assert.AreEqual(value, NumericValidation.Finite(value, "value"));
+	public void Finite_AcceptsEveryFiniteValue(double value) => Assert.AreEqual(value, NumericValidation.ValidateFinite(value, "value"));
 
 	[TestMethod]
 	[DataRow(double.NaN)]
@@ -20,7 +20,7 @@ public sealed class NumericValidationTests
 	[DataRow(double.NegativeInfinity)]
 	public void Finite_RejectsNaNAndInfinity(double value)
 	{
-		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NumericValidation.Finite(value, "offset"));
+		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => NumericValidation.ValidateFinite(value, "offset"));
 
 		Assert.AreEqual("offset", exception.ParamName);
 		Assert.AreEqual(value, exception.ActualValue);
@@ -42,7 +42,7 @@ public sealed class NumericValidationTests
 	[DataRow(0.0)]
 	[DataRow(2.5)]
 	public void FiniteNonNegative_ReturnsTheAcceptedValue(double value) =>
-		Assert.AreEqual(value, NumericValidation.FiniteNonNegative(value, "value"));
+		Assert.AreEqual(value, NumericValidation.ValidateFiniteNonNegative(value, "value"));
 
 	[TestMethod]
 	[DataRow(-0.001)]
@@ -52,7 +52,7 @@ public sealed class NumericValidationTests
 	public void FiniteNonNegative_RejectsNegativeNaNAndInfinity(double value)
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			NumericValidation.FiniteNonNegative(value, "spacing")
+			NumericValidation.ValidateFiniteNonNegative(value, "spacing")
 		);
 
 		Assert.AreEqual("spacing", exception.ParamName);
@@ -72,7 +72,7 @@ public sealed class NumericValidationTests
 		Assert.AreEqual(expected, NumericValidation.IsFinitePositive(value));
 
 	[TestMethod]
-	public void FinitePositive_ReturnsTheAcceptedValue() => Assert.AreEqual(0.25, NumericValidation.FinitePositive(0.25, "value"));
+	public void FinitePositive_ReturnsTheAcceptedValue() => Assert.AreEqual(0.25, NumericValidation.ValidateFinitePositive(0.25, "value"));
 
 	[TestMethod]
 	[DataRow(0.0)]
@@ -83,7 +83,7 @@ public sealed class NumericValidationTests
 	public void FinitePositive_RejectsZeroNegativeNaNAndInfinity(double value)
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			NumericValidation.FinitePositive(value, "width")
+			NumericValidation.ValidateFinitePositive(value, "width")
 		);
 
 		Assert.AreEqual("width", exception.ParamName);
@@ -95,7 +95,7 @@ public sealed class NumericValidationTests
 	[DataRow(0.001)]
 	[DataRow(double.PositiveInfinity)]
 	public void Positive_AcceptsValuesAboveZeroIncludingPositiveInfinity(double value) =>
-		Assert.AreEqual(value, NumericValidation.Positive(value, "value"));
+		Assert.AreEqual(value, NumericValidation.ValidatePositive(value, "value"));
 
 	[TestMethod]
 	[DataRow(0.0)]
@@ -105,7 +105,7 @@ public sealed class NumericValidationTests
 	public void Positive_RejectsZeroNegativeAndNaN(double value)
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			NumericValidation.Positive(value, "maxWidth")
+			NumericValidation.ValidatePositive(value, "maxWidth")
 		);
 
 		Assert.AreEqual("maxWidth", exception.ParamName);
@@ -116,8 +116,8 @@ public sealed class NumericValidationTests
 	[TestMethod]
 	public void NonNegative_AcceptsZeroAndPositiveDelays()
 	{
-		Assert.AreEqual(TimeSpan.Zero, NumericValidation.NonNegative(TimeSpan.Zero, "delay"));
-		Assert.AreEqual(TimeSpan.FromSeconds(2.0), NumericValidation.NonNegative(TimeSpan.FromSeconds(2.0), "delay"));
+		Assert.AreEqual(TimeSpan.Zero, NumericValidation.ValidateNonNegative(TimeSpan.Zero, "delay"));
+		Assert.AreEqual(TimeSpan.FromSeconds(2.0), NumericValidation.ValidateNonNegative(TimeSpan.FromSeconds(2.0), "delay"));
 	}
 
 	[TestMethod]
@@ -126,7 +126,7 @@ public sealed class NumericValidationTests
 		var delay = TimeSpan.FromMilliseconds(-1.0);
 
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			NumericValidation.NonNegative(delay, "debounce")
+			NumericValidation.ValidateNonNegative(delay, "debounce")
 		);
 
 		Assert.AreEqual("debounce", exception.ParamName);
@@ -137,10 +137,10 @@ public sealed class NumericValidationTests
 	[TestMethod]
 	public void EveryValidator_WithANullParameterName_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.Finite(1.0, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.FiniteNonNegative(1.0, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.FinitePositive(1.0, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.Positive(1.0, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.NonNegative(TimeSpan.Zero, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.ValidateFinite(1.0, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.ValidateFiniteNonNegative(1.0, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.ValidateFinitePositive(1.0, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.ValidatePositive(1.0, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => NumericValidation.ValidateNonNegative(TimeSpan.Zero, null!));
 	}
 }

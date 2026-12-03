@@ -120,7 +120,7 @@ internal sealed class SampleDragListSet
 				? DropDecision.Reject()
 				: DropDecision.Accept(TransferEffects.Copy) with
 				{
-					Hint = $"Add {request.Payload.Files.Count} {(request.Payload.Files.Count == 1 ? "file" : "files")} to the shelf",
+					Hint = $"Add {request.Payload.FilePaths.Count} {(request.Payload.FilePaths.Count == 1 ? "file" : "files")} to the shelf",
 				};
 		}
 
@@ -134,7 +134,7 @@ internal sealed class SampleDragListSet
 
 			List<object> added = [];
 
-			foreach (string path in request.Payload.Files)
+			foreach (string path in request.Payload.FilePaths)
 			{
 				SampleModel model = new(id++, Path.GetFileName(path));
 
@@ -145,7 +145,7 @@ internal sealed class SampleDragListSet
 			return Task.FromResult(TransferResult.Completed(TransferEffects.Copy, added));
 		}
 
-		private static bool HasOnlyFiles(DropRequest request) => request.Payload is { Session: null, Files.Count: > 0 };
+		private static bool HasOnlyFiles(DropRequest request) => request.Payload is { Session: null, FilePaths.Count: > 0 };
 	}
 
 	// A step stays in its phase, so the policy refuses a drop beside a step of another phase and leaves the rest to the list policy.

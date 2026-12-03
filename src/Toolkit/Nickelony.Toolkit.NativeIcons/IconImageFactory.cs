@@ -17,15 +17,15 @@ internal static class IconImageFactory
 	/// <param name="bitCount">The depth of the directory entry, or 0.</param>
 	/// <param name="data">The stored image bytes.</param>
 	/// <exception cref="InvalidDataException">
-	/// The data is empty, or a PNG image is wider or higher than <see cref="IconFileCodec.MaxImageSize"/>.
+	/// The data is empty, or a PNG image is wider or higher than <see cref="IcoCodec.MaxImageSize"/>.
 	/// </exception>
 	internal static IconImage Create(int widthByte, int heightByte, int bitCount, byte[] data)
 	{
 		if (data.Length == 0)
 			throw new InvalidDataException("An image of the icon holds no data.");
 
-		int width = widthByte == 0 ? IconFileCodec.MaxImageSize : widthByte;
-		int height = heightByte == 0 ? IconFileCodec.MaxImageSize : heightByte;
+		int width = widthByte == 0 ? IcoCodec.MaxImageSize : widthByte;
+		int height = heightByte == 0 ? IcoCodec.MaxImageSize : heightByte;
 		int bitsPerPixel = Math.Min(bitCount, 32);
 
 		var image = new IconImage(width, height, bitsPerPixel, data);

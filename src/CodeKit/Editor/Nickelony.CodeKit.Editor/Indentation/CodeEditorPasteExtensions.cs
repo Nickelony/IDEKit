@@ -64,7 +64,7 @@ public static class CodeEditorPasteExtensions
 						pasted,
 
 						IndentationUnit: IndentationOperations.CreateIndentationUnit(
-							convertTabsToSpaces: editor.InsertSpaces,
+							insertSpaces: editor.InsertSpaces,
 							editor.IndentationSize
 						),
 

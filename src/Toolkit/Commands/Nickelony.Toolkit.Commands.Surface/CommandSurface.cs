@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.Commands.Surface;
 /// the catalog names it, and a menu or a toolbar takes its place in the order the catalog first names it.
 /// </para>
 /// <para>
-/// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.StateChanged"/>,
+/// The surface refreshes the state of its commands when the runner raises <see cref="CommandRunner.CommandStateChanged"/>,
 /// and rebuilds
 /// when a <see cref="INotifyingCommandCatalog"/> raises <see cref="INotifyingCommandCatalog.CommandsChanged"/>.
 /// A runner with a dispatcher keeps a UI-bound surface on its thread for both, because the surface
@@ -52,7 +52,7 @@ public sealed class CommandSurface : IDisposable
 
 		Build();
 
-		_runner.StateChanged += HandleStateChanged;
+		_runner.CommandStateChanged += HandleCommandStateChanged;
 
 		if (_runner.Catalog is INotifyingCommandCatalog catalog)
 			catalog.CommandsChanged += HandleCommandsChanged;
@@ -140,13 +140,13 @@ public sealed class CommandSurface : IDisposable
 			return;
 
 		_isDisposed = true;
-		_runner.StateChanged -= HandleStateChanged;
+		_runner.CommandStateChanged -= HandleCommandStateChanged;
 
 		if (_runner.Catalog is INotifyingCommandCatalog catalog)
 			catalog.CommandsChanged -= HandleCommandsChanged;
 	}
 
-	private void HandleStateChanged(object? sender, StateChangedEventArgs e)
+	private void HandleCommandStateChanged(object? sender, CommandStateChangedEventArgs e)
 	{
 		if (e.CommandId is null)
 		{

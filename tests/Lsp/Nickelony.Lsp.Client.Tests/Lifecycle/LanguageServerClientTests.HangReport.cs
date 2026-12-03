@@ -13,7 +13,7 @@ public sealed partial class LanguageServerClientTests
 
 		LanguageServerClientOptions options = LanguageServerClientOptions.Default with
 		{
-			HangReport = HangReportOptions.Default with { RequestWaitBound = TimeSpan.FromSeconds(30) },
+			HangReport = HangReportOptions.Default with { RequestWaitThreshold = TimeSpan.FromSeconds(30) },
 			TimeProvider = time,
 		};
 

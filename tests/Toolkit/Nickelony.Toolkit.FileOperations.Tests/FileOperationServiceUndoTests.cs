@@ -12,7 +12,7 @@ public sealed class FileOperationServiceUndoTests
 	public async Task UndoAsync_WhenTheTokenIsCanceledBeforeTheFirstStep_ReportsCanceledAndKeepsTheEntry()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		using CancellationTokenSource source = new();
 		await source.CancelAsync();
@@ -29,7 +29,7 @@ public sealed class FileOperationServiceUndoTests
 	public async Task UndoAsync_WhenTheFirstStepFails_RefusesWithTheMessageAndKeepsTheEntry()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		_tree.FailWhen = (verb, path) => verb == "delete";
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -50,7 +50,7 @@ public sealed class FileOperationServiceUndoTests
 	public async Task UndoAsync_WhenTheInverseStopsAfterAStep_FailsAndEndsTheHistoryWithABarrier()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a/b.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		// The undo deletes the file and then the folder, and the folder delete fails.
 		_tree.FailWhen = (verb, path) => verb == "delete" && path.EndsWith('a');
@@ -71,7 +71,7 @@ public sealed class FileOperationServiceUndoTests
 	public async Task RedoAsync_WhenTheTargetExistsAgain_RefusesAndKeepsTheEntryOnTheRedoList()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		_ = await service.History.UndoAsync();
 		_ = _tree.AddFile("a.txt");
@@ -86,7 +86,7 @@ public sealed class FileOperationServiceUndoTests
 	public async Task AnOperationThatCannotBeUndone_RecordsABarrierThatNamesIt()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		string file = _tree.AddFile("a.txt");
 
 		_ = await service.DeleteAsync([file], CancellationToken.None);
@@ -107,7 +107,7 @@ public sealed class FileOperationServiceUndoTests
 		using (tracker.BeginGroup("Tidy up"))
 		{
 			_ = await service.RenameAsync(file, "b.txt", CancellationToken.None);
-			_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "c.txt", isFolder: false, cancellationToken: CancellationToken.None);
+			_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "c.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		}
 
 		Assert.AreSequenceEqual(["Tidy up"], [.. service.History.UndoDescriptions]);

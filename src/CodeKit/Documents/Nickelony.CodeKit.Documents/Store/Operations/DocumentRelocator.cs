@@ -19,7 +19,7 @@ internal sealed class DocumentRelocator
 	private readonly OperationGate _operationGate;
 	private readonly AdmittedOperationRunner _runner;
 	private readonly IDocumentFileSystem _fileSystem;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly StampedFileWorker _io;
 
 	/// <param name="syncRoot">The store's lock, which orders the tracked documents.</param>
@@ -27,7 +27,7 @@ internal sealed class DocumentRelocator
 	/// <param name="operationGate">The gate that releases the reservations an operation published.</param>
 	/// <param name="runner">The runner that admits each operation.</param>
 	/// <param name="fileSystem">The file system that moves the files and captures their stamps.</param>
-	/// <param name="identity">The identity policy of the store, which the file system applies to a move.</param>
+	/// <param name="identityPolicy">The identity policy of the store, which the file system applies to a move.</param>
 	/// <param name="io">The file work that writes a replacement and resolves the stamp a move leaves behind.</param>
 	internal DocumentRelocator(
 		object syncRoot,
@@ -35,7 +35,7 @@ internal sealed class DocumentRelocator
 		OperationGate operationGate,
 		AdmittedOperationRunner runner,
 		IDocumentFileSystem fileSystem,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		StampedFileWorker io
 	)
 	{
@@ -44,7 +44,7 @@ internal sealed class DocumentRelocator
 		_operationGate = operationGate;
 		_runner = runner;
 		_fileSystem = fileSystem;
-		_identity = identity;
+		_identityPolicy = identityPolicy;
 		_io = io;
 	}
 
@@ -77,14 +77,14 @@ internal sealed class DocumentRelocator
 					// The destination normalizes to the document's current path: an exactly repeated spelling is
 					// a no-op, while a differently-cased spelling keeps the display-name update path below.
 					if (string.Equals(document.DocumentUri.LocalPath, destinationUri.GetFilePath(), StringComparison.Ordinal))
-						return OperationPreGateOutcome.NoChange;
+						return OperationPreGateOutcome.Unchanged;
 
 					if (
 						_tracker.TryGetDocument(destinationUri, out LogicalDocument? destinationDocument)
 						&& !ReferenceEquals(destinationDocument, document)
 					)
 					{
-						return OperationPreGateOutcome.DestinationInUse;
+						return OperationPreGateOutcome.DestinationTracked;
 					}
 
 					// A destination that is reserved, open, or inside a folder whose rename or recursive
@@ -105,8 +105,8 @@ internal sealed class DocumentRelocator
 					return DocumentOutcomeConversion.ToFailureResult(
 						begin,
 						documentNotFound: DocumentRenameOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentRenameOutcome.StaleDocumentInstance,
-						staleDocument: DocumentRenameOutcome.StaleDocument,
+						staleInstance: DocumentRenameOutcome.StaleInstance,
+						staleVersion: DocumentRenameOutcome.StaleVersion,
 						operationInProgress: DocumentRenameOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateRenameResult(request, outcome, snapshot)
 					);
@@ -173,7 +173,7 @@ internal sealed class DocumentRelocator
 							return OperationPreGateOutcome.Proceed;
 						}
 
-						return OperationPreGateOutcome.DestinationInUse;
+						return OperationPreGateOutcome.DestinationTracked;
 					}
 
 					// A destination that is reserved, open, or inside a folder whose rename or recursive
@@ -202,8 +202,8 @@ internal sealed class DocumentRelocator
 					return DocumentOutcomeConversion.ToFailureResult(
 						begin,
 						documentNotFound: DocumentSaveAsOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentSaveAsOutcome.StaleDocumentInstance,
-						staleDocument: DocumentSaveAsOutcome.StaleDocument,
+						staleInstance: DocumentSaveAsOutcome.StaleInstance,
+						staleVersion: DocumentSaveAsOutcome.StaleVersion,
 						operationInProgress: DocumentSaveAsOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateSaveAsResult(request, outcome, snapshot)
 					);
@@ -254,7 +254,7 @@ internal sealed class DocumentRelocator
 
 		ReplacedItem? replaced = null;
 
-		if (request.ReplaceExisting)
+		if (request.Overwrite)
 		{
 			(DocumentRenameResult? refused, replaced) = await SetDestinationAsideAsync(request, document, destinationUri, cancellationToken)
 				.ConfigureAwait(false);
@@ -272,7 +272,7 @@ internal sealed class DocumentRelocator
 					sourcePath: document.DocumentUri.GetFilePath(),
 					destinationPath: destinationUri.GetFilePath(),
 					expectedSourceStamp: request.ExpectedOnDiskStamp,
-					identity: _identity,
+					identityPolicy: _identityPolicy,
 					cancellationToken
 				)
 				.ConfigureAwait(false);
@@ -326,7 +326,7 @@ internal sealed class DocumentRelocator
 	)
 	{
 		// A destination that is the source itself under another case is left to the move.
-		if (_identity.Comparer.Equals(document.DocumentUri, destinationUri))
+		if (_identityPolicy.Comparer.Equals(document.DocumentUri, destinationUri))
 			return (null, null);
 
 		FileStamp sourceStamp = await _fileSystem.CaptureStampAsync(document.DocumentUri.GetFilePath(), cancellationToken).ConfigureAwait(false);
@@ -357,7 +357,7 @@ internal sealed class DocumentRelocator
 		(ReplacedItem? replaced, FileMoveResult? failed) = await ReplacedItem
 			.SetFileAsideAsync(
 				fileSystem: _fileSystem,
-				identity: _identity,
+				identityPolicy: _identityPolicy,
 				path: destinationUri.GetFilePath(),
 				stamp: destinationStamp,
 				cancellationToken
@@ -520,7 +520,7 @@ internal sealed class DocumentRelocator
 			replacementExpectation = FileStamp.Missing;
 		}
 
-		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
+		(FileWriteResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
 				filePath: destinationUri.GetFilePath(),
 				content: capturedSnapshot.Content,
 				fileFormat: capturedSnapshot.FileFormat,
@@ -529,20 +529,20 @@ internal sealed class DocumentRelocator
 			)
 			.ConfigureAwait(false);
 
-		if (replacement.Outcome != FileReplacementOutcome.Replaced)
+		if (replacement.Outcome != FileWriteOutcome.Replaced)
 		{
 			// A conflict from the conditional replacement is a destination conflict for a save to a
 			// second path; a save in place re-validated the source file itself, so the same outcome
 			// means the tracked file changed again.
 			DocumentSaveAsOutcome failureOutcome = replacement.Outcome switch
 			{
-				FileReplacementOutcome.ExternalFileConflict => savesInPlace
+				FileWriteOutcome.ExternalFileConflict => savesInPlace
 					? DocumentSaveAsOutcome.ExternalFileConflict
 					: DocumentSaveAsOutcome.DestinationExists,
 
-				FileReplacementOutcome.DestinationExists => DocumentSaveAsOutcome.DestinationExists,
-				FileReplacementOutcome.Canceled => DocumentSaveAsOutcome.Canceled,
-				FileReplacementOutcome.ReplacementStateUnknown => DocumentSaveAsOutcome.ReplacementStateUnknown,
+				FileWriteOutcome.DestinationExists => DocumentSaveAsOutcome.DestinationExists,
+				FileWriteOutcome.Canceled => DocumentSaveAsOutcome.Canceled,
+				FileWriteOutcome.ReplacementStateUnknown => DocumentSaveAsOutcome.ReplacementStateUnknown,
 				_ => DocumentSaveAsOutcome.WriteFailed,
 			};
 
@@ -565,12 +565,12 @@ internal sealed class DocumentRelocator
 			);
 		}
 
-		return CommitSavedAs(request, document, capturedSnapshot, destinationUri, resolvedStamp: resolvedStamp.Value);
+		return SaveSavedAs(request, document, capturedSnapshot, destinationUri, resolvedStamp: resolvedStamp.Value);
 	}
 
 	// Retargets the document onto its save-as destination and records the written baseline under the state lock, because the
 	// write that precedes it ran outside the lock.
-	private DocumentSaveAsResult CommitSavedAs(
+	private DocumentSaveAsResult SaveSavedAs(
 		DocumentSaveAsRequest request,
 		LogicalDocument document,
 		DocumentSnapshot capturedSnapshot,

@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The source stamp that must still match before the move.</param>
 /// <param name="DestinationPath">The path that receives the moved file.</param>
-/// <param name="ReplaceExisting">
+/// <param name="Overwrite">
 /// Whether a file that exists at the destination is replaced by the move, so the document follows the file onto a path
 /// that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
@@ -17,13 +17,13 @@ namespace Nickelony.CodeKit.Documents;
 /// so a later commit creates the file at the new path. In that case, the source is re-checked before the retarget:
 /// a file or folder that appeared reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>,
 /// and an existing destination reports <see cref="DocumentRenameOutcome.DestinationExists"/>,
-/// even with <paramref name="ReplaceExisting"/>.
+/// even with <paramref name="Overwrite"/>.
 /// A replacing rename sets the destination file aside only after the source
 /// file proved current, moves the source, and deletes the aside copy after the move succeeded, clearing the read-only
 /// attribute first when that refuses the delete. <see cref="DocumentRenameResult.LeftoverPath"/> names a copy
 /// that the delete left, and <see cref="DocumentRenameOutcome.MoveStateUnknown"/> reports
 /// a move whose final state is not known. A destination that a tracked
-/// document shows reports <see cref="DocumentRenameOutcome.DestinationInUse"/>, and a destination
+/// document shows reports <see cref="DocumentRenameOutcome.DestinationTracked"/>, and a destination
 /// folder reports <see cref="DocumentRenameOutcome.DestinationExists"/>, because neither is replaced silently. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#document-scope">document store guide</see>
 /// describes the order of those steps.
@@ -32,7 +32,7 @@ public sealed record DocumentRenameRequest(
 	DocumentRequestIdentity Identity,
 	FileStamp ExpectedOnDiskStamp,
 	string DestinationPath,
-	bool ReplaceExisting = false
+	bool Overwrite = false
 );
 
 /// <summary>Describes the outcome of renaming a document.</summary>
@@ -51,16 +51,16 @@ public enum DocumentRenameOutcome
 	/// The destination path is identical to the document's path after normalization; a case-only difference
 	/// is a real rename.
 	/// </summary>
-	NoChange = 2,
+	Unchanged = 2,
 
 	/// <summary>The destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 3,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 4,
+	StaleVersion = 4,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 5,
+	StaleInstance = 5,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 6,
@@ -75,7 +75,7 @@ public enum DocumentRenameOutcome
 	DestinationExists = 9,
 
 	/// <summary>A tracked document already occupies the destination path.</summary>
-	DestinationInUse = 10,
+	DestinationTracked = 10,
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation,

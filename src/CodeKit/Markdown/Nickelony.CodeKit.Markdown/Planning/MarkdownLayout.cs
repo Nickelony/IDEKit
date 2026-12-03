@@ -11,8 +11,8 @@ internal static class MarkdownLayout
 {
 	internal const double InlineCodeBorderThickness = 1.0;
 	internal const double InlineCodeCornerRadius = 2.0;
-	internal const double QuotePaddingHorizontal = 10.0;
-	internal const double QuotePaddingVertical = 4.0;
+	internal const double QuoteHorizontalPadding = 10.0;
+	internal const double QuoteVerticalPadding = 4.0;
 	internal const double ListMarkerGap = 6.0;
 	internal const double TableCellBorderThickness = 0.5;
 
@@ -31,12 +31,12 @@ internal static class MarkdownLayout
 	/// A block code surface and an inline code border both size their content with this method,
 	/// so the padding-and-border arithmetic is defined once for both surfaces.
 	/// </remarks>
-	internal static double GetInnerContentWidth(double maximumWidth, double horizontalPadding, double borderThickness) =>
-		Math.Max(1.0, maximumWidth - (2.0 * (horizontalPadding + borderThickness)));
+	internal static double GetInnerContentWidth(double maxWidth, double horizontalPadding, double borderThickness) =>
+		Math.Max(1.0, maxWidth - (2.0 * (horizontalPadding + borderThickness)));
 
 	/// <summary>Returns the font size for a heading level from the theme's heading-scale list.</summary>
 	/// <returns>
-	/// The heading font size, capped at <paramref name="upperBound"/> so a heading stays within what the binding's
+	/// The heading font size, capped at <paramref name="maxFontSize"/> so a heading stays within what the binding's
 	/// toolkit accepts.
 	/// </returns>
 	/// <remarks>
@@ -44,13 +44,13 @@ internal static class MarkdownLayout
 	/// at level one, and an empty list uses the body font size. The scale lookup and the rule that the last scale
 	/// serves every deeper level are engine-neutral and defined once for every editor binding.
 	/// </remarks>
-	internal static double GetHeadingFontSize(double bodyFontSize, IReadOnlyList<double> scales, int level, double upperBound)
+	internal static double GetHeadingFontSize(double bodyFontSize, IReadOnlyList<double> scales, int level, double maxFontSize)
 	{
 		if (scales.Count == 0)
 			return bodyFontSize;
 
 		int index = Math.Max(0, Math.Min(scales.Count - 1, level - 1));
 
-		return Math.Min(bodyFontSize * scales[index], upperBound);
+		return Math.Min(bodyFontSize * scales[index], maxFontSize);
 	}
 }

@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Views.FileOperations.Tests;
 [TestClass]
 public sealed class DocumentFileOperationParticipantTests
 {
-	private static FileOperationStep Delete(string path) => new(FileOperationKind.Delete, path);
+	private static FileOperationStep Delete(string path) => new(FileOperationStepKind.Delete, path);
 
 	[TestMethod]
 	public void Constructor_NullCoordinator_Throws() =>
@@ -161,12 +161,12 @@ public sealed class DocumentFileOperationParticipantTests
 		await host.MakeUnsavedAsync(path, "alpha and more");
 
 		foreach (
-			FileOperationKind kind in new[]
+			FileOperationStepKind kind in new[]
 			{
-				FileOperationKind.Move,
-				FileOperationKind.CreateFile,
-				FileOperationKind.CreateFolder,
-				FileOperationKind.Copy,
+				FileOperationStepKind.Move,
+				FileOperationStepKind.CreateFile,
+				FileOperationStepKind.CreateFolder,
+				FileOperationStepKind.Copy,
 			}
 		)
 		{
@@ -214,7 +214,7 @@ public sealed class DocumentFileOperationParticipantTests
 
 		ValueTask Record(string name, FileOperationStep step)
 		{
-			calls.Add($"{name}:{step.FilePath}");
+			calls.Add($"{name}:{step.TargetPath}");
 			return ValueTask.CompletedTask;
 		}
 
@@ -228,14 +228,14 @@ public sealed class DocumentFileOperationParticipantTests
 		await using DocumentFileTestHost host = new(hooks);
 
 		foreach (
-			FileOperationKind kind in new[]
+			FileOperationStepKind kind in new[]
 			{
-				FileOperationKind.CreateFile,
-				FileOperationKind.Move,
-				FileOperationKind.Delete,
-				FileOperationKind.CreateFolder,
-				FileOperationKind.Copy,
-				FileOperationKind.Restore,
+				FileOperationStepKind.CreateFile,
+				FileOperationStepKind.Move,
+				FileOperationStepKind.Delete,
+				FileOperationStepKind.CreateFolder,
+				FileOperationStepKind.Copy,
+				FileOperationStepKind.Restore,
 			}
 		)
 		{
@@ -263,8 +263,8 @@ public sealed class DocumentFileOperationParticipantTests
 
 		IOException failure = new("The disk is full.");
 
-		await host.Participant.FailedAsync(new FileOperationStep(FileOperationKind.Move, "p"), failure, CancellationToken.None);
-		await host.Participant.FailedAsync(Delete("p"), failure, CancellationToken.None);
+		await host.Participant.RollbackAsync(new FileOperationStep(FileOperationStepKind.Move, "p"), failure, CancellationToken.None);
+		await host.Participant.RollbackAsync(Delete("p"), failure, CancellationToken.None);
 
 		Assert.AreSame(failure, Assert.ContainsSingle(failures));
 	}
@@ -277,7 +277,7 @@ public sealed class DocumentFileOperationParticipantTests
 		FileOperationStep step = Delete("p");
 
 		await host.Participant.CompleteAsync(step, CancellationToken.None);
-		await host.Participant.FailedAsync(step, new IOException("failure"), CancellationToken.None);
+		await host.Participant.RollbackAsync(step, new IOException("failure"), CancellationToken.None);
 	}
 
 	[TestMethod]

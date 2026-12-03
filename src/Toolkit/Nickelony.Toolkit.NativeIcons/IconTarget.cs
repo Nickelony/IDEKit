@@ -70,7 +70,7 @@ public enum IconTargetOutcome
 	/// </summary>
 	UnsupportedPropertyList = 9,
 
-	/// <summary>A file could not be read or written; <see cref="IconTargetResult.Detail"/> names the reason.</summary>
+	/// <summary>A file could not be read or written; <see cref="IconTargetResult.Message"/> names the reason.</summary>
 	Failed = 10,
 
 	/// <summary>The token canceled the write.</summary>
@@ -78,7 +78,7 @@ public enum IconTargetOutcome
 
 	/// <summary>
 	/// The executable is signed and the options keep the signature, or its layout leaves no place for the
-	/// new resource section; <see cref="IconTargetResult.Detail"/> names the constraint.
+	/// new resource section; <see cref="IconTargetResult.Message"/> names the constraint.
 	/// </summary>
 	UnsupportedExecutable = 12,
 }
@@ -93,7 +93,7 @@ public sealed record IconTargetResult
 	public required IconTargetOutcome Outcome { get; init; }
 
 	/// <summary>The full paths of the files that the writer created or replaced.</summary>
-	public IReadOnlyList<string> WrittenFiles { get; init; } = [];
+	public IReadOnlyList<string> WrittenPaths { get; init; } = [];
 
 	/// <summary>The requested sizes that the source had no image for, and that the writer did not invent.</summary>
 	public IReadOnlyList<int> MissingSizes { get; init; } = [];
@@ -104,7 +104,7 @@ public sealed record IconTargetResult
 	/// <summary>
 	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix.
 	/// </summary>
-	public string? Detail { get; init; }
+	public string? Message { get; init; }
 
 	/// <summary>Whether the icon was written, with every requested size or with some of them.</summary>
 	public bool Succeeded => Outcome is IconTargetOutcome.Written or IconTargetOutcome.WrittenWithMissingSizes;
@@ -113,7 +113,7 @@ public sealed record IconTargetResult
 	internal static IconTargetResult Refused(
 		IconTargetKind kind,
 		IconTargetOutcome outcome,
-		string? detail = null,
+		string? message = null,
 		IReadOnlyList<int>? missingSizes = null
 	)
 	{
@@ -121,7 +121,7 @@ public sealed record IconTargetResult
 		{
 			Kind = kind,
 			Outcome = outcome,
-			Detail = detail,
+			Message = message,
 			MissingSizes = missingSizes ?? [],
 		};
 	}

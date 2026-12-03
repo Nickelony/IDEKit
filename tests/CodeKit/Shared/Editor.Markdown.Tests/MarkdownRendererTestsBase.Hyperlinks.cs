@@ -95,7 +95,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenHyperlink = uri =>
+			OpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -109,14 +109,14 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenHyperlinkThrows_LogsWarningAndUsesExternalOpener()
+	public void CreateContent_OpenLinkThrows_LogsWarningAndUsesExternalOpener()
 	{
 		var logger = new RecordingLogger();
 		bool externalOpenerCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenHyperlink = _ => throw new InvalidOperationException("opener failure"),
+			OpenLink = _ => throw new InvalidOperationException("opener failure"),
 
 			OpenExternalUri = _ =>
 			{
@@ -198,7 +198,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_MailtoAutolink_KeepsTargetAndDisplayedText()
 	{
-		var options = new MarkdownRenderOptions { SupportedHyperlinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
 
 		(Uri? openableUri, string text, _) = GetSingleLink(
 			MarkdownRenderer.CreateContent("Write to <mailto:user@example.com> today.", MarkdownRenderTheme.Default, options)
@@ -211,7 +211,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_EmailAutolink_UsesMailtoTargetWithBareAddressText()
 	{
-		var options = new MarkdownRenderOptions { SupportedHyperlinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "mailto" } };
 
 		SharedControl content = MarkdownRenderer.CreateContent("Write to <user@example.com> today.", MarkdownRenderTheme.Default, options);
 
@@ -225,7 +225,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_SchemeCasingDiffersFromTheAssignedSet_OpensTheLink()
 	{
-		var options = new MarkdownRenderOptions { SupportedHyperlinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" } };
+		var options = new MarkdownRenderOptions { SupportedLinkSchemes = new HashSet<string>(StringComparer.Ordinal) { "FTP" } };
 
 		SharedControl content = MarkdownRenderer.CreateContent("[file](ftp://example.com/file)", MarkdownRenderTheme.Default, options);
 
@@ -258,7 +258,7 @@ public abstract partial class MarkdownRendererTestsBase
 	[TestMethod]
 	public void CreateContent_LinkAffordanceOptionsOff_RemoveTheUnderlineAndTheHandCursor()
 	{
-		var options = new MarkdownRenderOptions { UnderlineLinks = false, HandCursorOverLinks = false };
+		var options = new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false };
 
 		RenderedLinkLook look = GetLinkLooks(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options))
 			.Single();
@@ -268,9 +268,9 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_FocusableLinksWithoutContentInteraction_MarksAnOpenableLinkFocusable()
+	public void CreateContent_AllowLinkFocusWithoutContentInteraction_MarksAnOpenableLinkFocusable()
 	{
-		var options = new MarkdownRenderOptions { FocusableLinks = true };
+		var options = new MarkdownRenderOptions { AllowLinkFocus = true };
 
 		(_, _, bool focusable) = GetSingleLink(MarkdownRenderer.CreateContent("[docs](https://example.com)", MarkdownRenderTheme.Default, options));
 
@@ -278,13 +278,13 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenHyperlinkDeclines_UsesExternalOpener()
+	public void CreateContent_OpenLinkDeclines_UsesExternalOpener()
 	{
 		Uri? externalOpenedUri = null;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenHyperlink = _ => false,
+			OpenLink = _ => false,
 
 			OpenExternalUri = uri =>
 			{
@@ -300,13 +300,13 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenHyperlinkHandles_SkipsExternalOpener()
+	public void CreateContent_OpenLinkHandles_SkipsExternalOpener()
 	{
 		bool externalOpenerCalled = false;
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenHyperlink = _ => true,
+			OpenLink = _ => true,
 
 			OpenExternalUri = _ =>
 			{
@@ -341,7 +341,7 @@ public abstract partial class MarkdownRendererTestsBase
 
 		var options = new MarkdownRenderOptions
 		{
-			OpenHyperlink = _ => false,
+			OpenLink = _ => false,
 			OpenExternalUri = _ => false,
 			Logger = logger,
 		};

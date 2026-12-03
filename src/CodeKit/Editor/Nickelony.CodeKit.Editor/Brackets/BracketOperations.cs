@@ -13,7 +13,7 @@ public static class BracketOperations
 	/// The round, square and curly brackets, which <see cref="Scan(ReadOnlySpan{char}, CommentSyntax)"/> finds.
 	/// </summary>
 	public static IReadOnlyList<BracketPair> StandardPairs { get; } =
-		Array.AsReadOnly([BracketPair.Parentheses, BracketPair.Brackets, BracketPair.Braces]);
+		Array.AsReadOnly([BracketPair.Parentheses, BracketPair.SquareBrackets, BracketPair.Braces]);
 
 	/// <summary>Finds and pairs the round, square and curly brackets of the text.</summary>
 	/// <param name="text">The text to scan.</param>

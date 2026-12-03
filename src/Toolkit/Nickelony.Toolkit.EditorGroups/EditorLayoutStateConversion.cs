@@ -51,7 +51,7 @@ internal static class EditorLayoutStateConversion
 			if (Remap(children[i], rename) is { } child)
 			{
 				keptChildren.Add(child);
-				keptSizes.Add(node.Sizes is { } sizes ? sizes[i] : 1);
+				keptSizes.Add(node.Shares is { } sizes ? sizes[i] : 1);
 			}
 		}
 
@@ -64,7 +64,7 @@ internal static class EditorLayoutStateConversion
 			{
 				Orientation = node.Orientation,
 				Children = keptChildren,
-				Sizes = keptSizes,
+				Shares = keptSizes,
 			},
 		};
 	}
@@ -79,7 +79,7 @@ internal static class EditorLayoutStateConversion
 	{
 		List<EditorTab> recent = [];
 
-		foreach (string? text in state.RecentDocuments ?? [])
+		foreach (string? text in state.RecentDocumentUris ?? [])
 		{
 			if (FindTab(tabs, text, documents) is { } tab && !recent.Contains(tab))
 				recent.Add(tab);
@@ -87,7 +87,7 @@ internal static class EditorLayoutStateConversion
 
 		recent.AddRange(tabs.Where(tab => !recent.Contains(tab)));
 
-		EditorTab? active = FindTab(tabs, state.ActiveDocument, documents) ?? recent.FirstOrDefault();
+		EditorTab? active = FindTab(tabs, state.ActiveDocumentUri, documents) ?? recent.FirstOrDefault();
 
 		if (active is not null)
 		{
@@ -119,7 +119,7 @@ internal static class EditorLayoutStateConversion
 			{
 				Orientation = split.Orientation,
 				Children = [.. split.Children.Select(ToArrangement)],
-				Sizes = [.. split.Sizes],
+				Shares = [.. split.Shares],
 			},
 
 			EditorGroup group => new EditorArrangementNode { GroupId = group.Id },
@@ -137,14 +137,14 @@ internal static class EditorLayoutStateConversion
 			[
 				.. group.Tabs.Select(static tab => new EditorTabState
 				{
-					Document = tab.DocumentUri.ToString(),
+					DocumentUri = tab.DocumentUri.ToString(),
 					IsPinned = tab.IsPinned,
 					IsPreview = tab.IsPreview,
 				}),
 			],
 
-			ActiveDocument = group.ActiveTab?.DocumentUri.ToString(),
-			RecentDocuments = [.. group.RecentTabs.Select(static tab => tab.DocumentUri.ToString())],
+			ActiveDocumentUri = group.ActiveTab?.DocumentUri.ToString(),
+			RecentDocumentUris = [.. group.RecentTabs.Select(static tab => tab.DocumentUri.ToString())],
 		};
 	}
 

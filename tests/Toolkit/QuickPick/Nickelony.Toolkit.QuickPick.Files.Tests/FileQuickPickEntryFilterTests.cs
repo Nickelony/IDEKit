@@ -22,7 +22,7 @@ public sealed class FileQuickPickEntryFilterTests
 	// The script explorer of an IDE: the files of one language and no folder that ends in Scripts/Engine.
 	private static FileTreeEntryFilter CreateScriptFilter()
 	{
-		var scripts = new PathGlobFilter(["*.lua"], FileListTestHost.Comparison);
+		var scripts = new PathGlobFilter(["*.lua"], FileListTestHost.PathComparison);
 
 		return new FileTreeEntryFilter(
 			(entry, relativePath) =>

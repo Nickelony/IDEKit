@@ -107,7 +107,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
 		Assert.HasCount(1, store.GetSnapshotsUnderFolder(TestPath("moved")));
@@ -132,7 +132,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(occupant.DocumentUri, out _));
@@ -158,7 +158,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(deeper.DocumentUri, out _));
@@ -168,7 +168,7 @@ public sealed partial class DocumentStoreTests
 	public async Task RenameFolder_ReservedDestination_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -199,8 +199,8 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "saved")
 			)
 		);
@@ -288,7 +288,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Unchanged, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.AreEqual(first.DocumentKey, result.Snapshots[0].DocumentKey);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
@@ -310,7 +310,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Unchanged, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(store.TryGetSnapshot(first.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
@@ -320,7 +320,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, trailingSeparator.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Unchanged, trailingSeparator.Outcome);
 		Assert.HasCount(1, trailingSeparator.Snapshots);
 		Assert.AreEqual(0, fileSystem.MoveDirectoryCount);
 	}
@@ -360,7 +360,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.Unchanged, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 		Assert.AreEqual(0, fileSystem.Moves.Count);
 	}
@@ -536,7 +536,7 @@ public sealed partial class DocumentStoreTests
 		// Save As follows the commit-path convention: the persisted version identifies the
 		// captured content that was written while the retargeted snapshot version is incremented.
 		Assert.AreEqual(renamedSnapshot.Version + 1, savedAsSnapshot.Version);
-		Assert.AreEqual(renamedSnapshot.Version, savedAsSnapshot.PersistedVersion);
+		Assert.AreEqual(renamedSnapshot.Version, savedAsSnapshot.SavedVersion);
 		Assert.IsFalse(savedAsSnapshot.IsDirty);
 
 		DocumentDeleteResult deleted = await store.DeleteAsync(
@@ -602,7 +602,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Unchanged, result.Outcome);
 		Assert.HasCount(1, result.Snapshots);
 		Assert.IsTrue(Directory.Exists(sourcePath));
 		Assert.IsTrue(File.Exists(filePath));
@@ -627,7 +627,7 @@ public sealed partial class DocumentStoreTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(0, fileSystem.Moves.Count);
 		Assert.IsTrue(store.TryGetSnapshot(source.DocumentUri, out _));
 		Assert.IsTrue(store.TryGetSnapshot(collision.DocumentUri, out _));
@@ -903,9 +903,9 @@ public sealed partial class DocumentStoreTests
 
 		// The retargeted document composes with the save flow: a commit against the missing stamp
 		// creates the file at the new path like any other not-yet-written document.
-		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(retargeted), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(retargeted), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreEqual(TestPath("renamed.lua"), committed.Snapshot!.DocumentUri.LocalPath);
 		Assert.IsFalse(committed.Snapshot.IsDirty);
 		Assert.AreEqual(1, fileSystem.ReplaceCount);
@@ -916,7 +916,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Rename_DestinationReservedByAnInFlightSaveAs_ReportsDestinationBusy()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -946,8 +946,8 @@ public sealed partial class DocumentStoreTests
 		);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "written")
 			)
 		);
@@ -972,7 +972,7 @@ public sealed partial class DocumentStoreTests
 		// platform.
 		var options = new DocumentStoreOptions
 		{
-			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		var moveFailure = new IOException("The move to the destination failed.");

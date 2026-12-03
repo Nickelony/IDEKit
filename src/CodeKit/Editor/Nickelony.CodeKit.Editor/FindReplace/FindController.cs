@@ -35,7 +35,7 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// A host assigns the text after an edit, reports the selection through <see cref="UpdateSelection"/>,
+/// A host assigns the text after an edit, reports the selection through <see cref="HandleSelectionChanged"/>,
 /// and selects what <see cref="MoveToNext"/> and <see cref="MoveToPrevious"/> return.
 /// </description>
 /// </item>
@@ -63,7 +63,7 @@ public sealed class FindController
 
 	private string _text = string.Empty;
 
-	private TextRange? _scope;
+	private TextRange? _scopeRange;
 
 	private TimeSpan _matchTimeout = TimeSpan.FromSeconds(5);
 	private TimeSpan _matchBudget = TimeSpan.FromMilliseconds(250);
@@ -106,7 +106,7 @@ public sealed class FindController
 	/// <remarks>
 	/// The bound keeps a match list and its highlights cheap on a large text. A replace-all is not bound by it.
 	/// </remarks>
-	public static int MaxMatchCount { get; } = 20_000;
+	public static int MaxMatches { get; } = 20_000;
 
 	/// <summary>
 	/// The most characters that the text may have after a replace-all; a replacement past it is refused.
@@ -115,7 +115,7 @@ public sealed class FindController
 	/// A pattern that matches often, with a long replacement, would otherwise build a text that no editor holds.
 	/// <see cref="GetReplaceAllEdits"/> reports <see cref="FindFailureKind.ResultTooLarge"/> and returns no edit.
 	/// </remarks>
-	public static long MaxReplaceResultLength { get; } = 100_000_000;
+	public static long MaxReplaceResultCharacters { get; } = 100_000_000;
 
 	/// <summary>What is searched for; the empty query finds nothing.</summary>
 	/// <exception cref="ArgumentNullException">The assigned query carries no text.</exception>
@@ -160,15 +160,15 @@ public sealed class FindController
 	/// A range past the end of the text is clamped to it. The scope is a range of the assigned text, so a host
 	/// that edits the text assigns the moved scope before the text.
 	/// </remarks>
-	public TextRange? Scope
+	public TextRange? ScopeRange
 	{
-		get => _scope;
+		get => _scopeRange;
 		set
 		{
-			if (value == _scope)
+			if (value == _scopeRange)
 				return;
 
-			_scope = value;
+			_scopeRange = value;
 			Evaluate();
 		}
 	}
@@ -215,7 +215,7 @@ public sealed class FindController
 	/// </summary>
 	public bool IsSearching { get; private set; }
 
-	/// <summary>The ranges of the matches in text order, at most <see cref="MaxMatchCount"/> of them.</summary>
+	/// <summary>The ranges of the matches in text order, at most <see cref="MaxMatches"/> of them.</summary>
 	public IReadOnlyList<TextRange> Matches => _matches;
 
 	/// <summary>Whether the text holds more matches than <see cref="Matches"/> lists.</summary>
@@ -244,7 +244,7 @@ public sealed class FindController
 		FailureKind switch
 		{
 			FindFailureKind.TimedOut => _labels.SearchTimedOut,
-			FindFailureKind.ResultTooLarge => string.Format(CultureInfo.CurrentCulture, _labels.ReplaceTooLargeFormat, MaxReplaceResultLength),
+			FindFailureKind.ResultTooLarge => string.Format(CultureInfo.CurrentCulture, _labels.ReplaceTooLargeFormat, MaxReplaceResultCharacters),
 			FindFailureKind.InvalidPattern => _patternFailureMessage,
 			_ => null,
 		};
@@ -334,7 +334,7 @@ public sealed class FindController
 	/// Makes the match that the selection covers current, or clears the current match when the selection covers none.
 	/// </summary>
 	/// <param name="selection">The selection of the editor.</param>
-	public void UpdateSelection(TextRange selection)
+	public void HandleSelectionChanged(TextRange selection)
 	{
 		int index = FirstIndexAtOrAfter(selection.Offset);
 		int found = index >= 0 && _matches[index] == selection ? index : -1;
@@ -387,16 +387,16 @@ public sealed class FindController
 	/// </param>
 	/// <returns>
 	/// The edits in text order, which do not overlap; empty when the query finds nothing, the find failed,
-	/// a search is still running, or the result would be longer than <see cref="MaxReplaceResultLength"/>.
+	/// a search is still running, or the result would be longer than <see cref="MaxReplaceResultCharacters"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="replacement"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// The edits cover every match, also those past <see cref="MaxMatchCount"/>. A host applies them as one batch,
+	/// The edits cover every match, also those past <see cref="MaxMatches"/>. A host applies them as one batch,
 	/// so the replacement is one undo step.
 	/// </para>
 	/// <para>
-	/// A result past <see cref="MaxReplaceResultLength"/> is refused with <see cref="FindFailureKind.ResultTooLarge"/>
+	/// A result past <see cref="MaxReplaceResultCharacters"/> is refused with <see cref="FindFailureKind.ResultTooLarge"/>
 	/// and a reason in <see cref="FailureMessage"/>. The refusal leaves the matches and the current match alone,
 	/// so a replacement of the current match still works. The walk over the matches runs under the cap
 	/// of <see cref="MatchTimeout"/> on the calling thread.
@@ -417,17 +417,17 @@ public sealed class FindController
 		{
 			Walk(
 				text: _text,
-				scope: _scope,
+				scope: _scopeRange,
 				regexQuery: CreateRegexQuery(),
 				budget: _matchTimeout,
-				limit: int.MaxValue,
+				maxMatches: int.MaxValue,
 
 				visit: match =>
 				{
 					string replaced = ReplacementFor(match, replacement, preserveCase);
 
 					resultLength += replaced.Length - match.Length;
-					isTooLarge = resultLength > MaxReplaceResultLength;
+					isTooLarge = resultLength > MaxReplaceResultCharacters;
 
 					if (!isTooLarge)
 						edits.Add(new TextIncrementalEdit(new TextRange(match.Index, match.Length), replaced));
@@ -483,7 +483,7 @@ public sealed class FindController
 
 			SearchOutcome outcome = Search(
 				text: _text,
-				scope: _scope,
+				scope: _scopeRange,
 				query: _query,
 				attemptTimeout: limit,
 				budget: limit,
@@ -520,7 +520,7 @@ public sealed class FindController
 
 		int generation = _generation;
 		string text = _text;
-		TextRange? scope = _scope;
+		TextRange? scope = _scopeRange;
 		FindQuery query = _query;
 		TimeSpan cap = _matchTimeout;
 
@@ -627,7 +627,7 @@ public sealed class FindController
 				scope,
 				regexQuery: CreateRegexQuery(query, attemptTimeout),
 				budget,
-				limit: MaxMatchCount,
+				maxMatches: MaxMatches,
 
 				visit: match =>
 				{
@@ -657,7 +657,7 @@ public sealed class FindController
 		TextRange? scope,
 		RegexFindQuery regexQuery,
 		TimeSpan budget,
-		int limit,
+		int maxMatches,
 		Func<Match, bool> visit,
 		CancellationToken cancellationToken
 	)
@@ -680,7 +680,7 @@ public sealed class FindController
 			if (match is null || match.Index + match.Length > end)
 				return false;
 
-			if (count == limit)
+			if (count == maxMatches)
 				return true;
 
 			if (!visit(match))

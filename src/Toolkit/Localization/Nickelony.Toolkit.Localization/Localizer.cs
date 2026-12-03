@@ -23,7 +23,7 @@ namespace Nickelony.Toolkit.Localization;
 /// </para>
 /// <para>
 /// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c>
-/// when the language changes, so a binding refreshes in WPF and in Avalonia. <see cref="Default"/> holds the instance
+/// when the language changes, so a binding refreshes in WPF and in Avalonia. <see cref="Current"/> holds the instance
 /// that a markup extension reads.
 /// </para>
 /// <para>
@@ -71,13 +71,13 @@ public sealed class Localizer : INotifyPropertyChanged
 	public event EventHandler<IssueReportedEventArgs>? IssueReported;
 
 	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
-	public static Localizer? Default { get; set; }
+	public static Localizer? Current { get; set; }
 
 	/// <summary>
 	/// The language tag that is loaded, or <see langword="null"/> before the first
 	/// successful <see cref="LoadLanguage"/>.
 	/// </summary>
-	public string? Language => _state?.Tag;
+	public string? LanguageTag => _state?.Tag;
 
 	/// <summary>Whether a language is loaded.</summary>
 	public bool IsLanguageLoaded => _state is not null;
@@ -113,7 +113,7 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(languageTag))
 			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
 
-		bool requestedOrParentPresent = LanguageFallbackChain.Build(languageTag, fallbackLanguage: null).Any(_source.HasLanguage);
+		bool requestedOrParentPresent = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null).Any(_source.HasLanguage);
 
 		if (!requestedOrParentPresent)
 		{
@@ -121,14 +121,14 @@ public sealed class Localizer : INotifyPropertyChanged
 				new LocalizationIssue(
 					LocalizationIssueKind.MissingLanguage,
 					$"The language '{languageTag}' has no localization files.",
-					Language: languageTag
+					LanguageTag: languageTag
 				)
 			);
 
 			return false;
 		}
 
-		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguage).Where(_source.HasLanguage)];
+		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(_source.HasLanguage)];
 
 		lock (_loadSyncRoot)
 		{
@@ -143,7 +143,7 @@ public sealed class Localizer : INotifyPropertyChanged
 			_state = state;
 		}
 
-		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
+		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LanguageTag)));
 		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsLanguageLoaded)));
 		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerName));
 		_propertyChanged?.Invoke(this, new PropertyChangedEventArgs(IndexerPropertyName));
@@ -234,7 +234,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// string becomes the <see cref="PluralText.Other"/> form.
 	/// </param>
 	/// <returns>
-	/// A text whose forms are the strings of the key and whose <see cref="PluralText.Language"/> is the language of the file
+	/// A text whose forms are the strings of the key and whose <see cref="PluralText.LanguageTag"/> is the language of the file
 	/// that holds them.
 	/// </returns>
 	/// <remarks>
@@ -325,7 +325,7 @@ public sealed class Localizer : INotifyPropertyChanged
 							: $"The key '{key}' does not name a file and a string.",
 
 						key,
-						Language: state?.Tag
+						LanguageTag: state?.Tag
 					)
 				);
 			}
@@ -362,14 +362,14 @@ public sealed class Localizer : INotifyPropertyChanged
 						Kind: LocalizationIssueKind.MissingKey,
 						Message: $"The key '{key}' is missing in '{state.Tag}' and its fallbacks.",
 						key,
-						Language: state.Tag,
+						LanguageTag: state.Tag,
 						FileName: file
 					)
 					: new LocalizationIssue(
 						Kind: LocalizationIssueKind.MissingFile,
 						Message: $"The file '{file}' of the key '{key}' exists in no language of '{state.Tag}'.",
 						key,
-						Language: state.Tag,
+						LanguageTag: state.Tag,
 						FileName: file
 					)
 			);
@@ -383,11 +383,11 @@ public sealed class Localizer : INotifyPropertyChanged
 		"CA1031:Do not catch general exception types",
 		Justification = "A file that cannot be read is reported as a broken file, and a lookup never throws."
 	)]
-	private IReadOnlyDictionary<string, string>? ReadTable(string language, string file)
+	private IReadOnlyDictionary<string, string>? ReadTable(string languageTag, string file)
 	{
 		try
 		{
-			string? json = _source.ReadFile(language, file);
+			string? json = _source.ReadFile(languageTag, file);
 
 			return json is null
 				? null
@@ -398,9 +398,9 @@ public sealed class Localizer : INotifyPropertyChanged
 						Report(
 							new LocalizationIssue(
 								Kind: LocalizationIssueKind.UnsupportedMarker,
-								Message: $"{message} (file '{file}' of '{language}')",
+								Message: $"{message} (file '{file}' of '{languageTag}')",
 								Key: key.Length == 0 ? null : file + "." + key,
-								Language: language,
+								LanguageTag: languageTag,
 								FileName: file
 							)
 						)
@@ -410,9 +410,9 @@ public sealed class Localizer : INotifyPropertyChanged
 		{
 			Report(
 				new LocalizationIssue(
-					Kind: LocalizationIssueKind.BrokenFile,
-					Message: $"The file '{file}' of '{language}' is unreadable: {exception.Message}",
-					Language: language,
+					Kind: LocalizationIssueKind.InvalidFile,
+					Message: $"The file '{file}' of '{languageTag}' is unreadable: {exception.Message}",
+					LanguageTag: languageTag,
 					FileName: file,
 					Exception: exception
 				)
@@ -468,9 +468,9 @@ public sealed class Localizer : INotifyPropertyChanged
 		Report(
 			new LocalizationIssue(
 				Kind: LocalizationIssueKind.MissingKey,
-				Message: $"The key '{key}.other' is missing in '{partial.Language}', so a fallback language supplies the forms.",
+				Message: $"The key '{key}.other' is missing in '{partial.LanguageTag}', so a fallback language supplies the forms.",
 				Key: key + ".other",
-				Language: partial.Language,
+				LanguageTag: partial.LanguageTag,
 				FileName: file
 			)
 		);
@@ -481,11 +481,11 @@ public sealed class Localizer : INotifyPropertyChanged
 	// loaded one when no file holds them. It is reported once when it has no rule.
 	private string GetPluralLanguage(FormsSource? source)
 	{
-		string? loaded = Language;
+		string? loaded = LanguageTag;
 		bool isLoadedFamily =
-			source is not null && loaded is not null && PluralRules.PrimaryLanguage(source.Language) == PluralRules.PrimaryLanguage(loaded);
+			source is not null && loaded is not null && PluralRules.PrimaryLanguage(source.LanguageTag) == PluralRules.PrimaryLanguage(loaded);
 
-		string pluralLanguage = (isLoadedFamily ? loaded : source?.Language) ?? loaded ?? _options.FallbackLanguage ?? "en";
+		string pluralLanguage = (isLoadedFamily ? loaded : source?.LanguageTag) ?? loaded ?? _options.FallbackLanguageTag ?? "en";
 
 		if (!PluralRules.HasRule(pluralLanguage))
 		{
@@ -493,7 +493,7 @@ public sealed class Localizer : INotifyPropertyChanged
 				new LocalizationIssue(
 					LocalizationIssueKind.MissingPluralRule,
 					$"The language '{pluralLanguage}' has no plural rule, so its counts take the English rule.",
-					Language: pluralLanguage
+					LanguageTag: pluralLanguage
 				)
 			);
 		}
@@ -503,7 +503,7 @@ public sealed class Localizer : INotifyPropertyChanged
 
 	private string Fill(string key, string pattern, IReadOnlyList<object?> positional, IReadOnlyDictionary<string, object?>? named)
 	{
-		string? language = Language;
+		string? language = LanguageTag;
 		CultureInfo culture = CultureOf(language);
 
 		return PlaceholderFormatter.Format(
@@ -513,7 +513,7 @@ public sealed class Localizer : INotifyPropertyChanged
 			culture,
 
 			reportIssue: message =>
-				Report(new LocalizationIssue(Kind: LocalizationIssueKind.BadPlaceholder, Message: $"{message} (key '{key}')", key, language))
+				Report(new LocalizationIssue(Kind: LocalizationIssueKind.InvalidPlaceholder, Message: $"{message} (key '{key}')", key, language))
 		);
 	}
 
@@ -545,7 +545,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	)]
 	private void Report(LocalizationIssue issue)
 	{
-		string identity = $"{issue.Kind}|{issue.Key}|{issue.Language}|{issue.FileName}|{issue.Message}";
+		string identity = $"{issue.Kind}|{issue.Key}|{issue.LanguageTag}|{issue.FileName}|{issue.Message}";
 
 		if (!_reported.TryAdd(identity, 0))
 			return;
@@ -569,7 +569,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	/// <summary>The file of one language that holds the plural forms of a key.</summary>
-	private sealed record FormsSource(string Language, IReadOnlyDictionary<string, string> Table, string Key)
+	private sealed record FormsSource(string LanguageTag, IReadOnlyDictionary<string, string> Table, string Key)
 	{
 		internal string? GetForm(string form) => Table.GetValueOrDefault(Key + "." + form);
 
@@ -594,12 +594,12 @@ public sealed class Localizer : INotifyPropertyChanged
 		internal IReadOnlyList<string> Chain { get; }
 
 		internal IReadOnlyDictionary<string, string>? GetTable(
-			string language,
+			string languageTag,
 			string file,
 			Func<string, string, IReadOnlyDictionary<string, string>?> read
 		)
 		{
-			return _tables.GetOrAdd((language, file), static (key, reader) => reader(key.Language, key.File), read);
+			return _tables.GetOrAdd((languageTag, file), static (key, reader) => reader(key.Language, key.File), read);
 		}
 
 		internal HashSet<string> GetOwnKeys()

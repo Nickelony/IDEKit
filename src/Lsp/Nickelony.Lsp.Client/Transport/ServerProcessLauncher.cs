@@ -43,8 +43,8 @@ internal static class ServerProcessLauncher
 			StandardErrorEncoding = Encoding.UTF8,
 		};
 
-		for (int i = 0; i < options.ServerArguments.Count; i++)
-			startInfo.ArgumentList.Add(options.ServerArguments[i]);
+		for (int i = 0; i < options.ArgumentList.Count; i++)
+			startInfo.ArgumentList.Add(options.ArgumentList[i]);
 
 		foreach ((string variableName, string variableValue) in options.EnvironmentVariables)
 			startInfo.Environment[variableName] = variableValue;
@@ -119,7 +119,7 @@ internal static class ServerProcessLauncher
 		logger.LogDebug(
 			binding.Exception,
 			"The child-process lifetime guard did not bind the language-server process ({FailureReason}); the language server will rely on graceful shutdown.",
-			binding.FailureReason
+			binding.Message
 		);
 	}
 
@@ -131,7 +131,7 @@ internal static class ServerProcessLauncher
 	/// </returns>
 	private static string ResolveWorkingDirectory(string serverExecutablePath, LanguageServerLaunchOptions options)
 	{
-		if (options.ServerWorkingDirectory is { } configured)
+		if (options.WorkingDirectory is { } configured)
 			return configured;
 
 		string? executableDirectory = Path.GetDirectoryName(serverExecutablePath);

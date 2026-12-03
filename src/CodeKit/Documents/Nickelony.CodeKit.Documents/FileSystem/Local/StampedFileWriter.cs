@@ -20,7 +20,7 @@ internal sealed class StampedFileWriter
 
 	internal StampedFileWriter(FileSystemPrimitives primitives) => _writer = new AtomicFileWriter(primitives.Atomic);
 
-	internal async Task<FileReplacementResult> WriteAsync(
+	internal async Task<FileWriteResult> WriteAsync(
 		string destinationPath,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
@@ -31,7 +31,7 @@ internal sealed class StampedFileWriter
 		// post-failure classification compares it with the destination's re-captured stamp.
 		string contentHash = Convert.ToHexString(SHA256.HashData(content.Span));
 
-		FileReplacementResult? rejection = null;
+		FileWriteResult? rejection = null;
 
 		try
 		{
@@ -47,7 +47,7 @@ internal sealed class StampedFileWriter
 			{
 				Mode = expectedStamp.Exists ? AtomicWriteMode.ReplaceExisting : AtomicWriteMode.CreateNew,
 
-				Precondition = async token =>
+				CheckPreconditionAsync = async token =>
 				{
 					rejection = await CheckStagedDestinationAsync(destinationPath, expectedStamp, token).ConfigureAwait(false);
 					return rejection is null;
@@ -61,8 +61,8 @@ internal sealed class StampedFileWriter
 				case AtomicWriteOutcome.Written:
 					DateTime lastWriteTimeUtc = FileStampReader.GetLastWriteTimeUtc(destinationPath);
 
-					return new FileReplacementResult(
-						FileReplacementOutcome.Replaced,
+					return new FileWriteResult(
+						FileWriteOutcome.Replaced,
 						new FileStamp(Exists: true, Length: content.Length, lastWriteTimeUtc, contentHash)
 					);
 
@@ -70,7 +70,7 @@ internal sealed class StampedFileWriter
 					return rejection;
 
 				case AtomicWriteOutcome.Canceled:
-					return new FileReplacementResult(FileReplacementOutcome.Canceled);
+					return new FileWriteResult(FileWriteOutcome.Canceled);
 
 				default:
 					return await ClassifyFailureAsync(
@@ -88,7 +88,7 @@ internal sealed class StampedFileWriter
 		}
 		catch (OperationCanceledException)
 		{
-			return new FileReplacementResult(FileReplacementOutcome.Canceled);
+			return new FileWriteResult(FileWriteOutcome.Canceled);
 		}
 		catch (Exception exception) when (exception is UnauthorizedAccessException or IOException or PlatformNotSupportedException)
 		{
@@ -107,7 +107,7 @@ internal sealed class StampedFileWriter
 
 	// Maps the error that ended a write to the result the host acts on, from the destination's re-captured stamp where the error alone does not
 	// say what the destination holds.
-	private static async Task<FileReplacementResult> ClassifyFailureAsync(
+	private static async Task<FileWriteResult> ClassifyFailureAsync(
 		Exception exception,
 		string? stagedFilePath,
 		string destinationPath,
@@ -128,13 +128,13 @@ internal sealed class StampedFileWriter
 				exception
 			);
 
-			return new FileReplacementResult(FileReplacementOutcome.ReplacementStateUnknown, observedAfterMoveFailure, failure);
+			return new FileWriteResult(FileWriteOutcome.ReplacementStateUnknown, observedAfterMoveFailure, failure);
 		}
 
 		if (exception is UnauthorizedAccessException)
 		{
-			return new FileReplacementResult(
-				FileReplacementOutcome.Failed,
+			return new FileWriteResult(
+				FileWriteOutcome.WriteFailed,
 				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.AccessDenied, exception.Message, exception)
 			);
 		}
@@ -147,11 +147,11 @@ internal sealed class StampedFileWriter
 			// free destination finds a file there. Both are destination changes that the host re-baselines against, so both report
 			// an external conflict with the re-captured stamp.
 			if (exception is FileNotFoundException || (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true }))
-				return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
+				return new FileWriteResult(FileWriteOutcome.ExternalFileConflict, observedOnDiskStamp);
 
 			// A missing destination folder is a genuine write failure: nothing was published and no tracked destination changed.
-			return new FileReplacementResult(
-				FileReplacementOutcome.Failed,
+			return new FileWriteResult(
+				FileWriteOutcome.WriteFailed,
 				Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 			);
 		}
@@ -161,8 +161,8 @@ internal sealed class StampedFileWriter
 			// Every attempt, or the precondition check's own capture, met a sharing or lock violation, which leaves both files under their
 			// own names, so nothing was published. The re-capture is evidence only: a holder that denies reading makes it fail, and the
 			// outcome stays a failed write.
-			return new FileReplacementResult(
-				FileReplacementOutcome.Failed,
+			return new FileWriteResult(
+				FileWriteOutcome.WriteFailed,
 				observedOnDiskStamp,
 				new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 			);
@@ -181,7 +181,7 @@ internal sealed class StampedFileWriter
 	// Checks the destination once the temporary file is staged, and again before each retry of the publish. A shape that still
 	// agrees means the destination was not written, so a successful write never hashes the file it replaces. A metadata
 	// difference, the only change a probe sees, falls back to the full capture. A null return means the publish may run.
-	private static async Task<FileReplacementResult?> CheckStagedDestinationAsync(
+	private static async Task<FileWriteResult?> CheckStagedDestinationAsync(
 		string destinationPath,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken
@@ -206,13 +206,13 @@ internal sealed class StampedFileWriter
 	// The shared expected-stamp decision: a folder where the caller expected no file is the deterministic destination-exists result, and
 	// every other difference is an external conflict that carries the observed stamp. A null return means the destination still matches the
 	// expected stamp, so the write may publish.
-	private static FileReplacementResult? EvaluateExpectedStamp(FileStamp actualStamp, FileStamp expectedStamp)
+	private static FileWriteResult? EvaluateExpectedStamp(FileStamp observedStamp, FileStamp expectedStamp)
 	{
-		if (actualStamp.IsDirectory && !expectedStamp.Exists)
+		if (observedStamp.IsDirectory && !expectedStamp.Exists)
 			return CreateDestinationDirectoryResult();
 
-		if (actualStamp != expectedStamp)
-			return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, actualStamp);
+		if (observedStamp != expectedStamp)
+			return new FileWriteResult(FileWriteOutcome.ExternalFileConflict, observedStamp);
 
 		return null;
 	}
@@ -220,7 +220,7 @@ internal sealed class StampedFileWriter
 	// Reports the conflict for a destination the shape probe already proved different, without having staged a temporary file. The full
 	// capture carries the observed stamp the host re-baselines against. A destination that changed back to the expected stamp between the
 	// probe and the capture is still reported as an external conflict, because it did change under the write.
-	private static async Task<FileReplacementResult> RejectStaleDestinationAsync(
+	private static async Task<FileWriteResult> RejectStaleDestinationAsync(
 		string destinationPath,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken
@@ -229,22 +229,22 @@ internal sealed class StampedFileWriter
 		FileStamp actualStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
 
 		return EvaluateExpectedStamp(actualStamp, expectedStamp)
-			?? new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, actualStamp);
+			?? new FileWriteResult(FileWriteOutcome.ExternalFileConflict, actualStamp);
 	}
 
 	// The destination path is occupied by a folder where a missing file was expected: the temporary file cannot be moved onto it, and
 	// the conflict is deterministic.
-	private static FileReplacementResult CreateDestinationDirectoryResult()
+	private static FileWriteResult CreateDestinationDirectoryResult()
 	{
 		return new(
-			FileReplacementOutcome.DestinationExists,
+			FileWriteOutcome.DestinationExists,
 			Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.IsDirectory, "The destination path exists as a directory.")
 		);
 	}
 
 	// Resolves the result of a failed or partially applied replacement from the re-captured destination stamp, which is the only
 	// evidence left after the exception.
-	private static FileReplacementResult ResolveFailedReplacement(
+	private static FileWriteResult ResolveFailedReplacement(
 		long temporaryLength,
 		string temporaryContentHash,
 		string destinationPath,
@@ -259,15 +259,15 @@ internal sealed class StampedFileWriter
 
 		// A destination that appeared after the stamp check reported it missing is a deterministic conflict.
 		if (!expectedStamp.Exists && observedOnDiskStamp is { Exists: true })
-			return new FileReplacementResult(FileReplacementOutcome.ExternalFileConflict, observedOnDiskStamp);
+			return new FileWriteResult(FileWriteOutcome.ExternalFileConflict, observedOnDiskStamp);
 
 		if (observedOnDiskStamp is { } stamp)
 		{
 			// An unchanged destination means the failed operation did not alter it.
 			if (stamp == expectedStamp)
 			{
-				return new FileReplacementResult(
-					FileReplacementOutcome.Failed,
+				return new FileWriteResult(
+					FileWriteOutcome.WriteFailed,
 					observedOnDiskStamp,
 					new DocumentOperationFailure(DocumentOperationFailureCodes.WriteFailed, exception.Message, exception)
 				);
@@ -275,12 +275,12 @@ internal sealed class StampedFileWriter
 
 			// A destination that already carries the intended content means the replacement completed.
 			if (stamp.Length == temporaryLength && string.Equals(stamp.ContentHash, temporaryContentHash, StringComparison.Ordinal))
-				return new FileReplacementResult(FileReplacementOutcome.Replaced, observedOnDiskStamp);
+				return new FileWriteResult(FileWriteOutcome.Replaced, observedOnDiskStamp);
 		}
 
 		// Only a failed capture or an unrecognized state stays indeterminate.
-		return new FileReplacementResult(
-			FileReplacementOutcome.ReplacementStateUnknown,
+		return new FileWriteResult(
+			FileWriteOutcome.ReplacementStateUnknown,
 			observedOnDiskStamp,
 			Failure: new DocumentOperationFailure(DocumentOperationFailureCodes.ReplacementStateUnknown, exception.Message, exception)
 		);

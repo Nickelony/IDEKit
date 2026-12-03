@@ -66,11 +66,11 @@ public sealed class ColorPickerTests
 		Assert.AreEqual(ArgbColor.Black, picker.LiveColor);
 		Assert.AreEqual(1.0, picker.Intensity);
 		Assert.AreEqual(1.0, picker.MaxIntensity);
-		Assert.IsTrue(picker.HasAlpha);
+		Assert.IsTrue(picker.IsAlphaEnabled);
 		Assert.IsFalse(picker.IsExpanded);
 		Assert.IsFalse(picker.HasIntensity);
-		Assert.IsFalse(picker.HasRecent);
-		Assert.IsEmpty(picker.Recent.Slots);
+		Assert.IsFalse(picker.HasRecentColors);
+		Assert.IsEmpty(picker.RecentColors.Slots);
 		Assert.AreSame(ColorPickerLabels.Default, picker.Labels);
 	}
 
@@ -133,7 +133,7 @@ public sealed class ColorPickerTests
 		Assert.IsTrue(ColorPickerTestHelpers.IsShown(picker.AlphaSliderPart!));
 		Assert.IsTrue(ColorPickerTestHelpers.IsShown(Named(picker, "AlphaFieldGroup")));
 
-		picker.HasAlpha = false;
+		picker.IsAlphaEnabled = false;
 
 		Assert.IsFalse(ColorPickerTestHelpers.IsShown(picker.AlphaSliderPart!));
 		Assert.IsFalse(ColorPickerTestHelpers.IsShown(Named(picker, "AlphaFieldGroup")));
@@ -153,7 +153,7 @@ public sealed class ColorPickerTests
 		picker.Commit();
 
 		Assert.IsTrue(picker.HasIntensity);
-		Assert.IsTrue(picker.HasRecent);
+		Assert.IsTrue(picker.HasRecentColors);
 		Assert.IsTrue(ColorPickerTestHelpers.IsShown(Named(picker, "IntensityRow")));
 		Assert.IsTrue(ColorPickerTestHelpers.IsShown(Named(picker, "RecentGroup")));
 	}
@@ -525,7 +525,7 @@ public sealed class ColorPickerTests
 	[TestMethod]
 	public void AColorWithoutAlpha_StaysOpaque_AndTheHexTextHasNoAlpha()
 	{
-		var picker = new ColorPicker { HasAlpha = false, Color = new ArgbColor(A: 10, R: 1, G: 2, B: 3) };
+		var picker = new ColorPicker { IsAlphaEnabled = false, Color = new ArgbColor(A: 10, R: 1, G: 2, B: 3) };
 
 		using IDisposable scope = TestHost.Realize(picker);
 
@@ -626,7 +626,7 @@ public sealed class ColorPickerTests
 			picker.Commit();
 		}
 
-		Assert.AreSequenceEqual([ArgbColor.FromRgb(4, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(3, 0, 0)], picker.Recent.Slots);
+		Assert.AreSequenceEqual([ArgbColor.FromRgb(4, 0, 0), ArgbColor.FromRgb(2, 0, 0), ArgbColor.FromRgb(3, 0, 0)], picker.RecentColors.Slots);
 	}
 
 	[TestMethod]
@@ -636,7 +636,7 @@ public sealed class ColorPickerTests
 
 		picker.Cancel();
 
-		Assert.IsFalse(picker.HasRecent);
+		Assert.IsFalse(picker.HasRecentColors);
 	}
 
 	[TestMethod]
@@ -648,13 +648,13 @@ public sealed class ColorPickerTests
 		int commits = 0;
 		picker.ColorCommitted += (_, _) => commits++;
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette, index: 0, action: ColorSwatchActionKind.Choose));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette, index: 0, action: ColorSwatchActionKind.Choose));
 
 		Assert.AreEqual(s_orange, picker.LiveColor);
 		Assert.AreEqual(ArgbColor.Black, picker.Color);
 		Assert.AreEqual(0, commits);
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette, index: 1, action: ColorSwatchActionKind.Commit));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette, index: 1, action: ColorSwatchActionKind.Commit));
 
 		Assert.AreEqual(s_blue, picker.Color);
 		Assert.AreEqual(1, commits);
@@ -667,21 +667,21 @@ public sealed class ColorPickerTests
 		var custom = new ColorPalette("Custom", [null, s_orange], isEditable: true);
 		var fixedPalette = new ColorPalette("Basic", [null, s_orange]);
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette: custom, index: 0, action: ColorSwatchActionKind.Choose));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: custom, index: 0, action: ColorSwatchActionKind.Choose));
 
 		Assert.AreEqual(s_blue, custom.Slots[0], "A click on an empty slot stores the live color.");
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette: custom, index: 1, action: ColorSwatchActionKind.Assign));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: custom, index: 1, action: ColorSwatchActionKind.Assign));
 
 		Assert.AreEqual(s_blue, custom.Slots[1]);
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette: custom, index: 0, action: ColorSwatchActionKind.Clear));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: custom, index: 0, action: ColorSwatchActionKind.Clear));
 
 		Assert.IsNull(custom.Slots[0]);
 
-		picker.HandleSwatchInvoked(Gesture(picker, palette: fixedPalette, index: 0, action: ColorSwatchActionKind.Choose));
-		picker.HandleSwatchInvoked(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Assign));
-		picker.HandleSwatchInvoked(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Clear));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: fixedPalette, index: 0, action: ColorSwatchActionKind.Choose));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Assign));
+		picker.HandleSwatchActionRequested(Gesture(picker, palette: fixedPalette, index: 1, action: ColorSwatchActionKind.Clear));
 
 		Assert.AreSequenceEqual([null, s_orange], fixedPalette.Slots);
 	}
@@ -690,9 +690,9 @@ public sealed class ColorPickerTests
 	public void ASwatchGesture_IsHandled()
 	{
 		var picker = new ColorPicker();
-		SwatchInvokedEventArgs args = Gesture(picker, palette: new ColorPalette("Basic", [s_orange]), index: 0, action: ColorSwatchActionKind.Choose);
+		SwatchActionRequestedEventArgs args = Gesture(picker, palette: new ColorPalette("Basic", [s_orange]), index: 0, action: ColorSwatchActionKind.Choose);
 
-		picker.HandleSwatchInvoked(args);
+		picker.HandleSwatchActionRequested(args);
 
 		Assert.IsTrue(args.Handled);
 	}
@@ -708,7 +708,7 @@ public sealed class ColorPickerTests
 		using IDisposable scope = ColorPickerTestHelpers.RealizeAt(picker, 320.0, 480.0);
 
 		Assert.AreEqual(2, picker.PalettesPart!.Items.Count);
-		Assert.AreSame(picker.Recent, picker.RecentPart!.Palette);
+		Assert.AreSame(picker.RecentColors, picker.RecentPart!.Palette);
 		Assert.AreEqual(2, TestHost.FindVisualDescendants<ColorSwatchGrid>(picker.PalettesPart).Count());
 	}
 
@@ -747,6 +747,6 @@ public sealed class ColorPickerTests
 	private static Element Named(ColorPicker picker, string name) =>
 		TestHost.FindVisualDescendants<Element>(picker).First(element => element.Name == name);
 
-	private static SwatchInvokedEventArgs Gesture(ColorPicker picker, ColorPalette palette, int index, ColorSwatchActionKind action) =>
-		new(routedEvent: ColorSwatchGrid.SwatchInvokedEvent, source: picker, palette, index, action);
+	private static SwatchActionRequestedEventArgs Gesture(ColorPicker picker, ColorPalette palette, int index, ColorSwatchActionKind action) =>
+		new(routedEvent: ColorSwatchGrid.SwatchActionRequestedEvent, source: picker, palette, index, action);
 }

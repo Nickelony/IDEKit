@@ -12,7 +12,7 @@ public static class SemanticTokensSourceExtensions
 	/// </summary>
 	/// <param name="source">The source that pushes the semantic tokens of every document it knows.</param>
 	/// <param name="documentUri">The document whose tokens reach the callback.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the document URI of a source's update
 	/// names <paramref name="documentUri"/>.
 	/// </param>
@@ -24,7 +24,7 @@ public static class SemanticTokensSourceExtensions
 	/// </param>
 	/// <returns>The subscription, which stops the deliveries when it is disposed on any thread.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="source"/>, <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="source"/>, <paramref name="documentUri"/>, <paramref name="identityPolicy"/>,
 	/// <paramref name="dispatcher"/> or <paramref name="onChanged"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -36,37 +36,37 @@ public static class SemanticTokensSourceExtensions
 	public static IDisposable Subscribe(
 		this ISemanticTokensSource source,
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		IUiDispatcher dispatcher,
 		Action<IReadOnlyList<SemanticToken>, long?> onChanged
 	)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(onChanged);
 
 		var subscription = new DocumentUpdateSubscription<(IReadOnlyList<SemanticToken> Tokens, long? Version)>(
 			documentUri,
-			documentUriComparer: identity.Comparer,
+			documentUriComparer: identityPolicy.Comparer,
 			dispatcher,
 			onChanged: update => onChanged(update.Tokens, update.Version)
 		);
 
-		void Handler(object? _, SemanticTokensUpdatedEventArgs e) => subscription.HandleUpdated(e.DocumentUri, (e.SemanticTokens, e.Version));
+		void Handler(object? _, SemanticTokensChangedEventArgs e) => subscription.HandleChanged(e.DocumentUri, (e.Tokens, e.Version));
 
-		source.SemanticTokensUpdated += Handler;
+		source.SemanticTokensChanged += Handler;
 
 		try
 		{
 			SemanticTokensSnapshot current = source.GetSemanticTokens(documentUri);
-			subscription.Start(() => source.SemanticTokensUpdated -= Handler, (current.Tokens, current.Version));
+			subscription.Start(() => source.SemanticTokensChanged -= Handler, (current.Tokens, current.Version));
 		}
 		catch
 		{
 			// A source that fails to read its current tokens leaves no handler behind for a subscription the caller never received.
-			source.SemanticTokensUpdated -= Handler;
+			source.SemanticTokensChanged -= Handler;
 			throw;
 		}
 

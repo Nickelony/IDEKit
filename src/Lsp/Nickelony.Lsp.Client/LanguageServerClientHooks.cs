@@ -11,7 +11,7 @@ namespace Nickelony.Lsp.Client;
 /// Every hook is optional, and an unset hook answers
 /// as the <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#host-hooks">client guide</see>
 /// lists. A set hook enables the capability it needs, <c>window.workDoneProgress</c> for <see cref="Progress"/>
-/// or <c>workspace.applyEdit</c> for <see cref="ApplyWorkspaceEdit"/>, so a server sends them only to a client
+/// or <c>workspace.applyEdit</c> for <see cref="ApplyWorkspaceEditAsync"/>, so a server sends them only to a client
 /// that handles them.
 /// </para>
 /// <list type="bullet">
@@ -24,13 +24,13 @@ namespace Nickelony.Lsp.Client;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message
-/// waits for them. <see cref="ShowMessageRequest"/> calls may overlap, because a host shows each message on its own.
+/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message
+/// waits for them. <see cref="ShowMessageRequestAsync"/> calls may overlap, because a host shows each message on its own.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ApplyWorkspaceEdit"/> calls run one at a time across every connection, in arrival order,
+/// <see cref="ApplyWorkspaceEditAsync"/> calls run one at a time across every connection, in arrival order,
 /// because two edits applied at once can interleave on one document.
 /// </description>
 /// </item>
@@ -54,7 +54,7 @@ public sealed class LanguageServerClientHooks
 	/// accepts only one of its own. The token is canceled when the server cancels the request, the client is disposed
 	/// or the session that sent the request ends.
 	/// </remarks>
-	public Func<ShowMessageRequestParams, CancellationToken, Task<MessageActionItemPayload?>>? ShowMessageRequest { get; init; }
+	public Func<ShowMessageRequestParams, CancellationToken, Task<MessageActionItemPayload?>>? ShowMessageRequestAsync { get; init; }
 
 	/// <summary>
 	/// Receives a <c>$/logTrace</c> notification, or <see langword="null"/> to log it at debug level.
@@ -83,7 +83,7 @@ public sealed class LanguageServerClientHooks
 	/// such as <c>workspace/executeCommand</c> sent from the hook; such a wait holds until the server
 	/// cancels the request, the connection ends or the client is disposed.
 	/// </remarks>
-	public Func<ApplyWorkspaceEditParams, CancellationToken, Task<ApplyWorkspaceEditResponse>>? ApplyWorkspaceEdit { get; init; }
+	public Func<ApplyWorkspaceEditParams, CancellationToken, Task<ApplyWorkspaceEditResponse>>? ApplyWorkspaceEditAsync { get; init; }
 
 	/// <summary>
 	/// Answers a <c>window/showDocument</c> request with whether the host showed the document,
@@ -98,7 +98,7 @@ public sealed class LanguageServerClientHooks
 	/// The token is canceled when the server cancels the request, the client is disposed or the session that sent
 	/// the request ends.
 	/// </remarks>
-	public Func<ShowDocumentParams, CancellationToken, Task<bool>>? ShowDocument { get; init; }
+	public Func<ShowDocumentParams, CancellationToken, Task<bool>>? ShowDocumentAsync { get; init; }
 
 	/// <summary>
 	/// Receives the payload of a <c>telemetry/event</c> notification, or <see langword="null"/> to log
@@ -150,9 +150,9 @@ public sealed class LanguageServerClientHooks
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages
+	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessageHandlers
 	{
 		get => _serverMessages;
-		init => _serverMessages = value is null ? null : ServerMessageHandlerValidation.Copy(value, nameof(ServerMessages));
+		init => _serverMessages = value is null ? null : ServerMessageHandlerValidation.Validate(value, nameof(ServerMessageHandlers));
 	}
 }

@@ -70,9 +70,9 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			DocumentViewReloadHooksFactory.Create(
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
-				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-				reportFailure: (result, _) =>
+				reportFailureAsync: (result, _) =>
 				{
 					reported.Add(result);
 					return Task.CompletedTask;
@@ -133,16 +133,16 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
 			coordinator: fixture.Coordinator,
 			dispatcher: fixture.Dispatcher,
-			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-			reportFailure: (_, _) =>
+			reportFailureAsync: (_, _) =>
 			{
 				reportThreadId = Environment.CurrentManagedThreadId;
 				return Task.CompletedTask;
 			}
 		);
 
-		await hooks.ReportReloadFailure!(CreateConflict(fixture), TestContext.CancellationToken);
+		await hooks.ReportReloadFailureAsync!(CreateConflict(fixture), TestContext.CancellationToken);
 
 		Assert.AreNotEqual(Environment.CurrentManagedThreadId, reportThreadId);
 		Assert.AreEqual(fixture.PumpThreadId, reportThreadId);
@@ -165,7 +165,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			}
 		);
 
-		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => hooks.DecideReload!(CreateConflict(fixture), TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => hooks.DecideConflictAsync!(CreateConflict(fixture), TestContext.CancellationToken));
 
 		Assert.IsFalse(decided);
 	}
@@ -188,10 +188,10 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			DocumentViewReloadHooksFactory.Create(
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
-				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
-				reportFailure: null,
+				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+				reportFailureAsync: null,
 
-				reportReloaded: (before, after, _) =>
+				reportReloadedAsync: (before, after, _) =>
 				{
 					reported.Add((before.Content, after.Content, Environment.CurrentManagedThreadId));
 					return Task.CompletedTask;
@@ -237,10 +237,10 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			DocumentViewReloadHooksFactory.Create(
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
-				decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
-				reportFailure: null,
+				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+				reportFailureAsync: null,
 
-				reportReloaded: (_, _, _) =>
+				reportReloadedAsync: (_, _, _) =>
 				{
 					reports++;
 					throw fault;
@@ -278,16 +278,16 @@ public sealed class DocumentViewReloadHooksFactoryTests
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
 			coordinator: fixture.Coordinator,
 			dispatcher: fixture.Dispatcher,
-			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-			reportReloaded: (_, _, _) =>
+			reportReloadedAsync: (_, _, _) =>
 			{
 				reports++;
 				return Task.CompletedTask;
 			}
 		);
 
-		DocumentReloadResult reloaded = await hooks.ReloadDocument(fixture.DocumentPath, TestContext.CancellationToken);
+		DocumentReloadResult reloaded = await hooks.ReloadDocumentAsync(fixture.DocumentPath, TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, reloaded.Outcome);
 		Assert.AreEqual(0, reports);
@@ -326,7 +326,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null)
 		);
 
-		DocumentReloadResult reloaded = await hooks.ReloadDocument(opened.DocumentUri.LocalPath!, cancellation.Token);
+		DocumentReloadResult reloaded = await hooks.ReloadDocumentAsync(opened.DocumentUri.LocalPath!, cancellation.Token);
 
 		Assert.AreEqual(DocumentReloadOutcome.Canceled, reloaded.Outcome);
 		Assert.AreEqual(opened.DocumentUri, reloaded.Snapshot?.DocumentUri);

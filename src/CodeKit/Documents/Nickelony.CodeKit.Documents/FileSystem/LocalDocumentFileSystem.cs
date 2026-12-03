@@ -65,20 +65,20 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	/// is rejected before staging by a cheap metadata probe, so a stale expectation never flushes a temporary file
 	/// only to discard it, and the probe runs again after staging.
 	/// </remarks>
-	public async Task<FileReplacementResult> WriteFileAsync(
-		string destinationPath,
+	public async Task<FileWriteResult> WriteAsync(
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(destinationPath);
-		return await _writer.WriteAsync(destinationPath, content, expectedStamp, cancellationToken).ConfigureAwait(false);
+		ArgumentNullException.ThrowIfNull(path);
+		return await _writer.WriteAsync(path, content, expectedStamp, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A case-only move on a case-insensitive volume, as <paramref name="identity"/> decides,
+	/// A case-only move on a case-insensitive volume, as <paramref name="identityPolicy"/> decides,
 	/// uses a temporary intermediate path, so the file is briefly moved to it before it receives
 	/// the requested spelling. When the rollback move of that path also fails, the file can be left at the intermediate
 	/// path and the failure is reported as <see cref="FileMoveOutcome.MoveStateUnknown"/>, with an exception
@@ -88,16 +88,16 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePath);
 		ArgumentNullException.ThrowIfNull(destinationPath);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		return await _mover
-			.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer: identity.Comparer, cancellationToken)
+			.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, comparer: identityPolicy.Comparer, cancellationToken)
 			.ConfigureAwait(false);
 	}
 
@@ -135,15 +135,15 @@ public sealed class LocalDocumentFileSystem : IDocumentFileSystem
 	public Task<FileMoveResult> MoveDirectoryAsync(
 		string sourcePath,
 		string destinationPath,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(sourcePath);
 		ArgumentNullException.ThrowIfNull(destinationPath);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
-		return _mover.MoveDirectoryAsync(sourcePath, destinationPath, comparer: identity.Comparer, cancellationToken);
+		return _mover.MoveDirectoryAsync(sourcePath, destinationPath, comparer: identityPolicy.Comparer, cancellationToken);
 	}
 
 	/// <inheritdoc/>

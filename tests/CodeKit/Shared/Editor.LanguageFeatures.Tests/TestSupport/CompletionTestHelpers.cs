@@ -36,7 +36,7 @@ internal static class CompletionTestHelpers
 	/// </summary>
 	internal static readonly CompletionControllerOptions s_fastOptions = CompletionControllerOptions.Default with
 	{
-		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	/// <summary>Creates a text editor with the given text.</summary>
@@ -49,7 +49,7 @@ internal static class CompletionTestHelpers
 	/// The window options, or <see langword="null"/> for <see cref="CompletionPopupOptions.Default"/>.
 	/// </param>
 	internal static CompletionPresentationOptions CreatePresentation(CompletionPopupOptions? popupOptions = null) =>
-		new() { PopupOptions = popupOptions ?? CompletionPopupOptions.Default, TooltipResolveDelay = TimeSpan.FromMilliseconds(1.0) };
+		new() { PopupOptions = popupOptions ?? CompletionPopupOptions.Default, TooltipResolveDebounceDelay = TimeSpan.FromMilliseconds(1.0) };
 
 	/// <summary>Creates a window presenter bound to the editor's text area.</summary>
 	/// <param name="editor">The editor whose text area the presenter serves.</param>

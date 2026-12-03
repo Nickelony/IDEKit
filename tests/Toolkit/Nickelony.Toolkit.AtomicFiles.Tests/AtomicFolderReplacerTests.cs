@@ -264,13 +264,13 @@ public sealed class AtomicFolderReplacerTests
 	}
 
 	[TestMethod]
-	public void CreateStagingFolderPath_NamesAHiddenUniqueSiblingOfTheDestination()
+	public void GetStagedFolderPath_NamesAHiddenUniqueSiblingOfTheDestination()
 	{
 		using var temp = new TemporaryFolder();
 		string destination = Path.Combine(temp.Path, "engine");
 
-		string first = AtomicFolderReplacer.CreateStagingFolderPath(destination);
-		string second = AtomicFolderReplacer.CreateStagingFolderPath(destination + Path.DirectorySeparatorChar);
+		string first = AtomicFolderReplacer.GetStagedFolderPath(destination);
+		string second = AtomicFolderReplacer.GetStagedFolderPath(destination + Path.DirectorySeparatorChar);
 
 		Assert.AreEqual(temp.Path, Path.GetDirectoryName(first));
 		Assert.StartsWith(".engine.", Path.GetFileName(first));
@@ -280,9 +280,9 @@ public sealed class AtomicFolderReplacerTests
 	}
 
 	[TestMethod]
-	public void CreateStagingFolderPath_OfAVolumeRootOrABlankPath_Throws()
+	public void GetStagedFolderPath_OfAVolumeRootOrABlankPath_Throws()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => AtomicFolderReplacer.CreateStagingFolderPath(Path.GetPathRoot(Path.GetTempPath())!));
-		Assert.ThrowsExactly<ArgumentException>(() => AtomicFolderReplacer.CreateStagingFolderPath(" "));
+		Assert.ThrowsExactly<ArgumentException>(() => AtomicFolderReplacer.GetStagedFolderPath(Path.GetPathRoot(Path.GetTempPath())!));
+		Assert.ThrowsExactly<ArgumentException>(() => AtomicFolderReplacer.GetStagedFolderPath(" "));
 	}
 }

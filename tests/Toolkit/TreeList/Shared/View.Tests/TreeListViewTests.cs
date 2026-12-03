@@ -75,7 +75,7 @@ public sealed class TreeListViewTests
 		host.Release(2);
 
 		Assert.AreEqual(1, host.Controller.SelectedCount);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -166,13 +166,13 @@ public sealed class TreeListViewTests
 		for (int step = 0; step < 8; step++)
 			Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(TreeListKeyKind.Down, Text: null, InputModifiers.None)));
 
-		Assert.AreEqual(8, host.Controller.FocusIndex);
+		Assert.AreEqual(8, host.Controller.CurrentRowIndex);
 		Assert.IsGreaterThan(0.0, host.View.ScrollOffset);
 		Assert.IsLessThanOrEqualTo(9, host.View.FirstVisibleRow + host.View.VisibleRowCount);
 	}
 
 	[TestMethod]
-	public void ExpandingAFolder_KeepsTheViewWhereItIs_WhileTheFocusedRowStaysOutsideIt()
+	public void ExpandingAFolder_KeepsTheViewWhereItIs_WhileTheCurrentRowStaysOutsideIt()
 	{
 		FakeViewNode[] roots = [new FakeViewNode("src", new FakeViewNode("a.cs"), new FakeViewNode("b.cs"), new FakeViewNode("c.cs")), .. Flat(40)];
 
@@ -182,11 +182,11 @@ public sealed class TreeListViewTests
 		host.View.HandleWheel(-1000);
 
 		Assert.AreEqual(0.0, host.View.ScrollOffset);
-		Assert.AreEqual(31, host.Controller.FocusIndex);
+		Assert.AreEqual(31, host.Controller.CurrentRowIndex);
 
 		host.Controller.ToggleRow(0);
 
-		Assert.AreEqual(34, host.Controller.FocusIndex, "The rows of the folder lie above the focused row.");
+		Assert.AreEqual(34, host.Controller.CurrentRowIndex, "The rows of the folder lie above the focused row.");
 		Assert.AreEqual(0.0, host.View.ScrollOffset, "A row that moved with the rows above it is no reason to scroll.");
 	}
 
@@ -197,11 +197,11 @@ public sealed class TreeListViewTests
 
 		Assert.IsTrue(host.View.HandleKey(new TreeListKeyInput(Key: null, "l", InputModifiers.None)));
 
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
-	public void TheRenameKey_OpensTheBoxOverTheFocusedRowAndCancelClosesIt()
+	public void TheRenameKey_OpensTheBoxOverTheCurrentRowAndCancelClosesIt()
 	{
 		using ViewTestHost host = new(Tree());
 		host.Press(2);
@@ -403,7 +403,7 @@ public sealed class TreeListViewTests
 		host.Press(row: 0);
 
 		Assert.AreEqual(1, host.Controller.SelectedCount);
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -533,7 +533,7 @@ public sealed class TreeListViewTests
 
 				DropInput over = new(
 					DescriptorText: request.DescriptorText,
-					Files: [],
+					FilePaths: [],
 					Text: null,
 					X: 100.0,
 					Y: ViewTestHost.RowY(0),
@@ -581,7 +581,7 @@ public sealed class TreeListViewTests
 
 		DropInput over = new(
 			DescriptorText: null,
-			Files: ["C:\\x.txt"],
+			FilePaths: ["C:\\x.txt"],
 			Text: null,
 			X: 100.0,
 			Y: ViewTestHost.RowY(0),
@@ -612,7 +612,7 @@ public sealed class TreeListViewTests
 		{
 			return new(
 				DescriptorText: null,
-				Files: ["C:\\x.txt"],
+				FilePaths: ["C:\\x.txt"],
 				Text: null,
 				x,
 				Y: (2 * ViewTestHost.RowHeight) + 18.0,
@@ -640,7 +640,7 @@ public sealed class TreeListViewTests
 
 		DropInput drop = new(
 			DescriptorText: null,
-			Files: ["C:\\a.txt", "C:\\b.txt"],
+			FilePaths: ["C:\\a.txt", "C:\\b.txt"],
 			Text: null,
 			X: 100.0,
 			Y: ViewTestHost.RowY(0),
@@ -655,7 +655,7 @@ public sealed class TreeListViewTests
 		Assert.HasCount(1, host.Policy.Dropped);
 		Assert.IsTrue(host.Policy.Dropped[0].Payload.IsExternal);
 
-		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. host.Policy.Dropped[0].Payload.Files]);
+		Assert.AreSequenceEqual(["C:\\a.txt", "C:\\b.txt"], [.. host.Policy.Dropped[0].Payload.FilePaths]);
 	}
 
 	[TestMethod]
@@ -664,7 +664,7 @@ public sealed class TreeListViewTests
 		using ViewTestHost host = new(Flat(3));
 		string?[] keys = [];
 
-		host.View.IconGlyphs = key =>
+		host.View.GetIconGlyph = key =>
 		{
 			keys = [.. keys, key];
 			return "\u25A0";
@@ -678,7 +678,7 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Flat(3));
 
-		host.View.IconGlyphs = _ => "■";
+		host.View.GetIconGlyph = _ => "■";
 
 		Assert.IsNotEmpty(host.View.RealizedRows);
 		Assert.IsTrue(host.View.RealizedRows.All(row => Equals("■", row.IconPart!.Content)));
@@ -718,7 +718,7 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Flat(3));
 
-		host.View.IconGlyphs = _ => "glyph";
+		host.View.GetIconGlyph = _ => "glyph";
 		host.View.IconFactory = row => Equals(row.Key, "item1") ? "factory" : null;
 
 		string?[] contents = [.. host.View.RealizedRows.OrderBy(row => row.RowIndex).Select(row => row.IconPart!.Content as string)];
@@ -741,7 +741,7 @@ public sealed class TreeListViewTests
 	{
 		using ViewTestHost host = new(Flat(2));
 
-		host.View.IconGlyphs = _ => "glyph";
+		host.View.GetIconGlyph = _ => "glyph";
 		host.View.IconFactory = _ => "factory";
 		host.View.IconFactory = null;
 

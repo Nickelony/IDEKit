@@ -7,10 +7,10 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Operations = tracker },
+			new CommandRunnerOptions { OperationTracker = tracker },
 			TestCommands.Rotate(() => s_noSelection),
 			TestCommands.WithHandler("rooms.fail", (_, _, _) => throw new InvalidOperationException("The level is locked."))
 		);
@@ -34,10 +34,10 @@ public sealed partial class CommandRunnerTests
 		var handlerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		List<OperationState> states = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => states.Add(e.Operation.State);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => states.Add(e.Operation.State);
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Operations = tracker },
+			new CommandRunnerOptions { OperationTracker = tracker },
 
 			TestCommands.WithHandler(
 				"rooms.long",
@@ -71,9 +71,9 @@ public sealed partial class CommandRunnerTests
 	{
 		var tracker = new OperationTracker();
 		List<string> titles = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => titles.Add(e.Operation.Title);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => titles.Add(e.Operation.Title);
 
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Operations = tracker }, TestCommands.Rotate(() => s_noSelection));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { OperationTracker = tracker }, TestCommands.Rotate(() => s_noSelection));
 
 		await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
@@ -83,16 +83,16 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Started_IsRaisedOnceBeforeTheHandlerWithTheOperationId_AndNotForARunThatNeverReachedItsHandler()
+	public async Task CommandRunStarted_IsRaisedOnceBeforeTheHandlerWithTheOperationId_AndNotForARunThatNeverReachedItsHandler()
 	{
 		var tracker = new OperationTracker();
 
-		List<StartedEventArgs> started = [];
+		List<CommandRunStartedEventArgs> started = [];
 		bool handlerRanBeforeEvent = false;
 		int handlerRuns = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Operations = tracker },
+			new CommandRunnerOptions { OperationTracker = tracker },
 
 			TestCommands.WithHandler(
 				"rooms.count",
@@ -105,7 +105,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		runner.Started += (_, e) =>
+		runner.CommandRunStarted += (_, e) =>
 		{
 			handlerRanBeforeEvent |= handlerRuns > 0;
 			started.Add(e);
@@ -121,14 +121,14 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Started_WithoutATracker_CarriesNoOperationId_AndASubscriberThatThrowsChangesNoRun()
+	public async Task CommandRunStarted_WithoutATracker_CarriesNoOperationId_AndASubscriberThatThrowsChangesNoRun()
 	{
 		List<Exception> faults = [];
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add }, TestCommands.Rotate(() => s_noSelection));
 		List<long?> ids = [];
 
-		runner.Started += (_, _) => throw new InvalidOperationException("A bad subscriber.");
-		runner.Started += (_, e) => ids.Add(e.OperationId);
+		runner.CommandRunStarted += (_, _) => throw new InvalidOperationException("A bad subscriber.");
+		runner.CommandRunStarted += (_, e) => ids.Add(e.OperationId);
 
 		CommandRunResult result = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 

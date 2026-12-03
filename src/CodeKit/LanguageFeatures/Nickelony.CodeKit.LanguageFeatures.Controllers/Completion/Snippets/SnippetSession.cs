@@ -33,7 +33,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// </item>
 /// <item>
 /// <description>
-/// The occurrences of one index mirror each other. <see cref="Track"/> returns the edits that copy the occurrence
+/// The occurrences of one index mirror each other. <see cref="HandleTextChanged"/> returns the edits that copy the occurrence
 /// an edit touched into the others, and the session already counts them as applied.
 /// </description>
 /// </item>
@@ -48,8 +48,8 @@ public sealed class SnippetSession
 	private readonly List<TabstopRange> _occurrences;
 	private readonly TabstopRange _final;
 
-	private int _spanStart;
-	private int _spanEnd;
+	private int _rangeStart;
+	private int _rangeEnd;
 
 	// The index of the tabstop that is current, or -1 while none is.
 	private int _active = -1;
@@ -58,7 +58,7 @@ public sealed class SnippetSession
 	{
 		_occurrences = occurrences;
 		_final = final;
-		_spanEnd = text.Length;
+		_rangeEnd = text.Length;
 
 		Text = text;
 	}
@@ -73,7 +73,7 @@ public sealed class SnippetSession
 	public bool IsEnded { get; private set; }
 
 	/// <summary>The range of the inserted text as the document holds it now.</summary>
-	public TextRange Span => TextRange.FromBounds(_spanStart, _spanEnd);
+	public TextRange Range => TextRange.FromBounds(_rangeStart, _rangeEnd);
 
 	/// <summary>
 	/// The range of the final tabstop, which is empty at the end of the text when the snippet names none.
@@ -261,12 +261,12 @@ public sealed class SnippetSession
 	/// A caret inside the occurrence of the current tabstop leaves it current; a caret inside another tabstop makes
 	/// that one current, and a caret in the text between the tabstops changes nothing.
 	/// </remarks>
-	public void FollowCaret(int caretOffset)
+	public void HandleCaretMoved(int caretOffset)
 	{
 		if (IsEnded)
 			return;
 
-		if (caretOffset < _spanStart || caretOffset > _spanEnd)
+		if (caretOffset < _rangeStart || caretOffset > _rangeEnd)
 		{
 			End();
 			return;
@@ -313,7 +313,7 @@ public sealed class SnippetSession
 	/// or of the snippet, leaves the text shorter than the snippet, or drops the last tabstop. The caller applies
 	/// the returned edits as part of the user's edit, and does not report them as changes again.
 	/// </remarks>
-	public IReadOnlyList<TextIncrementalEdit> Track(IReadOnlyList<TextChange> changes, ITextSnapshot snapshot)
+	public IReadOnlyList<TextIncrementalEdit> HandleTextChanged(IReadOnlyList<TextChange> changes, ITextSnapshot snapshot)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
 		ArgumentNullException.ThrowIfNull(snapshot);
@@ -342,7 +342,7 @@ public sealed class SnippetSession
 		}
 
 		// A session with no tabstop left to visit has nothing to drive, as when an edit replaced the whole snippet.
-		if (_spanEnd > snapshot.TextLength || !_occurrences.Exists(static occurrence => occurrence.IsAlive && occurrence.Index > 0))
+		if (_rangeEnd > snapshot.TextLength || !_occurrences.Exists(static occurrence => occurrence.IsAlive && occurrence.Index > 0))
 		{
 			End();
 			return [];
@@ -379,8 +379,8 @@ public sealed class SnippetSession
 
 		Text = text;
 
-		_spanStart = startOffset;
-		_spanEnd = startOffset + text.Length;
+		_rangeStart = startOffset;
+		_rangeEnd = startOffset + text.Length;
 	}
 
 	private TabstopRange FirstOccurrenceOf(int index) => _occurrences.First(occurrence => occurrence.IsAlive && occurrence.Index == index);
@@ -484,21 +484,21 @@ public sealed class SnippetSession
 	// is outside it. An edit that crosses an edge, or replaces all of it, is one the session cannot follow.
 	private bool TryFollowSpan(int offset, int end, bool isOwned, int delta)
 	{
-		if (isOwned || (offset >= _spanStart && end <= _spanEnd && end > _spanStart && offset < _spanEnd))
+		if (isOwned || (offset >= _rangeStart && end <= _rangeEnd && end > _rangeStart && offset < _rangeEnd))
 		{
-			_spanEnd += delta;
+			_rangeEnd += delta;
 			return true;
 		}
 
-		if (end <= _spanStart)
+		if (end <= _rangeStart)
 		{
-			_spanStart += delta;
-			_spanEnd += delta;
+			_rangeStart += delta;
+			_rangeEnd += delta;
 
 			return true;
 		}
 
-		return offset >= _spanEnd;
+		return offset >= _rangeEnd;
 	}
 
 	private TabstopRange? FindOwner(int offset, int end)

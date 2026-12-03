@@ -13,9 +13,9 @@ internal sealed class StubDocumentReader : IDocumentReader
 	internal Dictionary<DocumentUri, DocumentSnapshot> Snapshots { get; }
 
 	public DocumentStoreOptions Options { get; } =
-		new() { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } };
+		new() { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } };
 
-	public StubDocumentReader() => Snapshots = new Dictionary<DocumentUri, DocumentSnapshot>(Options.DocumentIdentity.Comparer);
+	public StubDocumentReader() => Snapshots = new Dictionary<DocumentUri, DocumentSnapshot>(Options.IdentityPolicy.Comparer);
 
 	public bool TryGetSnapshot(DocumentUri? documentUri, [NotNullWhen(true)] out DocumentSnapshot? snapshot)
 	{

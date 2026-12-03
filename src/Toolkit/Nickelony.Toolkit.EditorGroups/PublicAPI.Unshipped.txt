@@ -40,8 +40,8 @@ Nickelony.Toolkit.EditorGroups.EditorArrangementNode.GroupId.get -> string?
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.GroupId.init -> void
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.get -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation?
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.init -> void
-Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>?
-Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Shares.get -> System.Collections.Generic.IReadOnlyList<double>?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Shares.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroup
 Nickelony.Toolkit.EditorGroups.EditorGroup.ActiveTab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
 Nickelony.Toolkit.EditorGroups.EditorGroup.Area.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
@@ -52,14 +52,14 @@ Nickelony.Toolkit.EditorGroups.EditorGroup.RecentTabs.get -> System.Collections.
 Nickelony.Toolkit.EditorGroups.EditorGroup.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
 Nickelony.Toolkit.EditorGroups.EditorGroupState
 Nickelony.Toolkit.EditorGroups.EditorGroupState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorGroupState!
-Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.get -> string?
-Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocumentUri.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocumentUri.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.EditorGroupState() -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Equals(Nickelony.Toolkit.EditorGroups.EditorGroupState? other) -> bool
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.get -> string!
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.init -> void
-Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocumentUris.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocumentUris.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTabState!>!
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Tabs.init -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout
@@ -81,18 +81,18 @@ Nickelony.Toolkit.EditorGroups.EditorLayout.Groups.get -> System.Collections.Gen
 Nickelony.Toolkit.EditorGroups.EditorLayout.KeepOpen(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.MainArea.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
 Nickelony.Toolkit.EditorGroups.EditorLayout.Move(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! group, int? index = null) -> void
-Nickelony.Toolkit.EditorGroups.EditorLayout.MoveGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target, Nickelony.Toolkit.EditorGroups.EditorSplitKind? kind) -> void
-Nickelony.Toolkit.EditorGroups.EditorLayout.MoveToNewGroup(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind) -> Nickelony.Toolkit.EditorGroups.EditorGroup!
+Nickelony.Toolkit.EditorGroups.EditorLayout.MoveGroup(Nickelony.Toolkit.EditorGroups.EditorGroup! group, Nickelony.Toolkit.EditorGroups.EditorGroup! target, Nickelony.Toolkit.EditorGroups.EditorSplitDirection? direction) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.MoveToNewGroup(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction) -> Nickelony.Toolkit.EditorGroups.EditorGroup!
 Nickelony.Toolkit.EditorGroups.EditorLayout.Open(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, object? tag = null, Nickelony.Toolkit.EditorGroups.EditorGroup? group = null, bool activate = true, int? index = null, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
-Nickelony.Toolkit.EditorGroups.EditorLayout.OpenBeside(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind, object? tag = null, bool activate = true, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
+Nickelony.Toolkit.EditorGroups.EditorLayout.OpenBeside(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.Toolkit.EditorGroups.EditorGroup! beside, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction, object? tag = null, bool activate = true, bool isPreview = false) -> Nickelony.Toolkit.EditorGroups.EditorTab!
 Nickelony.Toolkit.EditorGroups.EditorLayout.Pin(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.Remove(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.Restore(Nickelony.Toolkit.EditorGroups.EditorLayoutState! state, Nickelony.Toolkit.EditorGroups.EditorTabRestorer! restorer) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.Select(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
-Nickelony.Toolkit.EditorGroups.EditorLayout.SetSizes(Nickelony.Toolkit.EditorGroups.EditorSplit! split, System.Collections.Generic.IReadOnlyList<double>! sizes) -> void
+Nickelony.Toolkit.EditorGroups.EditorLayout.SetShares(Nickelony.Toolkit.EditorGroups.EditorSplit! split, System.Collections.Generic.IReadOnlyList<double>! shares) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayout.SetTag(Nickelony.Toolkit.EditorGroups.EditorTab! tab, object? tag) -> void
-Nickelony.Toolkit.EditorGroups.EditorLayout.Split(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorSplitKind kind, object? tag = null, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri = null) -> Nickelony.Toolkit.EditorGroups.EditorTab!
+Nickelony.Toolkit.EditorGroups.EditorLayout.Split(Nickelony.Toolkit.EditorGroups.EditorTab! tab, Nickelony.Toolkit.EditorGroups.EditorSplitDirection direction, object? tag = null, Nickelony.Toolkit.LocalPaths.DocumentUri? documentUri = null) -> Nickelony.Toolkit.EditorGroups.EditorTab!
 Nickelony.Toolkit.EditorGroups.EditorLayout.TabClosed -> System.EventHandler<Nickelony.Toolkit.EditorGroups.TabClosedEventArgs!>?
 Nickelony.Toolkit.EditorGroups.EditorLayout.Unpin(Nickelony.Toolkit.EditorGroups.EditorTab! tab) -> void
 Nickelony.Toolkit.EditorGroups.EditorLayoutNode
@@ -112,12 +112,12 @@ Nickelony.Toolkit.EditorGroups.EditorLayoutState.Version.init -> void
 Nickelony.Toolkit.EditorGroups.EditorSplit
 Nickelony.Toolkit.EditorGroups.EditorSplit.Children.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorLayoutNode!>!
 Nickelony.Toolkit.EditorGroups.EditorSplit.Orientation.get -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
-Nickelony.Toolkit.EditorGroups.EditorSplit.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>!
-Nickelony.Toolkit.EditorGroups.EditorSplitKind
-Nickelony.Toolkit.EditorGroups.EditorSplitKind.Down = 2 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
-Nickelony.Toolkit.EditorGroups.EditorSplitKind.Left = 3 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
-Nickelony.Toolkit.EditorGroups.EditorSplitKind.Right = 1 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
-Nickelony.Toolkit.EditorGroups.EditorSplitKind.Up = 4 -> Nickelony.Toolkit.EditorGroups.EditorSplitKind
+Nickelony.Toolkit.EditorGroups.EditorSplit.Shares.get -> System.Collections.Generic.IReadOnlyList<double>!
+Nickelony.Toolkit.EditorGroups.EditorSplitDirection
+Nickelony.Toolkit.EditorGroups.EditorSplitDirection.Down = 2 -> Nickelony.Toolkit.EditorGroups.EditorSplitDirection
+Nickelony.Toolkit.EditorGroups.EditorSplitDirection.Left = 3 -> Nickelony.Toolkit.EditorGroups.EditorSplitDirection
+Nickelony.Toolkit.EditorGroups.EditorSplitDirection.Right = 1 -> Nickelony.Toolkit.EditorGroups.EditorSplitDirection
+Nickelony.Toolkit.EditorGroups.EditorSplitDirection.Up = 4 -> Nickelony.Toolkit.EditorGroups.EditorSplitDirection
 Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
 Nickelony.Toolkit.EditorGroups.EditorSplitOrientation.Columns = 1 -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
 Nickelony.Toolkit.EditorGroups.EditorSplitOrientation.Rows = 2 -> Nickelony.Toolkit.EditorGroups.EditorSplitOrientation
@@ -166,8 +166,8 @@ Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Tag.get -> object?
 Nickelony.Toolkit.EditorGroups.EditorTabRestorer
 Nickelony.Toolkit.EditorGroups.EditorTabState
 Nickelony.Toolkit.EditorGroups.EditorTabState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorTabState!
-Nickelony.Toolkit.EditorGroups.EditorTabState.Document.get -> string!
-Nickelony.Toolkit.EditorGroups.EditorTabState.Document.init -> void
+Nickelony.Toolkit.EditorGroups.EditorTabState.DocumentUri.get -> string!
+Nickelony.Toolkit.EditorGroups.EditorTabState.DocumentUri.init -> void
 Nickelony.Toolkit.EditorGroups.EditorTabState.EditorTabState() -> void
 Nickelony.Toolkit.EditorGroups.EditorTabState.Equals(Nickelony.Toolkit.EditorGroups.EditorTabState? other) -> bool
 Nickelony.Toolkit.EditorGroups.EditorTabState.IsPinned.get -> bool

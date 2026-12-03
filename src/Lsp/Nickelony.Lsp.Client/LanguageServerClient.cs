@@ -159,14 +159,14 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	}
 
 	/// <inheritdoc/>
-	public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler)
+	public IDisposable SubscribePartialResults<TResult>(string partialResultToken, Action<TResult> handler)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(token);
+		ArgumentException.ThrowIfNullOrWhiteSpace(partialResultToken);
 		ArgumentNullException.ThrowIfNull(handler);
 
 		Composition.Lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
-		return Composition.Subscribers.PartialResults.Subscribe(token, handler);
+		return Composition.Subscribers.PartialResults.Subscribe(partialResultToken, handler);
 	}
 
 	/// <summary>Applies one change of the workspace folders, raises the event for it and tells the server.</summary>
@@ -299,7 +299,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// <param name="workspaceRootFolderPaths">
 	/// The workspace root folders, or an empty list for a folderless session. The first is the primary
 	/// root and sets <c>rootUri</c>; all are workspace folders in caller order. Nested entries are allowed,
-	/// but duplicates are rejected by normalized path under <see cref="LanguageServerClientOptions.DocumentIdentity"/>.
+	/// but duplicates are rejected by normalized path under <see cref="LanguageServerClientOptions.IdentityPolicy"/>.
 	/// </param>
 	/// <param name="transport">
 	/// The transport that opens each connection, for example a <see cref="StdioLanguageServerTransport"/> that launches
@@ -357,7 +357,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 			owner: this,
 			hooks: hooks ?? new LanguageServerClientHooks(),
 			options: clientOptions,
-			workspaceRoots: WorkspaceRoots.Create(workspaceRootFolderPaths, clientOptions.DocumentIdentity, clientOptions.WorkspaceFolderName),
+			workspaceRoots: WorkspaceRoots.Create(workspaceRootFolderPaths, clientOptions.IdentityPolicy, clientOptions.GetWorkspaceFolderName),
 			transport,
 			testHooks: testHooks ?? LanguageServerClientTestHooks.None,
 			serverMessageGate,

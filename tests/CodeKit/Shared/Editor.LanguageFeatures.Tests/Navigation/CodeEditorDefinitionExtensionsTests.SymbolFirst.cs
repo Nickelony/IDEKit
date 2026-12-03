@@ -222,10 +222,10 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionBySymbolAsync(
 						DocumentUri,
-						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
+						getDefinitionAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 						symbolName: "source",
 
-						tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) =>
+						tryNavigateToOtherDocumentAsync: (target, cancellationToken) =>
 						{
 							delegatedLocation = target;
 							return Task.FromResult(callbackResult);
@@ -246,9 +246,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionBySymbolAsync(
 						DocumentUri,
-						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
+						getDefinitionAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(location),
 						symbolName: "source",
-						tryNavigateCrossFileDefinitionAsync: (target, cancellationToken) => Task.FromResult(callbackResult)
+						tryNavigateToOtherDocumentAsync: (target, cancellationToken) => Task.FromResult(callbackResult)
 					)
 			);
 
@@ -334,7 +334,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionBySymbolAsync(
 						DocumentUri,
-						definitionResolverAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+						getDefinitionAsync: (request, cancellationToken) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
 						symbolName: "alpha",
 						cancellationToken: cancellationTokenSource.Token
 					)

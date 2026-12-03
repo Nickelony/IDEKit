@@ -159,14 +159,14 @@ internal sealed class SampleQueries
 	}
 
 	// The cut never splits a surrogate pair, so the text stays valid.
-	private static string Cut(string text, int maxLength, out bool truncated)
+	private static string Cut(string text, int maxCharacters, out bool truncated)
 	{
-		truncated = text.Length > maxLength;
+		truncated = text.Length > maxCharacters;
 
 		if (!truncated)
 			return text;
 
-		int length = maxLength > 0 && char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength;
+		int length = maxCharacters > 0 && char.IsHighSurrogate(text[maxCharacters - 1]) ? maxCharacters - 1 : maxCharacters;
 
 		return text[..length];
 	}

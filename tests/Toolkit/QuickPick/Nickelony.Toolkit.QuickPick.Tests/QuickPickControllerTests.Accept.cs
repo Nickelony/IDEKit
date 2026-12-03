@@ -9,7 +9,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.IsTrue(host.Accept());
 

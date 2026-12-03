@@ -133,17 +133,17 @@ public static class NameSuggester
 	/// The largest distance to include, or <see langword="null"/> to take
 	/// <see cref="GetDefaultMaxDistance"/> of the length of <paramref name="input"/>.
 	/// </param>
-	/// <param name="maxCount">The most suggestions to return, which is at least <c>1</c>; defaults to <c>3</c>.</param>
+	/// <param name="maxSuggestions">The most suggestions to return, which is at least <c>1</c>; defaults to <c>3</c>.</param>
 	/// <returns>
 	/// The names within <paramref name="maxDistance"/>, ordered by distance, then by their order in
-	/// <paramref name="candidates"/>, and cut to <paramref name="maxCount"/>. The list is empty when none is close
+	/// <paramref name="candidates"/>, and cut to <paramref name="maxSuggestions"/>. The list is empty when none is close
 	/// enough and for an empty input.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="input"/> or <paramref name="candidates"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="maxDistance"/> is negative, <paramref name="maxCount"/> is less than <c>1</c>, or
+	/// <paramref name="maxDistance"/> is negative, <paramref name="maxSuggestions"/> is less than <c>1</c>, or
 	/// <paramref name="comparison"/> is neither <see cref="StringComparison.Ordinal"/> nor
 	/// <see cref="StringComparison.OrdinalIgnoreCase"/>.
 	/// </exception>
@@ -152,13 +152,13 @@ public static class NameSuggester
 		IEnumerable<string> candidates,
 		StringComparison comparison,
 		int? maxDistance = null,
-		int maxCount = 3
+		int maxSuggestions = 3
 	)
 	{
 		ArgumentNullException.ThrowIfNull(input);
 		ArgumentNullException.ThrowIfNull(candidates);
 
-		ArgumentOutOfRangeException.ThrowIfLessThan(maxCount, 1);
+		ArgumentOutOfRangeException.ThrowIfLessThan(maxSuggestions, 1);
 
 		int bound = ResolveBound(input, comparison, maxDistance);
 
@@ -175,7 +175,7 @@ public static class NameSuggester
 		}
 
 		// OrderBy is stable, so names of equal distance keep the order of the candidates.
-		return [.. found.OrderBy(suggestion => suggestion.Distance).Take(maxCount)];
+		return [.. found.OrderBy(suggestion => suggestion.Distance).Take(maxSuggestions)];
 	}
 
 	// Validates the arguments the two methods share before any candidate is read, and settles the bound.

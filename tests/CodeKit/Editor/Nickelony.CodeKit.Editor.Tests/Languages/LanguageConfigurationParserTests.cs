@@ -49,8 +49,8 @@ public sealed class LanguageConfigurationParserTests
 		CommentSyntax comments = LanguageConfigurationParser.Parse(VsCodeLua).Comments;
 
 		Assert.AreEqual("--", comments.LineCommentDelimiter);
-		Assert.AreEqual(new BlockCommentSyntax("--[[", "]]"), comments.BlockComments);
-		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted, comments.StringStyle);
+		Assert.AreEqual(new BlockCommentSyntax("--[[", "]]"), comments.BlockComment);
+		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.SingleQuoted, comments.StringLiteralStyles);
 	}
 
 	[TestMethod]
@@ -58,7 +58,7 @@ public sealed class LanguageConfigurationParserTests
 	{
 		LanguageConfiguration configuration = LanguageConfigurationParser.Parse(VsCodeLua);
 
-		Assert.AreSequenceEqual([BracketPair.Braces, BracketPair.Brackets, BracketPair.Parentheses], [.. configuration.Brackets]);
+		Assert.AreSequenceEqual([BracketPair.Braces, BracketPair.SquareBrackets, BracketPair.Parentheses], [.. configuration.Brackets]);
 		Assert.AreSequenceEqual(["{", "[", "(", "\"", "'"], [.. configuration.AutoClosingPairs.Select(pair => pair.Open)]);
 
 		Assert.AreEqual(AutoClosingScopeKinds.None, configuration.AutoClosingPairs[0].NotIn);
@@ -177,7 +177,7 @@ public sealed class LanguageConfigurationParserTests
 	[DataRow("""["\"\"\"", "\"\"\""]""", StringLiteralStyles.TripleDoubleQuoted, DisplayName = "ATripleQuotePairIsATripleQuotedString")]
 	[DataRow("""["(", ")"]""", StringLiteralStyles.None, DisplayName = "ABracketPairIsNoString")]
 	public void TheStringLiterals_AreDerivedFromTheQuotePairs(string pair, StringLiteralStyles expected) =>
-		Assert.AreEqual(expected, LanguageConfigurationParser.Parse($$"""{ "autoClosingPairs": [ {{pair}} ] }""").Comments.StringStyle);
+		Assert.AreEqual(expected, LanguageConfigurationParser.Parse($$"""{ "autoClosingPairs": [ {{pair}} ] }""").Comments.StringLiteralStyles);
 
 	[TestMethod]
 	public void TheStringLiteralsMember_OverridesTheDerivedStyles()
@@ -192,7 +192,7 @@ public sealed class LanguageConfigurationParserTests
 
 		Assert.AreEqual(
 			StringLiteralStyles.DoubleQuoted | StringLiteralStyles.LongBracketQuoted | StringLiteralStyles.VerbatimDoubleQuoted,
-			LanguageConfigurationParser.Parse(json).Comments.StringStyle
+			LanguageConfigurationParser.Parse(json).Comments.StringLiteralStyles
 		);
 	}
 

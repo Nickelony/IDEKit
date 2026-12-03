@@ -232,14 +232,14 @@ public sealed class LanguageServerProfileTests
 	[TestMethod]
 	public void Launch_OverridesOneSettingWithAWithExpressionAndKeepsTheOthers()
 	{
-		LanguageServerProfile packaged = CreateProfile() with { Launch = LanguageServerLaunchOptions.Default with { ServerArguments = ["--stdio"] } };
+		LanguageServerProfile packaged = CreateProfile() with { Launch = LanguageServerLaunchOptions.Default with { ArgumentList = ["--stdio"] } };
 
 		LanguageServerProfile hosted = packaged with
 		{
 			Launch = packaged.Launch with { EnvironmentVariables = new Dictionary<string, string> { ["LOG_LEVEL"] = "debug" } },
 		};
 
-		Assert.AreSequenceEqual(["--stdio"], hosted.Launch.ServerArguments);
+		Assert.AreSequenceEqual(["--stdio"], hosted.Launch.ArgumentList);
 		Assert.AreEqual("debug", hosted.Launch.EnvironmentVariables["LOG_LEVEL"]);
 		Assert.IsEmpty(packaged.Launch.EnvironmentVariables);
 	}
@@ -266,7 +266,7 @@ public sealed class LanguageServerProfileTests
 		Assert.Contains("test language server", profile.TransientStartupFailureMessage ?? string.Empty);
 		Assert.Contains("Test language features", profile.TransientStartupFailureMessage ?? string.Empty);
 		Assert.Contains("test language server", profile.PersistentStartupFailureMessage ?? string.Empty);
-		Assert.Contains("test language server", profile.MissingClientFailureMessage ?? string.Empty);
+		Assert.Contains("test language server", profile.ClientUnavailableFailureMessage ?? string.Empty);
 	}
 
 	[TestMethod]
@@ -276,6 +276,6 @@ public sealed class LanguageServerProfileTests
 
 		Assert.AreEqual("custom", profile.TransientStartupFailureMessage);
 		Assert.AreEqual("", profile.PersistentStartupFailureMessage);
-		Assert.IsFalse(string.IsNullOrEmpty(profile.MissingClientFailureMessage));
+		Assert.IsFalse(string.IsNullOrEmpty(profile.ClientUnavailableFailureMessage));
 	}
 }

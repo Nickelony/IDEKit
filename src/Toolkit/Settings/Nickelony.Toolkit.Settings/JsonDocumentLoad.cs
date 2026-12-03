@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.Settings;
 
 /// <summary>How the load of a settings file ended.</summary>
-public enum JsonDocumentLoadOutcome
+public enum JsonSettingsLoadOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>
 	Unknown = 0,
@@ -33,12 +33,12 @@ public enum JsonDocumentLoadOutcome
 /// <param name="Exception">
 /// The exception that caused the rejection, or <see langword="null"/> when there was none.
 /// </param>
-public sealed record JsonDocumentLoadResult<T>(JsonDocumentLoadOutcome Outcome, T Value, string? RejectionReason = null, Exception? Exception = null)
+public sealed record JsonSettingsLoadResult<T>(JsonSettingsLoadOutcome Outcome, T Value, string? RejectionReason = null, Exception? Exception = null)
 	where T : class
 {
 	/// <summary>
 	/// The properties that took their default because their value had a kind their member cannot take,
-	/// which only <see cref="JsonDocumentMismatchPolicy.UseDefault"/> allows; otherwise, empty.
+	/// which only <see cref="JsonSettingsMismatchPolicy.UseDefault"/> allows; otherwise, empty.
 	/// </summary>
-	public IReadOnlyList<JsonDocumentPropertyIssue> PropertyIssues { get; init; } = [];
+	public IReadOnlyList<JsonSettingsPropertyIssue> PropertyIssues { get; init; } = [];
 }

@@ -22,7 +22,7 @@ public enum KeyChordRecordOutcome
 	Canceled = 3,
 
 	/// <summary>
-	/// Tab or Shift+Tab while <see cref="KeyChordRecorder.RecordsPlainTab"/> is <see langword="false"/>:
+	/// Tab or Shift+Tab while <see cref="KeyChordRecorder.RecordPlainTab"/> is <see langword="false"/>:
 	/// the event changed no draft, and the host leaves it unhandled so the focus moves out of the capture box.
 	/// </summary>
 	PassedOn = 4,
@@ -48,7 +48,7 @@ public enum KeyChordRecordOutcome
 /// </item>
 /// <item>
 /// <description>
-/// Tab and Shift+Tab are not recorded unless <see cref="RecordsPlainTab"/> is set. The recorder returns
+/// Tab and Shift+Tab are not recorded unless <see cref="RecordPlainTab"/> is set. The recorder returns
 /// <see cref="KeyChordRecordOutcome.PassedOn"/> for them, so the focus can leave the box by keyboard.
 /// </description>
 /// </item>
@@ -96,7 +96,7 @@ public sealed class KeyChordRecorder
 	/// A host that binds plain Tab sets it, and the box then holds the focus against both keys. Tab with Control,
 	/// Alt or Meta is recorded either way.
 	/// </remarks>
-	public bool RecordsPlainTab { get; set; }
+	public bool RecordPlainTab { get; set; }
 
 	/// <summary>Feeds the recorder one key-down event.</summary>
 	/// <param name="press">
@@ -107,7 +107,7 @@ public sealed class KeyChordRecorder
 	/// <param name="isRepeat">Whether the event is an auto-repeat of a key still held.</param>
 	/// <returns>What the recorder did with the event.</returns>
 	/// <remarks>
-	/// A draft that already holds <see cref="KeyChord.MaxStrokeCount"/> strokes ignores further strokes, and the host
+	/// A draft that already holds <see cref="KeyChord.MaxStrokes"/> strokes ignores further strokes, and the host
 	/// reads it and resets. A host that gets <see cref="KeyChordRecordOutcome.PassedOn"/> leaves the event unhandled.
 	/// </remarks>
 	public KeyChordRecordOutcome Record(KeyPress? press, KeyModifiers heldModifiers, bool isRepeat = false)
@@ -117,7 +117,7 @@ public sealed class KeyChordRecorder
 		if (press is not { IsInitialized: true } || SelectStroke(press.Value) is not { } value)
 			return KeyChordRecordOutcome.Ignored;
 
-		if (!RecordsPlainTab && value.Key == KeyCode.Tab && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None)
+		if (!RecordPlainTab && value.Key == KeyCode.Tab && (value.Modifiers & ~KeyModifiers.Shift) == KeyModifiers.None)
 			return KeyChordRecordOutcome.PassedOn;
 
 		if (isRepeat)
@@ -129,7 +129,7 @@ public sealed class KeyChordRecorder
 			return KeyChordRecordOutcome.Canceled;
 		}
 
-		if (Draft.StrokeCount >= KeyChord.MaxStrokeCount)
+		if (Draft.StrokeCount >= KeyChord.MaxStrokes)
 			return KeyChordRecordOutcome.Ignored;
 
 		var strokes = new KeyStroke[Draft.StrokeCount + 1];

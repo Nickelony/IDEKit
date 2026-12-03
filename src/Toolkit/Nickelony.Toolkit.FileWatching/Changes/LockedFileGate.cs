@@ -67,7 +67,7 @@ internal sealed class LockedFileGate
 	{
 		long now = _timeProvider.GetTimestamp();
 
-		IReadOnlyList<FileChange> entries = drained.Entries;
+		IReadOnlyList<FileChange> entries = drained.Changes;
 		Dictionary<string, int> lastDeletions = FindLastDeletions(entries);
 
 		var outcomes = new Dictionary<string, LockedFileOutcome>(_pathComparison.Comparer);

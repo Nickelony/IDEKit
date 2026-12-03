@@ -40,7 +40,7 @@ public sealed class LanguageServerFeatureProviderCloseOrderTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidChangeMethod, 1, TestPolling.DefaultTimeout));
 
 		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "three");
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 
 		client.ReleaseChangeNotification();

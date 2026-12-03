@@ -68,7 +68,7 @@ public sealed class ChangeTracker
 	/// Mapping from a version older than <paramref name="version"/> is refused afterwards.
 	/// A version beyond <see cref="Version"/> discards everything.
 	/// </remarks>
-	public void Discard(long version)
+	public void DiscardBefore(long version)
 	{
 		long discarded = Math.Min(version - _firstVersion, _changes.Count);
 

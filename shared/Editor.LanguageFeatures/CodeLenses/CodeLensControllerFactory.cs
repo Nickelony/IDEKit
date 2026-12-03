@@ -35,7 +35,7 @@ public static partial class CodeLensControllerFactory
 	/// The number of lines above and below the shown lines whose lenses the controller resolves, so a short scroll
 	/// finds its lenses already resolved.
 	/// </summary>
-	public static int DefaultMarginLines { get; } = 30;
+	public static int DefaultOverscanLines { get; } = 30;
 
 	[LoggerMessage(EventId = 1133, EventName = "CodeLensRunFailed", Level = LogLevel.Warning, Message = "Running the command of a code lens failed.")]
 	private static partial void LogRunFailed(ILogger logger, Exception? exception);
@@ -63,9 +63,9 @@ public static partial class CodeLensControllerFactory
 	/// The look of the lenses and the callback that reports the lenses on show, or <see langword="null"/> to keep
 	/// the defaults.
 	/// </param>
-	/// <param name="marginLines">
+	/// <param name="overscanLines">
 	/// The number of lines above and below the shown lines whose lenses the controller resolves,
-	/// or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// or <see langword="null"/> for <see cref="DefaultOverscanLines"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, hook and run failures.</param>
@@ -74,7 +74,7 @@ public static partial class CodeLensControllerFactory
 	/// <paramref name="textArea"/>, <paramref name="documentUri"/>,
 	/// <paramref name="provider"/> or <paramref name="tryRunAsync"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="overscanLines"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
@@ -91,7 +91,7 @@ public static partial class CodeLensControllerFactory
 		ICodeLensProvider provider,
 		Func<CodeActionCommand, CancellationToken, Task<bool>> tryRunAsync,
 		CodeLensPresentationOptions? presentation = null,
-		int? marginLines = null,
+		int? overscanLines = null,
 		CodeLensControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -101,9 +101,9 @@ public static partial class CodeLensControllerFactory
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(tryRunAsync);
 
-		ArgumentOutOfRangeException.ThrowIfNegative(marginLines ?? 0);
+		ArgumentOutOfRangeException.ThrowIfNegative(overscanLines ?? 0);
 
-		int margin = marginLines ?? DefaultMarginLines;
+		int margin = overscanLines ?? DefaultOverscanLines;
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 

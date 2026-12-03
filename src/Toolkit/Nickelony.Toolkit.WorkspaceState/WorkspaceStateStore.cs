@@ -75,7 +75,7 @@ public sealed class WorkspaceStateStore
 
 		_writer = new StateFileWriter(
 			primitives,
-			markApplier: StateFolderMarkApplier.Create(normalizedRootFolderPath, normalizedStateFolderPath, comparison: pathComparison, options, hideFolder)
+			markApplier: StateFolderMarkApplier.Create(normalizedRootFolderPath, normalizedStateFolderPath, pathComparison: pathComparison, options, hideFolder)
 		);
 	}
 
@@ -181,7 +181,7 @@ public sealed class WorkspaceStateStore
 		key = string.Empty;
 
 		return filePath is not null
-			&& WorkspaceKeyConversion.TryGetKey(normalizedRootFolderPath: RootFolderPath, filePath, comparison: PathComparison, out key);
+			&& WorkspaceKeyConversion.TryGetKey(normalizedRootFolderPath: RootFolderPath, filePath, pathComparison: PathComparison, out key);
 	}
 
 	/// <summary>Maps a key back to the normalized path of its document.</summary>
@@ -197,7 +197,7 @@ public sealed class WorkspaceStateStore
 		filePath = string.Empty;
 
 		return key is not null
-			&& WorkspaceKeyConversion.TryGetFilePath(normalizedRootFolderPath: RootFolderPath, key, comparison: PathComparison, out filePath);
+			&& WorkspaceKeyConversion.TryGetFilePath(normalizedRootFolderPath: RootFolderPath, key, pathComparison: PathComparison, out filePath);
 	}
 
 	/// <summary>Reads the bytes of a state file.</summary>

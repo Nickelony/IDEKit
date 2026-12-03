@@ -124,7 +124,7 @@ public sealed class DragSourceCoordinator
 			filePaths: files,
 			origin,
 			completed: HandleSessionCompleted,
-			sourceIndexes: originIndexes is not null && ReferenceEquals(dragged, items) ? [.. originIndexes] : null
+			originIndexes: originIndexes is not null && ReferenceEquals(dragged, items) ? [.. originIndexes] : null
 		);
 
 		if (!Hub.TryBegin(session))
@@ -180,7 +180,7 @@ public sealed class DragSourceCoordinator
 	{
 		try
 		{
-			_policy?.HandleDragCompleted(session, result);
+			_policy?.OnDragCompleted(session, result);
 		}
 		catch (Exception exception)
 		{

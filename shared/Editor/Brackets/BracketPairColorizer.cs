@@ -62,7 +62,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Brackets;
 /// </item>
 /// <item>
 /// <description>
-/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextLength"/> shows
+/// The scan covers the whole document once per version, and a document longer than <see cref="MaxTextCharacters"/> shows
 /// no bracket colors.
 /// </description>
 /// </item>
@@ -102,7 +102,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	private bool _isPairColoringEnabled;
 	private bool _isMatchHighlightEnabled;
 
-	private int _maxTextLength = 200_000;
+	private int _maxTextCharacters = 200_000;
 	private long _revision;
 	private bool _isDisposed;
 
@@ -294,14 +294,14 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	/// The default is 200,000. Each edit rescans the whole document on the UI thread, and the scan costs time
 	/// and memory in proportion to the length, so a host that raises the bound accepts that cost on every keystroke.
 	/// </remarks>
-	public int MaxTextLength
+	public int MaxTextCharacters
 	{
-		get => _maxTextLength;
+		get => _maxTextCharacters;
 		set
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
 
-			_maxTextLength = value;
+			_maxTextCharacters = value;
 			Redraw();
 		}
 	}
@@ -390,7 +390,7 @@ public sealed class BracketPairColorizer : DocumentColorizingTransformer, IDispo
 	/// </summary>
 	private IReadOnlyList<BracketToken> GetTokens()
 	{
-		if (_textArea.Document is not { } document || document.TextLength > _maxTextLength)
+		if (_textArea.Document is not { } document || document.TextLength > _maxTextCharacters)
 			return [];
 
 		return _tokenCache.GetOrCreate(document, CreateTokens, _revision);

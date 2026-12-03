@@ -469,7 +469,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		var valid = new CompletionCommitPlanRequest(
 			Snapshot: new StringTextSnapshot("ab"),
-			CompletionSegment: default,
+			ReplacementRange: default,
 			InsertText: "x",
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],
@@ -497,7 +497,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		var request = new CompletionCommitPlanRequest(
 			Snapshot: new StringTextSnapshot("abcdef"),
-			CompletionSegment: new TextRange(0, 2),
+			ReplacementRange: new TextRange(0, 2),
 			InsertText: "X",
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],
@@ -540,7 +540,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		var request = new CompletionCommitPlanRequest(
 			Snapshot: null!,
-			CompletionSegment: default,
+			ReplacementRange: default,
 			InsertText: "x",
 			CaretOffsetInInsertText: null,
 			AdditionalTextEdits: [],

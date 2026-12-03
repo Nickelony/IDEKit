@@ -28,16 +28,16 @@ public sealed partial class MessageBoxContent : TemplatedControl
 	/// <summary>Identifies the <see cref="IconImage"/> styled property.</summary>
 	public static readonly StyledProperty<IImage?> IconImageProperty = AvaloniaProperty.Register<MessageBoxContent, IImage?>(nameof(IconImage));
 
-	/// <summary>Identifies the <see cref="MaxIconWidth"/> styled property.</summary>
-	public static readonly StyledProperty<double> MaxIconWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
-		nameof(MaxIconWidth),
+	/// <summary>Identifies the <see cref="IconWidth"/> styled property.</summary>
+	public static readonly StyledProperty<double> IconWidthProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(IconWidth),
 		32.0,
 		validate: IsFiniteNonNegative
 	);
 
-	/// <summary>Identifies the <see cref="MaxIconHeight"/> styled property.</summary>
-	public static readonly StyledProperty<double> MaxIconHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
-		nameof(MaxIconHeight),
+	/// <summary>Identifies the <see cref="IconHeight"/> styled property.</summary>
+	public static readonly StyledProperty<double> IconHeightProperty = AvaloniaProperty.Register<MessageBoxContent, double>(
+		nameof(IconHeight),
 		32.0,
 		validate: IsFiniteNonNegative
 	);
@@ -251,18 +251,18 @@ public sealed partial class MessageBoxContent : TemplatedControl
 
 	/// <summary>The width of the icon area; defaults to <c>32</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
-	public double MaxIconWidth
+	public double IconWidth
 	{
-		get => GetValue(MaxIconWidthProperty);
-		set => SetValue(MaxIconWidthProperty, value);
+		get => GetValue(IconWidthProperty);
+		set => SetValue(IconWidthProperty, value);
 	}
 
 	/// <summary>The height of the icon area; defaults to <c>32</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is negative or not finite.</exception>
-	public double MaxIconHeight
+	public double IconHeight
 	{
-		get => GetValue(MaxIconHeightProperty);
-		set => SetValue(MaxIconHeightProperty, value);
+		get => GetValue(IconHeightProperty);
+		set => SetValue(IconHeightProperty, value);
 	}
 
 	/// <summary>The least width of a button; defaults to <c>100</c>.</summary>

@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
-namespace Nickelony.Toolkit.Operations;
+namespace Nickelony.Toolkit.OperationTracking;
 
 /// <summary>
 /// Tracks the operations an application runs, so one surface shows the title, the progress and the cancel request
@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.Operations;
 /// <para>
 /// <see cref="Begin"/> hands the running code an <see cref="OperationHandle"/> that reports progress and the end,
 /// and the tracker keeps a snapshot of every running operation for a surface to read. Every begin, report and end
-/// raises <see cref="Changed"/> once, in the order the changes were made, so a surface that applies the events in order
+/// raises <see cref="OperationChanged"/> once, in the order the changes were made, so a surface that applies the events in order
 /// stays in step. The tracker coalesces nothing, so a host that reports at a high rate throttles the reports itself.
 /// </para>
 /// <para>
@@ -30,14 +30,14 @@ public sealed class OperationTracker
 	private readonly Dictionary<long, OperationHandle> _running = [];
 	private readonly IUiDispatcher? _dispatcher;
 	private readonly Action<Exception> _reportFault;
-	private readonly Queue<ChangedEventArgs> _pending = [];
+	private readonly Queue<OperationChangedEventArgs> _pending = [];
 
 	private long _lastId;
 	private bool _isDraining;
 
 	/// <summary>Creates a tracker with no operation running.</summary>
 	/// <param name="dispatcher">
-	/// The dispatcher that raises <see cref="Changed"/>, or <see langword="null"/> to raise it on the reporting thread.
+	/// The dispatcher that raises <see cref="OperationChanged"/>, or <see langword="null"/> to raise it on the reporting thread.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives the exception of a subscriber or of a cancel callback that threw, or <see langword="null"/> to drop it.
@@ -53,9 +53,9 @@ public sealed class OperationTracker
 	/// With a dispatcher, the event is posted to its thread, so a handler that touches the UI is safe.
 	/// The snapshot in the event is the operation at the moment of the change, not at the moment the handler runs.
 	/// </remarks>
-	public event EventHandler<ChangedEventArgs>? Changed;
+	public event EventHandler<OperationChangedEventArgs>? OperationChanged;
 
-	/// <summary>Begins an operation and raises <see cref="Changed"/> with its first snapshot.</summary>
+	/// <summary>Begins an operation and raises <see cref="OperationChanged"/> with its first snapshot.</summary>
 	/// <param name="title">What the operation does, for a surface to show.</param>
 	/// <param name="isCancelable">
 	/// Whether <see cref="RequestCancel"/> can ask the operation to stop through <see cref="OperationHandle.Token"/>.
@@ -111,7 +111,7 @@ public sealed class OperationTracker
 	/// </summary>
 	internal void Publish(OperationSnapshot snapshot)
 	{
-		var args = new ChangedEventArgs(snapshot);
+		var args = new OperationChangedEventArgs(snapshot);
 
 		if (_dispatcher is { } dispatcher)
 			dispatcher.Post(() => Raise(args));
@@ -135,7 +135,7 @@ public sealed class OperationTracker
 
 		while (true)
 		{
-			ChangedEventArgs? next;
+			OperationChangedEventArgs? next;
 
 			lock (Gate)
 			{
@@ -154,14 +154,14 @@ public sealed class OperationTracker
 
 	internal object Gate { get; } = new();
 
-	private void Raise(ChangedEventArgs args)
+	private void Raise(OperationChangedEventArgs args)
 	{
-		if (Changed is not { } subscribers)
+		if (OperationChanged is not { } subscribers)
 			return;
 
 		foreach (Delegate subscriber in subscribers.GetInvocationList())
 		{
-			var handler = (EventHandler<ChangedEventArgs>)subscriber;
+			var handler = (EventHandler<OperationChangedEventArgs>)subscriber;
 			CallbackContainment.TryRun(() => handler(this, args), _reportFault);
 		}
 	}

@@ -51,10 +51,10 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	internal Action<LayoutFloatingWindowControl>? WindowCreated { get; set; }
 
 	/// <summary>
-	/// Whether a call of <see cref="Realize"/> is running, which tells the handlers of the library events to let
+	/// Whether a call of <see cref="Apply"/> is running, which tells the handlers of the library events to let
 	/// its own edits through.
 	/// </summary>
-	internal bool IsRealizing { get; private set; }
+	internal bool IsApplying { get; private set; }
 
 	/// <summary>The number of tabs that the target keeps a document for.</summary>
 	internal int DocumentCount => _documents.Count();
@@ -62,7 +62,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	/// <summary>Finds the document that the target made for a tab.</summary>
 	internal LayoutDocument? DocumentOf(EditorTab tab) => _documents.TryGetValue(tab, out LayoutDocument? document) ? document : null;
 
-	public DockingSnapshot Describe()
+	public DockingSnapshot Capture()
 	{
 		LayoutDocumentPane? focused = FocusedPane();
 
@@ -76,14 +76,14 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 
 		return new DockingSnapshot
 		{
-			Main = new DockingAreaSnapshot { Root = DescribeNode(Area()) },
+			Main = new DockingAreaSnapshot { Root = CaptureNode(Area()) },
 
 			Floating =
 			[
 				.. root
 					.FloatingWindows.OfType<LayoutDocumentFloatingWindow>()
 					.Where(static window => window.RootPanel is not null)
-					.Select(DescribeWindow),
+					.Select(CaptureWindow),
 			],
 
 			ActivePaneKey = focused,
@@ -91,20 +91,20 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		};
 	}
 
-	public void Realize(DockingSnapshot wanted, DockingMap map)
+	public void Apply(DockingSnapshot wanted, DockingMap map)
 	{
-		IsRealizing = true;
+		IsApplying = true;
 
 		try
 		{
 			ForgetClosedTabs();
 			FillGroup(Area(), wanted.Main.Root, map);
-			RealizeWindows(wanted, map);
+			ApplyWindows(wanted, map);
 			Focus(wanted, map);
 		}
 		finally
 		{
-			IsRealizing = false;
+			IsApplying = false;
 		}
 	}
 
@@ -174,7 +174,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		return _area;
 	}
 
-	private static DockingNodeSnapshot DescribeNode(ILayoutElement? element)
+	private static DockingNodeSnapshot CaptureNode(ILayoutElement? element)
 	{
 		switch (element)
 		{
@@ -198,15 +198,15 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				ILayoutDocumentPane[] children = [.. group.Children];
 
 				if (children.Length == 1)
-					return DescribeNode(children[0]);
+					return CaptureNode(children[0]);
 
 				bool isColumns = group.Orientation == AvalonOrientation.Horizontal;
 
 				return new DockingNodeSnapshot
 				{
 					Orientation = isColumns ? EditorSplitOrientation.Columns : EditorSplitOrientation.Rows,
-					Children = [.. children.Select(static child => DescribeNode(child))],
-					Sizes = [.. children.Select(child => ShareOf(child, isColumns))],
+					Children = [.. children.Select(static child => CaptureNode(child))],
+					Shares = [.. children.Select(child => ShareOf(child, isColumns))],
 				};
 			}
 
@@ -228,14 +228,14 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		return length is { IsStar: true } star ? star.Value : double.NaN;
 	}
 
-	private DockingAreaSnapshot DescribeWindow(LayoutDocumentFloatingWindow window)
+	private DockingAreaSnapshot CaptureWindow(LayoutDocumentFloatingWindow window)
 	{
 		(WindowBounds? bounds, bool isMaximized) = ReadPlace(window);
 
 		return new DockingAreaSnapshot
 		{
 			Key = window,
-			Root = DescribeNode(window.RootPanel),
+			Root = CaptureNode(window.RootPanel),
 			Bounds = bounds,
 			IsMaximized = isMaximized,
 		};
@@ -439,20 +439,20 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				ContentId = "tab-" + Guid.NewGuid().ToString("N"),
 				CanClose = true,
 				CanFloat = true,
-				Content = hooks.ContentOf(key),
+				Content = hooks.GetContent(key),
 			}
 		);
 	}
 
 	private void ShowState(LayoutDocument document, EditorTab tab)
 	{
-		document.Title = hooks.TitleOf(tab);
-		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isDirty: hooks.IsDirtyOf?.Invoke(tab) ?? false);
+		document.Title = hooks.GetTitle(tab);
+		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isDirty: hooks.IsDirty?.Invoke(tab) ?? false);
 	}
 
 	// Brings the windows of the library to the floating areas of the layout: a window that no area wants is emptied, which closes it, a window that an
 	// area wants gets its content and place, and an area with no window gets a new one that opens through the library.
-	private void RealizeWindows(DockingSnapshot wanted, DockingMap map)
+	private void ApplyWindows(DockingSnapshot wanted, DockingMap map)
 	{
 		HashSet<object> kept = [.. wanted.Floating.Select(static area => area.Key).OfType<object>()];
 

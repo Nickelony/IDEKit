@@ -27,7 +27,7 @@ public sealed record StructuralFoldingOptions
 	/// The fold runs to the last line of the deeper block, so the line that closes the block,
 	/// such as <c>end</c>, stays visible. A blank line takes the indentation of no line.
 	/// </remarks>
-	public bool ByIndentation { get; init; } = true;
+	public bool FoldByIndentation { get; init; } = true;
 
 	/// <summary>
 	/// Whether the blank lines at the end of an indentation fold fold with it, as in a language whose blocks

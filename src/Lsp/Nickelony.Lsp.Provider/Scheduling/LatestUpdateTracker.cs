@@ -18,9 +18,9 @@ namespace Nickelony.Lsp.Provider;
 /// it themselves and cancel outside it, so no cancellation callback runs while scheduler state is locked.
 /// </para>
 /// </remarks>
-internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolicy identity)
+internal sealed class LatestUpdateTracker(object syncRoot, DocumentIdentityPolicy identityPolicy)
 {
-	private readonly Dictionary<DocumentUri, Entry> _entries = new(identity.Comparer);
+	private readonly Dictionary<DocumentUri, Entry> _entries = new(identityPolicy.Comparer);
 
 	/// <summary>Registers a new newest update for a document, which supersedes the one registered before it.</summary>
 	/// <param name="documentUri">The document.</param>

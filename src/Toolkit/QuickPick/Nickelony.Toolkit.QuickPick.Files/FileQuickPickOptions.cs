@@ -120,7 +120,7 @@ public sealed record FileQuickPickOptions
 	/// the open documents, and a failure is reported and lists no history.
 	/// </para>
 	/// </remarks>
-	public Func<IReadOnlyList<string>>? GetHistoryPaths { get; init; }
+	public Func<IReadOnlyList<string>>? GetRecentlyOpenedPaths { get; init; }
 
 	/// <summary>
 	/// Reads the folders, the attributes and the <c>.gitignore</c> files of the list, or <see langword="null"/> to read
@@ -151,7 +151,7 @@ public sealed record FileQuickPickOptions
 	/// so an earlier root can fill the list and leave none for a later one. A file that is created while the list
 	/// is full is ignored. Within a root, the files that the walk meets first stay.
 	/// </remarks>
-	public int MaxFileCount
+	public int MaxFiles
 	{
 		get => _maxFileCount;
 		init

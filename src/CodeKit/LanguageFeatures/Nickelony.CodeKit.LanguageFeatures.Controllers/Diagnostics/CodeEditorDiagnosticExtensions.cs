@@ -14,13 +14,13 @@ public static class CodeEditorDiagnosticExtensions
 	/// <param name="editor">The editor that shows <paramref name="documentUri"/>.</param>
 	/// <param name="documentUri">The URI of the document the editor shows, which the diagnostic belongs to.</param>
 	/// <param name="relatedInformation">The place to go to.</param>
-	/// <param name="navigateToOtherDocument">
+	/// <param name="tryNavigateToOtherDocument">
 	/// Opens a place that lies in another document and returns whether it did, or <see langword="null"/> when the host
 	/// opens no other document. It runs on the editor's thread.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the editor selected the place
-	/// or <paramref name="navigateToOtherDocument"/> opened it; otherwise, <see langword="false"/> when the editor
+	/// or <paramref name="tryNavigateToOtherDocument"/> opened it; otherwise, <see langword="false"/> when the editor
 	/// has no document, or the place lies in another document and no callback opened it.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
@@ -34,13 +34,13 @@ public static class CodeEditorDiagnosticExtensions
 	/// A place in the document of the editor moves the caret to its start and selects its range,
 	/// clamped to the text the editor shows now, and focuses the editor. The provider spells such a place with the URI
 	/// of the diagnostic, so the comparison is the URI equality; a host with a looser identity handles the place
-	/// itself through <paramref name="navigateToOtherDocument"/>.
+	/// itself through <paramref name="tryNavigateToOtherDocument"/>.
 	/// </remarks>
 	public static bool NavigateToRelatedInformation(
 		this CodeEditor editor,
 		DocumentUri documentUri,
 		DiagnosticRelatedInformation relatedInformation,
-		Func<DiagnosticRelatedInformation, bool>? navigateToOtherDocument = null
+		Func<DiagnosticRelatedInformation, bool>? tryNavigateToOtherDocument = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
@@ -50,7 +50,7 @@ public static class CodeEditorDiagnosticExtensions
 		editor.Dispatcher.VerifyAccess();
 
 		if (relatedInformation.DocumentUri != documentUri)
-			return navigateToOtherDocument?.Invoke(relatedInformation) ?? false;
+			return tryNavigateToOtherDocument?.Invoke(relatedInformation) ?? false;
 
 		if (!editor.HasDocument)
 			return false;
@@ -58,9 +58,9 @@ public static class CodeEditorDiagnosticExtensions
 		NavigationLocation location = editor.CreateRangeLocation(
 			documentUri,
 			startLineNumber: relatedInformation.Range.Start.Line + 1,
-			startColumn: relatedInformation.Range.Start.Character + 1,
+			startColumnNumber: relatedInformation.Range.Start.Character + 1,
 			endLineNumber: relatedInformation.Range.End.Line + 1,
-			endColumn: relatedInformation.Range.End.Character + 1
+			endColumnNumber: relatedInformation.Range.End.Character + 1
 		);
 
 		editor.ApplyLocation(location);

@@ -11,9 +11,9 @@ namespace Nickelony.Toolkit.ColorPicker.Avalonia;
 
 public sealed partial class ColorSwatchGrid : TemplatedControl
 {
-	/// <summary>Identifies the <see cref="SwatchInvoked"/> routed event, which bubbles from the grid.</summary>
-	public static readonly RoutedEvent<SwatchInvokedEventArgs> SwatchInvokedEvent = RoutedEvent.Register<ColorSwatchGrid, SwatchInvokedEventArgs>(
-		nameof(SwatchInvoked),
+	/// <summary>Identifies the <see cref="SwatchActionRequested"/> routed event, which bubbles from the grid.</summary>
+	public static readonly RoutedEvent<SwatchActionRequestedEventArgs> SwatchActionRequestedEvent = RoutedEvent.Register<ColorSwatchGrid, SwatchActionRequestedEventArgs>(
+		nameof(SwatchActionRequested),
 		RoutingStrategies.Bubble
 	);
 
@@ -69,10 +69,10 @@ public sealed partial class ColorSwatchGrid : TemplatedControl
 	/// Raised when the user chooses, commits, assigns or clears a swatch, and bubbles to the picker or the host
 	/// above the grid.
 	/// </summary>
-	public event EventHandler<SwatchInvokedEventArgs> SwatchInvoked
+	public event EventHandler<SwatchActionRequestedEventArgs> SwatchActionRequested
 	{
-		add => AddHandler(SwatchInvokedEvent, value);
-		remove => RemoveHandler(SwatchInvokedEvent, value);
+		add => AddHandler(SwatchActionRequestedEvent, value);
+		remove => RemoveHandler(SwatchActionRequestedEvent, value);
 	}
 
 	/// <summary>

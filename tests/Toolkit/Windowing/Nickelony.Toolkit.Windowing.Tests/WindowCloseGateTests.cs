@@ -28,7 +28,7 @@ public sealed class WindowCloseGateTests
 
 		public WindowCloseGate CreateGate() =>
 			new(
-				new WindowCloseGateOptions
+				new WindowCloseGateHooks
 				{
 					ConfirmAsync = () =>
 					{

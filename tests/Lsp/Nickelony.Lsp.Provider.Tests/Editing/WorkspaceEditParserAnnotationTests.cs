@@ -39,7 +39,7 @@ public sealed class WorkspaceEditParserAnnotationTests
 	}
 
 	private static WorkspaceEdit? Parse(WorkspaceEditPayload response, bool allowsResourceOperations = false) =>
-		WorkspaceEditParser.Parse(response, TestPaths.Identity, allowsResourceOperations: allowsResourceOperations);
+		WorkspaceEditParser.Parse(response, TestPaths.IdentityPolicy, allowsResourceOperations: allowsResourceOperations);
 
 	[TestMethod]
 	public void Parse_ResolvesTheAnnotationIdOfATextEditAgainstTheDeclaredAnnotations()

@@ -528,14 +528,14 @@ public sealed class ProcessRunnerRealProcessTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(60_000, CooperativeCancellation = true)]
-	public async Task RunAsync_WithEndDescendantsWithRun_EndsADescendantThatOutlivesItsParent()
+	public async Task RunAsync_WithKillDescendantsWithRun_EndsADescendantThatOutlivesItsParent()
 	{
 		string startedMarkerPath = CreateMarkerPath("detached_started");
 		string finishedMarkerPath = CreateMarkerPath("detached_finished");
 
 		try
 		{
-			var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+			var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
 
 			ProcessRunResult result = await runner.RunAsync(
 				TestRequests.Default with
@@ -578,7 +578,7 @@ public sealed class ProcessRunnerRealProcessTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(60_000, CooperativeCancellation = true)]
-	public async Task RunAsync_WithoutEndDescendantsWithRun_LeavesADescendantThatOutlivesItsParentRunning()
+	public async Task RunAsync_WithoutKillDescendantsWithRun_LeavesADescendantThatOutlivesItsParentRunning()
 	{
 		string startedMarkerPath = CreateMarkerPath("kept_started");
 		string finishedMarkerPath = CreateMarkerPath("kept_finished");
@@ -613,9 +613,9 @@ public sealed class ProcessRunnerRealProcessTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	[Timeout(60_000, CooperativeCancellation = true)]
-	public async Task RunAsync_WithEndDescendantsWithRun_CapturesOutputThatADetachedDescendantHeldOpen()
+	public async Task RunAsync_WithKillDescendantsWithRun_CapturesOutputThatADetachedDescendantHeldOpen()
 	{
-		var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+		var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
 
 		ProcessRunResult result = await runner.RunAsync(
 			TestRequests.Default with
@@ -635,9 +635,9 @@ public sealed class ProcessRunnerRealProcessTests
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task RunAsync_WithEndDescendantsWithRun_OnOtherPlatforms_RunsAsWithoutIt()
+	public async Task RunAsync_WithKillDescendantsWithRun_OnOtherPlatforms_RunsAsWithoutIt()
 	{
-		var runner = new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true });
+		var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
 
 		ProcessRunResult result = await runner.RunAsync(
 			TestRequests.Default with

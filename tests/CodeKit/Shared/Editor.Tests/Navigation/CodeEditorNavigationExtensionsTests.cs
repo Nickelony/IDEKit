@@ -45,14 +45,14 @@ public sealed class CodeEditorNavigationExtensionsTests
 	public void GetWordFromOffset_OffsetInsideWord_ReturnsWord()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two three");
-		Assert.AreEqual("two", editor.GetCodeEditor().GetWordFromOffset(5));
+		Assert.AreEqual("two", editor.GetCodeEditor().GetWordAt(5));
 	}
 
 	[TestMethod]
 	public void GetWordFromOffset_OffsetInsideFirstWord_ReturnsFirstWord()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two three");
-		Assert.AreEqual("one", editor.GetCodeEditor().GetWordFromOffset(1));
+		Assert.AreEqual("one", editor.GetCodeEditor().GetWordAt(1));
 	}
 
 	[TestMethod]
@@ -64,15 +64,15 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The custom policy treats the hyphen as a word character, so the whole token is returned
 		// where the default policy would stop at the separator.
-		Assert.AreEqual("a-b", editor.GetCodeEditor().GetWordFromOffset(2, policy));
-		Assert.AreEqual("b", editor.GetCodeEditor().GetWordFromOffset(2));
+		Assert.AreEqual("a-b", editor.GetCodeEditor().GetWordAt(2, policy));
+		Assert.AreEqual("b", editor.GetCodeEditor().GetWordAt(2));
 	}
 
 	[TestMethod]
 	public void GetWordFromOffset_EmptyDocument_ReturnsNull()
 	{
 		TextEditor editor = TestHost.CreateEditor("");
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(0));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(0));
 	}
 
 	[TestMethod]
@@ -80,11 +80,11 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 
-		NavigationLocation location = editor.GetCodeEditor().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 99, column: 99);
+		NavigationLocation location = editor.GetCodeEditor().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 99, columnNumber: 99);
 
 		Assert.AreEqual(15, location.CaretOffset);
 		Assert.AreEqual(new TextRange(15, 0), location.Selection);
-		Assert.AreEqual(99, location.PreferredDocumentLine);
+		Assert.AreEqual(99, location.PreferredLineNumber);
 	}
 
 	[TestMethod]
@@ -92,11 +92,11 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 
-		NavigationLocation location = editor.GetCodeEditor().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 0, column: 0);
+		NavigationLocation location = editor.GetCodeEditor().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 0, columnNumber: 0);
 
 		Assert.AreEqual(0, location.CaretOffset);
 		Assert.AreEqual(new TextRange(0, 0), location.Selection);
-		Assert.AreEqual(0, location.PreferredDocumentLine);
+		Assert.AreEqual(0, location.PreferredLineNumber);
 	}
 
 	[TestMethod]
@@ -106,11 +106,11 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		NavigationLocation location = editor
 			.GetCodeEditor()
-			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 2, startColumn: 2, endLineNumber: 3, endColumn: 3);
+			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 2, startColumnNumber: 2, endLineNumber: 3, endColumnNumber: 3);
 
 		Assert.AreEqual(7, location.CaretOffset);
 		Assert.AreEqual(new TextRange(7, 7), location.Selection);
-		Assert.AreEqual(2, location.PreferredDocumentLine);
+		Assert.AreEqual(2, location.PreferredLineNumber);
 	}
 
 	[TestMethod]
@@ -120,7 +120,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		NavigationLocation location = editor
 			.GetCodeEditor()
-			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 3, startColumn: 3, endLineNumber: 2, endColumn: 2);
+			.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 3, startColumnNumber: 3, endLineNumber: 2, endColumnNumber: 2);
 
 		Assert.AreEqual(14, location.CaretOffset);
 		Assert.AreEqual(new TextRange(14, 0), location.Selection);
@@ -136,7 +136,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 99,
 			Selection: new TextRange(90, 50),
-			PreferredDocumentLine: 99
+			PreferredLineNumber: 99
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -156,7 +156,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -181,7 +181,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 8,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -204,7 +204,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 99,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -226,7 +226,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 7,
 			Selection: new TextRange(0, 0),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -253,7 +253,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 4,
 					Selection: new TextRange(4, 0),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -270,7 +270,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 9,
 					Selection: new TextRange(9, 0),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -293,7 +293,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 5,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.Select(0, 0);
@@ -319,7 +319,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 			DocumentUri: TestDocumentUris.Of("path.txt"),
 			CaretOffset: 6,
 			Selection: new TextRange(5, 3),
-			PreferredDocumentLine: 2
+			PreferredLineNumber: 2
 		);
 
 		editor.GetCodeEditor().ApplyLocation(location);
@@ -336,9 +336,9 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("alpha beta");
 
-		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordFromOffset(2));
-		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordFromOffset(0));
-		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordFromOffset(-10));
+		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordAt(2));
+		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordAt(0));
+		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordAt(-10));
 	}
 
 	[TestMethod]
@@ -346,9 +346,9 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("alpha beta");
 
-		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordFromOffset(8));
-		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordFromOffset(editor.Document.TextLength));
-		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordFromOffset(1000));
+		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordAt(8));
+		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordAt(editor.Document.TextLength));
+		Assert.AreEqual("beta", editor.GetCodeEditor().GetWordAt(1000));
 	}
 
 	[TestMethod]
@@ -356,12 +356,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("foo(bar, baz);");
 
-		Assert.AreEqual("bar", editor.GetCodeEditor().GetWordFromOffset(4));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(3));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(7));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(8));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(12));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(13));
+		Assert.AreEqual("bar", editor.GetCodeEditor().GetWordAt(4));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(3));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(7));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(8));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(12));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(13));
 	}
 
 	[TestMethod]
@@ -369,9 +369,9 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("  alpha");
 
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(0));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(1));
-		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordFromOffset(2));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(0));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(1));
+		Assert.AreEqual("alpha", editor.GetCodeEditor().GetWordAt(2));
 	}
 
 	[TestMethod]
@@ -379,12 +379,12 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		TextEditor editor = TestHost.CreateEditor("ident_1 v2");
 
-		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordFromOffset(1));
-		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordFromOffset(4));
-		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordFromOffset(6));
-		Assert.AreEqual("v2", editor.GetCodeEditor().GetWordFromOffset(8));
-		Assert.AreEqual("v2", editor.GetCodeEditor().GetWordFromOffset(editor.Document.TextLength));
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(7));
+		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordAt(1));
+		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordAt(4));
+		Assert.AreEqual("ident_1", editor.GetCodeEditor().GetWordAt(6));
+		Assert.AreEqual("v2", editor.GetCodeEditor().GetWordAt(8));
+		Assert.AreEqual("v2", editor.GetCodeEditor().GetWordAt(editor.Document.TextLength));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(7));
 	}
 
 	[TestMethod]
@@ -394,7 +394,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 		// The walk consults only the part-character rule, so a run that could not start an identifier
 		// under most language rules is still returned as one word.
-		Assert.AreEqual("123abc", editor.GetCodeEditor().GetWordFromOffset(0));
+		Assert.AreEqual("123abc", editor.GetCodeEditor().GetWordAt(0));
 	}
 
 	[TestMethod]
@@ -403,7 +403,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 		TextEditor editor = TestHost.CreateEditor("abc\n");
 
 		// The probe lands on the trailing terminator, which cannot be part of a word.
-		Assert.IsNull(editor.GetCodeEditor().GetWordFromOffset(editor.Document.TextLength));
+		Assert.IsNull(editor.GetCodeEditor().GetWordAt(editor.Document.TextLength));
 	}
 
 	[TestMethod]
@@ -428,10 +428,10 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 0,
 					Selection: new TextRange(0, 0),
-					PreferredDocumentLine: 9999
+					PreferredLineNumber: 9999
 				),
 
-				focus: EditorFocusMode.LeaveUnchanged
+				focusMode: EditorFocusMode.LeaveUnchanged
 			);
 
 		editor.UpdateLayout();
@@ -463,10 +463,10 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: selectionStart,
 					Selection: new TextRange(selectionStart, 0),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				),
 
-				focus: EditorFocusMode.LeaveUnchanged
+				focusMode: EditorFocusMode.LeaveUnchanged
 			);
 
 		editor.UpdateLayout();
@@ -495,10 +495,10 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 0,
 					Selection: new TextRange(0, 0),
-					PreferredDocumentLine: 200
+					PreferredLineNumber: 200
 				),
 
-				focus: EditorFocusMode.LeaveUnchanged
+				focusMode: EditorFocusMode.LeaveUnchanged
 			);
 
 		editor.UpdateLayout();
@@ -523,7 +523,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 3,
 					Selection: new TextRange(4, 3),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -550,7 +550,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 0,
 					Selection: new TextRange(0, 4),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -577,7 +577,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: 3,
 					Selection: new TextRange(3, 1),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -590,13 +590,13 @@ public sealed class CodeEditorNavigationExtensionsTests
 
 	[TestMethod]
 	public void GetWordFromOffset_EditorWithoutDocument_Throws() =>
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetWordFromOffset(0));
+		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetWordAt(0));
 
 	[TestMethod]
 	public void CreateCaretLocation_EditorWithoutDocument_Throws()
 	{
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
-			CreateEditorWithoutDocument().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 1, column: 1)
+			CreateEditorWithoutDocument().CreateCaretLocation(TestDocumentUris.Of("path.txt"), lineNumber: 1, columnNumber: 1)
 		);
 	}
 
@@ -605,7 +605,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	{
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			CreateEditorWithoutDocument()
-				.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 2)
+				.CreateRangeLocation(documentUri: TestDocumentUris.Of("path.txt"), startLineNumber: 1, startColumnNumber: 1, endLineNumber: 1, endColumnNumber: 2)
 		);
 	}
 
@@ -619,7 +619,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 						DocumentUri: TestDocumentUris.Of("path.txt"),
 						CaretOffset: 0,
 						Selection: new TextRange(0, 0),
-						PreferredDocumentLine: 1
+						PreferredLineNumber: 1
 					)
 				)
 		);
@@ -638,7 +638,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 					DocumentUri: TestDocumentUris.Of("path.txt"),
 					CaretOffset: -5,
 					Selection: new TextRange(0, 0),
-					PreferredDocumentLine: null
+					PreferredLineNumber: null
 				)
 			);
 
@@ -681,11 +681,11 @@ public sealed class CodeEditorNavigationExtensionsTests
 		Assert.IsTrue(history.CanGoBack);
 
 		using NavigationStep? back = history.BeginBack(
-			new NavigationLocation(documentUri, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+			new NavigationLocation(documentUri, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredLineNumber: null)
 		);
 
 		Assert.AreEqual(
-			new NavigationLocation(documentUri, CaretOffset: 8, Selection: new TextRange(5, 3), PreferredDocumentLine: null),
+			new NavigationLocation(documentUri, CaretOffset: 8, Selection: new TextRange(5, 3), PreferredLineNumber: null),
 			back?.Target
 		);
 	}

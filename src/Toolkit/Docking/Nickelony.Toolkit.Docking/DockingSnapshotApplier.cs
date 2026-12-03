@@ -136,7 +136,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 			if (group is null)
 			{
 				// A tab that is alone in its group makes no new group, so the group keeps its identity and takes the new pane.
-				group = layout.MoveToNewGroup(tab, source, EditorSplitKind.Right);
+				group = layout.MoveToNewGroup(tab, source, EditorSplitDirection.Right);
 
 				if (pane.Key is { } key)
 					map.Bind(group, key);
@@ -264,7 +264,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 		if (node.Children is not { } children || node.Orientation is not { } orientation)
 			return null;
 
-		IReadOnlyList<double> shares = DockingNodeSnapshot.Shares(node.Sizes, children.Count);
+		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> kept = [];
 		List<double> sizes = [];
 
@@ -286,7 +286,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 			{
 				Orientation = orientation,
 				Children = kept,
-				Sizes = sizes,
+				Shares = sizes,
 			},
 		};
 	}

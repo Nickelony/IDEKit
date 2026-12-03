@@ -45,7 +45,7 @@ public sealed partial class QuickPickControllerTests
 		Assert.IsFalse(host.Accept());
 		Assert.IsTrue(host.Controller.State.IsOpen);
 		Assert.IsEmpty(provider.Accepted);
-		Assert.IsFalse(host.Controller.MoveActive(1));
+		Assert.IsFalse(host.Controller.MoveActiveRow(1));
 		Assert.IsFalse(host.Controller.SetActiveRow(0));
 	}
 

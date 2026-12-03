@@ -27,7 +27,7 @@ internal static class TestPaths
 	/// The document identity that the defaults of the components under test use, with the case rule
 	/// of <see cref="PathComparison"/>.
 	/// </summary>
-	internal static DocumentIdentityPolicy Identity { get; } = new() { FileDefault = PathComparison };
+	internal static DocumentIdentityPolicy IdentityPolicy { get; } = new() { DefaultPathComparison = PathComparison };
 
 	/// <summary>
 	/// Returns the path of <paramref name="fileName"/> inside the synthetic <c>Scripts</c> folder

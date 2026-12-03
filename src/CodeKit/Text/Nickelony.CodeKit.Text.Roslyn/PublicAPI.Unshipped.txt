@@ -3,7 +3,7 @@ Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToLinePosition(Nickelony.CodeKit.Text.TextPosition position, Nickelony.CodeKit.Text.TextLineMap! lineMap, Microsoft.CodeAnalysis.Text.SourceText! source) -> Microsoft.CodeAnalysis.Text.LinePosition
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToLinePositionSpan(Nickelony.CodeKit.Text.TextPositionRange range, Nickelony.CodeKit.Text.TextLineMap! lineMap, Microsoft.CodeAnalysis.Text.SourceText! source) -> Microsoft.CodeAnalysis.Text.LinePositionSpan
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextChange(Nickelony.CodeKit.Text.Editing.TextIncrementalEdit edit) -> Microsoft.CodeAnalysis.Text.TextChange
-static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextEdit(Microsoft.CodeAnalysis.Text.TextChange change) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
+static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextIncrementalEdit(Microsoft.CodeAnalysis.Text.TextChange change) -> Nickelony.CodeKit.Text.Editing.TextIncrementalEdit
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextPosition(Microsoft.CodeAnalysis.Text.LinePosition position, Microsoft.CodeAnalysis.Text.SourceText! source, Nickelony.CodeKit.Text.TextLineMap! lineMap) -> Nickelony.CodeKit.Text.TextPosition
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextPositionRange(Microsoft.CodeAnalysis.Text.LinePositionSpan span, Microsoft.CodeAnalysis.Text.SourceText! source, Nickelony.CodeKit.Text.TextLineMap! lineMap) -> Nickelony.CodeKit.Text.TextPositionRange
 static Nickelony.CodeKit.Text.Roslyn.RoslynTextConversion.ToTextRange(Microsoft.CodeAnalysis.Text.TextSpan span) -> Nickelony.CodeKit.Text.TextRange

@@ -31,7 +31,7 @@ public static class SharingViolationRetry
 	public static async Task RunAsync(Action operation, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(operation);
-		await RunAsync<object>(operation, precondition: null, cancellationToken).ConfigureAwait(false);
+		await RunAsync<object>(operation, checkPreconditionAsync: null, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -42,7 +42,7 @@ public static class SharingViolationRetry
 	/// <param name="operation">
 	/// The file operation; it leaves its paths under their own names when it fails with a sharing or lock violation.
 	/// </param>
-	/// <param name="precondition">
+	/// <param name="checkPreconditionAsync">
 	/// Checked after each delay: returns <see langword="null"/> to let the operation run, or the answer that declines
 	/// a further attempt. A <see langword="null"/> precondition checks nothing.
 	/// </param>
@@ -63,7 +63,7 @@ public static class SharingViolationRetry
 	/// </remarks>
 	public static async Task<TRejection?> RunAsync<TRejection>(
 		Action operation,
-		Func<CancellationToken, Task<TRejection?>>? precondition,
+		Func<CancellationToken, Task<TRejection?>>? checkPreconditionAsync,
 		CancellationToken cancellationToken
 	)
 		where TRejection : class
@@ -72,7 +72,7 @@ public static class SharingViolationRetry
 
 		return await RunAsync(
 				operation,
-				precondition,
+				checkPreconditionAsync,
 				isTransient: static exception => exception is IOException io && IsSharingViolation(io),
 				cancellationToken
 			)
@@ -84,11 +84,11 @@ public static class SharingViolationRetry
 	/// <param name="isTransient">Tells whether a failure of the operation warrants another attempt.</param>
 	/// <param name="cancellationToken">A token that can cancel the wait before a further attempt.</param>
 	internal static Task RunAsync(Action operation, Func<Exception, bool> isTransient, CancellationToken cancellationToken) =>
-		RunAsync<object>(operation, precondition: null, isTransient, cancellationToken);
+		RunAsync<object>(operation, checkPreconditionAsync: null, isTransient, cancellationToken);
 
 	private static async Task<TRejection?> RunAsync<TRejection>(
 		Action operation,
-		Func<CancellationToken, Task<TRejection?>>? precondition,
+		Func<CancellationToken, Task<TRejection?>>? checkPreconditionAsync,
 		Func<Exception, bool> isTransient,
 		CancellationToken cancellationToken
 	)
@@ -108,7 +108,7 @@ public static class SharingViolationRetry
 
 			await Task.Delay(s_delays[attempt], cancellationToken).ConfigureAwait(false);
 
-			if (precondition is not null && await precondition(cancellationToken).ConfigureAwait(false) is { } rejection)
+			if (checkPreconditionAsync is not null && await checkPreconditionAsync(cancellationToken).ConfigureAwait(false) is { } rejection)
 				return rejection;
 
 			cancellationToken.ThrowIfCancellationRequested();

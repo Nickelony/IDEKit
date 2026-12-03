@@ -53,7 +53,7 @@ public sealed class CodeActionControllerFactoryTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		var provider = new RecordingProvider();
-		var hooks = new CodeActionControllerHooks(BuildRequest: null!, ExecuteActionAsync: static (_, _) => Task.CompletedTask);
+		var hooks = new CodeActionControllerHooks(BuildRequest: null!, ApplyEditAsync: static (_, _) => Task.CompletedTask);
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider, hooks)
@@ -66,12 +66,12 @@ public sealed class CodeActionControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void Create_MissingExecuteHook_ThrowsArgumentNullException()
+	public void Create_MissingApplyEditHook_ThrowsArgumentNullException()
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
 		var provider = new RecordingProvider();
-		var hooks = new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: null!);
+		var hooks = new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: null!);
 
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CodeActionControllerFactory.Create(editor.GetCodeEditor(), provider, hooks)
@@ -317,7 +317,7 @@ public sealed class CodeActionControllerFactoryTests
 				return new CodeActionRequest(TestDocumentUris.Of("factory-test.lua"), context.GetText(), context.Range);
 			},
 
-			ExecuteActionAsync: static (_, _) => Task.CompletedTask
+			ApplyEditAsync: static (_, _) => Task.CompletedTask
 		);
 	}
 

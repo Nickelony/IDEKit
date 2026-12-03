@@ -10,8 +10,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
-		EditorTab c = layout.Split(b, EditorSplitKind.Right, tag: "c");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
+		EditorTab c = layout.Split(b, EditorSplitDirection.Right, tag: "c");
 
 		EditorGroup ga = a.Group!;
 		EditorGroup gb = b.Group!;
@@ -27,7 +27,7 @@ public sealed partial class EditorLayoutTests
 
 		Assert.AreEqual(EditorSplitOrientation.Rows, root.Orientation);
 		Assert.AreSequenceEqual([gc, ga, gb], root.Children);
-		Assert.AreSequenceEqual([0.25, 0.5, 0.25], root.Sizes);
+		Assert.AreSequenceEqual([0.25, 0.5, 0.25], root.Shares);
 		Assert.AreEqual("a", Names(ga));
 		Assert.AreEqual("b", Names(gb));
 		Assert.AreEqual("c", Names(gc));
@@ -42,7 +42,7 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"));
 
-		layout.Split(a, EditorSplitKind.Down);
+		layout.Split(a, EditorSplitDirection.Down);
 		layout.Float(layout.Open(Uri("b")), new WindowBounds(X: 1, Y: 2, Width: 3, Height: 4));
 
 		int changed = 0;
@@ -61,9 +61,9 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
 		EditorTab b = layout.Open(Uri("b"), tag: "b");
-		EditorTab a2 = layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab a2 = layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 		EditorTab c = layout.Open(Uri("c"), tag: "c", group: a2.Group);
-		EditorTab d = layout.Split(tab: c, kind: EditorSplitKind.Right, tag: "d", documentUri: Uri("d"));
+		EditorTab d = layout.Split(tab: c, direction: EditorSplitDirection.Right, tag: "d", documentUri: Uri("d"));
 
 		EditorGroup first = a.Group!;
 		EditorGroup omitted = a2.Group!;
@@ -94,7 +94,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab b = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: Uri("b"));
+		EditorTab b = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: Uri("b"));
 		EditorTab c = layout.Open(documentUri: Uri("c"), tag: "c", group: b.Group, activate: false);
 
 		EditorGroup first = a.Group!;
@@ -239,8 +239,8 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
-		EditorTab c = layout.Split(b, EditorSplitKind.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
+		EditorTab c = layout.Split(b, EditorSplitDirection.Right);
 
 		layout.Arrange(
 			new EditorArrangement
@@ -252,7 +252,7 @@ public sealed partial class EditorLayoutTests
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.AreSequenceEqual([a.Group, b.Group, c.Group], root.Children);
-		Assert.AreSequenceEqual([0.5, 0.125, 0.375], root.Sizes);
+		Assert.AreSequenceEqual([0.5, 0.125, 0.375], root.Shares);
 	}
 
 	[TestMethod]
@@ -261,7 +261,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"));
-		EditorTab b = layout.Split(a, EditorSplitKind.Right);
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right);
 
 		layout.Arrange(
 			new EditorArrangement
@@ -282,7 +282,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
 
 		EditorGroup ga = a.Group!;
 		EditorGroup gb = b.Group!;
@@ -305,7 +305,7 @@ public sealed partial class EditorLayoutTests
 				Children = [Leaf(gb)],
 			},
 
-			new() { GroupId = ga.Id, Sizes = [1] },
+			new() { GroupId = ga.Id, Shares = [1] },
 			new() { Orientation = EditorSplitOrientation.Columns, Children = [Leaf(ga)] },
 			new() { Orientation = EditorSplitOrientation.Columns, Children = [] },
 			new() { Orientation = EditorSplitOrientation.Columns },
@@ -391,7 +391,7 @@ public sealed partial class EditorLayoutTests
 		{
 			Orientation = EditorSplitOrientation.Columns,
 			Children = children,
-			Sizes = sizes,
+			Shares = sizes,
 		};
 	}
 
@@ -401,12 +401,12 @@ public sealed partial class EditorLayoutTests
 		{
 			Orientation = EditorSplitOrientation.Rows,
 			Children = children,
-			Sizes = sizes,
+			Shares = sizes,
 		};
 	}
 
 	private static string Describe(EditorArrangementNode? node) =>
-		node is null ? "null node" : $"{node.GroupId}/{node.Orientation}/{node.Children?.Count}/{node.Sizes?.Count}";
+		node is null ? "null node" : $"{node.GroupId}/{node.Orientation}/{node.Children?.Count}/{node.Shares?.Count}";
 
 	// A text of the places of the groups, so two layouts or two moments of one layout compare.
 	private static string Shape(EditorLayout layout)
@@ -422,7 +422,7 @@ public sealed partial class EditorLayoutTests
 		return node switch
 		{
 			EditorSplit split =>
-				$"{split.Orientation}({string.Join(',', split.Children.Zip(split.Sizes, (child, size) => $"{ShapeOf(child)}={size:0.####}"))})",
+				$"{split.Orientation}({string.Join(',', split.Children.Zip(split.Shares, (child, size) => $"{ShapeOf(child)}={size:0.####}"))})",
 
 			EditorGroup group =>
 				$"{group.Id}[{string.Join('+', group.Tabs.Select(tab => $"{tab.DocumentUri}{(tab.IsPinned ? "!" : string.Empty)}{(tab.IsPreview ? "?" : string.Empty)}"))}]",

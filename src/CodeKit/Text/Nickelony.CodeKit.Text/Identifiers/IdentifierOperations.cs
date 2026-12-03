@@ -35,9 +35,9 @@ public static class IdentifierOperations
 	/// </exception>
 	/// <remarks>
 	/// The offset is clamped to the text bounds, and the result is the word text of the span
-	/// <see cref="FindTokenSpan"/> reports with <see cref="IdentifierSpanMode.EndingAtOffset"/> for the same policy,
+	/// <see cref="FindTokenRange"/> reports with <see cref="IdentifierRangeMode.EndingAtOffset"/> for the same policy,
 	/// because both share one boundary walk. When no word ends at the offset, this method returns an empty string
-	/// while <see cref="FindTokenSpan"/> reports no token.
+	/// while <see cref="FindTokenRange"/> reports no token.
 	/// </remarks>
 	/// <example>
 	/// JavaScript allows <c>$</c> within identifiers:
@@ -75,16 +75,16 @@ public static class IdentifierOperations
 	/// </exception>
 	/// <remarks>
 	/// The offset is clamped to the document bounds.
-	/// <see cref="IdentifierSpanMode.Containing"/> and <see cref="IdentifierSpanMode.AtOffset"/>
+	/// <see cref="IdentifierRangeMode.Touching"/> and <see cref="IdentifierRangeMode.AtOffset"/>
 	/// take the maximal run of part-character-rule characters around the clamped offset, so a narrower start rule
-	/// still resolves a continuation character into its token. <see cref="IdentifierSpanMode"/> states what each mode
+	/// still resolves a continuation character into its token. <see cref="IdentifierRangeMode"/> states what each mode
 	/// does when the probe is not a token character.
 	/// </remarks>
-	public static TextRange? FindTokenSpan(
+	public static TextRange? FindTokenRange(
 		ITextSnapshot snapshot,
 		int offset,
 		IdentifierCharacterPolicy policy,
-		IdentifierSpanMode mode = IdentifierSpanMode.Containing
+		IdentifierRangeMode mode = IdentifierRangeMode.Touching
 	)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
@@ -97,7 +97,7 @@ public static class IdentifierOperations
 
 		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;
 
-		if (mode == IdentifierSpanMode.EndingAtOffset)
+		if (mode == IdentifierRangeMode.EndingAtOffset)
 		{
 			if (clampedOffset == 0)
 				return null;
@@ -114,9 +114,9 @@ public static class IdentifierOperations
 			return TextRange.FromBounds(start, clampedOffset);
 		}
 
-		TextRange? containing = FindContaining(snapshot, clampedOffset, policy, prefersPreceding: mode != IdentifierSpanMode.AtOffset);
+		TextRange? containing = FindTouching(snapshot, clampedOffset, policy, prefersPreceding: mode != IdentifierRangeMode.AtOffset);
 
-		if (containing is not null || mode != IdentifierSpanMode.Nearest)
+		if (containing is not null || mode != IdentifierRangeMode.Nearest)
 			return containing;
 
 		return FindNearest(snapshot, clampedOffset, policy);
@@ -190,7 +190,7 @@ public static class IdentifierOperations
 		return char.IsUpper(previous) && index + 1 < text.Length && char.IsLower(text[index + 1]);
 	}
 
-	private static TextRange? FindContaining(ITextSnapshot snapshot, int clampedOffset, IdentifierCharacterPolicy policy, bool prefersPreceding)
+	private static TextRange? FindTouching(ITextSnapshot snapshot, int clampedOffset, IdentifierCharacterPolicy policy, bool prefersPreceding)
 	{
 		Func<char, bool> isPartCharacter = policy.PartCharacterPredicate;
 

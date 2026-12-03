@@ -32,7 +32,7 @@ public sealed class KeyBindingServiceLanguageTests
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [s_controlShiftDelete]));
 
-		Assert.AreEqual("Strg+Umschalt+Entf", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Strg+Umschalt+Entf", service.GetShortcutText(TestCommand.Save));
 		Assert.IsNotNull(saved);
 		Assert.AreEqual("Delete", saved.Entries[0].Bindings[0].Strokes[0].KeyName);
 		Assert.AreEqual((int)(KeyModifiers.Control | KeyModifiers.Shift), saved.Entries[0].Bindings[0].Strokes[0].Modifiers);
@@ -90,8 +90,8 @@ public sealed class KeyBindingServiceLanguageTests
 		KeyBindingService unlisted = CreateService(saved, displayTextFormatter: FormatterFor("ja-JP"));
 
 		Assert.AreEqual(s_controlShiftDelete, french.GetBindings(TestCommand.Save)[0]);
-		Assert.AreEqual("Ctrl+Maj+Suppr", french.GetDisplayText(TestCommand.Save));
-		Assert.AreEqual("Ctrl+Shift+Delete", unlisted.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Ctrl+Maj+Suppr", french.GetShortcutText(TestCommand.Save));
+		Assert.AreEqual("Ctrl+Shift+Delete", unlisted.GetShortcutText(TestCommand.Save));
 	}
 
 	[TestMethod]

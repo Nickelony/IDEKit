@@ -22,7 +22,7 @@ public sealed class EditorCommandMcpTests
 	// A host that serves every kind of editor command: the diagnostics of a file that is not open, the text of that file, and a review that accepts.
 	private static EditorCommandTestHost CreateHost(List<ChangeReviewRequest> reviews, EditorCommandOptions? options = null)
 	{
-		var problem = new DiagnosticContext(
+		var problem = new ContextDiagnostic(
 			Severity: DiagnosticSeverity.Error,
 			Message: "undefined global 'prnt'",
 			Code: "undefined-global",
@@ -54,9 +54,9 @@ public sealed class EditorCommandMcpTests
 				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([
 					.. request.Documents.Select(document => new DocumentReviewDecision(
 						DocumentUri: document.DocumentUri,
-						Accepted: 1,
-						Rejected: 0,
-						Pending: 0
+						AcceptedCount: 1,
+						RejectedCount: 0,
+						PendingCount: 0
 					)),
 				]);
 			}
@@ -265,7 +265,7 @@ public sealed class EditorCommandMcpTests
 	[TestMethod]
 	public async Task QueryCommand_APathOutsideTheWorkspaceFolders_AnswersInvalidArgumentsWithTheFolders()
 	{
-		using EditorCommandTestHost host = CreateHost([], new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using EditorCommandTestHost host = CreateHost([], new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 		await using var bridge = EditorMcpTestHost.Start(host);
 
 		McpClient client = await bridge.ConnectAsync();

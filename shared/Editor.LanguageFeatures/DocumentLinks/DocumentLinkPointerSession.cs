@@ -53,7 +53,7 @@ internal sealed partial class DocumentLinkPointerSession : IDisposable
 	private readonly DocumentLinkColorizer _colorizer;
 	private readonly DocumentLinkController _controller;
 	private readonly PointerModifiers _modifiers;
-	private readonly Func<Point, int?> _textOffsetFromPoint;
+	private readonly Func<Point, int?> _getOffsetOverText;
 	private readonly ILogger _logger;
 
 	private readonly IDisposable _subscription;
@@ -66,12 +66,12 @@ internal sealed partial class DocumentLinkPointerSession : IDisposable
 	/// <param name="colorizer">Finds the link under the click.</param>
 	/// <param name="controller">Opens the link.</param>
 	/// <param name="modifiers">The modifier keys an opening click holds, and no others.</param>
-	/// <param name="textOffsetFromPoint">
+	/// <param name="getOffsetOverText">
 	/// Maps a point in the text area to the offset of the text under it, or to <see langword="null"/> off the text;
-	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetTextOffsetFromPoint"/>. A test replaces
+	/// <see langword="null"/> selects <see cref="TextAreaExtensions.TryGetOffsetOverText"/>. A test replaces
 	/// it instead of placing a real pointer over rendered text.
 	/// </param>
-	/// <param name="heldModifiers">
+	/// <param name="getHeldModifiers">
 	/// Reads the modifier keys a press holds in place of the input, or <see langword="null"/> to read
 	/// them from the input. A test replaces it, because it cannot hold a key of the real keyboard.
 	/// </param>
@@ -81,17 +81,17 @@ internal sealed partial class DocumentLinkPointerSession : IDisposable
 		DocumentLinkColorizer colorizer,
 		DocumentLinkController controller,
 		PointerModifiers modifiers,
-		Func<Point, int?>? textOffsetFromPoint = null,
-		Func<PointerModifiers>? heldModifiers = null,
+		Func<Point, int?>? getOffsetOverText = null,
+		Func<PointerModifiers>? getHeldModifiers = null,
 		ILogger? logger = null
 	)
 	{
 		_colorizer = colorizer;
 		_controller = controller;
 		_modifiers = modifiers;
-		_textOffsetFromPoint = textOffsetFromPoint ?? (point => textArea.TryGetTextOffsetFromPoint(point, out int offset) ? offset : null);
+		_getOffsetOverText = getOffsetOverText ?? (point => textArea.TryGetOffsetOverText(point, out int offset) ? offset : null);
 		_logger = logger ?? NullLogger.Instance;
-		_subscription = PointerNavigationSeam.SubscribePress(textArea, HandlePress, heldModifiers);
+		_subscription = PointerNavigationSeam.SubscribePress(textArea, HandlePress, getHeldModifiers);
 		_claim = PointerPressGate.Add(textArea, (offset, held) => held == _modifiers && _colorizer.FindAt(offset) is not null);
 	}
 
@@ -109,7 +109,7 @@ internal sealed partial class DocumentLinkPointerSession : IDisposable
 	// Claims a press that holds the modifiers over a link and starts its opening, which supersedes the one in flight.
 	private bool HandlePress(Point position, PointerModifiers modifiers)
 	{
-		if (modifiers != _modifiers || _textOffsetFromPoint(position) is not { } offset || _colorizer.FindAt(offset) is not { } link)
+		if (modifiers != _modifiers || _getOffsetOverText(position) is not { } offset || _colorizer.FindAt(offset) is not { } link)
 			return false;
 
 		_opening?.Cancel();

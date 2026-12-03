@@ -61,7 +61,7 @@ public sealed class FileOperationServiceTrashTests
 	public async Task DeleteAsync_WithoutATrash_DeletesForGoodAndEmptiesTheHistory()
 	{
 		FileOperationService service = CreateService(trash: null);
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		string file = _tree.AddFile("a.txt");
 
 		FileOperationResult result = await service.DeleteAsync([file], CancellationToken.None);
@@ -75,7 +75,7 @@ public sealed class FileOperationServiceTrashTests
 	public async Task DeletePermanentlyAsync_WithATrash_DeletesForGoodAndEmptiesTheHistory()
 	{
 		FileOperationService service = CreateService(CreateTrash());
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		string file = _tree.AddFile("a.txt");
 
 		FileOperationResult result = await service.DeletePermanentlyAsync([file], CancellationToken.None);
@@ -217,7 +217,7 @@ public sealed class FileOperationServiceTrashTests
 		FileOperationPlan plan = planner.PlanDelete([file], toTrash: true);
 
 		Assert.IsTrue(plan.IsReversible);
-		Assert.IsTrue(plan.Steps.All(step => step is { Kind: FileOperationKind.Delete, ToTrash: true }));
+		Assert.IsTrue(plan.Steps.All(step => step is { Kind: FileOperationStepKind.Delete, ToTrash: true }));
 		Assert.IsFalse(planner.PlanDelete([file]).IsReversible);
 	}
 }

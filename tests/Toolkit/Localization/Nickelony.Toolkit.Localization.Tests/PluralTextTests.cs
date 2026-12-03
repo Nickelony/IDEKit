@@ -75,7 +75,7 @@ public sealed class PluralTextTests
 
 		Assert.AreEqual("0 zero", welsh.Format(0, CultureInfo.InvariantCulture));
 		Assert.AreEqual("2 two", welsh.Format(2, CultureInfo.InvariantCulture));
-		Assert.AreEqual("0 other", (welsh with { Language = "en" }).Format(0, CultureInfo.InvariantCulture), "English has no zero form.");
+		Assert.AreEqual("0 other", (welsh with { LanguageTag = "en" }).Format(0, CultureInfo.InvariantCulture), "English has no zero form.");
 	}
 
 	[TestMethod]
@@ -109,7 +109,7 @@ public sealed class PluralTextTests
 
 	[TestMethod]
 	public void Format_ALanguageWithARegionTag_TakesTheRuleOfTheLanguage() =>
-		Assert.AreEqual("3 elementy", (s_polishItems with { Language = "pl-PL" }).Format(3, CultureInfo.InvariantCulture));
+		Assert.AreEqual("3 elementy", (s_polishItems with { LanguageTag = "pl-PL" }).Format(3, CultureInfo.InvariantCulture));
 
 	[TestMethod]
 	public void Format_ALanguageWithNoRule_TakesTheEnglishRule()
@@ -164,7 +164,7 @@ public sealed class PluralTextTests
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new PluralText("en", null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new PluralText(null!, "{0}"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems with { Language = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems with { LanguageTag = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_polishItems with { Other = null! });
 	}
 
@@ -180,14 +180,14 @@ public sealed class PluralTextTests
 	{
 		PluralText text = new("en", "{1} und {0}") { One = "{0}", Few = "{0:N0} {1}" };
 
-		Assert.AreSame(text, CompositeFormatValidation.RequirePlural(text, "UnsavedMany", 2));
+		Assert.AreSame(text, CompositeFormatValidation.ValidatePlural(text, "UnsavedMany", 2));
 	}
 
 	[TestMethod]
 	public void Require_AFormThatIsNoCompositeFormat_IsRefusedAndNamesTheForm()
 	{
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() =>
-			CompositeFormatValidation.RequirePlural(new PluralText("de", "{0}") { Many = "{0" }, "Items", 1)
+			CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0}") { Many = "{0" }, "Items", 1)
 		);
 
 		Assert.AreEqual("Items", refusal.ParamName);
@@ -197,17 +197,17 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void Require_AFormThatNamesAnIndexThePast_IsRefused()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{0}") { Zero = "{2}" }, "Items", 2));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{0} {1}"), "Items", 1));
-		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.RequirePlural(new PluralText("de", "{count} items"), "Items", 1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0}") { Zero = "{2}" }, "Items", 2));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0} {1}"), "Items", 1));
+		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidatePlural(new PluralText("de", "{count} items"), "Items", 1));
 	}
 
 	[TestMethod]
 	public void Require_ANullTextOrNameOrACountBelowOne_IsRefused()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.RequirePlural((PluralText)null!, "Items", 1));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.RequirePlural(s_polishItems, null!, 1));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CompositeFormatValidation.RequirePlural(s_polishItems, "Items", 0));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.ValidatePlural((PluralText)null!, "Items", 1));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.ValidatePlural(s_polishItems, null!, 1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CompositeFormatValidation.ValidatePlural(s_polishItems, "Items", 0));
 	}
 
 	[TestMethod]
@@ -231,7 +231,7 @@ public sealed class PluralTextTests
 			}
 		);
 
-		Assert.AreEqual("pl", text.Language);
+		Assert.AreEqual("pl", text.LanguageTag);
 		Assert.AreEqual("{0} elementu", text.Other);
 		Assert.AreEqual("{0} element", text.One);
 		Assert.AreEqual("{0} elementy", text.Few);
@@ -270,7 +270,7 @@ public sealed class PluralTextTests
 		Assert.AreEqual("{0} elementu", text.Other);
 		Assert.IsNull(text.Zero);
 		Assert.IsNull(text.Two);
-		Assert.AreEqual("pl", text.Language);
+		Assert.AreEqual("pl", text.LanguageTag);
 	}
 
 	[TestMethod]
@@ -298,7 +298,7 @@ public sealed class PluralTextTests
 		Assert.AreEqual("{0} element", text.One);
 		Assert.AreEqual("{0} elementu", text.Other);
 		Assert.IsNull(text.Few, "A form of another file never joins the forms of this one.");
-		Assert.AreEqual("pl-PL", text.Language);
+		Assert.AreEqual("pl-PL", text.LanguageTag);
 	}
 
 	[TestMethod]
@@ -314,7 +314,7 @@ public sealed class PluralTextTests
 
 		PluralText text = localizer.GetPluralText("App.Items");
 
-		Assert.AreEqual("en", text.Language);
+		Assert.AreEqual("en", text.LanguageTag);
 		Assert.AreEqual("21 items", text.Format(21, CultureInfo.GetCultureInfo("ru-RU")));
 		Assert.AreEqual("1 item", text.Format(1, CultureInfo.GetCultureInfo("ru-RU")));
 	}
@@ -339,7 +339,7 @@ public sealed class PluralTextTests
 		LocalizationIssue issue = Assert.ContainsSingle(issues.Where(candidate => candidate.Kind == LocalizationIssueKind.MissingKey));
 
 		Assert.AreEqual("App.Items.other", issue.Key);
-		Assert.AreEqual("pl", issue.Language);
+		Assert.AreEqual("pl", issue.LanguageTag);
 		Assert.AreEqual("App", issue.FileName);
 	}
 
@@ -356,7 +356,7 @@ public sealed class PluralTextTests
 
 		PluralText text = localizer.GetPluralText("App.Items");
 
-		Assert.AreEqual("en", text.Language);
+		Assert.AreEqual("en", text.LanguageTag);
 		Assert.AreEqual("{0} item", text.One);
 	}
 
@@ -373,7 +373,7 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void GetPluralText_AKeyWithNoOtherForm_ReportsAMissingKeyAndTakesTheLastSegment()
 	{
-		var localizer = new Localizer(new FakeLocalizationFileSource().With("pl", "App", PolishFile), new LocalizerOptions { FallbackLanguage = null });
+		var localizer = new Localizer(new FakeLocalizationFileSource().With("pl", "App", PolishFile), new LocalizerOptions { FallbackLanguageTag = null });
 
 		Assert.IsTrue(localizer.LoadLanguage("pl"));
 

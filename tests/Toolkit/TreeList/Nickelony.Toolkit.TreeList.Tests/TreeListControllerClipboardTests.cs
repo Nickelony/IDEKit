@@ -42,7 +42,7 @@ public sealed class TreeListControllerClipboardTests
 	}
 
 	[TestMethod]
-	public void Copy_WithNothingSelected_TakesTheFocusedRow()
+	public void Copy_WithNothingSelected_TakesTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
@@ -68,7 +68,7 @@ public sealed class TreeListControllerClipboardTests
 	}
 
 	[TestMethod]
-	public void Paste_RaisesTheRequestWithTheFocusedRow()
+	public void Paste_RaisesTheRequestWithTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);
@@ -82,7 +82,7 @@ public sealed class TreeListControllerClipboardTests
 	}
 
 	[TestMethod]
-	public void Paste_WithNoFocusedRow_StillRaisesTheRequestWithNoKey()
+	public void Paste_WithNoCurrentRow_StillRaisesTheRequestWithNoKey()
 	{
 		using TreeListTestHost host = CreateHost();
 		List<(TreeListClipboardKind Kind, string[] Keys)> requests = Listen(host);

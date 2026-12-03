@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// Looks up the icon that the operating system shows for a file or folder, as image bytes a host turns
@@ -100,7 +100,7 @@ public sealed class FileIconService
 			return new WindowsFileIconPlatform();
 
 		if (OperatingSystem.IsMacOS())
-			return new MacFileIconPlatform(new MacFileIconRenderer());
+			return new MacOSFileIconPlatform(new MacOSFileIconRenderer());
 
 		if (OperatingSystem.IsLinux() || OperatingSystem.IsFreeBSD())
 			return LinuxFileIconPlatform.ForCurrentUser(new ProcessRunner());

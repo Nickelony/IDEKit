@@ -275,9 +275,9 @@ public sealed class KeyBindingServiceLayoutTests
 	{
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
 
-		Assert.AreEqual("Control+W", Create(catalog, new FakeKeyboard(TestKeyLayouts.Qwerty)).GetDisplayText("Undo"));
-		Assert.AreEqual("Control+Z", Create(catalog, new FakeKeyboard(TestKeyLayouts.Azerty)).GetDisplayText("Undo"));
-		Assert.AreEqual("Control+W", Create(catalog).GetDisplayText("Undo"), "A service with no layout source reads US QWERTY.");
+		Assert.AreEqual("Control+W", Create(catalog, new FakeKeyboard(TestKeyLayouts.Qwerty)).GetShortcutText("Undo"));
+		Assert.AreEqual("Control+Z", Create(catalog, new FakeKeyboard(TestKeyLayouts.Azerty)).GetShortcutText("Undo"));
+		Assert.AreEqual("Control+W", Create(catalog).GetShortcutText("Undo"), "A service with no layout source reads US QWERTY.");
 	}
 
 	[TestMethod]
@@ -286,7 +286,7 @@ public sealed class KeyBindingServiceLayoutTests
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
 		var layout = new KeyLayout(new Dictionary<KeyCode, KeyCode>(), new Dictionary<KeyCode, string>());
 
-		Assert.AreEqual("Control+[W]", Create(catalog, new FakeKeyboard(layout)).GetDisplayText("Undo"));
+		Assert.AreEqual("Control+[W]", Create(catalog, new FakeKeyboard(layout)).GetShortcutText("Undo"));
 	}
 
 	[TestMethod]
@@ -301,15 +301,15 @@ public sealed class KeyBindingServiceLayoutTests
 		var changed = new TaskCompletionSource<BindingsChangedEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
 		service.BindingsChanged += (_, args) => changed.TrySetResult(args);
 
-		Assert.AreEqual("Control+W", service.GetDisplayText("Undo"));
+		Assert.AreEqual("Control+W", service.GetShortcutText("Undo"));
 
 		keyboard.Switch(TestKeyLayouts.Azerty);
 
 		BindingsChangedEventArgs args = await changed.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
 		Assert.IsTrue(args.AffectsAllCommands);
-		Assert.AreEqual("Control+Z", service.GetDisplayText("Undo"));
-		Assert.AreEqual("Control+F", service.GetDisplayText("Find"));
+		Assert.AreEqual("Control+Z", service.GetShortcutText("Undo"));
+		Assert.AreEqual("Control+F", service.GetShortcutText("Find"));
 		Assert.AreEqual(0, store.SaveCount, "A layout change rewrites no document.");
 
 		Assert.AreSequenceEqual([new KeyChord(Position(KeyCode.W))], [.. service.GetBindings("Undo")], "A stored binding keeps its kind.");
@@ -335,7 +335,7 @@ public sealed class KeyBindingServiceLayoutTests
 
 		await Task.Delay(50, TestContext.CancellationToken);
 
-		Assert.AreEqual("Control+W", service.GetDisplayText("Undo"));
+		Assert.AreEqual("Control+W", service.GetShortcutText("Undo"));
 		Assert.HasCount(1, logger.Entries.Where(entry => entry.EventId.Id == 4008).ToList());
 	}
 

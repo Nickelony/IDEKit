@@ -143,7 +143,7 @@ public sealed class SingleInstanceGateTests
 		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, _ => Interlocked.Increment(ref handled)));
 		using SingleInstanceGate gate = owner;
 
-		await using NamedPipeClientStream lingering = UserPipe.CreateClient(UserPipe.PipeName("nsi", name));
+		await using NamedPipeClientStream lingering = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name));
 
 		await lingering.ConnectAsync(5000, Token);
 		await SingleInstanceMessageCodec.WriteAsync(lingering, ["linger"], Token);
@@ -253,7 +253,7 @@ public sealed class SingleInstanceGateTests
 		{
 			string name = UniqueName();
 
-			await using NamedPipeServerStream server = UserPipe.CreateServer(SingleInstanceGate.PipeNameOf(name), isFirstInstance: true);
+			await using NamedPipeServerStream server = UserPipeOperations.CreateServer(SingleInstanceGate.PipeNameOf(name), isFirstInstance: true);
 
 			Task hangingUp = Task.Run(
 				async () =>
@@ -327,7 +327,7 @@ public sealed class SingleInstanceGateTests
 		string name = UniqueName();
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			SingleInstanceGate.SendAsync(name, [.. Enumerable.Repeat("a", SingleInstanceGate.MaxArgumentCount + 1)], Token)
+			SingleInstanceGate.SendAsync(name, [.. Enumerable.Repeat("a", SingleInstanceGate.MaxArguments + 1)], Token)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
@@ -347,7 +347,7 @@ public sealed class SingleInstanceGateTests
 		Assert.IsTrue(SingleInstanceGate.TryAcquire(name, out SingleInstanceGate? owner, _ => handled++));
 		using SingleInstanceGate gate = owner;
 
-		await using (NamedPipeClientStream raw = UserPipe.CreateClient(UserPipe.PipeName("nsi", name)))
+		await using (NamedPipeClientStream raw = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nsi", name)))
 		{
 			await raw.ConnectAsync(5000, Token);
 

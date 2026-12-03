@@ -28,7 +28,7 @@ internal sealed class WorkspaceChangeSender
 	private readonly ILogger _logger;
 
 	private readonly Func<WorkspaceFoldersSnapshot> _workspaceFolders;
-	private readonly DocumentIdentityPolicy _documentIdentity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 
 	// The filter built for the watcher list of the last send; the client hands out the same list until a registration changes it.
 	private CachedFilter? _cachedFilter;
@@ -37,10 +37,10 @@ internal sealed class WorkspaceChangeSender
 	/// <param name="isConfigurationPath">Reports whether a normalized changed path requires a settings refresh.</param>
 	/// <param name="providerDisplayName">The provider display name used in hook-containment diagnostics.</param>
 	/// <param name="logger">The logger instance.</param>
-	/// <param name="workspaceFolders">
+	/// <param name="getWorkspaceFolders">
 	/// Reads the workspace folders as they stand, which a registered string pattern is matched relative to.
 	/// </param>
-	/// <param name="documentIdentity">
+	/// <param name="identityPolicy">
 	/// The identity whose case rule decides how a registered pattern matches a path.
 	/// </param>
 	internal WorkspaceChangeSender(
@@ -48,8 +48,8 @@ internal sealed class WorkspaceChangeSender
 		Func<string, bool> isConfigurationPath,
 		string providerDisplayName,
 		ILogger logger,
-		Func<WorkspaceFoldersSnapshot>? workspaceFolders = null,
-		DocumentIdentityPolicy? documentIdentity = null
+		Func<WorkspaceFoldersSnapshot>? getWorkspaceFolders = null,
+		DocumentIdentityPolicy? identityPolicy = null
 	)
 	{
 		_client = owner.Client;
@@ -58,8 +58,8 @@ internal sealed class WorkspaceChangeSender
 		_isConfigurationPath = isConfigurationPath;
 		_providerDisplayName = providerDisplayName;
 		_logger = logger;
-		_workspaceFolders = workspaceFolders ?? (static () => s_noFolders);
-		_documentIdentity = documentIdentity ?? new DocumentIdentityPolicy();
+		_workspaceFolders = getWorkspaceFolders ?? (static () => s_noFolders);
+		_identityPolicy = identityPolicy ?? new DocumentIdentityPolicy();
 	}
 
 	/// <summary>
@@ -81,7 +81,7 @@ internal sealed class WorkspaceChangeSender
 		var payloads = new List<FileEventPayload>(changes.Count);
 
 		RegisteredFileWatcherFilter? registeredWatchers = GetRegisteredWatcherFilter(client.NegotiatedCapabilities.FileWatchers);
-		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceFolders().Paths;
+		IReadOnlyList<string> roots = registeredWatchers is null ? [] : _workspaceFolders().RootFolderPaths;
 
 		for (int i = 0; i < changes.Count; i++)
 		{
@@ -146,7 +146,7 @@ internal sealed class WorkspaceChangeSender
 
 		if (cached is null || !ReferenceEquals(cached.Watchers, watchers))
 		{
-			cached = new CachedFilter(watchers, new RegisteredFileWatcherFilter(watchers, _documentIdentity));
+			cached = new CachedFilter(watchers, new RegisteredFileWatcherFilter(watchers, _identityPolicy));
 			Volatile.Write(ref _cachedFilter, cached);
 		}
 
@@ -164,7 +164,7 @@ internal sealed class WorkspaceChangeSender
 	/// </returns>
 	private bool RequiresConfigurationRefresh(string normalizedPath)
 	{
-		return CallbackContainment.Invoke(
+		return CallbackContainment.RunOrDefault(
 			callback: () => _isConfigurationPath(normalizedPath),
 			fallbackValue: false,
 

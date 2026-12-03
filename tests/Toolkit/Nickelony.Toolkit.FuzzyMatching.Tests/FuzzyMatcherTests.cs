@@ -315,10 +315,10 @@ public sealed class FuzzyMatcherTests
 	}
 
 	[TestMethod]
-	public void Score_PathThatEqualsTheQuery_ReportsIdentity()
+	public void Score_PathThatEqualsTheQuery_ReportsPathIdentity()
 	{
 		Assert.IsGreaterThan(0, new FuzzyMatcher("src/App/Main.cs", FuzzyMatchMode.Path).Score("Main.cs", "src/App", out FuzzyMatchKind kind));
-		Assert.AreEqual(FuzzyMatchKind.Identity, kind);
+		Assert.AreEqual(FuzzyMatchKind.PathIdentity, kind);
 	}
 
 	[TestMethod]

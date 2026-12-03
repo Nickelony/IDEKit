@@ -910,7 +910,7 @@ public sealed class LanguageServerFeatureProviderRequestPipelineTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		client.SendRequestHandler = static (_, _, _) => throw new LanguageServerRequestRejectedException(-32602, "Simulated rejection.", null);
+		client.SendRequestHandler = static (_, _, _) => throw new LanguageServerResponseErrorException(-32602, "Simulated rejection.", null);
 
 		// A non-nullable struct response never compares equal to null; the outcome channel must still return
 		// the caller's fallback value instead of parsing a default struct.

@@ -46,7 +46,7 @@ public sealed class TreeListDropOverlayTests
 	{
 		return new(
 			DescriptorText: null,
-			Files: ["C:\\x.txt"],
+			FilePaths: ["C:\\x.txt"],
 			Text: null,
 			x,
 			y,

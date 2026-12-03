@@ -80,7 +80,7 @@ public sealed class HoverPresenter : IDisposable
 
 	private readonly Func<HoverInformation?, Diagnostic?, PopupContent?> _buildContent;
 	private readonly TextArea _textArea;
-	private readonly HoverQuickFixHooks? _quickFixes;
+	private readonly HoverQuickFixHooks? _quickFixHooks;
 	private readonly string _quickFixLabel;
 	private readonly DispatcherDebouncer? _graceHide;
 	private readonly IDisposable? _pointerSubscription;
@@ -100,7 +100,7 @@ public sealed class HoverPresenter : IDisposable
 	/// <param name="presentation">
 	/// The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.
 	/// </param>
-	/// <param name="quickFixes">
+	/// <param name="quickFixHooks">
 	/// The hooks that add the row of the quick fixes to the popup of a diagnostic,
 	/// or <see langword="null"/> for a popup that shows none.
 	/// </param>
@@ -108,26 +108,26 @@ public sealed class HoverPresenter : IDisposable
 	/// <paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// A hook of <paramref name="quickFixes"/> is <see langword="null"/>.
+	/// A hook of <paramref name="quickFixHooks"/> is <see langword="null"/>.
 	/// </exception>
 	public HoverPresenter(
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation = null,
-		HoverQuickFixHooks? quickFixes = null
+		HoverQuickFixHooks? quickFixHooks = null
 	)
 		: this(
 			textArea: textArea ?? throw new ArgumentNullException(nameof(textArea)),
 			buildContent: buildContent ?? throw new ArgumentNullException(nameof(buildContent)),
 			presentation,
-			quickFixes,
+			quickFixHooks,
 			readsPointerOverPopup: null
 		) { }
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
 	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
 	/// <param name="presentation">The presentation, or <see langword="null"/> for the defaults.</param>
-	/// <param name="quickFixes">The hooks of the quick-fix row, or <see langword="null"/> for none.</param>
+	/// <param name="quickFixHooks">The hooks of the quick-fix row, or <see langword="null"/> for none.</param>
 	/// <param name="readsPointerOverPopup">
 	/// Replaces the engine's answer to whether the pointer is over the popup, or <see langword="null"/> to ask
 	/// the engine.
@@ -136,18 +136,18 @@ public sealed class HoverPresenter : IDisposable
 		TextArea textArea,
 		Func<HoverInformation?, Diagnostic?, PopupContent?> buildContent,
 		HoverPresentationOptions? presentation,
-		HoverQuickFixHooks? quickFixes,
+		HoverQuickFixHooks? quickFixHooks,
 		Func<bool>? readsPointerOverPopup
 	)
 	{
 		presentation ??= HoverPresentationOptions.Default;
 
-		if (quickFixes is { HasQuickFixesAsync: null } or { OpenQuickFixes: null })
-			throw new ArgumentException("A hook of the quick fixes is null.", nameof(quickFixes));
+		if (quickFixHooks is { HasQuickFixesAsync: null } or { TryOpenQuickFixes: null })
+			throw new ArgumentException("A hook of the quick fixes is null.", nameof(quickFixHooks));
 
 		_buildContent = buildContent;
 		_textArea = textArea;
-		_quickFixes = quickFixes;
+		_quickFixHooks = quickFixHooks;
 		_quickFixLabel = presentation.QuickFixLabel;
 
 		Popup = new FeaturePopupPresenter(
@@ -218,13 +218,13 @@ public sealed class HoverPresenter : IDisposable
 		PopupContent shown = content;
 		PopupContent? panel = null;
 
-		if (_quickFixes is not null && diagnostic is not null)
+		if (_quickFixHooks is not null && diagnostic is not null)
 			shown = panel = HoverSeam.CreateQuickFixPanel(content);
 
 		bool isShown = _pointer is { } pointer ? Popup.Show(shown, pointer) : Popup.Show(shown, anchor);
 
 		// The request starts after the popup showed, so the hover never waits for the host.
-		if (isShown && panel is not null && diagnostic is not null && _quickFixes is { } hooks)
+		if (isShown && panel is not null && diagnostic is not null && _quickFixHooks is { } hooks)
 			_ = FindQuickFixesAsync(hooks, diagnostic, panel);
 	}
 
@@ -290,7 +290,7 @@ public sealed class HoverPresenter : IDisposable
 			return;
 
 		Hide();
-		_ = hooks.OpenQuickFixes(diagnostic, origin);
+		_ = hooks.TryOpenQuickFixes(diagnostic, origin);
 	}
 
 	private void CancelQuickFixRequest()

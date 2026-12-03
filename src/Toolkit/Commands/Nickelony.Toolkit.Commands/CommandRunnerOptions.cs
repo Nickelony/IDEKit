@@ -25,7 +25,7 @@ public sealed record CommandRunnerOptions
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/CommandsGuide.md#one-run-is-one-undo-step">commands guide</see>
 	/// owns the order and what the step covers.
 	/// </remarks>
-	public Func<CommandDescriptor, IDisposable?>? UndoGroupFactory { get; init; }
+	public Func<CommandDescriptor, IDisposable?>? BeginUndoGroup { get; init; }
 
 	/// <summary>
 	/// The tracker that shows each run as an operation with a cancel request, or <see langword="null"/> to track none.
@@ -37,10 +37,10 @@ public sealed record CommandRunnerOptions
 	/// of the result. Each <see cref="CommandContext.Report"/> of the handler updates the progress and the status line
 	/// of the operation.
 	/// </remarks>
-	public OperationTracker? Operations { get; init; }
+	public OperationTracker? OperationTracker { get; init; }
 
 	/// <summary>
-	/// Receives the exception of a <see cref="CommandRunner.Ran"/> subscriber that threw,
+	/// Receives the exception of a <see cref="CommandRunner.CommandRunCompleted"/> subscriber that threw,
 	/// or <see langword="null"/> to report it nowhere.
 	/// </summary>
 	/// <remarks>

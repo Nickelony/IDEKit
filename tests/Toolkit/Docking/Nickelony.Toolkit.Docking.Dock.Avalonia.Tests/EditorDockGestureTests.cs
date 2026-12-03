@@ -20,7 +20,7 @@ public sealed class EditorDockGestureTests
 
 			EditorTab a = scene.Open("a");
 			EditorTab b = scene.Open("b");
-			EditorTab c = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+			EditorTab c = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
 
 			DockTestHost.Settle();
 
@@ -93,7 +93,7 @@ public sealed class EditorDockGestureTests
 			await using var scene = new DockTestHost();
 
 			EditorTab a = scene.Open("a");
-			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			DockTestHost.Settle();
 
@@ -171,7 +171,7 @@ public sealed class EditorDockGestureTests
 			await using var scene = new DockTestHost();
 
 			EditorTab a = scene.Open("a");
-			EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
+			EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 			DockTestHost.Settle();
 

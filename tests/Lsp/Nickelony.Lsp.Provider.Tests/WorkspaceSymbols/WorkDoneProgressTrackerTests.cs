@@ -114,14 +114,14 @@ public sealed class WorkDoneProgressTrackerTests
 
 		LanguageServerClientHooks withoutHost = ClientHooksFactory.Create(
 			hooks: new LanguageServerFeatureProviderHooks(),
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
 			observeProgress: tracker.Observe
 		);
 
 		LanguageServerClientHooks withHost = ClientHooksFactory.Create(
 			hooks: new LanguageServerFeatureProviderHooks { Progress = hostReports.Add },
-			documentIdentity: TestPaths.Identity,
+			identityPolicy: TestPaths.IdentityPolicy,
 			logger: Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance,
 			observeProgress: tracker.Observe
 		);

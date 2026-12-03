@@ -216,7 +216,7 @@ public sealed class PosixChildProcessGuardTests
 		ChildProcessBindResult result = PosixChildProcessGuard.Instance.Bind(exited);
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, result.Outcome);
-		Assert.IsNotNull(result.FailureReason);
+		Assert.IsNotNull(result.Message);
 	}
 
 	[TestMethod]

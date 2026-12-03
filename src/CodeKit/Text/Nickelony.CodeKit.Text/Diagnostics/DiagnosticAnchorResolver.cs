@@ -28,7 +28,7 @@ public static class DiagnosticAnchorResolver
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="lineMap"/> or <paramref name="wordCharacters"/> is <see langword="null"/>.
 	/// </exception>
-	public static bool TryResolveOffsets(
+	public static bool TryResolveOffsetRange(
 		TextLineMap lineMap,
 		TextPositionRange range,
 		IdentifierCharacterPolicy wordCharacters,
@@ -40,7 +40,7 @@ public static class DiagnosticAnchorResolver
 
 		// The representable path is the line map's own conversion; the fallbacks below run exactly
 		// when that conversion fails (reversed range) or yields a zero-length range.
-		if (lineMap.TryGetOffsets(range, out resolvedRange) && resolvedRange.Length > 0)
+		if (lineMap.TryGetOffsetRange(range, out resolvedRange) && resolvedRange.Length > 0)
 			return true;
 
 		// The start line is read as a memory slice, not a substring: the span drives the empty/content
@@ -50,7 +50,7 @@ public static class DiagnosticAnchorResolver
 		int lineStartOffset = lineMap.GetLineStartOffset(range.Start.Line);
 
 		if (lineText.IsEmpty)
-			return TryGetEmptyLineFallbackOffsets(lineMap, range.Start.Line, out resolvedRange);
+			return TryGetEmptyLineFallbackRange(lineMap, range.Start.Line, out resolvedRange);
 
 		ReadOnlySpan<char> lineSpan = lineText.Span;
 		int safeCharacter = Math.Max(0, Math.Min(range.Start.Character, Math.Max(0, lineSpan.Length - 1)));
@@ -100,7 +100,7 @@ public static class DiagnosticAnchorResolver
 		return false;
 	}
 
-	private static bool TryGetEmptyLineFallbackOffsets(TextLineMap lineMap, int lineIndex, out TextRange range)
+	private static bool TryGetEmptyLineFallbackRange(TextLineMap lineMap, int lineIndex, out TextRange range)
 	{
 		range = default;
 

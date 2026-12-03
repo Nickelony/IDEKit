@@ -33,5 +33,5 @@ public sealed record QuickPickAcceptRequest
 	/// in place of Ctrl on macOS. A provider that has no second view ignores it. The value is <see langword="false"/>
 	/// for an accept that makes no such request.
 	/// </remarks>
-	public bool OpensToSide { get; init; }
+	public bool OpenToSide { get; init; }
 }

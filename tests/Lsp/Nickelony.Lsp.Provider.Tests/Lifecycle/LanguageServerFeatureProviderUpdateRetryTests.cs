@@ -22,7 +22,7 @@ public sealed class LanguageServerFeatureProviderUpdateRetryTests
 		await using RetryScenario scenario = await RetryScenario.StartAsync(TestContext.CancellationToken);
 
 		// The save is queued in the document's lane behind the update, which the parked change still holds back.
-		scenario.Provider.SaveDocument(scenario.TrackedUri);
+		scenario.Provider.MarkDocumentSaved(scenario.TrackedUri);
 
 		await scenario.ReleaseParkedChangeAsync();
 		await scenario.SettleStartAsync();

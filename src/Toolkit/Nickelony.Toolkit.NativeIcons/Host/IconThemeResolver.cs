@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// Finds the file of an icon in the icon themes of the machine, by the lookup algorithm of the freedesktop icon

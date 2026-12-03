@@ -1,7 +1,7 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.Toolkit.Operations;
+using Nickelony.Toolkit.OperationTracking;
 
-namespace Nickelony.Toolkit.Windowing.Operations;
+namespace Nickelony.Toolkit.Windowing.OperationTracking;
 
 /// <summary>Shows the progress of the running operations of a tracker on the taskbar button of a window.</summary>
 /// <remarks>
@@ -67,7 +67,7 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 		if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
 			return;
 
-		_tracker.Changed -= HandleChanged;
+		_tracker.OperationChanged -= HandleOperationChanged;
 		Show(TaskbarProgressState.None, 0);
 	}
 
@@ -82,7 +82,7 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 
 		double[] known =
 		[
-			.. running.Select(operation => operation.Progress).Where(progress => progress.HasValue).Select(progress => progress.GetValueOrDefault()),
+			.. running.Select(operation => operation.Fraction).Where(progress => progress.HasValue).Select(progress => progress.GetValueOrDefault()),
 		];
 
 		return known.Length == 0 ? (TaskbarProgressState.Indeterminate, 0) : (TaskbarProgressState.Normal, known.Average());
@@ -90,11 +90,11 @@ public sealed class TaskbarProgressSynchronizer : IDisposable
 
 	private void Start()
 	{
-		_tracker.Changed += HandleChanged;
+		_tracker.OperationChanged += HandleOperationChanged;
 		QueueRefresh();
 	}
 
-	private void HandleChanged(object? sender, ChangedEventArgs e) => QueueRefresh();
+	private void HandleOperationChanged(object? sender, OperationChangedEventArgs e) => QueueRefresh();
 
 	private void QueueRefresh()
 	{

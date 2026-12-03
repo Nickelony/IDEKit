@@ -10,8 +10,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeLenses;
 /// </remarks>
 public sealed record CodeLensControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(500.0);
-	private readonly int _resolveParallelism = 4;
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(500.0);
+	private readonly int _maxConcurrentResolves = 4;
 
 	/// <summary>
 	/// How long the text and the viewport must stay unchanged before the controller asks for the lenses and resolves
@@ -22,21 +22,21 @@ public sealed record CodeLensControllerOptions
 	/// Every edit restarts the delay, so typing asks once, after the last keystroke, and every scroll restarts
 	/// the delay of the resolve calls, so scrolling resolves once, after the last change of the view.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>How many lenses the controller asks the provider to resolve at once; defaults to 4.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is less than 1.</exception>
-	public int ResolveParallelism
+	public int MaxConcurrentResolves
 	{
-		get => _resolveParallelism;
+		get => _maxConcurrentResolves;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-			_resolveParallelism = value;
+			_maxConcurrentResolves = value;
 		}
 	}
 

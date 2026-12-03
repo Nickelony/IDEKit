@@ -19,19 +19,19 @@ public static class DocumentViewReloadHooksFactory
 	/// <param name="coordinator">The coordinator whose documents and views the reloads keep in step.</param>
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the views,
-	/// which is the one the coordinator was constructed with. The hooks start <paramref name="decideConflict"/>
-	/// and <paramref name="reportFailure"/> on it, so each may show a dialog.
+	/// which is the one the coordinator was constructed with. The hooks start <paramref name="decideConflictAsync"/>
+	/// and <paramref name="reportFailureAsync"/> on it, so each may show a dialog.
 	/// </param>
-	/// <param name="decideConflict">
+	/// <param name="decideConflictAsync">
 	/// Answers how to resolve a file that changed on disk while its document had unsaved changes,
-	/// or <see langword="null"/> to keep the conflict, which <paramref name="reportFailure"/> then receives.
+	/// or <see langword="null"/> to keep the conflict, which <paramref name="reportFailureAsync"/> then receives.
 	/// It starts on the dispatcher thread.
 	/// </param>
-	/// <param name="reportFailure">
+	/// <param name="reportFailureAsync">
 	/// Receives a reload that failed and a conflict that stayed,
 	/// or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
 	/// </param>
-	/// <param name="reportReloaded">
+	/// <param name="reportReloadedAsync">
 	/// Receives a reload that replaced the text of a document, with the snapshot
 	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher
 	/// thread once every view follows the file, and the reload pass waits for it. A fault of the callback
@@ -43,7 +43,7 @@ public static class DocumentViewReloadHooksFactory
 	/// a change-marker baseline.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflict"/>
+	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflictAsync"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -58,22 +58,22 @@ public static class DocumentViewReloadHooksFactory
 	public static FileReloadHooks<DocumentConflictResolutionMode?> Create(
 		IDocumentViewCoordinator coordinator,
 		IUiDispatcher dispatcher,
-		Func<DocumentReloadResult, CancellationToken, Task<DocumentConflictResolutionMode?>> decideConflict,
-		Func<DocumentReloadResult, CancellationToken, Task>? reportFailure = null,
-		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloaded = null
+		Func<DocumentReloadResult, CancellationToken, Task<DocumentConflictResolutionMode?>> decideConflictAsync,
+		Func<DocumentReloadResult, CancellationToken, Task>? reportFailureAsync = null,
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 		ArgumentNullException.ThrowIfNull(dispatcher);
-		ArgumentNullException.ThrowIfNull(decideConflict);
+		ArgumentNullException.ThrowIfNull(decideConflictAsync);
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
 		{
-			ReloadDocument = (filePath, cancellationToken) => ReloadAsync(coordinator, dispatcher, reportReloaded, filePath, cancellationToken),
-			DecideReload = (conflict, cancellationToken) => StartOnDispatcherAsync(dispatcher, () => decideConflict(conflict, cancellationToken)),
-			ResolveConflict = (conflict, mode, cancellationToken) => ResolveAsync(coordinator, conflict, mode, cancellationToken),
+			ReloadDocumentAsync = (filePath, cancellationToken) => ReloadAsync(coordinator, dispatcher, reportReloadedAsync, filePath, cancellationToken),
+			DecideConflictAsync = (conflict, cancellationToken) => StartOnDispatcherAsync(dispatcher, () => decideConflictAsync(conflict, cancellationToken)),
+			ResolveConflictAsync = (conflict, mode, cancellationToken) => ResolveAsync(coordinator, conflict, mode, cancellationToken),
 
-			ReportReloadFailure = reportFailure is null
+			ReportReloadFailureAsync = reportFailureAsync is null
 				? null
 				: (result, cancellationToken) =>
 					StartOnDispatcherAsync(
@@ -81,7 +81,7 @@ public static class DocumentViewReloadHooksFactory
 
 						async () =>
 						{
-							await reportFailure(result, cancellationToken).ConfigureAwait(false);
+							await reportFailureAsync(result, cancellationToken).ConfigureAwait(false);
 							return true;
 						}
 					),

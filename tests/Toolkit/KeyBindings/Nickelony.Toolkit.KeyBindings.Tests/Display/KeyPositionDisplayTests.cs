@@ -95,7 +95,7 @@ public sealed class KeyPositionDisplayTests
 		var formatter = new DesktopKeyDisplayTextFormatter(
 			KeyDisplayProfile.Windows with
 			{
-				KeyLabelOverride = key => key == KeyCode.Backslash ? "Hat" : null,
+				GetKeyLabelOverride = key => key == KeyCode.Backslash ? "Hat" : null,
 			}
 		);
 

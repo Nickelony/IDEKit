@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Looks up the icon of a file in the system image lists of the Windows shell.</summary>
 /// <remarks>
@@ -30,10 +30,10 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 	public FileIconResult Get(string filePath, FileIconSizeKind sizeKind, int pixelSize, bool allowVector)
 	{
 		if (!File.Exists(filePath) && !Directory.Exists(filePath))
-			return new FileIconResult { Outcome = FileIconOutcome.NotFound, Detail = $"'{filePath}' does not exist." };
+			return new FileIconResult { Outcome = FileIconOutcome.NotFound, Message = $"'{filePath}' does not exist." };
 
 		if (ShellIconInterop.GetSystemIconIndex(filePath) is not { } index)
-			return new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "The shell knows no icon for the path." };
+			return new FileIconResult { Outcome = FileIconOutcome.NoIcon, Message = "The shell knows no icon for the path." };
 
 		FileIconSizeKind listKind = sizeKind;
 		IShellImageList? list = ShellIconInterop.GetImageList(ListOf(sizeKind));
@@ -45,7 +45,7 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 		}
 
 		if (list is null)
-			return new FileIconResult { Outcome = FileIconOutcome.Failed, Detail = "The shell opened no image list of that size." };
+			return new FileIconResult { Outcome = FileIconOutcome.Failed, Message = "The shell opened no image list of that size." };
 
 		RasterImage? found = ReadIcon(list, index);
 
@@ -53,7 +53,7 @@ internal sealed class WindowsFileIconPlatform : IFileIconPlatform
 			found = CropToExtraLarge(found, index);
 
 		return found is null
-			? new FileIconResult { Outcome = FileIconOutcome.NoIcon, Detail = "The image list gave no icon for the path." }
+			? new FileIconResult { Outcome = FileIconOutcome.NoIcon, Message = "The image list gave no icon for the path." }
 			: new FileIconResult { Outcome = FileIconOutcome.Found, Image = IconImage.FromPng(found) };
 	}
 

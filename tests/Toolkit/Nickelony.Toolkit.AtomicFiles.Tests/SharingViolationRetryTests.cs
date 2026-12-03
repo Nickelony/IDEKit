@@ -42,7 +42,7 @@ public sealed class SharingViolationRetryTests
 					throw new IOException("The file is in use.", SharingViolation);
 			},
 
-			precondition: null,
+			checkPreconditionAsync: null,
 			TestContext.CancellationToken
 		);
 
@@ -81,7 +81,7 @@ public sealed class SharingViolationRetryTests
 					throw new IOException($"Attempt {calls}.", LockViolation);
 				},
 
-				precondition: null,
+				checkPreconditionAsync: null,
 				TestContext.CancellationToken
 			)
 		);
@@ -187,7 +187,7 @@ public sealed class SharingViolationRetryTests
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SharingViolationRetry.RunAsync(null!, TestContext.CancellationToken));
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			SharingViolationRetry.RunAsync<string>(null!, precondition: null, TestContext.CancellationToken)
+			SharingViolationRetry.RunAsync<string>(null!, checkPreconditionAsync: null, TestContext.CancellationToken)
 		);
 	}
 }

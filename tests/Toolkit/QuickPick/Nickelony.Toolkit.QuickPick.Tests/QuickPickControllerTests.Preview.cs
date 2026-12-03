@@ -20,7 +20,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		host.Controller.SetActiveRow(2);
 
 		Assert.AreSequenceEqual(["preview:a", "preview:b", "preview:c"], provider.PreviewLog);
@@ -33,7 +33,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		host.Controller.Dismiss();
 		host.Controller.Dismiss();
@@ -61,7 +61,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.IsTrue(host.Accept());
 
@@ -117,7 +117,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		host.Controller.Refresh();
 
 		Assert.AreSequenceEqual(["preview:a", "preview:b"], provider.PreviewLog);

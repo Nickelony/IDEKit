@@ -101,7 +101,7 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 
 	private static WorkspaceEdit? ToWorkspaceEdit(JsonElement answer, RequestedDocument document, OnTypeFormattingRequest request)
 	{
-		if (AutoInsertAnswerParser.Parse(answer) is not { } edit || !document.LineMap.TryGetOffsets(edit.Range, out TextRange range))
+		if (AutoInsertAnswerParser.Parse(answer) is not { } edit || !document.LineMap.TryGetOffsetRange(edit.Range, out TextRange range))
 			return null;
 
 		// The server counts lines its own way, so the range goes through offsets into the line numbering of the host.

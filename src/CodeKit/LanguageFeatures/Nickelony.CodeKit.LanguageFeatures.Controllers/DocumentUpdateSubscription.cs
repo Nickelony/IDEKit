@@ -53,7 +53,7 @@ internal sealed class DocumentUpdateSubscription<TUpdate> : IDisposable
 		}
 	}
 
-	internal void HandleUpdated(DocumentUri documentUri, TUpdate update)
+	internal void HandleChanged(DocumentUri documentUri, TUpdate update)
 	{
 		if (!_documentUriComparer.Equals(documentUri, _documentUri))
 			return;

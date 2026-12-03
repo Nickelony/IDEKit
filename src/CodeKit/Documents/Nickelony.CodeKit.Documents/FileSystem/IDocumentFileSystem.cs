@@ -44,13 +44,13 @@ public interface IDocumentFileSystem
 	Task<FileStamp> CaptureStampAsync(string path, CancellationToken cancellationToken = default);
 
 	/// <summary>Conditionally writes content to a destination file after validating its expected stamp.</summary>
-	/// <param name="destinationPath">The file path to replace or create.</param>
+	/// <param name="path">The file path to replace or create.</param>
 	/// <param name="content">The bytes to write.</param>
 	/// <param name="expectedStamp">The destination stamp that must still match.</param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>The replacement outcome, including the observed destination stamp when it could be captured.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="destinationPath"/> is <see langword="null"/>.
+	/// <paramref name="path"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// The implementation owns the atomic write: it stages the bytes in a temporary file beside the destination
@@ -60,8 +60,8 @@ public interface IDocumentFileSystem
 	/// The staging file is visible to a watcher on the destination folder; the default names it <c>.{guid}.tmp</c>,
 	/// so a host watcher can filter it out by that name.
 	/// </remarks>
-	Task<FileReplacementResult> WriteFileAsync(
-		string destinationPath,
+	Task<FileWriteResult> WriteAsync(
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
@@ -71,7 +71,7 @@ public interface IDocumentFileSystem
 	/// <param name="sourcePath">The file path to move.</param>
 	/// <param name="destinationPath">The destination path.</param>
 	/// <param name="expectedSourceStamp">The source stamp that must still match.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the store that asks, which decides whether a destination that differs from the source
 	/// only by case names the same file.
 	/// </param>
@@ -81,7 +81,7 @@ public interface IDocumentFileSystem
 	/// stamp after a successful move, when available.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identity"/>
+	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identityPolicy"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
@@ -94,7 +94,7 @@ public interface IDocumentFileSystem
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	);
 
@@ -117,7 +117,7 @@ public interface IDocumentFileSystem
 	/// <summary>Moves a folder without a source-stamp precondition.</summary>
 	/// <param name="sourcePath">The folder path to move.</param>
 	/// <param name="destinationPath">The destination folder path.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the store that asks, which decides whether a destination that differs from the source
 	/// only by case names the same folder.
 	/// </param>
@@ -126,13 +126,13 @@ public interface IDocumentFileSystem
 	/// The move outcome, including the unknown state of a failed case-only move that could not be rolled back.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identity"/>
+	/// <paramref name="sourcePath"/>, <paramref name="destinationPath"/> or <paramref name="identityPolicy"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	Task<FileMoveResult> MoveDirectoryAsync(
 		string sourcePath,
 		string destinationPath,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	);
 

@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.Operations.Tests;
+namespace Nickelony.Toolkit.OperationTracking.Tests;
 
 /// <summary>
 /// Pins the numeric value of every member of the enums of the package, because a host can persist or log them.

@@ -53,7 +53,7 @@ internal static class TestProviders
 
 			TransientStartupFailureMessage = "The test language server failed to start.",
 			PersistentStartupFailureMessage = "The test language server failed to start repeatedly.",
-			MissingClientFailureMessage = MissingClientFailureMessage,
+			ClientUnavailableFailureMessage = MissingClientFailureMessage,
 		};
 	}
 

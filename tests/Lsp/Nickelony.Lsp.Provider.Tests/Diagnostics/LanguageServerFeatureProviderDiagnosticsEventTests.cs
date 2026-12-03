@@ -27,7 +27,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				publishedDiagnostics.TrySetResult(eventArgs.Diagnostics);
@@ -44,7 +44,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		// A server that fixed the problem publishes an empty list; the cache clears and the empty update
 		// is announced so consumers can drop the squiggles.
 		var clearedDiagnostics = new TaskCompletionSource<IReadOnlyList<Diagnostic>>(TaskCreationOptions.RunContinuationsAsynchronously);
-		provider.DiagnosticsUpdated += (_, eventArgs) => clearedDiagnostics.TrySetResult(eventArgs.Diagnostics);
+		provider.DiagnosticsChanged += (_, eventArgs) => clearedDiagnostics.TrySetResult(eventArgs.Diagnostics);
 
 		client.PublishDiagnostics(new Protocol.PublishDiagnosticsParams(new Uri(filePath).AbsoluteUri, 1, []));
 
@@ -69,7 +69,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		int diagnosticsUpdatedCount = 0;
-		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdatedCount++;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdatedCount++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -115,7 +115,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		List<long?> announced = [];
-		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+		provider.DiagnosticsChanged += (_, eventArgs) => announced.Add(eventArgs.Version);
 
 		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 40);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -155,7 +155,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		List<long?> announced = [];
-		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+		provider.DiagnosticsChanged += (_, eventArgs) => announced.Add(eventArgs.Version);
 
 		provider.OpenDocument(documentUri, "local value = 1", documentVersion: 40);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -176,7 +176,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		List<long?> announced = [];
-		provider.DiagnosticsUpdated += (_, eventArgs) => announced.Add(eventArgs.Version);
+		provider.DiagnosticsChanged += (_, eventArgs) => announced.Add(eventArgs.Version);
 
 		provider.OpenDocument(documentUri, "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));
@@ -213,7 +213,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		int diagnosticsUpdatedCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => diagnosticsUpdatedCount++;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdatedCount++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -246,13 +246,13 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		int notifiedSubscribers = 0;
 
-		provider.DiagnosticsUpdated += (_, _) =>
+		provider.DiagnosticsChanged += (_, _) =>
 		{
 			notifiedSubscribers++;
 			throw new InvalidOperationException("Simulated diagnostics subscriber failure.");
 		};
 
-		provider.DiagnosticsUpdated += (_, _) => notifiedSubscribers++;
+		provider.DiagnosticsChanged += (_, _) => notifiedSubscribers++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -280,13 +280,13 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		int firstSubscriberCalls = 0;
 		int secondSubscriberCalls = 0;
 
-		provider.DiagnosticsUpdated += (_, _) =>
+		provider.DiagnosticsChanged += (_, _) =>
 		{
 			firstSubscriberCalls++;
 			provider.Dispose();
 		};
 
-		provider.DiagnosticsUpdated += (_, _) => secondSubscriberCalls++;
+		provider.DiagnosticsChanged += (_, _) => secondSubscriberCalls++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -318,13 +318,13 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		int secondSubscriberCalls = 0;
 
-		provider.DiagnosticsUpdated += (_, _) =>
+		provider.DiagnosticsChanged += (_, _) =>
 		{
 			firstSubscriberEntered.TrySetResult(true);
 			releaseFirstSubscriber.Task.GetAwaiter().GetResult();
 		};
 
-		provider.DiagnosticsUpdated += (_, _) => secondSubscriberCalls++;
+		provider.DiagnosticsChanged += (_, _) => secondSubscriberCalls++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -366,7 +366,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		var updates = new List<(string FilePath, int Count)>();
 		var trackedUpdate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (updates)
 				updates.Add((eventArgs.DocumentUri.LocalPath!, eventArgs.Diagnostics.Count));
@@ -409,7 +409,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		var updates = new List<(DocumentUri DocumentUri, int Count)>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (updates)
 				updates.Add((eventArgs.DocumentUri, eventArgs.Diagnostics.Count));
@@ -446,7 +446,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		int updates = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => Interlocked.Increment(ref updates);
+		provider.DiagnosticsChanged += (_, _) => Interlocked.Increment(ref updates);
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TestPolling.DefaultTimeout));

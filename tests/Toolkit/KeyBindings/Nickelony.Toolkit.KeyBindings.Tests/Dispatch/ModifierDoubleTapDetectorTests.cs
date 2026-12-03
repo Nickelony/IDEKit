@@ -180,10 +180,10 @@ public sealed class ModifierDoubleTapDetectorTests
 	}
 
 	[TestMethod]
-	public void TheDefaultWindow_IsHalfASecond()
+	public void TheDefaultMaxTapInterval_IsHalfASecond()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(500), ModifierDoubleTapDetector.DefaultWindow);
-		Assert.AreEqual(ModifierDoubleTapDetector.DefaultWindow, new ModifierDoubleTapDetector().Window);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(500), ModifierDoubleTapDetector.DefaultMaxTapInterval);
+		Assert.AreEqual(ModifierDoubleTapDetector.DefaultMaxTapInterval, new ModifierDoubleTapDetector().MaxTapInterval);
 	}
 
 	[TestMethod]

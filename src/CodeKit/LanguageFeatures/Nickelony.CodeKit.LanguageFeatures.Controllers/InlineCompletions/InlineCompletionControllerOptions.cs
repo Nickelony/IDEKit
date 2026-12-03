@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlineCompletions;
 /// </remarks>
 public sealed record InlineCompletionControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(250.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(250.0);
 
 	/// <summary>
 	/// How long the text must stay unchanged before the controller asks for a suggestion; defaults to 250 milliseconds.
@@ -20,10 +20,10 @@ public sealed record InlineCompletionControllerOptions
 	/// Every edit that the shown suggestion does not absorb restarts the delay,
 	/// so typing asks once, after the last keystroke.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options a controller uses when the host passes none.</summary>

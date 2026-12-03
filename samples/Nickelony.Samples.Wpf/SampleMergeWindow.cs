@@ -44,7 +44,7 @@ internal sealed class SampleMergeWindow : Window
 		_panel.SyntaxHighlighting = HighlightingManager.Instance.GetDefinitionByExtension(Path.GetExtension(currentFile));
 		_panel.ResolutionChanged += (_, e) => ShowResolution(e);
 
-		_panel.Load(File.ReadAllText(baseFile), File.ReadAllText(currentFile), File.ReadAllText(incomingFile));
+		_panel.SetMerge(File.ReadAllText(baseFile), File.ReadAllText(currentFile), File.ReadAllText(incomingFile));
 
 		var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
 

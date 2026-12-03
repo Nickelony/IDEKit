@@ -410,7 +410,7 @@ public sealed class LanguageServerFeatureProviderTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
 			client,
-			new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 2 }
+			new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 2 }
 		);
 
 		var failures = new List<StartupFailure>();
@@ -469,7 +469,7 @@ public sealed class LanguageServerFeatureProviderTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
 			client,
-			new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }
+			new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 1 }
 		);
 
 		// Drive the provider to its terminal Failed state, from which it never retries.
@@ -544,7 +544,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		var updates = new List<(string FilePath, int DiagnosticCount)>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add((eventArgs.DocumentUri.LocalPath!, eventArgs.Diagnostics.Count));
+		provider.DiagnosticsChanged += (_, eventArgs) => updates.Add((eventArgs.DocumentUri.LocalPath!, eventArgs.Diagnostics.Count));
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
@@ -599,7 +599,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => updateCount++;
+		provider.DiagnosticsChanged += (_, _) => updateCount++;
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
@@ -621,7 +621,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => updateCount++;
+		provider.DiagnosticsChanged += (_, _) => updateCount++;
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
@@ -720,7 +720,7 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task MissingClientFailureMessage_WhenBlank_ReportsNothingAndRequestsStillFallBack()
+	public async Task ClientUnavailableFailureMessage_WhenBlank_ReportsNothingAndRequestsStillFallBack()
 	{
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
@@ -728,7 +728,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 			profile: TestProviders.CreateProfile() with
 			{
-				MissingClientFailureMessage = " ",
+				ClientUnavailableFailureMessage = " ",
 			}
 		);
 
@@ -803,7 +803,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		LanguageServerFeatureProvider provider = host.Provider;
 
-		provider.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
+		provider.DiagnosticsChanged += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
@@ -818,15 +818,15 @@ public sealed class LanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public async Task DiagnosticsUpdated_WhenAHandlerThrows_LaterHandlersStillRun()
+	public async Task DiagnosticsChanged_WhenAHandlerThrows_LaterHandlersStillRun()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		int observedCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
-		provider.DiagnosticsUpdated += (_, _) => observedCount++;
+		provider.DiagnosticsChanged += (_, _) => throw new InvalidOperationException("Simulated subscriber failure.");
+		provider.DiagnosticsChanged += (_, _) => observedCount++;
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, s_waitTimeout));
@@ -926,11 +926,11 @@ public sealed class LanguageServerFeatureProviderTests
 				OnTypeFormattingTriggerCharacters = ["}", "\n"],
 				SupportsSignatureHelp = true,
 				SupportsReferences = true,
-				SupportsDocumentHighlight = true,
-				SupportsSelectionRange = true,
+				SupportsDocumentHighlights = true,
+				SupportsSelectionRanges = true,
 				SupportsDocumentLinks = true,
 				SupportsInlayHints = true,
-				SupportsInlineCompletion = true,
+				SupportsInlineCompletions = true,
 				SupportsCodeLenses = true,
 				SupportsDocumentColors = true,
 				SupportsLinkedEditing = true,
@@ -977,7 +977,7 @@ public sealed class LanguageServerFeatureProviderTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
 			client,
-			new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }
+			new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 1 }
 		);
 
 		int observedCount = 0;

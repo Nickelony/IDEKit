@@ -75,7 +75,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 1), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 1), DiagnosticSeverity.Error)
 		);
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
@@ -152,10 +152,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error),
-			new DiagnosticSegment(TextRange.FromBounds(10, 15), DiagnosticSeverity.Error),
-			new DiagnosticSegment(TextRange.FromBounds(20, 25), DiagnosticSeverity.Warning),
-			new DiagnosticSegment(TextRange.FromBounds(30, 35), DiagnosticSeverity.Hint)
+			new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error),
+			new DiagnosticSpan(TextRange.FromBounds(10, 15), DiagnosticSeverity.Error),
+			new DiagnosticSpan(TextRange.FromBounds(20, 25), DiagnosticSeverity.Warning),
+			new DiagnosticSpan(TextRange.FromBounds(30, 35), DiagnosticSeverity.Hint)
 		);
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
@@ -176,7 +176,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		// The batched error geometry spans both error segments: it must be wider than the geometry
 		// produced for the first error segment alone.
-		double singleErrorWidth = RenderGeometryWidth(editor, [new DiagnosticSegment(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)]);
+		double singleErrorWidth = RenderGeometryWidth(editor, [new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)]);
 
 		Assert.IsNotNull(errorDrawing.Geometry);
 		Assert.IsGreaterThan(singleErrorWidth, errorDrawing.Geometry.Bounds.Width);
@@ -194,7 +194,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		// An empty range normalizes to a length-1 segment, and the top of the document is visible,
 		// so the underline must be drawn even though the requested range is empty.
-		double width = RenderGeometryWidth(editor, [new DiagnosticSegment(TextRange.FromBounds(0, 0), DiagnosticSeverity.Error)]);
+		double width = RenderGeometryWidth(editor, [new DiagnosticSpan(TextRange.FromBounds(0, 0), DiagnosticSeverity.Error)]);
 
 		Assert.IsGreaterThan(0.0, width);
 	}
@@ -221,7 +221,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		// The empty range ends where the visible range starts, so its end offset is not strictly
 		// greater than the first visible offset; its normalized form is one character long and must
 		// still be drawn.
-		double width = RenderGeometryWidth(editor, [new DiagnosticSegment(new TextRange(firstVisibleOffset, 0), DiagnosticSeverity.Error)]);
+		double width = RenderGeometryWidth(editor, [new DiagnosticSpan(new TextRange(firstVisibleOffset, 0), DiagnosticSeverity.Error)]);
 
 		Assert.IsGreaterThan(0.0, width);
 	}
@@ -235,7 +235,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		renderer.ErrorPen = CreateFrozenPen(Colors.Magenta);
@@ -269,7 +269,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		editor.TextArea.TextView.BackgroundRenderers.Add(renderer);
@@ -306,7 +306,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.None)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.None)
 		);
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
@@ -323,7 +323,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), (DiagnosticSeverity)42)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), (DiagnosticSeverity)42)
 		);
 
 		// An unrecognized severity is treated like None and draws nothing.
@@ -341,15 +341,15 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		Assert.IsNotNull(Render(renderer, editor.TextArea.TextView));
 
-		renderer.ClearSegments();
+		renderer.ClearSpans();
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
-		Assert.IsFalse(renderer.TryFindSegmentAt(3, out int index));
+		Assert.IsFalse(renderer.TryFindSpanAt(3, out int index));
 		Assert.AreEqual(-1, index);
 	}
 
@@ -374,7 +374,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(startOffset, startOffset + 4), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(startOffset, startOffset + 4), DiagnosticSeverity.Error)
 		);
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
@@ -391,7 +391,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		Pen errorPen = CreateFrozenPen(Colors.Magenta);
@@ -429,10 +429,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 	{
 		// An unhosted text view has no document, so there is nothing to anchor the segments to.
 		var textView = new TextView();
-		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSegment(TextRange.FromBounds(0, 1), DiagnosticSeverity.Error));
+		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSpan(TextRange.FromBounds(0, 1), DiagnosticSeverity.Error));
 
 		Assert.IsNull(Render(renderer, textView));
-		Assert.IsFalse(renderer.TryFindSegmentAt(0, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(0, out _));
 	}
 
 	[TestMethod]
@@ -440,7 +440,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	{
 		DiagnosticsRenderer renderer = CreateRenderer();
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.ApplySegments(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => renderer.SetSpans(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => new DiagnosticsRenderer(null!));
 	}
 
@@ -455,10 +455,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error),
-			new DiagnosticSegment(TextRange.FromBounds(6, 10), DiagnosticSeverity.Warning),
-			new DiagnosticSegment(TextRange.FromBounds(11, 15), DiagnosticSeverity.Information),
-			new DiagnosticSegment(TextRange.FromBounds(16, 20), DiagnosticSeverity.Hint)
+			new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error),
+			new DiagnosticSpan(TextRange.FromBounds(6, 10), DiagnosticSeverity.Warning),
+			new DiagnosticSpan(TextRange.FromBounds(11, 15), DiagnosticSeverity.Information),
+			new DiagnosticSpan(TextRange.FromBounds(16, 20), DiagnosticSeverity.Hint)
 		);
 
 		Pen errorPen = CreateFrozenPen(Colors.Magenta);
@@ -502,11 +502,11 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 5), DiagnosticSeverity.Error)
 		);
 
 		// The segment is applied, but the empty visible range filters it out.
-		Assert.IsTrue(renderer.TryFindSegmentAt(0, out _));
+		Assert.IsTrue(renderer.TryFindSpanAt(0, out _));
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
 	}
 
@@ -524,7 +524,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer backgroundLayerRenderer = CreateRenderer(
 			textView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		backgroundLayerRenderer.ErrorPen = CreateFrozenPen(Colors.Magenta);
@@ -532,7 +532,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer defaultLayerRenderer = CreateRenderer(
 			textView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		defaultLayerRenderer.ErrorPen = CreateFrozenPen(Colors.Blue);
@@ -573,7 +573,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		Rect before = RenderGeometryBounds(renderer, editor);
@@ -585,16 +585,16 @@ public abstract partial class DiagnosticsRendererTestsBase
 		Rect after = RenderGeometryBounds(renderer, editor);
 
 		Rect expected = RenderGeometryBounds(
-			CreateRenderer(editor.TextArea.TextView, new DiagnosticSegment(TextRange.FromBounds(9, 14), DiagnosticSeverity.Error)),
+			CreateRenderer(editor.TextArea.TextView, new DiagnosticSpan(TextRange.FromBounds(9, 14), DiagnosticSeverity.Error)),
 			editor
 		);
 
 		Assert.AreEqual(expected, after);
 		Assert.IsGreaterThan(before.X, after.X);
 
-		Assert.IsTrue(renderer.TryFindSegmentAt(9, out int index));
+		Assert.IsTrue(renderer.TryFindSpanAt(9, out int index));
 		Assert.AreEqual(0, index);
-		Assert.IsFalse(renderer.TryFindSegmentAt(5, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(5, out _));
 	}
 
 	[TestMethod]
@@ -606,19 +606,19 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 13), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 13), DiagnosticSeverity.Error)
 		);
 
 		editor.Document.Remove(10, 3);
 		editor.TextArea.TextView.EnsureVisualLines();
 
 		Rect expected = RenderGeometryBounds(
-			CreateRenderer(editor.TextArea.TextView, new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)),
+			CreateRenderer(editor.TextArea.TextView, new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)),
 			editor
 		);
 
 		Assert.AreEqual(expected, RenderGeometryBounds(renderer, editor));
-		Assert.IsFalse(renderer.TryFindSegmentAt(10, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(10, out _));
 	}
 
 	[TestMethod]
@@ -630,19 +630,19 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		editor.Document.Remove(4, 7);
 		editor.TextArea.TextView.EnsureVisualLines();
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
-		Assert.IsFalse(renderer.TryFindSegmentAt(4, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(4, out _));
 
-		renderer.ApplySegments([new DiagnosticSegment(TextRange.FromBounds(0, 4), DiagnosticSeverity.Error)]);
+		renderer.SetSpans([new DiagnosticSpan(TextRange.FromBounds(0, 4), DiagnosticSeverity.Error)]);
 
 		Assert.IsNotNull(Render(renderer, editor.TextArea.TextView));
-		Assert.IsTrue(renderer.TryFindSegmentAt(0, out _));
+		Assert.IsTrue(renderer.TryFindSpanAt(0, out _));
 	}
 
 	[TestMethod]
@@ -652,14 +652,14 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSegment(new TextRange(7, 0), DiagnosticSeverity.Error));
+		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSpan(new TextRange(7, 0), DiagnosticSeverity.Error));
 
 		editor.Document.Remove(5, 5);
 		editor.TextArea.TextView.EnsureVisualLines();
 
 		// A position marks a place in the text rather than a span, so the deletion moves it to where the text was cut.
 		Assert.IsNotNull(Render(renderer, editor.TextArea.TextView));
-		Assert.IsTrue(renderer.TryFindSegmentAt(5, out _));
+		Assert.IsTrue(renderer.TryFindSpanAt(5, out _));
 	}
 
 	[TestMethod]
@@ -671,16 +671,16 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		editor.Document = new TextDocument("call error here");
 		editor.TextArea.TextView.EnsureVisualLines();
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
-		Assert.IsFalse(renderer.TryFindSegmentAt(6, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(6, out _));
 
-		renderer.ApplySegments([new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)]);
+		renderer.SetSpans([new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)]);
 
 		Assert.IsNotNull(Render(renderer, editor.TextArea.TextView));
 	}
@@ -694,18 +694,18 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(4, 6), DiagnosticSeverity.Warning),
-			new DiagnosticSegment(TextRange.FromBounds(0, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(4, 6), DiagnosticSeverity.Warning),
+			new DiagnosticSpan(TextRange.FromBounds(0, 10), DiagnosticSeverity.Error)
 		);
 
-		Assert.IsTrue(renderer.TryFindSegmentAt(5, out int inner));
+		Assert.IsTrue(renderer.TryFindSpanAt(5, out int inner));
 		Assert.AreEqual(0, inner);
 
-		Assert.IsTrue(renderer.TryFindSegmentAt(1, out int outer));
+		Assert.IsTrue(renderer.TryFindSpanAt(1, out int outer));
 		Assert.AreEqual(1, outer);
 
 		// The end of a span is exclusive.
-		Assert.IsFalse(renderer.TryFindSegmentAt(10, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(10, out _));
 	}
 
 	[TestMethod]
@@ -717,14 +717,14 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		editor.Document.Insert(5, "zz");
 
-		Assert.IsTrue(renderer.TryGetSegmentRange(0, out TextRange range));
+		Assert.IsTrue(renderer.TryGetSpanRange(0, out TextRange range));
 		Assert.AreEqual(new TextRange(7, 5), range);
-		Assert.IsFalse(renderer.TryFindSegmentAt(5, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(5, out _));
 	}
 
 	[TestMethod]
@@ -736,12 +736,12 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		editor.Document.Insert(10, "zz");
 
-		Assert.IsTrue(renderer.TryGetSegmentRange(0, out TextRange range));
+		Assert.IsTrue(renderer.TryGetSpanRange(0, out TextRange range));
 		Assert.AreEqual(new TextRange(5, 5), range);
 	}
 
@@ -754,16 +754,16 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 4), DiagnosticSeverity.Warning),
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 4), DiagnosticSeverity.Warning),
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		// "ll er" goes, which leaves "caror here": "ca" of the first segment and "ror" of the second.
 		editor.Document.Remove(2, 5);
 
-		Assert.IsTrue(renderer.TryGetSegmentRange(0, out TextRange first));
+		Assert.IsTrue(renderer.TryGetSpanRange(0, out TextRange first));
 		Assert.AreEqual(new TextRange(0, 2), first);
-		Assert.IsTrue(renderer.TryGetSegmentRange(1, out TextRange second));
+		Assert.IsTrue(renderer.TryGetSpanRange(1, out TextRange second));
 		Assert.AreEqual(new TextRange(2, 3), second);
 	}
 
@@ -776,13 +776,13 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		editor.Document.Insert(0, "xxxx");
 		Assert.IsTrue(editor.Undo());
 
-		Assert.IsTrue(renderer.TryGetSegmentRange(0, out TextRange range));
+		Assert.IsTrue(renderer.TryGetSpanRange(0, out TextRange range));
 		Assert.AreEqual(new TextRange(5, 5), range);
 	}
 
@@ -795,17 +795,17 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error),
-			new DiagnosticSegment(new TextRange(12, 0), DiagnosticSeverity.Hint)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error),
+			new DiagnosticSpan(new TextRange(12, 0), DiagnosticSeverity.Hint)
 		);
 
 		editor.Document.Remove(4, 7);
 
-		Assert.IsFalse(renderer.TryGetSegmentRange(0, out _));
-		Assert.IsTrue(renderer.TryGetSegmentRange(1, out TextRange position), "A position survives the deletion.");
+		Assert.IsFalse(renderer.TryGetSpanRange(0, out _));
+		Assert.IsTrue(renderer.TryGetSpanRange(1, out TextRange position), "A position survives the deletion.");
 		Assert.AreEqual(new TextRange(5, 0), position);
-		Assert.IsFalse(renderer.TryGetSegmentRange(2, out _));
-		Assert.IsFalse(renderer.TryGetSegmentRange(-1, out _));
+		Assert.IsFalse(renderer.TryGetSpanRange(2, out _));
+		Assert.IsFalse(renderer.TryGetSpanRange(-1, out _));
 	}
 
 	[TestMethod]
@@ -816,12 +816,12 @@ public abstract partial class DiagnosticsRendererTestsBase
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		// The position past the last character is painted on that character, so a pointer over it finds the diagnostic.
-		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSegment(new TextRange(3, 0), DiagnosticSeverity.Error));
+		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSpan(new TextRange(3, 0), DiagnosticSeverity.Error));
 
-		Assert.IsTrue(renderer.TryFindSegmentAt(2, out int atLastCharacter));
+		Assert.IsTrue(renderer.TryFindSpanAt(2, out int atLastCharacter));
 		Assert.AreEqual(0, atLastCharacter);
-		Assert.IsTrue(renderer.TryFindSegmentAt(3, out _));
-		Assert.IsFalse(renderer.TryFindSegmentAt(1, out _));
+		Assert.IsTrue(renderer.TryFindSpanAt(3, out _));
+		Assert.IsFalse(renderer.TryFindSpanAt(1, out _));
 	}
 
 	private Rect RenderGeometryBounds(DiagnosticsRenderer renderer, TextEditor editor)
@@ -838,10 +838,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 		return geometryDrawing.Geometry.Bounds;
 	}
 
-	private double RenderGeometryWidth(TextEditor editor, IReadOnlyList<DiagnosticSegment> segments)
+	private double RenderGeometryWidth(TextEditor editor, IReadOnlyList<DiagnosticSpan> segments)
 	{
 		var renderer = new DiagnosticsRenderer(editor.TextArea.TextView);
-		renderer.ApplySegments(segments);
+		renderer.SetSpans(segments);
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
 
@@ -858,7 +858,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 	private void AssertDrawsUnderline(TextEditor editor, DiagnosticSeverity severity, bool expectedSquiggle)
 	{
-		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSegment(TextRange.FromBounds(0, 40), severity));
+		DiagnosticsRenderer renderer = CreateRenderer(editor.TextArea.TextView, new DiagnosticSpan(TextRange.FromBounds(0, 40), severity));
 
 		DrawingGroup? drawing = Render(renderer, editor.TextArea.TextView);
 
@@ -891,10 +891,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 	protected static DiagnosticsRenderer CreateRenderer() => new(new TextView());
 
-	private static DiagnosticsRenderer CreateRenderer(TextView textView, params DiagnosticSegment[] segments)
+	private static DiagnosticsRenderer CreateRenderer(TextView textView, params DiagnosticSpan[] segments)
 	{
 		var renderer = new DiagnosticsRenderer(textView);
-		renderer.ApplySegments(segments);
+		renderer.SetSpans(segments);
 
 		return renderer;
 	}

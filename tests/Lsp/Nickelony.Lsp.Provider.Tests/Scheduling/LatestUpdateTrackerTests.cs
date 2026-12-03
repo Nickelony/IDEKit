@@ -68,7 +68,7 @@ public sealed class LatestUpdateTrackerTests
 	[TestMethod]
 	public void Start_UnderACaseInsensitiveComparison_TreatsACaseVariantAsTheSamePath()
 	{
-		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive });
+		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive });
 
 		UpdateHandle first = Register(registry, TestPaths.Script("Case.lua"));
 		UpdateHandle second = Register(registry, TestPaths.Script("CASE.lua"));
@@ -80,7 +80,7 @@ public sealed class LatestUpdateTrackerTests
 	[TestMethod]
 	public void Start_UnderACaseSensitiveComparison_KeepsCaseVariantsApart()
 	{
-		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
+		var registry = new LatestUpdateTracker(_syncRoot, new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive });
 
 		UpdateHandle first = Register(registry, TestPaths.Script("Case.lua"));
 		UpdateHandle second = Register(registry, TestPaths.Script("CASE.lua"));
@@ -306,7 +306,7 @@ public sealed class LatestUpdateTrackerTests
 		Assert.ThrowsExactly<ObjectDisposedException>(() => _ = source.Token);
 	}
 
-	private LatestUpdateTracker CreateRegistry() => new(_syncRoot, TestPaths.Identity);
+	private LatestUpdateTracker CreateRegistry() => new(_syncRoot, TestPaths.IdentityPolicy);
 
 	private UpdateHandle Register(LatestUpdateTracker registry, string filePath)
 	{

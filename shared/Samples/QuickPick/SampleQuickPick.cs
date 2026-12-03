@@ -112,7 +112,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		// The list leaves out what the .gitignore files of the folder name and what the explorer hides or dims, offers the files whose tab was closed as recently opened, and logs what
 		// its file watchers report.
 		_files = new FileQuickPickProvider(
-			rootPaths: [root],
+			rootFolderPaths: [root],
 			pathComparison: SampleDocuments.PathComparison,
 			openFileAsync: (request, _) => OpenFileAsync(openFileAsync, tabs, request),
 			listOpenTabs: () => ListOpenEditors(tabs),
@@ -122,7 +122,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				ExcludeGlobs = ["bin", "obj", ".git", SampleFiles.StateFolderName],
 				HonorGitIgnore = true,
 				EntryFilter = files.Visibility.Filter,
-				GetHistoryPaths = GetClosedPaths,
+				GetRecentlyOpenedPaths = GetClosedPaths,
 			},
 
 			logger,
@@ -134,7 +134,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		// Ran event of the runner.
 		_commands = new CommandQuickPickProvider(
 			runner,
-			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetDisplayText(descriptor.Id) }
+			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetShortcutText(descriptor.Id) }
 		);
 
 		// Every provider answers to its own prefix, so the sample offers each one without an override.
@@ -149,8 +149,8 @@ internal sealed partial class SampleQuickPick : IDisposable
 					new OpenEditorsQuickPickProvider(
 						listOpenTabs: () => ListOpenEditors(tabs),
 						activate: editor => ActivateEditor(tabs, editor),
-						identity: SampleDocuments.Identity,
-						options: new OpenEditorsQuickPickOptions { RootPaths = [root] }
+						identityPolicy: SampleDocuments.IdentityPolicy,
+						options: new OpenEditorsQuickPickOptions { RootFolderPaths = [root] }
 					)
 				),
 
@@ -179,9 +179,9 @@ internal sealed partial class SampleQuickPick : IDisposable
 				new QuickPickMode(
 					new WorkspaceSymbolQuickPickProvider(
 						getProviders: () => servers.WorkspaceSymbolProviders,
-						openAsync: (symbol, _) => OpenSymbolAsync(openFileAsync, tabs, symbol),
-						identity: SampleDocuments.Identity,
-						options: new WorkspaceSymbolQuickPickOptions { RootPaths = [root] },
+						openSymbolAsync: (symbol, _) => OpenSymbolAsync(openFileAsync, tabs, symbol),
+						identityPolicy: SampleDocuments.IdentityPolicy,
+						options: new WorkspaceSymbolQuickPickOptions { RootFolderPaths = [root] },
 						reportFault: exception => LogContainedFailure(logger, exception)
 					)
 				),
@@ -227,14 +227,14 @@ internal sealed partial class SampleQuickPick : IDisposable
 	internal void OpenWorkspaceSymbols() => Controller.Open("#");
 
 	/// <summary>Shows the palette in a popup placed against an element of the main window.</summary>
-	/// <param name="host">The element the palette hangs from.</param>
+	/// <param name="placementTarget">The element the palette hangs from.</param>
 	/// <remarks>
 	/// The popup holds a lookless box, so the Light, Dark or high-contrast variant of the application restyles it.
 	/// </remarks>
-	internal void Attach(PlacementTarget host)
+	internal void Attach(PlacementTarget placementTarget)
 	{
 		_presenter?.Dispose();
-		_presenter = new QuickPickPresenter(host, Controller, new QuickPickPresenterHooks { ResolveIcon = IconOf });
+		_presenter = new QuickPickPresenter(placementTarget, Controller, new QuickPickPresenterHooks { ResolveIcon = IconOf });
 	}
 
 	public void Dispose()
@@ -280,7 +280,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 				? active
 				: tabs.Panes.Showing(request.FilePath).FirstOrDefault();
 
-		if (opened is not null && request.OpensToSide)
+		if (opened is not null && request.OpenToSide)
 		{
 			opened = await tabs.ShowToTheSideAsync(opened);
 
@@ -288,12 +288,12 @@ internal sealed partial class SampleQuickPick : IDisposable
 				tabs.ActivePane = opened;
 		}
 
-		if (opened is not null && request.Line is { } line)
+		if (opened is not null && request.LineNumber is { } line)
 		{
 			tabs.ActivePane = opened;
 
 			var target = opened.CodeEditor;
-			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.Column ?? 1);
+			target.MoveCaret(LineColumnQuery.ResolveLine(line, target.LineCount), request.ColumnNumber ?? 1);
 		}
 	}
 

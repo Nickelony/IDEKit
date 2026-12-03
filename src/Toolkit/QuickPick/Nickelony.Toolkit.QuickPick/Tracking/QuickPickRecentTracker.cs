@@ -28,12 +28,12 @@ internal sealed class QuickPickRecentTracker : IDisposable
 	/// <param name="store">
 	/// The store that persists the keys, or <see langword="null"/> to keep them for the life of the tracker.
 	/// </param>
-	/// <param name="capacity">The number of keys kept per mode.</param>
+	/// <param name="maxItems">The number of keys kept per mode.</param>
 	/// <param name="reportFault">Reports a fault of the store.</param>
-	internal QuickPickRecentTracker(IQuickPickRecentStore? store, int capacity, Action<Exception> reportFault)
+	internal QuickPickRecentTracker(IQuickPickRecentStore? store, int maxItems, Action<Exception> reportFault)
 	{
 		_store = store;
-		_capacity = capacity;
+		_capacity = maxItems;
 		_reportFault = reportFault;
 		_loadToken = _loadCancellation.Token;
 

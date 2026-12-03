@@ -167,7 +167,7 @@ public sealed class ChangeTrackerTests
 	}
 
 	[TestMethod]
-	public void TryMap_AfterDiscard_RefusesOnlyTheVersionsBeforeIt()
+	public void TryMap_AfterDiscardBefore_RefusesOnlyTheVersionsBeforeIt()
 	{
 		var tracker = new ChangeTracker();
 		long first = tracker.Version;
@@ -177,7 +177,7 @@ public sealed class ChangeTrackerTests
 		long second = tracker.Version;
 
 		tracker.Record(new TextChange(Offset: 0, RemovedLength: 0, InsertedLength: 1));
-		tracker.Discard(second);
+		tracker.DiscardBefore(second);
 
 		Assert.IsFalse(tracker.TryMap(Replacing4To7(), first, out _));
 		Assert.IsTrue(tracker.TryMap(Replacing4To7(), second, out PreparedTextEdits? mapped));

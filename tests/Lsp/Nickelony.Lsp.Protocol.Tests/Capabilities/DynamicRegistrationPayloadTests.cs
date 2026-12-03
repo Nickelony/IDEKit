@@ -23,7 +23,7 @@ public sealed class DynamicRegistrationPayloadTests
 	[TestMethod]
 	public void FileSystemWatcherPayload_ReadsEveryFormOfTheGlobPattern()
 	{
-		DidChangeWatchedFilesRegistrationPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+		DidChangeWatchedFilesRegistrationOptionsPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationOptionsPayload>(
 			"""
 			{ "watchers": [
 			  { "globPattern": "**/*.cs" },
@@ -47,7 +47,7 @@ public sealed class DynamicRegistrationPayloadTests
 	[TestMethod]
 	public void FileSystemWatcherPayload_WithoutAGlobPattern_ReadsAnEmptyPatternAndKeepsTheNextWatcher()
 	{
-		DidChangeWatchedFilesRegistrationPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+		DidChangeWatchedFilesRegistrationOptionsPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationOptionsPayload>(
 			"""{ "watchers": [ { "kind": 3 }, { "globPattern": "*.lua" } ] }"""
 		);
 
@@ -62,7 +62,7 @@ public sealed class DynamicRegistrationPayloadTests
 	[DataRow("{ }")]
 	public void FileSystemWatcherPayload_WithAKindThatIsNoNumber_CountsAsEveryKindAndKeepsTheNextWatcher(string kind)
 	{
-		DidChangeWatchedFilesRegistrationPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationPayload>(
+		DidChangeWatchedFilesRegistrationOptionsPayload options = WireJsonTestHelpers.Deserialize<DidChangeWatchedFilesRegistrationOptionsPayload>(
 			"{ \"watchers\": [ { \"globPattern\": \"**/*.lua\", \"kind\": " + kind + " }, { \"globPattern\": \"**/*.md\" } ] }"
 		);
 

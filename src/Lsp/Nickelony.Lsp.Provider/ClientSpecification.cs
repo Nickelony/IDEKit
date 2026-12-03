@@ -31,19 +31,19 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 			ResourceSettingsFactory = profile.Hooks.ResourceSettingsFactory,
 			ClientCapabilitiesFactory = _ => BuildCapabilities(profile, tunables),
 			InitializationOptionsFactory = _ => profile.Hooks.InitializationOptionsFactory(),
-			DocumentIdentity = tunables.DocumentIdentity,
+			IdentityPolicy = tunables.IdentityPolicy,
 			ServerOutput = tunables.ServerOutput,
 			HangReport = tunables.HangReport,
 			Trace = ServerTraceModeConversion.ToProtocol(tunables.Trace),
 			Locale = tunables.Locale,
 
-			ClientInfo = tunables.HostApplication is { } application
+			ClientInfo = tunables.ClientInfo is { } application
 				? new ClientInfoPayload { Name = application.Name, Version = application.Version }
 				: null,
 
 			ResponsivenessProbe = profile.ResponsivenessProbe,
 			HonorDynamicRegistration = tunables.HonorDynamicRegistration,
-			WorkspaceFolderName = tunables.WorkspaceFolderName,
+			GetWorkspaceFolderName = tunables.GetWorkspaceFolderName,
 		};
 
 		if (profile.Hooks.SessionStartNotificationsFactory is { } buildSessionStartNotifications)

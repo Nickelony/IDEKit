@@ -184,7 +184,7 @@ public sealed partial class LatestRequestGateTests
 			// consistent with whether the result was applied: a run that observes the cancel before its
 			// publication checks reports Canceled and never applies, while a cancel that lands too late
 			// leaves the run Completed.
-			var cancelTask = Task.Run(gate.CancelPendingRequest, TestContext.CancellationToken);
+			var cancelTask = Task.Run(gate.CancelInFlightRequest, TestContext.CancellationToken);
 			start.SetResult(42);
 
 			RequestOutcome outcome = await request;

@@ -39,7 +39,7 @@ public sealed class FindBarLabelsTests
 			("Replace Next", labels.ReplaceTooltip),
 			("Replace All", labels.ReplaceAllName),
 			("Replace All", labels.ReplaceAllTooltip),
-			("Searching...", labels.Searching),
+			("Searching...", labels.SearchingTooltip),
 			("Too slow", labels.TooSlow),
 			("Too large", labels.TooLarge),
 			("Invalid pattern", labels.InvalidPattern),
@@ -146,7 +146,7 @@ public sealed class FindBarLabelsTests
 		Assert.IsEmpty(controller.GetReplaceAllEdits(new string('b', 2_100)));
 		Assert.AreEqual(FindFailureKind.ResultTooLarge, controller.FailureKind);
 
-		string bound = FindController.MaxReplaceResultLength.ToString("N0", CultureInfo.CurrentCulture);
+		string bound = FindController.MaxReplaceResultCharacters.ToString("N0", CultureInfo.CurrentCulture);
 
 		Assert.AreEqual($"Replace All would make the text longer than {bound} characters, so nothing was replaced.", controller.FailureMessage);
 

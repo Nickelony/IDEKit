@@ -12,24 +12,24 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class RegisteredFileWatcherFilter
 {
 	private readonly Watcher[] _watchers;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 
 	/// <param name="watchers">The watchers the server registered.</param>
-	/// <param name="identity">The document identity whose file case rule and comparer decide how paths match.</param>
-	internal RegisteredFileWatcherFilter(IReadOnlyList<FileSystemWatcherPayload> watchers, DocumentIdentityPolicy identity)
+	/// <param name="identityPolicy">The document identity whose file case rule and comparer decide how paths match.</param>
+	internal RegisteredFileWatcherFilter(IReadOnlyList<FileSystemWatcherPayload> watchers, DocumentIdentityPolicy identityPolicy)
 	{
-		_identity = identity;
-		_watchers = [.. watchers.Select(watcher => CreateWatcher(watcher, identity))];
+		_identityPolicy = identityPolicy;
+		_watchers = [.. watchers.Select(watcher => CreateWatcher(watcher, identityPolicy))];
 	}
 
 	/// <summary>Reports whether a registered watcher asks for a change.</summary>
 	/// <param name="change">The change, whose path is normalized.</param>
-	/// <param name="workspaceRoots">The normalized workspace roots.</param>
+	/// <param name="workspaceRootFolderPaths">The normalized workspace roots.</param>
 	/// <returns>
 	/// <see langword="true"/> when a watcher that wants the kind of the change
 	/// matches its path; otherwise, <see langword="false"/>.
 	/// </returns>
-	internal bool Accepts(FileChange change, IReadOnlyList<string> workspaceRoots)
+	internal bool Accepts(FileChange change, IReadOnlyList<string> workspaceRootFolderPaths)
 	{
 		WatchKinds kind = ToWatchKind(change.Kind);
 		string[]? candidates = null;
@@ -42,7 +42,7 @@ internal sealed class RegisteredFileWatcherFilter
 			if (watcher.BaseDirectory is { } baseDirectory)
 			{
 				if (
-					_identity.Comparer.IsFolderOrDescendant(change.FilePath, baseDirectory)
+					_identityPolicy.Comparer.IsFolderOrDescendant(change.FilePath, baseDirectory)
 					&& watcher.Glob.Matches(ServerGlobMatcher.RelativeTo(baseDirectory, change.FilePath))
 				)
 				{
@@ -52,7 +52,7 @@ internal sealed class RegisteredFileWatcherFilter
 				continue;
 			}
 
-			candidates ??= ServerGlobMatcher.CandidatesOf(change.FilePath, workspaceRoots, _identity.Comparer);
+			candidates ??= ServerGlobMatcher.CandidatesOf(change.FilePath, workspaceRootFolderPaths, _identityPolicy.Comparer);
 
 			if (watcher.Glob.MatchesAny(candidates))
 				return true;
@@ -71,9 +71,9 @@ internal sealed class RegisteredFileWatcherFilter
 		};
 	}
 
-	private static Watcher CreateWatcher(FileSystemWatcherPayload payload, DocumentIdentityPolicy identity)
+	private static Watcher CreateWatcher(FileSystemWatcherPayload payload, DocumentIdentityPolicy identityPolicy)
 	{
-		var glob = new ServerGlobMatcher(payload.Pattern, identity.FileDefault);
+		var glob = new ServerGlobMatcher(payload.Pattern, identityPolicy.DefaultPathComparison);
 
 		if (payload.BaseUri is null)
 			return new Watcher(glob, BaseDirectory: null, payload.Kind);

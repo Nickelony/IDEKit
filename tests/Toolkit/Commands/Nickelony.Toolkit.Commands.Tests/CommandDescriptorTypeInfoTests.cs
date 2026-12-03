@@ -49,7 +49,7 @@ public sealed partial class CommandDescriptorTypeInfoTests
 			kind: CommandKind.Action,
 			argumentsInfo: MoveContext.Default.MoveArguments,
 			resultInfo: MoveContext.Default.MoveResult,
-			handler: (arguments, _, _) => Task.FromResult(new MoveResult(arguments.Room, arguments.Label))
+			handlerAsync: (arguments, _, _) => Task.FromResult(new MoveResult(arguments.Room, arguments.Label))
 		);
 	}
 
@@ -97,7 +97,7 @@ public sealed partial class CommandDescriptorTypeInfoTests
 			id: "count",
 			kind: CommandKind.Query,
 			resultInfo: MoveContext.Default.Int32,
-			handler: (_, _) => Task.FromResult(7)
+			handlerAsync: (_, _) => Task.FromResult(7)
 		);
 
 		var runner = new CommandRunner(new CommandCatalog([command]));
@@ -122,7 +122,7 @@ public sealed partial class CommandDescriptorTypeInfoTests
 				kind: CommandKind.Action,
 				argumentsInfo: null!,
 				resultInfo: MoveContext.Default.MoveResult,
-				handler: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
+				handlerAsync: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
 			)
 		);
 
@@ -132,12 +132,12 @@ public sealed partial class CommandDescriptorTypeInfoTests
 				kind: CommandKind.Action,
 				argumentsInfo: MoveContext.Default.MoveArguments,
 				resultInfo: null!,
-				handler: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
+				handlerAsync: (_, _, _) => Task.FromResult(new MoveResult(0, ""))
 			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			CommandDescriptor.Create(id: "count", kind: CommandKind.Query, resultInfo: null!, handler: (_, _) => Task.FromResult(1))
+			CommandDescriptor.Create(id: "count", kind: CommandKind.Query, resultInfo: null!, handlerAsync: (_, _) => Task.FromResult(1))
 		);
 	}
 
@@ -150,7 +150,7 @@ public sealed partial class CommandDescriptorTypeInfoTests
 				kind: CommandKind.Action,
 				argumentsInfo: MoveContext.Default.Int32,
 				resultInfo: MoveContext.Default.Int32,
-				handler: (_, _, _) => Task.FromResult(1)
+				handlerAsync: (_, _, _) => Task.FromResult(1)
 			)
 		);
 	}

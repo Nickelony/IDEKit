@@ -57,7 +57,7 @@ public sealed class RequestLifetime : IDisposable
 	/// After disposal the call does nothing, because disposal already canceled the request in flight and admits
 	/// no later one.
 	/// </remarks>
-	public void CancelInFlightRequest() => _gate.CancelPendingRequest();
+	public void CancelInFlightRequest() => _gate.CancelInFlightRequest();
 
 	/// <summary>Marks outstanding requests as stale unless the lifetime is disposed.</summary>
 	/// <remarks>
@@ -145,7 +145,7 @@ public sealed class RequestLifetime : IDisposable
 			return;
 
 		// A callback a host registered on the lifetime token that throws must not keep the owner's disposal from finishing.
-		_gate.CancelPendingRequest();
+		_gate.CancelInFlightRequest();
 		CallbackContainment.TryCancel(_lifetimeCancellation, static _ => { });
 		_lifetimeCancellation.Dispose();
 	}

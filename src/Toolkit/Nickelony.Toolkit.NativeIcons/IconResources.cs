@@ -64,9 +64,9 @@ internal static class IconResources
 	/// The group is the first one of the tree unless the options name an id, as <see cref="ChooseGroup"/> describes.
 	/// A new group takes the language of the first existing one, and a replaced group keeps its own.
 	/// </remarks>
-	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconWriteOptions options)
+	internal static void Replace(ResourceDirectory root, IconImageSet images, ExecutableIconOptions options)
 	{
-		IconFileCodec.EnsureFits(images);
+		IcoCodec.EnsureFits(images);
 
 		ResourceDirectory icons = root.GetOrAddDirectory(ResourceKey.ForId(IconResourceType));
 		ResourceDirectory groups = root.GetOrAddDirectory(ResourceKey.ForId(GroupIconResourceType));
@@ -132,8 +132,8 @@ internal static class IconResources
 
 			Span<byte> entry = group.AsSpan(GroupHeaderLength + (i * GroupEntryLength), GroupEntryLength);
 
-			entry[0] = (byte)(image.Width == IconFileCodec.MaxImageSize ? 0 : image.Width);
-			entry[1] = (byte)(image.Height == IconFileCodec.MaxImageSize ? 0 : image.Height);
+			entry[0] = (byte)(image.Width == IcoCodec.MaxImageSize ? 0 : image.Width);
+			entry[1] = (byte)(image.Height == IcoCodec.MaxImageSize ? 0 : image.Height);
 
 			BinaryPrimitives.WriteUInt16LittleEndian(entry[4..], 1);
 			BinaryPrimitives.WriteUInt16LittleEndian(entry[6..], (ushort)image.BitsPerPixel);
@@ -157,7 +157,7 @@ internal static class IconResources
 	/// group that is new can never become the application icon of a file whose first group is named. The named group
 	/// is replaced instead and keeps its name.
 	/// </remarks>
-	private static ResourceKey ChooseGroup(ResourceDirectory groups, ExecutableIconWriteOptions options)
+	private static ResourceKey ChooseGroup(ResourceDirectory groups, ExecutableIconOptions options)
 	{
 		bool namedFirst = groups.Entries.Count > 0 && groups.Entries[0].Key.IsNamed;
 

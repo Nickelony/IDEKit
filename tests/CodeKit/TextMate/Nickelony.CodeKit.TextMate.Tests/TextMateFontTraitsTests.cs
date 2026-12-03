@@ -20,7 +20,7 @@ public sealed class TextMateFontTraitsTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = "keyword", FontStyle = fontStyle }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual(bold, style.IsBold, $"'{fontStyle}' must set bold to {bold}.");
 		Assert.AreEqual(italic, style.IsItalic, $"'{fontStyle}' must set italic to {italic}.");

@@ -25,17 +25,17 @@ public sealed class CompletionScopeTrackerTests
 	);
 
 	[TestMethod]
-	[DataRow("local name = pri", CompletionScopes.Code)]
-	[DataRow("-- a comment pri", CompletionScopes.Comment)]
-	[DataRow("print(\"a string pri", CompletionScopes.StringLiteral)]
-	[DataRow("--[[ a block comment\nover two lines pri", CompletionScopes.Comment)]
-	[DataRow("--[[ a closed block comment ]]\nlocal name = pri", CompletionScopes.Code)]
-	[DataRow("local text = [[a long string\nover two lines pri", CompletionScopes.StringLiteral)]
-	[DataRow("local text = [[a long string]] -- and a comment\nlocal name = pri", CompletionScopes.Code)]
-	public void ScopeAt_TheEndOfTheText_TellsTheScope(string text, CompletionScopes expected)
+	[DataRow("local name = pri", CompletionScopeKinds.Code)]
+	[DataRow("-- a comment pri", CompletionScopeKinds.Comment)]
+	[DataRow("print(\"a string pri", CompletionScopeKinds.StringLiteral)]
+	[DataRow("--[[ a block comment\nover two lines pri", CompletionScopeKinds.Comment)]
+	[DataRow("--[[ a closed block comment ]]\nlocal name = pri", CompletionScopeKinds.Code)]
+	[DataRow("local text = [[a long string\nover two lines pri", CompletionScopeKinds.StringLiteral)]
+	[DataRow("local text = [[a long string]] -- and a comment\nlocal name = pri", CompletionScopeKinds.Code)]
+	public void ScopeAt_TheEndOfTheText_TellsTheScope(string text, CompletionScopeKinds expected)
 	{
 		using CompletionScopeTracker tracker = CreateLua(text, out TextDocument document);
-		Assert.AreEqual(expected, tracker.ScopeAt(document.TextLength));
+		Assert.AreEqual(expected, tracker.GetScopeAt(document.TextLength));
 	}
 
 	[TestMethod]
@@ -48,7 +48,7 @@ public sealed class CompletionScopeTrackerTests
 
 		using CompletionScopeTracker tracker = CreateLua(text + "pri", out TextDocument document);
 
-		Assert.AreEqual(CompletionScopes.Comment, tracker.ScopeAt(document.TextLength));
+		Assert.AreEqual(CompletionScopeKinds.Comment, tracker.GetScopeAt(document.TextLength));
 	}
 
 	[TestMethod]
@@ -61,7 +61,7 @@ public sealed class CompletionScopeTrackerTests
 
 		using CompletionScopeTracker tracker = CreateLua(text + "]]\nlocal name = pri", out TextDocument document);
 
-		Assert.AreEqual(CompletionScopes.Code, tracker.ScopeAt(document.TextLength));
+		Assert.AreEqual(CompletionScopeKinds.Code, tracker.GetScopeAt(document.TextLength));
 	}
 
 	[TestMethod]
@@ -69,11 +69,11 @@ public sealed class CompletionScopeTrackerTests
 	{
 		using CompletionScopeTracker tracker = CreateLua("local a = 1\nlocal b = 2\nlocal name = pri", out TextDocument document);
 
-		Assert.AreEqual(CompletionScopes.Code, tracker.ScopeAt(document.TextLength));
+		Assert.AreEqual(CompletionScopeKinds.Code, tracker.GetScopeAt(document.TextLength));
 
 		document.Insert(0, "--[[ ");
 
-		Assert.AreEqual(CompletionScopes.Comment, tracker.ScopeAt(document.TextLength));
+		Assert.AreEqual(CompletionScopeKinds.Comment, tracker.GetScopeAt(document.TextLength));
 	}
 
 	[TestMethod]

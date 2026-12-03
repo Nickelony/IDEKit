@@ -33,7 +33,7 @@ public sealed class DocumentLinkControllerFactoryTests
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("link-wiring-test.lua");
 	private static readonly DocumentUri s_target = TestDocumentUris.Of("lib/util.lua");
 
-	private static readonly DocumentLinkControllerOptions s_options = DocumentLinkControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly DocumentLinkControllerOptions s_options = DocumentLinkControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 
 	// The module names of the two require calls.
 	private static readonly TextRange s_util = new(22, 8);

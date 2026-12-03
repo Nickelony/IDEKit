@@ -11,8 +11,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.SignatureHelp;
 /// <param name="ShowSignatureHelp">
 /// Shows the given
 /// signature help information at the document offset of the request that produced it, where a popup anchors.
-/// Overload navigation (<see cref="SignatureHelpController.SelectNextSignature"/>
-/// and <see cref="SignatureHelpController.SelectPreviousSignature"/>) invokes it again with the updated payload
+/// Overload navigation (<see cref="SignatureHelpController.ShowNextSignature"/>
+/// and <see cref="SignatureHelpController.ShowPreviousSignature"/>) invokes it again with the updated payload
 /// and the same offset, without another provider request.
 /// </param>
 /// <param name="DismissSignatureHelp">

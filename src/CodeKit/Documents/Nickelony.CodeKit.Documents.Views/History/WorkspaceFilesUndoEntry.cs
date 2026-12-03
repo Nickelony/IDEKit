@@ -31,7 +31,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	private readonly DocumentOpenOptions _existingOnly;
 	private readonly DocumentOpenOptions _creating;
 
-	private readonly LocalPathComparisonPolicy _comparison;
+	private readonly LocalPathComparisonPolicy _pathComparison;
 	private readonly IReadOnlyList<WorkspaceEditAction> _actions;
 	private readonly Action<DocumentUri, string>? _textWritten;
 
@@ -48,7 +48,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		_coordinator = coordinator;
 		_existingOnly = options with { CreateIfMissing = false };
 		_creating = options with { CreateIfMissing = true };
-		_comparison = coordinator.Documents.Options.DocumentIdentity.FileDefault;
+		_pathComparison = coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
 		_actions = actions;
 		_textWritten = textWritten;
 
@@ -110,7 +110,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 							path: text.FilePath,
 							content: text.BeforeContent,
 							format: text.BeforeFormat,
-							commit: text.WasCommitted,
+							save: text.WasSaved,
 							opened,
 							cancellationToken: CancellationToken.None
 						)
@@ -166,7 +166,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 							path: text.FilePath,
 							content: text.AfterContent,
 							format: null,
-							commit: text.WasCommitted,
+							save: text.WasSaved,
 							opened,
 							cancellationToken: CancellationToken.None
 						)
@@ -207,7 +207,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	// Returns why the changes cannot be taken back now, or null when every file is as the edit left it. Nothing changes.
 	private async Task<string?> FindUndoRefusalAsync(List<DocumentUri> opened, CancellationToken cancellationToken)
 	{
-		Dictionary<string, string> expectedText = new(_comparison.Comparer);
+		Dictionary<string, string> expectedText = new(_pathComparison.Comparer);
 
 		List<string> expectedPresent = [];
 		List<string> expectedAbsent = [];
@@ -268,8 +268,8 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	// the order they ran, so a file that an earlier change created is not looked for on disk.
 	private async Task<string?> FindRedoRefusalAsync(List<DocumentUri> opened, CancellationToken cancellationToken)
 	{
-		HashSet<string> made = new(_comparison.Comparer);
-		HashSet<string> removed = new(_comparison.Comparer);
+		HashSet<string> made = new(_pathComparison.Comparer);
+		HashSet<string> removed = new(_pathComparison.Comparer);
 
 		bool Exists(string path) => made.Contains(path) || (!removed.Contains(path) && (File.Exists(path) || Directory.Exists(path)));
 
@@ -335,7 +335,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		string path,
 		string content,
 		TextFileFormat? format,
-		bool commit,
+		bool save,
 		List<DocumentUri> opened,
 		CancellationToken cancellationToken
 	)
@@ -354,18 +354,18 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		_textWritten?.Invoke(written.DocumentUri, written.Content);
 
-		return commit && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
+		return save && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
 			? await CommitAsync(written, cancellationToken).ConfigureAwait(false)
 			: null;
 	}
 
 	private async Task<DocumentOperationFailure?> CommitAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await _coordinator
-			.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+			.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed }
+		return committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved }
 			? null
 			: committed.StoreResult?.Failure ?? Failure($"'{snapshot.DisplayName}' changed its text but could not write it.");
 	}
@@ -429,7 +429,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				.RenameFolderAsync(new DocumentFolderRenameRequest(from, to), cancellationToken)
 				.ConfigureAwait(false);
 
-			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.NoChange }
+			return movedFolder.StoreResult is { Outcome: DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged }
 				? null
 				: movedFolder.StoreResult?.Failure ?? Failure($"The folder '{Path.GetFileName(from)}' could not be moved.");
 		}
@@ -443,7 +443,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 			.RenameAsync(new DocumentRenameRequest(current.Identity, current.OnDiskStamp, to), cancellationToken)
 			.ConfigureAwait(false);
 
-		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.NoChange
+		return moved.StoreResult.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
 			? null
 			: moved.StoreResult.Failure ?? Failure($"'{current.DisplayName}' could not be moved.");
 	}
@@ -484,7 +484,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 				&& _coordinator.GetAttachedViews(documentUri).Count == 0
 			)
 			{
-				_ = await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity)).ConfigureAwait(false);
+				_ = await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity)).ConfigureAwait(false);
 			}
 		}
 	}
@@ -501,17 +501,17 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 			if (renamed.IsFolder)
 			{
-				if (LocalPath.IsFolderOrDescendant(path, renamed.OldPath, _comparison))
+				if (LocalPath.IsFolderOrDescendant(path, renamed.OldPath, _pathComparison))
 				{
 					path = LocalPath.Rebase(
 						normalizedPath: path,
 						normalizedSourceFolder: renamed.OldPath,
 						destinationFolder: renamed.NewPath,
-						comparison: _comparison
+						pathComparison: _pathComparison
 					);
 				}
 			}
-			else if (_comparison.Comparer.Equals(path, renamed.OldPath))
+			else if (_pathComparison.Comparer.Equals(path, renamed.OldPath))
 			{
 				path = renamed.NewPath;
 			}

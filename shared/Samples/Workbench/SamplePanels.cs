@@ -31,7 +31,7 @@ internal sealed class SamplePanels
 {
 	private static readonly TimeSpan s_searchPublishInterval = TimeSpan.FromMilliseconds(100);
 
-	private readonly string _root;
+	private readonly string _rootFolderPath;
 	private readonly List<SampleLocation> _searchMatches = [];
 	private readonly List<(string Path, SampleLocation Header, List<SampleLocation> Rows)> _searchGroups = [];
 	private readonly Dictionary<string, TextLineMap> _searchLines = new(SampleDocuments.PathComparer);
@@ -41,7 +41,7 @@ internal sealed class SamplePanels
 	private Func<string, string?>? _hierarchyReadText;
 
 	private readonly ProblemTracker _problemTracker = new(
-		new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File], Identity = SampleDocuments.Identity }
+		new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Document], IdentityPolicy = SampleDocuments.IdentityPolicy }
 	);
 
 	private readonly Dictionary<string, TextLineMap> _problemLines = new(SampleDocuments.PathComparer);
@@ -53,8 +53,8 @@ internal sealed class SamplePanels
 	private SamplePane? _active;
 	private string _outlineFilter = string.Empty;
 
-	/// <param name="root">The sample folder, which the rows name their files relative to.</param>
-	internal SamplePanels(string root) => _root = root;
+	/// <param name="rootFolderPath">The sample folder, which the rows name their files relative to.</param>
+	internal SamplePanels(string rootFolderPath) => _rootFolderPath = rootFolderPath;
 
 	/// <summary>Raised after <see cref="Outline"/> changed.</summary>
 	internal event EventHandler? OutlineChanged;
@@ -188,7 +188,7 @@ internal sealed class SamplePanels
 	{
 		// The pane that stops being active lists its problems no more: a server's report names it again only while no tab shows it.
 		if (_active is { } previous && previous != pane)
-			_ = _problemTracker.RemoveDocument(SampleDocuments.UriOf(previous.FilePath));
+			_ = _problemTracker.RemoveDocumentProblems(SampleDocuments.UriOf(previous.FilePath));
 
 		_active = pane;
 
@@ -233,7 +233,7 @@ internal sealed class SamplePanels
 
 			foreach (ReferenceLocation reference in document)
 			{
-				if (lineMap.TryGetOffsets(reference.Range, out TextRange range))
+				if (lineMap.TryGetOffsetRange(reference.Range, out TextRange range))
 				{
 					rows.Add(CreateLineRow(document.Key, lineMap, range));
 					lines[document.Key] = lineMap;
@@ -281,7 +281,7 @@ internal sealed class SamplePanels
 	/// <summary>
 	/// Adds the matches a search streamed for one file; the windows are told at most every 100 milliseconds.
 	/// </summary>
-	internal void AddSearchFile(FileSearchFileResult file)
+	internal void AddSearchFile(FileSearchFileMatch file)
 	{
 		AddSearchFile(
 			file.FilePath,
@@ -393,7 +393,7 @@ internal sealed class SamplePanels
 			TextRange range = default;
 
 			if (lines.TryGetValue(path, out TextLineMap? lineMap))
-				lineMap.TryGetOffsets(position, out range);
+				lineMap.TryGetOffsetRange(position, out range);
 
 			string state = HierarchyState(node);
 
@@ -444,7 +444,7 @@ internal sealed class SamplePanels
 		if (node.CallRanges.Count == 0)
 			return (node.Item.DocumentUri, node.Item.SelectionRange);
 
-		DocumentUri caller = tree.Kind == HierarchyKind.OutgoingCalls && node.Parent is { } parent ? parent.Item.DocumentUri : node.Item.DocumentUri;
+		DocumentUri caller = tree.Direction == HierarchyDirection.OutgoingCalls && node.Parent is { } parent ? parent.Item.DocumentUri : node.Item.DocumentUri;
 
 		return (caller, node.CallRanges[0]);
 	}
@@ -479,8 +479,8 @@ internal sealed class SamplePanels
 
 		return LocalPath.TryGetRelativePathWithSlashes(
 			normalizedPath: path,
-			normalizedFolder: _root,
-			comparison: SampleDocuments.PathComparison,
+			normalizedFolder: _rootFolderPath,
+			pathComparison: SampleDocuments.PathComparison,
 			out string relativePath
 		)
 			? relativePath
@@ -566,7 +566,7 @@ internal sealed class SamplePanels
 	)
 	{
 		foreach (string path in _workspaceProblemPaths)
-			_ = _problemTracker.RemoveDocument(SampleDocuments.UriOf(path));
+			_ = _problemTracker.RemoveDocumentProblems(SampleDocuments.UriOf(path));
 
 		_workspaceProblemPaths.Clear();
 
@@ -651,7 +651,7 @@ internal sealed class SamplePanels
 				bool isTaskProblem = entry.Source is { } name && _taskNames.Contains(name);
 				Dictionary<string, TextLineMap> lines = isTaskProblem ? _taskProblemLines : _problemLines;
 
-				if (!lines.TryGetValue(path, out TextLineMap? lineMap) || !lineMap.TryGetOffsets(entry.Range, out TextRange range))
+				if (!lines.TryGetValue(path, out TextLineMap? lineMap) || !lineMap.TryGetOffsetRange(entry.Range, out TextRange range))
 					continue;
 
 				TextPosition start = entry.Range.Start;

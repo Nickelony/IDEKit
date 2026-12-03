@@ -24,7 +24,7 @@ public static partial class TextEditorNavigationExtensions
 	/// it to a stale location. While the pointer rests over the text view the check passes, so a command-driven call
 	/// moves the caret to the pointer. The Avalonia binding applies the same bounds to the pointer event that it takes.
 	/// </remarks>
-	public static bool TryMoveCaretToMousePosition(this TextEditor textEditor)
+	public static bool TryMoveCaretToPointerPosition(this TextEditor textEditor)
 	{
 		ArgumentNullException.ThrowIfNull(textEditor);
 		return TryMoveCaretToPointerPosition(textEditor, static editor => editor.IsMouseOver ? Mouse.GetPosition(editor) : null);
@@ -40,7 +40,7 @@ public static partial class TextEditorNavigationExtensions
 	/// <see langword="true"/> when a document position is found and applied; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// <see cref="TryMoveCaretToMousePosition"/> builds on this member with a resolver
+	/// <see cref="TryMoveCaretToPointerPosition"/> builds on this member with a resolver
 	/// that reads the mouse state. A test passes a resolver of its own, which supplies the position directly,
 	/// or <see langword="null"/> when the pointer is not over the editor, so the mouse state plays no part.
 	/// </remarks>

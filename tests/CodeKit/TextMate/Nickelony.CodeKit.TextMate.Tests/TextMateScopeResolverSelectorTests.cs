@@ -18,7 +18,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "support.function.library.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "support.function.library.lua"]);
 
 		Assert.AreEqual("#FF4271AE", GetForegroundColor(style));
 	}
@@ -30,7 +30,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "source.lua keyword.control", Foreground = "#CC99CC" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FFCC99CC", GetForegroundColor(style));
 	}
@@ -42,7 +42,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "keyword.control source.lua", Foreground = "#CC99CC" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 	}
@@ -57,7 +57,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FF222222", GetForegroundColor(style));
 	}
@@ -69,7 +69,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "source.lua meta.function keyword", Foreground = "#AAAAAA" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FFAAAAAA", GetForegroundColor(style));
 	}
@@ -81,7 +81,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "meta.function source.lua keyword", Foreground = "#AAAAAA" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 	}
@@ -99,7 +99,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.operator.lua", "meta.embedded.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.operator.lua", "meta.embedded.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FF222222", GetForegroundColor(style));
 	}
@@ -114,8 +114,8 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle directStyle = resolver.Resolve(["source.lua", "keyword.control.lua"]);
-		TextMateTokenStyle nestedStyle = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle directStyle = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle nestedStyle = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
 
 		// The child combinator requires the scope that directly encloses the anchor; a scope in
 		// between fails the match, and a supported selector is never reported.
@@ -131,8 +131,8 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "source.lua > meta.function > keyword.control", Foreground = "#AAAAAA" })
 		);
 
-		TextMateTokenStyle directChainStyle = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
-		TextMateTokenStyle brokenChainStyle = resolver.Resolve(["source.lua", "meta.embedded.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle directChainStyle = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle brokenChainStyle = resolver.Resolve(["source.lua", "meta.embedded.lua", "meta.function.lua", "keyword.control.lua"]);
 
 		// Every child combinator step must find its scope directly above the scope matched so far;
 		// the descendant-style skip is not available between combinator parts.
@@ -150,7 +150,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "meta.function.lua", "keyword.control.lua"]);
 
 		// Both rules match the same push; the child combinator outranks the descendant selector
 		// because combinator parts count towards the parent-part total.
@@ -166,7 +166,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "source.lua  keyword.control", Foreground = "#CC99CC" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 	}
@@ -186,7 +186,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 		Assert.Contains(message => message.Contains("> keyword.control", StringComparison.Ordinal), logger.Messages);
@@ -204,7 +204,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 		Assert.Contains(message => message.Contains("source.lua - comment", StringComparison.Ordinal), logger.Messages);
@@ -220,7 +220,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 		Assert.Contains(message => message.Contains("(keyword)", StringComparison.Ordinal), logger.Messages);
@@ -240,7 +240,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 		Assert.Contains(message => message.Contains("source.lua *", StringComparison.Ordinal), logger.Messages);
@@ -259,7 +259,7 @@ public sealed class TextMateScopeResolverSelectorTests
 
 		// The supported half of a comma-separated selector still applies; the unsupported half is
 		// reported once at construction and never re-checked during resolution.
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FF123456", GetForegroundColor(style));
 		Assert.Contains(message => message.Contains("source.lua - comment", StringComparison.Ordinal), logger.Messages);
@@ -281,7 +281,7 @@ public sealed class TextMateScopeResolverSelectorTests
 			logger
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.IsFalse(style.HasFormatting);
 		Assert.Contains(message => message.Contains("keyword(foo)", StringComparison.Ordinal), logger.Messages);

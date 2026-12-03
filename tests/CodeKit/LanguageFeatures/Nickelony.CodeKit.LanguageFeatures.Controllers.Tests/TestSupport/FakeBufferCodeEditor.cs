@@ -59,11 +59,11 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 
 	public override bool IsRectangularSelection => false;
 
-	public override int LineCount => CreateSnapshot().LineCount;
+	public override int LineCount => CaptureSnapshot().LineCount;
 
-	public override int CaretLineNumber => CreateSnapshot().GetLineByOffset(_caretOffset).LineNumber;
+	public override int CaretLineNumber => CaptureSnapshot().GetLineByOffset(_caretOffset).LineNumber;
 
-	public override int CaretColumn => _caretOffset - CreateSnapshot().GetLineByOffset(_caretOffset).Offset + 1;
+	public override int CaretColumnNumber => _caretOffset - CaptureSnapshot().GetLineByOffset(_caretOffset).Offset + 1;
 
 	public override (int First, int Last)? VisibleLines => null;
 
@@ -120,13 +120,13 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 		DocumentReplaced?.Invoke(this, EventArgs.Empty);
 	}
 
-	public override ITextSnapshot CreateSnapshot()
+	public override ITextSnapshot CaptureSnapshot()
 	{
 		RequireDocument();
 		return new StringTextSnapshot(_text!);
 	}
 
-	public override int GetLineLength(int lineNumber) => CreateSnapshot().GetLineByNumber(lineNumber).Length;
+	public override int GetLineLength(int lineNumber) => CaptureSnapshot().GetLineByNumber(lineNumber).Length;
 
 	public override void SetSelection(int offset, int length)
 	{
@@ -138,7 +138,7 @@ internal sealed class FakeBufferCodeEditor(string? text) : CodeEditor
 		CaretOffset = offset + length;
 	}
 
-	public override void MoveCaret(int lineNumber, int column) => CaretOffset = CreateSnapshot().GetLineByNumber(lineNumber).Offset + column - 1;
+	public override void MoveCaret(int lineNumber, int columnNumber) => CaretOffset = CaptureSnapshot().GetLineByNumber(lineNumber).Offset + columnNumber - 1;
 
 	public override void SelectRange(TextPositionRange range) => throw new NotSupportedException();
 

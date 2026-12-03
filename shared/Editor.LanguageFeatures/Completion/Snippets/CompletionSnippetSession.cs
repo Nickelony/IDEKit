@@ -96,18 +96,18 @@ internal sealed class CompletionSnippetSession
 	/// <param name="textArea">The text area that holds the snippet's text.</param>
 	/// <param name="editor">The editor contract of the control that owns <paramref name="textArea"/>.</param>
 	/// <param name="model">The session of the snippet, whose ranges address the document as the commit left it.</param>
-	/// <param name="selectsFirstTabstop">
+	/// <param name="selectFirstTabstop">
 	/// Whether the first tabstop is selected, or the caret goes to the final tabstop, where the character that a typed
 	/// commit character inserts next lands.
 	/// </param>
-	internal static void Start(TextArea textArea, CodeEditor editor, SnippetSession model, bool selectsFirstTabstop)
+	internal static void Start(TextArea textArea, CodeEditor editor, SnippetSession model, bool selectFirstTabstop)
 	{
 		var session = new CompletionSnippetSession(textArea, editor, model);
 
 		s_sessions.AddOrUpdate(textArea, session);
 		textArea.PushStackedInputHandler(session._inputHandler);
 
-		if (selectsFirstTabstop)
+		if (selectFirstTabstop)
 			session.Select(model.MoveNext());
 		else
 			session.Select(TextRange.FromBounds(model.FinalRange.EndOffset, model.FinalRange.EndOffset));
@@ -225,7 +225,7 @@ internal sealed class CompletionSnippetSession
 
 		_changes.Clear();
 
-		IReadOnlyList<TextIncrementalEdit> edits = _model.Track(changes, _editor.CreateSnapshot());
+		IReadOnlyList<TextIncrementalEdit> edits = _model.HandleTextChanged(changes, _editor.CaptureSnapshot());
 
 		if (_model.IsEnded)
 		{
@@ -246,7 +246,7 @@ internal sealed class CompletionSnippetSession
 
 	private bool TryApply(IReadOnlyList<TextIncrementalEdit> edits)
 	{
-		TextEditPreparationResult prepared = TextEditKernel.Prepare(_editor.CreateSnapshot(), edits);
+		TextEditPreparationResult prepared = TextEditKernel.Prepare(_editor.CaptureSnapshot(), edits);
 
 		if (!prepared.Succeeded)
 			return false;
@@ -285,7 +285,7 @@ internal sealed class CompletionSnippetSession
 		if (_isEnded)
 			return;
 
-		_model.FollowCaret(_editor.CaretOffset);
+		_model.HandleCaretMoved(_editor.CaretOffset);
 
 		if (_model.IsEnded)
 			End();

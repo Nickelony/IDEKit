@@ -12,7 +12,7 @@ public sealed class FoldingControllerTests
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("folding-test.lua");
 	private const string Function = "function f()\n  body\nend";
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	[TestMethod]
 	public void Creation_AsksOnceOnTheNextDispatcherTurn_AndShowsTheRangesAsOffsets()
@@ -49,7 +49,7 @@ public sealed class FoldingControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(Function + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -131,7 +131,7 @@ public sealed class FoldingControllerTests
 
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1]);
@@ -149,7 +149,7 @@ public sealed class FoldingControllerTests
 
 		host.Provider.Answer = null;
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 		host.Settle();
 
@@ -159,7 +159,7 @@ public sealed class FoldingControllerTests
 		// The next answer is shown as usual.
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1]);
@@ -177,7 +177,7 @@ public sealed class FoldingControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1060));
 
 		Assert.HasCount(1, host.Shown);
@@ -231,7 +231,7 @@ public sealed class FoldingControllerTests
 
 		request.Complete([new FoldingRange(0, 2)]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(shownCount, host.Shown);
@@ -262,7 +262,7 @@ public sealed class FoldingControllerTests
 
 		request.Complete([new FoldingRange(0, 2)]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Shown);
@@ -314,12 +314,12 @@ public sealed class FoldingControllerTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), FoldingControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), FoldingControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			FoldingControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -409,7 +409,7 @@ public sealed class FoldingControllerTests
 
 				options: FoldingControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -423,7 +423,7 @@ public sealed class FoldingControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

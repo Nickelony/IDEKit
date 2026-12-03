@@ -60,7 +60,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 
 		File.WriteAllText(Path.Combine(outside, "secret.lua"), "secret");
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		foreach (string path in new[] { Path.Combine(link, "secret.lua"), Path.Combine(link, "not", "there.lua"), link })
 		{
@@ -80,7 +80,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 		string real = CreateFolder("root", "real");
 		string link = CreateFolderLink(Path.Combine(root, "alias"), real);
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		CommandRunResult result = await OpenAsync(host, Path.Combine(link, "a.lua"));
 
@@ -92,7 +92,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 	{
 		string root = CreateFolder("root");
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		CommandRunResult result = await OpenAsync(host, Path.Combine(root, "new", "deeper", "later.lua"));
 
@@ -106,7 +106,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 		string elsewhere = CreateFolder("elsewhere");
 		string root = CreateFolderLink(Path.Combine(_folder.Path, "root-link"), real);
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		Assert.AreEqual(CommandRunOutcome.Completed, (await OpenAsync(host, Path.Combine(root, "a.lua"))).Outcome, "by the name of the link");
 		Assert.AreEqual(CommandRunOutcome.Completed, (await OpenAsync(host, Path.Combine(real, "a.lua"))).Outcome, "by the name of the target");
@@ -122,7 +122,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 
 		Directory.Delete(gone);
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		CommandRunResult result = await OpenAsync(host, Path.Combine(link, "a.lua"));
 
@@ -145,7 +145,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 
 		_links.Add(link);
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] });
 
 		CommandRunResult result = await OpenAsync(host, link);
 
@@ -166,7 +166,7 @@ public sealed class EditorCommandLinkTests : IDisposable
 		var open = new FakeContextDocument(inside, "one");
 		var leaking = new FakeContextDocument(linked, "two") { IsActive = true };
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [root] }, documents: [open, leaking]);
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [root] }, documents: [open, leaking]);
 
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
 

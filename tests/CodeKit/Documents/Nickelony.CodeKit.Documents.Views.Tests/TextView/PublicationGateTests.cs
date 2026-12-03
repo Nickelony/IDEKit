@@ -21,7 +21,7 @@ public sealed class PublicationGateTests
 		gate.Record(new DocumentReplaceRequest(published, "text", default));
 
 		Assert.AreNotSame(published.DocumentUri, echoed.DocumentUri);
-		Assert.IsTrue(gate.Acknowledges(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, echoed, Snapshot: null), applied: false));
+		Assert.IsTrue(gate.Acknowledges(new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, echoed, Snapshot: null), applied: false));
 	}
 
 	[TestMethod]
@@ -32,6 +32,6 @@ public sealed class PublicationGateTests
 
 		DocumentRequestIdentity other = new(s_key, DocumentUri.FromLocalPath(Path.Combine(Path.GetDirectoryName(s_path)!, "b.lua")), Version: 3);
 
-		Assert.IsFalse(gate.Acknowledges(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, other, Snapshot: null), applied: false));
+		Assert.IsFalse(gate.Acknowledges(new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, other, Snapshot: null), applied: false));
 	}
 }

@@ -30,7 +30,7 @@ public sealed class InlineValueControllerFactoryTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("value-wiring-test.lua");
 
-	private static readonly InlineValueControllerOptions s_options = InlineValueControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly InlineValueControllerOptions s_options = InlineValueControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 
 	private static readonly InlineValueContext s_stopped = new(FrameId: 1, StoppedLocation: new TextRange(0, 0));
 
@@ -116,7 +116,7 @@ public sealed class InlineValueControllerFactoryTests
 				textArea: editor.TextArea,
 				DocumentUri,
 				provider,
-				marginLines: 0,
+				overscanLines: 0,
 				options: s_options
 			);
 
@@ -145,7 +145,7 @@ public sealed class InlineValueControllerFactoryTests
 				textArea: editor.TextArea,
 				DocumentUri,
 				provider,
-				marginLines: 0,
+				overscanLines: 0,
 				options: s_options
 			);
 
@@ -306,7 +306,7 @@ public sealed class InlineValueControllerFactoryTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => InlineValueControllerFactory.Create(editor.TextArea, DocumentUri, provider: null!));
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, marginLines: -1)
+			InlineValueControllerFactory.Create(textArea: editor.TextArea, DocumentUri, provider, overscanLines: -1)
 		);
 	}
 

@@ -83,7 +83,7 @@ internal static class CodeEditorEditApplier
 		if (editTarget is not null && !string.Equals(editTarget.Text, editor.Text, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");
 
-		ITextSnapshot snapshot = editor.CreateSnapshot();
+		ITextSnapshot snapshot = editor.CaptureSnapshot();
 		IReadOnlyList<TextIncrementalEdit> edits = plan(snapshot);
 
 		if (edits.Count == 0)

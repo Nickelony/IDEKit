@@ -44,6 +44,6 @@ public class LineCommentBenchmarks
 			Spacing: LineCommentSpacingStyle.SpaceAfterDelimiter
 		);
 
-		return LineCommentPlanner.TryCreateEdit(in request, out _);
+		return LineCommentPlanner.TryPlan(in request, out _);
 	}
 }

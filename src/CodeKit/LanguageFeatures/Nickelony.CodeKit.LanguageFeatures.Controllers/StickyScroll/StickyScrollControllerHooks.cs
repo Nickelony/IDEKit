@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// Shows the pinned headers from the outermost to the innermost, including an empty list, for example as rows
 /// over the top of the view. The controller calls it only when the headers differ from the ones it showed last.
 /// </param>
-/// <param name="ScrollToLine">
+/// <param name="ScrollToLineIndex">
 /// Scrolls the view so that the zero-based line is its first visible line; the controller calls it for a picked header.
 /// </param>
 /// <param name="Detach">
@@ -14,11 +14,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// </param>
 /// <remarks>
 /// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes
-/// one is contained and logged. The controller rejects a <see cref="ShowHeaders"/> or <see cref="ScrollToLine"/>
+/// one is contained and logged. The controller rejects a <see cref="ShowHeaders"/> or <see cref="ScrollToLineIndex"/>
 /// that is <see langword="null"/>.
 /// </remarks>
 public readonly record struct StickyScrollControllerHooks(
 	Action<IReadOnlyList<StickyScrollHeader>> ShowHeaders,
-	Action<int> ScrollToLine,
+	Action<int> ScrollToLineIndex,
 	Action? Detach = null
 );

@@ -88,12 +88,12 @@ public sealed class DocumentStorePermissionTests
 		// The writer stages the replacement beside the file, so a folder that refuses a new file refuses the write.
 		using (AccessDenial.Apply(temp.Path, FileSystemRights.CreateFiles, () => File.WriteAllText(Path.Combine(temp.Path, "probe.tmp"), "probe")))
 		{
-			DocumentCommitResult result = await store.CommitAsync(
-				new DocumentCommitRequest(new(edited.DocumentKey, edited.DocumentUri, edited.Version), edited.OnDiskStamp),
+			DocumentSaveResult result = await store.SaveAsync(
+				new DocumentSaveRequest(new(edited.DocumentKey, edited.DocumentUri, edited.Version), edited.OnDiskStamp),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+			Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 			Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 		}
 

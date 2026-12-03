@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Text;
 /// The pair is stored as supplied: no bounds check
 /// is performed and no ordering is enforced, and each endpoint uses the unit model of <see cref="TextPosition"/>.
 /// Callers interpret the range as half-open - <see cref="Start"/> included, <see cref="End"/> excluded -
-/// and <see cref="TextLineMap.TryGetOffsets"/> clamps out-of-document endpoints and fails for a reversed range.
+/// and <see cref="TextLineMap.TryGetOffsetRange"/> clamps out-of-document endpoints and fails for a reversed range.
 /// </remarks>
 public readonly record struct TextPositionRange(TextPosition Start, TextPosition End)
 {

@@ -37,7 +37,7 @@ internal sealed class StateFolderMarkApplier
 	/// </summary>
 	/// <param name="normalizedRootFolderPath">The normalized root folder of the workspace.</param>
 	/// <param name="normalizedStateFolderPath">The normalized folder that holds the state files.</param>
-	/// <param name="comparison">The policy that decides whether the marked folder contains the state folder.</param>
+	/// <param name="pathComparison">The policy that decides whether the marked folder contains the state folder.</param>
 	/// <param name="options">The options of the store, or <see langword="null"/> for none.</param>
 	/// <param name="hide">Hides a folder, or <see langword="null"/> for the hidden attribute of Windows.</param>
 	/// <returns>The marker, or <see langword="null"/> when the options hide nothing and write no ignore file.</returns>
@@ -48,7 +48,7 @@ internal sealed class StateFolderMarkApplier
 	internal static StateFolderMarkApplier? Create(
 		string normalizedRootFolderPath,
 		string normalizedStateFolderPath,
-		LocalPathComparisonPolicy comparison,
+		LocalPathComparisonPolicy pathComparison,
 		WorkspaceStateStoreOptions? options,
 		Action<string>? hide = null
 	)
@@ -64,7 +64,7 @@ internal sealed class StateFolderMarkApplier
 
 			// The container is one name below the root, so it is below the root by construction, and what is left to check is that it holds the
 			// state folder. A folder beside the state folder is refused, because the options would mark a folder the host did not choose for state.
-			if (!LocalPath.IsFolderOrDescendant(normalizedStateFolderPath, folderPath, comparison))
+			if (!LocalPath.IsFolderOrDescendant(normalizedStateFolderPath, folderPath, pathComparison))
 			{
 				throw new ArgumentException(
 					$"The container folder '{folderPath}' is neither the state folder '{normalizedStateFolderPath}' nor a folder that contains it.",

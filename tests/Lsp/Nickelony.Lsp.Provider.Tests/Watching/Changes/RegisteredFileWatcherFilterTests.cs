@@ -14,7 +14,7 @@ public sealed class RegisteredFileWatcherFilterTests
 		new(pattern, baseUri, kind);
 
 	private static bool Accepts(FileSystemWatcherPayload watcher, string path, FileChangeKind kind = FileChangeKind.Changed) =>
-		new RegisteredFileWatcherFilter([watcher], TestPaths.Identity).Accepts(new FileChange(path, kind), s_roots);
+		new RegisteredFileWatcherFilter([watcher], TestPaths.IdentityPolicy).Accepts(new FileChange(path, kind), s_roots);
 
 	[TestMethod]
 	public void Accepts_ARecursiveExtensionPattern_MatchesTheFilesOfEveryDepth()
@@ -95,7 +95,7 @@ public sealed class RegisteredFileWatcherFilterTests
 	[TestMethod]
 	public void Accepts_WithSeveralWatchers_AcceptsWhenAnyOneMatches()
 	{
-		var filter = new RegisteredFileWatcherFilter([Watcher("**/*.lua", WatchKinds.Create), Watcher("**/*.json")], TestPaths.Identity);
+		var filter = new RegisteredFileWatcherFilter([Watcher("**/*.lua", WatchKinds.Create), Watcher("**/*.json")], TestPaths.IdentityPolicy);
 
 		Assert.IsTrue(filter.Accepts(new FileChange(TestPaths.Script("a.lua"), FileChangeKind.Created), s_roots));
 		Assert.IsFalse(filter.Accepts(new FileChange(TestPaths.Script("a.lua"), FileChangeKind.Changed), s_roots));

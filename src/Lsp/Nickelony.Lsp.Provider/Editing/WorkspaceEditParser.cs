@@ -73,7 +73,7 @@ internal static class WorkspaceEditParser
 	/// </remarks>
 	internal static WorkspaceEdit? Parse(
 		WorkspaceEditPayload? response,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger = null,
 		Func<DocumentUri, int, long?>? hostVersionOf = null,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
@@ -89,8 +89,8 @@ internal static class WorkspaceEditParser
 		ServerLineMapCache? lineMaps = positions?.Begin();
 		IReadOnlyDictionary<string, ChangeAnnotation>? annotations = ReadAnnotations(response.Value.ChangeAnnotations);
 
-		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(documentIdentity.Comparer);
-		var statedVersions = new Dictionary<DocumentUri, int>(documentIdentity.Comparer);
+		var editsByDocument = new Dictionary<DocumentUri, List<TextEdit>>(identityPolicy.Comparer);
+		var statedVersions = new Dictionary<DocumentUri, int>(identityPolicy.Comparer);
 
 		// A list with a file operation keeps the order of its steps, because a later step can address the file an earlier step created or moved.
 		if (allowsResourceOperations && response.Value.DocumentChanges is { } steps && steps.Any(static step => step.IsResourceOperation))

@@ -12,10 +12,10 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// </remarks>
 public sealed record EditorContextOptions
 {
-	private int _maxSelectedTextLength = 20_000;
+	private int _maxSelectedTextCharacters = 20_000;
 	private int _maxDiagnosticsPerDocument = 100;
 
-	private TimeSpan _changeDelay = TimeSpan.FromMilliseconds(250);
+	private TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(250);
 
 	/// <summary>The options a service uses when a host sets none.</summary>
 	public static EditorContextOptions Default { get; } = new();
@@ -37,13 +37,13 @@ public sealed record EditorContextOptions
 
 	/// <summary>The most UTF-16 code units of the selected text that the snapshot carries.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned length is negative.</exception>
-	public int MaxSelectedTextLength
+	public int MaxSelectedTextCharacters
 	{
-		get => _maxSelectedTextLength;
+		get => _maxSelectedTextCharacters;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
-			_maxSelectedTextLength = value;
+			_maxSelectedTextCharacters = value;
 		}
 	}
 
@@ -65,13 +65,13 @@ public sealed record EditorContextOptions
 	/// How long the context stays quiet before the service raises <see cref="EditorContextService.Changed"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned delay is negative.</exception>
-	public TimeSpan ChangeDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _changeDelay;
+		get => _debounceDelay;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
-			_changeDelay = value;
+			_debounceDelay = value;
 		}
 	}
 }

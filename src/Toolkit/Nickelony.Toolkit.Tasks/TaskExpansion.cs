@@ -11,13 +11,13 @@ internal sealed class TaskExpansion
 
 	internal TaskContext Context { get; }
 
-	internal IReadOnlyList<string> UnresolvedNames => _unresolvedNames;
+	internal IReadOnlyList<string> UnresolvedVariables => _unresolvedNames;
 
 	internal string Expand(string text)
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand(text, Context);
 
-		foreach (string name in expansion.UnresolvedNames)
+		foreach (string name in expansion.UnresolvedVariables)
 		{
 			if (!_unresolvedNames.Contains(name, StringComparer.Ordinal))
 				_unresolvedNames.Add(name);

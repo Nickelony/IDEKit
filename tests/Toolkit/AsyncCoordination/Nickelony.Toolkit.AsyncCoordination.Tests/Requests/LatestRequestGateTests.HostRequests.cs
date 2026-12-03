@@ -39,7 +39,7 @@ public sealed partial class LatestRequestGateTests
 
 		Assert.IsTrue(gate.CanPublish(request));
 
-		gate.CancelPendingRequest();
+		gate.CancelInFlightRequest();
 
 		Assert.IsFalse(gate.CanPublish(request), "A canceled request must not be publishable.");
 
@@ -111,7 +111,7 @@ public sealed partial class LatestRequestGateTests
 
 		RequestHandle request = gate.Begin();
 
-		gate.CancelPendingRequest();
+		gate.CancelInFlightRequest();
 
 		// Canceling stops the work; it does not invalidate the request, and the canceled token stays
 		// observable through the request's handle.

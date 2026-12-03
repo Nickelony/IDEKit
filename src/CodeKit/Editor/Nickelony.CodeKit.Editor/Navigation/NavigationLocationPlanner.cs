@@ -52,7 +52,7 @@ public static class NavigationLocationPlanner
 		selectionEnd = selectionStart + selectionLength;
 
 		int safeCaretOffset = Math.Max(selectionStart, Math.Min(caretOffset, selectionEnd));
-		int? scrollLine = location.PreferredDocumentLine is int preferredLine ? Math.Max(1, Math.Min(preferredLine, lineCount)) : null;
+		int? scrollLine = location.PreferredLineNumber is int preferredLine ? Math.Max(1, Math.Min(preferredLine, lineCount)) : null;
 
 		return new NavigationLocationPlan(new TextRange(selectionStart, selectionLength), safeCaretOffset, scrollLine);
 	}

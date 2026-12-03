@@ -14,7 +14,7 @@ internal static class TranspositionPlanner
 	/// Swaps the characters before and after the caret, or the last two characters of the line when the caret
 	/// is at its end.
 	/// </summary>
-	internal static LineEditPlan? SwapCharacters(ITextSnapshot snapshot, int caret)
+	internal static LineEditPlan? TransposeCharacters(ITextSnapshot snapshot, int caret)
 	{
 		ITextLine line = snapshot.GetLineByOffset(caret);
 		int middle = caret == line.EndOffset ? FindUnitStart(snapshot, caret, line.Offset) : caret;
@@ -38,7 +38,7 @@ internal static class TranspositionPlanner
 	/// Swaps the word at the caret, or the word before it, with the next word, and the last two words
 	/// when no word follows.
 	/// </summary>
-	internal static LineEditPlan? SwapWords(ITextSnapshot snapshot, int caret)
+	internal static LineEditPlan? TransposeWords(ITextSnapshot snapshot, int caret)
 	{
 		List<TextRange> words = FindWords(snapshot, snapshot.GetLineByOffset(caret));
 

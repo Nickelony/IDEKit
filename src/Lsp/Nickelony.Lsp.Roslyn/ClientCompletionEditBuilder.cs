@@ -21,7 +21,7 @@ namespace Nickelony.Lsp.Roslyn;
 /// </remarks>
 internal static class ClientCompletionEditBuilder
 {
-	internal const string ComplexEditCommand = "roslyn.client.completionComplexEdit";
+	internal const string ComplexEditCommandName = "roslyn.client.completionComplexEdit";
 
 	private const int EditArgument = 1;
 	private const int IsSnippetArgument = 2;
@@ -35,7 +35,7 @@ internal static class ClientCompletionEditBuilder
 	/// </returns>
 	internal static ClientCompletionEdit? Build(ClientCompletionCommand command)
 	{
-		if (!string.Equals(command.Name, ComplexEditCommand, StringComparison.Ordinal) || command.Arguments.Count <= EditArgument)
+		if (!string.Equals(command.Name, ComplexEditCommandName, StringComparison.Ordinal) || command.Arguments.Count <= EditArgument)
 			return null;
 
 		JsonElement edit = command.Arguments[EditArgument];

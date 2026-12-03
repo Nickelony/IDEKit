@@ -550,7 +550,7 @@ public sealed class SampleLuaProviderTests
 		);
 
 		Assert.AreSequenceEqual(["#ff8000", "rgb(255, 128, 0)"], opaque.Select(presentation => presentation.Label));
-		Assert.AreEqual(new TextIncrementalEdit(range, "rgb(255, 128, 0)"), opaque[1].Edit);
+		Assert.AreEqual(new TextIncrementalEdit(range, "rgb(255, 128, 0)"), opaque[1].TextEdit);
 
 		IReadOnlyList<ColorPresentation> translucent = await new HexColorProvider().GetColorPresentationsAsync(
 			new ColorPresentationRequest(
@@ -719,7 +719,7 @@ public sealed class SampleLuaProviderTests
 		// The edits apply from the end of the text, so an earlier range keeps its offsets.
 		foreach (TextEdit textEdit in documentEdit.TextEdits.OrderByDescending(textEdit => textEdit.Range.Start))
 		{
-			Assert.IsTrue(lineMap.TryGetOffsets(textEdit.Range, out TextRange range));
+			Assert.IsTrue(lineMap.TryGetOffsetRange(textEdit.Range, out TextRange range));
 			text = text.Remove(range.Offset, range.Length).Insert(range.Offset, textEdit.NewText);
 		}
 

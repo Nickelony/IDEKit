@@ -31,7 +31,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	{
 		_handleFactory = handleFactory;
 		_options = options ?? ProcessRunnerOptions.Default;
-		_startOptions = _options.EndDescendantsWithRun ? _options with { EndDescendantsWithRun = false } : _options;
+		_startOptions = _options.KillDescendantsWithRun ? _options with { KillDescendantsWithRun = false } : _options;
 	}
 
 	/// <inheritdoc/>
@@ -119,7 +119,7 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 				{
 					exitObserved = await TerminateProcessTreeAsync(
 							process,
-							request.TerminationConfirmationGracePeriod ?? _options.TerminationConfirmationGracePeriod
+							request.KillConfirmationGracePeriod ?? _options.KillConfirmationGracePeriod
 						)
 						.ConfigureAwait(false);
 				}
@@ -340,13 +340,13 @@ public sealed class ProcessRunner : IProcessRunner, IProcessLauncher
 	// Terminates the process tree best-effort and observes the exit within the termination-confirmation grace period. A
 	// terminated child can outlive the kill call, so the exit is observed for at most the period instead of
 	// assumed; a failed kill must not turn into an unbounded wait.
-	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan terminationConfirmationGracePeriod)
+	private static async Task<bool> TerminateProcessTreeAsync(IProcessHandle process, TimeSpan killConfirmationGracePeriod)
 	{
 		TerminateBestEffort(process);
 
 		try
 		{
-			using var graceSource = new CancellationTokenSource(terminationConfirmationGracePeriod);
+			using var graceSource = new CancellationTokenSource(killConfirmationGracePeriod);
 			await process.WaitForExitAsync(graceSource.Token).ConfigureAwait(false);
 
 			return true;

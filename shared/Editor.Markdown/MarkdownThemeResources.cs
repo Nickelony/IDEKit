@@ -96,7 +96,7 @@ public sealed class MarkdownThemeResources
 		Theme = theme;
 		Foreground = foreground.ToBrush();
 		LinkForeground = (theme.LinkForeground ?? new ArgbColor(A: 0xFF, R: 0x00, G: 0x66, B: 0xCC)).ToBrush();
-		Border = ArgbColor.Blend(surface, target, theme.BorderBlendRatio).ToBrush();
+		BorderBrush = ArgbColor.Blend(surface, target, theme.BorderBlendRatio).ToBrush();
 		CodeBackground = ArgbColor.Blend(surface, target, theme.CodeBackgroundBlendRatio).ToBrush();
 
 		// The muted foreground is the body foreground blended partway toward the surface, so it stays
@@ -120,7 +120,7 @@ public sealed class MarkdownThemeResources
 	/// The theme-derived border brush for quote bars, tables, thematic breaks, code blocks, and inline code,
 	/// blended toward the contrasting pole of the surface.
 	/// </summary>
-	internal MarkdownBrush Border { get; }
+	internal MarkdownBrush BorderBrush { get; }
 
 	/// <summary>
 	/// The theme-derived background brush for code blocks and inline code, blended toward the contrasting pole
@@ -177,7 +177,7 @@ public sealed class MarkdownThemeResources
 		{
 			MarkdownColorKind.Foreground => Theme.Foreground is null,
 			MarkdownColorKind.LinkForeground => Theme.LinkForeground is null,
-			MarkdownColorKind.Border or MarkdownColorKind.CodeBackground => Theme.SurfaceBackground is null,
+			MarkdownColorKind.BorderBrush or MarkdownColorKind.CodeBackground => Theme.SurfaceBackground is null,
 			MarkdownColorKind.MutedForeground => Theme.Foreground is null || Theme.SurfaceBackground is null,
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a color of the Markdown theme."),
 		};
@@ -194,7 +194,7 @@ public sealed class MarkdownThemeResources
 		{
 			MarkdownColorKind.Foreground => Foreground,
 			MarkdownColorKind.LinkForeground => LinkForeground,
-			MarkdownColorKind.Border => Border,
+			MarkdownColorKind.BorderBrush => BorderBrush,
 			MarkdownColorKind.CodeBackground => CodeBackground,
 			MarkdownColorKind.MutedForeground => MutedForeground,
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a color of the Markdown theme."),

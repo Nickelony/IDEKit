@@ -132,7 +132,7 @@ public sealed class DocumentSynchronizer : IDisposable
 	private void Save(DocumentSnapshot snapshot)
 	{
 		if (_opened.TryGetValue(snapshot.DocumentKey, out (DocumentUri DocumentUri, long Version) opened))
-			_target.SaveDocument(opened.DocumentUri);
+			_target.MarkDocumentSaved(opened.DocumentUri);
 	}
 
 	private void Rename(DocumentSnapshot snapshot)

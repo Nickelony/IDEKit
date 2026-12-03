@@ -45,7 +45,7 @@ internal sealed class RecordingUndoHistory
 		}
 	}
 
-	/// <summary>The function to give <see cref="CommandRunnerOptions.UndoGroupFactory"/>.</summary>
+	/// <summary>The function to give <see cref="CommandRunnerOptions.BeginUndoGroup"/>.</summary>
 	public Func<CommandDescriptor, IDisposable?> Factory => Open;
 
 	public void Note(string entry)

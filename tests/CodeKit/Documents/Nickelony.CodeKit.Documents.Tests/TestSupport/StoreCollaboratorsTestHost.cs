@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 internal class StoreCollaboratorsTestHost : StoreTestHost
 {
 	internal StoreCollaboratorsTestHost(DocumentIdentityPolicy? identity = null)
-		: base(identity ?? new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive })
+		: base(identity ?? new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive })
 	{
 		Lifetime = new StoreLifetime();
 		Hooks = new DocumentStoreTestHooks();
@@ -22,10 +22,10 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Untitled = new UntitledDocumentCreator(SyncRoot, Tracker, OperationGate);
 		Persister = new DocumentPersister(SyncRoot, Runner, Io);
 		Reloader = new DocumentReloader(SyncRoot, OperationGate, Runner, FileSystem, Io, Lifetime);
-		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, identity: Options.DocumentIdentity, Io);
+		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, identityPolicy: Options.IdentityPolicy, Io);
 		Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
-		Releaser = new DocumentReleaser(SyncRoot, Tracker, OperationGate);
+		Releaser = new DocumentCloser(SyncRoot, Tracker, OperationGate);
 		Reader = new DocumentSnapshotReader(SyncRoot, Tracker, OperationGate, Options);
 		Teardown = new StoreTeardown(SyncRoot, Tracker, stopGate: Gate, Lifetime);
 	}
@@ -54,7 +54,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 
 	internal LogicalContentReplacer Replacer { get; }
 
-	internal DocumentReleaser Releaser { get; }
+	internal DocumentCloser Releaser { get; }
 
 	internal DocumentSnapshotReader Reader { get; }
 

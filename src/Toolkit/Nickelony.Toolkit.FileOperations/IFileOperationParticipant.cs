@@ -15,8 +15,8 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </list>
 /// <para>
 /// With no participant, an operation is a plain file operation. A delete into the trash
-/// is a <see cref="FileOperationKind.Delete"/> step with <see cref="FileOperationStep.ToTrash"/> set, so a participant
-/// that follows deletes follows it too, and the undo of that delete is a <see cref="FileOperationKind.Restore"/> step.
+/// is a <see cref="FileOperationStepKind.Delete"/> step with <see cref="FileOperationStep.ToTrash"/> set, so a participant
+/// that follows deletes follows it too, and the undo of that delete is a <see cref="FileOperationStepKind.Restore"/> step.
 /// The members run on a pool thread, never on the thread that called the service, so a participant marshals to the UI
 /// thread to touch an object of it. A participant that wants the unsaved content of a copy reads it through the host's
 /// own document store, which the package does not know.
@@ -60,5 +60,5 @@ public interface IFileOperationParticipant
 	/// <param name="cancellationToken">
 	/// A token that is never canceled, so the rollback can finish after a canceled operation.
 	/// </param>
-	ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken);
+	ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken);
 }

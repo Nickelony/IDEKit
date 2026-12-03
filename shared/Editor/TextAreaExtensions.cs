@@ -70,7 +70,7 @@ public static class TextAreaExtensions
 	/// use it instead of <see cref="TryGetOffsetFromPoint"/>, whose clamping would pick the last word of a line
 	/// from the empty space after it. A wrapped line ends at the width of each of its rows.
 	/// </remarks>
-	public static bool TryGetTextOffsetFromPoint(this TextArea textArea, Point point, out int offset)
+	public static bool TryGetOffsetOverText(this TextArea textArea, Point point, out int offset)
 	{
 		ArgumentNullException.ThrowIfNull(textArea);
 		return TryMapPointToOffset(textArea, origin: textArea, point, overTextOnly: true, out offset);

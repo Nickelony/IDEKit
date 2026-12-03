@@ -214,7 +214,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsWorkspaceSymbolResolve = SupportsWorkspaceSymbolResolve,
 				SupportsCodeActions = SupportsCodeActions,
 				SupportsCodeActionResolve = SupportsCodeActionResolve,
-				ExecuteCommands = ExecuteCommands,
+				ExecuteCommandNames = ExecuteCommands,
 				SupportsReferences = SupportsReferences,
 				SupportsRename = SupportsRename,
 				SupportsPrepareRename = SupportsPrepareRename,
@@ -280,20 +280,20 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	{
 		ThrowIfDisposed();
 
-		if (WorkspaceFolders.Paths.Contains(folderPath))
+		if (WorkspaceFolders.RootFolderPaths.Contains(folderPath))
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
 
 		WorkspaceFolders = new WorkspaceFoldersSnapshot(
 			previous.Version + 1,
-			[.. previous.Paths, folderPath],
+			[.. previous.RootFolderPaths, folderPath],
 			[.. previous.Folders, new WorkspaceFolder(folderPath, folderPath)]
 		);
 
 		WorkspaceFoldersChanged?.Invoke(
 			this,
-			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [folderPath], removedPaths: [])
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedRootFolderPaths: [folderPath], removedRootFolderPaths: [])
 		);
 
 		return Task.FromResult(true);
@@ -303,20 +303,20 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	{
 		ThrowIfDisposed();
 
-		if (!WorkspaceFolders.Paths.Contains(folderPath))
+		if (!WorkspaceFolders.RootFolderPaths.Contains(folderPath))
 			return Task.FromResult(false);
 
 		WorkspaceFoldersSnapshot previous = WorkspaceFolders;
 
 		WorkspaceFolders = new WorkspaceFoldersSnapshot(
 			previous.Version + 1,
-			[.. previous.Paths.Where(path => path != folderPath)],
+			[.. previous.RootFolderPaths.Where(path => path != folderPath)],
 			[.. previous.Folders.Where(folder => folder.Uri != folderPath)]
 		);
 
 		WorkspaceFoldersChanged?.Invoke(
 			this,
-			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedPaths: [], removedPaths: [folderPath])
+			new WorkspaceFoldersChangedEventArgs(previous, snapshot: WorkspaceFolders, addedRootFolderPaths: [], removedRootFolderPaths: [folderPath])
 		);
 
 		return Task.FromResult(true);
@@ -487,10 +487,10 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	/// </summary>
 	public FakePartialResults PartialResults { get; } = new();
 
-	public IDisposable SubscribePartialResults<TResult>(string token, Action<TResult> handler)
+	public IDisposable SubscribePartialResults<TResult>(string partialResultToken, Action<TResult> handler)
 	{
 		ThrowIfDisposed();
-		return PartialResults.Subscribe(token, handler);
+		return PartialResults.Subscribe(partialResultToken, handler);
 	}
 
 	public Task<TResult> SendRequestAsync<TResult>(string method, object? parameters, CancellationToken cancellationToken)

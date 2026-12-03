@@ -42,7 +42,7 @@ internal sealed class DocumentRequestReleaseRunner
 	)
 	{
 		_context = context;
-		_comparer = context.Options.DocumentIdentity.Comparer;
+		_comparer = context.Options.IdentityPolicy.Comparer;
 		_documents = context.Documents;
 		_scheduler = scheduler;
 		_pendingCloses = pendingCloses;

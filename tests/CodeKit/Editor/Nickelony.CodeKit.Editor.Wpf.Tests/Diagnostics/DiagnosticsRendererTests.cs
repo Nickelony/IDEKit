@@ -42,15 +42,15 @@ public sealed class DiagnosticsRendererTests : DiagnosticsRendererTestsBase
 
 		var renderer = new DiagnosticsRenderer(textView);
 
-		renderer.ApplySegments([
+		renderer.SetSpans([
 			.. Enumerable
 				.Range(0, 40)
 				.SelectMany(line =>
 					new[]
 					{
-						new DiagnosticSegment(new TextRange((line * 82) + 2, 6), DiagnosticSeverity.Error),
-						new DiagnosticSegment(new TextRange((line * 82) + 12, 6), DiagnosticSeverity.Warning),
-						new DiagnosticSegment(new TextRange((line * 82) + 22, 6), DiagnosticSeverity.Hint),
+						new DiagnosticSpan(new TextRange((line * 82) + 2, 6), DiagnosticSeverity.Error),
+						new DiagnosticSpan(new TextRange((line * 82) + 12, 6), DiagnosticSeverity.Warning),
+						new DiagnosticSpan(new TextRange((line * 82) + 22, 6), DiagnosticSeverity.Hint),
 					}
 				),
 		]);

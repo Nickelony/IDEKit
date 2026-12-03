@@ -69,7 +69,7 @@ public sealed partial class CompletionControllerFactoryTests
 		var hosted = CreateHostedEditorController(
 			options: s_fastOptions with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(200.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(200.0),
 			},
 
 			text: memberAccess,

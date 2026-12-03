@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Lua;
 /// A workspace can instead declare them in its own <c>.luarc.json</c>, which LuaLS re-reads on change.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="AdditionalLibraryFolders"/> and <see cref="DisabledDiagnostics"/> by reference,
+/// Record equality compares <see cref="AdditionalLibraryFolders"/> and <see cref="DisabledDiagnosticCodes"/> by reference,
 /// and each initializer stores its own copy of the list, so two instances that each set a list are not equal
 /// even when both were built from the same source list.
 /// </para>
@@ -54,7 +54,7 @@ public sealed record LuaLanguageServerOptions
 
 	/// <summary>The diagnostic names disabled in LuaLS; defaults to an empty list.</summary>
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
-	public IReadOnlyList<string> DisabledDiagnostics
+	public IReadOnlyList<string> DisabledDiagnosticCodes
 	{
 		get => _disabledDiagnostics;
 		init

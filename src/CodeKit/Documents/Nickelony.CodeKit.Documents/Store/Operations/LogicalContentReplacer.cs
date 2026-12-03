@@ -48,16 +48,16 @@ internal sealed class LogicalContentReplacer
 				return CreateMutationResult(request, DocumentMutationOutcome.DocumentNotFound, null);
 
 			if (document.DocumentKey != request.Identity.DocumentKey)
-				return CreateMutationResult(request, DocumentMutationOutcome.StaleDocumentInstance, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.StaleInstance, CreateSnapshot(document));
 
 			if (document.Version != request.Identity.Version)
-				return CreateMutationResult(request, DocumentMutationOutcome.StaleDocument, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.StaleVersion, CreateSnapshot(document));
 
 			if (_tracker.IsDeleteActive(document))
 				return CreateMutationResult(request, DocumentMutationOutcome.OperationInProgress, CreateSnapshot(document));
 
 			if (string.Equals(document.Content, request.Content, StringComparison.Ordinal) && document.FileFormat == request.FileFormat)
-				return CreateMutationResult(request, DocumentMutationOutcome.NoChange, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.Unchanged, CreateSnapshot(document));
 
 			document.ReplaceContent(request.Content, request.FileFormat);
 
@@ -79,10 +79,10 @@ internal sealed class LogicalContentReplacer
 				return CreateMutationResult(request, DocumentMutationOutcome.DocumentNotFound, null);
 
 			if (document.DocumentKey != request.Identity.DocumentKey)
-				return CreateMutationResult(request, DocumentMutationOutcome.StaleDocumentInstance, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.StaleInstance, CreateSnapshot(document));
 
 			if (document.Version != request.Identity.Version)
-				return CreateMutationResult(request, DocumentMutationOutcome.StaleDocument, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.StaleVersion, CreateSnapshot(document));
 
 			// Gate transitions happen under the state lock, so the gate's count is an exact probe and
 			// the gate does not need to be acquired and released to observe it.
@@ -90,7 +90,7 @@ internal sealed class LogicalContentReplacer
 				return CreateMutationResult(request, DocumentMutationOutcome.OperationInProgress, CreateSnapshot(document));
 
 			if (!document.IsDirty)
-				return CreateMutationResult(request, DocumentMutationOutcome.NoChange, CreateSnapshot(document));
+				return CreateMutationResult(request, DocumentMutationOutcome.Unchanged, CreateSnapshot(document));
 
 			document.DiscardChanges();
 

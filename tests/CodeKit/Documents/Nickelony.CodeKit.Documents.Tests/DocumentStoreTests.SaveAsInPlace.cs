@@ -46,7 +46,7 @@ public sealed partial class DocumentStoreTests
 
 		await using var store = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
@@ -80,7 +80,7 @@ public sealed partial class DocumentStoreTests
 
 		// The source stamp was current when the save started, so a conflict from the in-place
 		// replacement means the tracked file changed again instead of a destination collision.
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.ExternalFileConflict;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.ExternalFileConflict;
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 
 		DocumentSaveAsResult result = await store.SaveAsAsync(
@@ -105,7 +105,7 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
-		fileSystem.ReplacementOutcome = FileReplacementOutcome.ReplacementStateUnknown;
+		fileSystem.ReplacementOutcome = FileWriteOutcome.ReplacementStateUnknown;
 
 		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
 		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);

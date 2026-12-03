@@ -50,7 +50,7 @@ public sealed class CodeEditorSavePassExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a  \nb  \nc  \nd  ", caret: 0);
 
-		SavePassOptions options = s_everything with { LiteralLines = new HashSet<int> { 2 }, ExtraCaretLines = new HashSet<int> { 3 } };
+		SavePassOptions options = s_everything with { LiteralLineNumbers = new HashSet<int> { 2 }, ExtraCaretLineNumbers = new HashSet<int> { 3 } };
 
 		bool changed = editor.GetCodeEditor().ApplySavePass(options);
 
@@ -123,7 +123,7 @@ public sealed class CodeEditorSavePassExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a", caret: 0);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorSavePassExtensions.ApplySavePass(null!, s_everything));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CodeEditorFormattingExtensions.ApplySavePass(null!, s_everything));
 		Assert.ThrowsExactly<ArgumentNullException>(() => editor.GetCodeEditor().ApplySavePass(null!));
 	}
 }

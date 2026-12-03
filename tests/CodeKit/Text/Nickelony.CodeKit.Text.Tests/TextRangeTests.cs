@@ -128,10 +128,10 @@ public sealed class TextRangeTests
 	{
 		var range = TextRange.FromBounds(5, 10);
 
-		Assert.IsTrue(range.Intersects(TextRange.FromBounds(0, 6)));
-		Assert.IsTrue(range.Intersects(TextRange.FromBounds(9, 20)));
-		Assert.IsTrue(range.Intersects(TextRange.FromBounds(6, 8)));
-		Assert.IsTrue(TextRange.FromBounds(0, 6).Intersects(range));
+		Assert.IsTrue(range.IntersectsWith(TextRange.FromBounds(0, 6)));
+		Assert.IsTrue(range.IntersectsWith(TextRange.FromBounds(9, 20)));
+		Assert.IsTrue(range.IntersectsWith(TextRange.FromBounds(6, 8)));
+		Assert.IsTrue(TextRange.FromBounds(0, 6).IntersectsWith(range));
 	}
 
 	[TestMethod]
@@ -139,9 +139,9 @@ public sealed class TextRangeTests
 	{
 		var range = TextRange.FromBounds(5, 10);
 
-		Assert.IsTrue(range.Intersects(TextRange.FromBounds(0, 5)));
-		Assert.IsTrue(range.Intersects(TextRange.FromBounds(10, 20)));
-		Assert.IsTrue(TextRange.FromBounds(10, 20).Intersects(range));
+		Assert.IsTrue(range.IntersectsWith(TextRange.FromBounds(0, 5)));
+		Assert.IsTrue(range.IntersectsWith(TextRange.FromBounds(10, 20)));
+		Assert.IsTrue(TextRange.FromBounds(10, 20).IntersectsWith(range));
 	}
 
 	[TestMethod]
@@ -149,10 +149,10 @@ public sealed class TextRangeTests
 	{
 		var range = TextRange.FromBounds(5, 10);
 
-		Assert.IsTrue(range.Intersects(new TextRange(5, 0)));
-		Assert.IsTrue(range.Intersects(new TextRange(7, 0)));
-		Assert.IsTrue(range.Intersects(new TextRange(10, 0)));
-		Assert.IsTrue(new TextRange(7, 0).Intersects(range));
+		Assert.IsTrue(range.IntersectsWith(new TextRange(5, 0)));
+		Assert.IsTrue(range.IntersectsWith(new TextRange(7, 0)));
+		Assert.IsTrue(range.IntersectsWith(new TextRange(10, 0)));
+		Assert.IsTrue(new TextRange(7, 0).IntersectsWith(range));
 	}
 
 	[TestMethod]
@@ -160,18 +160,18 @@ public sealed class TextRangeTests
 	{
 		var range = TextRange.FromBounds(5, 10);
 
-		Assert.IsFalse(range.Intersects(TextRange.FromBounds(0, 4)));
-		Assert.IsFalse(range.Intersects(TextRange.FromBounds(11, 20)));
-		Assert.IsFalse(range.Intersects(new TextRange(4, 0)));
-		Assert.IsFalse(range.Intersects(new TextRange(11, 0)));
-		Assert.IsFalse(new TextRange(11, 0).Intersects(range));
+		Assert.IsFalse(range.IntersectsWith(TextRange.FromBounds(0, 4)));
+		Assert.IsFalse(range.IntersectsWith(TextRange.FromBounds(11, 20)));
+		Assert.IsFalse(range.IntersectsWith(new TextRange(4, 0)));
+		Assert.IsFalse(range.IntersectsWith(new TextRange(11, 0)));
+		Assert.IsFalse(new TextRange(11, 0).IntersectsWith(range));
 	}
 
 	[TestMethod]
 	public void Intersects_TwoEmptyRanges_MatchWhenTheyShareAnOffset()
 	{
-		Assert.IsTrue(new TextRange(7, 0).Intersects(new TextRange(7, 0)));
-		Assert.IsFalse(new TextRange(7, 0).Intersects(new TextRange(8, 0)));
+		Assert.IsTrue(new TextRange(7, 0).IntersectsWith(new TextRange(7, 0)));
+		Assert.IsFalse(new TextRange(7, 0).IntersectsWith(new TextRange(8, 0)));
 	}
 
 	[TestMethod]
@@ -179,8 +179,8 @@ public sealed class TextRangeTests
 	{
 		var atMaximum = new TextRange(int.MaxValue, 0);
 
-		Assert.IsTrue(atMaximum.Intersects(TextRange.FromBounds(int.MaxValue - 1, int.MaxValue)));
-		Assert.IsFalse(atMaximum.Intersects(TextRange.FromBounds(0, 5)));
+		Assert.IsTrue(atMaximum.IntersectsWith(TextRange.FromBounds(int.MaxValue - 1, int.MaxValue)));
+		Assert.IsFalse(atMaximum.IntersectsWith(TextRange.FromBounds(0, 5)));
 	}
 
 	[TestMethod]

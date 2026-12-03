@@ -176,7 +176,7 @@ public sealed class DerivedTypefaceCacheTests
 	{
 		var cache = new DerivedTypefaceCache();
 
-		for (int index = 0; index < DerivedTypefaceCache.MaxEntryCount * 4; index++)
+		for (int index = 0; index < DerivedTypefaceCache.MaxEntries * 4; index++)
 		{
 			_ = cache.GetOrAdd(
 				CreateStyle(isBold: true, isItalic: false),
@@ -184,7 +184,7 @@ public sealed class DerivedTypefaceCacheTests
 			);
 		}
 
-		Assert.IsLessThanOrEqualTo(DerivedTypefaceCache.MaxEntryCount, cache.Count);
+		Assert.IsLessThanOrEqualTo(DerivedTypefaceCache.MaxEntries, cache.Count);
 	}
 
 #if !AVALONIA

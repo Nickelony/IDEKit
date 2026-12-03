@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.LocalPaths.Tests;
 [TestClass]
 public sealed class LocalPathResolverTests
 {
-	private static LocalPathResolver CreateResolver(bool cached) => cached ? new LocalPathResolver() : LocalPathResolver.Uncached;
+	private static LocalPathCasingResolver CreateResolver(bool cached) => cached ? new LocalPathCasingResolver() : LocalPathCasingResolver.Uncached;
 
 	[TestMethod]
 	[DataRow(true)]
@@ -21,7 +21,7 @@ public sealed class LocalPathResolverTests
 		Directory.CreateDirectory(actualFolder);
 		File.WriteAllText(Path.Combine(actualFolder, "Script.txt"), string.Empty);
 
-		LocalPathResolver resolver = CreateResolver(cached);
+		LocalPathCasingResolver resolver = CreateResolver(cached);
 
 		string resolvedFolder = resolver.Resolve(Path.Combine(folder.Path, "enginex", "SUBDIR"));
 		string resolvedFile = resolver.Resolve(Path.Combine(path1: folder.Path, path2: "ENGINEX", path3: "subdir", path4: "script.TXT"));
@@ -82,7 +82,7 @@ public sealed class LocalPathResolverTests
 		File.WriteAllText(Path.Combine(folder.Path, "Script.txt"), "upper");
 		File.WriteAllText(Path.Combine(folder.Path, "script.txt"), "lower");
 
-		LocalPathResolver resolver = CreateResolver(cached);
+		LocalPathCasingResolver resolver = CreateResolver(cached);
 
 		Assert.AreEqual("script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "script.txt"))));
 		Assert.AreEqual("Script.txt", Path.GetFileName(resolver.Resolve(Path.Combine(folder.Path, "Script.txt"))));
@@ -135,7 +135,7 @@ public sealed class LocalPathResolverTests
 
 	[TestMethod]
 	public void Resolve_NullPath_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.Resolve(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathCasingResolver.Uncached.Resolve(null!));
 
 	[TestMethod]
 	[DataRow(true)]
@@ -175,8 +175,8 @@ public sealed class LocalPathResolverTests
 	[TestMethod]
 	public void ResolveEntry_NullArgument_ThrowsArgumentNullException()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.ResolveEntry(null!, "a.txt"));
-		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathResolver.Uncached.ResolveEntry("folder", null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathCasingResolver.Uncached.ResolveEntry(null!, "a.txt"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => LocalPathCasingResolver.Uncached.ResolveEntry("folder", null!));
 	}
 
 	[TestMethod]
@@ -192,7 +192,7 @@ public sealed class LocalPathResolverTests
 		File.WriteAllText(Path.Combine(folder.Path, "Top.txt"), string.Empty);
 		File.WriteAllText(Path.Combine(folder.Path, "other", "C.txt"), string.Empty);
 
-		var resolver = new LocalPathResolver();
+		var resolver = new LocalPathCasingResolver();
 
 		string first = resolver.Resolve(Path.Combine(folder.Path, "SUB", "a.txt"));
 		int listedForFirst = resolver.ListingCount;
@@ -216,7 +216,7 @@ public sealed class LocalPathResolverTests
 	public void Resolve_FolderThatCannotBeListed_IsTriedOnce()
 	{
 		using var folder = new TemporaryFolder("resolver-");
-		var resolver = new LocalPathResolver();
+		var resolver = new LocalPathCasingResolver();
 
 		string first = resolver.Resolve(Path.Combine(folder.Path, "Missing", "A.txt"));
 		int listedForFirst = resolver.ListingCount;
@@ -245,7 +245,7 @@ public sealed class LocalPathResolverTests
 			fromInclusive: 0,
 			toExclusive: resolved.Length,
 			parallelOptions: new ParallelOptions { MaxDegreeOfParallelism = 8 },
-			body: index => resolved[index] = LocalPathResolver.Uncached.Resolve(requested)
+			body: index => resolved[index] = LocalPathCasingResolver.Uncached.Resolve(requested)
 		);
 
 		Assert.IsTrue(resolved.All(path => path == expected), string.Join(", ", resolved.Distinct()));
@@ -257,7 +257,7 @@ public sealed class LocalPathResolverTests
 		using var folder = new TemporaryFolder("resolver-");
 		string requested = Path.Combine(folder.Path, "data.txt");
 
-		var resolver = new LocalPathResolver();
+		var resolver = new LocalPathCasingResolver();
 
 		Assert.AreEqual("data.txt", Path.GetFileName(resolver.Resolve(requested)));
 
@@ -265,15 +265,15 @@ public sealed class LocalPathResolverTests
 
 		Assert.AreEqual("data.txt", Path.GetFileName(resolver.Resolve(requested)), "The resolver keeps the listing it read before the file existed.");
 
-		Assert.AreEqual("Data.txt", Path.GetFileName(new LocalPathResolver().Resolve(requested)), "Resolvers share no listing.");
-		Assert.AreEqual("Data.txt", Path.GetFileName(LocalPathResolver.Uncached.Resolve(requested)), "The uncached resolver lists on every call.");
+		Assert.AreEqual("Data.txt", Path.GetFileName(new LocalPathCasingResolver().Resolve(requested)), "Resolvers share no listing.");
+		Assert.AreEqual("Data.txt", Path.GetFileName(LocalPathCasingResolver.Uncached.Resolve(requested)), "The uncached resolver lists on every call.");
 	}
 
 	[TestMethod]
 	public void ChooseEntry_PrefersTheSpellingNamed()
 	{
 		string[] names = ["SCRIPT.TXT", "script.txt", "Script.txt"];
-		Assert.AreEqual("script.txt", LocalPathResolver.ChooseEntry(names, "script.txt"));
+		Assert.AreEqual("script.txt", LocalPathCasingResolver.ChooseEntry(names, "script.txt"));
 	}
 
 	[TestMethod]
@@ -281,15 +281,15 @@ public sealed class LocalPathResolverTests
 	{
 		string[] names = ["script.TXT", "Other.txt", "SCRIPT.txt"];
 
-		Assert.AreEqual("SCRIPT.txt", LocalPathResolver.ChooseEntry(names, "Script.txt"));
+		Assert.AreEqual("SCRIPT.txt", LocalPathCasingResolver.ChooseEntry(names, "Script.txt"));
 
 		Assert.AreEqual(
 			"SCRIPT.txt",
-			LocalPathResolver.ChooseEntry(names.Reverse(), "Script.txt"),
+			LocalPathCasingResolver.ChooseEntry(names.Reverse(), "Script.txt"),
 			"The order of the listing does not change the choice."
 		);
 	}
 
 	[TestMethod]
-	public void ChooseEntry_NameNoEntryHas_IsNull() => Assert.IsNull(LocalPathResolver.ChooseEntry(["script.txt", "Other.txt"], "Missing.txt"));
+	public void ChooseEntry_NameNoEntryHas_IsNull() => Assert.IsNull(LocalPathCasingResolver.ChooseEntry(["script.txt", "Other.txt"], "Missing.txt"));
 }

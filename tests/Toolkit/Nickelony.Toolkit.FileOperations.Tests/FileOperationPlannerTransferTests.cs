@@ -16,9 +16,9 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer([a, b], target, FileTransferMode.Move);
 
-		Assert.AreSequenceEqual([_tree.PathOf("target/a.txt"), _tree.PathOf("target/b.txt")], [.. plan.Steps.Select(step => step.FilePath)]);
+		Assert.AreSequenceEqual([_tree.PathOf("target/a.txt"), _tree.PathOf("target/b.txt")], [.. plan.Steps.Select(step => step.TargetPath)]);
 
-		Assert.IsTrue(plan.Steps.All(step => step.Kind == FileOperationKind.Move));
+		Assert.IsTrue(plan.Steps.All(step => step.Kind == FileOperationStepKind.Move));
 		Assert.AreEqual("Move 2 items", plan.Label);
 		Assert.IsTrue(plan.IsReversible);
 	}
@@ -31,7 +31,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer([a], target, FileTransferMode.Copy);
 
-		Assert.AreEqual(FileOperationKind.Copy, plan.Steps[0].Kind);
+		Assert.AreEqual(FileOperationStepKind.Copy, plan.Steps[0].Kind);
 		Assert.AreEqual("Copy a.txt", plan.Label);
 	}
 
@@ -85,7 +85,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer([file], _tree.PathOf("src"), FileTransferMode.Copy);
 
-		Assert.AreEqual(_tree.PathOf("src/a copy.txt"), plan.Steps[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("src/a copy.txt"), plan.Steps[0].TargetPath);
 	}
 
 	[TestMethod]
@@ -129,7 +129,7 @@ public sealed class FileOperationPlannerTransferTests
 				resolutions: new Dictionary<string, FileConflictPolicy> { [a] = FileConflictPolicy.KeepBoth }
 			);
 
-		Assert.AreEqual(_tree.PathOf("target/a copy 2.txt"), plan.Steps[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("target/a copy 2.txt"), plan.Steps[0].TargetPath);
 	}
 
 	[TestMethod]
@@ -142,7 +142,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer(sourcePaths: [folder], destinationFolderPath: target, mode: FileTransferMode.Copy);
 
-		Assert.AreEqual(_tree.PathOf("target/my.folder copy"), plan.Steps[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("target/my.folder copy"), plan.Steps[0].TargetPath);
 	}
 
 	[TestMethod]
@@ -155,7 +155,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanTransfer([a], target, FileTransferMode.Copy);
 
-		Assert.AreEqual(_tree.PathOf("target/a copy.txt"), plan.Steps[0].FilePath);
+		Assert.AreEqual(_tree.PathOf("target/a copy.txt"), plan.Steps[0].TargetPath);
 		Assert.IsFalse(plan.Steps[0].Overwrite);
 	}
 
@@ -222,7 +222,7 @@ public sealed class FileOperationPlannerTransferTests
 				}
 			);
 
-		Assert.AreSequenceEqual([_tree.PathOf("t/a.txt"), _tree.PathOf("t/a copy.txt")], [.. plan.Steps.Select(step => step.FilePath)]);
+		Assert.AreSequenceEqual([_tree.PathOf("t/a.txt"), _tree.PathOf("t/a copy.txt")], [.. plan.Steps.Select(step => step.TargetPath)]);
 		Assert.AreSequenceEqual([true, false], [.. plan.Steps.Select(step => step.Overwrite)]);
 	}
 
@@ -292,7 +292,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		Assert.AreSequenceEqual(
 			[_tree.PathOf("target/same.txt"), _tree.PathOf("target/same copy.txt")],
-			[.. plan.Steps.Select(step => step.FilePath)]
+			[.. plan.Steps.Select(step => step.TargetPath)]
 		);
 	}
 
@@ -305,7 +305,7 @@ public sealed class FileOperationPlannerTransferTests
 
 		FileOperationPlan plan = CreatePlanner().PlanDelete([child, folder, other]);
 
-		Assert.AreSequenceEqual([folder, other], [.. plan.Steps.Select(step => step.FilePath)]);
+		Assert.AreSequenceEqual([folder, other], [.. plan.Steps.Select(step => step.TargetPath)]);
 
 		Assert.IsFalse(plan.IsReversible);
 		Assert.AreEqual("Delete 2 items", plan.Label);
@@ -314,15 +314,15 @@ public sealed class FileOperationPlannerTransferTests
 	[TestMethod]
 	public void CreateInverse_OfACopy_DeletesTheCopyAndOfAMoveMovesBackInReverseOrder()
 	{
-		FileOperationStep copy = new(FileOperationKind.Copy, _tree.PathOf("t/a")) { SourcePath = _tree.PathOf("a") };
-		FileOperationStep move = new(FileOperationKind.Move, _tree.PathOf("t/b")) { SourcePath = _tree.PathOf("b") };
+		FileOperationStep copy = new(FileOperationStepKind.Copy, _tree.PathOf("t/a")) { SourcePath = _tree.PathOf("a") };
+		FileOperationStep move = new(FileOperationStepKind.Move, _tree.PathOf("t/b")) { SourcePath = _tree.PathOf("b") };
 
 		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse("Mixed", [copy, move], FileOperationMessages.Default);
 
 		Assert.IsNotNull(inverse);
-		Assert.AreEqual(FileOperationKind.Move, inverse.Steps[0].Kind);
-		Assert.AreEqual(_tree.PathOf("b"), inverse.Steps[0].FilePath);
-		Assert.AreEqual(FileOperationKind.Delete, inverse.Steps[1].Kind);
+		Assert.AreEqual(FileOperationStepKind.Move, inverse.Steps[0].Kind);
+		Assert.AreEqual(_tree.PathOf("b"), inverse.Steps[0].TargetPath);
+		Assert.AreEqual(FileOperationStepKind.Delete, inverse.Steps[1].Kind);
 		Assert.IsFalse(inverse.Steps[1].OnlyIfEmpty);
 		Assert.AreEqual("Undo Mixed", inverse.Label);
 	}

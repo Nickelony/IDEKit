@@ -28,7 +28,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 	private static TextDocumentEdit EditOf(string path, string insertedText) => new(TestDocumentUris.Of(path), [Insert(insertedText)]);
 
 	private static WorkspaceEditApplier Applier(TestHost host, bool commits = true) =>
-		new(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = commits });
+		new(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = commits });
 
 	private static ResourceOperationResult Only(WorkspaceEditApplyResult result) => Assert.ContainsSingle(result.ResourceOperations);
 
@@ -43,7 +43,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
 		Assert.IsTrue(result.Plan.Succeeded);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.IsEmpty(result.Replacement!.TargetResults);
 		Assert.AreEqual(string.Empty, File.ReadAllText(path));
 		Assert.IsEmpty(host.Store.GetSnapshots());
@@ -73,9 +73,9 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path)), EditOf(path, "return 1")]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual("return 1", File.ReadAllText(path));
-		Assert.AreEqual(path, Assert.ContainsSingle(result.CommittedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(path, Assert.ContainsSingle(result.SavedDocuments).DocumentUri.LocalPath);
 	}
 
 	[TestMethod]
@@ -265,7 +265,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.HasCount(2, result.Replacement!.TargetResults);
 		Assert.IsFalse(File.Exists(host.First));
 		Assert.AreEqual("-- after\n-- before\n" + TestHost.FirstText, File.ReadAllText(moved));
@@ -456,7 +456,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		Assert.AreEqual("-- one\n" + TestHost.FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(TestHost.SecondText, File.ReadAllText(host.Second));
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual(host.First, Assert.ContainsSingle(result.Replacement!.ChangedDocumentUris).LocalPath);
 	}
 
@@ -520,7 +520,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			.ApplyAsync(new WorkspaceEdit([EditOf(host.First, "-- ")]), TestContext.CancellationToken);
 
 		Assert.IsEmpty(result.ResourceOperations);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 	}
 
 	private sealed class TestHost : IDisposable

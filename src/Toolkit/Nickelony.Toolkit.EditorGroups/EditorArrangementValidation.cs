@@ -36,7 +36,7 @@ internal static class EditorArrangementValidation
 
 		HashSet<string> areaIds = new(StringComparer.Ordinal);
 
-		if (!areaIds.Add(RequireId(main.Id ?? mainAreaId)))
+		if (!areaIds.Add(ValidateId(main.Id ?? mainAreaId)))
 			throw Unreadable("An area id is named twice.");
 
 		foreach (EditorAreaArrangement area in floating)
@@ -44,7 +44,7 @@ internal static class EditorArrangementValidation
 			if (area is null)
 				throw Unreadable("The list of floating areas holds a null area.");
 
-			if (area.Id is not null && !areaIds.Add(RequireId(area.Id)))
+			if (area.Id is not null && !areaIds.Add(ValidateId(area.Id)))
 				throw Unreadable($"The area id '{area.Id}' is named twice.");
 		}
 
@@ -58,7 +58,7 @@ internal static class EditorArrangementValidation
 	}
 
 	internal static bool IsGroup(EditorArrangementNode node) =>
-		node.GroupId is not null && node.Orientation is null && node.Children is null && node.Sizes is null;
+		node.GroupId is not null && node.Orientation is null && node.Children is null && node.Shares is null;
 
 	private static void ValidateNode(EditorArrangementNode? node, HashSet<string> seen, List<string> groupIds)
 	{
@@ -67,7 +67,7 @@ internal static class EditorArrangementValidation
 
 		if (IsGroup(node))
 		{
-			string id = RequireId(node.GroupId);
+			string id = ValidateId(node.GroupId);
 
 			if (!seen.Add(id))
 				throw Unreadable($"The group id '{id}' is named twice.");
@@ -85,7 +85,7 @@ internal static class EditorArrangementValidation
 		if (children.Count < 2)
 			throw Unreadable("A split holds at least two children.");
 
-		if (node.Sizes is { } sizes)
+		if (node.Shares is { } sizes)
 		{
 			if (sizes.Count != children.Count)
 				throw Unreadable("A split needs one size for each child.");
@@ -98,7 +98,7 @@ internal static class EditorArrangementValidation
 			ValidateNode(child, seen, groupIds);
 	}
 
-	private static string RequireId(string? id) => string.IsNullOrWhiteSpace(id) ? throw Unreadable("An id must not be empty.") : id;
+	private static string ValidateId(string? id) => string.IsNullOrWhiteSpace(id) ? throw Unreadable("An id must not be empty.") : id;
 
 	private static ArgumentException Unreadable(string message) => new(message);
 }

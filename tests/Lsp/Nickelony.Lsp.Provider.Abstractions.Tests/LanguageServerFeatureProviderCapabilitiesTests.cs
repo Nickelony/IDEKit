@@ -12,11 +12,11 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		SupportsImplementation = true,
 		SupportsSignatureHelp = true,
 		SupportsReferences = true,
-		SupportsDocumentHighlight = true,
-		SupportsSelectionRange = true,
+		SupportsDocumentHighlights = true,
+		SupportsSelectionRanges = true,
 		SupportsDocumentLinks = true,
 		SupportsInlayHints = true,
-		SupportsInlineCompletion = true,
+		SupportsInlineCompletions = true,
 		SupportsCodeLenses = true,
 		SupportsDocumentColors = true,
 		SupportsLinkedEditing = true,
@@ -49,11 +49,11 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.IsFalse(none.SupportsImplementation);
 		Assert.IsFalse(none.SupportsSignatureHelp);
 		Assert.IsFalse(none.SupportsReferences);
-		Assert.IsFalse(none.SupportsDocumentHighlight);
-		Assert.IsFalse(none.SupportsSelectionRange);
+		Assert.IsFalse(none.SupportsDocumentHighlights);
+		Assert.IsFalse(none.SupportsSelectionRanges);
 		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsInlayHints);
-		Assert.IsFalse(none.SupportsInlineCompletion);
+		Assert.IsFalse(none.SupportsInlineCompletions);
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsDocumentColors);
 		Assert.IsFalse(none.SupportsLinkedEditing);
@@ -107,11 +107,11 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsImplementation = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsSignatureHelp = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsReferences = false });
-		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentHighlight = false });
-		Assert.AreNotEqual(s_everything, s_everything with { SupportsSelectionRange = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentHighlights = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsSelectionRanges = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentLinks = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlayHints = false });
-		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlineCompletion = false });
+		Assert.AreNotEqual(s_everything, s_everything with { SupportsInlineCompletions = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsCodeLenses = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsDocumentColors = false });
 		Assert.AreNotEqual(s_everything, s_everything with { SupportsLinkedEditing = false });
@@ -172,11 +172,11 @@ public sealed class LanguageServerFeatureProviderCapabilitiesTests
 			SupportsImplementation = true,
 			SupportsSignatureHelp = true,
 			SupportsReferences = true,
-			SupportsDocumentHighlight = true,
-			SupportsSelectionRange = true,
+			SupportsDocumentHighlights = true,
+			SupportsSelectionRanges = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
-			SupportsInlineCompletion = true,
+			SupportsInlineCompletions = true,
 			SupportsCodeLenses = true,
 			SupportsDocumentColors = true,
 			SupportsLinkedEditing = true,

@@ -32,7 +32,7 @@ public sealed class KillOnCloseJobObjectTests
 			if (!job.TryAssign(child, out JobObjectFailure? failure))
 			{
 				Assert.Inconclusive(
-					$"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.FailureReason}"
+					$"The host refused the job-object assignment, so the kill-on-close guarantee cannot be observed here: {failure?.Message}"
 				);
 			}
 
@@ -62,7 +62,7 @@ public sealed class KillOnCloseJobObjectTests
 		bool assigned = job.TryAssign(exited, out JobObjectFailure? failure);
 
 		if (
-			failure is { FailureReason: var reason }
+			failure is { Message: var reason }
 			&& (
 				reason.StartsWith("CreateJobObject", StringComparison.Ordinal)
 				|| reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)
@@ -75,7 +75,7 @@ public sealed class KillOnCloseJobObjectTests
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
 		Assert.IsNull(failure.Exception);
-		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", failure.FailureReason);
+		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", failure.Message);
 	}
 
 	[TestMethod]
@@ -88,7 +88,7 @@ public sealed class KillOnCloseJobObjectTests
 		bool assigned = job.TryAssign(unassociated, out JobObjectFailure? failure);
 
 		if (
-			failure is { FailureReason: var reason }
+			failure is { Message: var reason }
 			&& (
 				reason.StartsWith("CreateJobObject", StringComparison.Ordinal)
 				|| reason.StartsWith("SetInformationJobObject", StringComparison.Ordinal)
@@ -101,7 +101,7 @@ public sealed class KillOnCloseJobObjectTests
 		Assert.IsFalse(assigned);
 		Assert.IsNotNull(failure);
 		Assert.IsInstanceOfType<InvalidOperationException>(failure.Exception);
-		Assert.Contains("kill-on-close job object", failure.FailureReason);
+		Assert.Contains("kill-on-close job object", failure.Message);
 	}
 
 	[TestMethod]
@@ -143,7 +143,7 @@ public sealed class KillOnCloseJobObjectTests
 			disposing.Wait();
 
 			if (failure is not null)
-				Assert.StartsWith("AssignProcessToJobObject failed with Win32 error 5.", failure.FailureReason, $"Round {round}.");
+				Assert.StartsWith("AssignProcessToJobObject failed with Win32 error 5.", failure.Message, $"Round {round}.");
 		}
 	}
 

@@ -146,7 +146,7 @@ public sealed class DiagnosticDetailTests
 			new Diagnostic(DiagnosticSeverity.Error, "plain", new TextRange(6, 2)),
 		];
 
-		IReadOnlyList<DiagnosticSegment> segments = DiagnosticSegmentConversion.Project(diagnostics);
+		IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
 
 		Assert.AreEqual(DiagnosticTags.Unnecessary, segments[0].Tags);
 		Assert.AreEqual(DiagnosticTags.None, segments[1].Tags);

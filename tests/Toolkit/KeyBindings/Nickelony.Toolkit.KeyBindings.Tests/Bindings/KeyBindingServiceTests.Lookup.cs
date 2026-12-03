@@ -117,18 +117,18 @@ public partial class KeyBindingServiceTests
 		var formatter = new SuffixFormatter();
 		KeyBindingService service = CreateService(displayTextFormatter: formatter);
 
-		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
+		Assert.AreEqual("Control+Z", service.GetShortcutText(TestCommand.Undo));
 
 		// A read never runs the formatter again.
 		formatter.Suffix = "!";
 
-		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
+		Assert.AreEqual("Control+Z", service.GetShortcutText(TestCommand.Undo));
 
 		// A commit that touches another command formats every command, so the formatter's outside state reaches them all.
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
 
-		Assert.AreEqual("Control+Z!", service.GetDisplayText(TestCommand.Undo));
-		Assert.AreEqual("Control+X!", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Control+Z!", service.GetShortcutText(TestCommand.Undo));
+		Assert.AreEqual("Control+X!", service.GetShortcutText(TestCommand.Save));
 	}
 
 	[TestMethod]
@@ -136,18 +136,18 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
 
-		Assert.AreEqual("Control+Z", service.GetDisplayText(TestCommand.Undo));
-		Assert.AreEqual("Control+F / Control+H", service.GetDisplayText(TestCommand.Find));
-		Assert.AreEqual("Fallback", service.GetDisplayText(TestCommand.Save, "Fallback"));
-		Assert.AreEqual("Fallback", service.GetDisplayText(TestCommand.None, "Fallback"));
-		Assert.AreEqual(string.Empty, service.GetDisplayText(TestCommand.None));
+		Assert.AreEqual("Control+Z", service.GetShortcutText(TestCommand.Undo));
+		Assert.AreEqual("Control+F / Control+H", service.GetShortcutText(TestCommand.Find));
+		Assert.AreEqual("Fallback", service.GetShortcutText(TestCommand.Save, "Fallback"));
+		Assert.AreEqual("Fallback", service.GetShortcutText(TestCommand.None, "Fallback"));
+		Assert.AreEqual(string.Empty, service.GetShortcutText(TestCommand.None));
 	}
 
 	[TestMethod]
 	public void GetDisplayText_UsesConfiguredFormatter()
 	{
 		KeyBindingService service = CreateService(displayTextFormatter: new BracketFormatter());
-		Assert.AreEqual("[F] / [H]", service.GetDisplayText(TestCommand.Find));
+		Assert.AreEqual("[F] / [H]", service.GetShortcutText(TestCommand.Find));
 	}
 
 	/// <summary>
@@ -160,13 +160,13 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateService();
 
-		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Control+S", service.GetShortcutText(TestCommand.Save));
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ApplyAsync(TestCommand.Save, [new KeyStroke(KeyCode.X, KeyModifiers.Control)]));
-		Assert.AreEqual("Control+X", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Control+X", service.GetShortcutText(TestCommand.Save));
 
 		Assert.AreEqual(KeyBindingOutcome.Succeeded, await service.ResetAsync(TestCommand.Save));
-		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Control+S", service.GetShortcutText(TestCommand.Save));
 	}
 
 	[TestMethod]
@@ -335,8 +335,8 @@ public partial class KeyBindingServiceTests
 	{
 		KeyBindingService service = CreateChordService();
 
-		Assert.AreEqual("Control+K, Control+S", service.GetDisplayText(TestCommand.SaveAll));
-		Assert.AreEqual("Control+K, Control+F", service.GetDisplayText(TestCommand.Find));
+		Assert.AreEqual("Control+K, Control+S", service.GetShortcutText(TestCommand.SaveAll));
+		Assert.AreEqual("Control+K, Control+F", service.GetShortcutText(TestCommand.Find));
 	}
 
 	/// <summary>
@@ -404,6 +404,6 @@ public partial class KeyBindingServiceTests
 		);
 
 		Assert.IsEmpty(service.GetBindings(TestCommand.Find));
-		Assert.AreEqual("Fallback", service.GetDisplayText(TestCommand.Find, "Fallback"));
+		Assert.AreEqual("Fallback", service.GetShortcutText(TestCommand.Find, "Fallback"));
 	}
 }

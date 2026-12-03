@@ -25,9 +25,9 @@ Nickelony.Toolkit.Commands.Surface.SurfaceCommand.AccessKey.get -> char?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Changed -> System.EventHandler?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.Command.get -> System.Windows.Input.ICommand!
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.CommandId.get -> string!
-Nickelony.Toolkit.Commands.Surface.SurfaceCommand.DisabledReason.get -> string?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.UnavailableReason.get -> string?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.HeaderText.get -> string!
-Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IconId.get -> string?
+Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IconKey.get -> string?
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsCheckable.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsChecked.get -> bool
 Nickelony.Toolkit.Commands.Surface.SurfaceCommand.IsEnabled.get -> bool

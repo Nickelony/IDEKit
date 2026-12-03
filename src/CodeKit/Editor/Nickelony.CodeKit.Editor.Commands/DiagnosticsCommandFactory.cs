@@ -14,7 +14,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 
 	internal IEnumerable<CommandDescriptor> Create()
 	{
-		if (hooks.ReadDiagnosticsAsync is { } readDocument)
+		if (hooks.GetDiagnosticsAsync is { } readDocument)
 		{
 			yield return CommandDescriptor
 				.Create<GetDiagnosticsArguments, DocumentDiagnosticsReading>(
@@ -35,7 +35,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 				);
 		}
 
-		if (hooks.ReadWorkspaceDiagnosticsAsync is { } readWorkspace)
+		if (hooks.GetWorkspaceDiagnosticsAsync is { } readWorkspace)
 		{
 			yield return CommandDescriptor
 				.Create<GetWorkspaceDiagnosticsArguments, WorkspaceDiagnosticsReading>(
@@ -114,7 +114,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 
 	private static DocumentDiagnosticsReading Describe(DocumentDiagnostics document, int maxCount)
 	{
-		DiagnosticContext[] ordered =
+		ContextDiagnostic[] ordered =
 		[
 			.. document.Diagnostics.OrderBy(diagnostic => diagnostic.Range.Start).ThenBy(diagnostic => diagnostic.Range.End),
 		];

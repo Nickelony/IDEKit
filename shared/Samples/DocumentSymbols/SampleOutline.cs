@@ -20,7 +20,7 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleOutline : IDisposable
 {
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300);
 
 	private readonly TextEditor _editor;
 	private readonly IDocumentSymbolProvider? _provider;
@@ -102,6 +102,6 @@ internal sealed class SampleOutline : IDisposable
 	private void HandleTextChanged(object? sender, EventArgs e)
 	{
 		_pendingRefresh?.Dispose();
-		_pendingRefresh = _dispatcher.Schedule(s_settleDelay, () => _ = RefreshAsync());
+		_pendingRefresh = _dispatcher.Schedule(s_debounceDelay, () => _ = RefreshAsync());
 	}
 }

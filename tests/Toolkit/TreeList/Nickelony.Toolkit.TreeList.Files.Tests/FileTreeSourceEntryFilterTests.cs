@@ -133,7 +133,7 @@ public sealed class FileTreeSourceEntryFilterTests
 		await host.WaitForRowsAsync("docs", "src", "core", "a.cs", "a.md", "b.cs", "top.cs");
 
 		Assert.AreSequenceEqual([selected], [.. host.Controller.SelectedKeys]);
-		Assert.AreEqual(selected, host.Controller.GetRowSnapshot(host.Controller.FocusIndex)?.Key);
+		Assert.AreEqual(selected, host.Controller.GetRowSnapshot(host.Controller.CurrentRowIndex)?.Key);
 
 		Volatile.Write(ref showsAll, false);
 		filter.Invalidate();

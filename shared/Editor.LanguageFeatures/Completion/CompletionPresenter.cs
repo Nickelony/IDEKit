@@ -71,14 +71,14 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	private readonly IUiDispatcher _dispatcher;
 
 	private readonly CompletionPopupOptions _popupOptions;
-	private readonly bool _filtersList;
+	private readonly bool _filterList;
 	private readonly TimeSpan _commitResolveTimeout;
 
 	private readonly bool _acceptOnSingleClick;
-	private readonly bool _showsKind;
+	private readonly bool _showKind;
 
 	private readonly Action<CompletionPopup>? _configurePopup;
-	private readonly Func<CompletionItem, ICompletionData>? _completionItemFactory;
+	private readonly Func<CompletionItem, ICompletionData>? _completionDataFactory;
 	private readonly CompletionItemAdapterHooks? _itemAdapterHooks;
 
 	private readonly CompletionPopupSizeApplier _sizeApplier;
@@ -135,17 +135,17 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_textArea = textArea;
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_popupOptions = presentation.PopupOptions;
-		_filtersList = presentation.FiltersList;
+		_filterList = presentation.FilterList;
 		_commitResolveTimeout = presentation.CommitResolveTimeout;
 		_acceptOnSingleClick = presentation.AcceptOnSingleClick;
-		_showsKind = presentation.ShowsKind;
+		_showKind = presentation.ShowKind;
 
 		presentation.PopupOptions.Validate(nameof(presentation));
 		PopupPresenter = new CompletionPopupPresenter(textArea);
 
 		_configurePopup = hooks?.ConfigurePopup;
-		_completionItemFactory = hooks?.CompletionItemFactory;
-		_itemAdapterHooks = hooks?.ItemAdapter;
+		_completionDataFactory = hooks?.CompletionDataFactory;
+		_itemAdapterHooks = hooks?.ItemAdapterHooks;
 
 		_sizeApplier = new CompletionPopupSizeApplier(textArea, getDisplayInfo: hooks?.GetDisplayInfo, options: _popupOptions);
 
@@ -161,7 +161,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			placement: presentation.TooltipPlacement,
 			horizontalOffset: presentation.TooltipHorizontalOffset,
 			hooks,
-			resolveDelay: presentation.TooltipResolveDelay,
+			resolveDebounceDelay: presentation.TooltipResolveDebounceDelay,
 			logger: logger ?? NullLogger.Instance
 		);
 
@@ -408,7 +408,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 			completionPopup.StartOffset = startOffset;
 			completionPopup.EndOffset = endOffset;
-			completionPopup.CompletionList.IsFiltering = _filtersList;
+			completionPopup.CompletionList.IsFiltering = _filterList;
 
 			CompletionListSelection.ReplaceItems(completionPopup, completionItems);
 
@@ -441,13 +441,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			completionPopup.IsTooltipOpen = false;
 
 			completionPopup.EndOffset = endOffset;
-			completionPopup.CompletionList.IsFiltering = _filtersList;
+			completionPopup.CompletionList.IsFiltering = _filterList;
 
 			CompletionListSelection.ReplaceItems(completionPopup, completionItems);
 			ApplyPopupConfiguration(completionPopup, completionItems);
 
 			// The refresh must display the replaced item set even when the query did not change.
-			CompletionListSelection.RefreshFilter(completionPopup, _textArea, isListUnfiltered: !_filtersList);
+			CompletionListSelection.RefreshFilter(completionPopup, _textArea, isListUnfiltered: !_filterList);
 
 			DismissWhenEmpty();
 		}
@@ -505,9 +505,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// Items are mapped through the <see cref="CompletionPresenterHooks.CompletionItemFactory"/>
+	/// Items are mapped through the <see cref="CompletionPresenterHooks.CompletionDataFactory"/>
 	/// hook when it is set, and through the package's default <see cref="CompletionItemAdapter"/>
-	/// with the <see cref="CompletionPresenterHooks.ItemAdapter"/> hooks otherwise, so the standard scenario
+	/// with the <see cref="CompletionPresenterHooks.ItemAdapterHooks"/> hooks otherwise, so the standard scenario
 	/// works without a host mapper. A host that already holds shared <see cref="CompletionItem"/> instances opens
 	/// them directly with <c>ApplyDirective(CompletionSessionDirective.Open(items, replacementRange))</c> and gets
 	/// the same mapping.
@@ -516,7 +516,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// An empty
 	/// item list and a <see cref="CompletionSessionDirective.NoMatches"/> decision return <see langword="false"/>
 	/// and leave the popup as it is, except that <see cref="CompletionSessionDirective.NoMatches"/> closes
-	/// a popup whose list the presenter does not filter (<see cref="CompletionPresentationOptions.FiltersList"/>).
+	/// a popup whose list the presenter does not filter (<see cref="CompletionPresentationOptions.FilterList"/>).
 	/// The method applies the decision as the newest session state without re-checking request freshness,
 	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
 	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
@@ -532,7 +532,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 		// A list that the presenter does not filter lists items that the typed word no longer matches, and its engine never empties it, so the
 		// answer that the word filtered out completely closes it.
-		if (directive.ShouldClose || (directive.AllItemsFilteredOut && !_filtersList))
+		if (directive.ShouldClose || (directive.AllItemsFilteredOut && !_filterList))
 			DismissCore();
 
 		// A decision without items requests no session, and an empty list would not open a popup.
@@ -547,11 +547,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		// The array is built here and no host receives it, so the open or refresh reuses it instead of copying it.
 		ICompletionData[] items = CompletionItemAdapter.CreateAll(
 			items: decisionItems,
-			itemFactory: _completionItemFactory,
+			itemFactory: _completionDataFactory,
 			hooks: _itemAdapterHooks,
 			commitResolveTimeout: _commitResolveTimeout,
 			isPresenterDisposed: () => _isDisposed,
-			showsKind: _showsKind
+			showKind: _showKind
 		);
 
 		return OpenOrRefreshOwned(items, replacementRange);
@@ -647,7 +647,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (PopupPresenter.ActivePopup is not CompletionPopup completionPopup)
 			return;
 
-		CompletionListSelection.SelectInitialItem(completionPopup, _textArea, isListUnfiltered: !_filtersList);
+		CompletionListSelection.SelectInitialItem(completionPopup, _textArea, isListUnfiltered: !_filterList);
 		DismissWhenEmpty();
 	}
 

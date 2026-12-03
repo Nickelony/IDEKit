@@ -28,10 +28,10 @@ public enum DocumentSaveAsOutcome
 	InvalidPath = 2,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 3,
+	StaleVersion = 3,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 4,
+	StaleInstance = 4,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 5,
@@ -46,7 +46,7 @@ public enum DocumentSaveAsOutcome
 	/// A tracked document already occupies the destination path. The document issuing the save is excluded:
 	/// saving onto its own file is a save in place and reports <see cref="DocumentSaveAsOutcome.SavedAs"/>.
 	/// </summary>
-	DestinationInUse = 8,
+	DestinationTracked = 8,
 
 	/// <summary>
 	/// The destination path is reserved by another operation: a file move or save-as destination reservation,

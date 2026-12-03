@@ -49,8 +49,8 @@ public sealed class EditorContextServiceTests
 			LanguageId = "lua",
 			CaretOffset = 13,
 			Selection = new TextRange(3, 10),
-			FirstVisibleLine = 0,
-			LastVisibleLine = 1,
+			FirstVisibleLineIndex = 0,
+			LastVisibleLineIndex = 1,
 		};
 
 		service.SetDocuments([document]);
@@ -63,11 +63,11 @@ public sealed class EditorContextServiceTests
 		Assert.AreEqual(13, active.CaretOffset);
 		Assert.AreEqual(new TextPosition(2, 0), active.Caret);
 		Assert.AreEqual(new TextRange(3, 10), active.Selection);
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 3), new TextPosition(2, 0)), active.SelectionRange);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 3), new TextPosition(2, 0)), active.SelectionPositionRange);
 		Assert.AreEqual("ha\r\nbeta\r\n", active.SelectedText);
 		Assert.IsFalse(active.SelectedTextTruncated);
-		Assert.AreEqual(0, active.FirstVisibleLine);
-		Assert.AreEqual(1, active.LastVisibleLine);
+		Assert.AreEqual(0, active.FirstVisibleLineIndex);
+		Assert.AreEqual(1, active.LastVisibleLineIndex);
 	}
 
 	[TestMethod]
@@ -87,9 +87,9 @@ public sealed class EditorContextServiceTests
 		ActiveEditorContext active = service.Capture().Active!;
 
 		Assert.AreEqual(string.Empty, active.SelectedText);
-		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 4)), active.SelectionRange);
-		Assert.IsNull(active.FirstVisibleLine);
-		Assert.IsNull(active.LastVisibleLine);
+		Assert.AreEqual(new TextPositionRange(new TextPosition(0, 4), new TextPosition(0, 4)), active.SelectionPositionRange);
+		Assert.IsNull(active.FirstVisibleLineIndex);
+		Assert.IsNull(active.LastVisibleLineIndex);
 	}
 
 	[TestMethod]
@@ -219,7 +219,7 @@ public sealed class EditorContextServiceTests
 	[TestMethod]
 	public void Capture_ASelectionLongerThanTheBound_IsCutWithoutSplittingASurrogatePair()
 	{
-		var options = new EditorContextOptions { MaxSelectedTextLength = 3 };
+		var options = new EditorContextOptions { MaxSelectedTextCharacters = 3 };
 		using var service = new EditorContextService(new FakeUiDispatcher(), diagnostics: null, options);
 
 		// The code units are a, b, the high surrogate of U+1F600, its low surrogate, c.
@@ -261,7 +261,7 @@ public sealed class EditorContextServiceTests
 		using var service = new EditorContextService(
 			dispatcher,
 			diagnostics: null,
-			new EditorContextOptions { ChangeDelay = TimeSpan.FromMilliseconds(120) }
+			new EditorContextOptions { DebounceDelay = TimeSpan.FromMilliseconds(120) }
 		);
 
 		var document = new FakeContextDocument(s_first, "abc") { IsActive = true };
@@ -380,9 +380,9 @@ public sealed class EditorContextServiceTests
 	[TestMethod]
 	public void Options_InvalidBounds_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorContextOptions { MaxSelectedTextLength = -1 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorContextOptions { MaxSelectedTextCharacters = -1 });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorContextOptions { MaxDiagnosticsPerDocument = -1 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorContextOptions { ChangeDelay = TimeSpan.FromSeconds(-1) });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new EditorContextOptions { DebounceDelay = TimeSpan.FromSeconds(-1) });
 	}
 
 	// A dispatcher the test thread does not own, so a call from the test thread must post.
@@ -449,9 +449,9 @@ public sealed class EditorContextServiceTests
 
 		public TextRange Selection { get; init; }
 
-		public int? FirstVisibleLine { get; init; }
+		public int? FirstVisibleLineIndex { get; init; }
 
-		public int? LastVisibleLine { get; init; }
+		public int? LastVisibleLineIndex { get; init; }
 
 		public int SubscriberCount => _changed?.GetInvocationList().Length ?? 0;
 
@@ -461,7 +461,7 @@ public sealed class EditorContextServiceTests
 			remove => _changed -= value;
 		}
 
-		public EditorViewSnapshot CaptureView() => new(text, CaretOffset, Selection, FirstVisibleLine, LastVisibleLine);
+		public EditorViewSnapshot CaptureView() => new(text, CaretOffset, Selection, FirstVisibleLineIndex, LastVisibleLineIndex);
 
 		public void Raise() => _changed?.Invoke(this, EventArgs.Empty);
 	}
@@ -486,14 +486,14 @@ public sealed class EditorContextServiceTests
 
 		public void Raise() => _changed?.Invoke(this, EventArgs.Empty);
 
-		public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
+		public IReadOnlyList<ContextDiagnostic> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
 		{
 			ReadCount++;
 
 			return _ranges.TryGetValue(documentUri, out TextRange[]? ranges)
 				?
 				[
-					.. ranges.Select(range => new DiagnosticContext(
+					.. ranges.Select(range => new ContextDiagnostic(
 						Severity: DiagnosticSeverity.Warning,
 						Message: "problem",
 						Code: null,

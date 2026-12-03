@@ -31,8 +31,8 @@ public sealed class AppBundleIconWriterTests
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
 
-		Assert.AreEqual(IconTargetOutcome.UnsupportedPropertyList, result.Outcome, result.Detail);
-		Assert.IsEmpty(result.WrittenFiles);
+		Assert.AreEqual(IconTargetOutcome.UnsupportedPropertyList, result.Outcome, result.Message);
+		Assert.IsEmpty(result.WrittenPaths);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 		Assert.AreSequenceEqual(plist, await File.ReadAllBytesAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
 	}
@@ -45,7 +45,7 @@ public sealed class AppBundleIconWriterTests
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(1024), cancellationToken: TestContext.CancellationToken);
 
-		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome, result.Detail);
+		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome, result.Message);
 		Assert.IsTrue(result.Succeeded);
 		Assert.AreEqual(IconTargetKind.MacOSBundle, result.Kind);
 		Assert.IsEmpty(result.MissingSizes);
@@ -53,7 +53,7 @@ public sealed class AppBundleIconWriterTests
 		string icnsPath = Path.Combine(path1: bundle, path2: "Contents", path3: "Resources", path4: "AppIcon.icns");
 		string plistPath = Path.Combine(bundle, "Contents", "Info.plist");
 
-		Assert.AreSequenceEqual([Path.GetFullPath(icnsPath), Path.GetFullPath(plistPath)], [.. result.WrittenFiles]);
+		Assert.AreSequenceEqual([Path.GetFullPath(icnsPath), Path.GetFullPath(plistPath)], [.. result.WrittenPaths]);
 
 		byte[] icns = await File.ReadAllBytesAsync(icnsPath, TestContext.CancellationToken);
 		IcnsDecodeResult decoded = IcnsCodec.Decode(icns);
@@ -99,8 +99,8 @@ public sealed class AppBundleIconWriterTests
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, source, cancellationToken: TestContext.CancellationToken);
 
 		Assert.AreEqual(IconTargetOutcome.Failed, result.Outcome);
-		Assert.Contains("16 pixels", result.Detail!);
-		Assert.IsEmpty(result.WrittenFiles);
+		Assert.Contains("16 pixels", result.Message!);
+		Assert.IsEmpty(result.WrittenPaths);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 
 		Assert.AreEqual(
@@ -192,8 +192,8 @@ public sealed class AppBundleIconWriterTests
 		await AppBundleIconWriter.WriteAsync(bundle, Source(512), cancellationToken: TestContext.CancellationToken);
 		IconTargetResult second = await AppBundleIconWriter.WriteAsync(bundle, Source(512), cancellationToken: TestContext.CancellationToken);
 
-		Assert.HasCount(1, second.WrittenFiles);
-		Assert.EndsWith("AppIcon.icns", second.WrittenFiles[0]);
+		Assert.HasCount(1, second.WrittenPaths);
+		Assert.EndsWith("AppIcon.icns", second.WrittenPaths[0]);
 	}
 
 	[TestMethod]
@@ -208,7 +208,7 @@ public sealed class AppBundleIconWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.BinaryPropertyList, result.Outcome);
 		Assert.IsFalse(result.Succeeded);
-		Assert.IsEmpty(result.WrittenFiles);
+		Assert.IsEmpty(result.WrittenPaths);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 		Assert.AreSequenceEqual(binary, await File.ReadAllBytesAsync(Path.Combine(bundle, "Contents", "Info.plist"), TestContext.CancellationToken));
 	}
@@ -260,7 +260,7 @@ public sealed class AppBundleIconWriterTests
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
 
-		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome, result.Detail);
+		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Outcome, result.Message);
 	}
 
 	[TestMethod]
@@ -273,7 +273,7 @@ public sealed class AppBundleIconWriterTests
 
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
 
-		Assert.IsTrue(result.Succeeded, result.Detail);
+		Assert.IsTrue(result.Succeeded, result.Message);
 
 		string written = await File.ReadAllTextAsync(Path.Combine(bundle, "Contents", "Info.plist"), Encoding.UTF8, TestContext.CancellationToken);
 
@@ -359,7 +359,7 @@ public sealed class AppBundleIconWriterTests
 		IconTargetResult result = await AppBundleIconWriter.WriteAsync(bundle, Source(256), cancellationToken: TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Succeeded);
-		Assert.Contains("CFBundleIconName", result.Detail!);
+		Assert.Contains("CFBundleIconName", result.Message!);
 	}
 
 	[TestMethod]

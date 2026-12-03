@@ -10,11 +10,11 @@ namespace Nickelony.CodeKit.Documents;
 /// The identity, the content, the version pair, the persisted baseline, the on-disk stamp and the no-BOM
 /// encoding candidates change only through the transitions of this type. Each transition requires the store lock
 /// and throws <see cref="InvalidOperationException"/> without it, changes all its fields in one call so that no reader
-/// under the lock sees a half-applied change, and leaves <see cref="PersistedVersion"/> at most <see cref="Version"/>.
+/// under the lock sees a half-applied change, and leaves <see cref="SavedVersion"/> at most <see cref="Version"/>.
 /// </para>
 /// <para>
 /// <see cref="Version"/> counts the changes of the logical content and identity.
-/// <see cref="PersistedVersion"/> is the version of the content that the persisted baseline holds, so a commit
+/// <see cref="SavedVersion"/> is the version of the content that the persisted baseline holds, so a commit
 /// that wrote an earlier version leaves it behind <see cref="Version"/>.
 /// </para>
 /// </remarks>
@@ -40,9 +40,9 @@ internal sealed class LogicalDocument
 		DocumentUri = documentUri;
 		DisplayName = displayName;
 		Content = content;
-		PersistedContent = content;
+		SavedContent = content;
 		FileFormat = fileFormat;
-		PersistedFileFormat = fileFormat;
+		SavedFileFormat = fileFormat;
 		OnDiskStamp = onDiskStamp;
 		NoBomEncodings = noBomEncodings;
 		NoBomEncodingSelector = noBomEncodingSelector;
@@ -57,11 +57,11 @@ internal sealed class LogicalDocument
 
 	internal string Content { get; private set; }
 
-	internal string PersistedContent { get; private set; }
+	internal string SavedContent { get; private set; }
 
 	internal TextFileFormat FileFormat { get; private set; }
 
-	internal TextFileFormat PersistedFileFormat { get; private set; }
+	internal TextFileFormat SavedFileFormat { get; private set; }
 
 	// The dirty state is recomputed at the end of each transition that touches the content or the format, the only mutation points.
 	// Snapshot creation and gate checks therefore never scan the content while another thread waits for the state lock. The content
@@ -82,13 +82,13 @@ internal sealed class LogicalDocument
 	// The encoding that the persisted baseline last decoded or wrote without a byte-order mark, or null when it has a mark. A read of this
 	// document always accepts it, whatever candidates the selector chooses, because the store must be able to read back what it wrote. The
 	// same lock rules as NoBomEncodings hold, as the baseline changes only under this document's disk gate.
-	internal TextEncoding? LastNoBomEncoding => PersistedFileFormat.HasBom ? null : PersistedFileFormat.Encoding;
+	internal TextEncoding? LastNoBomEncoding => SavedFileFormat.HasBom ? null : SavedFileFormat.Encoding;
 
 	internal SemaphoreSlim DiskOperationGate { get; } = new(1, 1);
 
 	internal long Version { get; private set; }
 
-	internal long PersistedVersion { get; private set; }
+	internal long SavedVersion { get; private set; }
 
 	/// <summary>Replaces the logical content and format and moves the version on; the baseline stays.</summary>
 	/// <param name="content">The new logical content.</param>
@@ -118,10 +118,10 @@ internal sealed class LogicalDocument
 	{
 		RequireStoreLock();
 
-		Content = PersistedContent;
-		FileFormat = PersistedFileFormat;
+		Content = SavedContent;
+		FileFormat = SavedFileFormat;
 		Version++;
-		PersistedVersion = Version;
+		SavedVersion = Version;
 
 		UpdateDirty();
 	}
@@ -141,11 +141,11 @@ internal sealed class LogicalDocument
 		RequireStoreLock();
 
 		Content = content;
-		PersistedContent = content;
+		SavedContent = content;
 		FileFormat = fileFormat;
-		PersistedFileFormat = fileFormat;
+		SavedFileFormat = fileFormat;
 		Version++;
-		PersistedVersion = Version;
+		SavedVersion = Version;
 		OnDiskStamp = onDiskStamp;
 
 		UpdateDirty();
@@ -169,12 +169,12 @@ internal sealed class LogicalDocument
 	{
 		RequireStoreLock();
 
-		if (!fileFormat.HasBom && fileFormat.Encoding != PersistedFileFormat.Encoding)
+		if (!fileFormat.HasBom && fileFormat.Encoding != SavedFileFormat.Encoding)
 			RestrictNoBomEncodings(fileFormat.Encoding);
 
-		PersistedContent = content;
-		PersistedFileFormat = fileFormat;
-		PersistedVersion = version;
+		SavedContent = content;
+		SavedFileFormat = fileFormat;
+		SavedVersion = version;
 		OnDiskStamp = onDiskStamp;
 
 		UpdateDirty();
@@ -243,7 +243,7 @@ internal sealed class LogicalDocument
 	private void UpdateDirty()
 	{
 		IsDirty =
-			(FileFormat != PersistedFileFormat)
-			|| (!ReferenceEquals(Content, PersistedContent) && !string.Equals(Content, PersistedContent, StringComparison.Ordinal));
+			(FileFormat != SavedFileFormat)
+			|| (!ReferenceEquals(Content, SavedContent) && !string.Equals(Content, SavedContent, StringComparison.Ordinal));
 	}
 }

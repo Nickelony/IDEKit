@@ -27,7 +27,7 @@ public interface IWorkspaceDiagnosticsSource
 	/// that <see cref="GetWorkspaceDiagnostics"/> lists it under, also for an empty list, so a host that keys its list
 	/// by the URI text removes the row it added.
 	/// </remarks>
-	event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
+	event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged;
 
 	/// <summary>Returns the current diagnostics of every unopened document that has some.</summary>
 	/// <returns>An owned immutable snapshot, keyed by document URI, that lists no document with an empty set.</returns>

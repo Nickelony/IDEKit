@@ -25,7 +25,7 @@ public sealed class RoslynLanguageServerProfileFactoryPullDiagnosticsTests
 
 		var updates = new List<int>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);
+		provider.DiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);
 
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);

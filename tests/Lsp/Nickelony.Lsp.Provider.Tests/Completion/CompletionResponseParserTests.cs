@@ -317,7 +317,7 @@ public sealed partial class CompletionResponseParserTests
 
 		Assert.AreEqual(new TextRange(1, 2), item.TextEdit.Value.InsertRange);
 		Assert.AreEqual(new TextRange(1, 5), item.TextEdit.Value.ReplaceRange.Value);
-		Assert.AreEqual(6, item.TextEdit.Value.ReplacementRange.EndOffset);
+		Assert.AreEqual(6, item.TextEdit.Value.EffectiveReplaceRange.EndOffset);
 	}
 
 	[TestMethod]
@@ -646,8 +646,8 @@ public sealed partial class CompletionResponseParserTests
 		Assert.HasCount(2, items);
 		Assert.AreEqual(CompletionInsertTextFormat.PlainText, items[0].InsertTextFormat);
 		Assert.AreEqual(CompletionInsertTextFormat.Snippet, items[1].InsertTextFormat);
-		Assert.IsFalse(items[0].IsPreselected);
-		Assert.IsTrue(items[1].IsPreselected);
+		Assert.IsFalse(items[0].Preselect);
+		Assert.IsTrue(items[1].Preselect);
 		Assert.AreEqual("0002", items[1].SortText);
 	}
 

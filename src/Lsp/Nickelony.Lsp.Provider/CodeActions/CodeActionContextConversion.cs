@@ -62,7 +62,7 @@ internal static class CodeActionContextConversion
 			DiagnosticEntry entry = diagnostics[i];
 
 			// A diagnostic that does not intersect the requested range is not part of this request.
-			if (entry.Diagnostic.Range.Intersects(request.Range))
+			if (entry.Diagnostic.Range.IntersectsWith(request.Range))
 				result.Add(ToProtocol(entry, lineMap));
 		}
 

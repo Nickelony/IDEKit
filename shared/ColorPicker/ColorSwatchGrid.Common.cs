@@ -31,7 +31,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// assigns the live color to the slot. The keyboard moves between the swatches,
 /// and the
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ColorPickerGuide.md#palettes-and-recent-colors">color picker guide</see>
-/// lists each key. The grid raises <see cref="SwatchInvokedEvent"/> for each gesture
+/// lists each key. The grid raises <see cref="SwatchActionRequestedEvent"/> for each gesture
 /// and changes nothing itself: a picker above it turns the gesture into a color, and the slot of a palette changes
 /// only when the palette is editable.
 /// </para>
@@ -268,6 +268,6 @@ public sealed partial class ColorSwatchGrid
 		if (_observedPalette is null || index < 0 || index >= _observedPalette.Slots.Count)
 			return;
 
-		RaiseEvent(new SwatchInvokedEventArgs(routedEvent: SwatchInvokedEvent, source: this, palette: _observedPalette, index, action));
+		RaiseEvent(new SwatchActionRequestedEventArgs(routedEvent: SwatchActionRequestedEvent, source: this, palette: _observedPalette, index, action));
 	}
 }

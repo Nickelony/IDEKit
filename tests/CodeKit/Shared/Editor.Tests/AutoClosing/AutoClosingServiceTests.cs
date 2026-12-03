@@ -56,7 +56,7 @@ public sealed class AutoClosingServiceTests
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
 		// The pair is inserted through the service, so its closing text is tracked.
-		AppliedAutoClosing insertResult = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		AppliedAutoClosing insertResult = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, insertResult.Action.Kind);
 		Assert.AreEqual("ab()", editor.Text);
@@ -87,8 +87,8 @@ public sealed class AutoClosingServiceTests
 		var inComment = new TextEditor { Document = new TextDocument("// a "), CaretOffset = 5 };
 		var inCode = new TextEditor { Document = new TextDocument("a "), CaretOffset = 2 };
 
-		AppliedAutoClosing commentResult = _service.ApplyTextEntering(inComment, CreateTextArgs(inComment, "("), options);
-		AppliedAutoClosing codeResult = _service.ApplyTextEntering(inCode, CreateTextArgs(inCode, "("), options);
+		AppliedAutoClosing commentResult = _service.HandleTextEntering(inComment, CreateTextArgs(inComment, "("), options);
+		AppliedAutoClosing codeResult = _service.HandleTextEntering(inCode, CreateTextArgs(inCode, "("), options);
 
 		Assert.AreEqual(AutoClosingActionKind.None, commentResult.Action.Kind);
 		Assert.AreEqual("// a ", inComment.Text);
@@ -101,7 +101,7 @@ public sealed class AutoClosingServiceTests
 	{
 		var editor = new TextEditor { Document = new TextDocument("x = "), CaretOffset = 4 };
 
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "\""), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "\""), s_options);
 
 		Assert.AreEqual("x = \"\"", editor.Text);
 
@@ -125,7 +125,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, result.Action.Kind);
 		Assert.AreEqual(")", result.Action.ClosingText);
@@ -142,7 +142,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		_service.ApplyTextEntering(editor, e, s_options);
+		_service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 
@@ -162,7 +162,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		_service.ApplyTextEntering(editor, e, s_options);
+		_service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual("a(bc)d", editor.Text);
 
@@ -180,7 +180,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_alwaysOptions);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_alwaysOptions);
 
 		Assert.AreEqual(2, editor.CaretOffset);
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, result.Action.Kind);
@@ -197,7 +197,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "x");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AppliedAutoClosing.None, result);
 		Assert.AreEqual("ab", editor.Text);
@@ -213,7 +213,7 @@ public sealed class AutoClosingServiceTests
 
 		AutoClosingOptions options = CreateOptions(new AutoClosingPair("{", "},")) with { ClosingTextSkipTracking = AutoClosingTrackingMode.Always };
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options);
 
 		Assert.AreEqual("{},", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -234,7 +234,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, input);
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(expectedText, editor.Text);
 		Assert.AreEqual(2, editor.SelectionStart);
@@ -255,7 +255,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		_service.ApplyTextEntering(editor, e, s_options);
+		_service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual("a\r\n(b)", editor.Text);
 		Assert.AreEqual(4, editor.SelectionStart);
@@ -274,7 +274,7 @@ public sealed class AutoClosingServiceTests
 		var e = CreateTextArgs(editor, "{");
 		AutoClosingOptions options = CreateOptions(new AutoClosingPair("{", "},"));
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options);
 
 		Assert.AreEqual("{ab},", editor.Text);
 		Assert.AreEqual(1, editor.SelectionStart);
@@ -295,7 +295,7 @@ public sealed class AutoClosingServiceTests
 		var e = CreateTextArgs(editor, "(");
 		AutoClosingOptions options = CreateOptions(new AutoClosingPair("(", ")") { WrapSelection = false });
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options);
 
 		// The action is not resolved, so normal text input replaces the selection.
 		Assert.AreEqual(AppliedAutoClosing.None, result);
@@ -314,7 +314,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		// Typing over a selection replaces it, so the existing closing text must not be skipped.
 		Assert.AreEqual(AppliedAutoClosing.None, result);
@@ -338,7 +338,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		// Wrapping replaces the whole selection, so a read-only selection is left to normal text input,
 		// which applies the editor's read-only policy itself.
@@ -363,7 +363,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AppliedAutoClosing.None, result);
 		Assert.AreEqual("abcd", editor.Text);
@@ -386,7 +386,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual("a(bc)def", editor.Text);
 		Assert.AreEqual(2, editor.SelectionStart);
@@ -405,7 +405,7 @@ public sealed class AutoClosingServiceTests
 
 		// The pair is inserted through the service, so its closing text is tracked; the default Auto delete
 		// mode removes exactly that pair as one change.
-		AppliedAutoClosing insertResult = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		AppliedAutoClosing insertResult = _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, insertResult.Action.Kind);
 		Assert.AreEqual("ab()", editor.Text);
@@ -483,7 +483,7 @@ public sealed class AutoClosingServiceTests
 		AutoClosingOptions options = CreateOptions(new AutoClosingPair("(", "},"));
 
 		// The multi-character closing text is tracked because the pair was inserted through the service.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), options);
 
 		Assert.AreEqual("ab(},", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -551,7 +551,7 @@ public sealed class AutoClosingServiceTests
 		e.Handled = true;
 
 		// Another subscriber (for example a completion list) already handled the input.
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AppliedAutoClosing.None, result);
 		Assert.AreEqual("ab", editor.Text);
@@ -569,7 +569,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		// The editor's own read-only policy applies to the normal text input instead of the pair
 		// being inserted through a direct document edit.
@@ -587,7 +587,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		// Wrapping whitespace would only add noise, so normal text input replaces the selection.
 		Assert.AreEqual(AppliedAutoClosing.None, result);
@@ -606,7 +606,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, "\"");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		// Replacing a lone quote with the same quote must not wrap it into a doubled quote pair.
 		Assert.AreEqual(AppliedAutoClosing.None, result);
@@ -618,7 +618,7 @@ public sealed class AutoClosingServiceTests
 		editor.Select(1, 1);
 		editor.Document.Replace(1, 1, "q");
 
-		AppliedAutoClosing wrapped = _service.ApplyTextEntering(editor, CreateTextArgs(editor, "\""), s_options);
+		AppliedAutoClosing wrapped = _service.HandleTextEntering(editor, CreateTextArgs(editor, "\""), s_options);
 
 		Assert.AreEqual("x\"q\"y", editor.Text);
 		Assert.IsTrue(wrapped.DidWrapSelection);
@@ -630,7 +630,7 @@ public sealed class AutoClosingServiceTests
 		var editor = new TextEditor { Document = new TextDocument("ab") };
 
 		editor.Select(0, 2);
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("(ab)", editor.Text);
 
@@ -639,7 +639,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, result.Action.Kind);
 		Assert.AreEqual("(ab)", editor.Text);
@@ -653,7 +653,7 @@ public sealed class AutoClosingServiceTests
 		var editor = new TextEditor { Document = new TextDocument("x") };
 
 		editor.Select(0, 1);
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("(x)", editor.Text);
 
@@ -720,7 +720,7 @@ public sealed class AutoClosingServiceTests
 
 		// The pair is inserted through the service, so its closing text is tracked; the read-only
 		// section covering it must still refuse the deletion.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 
@@ -745,7 +745,7 @@ public sealed class AutoClosingServiceTests
 		var target = new RecordingEditTarget("ab");
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options: s_options, editTarget: target);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options: s_options, editTarget: target);
 
 		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, result.Action.Kind);
 		Assert.IsTrue(e.Handled);
@@ -772,7 +772,7 @@ public sealed class AutoClosingServiceTests
 		var target = new FakeEditTarget(editor);
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options: s_options, editTarget: target);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options: s_options, editTarget: target);
 
 		Assert.AreEqual(AutoClosingActionKind.InsertClosingText, result.Action.Kind);
 		Assert.AreEqual("ab()", editor.Text);
@@ -795,7 +795,7 @@ public sealed class AutoClosingServiceTests
 		var target = new FakeEditTarget(editor);
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options: s_options, editTarget: target);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options: s_options, editTarget: target);
 
 		Assert.IsTrue(result.DidWrapSelection);
 		Assert.HasCount(1, target.Operations);
@@ -820,7 +820,7 @@ public sealed class AutoClosingServiceTests
 		var target = new RecordingEditTarget("a)b");
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, options: s_alwaysOptions, editTarget: target);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, options: s_alwaysOptions, editTarget: target);
 
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, result.Action.Kind);
 		Assert.AreEqual(2, editor.CaretOffset);
@@ -839,7 +839,7 @@ public sealed class AutoClosingServiceTests
 
 		// The pair is inserted through the service (no target), so its closing text is tracked; the
 		// deletion is then routed through a contract target.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 
@@ -868,11 +868,11 @@ public sealed class AutoClosingServiceTests
 		var editor = new TextEditor { Document = new TextDocument(), CaretOffset = 0 };
 
 		// The pair is inserted through the service, so its closing text is tracked.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		// Typing inside the pair goes through normal text input: the service declines the input, and the
 		// editor inserts the character at the caret with default anchor movement.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
 		editor.Document.Insert(editor.CaretOffset, "x");
 		editor.CaretOffset = 2;
 
@@ -882,7 +882,7 @@ public sealed class AutoClosingServiceTests
 		// inserting a second closing text.
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, result.Action.Kind);
 		Assert.IsTrue(e.Handled);
@@ -897,11 +897,11 @@ public sealed class AutoClosingServiceTests
 
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		// Typing inside the pair moves the tracked closing text; deleting the typed character moves the
 		// tracking back with it, so the pair is still recognized for the pair deletion.
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
 		editor.Document.Insert(editor.CaretOffset, "x");
 		editor.CaretOffset = 4;
 
@@ -927,8 +927,8 @@ public sealed class AutoClosingServiceTests
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "x"), s_options);
 
 		editor.Document.Insert(editor.CaretOffset, "x");
 		editor.CaretOffset = 4;
@@ -943,7 +943,7 @@ public sealed class AutoClosingServiceTests
 
 		var e = CreateTextArgs(editor, ")");
 
-		AppliedAutoClosing result = _service.ApplyTextEntering(editor, e, s_options);
+		AppliedAutoClosing result = _service.HandleTextEntering(editor, e, s_options);
 
 		Assert.AreEqual(AutoClosingActionKind.SkipExistingClosingText, result.Action.Kind);
 		Assert.IsTrue(e.Handled);
@@ -956,7 +956,7 @@ public sealed class AutoClosingServiceTests
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 
@@ -991,7 +991,7 @@ public sealed class AutoClosingServiceTests
 		for (int i = 0; i < 3; i++)
 		{
 			editor.CaretOffset = document.TextLength;
-			_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+			_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 			Assert.AreEqual(i + 1, _service.GetTrackedClosingTextCount(document));
 		}
 
@@ -1010,7 +1010,7 @@ public sealed class AutoClosingServiceTests
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
 		TextDocument document = editor.Document;
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 		Assert.AreEqual(1, _service.GetTrackedClosingTextCount(document));
@@ -1031,7 +1031,7 @@ public sealed class AutoClosingServiceTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		TextDocument document = editor.Document;
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("ab()", editor.Text);
 		Assert.AreEqual(1, _service.GetTrackedClosingTextCount(document));
@@ -1056,12 +1056,12 @@ public sealed class AutoClosingServiceTests
 		// The second selection is shorter and starts earlier than the first, so a probe that keeps the previous
 		// range's bounds would offer the wrong one.
 		editor.Select(1, 5);
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options);
 
 		Assert.AreEqual("a(bcdef)gh", editor.Text);
 
 		editor.Select(0, 1);
-		_service.ApplyTextEntering(editor, CreateTextArgs(editor, "["), s_options);
+		_service.HandleTextEntering(editor, CreateTextArgs(editor, "["), s_options);
 
 		Assert.AreEqual("[a](bcdef)gh", editor.Text);
 		Assert.AreSequenceEqual([(1, 6), (0, 1)], provider.OfferedRanges);
@@ -1081,13 +1081,13 @@ public sealed class AutoClosingServiceTests
 		{
 			editor.Select(1, 2);
 
-			Assert.AreEqual(AppliedAutoClosing.None, _service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options));
+			Assert.AreEqual(AppliedAutoClosing.None, _service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options));
 			Assert.AreEqual("abcdef", editor.Text);
 		}
 
 		editor.Select(2, 1);
 
-		Assert.IsTrue(_service.ApplyTextEntering(editor, CreateTextArgs(editor, "("), s_options).DidWrapSelection);
+		Assert.IsTrue(_service.HandleTextEntering(editor, CreateTextArgs(editor, "("), s_options).DidWrapSelection);
 		Assert.AreEqual("ab(c)def", editor.Text);
 		Assert.AreSequenceEqual([(1, 3), (1, 3), (1, 3), (2, 3)], provider.OfferedRanges);
 	}
@@ -1104,12 +1104,12 @@ public sealed class AutoClosingServiceTests
 		// The outer provider wraps a selection of another editor through the same service while the outer probe is in flight.
 		var provider = new RecordingReadOnlySectionProvider
 		{
-			DuringProbe = () => _service.ApplyTextEntering(inner, CreateTextArgs(inner, "["), s_options),
+			DuringProbe = () => _service.HandleTextEntering(inner, CreateTextArgs(inner, "["), s_options),
 		};
 
 		outer.TextArea.ReadOnlySectionProvider = provider;
 
-		Assert.IsTrue(_service.ApplyTextEntering(outer, CreateTextArgs(outer, "("), s_options).DidWrapSelection);
+		Assert.IsTrue(_service.HandleTextEntering(outer, CreateTextArgs(outer, "("), s_options).DidWrapSelection);
 		Assert.AreEqual("[wxyz]", inner.Text);
 		Assert.AreEqual("a(bc)def", outer.Text);
 		Assert.AreSequenceEqual([(1, 3)], provider.OfferedRanges);

@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Navigation;
 internal static class PointerNavigationSeam
 {
 	/// <include file="../../../../../shared/docs/PointerNavigationSeam.xml" path="doc/members/member[@name='SubscribePress']/*"/>
-	internal static IDisposable SubscribePress(TextArea textArea, Func<Point, KeyModifiers, bool> pressed, Func<KeyModifiers>? heldModifiers)
+	internal static IDisposable SubscribePress(TextArea textArea, Func<Point, KeyModifiers, bool> pressed, Func<KeyModifiers>? getHeldModifiers)
 	{
 		void PressedHandler(object? sender, PointerPressedEventArgs e)
 		{
@@ -25,7 +25,7 @@ internal static class PointerNavigationSeam
 			if (
 				e.ClickCount <= 1
 				&& e.GetCurrentPoint(textArea).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed
-				&& pressed(e.GetPosition(textArea), heldModifiers?.Invoke() ?? e.KeyModifiers)
+				&& pressed(e.GetPosition(textArea), getHeldModifiers?.Invoke() ?? e.KeyModifiers)
 			)
 			{
 				e.Handled = true;

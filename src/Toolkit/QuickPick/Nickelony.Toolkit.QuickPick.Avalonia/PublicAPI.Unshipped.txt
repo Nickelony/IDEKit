@@ -21,8 +21,8 @@ Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Placeholder.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.PlaceholderMargin.get -> Avalonia.Thickness
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.PlaceholderMargin.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.QuickPickBox() -> void
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeight.get -> double
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeight.set -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MinRowHeight.get -> double
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MinRowHeight.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Rows.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel!>?
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.Rows.set -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.TopOffset.get -> double
@@ -31,7 +31,7 @@ Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Box.get -> Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox!
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.Dispose() -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.IsOpen.get -> bool
-Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.QuickPickPresenter(Avalonia.Controls.Control! host, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks? hooks = null) -> void
+Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenter.QuickPickPresenter(Avalonia.Controls.Control! placementTarget, Nickelony.Toolkit.QuickPick.QuickPickController! controller, Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks? hooks = null) -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.QuickPickPresenterHooks() -> void
 Nickelony.Toolkit.QuickPick.Avalonia.QuickPickPresenterHooks.ReportFault.get -> System.Action<System.Exception!>?
@@ -83,6 +83,6 @@ static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.ItemTemplatePr
 static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MaxVisibleRowsProperty -> Avalonia.StyledProperty<int>!
 static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.PlaceholderMarginProperty -> Avalonia.StyledProperty<Avalonia.Thickness>!
 static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.PlaceholderProperty -> Avalonia.StyledProperty<string!>!
-static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowHeightProperty -> Avalonia.StyledProperty<double>!
+static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.MinRowHeightProperty -> Avalonia.StyledProperty<double>!
 static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.RowsProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.QuickPick.Avalonia.QuickPickRowModel!>?>!
 static readonly Nickelony.Toolkit.QuickPick.Avalonia.QuickPickBox.TopOffsetProperty -> Avalonia.StyledProperty<double>!

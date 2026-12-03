@@ -353,7 +353,7 @@ internal sealed class ClientRpcTarget
 	/// <remarks>
 	/// A <see langword="null"/> payload is a defensive guard, because the tolerant message handler drops
 	/// a frame whose <c>params</c> is neither an array nor an object before dispatch. A <see langword="null"/> payload
-	/// and a degraded payload (see <see cref="PublishDiagnosticsParams.IsDegraded"/>) are dropped with a log
+	/// and a degraded payload (see <see cref="PublishDiagnosticsParams.IsMalformed"/>) are dropped with a log
 	/// instead of being queued, because consumers treat an empty diagnostics list as "clear this document"
 	/// and a malformed payload must not clear the diagnostics already stored for the document.
 	/// </remarks>
@@ -373,7 +373,7 @@ internal sealed class ClientRpcTarget
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
 			return;
 
-		if (parameters.IsDegraded)
+		if (parameters.IsMalformed)
 		{
 			_logger.LogWarning(
 				"Dropping malformed textDocument/publishDiagnostics notification for URI '{Uri}' on connection generation {Generation}; stored diagnostics are left unchanged.",
@@ -479,7 +479,7 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ShowMessageRequest, UseSingleObjectParameterDeserialization = true)]
 	public async Task<MessageActionItemPayload?> ShowMessageRequestAsync(ShowMessageRequestParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ShowMessageRequest is not { } hook)
+		if (_hooks.ShowMessageRequestAsync is not { } hook)
 		{
 			LogServerMessage(LspMethodNames.ShowMessageRequest, new WindowMessageParams(parameters.Type, parameters.Message));
 			return null;
@@ -543,7 +543,7 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ApplyEdit, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(ApplyWorkspaceEditParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ApplyWorkspaceEdit is not { } hook)
+		if (_hooks.ApplyWorkspaceEditAsync is not { } hook)
 			return s_noWorkspaceEditsApplied;
 
 		if (!CanAcceptMessage(LspMethodNames.ApplyEdit))
@@ -625,7 +625,7 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.ShowDocument, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ShowDocumentResponse> ShowDocumentAsync(ShowDocumentParams parameters, CancellationToken cancellationToken)
 	{
-		if (_hooks.ShowDocument is not { } hook || !CanAcceptMessage(LspMethodNames.ShowDocument))
+		if (_hooks.ShowDocumentAsync is not { } hook || !CanAcceptMessage(LspMethodNames.ShowDocument))
 			return new ShowDocumentResponse(Success: false);
 
 		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);

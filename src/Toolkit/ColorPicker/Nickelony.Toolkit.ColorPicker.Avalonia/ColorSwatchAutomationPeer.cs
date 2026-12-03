@@ -85,7 +85,7 @@ internal sealed class ColorSwatchAutomationPeer : ControlAutomationPeer, ISelect
 	protected override string GetClassNameCore() => nameof(ColorSwatchModel);
 
 	/// <inheritdoc/>
-	protected override string? GetNameCore() => _model.Name ?? _grid.Labels.EmptySwatch;
+	protected override string? GetNameCore() => _model.Name ?? _grid.Labels.EmptySwatchName;
 
 	/// <inheritdoc/>
 	protected override string? GetAutomationIdCore() => _model.Index.ToString(CultureInfo.InvariantCulture);

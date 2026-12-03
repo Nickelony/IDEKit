@@ -52,7 +52,7 @@ public sealed class TextDocumentExtensionsTests
 
 		DocumentLine line = document.GetLineByNumber(2);
 
-		Assert.AreSame(line, document.GetLiveLine(line));
+		Assert.AreSame(line, document.ValidateLine(line));
 	}
 
 	[TestMethod]
@@ -66,7 +66,7 @@ public sealed class TextDocumentExtensionsTests
 		document.Replace(0, document.TextLength, "single");
 
 		Assert.IsTrue(line.IsDeleted, "The premise: the captured line handle is deleted.");
-		Assert.ThrowsExactly<ArgumentException>(() => document.GetLiveLine(line));
+		Assert.ThrowsExactly<ArgumentException>(() => document.ValidateLine(line));
 	}
 
 	[TestMethod]
@@ -79,7 +79,7 @@ public sealed class TextDocumentExtensionsTests
 
 		// The handle describes the other document's line model even though the text is identical,
 		// so its offsets and tree links must not be accepted against this document.
-		Assert.ThrowsExactly<ArgumentException>(() => document.GetLiveLine(foreignLine));
+		Assert.ThrowsExactly<ArgumentException>(() => document.ValidateLine(foreignLine));
 	}
 
 	[TestMethod]
@@ -88,13 +88,13 @@ public sealed class TextDocumentExtensionsTests
 		var document = new TextDocument("one");
 		TextDocument? nullDocument = null;
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => nullDocument!.GetLiveLine(document.GetLineByNumber(1)));
+		Assert.ThrowsExactly<ArgumentNullException>(() => nullDocument!.ValidateLine(document.GetLineByNumber(1)));
 	}
 
 	[TestMethod]
 	public void GetLiveLine_NullLine_ThrowsArgumentNullException()
 	{
 		var document = new TextDocument("one");
-		Assert.ThrowsExactly<ArgumentNullException>(() => document.GetLiveLine(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => document.ValidateLine(null!));
 	}
 }

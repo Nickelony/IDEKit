@@ -75,12 +75,12 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, CreateService().Validate(TestCommand.None, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 	[TestMethod]
-	public void Validate_HostManagedCommand_ReturnsHostManaged() =>
-		Assert.AreEqual(KeyBindingOutcome.HostManaged, CreateService().Validate(TestCommand.Redo, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+	public void Validate_HostManagedCommand_ReturnsHostManagedCommand() =>
+		Assert.AreEqual(KeyBindingOutcome.HostManagedCommand, CreateService().Validate(TestCommand.Redo, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 	[TestMethod]
-	public void Validate_HostReservedCommand_ReturnsHostReserved() =>
-		Assert.AreEqual(KeyBindingOutcome.HostReserved, CreateService().Validate(TestCommand.Exit, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
+	public void Validate_HostReservedCommand_ReturnsHostReservedCommand() =>
+		Assert.AreEqual(KeyBindingOutcome.HostReservedCommand, CreateService().Validate(TestCommand.Exit, [new KeyStroke(KeyCode.F5, KeyModifiers.None)]));
 
 	[TestMethod]
 	public void Validate_UninitializedStroke_Throws() =>
@@ -204,11 +204,11 @@ public partial class KeyBindingServiceTests
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Validate(TestCommand.None, [free, free]));
 
 		// HostReserved outranks a repeated chord.
-		Assert.AreEqual(KeyBindingOutcome.HostReserved, service.Validate(TestCommand.Exit, [free, free]));
+		Assert.AreEqual(KeyBindingOutcome.HostReservedCommand, service.Validate(TestCommand.Exit, [free, free]));
 
 		// HostManaged outranks a repeated chord and a conflict with another command.
-		Assert.AreEqual(KeyBindingOutcome.HostManaged, service.Validate(TestCommand.Redo, [free, free]));
-		Assert.AreEqual(KeyBindingOutcome.HostManaged, service.Validate(TestCommand.Redo, [owned]));
+		Assert.AreEqual(KeyBindingOutcome.HostManagedCommand, service.Validate(TestCommand.Redo, [free, free]));
+		Assert.AreEqual(KeyBindingOutcome.HostManagedCommand, service.Validate(TestCommand.Redo, [owned]));
 
 		// DuplicateInCommand outranks a prefix conflict and a conflict with another command.
 		Assert.AreEqual(KeyBindingOutcome.DuplicateInCommand, chordService.Validate(TestCommand.Build, [prefix, prefix]));

@@ -27,7 +27,7 @@ internal sealed class SampleSearch
 
 		// The bar is routed by the sample's key bindings, so the user can rebind its strokes. Its look and the one of its match highlights are
 		// keys of the editor theme, which follow the theme of the application.
-		Bar = new FindBar(editor) { HandlesEditorKeys = false };
+		Bar = new FindBar(editor) { HandleEditorKeys = false };
 	}
 
 	/// <summary>The find bar of the editor, which the window puts over the editor.</summary>

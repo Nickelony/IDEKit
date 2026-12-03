@@ -23,7 +23,7 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// and sets the minimum sizes again, because the application owns them.
 /// </para>
 /// </remarks>
-internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> area)
+internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> getArea)
 {
 	private readonly List<DockedPanel> _panels = [];
 
@@ -265,7 +265,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 	// The column that holds the editor area above the bottom pane, made on the first panel that stands at the bottom.
 	private LayoutPanel Center()
 	{
-		LayoutDocumentPaneGroup group = area();
+		LayoutDocumentPaneGroup group = getArea();
 
 		if (group.Parent is LayoutPanel { Orientation: Orientation.Vertical } existing)
 			return existing;

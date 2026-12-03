@@ -134,7 +134,7 @@ public sealed class TextAreaExtensionsTests
 		VisualLine firstLine = editor.TextArea.TextView.VisualLines[0];
 		double x = firstLine.GetVisualPosition(1, VisualYPosition.TextTop).X + 1.0;
 
-		Assert.IsTrue(editor.TextArea.TryGetTextOffsetFromPoint(PointOnFirstLine(editor, x), out int offset));
+		Assert.IsTrue(editor.TextArea.TryGetOffsetOverText(PointOnFirstLine(editor, x), out int offset));
 		Assert.AreEqual(1, offset);
 	}
 
@@ -145,7 +145,7 @@ public sealed class TextAreaExtensionsTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		// The clamped mapping reports the end of the line there, which would pick its last word from the blank space after it.
-		Assert.IsFalse(editor.TextArea.TryGetTextOffsetFromPoint(PointOnFirstLine(editor, x: 400.0), out int offset));
+		Assert.IsFalse(editor.TextArea.TryGetOffsetOverText(PointOnFirstLine(editor, x: 400.0), out int offset));
 		Assert.AreEqual(0, offset);
 	}
 
@@ -157,7 +157,7 @@ public sealed class TextAreaExtensionsTests
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
 
 		// The point lies over the line numbers, left of the text view, where the clamped mapping reports the start of the line and its first word.
-		Assert.IsFalse(editor.TextArea.TryGetTextOffsetFromPoint(PointOnFirstLine(editor, x: -4.0), out int offset));
+		Assert.IsFalse(editor.TextArea.TryGetOffsetOverText(PointOnFirstLine(editor, x: -4.0), out int offset));
 		Assert.AreEqual(0, offset);
 	}
 

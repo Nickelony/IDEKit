@@ -62,10 +62,10 @@ internal ref struct CommentScanner
 	/// <param name="syntax">The comment syntax of the language.</param>
 	internal CommentScanner(ReadOnlySpan<char> text, CommentSyntax syntax)
 	{
-		BlockCommentSyntax? blockComments = syntax.BlockComments;
+		BlockCommentSyntax? blockComments = syntax.BlockComment;
 
 		_text = text;
-		_strings = new StringLiteralScanner(text, syntax.StringStyle);
+		_strings = new StringLiteralScanner(text, syntax.StringLiteralStyles);
 		_lineDelimiter = syntax.LineCommentDelimiter;
 		_openBlockDelimiter = blockComments?.Open ?? string.Empty;
 		_closeBlockDelimiter = blockComments?.Close ?? string.Empty;

@@ -105,7 +105,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		if (isTarget)
 		{
-			_targetSubscription ??= SystemDrag.AttachTarget(target: _element, over: HandleDragOver, leave: HandleDragLeave, drop: HandleDrop);
+			_targetSubscription ??= SystemDrag.AttachTarget(target: _element, dragOver: HandleDragOver, dragLeave: HandleDragLeave, drop: HandleDrop);
 		}
 		else
 		{
@@ -224,13 +224,13 @@ internal sealed class DragAndDropAttacher : IDisposable
 	}
 
 	/// <summary>Takes the key that moves the selected items by one place.</summary>
-	/// <param name="offset">-1 for the key that moves them toward the start, 1 toward the end.</param>
+	/// <param name="delta">-1 for the key that moves them toward the start, 1 toward the end.</param>
 	/// <returns><see langword="true"/> when the key was taken.</returns>
-	internal bool HandleKey(int offset)
+	internal bool HandleKey(int delta)
 	{
 		if (
 			!DragAndDropBehavior.GetIsDropTarget(_element)
-			|| !DragAndDropBehavior.GetReordersWithKeys(_element)
+			|| !DragAndDropBehavior.GetReorderWithKeys(_element)
 			|| !_layout.IsItemsControl
 			|| _layout.HasOrderedView
 		)
@@ -250,7 +250,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		// refuses the key too.
 		IReadOnlyList<int>? indexes = FindIndexes(list, items: moving, pressed: null, pressedIndex: -1);
 
-		if (DropRequest.CreateMove(list, items: moving, offset, itemIndexes: indexes) is not { } request)
+		if (DropRequest.CreateMove(list, items: moving, delta, itemIndexes: indexes) is not { } request)
 			return true;
 
 		IDropPolicy policy = GetDropPolicy();
@@ -326,7 +326,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		request = default;
 
 		DragHub hub = GetHub();
-		DragPayload payload = hub.ReadPayload(input.DescriptorText, input.Files, input.Text);
+		DragPayload payload = hub.ReadPayload(input.DescriptorText, input.FilePaths, input.Text);
 
 		if (payload.IsFromOtherHub)
 		{
@@ -370,7 +370,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 			TargetItem = place.Item,
 			TargetList = place.List,
 			InsertIndex = place.InsertIndex,
-			IsSameTarget = payload.Session is { } session && _source is { } source && session.SourceId == source.SourceId,
+			IsFromTarget = payload.Session is { } session && _source is { } source && session.SourceId == source.SourceId,
 		};
 
 		return true;

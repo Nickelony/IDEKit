@@ -155,7 +155,7 @@ public sealed class MergePanelThemeTests
 		{
 			for (int round = 0; round < 10; round++)
 			{
-				panel.Load("a\nb\nc\n", $"a\nX{round}\nc\n", $"a\nY{round}\nc\n");
+				panel.SetMerge("a\nb\nc\n", $"a\nX{round}\nc\n", $"a\nY{round}\nc\n");
 				panel.ResolveAtCaret(MergeResolution.AcceptCurrent);
 			}
 

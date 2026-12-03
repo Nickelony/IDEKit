@@ -31,7 +31,7 @@ public abstract class MergePanelTestsBase
 	private static MergePanel CreatePanel()
 	{
 		var panel = new MergePanel();
-		panel.Load(Base, Current, Incoming);
+		panel.SetMerge(Base, Current, Incoming);
 
 		return panel;
 	}
@@ -43,7 +43,7 @@ public abstract class MergePanelTestsBase
 		ResolutionChangedEventArgs? raised = null;
 
 		panel.ResolutionChanged += (_, e) => raised = e;
-		panel.Load(Base, Current, Incoming);
+		panel.SetMerge(Base, Current, Incoming);
 
 		Assert.AreEqual(Base, panel.BaseEditor.Document.Text);
 		Assert.AreEqual(Current, panel.CurrentEditor.Document.Text);
@@ -272,7 +272,7 @@ public abstract class MergePanelTestsBase
 	{
 		var panel = new MergePanel();
 
-		panel.Load(ThreeWayMerger.Merge(Base, Current, Incoming).DecideAll(MergeDecision.Theirs));
+		panel.SetMerge(ThreeWayMerger.Merge(Base, Current, Incoming).DecideAll(MergeDecision.Incoming));
 
 		Assert.AreEqual(Incoming, panel.ResultText);
 		Assert.IsTrue(panel.IsResolved);
@@ -285,7 +285,7 @@ public abstract class MergePanelTestsBase
 		MergePanel panel = CreatePanel();
 
 		panel.Resolve(panel.Result.Conflicts[0], MergeResolution.AcceptCurrent);
-		panel.Load("one\ntwo\n", "one\nTWO\n", "one\n2\n");
+		panel.SetMerge("one\ntwo\n", "one\nTWO\n", "one\n2\n");
 
 		Assert.AreEqual(1, panel.UnresolvedCount);
 		Assert.IsFalse(panel.ResultEditor.Document.UndoStack.CanUndo);
@@ -374,8 +374,8 @@ public abstract class MergePanelTestsBase
 		MergePanel panel = CreatePanel();
 		MergeSegment foreign = ThreeWayMerger.Merge("x\ny\n", "x\n1\n", "x\n2\n").Conflicts[0];
 
-		Assert.Throws<ArgumentNullException>(() => panel.Load(null!));
-		Assert.Throws<ArgumentNullException>(() => panel.Load(null!, Current, Incoming));
+		Assert.Throws<ArgumentNullException>(() => panel.SetMerge(null!));
+		Assert.Throws<ArgumentNullException>(() => panel.SetMerge(null!, Current, Incoming));
 		Assert.Throws<ArgumentNullException>(() => panel.IncomingTitle = null!);
 		Assert.Throws<ArgumentNullException>(() => panel.Resolve(null!, MergeResolution.AcceptCurrent));
 		Assert.Throws<ArgumentException>(() => panel.Resolve(foreign, MergeResolution.AcceptCurrent));

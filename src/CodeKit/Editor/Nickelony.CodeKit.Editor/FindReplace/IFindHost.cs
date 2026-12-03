@@ -59,7 +59,7 @@ public interface IFindHost
 	/// <see langword="true"/> when another document was opened with a match selected;
 	/// <see langword="false"/> when no other document has a match.
 	/// </returns>
-	Task<bool> StepAsync(FindScopeKind kind, FindBarState state, bool forward);
+	Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward);
 
 	/// <summary>Lists the matches of a scope where the application lists results.</summary>
 	/// <param name="kind">The scope.</param>

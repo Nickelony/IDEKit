@@ -111,7 +111,7 @@ public sealed partial class QuickPickControllerTests
 
 		store.HoldLoad();
 
-		using var tracker = new QuickPickRecentTracker(store, capacity: 20, reportFault: host.Faults.Add);
+		using var tracker = new QuickPickRecentTracker(store, maxItems: 20, reportFault: host.Faults.Add);
 
 		tracker.Record(">", "a");
 		host.Dispatcher.PumpUntilIdle();

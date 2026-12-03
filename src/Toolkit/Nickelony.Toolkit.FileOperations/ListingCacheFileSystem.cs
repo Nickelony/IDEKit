@@ -46,5 +46,5 @@ internal sealed class ListingCacheFileSystem : IFileTreeFileSystem
 
 	public string GetPathOnDisk(string folderPath, string name) => _inner.GetPathOnDisk(folderPath, name);
 
-	public string? ReadText(string filePath) => _inner.ReadText(filePath);
+	public string? ReadText(string path) => _inner.ReadText(path);
 }

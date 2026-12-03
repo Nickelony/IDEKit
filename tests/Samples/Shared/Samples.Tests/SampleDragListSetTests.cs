@@ -106,7 +106,7 @@ public sealed class SampleDragListSetTests
 	public async Task FilesDroppedOnTheShelf_BecomeModelsAtTheDropIndex()
 	{
 		SampleDragListSet lists = new();
-		DragPayload payload = new DragHub().ReadPayload(descriptorText: null, files: ["C:\\work\\Panther.wad", "C:\\work\\Hawk.wad"], text: null);
+		DragPayload payload = new DragHub().ReadPayload(descriptorText: null, filePaths: ["C:\\work\\Panther.wad", "C:\\work\\Hawk.wad"], text: null);
 		DropRequest request = Drop(payload, target: lists.Shelf, targetItem: lists.Shelf[1], insertIndex: 1);
 
 		DropDecision decision = lists.ShelfDrop.Decide(request);

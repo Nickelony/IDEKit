@@ -138,17 +138,17 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
-	public void IsPreselected_NotInitialized_IsFalse()
+	public void Preselect_NotInitialized_IsFalse()
 	{
 		var item = new CompletionItem("label");
-		Assert.IsFalse(item.IsPreselected);
+		Assert.IsFalse(item.Preselect);
 	}
 
 	[TestMethod]
-	public void IsPreselected_Explicit_IsPreserved()
+	public void Preselect_Explicit_IsPreserved()
 	{
-		var item = new CompletionItem("label") { IsPreselected = true };
-		Assert.IsTrue(item.IsPreselected);
+		var item = new CompletionItem("label") { Preselect = true };
+		Assert.IsTrue(item.Preselect);
 	}
 
 	[TestMethod]
@@ -243,7 +243,7 @@ public sealed partial class CompletionItemTests
 		var item = new CompletionItem("label") { InsertTextMode = CompletionInsertTextMode.AsIs };
 
 		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.InsertTextMode);
-		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.WithRequestContext(requestDocumentVersion: 1, requestGeneration: 1).InsertTextMode);
+		Assert.AreEqual(CompletionInsertTextMode.AsIs, item.WithRequestStamps(requestDocumentVersion: 1, requestGeneration: 1).InsertTextMode);
 	}
 
 	[TestMethod]

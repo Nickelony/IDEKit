@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Modal;
 /// <remarks>
 /// <para>
 /// A session ends once. The first call of <see cref="TryComplete"/> or <see cref="TryDismiss"/> sets
-/// <see cref="Result"/> and <see cref="Outcome"/>, raises <see cref="Ended"/> and wins over every later call, so a
+/// <see cref="Completion"/> and <see cref="Outcome"/>, raises <see cref="Ended"/> and wins over every later call, so a
 /// button that is clicked twice, or a window that closes after the content answered, never answers again.
 /// </para>
 /// <para>
@@ -29,13 +29,13 @@ public sealed class ModalSession<TResult>
 	public ModalSession(TResult dismissedResult) => _dismissedResult = dismissedResult;
 
 	/// <summary>
-	/// Raised once, on the thread that ended the session, after <see cref="Result"/> is set; a host closes the surface of
+	/// Raised once, on the thread that ended the session, after <see cref="Completion"/> is set; a host closes the surface of
 	/// the modal in response.
 	/// </summary>
 	public event EventHandler? Ended;
 
 	/// <summary>The answer, which completes when the session ends.</summary>
-	public Task<TResult> Result => _completion.Task;
+	public Task<TResult> Completion => _completion.Task;
 
 	/// <summary>Whether the session has ended.</summary>
 	public bool IsEnded => Outcome != ModalOutcome.Unknown;

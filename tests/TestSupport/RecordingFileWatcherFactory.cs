@@ -40,7 +40,7 @@ internal sealed class RecordingFileWatcherFactory
 	public IReadOnlyList<FileWatchSpecification>? RealWatcherSpecifications { get; set; }
 
 	/// <summary>
-	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.RootFolderMissing"/> to its start
+	/// Whether a passive watcher answers <see cref="FileWatcherStartOutcome.RootUnavailable"/> to its start
 	/// while its root does not exist, as the real watcher does, instead of starting regardless.
 	/// </summary>
 	public bool PassiveWatchersReportAMissingRoot { get; set; }
@@ -213,7 +213,7 @@ internal sealed class RecordingFileWatcherFactory
 
 			StartResult = PassiveWatcherStartupFailure is null
 				? new FileWatcherStartResult(FileWatcherStartOutcome.Started, null)
-				: new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, PassiveWatcherStartupFailure),
+				: new FileWatcherStartResult(FileWatcherStartOutcome.Failed, PassiveWatcherStartupFailure),
 		};
 	}
 

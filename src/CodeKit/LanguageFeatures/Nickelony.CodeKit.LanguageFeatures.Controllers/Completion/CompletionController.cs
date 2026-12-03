@@ -35,7 +35,7 @@ public sealed partial class CompletionController : IDisposable
 	private readonly ICompletionProvider _provider;
 	private readonly ICompletionPresenter _presenter;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly Func<int, CompletionScopes>? _scopeAt;
+	private readonly Func<int, CompletionScopeKinds>? _scopeAt;
 	private readonly CompletionControllerOptions _options;
 	private readonly CompletionSessionKernel _kernel;
 	private readonly ILogger _logger;
@@ -115,16 +115,16 @@ public sealed partial class CompletionController : IDisposable
 		_provider = provider;
 		_presenter = presenter;
 		_dispatcher = dispatcher;
-		_scopeAt = hooks?.ScopeAt;
+		_scopeAt = hooks?.GetScopeAt;
 		_options = options ?? CompletionControllerOptions.Default;
 		_kernel = kernel ?? new CompletionSessionKernel();
 		_logger = logger ?? NullLogger.Instance;
 
 		_gate = new CompletionRequestGate(
 			dispatcher,
-			applyDecision: ApplyRequestedDirective,
+			applyDirective: ApplyRequestedDirective,
 			scheduledRequestAsync: _ => RunScheduledRequestAsync(),
-			contextVersionProvider: hooks?.ContextVersionProvider,
+			getContextVersion: hooks?.GetContextVersion,
 			setRequestScheduled: isRequestScheduled => _isRequestScheduled = isRequestScheduled,
 			options: _options,
 			logger: _logger
@@ -233,7 +233,7 @@ public sealed partial class CompletionController : IDisposable
 	/// </list>
 	/// <para>
 	/// A canceled or failed request leaves an open popup as it is. An answer without items closes
-	/// it unless <see cref="CompletionControllerOptions.ClosesOnEmptyAnswer"/> is <see langword="false"/>.
+	/// it unless <see cref="CompletionControllerOptions.CloseOnEmptyAnswer"/> is <see langword="false"/>.
 	/// </para>
 	/// </remarks>
 	public Task<bool> RequestAsync(CompletionContext? context = null)
@@ -283,7 +283,7 @@ public sealed partial class CompletionController : IDisposable
 		try
 		{
 			IReadOnlyList<string> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
-			CompletionScopes scope = _scopeAt?.Invoke(caretOffset) ?? CompletionScopes.Code;
+			CompletionScopeKinds scope = _scopeAt?.Invoke(caretOffset) ?? CompletionScopeKinds.Code;
 
 			switch (CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters, policy: _options.Triggers))
 			{
@@ -361,7 +361,7 @@ public sealed partial class CompletionController : IDisposable
 			if (_captureContext() is not { } editor)
 				return false;
 
-			CompletionScopes scope = _scopeAt?.Invoke(editor.CaretOffset) ?? CompletionScopes.Code;
+			CompletionScopeKinds scope = _scopeAt?.Invoke(editor.CaretOffset) ?? CompletionScopeKinds.Code;
 
 			return (_options.Triggers.WordScopes & scope) != 0 && _kernel.IsCaretInWord(editor.Snapshot, editor.CaretOffset);
 		}
@@ -373,11 +373,11 @@ public sealed partial class CompletionController : IDisposable
 	}
 
 	// An answer can arrive after the user typed on, so it is moved onto the word at the caret now, or discarded when the caret left that word.
-	private bool ApplyRequestedDirective(CompletionSessionDirective decision)
+	private bool ApplyRequestedDirective(CompletionSessionDirective directive)
 	{
 		// An answer without items closes the popup as a decision, not as a dismissal, because a dismissal ends the completion session and would
 		// cancel a request that newer typing scheduled. It closes only while a popup is shown.
-		if (decision == CompletionSessionDirective.None && _options.ClosesOnEmptyAnswer)
+		if (directive == CompletionSessionDirective.None && _options.CloseOnEmptyAnswer)
 		{
 			if (_presenter.IsListVisible)
 				_ = _presenter.ApplyDirective(CompletionSessionDirective.Close);
@@ -386,10 +386,10 @@ public sealed partial class CompletionController : IDisposable
 		}
 
 		if (_requestSnapshot is not { } requestSnapshot || _captureContext() is not { } editor)
-			return _presenter.ApplyDirective(decision);
+			return _presenter.ApplyDirective(directive);
 
 		return _kernel.TryRetarget(
-				directive: decision,
+				directive: directive,
 				requestSnapshot,
 				snapshot: editor.Snapshot,
 				caretOffset: editor.CaretOffset,

@@ -18,7 +18,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: path,
 				normalizedFolder: s_directory,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out string relative
 			)
 		);
@@ -35,7 +35,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: s_directory,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -54,7 +54,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: sibling,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -73,7 +73,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: outside,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -94,7 +94,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: path,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -114,7 +114,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: path,
 				normalizedFolder: driveRoot,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -133,13 +133,13 @@ public sealed class LocalPathRelativeTests
 		var policy = new LocalPathComparisonPolicy(ignoreCase);
 
 		Assert.IsTrue(
-			LocalPath.TryGetRelativePath(normalizedPath: path, normalizedFolder: directory, comparison: policy, relativePath: out string relative)
+			LocalPath.TryGetRelativePath(normalizedPath: path, normalizedFolder: directory, pathComparison: policy, relativePath: out string relative)
 		);
 
 		Assert.AreEqual(Path.Combine("sub", "a.txt"), relative);
 
 		Assert.IsTrue(
-			LocalPath.TryGetRelativePath(normalizedPath: directory, normalizedFolder: directory, comparison: policy, relativePath: out relative)
+			LocalPath.TryGetRelativePath(normalizedPath: directory, normalizedFolder: directory, pathComparison: policy, relativePath: out relative)
 		);
 
 		Assert.AreEqual(string.Empty, relative);
@@ -158,21 +158,21 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: LocalPath.Normalize(@"\\server\share\sub\a.txt"),
 				normalizedFolder: share,
-				comparison: policy,
+				pathComparison: policy,
 				relativePath: out string relative
 			)
 		);
 
 		Assert.AreEqual(@"sub\a.txt", relative);
 
-		Assert.IsTrue(LocalPath.TryGetRelativePath(normalizedPath: share, normalizedFolder: share, comparison: policy, relativePath: out relative));
+		Assert.IsTrue(LocalPath.TryGetRelativePath(normalizedPath: share, normalizedFolder: share, pathComparison: policy, relativePath: out relative));
 		Assert.AreEqual(string.Empty, relative);
 
 		Assert.IsFalse(
 			LocalPath.TryGetRelativePath(
 				normalizedPath: LocalPath.Normalize(@"\\server\share2\a.txt"),
 				normalizedFolder: share,
-				comparison: policy,
+				pathComparison: policy,
 				relativePath: out _
 			)
 		);
@@ -189,7 +189,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: path,
 				normalizedFolder: share,
-				comparison: LocalPathComparisonPolicy.CaseInsensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 				relativePath: out string relative
 			)
 		);
@@ -200,7 +200,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: path,
 				normalizedFolder: share,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out _
 			)
 		);
@@ -213,7 +213,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: null!,
 				normalizedFolder: s_directory,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out _
 			)
 		);
@@ -222,7 +222,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePath(
 				normalizedPath: s_directory,
 				normalizedFolder: null!,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out _
 			)
 		);
@@ -239,7 +239,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -256,7 +256,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: s_directory,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -275,7 +275,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: sibling,
 				normalizedFolder: s_directory,
-				comparison: new LocalPathComparisonPolicy(ignoreCase),
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 				relativePath: out string relative
 			)
 		);
@@ -294,7 +294,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
 				normalizedFolder: share,
-				comparison: LocalPathComparisonPolicy.CaseInsensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 				relativePath: out string relative
 			)
 		);
@@ -312,7 +312,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
 				normalizedFolder: s_directory,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out string relative
 			)
 		);
@@ -327,7 +327,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: null!,
 				normalizedFolder: s_directory,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out _
 			)
 		);
@@ -336,7 +336,7 @@ public sealed class LocalPathRelativeTests
 			LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: s_directory,
 				normalizedFolder: null!,
-				comparison: LocalPathComparisonPolicy.CaseSensitive,
+				pathComparison: LocalPathComparisonPolicy.CaseSensitive,
 				relativePath: out _
 			)
 		);
@@ -357,7 +357,7 @@ public sealed class LocalPathRelativeTests
 				normalizedPath: path,
 				normalizedSourceFolder: s_directory,
 				destinationFolder: destination,
-				comparison: new LocalPathComparisonPolicy(ignoreCase)
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase)
 			)
 		);
 	}
@@ -376,7 +376,7 @@ public sealed class LocalPathRelativeTests
 				normalizedPath: s_directory,
 				normalizedSourceFolder: s_directory,
 				destinationFolder: destination,
-				comparison: new LocalPathComparisonPolicy(ignoreCase)
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase)
 			)
 		);
 	}
@@ -393,7 +393,7 @@ public sealed class LocalPathRelativeTests
 				normalizedPath: sibling,
 				normalizedSourceFolder: s_directory,
 				destinationFolder: Path.GetTempPath(),
-				comparison: new LocalPathComparisonPolicy(ignoreCase)
+				pathComparison: new LocalPathComparisonPolicy(ignoreCase)
 			)
 		);
 	}
@@ -412,13 +412,13 @@ public sealed class LocalPathRelativeTests
 		{
 			Assert.AreEqual(
 				Path.Combine(destination, "A.txt"),
-				LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: s_directory, destinationFolder: destination, comparison: policy)
+				LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: s_directory, destinationFolder: destination, pathComparison: policy)
 			);
 		}
 		else
 		{
 			Assert.ThrowsExactly<ArgumentException>(() =>
-				LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: s_directory, destinationFolder: destination, comparison: policy)
+				LocalPath.Rebase(normalizedPath: path, normalizedSourceFolder: s_directory, destinationFolder: destination, pathComparison: policy)
 			);
 		}
 	}
@@ -429,15 +429,15 @@ public sealed class LocalPathRelativeTests
 		LocalPathComparisonPolicy policy = LocalPathComparisonPolicy.CaseSensitive;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LocalPath.Rebase(normalizedPath: null!, normalizedSourceFolder: s_directory, destinationFolder: s_directory, comparison: policy)
+			LocalPath.Rebase(normalizedPath: null!, normalizedSourceFolder: s_directory, destinationFolder: s_directory, pathComparison: policy)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LocalPath.Rebase(normalizedPath: s_directory, normalizedSourceFolder: null!, destinationFolder: s_directory, comparison: policy)
+			LocalPath.Rebase(normalizedPath: s_directory, normalizedSourceFolder: null!, destinationFolder: s_directory, pathComparison: policy)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			LocalPath.Rebase(normalizedPath: s_directory, normalizedSourceFolder: s_directory, destinationFolder: null!, comparison: policy)
+			LocalPath.Rebase(normalizedPath: s_directory, normalizedSourceFolder: s_directory, destinationFolder: null!, pathComparison: policy)
 		);
 	}
 }

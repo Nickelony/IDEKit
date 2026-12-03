@@ -29,8 +29,8 @@ public sealed class ChangeReviewLabelsTests
 			("A file has edits that are not published yet, so nothing changed. {0}", labels.BlockedStatusFormat),
 			("The store refused the change. {0}", labels.FailedStatusFormat),
 			("A file was closed, so it left the review. {0}", labels.DocumentClosedStatusFormat),
-			("That change was already settled. {0}", labels.UnknownHunkStatusFormat),
-			("The review failed: {0}", labels.FailureFormat),
+			("That change was already settled. {0}", labels.HunkNotFoundStatusFormat),
+			("The review failed: {0}", labels.ErrorStatusFormat),
 		];
 
 		foreach ((string expected, string actual) in texts)
@@ -54,8 +54,8 @@ public sealed class ChangeReviewLabelsTests
 		ChangeReviewLabels labels = ChangeReviewLabels.Default;
 		CultureInfo russian = CultureInfo.GetCultureInfo("ru-RU");
 
-		Assert.AreEqual("en", labels.PendingChangesFormat.Language);
-		Assert.AreEqual("en", labels.PendingFilesFormat.Language);
+		Assert.AreEqual("en", labels.PendingChangesFormat.LanguageTag);
+		Assert.AreEqual("en", labels.PendingFilesFormat.LanguageTag);
 		Assert.AreEqual("1 change to review", labels.PendingChangesFormat.Format(1, russian));
 		Assert.AreEqual("in 1 file", labels.PendingFilesFormat.Format(1, russian));
 		Assert.AreEqual("21 changes to review", labels.PendingChangesFormat.Format(21, russian));
@@ -80,7 +80,7 @@ public sealed class ChangeReviewLabelsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingSummaryFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { FailureFormat = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => ChangeReviewLabels.Default with { ErrorStatusFormat = null! });
 	}
 
 	[TestMethod]
@@ -90,8 +90,8 @@ public sealed class ChangeReviewLabelsTests
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingChangesFormat = new PluralText("de", "{0} Aenderungen") { Few = "{1}" } });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { PendingFilesFormat = new PluralText("de", "in {0 Dateien") });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { RebasedStatusFormat = "{0" });
-		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "{name}" });
-		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { FailureFormat = "Fehler {1}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { ErrorStatusFormat = "{name}" });
+		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { ErrorStatusFormat = "Fehler {1}" });
 		Assert.ThrowsExactly<ArgumentException>(() => ChangeReviewLabels.Default with { BlockedStatusFormat = "{0} {2}" });
 	}
 }

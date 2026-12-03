@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text;
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -44,7 +44,7 @@ public sealed class ApplicationIconWriterTests
 			IcoFilePath = directory.GetFilePath("app.ico"),
 			BundlePath = MakeBundle(directory),
 			IcnsFilePath = directory.GetFilePath("app.icns"),
-			ThemeRootPath = directory.GetFilePath("staging"),
+			ThemePrefixFolderPath = directory.GetFilePath("staging"),
 			ThemeIconName = "tomb-editor",
 		};
 	}
@@ -81,7 +81,7 @@ public sealed class ApplicationIconWriterTests
 
 		Assert.IsTrue(
 			result.Targets.All(target => target.Outcome == IconTargetOutcome.Written),
-			string.Join(", ", result.Targets.Select(target => $"{target.Kind}: {target.Outcome} {target.Detail}"))
+			string.Join(", ", result.Targets.Select(target => $"{target.Kind}: {target.Outcome} {target.Message}"))
 		);
 
 		// The executable holds the Windows sizes, the bitmaps below 256 pixels and a PNG at 256.
@@ -92,7 +92,7 @@ public sealed class ApplicationIconWriterTests
 		Assert.IsTrue(exeIcon.Single(image => image.Width == 256).IsPng);
 
 		// The .ico file holds the same images.
-		IconImageSet ico = IconFileCodec.Decode(await File.ReadAllBytesAsync(directory.GetFilePath("app.ico"), TestContext.CancellationToken));
+		IconImageSet ico = IcoCodec.Decode(await File.ReadAllBytesAsync(directory.GetFilePath("app.ico"), TestContext.CancellationToken));
 
 		Assert.AreSequenceEqual(s_windowsSizes, [.. ico.Select(image => image.Width).Order()]);
 
@@ -132,7 +132,7 @@ public sealed class ApplicationIconWriterTests
 		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
 		await ApplicationIconWriter.WriteAsync(EveryTarget(directory, Source(1024), executable), TestContext.CancellationToken);
 
-		byte[] fromIco = IconFileCodec
+		byte[] fromIco = IcoCodec
 			.Decode(await File.ReadAllBytesAsync(directory.GetFilePath("app.ico"), TestContext.CancellationToken))
 			.Single(image => image.Width == 32)
 			.Decode()
@@ -236,7 +236,7 @@ public sealed class ApplicationIconWriterTests
 				Source = source,
 				BundlePath = MakeBundle(directory),
 				IcnsFilePath = directory.GetFilePath("app.icns"),
-				ThemeRootPath = directory.GetFilePath("staging"),
+				ThemePrefixFolderPath = directory.GetFilePath("staging"),
 				ThemeIconName = "tomb-editor",
 				ThemeOptions = new IconThemeOptions { Sizes = [32, 128] },
 			},
@@ -249,11 +249,11 @@ public sealed class ApplicationIconWriterTests
 			[.. result.Targets.Select(target => target.Kind)]
 		);
 
-		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[0].Outcome, result.Targets[0].Detail);
-		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[1].Outcome, result.Targets[1].Detail);
-		Assert.Contains("16 pixels", result.Targets[1].Detail!);
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[0].Outcome, result.Targets[0].Message);
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[1].Outcome, result.Targets[1].Message);
+		Assert.Contains("16 pixels", result.Targets[1].Message!);
 		Assert.IsFalse(File.Exists(directory.GetFilePath("app.icns")));
-		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Detail);
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Message);
 		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).GetImage().Width);
 	}
 
@@ -278,7 +278,7 @@ public sealed class ApplicationIconWriterTests
 				Source = source,
 				ExecutablePath = executable,
 				IcoFilePath = directory.GetFilePath("app.ico"),
-				ThemeRootPath = directory.GetFilePath("staging"),
+				ThemePrefixFolderPath = directory.GetFilePath("staging"),
 				ThemeIconName = "tomb-editor",
 				ThemeOptions = new IconThemeOptions { Sizes = [32, 128] },
 			},
@@ -291,12 +291,12 @@ public sealed class ApplicationIconWriterTests
 			[.. result.Targets.Select(target => target.Kind)]
 		);
 
-		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[0].Outcome, result.Targets[0].Detail);
-		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[1].Outcome, result.Targets[1].Detail);
-		Assert.Contains("16 by 16 pixels", result.Targets[1].Detail!);
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[0].Outcome, result.Targets[0].Message);
+		Assert.AreEqual(IconTargetOutcome.Failed, result.Targets[1].Outcome, result.Targets[1].Message);
+		Assert.Contains("16 by 16 pixels", result.Targets[1].Message!);
 		Assert.IsFalse(File.Exists(directory.GetFilePath("app.ico")));
 		Assert.AreSequenceEqual(executableBefore, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
-		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Detail);
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome, result.Targets[2].Message);
 		Assert.AreEqual(128, PngCodec.Decode(await File.ReadAllBytesAsync(ThemeFile(directory, 128), TestContext.CancellationToken)).GetImage().Width);
 	}
 
@@ -334,7 +334,7 @@ public sealed class ApplicationIconWriterTests
 		);
 
 		Assert.AreEqual(IconTargetOutcome.UnsupportedExecutable, result.Targets.Single().Outcome);
-		Assert.Contains("RemoveSignature", result.Targets.Single().Detail!);
+		Assert.Contains("RemoveSignature", result.Targets.Single().Message!);
 		Assert.AreSequenceEqual(signed, await File.ReadAllBytesAsync(executable, TestContext.CancellationToken));
 	}
 
@@ -358,12 +358,12 @@ public sealed class ApplicationIconWriterTests
 			{
 				Source = Source(256),
 				ExecutablePath = executable,
-				ExecutableOptions = new ExecutableIconWriteOptions { RemoveSignature = true },
+				ExecutableOptions = new ExecutableIconOptions { RemoveSignature = true },
 			},
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(IconTargetOutcome.Written, result.Targets.Single().Outcome, result.Targets.Single().Detail);
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets.Single().Outcome, result.Targets.Single().Message);
 		Assert.AreEqual(0, PeImageTestHelpers.Headers(await File.ReadAllBytesAsync(executable, TestContext.CancellationToken)).PEHeader!.CertificateTableDirectory.Size);
 	}
 
@@ -410,7 +410,7 @@ public sealed class ApplicationIconWriterTests
 			{
 				Source = Source(256),
 				ExecutablePath = executable,
-				ExecutableOptions = new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 50 },
+				ExecutableOptions = new ExecutableIconOptions { GroupId = 3, FirstImageId = 50 },
 				WindowsSizes = [32, 256],
 			},
 
@@ -485,7 +485,7 @@ public sealed class ApplicationIconWriterTests
 	{
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
 			ApplicationIconWriter.WriteAsync(
-				new ApplicationIconRequest { Source = Source(16), ThemeRootPath = "root" },
+				new ApplicationIconRequest { Source = Source(16), ThemePrefixFolderPath = "root" },
 				TestContext.CancellationToken
 			)
 		);
@@ -512,7 +512,7 @@ public sealed class ApplicationIconWriterTests
 		{
 			"ThemeIconName" => request with { ThemeIconName = value },
 			"BundlePath" => request with { BundlePath = value },
-			"ThemeRootPath" => request with { ThemeRootPath = value },
+			"ThemeRootPath" => request with { ThemePrefixFolderPath = value },
 			_ => request with { IcnsFilePath = value },
 		};
 
@@ -576,7 +576,7 @@ public sealed class ApplicationIconWriterTests
 			TestContext.CancellationToken
 		);
 
-		Assert.IsTrue(result.Succeeded, result.Targets.Single().Detail);
+		Assert.IsTrue(result.Succeeded, result.Targets.Single().Message);
 		Assert.IsGreaterThan(0, ShellExecutableTestHelpers.CountIcons(copy));
 
 		var service = new FileIconService();
@@ -587,7 +587,7 @@ public sealed class ApplicationIconWriterTests
 		{
 			FileIconResult shell = service.Get(copy, size);
 
-			Assert.AreEqual(FileIconOutcome.Found, shell.Outcome, $"{size}: {shell.Detail}");
+			Assert.AreEqual(FileIconOutcome.Found, shell.Outcome, $"{size}: {shell.Message}");
 
 			(byte red, byte green, byte blue, byte alpha) = ShellExecutableTestHelpers.Center(shell.Image!.Decode());
 
@@ -623,7 +623,7 @@ public sealed class ApplicationIconWriterTests
 		if (result.Targets.Single().Outcome == IconTargetOutcome.NoResourceSection)
 			Assert.Inconclusive("The layout of this system executable has no room for the new resources.");
 
-		Assert.IsTrue(result.Succeeded, result.Targets.Single().Detail);
+		Assert.IsTrue(result.Succeeded, result.Targets.Single().Message);
 		Assert.AreSequenceEqual(s_windowsSizes, [.. ExecutableIconReader.Read(copy)!.Select(image => image.Width).Order()]);
 
 		using var process = Process.Start(

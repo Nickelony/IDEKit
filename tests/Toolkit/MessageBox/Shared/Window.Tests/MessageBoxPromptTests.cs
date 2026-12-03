@@ -32,17 +32,17 @@ public sealed class MessageBoxPromptTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void ThePrompt_ReturnsTheEnteredText_WhenTheOkButtonAnswers(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxPromptResult> result = Present(owner, mode, prompt: MessageBoxPromptOptions.Default, out MessageBoxContent content);
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "Notes.txt");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "Notes.txt");
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[0]);
 
-			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "Notes.txt"), MessageBoxWindowTestHelpers.Await(result));
+			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "Notes.txt"), MessageBoxPresenterTestHelpers.Await(result));
 		}
 		finally
 		{
@@ -59,14 +59,14 @@ public sealed class MessageBoxPromptTests
 		var style = new Style(typeof(TextBox));
 #endif // AVALONIA
 
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
-			Task<MessageBoxPromptResult> result = MessageBoxWindowTestHelpers.PresentPromptAsync(
+			Task<MessageBoxPromptResult> result = MessageBoxPresenterTestHelpers.PresentPromptAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = mode },
 #if !AVALONIA
@@ -87,8 +87,8 @@ public sealed class MessageBoxPromptTests
 			Assert.AreSame(style, FieldOf(content).Style);
 #endif // AVALONIA
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
-			_ = MessageBoxWindowTestHelpers.Await(result);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[1]);
+			_ = MessageBoxPresenterTestHelpers.Await(result);
 		}
 		finally
 		{
@@ -99,7 +99,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void TheInputStyleKey_WithNoResource_LeavesTheStyleOfTheTextBoxType()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -112,8 +112,8 @@ public sealed class MessageBoxPromptTests
 			Assert.IsTrue(FieldOf(content).Classes.Contains(MessageBoxResourceKeys.MessageBoxContentInputStyleClass));
 #endif // AVALONIA
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
-			_ = MessageBoxWindowTestHelpers.Await(result);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[1]);
+			_ = MessageBoxPresenterTestHelpers.Await(result);
 		}
 		finally
 		{
@@ -124,7 +124,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_StartsWithTheInitialValue_AndPutsTheFocusInTheField()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -141,11 +141,11 @@ public sealed class MessageBoxPromptTests
 			);
 
 			Assert.AreEqual("Untitled", FieldOf(content).Text);
-			Assert.AreSame(FieldOf(content), MessageBoxWindowTestHelpers.FocusedElementOf(owner));
+			Assert.AreSame(FieldOf(content), MessageBoxPresenterTestHelpers.FocusedElementOf(owner));
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[0]);
 
-			Assert.AreEqual("Untitled", MessageBoxWindowTestHelpers.Await(result).Text);
+			Assert.AreEqual("Untitled", MessageBoxPresenterTestHelpers.Await(result).Text);
 		}
 		finally
 		{
@@ -158,7 +158,7 @@ public sealed class MessageBoxPromptTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void ThePrompt_RefusesTheTextThatItsCheckRefuses_WithTheMessageBelowTheField(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -176,18 +176,18 @@ public sealed class MessageBoxPromptTests
 
 			Assert.IsTrue(content.DefaultButton!.IsEnabled);
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a/b");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "a/b");
 
 			Assert.IsFalse(content.DefaultButton.IsEnabled);
 			Assert.AreEqual("A name has no slash.", content.InputMessagePart!.Text);
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a-b");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "a-b");
 
 			Assert.IsTrue(content.DefaultButton.IsEnabled);
 
-			MessageBoxWindowTestHelpers.Click(content.DefaultButton);
+			MessageBoxPresenterTestHelpers.Click(content.DefaultButton);
 
-			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "a-b"), MessageBoxWindowTestHelpers.Await(result));
+			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "a-b"), MessageBoxPresenterTestHelpers.Await(result));
 		}
 		finally
 		{
@@ -198,7 +198,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_ExposesTheMessageOfItsCheckToAutomation_AsALiveTextWhileTheTextIsRefused()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -222,14 +222,14 @@ public sealed class MessageBoxPromptTests
 
 			Assert.IsFalse(peer.IsControlElement() && peer.IsContentElement());
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a/b");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "a/b");
 
 			Assert.IsTrue(peer.IsControlElement());
 			Assert.IsTrue(peer.IsContentElement());
 			Assert.AreEqual("A name has no slash.", peer.GetName());
 			Assert.AreEqual(AutomationLiveSetting.Polite, AutomationProperties.GetLiveSetting(content.InputMessagePart!));
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a-b");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "a-b");
 
 			Assert.IsFalse(peer.IsControlElement() && peer.IsContentElement());
 		}
@@ -242,7 +242,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_AnswersNothingToEnter_WhileTheTextIsRefused_AndOkToEnterOnceItIsAccepted()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -259,14 +259,14 @@ public sealed class MessageBoxPromptTests
 				out MessageBoxContent content
 			);
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(FieldOf(content), Key.Enter));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(FieldOf(content), Key.Enter));
 			Assert.IsFalse(result.IsCompleted);
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "ab");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "ab");
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(FieldOf(content), Key.Enter));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(FieldOf(content), Key.Enter));
 
-			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "ab"), MessageBoxWindowTestHelpers.Await(result));
+			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.OK, "ab"), MessageBoxPresenterTestHelpers.Await(result));
 		}
 		finally
 		{
@@ -279,7 +279,7 @@ public sealed class MessageBoxPromptTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void ThePrompt_CancelsWithNoText_OnEscape(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -295,9 +295,9 @@ public sealed class MessageBoxPromptTests
 				out MessageBoxContent content
 			);
 
-			MessageBoxWindowTestHelpers.PressEscape(content);
+			MessageBoxPresenterTestHelpers.PressEscape(content);
 
-			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.Cancel, Text: null), MessageBoxWindowTestHelpers.Await(result));
+			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.Cancel, Text: null), MessageBoxPresenterTestHelpers.Await(result));
 		}
 		finally
 		{
@@ -308,7 +308,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_CancelsWithNoText_WhenTheWindowCloses()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -319,9 +319,9 @@ public sealed class MessageBoxPromptTests
 				out MessageBoxContent content
 			);
 
-			MessageBoxWindowTestHelpers.WindowOf(content)!.Close();
+			MessageBoxPresenterTestHelpers.WindowOf(content)!.Close();
 
-			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.Cancel, Text: null), MessageBoxWindowTestHelpers.Await(result));
+			Assert.AreEqual(new MessageBoxPromptResult(MessageBoxOutcome.Cancel, Text: null), MessageBoxPresenterTestHelpers.Await(result));
 		}
 		finally
 		{
@@ -332,14 +332,14 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_NamesItsButtonsByTheLabelsOfTheOptions()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
-			_ = MessageBoxWindowTestHelpers.PresentPromptAsync(
+			_ = MessageBoxPresenterTestHelpers.PresentPromptAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "_Abandon" },
@@ -349,8 +349,8 @@ public sealed class MessageBoxPromptTests
 				out MessageBoxContent content
 			);
 
-			Assert.AreEqual("_Rename", MessageBoxWindowTestHelpers.CaptionOf(content.Buttons[0]));
-			Assert.AreEqual("_Abandon", MessageBoxWindowTestHelpers.CaptionOf(content.Buttons[1]));
+			Assert.AreEqual("_Rename", MessageBoxPresenterTestHelpers.CaptionOf(content.Buttons[0]));
+			Assert.AreEqual("_Abandon", MessageBoxPresenterTestHelpers.CaptionOf(content.Buttons[1]));
 			Assert.AreSame(content.Buttons[0], content.DefaultButton);
 		}
 		finally
@@ -362,14 +362,14 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_NamesItsFieldByItsMessage_AndItsButtonsWithoutTheAccessKey()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
-			_ = MessageBoxWindowTestHelpers.PresentPromptAsync(
+			_ = MessageBoxPresenterTestHelpers.PresentPromptAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 					Labels = MessageBoxLabels.Default with { OK = "_Rename", Cancel = "Ab__ort" },
@@ -392,7 +392,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_NamesAButtonOfTheTemplateOfItsField_ByTheClearLabel()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -421,7 +421,7 @@ public sealed class MessageBoxPromptTests
 	[TestMethod]
 	public void ThePrompt_ShowsThePlaceholderOnlyWhileTheFieldIsEmpty()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
@@ -439,11 +439,11 @@ public sealed class MessageBoxPromptTests
 
 			Assert.IsTrue(IsPlaceholderShown(content, "File name"));
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), "a");
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), "a");
 
 			Assert.IsFalse(IsPlaceholderShown(content, "File name"));
 
-			MessageBoxWindowTestHelpers.SetText(FieldOf(content), string.Empty);
+			MessageBoxPresenterTestHelpers.SetText(FieldOf(content), string.Empty);
 
 			Assert.IsTrue(IsPlaceholderShown(content, "File name"));
 		}
@@ -495,7 +495,7 @@ public sealed class MessageBoxPromptTests
 		field.Template = new ControlTemplate(typeof(TextBox)) { VisualTree = button };
 		field.ApplyTemplate();
 
-		return MessageBoxWindowTestHelpers.Descendant<Button>(field)!;
+		return MessageBoxPresenterTestHelpers.Descendant<Button>(field)!;
 #endif // AVALONIA
 	}
 
@@ -508,10 +508,10 @@ public sealed class MessageBoxPromptTests
 		out MessageBoxContent content
 	)
 	{
-		return MessageBoxWindowTestHelpers.PresentPromptAsync(
+		return MessageBoxPresenterTestHelpers.PresentPromptAsync(
 			owner,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Modal = ModalOptions.Default with { Presentation = mode },
 			},
@@ -521,7 +521,7 @@ public sealed class MessageBoxPromptTests
 		);
 	}
 
-	private static TextBox FieldOf(MessageBoxContent content) => MessageBoxWindowTestHelpers.Descendant<TextBox>(content.InputPart!)!;
+	private static TextBox FieldOf(MessageBoxContent content) => MessageBoxPresenterTestHelpers.Descendant<TextBox>(content.InputPart!)!;
 
 	// The Avalonia text box draws its own placeholder, and the WPF prompt lays a text block over the field.
 	private static bool IsPlaceholderShown(MessageBoxContent content, string placeholder)
@@ -529,7 +529,7 @@ public sealed class MessageBoxPromptTests
 #if AVALONIA
 		return FieldOf(content).PlaceholderText == placeholder && string.IsNullOrEmpty(FieldOf(content).Text);
 #else
-		TextBlock? hint = MessageBoxWindowTestHelpers.Descendant<TextBlock>(content.InputPart!);
+		TextBlock? hint = MessageBoxPresenterTestHelpers.Descendant<TextBlock>(content.InputPart!);
 
 		return hint is { Visibility: Visibility.Visible } && hint.Text == placeholder;
 #endif // AVALONIA

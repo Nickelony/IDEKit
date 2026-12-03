@@ -53,8 +53,8 @@ static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.HasSever
 static readonly Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.StatusTextProperty -> System.Windows.DependencyProperty!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindow.init -> void
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TypingMergeWindow.get -> System.TimeSpan
-Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Clock.get -> System.TimeProvider?
-Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Clock.init -> void
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TimeProvider.get -> System.TimeProvider?
+Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.TimeProvider.init -> void
 static Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions.Default.get -> Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorderOptions!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.History.get -> Nickelony.Toolkit.Undo.UndoHistory!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorUndoRecorder.IsRecording.get -> bool

@@ -76,7 +76,7 @@ public sealed class TextMateScopeResolverLookupTests
 			new TextMateTokenThemeRule { Scope = "keyword", Foreground = "#222222" }
 		);
 
-		TextMateTokenStyle style = AssertResolvesTo(theme, ["source.lua", "keyword.control.lua"], "#FF222222");
+		TokenStyle style = AssertResolvesTo(theme, ["source.lua", "keyword.control.lua"], "#FF222222");
 
 		Assert.IsTrue(style.IsBold, "The repeated selector must keep the font style that only the earlier rule set.");
 	}
@@ -127,11 +127,11 @@ public sealed class TextMateScopeResolverLookupTests
 
 		IReadOnlyList<string[]> stacks = ScopeCorpusTestHelpers.CreateScopeStacks(theme, seed, randomStackCount: 3_000);
 
-		var styles = new HashSet<TextMateTokenStyle>();
+		var styles = new HashSet<TokenStyle>();
 
 		foreach (string[] stack in stacks)
 		{
-			TextMateTokenStyle expected = reference.Resolve(stack);
+			TokenStyle expected = reference.Resolve(stack);
 
 			Assert.AreEqual(expected, resolver.Resolve(stack), $"Scopes: {string.Join(" | ", stack)}");
 
@@ -141,9 +141,9 @@ public sealed class TextMateScopeResolverLookupTests
 		return styles.Count;
 	}
 
-	private static TextMateTokenStyle AssertResolvesTo(TextMateTokenTheme theme, string[] scopes, string expectedForeground)
+	private static TokenStyle AssertResolvesTo(TextMateTokenTheme theme, string[] scopes, string expectedForeground)
 	{
-		TextMateTokenStyle style = new TextMateScopeResolver(theme).Resolve(scopes);
+		TokenStyle style = new TextMateScopeResolver(theme).Resolve(scopes);
 
 		Assert.AreEqual(new FullScanScopeResolver(theme).Resolve(scopes), style, $"Scopes: {string.Join(" | ", scopes)}");
 		Assert.AreEqual(expectedForeground, GetForegroundColor(style));
@@ -167,10 +167,10 @@ public sealed class TextMateScopeResolverLookupTests
 
 		internal FullScanScopeResolver(TextMateTokenTheme theme) => _rules = TextMateSelectorRuleSet.Create(theme, logger: null);
 
-		internal TextMateTokenStyle Resolve(IReadOnlyList<string> scopes)
+		internal TokenStyle Resolve(IReadOnlyList<string> scopes)
 		{
 			if (scopes.Count == 0)
-				return TextMateTokenStyle.Empty;
+				return TokenStyle.Empty;
 
 			ArgbColor? foreground = _rules.DefaultForeground;
 
@@ -259,7 +259,7 @@ public sealed class TextMateScopeResolverLookupTests
 					isStrikethrough = pushStrikethrough;
 			}
 
-			return new TextMateTokenStyle(
+			return new TokenStyle(
 				foreground,
 				IsBold: isBold ?? false,
 				IsItalic: isItalic ?? false,

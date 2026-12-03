@@ -57,7 +57,7 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Plan.Succeeded);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
@@ -82,7 +82,7 @@ public sealed class WorkspaceEditApplierTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual("local value = 2\nprint(value)", result.Plan.Targets.Single().BeforeContent);
 		Assert.AreEqual("local renamed = 2\nprint(value)", host.ContentOf(host.First));
 		Assert.AreEqual("local renamed = 2\nprint(value)", view.Text);
@@ -454,7 +454,7 @@ public sealed class WorkspaceEditApplierTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 	}
 
@@ -473,7 +473,7 @@ public sealed class WorkspaceEditApplierTests
 		Assert.IsNull(refused.Replacement);
 		Assert.AreEqual("local value = 1\nprint(value)", host.ContentOf(host.First));
 
-		var unchecking = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { ChecksDocumentVersions = false });
+		var unchecking = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { CheckDocumentVersions = false });
 		WorkspaceEditApplyResult applied = await unchecking.ApplyAsync(edit, TestContext.CancellationToken);
 
 		Assert.IsTrue(applied.Plan.Succeeded);
@@ -493,7 +493,7 @@ public sealed class WorkspaceEditApplierTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual("local renamed = 2\nprint(renamed)", host.ContentOf(host.First));
 	}
 
@@ -506,12 +506,12 @@ public sealed class WorkspaceEditApplierTests
 		long statedVersion = host.VersionOf(host.First);
 		host.Type(host.First, "local value = 2\nprint(value)");
 
-		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { ChecksDocumentVersions = false });
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { CheckDocumentVersions = false });
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(RenameFirst(host, statedVersion), TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Plan.Succeeded);
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual("local renamed = 2\nprint(renamed)", host.ContentOf(host.First));
 	}
 
@@ -544,8 +544,8 @@ public sealed class WorkspaceEditApplierTests
 	[TestMethod]
 	public void ApplierOptions_Default_ChecksTheVersionsAnEditStates()
 	{
-		Assert.IsTrue(WorkspaceEditApplierOptions.Default.ChecksDocumentVersions);
-		Assert.IsFalse((WorkspaceEditApplierOptions.Default with { ChecksDocumentVersions = false }).ChecksDocumentVersions);
+		Assert.IsTrue(WorkspaceEditApplierOptions.Default.CheckDocumentVersions);
+		Assert.IsFalse((WorkspaceEditApplierOptions.Default with { CheckDocumentVersions = false }).CheckDocumentVersions);
 	}
 
 	[TestMethod]
@@ -626,7 +626,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[TestDocumentUris.Of(host.First)].Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Unsynchronized, result.ViewSynchronization[TestDocumentUris.Of(host.Second)].Outcome);
@@ -672,7 +672,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.IsTrue(host.Store.TryGetSnapshot(TestDocumentUris.Of(host.First), out _));
 		Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 	}
@@ -685,7 +685,7 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 
 		// The apply leaves the documents tracked with their changes unsaved, and no view shows them.
 		IReadOnlyList<DocumentSnapshot> opened = host.Coordinator.Documents.GetSnapshots();
@@ -695,24 +695,24 @@ public sealed class WorkspaceEditApplierTests
 
 		foreach (DocumentSnapshot document in opened)
 		{
-			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> refused = await host.Coordinator.ReleaseAsync(
-				new DocumentReleaseRequest(document.Identity),
+			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> refused = await host.Coordinator.CloseAsync(
+				new DocumentCloseRequest(document.Identity),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
 
-			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
-				new DocumentCommitRequest(document.Identity, document.OnDiskStamp),
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+				new DocumentSaveRequest(document.Identity, document.OnDiskStamp),
 				TestContext.CancellationToken
 			);
 
-			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
-				new DocumentReleaseRequest(committed.StoreResult!.Snapshot!.Identity),
+			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await host.Coordinator.CloseAsync(
+				new DocumentCloseRequest(committed.StoreResult!.Snapshot!.Identity),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		}
 
 		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
@@ -743,12 +743,12 @@ public sealed class WorkspaceEditApplierTests
 
 		foreach (DocumentSnapshot document in host.Coordinator.Documents.GetSnapshots())
 		{
-			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
-				new DocumentReleaseRequest(document.Identity),
+			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await host.Coordinator.CloseAsync(
+				new DocumentCloseRequest(document.Identity),
 				TestContext.CancellationToken
 			);
 
-			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		}
 
 		Assert.IsEmpty(host.Coordinator.Documents.GetSnapshots());
@@ -768,19 +768,19 @@ public sealed class WorkspaceEditApplierTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 
 		DocumentSnapshot edited = host.Coordinator.AttachedDocuments.Single();
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(edited.Identity, edited.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(edited.Identity, edited.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		DocumentSnapshot saved = committed.StoreResult!.Snapshot!;
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await host.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(saved.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await host.Coordinator.CloseAsync(
+			new DocumentCloseRequest(saved.Identity),
 			TestContext.CancellationToken
 		);
 
@@ -789,12 +789,12 @@ public sealed class WorkspaceEditApplierTests
 
 		host.Coordinator.DetachView(view);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await host.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(saved.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await host.Coordinator.CloseAsync(
+			new DocumentCloseRequest(saved.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 	}
 
 	[TestMethod]
@@ -826,7 +826,7 @@ public sealed class WorkspaceEditApplierTests
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { Replacement = new DocumentReplacementApplierOptions { ContinueOnFailure = true } }
+			new WorkspaceEditApplierOptions { ReplacementOptions = new DocumentReplacementApplierOptions { ContinueOnFailure = true } }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(
@@ -847,7 +847,7 @@ public sealed class WorkspaceEditApplierTests
 
 	[TestMethod]
 	public void ApplierOptions_NullReplacement_IsAnArgumentError() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceEditApplierOptions { Replacement = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new WorkspaceEditApplierOptions { ReplacementOptions = null! });
 
 	[TestMethod]
 	public async Task ApplyAsync_NullEdit_IsAnArgumentError()
@@ -867,12 +867,12 @@ public sealed class WorkspaceEditApplierTests
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual(2, result.Replacement!.ChangedDocumentUris.Count);
 
 		// The document a view shows keeps its change unsaved, and the other one reached its file.
@@ -880,11 +880,11 @@ public sealed class WorkspaceEditApplierTests
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual("return renamed", File.ReadAllText(host.Second));
 
-		DocumentSnapshot committed = result.CommittedDocuments.Single();
+		DocumentSnapshot committed = result.SavedDocuments.Single();
 
 		Assert.AreEqual(host.Second, committed.DocumentUri.LocalPath);
 		Assert.IsFalse(committed.IsDirty);
-		Assert.IsEmpty(result.FailedCommits);
+		Assert.IsEmpty(result.FailedSaves);
 	}
 
 	[TestMethod]
@@ -895,9 +895,9 @@ public sealed class WorkspaceEditApplierTests
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.IsEmpty(result.CommittedDocuments);
-		Assert.IsEmpty(result.FailedCommits);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
+		Assert.IsEmpty(result.SavedDocuments);
+		Assert.IsEmpty(result.FailedSaves);
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 	}
 
@@ -912,22 +912,22 @@ public sealed class WorkspaceEditApplierTests
 		{
 			var applier = new WorkspaceEditApplier(
 				host.Coordinator,
-				new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+				new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 			);
 
 			WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+			Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 
 			// Both replacements stay in the store, the first document reached its file, and the second is reported with its failure.
 			Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 			Assert.AreEqual("return renamed", host.ContentOf(host.Second));
 			Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
-			Assert.AreEqual(host.First, result.CommittedDocuments.Single().DocumentUri.LocalPath);
+			Assert.AreEqual(host.First, result.SavedDocuments.Single().DocumentUri.LocalPath);
 
-			DocumentCommitResult failed = result.FailedCommits[TestDocumentUris.Of(host.Second)];
+			DocumentSaveResult failed = result.FailedSaves[TestDocumentUris.Of(host.Second)];
 
-			Assert.AreNotEqual(DocumentCommitOutcome.Committed, failed.Outcome);
+			Assert.AreNotEqual(DocumentSaveOutcome.Saved, failed.Outcome);
 			Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 		}
 		finally
@@ -955,19 +955,19 @@ public sealed class WorkspaceEditApplierTests
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
-		Assert.IsEmpty(result.CommittedDocuments, "A half-applied edit is not written to disk.");
-		Assert.IsEmpty(result.FailedCommits);
+		Assert.IsEmpty(result.SavedDocuments, "A half-applied edit is not written to disk.");
+		Assert.IsEmpty(result.FailedSaves);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 
 		// The replaced document that no view shows is reported for the host to save or discard, and the apply opened it.
-		DocumentSnapshot uncommitted = Assert.ContainsSingle(result.UncommittedDocuments);
+		DocumentSnapshot uncommitted = Assert.ContainsSingle(result.NotSavedDocuments);
 
 		Assert.AreEqual(host.First, uncommitted.DocumentUri.LocalPath);
 		Assert.IsTrue(uncommitted.IsDirty);
@@ -986,15 +986,15 @@ public sealed class WorkspaceEditApplierTests
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.IsEmpty(result.CommittedDocuments);
-		Assert.IsEmpty(result.FailedCommits);
-		Assert.AreEqual(host.First, Assert.ContainsSingle(result.UncommittedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
+		Assert.IsEmpty(result.SavedDocuments);
+		Assert.IsEmpty(result.FailedSaves);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.NotSavedDocuments).DocumentUri.LocalPath);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First), "The file of the replaced document keeps its text.");
 	}
 
@@ -1008,21 +1008,21 @@ public sealed class WorkspaceEditApplierTests
 
 		host.Recorder.OnMember = member =>
 		{
-			if (member == nameof(IDocumentStore.CommitAsync) && ++commits == 2)
+			if (member == nameof(IDocumentStore.SaveAsync) && ++commits == 2)
 				cancellation.Cancel();
 		};
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), cancellation.Token);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
-		Assert.AreEqual(host.First, Assert.ContainsSingle(result.CommittedDocuments).DocumentUri.LocalPath);
-		Assert.AreEqual(DocumentCommitOutcome.Canceled, result.FailedCommits[TestDocumentUris.Of(host.Second)].Outcome);
-		Assert.IsEmpty(result.UncommittedDocuments);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
+		Assert.AreEqual(host.First, Assert.ContainsSingle(result.SavedDocuments).DocumentUri.LocalPath);
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result.FailedSaves[TestDocumentUris.Of(host.Second)].Outcome);
+		Assert.IsEmpty(result.NotSavedDocuments);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 	}
@@ -1039,14 +1039,14 @@ public sealed class WorkspaceEditApplierTests
 
 		var applier = new WorkspaceEditApplier(
 			host.Coordinator,
-			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, CommitsUnattachedDocuments = true }
+			new WorkspaceEditApplierOptions { OpenOptions = s_openOptions, SaveUnattachedDocuments = true }
 		);
 
 		WorkspaceEditApplyResult result = await applier.ApplyAsync(Rename(host), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Replacement?.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual(host.Second, Assert.ContainsSingle(result.OpenedDocuments).LocalPath);
-		Assert.HasCount(2, result.CommittedDocuments);
+		Assert.HasCount(2, result.SavedDocuments);
 	}
 
 	// Two Lua files and a coordinator whose dispatcher runs each action inline on the calling thread.

@@ -47,8 +47,8 @@ public sealed class SignatureHelpResponseParserTests
 
 		// The offset form carries the exact range of each parameter so a host can highlight the active one
 		// without searching for a label that may repeat.
-		Assert.AreEqual(TextRange.FromBounds(6, 10), signatureInfo.ActiveSignature.Parameters[0].Range);
-		Assert.AreEqual(TextRange.FromBounds(12, 22), signatureInfo.ActiveSignature.Parameters[1].Range);
+		Assert.AreEqual(TextRange.FromBounds(6, 10), signatureInfo.ActiveSignature.Parameters[0].LabelRange);
+		Assert.AreEqual(TextRange.FromBounds(12, 22), signatureInfo.ActiveSignature.Parameters[1].LabelRange);
 	}
 
 	[TestMethod]
@@ -73,8 +73,8 @@ public sealed class SignatureHelpResponseParserTests
 		Assert.IsNotNull(signatureInfo);
 		Assert.AreEqual("a", signatureInfo.ActiveSignature.Parameters[0].Label);
 		Assert.AreEqual("a", signatureInfo.ActiveSignature.Parameters[1].Label);
-		Assert.AreEqual(TextRange.FromBounds(2, 3), signatureInfo.ActiveSignature.Parameters[0].Range);
-		Assert.AreEqual(TextRange.FromBounds(5, 6), signatureInfo.ActiveSignature.Parameters[1].Range);
+		Assert.AreEqual(TextRange.FromBounds(2, 3), signatureInfo.ActiveSignature.Parameters[0].LabelRange);
+		Assert.AreEqual(TextRange.FromBounds(5, 6), signatureInfo.ActiveSignature.Parameters[1].LabelRange);
 	}
 
 	[TestMethod]

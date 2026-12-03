@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 /// <remarks>
 /// <para>
 /// The client keeps the last messages of each direction of a session. When a request
-/// has waited for <see cref="RequestWaitBound"/>, it logs them at warning level in one entry with the waiting requests.
+/// has waited for <see cref="RequestWaitThreshold"/>, it logs them at warning level in one entry with the waiting requests.
 /// </para>
 /// <list type="bullet">
 /// <item>
@@ -44,7 +44,7 @@ public sealed record HangReportOptions
 	private int _recentMessagesPerDirection = 16;
 	private int _maxMessageCharacters = 2048;
 
-	private TimeSpan _requestWaitBound = TimeSpan.FromSeconds(30.0);
+	private TimeSpan _requestWaitThreshold = TimeSpan.FromSeconds(30.0);
 
 	/// <summary>The options with every member at its default.</summary>
 	public static HangReportOptions Default { get; } = new();
@@ -84,9 +84,9 @@ public sealed record HangReportOptions
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The assigned value is zero, negative, infinite, or longer than the timer-based cancellation limit.
 	/// </exception>
-	public TimeSpan RequestWaitBound
+	public TimeSpan RequestWaitThreshold
 	{
-		get => _requestWaitBound;
-		init => _requestWaitBound = LanguageServerClientOptions.ValidateTimeout(value, nameof(RequestWaitBound));
+		get => _requestWaitThreshold;
+		init => _requestWaitThreshold = LanguageServerClientOptions.ValidateTimeout(value, nameof(RequestWaitThreshold));
 	}
 }

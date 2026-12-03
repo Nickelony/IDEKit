@@ -71,48 +71,48 @@ public sealed class KeyChordTests
 	}
 
 	[TestMethod]
-	public void MaxStrokeCount_IsEight() => Assert.AreEqual(8, KeyChord.MaxStrokeCount);
+	public void MaxStrokeCount_IsEight() => Assert.AreEqual(8, KeyChord.MaxStrokes);
 
 	[TestMethod]
 	public void Constructor_ExactlyTheCap_BuildsTheChord()
 	{
-		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount)];
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokes)];
 
 		var chord = new KeyChord(strokes);
 
-		Assert.AreEqual(KeyChord.MaxStrokeCount, chord.StrokeCount);
+		Assert.AreEqual(KeyChord.MaxStrokes, chord.StrokeCount);
 	}
 
 	[TestMethod]
 	public void Constructor_OneStrokePastTheCap_ThrowsAndNamesTheCap()
 	{
-		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1)];
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokes + 1)];
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(strokes));
 
-		Assert.Contains(KeyChord.MaxStrokeCount.ToString(CultureInfo.InvariantCulture), exception.Message);
+		Assert.Contains(KeyChord.MaxStrokes.ToString(CultureInfo.InvariantCulture), exception.Message);
 	}
 
 	[TestMethod]
 	public void Constructor_FromSpan_OneStrokePastTheCap_Throws()
 	{
-		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokeCount + 1)];
+		KeyStroke[] strokes = [.. Enumerable.Repeat(Ctrl(KeyCode.K), KeyChord.MaxStrokes + 1)];
 		Assert.ThrowsExactly<ArgumentException>(() => new KeyChord(new ReadOnlySpan<KeyStroke>(strokes)));
 	}
 
 	[TestMethod]
 	public void TryParse_ExactlyTheCap_ReturnsTheChord()
 	{
-		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount));
+		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokes));
 
 		Assert.IsTrue(KeyChord.TryParse(text, out KeyChord chord));
-		Assert.AreEqual(KeyChord.MaxStrokeCount, chord.StrokeCount);
+		Assert.AreEqual(KeyChord.MaxStrokes, chord.StrokeCount);
 	}
 
 	[TestMethod]
 	public void TryParse_OneStrokePastTheCap_ReturnsFalseAndDefault()
 	{
-		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount + 1));
+		string text = string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokes + 1));
 
 		Assert.IsFalse(KeyChord.TryParse(text, out KeyChord chord));
 		Assert.AreEqual(default, chord);

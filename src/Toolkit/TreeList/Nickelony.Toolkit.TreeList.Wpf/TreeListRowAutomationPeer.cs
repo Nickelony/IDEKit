@@ -129,7 +129,7 @@ internal sealed class TreeListRowAutomationPeer(TreeListRowElement owner)
 	protected override bool IsKeyboardFocusableCore() => Item is not null;
 
 	/// <inheritdoc/>
-	protected override bool HasKeyboardFocusCore() => Item is { IsFocused: true } && Element.View.IsKeyboardFocusWithin;
+	protected override bool HasKeyboardFocusCore() => Item is { IsCurrent: true } && Element.View.IsKeyboardFocusWithin;
 
 	// An element that shows no row is a spare of the list, so it is no part of what assistive technology reads.
 	/// <inheritdoc/>

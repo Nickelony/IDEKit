@@ -223,7 +223,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 			return FormattingOutcome.Canceled;
 
 		string requestedText = editor.Text;
-		long requestedVersion = changeTracker?.Tracker.Version ?? 0;
+		long requestedVersion = changeTracker?.ChangeTracker.Version ?? 0;
 		WorkspaceEdit? response;
 
 		try
@@ -256,7 +256,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		if (changeTracker is not null && isTextChanged)
 		{
 			PreparedTextEdits? carried = CarryThroughTyping(
-				tracker: changeTracker.Tracker,
+				tracker: changeTracker.ChangeTracker,
 				requestedText,
 				currentText: editor.Text,
 				edits,

@@ -36,7 +36,7 @@ internal static class WindowsInterop
 
 	internal static bool IsVisible(nint window) => window != 0 && IsWindowVisible(window);
 
-	internal static WindowBounds? GetCursorScreenWorkArea()
+	internal static WindowBounds? GetCursorScreenWorkingArea()
 	{
 		if (!GetCursorPos(out NativePoint cursor))
 			return null;

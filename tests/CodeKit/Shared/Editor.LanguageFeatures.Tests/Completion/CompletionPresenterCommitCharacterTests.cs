@@ -353,7 +353,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				using (hosted.Controller)
 				{
 					var autoClosing = new AutoClosingService();
-					hosted.Editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(hosted.Editor, e, AutoClosingOptions.Default);
+					hosted.Editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(hosted.Editor, e, AutoClosingOptions.Default);
 
 					CompletionItemAdapter item = CreateCommitItem("print", "(");
 					OpenPopupWithSelection(completion: hosted.Completion, presenter: hosted.Presenter, item, startOffset: 0, endOffset: 2);
@@ -390,7 +390,7 @@ public sealed class CompletionPresenterCommitCharacterTests
 				};
 
 				var autoClosing = new AutoClosingService();
-				editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, autoClosingOptions);
+				editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, autoClosingOptions);
 			}
 		);
 

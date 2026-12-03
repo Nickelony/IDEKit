@@ -32,7 +32,7 @@ internal sealed class SelectionRangeProvider(IDocumentRequestPipeline pipeline) 
 
 					parseResponse: static (response, document) => Parse(response, document),
 					fallbackValue: [],
-					supportsRequest: static client => client.NegotiatedCapabilities.SupportsSelectionRange,
+					supportsRequest: static client => client.NegotiatedCapabilities.SupportsSelectionRanges,
 					offset: request.Offset
 				),
 

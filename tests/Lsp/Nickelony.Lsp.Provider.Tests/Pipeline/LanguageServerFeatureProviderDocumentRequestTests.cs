@@ -108,7 +108,7 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 
 		DocumentRequest<(int Lines, string Line)?> request = DescribeRequest(TestDocumentUris.Of(TestPaths.Script("test.test")), "text") with
 		{
-			SupportsRequest = static capabilities => capabilities.ExecuteCommands.Contains(Method),
+			SupportsRequest = static capabilities => capabilities.ExecuteCommandNames.Contains(Method),
 		};
 
 		Assert.IsNull(await provider.SendDocumentRequestAsync(request, TestContext.CancellationToken));
@@ -155,7 +155,7 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 		using var client = new FakeStatefulLanguageServerClient();
 
 		client.CustomRequestHandlers[Method] = (_, _) =>
-			throw new LanguageServerRequestRejectedException(-32601, "Method not found.", innerException: null);
+			throw new LanguageServerResponseErrorException(-32601, "Method not found.", innerException: null);
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 

@@ -31,14 +31,14 @@ internal sealed class DocumentNotificationSender
 	/// <param name="context">
 	/// The client, the logger and the display name the notifications and their log text use.
 	/// </param>
-	/// <param name="languageId">
+	/// <param name="getLanguageId">
 	/// Returns the language identifier sent as the <c>languageId</c> of an opened document.
 	/// </param>
-	internal DocumentNotificationSender(ProviderContext context, Func<DocumentUri, string> languageId)
+	internal DocumentNotificationSender(ProviderContext context, Func<DocumentUri, string> getLanguageId)
 	{
 		_context = context;
 		_client = context.Client;
-		_languageId = languageId;
+		_languageId = getLanguageId;
 	}
 
 	/// <summary>

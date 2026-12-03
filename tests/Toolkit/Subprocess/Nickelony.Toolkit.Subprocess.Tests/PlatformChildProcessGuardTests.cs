@@ -70,12 +70,12 @@ public sealed class PlatformChildProcessGuardTests
 			Assert.Inconclusive("The host could not create the kill-on-close job object, so the per-call reporting cannot be observed here.");
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, first.Outcome, "The first caller's result must carry the failure.");
-		Assert.IsNotNull(first.FailureReason);
+		Assert.IsNotNull(first.Message);
 
 		ChildProcessBindResult second = BindUnassociatedProcessHandle(guard);
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, second.Outcome, "A later caller's result must carry its own failure.");
-		Assert.IsNotNull(second.FailureReason);
+		Assert.IsNotNull(second.Message);
 	}
 
 	/// <summary>
@@ -95,8 +95,8 @@ public sealed class PlatformChildProcessGuardTests
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, result.Outcome);
 		Assert.IsInstanceOfType<InvalidOperationException>(result.Exception);
-		Assert.IsNotNull(result.FailureReason);
-		Assert.Contains("kill-on-close job object", result.FailureReason);
+		Assert.IsNotNull(result.Message);
+		Assert.Contains("kill-on-close job object", result.Message);
 	}
 
 	/// <summary>
@@ -120,8 +120,8 @@ public sealed class PlatformChildProcessGuardTests
 
 		Assert.AreEqual(ChildProcessBindOutcome.Failed, result.Outcome);
 		Assert.IsNull(result.Exception);
-		Assert.IsNotNull(result.FailureReason);
-		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", result.FailureReason);
+		Assert.IsNotNull(result.Message);
+		Assert.StartsWith("AssignProcessToJobObject failed with Win32 error ", result.Message);
 	}
 
 	/// <summary>
@@ -191,7 +191,7 @@ public sealed class PlatformChildProcessGuardTests
 
 	private static bool ReportsJobObjectInitializationFailure(ChildProcessBindResult result)
 	{
-		return result.FailureReason is { } reason
+		return result.Message is { } reason
 			&& (
 				reason.StartsWith("CreateJobObject returned NULL", StringComparison.Ordinal)
 				|| reason.StartsWith("SetInformationJobObject failed", StringComparison.Ordinal)

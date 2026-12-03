@@ -36,13 +36,13 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 					_startupFailures.Add(eventArguments.Failure);
 			};
 
-			var options = new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = hardStartupFailureThreshold };
+			var options = new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = hardStartupFailureThreshold };
 
 			var failureReporter = new StartupFailureReporter(
 				new StartupFailureReporterContext(
 					StartupState,
 					Events,
-					WorkspaceRootsDisplayText: "workspace",
+					WorkspaceRootFolderPathsDisplayText: "workspace",
 					ProviderDisplayName: "Test",
 					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: DescribePersistence(startupFailureMessage, isPersistent: false),
@@ -938,8 +938,8 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost(hasClient: false);
 
-		fixture.Coordinator.ReportMissingClientFailure();
-		fixture.Coordinator.ReportMissingClientFailure();
+		fixture.Coordinator.ReportClientUnavailableFailure();
+		fixture.Coordinator.ReportClientUnavailableFailure();
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, fixture.StartupState.State);
 		Assert.HasCount(1, fixture.StartupFailures);
@@ -953,7 +953,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost();
 
-		fixture.Coordinator.ReportMissingClientFailure();
+		fixture.Coordinator.ReportClientUnavailableFailure();
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Unavailable, fixture.StartupState.State);
 		Assert.IsEmpty(fixture.StartupFailures);
@@ -964,7 +964,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	{
 		using var fixture = new TestHost(hasClient: false, missingClientFailureMessage: " ");
 
-		fixture.Coordinator.ReportMissingClientFailure();
+		fixture.Coordinator.ReportClientUnavailableFailure();
 
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, fixture.StartupState.State);
 		Assert.IsEmpty(fixture.StartupFailures);

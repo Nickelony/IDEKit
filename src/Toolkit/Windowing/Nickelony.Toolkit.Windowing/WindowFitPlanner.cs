@@ -38,8 +38,8 @@ public static class WindowFitPlanner
 		int screenIndex = SelectScreen(request.Screens, request.CenterOver ?? wanted);
 		WindowBounds area = request.Screens[screenIndex].WorkingArea;
 
-		int width = Math.Max(Math.Max(request.MinimumWidth, 0), Math.Min(Math.Max(wanted.Width, 0), area.Width));
-		int height = Math.Max(Math.Max(request.MinimumHeight, 0), Math.Min(Math.Max(wanted.Height, 0), area.Height));
+		int width = Math.Max(Math.Max(request.MinWidth, 0), Math.Min(Math.Max(wanted.Width, 0), area.Width));
+		int height = Math.Max(Math.Max(request.MinHeight, 0), Math.Min(Math.Max(wanted.Height, 0), area.Height));
 
 		(int x, int y) = request.CenterOver is { } over
 			? (over.X + ((over.Width - width) / 2), over.Y + ((over.Height - height) / 2))

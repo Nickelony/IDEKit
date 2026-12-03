@@ -50,7 +50,7 @@ internal sealed class WorkspaceWatchingFactory(
 				dispatchAsync,
 				watchSpecifications: specifications,
 				onWatcherFailed,
-				pathComparison: options.DocumentIdentity.FileDefault,
+				pathComparison: options.IdentityPolicy.DefaultPathComparison,
 				logger,
 				options: options.FileWatching
 			);
@@ -66,7 +66,7 @@ internal sealed class WorkspaceWatchingFactory(
 			?? new FileSnapshotTracker(
 				rootFolderPath: workspaceRootFolderPath,
 				watchSpecifications: trackedSpecifications,
-				pathComparison: options.DocumentIdentity.FileDefault,
+				pathComparison: options.IdentityPolicy.DefaultPathComparison,
 				logger
 			);
 	}

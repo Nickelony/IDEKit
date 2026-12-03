@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <summary>Creates and applies block-comment toggles for the selection of the document of an editor.</summary>
 /// <remarks>
 /// The plan is editor-neutral and lives in <see cref="BlockCommentPlanner"/>,
-/// which <see cref="TryCreatePlan"/> delegates to over a snapshot. <see cref="ApplyEdit"/> applies the plan
+/// which <see cref="TryPlan"/> delegates to over a snapshot. <see cref="ApplyEdit"/> applies the plan
 /// as one batch, so the editor's anchors keep the folds, bookmarks and markers of the text it leaves in place.
 /// </remarks>
 public sealed class BlockCommentService
@@ -20,7 +20,7 @@ public sealed class BlockCommentService
 	/// <summary>Creates the plan of a block-comment toggle for the selection.</summary>
 	/// <param name="snapshot">A snapshot of the editor's document, which holds the selection.</param>
 	/// <param name="selection">The zero-based selection range within the document.</param>
-	/// <param name="commentSyntax">The comment syntax of the language.</param>
+	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <param name="plan">
 	/// The created plan when the method returns <see langword="true"/>; otherwise, the default plan.
 	/// </param>
@@ -31,15 +31,15 @@ public sealed class BlockCommentService
 	/// must create it again.
 	/// </remarks>
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceSeamJustification)]
-	public bool TryCreatePlan(ITextSnapshot snapshot, TextRange selection, CommentSyntax commentSyntax, out BlockCommentPlan plan)
+	public bool TryPlan(ITextSnapshot snapshot, TextRange selection, CommentSyntax syntax, out BlockCommentPlan plan)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
-		return BlockCommentPlanner.TryPlan(new BlockCommentRequest(snapshot, selection, commentSyntax), out plan);
+		return BlockCommentPlanner.TryPlan(new BlockCommentRequest(snapshot, selection, syntax), out plan);
 	}
 
 	/// <summary>Toggles a block comment around the editor's current selection, as one undo step.</summary>
 	/// <param name="editor">The editor whose current selection is toggled.</param>
-	/// <param name="commentSyntax">The comment syntax of the language.</param>
+	/// <param name="syntax">The comment syntax of the language.</param>
 	/// <param name="editTarget">
 	/// The target that receives the edits, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
@@ -55,7 +55,7 @@ public sealed class BlockCommentService
 	/// The planned selection is restored after the edit, so a supplied target must apply the edits before it returns.
 	/// </remarks>
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceSeamJustification)]
-	public bool ApplyEdit(CodeEditor editor, CommentSyntax commentSyntax, ITextEditTarget? editTarget = null)
+	public bool ApplyEdit(CodeEditor editor, CommentSyntax syntax, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 
@@ -67,7 +67,7 @@ public sealed class BlockCommentService
 
 			snapshot =>
 			{
-				if (!BlockCommentPlanner.TryPlan(new BlockCommentRequest(snapshot, selection, commentSyntax), out BlockCommentPlan plan))
+				if (!BlockCommentPlanner.TryPlan(new BlockCommentRequest(snapshot, selection, syntax), out BlockCommentPlan plan))
 					return [];
 
 				planned = plan.Selection;

@@ -34,5 +34,5 @@ public enum FuzzyMatchKind
 	LabelPrefix = 3,
 
 	/// <summary>In <see cref="FuzzyMatchMode.Path"/>, the query names the whole path of the candidate.</summary>
-	Identity = 4,
+	PathIdentity = 4,
 }

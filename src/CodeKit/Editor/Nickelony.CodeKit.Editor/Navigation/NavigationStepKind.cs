@@ -8,6 +8,6 @@ internal enum NavigationStepKind
 	Back = 0,
 	Forward = 1,
 	Jump = 2,
-	LastEdit = 3,
+	PreviousEdit = 3,
 	NextEdit = 4,
 }

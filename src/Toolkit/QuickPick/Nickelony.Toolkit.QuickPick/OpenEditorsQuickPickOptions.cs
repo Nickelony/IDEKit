@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// </remarks>
 public sealed record OpenEditorsQuickPickOptions
 {
-	private IReadOnlyList<string> _rootPaths = [];
+	private IReadOnlyList<string> _rootFolderPaths = [];
 
 	private string _name = "Open editors";
 	private string _placeholder = "Select an open editor to switch to";
@@ -59,17 +59,17 @@ public sealed record OpenEditorsQuickPickOptions
 	/// in front when there are several roots. A document outside every root shows its normalized folder path,
 	/// and a document without a file shows no folder.
 	/// </remarks>
-	public IReadOnlyList<string> RootPaths
+	public IReadOnlyList<string> RootFolderPaths
 	{
-		get => _rootPaths;
+		get => _rootFolderPaths;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
 
 			foreach (string root in value)
-				ArgumentNullException.ThrowIfNull(root, nameof(RootPaths));
+				ArgumentNullException.ThrowIfNull(root, nameof(RootFolderPaths));
 
-			_rootPaths = [.. value];
+			_rootFolderPaths = [.. value];
 		}
 	}
 

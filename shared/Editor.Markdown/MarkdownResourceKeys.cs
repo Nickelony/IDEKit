@@ -67,7 +67,7 @@ public static class MarkdownResourceKeys
 		{
 			MarkdownColorKind.Foreground => MarkdownRendererForeground,
 			MarkdownColorKind.LinkForeground => MarkdownRendererLinkForeground,
-			MarkdownColorKind.Border => MarkdownRendererBorderBrush,
+			MarkdownColorKind.BorderBrush => MarkdownRendererBorderBrush,
 			MarkdownColorKind.CodeBackground => MarkdownRendererCodeBackground,
 			MarkdownColorKind.MutedForeground => MarkdownRendererMutedForeground,
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The kind is not a color of the Markdown theme."),

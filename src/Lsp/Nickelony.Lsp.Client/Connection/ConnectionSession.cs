@@ -15,7 +15,7 @@ namespace Nickelony.Lsp.Client;
 internal sealed class ConnectionSession
 {
 	private const int MaxRecentStandardErrorLines = 5;
-	private const int MaxRecentStandardErrorLineLength = 200;
+	private const int MaxRecentStandardErrorLineCharacters = 200;
 
 	private readonly object _recentStandardErrorSyncRoot = new();
 	private readonly Queue<string> _recentStandardErrorLines = [];
@@ -205,11 +205,11 @@ internal sealed class ConnectionSession
 
 		string trimmedLine = line.Trim();
 
-		if (trimmedLine.Length > MaxRecentStandardErrorLineLength)
+		if (trimmedLine.Length > MaxRecentStandardErrorLineCharacters)
 		{
-			int kept = char.IsHighSurrogate(trimmedLine[MaxRecentStandardErrorLineLength - 1])
-				? MaxRecentStandardErrorLineLength - 1
-				: MaxRecentStandardErrorLineLength;
+			int kept = char.IsHighSurrogate(trimmedLine[MaxRecentStandardErrorLineCharacters - 1])
+				? MaxRecentStandardErrorLineCharacters - 1
+				: MaxRecentStandardErrorLineCharacters;
 
 			trimmedLine = trimmedLine[..kept] + "...";
 		}

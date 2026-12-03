@@ -37,7 +37,7 @@ public sealed class SampleKeyPositionTests
 				Assert.IsTrue(keys.IsBoundByPosition(SampleCommandIds.GoForward));
 				Assert.IsFalse(keys.IsBoundByPosition(SampleCommandIds.Save));
 
-				Assert.Contains(" / ", keys.GetDisplayText(SampleCommandIds.GoBack), "The arrows and the place of the bracket are two bindings.");
+				Assert.Contains(" / ", keys.GetShortcutText(SampleCommandIds.GoBack), "The arrows and the place of the bracket are two bindings.");
 
 				return Task.CompletedTask;
 			}

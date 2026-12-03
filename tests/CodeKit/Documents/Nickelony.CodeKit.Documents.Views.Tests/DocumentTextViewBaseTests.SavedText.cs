@@ -59,7 +59,7 @@ public sealed partial class DocumentTextViewBaseTests
 		int raised = 0;
 		view.SavedTextChanged += (_, _) => raised++;
 
-		view.Refresh(Snapshot("print(2)", version: 1) with { IsDirty = true, PersistedVersion = 0 });
+		view.Refresh(Snapshot("print(2)", version: 1) with { IsDirty = true, SavedVersion = 0 });
 
 		Assert.AreEqual("print(1)", Text(view.SavedText));
 		Assert.AreEqual(0, raised);

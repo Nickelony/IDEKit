@@ -168,7 +168,7 @@ public sealed class DropTargetCoordinator : IDisposable
 
 		DragSession? session = request.Payload.Session;
 
-		if (request.IsSameTarget && request.Position.TargetKey is { } target && session is not null && _layout.IsInsideDragged(target, session.Keys))
+		if (request.IsFromTarget && request.Position.TargetKey is { } target && session is not null && _layout.IsInsideDragged(target, session.Keys))
 			return (DropDecision.Reject(_options.DropIntoItselfText), null);
 
 		DropDecisionGate.DecisionKey key = new(
@@ -256,10 +256,10 @@ public sealed class DropTargetCoordinator : IDisposable
 	private void UpdateHover(in DropPosition position, DropDecision decision)
 	{
 		if (
-			decision is { IsAccepted: true, ExpandsTarget: true }
+			decision is { IsAccepted: true, ExpandTarget: true }
 			&& position.Placement == DropPlacementKind.Inside
 			&& position.TargetKey is { } key
-			&& _layout.GetDescriptor(_layout.IndexOf(key), includeClosedAncestors: false) is { IsExpandable: true, IsExpanded: false }
+			&& _layout.GetDescriptor(_layout.IndexOf(key), includeEndingAncestors: false) is { IsExpandable: true, IsExpanded: false }
 		)
 		{
 			_hover.Rest(key);

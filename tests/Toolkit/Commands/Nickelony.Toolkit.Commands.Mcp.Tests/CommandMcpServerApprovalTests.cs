@@ -135,7 +135,7 @@ public sealed class CommandMcpServerApprovalTests
 
 		var unset = new CommandMcpApprovalDecision[1];
 
-		Assert.AreEqual(CommandMcpApprovalDecision.Refuse, unset[0]);
+		Assert.AreEqual(CommandMcpApprovalDecision.Deny, unset[0]);
 		Assert.AreEqual(string.Empty, new CommandMcpApprovalRequest { Command = command }.ClientName);
 		Assert.IsNull(new CommandMcpApprovalRequest { Command = command }.Arguments);
 	}

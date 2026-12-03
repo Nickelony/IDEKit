@@ -17,7 +17,7 @@ public sealed class AvalonDockPresenterTests
 		EditorTab a = scene.Open("a");
 
 		_ = scene.Open("b");
-		_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
+		_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "c", documentUri: TestDocumentUris.Of("c"));
 
 		AvalonDockTestHost.Settle();
 
@@ -34,7 +34,7 @@ public sealed class AvalonDockPresenterTests
 
 		EditorTab a = scene.Open("a");
 
-		_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Down, tag: "b", documentUri: TestDocumentUris.Of("b"));
+		_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Down, tag: "b", documentUri: TestDocumentUris.Of("b"));
 
 		AvalonDockTestHost.Settle();
 

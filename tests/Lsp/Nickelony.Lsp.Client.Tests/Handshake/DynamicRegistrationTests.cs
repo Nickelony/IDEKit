@@ -62,12 +62,12 @@ public sealed class DynamicRegistrationTests
 	{
 		ConnectionState state = ReadyState();
 
-		Assert.IsFalse(state.Capabilities.SupportsSelectionRange);
+		Assert.IsFalse(state.Capabilities.SupportsSelectionRanges);
 		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/selectionRange")]));
-		Assert.IsTrue(state.Capabilities.SupportsSelectionRange);
+		Assert.IsTrue(state.Capabilities.SupportsSelectionRanges);
 
 		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
-		Assert.IsFalse(state.Capabilities.SupportsSelectionRange);
+		Assert.IsFalse(state.Capabilities.SupportsSelectionRanges);
 	}
 
 	[TestMethod]
@@ -101,12 +101,12 @@ public sealed class DynamicRegistrationTests
 	{
 		ConnectionState state = ReadyState();
 
-		Assert.IsFalse(state.Capabilities.SupportsInlineCompletion);
+		Assert.IsFalse(state.Capabilities.SupportsInlineCompletions);
 		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/inlineCompletion")]));
-		Assert.IsTrue(state.Capabilities.SupportsInlineCompletion);
+		Assert.IsTrue(state.Capabilities.SupportsInlineCompletions);
 
 		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
-		Assert.IsFalse(state.Capabilities.SupportsInlineCompletion);
+		Assert.IsFalse(state.Capabilities.SupportsInlineCompletions);
 	}
 
 	[TestMethod]
@@ -189,12 +189,12 @@ public sealed class DynamicRegistrationTests
 	{
 		ConnectionState state = ReadyState();
 
-		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlight);
+		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlights);
 		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/documentHighlight")]));
-		Assert.IsTrue(state.Capabilities.SupportsDocumentHighlight);
+		Assert.IsTrue(state.Capabilities.SupportsDocumentHighlights);
 
 		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
-		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlight);
+		Assert.IsFalse(state.Capabilities.SupportsDocumentHighlights);
 	}
 
 	[TestMethod]
@@ -378,7 +378,7 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
-	public void TryRegisterCapabilities_TheSemanticTokenProviderRegisteredTwice_KeepsTheLaterLegend()
+	public void TryRegisterCapabilities_TheSemanticTokensProviderRegisteredTwice_KeepsTheLaterLegend()
 	{
 		ConnectionState state = ReadyState();
 
@@ -531,7 +531,7 @@ public sealed class DynamicRegistrationTests
 			)
 		);
 
-		Assert.AreSequenceEqual(["static"], [.. state.Capabilities.DiagnosticIdentifiers]);
+		Assert.AreSequenceEqual(["static"], [.. state.Capabilities.PullDiagnosticIdentifiers]);
 		Assert.IsFalse(state.Capabilities.SupportsWorkspaceDiagnostics);
 
 		state.TryRegisterCapabilities(
@@ -551,7 +551,7 @@ public sealed class DynamicRegistrationTests
 
 		Assert.IsTrue(state.Capabilities.SupportsPullDiagnostics);
 		Assert.IsTrue(state.Capabilities.SupportsWorkspaceDiagnostics);
-		Assert.AreSequenceEqual(["static", "project", null], [.. state.Capabilities.DiagnosticIdentifiers]);
+		Assert.AreSequenceEqual(["static", "project", null], [.. state.Capabilities.PullDiagnosticIdentifiers]);
 	}
 
 	[TestMethod]
@@ -560,12 +560,12 @@ public sealed class DynamicRegistrationTests
 		ConnectionState state = ReadyState();
 
 		Assert.IsFalse(state.Capabilities.SupportsPullDiagnostics);
-		Assert.IsEmpty(state.Capabilities.DiagnosticIdentifiers);
+		Assert.IsEmpty(state.Capabilities.PullDiagnosticIdentifiers);
 
 		state.TryRegisterCapabilities(1, [Registration("d1", "textDocument/diagnostic", """{ "identifier": "only" }""")]);
 
 		Assert.IsTrue(state.Capabilities.SupportsPullDiagnostics);
-		Assert.AreSequenceEqual(["only"], [.. state.Capabilities.DiagnosticIdentifiers]);
+		Assert.AreSequenceEqual(["only"], [.. state.Capabilities.PullDiagnosticIdentifiers]);
 	}
 
 	[TestMethod]

@@ -94,7 +94,7 @@ public sealed partial class DiffPanel
 	private const string RevertIconData = "M 0,5 L 5,0 L 5,3 L 10,3 L 10,7 L 5,7 L 5,10 Z";
 	private const string StageIconData = "M 10,5 L 5,0 L 5,3 L 0,3 L 0,7 L 5,7 L 5,10 Z";
 
-	private static readonly TimeSpan s_refreshDelay = TimeSpan.FromMilliseconds(200);
+	private static readonly TimeSpan s_refreshDebounceDelay = TimeSpan.FromMilliseconds(200);
 
 	private readonly DiffHighlightRenderer _originalRenderer;
 	private readonly DiffHighlightRenderer _modifiedRenderer;
@@ -103,7 +103,7 @@ public sealed partial class DiffPanel
 	private readonly DiffHunkMargin _stageMargin;
 	private readonly DiffHunkMargin _revertMargin;
 
-	private readonly DispatcherTimer _refreshTimer = new() { Interval = s_refreshDelay };
+	private readonly DispatcherTimer _refreshTimer = new() { Interval = s_refreshDebounceDelay };
 
 	private ContentPresenter? _originalHost;
 	private ContentPresenter? _modifiedHost;

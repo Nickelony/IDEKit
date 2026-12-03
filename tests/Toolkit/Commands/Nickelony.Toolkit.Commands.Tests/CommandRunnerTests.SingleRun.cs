@@ -185,7 +185,7 @@ public sealed partial class CommandRunnerTests
 		CommandRunResult? inside = null;
 		bool restarted = false;
 
-		runner.Ran += (_, e) =>
+		runner.CommandRunCompleted += (_, e) =>
 		{
 			if (restarted)
 				return;
@@ -228,7 +228,7 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(null, GatedBuild(gate));
 		List<(string? CommandId, bool CanRun)> raised = [];
 
-		runner.StateChanged += (_, e) => raised.Add((e.CommandId, runner.CanRun("level.build")));
+		runner.CommandStateChanged += (_, e) => raised.Add((e.CommandId, runner.CanRun("level.build")));
 
 		Task<CommandRunResult> first = runner.RunAsync(TestCommands.Request("level.build"));
 

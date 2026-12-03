@@ -46,7 +46,7 @@ public sealed class ReadmeAutoClosingWiringTests
 		var autoClosing = new AutoClosingService();
 		AutoClosingOptions options = AutoClosingOptions.Default;
 
-		editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, options);
+		editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options);
 		editor.AddHandler(InputElement.KeyDownEvent, (_, e) => autoClosing.TryDeletePair(editor, e, options), RoutingStrategies.Tunnel);
 	}
 }

@@ -35,7 +35,7 @@ internal sealed class DocumentHighlightProvider(IDocumentRequestPipeline pipelin
 
 					parseResponse: static (response, document) => Parse(response, document),
 					fallbackValue: [],
-					supportsRequest: static client => client.NegotiatedCapabilities.SupportsDocumentHighlight,
+					supportsRequest: static client => client.NegotiatedCapabilities.SupportsDocumentHighlights,
 					offset: request.CaretOffset
 				),
 

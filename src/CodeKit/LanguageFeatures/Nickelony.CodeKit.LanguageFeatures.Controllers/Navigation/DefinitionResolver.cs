@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 /// applies to the document the request was resolved from, which a location names by no URI or by the request's own URI.
 /// A callback is the host's call into its provider, typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
 /// No method touches host state, so all may be called from any thread.
-/// The host applies <see cref="DefinitionNavigationTarget.DocumentStart"/> and owns opening another document
+/// The host applies <see cref="DefinitionNavigationTarget.NavigationStart"/> and owns opening another document
 /// for a cross-document target.
 /// </remarks>
 internal static class DefinitionResolver
@@ -108,7 +108,7 @@ internal static class DefinitionResolver
 	/// <summary>
 	/// Resolves every location of the symbol at an offset through an asynchronous resolver that answers a list.
 	/// </summary>
-	/// <param name="locationsResolverAsync">
+	/// <param name="getLocationsAsync">
 	/// The callback that resolves the locations asynchronously,
 	/// typically <see cref="IImplementationProvider.GetImplementationsAsync"/>.
 	/// </param>
@@ -129,7 +129,7 @@ internal static class DefinitionResolver
 	/// the snapshot cannot hold is left out, as <see cref="ResolveAtOffsetAsync"/> reports it as no navigation.
 	/// </remarks>
 	internal static async Task<IReadOnlyList<DefinitionNavigationTarget>> ResolveManyAtOffsetAsync(
-		Func<DefinitionRequest, CancellationToken, Task<IReadOnlyList<DefinitionLocation>>> locationsResolverAsync,
+		Func<DefinitionRequest, CancellationToken, Task<IReadOnlyList<DefinitionLocation>>> getLocationsAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
@@ -141,7 +141,7 @@ internal static class DefinitionResolver
 		if (!IsOffsetInSnapshot(snapshot, offset))
 			return [];
 
-		IReadOnlyList<DefinitionLocation> locations = await locationsResolverAsync(
+		IReadOnlyList<DefinitionLocation> locations = await getLocationsAsync(
 				CreateOffsetRequest(documentUri, snapshot, offset),
 				cancellationToken
 			)
@@ -158,11 +158,11 @@ internal static class DefinitionResolver
 	{
 		string documentText = GetSnapshotText(snapshot);
 
-		TextRange? name = IdentifierOperations.FindTokenSpan(
+		TextRange? name = IdentifierOperations.FindTokenRange(
 			snapshot,
 			offset,
 			policy: IdentifierCharacterPolicy.Default,
-			mode: IdentifierSpanMode.Containing
+			mode: IdentifierRangeMode.Touching
 		);
 
 		return new DefinitionRequest(

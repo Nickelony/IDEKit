@@ -15,9 +15,9 @@ internal static class BmpRleDecoder
 	/// <param name="header">The header of the bitmap.</param>
 	/// <param name="palette">The palette as RGBA colors.</param>
 	/// <param name="dataStart">The offset of the coded rows.</param>
-	/// <param name="length">Receives the offset at which the coded rows end.</param>
+	/// <param name="bytesConsumed">Receives the offset at which the coded rows end.</param>
 	/// <exception cref="InvalidDataException">The coded rows are truncated, or a pixel names a color that the palette lacks.</exception>
-	internal static byte[] Decode(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int length)
+	internal static byte[] Decode(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int bytesConsumed)
 	{
 		ReadOnlySpan<byte> coded = dib[dataStart..];
 
@@ -80,7 +80,7 @@ internal static class BmpRleDecoder
 			}
 		}
 
-		length = dataStart + position;
+		bytesConsumed = dataStart + position;
 
 		return pixels;
 	}

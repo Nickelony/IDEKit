@@ -78,13 +78,13 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GoToDefinitionByHoverAsync(
 						DocumentUri,
 
-						definitionResolverAsync: (request, cancellationToken) =>
+						getDefinitionAsync: (request, cancellationToken) =>
 						{
 							definitionRequest = request;
 							return Task.FromResult<DefinitionLocation?>(LocationAt(3, 8));
 						},
 
-						hoverResolverAsync: (request, cancellationToken) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
+						getHoverAsync: (request, cancellationToken) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 						offset: 0,
 						cancellationToken: TestContext.CancellationToken
 					)
@@ -112,13 +112,13 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
 
-					definitionResolverAsync: (_, _) =>
+					getDefinitionAsync: (_, _) =>
 					{
 						definitionResolverCalled = true;
 						return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 					},
 
-					hoverResolverAsync: (_, _) =>
+					getHoverAsync: (_, _) =>
 					{
 						hoverResolverCalled = true;
 						return Task.FromResult<HoverInformation?>(CreateHoverInfo());
@@ -149,13 +149,13 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
 
-					definitionResolverAsync: (_, _) =>
+					getDefinitionAsync: (_, _) =>
 					{
 						definitionResolverCalled = true;
 						return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 					},
 
-					hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("Hover text without a symbol.")),
+					getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("Hover text without a symbol.")),
 					offset: 0,
 					cancellationToken: TestContext.CancellationToken
 				);
@@ -178,13 +178,13 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
 
-					definitionResolverAsync: (_, _) =>
+					getDefinitionAsync: (_, _) =>
 					{
 						definitionResolverCalled = true;
 						return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 					},
 
-					hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(null),
+					getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(null),
 					offset: 0,
 					cancellationToken: TestContext.CancellationToken
 				);
@@ -209,8 +209,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionByHoverAsync(
 						DocumentUri,
-						definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
-						hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
+						getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+						getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 						offset: 0,
 						cancellationToken: cancellationTokenSource.Token
 					)
@@ -230,8 +230,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionByHoverAsync(
 						DocumentUri,
-						definitionResolverAsync: null!,
-						hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
+						getDefinitionAsync: null!,
+						getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 						offset: 0,
 						cancellationToken: TestContext.CancellationToken
 					)
@@ -242,8 +242,8 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					.GetCodeEditor()
 					.GoToDefinitionByHoverAsync(
 						DocumentUri,
-						definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
-						hoverResolverAsync: null!,
+						getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+						getHoverAsync: null!,
 						offset: 0,
 						cancellationToken: TestContext.CancellationToken
 					)
@@ -273,9 +273,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GetCodeEditor()
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
-					definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8)),
+					getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8)),
 
-					hoverResolverAsync: async (_, _) =>
+					getHoverAsync: async (_, _) =>
 					{
 						hoverResolved.TrySetResult();
 						await hoverGate.Task.ConfigureAwait(false);
@@ -334,11 +334,11 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GetCodeEditor()
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
-					definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
-					hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
+					getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+					getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(CreateHoverInfo()),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (candidate, _) =>
+					tryNavigateToOtherDocumentAsync: (candidate, _) =>
 					{
 						forwarded = candidate;
 						return Task.FromResult(true);
@@ -365,9 +365,9 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				.GetCodeEditor()
 				.GoToDefinitionByHoverAsync(
 					DocumentUri,
-					definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)),
+					getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(2, 8)),
 
-					hoverResolverAsync: async (_, _) =>
+					getHoverAsync: async (_, _) =>
 					{
 						await hoverGate.Task.ConfigureAwait(true);
 						return CreateHoverInfo();

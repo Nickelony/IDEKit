@@ -29,10 +29,10 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImage.get -> System.Windo
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImage.set -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacing.get -> double
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacing.set -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeight.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeight.set -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidth.get -> double
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidth.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconHeight.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconHeight.set -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconWidth.get -> double
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconWidth.set -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidth.get -> double
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidth.set -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.Message.get -> object?
@@ -68,37 +68,37 @@ Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput.MessageBoxInput(System.Windows.
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput.Revalidate() -> void
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput.Validate.get -> System.Func<string?>?
 Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ConfigureContent.get -> System.Action<Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent!>?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ConfigureContent.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.CustomIcon.get -> System.Windows.Media.ImageSource?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.CustomIcon.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Equals(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? other) -> bool
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorIconOverride.get -> System.Windows.Media.ImageSource?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ErrorIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationIconOverride.get -> System.Windows.Media.ImageSource?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.InformationIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Labels.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.MessageBoxWindowOptions() -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Modal.get -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Modal.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.get -> bool
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.PlaysSound.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.get -> System.Windows.Media.ImageSource?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.QuestionIconOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.SoundOverride.get -> System.Media.SystemSound?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.SoundOverride.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.UsePathIcons.get -> bool
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.UsePathIcons.init -> void
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningIconOverride.get -> System.Windows.Media.ImageSource?
-Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.WarningIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.<Clone>$() -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions!
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.ConfigureContent.get -> System.Action<Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent!>?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.ConfigureContent.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.CustomIcon.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.CustomIcon.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Equals(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? other) -> bool
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.ErrorIconOverride.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.ErrorIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.InformationIconOverride.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.InformationIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Labels.get -> Nickelony.Toolkit.MessageBox.MessageBoxLabels!
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Labels.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.MessageBoxPresentationOptions() -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Modal.get -> Nickelony.Toolkit.Modal.Wpf.ModalOptions!
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Modal.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.PlaySound.get -> bool
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.PlaySound.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.QuestionIconOverride.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.QuestionIconOverride.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.SoundOverride.get -> System.Media.SystemSound?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.SoundOverride.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.UsePathIcons.get -> bool
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.UsePathIcons.init -> void
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.WarningIconOverride.get -> System.Windows.Media.ImageSource?
+Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.WarningIconOverride.init -> void
 override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.OnApplyTemplate() -> void
-override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Equals(object? obj) -> bool
-override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.GetHashCode() -> int
-override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.ToString() -> string!
+override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.GetHashCode() -> int
+override Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.ToString() -> string!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentBackground.get -> System.Windows.ComponentResourceKey!
@@ -117,21 +117,21 @@ static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContent
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentQuestionIconGeometry.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxResourceKeys.MessageBoxContentWarningIconGeometry.get -> System.Windows.ComponentResourceKey!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.DefaultOptions.set -> void
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Prompt(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null) -> Nickelony.Toolkit.MessageBox.MessageBoxPromptResult
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.PromptAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxPromptResult>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input = null) -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> TOutcome
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options) -> TOutcome
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input) -> TOutcome
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> System.Threading.Tasks.Task<TOutcome>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindow.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? options, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input) -> System.Threading.Tasks.Task<TOutcome>!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.Default.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions!
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator !=(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
-static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions.operator ==(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxWindowOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.DefaultOptions.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.DefaultOptions.set -> void
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.Prompt(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options = null) -> Nickelony.Toolkit.MessageBox.MessageBoxPromptResult
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.PromptAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxPromptOptions? prompt = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxPromptResult>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.Show(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input = null) -> Nickelony.Toolkit.MessageBox.MessageBoxOutcome
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> TOutcome
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options) -> TOutcome
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.Show<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input) -> TOutcome
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.ShowAsync(System.Windows.Window? owner, object! message, string? caption = null, Nickelony.Toolkit.MessageBox.MessageBoxButtons buttons = Nickelony.Toolkit.MessageBox.MessageBoxButtons.OK, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon = Nickelony.Toolkit.MessageBox.MessageBoxIcon.None, Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton defaultButton = Nickelony.Toolkit.MessageBox.MessageBoxDefaultButton.None, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options = null, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input = null) -> System.Threading.Tasks.Task<Nickelony.Toolkit.MessageBox.MessageBoxOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresenter.ShowAsync<TOutcome>(System.Windows.Window? owner, object! message, string? caption, Nickelony.Toolkit.MessageBox.MessageBoxIcon icon, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.MessageBox.MessageBoxButton<TOutcome>>! buttons, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? options, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxInput? input) -> System.Threading.Tasks.Task<TOutcome>!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.Default.get -> Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions!
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.operator !=(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? right) -> bool
+static Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions.operator ==(Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? left, Nickelony.Toolkit.MessageBox.Wpf.MessageBoxPresentationOptions? right) -> bool
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonSpacingProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelBackgroundProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.ButtonsPanelOrientationProperty -> System.Windows.DependencyProperty!
@@ -147,8 +147,8 @@ static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.HorizontalMes
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconImageProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconToMessageSpacingProperty -> System.Windows.DependencyProperty!
-static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconHeightProperty -> System.Windows.DependencyProperty!
-static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxIconWidthProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconHeightProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.IconWidthProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MaxTextWidthProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelOrientationProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.MessageBox.Wpf.MessageBoxContent.MessagePanelPaddingProperty -> System.Windows.DependencyProperty!

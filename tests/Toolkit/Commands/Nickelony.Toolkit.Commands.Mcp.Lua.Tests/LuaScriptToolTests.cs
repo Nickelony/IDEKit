@@ -32,7 +32,7 @@ public sealed class LuaScriptToolTests
 	[TestMethod]
 	public async Task RunScript_TwoCommands_ReturnTheAnswerOfTheSecondAndEachRaisesRan()
 	{
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"""
 			local first = commands["a"]()
 			local second = commands["b"]()
@@ -114,7 +114,7 @@ public sealed class LuaScriptToolTests
 	{
 		var pick = CommandDescriptor.Create<int>("pick", CommandKind.Interactive, (_, _) => Task.FromResult(3));
 
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"""return { shown = type(commands["shown"]), hidden = type(commands["hidden"]), pick = type(commands["pick"]) }""",
 			[Query("shown", 1), Query("hidden", 2), pick],
 			isExposed: command => command.Id != "hidden"
@@ -147,10 +147,10 @@ public sealed class LuaScriptToolTests
 	[TestMethod]
 	public async Task RunScript_MoreCommandsThanTheBound_RaisesAnError()
 	{
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"for i = 1, 10 do commands[\"a\"]() end",
 			[Query("a", 1)],
-			new LuaScriptToolOptions { MaxCommandCount = 3 }
+			new LuaScriptToolOptions { MaxCommands = 3 }
 		);
 
 		Assert.AreEqual(true, result.IsError);
@@ -196,7 +196,7 @@ public sealed class LuaScriptToolTests
 	[TestMethod]
 	public async Task RunScript_AMemberTheSchemaDoesNotDeclare_IsInvalidAndRunsNothing()
 	{
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"return commands['a']()",
 			[Query("a", 1)],
 			extraArguments: new Dictionary<string, object?> { ["timeout"] = 5 }
@@ -222,7 +222,7 @@ public sealed class LuaScriptToolTests
 			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create()] }
 		);
 
-		NamedPipeClientStream pipe = UserPipe.CreateClient(UserPipe.PipeName("nmcp", name));
+		NamedPipeClientStream pipe = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nmcp", name));
 
 		await using (pipe)
 		{
@@ -243,11 +243,11 @@ public sealed class LuaScriptToolTests
 	public void Options_ZeroOrNegative_Throw()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { Timeout = TimeSpan.Zero });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxCommandCount = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxCommands = 0 });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxMemoryBytes = 0 });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new LuaScriptToolOptions { MaxJsonBytes = -1 });
 		Assert.AreEqual(30.0, LuaScriptToolOptions.Default.Timeout.TotalSeconds);
-		Assert.AreEqual(1000, LuaScriptToolOptions.Default.MaxCommandCount);
+		Assert.AreEqual(1000, LuaScriptToolOptions.Default.MaxCommands);
 		Assert.AreEqual(256L * 1024 * 1024, LuaScriptToolOptions.Default.MaxMemoryBytes);
 		Assert.AreEqual(1024 * 1024, LuaScriptToolOptions.Default.MaxJsonBytes);
 	}

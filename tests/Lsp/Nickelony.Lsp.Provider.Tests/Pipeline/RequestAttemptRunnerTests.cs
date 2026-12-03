@@ -54,8 +54,8 @@ public sealed class RequestAttemptRunnerTests
 
 	private static Exception CreateFailure(Type failure)
 	{
-		if (failure == typeof(LanguageServerRequestRejectedException))
-			return new LanguageServerRequestRejectedException(-32603, "Rejected.", null);
+		if (failure == typeof(LanguageServerResponseErrorException))
+			return new LanguageServerResponseErrorException(-32603, "Rejected.", null);
 
 		return (Exception)Activator.CreateInstance(failure)!;
 	}
@@ -568,7 +568,7 @@ public sealed class RequestAttemptRunnerTests
 
 	[TestMethod]
 	[DataRow(typeof(JsonException))]
-	[DataRow(typeof(LanguageServerRequestRejectedException))]
+	[DataRow(typeof(LanguageServerResponseErrorException))]
 	public async Task SendAsync_WhenTheCallerCanceledBeforeTheFailureSurfaced_ThrowsAndKeepsTheTimeoutStreak(Type failure)
 	{
 		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
@@ -605,7 +605,7 @@ public sealed class RequestAttemptRunnerTests
 		using var logger = new RecordingLogger();
 		RequestTimeoutCounter timeouts = CounterWithOneTimeout();
 
-		using FakeLanguageServerClient client = ClientThatThrows(new LanguageServerRequestRejectedException(errorCode, "Rejected.", null));
+		using FakeLanguageServerClient client = ClientThatThrows(new LanguageServerResponseErrorException(errorCode, "Rejected.", null));
 
 		RequestAttemptResult<string> result = await AttemptAsync(CreateRunner(timeouts: timeouts, logger: logger), client).ConfigureAwait(false);
 

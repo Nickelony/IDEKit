@@ -662,14 +662,14 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		LanguageServerClientHooks clientHooks = ClientHooksFactory.Create(
 			new LanguageServerFeatureProviderHooks
 			{
-				ApplyWorkspaceEdit = (edit, _) =>
+				ApplyWorkspaceEditAsync = (edit, _) =>
 				{
 					edits.Add(edit);
 					return Task.FromResult(true);
 				},
 			},
 
-			TestPaths.Identity,
+			TestPaths.IdentityPolicy,
 			Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance
 		);
 
@@ -700,7 +700,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 				// The server answers the command by asking the host to apply an edit, and finishes the command once the host answers.
 				client.ExecuteCommandHandler = async (_, cancellationToken) =>
 				{
-					ApplyWorkspaceEditResponse response = await clientHooks.ApplyWorkspaceEdit!(
+					ApplyWorkspaceEditResponse response = await clientHooks.ApplyWorkspaceEditAsync!(
 						new ApplyWorkspaceEditParams(
 							"Remove trailing spaces",
 

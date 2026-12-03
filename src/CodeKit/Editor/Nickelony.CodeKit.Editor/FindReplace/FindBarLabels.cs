@@ -338,10 +338,10 @@ public sealed record FindBarLabels
 	/// <summary>The tooltip of the counter while a search runs in the background; defaults to <c>Searching...</c>.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>The counter itself shows <see cref="UnknownPosition"/> meanwhile.</remarks>
-	public string Searching
+	public string SearchingTooltip
 	{
 		get => _searching;
-		init => _searching = value ?? throw new ArgumentNullException(nameof(Searching));
+		init => _searching = value ?? throw new ArgumentNullException(nameof(SearchingTooltip));
 	}
 
 	/// <summary>The counter text of a search that ran past its time cap; defaults to <c>Too slow</c>.</summary>
@@ -390,7 +390,7 @@ public sealed record FindBarLabels
 	public string MatchPositionFormat
 	{
 		get => _matchPositionFormat;
-		init => _matchPositionFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MatchPositionFormat)), nameof(MatchPositionFormat), 2);
+		init => _matchPositionFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MatchPositionFormat)), nameof(MatchPositionFormat), 2);
 	}
 
 	/// <summary>
@@ -416,7 +416,7 @@ public sealed record FindBarLabels
 	public string ReplaceTooLargeFormat
 	{
 		get => _replaceTooLargeFormat;
-		init => _replaceTooLargeFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ReplaceTooLargeFormat)), nameof(ReplaceTooLargeFormat), 1);
+		init => _replaceTooLargeFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ReplaceTooLargeFormat)), nameof(ReplaceTooLargeFormat), 1);
 	}
 
 	/// <summary>
@@ -433,7 +433,7 @@ public sealed record FindBarLabels
 	public string TooltipWithKeyFormat
 	{
 		get => _tooltipWithKeyFormat;
-		init => _tooltipWithKeyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(TooltipWithKeyFormat)), nameof(TooltipWithKeyFormat), 2);
+		init => _tooltipWithKeyFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(TooltipWithKeyFormat)), nameof(TooltipWithKeyFormat), 2);
 	}
 
 	/// <summary>The key text that the tooltip of the match case switch names; defaults to <c>Alt+C</c>.</summary>
@@ -640,7 +640,7 @@ public sealed record FindBarLabels
 	public string ScopeBlockFormat
 	{
 		get => _scopeBlockFormat;
-		init => _scopeBlockFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ScopeBlockFormat)), nameof(ScopeBlockFormat), 1);
+		init => _scopeBlockFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ScopeBlockFormat)), nameof(ScopeBlockFormat), 1);
 	}
 
 	/// <summary>The text of the scope of the selected lines; defaults to <c>Selection</c>.</summary>

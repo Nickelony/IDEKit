@@ -10,11 +10,11 @@ public sealed class PngCodecContractTests
 	public void CanDecode_APngFile_ReturnsTrue() => Assert.IsTrue(PngCodec.CanDecode(OnePixelPng()));
 
 	[TestMethod]
-	public void CanDecode_JustTheSignature_ReturnsTrue() => Assert.IsTrue(PngCodec.CanDecode(OnePixelPng().AsSpan(0, PngCodec.MinHeaderLength)));
+	public void CanDecode_JustTheSignature_ReturnsTrue() => Assert.IsTrue(PngCodec.CanDecode(OnePixelPng().AsSpan(0, PngCodec.MinHeaderBytes)));
 
 	[TestMethod]
 	public void CanDecode_OneByteLessThanTheSignature_ReturnsFalse() =>
-		Assert.IsFalse(PngCodec.CanDecode(OnePixelPng().AsSpan(0, PngCodec.MinHeaderLength - 1)));
+		Assert.IsFalse(PngCodec.CanDecode(OnePixelPng().AsSpan(0, PngCodec.MinHeaderBytes - 1)));
 
 	[TestMethod]
 	public void CanDecode_AnEmptyData_ReturnsFalse() => Assert.IsFalse(PngCodec.CanDecode([]));
@@ -32,7 +32,7 @@ public sealed class PngCodecContractTests
 	}
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheLengthOfTheSignature() => Assert.AreEqual(8, PngCodec.MinHeaderLength);
+	public void MinHeaderLength_IsTheLengthOfTheSignature() => Assert.AreEqual(8, PngCodec.MinHeaderBytes);
 
 	[TestMethod]
 	public void ReadSize_TheFirst33Bytes_ReturnsTheSizeWithoutTheImageData()
@@ -72,7 +72,7 @@ public sealed class PngCodecContractTests
 		IImageCodec codec = PngCodec.Instance;
 		byte[] png = codec.Encode(new RasterImage(2, 1, new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }));
 
-		Assert.AreEqual(PngCodec.MinHeaderLength, codec.MinHeaderLength);
+		Assert.AreEqual(PngCodec.MinHeaderBytes, codec.MinHeaderLength);
 		Assert.IsTrue(codec.CanDecode(png));
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, codec.Decode(png, new ImageDecodeOptions { MaxPixels = 2 }).GetImage().Pixels.ToArray());
 	}
@@ -119,7 +119,7 @@ public sealed class PngCodecContractTests
 
 		Assert.AreEqual(ImageDecodeOutcome.Unrecognized, result.Outcome);
 		Assert.AreEqual(0, result.Width);
-		Assert.IsNotNull(result.Detail);
+		Assert.IsNotNull(result.Message);
 	}
 
 	[TestMethod]

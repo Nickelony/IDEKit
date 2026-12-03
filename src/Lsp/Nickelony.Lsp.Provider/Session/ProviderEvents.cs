@@ -26,9 +26,9 @@ internal sealed class ProviderEvents
 
 	private readonly ILogger _logger;
 
-	private EventHandler<DiagnosticsUpdatedEventArgs>? _diagnosticsUpdated;
-	private EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? _workspaceDiagnosticsUpdated;
-	private EventHandler<SemanticTokensUpdatedEventArgs>? _semanticTokensUpdated;
+	private EventHandler<DiagnosticsChangedEventArgs>? _diagnosticsChanged;
+	private EventHandler<WorkspaceDiagnosticsChangedEventArgs>? _workspaceDiagnosticsChanged;
+	private EventHandler<SemanticTokensChangedEventArgs>? _semanticTokensChanged;
 	private EventHandler? _capabilitiesChanged;
 	private EventHandler<FeatureRefreshRequestedEventArgs>? _featureRefreshRequested;
 	private EventHandler<StartupFailedEventArgs>? _startupFailed;
@@ -44,22 +44,22 @@ internal sealed class ProviderEvents
 		_logger = logger;
 	}
 
-	internal event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
+	internal event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged
 	{
-		add => Add(ref _diagnosticsUpdated, value);
-		remove => Remove(ref _diagnosticsUpdated, value);
+		add => Add(ref _diagnosticsChanged, value);
+		remove => Remove(ref _diagnosticsChanged, value);
 	}
 
-	internal event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	internal event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged
 	{
-		add => Add(ref _workspaceDiagnosticsUpdated, value);
-		remove => Remove(ref _workspaceDiagnosticsUpdated, value);
+		add => Add(ref _workspaceDiagnosticsChanged, value);
+		remove => Remove(ref _workspaceDiagnosticsChanged, value);
 	}
 
-	internal event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated
+	internal event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged
 	{
-		add => Add(ref _semanticTokensUpdated, value);
-		remove => Remove(ref _semanticTokensUpdated, value);
+		add => Add(ref _semanticTokensChanged, value);
+		remove => Remove(ref _semanticTokensChanged, value);
 	}
 
 	internal event EventHandler? CapabilitiesChanged
@@ -94,9 +94,9 @@ internal sealed class ProviderEvents
 	{
 		lock (_syncRoot)
 		{
-			_diagnosticsUpdated = null;
-			_workspaceDiagnosticsUpdated = null;
-			_semanticTokensUpdated = null;
+			_diagnosticsChanged = null;
+			_workspaceDiagnosticsChanged = null;
+			_semanticTokensChanged = null;
 			_capabilitiesChanged = null;
 			_featureRefreshRequested = null;
 			_startupFailed = null;
@@ -104,29 +104,29 @@ internal sealed class ProviderEvents
 		}
 	}
 
-	internal void RaiseDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version)
+	internal void RaiseDiagnosticsChanged(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version)
 	{
-		Raise<EventHandler<DiagnosticsUpdatedEventArgs>>(
-			() => _diagnosticsUpdated,
-			handler => handler(_sender, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version)),
+		Raise<EventHandler<DiagnosticsChangedEventArgs>>(
+			() => _diagnosticsChanged,
+			handler => handler(_sender, new DiagnosticsChangedEventArgs(documentUri, diagnostics, version)),
 			"Diagnostics subscriber"
 		);
 	}
 
-	internal void RaiseWorkspaceDiagnosticsUpdated(DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics)
+	internal void RaiseWorkspaceDiagnosticsChanged(DocumentUri documentUri, IReadOnlyList<WorkspaceDiagnostic> diagnostics)
 	{
-		Raise<EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>>(
-			() => _workspaceDiagnosticsUpdated,
-			handler => handler(_sender, new WorkspaceDiagnosticsUpdatedEventArgs(documentUri, diagnostics)),
+		Raise<EventHandler<WorkspaceDiagnosticsChangedEventArgs>>(
+			() => _workspaceDiagnosticsChanged,
+			handler => handler(_sender, new WorkspaceDiagnosticsChangedEventArgs(documentUri, diagnostics)),
 			"Workspace-diagnostics subscriber"
 		);
 	}
 
-	internal void RaiseSemanticTokensUpdated(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens, long? version)
+	internal void RaiseSemanticTokensChanged(DocumentUri documentUri, IReadOnlyList<SemanticToken> semanticTokens, long? version)
 	{
-		Raise<EventHandler<SemanticTokensUpdatedEventArgs>>(
-			() => _semanticTokensUpdated,
-			handler => handler(_sender, new SemanticTokensUpdatedEventArgs(documentUri, semanticTokens, version)),
+		Raise<EventHandler<SemanticTokensChangedEventArgs>>(
+			() => _semanticTokensChanged,
+			handler => handler(_sender, new SemanticTokensChangedEventArgs(documentUri, semanticTokens, version)),
 			"Semantic-token subscriber"
 		);
 	}

@@ -110,10 +110,10 @@ public sealed class BlockCommentServiceTests
 		var document = new TextDocument("a b c");
 		var service = new BlockCommentService();
 
-		bool created = service.TryCreatePlan(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(2, 1),
-			commentSyntax: s_cLike,
+			syntax: s_cLike,
 			out BlockCommentPlan plan
 		);
 
@@ -129,7 +129,7 @@ public sealed class BlockCommentServiceTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.ApplyEdit(null!, s_cLike));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			service.TryCreatePlan(snapshot: null!, selection: default, commentSyntax: s_cLike, plan: out _)
+			service.TryPlan(snapshot: null!, selection: default, syntax: s_cLike, plan: out _)
 		);
 	}
 }

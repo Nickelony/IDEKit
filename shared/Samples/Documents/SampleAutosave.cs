@@ -31,7 +31,7 @@ internal sealed class SampleAutosave : IDisposable
 
 			new DocumentAutosaveOptions
 			{
-				SavesOnFocusLoss = settings.AutosaveOnFocusLoss,
+				SaveOnFocusLoss = settings.AutosaveOnFocusLoss,
 				IdleDelay = settings.AutosaveSeconds > 0 ? TimeSpan.FromSeconds(settings.AutosaveSeconds) : null,
 			}
 		);

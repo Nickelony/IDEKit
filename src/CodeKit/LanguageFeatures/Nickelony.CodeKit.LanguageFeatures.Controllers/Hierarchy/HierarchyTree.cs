@@ -21,12 +21,12 @@ public sealed class HierarchyTree
 	private readonly Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> _expand;
 
 	private HierarchyTree(
-		HierarchyKind kind,
+		HierarchyDirection kind,
 		IReadOnlyList<HierarchyItem> items,
 		Func<HierarchyItem, CancellationToken, Task<IReadOnlyList<HierarchyCall>?>> expand
 	)
 	{
-		Kind = kind;
+		Direction = kind;
 		_expand = expand;
 		Roots = [.. items.Select(item => new HierarchyNode(parent: null, item, callRanges: []))];
 	}
@@ -40,7 +40,7 @@ public sealed class HierarchyTree
 	public event EventHandler? Changed;
 
 	/// <summary>Which side of an item the tree lists below it.</summary>
-	public HierarchyKind Kind { get; }
+	public HierarchyDirection Direction { get; }
 
 	/// <summary>
 	/// The nodes of the items the provider prepared, which is empty when the symbol has no hierarchy.
@@ -67,8 +67,8 @@ public sealed class HierarchyTree
 	/// </summary>
 	/// <param name="provider">Answers the prepare request and the expansion requests.</param>
 	/// <param name="request">The document and the symbol offset.</param>
-	/// <param name="kind">
-	/// <see cref="HierarchyKind.IncomingCalls"/> or <see cref="HierarchyKind.OutgoingCalls"/>.
+	/// <param name="direction">
+	/// <see cref="HierarchyDirection.IncomingCalls"/> or <see cref="HierarchyDirection.OutgoingCalls"/>.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the prepare request.</param>
 	/// <returns>The tree, whose <see cref="Roots"/> are empty when the provider prepared no item.</returns>
@@ -76,29 +76,29 @@ public sealed class HierarchyTree
 	/// <paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="kind"/> is neither of the two call kinds.
+	/// <paramref name="direction"/> is neither of the two call kinds.
 	/// </exception>
 	public static async Task<HierarchyTree> OpenCallsAsync(
 		ICallHierarchyProvider provider,
 		HierarchyRequest request,
-		HierarchyKind kind,
+		HierarchyDirection direction,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(request);
 
-		if (kind is not (HierarchyKind.IncomingCalls or HierarchyKind.OutgoingCalls))
-			throw new ArgumentOutOfRangeException(nameof(kind), kind, "A call hierarchy lists the incoming or the outgoing calls.");
+		if (direction is not (HierarchyDirection.IncomingCalls or HierarchyDirection.OutgoingCalls))
+			throw new ArgumentOutOfRangeException(nameof(direction), direction, "A call hierarchy lists the incoming or the outgoing calls.");
 
 		IReadOnlyList<HierarchyItem> items = await provider.PrepareCallHierarchyAsync(request, cancellationToken).ConfigureAwait(true);
 
 		return new HierarchyTree(
-			kind,
+			direction,
 			items,
 
 			expand: (item, token) =>
-				kind == HierarchyKind.IncomingCalls ? provider.GetIncomingCallsAsync(item, token) : provider.GetOutgoingCallsAsync(item, token)
+				direction == HierarchyDirection.IncomingCalls ? provider.GetIncomingCallsAsync(item, token) : provider.GetOutgoingCallsAsync(item, token)
 		);
 	}
 
@@ -108,38 +108,38 @@ public sealed class HierarchyTree
 	/// </summary>
 	/// <param name="provider">Answers the prepare request and the expansion requests.</param>
 	/// <param name="request">The document and the symbol offset.</param>
-	/// <param name="kind"><see cref="HierarchyKind.Supertypes"/> or <see cref="HierarchyKind.Subtypes"/>.</param>
+	/// <param name="direction"><see cref="HierarchyDirection.Supertypes"/> or <see cref="HierarchyDirection.Subtypes"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the prepare request.</param>
 	/// <returns>The tree, whose <see cref="Roots"/> are empty when the provider prepared no item.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="provider"/> or <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="kind"/> is neither of the two type kinds.
+	/// <paramref name="direction"/> is neither of the two type kinds.
 	/// </exception>
 	public static async Task<HierarchyTree> OpenTypesAsync(
 		ITypeHierarchyProvider provider,
 		HierarchyRequest request,
-		HierarchyKind kind,
+		HierarchyDirection direction,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(request);
 
-		if (kind is not (HierarchyKind.Supertypes or HierarchyKind.Subtypes))
-			throw new ArgumentOutOfRangeException(nameof(kind), kind, "A type hierarchy lists the supertypes or the subtypes.");
+		if (direction is not (HierarchyDirection.Supertypes or HierarchyDirection.Subtypes))
+			throw new ArgumentOutOfRangeException(nameof(direction), direction, "A type hierarchy lists the supertypes or the subtypes.");
 
 		IReadOnlyList<HierarchyItem> items = await provider.PrepareTypeHierarchyAsync(request, cancellationToken).ConfigureAwait(true);
 
 		return new HierarchyTree(
-			kind,
+			direction,
 			items,
 
 			expand: async (item, token) =>
 			{
 				IReadOnlyList<HierarchyItem>? types =
-					kind == HierarchyKind.Supertypes
+					direction == HierarchyDirection.Supertypes
 						? await provider.GetSupertypesAsync(item, token).ConfigureAwait(true)
 						: await provider.GetSubtypesAsync(item, token).ConfigureAwait(true);
 

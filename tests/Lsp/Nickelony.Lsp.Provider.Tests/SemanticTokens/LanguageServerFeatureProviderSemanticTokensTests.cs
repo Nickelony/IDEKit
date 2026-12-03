@@ -22,10 +22,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
 		};
 
 		await provider.GetHoverAsync(filePath, content, new TextPosition(0, 0));
@@ -52,7 +52,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
 
 		var updated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
-		provider.SemanticTokensUpdated += (_, eventArgs) => updated.TrySetResult(eventArgs.SemanticTokens);
+		provider.SemanticTokensChanged += (_, eventArgs) => updated.TrySetResult(eventArgs.Tokens);
 
 		client.BlockNextSemanticTokensFullRequest();
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
@@ -85,10 +85,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		var updates = new List<IReadOnlyList<SemanticToken>>();
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (updates)
-				updates.Add(eventArgs.SemanticTokens);
+				updates.Add(eventArgs.Tokens);
 		};
 
 		client.BlockNextSemanticTokensFullRequest();
@@ -132,18 +132,18 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		var initialUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var freshUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
-				semanticTokenUpdates.Add(eventArgs.SemanticTokens);
+				semanticTokenUpdates.Add(eventArgs.Tokens);
 
 			if (!initialUpdate.Task.IsCompleted)
-				initialUpdate.TrySetResult(eventArgs.SemanticTokens);
+				initialUpdate.TrySetResult(eventArgs.Tokens);
 			else
-				freshUpdate.TrySetResult(eventArgs.SemanticTokens);
+				freshUpdate.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
@@ -191,7 +191,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 	}
 
 	[TestMethod]
-	public async Task OpenDocument_DisposeDuringInFlightSemanticTokensRequest_DoesNotRaiseSemanticTokensUpdated()
+	public async Task OpenDocument_DisposeDuringInFlightSemanticTokensRequest_DoesNotRaiseSemanticTokensChanged()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");
@@ -205,7 +205,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) => semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+		provider.SemanticTokensChanged += (_, eventArgs) => semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
@@ -236,15 +236,15 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		var semanticTokenUpdates = new List<IReadOnlyList<SemanticToken>>();
 		var initialUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
-				semanticTokenUpdates.Add(eventArgs.SemanticTokens);
+				semanticTokenUpdates.Add(eventArgs.Tokens);
 
-			initialUpdate.TrySetResult(eventArgs.SemanticTokens);
+			initialUpdate.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
@@ -324,15 +324,15 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		var semanticTokenUpdates = new List<IReadOnlyList<SemanticToken>>();
 		var initialUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (semanticTokenUpdates)
-				semanticTokenUpdates.Add(eventArgs.SemanticTokens);
+				semanticTokenUpdates.Add(eventArgs.Tokens);
 
-			initialUpdate.TrySetResult(eventArgs.SemanticTokens);
+			initialUpdate.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
@@ -381,10 +381,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 
 		var initialUpdate = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				initialUpdate.TrySetResult(eventArgs.SemanticTokens);
+				initialUpdate.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
@@ -423,7 +423,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		int semanticTokenUpdates = 0;
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				Interlocked.Increment(ref semanticTokenUpdates);
@@ -461,15 +461,15 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		var tokenUpdates = new List<IReadOnlyList<SemanticToken>>();
 		var initialTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (!LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
 				return;
 
 			lock (tokenUpdates)
-				tokenUpdates.Add(eventArgs.SemanticTokens);
+				tokenUpdates.Add(eventArgs.Tokens);
 
-			initialTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+			initialTokensUpdated.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
@@ -562,10 +562,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
@@ -664,9 +664,9 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		// The fake clock holds back the refresh of the changed text, so the answer for the first text is the one that lands.
 		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client, timeProvider: new FakeTimeProvider());
 
-		var updates = new List<SemanticTokensUpdatedEventArgs>();
+		var updates = new List<SemanticTokensChangedEventArgs>();
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (updates)
 				updates.Add(eventArgs);
@@ -693,7 +693,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		);
 
 		// The set describes the text numbered 20, so the version is 20, although the host has published the text numbered 30 meanwhile.
-		SemanticTokensUpdatedEventArgs update;
+		SemanticTokensChangedEventArgs update;
 
 		lock (updates)
 			update = updates[0];
@@ -714,12 +714,12 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var observedTokens = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, _) => throw new InvalidOperationException("Subscriber failure.");
+		provider.SemanticTokensChanged += (_, _) => throw new InvalidOperationException("Subscriber failure.");
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				observedTokens.TrySetResult(eventArgs.SemanticTokens);
+				observedTokens.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
@@ -795,10 +795,10 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var firstTokens = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				firstTokens.TrySetResult(eventArgs.SemanticTokens);
+				firstTokens.TrySetResult(eventArgs.Tokens);
 		};
 
 		// An open lease keeps the document reachable for the refresh path after the reopen, and the

@@ -7,10 +7,10 @@ public enum MergeSegmentKind
 	Unchanged = 0,
 
 	/// <summary>Only our side changed the lines.</summary>
-	ChangedByOurs = 1,
+	ChangedByCurrent = 1,
 
 	/// <summary>Only their side changed the lines.</summary>
-	ChangedByTheirs = 2,
+	ChangedByIncoming = 2,
 
 	/// <summary>Both sides changed the lines to the same text.</summary>
 	ChangedByBoth = 3,

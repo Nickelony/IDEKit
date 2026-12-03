@@ -55,7 +55,7 @@ public sealed partial class CompletionItemTests
 		var details = new CompletionLabelDetails { Detail = "(a)" };
 
 		CompletionItem item = new CompletionItem("label") { LabelDetails = details }
-			.WithRequestContext(1, 2)
+			.WithRequestStamps(1, 2)
 			.WithoutTextEdit();
 
 		Assert.AreSame(details, item.LabelDetails);

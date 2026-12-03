@@ -46,7 +46,7 @@ public static partial class ModalPresenter
 		if (!session.IsEnded)
 			_ = PresentAsync(owner, content, caption, session, shown, blocks: true);
 
-		return session.Result.GetAwaiter().GetResult();
+		return session.Completion.GetAwaiter().GetResult();
 	}
 
 	private static Task<TResult> PresentAsync<TResult>(
@@ -74,7 +74,7 @@ public static partial class ModalPresenter
 			&& TryShowOverlay(owner: chosenOwner, content, caption, session, options)
 		)
 		{
-			return session.Result;
+			return session.Completion;
 		}
 
 		return ShowWindowAsync(chosenOwner, content, caption, session, options, blocks);

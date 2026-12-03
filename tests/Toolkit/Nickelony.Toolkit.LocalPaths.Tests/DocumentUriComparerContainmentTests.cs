@@ -130,8 +130,8 @@ public sealed class DocumentUriComparerContainmentTests
 	{
 		return new DocumentIdentityPolicy
 		{
-			FileDefault = fileDefault,
-			Volumes = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule),
+			DefaultPathComparison = fileDefault,
+			VolumePathComparisons = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule),
 		}.Comparer;
 	}
 }

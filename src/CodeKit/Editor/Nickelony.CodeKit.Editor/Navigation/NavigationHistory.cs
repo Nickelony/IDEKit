@@ -31,7 +31,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <description>
 /// It carries
 /// out a navigation through a <see cref="NavigationStep"/>: <see cref="BeginBack"/>, <see cref="BeginForward"/>,
-/// <see cref="BeginLastEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps
+/// <see cref="BeginPreviousEdit"/> and <see cref="BeginNextEdit"/> lead to a place, and <see cref="BeginJump"/> keeps
 /// the place that a go to definition, a reference, a search result or a diagnostic leaves.
 /// </description>
 /// </item>
@@ -45,7 +45,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <item>
 /// <description>
 /// The back list, the forward list and the list of edit
-/// places keep at most <see cref="NavigationHistoryOptions.MaxPlaceCount"/> places each. The history keeps no time:
+/// places keep at most <see cref="NavigationHistoryOptions.MaxPlaces"/> places each. The history keeps no time:
 /// a place is recorded when it is left, however long the caret stayed.
 /// </description>
 /// </item>
@@ -90,11 +90,11 @@ public sealed class NavigationHistory
 	/// <summary>Whether <see cref="BeginForward"/> has a place to go to.</summary>
 	public bool CanGoForward => _forward.Count > 0;
 
-	/// <summary>Whether <see cref="BeginLastEdit"/> has an older edit place to go to.</summary>
+	/// <summary>Whether <see cref="BeginPreviousEdit"/> has an older edit place to go to.</summary>
 	/// <remarks>
 	/// A place near the caret is passed over when the step begins, so a step can still find none.
 	/// </remarks>
-	public bool CanGoToLastEdit => _editCursor > 0;
+	public bool CanGoToPreviousEdit => _editCursor > 0;
 
 	/// <summary>
 	/// Whether <see cref="BeginNextEdit"/> has a newer edit place than the one the last edit step went to.
@@ -103,7 +103,7 @@ public sealed class NavigationHistory
 
 	/// <summary>
 	/// Raised after <see cref="CanGoBack"/>, <see cref="CanGoForward"/>,
-	/// <see cref="CanGoToLastEdit"/> or <see cref="CanGoToNextEdit"/> changed.
+	/// <see cref="CanGoToPreviousEdit"/> or <see cref="CanGoToNextEdit"/> changed.
 	/// </summary>
 	/// <remarks>
 	/// It is raised on the thread that made the call, after the history changed, so a command surface refreshes
@@ -115,19 +115,19 @@ public sealed class NavigationHistory
 	/// Takes in a place the caret moved to by the user's own doing: a click, a key, or a switch to another document.
 	/// </summary>
 	/// <param name="location">The caret and the selection; a location with no document URI is ignored.</param>
-	/// <param name="text">
+	/// <param name="snapshot">
 	/// The text of the document of <paramref name="location"/>, which tells the lines two places are apart.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// While a step is pending, the place becomes the starting point
 	/// and nothing is recorded. Otherwise, a place within <see cref="NavigationHistoryOptions.MergeLineDistance"/>
 	/// lines of the one the caret is at replaces it, and any other place puts the previous one on the back list
 	/// and empties the forward list. The first place the history sees is the starting point.
 	/// </remarks>
-	public void Observe(NavigationLocation location, ITextSnapshot text)
+	public void Observe(NavigationLocation location, ITextSnapshot snapshot)
 	{
-		ArgumentNullException.ThrowIfNull(text);
+		ArgumentNullException.ThrowIfNull(snapshot);
 
 		if (NavigationPlace.From(location) is not { } place)
 			return;
@@ -140,7 +140,7 @@ public sealed class NavigationHistory
 			return;
 		}
 
-		if (_current is not null && !IsNear(_current, place, text))
+		if (_current is not null && !IsNear(_current, place, snapshot))
 		{
 			PushDistinct(_back, _current);
 			_forward.Clear();
@@ -153,21 +153,21 @@ public sealed class NavigationHistory
 
 	/// <summary>Takes in the place of an edit, which the list of edit places keeps.</summary>
 	/// <param name="location">The caret after the edit; a location with no document URI is ignored.</param>
-	/// <param name="text">The text of the document after the edit.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
+	/// <param name="snapshot">The text of the document after the edit.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// An edit within <see cref="NavigationHistoryOptions.MergeLineDistance"/> lines of the last
 	/// edit place replaces it, and any other edit is a new edit place. Recording an edit moves the edit cursor
-	/// past the newest place, so <see cref="BeginLastEdit"/> starts from the latest edit again.
+	/// past the newest place, so <see cref="BeginPreviousEdit"/> starts from the latest edit again.
 	/// </remarks>
-	public void RecordEdit(NavigationLocation location, ITextSnapshot text)
+	public void RecordEdit(NavigationLocation location, ITextSnapshot snapshot)
 	{
-		ArgumentNullException.ThrowIfNull(text);
+		ArgumentNullException.ThrowIfNull(snapshot);
 
 		if (NavigationPlace.From(location) is not { } place)
 			return;
 
-		if (_edits.Count > 0 && IsNear(_edits[^1], place, text))
+		if (_edits.Count > 0 && IsNear(_edits[^1], place, snapshot))
 			_edits[^1] = place;
 		else
 			Append(_edits, place);
@@ -307,7 +307,7 @@ public sealed class NavigationHistory
 	/// edit place.
 	/// </summary>
 	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
-	/// <param name="text">
+	/// <param name="snapshot">
 	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
 	/// passes over.
 	/// </param>
@@ -315,16 +315,16 @@ public sealed class NavigationHistory
 	/// The step, or <see langword="null"/> when no older edit place lies away from the caret, or another step
 	/// is pending.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-	public NavigationStep? BeginLastEdit(NavigationLocation here, ITextSnapshot text)
+	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
+	public NavigationStep? BeginPreviousEdit(NavigationLocation here, ITextSnapshot snapshot)
 	{
-		ArgumentNullException.ThrowIfNull(text);
-		return BeginEdit(kind: NavigationStepKind.LastEdit, here, text, direction: -1);
+		ArgumentNullException.ThrowIfNull(snapshot);
+		return BeginEdit(kind: NavigationStepKind.PreviousEdit, here, snapshot, direction: -1);
 	}
 
 	/// <summary>Begins the navigation to a newer edit place than the one the last edit step went to.</summary>
 	/// <param name="here">Where the user is now; the step puts it on the back list.</param>
-	/// <param name="text">
+	/// <param name="snapshot">
 	/// The text of the document of <paramref name="here"/>, which tells the places near the caret that the step
 	/// passes over.
 	/// </param>
@@ -332,11 +332,11 @@ public sealed class NavigationHistory
 	/// The step, or <see langword="null"/> when no newer edit place lies away from the caret, or another step
 	/// is pending.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-	public NavigationStep? BeginNextEdit(NavigationLocation here, ITextSnapshot text)
+	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
+	public NavigationStep? BeginNextEdit(NavigationLocation here, ITextSnapshot snapshot)
 	{
-		ArgumentNullException.ThrowIfNull(text);
-		return BeginEdit(kind: NavigationStepKind.NextEdit, here, text, direction: 1);
+		ArgumentNullException.ThrowIfNull(snapshot);
+		return BeginEdit(kind: NavigationStepKind.NextEdit, here, snapshot, direction: 1);
 	}
 
 	/// <summary>Begins a jump, which the host performs itself, from the place it leaves.</summary>
@@ -380,7 +380,7 @@ public sealed class NavigationHistory
 				PushOrigin(_back, step);
 				break;
 
-			case NavigationStepKind.LastEdit
+			case NavigationStepKind.PreviousEdit
 			or NavigationStepKind.NextEdit:
 				PushOrigin(_back, step);
 				_forward.Clear();
@@ -473,7 +473,7 @@ public sealed class NavigationHistory
 	{
 		list.Add(place);
 
-		if (list.Count > _options.MaxPlaceCount)
+		if (list.Count > _options.MaxPlaces)
 			list.RemoveAt(0);
 	}
 
@@ -532,7 +532,7 @@ public sealed class NavigationHistory
 
 	private void RaiseAvailabilityChanged()
 	{
-		var now = new AvailabilitySnapshot(Back: CanGoBack, Forward: CanGoForward, LastEdit: CanGoToLastEdit, NextEdit: CanGoToNextEdit);
+		var now = new AvailabilitySnapshot(Back: CanGoBack, Forward: CanGoForward, LastEdit: CanGoToPreviousEdit, NextEdit: CanGoToNextEdit);
 
 		if (now == _published)
 			return;

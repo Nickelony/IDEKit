@@ -465,7 +465,7 @@ public sealed class MirroredDocumentSynchronizerTests
 	public async Task Open_WhenTheStartHoldingTheStartupLockFails_RecordsTheOpenForTheNextReplay()
 	{
 		using var client = new FakeLanguageServerClient { IsReady = false, StartResult = false };
-		using var fixture = new SynchronizerTestHost(client, new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 10 });
+		using var fixture = new SynchronizerTestHost(client, new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 10 });
 
 		string filePath = TestPaths.Script("a.lua");
 

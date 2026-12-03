@@ -101,7 +101,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A chord that holds <see cref="KeyChord.MaxStrokeCount"/> strokes is dropped by the next press,
+	/// A chord that holds <see cref="KeyChord.MaxStrokes"/> strokes is dropped by the next press,
 	/// which reports <see cref="KeyStrokeDispatchOutcome.Abandoned"/>.
 	/// </description>
 	/// </item>
@@ -143,7 +143,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 
 		// A chord of the largest stroke count cannot grow, whatever the resolver reports for it, so it is no prefix of a longer chord and the
 		// stroke would only build a chord that KeyChord refuses.
-		if (PendingChord.StrokeCount >= KeyChord.MaxStrokeCount)
+		if (PendingChord.StrokeCount >= KeyChord.MaxStrokes)
 			return Abandon(keyPress);
 
 		// A press with no context has no claims of a context to probe, so it probes the always-active tier alone.
@@ -174,7 +174,7 @@ public sealed class KeyBindingDispatcher : IKeyBindingDispatcher
 		AbandonedChord = PendingChord;
 
 		// The wrong stroke closes the dropped chord unless the buffer is already as long as a chord may be.
-		if (PendingChord.StrokeCount < KeyChord.MaxStrokeCount && (keyPress.CharacterStroke ?? keyPress.PositionStroke) is { } wrongStroke)
+		if (PendingChord.StrokeCount < KeyChord.MaxStrokes && (keyPress.CharacterStroke ?? keyPress.PositionStroke) is { } wrongStroke)
 		{
 			Span<KeyStroke> strokes = stackalloc KeyStroke[PendingChord.StrokeCount + 1];
 

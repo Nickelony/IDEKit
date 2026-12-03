@@ -22,7 +22,7 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	[TestMethod]
-	public void BuildDeltaBatch_ReportsCreatedChangedAndDeletedPaths()
+	public void CompareSnapshots_ReportsCreatedChangedAndDeletedPaths()
 	{
 		var folder = new TemporaryFolder("Snapshot_");
 
@@ -48,7 +48,7 @@ public sealed class FileSnapshotTrackerTests
 			File.WriteAllText(createdFilePath, "return 3");
 
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
-			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+			FileChangeBatch batch = tracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
 			string normalizedDeletedFilePath = LocalPath.Normalize(deletedFilePath);
@@ -66,7 +66,7 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	[TestMethod]
-	public void BuildDeltaBatch_DoesNotReportDeletionWhenTrackedPathStillExistsButCurrentSnapshotMissesIt()
+	public void CompareSnapshots_DoesNotReportDeletionWhenTrackedPathStillExistsButCurrentSnapshotMissesIt()
 	{
 		var folder = new TemporaryFolder("SnapshotMissingCurrent_");
 
@@ -84,7 +84,7 @@ public sealed class FileSnapshotTrackerTests
 			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot = tracker.CloneTrackedSnapshot();
 			var currentSnapshot = new Dictionary<string, FileSnapshotEntry>(StringComparer.OrdinalIgnoreCase);
 
-			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+			FileChangeBatch batch = tracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 			Assert.AreEqual(0, batch.Count);
 		}
@@ -95,7 +95,7 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	[TestMethod]
-	public void BuildDeltaBatch_ReportsChangedPathWhenContentChangesWithoutLengthOrTimestampChange()
+	public void CompareSnapshots_ReportsChangedPathWhenContentChangesWithoutLengthOrTimestampChange()
 	{
 		var folder = new TemporaryFolder("SnapshotFingerprint_");
 
@@ -117,7 +117,7 @@ public sealed class FileSnapshotTrackerTests
 			File.SetLastWriteTimeUtc(changedFilePath, baselineWriteTime);
 
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
-			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+			FileChangeBatch batch = tracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
 
@@ -133,7 +133,7 @@ public sealed class FileSnapshotTrackerTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void BuildDeltaBatch_ReportsChangedPathWhenASampledEdgeOfALargeFileChanges(bool changeHead)
+	public void CompareSnapshots_ReportsChangedPathWhenASampledEdgeOfALargeFileChanges(bool changeHead)
 	{
 		var folder = new TemporaryFolder("SnapshotLargeFingerprint_");
 
@@ -163,7 +163,7 @@ public sealed class FileSnapshotTrackerTests
 			File.SetLastWriteTimeUtc(changedFilePath, baselineWriteTime);
 
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
-			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+			FileChangeBatch batch = tracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 			string normalizedChangedFilePath = LocalPath.Normalize(changedFilePath);
 
@@ -201,11 +201,11 @@ public sealed class FileSnapshotTrackerTests
 			File.Delete(createdFilePath);
 
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot = tracker.ReplaceTrackedSnapshotWithCurrent(TestContext.CancellationToken);
-			FileChangeBatch batch = tracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+			FileChangeBatch batch = tracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 			Assert.AreEqual(1, batch.Count);
-			Assert.AreEqual(FileChangeKind.Deleted, batch.Entries[0].Kind);
-			Assert.AreEqual(normalizedCreatedFilePath, batch.Entries[0].FilePath);
+			Assert.AreEqual(FileChangeKind.Deleted, batch.Changes[0].Kind);
+			Assert.AreEqual(normalizedCreatedFilePath, batch.Changes[0].FilePath);
 		}
 		finally
 		{
@@ -953,7 +953,7 @@ public sealed class FileSnapshotTrackerTests
 	}
 
 	private static FileChange GetChange(FileChangeBatch batch, string filePath) =>
-		batch.Entries.First(change => string.Equals(change.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
+		batch.Changes.First(change => string.Equals(change.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
 
 	public required TestContext TestContext { get; set; }
 }

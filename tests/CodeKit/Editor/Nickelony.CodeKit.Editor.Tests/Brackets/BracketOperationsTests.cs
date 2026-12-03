@@ -166,7 +166,7 @@ public sealed class BracketOperationsTests
 	{
 		Assert.HasCount(3, BracketOperations.StandardPairs);
 		Assert.AreEqual(new BracketPair('(', ')'), BracketPair.Parentheses);
-		Assert.AreEqual(new BracketPair('[', ']'), BracketPair.Brackets);
+		Assert.AreEqual(new BracketPair('[', ']'), BracketPair.SquareBrackets);
 		Assert.AreEqual(new BracketPair('{', '}'), BracketPair.Braces);
 	}
 }

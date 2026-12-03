@@ -41,7 +41,7 @@ internal sealed class DocumentDraftFile
 	public string? BaseContentHash { get; init; }
 
 	[JsonPropertyName("savedAt")]
-	public DateTimeOffset SavedAt { get; init; }
+	public DateTimeOffset WrittenAt { get; init; }
 }
 
 [JsonSerializable(typeof(DocumentDraftFile))]

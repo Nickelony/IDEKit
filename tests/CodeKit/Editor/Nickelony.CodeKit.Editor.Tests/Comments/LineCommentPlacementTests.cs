@@ -24,7 +24,7 @@ public sealed class LineCommentPlacementTests
 			Placement = placement,
 		};
 
-		return LineCommentPlanner.TryCreateEdit(request, out LineCommentEdit edit)
+		return LineCommentPlanner.TryPlan(request, out LineCommentEdit edit)
 			? text.Remove(edit.ReplaceRange.Offset, edit.ReplaceRange.Length).Insert(edit.ReplaceRange.Offset, edit.NewText)
 			: text;
 	}

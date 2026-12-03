@@ -77,8 +77,8 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 		_drafts = drafts;
 		_dispatcher = dispatcher;
 		_writeDelay = (options ?? DocumentDraftSynchronizerOptions.Default).WriteDelay;
-		_pending = new Dictionary<DocumentUri, PendingWriteEntry>(coordinator.Documents.Options.DocumentIdentity.Comparer);
-		_written = new HashSet<DocumentUri>(coordinator.Documents.Options.DocumentIdentity.Comparer);
+		_pending = new Dictionary<DocumentUri, PendingWriteEntry>(coordinator.Documents.Options.IdentityPolicy.Comparer);
+		_written = new HashSet<DocumentUri>(coordinator.Documents.Options.IdentityPolicy.Comparer);
 
 		coordinator.AttachedDocumentChanged += HandleAttachedDocumentChanged;
 
@@ -116,7 +116,7 @@ public sealed class DocumentDraftSynchronizer : IDisposable
 			_pending.Clear();
 		}
 
-		var seen = new HashSet<DocumentUri>(pending.Select(static write => write.Key), _coordinator.Documents.Options.DocumentIdentity.Comparer);
+		var seen = new HashSet<DocumentUri>(pending.Select(static write => write.Key), _coordinator.Documents.Options.IdentityPolicy.Comparer);
 
 		foreach ((DocumentUri documentUri, PendingWriteEntry write) in pending)
 			await SyncAsync(documentUri, write.Deletion, cancellationToken).ConfigureAwait(false);

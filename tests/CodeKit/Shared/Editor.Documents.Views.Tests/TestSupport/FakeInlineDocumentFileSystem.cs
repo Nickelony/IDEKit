@@ -21,14 +21,14 @@ internal sealed class FakeInlineDocumentFileSystem(IDocumentFileSystem inner) : 
 	public Task<FileStamp> CaptureStampAsync(string path, CancellationToken cancellationToken = default) =>
 		Complete(inner.CaptureStampAsync(path, cancellationToken));
 
-	public Task<FileReplacementResult> WriteFileAsync(
-		string destinationPath,
+	public Task<FileWriteResult> WriteAsync(
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
 	)
 	{
-		return Complete(inner.WriteFileAsync(destinationPath, content, expectedStamp, cancellationToken));
+		return Complete(inner.WriteAsync(path, content, expectedStamp, cancellationToken));
 	}
 
 	public Task<FileMoveResult> MoveAsync(

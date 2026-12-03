@@ -14,12 +14,12 @@ public enum LocalizationIssueKind
 	MissingFile = 2,
 
 	/// <summary>A file could not be read or is not valid JSON, so its strings are missing.</summary>
-	BrokenFile = 3,
+	InvalidFile = 3,
 
 	/// <summary>
 	/// A translated string holds a placeholder that the arguments do not fill or that the formatter cannot read.
 	/// </summary>
-	BadPlaceholder = 4,
+	InvalidPlaceholder = 4,
 
 	/// <summary>The language requested has no files in the source.</summary>
 	MissingLanguage = 5,
@@ -41,7 +41,7 @@ public enum LocalizationIssueKind
 /// <param name="Kind">What went wrong.</param>
 /// <param name="Message">A sentence for a log or a status line.</param>
 /// <param name="Key">The key that was resolved, or <see langword="null"/> when the issue is not about one key.</param>
-/// <param name="Language">
+/// <param name="LanguageTag">
 /// The language tag that the issue concerns, or <see langword="null"/> when there is none.
 /// </param>
 /// <param name="FileName">The file that the issue concerns, or <see langword="null"/> when there is none.</param>
@@ -50,7 +50,7 @@ public sealed record LocalizationIssue(
 	LocalizationIssueKind Kind,
 	string Message,
 	string? Key = null,
-	string? Language = null,
+	string? LanguageTag = null,
 	string? FileName = null,
 	Exception? Exception = null
 );

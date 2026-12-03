@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>The outcome of reading a color theme file: the theme, or the issue that stopped the read.</summary>
 public sealed class ColorThemeReadResult

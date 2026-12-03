@@ -28,12 +28,12 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 			TaskCreationOptions.RunContinuationsAsynchronously
 		);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
 			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
-				semanticTokensUpdatedForNewPath.TrySetResult(eventArgs.SemanticTokens);
+				semanticTokensUpdatedForNewPath.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
@@ -97,18 +97,18 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		var clearedTokensUpdated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var refreshedTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
 			{
-				semanticTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
 			}
 			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 			{
-				if (eventArgs.SemanticTokens.Count == 0)
+				if (eventArgs.Tokens.Count == 0)
 					clearedTokensUpdated.TrySetResult(true);
 				else
-					refreshedTokensUpdated.TrySetResult(eventArgs.SemanticTokens);
+					refreshedTokensUpdated.TrySetResult(eventArgs.Tokens);
 			}
 		};
 
@@ -255,7 +255,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 	}
 
 	[TestMethod]
-	public async Task RenameDocument_DisposeDuringBlockedRenameReopen_DoesNotRaiseDiagnosticsUpdatedForNewPath()
+	public async Task RenameDocument_DisposeDuringBlockedRenameReopen_DoesNotRaiseDiagnosticsChangedForNewPath()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string oldFilePath = TestPaths.Script("test.test");
@@ -268,7 +268,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		int renamedDiagnosticsUpdatedCount = 0;
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 				renamedDiagnosticsUpdatedCount++;

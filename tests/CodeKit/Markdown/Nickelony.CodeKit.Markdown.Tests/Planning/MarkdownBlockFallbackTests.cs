@@ -123,7 +123,7 @@ public sealed class MarkdownBlockFallbackTests
 	{
 		return MarkdownRenderPlanner
 			.Plan(
-				MarkdownDocumentModelBuilder.Build(markdown, MarkdownRenderOptions.Default.SupportedHyperlinkSchemes),
+				MarkdownDocumentModelBuilder.Build(markdown, MarkdownRenderOptions.Default.SupportedLinkSchemes),
 				MarkdownRenderTheme.Default,
 				MarkdownRenderOptions.Default
 			)

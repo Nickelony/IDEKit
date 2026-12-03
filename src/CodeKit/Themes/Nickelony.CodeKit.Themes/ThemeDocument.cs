@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.TextMate;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>What one theme file holds, merged with the file it includes, before the colors are mapped.</summary>
 internal sealed class ThemeDocument

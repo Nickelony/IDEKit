@@ -15,7 +15,7 @@ internal static class LuaScriptToolTestHost
 	/// </summary>
 	internal static TimeSpan AnswerWait { get; } = TimeSpan.FromSeconds(60.0);
 
-	internal static async Task<(CallToolResult Result, List<RanEventArgs> Ran)> RunAsync(
+	internal static async Task<(CallToolResult Result, List<CommandRunCompletedEventArgs> Ran)> RunAsync(
 		string script,
 		IReadOnlyList<CommandDescriptor> commands,
 		LuaScriptToolOptions? options = null,
@@ -27,9 +27,9 @@ internal static class LuaScriptToolTestHost
 		string name = $"t{Guid.NewGuid():N}"[..20];
 
 		var runner = new CommandRunner(new CommandCatalog(commands));
-		var ran = new List<RanEventArgs>();
+		var ran = new List<CommandRunCompletedEventArgs>();
 
-		runner.Ran += (_, e) =>
+		runner.CommandRunCompleted += (_, e) =>
 		{
 			lock (ran)
 				ran.Add(e);
@@ -42,7 +42,7 @@ internal static class LuaScriptToolTestHost
 			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create(options)], ApproveAsync = approve }
 		);
 
-		NamedPipeClientStream pipe = UserPipe.CreateClient(UserPipe.PipeName("nmcp", name));
+		NamedPipeClientStream pipe = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nmcp", name));
 
 		await using (pipe)
 		{

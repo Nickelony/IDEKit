@@ -372,7 +372,7 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider provider = ProviderOf("", [.. Enumerable.Range(0, 20).Select(index => $"i{index}")]);
 		using var host = new QuickPickTestHost(provider);
 
-		host.CreateController(QuickPickControllerOptions.Default with { MaxItemCount = 5 }).Open();
+		host.CreateController(QuickPickControllerOptions.Default with { MaxItems = 5 }).Open();
 
 		Assert.HasCount(5, host.Keys);
 	}
@@ -383,7 +383,7 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider provider = ProviderOf("", [.. Enumerable.Range(0, 800).Select(index => $"item{index}")]);
 		using var host = new QuickPickTestHost(provider);
 
-		host.CreateController(QuickPickControllerOptions.Default with { MaxItemCount = 5 }).Open("item79");
+		host.CreateController(QuickPickControllerOptions.Default with { MaxItems = 5 }).Open("item79");
 
 		// The ranking of a long list runs on a thread of the pool, and its result is published from the dispatcher.
 		host.Dispatcher.PumpUntil(() => host.Controller.State.Rows.Count > 0);

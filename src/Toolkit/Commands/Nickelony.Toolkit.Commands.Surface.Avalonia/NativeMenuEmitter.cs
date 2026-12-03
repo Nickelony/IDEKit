@@ -25,8 +25,8 @@ public static class NativeMenuEmitter
 	/// </summary>
 	/// <param name="menu">The native menu to write into. The call clears its items.</param>
 	/// <param name="surface">The surface whose menus the native menu lists.</param>
-	/// <param name="options">
-	/// The gesture and icon choices, or <see langword="null"/> for <see cref="NativeMenuOptions.Default"/>.
+	/// <param name="hooks">
+	/// The gesture and icon choices, or <see langword="null"/> for <see cref="NativeMenuHooks.Default"/>.
 	/// </param>
 	/// <returns>
 	/// The subscription, which stops the native menu from following the surface when disposed. The items stay
@@ -35,12 +35,12 @@ public static class NativeMenuEmitter
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="menu"/> or <paramref name="surface"/> is <see langword="null"/>.
 	/// </exception>
-	public static IDisposable Attach(NativeMenu menu, CommandSurface surface, NativeMenuOptions? options = null)
+	public static IDisposable Attach(NativeMenu menu, CommandSurface surface, NativeMenuHooks? hooks = null)
 	{
 		ArgumentNullException.ThrowIfNull(menu);
 		ArgumentNullException.ThrowIfNull(surface);
 
-		var subscription = new NativeSubscription(menu, surface, options ?? NativeMenuOptions.Default);
+		var subscription = new NativeSubscription(menu, surface, hooks ?? NativeMenuHooks.Default);
 
 		subscription.Fill();
 
@@ -54,16 +54,16 @@ public static class NativeMenuEmitter
 	{
 		private readonly NativeMenu _menu;
 		private readonly CommandSurface _surface;
-		private readonly NativeMenuOptions _options;
+		private readonly NativeMenuHooks _options;
 		private readonly List<Action> _releases = [];
 
 		private bool _isDisposed;
 
-		internal NativeSubscription(NativeMenu menu, CommandSurface surface, NativeMenuOptions options)
+		internal NativeSubscription(NativeMenu menu, CommandSurface surface, NativeMenuHooks hooks)
 		{
 			_menu = menu;
 			_surface = surface;
-			_options = options;
+			_options = hooks;
 
 			_surface.Rebuilt += HandleRebuilt;
 			_menu.NeedsUpdate += HandleNeedsUpdate;
@@ -132,7 +132,7 @@ public static class NativeMenuEmitter
 			if (command.IsCheckable)
 				item.ToggleType = MenuItemToggleType.CheckBox;
 
-			if (command.IconId is { } iconId)
+			if (command.IconKey is { } iconId)
 				item.Icon = _options.CreateIcon?.Invoke(iconId);
 
 			void Show()
@@ -140,7 +140,7 @@ public static class NativeMenuEmitter
 				item.Header = GetNativeText(command.Title);
 				item.IsEnabled = command.IsEnabled;
 				item.IsChecked = command.IsChecked;
-				item.ToolTip = command.IsEnabled ? null : command.DisabledReason;
+				item.ToolTip = command.IsEnabled ? null : command.UnavailableReason;
 				item.Gesture = _options.GetGesture?.Invoke(command.CommandId);
 			}
 

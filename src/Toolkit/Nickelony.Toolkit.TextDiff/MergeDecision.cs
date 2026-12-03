@@ -12,10 +12,10 @@ public sealed record MergeDecision
 	}
 
 	/// <summary>Takes our lines.</summary>
-	public static MergeDecision Ours { get; } = new(MergeDecisionKind.Ours, []);
+	public static MergeDecision Current { get; } = new(MergeDecisionKind.Current, []);
 
 	/// <summary>Takes their lines.</summary>
-	public static MergeDecision Theirs { get; } = new(MergeDecisionKind.Theirs, []);
+	public static MergeDecision Incoming { get; } = new(MergeDecisionKind.Incoming, []);
 
 	/// <summary>Takes our lines, then their lines.</summary>
 	public static MergeDecision Both { get; } = new(MergeDecisionKind.Both, []);

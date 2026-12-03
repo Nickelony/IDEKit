@@ -54,7 +54,7 @@ internal sealed class SampleCompletion : IDisposable
 
 		CompletionItemAdapterHooks itemHooks = new()
 		{
-			ImageFor = icons.For,
+			GetImage = icons.For,
 			RunCommandAsync = provider is ICodeActionCommandRunner runner ? command => runner.TryRunAsync(command) : null,
 		};
 
@@ -62,13 +62,13 @@ internal sealed class SampleCompletion : IDisposable
 		CompletionPresenterHooks hooks = new()
 		{
 			BuildMarkdownContent = markdown => SampleMarkdown.Render(markdown, _theme),
-			ItemAdapter = itemHooks,
+			ItemAdapterHooks = itemHooks,
 		};
 
 		Presenter = new CompletionPresenter(
 			textArea: editor.TextArea,
 			// The kernel keeps the items that hold the typed letters as a subsequence, which the engine's own match would hide.
-			presentation: new CompletionPresentationOptions { FiltersList = false, ShowsKind = true },
+			presentation: new CompletionPresentationOptions { FilterList = false, ShowKind = true },
 			hooks,
 			logger
 		);
@@ -78,7 +78,7 @@ internal sealed class SampleCompletion : IDisposable
 			documentUri,
 			provider,
 			Presenter,
-			hooks: new CompletionControllerHooks { ScopeAt = _scopes is null ? null : _scopes.ScopeAt },
+			hooks: new CompletionControllerHooks { GetScopeAt = _scopes is null ? null : _scopes.GetScopeAt },
 			kernel: new CompletionSessionKernel(filter: CompletionFilter.FilterByFuzzyWord),
 			logger: logger
 		);

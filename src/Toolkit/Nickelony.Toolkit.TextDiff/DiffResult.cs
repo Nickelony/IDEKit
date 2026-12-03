@@ -120,14 +120,14 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the first hunk that starts after <paramref name="modifiedLine"/>, or -1 when none does.
+	/// Returns the index of the first hunk that starts after <paramref name="modifiedLineIndex"/>, or -1 when none does.
 	/// </summary>
-	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
-	public int FindNextHunkIndex(int modifiedLine)
+	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
+	public int FindNextHunkIndex(int modifiedLineIndex)
 	{
 		for (int index = 0; index < Hunks.Count; index++)
 		{
-			if (Hunks[index].Modified.Start > modifiedLine)
+			if (Hunks[index].Modified.Start > modifiedLineIndex)
 				return index;
 		}
 
@@ -135,14 +135,14 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the last hunk that starts before <paramref name="modifiedLine"/>, or -1 when none does.
+	/// Returns the index of the last hunk that starts before <paramref name="modifiedLineIndex"/>, or -1 when none does.
 	/// </summary>
-	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
-	public int FindPreviousHunkIndex(int modifiedLine)
+	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
+	public int FindPreviousHunkIndex(int modifiedLineIndex)
 	{
 		for (int index = Hunks.Count - 1; index >= 0; index--)
 		{
-			if (Hunks[index].Modified.Start < modifiedLine)
+			if (Hunks[index].Modified.Start < modifiedLineIndex)
 				return index;
 		}
 
@@ -150,22 +150,22 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the index of the hunk that covers <paramref name="modifiedLine"/>, or -1 when the line is unchanged.
+	/// Returns the index of the hunk that covers <paramref name="modifiedLineIndex"/>, or -1 when the line is unchanged.
 	/// </summary>
-	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
 	/// <remarks>
 	/// A deletion covers the modified line it precedes, because it has no line of its own.
 	/// </remarks>
-	public int FindHunkIndexAtModifiedLine(int modifiedLine)
+	public int FindHunkIndexAtModifiedLine(int modifiedLineIndex)
 	{
 		for (int index = 0; index < Hunks.Count; index++)
 		{
 			LineSpan lines = Hunks[index].Modified;
 
-			if (modifiedLine < lines.Start)
+			if (modifiedLineIndex < lines.Start)
 				return -1;
 
-			if (modifiedLine < lines.End || (lines.IsEmpty && modifiedLine == lines.Start))
+			if (modifiedLineIndex < lines.End || (lines.IsEmpty && modifiedLineIndex == lines.Start))
 				return index;
 		}
 
@@ -173,24 +173,24 @@ public sealed class DiffResult
 	}
 
 	/// <summary>
-	/// Returns the line of the modified text that faces <paramref name="originalLine"/>, for scrolling two
+	/// Returns the line of the modified text that faces <paramref name="originalLineIndex"/>, for scrolling two
 	/// views together.
 	/// </summary>
-	/// <param name="originalLine">The zero-based line of the original text.</param>
+	/// <param name="originalLineIndex">The zero-based line of the original text.</param>
 	/// <remarks>
 	/// A line inside a hunk maps to the same offset into the replacing lines, held at their last line.
 	/// </remarks>
-	public int MapOriginalLineToModified(int originalLine) => MapLine(originalLine, static hunk => hunk.Original, static hunk => hunk.Modified);
+	public int MapOriginalLineToModified(int originalLineIndex) => MapLine(originalLineIndex, static hunk => hunk.Original, static hunk => hunk.Modified);
 
 	/// <summary>
-	/// Returns the line of the original text that faces <paramref name="modifiedLine"/>, for scrolling two
+	/// Returns the line of the original text that faces <paramref name="modifiedLineIndex"/>, for scrolling two
 	/// views together.
 	/// </summary>
-	/// <param name="modifiedLine">The zero-based line of the modified text.</param>
+	/// <param name="modifiedLineIndex">The zero-based line of the modified text.</param>
 	/// <remarks>
 	/// A line inside a hunk maps to the same offset into the replaced lines, held at their last line.
 	/// </remarks>
-	public int MapModifiedLineToOriginal(int modifiedLine) => MapLine(modifiedLine, static hunk => hunk.Modified, static hunk => hunk.Original);
+	public int MapModifiedLineToOriginal(int modifiedLineIndex) => MapLine(modifiedLineIndex, static hunk => hunk.Modified, static hunk => hunk.Original);
 
 	private int MapLine(int line, Func<DiffHunk, LineSpan> from, Func<DiffHunk, LineSpan> to)
 	{

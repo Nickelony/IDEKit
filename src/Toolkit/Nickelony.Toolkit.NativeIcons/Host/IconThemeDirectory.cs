@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>One size folder of an icon theme, as its <c>index.theme</c> describes it.</summary>
 /// <param name="Path">The folder below the theme, such as <c>48x48/apps</c>.</param>

@@ -25,7 +25,7 @@ internal sealed class FolderOperationRunner
 	private readonly DocumentTracker _tracker;
 	private readonly OperationGate _operationGate;
 	private readonly DocumentStoreTestHooks _testHooks;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly DocumentUriComparer _comparer;
 	private readonly IDocumentFileSystem _fileSystem;
 	private readonly StampedFileWorker _io;
@@ -57,8 +57,8 @@ internal sealed class FolderOperationRunner
 		_tracker = tracker;
 		_operationGate = operationGate;
 		_testHooks = testHooks;
-		_identity = options.DocumentIdentity;
-		_comparer = _identity.Comparer;
+		_identityPolicy = options.IdentityPolicy;
+		_comparer = _identityPolicy.Comparer;
 		_fileSystem = fileSystem;
 		_io = io;
 		_lifetime = lifetime;
@@ -94,7 +94,7 @@ internal sealed class FolderOperationRunner
 			{
 				return CreateFolderRenameResult(
 					request,
-					DocumentFolderRenameOutcome.NoChange,
+					DocumentFolderRenameOutcome.Unchanged,
 					CreateSnapshots(_tracker.CollectDescendants(sourceFolderId))
 				);
 			}
@@ -163,7 +163,7 @@ internal sealed class FolderOperationRunner
 		// Two documents that a case-sensitive volume tells apart can name one document in the volume that receives them, and the move
 		// would leave the store tracking only one of them.
 		if (destinationUris.Distinct(_comparer).Count() != destinationUris.Count)
-			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+			return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationTracked, CreateSnapshots(documents));
 
 		// The move relocates the whole subtree, so the destination is scoped as a subtree, not
 		// per rebased document: any tracked document outside the moving set at or below the destination
@@ -178,7 +178,7 @@ internal sealed class FolderOperationRunner
 				&& _comparer.IsFolderOrDescendant(trackedPath, destinationFolderId)
 			)
 			{
-				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationInUse, CreateSnapshots(documents));
+				return CreateFolderRenameResult(request, DocumentFolderRenameOutcome.DestinationTracked, CreateSnapshots(documents));
 			}
 		}
 
@@ -631,7 +631,7 @@ internal sealed class FolderOperationRunner
 		{
 			ReplacedItem? replaced = null;
 
-			if (request.ReplaceExisting)
+			if (request.Overwrite)
 			{
 				(DocumentFolderRenameResult? refused, replaced) = await SetDestinationAsideAsync(
 						request,
@@ -657,7 +657,7 @@ internal sealed class FolderOperationRunner
 					.MoveDirectoryAsync(
 						sourcePath: sourceFolderId,
 						destinationPath: destinationFolderId,
-						identity: _identity,
+						identityPolicy: _identityPolicy,
 						cancellationToken: linkedCancellation.Token
 					)
 					.ConfigureAwait(false);
@@ -797,7 +797,7 @@ internal sealed class FolderOperationRunner
 		}
 
 		(ReplacedItem? replaced, FileMoveResult? failed) = await ReplacedItem
-			.SetFolderAsideAsync(fileSystem: _fileSystem, identity: _identity, path: destinationFolderId, cancellationToken)
+			.SetFolderAsideAsync(fileSystem: _fileSystem, identityPolicy: _identityPolicy, path: destinationFolderId, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (failed is null)

@@ -189,7 +189,7 @@ public sealed class FileNestingPolicyTests
 
 		Assert.AreSequenceEqual([rule], [.. policy.Rules]);
 
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, policy.Comparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, policy.PathComparison);
 	}
 
 	[TestMethod]

@@ -41,7 +41,7 @@ public static class TextDocumentExtensions
 	/// Callers that accept a line handle from external code resolve it through this method before using its offsets
 	/// or its neighboring lines.
 	/// </remarks>
-	public static DocumentLine GetLiveLine(this TextDocument document, DocumentLine line)
+	public static DocumentLine ValidateLine(this TextDocument document, DocumentLine line)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(line);

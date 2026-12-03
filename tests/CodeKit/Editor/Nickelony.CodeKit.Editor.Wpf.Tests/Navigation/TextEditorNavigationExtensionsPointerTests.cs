@@ -23,7 +23,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	{
 		TextEditor editor = TestHost.CreateEditor("abc");
 
-		bool moved = editor.TryMoveCaretToMousePosition();
+		bool moved = editor.TryMoveCaretToPointerPosition();
 
 		Assert.IsFalse(moved);
 		Assert.AreEqual(0, editor.CaretOffset);

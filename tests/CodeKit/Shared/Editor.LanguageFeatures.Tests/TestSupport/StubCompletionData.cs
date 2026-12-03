@@ -67,7 +67,7 @@ internal sealed class StubCompletionData(
 	public double Priority => priority;
 
 	/// <inheritdoc/>
-	public bool IsPreselected { get; set; }
+	public bool Preselect { get; set; }
 
 	/// <inheritdoc/>
 	public IReadOnlyList<string> CommitCharacters => commitCharacters ?? [];

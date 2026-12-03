@@ -50,7 +50,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost(text: "pr")
 		{
-			ScopeAt = offset => offset > 3 ? CompletionScopes.Comment : CompletionScopes.Code,
+			ScopeAt = offset => offset > 3 ? CompletionScopeKinds.Comment : CompletionScopeKinds.Code,
 		};
 
 		using CompletionController controller = host.CreateController();
@@ -109,7 +109,7 @@ public sealed partial class CompletionControllerTests
 
 		using var host = new CompletionControllerTestHost(text: "pr")
 		{
-			ScopeAt = _ => isFailing ? throw new InvalidOperationException("The scope hook failed.") : CompletionScopes.Code,
+			ScopeAt = _ => isFailing ? throw new InvalidOperationException("The scope hook failed.") : CompletionScopeKinds.Code,
 		};
 
 		using CompletionController controller = host.CreateController();
@@ -134,7 +134,7 @@ public sealed partial class CompletionControllerTests
 			ScopeAt = offset =>
 			{
 				scopeOffsets.Add(offset);
-				return CompletionScopes.Comment;
+				return CompletionScopeKinds.Comment;
 			},
 		};
 
@@ -150,16 +150,16 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	[DataRow(CompletionScopes.Code)]
-	[DataRow(CompletionScopes.Comment)]
-	[DataRow(CompletionScopes.StringLiteral)]
-	public void HandleCharacterTyped_TriggerCharacter_RequestsAtOnceInEveryScope(CompletionScopes scope)
+	[DataRow(CompletionScopeKinds.Code)]
+	[DataRow(CompletionScopeKinds.Comment)]
+	[DataRow(CompletionScopeKinds.StringLiteral)]
+	public void HandleCharacterTyped_TriggerCharacter_RequestsAtOnceInEveryScope(CompletionScopeKinds scope)
 	{
 		using var host = new CompletionControllerTestHost(text: "string.")
 		{
 			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
 			ScopeAt = _ => scope,
-			Options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.FromMinutes(10.0) },
+			Options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.FromMinutes(10.0) },
 		};
 
 		using CompletionController controller = host.CreateController();
@@ -235,7 +235,7 @@ public sealed partial class CompletionControllerTests
 		using var host = new CompletionControllerTestHost
 		{
 			Provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] },
-			ScopeAt = static _ => CompletionScopes.None,
+			ScopeAt = static _ => CompletionScopeKinds.None,
 		};
 
 		using CompletionController controller = host.CreateController();
@@ -296,7 +296,7 @@ public sealed partial class CompletionControllerTests
 			ScopeAt = _ =>
 			{
 				scopeReads++;
-				return CompletionScopes.Code;
+				return CompletionScopeKinds.Code;
 			},
 		};
 
@@ -327,7 +327,7 @@ public sealed partial class CompletionControllerTests
 			ScopeAt = _ =>
 			{
 				scopeReads++;
-				return CompletionScopes.Code;
+				return CompletionScopeKinds.Code;
 			},
 		};
 

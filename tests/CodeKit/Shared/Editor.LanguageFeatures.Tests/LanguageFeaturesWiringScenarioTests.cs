@@ -127,7 +127,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		using CodeActionController codeActions = CodeActionControllerFactory.Create(
 			editor.GetCodeEditor(),
 			provider,
-			new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: static (_, _) => Task.CompletedTask)
+			new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: static (_, _) => Task.CompletedTask)
 		);
 
 		using var codeActionPresenter = new CodeActionPresenter(editor.TextArea, codeActions, presentation: CodeActionPresentationOptions.Default);
@@ -144,7 +144,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 			DiagnosticsController diagnostics = DiagnosticsControllerFactory.Create(
 				textArea: editor.TextArea,
 				documentUri: TestDocumentUris.Of("sample.txt"),
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider,
 				source: null
 			)
@@ -189,7 +189,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 
 	/// <summary>
 	/// Checks that a debounced scheduled request asks the provider and opens the completion list through the default
-	/// completion data adapter, because no <see cref="CompletionPresenterHooks.CompletionItemFactory"/> is supplied.
+	/// completion data adapter, because no <see cref="CompletionPresenterHooks.CompletionDataFactory"/> is supplied.
 	/// </summary>
 	[TestMethod]
 	public void Wiring_ScheduledRequestRunsTheDefaultCompletionAdapter()
@@ -200,7 +200,7 @@ public sealed class LanguageFeaturesWiringScenarioTests
 		var provider = ScriptedCompletionProvider.Answering("sample");
 
 		CompletionPresenterHooks hooks = CompletionTooltipTestHelpers.CreateWiringHooks(editor);
-		CompletionControllerOptions options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0) };
+		CompletionControllerOptions options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.FromMilliseconds(1.0) };
 
 		var completion = new CompletionPresenter(editor.TextArea, CompletionPresentationOptions.Default, hooks);
 

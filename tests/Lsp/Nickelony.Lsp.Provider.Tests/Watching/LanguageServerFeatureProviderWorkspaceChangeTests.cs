@@ -368,7 +368,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceChangeTests
 
 			LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 			{
-				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) },
+				IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = new LocalPathComparisonPolicy(ignoreCase) },
 			};
 
 			using LanguageServerFeatureProvider provider = TestProviders.Create(

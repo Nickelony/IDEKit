@@ -38,16 +38,16 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 	private const double MarkerHeight = 2.0;
 
 	private static readonly Brush s_fallbackAddedLineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x30, r: 0x2E, g: 0xA0, b: 0x43));
-	private static readonly Brush s_fallbackAddedWordBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x2E, g: 0xA0, b: 0x43));
+	private static readonly Brush s_fallbackAddedInlineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0x2E, g: 0xA0, b: 0x43));
 	private static readonly Brush s_fallbackRemovedLineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x30, r: 0xF8, g: 0x51, b: 0x49));
-	private static readonly Brush s_fallbackRemovedWordBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0xF8, g: 0x51, b: 0x49));
+	private static readonly Brush s_fallbackRemovedInlineBrush = BrushAndPenFactory.CreateBrush(Color.FromArgb(a: 0x70, r: 0xF8, g: 0x51, b: 0x49));
 
 	private readonly TextView _textView;
 
 	private readonly ThemeResourceSource<Brush> _addedLine;
-	private readonly ThemeResourceSource<Brush> _addedWord;
+	private readonly ThemeResourceSource<Brush> _addedInline;
 	private readonly ThemeResourceSource<Brush> _removedLine;
-	private readonly ThemeResourceSource<Brush> _removedWord;
+	private readonly ThemeResourceSource<Brush> _removedInline;
 
 	private DiffHighlightMap _highlights = DiffHighlightMap.Empty;
 
@@ -60,14 +60,14 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 		_textView = textView;
 
 		_addedLine = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedLineBrush, s_fallbackAddedLineBrush);
-		_addedWord = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedWordBrush, s_fallbackAddedWordBrush);
+		_addedInline = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelAddedInlineBrush, s_fallbackAddedInlineBrush);
 		_removedLine = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedLineBrush, s_fallbackRemovedLineBrush);
-		_removedWord = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedWordBrush, s_fallbackRemovedWordBrush);
+		_removedInline = new ThemeResourceSource<Brush>(textView, EditorResourceKeys.DiffPanelRemovedInlineBrush, s_fallbackRemovedInlineBrush);
 
 		_addedLine.Changed += HandleBrushChanged;
-		_addedWord.Changed += HandleBrushChanged;
+		_addedInline.Changed += HandleBrushChanged;
 		_removedLine.Changed += HandleBrushChanged;
-		_removedWord.Changed += HandleBrushChanged;
+		_removedInline.Changed += HandleBrushChanged;
 	}
 
 	/// <summary>The runs to paint; assigning them redraws the view.</summary>
@@ -89,13 +89,13 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 	internal Brush AddedLineBrush => _addedLine.Value;
 
 	/// <summary>The fill of a changed word on the modified side that the text view resolves now.</summary>
-	internal Brush AddedWordBrush => _addedWord.Value;
+	internal Brush AddedWordBrush => _addedInline.Value;
 
 	/// <summary>The fill of a removed line that the text view resolves now.</summary>
 	internal Brush RemovedLineBrush => _removedLine.Value;
 
 	/// <summary>The fill of a changed word on the original side that the text view resolves now.</summary>
-	internal Brush RemovedWordBrush => _removedWord.Value;
+	internal Brush RemovedWordBrush => _removedInline.Value;
 
 	/// <inheritdoc/>
 	public void Draw(TextView textView, DrawingContext drawingContext)
@@ -176,7 +176,7 @@ public sealed class DiffHighlightRenderer : IBackgroundRenderer
 
 	private void DrawWords(TextView textView, DrawingContext drawingContext, int firstOffset, int lastOffset)
 	{
-		foreach (DiffWordSpan word in _highlights.WordSpans)
+		foreach (DiffInlineSpan word in _highlights.InlineSpans)
 		{
 			if (word.Range.EndOffset < firstOffset || word.Range.Offset > lastOffset)
 				continue;

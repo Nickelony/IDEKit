@@ -56,7 +56,7 @@ public sealed class LanguageCatalog
 	/// <param name="id">The identifier, compared without regard to case.</param>
 	/// <returns>The definition, or <see langword="null"/> when no language has the identifier.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
-	public LanguageDefinition? FindById(string id)
+	public LanguageDefinition? TryGetLanguage(string id)
 	{
 		ArgumentNullException.ThrowIfNull(id);
 		return _byId.GetValueOrDefault(id);

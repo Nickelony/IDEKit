@@ -34,7 +34,7 @@ public sealed class MergeSessionTests
 		{
 			Text = Text[..offset] + newText + Text[(offset + length)..];
 
-			return Session.ApplyChange(
+			return Session.HandleTextChanged(
 				offset,
 				removedLength: length,
 				insertedLength: newText.Length,
@@ -520,7 +520,7 @@ public sealed class MergeSessionTests
 	[TestMethod]
 	public void Constructor_AMergeWithDecisions_ShowsThem()
 	{
-		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs).DecideAll(MergeDecision.Theirs);
+		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs).DecideAll(MergeDecision.Incoming);
 		var session = new MergeSession(merged);
 
 		Assert.AreEqual(Theirs, session.InitialText);
@@ -534,10 +534,10 @@ public sealed class MergeSessionTests
 		MergeSession session = CreateSession();
 
 		Assert.Throws<ArgumentNullException>(() => new MergeSession(null!));
-		Assert.Throws<ArgumentNullException>(() => session.ApplyChange(offset: 0, removedLength: 0, insertedLength: 0, readText: null!));
+		Assert.Throws<ArgumentNullException>(() => session.HandleTextChanged(offset: 0, removedLength: 0, insertedLength: 0, readText: null!));
 
 		Assert.Throws<ArgumentOutOfRangeException>(() =>
-			session.ApplyChange(offset: -1, removedLength: 0, insertedLength: 0, readText: _ => string.Empty)
+			session.HandleTextChanged(offset: -1, removedLength: 0, insertedLength: 0, readText: _ => string.Empty)
 		);
 
 		Assert.Throws<ArgumentOutOfRangeException>(() => session.Resolve(0, MergeResolution.AcceptCurrent));
@@ -555,7 +555,7 @@ public sealed class MergeSessionTests
 		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs);
 
 		var open = new ResolutionChangedEventArgs(merged);
-		var settled = new ResolutionChangedEventArgs(merged.DecideAll(MergeDecision.Ours));
+		var settled = new ResolutionChangedEventArgs(merged.DecideAll(MergeDecision.Current));
 
 		Assert.AreEqual(2, open.UnresolvedCount);
 		Assert.IsFalse(open.IsResolved);

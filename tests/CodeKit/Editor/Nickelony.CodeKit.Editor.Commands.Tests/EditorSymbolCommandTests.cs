@@ -316,7 +316,7 @@ public sealed class EditorSymbolCommandTests
 		var provider = new FakeWorkspaceSymbolProvider([Located("inside", s_document, Range(0, 0, 1)), Located("outside", outside, Range(0, 0, 1))]);
 
 		using var host = new EditorCommandTestHost(
-			new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] },
+			new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] },
 			workspaceSymbolProviders: () => [provider]
 		);
 
@@ -356,7 +356,7 @@ public sealed class EditorSymbolCommandTests
 		provider.StartLoading();
 
 		using var host = new EditorCommandTestHost(
-			new EditorCommandOptions { WorkspaceSymbolLoadWait = TimeSpan.FromMilliseconds(30) },
+			new EditorCommandOptions { WorkspaceSymbolLoadTimeout = TimeSpan.FromMilliseconds(30) },
 			workspaceSymbolProviders: () => [provider]
 		);
 
@@ -374,7 +374,7 @@ public sealed class EditorSymbolCommandTests
 		provider.StartLoading();
 
 		using var host = new EditorCommandTestHost(
-			new EditorCommandOptions { WorkspaceSymbolLoadWait = TimeSpan.Zero },
+			new EditorCommandOptions { WorkspaceSymbolLoadTimeout = TimeSpan.Zero },
 			workspaceSymbolProviders: () => [provider]
 		);
 

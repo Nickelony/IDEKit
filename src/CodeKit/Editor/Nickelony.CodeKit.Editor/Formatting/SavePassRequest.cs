@@ -29,5 +29,5 @@ public readonly record struct SavePassRequest(ITextSnapshot Snapshot, SavePassOp
 	/// name no single terminator, so a fallback ignores them and counts them as <see langword="null"/>, where a setting
 	/// that names the terminator to write rejects them.
 	/// </remarks>
-	public LineTerminatorStyle? FallbackTerminator { get; init; }
+	public LineTerminatorStyle? FallbackLineTerminator { get; init; }
 }

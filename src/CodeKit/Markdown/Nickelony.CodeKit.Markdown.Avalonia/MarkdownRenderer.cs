@@ -20,14 +20,14 @@ public static class MarkdownRenderer
 	/// Creates an Avalonia control that renders the given Markdown content, wrapped in a scroll viewer configured
 	/// for tooltip hosting.
 	/// </summary>
-	/// <param name="content">The Markdown content to render.</param>
+	/// <param name="markdown">The Markdown content to render.</param>
 	/// <param name="theme">The theme to render with, or <see langword="null"/> for the default theme.</param>
 	/// <param name="options">The rendering options, or <see langword="null"/> for the default options.</param>
 	/// <param name="customHighlightingInstaller">
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Param.HighlightingInstaller']/*"/>
 	/// </param>
 	/// <returns>A <see cref="ScrollViewer"/> for rendered content, or for the plain-text fallback.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="markdown"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContent.Remarks.Pipeline']/*"/>
@@ -39,13 +39,13 @@ public static class MarkdownRenderer
 	/// </para>
 	/// </remarks>
 	public static Control CreateContent(
-		string content,
+		string markdown,
 		MarkdownRenderTheme? theme = null,
 		MarkdownRenderOptions? options = null,
 		CodeBlockHighlightingInstaller? customHighlightingInstaller = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(content);
+		ArgumentNullException.ThrowIfNull(markdown);
 
 		theme ??= MarkdownRenderTheme.Default;
 		options ??= MarkdownRenderOptions.Default;
@@ -53,35 +53,35 @@ public static class MarkdownRenderer
 		var resources = MarkdownThemeResources.Resolve(theme);
 
 		return MarkdownRenderPipeline.CreateContent<StackPanel, Control>(
-			content,
+			markdown,
 			options,
 			emit: model => MarkdownPanelEmitter.Emit(model, resources, options, customHighlightingInstaller),
 			createViewer: panel => CreateViewer(panel, theme, options),
-			createFallback: text => CreateFallbackContent(text, resources, options)
+			createPlainText: text => CreatePlainTextViewer(text, resources, options)
 		);
 	}
 
 	/// <summary>Renders the given Markdown content into a standalone block panel.</summary>
-	/// <param name="content">The Markdown content to render.</param>
+	/// <param name="markdown">The Markdown content to render.</param>
 	/// <param name="theme">The theme to render with, or <see langword="null"/> for the default theme.</param>
 	/// <param name="options">The rendering options, or <see langword="null"/> for the default options.</param>
 	/// <param name="customHighlightingInstaller">
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Param.HighlightingInstaller']/*"/>
 	/// </param>
 	/// <returns>The rendered block panel.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="markdown"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Hosting']/*"/>
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Failure']/*"/>
 	/// </remarks>
 	public static Control CreateContentTree(
-		string content,
+		string markdown,
 		MarkdownRenderTheme? theme = null,
 		MarkdownRenderOptions? options = null,
 		CodeBlockHighlightingInstaller? customHighlightingInstaller = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(content);
+		ArgumentNullException.ThrowIfNull(markdown);
 
 		theme ??= MarkdownRenderTheme.Default;
 		options ??= MarkdownRenderOptions.Default;
@@ -89,7 +89,7 @@ public static class MarkdownRenderer
 		var resources = MarkdownThemeResources.Resolve(theme);
 
 		return MarkdownRenderPipeline.CreateContentTree(
-			content,
+			markdown,
 			options,
 			emit: model => MarkdownPanelEmitter.Emit(model, resources, options, customHighlightingInstaller),
 			createEmpty: () => MarkdownPanelEmitter.CreateBasePanel(resources),
@@ -98,23 +98,23 @@ public static class MarkdownRenderer
 	}
 
 	/// <summary>Creates a plain-text element that renders the given content.</summary>
-	/// <param name="content">The text content to render.</param>
+	/// <param name="text">The text content to render.</param>
 	/// <param name="theme">The theme to render with, or <see langword="null"/> for the default theme.</param>
 	/// <param name="options">The rendering options, or <see langword="null"/> for the default options.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreatePlainTextContent.Remarks']/*"/>
 	/// </remarks>
-	public static ScrollViewer CreatePlainTextContent(string content, MarkdownRenderTheme? theme = null, MarkdownRenderOptions? options = null)
+	public static ScrollViewer CreatePlainTextContent(string text, MarkdownRenderTheme? theme = null, MarkdownRenderOptions? options = null)
 	{
-		ArgumentNullException.ThrowIfNull(content);
+		ArgumentNullException.ThrowIfNull(text);
 
 		theme ??= MarkdownRenderTheme.Default;
 		options ??= MarkdownRenderOptions.Default;
 
 		var resources = MarkdownThemeResources.Resolve(theme);
 
-		return MarkdownRenderPipeline.CreatePlainTextContent(content, createFallback: text => CreateFallbackContent(text, resources, options));
+		return MarkdownRenderPipeline.CreatePlainTextContent(text, createPlainText: text => CreatePlainTextViewer(text, resources, options));
 	}
 
 	/// <summary>Creates a read-only code-block editor with the given language and code.</summary>
@@ -188,7 +188,7 @@ public static class MarkdownRenderer
 		return viewer;
 	}
 
-	private static ScrollViewer CreateFallbackContent(string content, MarkdownThemeResources resources, MarkdownRenderOptions options)
+	private static ScrollViewer CreatePlainTextViewer(string text, MarkdownThemeResources resources, MarkdownRenderOptions options)
 	{
 		MarkdownRenderTheme theme = resources.Theme;
 
@@ -199,7 +199,7 @@ public static class MarkdownRenderer
 		TextBlock textBlock = resources.Apply(
 			new TextBlock
 			{
-				Text = content,
+				Text = text,
 				TextWrapping = TextWrapping.Wrap,
 				FontFamily = resources.BodyFontFamily,
 				FontSize = theme.BodyFontSize,

@@ -36,7 +36,7 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	public static readonly StyledProperty<Geometry> IconGeometryProperty = AvaloniaProperty.Register<LineStatusIconMarginBase, Geometry>(
 		nameof(IconGeometry),
 		defaultValue: s_emptyIconGeometry,
-		validate: static value => RejectNullValue(value)
+		validate: static value => ValidateNotNull(value)
 	);
 
 	static LineStatusIconMarginBase() => AffectsRender<LineStatusIconMarginBase>(IconBrushProperty, IconGeometryProperty);

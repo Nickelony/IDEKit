@@ -69,7 +69,7 @@ public sealed partial class SemanticTokensController : IDisposable
 	internal SemanticTokensController(
 		TextArea textArea,
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		ISemanticTokensSource source,
 		ISemanticTokenStyleResolver styleResolver,
 		SemanticTokensControllerOptions options,
@@ -89,7 +89,7 @@ public sealed partial class SemanticTokensController : IDisposable
 
 		if (options.RequestRangeAsync is not null)
 		{
-			_rangeDebouncer = new DispatcherDebouncer(options.RangeSettleDelay, _dispatcher);
+			_rangeDebouncer = new DispatcherDebouncer(options.RangeDebounceDelay, _dispatcher);
 
 			textArea.TextView.VisualLinesChanged += HandleViewChanged;
 			Attach(textArea.Document);
@@ -98,7 +98,7 @@ public sealed partial class SemanticTokensController : IDisposable
 		try
 		{
 			// The first delivery colors the tokens that the source published before this editor opened the document.
-			_subscription = source.Subscribe(documentUri, identity, dispatcher: _dispatcher, onChanged: HandleDelivered);
+			_subscription = source.Subscribe(documentUri, identityPolicy, dispatcher: _dispatcher, onChanged: HandleDelivered);
 		}
 		catch
 		{
@@ -138,19 +138,19 @@ public sealed partial class SemanticTokensController : IDisposable
 		// leaves the set to describe the text as it is.
 		if (_options.Changes is { } changes && version is { } number)
 		{
-			long? since = _options.ChangesVersionOf is { } versionOf ? versionOf(number) : number;
+			long? since = _options.GetChangesVersion is { } versionOf ? versionOf(number) : number;
 
 			int textLength = _textArea.Document?.TextLength ?? 0;
 
 			if (
 				since is not { } sinceVersion
-				|| !SemanticTokenMapper.TryCarry(
+				|| !SemanticTokenMapper.TryMap(
 					tokens,
 					version: sinceVersion,
 					changes,
 					textLength,
-					maxChanges: _options.MaxCarriedChanges,
-					carried: out current
+					maxChanges: _options.MaxMappedChanges,
+					mapped: out current
 				)
 			)
 			{
@@ -158,7 +158,7 @@ public sealed partial class SemanticTokensController : IDisposable
 			}
 		}
 
-		Colorizer.ApplyTokens(current);
+		Colorizer.SetTokens(current);
 	}
 
 	// A typed run and a scroll both restart the settle delay, so the controller asks once, for the lines on show after the last of them. The

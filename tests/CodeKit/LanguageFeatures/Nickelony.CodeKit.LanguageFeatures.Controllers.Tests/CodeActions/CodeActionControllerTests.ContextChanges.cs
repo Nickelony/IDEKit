@@ -32,7 +32,7 @@ public sealed partial class CodeActionControllerTests
 		using CodeActionController controller = host.CreateController();
 
 		host.Source.MoveCaret(4);
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.AreEqual(CodeActionTriggerKind.Automatic, host.Requests[^1].TriggerKind);
 	}
@@ -52,7 +52,7 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsTrue(controller.HasActions);
 
 		host.RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.IsFalse(controller.HasActions);
 	}
@@ -67,7 +67,7 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsTrue(controller.HasActions);
 
 		host.Source.MoveCaret(4);
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.IsTrue(controller.HasActions);
 		Assert.AreSequenceEqual([2], [.. controller.GetMarkedLineNumbers()]);
@@ -92,7 +92,7 @@ public sealed partial class CodeActionControllerTests
 
 		Assert.IsEmpty(host.Requests);
 
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.HasCount(1, host.Requests);
 	}
@@ -111,7 +111,7 @@ public sealed partial class CodeActionControllerTests
 		// A document edit is a context change like a caret move, so the controller re-requests through its debounced path even though neither
 		// the caret nor the selection moved.
 		host.Source.EditDocument("one\ntwo\nthree four");
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.HasCount(2, host.Requests);
 		Assert.IsTrue(controller.HasActions);
@@ -189,7 +189,7 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsFalse(controller.HasActions);
 		Assert.AreEqual(1, changedCount);
 
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.AreEqual("alpha\nbeta", host.Contexts[^1].GetText());
 		Assert.IsTrue(controller.HasActions);
@@ -202,7 +202,7 @@ public sealed partial class CodeActionControllerTests
 		using CodeActionController controller = host.CreateController();
 
 		host.Source.ReplaceDocument(null);
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		// The scheduled refresh finds no context, which clears and requests nothing.
 		Assert.IsEmpty(host.Requests);
@@ -218,7 +218,7 @@ public sealed partial class CodeActionControllerTests
 		// The controller answers a notification on its dispatcher's thread only, so a source that raises elsewhere is rejected loudly.
 		Exception? failure = CaptureOffThreadFailure(() => host.Source.MoveCaret(2));
 
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		Assert.IsInstanceOfType<InvalidOperationException>(failure);
 		Assert.IsEmpty(host.Requests);
@@ -434,7 +434,7 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsEmpty(host.Requests);
 		Assert.IsFalse(controller.HasActions);
 
-		host.SettleDebounce();
+		host.PassDebounce();
 
 		// The refresh that the caret move scheduled asks for the context the move produced.
 		Assert.HasCount(1, host.Requests);

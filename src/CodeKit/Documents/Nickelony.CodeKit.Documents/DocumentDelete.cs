@@ -22,10 +22,10 @@ public enum DocumentDeleteOutcome
 	Deleted = 1,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 2,
+	StaleVersion = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 3,
+	StaleInstance = 3,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 4,

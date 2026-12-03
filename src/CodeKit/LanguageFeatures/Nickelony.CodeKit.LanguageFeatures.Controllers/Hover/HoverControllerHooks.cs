@@ -107,10 +107,10 @@ public sealed class HoverControllerHooks
 	/// when pending work admitted for an earlier host state must be abandoned, for example a document session, load,
 	/// or replacement generation counter.
 	/// </remarks>
-	public Func<int>? ContextVersionProvider { get; init; }
+	public Func<int>? GetContextVersion { get; init; }
 
 	/// <summary>
-	/// Returns a copy of these hooks whose <see cref="ContextVersionProvider"/>
+	/// Returns a copy of these hooks whose <see cref="GetContextVersion"/>
 	/// is <paramref name="contextVersionProvider"/>.
 	/// </summary>
 	/// <param name="contextVersionProvider">
@@ -130,7 +130,7 @@ public sealed class HoverControllerHooks
 			BuildRequest = BuildRequest,
 			ResolveRequestOffset = ResolveRequestOffset,
 			ShowHover = ShowHover,
-			ContextVersionProvider = contextVersionProvider,
+			GetContextVersion = contextVersionProvider,
 		};
 	}
 }

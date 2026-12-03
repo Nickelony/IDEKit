@@ -5,7 +5,7 @@ internal enum OperationBeginOutcome
 {
 	DocumentNotFound,
 	StaleDocumentInstance,
-	StaleDocument,
+	StaleVersion,
 	OperationInProgress,
 }
 
@@ -18,8 +18,8 @@ internal enum OperationBeginOutcome
 internal enum OperationPreGateOutcome
 {
 	Proceed,
-	NoChange,
-	DestinationInUse,
+	Unchanged,
+	DestinationTracked,
 	DestinationBusy,
 
 	/// <summary>The operation needs the document's file, and the document has none.</summary>

@@ -31,7 +31,7 @@ public static class SemanticTokenMapper
 	/// <param name="maxChanges">
 	/// The most changes since <paramref name="version"/> that the carry maps the tokens through.
 	/// </param>
-	/// <param name="carried">
+	/// <param name="mapped">
 	/// The tokens at the positions they have in the text now, which are <paramref name="tokens"/>
 	/// themselves when no change was made since; an empty list when the set cannot be carried.
 	/// </param>
@@ -47,17 +47,17 @@ public static class SemanticTokenMapper
 	/// <paramref name="textLength"/> or <paramref name="maxChanges"/> is negative.
 	/// </exception>
 	/// <remarks>
-	/// A token that a change since the version crosses is left out of <paramref name="carried"/>.
+	/// A token that a change since the version crosses is left out of <paramref name="mapped"/>.
 	/// The length of the text at the version follows from <paramref name="textLength"/> and the changes, so a token
 	/// that reaches past that text is clipped as the colorizer clips it.
 	/// </remarks>
-	public static bool TryCarry(
+	public static bool TryMap(
 		IReadOnlyList<SemanticToken> tokens,
 		long version,
 		ChangeTracker changes,
 		int textLength,
 		int maxChanges,
-		out IReadOnlyList<SemanticToken> carried
+		out IReadOnlyList<SemanticToken> mapped
 	)
 	{
 		ArgumentNullException.ThrowIfNull(tokens);
@@ -66,14 +66,14 @@ public static class SemanticTokenMapper
 		ArgumentOutOfRangeException.ThrowIfNegative(textLength);
 		ArgumentOutOfRangeException.ThrowIfNegative(maxChanges);
 
-		carried = [];
+		mapped = [];
 
 		if (!changes.TryGetChangesSince(version, out IReadOnlyList<TextChange>? since) || since.Count > maxChanges)
 			return false;
 
 		if (since.Count == 0)
 		{
-			carried = tokens;
+			mapped = tokens;
 			return true;
 		}
 
@@ -90,7 +90,7 @@ public static class SemanticTokenMapper
 		foreach (TextChange change in since)
 			set.Apply(change);
 
-		carried = set.ToTokens();
+		mapped = set.ToTokens();
 
 		return true;
 	}

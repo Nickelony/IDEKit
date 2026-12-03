@@ -7,7 +7,7 @@ public sealed class HangReportOptionsTests
 	public void Default_KeepsSixteenMessagesEachWayAndReportsAfterThirtySeconds()
 	{
 		Assert.AreEqual(16, HangReportOptions.Default.RecentMessagesPerDirection);
-		Assert.AreEqual(TimeSpan.FromSeconds(30), HangReportOptions.Default.RequestWaitBound);
+		Assert.AreEqual(TimeSpan.FromSeconds(30), HangReportOptions.Default.RequestWaitThreshold);
 		Assert.AreEqual(2048, HangReportOptions.Default.MaxMessageCharacters);
 	}
 
@@ -23,10 +23,10 @@ public sealed class HangReportOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { MaxMessageCharacters = 0 });
 
 	[TestMethod]
-	public void RequestWaitBound_RejectsAZeroAndAnInfiniteTime()
+	public void RequestWaitThreshold_RejectsAZeroAndAnInfiniteTime()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitBound = TimeSpan.Zero });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitBound = Timeout.InfiniteTimeSpan });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitThreshold = TimeSpan.Zero });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { RequestWaitThreshold = Timeout.InfiniteTimeSpan });
 	}
 
 	[TestMethod]

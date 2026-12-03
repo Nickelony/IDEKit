@@ -127,7 +127,7 @@ internal sealed class HoverTestHost : IDisposable, IHoverProvider
 			BuildDecision = offset => BuildDecision(offset),
 			BuildRequest = offset => BuildRequest(offset),
 			ResolveRequestOffset = ResolveRequestOffset is null ? null : offset => ResolveRequestOffset(offset),
-			ContextVersionProvider = ContextVersionProvider,
+			GetContextVersion = ContextVersionProvider,
 
 			ShowHover = (hoverInfo, diagnosticInfo, offset) =>
 			{

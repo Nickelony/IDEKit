@@ -75,13 +75,13 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 			kind: FileOperationKind.Rename,
 			files: [Lua("old.lua", "new.lua")],
 
-			applyEdit: (edit, _) =>
+			applyEditAsync: (edit, _) =>
 			{
 				steps.Add($"apply {edit.DocumentEdits.Count}");
 				return Task.FromResult(true);
 			},
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				steps.Add("rename");
 				return Task.CompletedTask;
@@ -115,13 +115,13 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 			[
 				new FileOperationDescriptor(
 					DocumentUri.FromLocalPath(TestPaths.Script("notes.txt")),
-					NewUri: DocumentUri.FromLocalPath(TestPaths.Script("memo.txt"))
+					NewDocumentUri: DocumentUri.FromLocalPath(TestPaths.Script("memo.txt"))
 				),
 			],
 
-			applyEdit: static (_, _) => Task.FromResult(true),
+			applyEditAsync: static (_, _) => Task.FromResult(true),
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				performed = true;
 				return Task.CompletedTask;
@@ -158,15 +158,15 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 		await provider.RunFileOperationAsync(
 			kind: FileOperationKind.Create,
 			files: [Lua("a.lua")],
-			applyEdit: static (_, _) => Task.FromResult(true),
-			perform: static _ => Task.CompletedTask
+			applyEditAsync: static (_, _) => Task.FromResult(true),
+			performAsync: static _ => Task.CompletedTask
 		);
 
 		await provider.RunFileOperationAsync(
 			kind: FileOperationKind.Delete,
 			files: [Lua("a.lua")],
-			applyEdit: static (_, _) => Task.FromResult(true),
-			perform: static _ => Task.CompletedTask
+			applyEditAsync: static (_, _) => Task.FromResult(true),
+			performAsync: static _ => Task.CompletedTask
 		);
 
 		Assert.AreSequenceEqual(
@@ -185,8 +185,8 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 			provider.RunFileOperationAsync(
 				kind: FileOperationKind.Create,
 				files: [Lua("a.lua")],
-				applyEdit: static (_, _) => Task.FromResult(true),
-				perform: static _ => throw new IOException("The disk is full.")
+				applyEditAsync: static (_, _) => Task.FromResult(true),
+				performAsync: static _ => throw new IOException("The disk is full.")
 			)
 		);
 

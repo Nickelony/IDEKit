@@ -16,22 +16,22 @@ namespace Nickelony.Toolkit.FileOperations;
 public sealed class FolderFileTrash : IFileTrash
 {
 	private readonly IWritableFileTreeFileSystem _fileSystem;
-	private readonly string _trashFolder;
+	private readonly string _trashFolderPath;
 
 	/// <summary>Creates a trash in a folder.</summary>
 	/// <param name="fileSystem">The file system that moves the items.</param>
-	/// <param name="trashFolder">The folder that receives the items; it is created when it does not exist.</param>
+	/// <param name="trashFolderPath">The folder that receives the items; it is created when it does not exist.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="fileSystem"/> or <paramref name="trashFolder"/> is <see langword="null"/>.
+	/// <paramref name="fileSystem"/> or <paramref name="trashFolderPath"/> is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentException"><paramref name="trashFolder"/> is empty.</exception>
-	public FolderFileTrash(IWritableFileTreeFileSystem fileSystem, string trashFolder)
+	/// <exception cref="ArgumentException"><paramref name="trashFolderPath"/> is empty.</exception>
+	public FolderFileTrash(IWritableFileTreeFileSystem fileSystem, string trashFolderPath)
 	{
 		ArgumentNullException.ThrowIfNull(fileSystem);
-		ArgumentException.ThrowIfNullOrEmpty(trashFolder);
+		ArgumentException.ThrowIfNullOrEmpty(trashFolderPath);
 
 		_fileSystem = fileSystem;
-		_trashFolder = LocalPath.Normalize(trashFolder);
+		_trashFolderPath = LocalPath.Normalize(trashFolderPath);
 	}
 
 	/// <inheritdoc/>
@@ -40,11 +40,11 @@ public sealed class FolderFileTrash : IFileTrash
 		ArgumentNullException.ThrowIfNull(path);
 
 		string name = Path.GetFileName(Path.TrimEndingDirectorySeparator(path));
-		string holder = LocalPath.Normalize(Path.Combine(_trashFolder, Guid.NewGuid().ToString("N")));
+		string holder = LocalPath.Normalize(Path.Combine(_trashFolderPath, Guid.NewGuid().ToString("N")));
 		string trashed = LocalPath.Normalize(Path.Combine(holder, name));
 
-		if (!_fileSystem.DirectoryExists(_trashFolder))
-			_fileSystem.CreateDirectory(_trashFolder);
+		if (!_fileSystem.DirectoryExists(_trashFolderPath))
+			_fileSystem.CreateDirectory(_trashFolderPath);
 
 		_fileSystem.CreateDirectory(holder);
 

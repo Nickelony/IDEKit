@@ -116,29 +116,29 @@ public sealed class DocumentColorTests
 	}
 
 	[TestMethod]
-	public void ColorPresentation_StoresTheLabelTheEditAndACopyOfTheAdditionalEdits()
+	public void ColorPresentation_StoresTheLabelTheTextEditAndACopyOfTheAdditionalTextEdits()
 	{
 		var edit = new TextIncrementalEdit(new TextRange(1, 2), "#ff0000");
 		List<TextIncrementalEdit> additional = [new TextIncrementalEdit(new TextRange(0, 0), "-- \n")];
 
-		var presentation = new ColorPresentation("#ff0000", edit) { AdditionalEdits = additional };
+		var presentation = new ColorPresentation("#ff0000", edit) { AdditionalTextEdits = additional };
 
 		additional.Clear();
 
 		Assert.AreEqual("#ff0000", presentation.Label);
-		Assert.AreEqual(edit, presentation.Edit);
-		Assert.HasCount(1, presentation.AdditionalEdits);
-		Assert.IsEmpty(new ColorPresentation("x", edit).AdditionalEdits);
+		Assert.AreEqual(edit, presentation.TextEdit);
+		Assert.HasCount(1, presentation.AdditionalTextEdits);
+		Assert.IsEmpty(new ColorPresentation("x", edit).AdditionalTextEdits);
 	}
 
 	[TestMethod]
-	public void ColorPresentation_RejectsAMissingOrEmptyLabelAndMissingAdditionalEdits()
+	public void ColorPresentation_RejectsAMissingOrEmptyLabelAndMissingAdditionalTextEdits()
 	{
 		var edit = new TextIncrementalEdit(new TextRange(0, 0), "x");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentation(null!, edit));
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new ColorPresentation(string.Empty, edit));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentation("x", edit) { AdditionalEdits = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentation("x", edit) { AdditionalTextEdits = null! });
 	}
 
 	[TestMethod]

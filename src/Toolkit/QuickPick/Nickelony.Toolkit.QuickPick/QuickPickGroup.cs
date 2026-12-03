@@ -13,20 +13,20 @@ public sealed record QuickPickGroup
 	/// <param name="label">
 	/// The text of the separator above the group, or <see langword="null"/> for a group without a separator.
 	/// </param>
-	/// <param name="showsCount">
+	/// <param name="showCount">
 	/// Whether the separator ends with the number of items the group shows, such as <c>Functions (3)</c>.
 	/// </param>
 	/// <param name="order">
 	/// The position of the group among the groups, lowest first; items that belong to no group count as order <c>0</c>.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="id"/> is <see langword="null"/>.</exception>
-	public QuickPickGroup(string id, string? label = null, bool showsCount = false, int order = 0)
+	public QuickPickGroup(string id, string? label = null, bool showCount = false, int order = 0)
 	{
 		ArgumentNullException.ThrowIfNull(id);
 
 		Id = id;
 		Label = label;
-		ShowsCount = showsCount;
+		ShowCount = showCount;
 		Order = order;
 	}
 
@@ -42,7 +42,7 @@ public sealed record QuickPickGroup
 	/// <remarks>
 	/// The count follows the filter, so it is the number of items on screen and not the number the provider returned.
 	/// </remarks>
-	public bool ShowsCount { get; }
+	public bool ShowCount { get; }
 
 	/// <summary>The position of the group among the groups, lowest first.</summary>
 	public int Order { get; }

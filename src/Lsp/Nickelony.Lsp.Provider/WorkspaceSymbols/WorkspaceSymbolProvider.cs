@@ -64,7 +64,7 @@ internal sealed class WorkspaceSymbolProvider(ProviderContext context, RequestRu
 
 		if (context.Client is not { } client)
 		{
-			lifecycle.ReportMissingClientFailure();
+			lifecycle.ReportClientUnavailableFailure();
 			return [];
 		}
 

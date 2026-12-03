@@ -53,7 +53,7 @@ public sealed class TaskRunner
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		TaskDefinition task = request.Task;
+		TaskDefinition task = request.Definition;
 
 		if (task.IsBackground && !task.Matchers.Any(static matcher => matcher.Background is not null))
 			throw new ArgumentException("A background task needs a matcher with begin and end patterns.", nameof(request));
@@ -69,12 +69,12 @@ public sealed class TaskRunner
 		(ProblemMatcher Matcher, string? RootPath)[] matchers =
 		[
 			.. task.Matchers.Select(matcher =>
-				(matcher.FileRootPath is { } root ? matcher with { FileRootPath = expansion.Expand(root) } : matcher, workingDirectory)
+				(matcher.BaseDirectory is { } root ? matcher with { BaseDirectory = expansion.Expand(root) } : matcher, workingDirectory)
 			),
 		];
 
-		if (expansion.UnresolvedNames.Count > 0)
-			return new TaskRunResult { Outcome = TaskRunOutcome.UnresolvedVariables, UnresolvedVariables = [.. expansion.UnresolvedNames] };
+		if (expansion.UnresolvedVariables.Count > 0)
+			return new TaskRunResult { Outcome = TaskRunOutcome.UnresolvedVariables, UnresolvedVariables = [.. expansion.UnresolvedVariables] };
 
 		if (string.IsNullOrWhiteSpace(command))
 		{

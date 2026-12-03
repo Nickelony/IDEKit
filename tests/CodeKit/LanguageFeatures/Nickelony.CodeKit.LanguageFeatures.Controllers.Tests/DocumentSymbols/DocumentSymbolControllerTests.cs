@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed class DocumentSymbolControllerTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("symbols-test.lua");
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	private static readonly DocumentSymbol s_symbol = new("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 12));
 
@@ -28,7 +28,7 @@ public sealed class DocumentSymbolControllerTests
 		Assert.AreEqual(1, host.Provider.CallCount);
 		Assert.AreEqual(new DocumentSymbolRequest(DocumentUri, host.Text, filterText: string.Empty), host.Provider.Requests[0]);
 		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
-		Assert.AreEqual(2, controller.Snapshot.Lines.LineCount);
+		Assert.AreEqual(2, controller.Snapshot.LineMap.LineCount);
 	}
 
 	[TestMethod]
@@ -48,7 +48,7 @@ public sealed class DocumentSymbolControllerTests
 
 		Assert.AreEqual(1, host.Provider.CallCount);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
 
 		Assert.AreEqual("function f()\nendxxxxx", host.Provider.Requests[1].DocumentText);
@@ -68,7 +68,7 @@ public sealed class DocumentSymbolControllerTests
 
 		Assert.IsFalse(controller.IsSnapshotCurrent);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
 
 		Assert.IsTrue(controller.IsSnapshotCurrent);
@@ -84,7 +84,7 @@ public sealed class DocumentSymbolControllerTests
 
 		host.Provider.Failure = () => new InvalidOperationException("boom");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
 		host.Dispatcher.PumpUntilIdle();
 
@@ -124,7 +124,7 @@ public sealed class DocumentSymbolControllerTests
 		host.Text += "x";
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1070));
 
 		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
@@ -145,7 +145,7 @@ public sealed class DocumentSymbolControllerTests
 		Assert.AreEqual(2, host.ChangedCount);
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntilIdle();
 
 		Assert.AreEqual(1, host.Provider.CallCount);
@@ -210,7 +210,7 @@ public sealed class DocumentSymbolControllerTests
 
 				options: DocumentSymbolControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger

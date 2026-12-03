@@ -86,7 +86,7 @@ public sealed class TextChangeTests
 		Assert.IsFalse(tracker.TryGetChangesSince(tracker.Version + 1, out IReadOnlyList<TextChange>? changes));
 		Assert.IsNull(changes);
 
-		tracker.Discard(first + 1);
+		tracker.DiscardBefore(first + 1);
 
 		Assert.IsFalse(tracker.TryGetChangesSince(first, out _));
 		Assert.IsTrue(tracker.TryGetChangesSince(first + 1, out changes));

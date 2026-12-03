@@ -132,7 +132,7 @@ public sealed partial class LinkedEditingController : IDisposable
 			CreatePattern(resolvedOptions.DefaultWordPattern)
 			?? throw new ArgumentException("The word pattern is not a valid regular expression.", nameof(options));
 
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}

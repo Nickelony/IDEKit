@@ -77,7 +77,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -106,7 +106,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 

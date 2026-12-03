@@ -13,7 +13,7 @@ public sealed partial class EditorLayoutTests
 
 		var target = new EditorLayout();
 
-		target.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.Document));
+		target.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.DocumentUri));
 
 		Assert.AreEqual(Shape(source), Shape(target));
 		Assert.AreEqual(source.MainArea.Id, target.MainArea.Id);
@@ -73,7 +73,7 @@ public sealed partial class EditorLayoutTests
 			state,
 
 			(tab, _) =>
-				tab.Document == Uri("float").ToString() || tab.Document == Uri("right").ToString()
+				tab.DocumentUri == Uri("float").ToString() || tab.DocumentUri == Uri("right").ToString()
 					? EditorTabRestoreDecision.Drop
 					: EditorTabRestoreDecision.Keep()
 		);
@@ -111,14 +111,14 @@ public sealed partial class EditorLayoutTests
 
 		EditorTab a = layout.Open(Uri("a"), tag: "view a");
 		EditorTab b = layout.Open(Uri("b"), tag: "view b");
-		EditorTab gone = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "view gone", documentUri: Uri("gone"));
+		EditorTab gone = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "view gone", documentUri: Uri("gone"));
 
 		EditorGroup oldGroup = a.Group!;
 
 		var state = new EditorLayoutState
 		{
 			Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Leaf("g1") } },
-			Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }] }],
+			Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { DocumentUri = Uri("a").ToString() }] }],
 		};
 
 		var closed = new List<TabClosedEventArgs>();
@@ -153,7 +153,7 @@ public sealed partial class EditorLayoutTests
 		var layout = new EditorLayout();
 
 		EditorTab a = layout.Open(Uri("a"), tag: "a");
-		EditorTab b = layout.Split(a, EditorSplitKind.Right, tag: "b");
+		EditorTab b = layout.Split(a, EditorSplitDirection.Right, tag: "b");
 
 		string before = Shape(layout);
 
@@ -169,7 +169,7 @@ public sealed partial class EditorLayoutTests
 		};
 
 		EditorArrangement arrangement = new() { Main = new EditorAreaArrangement { Root = Columns([Leaf("g1"), Leaf("g2")]) } };
-		EditorGroupState g1 = new() { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }] };
+		EditorGroupState g1 = new() { Id = "g1", Tabs = [new EditorTabState { DocumentUri = Uri("a").ToString() }] };
 
 		EditorLayoutState[] unreadable =
 		[
@@ -213,7 +213,7 @@ public sealed partial class EditorLayoutTests
 			new()
 			{
 				Arrangement = arrangement,
-				Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { Document = Uri("a").ToString() }, null!] }],
+				Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { DocumentUri = Uri("a").ToString() }, null!] }],
 			},
 		];
 
@@ -241,7 +241,7 @@ public sealed partial class EditorLayoutTests
 		var state = new EditorLayoutState
 		{
 			Arrangement = new EditorArrangement { Main = new EditorAreaArrangement { Root = Leaf("g1") } },
-			Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { Document = Uri("x").ToString() }] }],
+			Groups = [new EditorGroupState { Id = "g1", Tabs = [new EditorTabState { DocumentUri = Uri("x").ToString() }] }],
 		};
 
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
@@ -270,7 +270,7 @@ public sealed partial class EditorLayoutTests
 					{
 						Orientation = EditorSplitOrientation.Columns,
 						Children = [Leaf("g1"), Leaf("g2"), Leaf("g3")],
-						Sizes = [2, 4, 2],
+						Shares = [2, 4, 2],
 					},
 				},
 			},
@@ -283,30 +283,30 @@ public sealed partial class EditorLayoutTests
 
 					Tabs =
 					[
-						new EditorTabState { Document = Uri("a").ToString() },
+						new EditorTabState { DocumentUri = Uri("a").ToString() },
 
 						new EditorTabState
 						{
-							Document = Uri("b").ToString(),
+							DocumentUri = Uri("b").ToString(),
 							IsPinned = true,
 							IsPreview = true,
 						},
 
-						new EditorTabState { Document = "not a uri" },
-						new EditorTabState { Document = Uri("a").ToString(), IsPinned = true },
-						new EditorTabState { Document = Uri("p").ToString(), IsPreview = true },
-						new EditorTabState { Document = Uri("q").ToString(), IsPreview = true },
+						new EditorTabState { DocumentUri = "not a uri" },
+						new EditorTabState { DocumentUri = Uri("a").ToString(), IsPinned = true },
+						new EditorTabState { DocumentUri = Uri("p").ToString(), IsPreview = true },
+						new EditorTabState { DocumentUri = Uri("q").ToString(), IsPreview = true },
 					],
 
-					ActiveDocument = Uri("missing").ToString(),
-					RecentDocuments = [Uri("q").ToString(), "bad", Uri("q").ToString(), Uri("a").ToString()],
+					ActiveDocumentUri = Uri("missing").ToString(),
+					RecentDocumentUris = [Uri("q").ToString(), "bad", Uri("q").ToString(), Uri("a").ToString()],
 				},
 
 				new EditorGroupState
 				{
 					Id = "g2",
-					Tabs = [new EditorTabState { Document = other }],
-					ActiveDocument = other,
+					Tabs = [new EditorTabState { DocumentUri = other }],
+					ActiveDocumentUri = other,
 				},
 			],
 
@@ -320,7 +320,7 @@ public sealed partial class EditorLayoutTests
 
 			(tab, group) =>
 			{
-				asked.Add($"{group}:{tab.Document}");
+				asked.Add($"{group}:{tab.DocumentUri}");
 				return EditorTabRestoreDecision.Keep();
 			}
 		);
@@ -329,8 +329,8 @@ public sealed partial class EditorLayoutTests
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.HasCount(2, root.Children);
-		Assert.AreEqual(1.0 / 3, root.Sizes[0], 1e-9);
-		Assert.AreEqual(2.0 / 3, root.Sizes[1], 1e-9);
+		Assert.AreEqual(1.0 / 3, root.Shares[0], 1e-9);
+		Assert.AreEqual(2.0 / 3, root.Shares[1], 1e-9);
 
 		EditorGroup g1 = layout.Groups[0];
 
@@ -397,11 +397,11 @@ public sealed partial class EditorLayoutTests
 		layout.Pin(b);
 		layout.Activate(a);
 
-		EditorTab right = layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "right", documentUri: Uri("right"));
-		EditorTab below = layout.Split(tab: right, kind: EditorSplitKind.Down, tag: "below", documentUri: Uri("below"));
-		EditorTab floated = layout.Split(tab: below, kind: EditorSplitKind.Right, tag: "float", documentUri: Uri("float"));
+		EditorTab right = layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "right", documentUri: Uri("right"));
+		EditorTab below = layout.Split(tab: right, direction: EditorSplitDirection.Down, tag: "below", documentUri: Uri("below"));
+		EditorTab floated = layout.Split(tab: below, direction: EditorSplitDirection.Right, tag: "float", documentUri: Uri("float"));
 
-		layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root), [3, 1]);
+		layout.SetShares(Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root), [3, 1]);
 
 		window = layout.Float(floated, new WindowBounds(X: 100, Y: 120, Width: 640, Height: 480));
 		window.IsMaximized = true;

@@ -18,7 +18,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class PendingCloseTracker(LanguageServerFeatureProviderOptions? options = null)
 {
 	private readonly ConcurrentDictionary<DocumentUri, byte> _pendingDocuments = new(
-		LanguageServerFeatureProviderOptions.DocumentIdentityOf(options).Comparer
+		LanguageServerFeatureProviderOptions.GetIdentityPolicy(options).Comparer
 	);
 
 	/// <summary>Marks the document's close as pending until a request release completes it.</summary>

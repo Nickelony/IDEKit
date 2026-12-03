@@ -8,7 +8,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>
 /// Serves one server message by method name for the host
-/// through <see cref="LanguageServerClientHooks.ServerMessages"/>.
+/// through <see cref="LanguageServerClientHooks.ServerMessageHandlers"/>.
 /// </summary>
 /// <remarks>
 /// One instance binds one method name of one connection to the handler of the host. The handler answers a request
@@ -68,7 +68,7 @@ internal sealed class HostServerMessageTarget
 		CancellationToken sessionEnded
 	)
 	{
-		if (hooks.ServerMessages is not { } handlers)
+		if (hooks.ServerMessageHandlers is not { } handlers)
 			return;
 
 		foreach ((string method, Func<JsonElement, CancellationToken, Task<JsonElement?>> handler) in handlers)

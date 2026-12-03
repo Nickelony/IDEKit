@@ -16,7 +16,7 @@ public sealed class EnumValueStabilityTests
 			(FuzzyMatchKind.Description, 1),
 			(FuzzyMatchKind.Label, 2),
 			(FuzzyMatchKind.LabelPrefix, 3),
-			(FuzzyMatchKind.Identity, 4)
+			(FuzzyMatchKind.PathIdentity, 4)
 		);
 	}
 

@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.AutoClosing;
 /// <summary>Configures the auto-closing pairs and how they behave.</summary>
 /// <remarks>
 /// The pairs are evaluated in order and the first resolving pair wins, so each opening token
-/// should be unique. Record equality compares <see cref="Pairs"/> and <see cref="IdentifierPolicy"/> by reference,
+/// should be unique. Record equality compares <see cref="Pairs"/> and <see cref="WordCharacters"/> by reference,
 /// and assigning <see cref="Pairs"/> stores a copy, so two content-equal options are equal only when both keep
 /// the default pairs and share one policy instance; compare explicitly when a cache reacts to option changes.
 /// </remarks>
@@ -31,7 +31,7 @@ public sealed record AutoClosingOptions
 	private static readonly ReadOnlyCollection<AutoClosingPair> s_defaultPairs = Array.AsReadOnly<AutoClosingPair>([
 		AutoClosingPair.Parentheses,
 		AutoClosingPair.Braces,
-		AutoClosingPair.Brackets,
+		AutoClosingPair.SquareBrackets,
 		AutoClosingPair.DoubleQuotes,
 		AutoClosingPair.SingleQuotes,
 	]);
@@ -99,20 +99,20 @@ public sealed record AutoClosingOptions
 	/// </remarks>
 	public char? EscapeCharacter { get; init; } = '\\';
 
-	private IdentifierCharacterPolicy _identifierPolicy = IdentifierCharacterPolicy.Default;
+	private IdentifierCharacterPolicy _wordCharacters = IdentifierCharacterPolicy.Default;
 
 	/// <summary>
 	/// The character policy that defines word characters for <see cref="AutoClosingPair.SuppressAfterWordCharacter"/>;
 	/// defaults to <see cref="IdentifierCharacterPolicy.Default"/>, a C-like approximation.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned policy is <see langword="null"/>.</exception>
-	public IdentifierCharacterPolicy IdentifierPolicy
+	public IdentifierCharacterPolicy WordCharacters
 	{
-		get => _identifierPolicy;
+		get => _wordCharacters;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_identifierPolicy = value;
+			_wordCharacters = value;
 		}
 	}
 
@@ -166,7 +166,7 @@ public sealed record AutoClosingOptions
 	/// or <see langword="null"/> to treat all text as code.
 	/// </summary>
 	/// <remarks>
-	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.ScopeAtOffset"/>,
+	/// An editor service passes the classification to the resolver as <see cref="AutoClosingRequest.GetScopeAt"/>,
 	/// so the pairs that name a kind in <see cref="AutoClosingPair.NotIn"/> stay
 	/// out of it. <see cref="AutoClosingScopeProbe"/> answers from a comment syntax; a host with a tokenizer answers
 	/// from its tokens. Record equality compares the delegate by reference.

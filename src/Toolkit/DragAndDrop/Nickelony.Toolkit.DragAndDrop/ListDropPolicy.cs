@@ -44,7 +44,7 @@ public sealed class ListDropPolicy : IDropPolicy
 		if (!ReferenceEquals(origin, target) && (origin is null || origin.GetType() != target.GetType()))
 			return DropDecision.Reject();
 
-		return ListDropKernel.Decide(options: _options, request, target, items: session.Items, origin, sourceIndexes: session.SourceIndexes);
+		return ListDropKernel.Decide(options: _options, request, target, items: session.Items, origin, originIndexes: session.OriginIndexes);
 	}
 
 	/// <inheritdoc/>
@@ -67,7 +67,7 @@ public sealed class ListDropPolicy : IDropPolicy
 				target,
 				items: session.Items,
 				origin: session.Origin as IList,
-				sourceIndexes: session.SourceIndexes
+				originIndexes: session.OriginIndexes
 			)
 		);
 	}
@@ -78,7 +78,7 @@ public sealed class ListDropPolicy : IDropPolicy
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move, which the list holds.</param>
-	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
+	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
@@ -87,12 +87,12 @@ public sealed class ListDropPolicy : IDropPolicy
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.
 	/// </exception>
-	public Task<TransferResult> MoveAsync(IList list, IReadOnlyList<object> items, int offset, CancellationToken cancellationToken = default)
+	public Task<TransferResult> MoveAsync(IList list, IReadOnlyList<object> items, int delta, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(list);
 		ArgumentNullException.ThrowIfNull(items);
 
-		return ListDropKernel.MoveAsync(policy: this, list, items, offset, cancellationToken);
+		return ListDropKernel.MoveAsync(policy: this, list, items, delta, cancellationToken);
 	}
 }
 
@@ -138,7 +138,7 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 			target,
 			items: session.Items,
 			origin: session.Origin as IList,
-			sourceIndexes: session.SourceIndexes
+			originIndexes: session.OriginIndexes
 		);
 	}
 
@@ -162,7 +162,7 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 				target,
 				items: session.Items,
 				origin: session.Origin as IList,
-				sourceIndexes: session.SourceIndexes
+				originIndexes: session.OriginIndexes
 			)
 		);
 	}
@@ -173,7 +173,7 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move, which the list holds.</param>
-	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
+	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; <see cref="TransferOutcome.Canceled"/> when the items are at the end
@@ -182,11 +182,11 @@ public sealed class ListDropPolicy<T> : IDropPolicy
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="list"/> or <paramref name="items"/> is <see langword="null"/>.
 	/// </exception>
-	public Task<TransferResult> MoveAsync(IList list, IReadOnlyList<T> items, int offset, CancellationToken cancellationToken = default)
+	public Task<TransferResult> MoveAsync(IList list, IReadOnlyList<T> items, int delta, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(list);
 		ArgumentNullException.ThrowIfNull(items);
 
-		return ListDropKernel.MoveAsync(policy: this, list, items: [.. items.OfType<object>()], offset, cancellationToken);
+		return ListDropKernel.MoveAsync(policy: this, list, items: [.. items.OfType<object>()], delta, cancellationToken);
 	}
 }

@@ -21,7 +21,7 @@ public sealed class UndoCommandSetTests
 	{
 		var runner = new CommandRunner(
 			new CommandCatalog([.. extra ?? [], .. undoCommands.Commands]),
-			new CommandRunnerOptions { UndoGroupFactory = undoCommands.CreateGroup }
+			new CommandRunnerOptions { BeginUndoGroup = undoCommands.BeginGroup }
 		);
 
 		undoCommands.Attach(runner);
@@ -223,8 +223,8 @@ public sealed class UndoCommandSetTests
 		Assert.IsFalse(history.CanUndo);
 		Assert.AreSequenceEqual(["Mute"], [.. history.RedoDescriptions]);
 
-		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[0]));
-		Assert.IsNull(undoCommands.CreateGroup(undoCommands.Commands[1]));
+		Assert.IsNull(undoCommands.BeginGroup(undoCommands.Commands[0]));
+		Assert.IsNull(undoCommands.BeginGroup(undoCommands.Commands[1]));
 	}
 
 	[TestMethod]
@@ -241,10 +241,10 @@ public sealed class UndoCommandSetTests
 
 		var untitled = CommandDescriptor.CreateWithoutResult("edit.untitled", CommandKind.Action, (context, cancellationToken) => Task.CompletedTask);
 
-		using (undoCommands.CreateGroup(rename))
+		using (undoCommands.BeginGroup(rename))
 			history.Record(Entry("child", []));
 
-		using (undoCommands.CreateGroup(untitled))
+		using (undoCommands.BeginGroup(untitled))
 			history.Record(Entry("child", []));
 
 		Assert.AreSequenceEqual(["edit.untitled", "Rename symbol"], [.. history.UndoDescriptions]);
@@ -263,7 +263,7 @@ public sealed class UndoCommandSetTests
 
 		List<string?> notified = [];
 
-		runner.StateChanged += (_, e) => notified.Add(e.CommandId);
+		runner.CommandStateChanged += (_, e) => notified.Add(e.CommandId);
 
 		tracker.ActiveHistory = history;
 
@@ -320,7 +320,7 @@ public sealed class UndoCommandSetTests
 				id: "audio.mute",
 				kind: CommandKind.Action,
 				history,
-				handler: (_, _, _) => Task.FromResult(new UndoableAnswer<string>("muted", Entry("Set volume", log)))
+				handlerAsync: (_, _, _) => Task.FromResult(new UndoableAnswer<string>("muted", Entry("Set volume", log)))
 			)
 			.WithTitle("Mute");
 

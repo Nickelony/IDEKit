@@ -60,7 +60,7 @@ internal sealed class DiagnosticEditorContextSource : ICodeActionEditorContextSo
 		if (Diagnostic is not { } diagnostic || !_editor.HasDocument || diagnostic.Range.EndOffset > _editor.TextLength)
 			return null;
 
-		return new CodeActionEditorContext(_editor.CreateSnapshot(), diagnostic.Range.Offset, diagnostic.Range);
+		return new CodeActionEditorContext(_editor.CaptureSnapshot(), diagnostic.Range.Offset, diagnostic.Range);
 	}
 
 	public void Dispose()

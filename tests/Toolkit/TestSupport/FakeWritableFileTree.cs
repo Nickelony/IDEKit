@@ -6,15 +6,15 @@ namespace Nickelony.Toolkit.Testing;
 internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 {
 	private readonly Dictionary<string, Entry> _entries;
-	private readonly LocalPathComparisonPolicy _comparison;
+	private readonly LocalPathComparisonPolicy _pathComparison;
 
 	private long _clock;
 	private int _readCount;
 
 	public FakeWritableFileTree(string root, bool ignoreCase = false)
 	{
-		_comparison = new LocalPathComparisonPolicy(ignoreCase);
-		_entries = new Dictionary<string, Entry>(_comparison.Comparer);
+		_pathComparison = new LocalPathComparisonPolicy(ignoreCase);
+		_entries = new Dictionary<string, Entry>(_pathComparison.Comparer);
 
 		Root = LocalPath.Normalize(root);
 		_entries[Root] = new Entry(Path.GetFileName(Root), IsDirectory: true, 0);
@@ -84,7 +84,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		return
 		[
 			.. _entries
-				.Where(pair => pair.Key != folder && _comparison.Comparer.Equals(Path.GetDirectoryName(pair.Key), folder))
+				.Where(pair => pair.Key != folder && _pathComparison.Comparer.Equals(Path.GetDirectoryName(pair.Key), folder))
 				.Select(pair => new FileTreeEntry(pair.Key, pair.Value.Name, pair.Value.IsDirectory)),
 		];
 	}
@@ -102,7 +102,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 
 	public string GetPathOnDisk(string folderPath, string name) => LocalPath.Normalize(Path.Combine(folderPath, name));
 
-	public string? ReadText(string filePath) => null;
+	public string? ReadText(string path) => null;
 
 	public bool FileExists(string path) => _entries.TryGetValue(LocalPath.Normalize(path), out Entry? entry) && !entry.IsDirectory;
 
@@ -140,7 +140,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 		RequireExists(source);
 		RequireParent(destination);
 
-		if (_entries.ContainsKey(destination) && !overwrite && !_comparison.Comparer.Equals(source, destination))
+		if (_entries.ContainsKey(destination) && !overwrite && !_pathComparison.Comparer.Equals(source, destination))
 			throw new IOException($"{destination} exists");
 
 		if (overwrite)
@@ -204,7 +204,7 @@ internal sealed class FakeWritableFileTree : IWritableFileTreeFileSystem
 	}
 
 	private bool IsSelfOrBelow(string candidate, string folder) =>
-		_comparison.Comparer.Equals(candidate, folder) || LocalPath.IsFolderOrDescendant(candidate, folder, _comparison);
+		_pathComparison.Comparer.Equals(candidate, folder) || LocalPath.IsFolderOrDescendant(candidate, folder, _pathComparison);
 
 	private void RemoveSubtree(string path)
 	{

@@ -40,25 +40,25 @@ public static class FileTreeWalker
 {
 	/// <summary>Lists the files below a folder of the local disk.</summary>
 	/// <param name="folderPath">The folder to list.</param>
-	/// <param name="root">The root folder that the filter measures paths from.</param>
-	/// <param name="filter">Decides which files and folders stay out of the list.</param>
+	/// <param name="rootFolderPath">The root folder that the filter measures paths from.</param>
+	/// <param name="pathFilter">Decides which files and folders stay out of the list.</param>
 	/// <param name="cancellationToken">A token that stops the enumeration.</param>
 	/// <returns>
 	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPath"/>, <paramref name="root"/> or <paramref name="filter"/> is <see langword="null"/>.
+	/// <paramref name="folderPath"/>, <paramref name="rootFolderPath"/> or <paramref name="pathFilter"/> is <see langword="null"/>.
 	/// </exception>
-	public static IEnumerable<string> List(string folderPath, string root, PathGlobFilter filter, CancellationToken cancellationToken) =>
-		List(folderPath, root, filter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
+	public static IEnumerable<string> EnumerateFiles(string folderPath, string rootFolderPath, PathGlobFilter pathFilter, CancellationToken cancellationToken) =>
+		EnumerateFiles(folderPath, rootFolderPath, pathFilter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 
 	/// <summary>
 	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files
 	/// and the entry filter exclude.
 	/// </summary>
 	/// <param name="folderPath">The folder to list.</param>
-	/// <param name="root">The root folder that the filter measures paths from.</param>
-	/// <param name="filter">Decides which files and folders stay out of the list.</param>
+	/// <param name="rootFolderPath">The root folder that the filter measures paths from.</param>
+	/// <param name="pathFilter">Decides which files and folders stay out of the list.</param>
 	/// <param name="fileSystem">Reads the folders.</param>
 	/// <param name="gitIgnore">
 	/// Excludes the entries that the <c>.gitignore</c> files of the root name, or <see langword="null"/> to read none.
@@ -72,17 +72,17 @@ public static class FileTreeWalker
 	/// The full paths of the files, folder by folder, enumerated lazily on the thread that consumes them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="folderPath"/>, <paramref name="root"/>,
-	/// <paramref name="filter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// <paramref name="folderPath"/>, <paramref name="rootFolderPath"/>,
+	/// <paramref name="pathFilter"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// A folder that a glob, the <c>.gitignore</c> files or the entry filter exclude is not entered, so a walk
 	/// of a large ignored folder reads none of it.
 	/// </remarks>
-	public static IEnumerable<string> List(
+	public static IEnumerable<string> EnumerateFiles(
 		string folderPath,
-		string root,
-		PathGlobFilter filter,
+		string rootFolderPath,
+		PathGlobFilter pathFilter,
 		IFileTreeFileSystem fileSystem,
 		GitIgnoreFilter? gitIgnore,
 		FileTreeEntryFilter? entryFilter,
@@ -90,17 +90,17 @@ public static class FileTreeWalker
 	)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
-		ArgumentNullException.ThrowIfNull(root);
-		ArgumentNullException.ThrowIfNull(filter);
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
+		ArgumentNullException.ThrowIfNull(pathFilter);
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		return ListCore(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken);
+		return EnumerateFilesCore(folderPath, rootFolderPath, pathFilter, fileSystem, gitIgnore, entryFilter, cancellationToken);
 	}
 
-	private static IEnumerable<string> ListCore(
+	private static IEnumerable<string> EnumerateFilesCore(
 		string folderPath,
-		string root,
-		PathGlobFilter filter,
+		string rootFolderPath,
+		PathGlobFilter pathFilter,
 		IFileTreeFileSystem fileSystem,
 		GitIgnoreFilter? gitIgnore,
 		FileTreeEntryFilter? entryFilter,
@@ -120,8 +120,8 @@ public static class FileTreeWalker
 				if (
 					!LocalPath.TryGetRelativePathWithSlashes(
 						normalizedPath: entry.FilePath,
-						normalizedFolder: root,
-						comparison: filter.PathComparison,
+						normalizedFolder: rootFolderPath,
+						pathComparison: pathFilter.PathComparison,
 						out string relativePath
 					)
 				)
@@ -129,7 +129,7 @@ public static class FileTreeWalker
 					continue;
 				}
 
-				if (filter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
+				if (pathFilter.Excludes(entry.Name, relativePath) || gitIgnore?.Excludes(entry.FilePath, entry.IsDirectory) == true)
 					continue;
 
 				if (entryFilter?.GetVisibility(entry, relativePath) is FileTreeEntryVisibility.Dimmed or FileTreeEntryVisibility.Hidden)

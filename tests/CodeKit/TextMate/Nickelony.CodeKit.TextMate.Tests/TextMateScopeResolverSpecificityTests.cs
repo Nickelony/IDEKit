@@ -20,7 +20,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "support.type.property-name.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "support.type.property-name.lua"]);
 
 		Assert.AreEqual("#FFD7B8FF", GetForegroundColor(style));
 	}
@@ -36,7 +36,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "entity.name.function.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "entity.name.function.lua"]);
 
 		// Rules that repeat the same selector merge, and the later value wins for each property the
 		// later rule sets, the way VS Code merges duplicate theme selectors.
@@ -53,7 +53,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// A parent-scoped rule inherits the properties it does not set from the theme's bare rules:
 		// VS Code bakes the bare rule's values into the parent-scoped rule while it parses the theme,
@@ -72,7 +72,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		Assert.AreEqual("#FF00FF00", GetForegroundColor(style));
 		Assert.IsTrue(style.IsBold);
@@ -89,7 +89,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// The bare rules form one merged candidate whose deeper scope outranks the parent-scoped rule;
 		// the broader bold trait still applies through the merge.
@@ -107,7 +107,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["aaa", "bbb", "x"]);
+		TokenStyle style = resolver.Resolve(["aaa", "bbb", "x"]);
 
 		// Rules rank in selector order, which is the order VS Code's theme parser sorts them in, so the
 		// lexicographically earlier selector wins the tie regardless of its position in the theme.
@@ -124,7 +124,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "keyword.control.lua"]);
 
 		// A property the winning parent-scoped rule leaves unset falls back to the theme's bare rules,
 		// then to shallower pushes and the theme defaults, not to a shadowed parent-scoped rule of the
@@ -145,7 +145,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "string.quoted.double.lua", "punctuation.definition.string.begin.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "string.quoted.double.lua", "punctuation.definition.string.begin.lua"]);
 
 		Assert.AreEqual("#FF00FF00", GetForegroundColor(style));
 	}
@@ -157,7 +157,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = "string.quoted.double.lua", Foreground = "#FF0000" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "string.quoted.double.lua", "punctuation.definition.string.begin.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "string.quoted.double.lua", "punctuation.definition.string.begin.lua"]);
 
 		Assert.AreEqual("#FFFF0000", GetForegroundColor(style));
 	}
@@ -178,8 +178,8 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle matchedStyle = resolver.Resolve(["source.lua", "keyword.control.lua"]);
-		TextMateTokenStyle unmatchedStyle = resolver.Resolve(["source.lua", "comment.line.lua"]);
+		TokenStyle matchedStyle = resolver.Resolve(["source.lua", "keyword.control.lua"]);
+		TokenStyle unmatchedStyle = resolver.Resolve(["source.lua", "comment.line.lua"]);
 
 		// The defaults carry the foreground to every token. The keyword rule's present fontStyle is an
 		// explicit reset, so it replaces the inherited italic trait with bold for tokens it matches.
@@ -201,7 +201,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua"]);
 
 		Assert.AreEqual("#FF222222", GetForegroundColor(style));
 	}
@@ -216,7 +216,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua"]);
 
 		Assert.AreEqual("#FF111111", GetForegroundColor(style));
 		Assert.IsTrue(style.IsBold);
@@ -229,7 +229,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			CreateTheme(new TextMateTokenThemeRule { Scope = string.Empty, FontStyle = "bold italic underline strikethrough" })
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
 
 		Assert.IsTrue(style.IsBold);
 		Assert.IsTrue(style.IsItalic);
@@ -242,8 +242,8 @@ public sealed class TextMateScopeResolverSpecificityTests
 	{
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = string.Empty, Foreground = "#AABBCC" }));
 
-		Assert.AreEqual(TextMateTokenStyle.Empty, resolver.Resolve([]));
-		Assert.AreEqual(TextMateTokenStyle.Empty, resolver.Resolve(null));
+		Assert.AreEqual(TokenStyle.Empty, resolver.Resolve([]));
+		Assert.AreEqual(TokenStyle.Empty, resolver.Resolve(null));
 	}
 
 	[TestMethod]
@@ -253,7 +253,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 		// separators is a defaults rule rather than a selector that never matches.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = ",", Foreground = "#AABBCC" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
 
 		Assert.AreEqual("#FFAABBCC", GetForegroundColor(style));
 	}
@@ -265,7 +265,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 		// rule provides defaults for every token instead of failing the resolver.
 		var resolver = new TextMateScopeResolver(CreateTheme(new TextMateTokenThemeRule { Scope = null!, Foreground = "#AABBCC" }));
 
-		TextMateTokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
+		TokenStyle style = resolver.Resolve(["source.lua", "comment.line.lua"]);
 
 		Assert.AreEqual("#FFAABBCC", GetForegroundColor(style));
 	}
@@ -285,7 +285,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["punctuation.definition.string.begin.html"]);
+		TokenStyle style = resolver.Resolve(["punctuation.definition.string.begin.html"]);
 
 		Assert.AreEqual("#FF300000", GetForegroundColor(style));
 	}
@@ -302,7 +302,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["d", "a.b"]);
+		TokenStyle style = resolver.Resolve(["d", "a.b"]);
 
 		Assert.AreEqual("#FF400000", GetForegroundColor(style));
 	}
@@ -320,7 +320,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["text.html.cshtml", "meta.tag.structure.any.html", "entity.name.tag.structure.any.html"]);
+		TokenStyle style = resolver.Resolve(["text.html.cshtml", "meta.tag.structure.any.html", "entity.name.tag.structure.any.html"]);
 
 		Assert.AreEqual("#FF300000", GetForegroundColor(style));
 	}
@@ -337,8 +337,8 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle deepParentStyle = resolver.Resolve(["x", "y.z", "a.b"]);
-		TextMateTokenStyle shallowParentStyle = resolver.Resolve(["x", "y", "a.b"]);
+		TokenStyle deepParentStyle = resolver.Resolve(["x", "y.z", "a.b"]);
+		TokenStyle shallowParentStyle = resolver.Resolve(["x", "y", "a.b"]);
 
 		Assert.AreEqual("#FF200000", GetForegroundColor(deepParentStyle));
 		Assert.AreEqual("#FF300000", GetForegroundColor(shallowParentStyle));
@@ -357,7 +357,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve([
+		TokenStyle style = resolver.Resolve([
 			"source.json",
 			"meta.structure.dictionary.json",
 			"meta.structure.dictionary.value.json",
@@ -379,7 +379,7 @@ public sealed class TextMateScopeResolverSpecificityTests
 			)
 		);
 
-		TextMateTokenStyle style = resolver.Resolve(["abcdefghijklmnop", "xy", "scope"]);
+		TokenStyle style = resolver.Resolve(["abcdefghijklmnop", "xy", "scope"]);
 
 		Assert.AreEqual("#FF222222", GetForegroundColor(style));
 	}

@@ -31,8 +31,8 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// and the committed color) and <c>PART_Accept</c> and <c>PART_Cancel</c> (buttons).
 /// </para>
 /// <para>
-/// The states are properties: WPF templates trigger on <see cref="IsExpanded"/>, <see cref="HasAlpha"/>,
-/// <see cref="HasIntensity"/> and <see cref="HasRecent"/>, and Avalonia themes select
+/// The states are properties: WPF templates trigger on <see cref="IsExpanded"/>, <see cref="IsAlphaEnabled"/>,
+/// <see cref="HasIntensity"/> and <see cref="HasRecentColors"/>, and Avalonia themes select
 /// the pseudo-classes <c>:expanded</c>, <c>:has-alpha</c>, <c>:has-intensity</c> and <c>:has-recent</c>.
 /// </para>
 /// <para>
@@ -210,8 +210,8 @@ public sealed partial class ColorPicker
 	{
 		ResetLive(Color, Intensity);
 
-		Recent.Changed += HandleRecentChanged;
-		HandleRecentChanged(this, EventArgs.Empty);
+		RecentColors.Changed += HandleRecentColorsChanged;
+		HandleRecentColorsChanged(this, EventArgs.Empty);
 	}
 
 	private void AttachParts(Func<string, object?> find)
@@ -335,16 +335,16 @@ public sealed partial class ColorPicker
 			RefreshParts();
 	}
 
-	private void HandleHasAlphaChanged() => SetLive(_live, intensity: null);
+	private void HandleIsAlphaEnabledChanged() => SetLive(_live, intensity: null);
 
-	private void HandleRecentChanged(object? sender, EventArgs e) => SetHasRecent(Recent.Slots.Count > 0);
+	private void HandleRecentColorsChanged(object? sender, EventArgs e) => SetHasRecentColors(RecentColors.Slots.Count > 0);
 
 	/// <summary>
 	/// Treats a gesture on a swatch of a grid inside the picker as a new live color, a commit or a change
 	/// of an editable palette.
 	/// </summary>
 	/// <param name="e">The gesture; the method marks it handled.</param>
-	internal void HandleSwatchInvoked(SwatchInvokedEventArgs e)
+	internal void HandleSwatchActionRequested(SwatchActionRequestedEventArgs e)
 	{
 		ColorPalette palette = e.Palette;
 		ArgbColor? slot = e.Color;
@@ -445,7 +445,7 @@ public sealed partial class ColorPicker
 		ArgbColor before = LiveColor;
 		double beforeIntensity = LiveIntensity;
 
-		if (!HasAlpha)
+		if (!IsAlphaEnabled)
 			color = color with { A = 255 };
 
 		if (before != color)
@@ -458,7 +458,7 @@ public sealed partial class ColorPicker
 
 	internal void SetLiveFromArgb(ArgbColor color)
 	{
-		if (!HasAlpha)
+		if (!IsAlphaEnabled)
 			color = color with { A = 255 };
 
 		if (color != LiveColor)
@@ -470,7 +470,7 @@ public sealed partial class ColorPicker
 		ArgbColor beforeColor = LiveColor;
 		double beforeIntensity = LiveIntensity;
 
-		_live = HasAlpha ? value : value with { Alpha = 1.0 };
+		_live = IsAlphaEnabled ? value : value with { Alpha = 1.0 };
 
 		if (intensity is { } requested)
 			LiveIntensity = ClampIntensity(requested, MaxIntensity);
@@ -514,7 +514,7 @@ public sealed partial class ColorPicker
 	{
 		ArgbColor color = LiveColor;
 
-		SetFieldText(HexFieldPart, color.ToHex(includeAlpha: HasAlpha));
+		SetFieldText(HexFieldPart, color.ToHex(includeAlpha: IsAlphaEnabled));
 		SetFieldText(RedFieldPart, color.R.ToString(CultureInfo.InvariantCulture));
 		SetFieldText(GreenFieldPart, color.G.ToString(CultureInfo.InvariantCulture));
 		SetFieldText(BlueFieldPart, color.B.ToString(CultureInfo.InvariantCulture));
@@ -556,8 +556,8 @@ public sealed partial class ColorPicker
 
 	private void PushRecent(ArgbColor color)
 	{
-		IEnumerable<ArgbColor?> older = Recent.Slots.Where(slot => slot != color).Take(Math.Max(0, MaxRecentColors - 1));
-		Recent.Replace([color, .. older]);
+		IEnumerable<ArgbColor?> older = RecentColors.Slots.Where(slot => slot != color).Take(Math.Max(0, MaxRecentColors - 1));
+		RecentColors.Replace([color, .. older]);
 	}
 
 	// A field applies when it loses the focus or Enter is pressed in it. A text that is no value of its channel marks the field and changes nothing.
@@ -603,7 +603,7 @@ public sealed partial class ColorPicker
 		else if (field == BlueFieldPart)
 			color = color with { B = channel };
 		else if (field == AlphaFieldPart)
-			color = color with { A = HasAlpha ? channel : (byte)255 };
+			color = color with { A = IsAlphaEnabled ? channel : (byte)255 };
 
 		SetLiveFromArgb(color);
 

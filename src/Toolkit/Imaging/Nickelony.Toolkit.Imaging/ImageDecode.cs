@@ -36,13 +36,13 @@ public enum ImageDecodeOutcome
 /// </remarks>
 public sealed record ImageDecodeResult
 {
-	private ImageDecodeResult(ImageDecodeOutcome outcome, RasterImage? image, int width, int height, string? detail)
+	private ImageDecodeResult(ImageDecodeOutcome outcome, RasterImage? image, int width, int height, string? message)
 	{
 		Outcome = outcome;
 		Image = image;
 		Width = width;
 		Height = height;
-		Detail = detail;
+		Message = message;
 	}
 
 	/// <summary>How the decode ended.</summary>
@@ -58,7 +58,7 @@ public sealed record ImageDecodeResult
 	public int Height { get; }
 
 	/// <summary>A sentence in English for a log that says what the decoder found; <see langword="null"/> on success.</summary>
-	public string? Detail { get; }
+	public string? Message { get; }
 
 	/// <summary>Whether the decode gave an image.</summary>
 	[MemberNotNullWhen(true, nameof(Image))]
@@ -71,18 +71,18 @@ public sealed record ImageDecodeResult
 	public static ImageDecodeResult FromImage(RasterImage image)
 	{
 		ArgumentNullException.ThrowIfNull(image);
-		return new ImageDecodeResult(ImageDecodeOutcome.Succeeded, image, image.Width, image.Height, detail: null);
+		return new ImageDecodeResult(ImageDecodeOutcome.Succeeded, image, image.Width, image.Height, message: null);
 	}
 
 	/// <summary>Creates the result of a decode that gave no image.</summary>
 	/// <param name="outcome">Why it gave none.</param>
-	/// <param name="detail">A sentence in English for a log.</param>
+	/// <param name="message">A sentence in English for a log.</param>
 	/// <param name="width">The width in pixels that the header states, or 0 where the decoder read no header.</param>
 	/// <param name="height">The height in pixels that the header states, or 0 where the decoder read no header.</param>
 	/// <returns>The result.</returns>
 	/// <exception cref="ArgumentException"><paramref name="outcome"/> is <see cref="ImageDecodeOutcome.Succeeded"/> or <see cref="ImageDecodeOutcome.Unknown"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="width"/> or <paramref name="height"/> is negative.</exception>
-	public static ImageDecodeResult Declined(ImageDecodeOutcome outcome, string? detail = null, int width = 0, int height = 0)
+	public static ImageDecodeResult Declined(ImageDecodeOutcome outcome, string? message = null, int width = 0, int height = 0)
 	{
 		if (outcome is ImageDecodeOutcome.Succeeded or ImageDecodeOutcome.Unknown)
 			throw new ArgumentException($"A decode that gave no image cannot end as {outcome}.", nameof(outcome));
@@ -90,6 +90,6 @@ public sealed record ImageDecodeResult
 		ArgumentOutOfRangeException.ThrowIfNegative(width);
 		ArgumentOutOfRangeException.ThrowIfNegative(height);
 
-		return new ImageDecodeResult(outcome, image: null, width, height, detail);
+		return new ImageDecodeResult(outcome, image: null, width, height, message);
 	}
 }

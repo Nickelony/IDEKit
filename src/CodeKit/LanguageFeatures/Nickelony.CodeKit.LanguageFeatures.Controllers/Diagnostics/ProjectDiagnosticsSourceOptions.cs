@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// </remarks>
 public sealed record ProjectDiagnosticsSourceOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(500.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(500.0);
 
 	/// <summary>
 	/// How long the project must stay unchanged after a reported change
@@ -20,10 +20,10 @@ public sealed record ProjectDiagnosticsSourceOptions
 	/// <remarks>
 	/// Every reported change restarts the delay, so typing analyzes once, after the last keystroke.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options with every property at its documented default.</summary>

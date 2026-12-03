@@ -126,7 +126,7 @@ public sealed class ModalSingleViewTests
 
 		ModalPresenter.Show(owner, panel, "Confirm", session, ModalTestHelpers.Options(mode), lifetime);
 
-		return session.Result;
+		return session.Completion;
 	}
 
 	// A top level that is no window, as a host that shows several views has: the headless platform creates no embeddable top level, so the

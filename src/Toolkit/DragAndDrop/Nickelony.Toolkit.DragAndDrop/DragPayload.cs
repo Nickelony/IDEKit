@@ -7,12 +7,12 @@ public sealed class DragPayload
 {
 	private readonly DragDescriptor? _foreign;
 
-	internal DragPayload(DragSession? session, DragDescriptor? foreign, IReadOnlyList<string> files, string? text)
+	internal DragPayload(DragSession? session, DragDescriptor? foreign, IReadOnlyList<string> filePaths, string? text)
 	{
 		Session = session;
 		_foreign = foreign;
 
-		Files = files;
+		FilePaths = filePaths;
 		Text = text;
 	}
 
@@ -40,7 +40,7 @@ public sealed class DragPayload
 	public bool IsFromOtherHub => _foreign is { } foreign && foreign.ProcessId == Environment.ProcessId;
 
 	/// <summary>The paths of the files the drag carries.</summary>
-	public IReadOnlyList<string> Files { get; }
+	public IReadOnlyList<string> FilePaths { get; }
 
 	/// <summary>The text the drag carries, or <see langword="null"/>.</summary>
 	public string? Text { get; }

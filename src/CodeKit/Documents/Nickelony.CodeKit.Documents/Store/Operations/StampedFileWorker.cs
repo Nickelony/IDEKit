@@ -136,7 +136,7 @@ internal sealed class StampedFileWorker
 			if (chosen is null)
 				return null;
 
-			TextFileCodec.ValidateCandidates(chosen, nameof(DocumentOpenOptions.SelectNoBomEncodings));
+			TextFileCodec.ValidateNoBomEncodings(chosen, nameof(DocumentOpenOptions.SelectNoBomEncodings));
 
 			candidates = chosen;
 			return null;
@@ -192,7 +192,7 @@ internal sealed class StampedFileWorker
 	// Encodes the content and hands it to the single conditional write, which owns the temporary file and its cleanup. The
 	// stamp and the failure are both null unless the replacement succeeded. After a successful replacement, the stamp is null
 	// exactly when the failure is present, and the callers report that as ReplacementStateUnknown rather than as a false baseline.
-	internal async Task<(FileReplacementResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteReplacementAsync(
+	internal async Task<(FileWriteResult Replacement, FileStamp? ResolvedStamp, DocumentOperationFailure? StampFailure)> WriteReplacementAsync(
 		string filePath,
 		string content,
 		TextFileFormat fileFormat,
@@ -205,14 +205,14 @@ internal sealed class StampedFileWorker
 		// path; the file-system implementation chooses how to stage the bytes.
 		byte[] bytes = TextFileCodec.Encode(content, fileFormat.Encoding, fileFormat.HasBom);
 
-		FileReplacementResult replacement = await _fileSystem
-			.WriteFileAsync(destinationPath: filePath, content: bytes, expectedStamp, cancellationToken)
+		FileWriteResult replacement = await _fileSystem
+			.WriteAsync(path: filePath, content: bytes, expectedStamp, cancellationToken)
 			.ConfigureAwait(false);
 
 		FileStamp? resolvedStamp = null;
 		DocumentOperationFailure? stampFailure = null;
 
-		if (replacement.Outcome == FileReplacementOutcome.Replaced)
+		if (replacement.Outcome == FileWriteOutcome.Replaced)
 			(resolvedStamp, stampFailure) = await ResolveReplacementStampAsync(replacement, filePath, cancellationToken).ConfigureAwait(false);
 
 		return (replacement, resolvedStamp, stampFailure);
@@ -272,7 +272,7 @@ internal sealed class StampedFileWorker
 	// the next write does not conflict with the store's own replacement, and treat a failed re-capture as an unknown state, with
 	// the failure carried so that the state can be diagnosed.
 	private async Task<(FileStamp? Stamp, DocumentOperationFailure? StampFailure)> ResolveReplacementStampAsync(
-		FileReplacementResult replacement,
+		FileWriteResult replacement,
 		string path,
 		CancellationToken cancellationToken
 	)

@@ -9,7 +9,7 @@ public static class IndentationOperations
 	/// <remarks>
 	/// It is the limit of the <c>IndentationSize</c> option of both editor engines,
 	/// so a size within it is always applicable to an editor. <see cref="WhitespaceOperations"/>,
-	/// <see cref="IndentationPlanner"/> and <see cref="IndentationDetector"/> reject a larger size.
+	/// <see cref="IndentationConversionPlanner"/> and <see cref="IndentationDetector"/> reject a larger size.
 	/// </remarks>
 	public static int MaxSize => 1000;
 
@@ -21,9 +21,9 @@ public static class IndentationOperations
 	/// When converting to spaces, a non-positive <paramref name="indentationSize"/> falls back to a fixed default width
 	/// instead of producing an empty unit; a host that resolves the size from a tab size passes that resolved value.
 	/// </remarks>
-	public static string CreateIndentationUnit(bool convertTabsToSpaces, int indentationSize)
+	public static string CreateIndentationUnit(bool insertSpaces, int indentationSize)
 	{
-		if (!convertTabsToSpaces)
+		if (!insertSpaces)
 			return "\t";
 
 		int size = indentationSize > 0 ? indentationSize : DefaultIndentationSize;
@@ -95,7 +95,7 @@ public static class IndentationOperations
 	/// <paramref name="previousLineIndentation"/> or <paramref name="indentationUnit"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="kind"/> is <see cref="EnterActionKind.Keep"/>, which has no indentation relative
+	/// <paramref name="kind"/> is <see cref="EnterActionKind.LeaveUnchanged"/>, which has no indentation relative
 	/// to the line above, or is not a defined value.
 	/// </exception>
 	/// <remarks>

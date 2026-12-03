@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Text.Editing;
 namespace Nickelony.CodeKit.Editor.Editing;
 
 /// <summary>
-/// Records the changes of an editor's document in a <see cref="ChangeTracker"/>, so a late answer can be carried
+/// Records the changes of an editor's document in a <see cref="Text.Editing.ChangeTracker"/>, so a late answer can be carried
 /// through the typing since its request.
 /// </summary>
 /// <remarks>
@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// nothing in the new one.
 /// </para>
 /// <para>
-/// The tracker grows with every change until <see cref="ChangeTracker.Discard"/> forgets the old ones, so a host
+/// The tracker grows with every change until <see cref="ChangeTracker.DiscardBefore"/> forgets the old ones, so a host
 /// that keeps a tracker for long discards the changes before its oldest open request.
 /// </para>
 /// </remarks>
@@ -38,7 +38,7 @@ public sealed class EditorChangeTracker : IDisposable
 	}
 
 	/// <summary>The tracker of the changes, which a feature maps its edits through.</summary>
-	public ChangeTracker Tracker { get; } = new();
+	public ChangeTracker ChangeTracker { get; } = new();
 
 	/// <summary>
 	/// Stops recording and detaches from the editor and its document; a call on a disposed tracker does nothing.
@@ -54,13 +54,13 @@ public sealed class EditorChangeTracker : IDisposable
 		_editor.DocumentReplaced -= HandleDocumentReplaced;
 	}
 
-	private void HandleDocumentReplaced(object? sender, EventArgs e) => Tracker.Reset();
+	private void HandleDocumentReplaced(object? sender, EventArgs e) => ChangeTracker.Reset();
 
 	private void HandleTextEdited(object? sender, TextEditedEventArgs e)
 	{
 		// An update that holds several replacements raises one event for the whole span, and the changes hold the replacements in order,
 		// each addressing the text as the ones before it left it.
 		foreach (TextChange change in e.Changes)
-			Tracker.Record(change);
+			ChangeTracker.Record(change);
 	}
 }

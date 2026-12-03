@@ -167,7 +167,7 @@ public sealed record ModalOptions
 	/// of a host for <c>Window</c> never reaches a derived type. An Avalonia window adds each space-separated name
 	/// as a style class beside the class <c>ModalWindowStyleClass</c>.
 	/// </remarks>
-	public string? WindowStyleOverrideKey { get; init; }
+	public string? WindowStyleClasses { get; init; }
 
 #if !AVALONIA
 	/// <summary>

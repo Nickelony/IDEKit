@@ -16,7 +16,7 @@ public static class TextIncrementalEditCalculator
 	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed
 	/// lines exceed it gets the single range of <see cref="Compute"/> instead.
 	/// </summary>
-	public static int MaxDiffLineCount => 100_000;
+	public static int MaxDiffLines => 100_000;
 
 	/// <summary>
 	/// Computes the minimal edits that transform the old content into the new content, one per changed run of lines.
@@ -26,7 +26,7 @@ public static class TextIncrementalEditCalculator
 	/// for equal contents.
 	/// </returns>
 	/// <remarks>
-	/// A <see langword="null"/> content is treated as empty. A region of more than <see cref="MaxDiffLineCount"/>
+	/// A <see langword="null"/> content is treated as empty. A region of more than <see cref="MaxDiffLines"/>
 	/// lines on either side is not compared at all: the result is the single range of <see cref="Compute"/>.
 	/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/TextGuide.md#text-edits">text guide</see>
 	/// owns how a region pairs its lines and trims each edit.
@@ -60,7 +60,7 @@ public static class TextIncrementalEditCalculator
 		var oldLines = LineLayout.Create(oldRegion);
 		var newLines = LineLayout.Create(newRegion);
 
-		if (oldLines.Count > MaxDiffLineCount || newLines.Count > MaxDiffLineCount)
+		if (oldLines.Count > MaxDiffLines || newLines.Count > MaxDiffLines)
 			return [span];
 
 		List<TextIncrementalEdit> edits = [];

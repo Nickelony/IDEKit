@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// Makes the icons that a writer produced show up for the current user, by the way each operating system learns
@@ -41,38 +41,38 @@ public sealed class IconInstaller
 	/// <summary>
 	/// Copies a staged icon theme into the icon folder of the current user and refreshes the icon cache, on Linux.
 	/// </summary>
-	/// <param name="stagingRoot">
+	/// <param name="stagingPrefixFolderPath">
 	/// The prefix that holds <c>share/icons</c>, as <see cref="IconThemeWriter"/> writes it.
 	/// </param>
 	/// <param name="themeName">The theme folder to copy; the default is <c>hicolor</c>.</param>
 	/// <param name="cancellationToken">A token that can cancel the installation.</param>
 	/// <returns>
 	/// The outcome and the files copied. The cache refresh runs when <c>gtk-update-icon-cache</c> is installed,
-	/// and a missing tool or a failed refresh is a note in <see cref="IconInstallResult.Detail"/> and no failure,
+	/// and a missing tool or a failed refresh is a note in <see cref="IconInstallResult.Message"/> and no failure,
 	/// because a desktop reads the folder again on its own.
 	/// </returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="stagingRoot"/> is blank, or <paramref name="themeName"/> is not a plain folder name.
+	/// <paramref name="stagingPrefixFolderPath"/> is blank, or <paramref name="themeName"/> is not a plain folder name.
 	/// </exception>
 	public async Task<IconInstallResult> InstallLinuxThemeAsync(
-		string stagingRoot,
+		string stagingPrefixFolderPath,
 		string themeName = "hicolor",
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(stagingRoot);
+		ArgumentException.ThrowIfNullOrWhiteSpace(stagingPrefixFolderPath);
 		ArgumentException.ThrowIfNullOrWhiteSpace(themeName);
 
 		if (themeName.Any(c => c is '/' or '\\' || char.IsControl(c)) || themeName.StartsWith('.'))
 			throw new ArgumentException("A theme name is a plain folder name.", nameof(themeName));
 
 		if (!_primitives.IsLinux())
-			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Detail = "The icon theme folders belong to Linux." };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Message = "The icon theme folders belong to Linux." };
 
-		string source = Path.Combine(path1: stagingRoot, path2: "share", path3: "icons", path4: themeName);
+		string source = Path.Combine(path1: stagingPrefixFolderPath, path2: "share", path3: "icons", path4: themeName);
 
 		if (!Directory.Exists(source))
-			return new IconInstallResult { Outcome = IconInstallOutcome.NothingToInstall, Detail = $"The folder '{source}' does not exist." };
+			return new IconInstallResult { Outcome = IconInstallOutcome.NothingToInstall, Message = $"The folder '{source}' does not exist." };
 
 		string target = Path.Combine(_roots.DataHome, "icons", themeName);
 		List<string> copied = [];
@@ -92,23 +92,23 @@ public sealed class IconInstaller
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{
-			return new IconInstallResult { Outcome = IconInstallOutcome.Canceled, CopiedFiles = copied };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Canceled, CopiedPaths = copied };
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
 			return new IconInstallResult
 			{
 				Outcome = IconInstallOutcome.Failed,
-				CopiedFiles = copied,
-				Detail = exception.Message,
+				CopiedPaths = copied,
+				Message = exception.Message,
 			};
 		}
 
 		return new IconInstallResult
 		{
 			Outcome = IconInstallOutcome.Installed,
-			CopiedFiles = copied,
-			Detail = RefreshIconCache(target),
+			CopiedPaths = copied,
+			Message = RefreshIconCache(target),
 		};
 	}
 
@@ -117,7 +117,7 @@ public sealed class IconInstaller
 	public IconInstallResult NotifyWindowsShell()
 	{
 		if (!_primitives.IsWindows())
-			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Detail = "The shell notification belongs to Windows." };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Message = "The shell notification belongs to Windows." };
 
 		_primitives.NotifyShell();
 
@@ -130,15 +130,15 @@ public sealed class IconInstaller
 	/// <param name="bundlePath">The path of the <c>.app</c> folder.</param>
 	/// <returns>The outcome; it is <see cref="IconInstallOutcome.Unsupported"/> on another operating system.</returns>
 	/// <exception cref="ArgumentException"><paramref name="bundlePath"/> is blank.</exception>
-	public IconInstallResult TouchMacBundle(string bundlePath)
+	public IconInstallResult TouchMacOSBundle(string bundlePath)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(bundlePath);
 
 		if (!_primitives.IsMacOS())
-			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Detail = "Finder belongs to macOS." };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Unsupported, Message = "Finder belongs to macOS." };
 
 		if (!Directory.Exists(bundlePath))
-			return new IconInstallResult { Outcome = IconInstallOutcome.NothingToInstall, Detail = $"The folder '{bundlePath}' does not exist." };
+			return new IconInstallResult { Outcome = IconInstallOutcome.NothingToInstall, Message = $"The folder '{bundlePath}' does not exist." };
 
 		try
 		{
@@ -147,7 +147,7 @@ public sealed class IconInstaller
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return new IconInstallResult { Outcome = IconInstallOutcome.Failed, Detail = exception.Message };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Failed, Message = exception.Message };
 		}
 	}
 

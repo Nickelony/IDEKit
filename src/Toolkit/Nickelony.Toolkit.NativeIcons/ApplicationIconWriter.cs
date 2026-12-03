@@ -62,11 +62,11 @@ public static class ApplicationIconWriter
 		if (request.IcnsFilePath is { } icns)
 			targets.Add(token => WriteIcnsAsync(request, icns, token));
 
-		if (request.ThemeRootPath is { } root && request.ThemeIconName is { } name)
+		if (request.ThemePrefixFolderPath is { } root && request.ThemeIconName is { } name)
 		{
 			targets.Add(token =>
 				IconThemeWriter.WriteAsync(
-					rootPath: root,
+					prefixFolderPath: root,
 					iconName: name,
 					source: request.Source,
 					options: ThemeOptionsOf(request),
@@ -95,7 +95,7 @@ public static class ApplicationIconWriter
 			(request.IcoFilePath, nameof(request.IcoFilePath)),
 			(request.BundlePath, nameof(request.BundlePath)),
 			(request.IcnsFilePath, nameof(request.IcnsFilePath)),
-			(request.ThemeRootPath, nameof(request.ThemeRootPath)),
+			(request.ThemePrefixFolderPath, nameof(request.ThemePrefixFolderPath)),
 		];
 
 		if (paths.All(entry => entry.Path is null))
@@ -107,10 +107,10 @@ public static class ApplicationIconWriter
 				throw new ArgumentException($"{name} is blank.", nameof(request));
 		}
 
-		if (request.ThemeRootPath is not null && string.IsNullOrWhiteSpace(request.ThemeIconName))
+		if (request.ThemePrefixFolderPath is not null && string.IsNullOrWhiteSpace(request.ThemeIconName))
 			throw new ArgumentException("A Linux tree needs the name of the icon.", nameof(request));
 
-		if (request.ThemeRootPath is not null && request.ThemeIconName is { } iconName && !IconThemeWriter.IsIconName(iconName))
+		if (request.ThemePrefixFolderPath is not null && request.ThemeIconName is { } iconName && !IconThemeWriter.IsIconName(iconName))
 			throw new ArgumentException(IconThemeWriter.IconNameRule, nameof(request));
 	}
 
@@ -147,7 +147,7 @@ public static class ApplicationIconWriter
 				request,
 				kind: IconTargetKind.WindowsIconFile,
 				path,
-				write: (icon, token) => TargetFileWriter.WriteAsync(path, IconFileCodec.Encode(icon), token),
+				write: (icon, token) => TargetFileWriter.WriteAsync(path, IcoCodec.Encode(icon), token),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -166,7 +166,7 @@ public static class ApplicationIconWriter
 				return IconTargetResult.Refused(
 					kind: IconTargetKind.MacOSIconFile,
 					outcome: IconTargetOutcome.NoImages,
-					detail: "The source has no square image for any size of the icon.",
+					message: "The source has no square image for any size of the icon.",
 					missingSizes: sized.MissingSizes
 				);
 			}
@@ -215,7 +215,7 @@ public static class ApplicationIconWriter
 			return IconTargetResult.Refused(
 				kind,
 				outcome: IconTargetOutcome.NoImages,
-				detail: "The source has no square image for any size of the icon.",
+				message: "The source has no square image for any size of the icon.",
 				missingSizes: sized.MissingSizes
 			);
 		}
@@ -256,7 +256,7 @@ public static class ApplicationIconWriter
 		{
 			Kind = kind,
 			Outcome = sized.MissingSizes.Count > 0 ? IconTargetOutcome.WrittenWithMissingSizes : IconTargetOutcome.Written,
-			WrittenFiles = [Path.GetFullPath(path)],
+			WrittenPaths = [Path.GetFullPath(path)],
 			MissingSizes = sized.MissingSizes,
 			UpscaledSizes = sized.UpscaledSizes,
 		};

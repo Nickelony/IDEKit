@@ -58,7 +58,7 @@ public sealed class GitIgnoreFilter
 	private const string AnyDepthSegment = "**";
 	private const string GitFolderName = ".git";
 
-	private readonly string _root;
+	private readonly string _rootFolderPath;
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly LocalPathComparisonPolicy _pathComparison;
 
@@ -68,23 +68,23 @@ public sealed class GitIgnoreFilter
 	private readonly Dictionary<string, bool> _excludedByFolder;
 
 	/// <summary>
-	/// Creates a filter for the <c>.gitignore</c> files of <paramref name="root"/> and of its subfolders,
+	/// Creates a filter for the <c>.gitignore</c> files of <paramref name="rootFolderPath"/> and of its subfolders,
 	/// which <paramref name="fileSystem"/> reads.
 	/// </summary>
-	/// <param name="root">The root folder, as a normalized absolute path.</param>
+	/// <param name="rootFolderPath">The root folder, as a normalized absolute path.</param>
 	/// <param name="fileSystem">Reads the <c>.gitignore</c> files.</param>
 	/// <param name="pathComparison">
 	/// The comparison that decides whether casing matters and which paths lie below the root.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="root"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPath"/> or <paramref name="fileSystem"/> is <see langword="null"/>.
 	/// </exception>
-	public GitIgnoreFilter(string root, IFileTreeFileSystem fileSystem, LocalPathComparisonPolicy pathComparison)
+	public GitIgnoreFilter(string rootFolderPath, IFileTreeFileSystem fileSystem, LocalPathComparisonPolicy pathComparison)
 	{
-		ArgumentNullException.ThrowIfNull(root);
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(fileSystem);
 
-		_root = root;
+		_rootFolderPath = rootFolderPath;
 		_fileSystem = fileSystem;
 		_pathComparison = pathComparison;
 		_ruleSetsByFolder = new Dictionary<string, RuleSet[]>(pathComparison.Comparer);
@@ -109,8 +109,8 @@ public sealed class GitIgnoreFilter
 		if (
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedFolder: _root,
-				comparison: _pathComparison,
+				normalizedFolder: _rootFolderPath,
+				pathComparison: _pathComparison,
 				out string relativePath
 			)
 			|| relativePath.Length == 0
@@ -128,7 +128,7 @@ public sealed class GitIgnoreFilter
 
 	private bool IsFolderExcluded(string folder)
 	{
-		if (_pathComparison.Comparer.Equals(folder, _root) || folder.Length <= _root.Length)
+		if (_pathComparison.Comparer.Equals(folder, _rootFolderPath) || folder.Length <= _rootFolderPath.Length)
 			return false;
 
 		if (_excludedByFolder.TryGetValue(folder, out bool known))
@@ -140,8 +140,8 @@ public sealed class GitIgnoreFilter
 			parent is not null
 			&& LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: folder,
-				normalizedFolder: _root,
-				comparison: _pathComparison,
+				normalizedFolder: _rootFolderPath,
+				pathComparison: _pathComparison,
 				out string relativePath
 			)
 			&& (IsFolderExcluded(parent) || Evaluate(path: folder, parent, relativePath, isDirectory: true));
@@ -183,7 +183,7 @@ public sealed class GitIgnoreFilter
 		RuleSet[] inherited = [];
 		string basePath = string.Empty;
 
-		if (!_pathComparison.Comparer.Equals(folder, _root))
+		if (!_pathComparison.Comparer.Equals(folder, _rootFolderPath))
 		{
 			string? parent = Path.GetDirectoryName(folder);
 
@@ -191,8 +191,8 @@ public sealed class GitIgnoreFilter
 				parent is null
 				|| !LocalPath.TryGetRelativePathWithSlashes(
 					normalizedPath: folder,
-					normalizedFolder: _root,
-					comparison: _pathComparison,
+					normalizedFolder: _rootFolderPath,
+					pathComparison: _pathComparison,
 					relativePath: out basePath
 				)
 			)

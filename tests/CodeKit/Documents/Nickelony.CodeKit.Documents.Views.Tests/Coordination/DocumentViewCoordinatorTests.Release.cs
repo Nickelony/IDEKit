@@ -26,12 +26,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot opened = await OpenUnattachedAsync(fixture);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(opened.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(opened.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, released.ViewSynchronization.Outcome);
 		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.IsEmpty(fixture.Coordinator.Documents.GetSnapshots());
@@ -47,8 +47,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		await fixture.Coordinator.OpenWithViewAsync(fixture.DocumentPath, s_openOptions, secondView);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(opened.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(opened.Identity),
 			TestContext.CancellationToken
 		);
 
@@ -71,12 +71,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		fixture.Coordinator.DetachView(fixture.View);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(opened.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(opened.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		Assert.IsFalse(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
 	}
 
@@ -94,26 +94,26 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot edited = replaced.StoreResult!.Snapshot!;
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> refused = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(edited.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> refused = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(edited.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, refused.ViewSynchronization.Outcome);
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(edited.DocumentUri, out _));
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(edited.Identity, edited.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(edited.Identity, edited.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(committed.StoreResult!.Snapshot!.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(committed.StoreResult!.Snapshot!.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		Assert.AreEqual("edited", await File.ReadAllTextAsync(fixture.DocumentPath, TestContext.CancellationToken));
 	}
 
@@ -124,17 +124,17 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		DocumentSnapshot first = await OpenUnattachedAsync(fixture);
 
-		await fixture.Coordinator.ReleaseAsync(new DocumentReleaseRequest(first.Identity), TestContext.CancellationToken);
+		await fixture.Coordinator.CloseAsync(new DocumentCloseRequest(first.Identity), TestContext.CancellationToken);
 
 		DocumentSnapshot second = await fixture.OpenViewAsync();
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> stale = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(first.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> stale = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(first.Identity),
 			TestContext.CancellationToken
 		);
 
 		// Only a view of the requested instance blocks, so the earlier instance reports its own staleness.
-		Assert.AreEqual(DocumentReleaseOutcome.StaleDocumentInstance, stale.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.StaleInstance, stale.StoreResult?.Outcome);
 		Assert.AreEqual(second.DocumentKey, stale.StoreResult?.Snapshot?.DocumentKey);
 	}
 
@@ -148,12 +148,12 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		await cancellation.CancelAsync();
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> canceled = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(opened.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> canceled = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(opened.Identity),
 			cancellation.Token
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Canceled, canceled.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Canceled, canceled.StoreResult?.Outcome);
 		Assert.AreEqual(opened.Version, canceled.StoreResult?.Snapshot?.Version);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, canceled.ViewSynchronization.Outcome);
 		Assert.IsTrue(fixture.Store.TryGetSnapshot(opened.DocumentUri, out _));
@@ -173,7 +173,7 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		recording!.OnMember = member =>
 		{
-			if (member != nameof(IDocumentStore.Release))
+			if (member != nameof(IDocumentStore.Close))
 				return;
 
 			releaseThreadId = Environment.CurrentManagedThreadId;
@@ -188,7 +188,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			}
 		};
 
-		await fixture.Coordinator.ReleaseAsync(new DocumentReleaseRequest(opened.Identity), TestContext.CancellationToken);
+		await fixture.Coordinator.CloseAsync(new DocumentCloseRequest(opened.Identity), TestContext.CancellationToken);
 
 		Assert.IsNotNull(refusal, "The release reached the store outside an active operation.");
 		Assert.AreEqual(fixture.PumpThreadId, releaseThreadId);
@@ -204,7 +204,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		await fixture.Coordinator.StopAsync();
 
 		await Assert.ThrowsExactlyAsync<ObjectDisposedException>(() =>
-			fixture.Coordinator.ReleaseAsync(new DocumentReleaseRequest(opened.Identity), TestContext.CancellationToken)
+			fixture.Coordinator.CloseAsync(new DocumentCloseRequest(opened.Identity), TestContext.CancellationToken)
 		);
 	}
 

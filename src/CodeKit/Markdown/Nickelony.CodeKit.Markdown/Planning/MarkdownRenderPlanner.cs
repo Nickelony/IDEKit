@@ -191,7 +191,7 @@ public static class MarkdownRenderPlanner
 			bodyFontSize: theme.BodyFontSize,
 			scales: theme.HeadingFontSizeScales,
 			level,
-			upperBound: MarkdownRenderTheme.MaxFontSize
+			maxFontSize: MarkdownRenderTheme.MaxFontSize
 		);
 	}
 
@@ -218,7 +218,7 @@ public static class MarkdownRenderPlanner
 	{
 		return new MarkdownQuotePlan(
 			Margin: MarkdownThickness.Below(theme.BlockSpacing),
-			Padding: MarkdownThickness.Symmetric(MarkdownLayout.QuotePaddingHorizontal, MarkdownLayout.QuotePaddingVertical),
+			Padding: MarkdownThickness.Symmetric(MarkdownLayout.QuoteHorizontalPadding, MarkdownLayout.QuoteVerticalPadding),
 			BorderThickness: new MarkdownThickness(Left: theme.QuoteBarThickness, Top: 0.0, Right: 0.0, Bottom: 0.0),
 			Blocks: PlanBlocks(blocks: quote.Blocks, theme, options, suppressVerticalSpacing: false)
 		);
@@ -237,7 +237,7 @@ public static class MarkdownRenderPlanner
 
 			string marker =
 				!hasMarkers ? string.Empty
-				: list.IsOrdered ? (list.StartIndex + index).ToString(CultureInfo.InvariantCulture) + "."
+				: list.IsOrdered ? (list.StartNumber + index).ToString(CultureInfo.InvariantCulture) + "."
 				: BulletMarker;
 
 			// A tight list suppresses the spacing that separates its items; a loose list keeps it.
@@ -247,7 +247,7 @@ public static class MarkdownRenderPlanner
 		return new MarkdownListPlan(
 			Margin: new MarkdownThickness(Left: theme.ListIndent, Top: 0.0, Right: 0.0, Bottom: theme.BlockSpacing),
 			IsOrdered: list.IsOrdered,
-			StartIndex: list.StartIndex,
+			StartNumber: list.StartNumber,
 			hasMarkers,
 			MarkerGap: MarkdownLayout.ListMarkerGap,
 			items
@@ -322,12 +322,12 @@ public static class MarkdownRenderPlanner
 				OpenableUri: link.OpenableUri,
 				// Only an openable link becomes a keyboard stop when interaction is enabled; a link the
 				// renderer cannot open must not add a dead stop.
-				IsFocusable: link.OpenableUri is not null && (options.FocusableLinks ?? options.AllowContentInteraction),
+				IsFocusable: link.OpenableUri is not null && (options.AllowLinkFocus ?? options.AllowContentInteraction),
 				Inlines: PlanInlines(link.Inlines, theme, options)
 			)
 			{
 				IsUnderlined = options.UnderlineLinks,
-				UsesHandCursor = options.HandCursorOverLinks,
+				UsesHandCursor = options.UseHandCursorOverLinks,
 			},
 
 			MarkdownEmphasis emphasis => new MarkdownEmphasisPlan(emphasis.Kind, PlanInlines(emphasis.Inlines, theme, options)),

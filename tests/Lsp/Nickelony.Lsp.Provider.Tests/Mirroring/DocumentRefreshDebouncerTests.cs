@@ -387,12 +387,12 @@ public sealed class DocumentRefreshDebouncerTests
 			{
 				RefreshDebounceDelay = delay ?? s_delay,
 
-				DocumentIdentity = pathComparison is { } comparison
-					? new DocumentIdentityPolicy { FileDefault = comparison }
-					: LanguageServerFeatureProviderOptions.Default.DocumentIdentity,
+				IdentityPolicy = pathComparison is { } comparison
+					? new DocumentIdentityPolicy { DefaultPathComparison = comparison }
+					: LanguageServerFeatureProviderOptions.Default.IdentityPolicy,
 			};
 
-			Documents = new MirroredDocumentTracker(options.DocumentIdentity);
+			Documents = new MirroredDocumentTracker(options.IdentityPolicy);
 			Time = new FakeTimeProvider();
 
 			var context = new ProviderContext(

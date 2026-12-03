@@ -56,14 +56,14 @@ internal sealed class SampleCodeActions : IDisposable
 		_controller = CodeActionControllerFactory.Create(
 			editor: editor.GetCodeEditor(),
 			provider,
-			hooks: new CodeActionControllerHooks(BuildRequest, ExecuteActionAsync: ApplyAsync),
+			hooks: new CodeActionControllerHooks(BuildRequest, ApplyEditAsync: ApplyAsync),
 			logger: logger
 		);
 
 		_presenter = new CodeActionPresenter(
 			editor.TextArea,
 			_controller,
-			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true } }
 		);
 
 		editor.TextArea.LeftMargins.Insert(0, _presenter.Margin);

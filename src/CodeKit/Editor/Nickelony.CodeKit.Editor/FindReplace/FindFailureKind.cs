@@ -13,7 +13,7 @@ public enum FindFailureKind
 	TimedOut = 2,
 
 	/// <summary>
-	/// A replace-all would make the text longer than <see cref="FindController.MaxReplaceResultLength"/>,
+	/// A replace-all would make the text longer than <see cref="FindController.MaxReplaceResultCharacters"/>,
 	/// so it was refused.
 	/// </summary>
 	ResultTooLarge = 3,

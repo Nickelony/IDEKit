@@ -114,7 +114,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		DocumentSnapshot current = Snapshot("print(disk)", version: 3, key: opened.DocumentKey);
 
-		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleDocument, current));
+		DocumentViewApplyResult acknowledged = view.AcknowledgeApply(Acknowledgment(published[0], DocumentMutationOutcome.StaleVersion, current));
 
 		// The view acknowledged the newer snapshot, so the coordinator records no failure, and the conflict blocks by its state.
 		Assert.AreEqual(DocumentViewApplyOutcome.Applied, acknowledged.Outcome);
@@ -290,12 +290,12 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.IsTrue(other.IsDirty);
 		Assert.IsTrue(host.Store.TryGetSnapshot(editing.DocumentUri!, out DocumentSnapshot? published));
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(published.Identity, published.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(published.Identity, published.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 		Assert.AreEqual(published.Version, committed.StoreResult?.Snapshot?.Version);
 		Assert.IsFalse(editing.IsDirty);
 		Assert.IsFalse(other.IsDirty);
@@ -460,7 +460,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		public DocumentViewApplyResult AcknowledgeApply(DocumentMutationResult result) => AcknowledgeApplyAsync(result).Completed();
 
-		public DocumentViewDeleteLeaseResult EnterDeleteLease() => EnterDeleteLeaseAsync().Completed();
+		public DocumentViewDeleteLeaseResult EnterDeleteLease() => AcquireDeleteLeaseAsync().Completed();
 
 		public DocumentViewDeleteLeaseResult ReleaseDeleteLease() => ReleaseDeleteLeaseAsync().Completed();
 

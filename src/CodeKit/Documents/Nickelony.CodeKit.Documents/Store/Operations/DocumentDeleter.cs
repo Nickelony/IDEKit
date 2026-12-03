@@ -56,8 +56,8 @@ internal sealed class DocumentDeleter
 					DocumentOutcomeConversion.ToFailureResult(
 						begin,
 						documentNotFound: DocumentDeleteOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentDeleteOutcome.StaleDocumentInstance,
-						staleDocument: DocumentDeleteOutcome.StaleDocument,
+						staleInstance: DocumentDeleteOutcome.StaleInstance,
+						staleVersion: DocumentDeleteOutcome.StaleVersion,
 						notOnDisk: DocumentDeleteOutcome.NotOnDisk,
 						operationInProgress: DocumentDeleteOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateDeleteResult(request, outcome, snapshot)

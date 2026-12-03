@@ -55,7 +55,7 @@ public sealed class CompletionTooltipPresenterTests
 				placement: PlacementMode.Right,
 				horizontalOffset: 10.0,
 				hooks: null,
-				resolveDelay: CreateFastDelay(),
+				resolveDebounceDelay: CreateFastDelay(),
 				logger
 			);
 
@@ -112,7 +112,7 @@ public sealed class CompletionTooltipPresenterTests
 					},
 				},
 
-				resolveDelay: CreateFastDelay(),
+				resolveDebounceDelay: CreateFastDelay(),
 				logger
 			);
 
@@ -164,7 +164,7 @@ public sealed class CompletionTooltipPresenterTests
 					placement: PlacementMode.Right,
 					horizontalOffset: 10.0,
 					hooks: new CompletionPresenterHooks { ResolveDescriptionAsync = (_, _) => resolution.Task },
-					resolveDelay: CreateFastDelay(),
+					resolveDebounceDelay: CreateFastDelay(),
 					logger
 				);
 
@@ -205,7 +205,7 @@ public sealed class CompletionTooltipPresenterTests
 			var resolvable = new CompletionItemAdapter(
 				new CompletionItem("resolvable")
 				{
-					ResolveCallback = _ => Task.FromResult(new CompletionItem("resolvable") { Documentation = "Resolved text." }),
+					ResolveCallbackAsync = _ => Task.FromResult(new CompletionItem("resolvable") { Documentation = "Resolved text." }),
 				}
 			);
 
@@ -222,7 +222,7 @@ public sealed class CompletionTooltipPresenterTests
 				placement: PlacementMode.Right,
 				horizontalOffset: 10.0,
 				hooks: null,
-				resolveDelay: CreateFastDelay(),
+				resolveDebounceDelay: CreateFastDelay(),
 				logger
 			);
 

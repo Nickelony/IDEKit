@@ -92,7 +92,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	{
 		_capacity = options.RecentMessagesPerDirection;
 		_maxMessageCharacters = Math.Min(options.MaxMessageCharacters, maxLoggedTextCharacters ?? int.MaxValue);
-		_requestWaitBound = options.RequestWaitBound;
+		_requestWaitBound = options.RequestWaitThreshold;
 		_connectionGeneration = connectionGeneration;
 		_timeProvider = timeProvider;
 		_logger = logger;

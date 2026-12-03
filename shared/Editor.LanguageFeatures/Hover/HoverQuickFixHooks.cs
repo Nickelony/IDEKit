@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// when it has, adding the row. The token is canceled when the popup changes content or closes, so a superseded answer
 /// is never used.
 /// </param>
-/// <param name="OpenQuickFixes">
+/// <param name="TryOpenQuickFixes">
 /// Opens the quick fixes of a diagnostic at a position in the coordinate space of the text area,
 /// where the popup was, and returns whether they opened. The popup closes before the call, so the quick fixes
 /// replace it.
@@ -36,5 +36,5 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Hover;
 /// </remarks>
 public readonly record struct HoverQuickFixHooks(
 	Func<Diagnostic, CancellationToken, Task<bool>> HasQuickFixesAsync,
-	Func<Diagnostic, Point, bool> OpenQuickFixes
+	Func<Diagnostic, Point, bool> TryOpenQuickFixes
 );

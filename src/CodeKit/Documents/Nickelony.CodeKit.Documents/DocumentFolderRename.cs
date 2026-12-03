@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests a folder move and the document identity updates it implies.</summary>
 /// <param name="SourceFolderPath">The folder path that is moved.</param>
 /// <param name="DestinationFolderPath">The path that receives the moved folder.</param>
-/// <param name="ReplaceExisting">
+/// <param name="Overwrite">
 /// Whether a folder at the destination is replaced by the move, so the documents follow the folder onto a path
 /// that an overwrite replaces; defaults to <see langword="false"/>.
 /// </param>
@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents;
 /// folder on disk, so each descendant's identity path is rebased onto the destination, and its file stamp is validated
 /// against the tracked stamp before the move starts. A descendant whose file changed since the store last observed
 /// it stops the operation with <see cref="DocumentFolderRenameOutcome.ExternalFileConflict"/>. A tracked document
-/// at or below the destination reports <see cref="DocumentFolderRenameOutcome.DestinationInUse"/>. A replacing rename
+/// at or below the destination reports <see cref="DocumentFolderRenameOutcome.DestinationTracked"/>. A replacing rename
 /// works as follows:
 /// <list type="bullet">
 /// <item>
@@ -52,7 +52,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <item><description>A rename that only changes the case of the folder replaces nothing.</description></item>
 /// </list>
 /// </remarks>
-public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath, bool ReplaceExisting = false);
+public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string DestinationFolderPath, bool Overwrite = false);
 
 /// <summary>Describes the outcome of renaming a folder and its tracked documents.</summary>
 public enum DocumentFolderRenameOutcome
@@ -67,7 +67,7 @@ public enum DocumentFolderRenameOutcome
 	/// The destination path is identical to the source path after normalization; a case-only difference
 	/// is a real rename.
 	/// </summary>
-	NoChange = 2,
+	Unchanged = 2,
 
 	/// <summary>The source or destination path is <see langword="null"/>, blank, or cannot be normalized.</summary>
 	InvalidPath = 3,
@@ -84,7 +84,7 @@ public enum DocumentFolderRenameOutcome
 	/// <summary>
 	/// A tracked document already uses a destination identity, or two moving documents would take the same one.
 	/// </summary>
-	DestinationInUse = 7,
+	DestinationTracked = 7,
 
 	/// <summary>
 	/// Another operation reserves one of the destination identity paths, an in-flight folder rename or recursive delete

@@ -99,7 +99,7 @@ internal sealed class SampleServerVersions
 			_server.CloseDocument(documentUri);
 		}
 
-		public void SaveDocument(DocumentUri documentUri) => _server.SaveDocument(documentUri);
+		public void MarkDocumentSaved(DocumentUri documentUri) => _server.MarkDocumentSaved(documentUri);
 	}
 
 	private sealed class Watching : IDisposable

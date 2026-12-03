@@ -36,7 +36,7 @@ public sealed class InlineCompletionControllerFactoryTests
 
 	private static readonly InlineCompletionControllerOptions s_options = InlineCompletionControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.Zero,
+		DebounceDelay = TimeSpan.Zero,
 	};
 
 	private static (TextEditor Editor, HostWindow Window, InlineCompletionController Controller, InlineCompletionGenerator Generator) CreateShowing(

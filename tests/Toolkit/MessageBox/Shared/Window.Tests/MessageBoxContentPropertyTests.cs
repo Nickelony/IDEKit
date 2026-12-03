@@ -86,8 +86,8 @@ public sealed class MessageBoxContentPropertyTests
 
 		foreach (double value in new[] { -1.0, double.NaN, double.PositiveInfinity })
 		{
-			Assert.Throws<ArgumentException>(() => content.MaxIconWidth = value);
-			Assert.Throws<ArgumentException>(() => content.MaxIconHeight = value);
+			Assert.Throws<ArgumentException>(() => content.IconWidth = value);
+			Assert.Throws<ArgumentException>(() => content.IconHeight = value);
 			Assert.Throws<ArgumentException>(() => content.MinButtonWidth = value);
 			Assert.Throws<ArgumentException>(() => content.MinButtonHeight = value);
 			Assert.Throws<ArgumentException>(() => content.IconToMessageSpacing = value);
@@ -149,8 +149,8 @@ public sealed class MessageBoxContentPropertyTests
 	{
 		var content = new MessageBoxContent();
 
-		Assert.AreEqual(32.0, content.MaxIconWidth);
-		Assert.AreEqual(32.0, content.MaxIconHeight);
+		Assert.AreEqual(32.0, content.IconWidth);
+		Assert.AreEqual(32.0, content.IconHeight);
 		Assert.AreEqual(560.0, content.MaxTextWidth);
 		Assert.AreEqual(Orientation.Vertical, content.DialogContentOrientation);
 		Assert.AreEqual(Orientation.Horizontal, content.MessagePanelOrientation);
@@ -191,12 +191,12 @@ public sealed class MessageBoxContentPropertyTests
 
 			Row(
 				nameof(MessageBoxContent.IconImage),
-				c => c.IconImage = MessageBoxWindowTestHelpers.CreateImage(),
+				c => c.IconImage = MessageBoxPresenterTestHelpers.CreateImage(),
 				c => Assert.IsNotNull(c.IconPicturePart!.Source)
 			),
 
-			Row(nameof(MessageBoxContent.MaxIconWidth), c => c.MaxIconWidth = 40, c => Assert.AreEqual(40.0, c.IconHostPart!.Width)),
-			Row(nameof(MessageBoxContent.MaxIconHeight), c => c.MaxIconHeight = 41, c => Assert.AreEqual(41.0, c.IconHostPart!.Height)),
+			Row(nameof(MessageBoxContent.IconWidth), c => c.IconWidth = 40, c => Assert.AreEqual(40.0, c.IconHostPart!.Width)),
+			Row(nameof(MessageBoxContent.IconHeight), c => c.IconHeight = 41, c => Assert.AreEqual(41.0, c.IconHostPart!.Height)),
 
 			Row(
 				nameof(MessageBoxContent.MinButtonWidth),

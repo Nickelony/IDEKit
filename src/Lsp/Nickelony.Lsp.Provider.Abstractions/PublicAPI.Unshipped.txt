@@ -1,15 +1,15 @@
 #nullable enable
 Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor
 Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor!
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! Uri, out bool IsFolder, out Nickelony.Toolkit.LocalPaths.DocumentUri? NewUri) -> void
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out bool IsFolder, out Nickelony.Toolkit.LocalPaths.DocumentUri? NewDocumentUri) -> void
 Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.Equals(Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor? other) -> bool
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.FileOperationDescriptor(Nickelony.Toolkit.LocalPaths.DocumentUri! Uri, bool IsFolder = false, Nickelony.Toolkit.LocalPaths.DocumentUri? NewUri = null) -> void
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.FileOperationDescriptor(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, bool IsFolder = false, Nickelony.Toolkit.LocalPaths.DocumentUri? NewDocumentUri = null) -> void
 Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.IsFolder.get -> bool
 Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.IsFolder.init -> void
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.NewUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.NewUri.init -> void
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.Uri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
-Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.Uri.init -> void
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.NewDocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri?
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.NewDocumentUri.init -> void
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
+Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.DocumentUri.init -> void
 Nickelony.Lsp.Provider.Abstractions.FileOperationKind
 Nickelony.Lsp.Provider.Abstractions.FileOperationKind.Create = 1 -> Nickelony.Lsp.Provider.Abstractions.FileOperationKind
 Nickelony.Lsp.Provider.Abstractions.FileOperationKind.Delete = 3 -> Nickelony.Lsp.Provider.Abstractions.FileOperationKind
@@ -25,8 +25,8 @@ Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.IsAvailable.get -> bool
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.WorkspaceFileWatchFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailedEventArgs!>?
-Nickelony.Lsp.Provider.Abstractions.ISemanticTokenRangeTarget
-Nickelony.Lsp.Provider.Abstractions.ISemanticTokenRangeTarget.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget
+Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -50,8 +50,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDeclaration.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDefinition.init -> void
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlight.get -> bool
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlight.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlights.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentHighlights.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentLinks.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentLinks.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentSymbols.get -> bool
@@ -74,8 +74,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsReferences.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRename.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsRename.init -> void
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSelectionRange.get -> bool
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSelectionRange.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSelectionRanges.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSelectionRanges.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSemanticTokensFull.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSemanticTokensFull.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsSemanticTokensRange.get -> bool
@@ -136,7 +136,7 @@ override Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.GetHashCo
 override Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.ToString() -> string!
 static Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.operator !=(Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor? left, Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor? right) -> bool
 static Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor.operator ==(Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor? left, Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor? right) -> bool
-static Nickelony.Lsp.Provider.Abstractions.FileOperationTargetExtensions.RunFileOperationAsync(this Nickelony.Lsp.Provider.Abstractions.IFileOperationTarget! target, Nickelony.Lsp.Provider.Abstractions.FileOperationKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor!>! files, System.Func<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! applyEdit, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! perform, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Nickelony.Lsp.Provider.Abstractions.FileOperationTargetExtensions.RunFileOperationAsync(this Nickelony.Lsp.Provider.Abstractions.IFileOperationTarget! target, Nickelony.Lsp.Provider.Abstractions.FileOperationKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor!>! files, System.Func<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>! applyEditAsync, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task!>! performAsync, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.None.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
 static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.operator !=(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? left, Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? right) -> bool
 static Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.operator ==(Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? left, Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities? right) -> bool
@@ -152,8 +152,8 @@ Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.Su
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsCallHierarchy.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsTypeHierarchy.init -> void
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion.get -> bool
-Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletion.init -> void
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletions.get -> bool
+Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsInlineCompletions.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentColors.get -> bool
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsDocumentColors.init -> void
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.SupportsLinkedEditing.get -> bool

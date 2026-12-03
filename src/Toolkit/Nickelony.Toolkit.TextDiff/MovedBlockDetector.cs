@@ -8,13 +8,13 @@ namespace Nickelony.Toolkit.TextDiff;
 /// A block is a run of at least <see cref="MinLineCount"/>
 /// equal lines whose text holds at least <see cref="MinCharacterCount"/> characters that are no whitespace, so a run
 /// of closing braces is no move. The search looks up each added line among the removed lines of its key, skips a key
-/// that more than <see cref="MaxCandidateCount"/> removed lines share, and takes the longest blocks first.
+/// that more than <see cref="MaxCandidates"/> removed lines share, and takes the longest blocks first.
 /// </remarks>
 internal static class MovedBlockDetector
 {
 	private const int MinLineCount = 3;
 	private const int MinCharacterCount = 15;
-	private const int MaxCandidateCount = 16;
+	private const int MaxCandidates = 16;
 
 	private readonly record struct Candidate(int Length, int Original, int Modified);
 
@@ -59,7 +59,7 @@ internal static class MovedBlockDetector
 		{
 			for (int modified = hunk.Modified.Start; modified < hunk.Modified.End; modified++)
 			{
-				if (!removedByKey.TryGetValue(modifiedKeys[modified], out List<int>? positions) || positions.Count > MaxCandidateCount)
+				if (!removedByKey.TryGetValue(modifiedKeys[modified], out List<int>? positions) || positions.Count > MaxCandidates)
 					continue;
 
 				foreach (int original in positions)

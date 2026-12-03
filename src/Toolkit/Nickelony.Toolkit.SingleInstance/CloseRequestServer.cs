@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.SingleInstance;
 /// </remarks>
 internal sealed class CloseRequestServer(
 	string pipeName,
-	Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>> handler,
+	Func<string?, CancellationToken, Task<SingleInstanceCloseDecision>> handleCloseRequestAsync,
 	IUiDispatcher? dispatcher,
 	Action<Exception> reportFault
 )
@@ -59,7 +59,7 @@ internal sealed class CloseRequestServer(
 
 			try
 			{
-				server = UserPipe.CreateServer(pipeName, isFirstInstance: false);
+				server = UserPipeOperations.CreateServer(pipeName, isFirstInstance: false);
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 			{
@@ -109,7 +109,7 @@ internal sealed class CloseRequestServer(
 		try
 		{
 			if (dispatcher is null)
-				return await handler(reason, cancellationToken).ConfigureAwait(false);
+				return await handleCloseRequestAsync(reason, cancellationToken).ConfigureAwait(false);
 
 			var decided = new TaskCompletionSource<SingleInstanceCloseDecision>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -117,7 +117,7 @@ internal sealed class CloseRequestServer(
 			{
 				try
 				{
-					decided.TrySetResult(await handler(reason, cancellationToken).ConfigureAwait(false));
+					decided.TrySetResult(await handleCloseRequestAsync(reason, cancellationToken).ConfigureAwait(false));
 				}
 				catch (Exception exception)
 				{

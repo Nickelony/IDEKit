@@ -66,7 +66,7 @@ public sealed class DockingMapTests
 		var map = new DockingMap();
 
 		EditorTab first = layout.Open(DockingTestHost.Uri("a"));
-		EditorTab second = layout.Split(first, EditorSplitKind.Right);
+		EditorTab second = layout.Split(first, EditorSplitDirection.Right);
 
 		object key = new();
 		object other = new();

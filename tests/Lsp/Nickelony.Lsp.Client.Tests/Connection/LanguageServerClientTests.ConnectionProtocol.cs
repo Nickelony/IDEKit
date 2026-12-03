@@ -221,13 +221,13 @@ public sealed partial class LanguageServerClientTests
 		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
 		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32000, "Simulated request failure."));
 
-		LanguageServerRequestRejectedException? observedException = null;
+		LanguageServerResponseErrorException? observedException = null;
 
 		try
 		{
 			await requestTask.ConfigureAwait(false);
 		}
-		catch (LanguageServerRequestRejectedException exception)
+		catch (LanguageServerResponseErrorException exception)
 		{
 			observedException = exception;
 		}

@@ -50,7 +50,7 @@ public sealed class FindBarHostTests
 
 		public FindBlock? GetBlock(int offset) => Block is { } block && offset >= block.Range.Offset && offset <= block.Range.EndOffset ? block : null;
 
-		public Task<bool> StepAsync(FindScopeKind kind, FindBarState state, bool forward)
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward)
 		{
 			Steps.Add((kind, state, forward));
 
@@ -292,7 +292,7 @@ public sealed class FindBarHostTests
 
 			bar.Close();
 
-			bar.SeedsFromWordAtCaret = true;
+			bar.SeedFromWordAtCaret = true;
 			bar.Open(showReplace: false);
 
 			Assert.AreEqual("beta_2", bar.Query.Text);
@@ -643,7 +643,7 @@ public sealed class FindBarHostTests
 			bar.ReplaceText = "y";
 			bar.ReplaceAll();
 
-			Assert.AreSequenceEqual(["bar", "foo"], bar.SearchHistory.Items);
+			Assert.AreSequenceEqual(["bar", "foo"], bar.FindHistory.Items);
 			Assert.AreSequenceEqual(["y", "x"], bar.ReplaceHistory.Items);
 		}
 	}
@@ -653,8 +653,8 @@ public sealed class FindBarHostTests
 	{
 		var search = new FindHistory();
 		var replace = new FindHistory();
-		var first = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
-		var second = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
+		var first = new FindBar(TestHost.CreateEditor(Sections)) { FindHistory = search, ReplaceHistory = replace };
+		var second = new FindBar(TestHost.CreateEditor(Sections)) { FindHistory = search, ReplaceHistory = replace };
 
 		using (TestHost.Realize(first))
 		using (TestHost.Realize(second))
@@ -670,7 +670,7 @@ public sealed class FindBarHostTests
 
 			Assert.HasCount(20, search.Items);
 			Assert.AreEqual("foo24", search.Items[0]);
-			Assert.AreSequenceEqual(search.Items, first.SearchHistory.Items);
+			Assert.AreSequenceEqual(search.Items, first.FindHistory.Items);
 			Assert.IsEmpty(replace.Items);
 		}
 	}
@@ -697,7 +697,7 @@ public sealed class FindBarHostTests
 	{
 		var bar = new FindBar(TestHost.CreateEditor(Sections));
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => bar.SearchHistory = null!);
+		Assert.ThrowsExactly<ArgumentNullException>(() => bar.FindHistory = null!);
 		Assert.ThrowsExactly<ArgumentNullException>(() => bar.ReplaceHistory = null!);
 	}
 
@@ -711,14 +711,14 @@ public sealed class FindBarHostTests
 
 		using (TestHost.Realize(bar))
 		{
-			bar.Adopt(state, fromEnd: false, focusQueryBox: false);
+			bar.Open(state, fromEnd: false, focusQueryBox: false);
 
 			Assert.IsTrue(bar.IsOpen);
 			Assert.AreEqual(state, bar.State);
 			Assert.IsTrue(bar.IsReplaceVisible);
 			Assert.AreEqual(Sections.IndexOf("foo", StringComparison.Ordinal), editor.SelectionStart);
 
-			bar.Adopt(state, fromEnd: true, focusQueryBox: false);
+			bar.Open(state, fromEnd: true, focusQueryBox: false);
 
 			Assert.AreEqual(Sections.LastIndexOf("foo", StringComparison.Ordinal), editor.SelectionStart);
 			Assert.AreEqual(3, editor.SelectionLength);
@@ -732,7 +732,7 @@ public sealed class FindBarHostTests
 
 		using (TestHost.Realize(bar))
 		{
-			bar.Adopt(new FindBarState(new FindQuery("foo"), string.Empty, PreserveCase: false, FindScopeKind.Project), fromEnd: false, focusQueryBox: false);
+			bar.Open(new FindBarState(new FindQuery("foo"), string.Empty, PreserveCase: false, FindScopeKind.Project), fromEnd: false, focusQueryBox: false);
 
 			Assert.AreEqual(FindScopeKind.CurrentDocument, bar.Scope);
 		}
@@ -761,7 +761,7 @@ public sealed class FindBarHostTests
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static WeakReference CreateBarThatShares(FindHistory search, FindHistory replace)
 	{
-		var bar = new FindBar(TestHost.CreateEditor(Sections)) { SearchHistory = search, ReplaceHistory = replace };
+		var bar = new FindBar(TestHost.CreateEditor(Sections)) { FindHistory = search, ReplaceHistory = replace };
 
 		return new WeakReference(bar);
 	}

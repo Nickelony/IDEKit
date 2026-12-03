@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.Markdown;
 using Nickelony.CodeKit.TextMate;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.ColorSpaces;
 
 namespace Nickelony.Samples;
@@ -27,7 +27,7 @@ namespace Nickelony.Samples;
 /// The colors of an imported theme keyed by theme resource key, which the editor surfaces read,
 /// or <see langword="null"/> for a theme whose colors come from the Light or Dark theme files.
 /// </param>
-/// <param name="SemanticStyles">
+/// <param name="SemanticTokenStyles">
 /// The styles that an imported theme gives to semantic tokens, or <see langword="null"/> for a theme that styles
 /// function names only.
 /// </param>
@@ -46,5 +46,5 @@ internal sealed record SampleTheme(
 	TextMateTokenTheme TokenTheme,
 	MarkdownRenderTheme MarkdownTheme,
 	IReadOnlyDictionary<string, ArgbColor>? EditorColors = null,
-	SemanticTokenStyleSet? SemanticStyles = null
+	SemanticTokenStyleSet? SemanticTokenStyles = null
 );

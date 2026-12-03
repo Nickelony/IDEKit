@@ -112,19 +112,19 @@ public sealed class DocumentAutosaverTests
 
 		File.WriteAllText(host.DocumentPath, "changed by another program");
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> first = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> first = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
 		// A host saves from the snapshot it holds, which the first refusal left on the stamp the text was read from.
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> second = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(first.StoreResult!.Snapshot!.Identity, first.StoreResult.Snapshot.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> second = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(first.StoreResult!.Snapshot!.Identity, first.StoreResult.Snapshot.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, first.StoreResult.Outcome);
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, second.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, first.StoreResult.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, second.StoreResult?.Outcome);
 		Assert.AreEqual("changed by another program", File.ReadAllText(host.DocumentPath));
 	}
 
@@ -169,7 +169,7 @@ public sealed class DocumentAutosaverTests
 		using var autosaver = new DocumentAutosaver(
 			host.Coordinator,
 			new FakeUiDispatcher(),
-			new DocumentAutosaveOptions { SavesOnFocusLoss = false }
+			new DocumentAutosaveOptions { SaveOnFocusLoss = false }
 		);
 
 		await TypeAsync(host, await host.OpenViewAsync(), "typed");
@@ -238,7 +238,7 @@ public sealed class DocumentAutosaverTests
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new DocumentAutosaveOptions { IdleDelay = TimeSpan.Zero });
 		Assert.IsNull(DocumentAutosaveOptions.Default.IdleDelay);
-		Assert.IsTrue(DocumentAutosaveOptions.Default.SavesOnFocusLoss);
+		Assert.IsTrue(DocumentAutosaveOptions.Default.SaveOnFocusLoss);
 	}
 
 	private static DocumentSnapshot Current(CoordinatorTestHost host)

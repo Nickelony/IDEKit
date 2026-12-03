@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.Undo.Commands;
 /// Their availability follows <see cref="UndoHistory.CanUndo"/> and <see cref="UndoHistory.CanRedo"/>, and their titles
 /// name the next entry, such as "Undo Rename symbol". A history raises <see cref="UndoHistory.Changed"/>
 /// for every keystroke, so the set tells the runner once for each turn of the dispatcher of the options,
-/// and the runner then reads the titles and the availability again. <see cref="CreateGroup"/> is the undo group factory
+/// and the runner then reads the titles and the availability again. <see cref="BeginGroup"/> is the undo group factory
 /// of <see cref="CommandRunnerOptions"/>.
 /// </para>
 /// </remarks>
@@ -70,7 +70,7 @@ public sealed class UndoCommandSet : IDisposable
 	/// <exception cref="ArgumentNullException"><paramref name="descriptor"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
-	/// Pass it as <see cref="CommandRunnerOptions.UndoGroupFactory"/>. The group is named by the title of the command
+	/// Pass it as <see cref="CommandRunnerOptions.BeginUndoGroup"/>. The group is named by the title of the command
 	/// without a trailing ellipsis, or by its id when it has no title.
 	/// </para>
 	/// <para>
@@ -79,7 +79,7 @@ public sealed class UndoCommandSet : IDisposable
 	/// back as the answer, a canceled one ends the run as canceled, and a failed one throws, so the run ends as failed.
 	/// </para>
 	/// </remarks>
-	public UndoGroup? CreateGroup(CommandDescriptor descriptor)
+	public UndoGroup? BeginGroup(CommandDescriptor descriptor)
 	{
 		ArgumentNullException.ThrowIfNull(descriptor);
 		return descriptor.Id is UndoId or RedoId ? null : _tracker.BeginGroup(DescribeStep(descriptor));
@@ -224,7 +224,7 @@ public sealed class UndoCommandSet : IDisposable
 			runner = _runner;
 		}
 
-		runner?.RaiseStateChanged(UndoId);
-		runner?.RaiseStateChanged(RedoId);
+		runner?.RaiseCommandStateChanged(UndoId);
+		runner?.RaiseCommandStateChanged(RedoId);
 	}
 }

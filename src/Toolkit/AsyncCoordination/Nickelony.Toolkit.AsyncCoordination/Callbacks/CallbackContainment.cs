@@ -73,7 +73,7 @@ public static class CallbackContainment
 	/// <param name="fallbackValue">The value returned when <paramref name="callback"/> throws.</param>
 	/// <param name="reportFault">Reports the exception that <paramref name="callback"/> threw.</param>
 	/// <returns>The callback's result, or <paramref name="fallbackValue"/> when the callback threw.</returns>
-	public static TResult Invoke<TResult>(Func<TResult> callback, TResult fallbackValue, Action<Exception> reportFault)
+	public static TResult RunOrDefault<TResult>(Func<TResult> callback, TResult fallbackValue, Action<Exception> reportFault)
 	{
 		ArgumentNullException.ThrowIfNull(callback);
 		ArgumentNullException.ThrowIfNull(reportFault);

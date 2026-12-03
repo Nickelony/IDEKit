@@ -77,7 +77,7 @@ public sealed class CompletionPresenterNoMatchesTests
 		var hosted = CreateHostedEditorController(
 			options: s_fastOptions with
 			{
-				RequestDebounceDelay = TimeSpan.FromHours(1.0),
+				DebounceDelay = TimeSpan.FromHours(1.0),
 			},
 
 			text: MemberAccess,
@@ -85,7 +85,7 @@ public sealed class CompletionPresenterNoMatchesTests
 
 			presentation: CreatePresentation() with
 			{
-				FiltersList = filtersList,
+				FilterList = filtersList,
 			},
 
 			provider: provider

@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.Tasks;
 public sealed record TaskRunRequest
 {
 	/// <summary>The task to run.</summary>
-	public required TaskDefinition Task { get; init; }
+	public required TaskDefinition Definition { get; init; }
 
 	/// <summary>
 	/// The values that the variables of the task read, or <see langword="null"/> for a context that holds none.

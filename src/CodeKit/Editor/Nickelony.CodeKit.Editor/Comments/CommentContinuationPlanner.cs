@@ -53,7 +53,7 @@ internal static class CommentContinuationPlanner
 
 		// A line that opens a block comment is no line comment, even when the opener begins with the line delimiter, as the Lua opener does.
 		continuation =
-			syntax.BlockComments is { } block && content.StartsWith(block.Open, StringComparison.Ordinal)
+			syntax.BlockComment is { } block && content.StartsWith(block.Open, StringComparison.Ordinal)
 				? FindBlockContinuation(content, syntax, snapshot, contentOffset)
 				: FindLineContinuation(content, syntax.LineCommentDelimiter) ?? FindBlockContinuation(content, syntax, snapshot, contentOffset);
 
@@ -81,7 +81,7 @@ internal static class CommentContinuationPlanner
 
 	private static string? FindBlockContinuation(ReadOnlySpan<char> content, CommentSyntax syntax, ITextSnapshot? snapshot, int contentOffset)
 	{
-		if (syntax.BlockComments is not { } block || !IsStarStyle(block))
+		if (syntax.BlockComment is not { } block || !IsStarStyle(block))
 			return null;
 
 		if (content.StartsWith(block.Open, StringComparison.Ordinal))

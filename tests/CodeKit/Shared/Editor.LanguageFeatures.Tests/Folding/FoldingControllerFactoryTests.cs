@@ -42,7 +42,7 @@ public sealed class FoldingControllerFactoryTests
 
 	private static readonly FoldingControllerOptions s_fastOptions = FoldingControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	private static FoldingManager? ManagerOf(TextEditor editor) => editor.TextArea.GetService(typeof(FoldingManager)) as FoldingManager;

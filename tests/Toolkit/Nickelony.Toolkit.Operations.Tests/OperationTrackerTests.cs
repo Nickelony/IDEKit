@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.Operations.Tests;
+namespace Nickelony.Toolkit.OperationTracking.Tests;
 
 /// <summary>
 /// Covers the tracker and the handle: the snapshot, the reports, the cancel request, the end of an operation
@@ -15,7 +15,7 @@ public sealed class OperationTrackerTests
 
 		List<OperationSnapshot> changes = [];
 
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
 
 		using OperationHandle import = tracker.Begin("Import the map", isCancelable: true);
 		using OperationHandle build = tracker.Begin("Build the level");
@@ -41,7 +41,7 @@ public sealed class OperationTrackerTests
 				(build.Id, OperationState.Completed, 1),
 			],
 
-			[.. changes.Select(change => (change.Id, change.State, change.Progress))]
+			[.. changes.Select(change => (change.Id, change.State, change.Fraction))]
 		);
 
 		Assert.AreEqual("Reading rooms", changes[4].Message);
@@ -103,7 +103,7 @@ public sealed class OperationTrackerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationSnapshot> changes = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => changes.Add(e.Operation);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => changes.Add(e.Operation);
 
 		OperationHandle handle = tracker.Begin("Compile");
 		handle.Fail("The compiler crashed.");
@@ -123,13 +123,13 @@ public sealed class OperationTrackerTests
 		using OperationHandle handle = tracker.Begin("Copy");
 
 		handle.Report(7);
-		Assert.AreEqual(1, tracker.CaptureRunning()[0].Progress);
+		Assert.AreEqual(1, tracker.CaptureRunning()[0].Fraction);
 
 		handle.Report(-3);
-		Assert.AreEqual(0, tracker.CaptureRunning()[0].Progress);
+		Assert.AreEqual(0, tracker.CaptureRunning()[0].Fraction);
 
 		handle.Report(double.NaN);
-		Assert.IsNull(tracker.CaptureRunning()[0].Progress);
+		Assert.IsNull(tracker.CaptureRunning()[0].Fraction);
 	}
 
 	[TestMethod]
@@ -137,7 +137,7 @@ public sealed class OperationTrackerTests
 	{
 		var tracker = new OperationTracker();
 		List<OperationState> ends = [];
-		tracker.Changed += (object? _, ChangedEventArgs e) => ends.Add(e.Operation.State);
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) => ends.Add(e.Operation.State);
 
 		tracker.Begin("Thrown").Dispose();
 
@@ -159,12 +159,12 @@ public sealed class OperationTrackerTests
 		List<int> threads = [];
 		List<double?> seen = [];
 
-		tracker.Changed += (object? _, ChangedEventArgs _) => throw new InvalidOperationException("A bad subscriber.");
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs _) => throw new InvalidOperationException("A bad subscriber.");
 
-		tracker.Changed += (object? _, ChangedEventArgs e) =>
+		tracker.OperationChanged += (object? _, OperationChangedEventArgs e) =>
 		{
 			threads.Add(Environment.CurrentManagedThreadId);
-			seen.Add(e.Operation.Progress);
+			seen.Add(e.Operation.Fraction);
 		};
 
 		using OperationHandle handle = tracker.Begin("Order");

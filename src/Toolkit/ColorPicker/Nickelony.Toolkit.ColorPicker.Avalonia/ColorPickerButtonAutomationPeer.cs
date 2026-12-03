@@ -65,7 +65,7 @@ internal sealed class ColorPickerButtonAutomationPeer : ButtonAutomationPeer, IV
 	protected override string GetClassNameCore() => nameof(ColorPickerButton);
 
 	/// <inheritdoc/>
-	protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _button.Picker.Labels.ColorButton;
+	protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _button.Picker.Labels.ColorButtonName;
 
 	private void ThrowIfDisabled()
 	{

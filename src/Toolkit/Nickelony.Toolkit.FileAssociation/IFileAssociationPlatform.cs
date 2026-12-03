@@ -11,14 +11,14 @@ internal interface IFileAssociationPlatform
 	FileAssociationResult Set(FileAssociationRequest request);
 
 	/// <summary>
-	/// Removes the association that the identifier names when <paramref name="openWith"/> is the program
+	/// Removes the association that the identifier names when <paramref name="executablePath"/> is the program
 	/// it opens files with, and no other registration.
 	/// </summary>
-	FileAssociationResult Clear(string extension, string openWith, string identifier);
+	FileAssociationResult Clear(string extension, string executablePath, string identifier);
 
 	/// <summary>Finds the executable the operating system opens files of the extension with.</summary>
 	/// <returns>
 	/// The full path of the executable, or <see langword="null"/> when none is associated or the platform cannot tell.
 	/// </returns>
-	string? GetAssociatedExecutable(string extension);
+	string? GetAssociatedExecutablePath(string extension);
 }

@@ -20,7 +20,7 @@ public sealed class CompletionInsertionPlannerTests
 		var request = new CompletionInsertionPlanRequest(
 			Snapshot: null!,
 			ReplacementOffset: 0,
-			Insertion: new CompletionInsertion("a", CaretOffset: null),
+			Insertion: new CompletionInsertion("a", CaretOffsetInText: null),
 			Mode: CompletionInsertTextMode.AdjustIndentation
 		);
 
@@ -46,7 +46,7 @@ public sealed class CompletionInsertionPlannerTests
 		var request = new CompletionInsertionPlanRequest(
 			Snapshot: new StringTextSnapshot("ab"),
 			ReplacementOffset: 3,
-			Insertion: new CompletionInsertion("a", CaretOffset: null),
+			Insertion: new CompletionInsertion("a", CaretOffsetInText: null),
 			Mode: CompletionInsertTextMode.AdjustIndentation
 		);
 
@@ -59,7 +59,7 @@ public sealed class CompletionInsertionPlannerTests
 		var request = new CompletionInsertionPlanRequest(
 			Snapshot: new StringTextSnapshot("ab"),
 			ReplacementOffset: 0,
-			Insertion: new CompletionInsertion("a", CaretOffset: null),
+			Insertion: new CompletionInsertion("a", CaretOffsetInText: null),
 			Mode: (CompletionInsertTextMode)9
 		);
 
@@ -190,7 +190,7 @@ public sealed class CompletionInsertionPlannerTests
 		const string expected = "function name(args)\n    \n  end";
 
 		Assert.AreEqual(expected, planned.Text);
-		Assert.AreEqual(expected.IndexOf("\n    ", StringComparison.Ordinal) + "\n    ".Length, planned.CaretOffset);
+		Assert.AreEqual(expected.IndexOf("\n    ", StringComparison.Ordinal) + "\n    ".Length, planned.CaretOffsetInText);
 		Assert.IsNotNull(planned.Placeholders);
 		Assert.AreSequenceEqual([1, 2, 0], [.. planned.Placeholders.Select(placeholder => placeholder.Index)]);
 
@@ -198,7 +198,7 @@ public sealed class CompletionInsertionPlannerTests
 		Assert.AreEqual("name", Cut(planned, 0));
 		Assert.AreEqual("args", Cut(planned, 1));
 		Assert.AreEqual(string.Empty, Cut(planned, 2));
-		Assert.AreEqual(planned.CaretOffset, planned.Placeholders[2].Range.EndOffset);
+		Assert.AreEqual(planned.CaretOffsetInText, planned.Placeholders[2].Range.EndOffset);
 	}
 
 	[TestMethod]
@@ -232,7 +232,7 @@ public sealed class CompletionInsertionPlannerTests
 	[TestMethod]
 	public void Plan_PlaceholderBeyondTheText_ThrowsArgumentOutOfRangeException()
 	{
-		var insertion = new CompletionInsertion("a\nb", CaretOffset: null)
+		var insertion = new CompletionInsertion("a\nb", CaretOffsetInText: null)
 		{
 			Placeholders = [new SnippetPlaceholder(Index: 1, Range: new TextRange(2, 5), Choices: null)],
 		};
@@ -243,8 +243,8 @@ public sealed class CompletionInsertionPlannerTests
 	[TestMethod]
 	public void Plan_CaretBeyondTheText_IsLeftForTheCommitPlanToClamp()
 	{
-		var insertion = new CompletionInsertion("a\nb", CaretOffset: 40);
-		Assert.AreEqual(40, PlanOnLine(line: "  x", column: 2, insertion).CaretOffset);
+		var insertion = new CompletionInsertion("a\nb", CaretOffsetInText: 40);
+		Assert.AreEqual(40, PlanOnLine(line: "  x", column: 2, insertion).CaretOffsetInText);
 	}
 
 	[TestMethod]

@@ -25,7 +25,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// <item>
 /// <description>
 /// The context reads the document text lazily, so a builder that never reads it never copies the document. A host that reads
-/// it pays one copy per settled request, which <see cref="CodeActionControllerOptions.RequestDebounceDelay"/> can reduce.
+/// it pays one copy per settled request, which <see cref="CodeActionControllerOptions.DebounceDelay"/> can reduce.
 /// </description>
 /// </item>
 /// <item>
@@ -45,7 +45,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 /// </list>
 /// <para>
 /// A presenter refreshes on <see cref="Changed"/>, reads <see cref="Actions"/>, <see cref="HasActions"/> and <see cref="GetMarkedLineNumbers"/>,
-/// and runs an action through <see cref="ExecuteActionAsync"/>.
+/// and runs an action through <see cref="RunAsync"/>.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -92,7 +92,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private readonly IUiDispatcher _dispatcher;
 	private readonly ICodeActionProvider _provider;
 	private readonly Func<CodeActionEditorContext, CodeActionRequest?> _buildRequest;
-	private readonly Func<CodeAction, CancellationToken, Task> _executeActionAsync;
+	private readonly Func<CodeAction, CancellationToken, Task> _applyEditAsync;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly RequestLifetime _lifetime = new();
@@ -100,7 +100,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	private readonly IReadOnlyList<int> _markedLinesView;
 
 	// The actions whose execution is still running, so a second call for one of them does nothing.
-	private readonly HashSet<CodeAction> _executing = [];
+	private readonly HashSet<CodeAction> _running = [];
 
 	private int _indicatorLineNumber;
 
@@ -138,7 +138,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		ArgumentNullException.ThrowIfNull(provider);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(hooks.BuildRequest);
-		ArgumentNullException.ThrowIfNull(hooks.ExecuteActionAsync);
+		ArgumentNullException.ThrowIfNull(hooks.ApplyEditAsync);
 
 		// The controller reads the source and publishes its state on the dispatcher's thread, so creating it elsewhere is a caller error.
 		dispatcher.VerifyAccess();
@@ -149,10 +149,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		_dispatcher = dispatcher;
 		_provider = provider;
 		_buildRequest = hooks.BuildRequest;
-		_executeActionAsync = hooks.ExecuteActionAsync;
+		_applyEditAsync = hooks.ApplyEditAsync;
 		_logger = logger ?? NullLogger.Instance;
 
-		_debouncer = new DispatcherDebouncer(resolvedOptions.RequestDebounceDelay, _dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, _dispatcher);
 		_markedLinesView = _markedLines.AsReadOnly();
 
 		contextSource.Changed += HandleContextChanged;
@@ -220,7 +220,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// </summary>
 	/// <param name="action">
 	/// The action to run, normally one of <see cref="Actions"/> or a descendant of one, without children:
-	/// a submenu has nothing to run and ends with <see cref="CodeActionExecutionOutcome.NotResolved"/>.
+	/// a submenu has nothing to run and ends with <see cref="CodeActionRunOutcome.NotResolved"/>.
 	/// </param>
 	/// <returns>
 	/// A task that completes with the outcome after the action ran or was refused. A failure of the hook,
@@ -258,7 +258,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// <item>
 	/// <description>
 	/// A second call for an action whose first call is still running
-	/// returns <see cref="CodeActionExecutionOutcome.AlreadyRunning"/>.
+	/// returns <see cref="CodeActionRunOutcome.AlreadyRunning"/>.
 	/// </description>
 	/// </item>
 	/// </list>
@@ -266,25 +266,25 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// The host's edit pipeline stays the last guard for text that changes between the hook's start and its edit.
 	/// </para>
 	/// </remarks>
-	public async Task<CodeActionExecutionOutcome> ExecuteActionAsync(CodeAction action)
+	public async Task<CodeActionRunOutcome> RunAsync(CodeAction action)
 	{
 		ArgumentNullException.ThrowIfNull(action);
 
 		if (_lifetime.IsDisposed)
-			return CodeActionExecutionOutcome.Disposed;
+			return CodeActionRunOutcome.Canceled;
 
 		_dispatcher.VerifyAccess();
 
-		if (!_executing.Add(action))
-			return CodeActionExecutionOutcome.AlreadyRunning;
+		if (!_running.Add(action))
+			return CodeActionRunOutcome.AlreadyRunning;
 
 		try
 		{
-			return await ExecuteCoreAsync(action).ConfigureAwait(true);
+			return await RunCoreAsync(action).ConfigureAwait(true);
 		}
 		finally
 		{
-			_executing.Remove(action);
+			_running.Remove(action);
 		}
 	}
 
@@ -507,7 +507,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		}
 	}
 
-	private async Task<CodeActionExecutionOutcome> ExecuteCoreAsync(CodeAction action)
+	private async Task<CodeActionRunOutcome> RunCoreAsync(CodeAction action)
 	{
 		CancellationToken cancellationToken = _lifetime.LifetimeToken;
 
@@ -515,14 +515,14 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 		if (action.Children.Count > 0)
 		{
 			LogNotResolved(_logger, CutForLog(action.Title));
-			return CodeActionExecutionOutcome.NotResolved;
+			return CodeActionRunOutcome.NotResolved;
 		}
 
 		// The text is read before anything awaits, so a publication that replaces the actions while the provider works cannot change it.
 		if (OfferedTextOf(action) is not { } offeredText || !EditorHolds(offeredText))
 		{
 			LogStale(_logger, CutForLog(action.Title));
-			return CodeActionExecutionOutcome.Stale;
+			return CodeActionRunOutcome.Stale;
 		}
 
 		ICodeActionResolver? resolver = action.Edit is null && action.Data is not null ? _provider as ICodeActionResolver : null;
@@ -536,67 +536,67 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 			}
 			catch (OperationCanceledException) when (_lifetime.IsDisposed)
 			{
-				return CodeActionExecutionOutcome.Disposed;
+				return CodeActionRunOutcome.Canceled;
 			}
 			catch (Exception exception)
 			{
 				LogRequestFailed(_logger, exception);
-				return CodeActionExecutionOutcome.NotResolved;
+				return CodeActionRunOutcome.NotResolved;
 			}
 
 			if (_lifetime.IsDisposed)
-				return CodeActionExecutionOutcome.Disposed;
+				return CodeActionRunOutcome.Canceled;
 
 			// The user can type while the provider computes the edit, and the edit addresses the text the action was offered for.
 			if (!EditorHolds(offeredText))
 			{
 				LogStale(_logger, CutForLog(action.Title));
-				return CodeActionExecutionOutcome.Stale;
+				return CodeActionRunOutcome.Stale;
 			}
 
 			if (resolved.Edit is null && resolved.Command is null)
 			{
 				LogNotResolved(_logger, CutForLog(action.Title));
-				return CodeActionExecutionOutcome.NotResolved;
+				return CodeActionRunOutcome.NotResolved;
 			}
 		}
 
 		try
 		{
-			await _executeActionAsync(resolved, cancellationToken).ConfigureAwait(true);
+			await _applyEditAsync(resolved, cancellationToken).ConfigureAwait(true);
 		}
 		catch (OperationCanceledException) when (_lifetime.IsDisposed)
 		{
-			return CodeActionExecutionOutcome.Disposed;
+			return CodeActionRunOutcome.Canceled;
 		}
 		catch (Exception exception)
 		{
 			LogHostCallbackFailed(_logger, exception);
-			return CodeActionExecutionOutcome.HookFailed;
+			return CodeActionRunOutcome.HookFailed;
 		}
 
 		if (resolved.Command is not { } command || _provider is not ICodeActionCommandRunner runner)
-			return CodeActionExecutionOutcome.Completed;
+			return CodeActionRunOutcome.Completed;
 
 		if (_lifetime.IsDisposed)
-			return CodeActionExecutionOutcome.Disposed;
+			return CodeActionRunOutcome.Canceled;
 
 		try
 		{
 			if (await runner.TryRunAsync(command, cancellationToken).ConfigureAwait(true))
-				return CodeActionExecutionOutcome.Completed;
+				return CodeActionRunOutcome.Completed;
 
 			LogCommandNotRun(_logger, CutForLog(command.Name), CutForLog(action.Title));
-			return CodeActionExecutionOutcome.CommandFailed;
+			return CodeActionRunOutcome.CommandFailed;
 		}
 		catch (OperationCanceledException) when (_lifetime.IsDisposed)
 		{
-			return CodeActionExecutionOutcome.Disposed;
+			return CodeActionRunOutcome.Canceled;
 		}
 		catch (Exception exception)
 		{
 			LogRequestFailed(_logger, exception);
-			return CodeActionExecutionOutcome.CommandFailed;
+			return CodeActionRunOutcome.CommandFailed;
 		}
 	}
 

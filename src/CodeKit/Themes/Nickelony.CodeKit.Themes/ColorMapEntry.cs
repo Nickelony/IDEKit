@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// One theme resource key, the keys of a theme file that color it, and its colors in the Dark and Light themes.
@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Themes;
 /// </param>
 /// <param name="Dark">The color of the key in the Dark theme of its package.</param>
 /// <param name="Light">The color of the key in the Light theme of its package.</param>
-/// <param name="KeepsAlpha">
+/// <param name="KeepAlpha">
 /// Whether a color of the file keeps its alpha; otherwise, a color with an alpha is composed
 /// over the editor background.
 /// </param>
@@ -20,4 +20,4 @@ namespace Nickelony.CodeKit.Themes;
 /// does not replace the color that a host maps to the surface. <paramref name="Dark"/> and <paramref name="Light"/>
 /// then only state the values of the theme files, which a guard compares and which the reader never returns.
 /// </param>
-internal sealed record ColorMapEntry(string Key, string[] Sources, ArgbColor Dark, ArgbColor Light, bool KeepsAlpha, bool OnlyWhenNamed = false);
+internal sealed record ColorMapEntry(string Key, string[] Sources, ArgbColor Dark, ArgbColor Light, bool KeepAlpha, bool OnlyWhenNamed = false);

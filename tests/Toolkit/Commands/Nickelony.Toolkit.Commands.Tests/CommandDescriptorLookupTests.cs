@@ -31,7 +31,7 @@ public sealed class CommandDescriptorLookupTests
 		Assert.AreSequenceEqual(["view.resetCamera", "camera.reset"], renamed.FormerIds);
 		Assert.AreEqual("Reset", renamed.Title);
 		Assert.AreEqual("View", renamed.Category);
-		Assert.IsTrue(renamed.GetIsChecked());
+		Assert.IsTrue(renamed.IsChecked());
 		Assert.AreEqual("Busy.", renamed.GetUnavailableReason());
 	}
 

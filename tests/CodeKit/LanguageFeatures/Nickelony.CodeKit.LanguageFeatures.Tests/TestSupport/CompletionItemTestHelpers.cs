@@ -23,7 +23,7 @@ internal static class CompletionItemTestHelpers
 			Kind = CompletionItemKind.Method,
 			FilterText = "filtered",
 			SortText = "0001",
-			IsPreselected = true,
+			Preselect = true,
 			ResolveBeforeCommit = true,
 			Command = new CodeActionCommand("Apply", "server.apply", ["argument"]),
 			TextEdit = new CompletionTextEdit(new TextRange(2, 4), new TextRange(2, 10), "replacement"),
@@ -33,7 +33,7 @@ internal static class CompletionItemTestHelpers
 			AdditionalTextEdits = [new CompletionTextEdit(new TextRange(0, 0), newText: "import")],
 			RequestDocumentVersion = 1,
 			RequestGeneration = 2,
-			ResolveCallback = static _ => Task.FromResult(new CompletionItem("resolved")),
+			ResolveCallbackAsync = static _ => Task.FromResult(new CompletionItem("resolved")),
 		};
 	}
 

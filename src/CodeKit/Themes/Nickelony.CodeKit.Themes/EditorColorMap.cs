@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// The colors of a theme file that the editor surfaces read: which key of the file colors which theme resource key,
@@ -280,7 +280,7 @@ internal static class EditorColorMap
 			else if (isSurfaceKey && !describedKeys.Contains(mapping.Key))
 				continue;
 			else if (TryFind(mapping, fileColors, out written))
-				colors[mapping.Key] = mapping.KeepsAlpha ? written : ComposeOver(written, editorBackground);
+				colors[mapping.Key] = mapping.KeepAlpha ? written : ComposeOver(written, editorBackground);
 			else if (!mapping.OnlyWhenNamed || isSurfaceKey)
 				colors[mapping.Key] = isDark ? mapping.Dark : mapping.Light;
 		}

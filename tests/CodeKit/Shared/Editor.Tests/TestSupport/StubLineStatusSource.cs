@@ -24,11 +24,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 /// </summary>
 internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource
 {
-	private readonly Func<TextDocument?> _documentProvider;
+	private readonly Func<TextDocument?> _getDocument;
 	private readonly List<int> _lineNumbers;
 
 	/// <summary>Initializes a new instance of the <see cref="StubLineStatusSource"/> class.</summary>
-	/// <param name="documentProvider">
+	/// <param name="getDocument">
 	/// Provides the document the fixed
 	/// line numbers resolve against, or <see langword="null"/> when no document is current; reads report no lines
 	/// in that state.
@@ -37,9 +37,9 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	/// <param name="notifiesChanges">
 	/// Whether <see cref="ToggleBookmark"/> raises <see cref="Changed"/>. Defaults to <see langword="true"/>.
 	/// </param>
-	public StubLineStatusSource(Func<TextDocument?> documentProvider, IReadOnlyList<int> lineNumbers, bool notifiesChanges = true)
+	public StubLineStatusSource(Func<TextDocument?> getDocument, IReadOnlyList<int> lineNumbers, bool notifiesChanges = true)
 	{
-		_documentProvider = documentProvider;
+		_getDocument = getDocument;
 		_lineNumbers = [.. lineNumbers];
 
 		NotifiesChanges = notifiesChanges;
@@ -68,7 +68,7 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	{
 		ReadCalls++;
 
-		TextDocument? document = _documentProvider();
+		TextDocument? document = _getDocument();
 
 		// A missing document yields no marks, mirroring the production sources: the read runs inside a
 		// margin's render pass and must not throw.
@@ -84,16 +84,16 @@ internal sealed class StubLineStatusSource : IBookmarkSource, IBookmarkToggler, 
 	public void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
 	/// <inheritdoc/>
-	public void ToggleBookmark(int documentOffset)
+	public void ToggleBookmark(int offset)
 	{
 		ToggleCalls++;
 
 		// A toggle needs a document, like the production tracker, which rejects a provider that
 		// returns null; only the render-pass read stays tolerant.
 		TextDocument document =
-			_documentProvider() ?? throw new InvalidOperationException("The test source has no document to toggle a bookmark in.");
+			_getDocument() ?? throw new InvalidOperationException("The test source has no document to toggle a bookmark in.");
 
-		ToggledLineNumber = document.GetLineByOffset(documentOffset).LineNumber;
+		ToggledLineNumber = document.GetLineByOffset(offset).LineNumber;
 
 		if (NotifiesChanges)
 			Changed?.Invoke(this, EventArgs.Empty);

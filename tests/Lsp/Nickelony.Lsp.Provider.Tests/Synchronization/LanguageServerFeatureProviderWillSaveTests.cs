@@ -55,7 +55,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: true, willSaveWaitUntil: true);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "  local a = 1", DocumentSaveKind.FocusOut);
+		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "  local a = 1", DocumentSaveReason.FocusOut);
 
 		Assert.IsNotNull(edit);
 		Assert.HasCount(1, edit.DocumentEdits);
@@ -84,7 +84,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: true, willSaveWaitUntil: true);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		await provider.WillSaveDocumentAsync(s_document, "  local a = 1", DocumentSaveKind.Manual);
+		await provider.WillSaveDocumentAsync(s_document, "  local a = 1", DocumentSaveReason.Manual);
 
 		string[] sent = client.GetSentMethodNames();
 
@@ -97,7 +97,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: true, willSaveWaitUntil: false);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveKind.AfterDelay);
+		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveReason.AfterDelay);
 
 		Assert.IsNull(edit);
 		Assert.AreEqual(1, client.GetSentMethodCount(WillSave));
@@ -111,7 +111,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: false, willSaveWaitUntil: true);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveKind.Manual);
+		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveReason.Manual);
 
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(0, client.GetSentMethodCount(WillSave));
@@ -123,7 +123,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: false, willSaveWaitUntil: false);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveKind.Manual);
+		WorkspaceEdit? edit = await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveReason.Manual);
 
 		Assert.IsNull(edit);
 		Assert.IsEmpty(client.GetSentMethodNames());
@@ -136,7 +136,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		client.SendRequestHandler = static (_, _, _) => Task.FromResult<object?>(null);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		Assert.IsNull(await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveKind.Manual));
+		Assert.IsNull(await provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveReason.Manual));
 	}
 
 	[TestMethod]
@@ -149,7 +149,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		client.SendRequestHandler = (_, _, token) => answer.Task.WaitAsync(token);
 		using LanguageServerFeatureProvider provider = CreateProvider(client, time, timeout: TimeSpan.FromMilliseconds(500));
 
-		Task<WorkspaceEdit?> save = provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveKind.Manual);
+		Task<WorkspaceEdit?> save = provider.WillSaveDocumentAsync(s_document, "local a = 1", DocumentSaveReason.Manual);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(WillSaveWaitUntil, 1, TimeSpan.FromSeconds(5)));
 		Assert.IsFalse(save.IsCompleted);
@@ -174,7 +174,7 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		Task<WorkspaceEdit?> save = provider.WillSaveDocumentAsync(
 			documentUri: s_document,
 			documentText: "local a = 1",
-			kind: DocumentSaveKind.Manual,
+			reason: DocumentSaveReason.Manual,
 			cancellationToken: cancellation.Token
 		);
 
@@ -190,8 +190,8 @@ public sealed class LanguageServerFeatureProviderWillSaveTests
 		using FakeLanguageServerClient client = CreateClient(willSave: true, willSaveWaitUntil: true);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.WillSaveDocumentAsync(null!, "text", DocumentSaveKind.Manual));
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.WillSaveDocumentAsync(s_document, null!, DocumentSaveKind.Manual));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.WillSaveDocumentAsync(null!, "text", DocumentSaveReason.Manual));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => provider.WillSaveDocumentAsync(s_document, null!, DocumentSaveReason.Manual));
 	}
 
 	[TestMethod]

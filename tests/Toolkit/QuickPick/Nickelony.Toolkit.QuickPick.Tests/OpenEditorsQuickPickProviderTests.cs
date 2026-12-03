@@ -18,7 +18,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		DocumentIdentityPolicy? identity = null
 	)
 	{
-		return new(listOpenTabs, activate, identity: identity ?? new DocumentIdentityPolicy(), options);
+		return new(listOpenTabs, activate, identityPolicy: identity ?? new DocumentIdentityPolicy(), options);
 	}
 
 	private static OpenTabDescriptor Editor(string name, bool isDirty = false, string? title = null) =>
@@ -138,7 +138,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 			new("far.cs", DocumentUri.FromLocalPath(Path.Combine(Path.GetTempPath(), "other", "far.cs")), false),
 		];
 
-		var options = new OpenEditorsQuickPickOptions { RootPaths = [root] };
+		var options = new OpenEditorsQuickPickOptions { RootFolderPaths = [root] };
 		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }, options));
 
 		host.Controller.Open("edt ");
@@ -157,8 +157,8 @@ public sealed class OpenEditorsQuickPickProviderTests
 
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(root, "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(root, "cs")] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		OpenTabDescriptor[] editors =
@@ -168,7 +168,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		];
 
 		// The root is spelled in another case, which the default rule reads as the same folder. Below the case-sensitive volume the folder SRC is not the root Src.
-		var options = new OpenEditorsQuickPickOptions { RootPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")] };
+		var options = new OpenEditorsQuickPickOptions { RootFolderPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")] };
 		using var host = new QuickPickTestHost(CreateProvider(listOpenTabs: () => editors, activate: _ => { }, options, identity));
 
 		host.Controller.Open("edt ");
@@ -187,7 +187,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 
 		OpenTabDescriptor[] editors = [Editor("a.cs"), new("b.cs", DocumentUri.FromLocalPath(Path.Combine(second, "b.cs")), false)];
 
-		var options = new OpenEditorsQuickPickOptions { RootPaths = [first, second] };
+		var options = new OpenEditorsQuickPickOptions { RootFolderPaths = [first, second] };
 		using var host = new QuickPickTestHost(CreateProvider(() => editors, _ => { }, options));
 
 		host.Controller.Open("edt ");
@@ -265,7 +265,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 		using var host = new QuickPickTestHost(CreateProvider(() => editors, activated.Add));
 
 		host.Controller.Open("edt ");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.IsTrue(host.Accept());
 

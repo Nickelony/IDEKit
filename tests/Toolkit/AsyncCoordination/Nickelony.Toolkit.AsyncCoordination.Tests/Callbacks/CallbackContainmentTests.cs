@@ -73,7 +73,7 @@ public sealed class CallbackContainmentTests
 	{
 		bool reported = false;
 
-		int result = CallbackContainment.Invoke(() => 7, fallbackValue: 42, _ => reported = true);
+		int result = CallbackContainment.RunOrDefault(() => 7, fallbackValue: 42, _ => reported = true);
 
 		Assert.AreEqual(7, result);
 		Assert.IsFalse(reported);
@@ -85,7 +85,7 @@ public sealed class CallbackContainmentTests
 		var failure = new InvalidOperationException("Simulated hook failure.");
 		Exception? reported = null;
 
-		int result = CallbackContainment.Invoke<int>(() => throw failure, fallbackValue: 42, exception => reported = exception);
+		int result = CallbackContainment.RunOrDefault<int>(() => throw failure, fallbackValue: 42, exception => reported = exception);
 
 		Assert.AreEqual(42, result);
 		Assert.AreSame(failure, reported);
@@ -97,7 +97,7 @@ public sealed class CallbackContainmentTests
 		var reportingFailure = new InvalidOperationException("reporting failure");
 
 		InvalidOperationException thrown = Assert.ThrowsExactly<InvalidOperationException>(() =>
-			CallbackContainment.Invoke<int>(() => throw new IOException(), fallbackValue: 0, _ => throw reportingFailure)
+			CallbackContainment.RunOrDefault<int>(() => throw new IOException(), fallbackValue: 0, _ => throw reportingFailure)
 		);
 
 		Assert.AreSame(reportingFailure, thrown);
@@ -195,8 +195,8 @@ public sealed class CallbackContainmentTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.TryRun(static () => { }, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.TryRun<int>(null!, static _ => { }, out _));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.TryRun(static () => 1, null!, out int _));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.Invoke<int>(null!, fallbackValue: 0, static _ => { }));
-		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.Invoke(static () => 1, fallbackValue: 0, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.RunOrDefault<int>(null!, fallbackValue: 0, static _ => { }));
+		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.RunOrDefault(static () => 1, fallbackValue: 0, null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.TryCancel(null!, static _ => { }));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CallbackContainment.TryCancel(source, null!));
 	}

@@ -21,7 +21,7 @@ public sealed class DocumentReplacementApplierTests
 
 		DocumentReplacementResult result = await applier.ApplyAsync([], TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.IsFalse(result.Changes.HasChanges);
 		Assert.IsEmpty(result.TargetResults);
 		Assert.AreEqual(0, result.PreparedOperationCount);
@@ -41,14 +41,14 @@ public sealed class DocumentReplacementApplierTests
 		DocumentReplacementTarget target = CreateTarget("same.txt", "content", "content");
 		DocumentReplacementResult result = await applier.ApplyAsync([target], TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.IsFalse(result.Changes.HasChanges);
 		Assert.AreEqual(0, replaceCount);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 
 		// The store is not consulted for a no-op target and no earlier target of the document
 		// recorded a version, so the actual version is unknown instead of assumed.
-		Assert.IsNull(result.TargetResults[0].ActualVersion);
+		Assert.IsNull(result.TargetResults[0].ObservedVersion);
 	}
 
 	[TestMethod]
@@ -80,7 +80,7 @@ public sealed class DocumentReplacementApplierTests
 
 		// A no-op target prepares no replacement operations, so the aggregate count reflects only
 		// the targets whose content actually differs.
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.AreEqual(1, result.PreparedOperationCount);
 		Assert.AreEqual(0, result.TargetResults[0].PreparedOperationCount);
 		Assert.AreEqual(1, result.TargetResults[1].PreparedOperationCount);
@@ -116,7 +116,7 @@ public sealed class DocumentReplacementApplierTests
 
 		DocumentReplacementResult result = await applier.ApplyAsync([first, second], TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.IsTrue(result.Changes.HasChanges);
 		Assert.HasCount(2, result.TargetResults);
 
@@ -130,16 +130,16 @@ public sealed class DocumentReplacementApplierTests
 		// The replacement delegate returns bumped snapshot versions, so the post-mutation version is
 		// reported instead of the caller's pre-mutation expected version (4).
 		Assert.AreEqual(4, result.TargetResults[0].ExpectedVersion);
-		Assert.AreEqual(1, result.TargetResults[0].ActualVersion);
+		Assert.AreEqual(1, result.TargetResults[0].ObservedVersion);
 		Assert.AreEqual(4, result.TargetResults[1].ExpectedVersion);
-		Assert.AreEqual(2, result.TargetResults[1].ActualVersion);
+		Assert.AreEqual(2, result.TargetResults[1].ObservedVersion);
 	}
 
 	[TestMethod]
 	public async Task ApplyAsync_StoreNoChange_MarksAppliedWithoutChangeRecord()
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
-			DocumentMutationOutcome.NoChange,
+			DocumentMutationOutcome.Unchanged,
 			request.Identity,
 
 			CreateSnapshot(
@@ -154,9 +154,9 @@ public sealed class DocumentReplacementApplierTests
 
 		// The store already held the requested content, so the desired end state holds and the target
 		// is applied; no change record is produced because the applier did not transform the document.
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
-		Assert.AreEqual(7, result.TargetResults[0].ActualVersion);
+		Assert.AreEqual(7, result.TargetResults[0].ObservedVersion);
 		Assert.IsEmpty(result.ChangedDocumentUris);
 		Assert.IsEmpty(result.UnknownDocumentUris);
 		Assert.IsFalse(result.Changes.HasChanges);
@@ -165,7 +165,7 @@ public sealed class DocumentReplacementApplierTests
 
 	[TestMethod]
 	[DataRow(DocumentMutationOutcome.Changed, DisplayName = "Changed")]
-	[DataRow(DocumentMutationOutcome.NoChange, DisplayName = "NoChange")]
+	[DataRow(DocumentMutationOutcome.Unchanged, DisplayName = "NoChange")]
 	public async Task ApplyAsync_ResultWithoutSnapshotFallsBackToRequestedVersion(DocumentMutationOutcome outcome)
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
@@ -180,12 +180,12 @@ public sealed class DocumentReplacementApplierTests
 		// store echoed as requested instead of the caller's pre-mutation expected version (4).
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(4, result.TargetResults[0].ExpectedVersion);
-		Assert.AreEqual(42, result.TargetResults[0].ActualVersion);
+		Assert.AreEqual(42, result.TargetResults[0].ObservedVersion);
 	}
 
 	[TestMethod]
-	[DataRow(DocumentMutationOutcome.StaleDocument, DisplayName = "StaleDocument")]
-	[DataRow(DocumentMutationOutcome.StaleDocumentInstance, DisplayName = "StaleDocumentInstance")]
+	[DataRow(DocumentMutationOutcome.StaleVersion, DisplayName = "StaleDocument")]
+	[DataRow(DocumentMutationOutcome.StaleInstance, DisplayName = "StaleDocumentInstance")]
 	[DataRow(DocumentMutationOutcome.DocumentNotFound, DisplayName = "DocumentNotFound")]
 	[DataRow(DocumentMutationOutcome.OperationInProgress, DisplayName = "OperationInProgress")]
 	public async Task ApplyAsync_DeterministicRejection_MarksNotApplied(DocumentMutationOutcome outcome)
@@ -204,7 +204,7 @@ public sealed class DocumentReplacementApplierTests
 	public async Task ApplyAsync_RejectedMutation_PartialResultMarksNotAppliedAndSkipsRemainder()
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
-			DocumentMutationOutcome.StaleDocument,
+			DocumentMutationOutcome.StaleVersion,
 			request.Identity,
 			null
 		));
@@ -325,7 +325,7 @@ public sealed class DocumentReplacementApplierTests
 				)
 			),
 
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
 		DocumentReplacementApplier caseSensitive = CreateApplier(
@@ -341,7 +341,7 @@ public sealed class DocumentReplacementApplierTests
 				)
 			),
 
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		DocumentReplacementTarget first = CreateTarget("Doc.lua", "before", "after");
@@ -384,7 +384,7 @@ public sealed class DocumentReplacementApplierTests
 
 		// Both targets belong to the same document; the applier refreshes the expected version from
 		// the first result, so the second replacement is not rejected with a stale version.
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.Applied, result.TargetResults[1].Outcome);
 		Assert.HasCount(2, requests);
@@ -417,9 +417,9 @@ public sealed class DocumentReplacementApplierTests
 
 		// The no-op target is not sent to the store, but the earlier target of the same document
 		// recorded a version, so that version is reported instead of an unknown one.
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
-		Assert.AreEqual(1, result.TargetResults[0].ActualVersion);
-		Assert.AreEqual(1, result.TargetResults[1].ActualVersion);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
+		Assert.AreEqual(1, result.TargetResults[0].ObservedVersion);
+		Assert.AreEqual(1, result.TargetResults[1].ObservedVersion);
 		Assert.IsNull(result.TargetResults[1].Failure);
 		Assert.HasCount(1, result.Changes.DocumentChanges);
 	}
@@ -472,7 +472,7 @@ public sealed class DocumentReplacementApplierTests
 				requests.Add(request);
 
 				return request.Identity.DocumentUri.LocalPath!.EndsWith("first.txt", StringComparison.Ordinal)
-					? new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, request.Identity, null)
+					? new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, request.Identity, null)
 					: new DocumentMutationResult(
 						DocumentMutationOutcome.Changed,
 						request.Identity,
@@ -517,7 +517,7 @@ public sealed class DocumentReplacementApplierTests
 				// The store returns a rejection together with a current-state snapshot whose version is
 				// newer than the request: the applier did not observe that state.
 				return new DocumentMutationResult(
-					DocumentMutationOutcome.StaleDocument,
+					DocumentMutationOutcome.StaleVersion,
 					request.Identity,
 
 					CreateSnapshot(
@@ -544,7 +544,7 @@ public sealed class DocumentReplacementApplierTests
 		Assert.AreEqual(4, requests[0].Identity.Version);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[0].Outcome);
 		Assert.AreEqual(DocumentReplacementTargetOutcome.NotApplied, result.TargetResults[1].Outcome);
-		Assert.IsNull(result.TargetResults[1].ActualVersion);
+		Assert.IsNull(result.TargetResults[1].ObservedVersion);
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetSkipped, result.TargetResults[1].Failure?.Code);
 		Assert.IsFalse(result.Changes.HasChanges);
 		Assert.IsEmpty(result.Changes.DocumentChanges);
@@ -559,7 +559,7 @@ public sealed class DocumentReplacementApplierTests
 			request =>
 			{
 				requestCount++;
-				return new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, request.Identity, null);
+				return new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, request.Identity, null);
 			},
 
 			continueOnFailure: true
@@ -644,7 +644,7 @@ public sealed class DocumentReplacementApplierTests
 			cancellation.Cancel();
 
 			return new DocumentMutationResult(
-				DocumentMutationOutcome.NoChange,
+				DocumentMutationOutcome.Unchanged,
 				request.Identity,
 
 				CreateSnapshot(
@@ -706,7 +706,7 @@ public sealed class DocumentReplacementApplierTests
 
 		// A format-only change is a real change: the store is consulted and the change record carries
 		// both formats even though the content is unchanged.
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.HasCount(1, requests);
 		Assert.AreEqual(1, result.PreparedOperationCount);
 		Assert.HasCount(1, result.Changes.DocumentChanges);
@@ -783,7 +783,7 @@ public sealed class DocumentReplacementApplierTests
 			(request, cancellationToken) =>
 			{
 				tokens.Add(cancellationToken);
-				return Task.FromResult(Reached(new DocumentMutationResult(DocumentMutationOutcome.NoChange, request.Identity, null)));
+				return Task.FromResult(Reached(new DocumentMutationResult(DocumentMutationOutcome.Unchanged, request.Identity, null)));
 			}
 		);
 
@@ -841,7 +841,7 @@ public sealed class DocumentReplacementApplierTests
 
 		DocumentReplacementResult result = await applying;
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.HasCount(2, requests);
 		Assert.AreEqual(5, requests[1].Identity.Version);
 	}

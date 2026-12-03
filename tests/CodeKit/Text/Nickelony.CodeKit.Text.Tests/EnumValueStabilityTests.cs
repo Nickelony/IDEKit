@@ -9,10 +9,10 @@ public sealed class EnumValueStabilityTests
 	public void IdentifierVocabularyValues_AreStable()
 	{
 		AssertPinnedValues(
-			(IdentifierSpanMode.Containing, 0),
-			(IdentifierSpanMode.EndingAtOffset, 1),
-			(IdentifierSpanMode.AtOffset, 2),
-			(IdentifierSpanMode.Nearest, 3)
+			(IdentifierRangeMode.Touching, 0),
+			(IdentifierRangeMode.EndingAtOffset, 1),
+			(IdentifierRangeMode.AtOffset, 2),
+			(IdentifierRangeMode.Nearest, 3)
 		);
 	}
 

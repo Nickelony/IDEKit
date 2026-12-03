@@ -25,7 +25,7 @@ public sealed class DocumentAutosaver : IDisposable
 {
 	private readonly IDocumentViewCoordinator _coordinator;
 	private readonly IUiDispatcher _dispatcher;
-	private readonly bool _savesOnFocusLoss;
+	private readonly bool _saveOnFocusLoss;
 	private readonly DispatcherDebouncer? _idleDebouncer;
 	private readonly SemaphoreSlim _serial = new(1, 1);
 	private readonly CancellationTokenSource _lifetime = new();
@@ -51,7 +51,7 @@ public sealed class DocumentAutosaver : IDisposable
 
 		_coordinator = coordinator;
 		_dispatcher = dispatcher;
-		_savesOnFocusLoss = options.SavesOnFocusLoss;
+		_saveOnFocusLoss = options.SaveOnFocusLoss;
 
 		if (options.IdleDelay is { } idleDelay)
 		{
@@ -72,11 +72,11 @@ public sealed class DocumentAutosaver : IDisposable
 
 	/// <summary>
 	/// Tells the autosaver that the window lost the focus,
-	/// which saves when <see cref="DocumentAutosaveOptions.SavesOnFocusLoss"/> is set.
+	/// which saves when <see cref="DocumentAutosaveOptions.SaveOnFocusLoss"/> is set.
 	/// </summary>
 	public void HandleFocusLost()
 	{
-		if (_savesOnFocusLoss)
+		if (_saveOnFocusLoss)
 			StartSave();
 	}
 
@@ -203,11 +203,11 @@ public sealed class DocumentAutosaver : IDisposable
 				continue;
 			}
 
-			DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await _coordinator
-				.CommitAsync(new DocumentCommitRequest(current.Identity, current.OnDiskStamp), cancellationToken)
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+				.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 				.ConfigureAwait(false);
 
-			if (committed.StoreResult is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written })
+			if (committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
 				saved.Add(written);
 			else
 				notSaved.Add(snapshot.DocumentUri);

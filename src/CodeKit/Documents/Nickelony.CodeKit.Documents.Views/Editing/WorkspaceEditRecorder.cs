@@ -33,7 +33,7 @@ internal sealed class WorkspaceEditRecorder(
 {
 	private readonly List<WorkspaceEditAction> _actions = [];
 	private readonly List<DocumentUri> _touched = [];
-	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.DocumentIdentity.Comparer;
+	private readonly DocumentUriComparer _comparer = coordinator.Documents.Options.IdentityPolicy.Comparer;
 
 	/// <inheritdoc/>
 	public void TextEditsApplied(WorkspaceEditApplyResult result)
@@ -41,16 +41,16 @@ internal sealed class WorkspaceEditRecorder(
 		if (result.Replacement is not { } replacement)
 			return;
 
-		HashSet<DocumentUri> committed = new(result.CommittedDocuments.Select(static snapshot => snapshot.DocumentUri), _comparer);
+		HashSet<DocumentUri> committed = new(result.SavedDocuments.Select(static snapshot => snapshot.DocumentUri), _comparer);
 
 		foreach (DocumentReplacementChange change in replacement.Changes.DocumentChanges)
 		{
-			if (histories.IsRecorded(histories.GetHistory(change.DocumentUri)))
+			if (histories.IsRecorded(histories.GetOrCreateHistory(change.DocumentUri)))
 				continue;
 
 			if (change.DocumentUri.LocalPath is not { } filePath)
 			{
-				histories.GetHistory(change.DocumentUri).RecordBarrier("a change of a document that is no file");
+				histories.GetOrCreateHistory(change.DocumentUri).RecordBarrier("a change of a document that is no file");
 				continue;
 			}
 
@@ -62,7 +62,7 @@ internal sealed class WorkspaceEditRecorder(
 					BeforeContent: change.BeforeContent,
 					AfterContent: change.AfterContent,
 					BeforeFormat: change.BeforeFileFormat,
-					WasCommitted: committed.Contains(change.DocumentUri)
+					WasSaved: committed.Contains(change.DocumentUri)
 				)
 			);
 		}
@@ -77,7 +77,7 @@ internal sealed class WorkspaceEditRecorder(
 		switch (result.Operation)
 		{
 			case CreateFile { Overwrite: true, DocumentUri: { LocalPath: { } emptiedPath } emptiedUri } when result.Previous is { } previous:
-				if (!histories.IsRecorded(histories.GetHistory(emptiedUri)))
+				if (!histories.IsRecorded(histories.GetOrCreateHistory(emptiedUri)))
 				{
 					Keep(
 						emptiedUri,
@@ -87,7 +87,7 @@ internal sealed class WorkspaceEditRecorder(
 							BeforeContent: previous.Content,
 							AfterContent: string.Empty,
 							BeforeFormat: previous.FileFormat,
-							WasCommitted: true
+							WasSaved: true
 						)
 					);
 				}
@@ -95,18 +95,18 @@ internal sealed class WorkspaceEditRecorder(
 				break;
 
 			case CreateFile { Overwrite: true, DocumentUri: var overwritten }:
-				histories.GetHistory(overwritten).RecordBarrier("a file that the edit overwrote");
+				histories.GetOrCreateHistory(overwritten).RecordBarrier("a file that the edit overwrote");
 				break;
 
 			case CreateFile { DocumentUri: { LocalPath: { } createdPath } createdUri }:
 				Keep(createdUri, new FileCreationAction(createdPath));
 				break;
 
-			case RenameFile { Overwrite: true, NewUri: var replaced }:
-				histories.GetHistory(replaced).RecordBarrier("a file that a rename of the edit replaced");
+			case RenameFile { Overwrite: true, NewDocumentUri: var replaced }:
+				histories.GetOrCreateHistory(replaced).RecordBarrier("a file that a rename of the edit replaced");
 				break;
 
-			case RenameFile { OldUri.LocalPath: { } oldPath, NewUri: { LocalPath: { } newPath } newUri }:
+			case RenameFile { OldDocumentUri.LocalPath: { } oldPath, NewDocumentUri: { LocalPath: { } newPath } newUri }:
 				Keep(newUri, new FileRenameAction(oldPath, newPath, IsFolder: Directory.Exists(newPath)));
 				break;
 
@@ -117,12 +117,12 @@ internal sealed class WorkspaceEditRecorder(
 
 			case DeleteFile { DocumentUri: { LocalPath: { } deletedFolder } deleted } when result.Previous is null && !File.Exists(deletedFolder):
 				RecordFolderBarrier(deletedFolder, "a folder that the edit deleted");
-				histories.GetHistory(deleted).RecordBarrier("a file that the edit deleted");
+				histories.GetOrCreateHistory(deleted).RecordBarrier("a file that the edit deleted");
 
 				break;
 
 			case DeleteFile { DocumentUri: var deletedLarge }:
-				histories.GetHistory(deletedLarge).RecordBarrier("a file that the edit deleted");
+				histories.GetOrCreateHistory(deletedLarge).RecordBarrier("a file that the edit deleted");
 				break;
 		}
 	}
@@ -143,7 +143,7 @@ internal sealed class WorkspaceEditRecorder(
 			textWritten: histories.NoteText
 		);
 
-		histories.Tracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetHistory)]);
+		histories.UndoTracker.RecordSpanning(entry, [.. _touched.Distinct(_comparer).Select(histories.GetOrCreateHistory)]);
 	}
 
 	private void Keep(DocumentUri documentUri, WorkspaceEditAction action)

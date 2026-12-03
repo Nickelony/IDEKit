@@ -444,7 +444,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		return new(
 			Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-			new LanguageServerLaunchOptions { ServerArguments = ["/c", "ping 127.0.0.1 -n 30 > nul"] }
+			new LanguageServerLaunchOptions { ArgumentList = ["/c", "ping 127.0.0.1 -n 30 > nul"] }
 		);
 	}
 

@@ -50,9 +50,9 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	private static partial void LogCompletionRequestFailed(ILogger logger, Exception? exception);
 
 	private readonly IUiDispatcher _dispatcher;
-	private readonly Func<CompletionSessionDirective, bool> _applyDecision;
+	private readonly Func<CompletionSessionDirective, bool> _applyDirective;
 	private readonly Func<CancellationToken, Task>? _scheduledRequestAsync;
-	private readonly Func<int>? _contextVersionProvider;
+	private readonly Func<int>? _getContextVersion;
 	private readonly Action<bool>? _setRequestScheduled;
 	private readonly ILogger _logger;
 	private readonly DispatcherDebouncer _requestDebouncer;
@@ -61,7 +61,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// <param name="dispatcher">
 	/// The dispatcher whose thread the gate runs the debounce timer, the scheduled callback, and the apply step on.
 	/// </param>
-	/// <param name="applyDecision">
+	/// <param name="applyDirective">
 	/// Applies an accepted decision and reports whether it opened or refreshed a popup. The gate calls
 	/// it on the dispatcher's thread.
 	/// </param>
@@ -69,7 +69,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// The callback a scheduled request runs, or <see langword="null"/> when the host schedules no requests.
 	/// It receives a token that disposal cancels.
 	/// </param>
-	/// <param name="contextVersionProvider">
+	/// <param name="getContextVersion">
 	/// The provider of a host context version, or <see langword="null"/> when the host version never changes.
 	/// A decision is discarded when the version changed since its request started.
 	/// </param>
@@ -85,9 +85,9 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// </exception>
 	internal CompletionRequestGate(
 		IUiDispatcher dispatcher,
-		Func<CompletionSessionDirective, bool> applyDecision,
+		Func<CompletionSessionDirective, bool> applyDirective,
 		Func<CancellationToken, Task>? scheduledRequestAsync = null,
-		Func<int>? contextVersionProvider = null,
+		Func<int>? getContextVersion = null,
 		Action<bool>? setRequestScheduled = null,
 		CompletionControllerOptions? options = null,
 		ILogger? logger = null
@@ -97,13 +97,13 @@ internal sealed partial class CompletionRequestGate : IDisposable
 		dispatcher.VerifyAccess();
 
 		_dispatcher = dispatcher;
-		_applyDecision = applyDecision;
+		_applyDirective = applyDirective;
 		_scheduledRequestAsync = scheduledRequestAsync;
-		_contextVersionProvider = contextVersionProvider;
+		_getContextVersion = getContextVersion;
 		_setRequestScheduled = setRequestScheduled;
 		_logger = logger ?? NullLogger.Instance;
 
-		_requestDebouncer = new DispatcherDebouncer((options ?? CompletionControllerOptions.Default).RequestDebounceDelay, dispatcher);
+		_requestDebouncer = new DispatcherDebouncer((options ?? CompletionControllerOptions.Default).DebounceDelay, dispatcher);
 	}
 
 	/// <summary>Whether the gate was disposed.</summary>
@@ -190,7 +190,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 		{
 			// The version is captured before the request starts, so a host state change while the provider runs is detected when the
 			// decision is about to apply. The provider is host code, so a failure of it is contained like a provider failure.
-			int contextVersion = _contextVersionProvider?.Invoke() ?? 0;
+			int contextVersion = _getContextVersion?.Invoke() ?? 0;
 			int generation = _lifetime.AdvanceGeneration();
 
 			// The lifetime admits the request as the newest one and cancels the superseded token. The apply step runs after the await,
@@ -202,7 +202,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 
 				apply: decision =>
 					decisionApplied = _dispatcher.Invoke(() =>
-						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDecision(decision)
+						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDirective(decision)
 					)
 			);
 
@@ -239,7 +239,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 		_requestDebouncer.Dispose();
 	}
 
-	private bool IsContextVersionCurrent(int contextVersion) => _contextVersionProvider is null || _contextVersionProvider() == contextVersion;
+	private bool IsContextVersionCurrent(int contextVersion) => _getContextVersion is null || _getContextVersion() == contextVersion;
 
 	// A dispatcher debounce callback that starts the scheduled asynchronous request. The returned task is discarded deliberately: the debouncer
 	// callback is synchronous, and the method contains every failure, so the discarded task never faults and a failure reaches the host through

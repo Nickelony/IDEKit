@@ -17,7 +17,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = (parameters, _) =>
 				{
@@ -47,7 +47,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				["eslint/status"] = (parameters, _) =>
 				{
@@ -77,7 +77,7 @@ public sealed partial class LanguageServerClientTests
 	{
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = (_, _) => Task.FromResult<JsonElement?>(null),
 			},
@@ -111,7 +111,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = (parameters, _) =>
 				{
@@ -145,7 +145,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = static (_, _) => throw new InvalidOperationException("secret host detail"),
 			},
@@ -177,7 +177,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = (_, _) =>
 				{
@@ -209,7 +209,7 @@ public sealed partial class LanguageServerClientTests
 
 		var hooks = new LanguageServerClientHooks
 		{
-			ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+			ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 			{
 				[CustomMethod] = async (_, cancellationToken) =>
 				{
@@ -246,7 +246,7 @@ public sealed partial class LanguageServerClientTests
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
 			{
-				ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+				ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 				{
 					["workspace/applyEdit"] = static (_, _) => Task.FromResult<JsonElement?>(null),
 				},
@@ -266,7 +266,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
 			{
-				ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
+				ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 				{
 					[method] = static (_, _) => Task.FromResult<JsonElement?>(null),
 				},
@@ -280,7 +280,7 @@ public sealed partial class LanguageServerClientTests
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
 			{
-				ServerMessages = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> { [CustomMethod] = null! },
+				ServerMessageHandlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>> { [CustomMethod] = null! },
 			}
 		);
 	}
@@ -293,11 +293,11 @@ public sealed partial class LanguageServerClientTests
 			[CustomMethod] = static (_, _) => Task.FromResult<JsonElement?>(null),
 		};
 
-		var hooks = new LanguageServerClientHooks { ServerMessages = handlers };
+		var hooks = new LanguageServerClientHooks { ServerMessageHandlers = handlers };
 
 		handlers["eslint/status"] = static (_, _) => Task.FromResult<JsonElement?>(null);
 
-		Assert.HasCount(1, hooks.ServerMessages!);
+		Assert.HasCount(1, hooks.ServerMessageHandlers!);
 	}
 
 	[TestMethod]

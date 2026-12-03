@@ -226,14 +226,14 @@ public sealed class DropTargetCoordinatorTests
 		(_, DragPayload payload, DragSourceCoordinator source, _) = StartDrag(items: "b");
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 
-		TransferEffects overItself = coordinator.HandleDragOver(Over(payload, "b") with { IsSameTarget = true });
+		TransferEffects overItself = coordinator.HandleDragOver(Over(payload, "b") with { IsFromTarget = true });
 
 		Assert.AreEqual(TransferEffects.None, overItself);
 		Assert.AreEqual("An item cannot be dropped into itself.", coordinator.State.Hint);
 		Assert.IsEmpty(_policy.Decided);
 
 		_layout.InsideDragged.Add("c");
-		TransferEffects overDescendant = coordinator.HandleDragOver(Over(payload, "c") with { IsSameTarget = true });
+		TransferEffects overDescendant = coordinator.HandleDragOver(Over(payload, "c") with { IsFromTarget = true });
 
 		Assert.AreEqual(TransferEffects.None, overDescendant);
 		Assert.IsEmpty(_policy.Decided);
@@ -246,7 +246,7 @@ public sealed class DropTargetCoordinatorTests
 		(_, DragPayload payload, _, _) = StartDrag(items: "b");
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 
-		TransferEffects effect = coordinator.HandleDragOver(Over(payload, "b") with { IsSameTarget = false });
+		TransferEffects effect = coordinator.HandleDragOver(Over(payload, "b") with { IsFromTarget = false });
 
 		Assert.AreEqual(TransferEffects.Move, effect);
 		Assert.HasCount(1, _policy.Decided);
@@ -409,7 +409,7 @@ public sealed class DropTargetCoordinatorTests
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 		_layout.Expandable.Add("b");
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 
 		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
 		_clock.Advance(TimeSpan.FromMilliseconds(400.0));
@@ -430,7 +430,7 @@ public sealed class DropTargetCoordinatorTests
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 		_layout.Expandable.UnionWith(["a", "b"]);
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 		DragPayload payload = ExternalFiles();
 
 		_ = coordinator.HandleDragOver(Over(payload, "a"));
@@ -447,7 +447,7 @@ public sealed class DropTargetCoordinatorTests
 	{
 		using DropTargetCoordinator coordinator = CreateCoordinator();
 		_layout.Expandable.Add("b");
-		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandsTarget = true };
+		_policy.DecideAnswer = _ => DropDecision.Accept(TransferEffects.Move) with { ExpandTarget = true };
 
 		_ = coordinator.HandleDragOver(Over(ExternalFiles(), "b"));
 		coordinator.HandleDragLeave();

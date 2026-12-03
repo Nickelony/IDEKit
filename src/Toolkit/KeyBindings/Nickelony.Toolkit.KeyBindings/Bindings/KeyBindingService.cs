@@ -213,7 +213,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		ILogger? logger
 	)
 	{
-		KeyBindingOverrideValidation.ThrowIfMalformed(initialOverrides, nameof(initialOverrides));
+		KeyBindingOverrideValidation.Validate(initialOverrides, nameof(initialOverrides));
 
 		if (!KeyBindingOverrides.IsReadableVersion(initialOverrides.Version))
 		{
@@ -248,7 +248,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		LogUnknownOverrideEntries(current);
 
 		_appliedOverrides = CloneAtCurrentVersion(current);
-		_published = maps.WithDisplayText(_displayTextFormatter, Layout);
+		_published = maps.WithShortcutText(_displayTextFormatter, Layout);
 
 		if (_layoutSource is not null)
 			WeakLayoutSubscription.Attach(_layoutSource, this);
@@ -307,20 +307,20 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		return _published.BindingsByCommand.TryGetValue(commandId, out IReadOnlyList<KeyChord>? bindings) ? bindings : [];
 	}
 
-	/// <inheritdoc cref="IKeyBindingService.GetDisplayText"/>
+	/// <inheritdoc cref="IKeyBindingService.GetShortcutText"/>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="commandId"/> or <paramref name="fallbackDisplayText"/> is <see langword="null"/>.
+	/// <paramref name="commandId"/> or <paramref name="fallbackText"/> is <see langword="null"/>.
 	/// </exception>
-	public string GetDisplayText(string commandId, string fallbackDisplayText = "")
+	public string GetShortcutText(string commandId, string fallbackText = "")
 	{
 		ArgumentNullException.ThrowIfNull(commandId);
-		ArgumentNullException.ThrowIfNull(fallbackDisplayText);
+		ArgumentNullException.ThrowIfNull(fallbackText);
 
 		// The text is precomputed into the published snapshot, so a read neither reruns the formatter nor
 		// rebuilds the join; a command without a dispatching binding falls back.
 		PublishedSnapshot published = _published;
 
-		return published.DisplayTextByCommand.TryGetValue(commandId, out string? displayText) ? displayText : fallbackDisplayText;
+		return published.DisplayTextByCommand.TryGetValue(commandId, out string? displayText) ? displayText : fallbackText;
 	}
 
 	/// <inheritdoc cref="IKeyBindingService.Validate(string, System.Collections.Generic.IReadOnlyList{KeyChord}, KeyBindingConflictPolicy)"/>
@@ -570,7 +570,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			{
 				try
 				{
-					_published = _published.WithDisplayText(_displayTextFormatter, Layout);
+					_published = _published.WithShortcutText(_displayTextFormatter, Layout);
 					RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
 				}
 				catch (Exception exception)
@@ -622,7 +622,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 				LogUnknownOverrideEntries(current);
 
 				_appliedOverrides = CloneAtCurrentVersion(current);
-				_published = maps.WithDisplayText(_displayTextFormatter, Layout);
+				_published = maps.WithShortcutText(_displayTextFormatter, Layout);
 
 				RaiseBindingsChanged(new BindingsChangedEventArgs(commandId: null, affectsAllCommands: true));
 
@@ -645,7 +645,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		try
 		{
-			KeyBindingOverrideValidation.ThrowIfMalformed(loaded, "overridesStore");
+			KeyBindingOverrideValidation.Validate(loaded, "overridesStore");
 		}
 		catch (ArgumentException)
 		{
@@ -748,13 +748,13 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		if (descriptor.RemappingPolicy == KeyBindingRemappingPolicy.HostReserved)
 		{
-			failure = KeyBindingOutcome.HostReserved;
+			failure = KeyBindingOutcome.HostReservedCommand;
 			return false;
 		}
 
 		if (descriptor.RemappingPolicy != KeyBindingRemappingPolicy.Remappable)
 		{
-			failure = KeyBindingOutcome.HostManaged;
+			failure = KeyBindingOutcome.HostManagedCommand;
 			return false;
 		}
 
@@ -822,7 +822,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 			return KeyBindingOutcome.Succeeded;
 
 		KeyBindingOverrides persisted = snapshot.Clone();
-		PublishedSnapshot published = maps.WithDisplayText(_displayTextFormatter, Layout);
+		PublishedSnapshot published = maps.WithShortcutText(_displayTextFormatter, Layout);
 
 		try
 		{

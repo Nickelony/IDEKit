@@ -14,7 +14,7 @@ public static partial class ModalPresenter
 	{
 		Show(owner, content, caption, session, options, lifetime: Application.Current?.ApplicationLifetime);
 
-		return session.Result;
+		return session.Completion;
 	}
 
 	/// <summary>

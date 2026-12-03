@@ -69,9 +69,9 @@ public static class CodeEditorLineEditingExtensions
 				var request = new LineEditRequest(snapshot, before, kind)
 				{
 					FoldedRanges = folds,
-					FallbackTerminator = editor.ChosenLineTerminator,
+					FallbackLineTerminator = editor.ChosenLineTerminator,
 					IndentationPolicy = indentationPolicy,
-					IndentationUnit = IndentationOperations.CreateIndentationUnit(convertTabsToSpaces: editor.InsertSpaces, editor.IndentationSize),
+					IndentationUnit = IndentationOperations.CreateIndentationUnit(insertSpaces: editor.InsertSpaces, editor.IndentationSize),
 				};
 
 				if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))

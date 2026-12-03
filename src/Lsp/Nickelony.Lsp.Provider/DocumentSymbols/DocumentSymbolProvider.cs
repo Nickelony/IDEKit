@@ -34,7 +34,7 @@ internal sealed class DocumentSymbolProvider(IDocumentRequestPipeline pipeline, 
 							response,
 							lineMap: document.LineMap,
 							requestDocumentUri: document.DocumentUri,
-							documentIdentity: context.Options.DocumentIdentity,
+							identityPolicy: context.Options.IdentityPolicy,
 							logger: context.Logger,
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters
 						),

@@ -80,7 +80,7 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidChange, 1, TestPolling.DefaultTimeout));
 		Assert.AreEqual("untitled:Untitled-1", UriOfLast(client, DidChange));
 
-		provider.SaveDocument(s_untitled);
+		provider.MarkDocumentSaved(s_untitled);
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSave, 1, TestPolling.DefaultTimeout));
 		Assert.AreEqual("untitled:Untitled-1", UriOfLast(client, DidSave));
@@ -155,9 +155,9 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 		using FakeStatefulLanguageServerClient client = CreateClient();
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		var raised = new List<DiagnosticsUpdatedEventArgs>();
+		var raised = new List<DiagnosticsChangedEventArgs>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => raised.Add(eventArgs);
+		provider.DiagnosticsChanged += (_, eventArgs) => raised.Add(eventArgs);
 
 		provider.OpenDocument(s_untitled, Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpen, 1, TestPolling.DefaultTimeout));
@@ -165,7 +165,7 @@ public sealed class LanguageServerFeatureProviderNonFileDocumentTests
 		client.PublishDiagnostics(PublishFor("untitled:Untitled-1", "tracked warning"));
 		client.PublishDiagnostics(PublishFor("untitled:Untitled-2", "untracked warning"));
 
-		DiagnosticsUpdatedEventArgs eventArguments = Assert.ContainsSingle(raised);
+		DiagnosticsChangedEventArgs eventArguments = Assert.ContainsSingle(raised);
 
 		Assert.AreEqual("untitled:Untitled-1", eventArguments.DocumentUri.ToString());
 		Assert.AreEqual("tracked warning", Assert.ContainsSingle(eventArguments.Diagnostics).Message);

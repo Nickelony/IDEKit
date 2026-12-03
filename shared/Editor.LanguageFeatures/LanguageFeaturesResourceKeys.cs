@@ -116,8 +116,8 @@ public static class LanguageFeaturesResourceKeys
 	/// The brush that paints the lines of the rendered Markdown documentation of the completion tooltip: the bar of
 	/// a quote, the border of a table and of code, and a thematic break.
 	/// </summary>
-	public static ResourceKey CompletionPresenterTooltipDividerBrush { get; } =
-		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipDividerBrush));
+	public static ResourceKey CompletionPresenterTooltipMarkdownBorderBrush { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipMarkdownBorderBrush));
 
 	/// <summary>The background of the code in the rendered Markdown documentation of the completion tooltip.</summary>
 	public static ResourceKey CompletionPresenterTooltipCodeBackground { get; } =

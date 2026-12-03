@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Provider;
 /// <item>
 /// <description>
 /// A published payload and a pulled report share one mapping and caching path, so both reach
-/// <see cref="DiagnosticsUpdated"/> through the mapping policy the provider supplies.
+/// <see cref="DiagnosticsChanged"/> through the mapping policy the provider supplies.
 /// </description>
 /// </item>
 /// <item>
@@ -26,7 +26,7 @@ namespace Nickelony.Lsp.Provider;
 /// <description>
 /// A payload for a document that nothing tracks is dropped,
 /// unless <see cref="LanguageServerFeatureProviderOptions.ReportWorkspaceDiagnostics"/> asks for it: it then reaches
-/// <see cref="WorkspaceDiagnosticsUpdated"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions
+/// <see cref="WorkspaceDiagnosticsChanged"/> through a <see cref="WorkspaceDiagnosticsStore"/>, with the positions
 /// the server gave.
 /// </description>
 /// </item>
@@ -63,7 +63,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// is dropped.
 	/// </param>
 	/// <param name="scheduler">The scheduler whose active context a detached pull must not inherit.</param>
-	/// <param name="events">The events that raise <see cref="DiagnosticsUpdated"/>.</param>
+	/// <param name="events">The events that raise <see cref="DiagnosticsChanged"/>.</param>
 	internal DiagnosticsSource(
 		ProviderContext context,
 		RequestRunner requestRunner,
@@ -78,17 +78,17 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		_relatedInformation = new RelatedInformationContext(
 			context.Options.FileUriAuthority,
 			context.PositionMapper,
-			context.Options.DocumentIdentity.Comparer
+			context.Options.IdentityPolicy.Comparer
 		);
 
 		_diagnosticMappingPolicy = diagnosticMappingPolicy;
-		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.DocumentIdentity.Comparer);
+		_workspaceDiagnostics = new WorkspaceDiagnosticsStore(context.Options.IdentityPolicy.Comparer);
 
 		_workspaceRunner = new WorkspaceDiagnosticsRunner(
 			context,
 			requestRunner,
 			isEnabled: context.Options.ReportWorkspaceDiagnostics && diagnosticMappingPolicy is not null,
-			previousResultIds: () => _workspaceDiagnostics.ResultIds(ConnectionGeneration),
+			getPreviousResultIds: () => _workspaceDiagnostics.ResultIds(ConnectionGeneration),
 			applyItem: ApplyWorkspaceReport
 		);
 
@@ -97,7 +97,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 			requestRunner,
 			scheduler,
 			mapAndStore: HandlePayload,
-			raiseUpdated: events.RaiseDiagnosticsUpdated,
+			raiseChanged: events.RaiseDiagnosticsChanged,
 			ReportUntracked
 		);
 	}
@@ -106,17 +106,17 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	internal DiagnosticsPullCoordinator Pulls { get; }
 
 	/// <inheritdoc/>
-	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
+	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged
 	{
-		add => _events.DiagnosticsUpdated += value;
-		remove => _events.DiagnosticsUpdated -= value;
+		add => _events.DiagnosticsChanged += value;
+		remove => _events.DiagnosticsChanged -= value;
 	}
 
 	/// <inheritdoc/>
-	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	public event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged
 	{
-		add => _events.WorkspaceDiagnosticsUpdated += value;
-		remove => _events.WorkspaceDiagnosticsUpdated -= value;
+		add => _events.WorkspaceDiagnosticsChanged += value;
+		remove => _events.WorkspaceDiagnosticsChanged -= value;
 	}
 
 	/// <inheritdoc/>
@@ -173,7 +173,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	internal void HandleCapabilitiesChanged(object? sender, EventArgs e)
 	{
 		foreach (DocumentUri ended in _workspaceDiagnostics.RemoveEndedSessions(ConnectionGeneration))
-			_events.RaiseWorkspaceDiagnosticsUpdated(ended, []);
+			_events.RaiseWorkspaceDiagnosticsChanged(ended, []);
 
 		_workspaceRunner.StartIfNeeded();
 	}
@@ -181,20 +181,20 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	private long ConnectionGeneration => _context.Client?.ConnectionGeneration ?? 0;
 
 	/// <summary>
-	/// Raises <see cref="DiagnosticsUpdated"/> with the diagnostics cached for a document that is renamed to a new URI.
+	/// Raises <see cref="DiagnosticsChanged"/> with the diagnostics cached for a document that is renamed to a new URI.
 	/// </summary>
 	/// <param name="documentUri">The URI the document is renamed to.</param>
-	public void RaiseUpdatedForRename(DocumentUri documentUri)
+	public void RaiseChangedForRename(DocumentUri documentUri)
 	{
 		DiagnosticsSnapshot cached = _context.Documents.GetDiagnostics(documentUri);
-		_events.RaiseDiagnosticsUpdated(_context.Documents.GetHostDocumentUri(documentUri), cached.Diagnostics, cached.Version);
+		_events.RaiseDiagnosticsChanged(_context.Documents.GetHostDocumentUri(documentUri), cached.Diagnostics, cached.Version);
 	}
 
 	/// <summary>
-	/// Raises <see cref="DiagnosticsUpdated"/> with no diagnostics for a document whose record closed.
+	/// Raises <see cref="DiagnosticsChanged"/> with no diagnostics for a document whose record closed.
 	/// </summary>
 	/// <param name="documentUri">The URI the host used for the document.</param>
-	internal void RaiseDropped(DocumentUri documentUri) => _events.RaiseDiagnosticsUpdated(documentUri, [], version: null);
+	internal void RaiseDropped(DocumentUri documentUri) => _events.RaiseDiagnosticsChanged(documentUri, [], version: null);
 
 	/// <summary>Cancels the in-flight pull for one document and drops the result id threaded for it.</summary>
 	/// <param name="documentUri">The document.</param>
@@ -208,7 +208,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	}
 
 	/// <summary>
-	/// Maps and stores the diagnostics a server published, then raises <see cref="DiagnosticsUpdated"/>
+	/// Maps and stores the diagnostics a server published, then raises <see cref="DiagnosticsChanged"/>
 	/// for the document.
 	/// </summary>
 	/// <param name="sender">The client that raised the event.</param>
@@ -249,7 +249,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		if (_context.Disposal.IsDisposed || diagnostics is null)
 			return;
 
-		_events.RaiseDiagnosticsUpdated(document.HostDocumentUri, diagnostics, HostVersionOf(document));
+		_events.RaiseDiagnosticsChanged(document.HostDocumentUri, diagnostics, HostVersionOf(document));
 	}
 
 	/// <summary>
@@ -326,7 +326,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		);
 
 		if (_workspaceDiagnostics.Replace(documentUri, diagnostics, ConnectionGeneration, resultId))
-			_events.RaiseWorkspaceDiagnosticsUpdated(documentUri, diagnostics);
+			_events.RaiseWorkspaceDiagnosticsChanged(documentUri, diagnostics);
 	}
 
 	/// <summary>
@@ -341,7 +341,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	private void ForgetWorkspaceDiagnostics(DocumentUri documentUri)
 	{
 		if (_workspaceDiagnostics.Remove(documentUri) is { } listed)
-			_events.RaiseWorkspaceDiagnosticsUpdated(listed, []);
+			_events.RaiseWorkspaceDiagnosticsChanged(listed, []);
 	}
 
 	/// <summary>
@@ -362,7 +362,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// </remarks>
 	private IReadOnlyList<Diagnostic>? HandlePayload(PublishDiagnosticsParams parameters, MirroredDocumentSnapshot document)
 	{
-		return CallbackContainment.Invoke<IReadOnlyList<Diagnostic>?>(
+		return CallbackContainment.RunOrDefault<IReadOnlyList<Diagnostic>?>(
 			callback: () => MapAndStorePayload(parameters, document),
 			fallbackValue: null,
 

@@ -55,8 +55,8 @@ internal sealed class SampleEditorContext : IDisposable
 		SampleCommandIds.ConvertToCamelCase,
 		SampleCommandIds.ConvertToSnakeCase,
 		SampleCommandIds.ConvertToKebabCase,
-		SampleCommandIds.SwapCharacters,
-		SampleCommandIds.SwapWords,
+		SampleCommandIds.TransposeCharacters,
+		SampleCommandIds.TransposeWords,
 		SampleCommandIds.GoToMatchingBracket,
 		SampleCommandIds.ConvertIndentationToSpaces,
 		SampleCommandIds.ConvertIndentationToTabs,
@@ -67,8 +67,8 @@ internal sealed class SampleEditorContext : IDisposable
 	private readonly SampleDocuments _documents;
 	private readonly SampleServerSet _servers;
 	private readonly SampleReviews _reviews;
-	private readonly string _root;
-	private readonly ContextDiagnosticsSource _diagnostics = new(SampleDocuments.Identity);
+	private readonly string _rootFolderPath;
+	private readonly ContextDiagnosticsSource _diagnostics = new(SampleDocuments.IdentityPolicy);
 	private readonly Dictionary<SamplePane, EditorContextDocument> _contextDocuments = [];
 	private readonly Dictionary<DocumentUri, (DiagnosticsController Controller, EventHandler Stamp)> _attached = new(SampleDocuments.UriComparer);
 	private readonly Dictionary<DocumentUri, long> _stamps = new(SampleDocuments.UriComparer);
@@ -81,14 +81,14 @@ internal sealed class SampleEditorContext : IDisposable
 	/// Holds the diagnostics of the files that no tab shows and the providers of the workspace symbols.
 	/// </param>
 	/// <param name="reviews">Shows a proposed change to the user.</param>
-	/// <param name="root">The open folder, which bounds the paths of the commands.</param>
+	/// <param name="rootFolderPath">The open folder, which bounds the paths of the commands.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	internal SampleEditorContext(
 		SampleTabs tabs,
 		SampleDocuments documents,
 		SampleServerSet servers,
 		SampleReviews reviews,
-		string root,
+		string rootFolderPath,
 		IUiDispatcher dispatcher
 	)
 	{
@@ -96,7 +96,7 @@ internal sealed class SampleEditorContext : IDisposable
 		_documents = documents;
 		_servers = servers;
 		_reviews = reviews;
-		_root = LocalPath.Normalize(root);
+		_rootFolderPath = LocalPath.Normalize(rootFolderPath);
 
 		// The commands leave out a document outside the open folder, so the context service has no second rule for it.
 		Service = new EditorContextService(dispatcher, _diagnostics);
@@ -123,11 +123,11 @@ internal sealed class SampleEditorContext : IDisposable
 		var hooks = new EditorCommandHooks
 		{
 			OpenDocumentAsync = OpenDocumentAsync,
-			RunEditorCommandAsync = RunEditorCommandAsync,
+			RunCommandAsync = RunEditorCommandAsync,
 			ReadTextAsync = ReadTextAsync,
 			GetDocumentVersionAsync = GetDocumentVersionAsync,
-			ReadDiagnosticsAsync = ReadDiagnosticsAsync,
-			ReadWorkspaceDiagnosticsAsync = ReadWorkspaceDiagnosticsAsync,
+			GetDiagnosticsAsync = ReadDiagnosticsAsync,
+			GetWorkspaceDiagnosticsAsync = ReadWorkspaceDiagnosticsAsync,
 			GetDocumentSymbolProvider = GetDocumentSymbolProvider,
 			GetWorkspaceSymbolProviders = () => _servers.WorkspaceSymbolProviders,
 			ReviewChangeAsync = _reviews.ReviewChangeAsync,
@@ -136,8 +136,8 @@ internal sealed class SampleEditorContext : IDisposable
 		return EditorCommandFactory.CreateCommands(
 			context: Service,
 			hooks,
-			identity: SampleDocuments.Identity,
-			options: new EditorCommandOptions { WorkspaceRoots = [_root] }
+			identityPolicy: SampleDocuments.IdentityPolicy,
+			options: new EditorCommandOptions { WorkspaceRootFolderPaths = [_rootFolderPath] }
 		);
 	}
 
@@ -393,9 +393,9 @@ internal sealed class SampleEditorContext : IDisposable
 
 	private static DocumentDiagnostics DescribeClosed(DocumentUri uri, IReadOnlyList<WorkspaceDiagnostic> held)
 	{
-		DiagnosticContext[] diagnostics =
+		ContextDiagnostic[] diagnostics =
 		[
-			.. held.Select(diagnostic => new DiagnosticContext(
+			.. held.Select(diagnostic => new ContextDiagnostic(
 				Severity: diagnostic.Severity,
 				Message: diagnostic.Message,
 				Code: diagnostic.Code,

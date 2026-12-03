@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.Subprocess;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Finds the name of the icon theme that the desktop of the user is set to.</summary>
 /// <remarks>

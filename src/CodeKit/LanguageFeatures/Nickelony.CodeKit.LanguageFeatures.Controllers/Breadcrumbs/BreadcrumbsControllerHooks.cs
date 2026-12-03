@@ -4,7 +4,7 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="BreadcrumbsController"/>.</summary>
-/// <param name="ShowPath">
+/// <param name="ShowSegments">
 /// Shows the symbol path of the caret, such as a bar of segments. The controller calls it with the segments
 /// from the outermost to the innermost, an empty list included, only when the path differs from the one shown last.
 /// </param>
@@ -18,11 +18,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 /// </param>
 /// <remarks>
 /// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes
-/// one is contained and logged. The controller rejects a <see cref="ShowPath"/> or <see cref="MoveCaretTo"/>
+/// one is contained and logged. The controller rejects a <see cref="ShowSegments"/> or <see cref="MoveCaretTo"/>
 /// that is <see langword="null"/>.
 /// </remarks>
 public readonly record struct BreadcrumbsControllerHooks(
-	Action<IReadOnlyList<DocumentSymbolPathSegment>> ShowPath,
+	Action<IReadOnlyList<DocumentSymbolPathSegment>> ShowSegments,
 	Action<TextRange> MoveCaretTo,
 	Action? Detach = null
 );

@@ -10,8 +10,8 @@ public sealed class ExecutableIconWriterOptionsTests
 	{
 		var tree = new ResourceDirectory();
 
-		IconResources.Replace(tree, Icon(1, 16, 32), new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 1 });
-		IconResources.Replace(tree, Icon(2, 48, 64), new ExecutableIconWriteOptions { GroupId = 5, FirstImageId = 10 });
+		IconResources.Replace(tree, Icon(1, 16, 32), new ExecutableIconOptions { GroupId = 3, FirstImageId = 1 });
+		IconResources.Replace(tree, Icon(2, 48, 64), new ExecutableIconOptions { GroupId = 5, FirstImageId = 10 });
 
 		return PeImageTestHelpers.Build(tree);
 	}
@@ -24,11 +24,11 @@ public sealed class ExecutableIconWriterOptionsTests
 	{
 		var tree = new ResourceDirectory();
 
-		IconResources.Replace(tree, Icon(1, 16, 32), new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 1 });
+		IconResources.Replace(tree, Icon(1, 16, 32), new ExecutableIconOptions { GroupId = 3, FirstImageId = 1 });
 
 		var mainIcon = new ResourceDirectory();
 
-		IconResources.Replace(mainIcon, Icon(2, 48, 64), new ExecutableIconWriteOptions { GroupId = 9, FirstImageId = 10 });
+		IconResources.Replace(mainIcon, Icon(2, 48, 64), new ExecutableIconOptions { GroupId = 9, FirstImageId = 10 });
 
 		tree.FindDirectory(ResourceKey.ForId(14))!
 			.Replace(
@@ -44,8 +44,8 @@ public sealed class ExecutableIconWriterOptionsTests
 	[TestMethod]
 	public void Default_ChoosesNeitherId()
 	{
-		Assert.IsNull(ExecutableIconWriteOptions.Default.GroupId);
-		Assert.IsNull(ExecutableIconWriteOptions.Default.FirstImageId);
+		Assert.IsNull(ExecutableIconOptions.Default.GroupId);
+		Assert.IsNull(ExecutableIconOptions.Default.FirstImageId);
 	}
 
 	[TestMethod]
@@ -53,13 +53,13 @@ public sealed class ExecutableIconWriterOptionsTests
 	[DataRow(65536)]
 	[DataRow(-1)]
 	public void GroupId_AnIdOutsideTheRange_ThrowsArgumentOutOfRange(int id) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ExecutableIconWriteOptions { GroupId = id });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ExecutableIconOptions { GroupId = id });
 
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(65536)]
 	public void FirstImageId_AnIdOutsideTheRange_ThrowsArgumentOutOfRange(int id) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ExecutableIconWriteOptions { FirstImageId = id });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new ExecutableIconOptions { FirstImageId = id });
 
 	[TestMethod]
 	public void Replace_AFileWithoutAnIcon_AddsGroupOneWithImagesOneToN()
@@ -79,7 +79,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		byte[] changed = ExecutableIconWriter.Replace(
 			ImageWithGroups(),
 			Icon(9, 24, 256),
-			new ExecutableIconWriteOptions { GroupId = 7, FirstImageId = 100 }
+			new ExecutableIconOptions { GroupId = 7, FirstImageId = 100 }
 		);
 
 		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
@@ -97,7 +97,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		byte[] changed = ExecutableIconWriter.Replace(
 			ImageWithGroups(),
 			Icon(9, 128),
-			new ExecutableIconWriteOptions { GroupId = 5, FirstImageId = 20 }
+			new ExecutableIconOptions { GroupId = 5, FirstImageId = 20 }
 		);
 
 		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
@@ -114,7 +114,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		byte[] changed = ExecutableIconWriter.Replace(
 			ImageWithGroups(),
 			Icon(9, 128),
-			new ExecutableIconWriteOptions { GroupId = 1, FirstImageId = 50 }
+			new ExecutableIconOptions { GroupId = 1, FirstImageId = 50 }
 		);
 
 		IconImageSet? icon = ExecutableIconReader.Read(changed);
@@ -128,7 +128,7 @@ public sealed class ExecutableIconWriterOptionsTests
 	[TestMethod]
 	public void Replace_AGroupIdAboveTheOthers_LeavesTheApplicationIconAlone()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 9 });
+		byte[] changed = ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconOptions { GroupId = 9 });
 
 		Assert.HasCount(2, ExecutableIconReader.Read(changed)!);
 		Assert.AreEqual(16, ExecutableIconReader.Read(changed)![0].Width);
@@ -137,7 +137,7 @@ public sealed class ExecutableIconWriterOptionsTests
 	[TestMethod]
 	public void Replace_AGroupIdNoGroupHasInAFileWhoseFirstGroupIsNamed_ReplacesTheNamedGroupAndKeepsItsName()
 	{
-		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 24, 256), new ExecutableIconWriteOptions { GroupId = 1 });
+		byte[] changed = ExecutableIconWriter.Replace(ImageWithNamedFirstGroup(), Icon(9, 24, 256), new ExecutableIconOptions { GroupId = 1 });
 
 		ResourceDirectory groups = PeImage.Open(changed).ReadResources().FindDirectory(ResourceKey.ForId(14))!;
 
@@ -165,7 +165,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		byte[] changed = ExecutableIconWriter.Replace(
 			ImageWithNamedFirstGroup(),
 			Icon(9, 128),
-			new ExecutableIconWriteOptions { GroupId = 3, FirstImageId = 40 }
+			new ExecutableIconOptions { GroupId = 3, FirstImageId = 40 }
 		);
 
 		SortedDictionary<int, (int Language, int[] ImageIds)> groups = PeImageTestHelpers.Groups(changed);
@@ -184,7 +184,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		languages.Replace(new ResourceEntry(ResourceKey.ForId(0x409), new ResourceLeaf(new byte[6], 0)));
 		groups.Replace(new ResourceEntry(ResourceKey.ForId(3), languages));
 
-		byte[] changed = ExecutableIconWriter.Replace(PeImageTestHelpers.Build(tree), Icon(1, 32), new ExecutableIconWriteOptions { GroupId = 8 });
+		byte[] changed = ExecutableIconWriter.Replace(PeImageTestHelpers.Build(tree), Icon(1, 32), new ExecutableIconOptions { GroupId = 8 });
 
 		Assert.AreEqual(0x409, PeImageTestHelpers.Groups(changed)[8].Language);
 	}
@@ -193,7 +193,7 @@ public sealed class ExecutableIconWriterOptionsTests
 	public void Replace_AFirstImageIdThatAnotherGroupUses_ThrowsArgumentException()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconWriteOptions { GroupId = 7, FirstImageId = 10 })
+			ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 128), new ExecutableIconOptions { GroupId = 7, FirstImageId = 10 })
 		);
 	}
 
@@ -201,7 +201,7 @@ public sealed class ExecutableIconWriterOptionsTests
 	public void Replace_ImageIdsPastTheLimit_ThrowsArgumentException()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 16, 32), new ExecutableIconWriteOptions { FirstImageId = 65535 })
+			ExecutableIconWriter.Replace(ImageWithGroups(), Icon(9, 16, 32), new ExecutableIconOptions { FirstImageId = 65535 })
 		);
 	}
 
@@ -211,7 +211,7 @@ public sealed class ExecutableIconWriterOptionsTests
 		byte[] image = ImageWithGroups();
 
 		Assert.AreSequenceEqual(
-			ExecutableIconWriter.Replace(image, Icon(9, 16), ExecutableIconWriteOptions.Default),
+			ExecutableIconWriter.Replace(image, Icon(9, 16), ExecutableIconOptions.Default),
 			ExecutableIconWriter.Replace(image, Icon(9, 16))
 		);
 	}
@@ -227,7 +227,7 @@ public sealed class ExecutableIconWriterOptionsTests
 			await ExecutableIconWriter.ReplaceAsync(
 				path,
 				icon: Icon(9, 64),
-				options: new ExecutableIconWriteOptions { GroupId = 2, FirstImageId = 30 },
+				options: new ExecutableIconOptions { GroupId = 2, FirstImageId = 30 },
 				cancellationToken: TestContext.CancellationToken
 			);
 

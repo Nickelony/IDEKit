@@ -160,7 +160,7 @@ internal sealed class DragAndDropListTestHost : IDisposable
 		TransferEffects allowed = TransferEffects.Move | TransferEffects.Copy
 	)
 	{
-		return new(DescriptorText: Request!.DescriptorText, Files: [], Text: null, x, y, modifiers, AllowedEffects: allowed);
+		return new(DescriptorText: Request!.DescriptorText, FilePaths: [], Text: null, x, y, modifiers, AllowedEffects: allowed);
 	}
 
 	/// <summary>

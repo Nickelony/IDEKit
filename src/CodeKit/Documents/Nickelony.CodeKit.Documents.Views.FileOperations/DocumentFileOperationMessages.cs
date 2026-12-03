@@ -46,7 +46,7 @@ public sealed record DocumentFileOperationMessages
 	public string MoveFailedFormat
 	{
 		get => _moveFailedFormat;
-		init => _moveFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveFailedFormat)), nameof(MoveFailedFormat), 2);
+		init => _moveFailedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveFailedFormat)), nameof(MoveFailedFormat), 2);
 	}
 
 	/// <summary>
@@ -63,7 +63,7 @@ public sealed record DocumentFileOperationMessages
 	public string MoveReplacesDocumentFormat
 	{
 		get => _moveReplacesDocumentFormat;
-		init => _moveReplacesDocumentFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveReplacesDocumentFormat)), nameof(MoveReplacesDocumentFormat), 2);
+		init => _moveReplacesDocumentFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveReplacesDocumentFormat)), nameof(MoveReplacesDocumentFormat), 2);
 	}
 
 	/// <summary>
@@ -78,7 +78,7 @@ public sealed record DocumentFileOperationMessages
 	public string MoveLeaseFormat
 	{
 		get => _moveLeaseFormat;
-		init => _moveLeaseFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveLeaseFormat)), nameof(MoveLeaseFormat), 1);
+		init => _moveLeaseFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveLeaseFormat)), nameof(MoveLeaseFormat), 1);
 	}
 
 	/// <summary>
@@ -96,7 +96,7 @@ public sealed record DocumentFileOperationMessages
 	public string DeleteFailedFormat
 	{
 		get => _deleteFailedFormat;
-		init => _deleteFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteFailedFormat)), nameof(DeleteFailedFormat), 2);
+		init => _deleteFailedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteFailedFormat)), nameof(DeleteFailedFormat), 2);
 	}
 
 	/// <summary>
@@ -111,7 +111,7 @@ public sealed record DocumentFileOperationMessages
 	public string DeleteUnpublishedFormat
 	{
 		get => _deleteUnpublishedFormat;
-		init => _deleteUnpublishedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteUnpublishedFormat)), nameof(DeleteUnpublishedFormat), 1);
+		init => _deleteUnpublishedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteUnpublishedFormat)), nameof(DeleteUnpublishedFormat), 1);
 	}
 
 	/// <summary>
@@ -126,7 +126,7 @@ public sealed record DocumentFileOperationMessages
 	public string DeleteFolderUnpublishedFormat
 	{
 		get => _deleteFolderUnpublishedFormat;
-		init => _deleteFolderUnpublishedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteFolderUnpublishedFormat)), nameof(DeleteFolderUnpublishedFormat), 1);
+		init => _deleteFolderUnpublishedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteFolderUnpublishedFormat)), nameof(DeleteFolderUnpublishedFormat), 1);
 	}
 
 	/// <summary>
@@ -141,7 +141,7 @@ public sealed record DocumentFileOperationMessages
 	public string FileNotEmptyFormat
 	{
 		get => _fileNotEmptyFormat;
-		init => _fileNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
+		init => _fileNotEmptyFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
 	}
 
 	/// <summary>
@@ -156,7 +156,7 @@ public sealed record DocumentFileOperationMessages
 	public string UnsavedFormat
 	{
 		get => _unsavedFormat;
-		init => _unsavedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UnsavedFormat)), nameof(UnsavedFormat), 1);
+		init => _unsavedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(UnsavedFormat)), nameof(UnsavedFormat), 1);
 	}
 
 	/// <summary>
@@ -176,7 +176,7 @@ public sealed record DocumentFileOperationMessages
 	public PluralText UnsavedOthersFormat
 	{
 		get => _unsavedOthersFormat;
-		init => _unsavedOthersFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(UnsavedOthersFormat)), nameof(UnsavedOthersFormat), 2);
+		init => _unsavedOthersFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(UnsavedOthersFormat)), nameof(UnsavedOthersFormat), 2);
 	}
 
 	/// <summary>
@@ -195,6 +195,6 @@ public sealed record DocumentFileOperationMessages
 	public string NoReasonFormat
 	{
 		get => _noReasonFormat;
-		init => _noReasonFormat = CompositeFormatValidation.RequireWithSamples(value ?? throw new ArgumentNullException(nameof(NoReasonFormat)), nameof(NoReasonFormat), DocumentDeleteOutcome.Deleted);
+		init => _noReasonFormat = CompositeFormatValidation.ValidateWithSamples(value ?? throw new ArgumentNullException(nameof(NoReasonFormat)), nameof(NoReasonFormat), DocumentDeleteOutcome.Deleted);
 	}
 }

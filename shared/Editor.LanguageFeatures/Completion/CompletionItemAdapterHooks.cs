@@ -28,7 +28,7 @@ public sealed class CompletionItemAdapterHooks
 	/// The adapter calls it on each read of <see cref="CompletionItemAdapter.Image"/>, so a hook that builds its image
 	/// caches it.
 	/// </remarks>
-	public Func<CompletionItem, ImageSource?>? ImageFor { get; init; }
+	public Func<CompletionItem, ImageSource?>? GetImage { get; init; }
 
 	/// <summary>
 	/// The hook that answers whether an item may still commit, such as whether the request that produced it is current.

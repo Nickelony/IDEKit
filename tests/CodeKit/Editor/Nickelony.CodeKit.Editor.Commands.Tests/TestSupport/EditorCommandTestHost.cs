@@ -42,7 +42,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 				return Task.FromResult<CodeEditor?>(_editors.GetValueOrDefault(uri));
 			},
 
-			RunEditorCommandAsync = withRunCommand
+			RunCommandAsync = withRunCommand
 				? (id, _) =>
 				{
 					RunEditorCommands.Add(id);
@@ -50,8 +50,8 @@ internal sealed class EditorCommandTestHost : IDisposable
 				}
 				: null,
 
-			ReadDiagnosticsAsync = readDiagnostics,
-			ReadWorkspaceDiagnosticsAsync = readWorkspaceDiagnostics,
+			GetDiagnosticsAsync = readDiagnostics,
+			GetWorkspaceDiagnosticsAsync = readWorkspaceDiagnostics,
 			ReadTextAsync = readText,
 			GetDocumentSymbolProvider = symbolProviderFor,
 			GetWorkspaceSymbolProviders = workspaceSymbolProviders,
@@ -62,7 +62,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Descriptors = EditorCommandFactory.CreateCommands(
 			context: _context,
 			hooks,
-			identity: identity ?? new DocumentIdentityPolicy(),
+			identityPolicy: identity ?? new DocumentIdentityPolicy(),
 			options,
 			reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval
 		);
@@ -101,7 +101,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 	internal Task<CommandRunResult> RunWithProgressAsync(string requestText, IProgress<CommandProgress> progress)
 	{
 		Assert.IsTrue(CommandRunRequest.TryParse(requestText, out CommandRunRequest? request, out string? error), error);
-		return Runner.RunWithProgressAsync(request, progress, CancellationToken.None);
+		return Runner.RunAsync(request, progress, CancellationToken.None);
 	}
 
 	/// <summary>Runs a command with the arguments serialized as JSON.</summary>

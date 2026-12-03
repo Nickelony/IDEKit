@@ -53,19 +53,19 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		{
 			FileOperationKind.Create => ServerRequest.Create(
 				LspMethodNames.WillCreateFiles,
-				new CreateFilesParams([.. selected.Select(static file => new FileCreatePayload(file.Uri.ToString()))]),
+				new CreateFilesParams([.. selected.Select(static file => new FileCreatePayload(file.DocumentUri.ToString()))]),
 				LanguageServerClientExtensions.RequestWillCreateFilesAsync
 			),
 
 			FileOperationKind.Rename => ServerRequest.Create(
 				LspMethodNames.WillRenameFiles,
-				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.Uri.ToString(), NewUriOf(file)))]),
+				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewUriOf(file)))]),
 				LanguageServerClientExtensions.RequestWillRenameFilesAsync
 			),
 
 			_ => ServerRequest.Create(
 				LspMethodNames.WillDeleteFiles,
-				new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.Uri.ToString()))]),
+				new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.DocumentUri.ToString()))]),
 				LanguageServerClientExtensions.RequestWillDeleteFilesAsync
 			),
 		};
@@ -77,7 +77,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 
 		return WorkspaceEditParser.Parse(
 			response: payload,
-			documentIdentity: context.Options.DocumentIdentity,
+			identityPolicy: context.Options.IdentityPolicy,
 			logger: context.Logger,
 			hostVersionOf: context.Documents.GetHostVersion,
 			isTracked: context.Documents.IsTracked,
@@ -115,17 +115,17 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		{
 			FileOperationKind.Create => (
 				LspMethodNames.DidCreateFiles,
-				(object)new CreateFilesParams([.. selected.Select(static file => new FileCreatePayload(file.Uri.ToString()))])
+				(object)new CreateFilesParams([.. selected.Select(static file => new FileCreatePayload(file.DocumentUri.ToString()))])
 			),
 
 			FileOperationKind.Rename => (
 				LspMethodNames.DidRenameFiles,
-				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.Uri.ToString(), NewUriOf(file)))])
+				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewUriOf(file)))])
 			),
 
 			_ => (
 				LspMethodNames.DidDeleteFiles,
-				new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.Uri.ToString()))])
+				new DeleteFilesParams([.. selected.Select(static file => new FileDeletePayload(file.DocumentUri.ToString()))])
 			),
 		};
 
@@ -163,13 +163,13 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		return FileOperationFilterMatcher.Select(
 			filters,
 			files,
-			identity: context.Options.DocumentIdentity,
-			workspaceRoots: client.WorkspaceFolders.Paths
+			identityPolicy: context.Options.IdentityPolicy,
+			workspaceRootFolderPaths: client.WorkspaceFolders.RootFolderPaths
 		);
 	}
 
 	private static string NewUriOf(FileOperationDescriptor file) =>
-		file.NewUri?.ToString() ?? throw new InvalidOperationException("A rename names the new URI of each file, which the validation checked.");
+		file.NewDocumentUri?.ToString() ?? throw new InvalidOperationException("A rename names the new URI of each file, which the validation checked.");
 
 	private static void Validate(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files)
 	{
@@ -181,7 +181,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 			if (file is null)
 				throw new ArgumentException("A file operation lists no file as null.", nameof(files));
 
-			if (kind == FileOperationKind.Rename && file.NewUri is null)
+			if (kind == FileOperationKind.Rename && file.NewDocumentUri is null)
 				throw new ArgumentException("A rename names the new URI of each file.", nameof(files));
 		}
 	}

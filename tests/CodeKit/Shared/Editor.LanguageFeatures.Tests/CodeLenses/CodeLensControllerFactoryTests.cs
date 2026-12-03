@@ -177,11 +177,11 @@ public sealed class CodeLensControllerFactoryTests
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
 				presentation: null,
-				marginLines: 0,
+				overscanLines: 0,
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = TimeSpan.Zero,
+					DebounceDelay = TimeSpan.Zero,
 				},
 
 				logger: null
@@ -226,11 +226,11 @@ public sealed class CodeLensControllerFactoryTests
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
 				presentation: null,
-				marginLines: 0,
+				overscanLines: 0,
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = settleDelay,
+					DebounceDelay = settleDelay,
 				},
 
 				logger: null
@@ -264,11 +264,11 @@ public sealed class CodeLensControllerFactoryTests
 				provider,
 				tryRunAsync: (_, _) => Task.FromResult(true),
 				presentation: null,
-				marginLines: null,
+				overscanLines: null,
 
 				options: CodeLensControllerOptions.Default with
 				{
-					SettleDelay = TimeSpan.Zero,
+					DebounceDelay = TimeSpan.Zero,
 				},
 
 				logger: null
@@ -295,11 +295,11 @@ public sealed class CodeLensControllerFactoryTests
 			provider: new EmptyProvider(),
 			tryRunAsync,
 			presentation: null,
-			marginLines: null,
+			overscanLines: null,
 
 			options: CodeLensControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.Zero,
+				DebounceDelay = TimeSpan.Zero,
 			},
 
 			logger

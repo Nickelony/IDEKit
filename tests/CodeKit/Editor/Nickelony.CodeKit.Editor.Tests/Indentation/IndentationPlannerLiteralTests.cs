@@ -34,7 +34,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToSpaces_LiteralLines_KeepTheirTabsAndAreCounted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4, s_stringLines);
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4, s_stringLines);
 
 		Assert.AreEqual("function f()\n    local s = [[\n\t\tinside\n\t]]\n    return s\nend\n", Apply(TabIndented, plan.Edits));
 		Assert.AreEqual(2, plan.KeptLineCount);
@@ -44,7 +44,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToTabs_LiteralLines_KeepTheirSpacesAndAreCounted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToTabs(new StringTextSnapshot(SpaceIndented), 4, s_stringLines);
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot(SpaceIndented), 4, s_stringLines);
 
 		Assert.AreEqual("function f()\n\tlocal s = [[\n        inside\n    ]]\n\treturn s\nend\n", Apply(SpaceIndented, plan.Edits));
 		Assert.AreEqual(2, plan.KeptLineCount);
@@ -53,7 +53,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanResize_LiteralLines_KeepTheirIndentationAndAreCounted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanResize(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanResize(
 			snapshot: new StringTextSnapshot(SpaceIndented),
 			currentSize: 4,
 			newSize: 2,
@@ -70,7 +70,7 @@ public sealed class IndentationPlannerLiteralTests
 		// Line 3 holds no tab, so converting to spaces would leave it alone anyway.
 		const string text = "a\n\tb\n    c\n";
 
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot(text),
 			4,
 			new IndentationConversionOptions { LiteralLineNumbers = new HashSet<int> { 3 } }
@@ -87,27 +87,27 @@ public sealed class IndentationPlannerLiteralTests
 		var snapshot = new StringTextSnapshot(text);
 
 		Assert.AreSequenceEqual(
-			IndentationPlanner.PlanToSpaces(snapshot, 4),
-			IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits
+			IndentationConversionPlanner.PlanToSpaces(snapshot, 4),
+			IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits
 		);
 
 		Assert.AreSequenceEqual(
-			IndentationPlanner.PlanToTabs(snapshot, 4),
-			IndentationPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits
+			IndentationConversionPlanner.PlanToTabs(snapshot, 4),
+			IndentationConversionPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).Edits
 		);
 
 		Assert.AreSequenceEqual(
-			IndentationPlanner.PlanResize(snapshot, 2, 3),
-			IndentationPlanner.PlanResize(snapshot, currentSize: 2, newSize: 3, options: IndentationConversionOptions.Default).Edits
+			IndentationConversionPlanner.PlanResize(snapshot, 2, 3),
+			IndentationConversionPlanner.PlanResize(snapshot, currentSize: 2, newSize: 3, options: IndentationConversionOptions.Default).Edits
 		);
 
-		Assert.AreEqual(0, IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).KeptLineCount);
+		Assert.AreEqual(0, IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).KeptLineCount);
 	}
 
 	[TestMethod]
 	public void PlanToSpaces_LiteralLineNumbersOutsideTheText_MatchNoLine()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot(TabIndented),
 			4,
 
@@ -118,14 +118,14 @@ public sealed class IndentationPlannerLiteralTests
 		);
 
 		Assert.AreEqual(0, plan.KeptLineCount);
-		Assert.AreEqual(IndentationPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4).Count, plan.Edits.Count);
+		Assert.AreEqual(IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4).Count, plan.Edits.Count);
 	}
 
 	[TestMethod]
 	public void PlanToSpaces_TabAfterASpaceInALanguageWhoseBlocksAreIndentation_IsRefusedWithTheLine()
 	{
 		// The reader counts the tab as eight columns and the editor as four, so the two order this line differently.
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot("def f():\n    \tx = 1\n"),
 			4,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -140,7 +140,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToSpaces_TabsAloneInALanguageWhoseBlocksAreIndentation_AreConverted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot("if x:\n\ty = 1\n"),
 			4,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -153,7 +153,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToSpaces_TabWiderThanTheReadersInALanguageWhoseBlocksAreIndentation_IsRefused()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot("if x:\n\ty = 1\n"),
 			16,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -165,7 +165,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToSpaces_TabAfterASpaceWhereTheEditorsTabIsTheReadersWidth_IsConverted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot("def f():\n    \tx = 1\n"),
 			8,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -178,7 +178,7 @@ public sealed class IndentationPlannerLiteralTests
 	public void PlanToTabs_BlockOpenedAtAPartOfALevel_IsRefusedWithTheLine()
 	{
 		// Six spaces are a level and a half, which tabs cannot write, and the line opens a block.
-		IndentationConversionPlan plan = IndentationPlanner.PlanToTabs(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToTabs(
 			new StringTextSnapshot("if x:\n      if y:\n            z = 1\n"),
 			4,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -191,7 +191,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanToTabs_StatementAtAPartOfALevel_IsConverted()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanToTabs(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToTabs(
 			new StringTextSnapshot("if x:\n      y = 1\n"),
 			4,
 			new IndentationConversionOptions { BlockWords = s_pythonBlockWords }
@@ -206,15 +206,15 @@ public sealed class IndentationPlannerLiteralTests
 	{
 		var snapshot = new StringTextSnapshot("if x:\n      if y:\n    \tz = 1\n");
 
-		Assert.IsFalse(IndentationPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).IsRefused);
-		Assert.IsFalse(IndentationPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).IsRefused);
+		Assert.IsFalse(IndentationConversionPlanner.PlanToTabs(snapshot, 4, IndentationConversionOptions.Default).IsRefused);
+		Assert.IsFalse(IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).IsRefused);
 	}
 
 	[TestMethod]
 	public void Plans_LiteralLineInTheWayOfABlock_IsNoBlocksAndIsKept()
 	{
 		// The line is the text of a string, so what its whitespace looks like says nothing about a block.
-		IndentationConversionPlan plan = IndentationPlanner.PlanToSpaces(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(
 			new StringTextSnapshot("def f():\n    \tx = 1\n"),
 			4,
 
@@ -233,7 +233,7 @@ public sealed class IndentationPlannerLiteralTests
 	[TestMethod]
 	public void PlanResize_WithBlockWords_NeverRefuses()
 	{
-		IndentationConversionPlan plan = IndentationPlanner.PlanResize(
+		IndentationConversionPlan plan = IndentationConversionPlanner.PlanResize(
 			snapshot: new StringTextSnapshot("if x:\n      if y:\n"),
 			currentSize: 2,
 			newSize: 4,
@@ -248,11 +248,11 @@ public sealed class IndentationPlannerLiteralTests
 	{
 		var snapshot = new StringTextSnapshot("a\n");
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationPlanner.PlanToSpaces(snapshot, 4, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationPlanner.PlanToTabs(snapshot, 4, null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationPlanner.PlanResize(snapshot, currentSize: 4, newSize: 2, options: null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationPlanner.PlanToSpaces(null!, 4, IndentationConversionOptions.Default));
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationPlanner.PlanToSpaces(snapshot, 0, IndentationConversionOptions.Default));
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToSpaces(snapshot, 4, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToTabs(snapshot, 4, null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanResize(snapshot, currentSize: 4, newSize: 2, options: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => IndentationConversionPlanner.PlanToSpaces(null!, 4, IndentationConversionOptions.Default));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => IndentationConversionPlanner.PlanToSpaces(snapshot, 0, IndentationConversionOptions.Default));
 	}
 
 	[TestMethod]

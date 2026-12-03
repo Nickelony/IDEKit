@@ -856,7 +856,7 @@ public sealed class LanguageServerFeatureProviderWorkspaceWatchingTests
 
 		public void ApplyChanges(IReadOnlyList<FileChange> changes) { }
 
-		public FileChangeBatch BuildDeltaBatch(
+		public FileChangeBatch CompareSnapshots(
 			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
 		)

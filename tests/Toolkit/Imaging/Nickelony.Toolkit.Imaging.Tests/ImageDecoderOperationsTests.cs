@@ -84,7 +84,7 @@ public sealed class ImageDecoderOperationsTests
 
 		Assert.AreEqual(ImageDecodeOutcome.Unrecognized, result.Outcome);
 		Assert.IsNull(result.Image);
-		Assert.IsNotNull(result.Detail);
+		Assert.IsNotNull(result.Message);
 	}
 
 	[TestMethod]
@@ -115,18 +115,18 @@ public sealed class ImageDecoderOperationsTests
 	public void GetMinHeaderLength_SeveralDecoders_ReturnsTheLargest() =>
 		Assert.AreEqual(
 			18,
-			ImageDecoderOperations.GetMinHeaderLength(
+			ImageDecoderOperations.GetMinHeaderBytes(
 				[new FakeImageDecoder(1, minHeaderLength: 8), new FakeImageDecoder(2, minHeaderLength: 18), new FakeImageDecoder(3)]
 			)
 		);
 
 	[TestMethod]
-	public void GetMinHeaderLength_AnEmptyList_ReturnsZero() => Assert.AreEqual(0, ImageDecoderOperations.GetMinHeaderLength([]));
+	public void GetMinHeaderLength_AnEmptyList_ReturnsZero() => Assert.AreEqual(0, ImageDecoderOperations.GetMinHeaderBytes([]));
 
 	[TestMethod]
 	public void Members_ANullList_ThrowArgumentNull()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecoderOperations.GetMinHeaderLength(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecoderOperations.GetMinHeaderBytes(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecoderOperations.Find(null!, s_dataOfB));
 		Assert.ThrowsExactly<ArgumentNullException>(() => ImageDecoderOperations.Decode(null!, s_dataOfB));
 	}

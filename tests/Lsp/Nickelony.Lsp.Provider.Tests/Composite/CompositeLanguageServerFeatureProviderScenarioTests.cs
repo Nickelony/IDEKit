@@ -31,9 +31,9 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 			TestProviders.Create([s_workspaceRoot], secondClient),
 		]);
 
-		var updates = new List<DiagnosticsUpdatedEventArgs>();
+		var updates = new List<DiagnosticsChangedEventArgs>();
 
-		composite.DiagnosticsUpdated += (_, eventArgs) =>
+		composite.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (updates)
 				updates.Add(eventArgs);
@@ -147,7 +147,7 @@ public sealed class CompositeLanguageServerFeatureProviderScenarioTests
 		);
 	}
 
-	private static string[] LastUpdateMessages(List<DiagnosticsUpdatedEventArgs> updates)
+	private static string[] LastUpdateMessages(List<DiagnosticsChangedEventArgs> updates)
 	{
 		lock (updates)
 			return updates.Count == 0 ? [] : [.. updates[^1].Diagnostics.Select(diagnostic => diagnostic.Message)];

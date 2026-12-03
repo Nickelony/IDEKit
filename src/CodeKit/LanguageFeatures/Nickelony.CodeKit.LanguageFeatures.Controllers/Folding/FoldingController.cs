@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Folding;
 /// and logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
-/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="FoldingControllerOptions.SettleDelay"/>,
+/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="FoldingControllerOptions.DebounceDelay"/>,
 /// so typing asks once after the last keystroke. The controller asks once on the dispatcher turn after its creation.
 /// </para>
 /// <para>
@@ -94,7 +94,7 @@ public sealed partial class FoldingController : IDisposable
 		_showFolds = hooks.ShowFolds;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}

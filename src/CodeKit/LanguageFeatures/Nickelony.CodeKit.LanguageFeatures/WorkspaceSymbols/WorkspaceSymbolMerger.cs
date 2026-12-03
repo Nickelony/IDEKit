@@ -30,7 +30,7 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	/// <param name="providers">
 	/// The providers to ask, in the order their symbols list. The merger copies the list.
 	/// </param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the documents of two symbols are one document
 	/// for the duplicate rule.
 	/// </param>
@@ -41,23 +41,23 @@ public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 	/// <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/> never calls it.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="providers"/>, one of its elements or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="providers"/>, one of its elements or <paramref name="identityPolicy"/> is <see langword="null"/>.
 	/// </exception>
 	public WorkspaceSymbolMerger(
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(providers);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		_providers = [.. providers];
 
 		foreach (IWorkspaceSymbolProvider provider in _providers)
 			ArgumentNullException.ThrowIfNull(provider, nameof(providers));
 
-		_documentComparer = identity.Comparer;
+		_documentComparer = identityPolicy.Comparer;
 		_reportFault = reportFault;
 	}
 

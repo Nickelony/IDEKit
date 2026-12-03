@@ -282,7 +282,7 @@ public sealed record KeyDisplayProfile
 	/// selects a language.
 	/// </para>
 	/// <para>
-	/// The order that settles the text of a key is <see cref="KeyLabelOverride"/>, then the label of the
+	/// The order that settles the text of a key is <see cref="GetKeyLabelOverride"/>, then the label of the
 	/// <see cref="KeyLayout"/> cap of a punctuation key, then a <see cref="KeyTextOverrides"/> entry, then the
 	/// <see cref="NumPadPrefix"/> of a keypad key, then the name, then the member name. The text of an entry gives way
 	/// to the name when it is a neutral English word: the member name of the key (ignoring spaces and case),
@@ -290,10 +290,10 @@ public sealed record KeyDisplayProfile
 	/// that a host chose stay.
 	/// </para>
 	/// <para>
-	/// The order for a modifier is <see cref="ModifierLabelOverride"/>, then the label, which gives way to the name
+	/// The order for a modifier is <see cref="GetModifierLabelOverride"/>, then the label, which gives way to the name
 	/// when it is <c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>, <c>Meta</c>, <c>Win</c> or <c>Super</c>.
 	/// That word list is part of the contract, so adding a word changes the text of a host. A host that must keep a
-	/// neutral word sets <see cref="ModifierLabelOverride"/> or <see cref="KeyLabelOverride"/>, which always win.
+	/// neutral word sets <see cref="GetModifierLabelOverride"/> or <see cref="GetKeyLabelOverride"/>, which always win.
 	/// </para>
 	/// <para>
 	/// The built-in names are Windows words, so the Windows and Linux presets suit them, and the macOS preset keeps
@@ -356,7 +356,7 @@ public sealed record KeyDisplayProfile
 	/// the labels when it is created.
 	/// </para>
 	/// </remarks>
-	public Func<KeyCode, string?>? KeyLabelOverride { get; init; }
+	public Func<KeyCode, string?>? GetKeyLabelOverride { get; init; }
 
 	/// <summary>
 	/// Returns the text of a modifier, for a host that localizes the modifier names, or <see langword="null"/> to keep
@@ -366,14 +366,14 @@ public sealed record KeyDisplayProfile
 	/// The formatter
 	/// asks the delegate each time it renders a modifier, before <see cref="ControlLabel"/>, <see cref="ShiftLabel"/>,
 	/// <see cref="AltLabel"/> and <see cref="MetaLabel"/>, so it follows a language switch
-	/// like <see cref="KeyLabelOverride"/> does. The default is <see langword="null"/>.
+	/// like <see cref="GetKeyLabelOverride"/> does. The default is <see langword="null"/>.
 	/// </remarks>
-	public Func<KeyModifiers, string?>? ModifierLabelOverride { get; init; }
+	public Func<KeyModifiers, string?>? GetModifierLabelOverride { get; init; }
 
 	/// <summary>Returns the text a single modifier renders as in this profile.</summary>
 	/// <param name="modifier">The modifier to render; exactly one defined flag.</param>
 	/// <returns>
-	/// The answer of <see cref="ModifierLabelOverride"/> when it has one, otherwise the name of <see cref="Names"/>
+	/// The answer of <see cref="GetModifierLabelOverride"/> when it has one, otherwise the name of <see cref="Names"/>
 	/// when the label of the modifier is a neutral word (<c>Control</c>, <c>Ctrl</c>, <c>Shift</c>, <c>Alt</c>,
 	/// <c>Meta</c>, <c>Win</c> or <c>Super</c>), otherwise the label of the modifier, or an empty string for a value
 	/// that is no single defined modifier.
@@ -383,7 +383,7 @@ public sealed record KeyDisplayProfile
 	/// </remarks>
 	public string GetModifierLabel(KeyModifiers modifier)
 	{
-		if (ModifierLabelOverride?.Invoke(modifier) is { } localized)
+		if (GetModifierLabelOverride?.Invoke(modifier) is { } localized)
 			return localized;
 
 		string label = GetBuiltInModifierLabel(modifier);
@@ -481,8 +481,8 @@ public sealed record KeyDisplayProfile
 			&& StrokeSeparator == other.StrokeSeparator
 			&& NumPadPrefix == other.NumPadPrefix
 			&& Names.Equals(other.Names)
-			&& Equals(KeyLabelOverride, other.KeyLabelOverride)
-			&& Equals(ModifierLabelOverride, other.ModifierLabelOverride)
+			&& Equals(GetKeyLabelOverride, other.GetKeyLabelOverride)
+			&& Equals(GetModifierLabelOverride, other.GetModifierLabelOverride)
 			&& ValueSequencesEqual(ModifierOrder, other.ModifierOrder)
 			&& ValueDictionariesEqual(KeyTextOverrides, other.KeyTextOverrides);
 	}
@@ -500,8 +500,8 @@ public sealed record KeyDisplayProfile
 		hash.Add(StrokeSeparator);
 		hash.Add(NumPadPrefix);
 		hash.Add(Names);
-		hash.Add(KeyLabelOverride);
-		hash.Add(ModifierLabelOverride);
+		hash.Add(GetKeyLabelOverride);
+		hash.Add(GetModifierLabelOverride);
 
 		foreach (KeyModifiers modifier in ModifierOrder)
 			hash.Add(modifier);

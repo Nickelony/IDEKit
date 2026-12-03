@@ -105,7 +105,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 		// The dismissal needs no answer of the provider, so it is done before the caret move returns.
 		Assert.IsFalse(scenario.Presenter.IsOpen);
-		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(scenario.Controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 		Assert.HasCount(1, scenario.Provider.Contexts);
 	}
 
@@ -232,7 +232,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 		TestWindowActivation.Activate(scenario.Window);
 
-		Assert.IsTrue(scenario.Controller.SelectNextSignature());
+		Assert.IsTrue(scenario.Controller.ShowNextSignature());
 		Assert.IsTrue(scenario.Presenter.IsOpen);
 
 		DispatcherTestHelpers.PumpUntil(() => request.IsCompleted);
@@ -394,7 +394,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 		// The service subscribes before the controller, so it applies the pair and marks the input handled first.
 		using var scenario = new Scenario(beforeController: editor =>
-			editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, options)
+			editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, options)
 		);
 
 		scenario.Provider.TriggerCharacters = ["("];
@@ -519,7 +519,7 @@ public sealed class SignatureHelpPresenterScenarioTests
 
 			options: SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 	}

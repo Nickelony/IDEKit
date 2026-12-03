@@ -281,8 +281,8 @@ public sealed class ListDropPolicyTests
 
 		DropRequest beside = Drop(payload, other, insertIndex: 1);
 
-		Assert.IsTrue(new ListDropPolicy<string>().Decide(inside).ExpandsTarget);
-		Assert.IsFalse(new ListDropPolicy<string>().Decide(beside).ExpandsTarget);
+		Assert.IsTrue(new ListDropPolicy<string>().Decide(inside).ExpandTarget);
+		Assert.IsFalse(new ListDropPolicy<string>().Decide(beside).ExpandTarget);
 	}
 
 	[TestMethod]
@@ -291,12 +291,12 @@ public sealed class ListDropPolicyTests
 		List<string> list = ["a", "b", "c", "d"];
 		ListDropPolicy policy = new();
 
-		TransferResult down = await policy.MoveAsync(list, ["b"], offset: 1);
+		TransferResult down = await policy.MoveAsync(list, ["b"], delta: 1);
 
 		Assert.AreSequenceEqual(["a", "c", "b", "d"], list);
 		Assert.AreEqual(TransferOutcome.Completed, down.Outcome);
 
-		TransferResult up = await policy.MoveAsync(list, ["c", "b"], offset: -1);
+		TransferResult up = await policy.MoveAsync(list, ["c", "b"], delta: -1);
 
 		Assert.AreSequenceEqual(["c", "b", "a", "d"], list);
 		Assert.AreEqual(TransferOutcome.Completed, up.Outcome);
@@ -308,8 +308,8 @@ public sealed class ListDropPolicyTests
 		List<string> list = ["a", "b", "c"];
 		ListDropPolicy policy = new();
 
-		TransferResult up = await policy.MoveAsync(list, ["a"], offset: -1);
-		TransferResult down = await policy.MoveAsync(list, ["c"], offset: 1);
+		TransferResult up = await policy.MoveAsync(list, ["a"], delta: -1);
+		TransferResult down = await policy.MoveAsync(list, ["c"], delta: 1);
 
 		Assert.AreEqual(TransferOutcome.Canceled, up.Outcome);
 		Assert.AreEqual(TransferOutcome.Canceled, down.Outcome);
@@ -323,8 +323,8 @@ public sealed class ListDropPolicyTests
 		List<string> list = ["a", "b"];
 		ListDropPolicy policy = new();
 
-		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["zzz"], offset: 1)).Outcome);
-		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["a"], offset: 0)).Outcome);
+		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["zzz"], delta: 1)).Outcome);
+		Assert.AreEqual(TransferOutcome.Canceled, (await policy.MoveAsync(list, ["a"], delta: 0)).Outcome);
 
 		Assert.AreSequenceEqual(["a", "b"], list);
 	}
@@ -334,7 +334,7 @@ public sealed class ListDropPolicyTests
 	{
 		ObservableCollection<string> list = ["a", "b", "c"];
 
-		TransferResult result = await new ListDropPolicy<string>().MoveAsync(list, ["a"], offset: 2);
+		TransferResult result = await new ListDropPolicy<string>().MoveAsync(list, ["a"], delta: 2);
 
 		Assert.AreSequenceEqual(["b", "c", "a"], list);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
@@ -345,7 +345,7 @@ public sealed class ListDropPolicyTests
 	{
 		List<string> list = ["a", "b", "c", "d"];
 
-		DropRequest down = DropRequest.CreateMove(list, ["b"], offset: 1)!;
+		DropRequest down = DropRequest.CreateMove(list, ["b"], delta: 1)!;
 
 		Assert.AreEqual(DropPlacementKind.After, down.Position.Placement);
 		Assert.AreEqual(2, down.Position.TargetKey);
@@ -353,9 +353,9 @@ public sealed class ListDropPolicyTests
 		Assert.AreEqual(3, down.InsertIndex);
 		Assert.AreSame(list, down.TargetList);
 		Assert.AreSame(list, down.Payload.Session!.Origin);
-		Assert.IsTrue(down.IsSameTarget);
+		Assert.IsTrue(down.IsFromTarget);
 
-		DropRequest up = DropRequest.CreateMove(list, ["c", "d"], offset: -1)!;
+		DropRequest up = DropRequest.CreateMove(list, ["c", "d"], delta: -1)!;
 
 		Assert.AreEqual(DropPlacementKind.Before, up.Position.Placement);
 		Assert.AreEqual(1, up.Position.TargetKey);
@@ -367,19 +367,19 @@ public sealed class ListDropPolicyTests
 	{
 		List<string> list = ["a", "b"];
 
-		Assert.IsNull(DropRequest.CreateMove(list, ["zzz"], offset: 1));
-		Assert.IsNull(DropRequest.CreateMove(list, ["a"], offset: 0));
-		Assert.IsNull(DropRequest.CreateMove(list, [], offset: 1));
+		Assert.IsNull(DropRequest.CreateMove(list, ["zzz"], delta: 1));
+		Assert.IsNull(DropRequest.CreateMove(list, ["a"], delta: 0));
+		Assert.IsNull(DropRequest.CreateMove(list, [], delta: 1));
 	}
 
 	[TestMethod]
 	public void CreateMove_RejectsMissingArguments()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: null!, ["a"], offset: 1));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(new List<string> { "a" }, items: null!, offset: 1));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(list: null!, ["a"], delta: 1));
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = DropRequest.CreateMove(new List<string> { "a" }, items: null!, delta: 1));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			_ = DropRequest.CreateMove(list: new List<string> { "a" }, items: ["a"], offset: 1, sourceKind: null!)
+			_ = DropRequest.CreateMove(list: new List<string> { "a" }, items: ["a"], delta: 1, sourceKind: null!)
 		);
 	}
 
@@ -392,7 +392,7 @@ public sealed class ListDropPolicyTests
 			policy: new RefusingPolicy(),
 			list,
 			items: ["a"],
-			offset: 1,
+			delta: 1,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -484,7 +484,7 @@ public sealed class ListDropPolicyTests
 	}
 
 	[TestMethod]
-	public async Task SourceIndexesThatTheOriginNoLongerHolds_FallBackToTheLookupByValue()
+	public async Task OriginIndexesThatTheOriginNoLongerHolds_FallBackToTheLookupByValue()
 	{
 		List<string> list = ["a", "b", "c", "d"];
 		DragHub hub = new();
@@ -512,11 +512,11 @@ public sealed class ListDropPolicyTests
 
 		List<Step> list = [first, new("b"), new("c"), second];
 
-		DropRequest request = DropRequest.CreateMove(list, items: [second], offset: -1, itemIndexes: [3])!;
+		DropRequest request = DropRequest.CreateMove(list, items: [second], delta: -1, itemIndexes: [3])!;
 
 		Assert.AreEqual(2, request.Position.TargetKey);
 		Assert.AreEqual(2, request.InsertIndex);
-		Assert.AreSequenceEqual([3], [.. request.Payload.Session!.SourceIndexes!]);
+		Assert.AreSequenceEqual([3], [.. request.Payload.Session!.OriginIndexes!]);
 	}
 
 	[TestMethod]
@@ -534,7 +534,7 @@ public sealed class ListDropPolicyTests
 			originIndexes: [2, 5]
 		)!;
 
-		Assert.AreSequenceEqual([2, 5], [.. asFound.Session.SourceIndexes!]);
+		Assert.AreSequenceEqual([2, 5], [.. asFound.Session.OriginIndexes!]);
 
 		DragHub other = new();
 
@@ -548,7 +548,7 @@ public sealed class ListDropPolicyTests
 			originIndexes: [2, 5]
 		)!;
 
-		Assert.IsNull(replaced.Session.SourceIndexes);
+		Assert.IsNull(replaced.Session.OriginIndexes);
 	}
 
 	private sealed record Step(string Name);
@@ -582,7 +582,7 @@ public sealed class ListDropPolicyTests
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result) { }
+		public void OnDragCompleted(DragSession session, TransferResult result) { }
 	}
 
 	private sealed class RefusingPolicy : IDropPolicy

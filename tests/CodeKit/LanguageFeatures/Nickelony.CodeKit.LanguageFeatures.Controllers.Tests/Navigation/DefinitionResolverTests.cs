@@ -24,7 +24,7 @@ public sealed class DefinitionResolverTests
 		Assert.AreEqual(DocumentText, definitionProvider.LastRequest.DocumentText);
 		Assert.AreEqual("bravo", definitionProvider.LastRequest.SymbolName);
 		Assert.AreSame(discriminator, definitionProvider.LastRequest.Discriminator);
-		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(1, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -52,7 +52,7 @@ public sealed class DefinitionResolverTests
 		DefinitionNavigationTarget? target = ResolveFromSymbol(provider, CreateSnapshot(), "bravo");
 
 		Assert.IsNotNull(target);
-		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(1, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -63,7 +63,7 @@ public sealed class DefinitionResolverTests
 		DefinitionNavigationTarget? target = ResolveFromSymbol(new RecordingDefinitionProvider(LocationAt(3, 200)), CreateSnapshot(), "charlie");
 
 		Assert.IsNotNull(target);
-		Assert.AreEqual(new TextPosition(2, 199), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(2, 199), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -87,7 +87,7 @@ public sealed class DefinitionResolverTests
 		// document they do not address.
 		Assert.IsNotNull(target);
 		Assert.AreSame(location, target.Location);
-		Assert.IsNull(target.DocumentStart);
+		Assert.IsNull(target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -97,7 +97,7 @@ public sealed class DefinitionResolverTests
 
 		Assert.IsNotNull(target);
 		Assert.IsNull(target.Location.DocumentUri);
-		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(1, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -109,7 +109,7 @@ public sealed class DefinitionResolverTests
 		DefinitionNavigationTarget? same = await ResolveAsync(requested, LocationAt(2, 8, DocumentUri.FromLocalPath(path)));
 
 		Assert.IsNotNull(same);
-		Assert.AreEqual(new TextPosition(1, 7), same.DocumentStart);
+		Assert.AreEqual(new TextPosition(1, 7), same.NavigationStart);
 	}
 
 	[TestMethod]
@@ -121,7 +121,7 @@ public sealed class DefinitionResolverTests
 		DefinitionNavigationTarget? other = await ResolveAsync(requested, location);
 
 		Assert.IsNotNull(other);
-		Assert.IsNull(other.DocumentStart);
+		Assert.IsNull(other.NavigationStart);
 		Assert.AreSame(location, other.Location);
 	}
 
@@ -140,7 +140,7 @@ public sealed class DefinitionResolverTests
 		);
 
 		Assert.IsNotNull(target);
-		Assert.AreEqual(new TextPosition(1, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(1, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -215,7 +215,7 @@ public sealed class DefinitionResolverTests
 
 		Assert.IsNotNull(target);
 		Assert.AreSame(location, target.Location);
-		Assert.IsNull(target.DocumentStart);
+		Assert.IsNull(target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -258,7 +258,7 @@ public sealed class DefinitionResolverTests
 		);
 
 		Assert.IsNotNull(target);
-		Assert.AreEqual(new TextPosition(2, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(2, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -273,7 +273,7 @@ public sealed class DefinitionResolverTests
 		);
 
 		Assert.IsNotNull(target);
-		Assert.IsNull(target.DocumentStart);
+		Assert.IsNull(target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -283,7 +283,7 @@ public sealed class DefinitionResolverTests
 		int offset = DocumentText.IndexOf("bravo", StringComparison.Ordinal);
 
 		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver.ResolveManyAtOffsetAsync(
-			locationsResolverAsync: (request, _) =>
+			getLocationsAsync: (request, _) =>
 			{
 				definitionRequest = request;
 
@@ -307,9 +307,9 @@ public sealed class DefinitionResolverTests
 
 		// The location past the end of the snapshot is left out, and the others keep the order of the resolver.
 		Assert.HasCount(3, targets);
-		Assert.AreEqual(new TextPosition(2, 7), targets[0].DocumentStart);
-		Assert.IsNull(targets[1].DocumentStart);
-		Assert.AreEqual(new TextPosition(0, 0), targets[2].DocumentStart);
+		Assert.AreEqual(new TextPosition(2, 7), targets[0].NavigationStart);
+		Assert.IsNull(targets[1].NavigationStart);
+		Assert.AreEqual(new TextPosition(0, 0), targets[2].NavigationStart);
 	}
 
 	[TestMethod]
@@ -318,7 +318,7 @@ public sealed class DefinitionResolverTests
 		bool resolverCalled = false;
 
 		IReadOnlyList<DefinitionNavigationTarget> targets = await DefinitionResolver.ResolveManyAtOffsetAsync(
-			locationsResolverAsync: (_, _) =>
+			getLocationsAsync: (_, _) =>
 			{
 				resolverCalled = true;
 				return Task.FromResult<IReadOnlyList<DefinitionLocation>>([LocationAt(1)]);
@@ -342,7 +342,7 @@ public sealed class DefinitionResolverTests
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
 			await DefinitionResolver.ResolveManyAtOffsetAsync(
-				locationsResolverAsync: (_, _) => throw new InvalidOperationException("The resolver must not run."),
+				getLocationsAsync: (_, _) => throw new InvalidOperationException("The resolver must not run."),
 				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				offset: 0,
@@ -377,7 +377,7 @@ public sealed class DefinitionResolverTests
 	public void Target_WithoutAnInDocumentStart_LeavesItNull()
 	{
 		var target = new DefinitionNavigationTarget(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt")));
-		Assert.IsNull(target.DocumentStart);
+		Assert.IsNull(target.NavigationStart);
 	}
 
 	private Task<DefinitionNavigationTarget?> ResolveAsync(DocumentUri requested, DefinitionLocation location)

@@ -58,7 +58,7 @@ public sealed class FileSnapshotWalkerSyncedFolderTests
 		var info = new FileInfo(path);
 
 		Assert.AreEqual(
-			new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: info.LastWriteTimeUtc.Ticks, Length: info.Length, ContentFingerprint: 0),
+			new FileSnapshotEntry(IsDirectory: false, LastWriteTimeUtcTicks: info.LastWriteTimeUtc.Ticks, Length: info.Length, ContentFingerprint: 0),
 			entry
 		);
 

@@ -52,5 +52,5 @@ public interface IDragSourcePolicy
 	/// <see cref="TransferResult.IsReported"/> is <see langword="true"/>, only the effect the system reported is known,
 	/// and a source deletes nothing because of a reported move.
 	/// </param>
-	void HandleDragCompleted(DragSession session, TransferResult result);
+	void OnDragCompleted(DragSession session, TransferResult result);
 }

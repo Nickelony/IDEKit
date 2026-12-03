@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 [TestClass]
 public sealed partial class FileWatchSupervisorTests
 {
-	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
+	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteTimeUtcTicks: 1, Length: 10, ContentFingerprint: 100);
 
 	private sealed class TestHost : IDisposable
 	{
@@ -141,7 +141,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		internal StubFileWatcher EnqueueWatcher(StubFileWatcher? watcher = null) => Watchers.Enqueue(Root, watcher ?? new StubFileWatcher());
 
-		internal static StubFileWatcher FailingWatcher(FileWatcherStartOutcome outcome = FileWatcherStartOutcome.StartupFailed) =>
+		internal static StubFileWatcher FailingWatcher(FileWatcherStartOutcome outcome = FileWatcherStartOutcome.Failed) =>
 			new() { StartResult = new FileWatcherStartResult(outcome, new IOException("The watcher could not start.")) };
 
 		public void Dispose()
@@ -260,7 +260,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		StubFileWatcher watcher = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -275,7 +275,7 @@ public sealed partial class FileWatchSupervisorTests
 	{
 		using var fixture = new TestHost();
 
-		StubFileWatcher watcher = TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing);
+		StubFileWatcher watcher = TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable);
 
 		watcher.DisposeException = new IOException("The dispose failed.");
 		fixture.EnqueueWatcher(watcher);
@@ -873,7 +873,7 @@ public sealed partial class FileWatchSupervisorTests
 		string createdPath = TestPaths.Script("created.test");
 		string deletedPath = TestPaths.Script("deleted.test");
 
-		FileSnapshotEntry modified = s_entry with { LastWriteUtcTicks = 2 };
+		FileSnapshotEntry modified = s_entry with { LastWriteTimeUtcTicks = 2 };
 
 		fixture.Tracker.TrackedSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry, [deletedPath] = s_entry };
 		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = modified, [createdPath] = modified };
@@ -898,7 +898,7 @@ public sealed partial class FileWatchSupervisorTests
 				new FileChange(deletedPath, FileChangeKind.Deleted),
 			],
 
-			[.. call.Batch.Entries]
+			[.. call.Batch.Changes]
 		);
 
 		Assert.AreEqual(1, fixture.Tracker.CloneCount);
@@ -917,7 +917,7 @@ public sealed partial class FileWatchSupervisorTests
 		var tracker = new RecordingFileSnapshotTracker
 		{
 			TrackedSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry },
-			CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry with { LastWriteUtcTicks = 2 } },
+			CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [changedPath] = s_entry with { LastWriteTimeUtcTicks = 2 } },
 		};
 
 		var hooks = new FileWatchSupervisorHooks
@@ -984,7 +984,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry>
 		{
-			[changedPath] = s_entry with { LastWriteUtcTicks = 2 },
+			[changedPath] = s_entry with { LastWriteTimeUtcTicks = 2 },
 			[createdPath] = s_entry,
 		};
 
@@ -999,7 +999,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		Assert.AreSequenceEqual(
 			[new FileChange(changedPath, FileChangeKind.Changed), new FileChange(createdPath, FileChangeKind.Created)],
-			[.. call.Batch.Entries]
+			[.. call.Batch.Changes]
 		);
 
 		Assert.AreEqual(1, fixture.Tracker.ReplaceCount);
@@ -1145,7 +1145,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
-		Assert.AreSequenceEqual([new FileChange(stillOnDisk, FileChangeKind.Deleted)], [.. call.Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(stillOnDisk, FileChangeKind.Deleted)], [.. call.Batch.Changes]);
 	}
 
 	[TestMethod]
@@ -1315,7 +1315,7 @@ public sealed partial class FileWatchSupervisorTests
 		using var fixture = new TestHost();
 
 		StubFileWatcher failed = fixture.EnqueueWatcher();
-		StubFileWatcher replacement = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootFolderMissing));
+		StubFileWatcher replacement = fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 

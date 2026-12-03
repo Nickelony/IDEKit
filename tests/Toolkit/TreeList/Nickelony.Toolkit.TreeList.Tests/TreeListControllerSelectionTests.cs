@@ -29,7 +29,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(2, InputModifiers.None);
 
 		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -96,7 +96,7 @@ public sealed class TreeListControllerSelectionTests
 	[TestMethod]
 	public void SelectRow_InSingleMode_IgnoresTheModifiers()
 	{
-		using TreeListTestHost host = CreateHost(TreeListSelectionMode.SingleItem);
+		using TreeListTestHost host = CreateHost(TreeListSelectionMode.Single);
 		host.Controller.SelectRow(1, InputModifiers.None);
 
 		host.Controller.SelectRow(3, InputModifiers.Control | InputModifiers.Shift);
@@ -107,7 +107,7 @@ public sealed class TreeListControllerSelectionTests
 	[TestMethod]
 	public void SelectKeys_InSingleMode_KeepsTheLastKeyOnly()
 	{
-		using TreeListTestHost host = CreateHost(TreeListSelectionMode.SingleItem);
+		using TreeListTestHost host = CreateHost(TreeListSelectionMode.Single);
 
 		host.Controller.SelectKeys(["c", "d"]);
 		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
@@ -124,7 +124,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.SelectRow(2, InputModifiers.None);
 
 		Assert.AreEqual(0, host.Controller.SelectedCount);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -279,7 +279,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Controller.Collapse("src");
 
 		Assert.AreEqual(0, host.Controller.SelectedCount);
-		Assert.AreEqual(0, host.Controller.FocusIndex);
+		Assert.AreEqual(0, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -291,7 +291,7 @@ public sealed class TreeListControllerSelectionTests
 		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreSequenceEqual(["d"], [.. host.Controller.SelectedKeys]);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]
@@ -304,8 +304,8 @@ public sealed class TreeListControllerSelectionTests
 		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
 		Assert.AreEqual(0, host.Controller.SelectedCount);
-		Assert.AreEqual(2, host.Controller.FocusIndex);
-		Assert.AreEqual("e", host.Controller.GetRowSnapshot(host.Controller.FocusIndex)?.Item.Name);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
+		Assert.AreEqual("e", host.Controller.GetRowSnapshot(host.Controller.CurrentRowIndex)?.Item.Name);
 	}
 
 	[TestMethod]
@@ -317,7 +317,7 @@ public sealed class TreeListControllerSelectionTests
 
 		host.Source.RaiseItemsChanged(new ItemsChangedEventArgs<string>());
 
-		Assert.AreEqual(2, host.Controller.FocusIndex);
+		Assert.AreEqual(2, host.Controller.CurrentRowIndex);
 	}
 
 	[TestMethod]

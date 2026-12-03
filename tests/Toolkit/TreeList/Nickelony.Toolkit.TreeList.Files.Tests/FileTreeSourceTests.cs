@@ -383,7 +383,7 @@ public sealed class FileTreeSourceTests
 		IDisposable follow = source.Follow(service);
 
 		_ = service
-			.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None)
+			.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None)
 			.GetAwaiter()
 			.GetResult();
 
@@ -391,7 +391,7 @@ public sealed class FileTreeSourceTests
 		follow.Dispose();
 
 		_ = service
-			.CreateAsync(parentFolder: _tree.Root, rawInput: "b.txt", isFolder: false, cancellationToken: CancellationToken.None)
+			.CreateAsync(parentFolderPath: _tree.Root, rawInput: "b.txt", isFolder: false, cancellationToken: CancellationToken.None)
 			.GetAwaiter()
 			.GetResult();
 
@@ -474,7 +474,7 @@ public sealed class FileTreeSourceTests
 
 		source.FileWatchFailed += (_, _) => failures++;
 
-		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, source.StartWatching());
+		Assert.AreEqual(FileWatcherStartOutcome.Failed, source.StartWatching());
 
 		await Task.Delay(TestPolling.AbsenceWindow);
 

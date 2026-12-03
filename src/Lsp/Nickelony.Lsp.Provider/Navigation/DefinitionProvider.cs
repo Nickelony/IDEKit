@@ -32,11 +32,11 @@ internal sealed class DefinitionProvider(IDocumentRequestPipeline pipeline, Prov
 						DefinitionResponseParser.Parse(
 							response,
 							context.Options.FileUriAuthority,
-							document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+							document.BeginLocationPositions(context.PositionMapper, context.Options.IdentityPolicy.Comparer)
 						),
 
 						document.DocumentUri,
-						context.Options.DocumentIdentity.Comparer
+						context.Options.IdentityPolicy.Comparer
 					),
 
 				fallbackValue: null,

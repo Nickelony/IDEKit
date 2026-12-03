@@ -161,7 +161,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 			provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 			offset: 0,
 
-			tryNavigateCrossFileDefinitionAsync: (_, _) =>
+			tryNavigateToOtherDocumentAsync: (_, _) =>
 			{
 				// The step is pending while the host opens the other document, so no second jump can begin.
 				jumpWasPendingInTheCallback = setup.Editor.BeginJump(DocumentUri) is null;
@@ -186,7 +186,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
-				tryNavigateCrossFileDefinitionAsync: (_, _) => Task.FromResult(false),
+				tryNavigateToOtherDocumentAsync: (_, _) => Task.FromResult(false),
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -204,7 +204,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
-				tryNavigateCrossFileDefinitionAsync: (_, _) => throw new InvalidOperationException("The document cannot be opened."),
+				tryNavigateToOtherDocumentAsync: (_, _) => throw new InvalidOperationException("The document cannot be opened."),
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -222,7 +222,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 				DocumentUri,
 				provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 				offset: 0,
-				tryNavigateCrossFileDefinitionAsync: (_, _) => null!,
+				tryNavigateToOtherDocumentAsync: (_, _) => null!,
 				cancellationToken: TestContext.CancellationToken
 			)
 		);
@@ -348,7 +348,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 		internal NavigationLocation? PlaceBeforeTheJump()
 		{
 			using NavigationStep? back = History.BeginBack(
-				new NavigationLocation(DocumentUri: s_elsewhere, CaretOffset: 0, Selection: default, PreferredDocumentLine: null)
+				new NavigationLocation(DocumentUri: s_elsewhere, CaretOffset: 0, Selection: default, PreferredLineNumber: null)
 			);
 
 			return back?.Target;

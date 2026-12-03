@@ -101,8 +101,8 @@ Nickelony.Lsp.Protocol.CodeActionPayload.Kind.init -> void
 Nickelony.Lsp.Protocol.CodeActionPayload.Title.get -> string?
 Nickelony.Lsp.Protocol.CodeActionPayload.Title.init -> void
 Nickelony.Lsp.Protocol.CodeActionResponse
-Nickelony.Lsp.Protocol.CodeActionResponse.CodeActionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>? codeActions) -> void
-Nickelony.Lsp.Protocol.CodeActionResponse.CodeActions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>!
+Nickelony.Lsp.Protocol.CodeActionResponse.CodeActionResponse(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>? actions) -> void
+Nickelony.Lsp.Protocol.CodeActionResponse.Actions.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CodeActionPayload!>!
 Nickelony.Lsp.Protocol.CodeActionTriggerKind
 Nickelony.Lsp.Protocol.CodeActionTriggerKind.Automatic = 2 -> Nickelony.Lsp.Protocol.CodeActionTriggerKind
 Nickelony.Lsp.Protocol.CodeActionTriggerKind.Invoked = 1 -> Nickelony.Lsp.Protocol.CodeActionTriggerKind
@@ -255,13 +255,13 @@ Nickelony.Lsp.Protocol.DefinitionResponse.DefinitionResponse(System.Collections.
 Nickelony.Lsp.Protocol.DefinitionResponse.Targets.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DefinitionTargetPayload!>!
 Nickelony.Lsp.Protocol.DefinitionTargetPayload
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.<Clone>$() -> Nickelony.Lsp.Protocol.DefinitionTargetPayload!
-Nickelony.Lsp.Protocol.DefinitionTargetPayload.Deconstruct(out string! Uri, out Nickelony.Lsp.Protocol.RangePayload TargetRange, out Nickelony.Lsp.Protocol.RangePayload? SelectionRange, out Nickelony.Lsp.Protocol.RangePayload? OriginSelectionRange) -> void
-Nickelony.Lsp.Protocol.DefinitionTargetPayload.DefinitionTargetPayload(string! Uri, Nickelony.Lsp.Protocol.RangePayload TargetRange, Nickelony.Lsp.Protocol.RangePayload? SelectionRange = null, Nickelony.Lsp.Protocol.RangePayload? OriginSelectionRange = null) -> void
+Nickelony.Lsp.Protocol.DefinitionTargetPayload.Deconstruct(out string! Uri, out Nickelony.Lsp.Protocol.RangePayload TargetRange, out Nickelony.Lsp.Protocol.RangePayload? TargetSelectionRange, out Nickelony.Lsp.Protocol.RangePayload? OriginSelectionRange) -> void
+Nickelony.Lsp.Protocol.DefinitionTargetPayload.DefinitionTargetPayload(string! Uri, Nickelony.Lsp.Protocol.RangePayload TargetRange, Nickelony.Lsp.Protocol.RangePayload? TargetSelectionRange = null, Nickelony.Lsp.Protocol.RangePayload? OriginSelectionRange = null) -> void
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.Equals(Nickelony.Lsp.Protocol.DefinitionTargetPayload? other) -> bool
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.OriginSelectionRange.get -> Nickelony.Lsp.Protocol.RangePayload?
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.OriginSelectionRange.init -> void
-Nickelony.Lsp.Protocol.DefinitionTargetPayload.SelectionRange.get -> Nickelony.Lsp.Protocol.RangePayload?
-Nickelony.Lsp.Protocol.DefinitionTargetPayload.SelectionRange.init -> void
+Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetSelectionRange.get -> Nickelony.Lsp.Protocol.RangePayload?
+Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetSelectionRange.init -> void
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetRange.get -> Nickelony.Lsp.Protocol.RangePayload
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.TargetRange.init -> void
 Nickelony.Lsp.Protocol.DefinitionTargetPayload.Uri.get -> string!
@@ -336,13 +336,13 @@ Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.Deconstruct(out System.Collec
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.DidChangeWatchedFilesParams() -> void
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.DidChangeWatchedFilesParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileEventPayload>! Changes) -> void
 Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.Equals(Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams other) -> bool
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>? Watchers) -> void
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.DidChangeWatchedFilesRegistrationPayload() -> void
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.DidChangeWatchedFilesRegistrationPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>? Watchers) -> void
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Equals(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload other) -> bool
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Watchers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>?
-Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Watchers.init -> void
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>? Watchers) -> void
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.DidChangeWatchedFilesRegistrationOptionsPayload() -> void
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.DidChangeWatchedFilesRegistrationOptionsPayload(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>? Watchers) -> void
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.Equals(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload other) -> bool
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.Watchers.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.FileSystemWatcherPayload>?
+Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.Watchers.init -> void
 Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams
 Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Deconstruct(out Nickelony.Lsp.Protocol.WorkspaceFoldersChangeEventPayload Event) -> void
 Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.DidChangeWorkspaceFoldersParams() -> void
@@ -698,8 +698,8 @@ Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Deconstruct(out string? Uri, out
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>?
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Diagnostics.init -> void
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Equals(Nickelony.Lsp.Protocol.PublishDiagnosticsParams? other) -> bool
-Nickelony.Lsp.Protocol.PublishDiagnosticsParams.IsDegraded.get -> bool
-Nickelony.Lsp.Protocol.PublishDiagnosticsParams.IsDegraded.init -> void
+Nickelony.Lsp.Protocol.PublishDiagnosticsParams.IsMalformed.get -> bool
+Nickelony.Lsp.Protocol.PublishDiagnosticsParams.IsMalformed.init -> void
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.PublishDiagnosticsParams(string? Uri, int? Version, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.DiagnosticPayload!>? Diagnostics) -> void
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Uri.get -> string?
 Nickelony.Lsp.Protocol.PublishDiagnosticsParams.Uri.init -> void
@@ -1266,7 +1266,7 @@ override Nickelony.Lsp.Protocol.DiagnosticRelatedInformationPayload.GetHashCode(
 override Nickelony.Lsp.Protocol.DidChangeConfigurationParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.GetHashCode() -> int
-override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.GetHashCode() -> int
+override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.DidOpenTextDocumentParams.GetHashCode() -> int
@@ -1423,8 +1423,8 @@ static Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.operator !=(Nickelony.
 static Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.operator ==(Nickelony.Lsp.Protocol.DidChangeTextDocumentParams left, Nickelony.Lsp.Protocol.DidChangeTextDocumentParams right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.operator !=(Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.operator ==(Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams right) -> bool
-static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.operator !=(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload right) -> bool
-static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.operator ==(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload right) -> bool
+static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.operator !=(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload right) -> bool
+static Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.operator ==(Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload left, Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.operator !=(Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams left, Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams right) -> bool
 static Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.operator ==(Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams left, Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams right) -> bool
 static Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.operator !=(Nickelony.Lsp.Protocol.DidCloseTextDocumentParams left, Nickelony.Lsp.Protocol.DidCloseTextDocumentParams right) -> bool
@@ -1629,8 +1629,8 @@ virtual Nickelony.Lsp.Protocol.CompletionTextEditPayload.PrintMembers(System.Tex
 ~override Nickelony.Lsp.Protocol.DidChangeTextDocumentParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesParams.ToString() -> string
-~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.Equals(object obj) -> bool
-~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationPayload.ToString() -> string
+~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.Equals(object obj) -> bool
+~override Nickelony.Lsp.Protocol.DidChangeWatchedFilesRegistrationOptionsPayload.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.Equals(object obj) -> bool
 ~override Nickelony.Lsp.Protocol.DidChangeWorkspaceFoldersParams.ToString() -> string
 ~override Nickelony.Lsp.Protocol.DidCloseTextDocumentParams.Equals(object obj) -> bool
@@ -1771,11 +1771,11 @@ const Nickelony.Lsp.Protocol.LspMethodNames.Declaration = "textDocument/declarat
 const Nickelony.Lsp.Protocol.LspMethodNames.Implementation = "textDocument/implementation" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.TypeDefinition = "textDocument/typeDefinition" -> string!
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams
-Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.get -> string!
-Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Character.init -> void
-Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out string! Character, out Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.TriggerCharacter.get -> string!
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.TriggerCharacter.init -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Deconstruct(out Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, out Nickelony.Lsp.Protocol.PositionPayload Position, out string! TriggerCharacter, out Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.DocumentOnTypeFormattingParams() -> void
-Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.DocumentOnTypeFormattingParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, string! Character, Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
+Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.DocumentOnTypeFormattingParams(Nickelony.Lsp.Protocol.TextDocumentIdentifier TextDocument, Nickelony.Lsp.Protocol.PositionPayload Position, string! TriggerCharacter, Nickelony.Lsp.Protocol.FormattingOptionsPayload Options) -> void
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Equals(Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams other) -> bool
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Options.get -> Nickelony.Lsp.Protocol.FormattingOptionsPayload
 Nickelony.Lsp.Protocol.DocumentOnTypeFormattingParams.Options.init -> void
@@ -2029,12 +2029,12 @@ Nickelony.Lsp.Protocol.HierarchyItemPayload.Tags.get -> System.Collections.Gener
 Nickelony.Lsp.Protocol.HierarchyItemPayload.Tags.init -> void
 Nickelony.Lsp.Protocol.HierarchyItemPayload.Uri.get -> string?
 Nickelony.Lsp.Protocol.HierarchyItemPayload.Uri.init -> void
-const Nickelony.Lsp.Protocol.LspMethodNames.IncomingCalls = "callHierarchy/incomingCalls" -> string!
-const Nickelony.Lsp.Protocol.LspMethodNames.OutgoingCalls = "callHierarchy/outgoingCalls" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.CallHierarchyIncomingCalls = "callHierarchy/incomingCalls" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.CallHierarchyOutgoingCalls = "callHierarchy/outgoingCalls" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.PrepareCallHierarchy = "textDocument/prepareCallHierarchy" -> string!
 const Nickelony.Lsp.Protocol.LspMethodNames.PrepareTypeHierarchy = "textDocument/prepareTypeHierarchy" -> string!
-const Nickelony.Lsp.Protocol.LspMethodNames.Subtypes = "typeHierarchy/subtypes" -> string!
-const Nickelony.Lsp.Protocol.LspMethodNames.Supertypes = "typeHierarchy/supertypes" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.TypeHierarchySubtypes = "typeHierarchy/subtypes" -> string!
+const Nickelony.Lsp.Protocol.LspMethodNames.TypeHierarchySupertypes = "typeHierarchy/supertypes" -> string!
 override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.Equals(object? obj) -> bool
 override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.GetHashCode() -> int
 override Nickelony.Lsp.Protocol.CallHierarchyIncomingCallPayload.ToString() -> string!

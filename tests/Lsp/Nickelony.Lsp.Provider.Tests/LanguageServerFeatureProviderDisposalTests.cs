@@ -176,7 +176,7 @@ public sealed class LanguageServerFeatureProviderDisposalTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 		var tokensPublished = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) => tokensPublished.TrySetResult(eventArgs.SemanticTokens);
+		provider.SemanticTokensChanged += (_, eventArgs) => tokensPublished.TrySetResult(eventArgs.Tokens);
 
 		// Populate both caches before disposing so the post-disposal reads prove the guards, not an
 		// empty tracker.

@@ -42,7 +42,7 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	internal const int ListedDescriptionLength = 200;
 
-	private const int MaxKeyEchoLength = 64;
+	private const int MaxKeyEchoCharacters = 64;
 
 	private const int MaxKeysEchoed = 5;
 
@@ -266,7 +266,7 @@ internal sealed class CommandMcpToolSet(
 		// An allow-once answer covers the run that the question was for, so a tool that asks and then runs is asked once for that call.
 		var grants = new CommandMcpGrantTracker();
 
-		var toolRequest = new CommandMcpToolRequest(
+		var toolRequest = new CommandMcpToolContext(
 			arguments: argumentsObject,
 			listCommands: () => [.. runner.Catalog.Descriptors.Where(IsOffered)],
 
@@ -295,7 +295,7 @@ internal sealed class CommandMcpToolSet(
 				EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, grants, cancellationToken: token)
 		);
 
-		CommandMcpToolResult answer = await tool.CallAsync(toolRequest, cancellationToken).ConfigureAwait(false);
+		CommandMcpToolResult answer = await tool.HandlerAsync(toolRequest, cancellationToken).ConfigureAwait(false);
 
 		if (answer.IsError)
 			return new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] };
@@ -663,7 +663,7 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	private Task<CommandRunResult> RunAsync(CommandRunRequest request, IProgress<CommandProgress>? progress, CancellationToken cancellationToken) =>
-		progress is null ? runner.RunAsync(request, cancellationToken) : runner.RunWithProgressAsync(request, progress, cancellationToken);
+		progress is null ? runner.RunAsync(request, cancellationToken) : runner.RunAsync(request, progress, cancellationToken);
 
 	// Returns the answer that ends the call when the host did not allow the command, and null when it did.
 	private async ValueTask<CallToolResult?> AskAsync(
@@ -821,7 +821,7 @@ internal sealed class CommandMcpToolSet(
 	}
 
 	// A cell holds no line break and no separator, so text written by a host cannot split a row or add a column.
-	private static string Cell(string? text, int maxLength = int.MaxValue)
+	private static string Cell(string? text, int maxCharacters = int.MaxValue)
 	{
 		if (string.IsNullOrWhiteSpace(text))
 			return "-";
@@ -846,11 +846,11 @@ internal sealed class CommandMcpToolSet(
 			cell.Append(character == '|' ? '/' : character);
 		}
 
-		if (cell.Length <= maxLength)
+		if (cell.Length <= maxCharacters)
 			return cell.ToString();
 
 		// A cut that lands between the halves of a surrogate pair would leave a lone half.
-		int length = char.IsHighSurrogate(cell[maxLength - 1]) ? maxLength - 1 : maxLength;
+		int length = char.IsHighSurrogate(cell[maxCharacters - 1]) ? maxCharacters - 1 : maxCharacters;
 
 		return $"{cell.ToString(0, length).TrimEnd()}...";
 	}
@@ -867,7 +867,7 @@ internal sealed class CommandMcpToolSet(
 	/// </summary>
 	/// <param name="name">The name from the handshake, or <see langword="null"/> when the client sent none.</param>
 	/// <returns>The name on one line, cut to a short length, or an empty string when there is none.</returns>
-	internal static string SanitizeClientName(string? name) => string.IsNullOrWhiteSpace(name) ? string.Empty : Cell(name, MaxKeyEchoLength);
+	internal static string SanitizeClientName(string? name) => string.IsNullOrWhiteSpace(name) ? string.Empty : Cell(name, MaxKeyEchoCharacters);
 
 	private static bool TryGetText(IDictionary<string, JsonElement> arguments, string name, out string? text, out string? problem)
 	{
@@ -904,7 +904,7 @@ internal sealed class CommandMcpToolSet(
 			return true;
 		}
 
-		string names = string.Join(", ", unknown.Take(MaxKeysEchoed).Select(key => $"'{Cell(key, MaxKeyEchoLength)}'"));
+		string names = string.Join(", ", unknown.Take(MaxKeysEchoed).Select(key => $"'{Cell(key, MaxKeyEchoCharacters)}'"));
 
 		if (unknown.Length > MaxKeysEchoed)
 			names += $" and {unknown.Length - MaxKeysEchoed} more";
@@ -936,8 +936,8 @@ internal sealed class CommandMcpToolSet(
 		if (!CommandDescriptor.IsValidId(text))
 		{
 			problem =
-				text.Length > CommandDescriptor.MaxIdLength
-					? $"'id' is longer than {CommandDescriptor.MaxIdLength} characters, the longest a command id can be."
+				text.Length > CommandDescriptor.MaxIdCharacters
+					? $"'id' is longer than {CommandDescriptor.MaxIdCharacters} characters, the longest a command id can be."
 					: "'id' holds whitespace or a control character, which no command id does. Use list_commands to find an id.";
 
 			return false;

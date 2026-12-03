@@ -22,6 +22,6 @@ public sealed record HoverPointerOptions
 	public TimeSpan? RestDelay
 	{
 		get => _restDelay;
-		init => _restDelay = value is { } delay ? NumericValidation.NonNegative(delay, nameof(RestDelay)) : null;
+		init => _restDelay = value is { } delay ? NumericValidation.ValidateNonNegative(delay, nameof(RestDelay)) : null;
 	}
 }

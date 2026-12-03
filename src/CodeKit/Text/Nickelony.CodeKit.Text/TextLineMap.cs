@@ -68,7 +68,7 @@ public sealed class TextLineMap
 	/// succeeds with a zero-length result, because that conversion is exact; the conversion fails only when the mapped
 	/// end precedes the mapped start, because <see cref="TextRange"/> cannot represent an inverted range.
 	/// </remarks>
-	public bool TryGetOffsets(TextPositionRange range, out TextRange offsetRange)
+	public bool TryGetOffsetRange(TextPositionRange range, out TextRange offsetRange)
 	{
 		int start = GetOffset(range.Start);
 		int end = GetOffset(range.End);

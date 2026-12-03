@@ -33,7 +33,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The zones are those of the tree list in <see cref="DropZoneCalculator"/>: a leaf splits at half its height,
+/// The zones are those of the tree list in <see cref="DropZoneResolver"/>: a leaf splits at half its height,
 /// and a node that holds items takes the middle half inside.
 /// </description>
 /// </item>
@@ -107,7 +107,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	}
 
 	/// <inheritdoc/>
-	public DropItemDescriptor? GetDescriptor(int index, bool includeClosedAncestors)
+	public DropItemDescriptor? GetDescriptor(int index, bool includeEndingAncestors)
 	{
 		if (index < 0 || index >= _rows.Count)
 			return null;
@@ -121,7 +121,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 			ParentKey = row.ParentRow >= 0 ? row.ParentRow : null,
 		};
 
-		return includeClosedAncestors ? descriptor with { ClosedAncestors = GetClosedAncestors(index) } : descriptor;
+		return includeEndingAncestors ? descriptor with { EndingAncestors = GetClosedAncestors(index) } : descriptor;
 	}
 
 	/// <inheritdoc/>
@@ -175,7 +175,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		int level = step > 0.0 ? Math.Max(0, (int)Math.Floor((x - rootLeft) / step)) : -1;
 
 		DropHit hit = new(ItemIndex: index, fraction, Offset: x, SegmentIndex: -1, PointerLevel: level);
-		DropPosition position = DropZoneCalculator.Resolve(hit, GetDescriptor(index, includeClosedAncestors: true), DropZonePolicy.Reorderable);
+		DropPosition position = DropZoneResolver.Resolve(hit, GetDescriptor(index, includeEndingAncestors: true), DropZonePolicy.Reorderable);
 
 		TreeRow target = position.TargetKey is int targetIndex && targetIndex >= 0 && targetIndex < _rows.Count ? _rows[targetIndex] : _rows[index];
 		IList? list = position.Placement is DropPlacementKind.Inside or DropPlacementKind.FirstChild ? target.ChildList : target.SiblingList;

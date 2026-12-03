@@ -13,9 +13,9 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequest"/> the provider logs
+/// Without <see cref="ShowMessage"/> and <see cref="ShowMessageRequestAsync"/> the provider logs
 /// a server message at the level of its kind, without <see cref="LogTrace"/> it logs a trace message at debug level,
-/// without <see cref="Progress"/> it drops the progress reports, and without <see cref="ApplyWorkspaceEdit"/>
+/// without <see cref="Progress"/> it drops the progress reports, and without <see cref="ApplyWorkspaceEditAsync"/>
 /// it answers that it did not apply an edit.
 /// </description>
 /// </item>
@@ -34,19 +34,19 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequest"/> and <see cref="ApplyWorkspaceEdit"/> return a task, so no server message waits
+/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message waits
 /// for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside them.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequest"/> is reentrant: a call can start before an earlier one returns, because a host shows
+/// <see cref="ShowMessageRequestAsync"/> is reentrant: a call can start before an earlier one returns, because a host shows
 /// each message on its own.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ApplyWorkspaceEdit"/> calls run one at a time in the order the server sent the requests,
+/// <see cref="ApplyWorkspaceEditAsync"/> calls run one at a time in the order the server sent the requests,
 /// because two edits applied at once can interleave on one document.
 /// </description>
 /// </item>
@@ -68,7 +68,7 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// A <see langword="null"/> hook logs the message and answers that the user chose none. A title that names
 	/// none of the message's actions counts as no choice.
 	/// </remarks>
-	public Func<WindowMessage, CancellationToken, Task<string?>>? ShowMessageRequest { get; init; }
+	public Func<WindowMessage, CancellationToken, Task<string?>>? ShowMessageRequestAsync { get; init; }
 
 	/// <summary>Receives a progress report of the server, or <see langword="null"/> to drop it.</summary>
 	public Action<WorkDoneProgress>? Progress { get; init; }
@@ -123,7 +123,7 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEdit { get; init; }
+	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEditAsync { get; init; }
 
 	/// <summary>
 	/// Shows a document or resource that the server asks the host to show,
@@ -137,7 +137,7 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// passes <see cref="ShowDocumentRequest.Selection"/> to its editor. A hook that throws is logged and answered
 	/// as not shown.
 	/// </remarks>
-	public Func<ShowDocumentRequest, CancellationToken, Task<bool>>? ShowDocument { get; init; }
+	public Func<ShowDocumentRequest, CancellationToken, Task<bool>>? ShowDocumentAsync { get; init; }
 
 	/// <summary>
 	/// Receives the payload of a telemetry event of the server, or <see langword="null"/> to log it at debug level.
@@ -154,9 +154,9 @@ public sealed class LanguageServerFeatureProviderHooks
 	/// does not handle, keyed by that name; <see langword="null"/> means none.
 	/// </summary>
 	/// <remarks>
-	/// The members of <see cref="LanguageServerClientHooks.ServerMessages"/> apply unchanged: the handler receives
+	/// The members of <see cref="LanguageServerClientHooks.ServerMessageHandlers"/> apply unchanged: the handler receives
 	/// the raw parameters and returns the result, the extension messages of a server such as Razor or ESLint
 	/// go through here, and a request whose method has no handler gets the JSON-RPC error <c>MethodNotFound</c>.
 	/// </remarks>
-	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessages { get; init; }
+	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessageHandlers { get; init; }
 }

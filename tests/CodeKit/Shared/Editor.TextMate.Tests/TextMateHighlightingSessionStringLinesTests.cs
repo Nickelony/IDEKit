@@ -30,7 +30,7 @@ public sealed class TextMateHighlightingSessionStringLinesTests
 	[DataRow("javascript", "const s = `a\n\tb`;\nx();\n", new[] { 2 }, DisplayName = "JavaScript template literal")]
 	[DataRow("json", "{\n\t\"a\": [1, 2],\n\t\"b\": \"x\"\n}\n", new int[0], DisplayName = "JSON without a multi-line string")]
 	[DataRow("lua", "local s = 'a'\n\tlocal t = 1\n--[[ comment\n\tstill ]]\n", new int[0], DisplayName = "Lua comment is no string")]
-	public void GetLinesInsideStrings_OfADocument_NamesTheLinesThatBeginInsideAString(string language, string text, int[] expected)
+	public void GetLineNumbersInsideStrings_OfADocument_NamesTheLinesThatBeginInsideAString(string language, string text, int[] expected)
 	{
 		var editor = new TextEditor { Document = new TextDocument(text) };
 		var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, CreateGrammar(language), new TextMateTokenTheme());
@@ -39,7 +39,7 @@ public sealed class TextMateHighlightingSessionStringLinesTests
 		{
 			WaitForTokenization(session.Model, session.LineList);
 
-			IReadOnlySet<int>? lines = session.GetLinesInsideStrings();
+			IReadOnlySet<int>? lines = session.GetLineNumbersInsideStrings();
 
 			Assert.IsNotNull(lines);
 			Assert.AreSequenceEqual(expected, lines.Order());
@@ -51,7 +51,7 @@ public sealed class TextMateHighlightingSessionStringLinesTests
 	}
 
 	[TestMethod]
-	public void GetLinesInsideStrings_AfterTheStringWasClosed_LeavesTheLinesBehindIt()
+	public void GetLineNumbersInsideStrings_AfterTheStringWasClosed_LeavesTheLinesBehindIt()
 	{
 		var editor = new TextEditor { Document = new TextDocument("local s = [[\n\tfirst]]\n\tlocal t = 1\n") };
 		var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, CreateGrammar("lua"), new TextMateTokenTheme());
@@ -59,7 +59,7 @@ public sealed class TextMateHighlightingSessionStringLinesTests
 		try
 		{
 			WaitForTokenization(session.Model, session.LineList);
-			Assert.AreSequenceEqual([2], session.GetLinesInsideStrings()!.Order());
+			Assert.AreSequenceEqual([2], session.GetLineNumbersInsideStrings()!.Order());
 		}
 		finally
 		{
@@ -68,13 +68,13 @@ public sealed class TextMateHighlightingSessionStringLinesTests
 	}
 
 	[TestMethod]
-	public void GetLinesInsideStrings_AfterDisposal_ReturnsNull()
+	public void GetLineNumbersInsideStrings_AfterDisposal_ReturnsNull()
 	{
 		var editor = new TextEditor { Document = new TextDocument("local s = [[\n\tfirst]]\n") };
 		var session = TextMateHighlightingSession.Start(editor.TextArea.TextView, CreateGrammar("lua"), new TextMateTokenTheme());
 
 		session.Dispose();
 
-		Assert.IsNull(session.GetLinesInsideStrings());
+		Assert.IsNull(session.GetLineNumbersInsideStrings());
 	}
 }

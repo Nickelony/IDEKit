@@ -123,7 +123,7 @@ public sealed partial class AutoClosingPlannerTests
 	{
 		// An existing closing text is skipped only when it starts at the caret; the same token before
 		// the caret is unrelated text, so typing the opening token inserts the closing text.
-		AutoClosingOptions options = CreateOptions(AutoClosingPair.Brackets);
+		AutoClosingOptions options = CreateOptions(AutoClosingPair.SquareBrackets);
 
 		bool resolved = Resolve(text: "] b", caretOffset: 1, input: "[", out AutoClosingAction action, options);
 
@@ -137,7 +137,7 @@ public sealed partial class AutoClosingPlannerTests
 	{
 		// A closing token is only meaningful to its own pair, and a pair that is not part of the
 		// options cannot contribute an action, so typing the closing token of another pair does nothing.
-		AutoClosingOptions options = CreateOptions(AutoClosingPair.Brackets);
+		AutoClosingOptions options = CreateOptions(AutoClosingPair.SquareBrackets);
 
 		bool resolved = Resolve(text: "]b", caretOffset: 1, input: ")", out AutoClosingAction action, options);
 

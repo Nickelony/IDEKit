@@ -44,7 +44,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 	private static readonly DocumentSymbolControllerOptions s_fastOptions = DocumentSymbolControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	private static DocumentSymbolController CreateSymbols(TextEditor editor, DocumentSymbol[] symbols)
@@ -84,17 +84,17 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 
-		Assert.IsEmpty(bar.Path);
+		Assert.IsEmpty(bar.Segments);
 
 		editor.TextArea.Caret.Offset = 17;
 
-		Assert.HasCount(2, bar.Path);
-		Assert.AreSame(function, bar.Path[0].Symbol);
-		Assert.AreSame(inner, bar.Path[1].Symbol);
+		Assert.HasCount(2, bar.Segments);
+		Assert.AreSame(function, bar.Segments[0].Symbol);
+		Assert.AreSame(inner, bar.Segments[1].Symbol);
 
 		editor.TextArea.Caret.Offset = 32;
 
-		Assert.IsEmpty(bar.Path);
+		Assert.IsEmpty(bar.Segments);
 	}
 
 	[TestMethod]
@@ -108,7 +108,7 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 		using BreadcrumbsController controller = BreadcrumbsControllerFactory.Create(editor.GetCodeEditor(), symbols, bar);
 
-		Assert.AreEqual("f", Assert.ContainsSingle(bar.Path).Symbol.Name);
+		Assert.AreEqual("f", Assert.ContainsSingle(bar.Segments).Symbol.Name);
 	}
 
 	[TestMethod]
@@ -135,15 +135,15 @@ public sealed class BreadcrumbsControllerFactoryTests
 
 		var bar = new BreadcrumbBar();
 
-		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
 
 		Assert.HasCount(1, SeparatorsOf(bar));
 		Assert.HasCount(2, SegmentsOf(bar));
 	}
 
-	private static IReadOnlyList<ShapePath> SeparatorsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<ShapePath>()];
+	private static IReadOnlyList<ShapePath> SeparatorsOf(BreadcrumbBar bar) => [.. bar.SegmentsPanel.Children.OfType<ShapePath>()];
 
-	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. bar.Segments.Children.OfType<Button>()];
+	private static IReadOnlyList<Button> SegmentsOf(BreadcrumbBar bar) => [.. bar.SegmentsPanel.Children.OfType<Button>()];
 
 	[TestMethod]
 	public void Dispose_DisconnectsTheCaretFromTheBar()
@@ -159,31 +159,31 @@ public sealed class BreadcrumbsControllerFactoryTests
 		controller.Dispose();
 		editor.TextArea.Caret.Offset = 3;
 
-		Assert.IsEmpty(bar.Path);
+		Assert.IsEmpty(bar.Segments);
 	}
 
 	[TestMethod]
-	public void Bar_ShowPath_BuildsOneSegmentPerSymbolAndASeparatorBetween()
+	public void Bar_SetSegments_BuildsOneSegmentPerSymbolAndASeparatorBetween()
 	{
 		var bar = new BreadcrumbBar();
 		DocumentSymbol function = Function();
 
-		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(function, [function])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(function, [function])]);
 
-		Assert.HasCount(2, bar.Path);
+		Assert.HasCount(2, bar.Segments);
 
-		bar.ShowPath([]);
+		bar.SetSegments([]);
 
-		Assert.IsEmpty(bar.Path);
+		Assert.IsEmpty(bar.Segments);
 	}
 
 	[TestMethod]
-	public void SymbolPickedEventArgs_CarryTheSymbol_AndRejectNull()
+	public void SymbolActivatedEventArgs_CarryTheSymbol_AndRejectNull()
 	{
 		DocumentSymbol function = Function();
 
-		Assert.AreSame(function, new SymbolPickedEventArgs(function).Symbol);
-		Assert.ThrowsExactly<ArgumentNullException>(() => new SymbolPickedEventArgs(null!));
+		Assert.AreSame(function, new SymbolActivatedEventArgs(function).Symbol);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new SymbolActivatedEventArgs(null!));
 	}
 
 	[TestMethod]

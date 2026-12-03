@@ -54,7 +54,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		// Every width from a single character up to several waves, so each remainder of the last partial wave is measured.
 		for (int length = 1; length <= 40; length++)
 		{
-			Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(10, length), DiagnosticSeverity.Error));
+			Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(10, length), DiagnosticSeverity.Error));
 
 			Assert.IsGreaterThanOrEqualTo(top - Tolerance, stroked.Top, $"Length {length}: the stroke rises above the line.");
 			Assert.IsLessThanOrEqualTo(bottom + Tolerance, stroked.Bottom, $"Length {length}: the stroke falls below the line.");
@@ -72,10 +72,10 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		for (int length = 1; length <= 40; length++)
 		{
-			var segment = new DiagnosticSegment(new TextRange(10, length), DiagnosticSeverity.Error);
+			var segment = new DiagnosticSpan(new TextRange(10, length), DiagnosticSeverity.Error);
 			var renderer = new DiagnosticsRenderer(textView);
 
-			renderer.ApplySegments([segment]);
+			renderer.SetSpans([segment]);
 
 			Rect stroked = StrokedBoundsOf(renderer, textView);
 			Rect plain = GeometryBoundsOf(renderer, textView);
@@ -105,7 +105,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		int secondLine = 5 + lineBreak.Length;
 
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(3, secondLine + 2 - 3), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(3, secondLine + 2 - 3), DiagnosticSeverity.Error));
 
 		(double firstTop, _) = RowOf(textView, offset: 0);
 		(_, double secondBottom) = RowOf(textView, secondLine);
@@ -129,7 +129,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		TextView textView = editor.TextArea.TextView;
 
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(TextRange.FromBounds(7, text.Length), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(TextRange.FromBounds(7, text.Length), DiagnosticSeverity.Error));
 
 		(double top, double bottom) = RowOf(textView, offset: 7);
 
@@ -155,7 +155,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		int secondRow = FindRowStart(textView, rowIndex: 1);
 		int thirdRow = FindRowStart(textView, rowIndex: 2);
 
-		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(TextRange.FromBounds(secondRow - 3, thirdRow + 3), DiagnosticSeverity.Error));
+		Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(TextRange.FromBounds(secondRow - 3, thirdRow + 3), DiagnosticSeverity.Error));
 
 		(double top, _) = RowOf(textView, secondRow - 3);
 		(_, double bottom) = RowOf(textView, thirdRow + 3);
@@ -181,21 +181,21 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		for (int length = 1; length <= 14; length++)
 		{
-			Rect stroked = StrokedBoundsOf(textView, new DiagnosticSegment(new TextRange(7, length), DiagnosticSeverity.Error));
+			Rect stroked = StrokedBoundsOf(textView, new DiagnosticSpan(new TextRange(7, length), DiagnosticSeverity.Error));
 
 			Assert.IsGreaterThanOrEqualTo(top - Tolerance, stroked.Top, $"Length {length}: the stroke rises above the line.");
 			Assert.IsLessThanOrEqualTo(bottom + Tolerance, stroked.Bottom, $"Length {length}: the stroke falls below the line.");
 		}
 	}
 
-	private Rect StrokedBoundsOf(TextView textView, DiagnosticSegment segment) =>
+	private Rect StrokedBoundsOf(TextView textView, DiagnosticSpan segment) =>
 		StrokedBoundsOrNullOf(textView, segment) ?? throw new AssertFailedException("The renderer drew nothing.");
 
-	private Rect? StrokedBoundsOrNullOf(TextView textView, DiagnosticSegment segment)
+	private Rect? StrokedBoundsOrNullOf(TextView textView, DiagnosticSpan segment)
 	{
 		var renderer = new DiagnosticsRenderer(textView);
 
-		renderer.ApplySegments([segment]);
+		renderer.SetSpans([segment]);
 
 		return StrokedBoundsOrNullOf(renderer, textView);
 	}

@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.Commands.Tests;
 
 /// <summary>
-/// Records a session through <see cref="CommandRunner.Ran"/>, prints each request
+/// Records a session through <see cref="CommandRunner.CommandRunCompleted"/>, prints each request
 /// to its text form, parses it back and runs it against a fresh catalog. The replayed run has the same outcome,
 /// value and message. The exception of a failed run and the attachments of a run have no text form, so a replay
 /// builds its own: the test compares the type of the exception and the name and media type of each attachment,
@@ -80,7 +80,7 @@ public sealed class CommandReplayScenarioTests
 	{
 		var original = new Level { CaptureSeed = 7 };
 		CommandRunner recorder = CreateRunner(original);
-		var recorded = new RecordingRanLog(recorder);
+		var recorded = new RecordingCommandRunCompletedLog(recorder);
 
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{
@@ -91,7 +91,7 @@ public sealed class CommandReplayScenarioTests
 		// The replay meets a fresh catalog whose capture differs, so a replay that merely copied results would show it.
 		var fresh = new Level { CaptureSeed = 99 };
 		CommandRunner replayer = CreateRunner(fresh);
-		var replayed = new RecordingRanLog(replayer);
+		var replayed = new RecordingCommandRunCompletedLog(replayer);
 
 		(IReadOnlyList<int> Selection, CommandRunRequest Request)[] session = Session();
 
@@ -99,7 +99,7 @@ public sealed class CommandReplayScenarioTests
 
 		for (int index = 0; index < session.Length; index++)
 		{
-			RecordingRanLog.Entry entry = recorded.Entries[index];
+			RecordingCommandRunCompletedLog.Entry entry = recorded.Entries[index];
 			string text = entry.Request.ToString();
 
 			Assert.IsFalse(text.Contains('\n') || text.Contains('\r'), $"Step {index}: a printed request is one line: {text}");
@@ -126,7 +126,7 @@ public sealed class CommandReplayScenarioTests
 	{
 		var level = new Level();
 		CommandRunner runner = CreateRunner(level);
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{
@@ -178,7 +178,7 @@ public sealed class CommandReplayScenarioTests
 	{
 		var original = new Level();
 		CommandRunner recorder = CreateRunner(original);
-		var recorded = new RecordingRanLog(recorder);
+		var recorded = new RecordingCommandRunCompletedLog(recorder);
 
 		foreach ((IReadOnlyList<int> selection, CommandRunRequest request) in Session())
 		{

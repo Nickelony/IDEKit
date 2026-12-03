@@ -37,7 +37,7 @@ public sealed class UserFileClassStoreTests
 				Assert.AreEqual($"\"{FileAssociationTestHelpers.Executable}\" \"%1\"", key?.GetValue(string.Empty));
 
 			Assert.AreEqual(FileAssociationOutcome.Applied, service.Clear(extension, FileAssociationTestHelpers.Executable).Outcome);
-			Assert.IsNull(service.GetAssociatedExecutable(extension));
+			Assert.IsNull(service.GetAssociatedExecutablePath(extension));
 			Assert.AreEqual(FileAssociationOutcome.Unchanged, service.Clear(extension, FileAssociationTestHelpers.Executable).Outcome);
 		}
 		finally

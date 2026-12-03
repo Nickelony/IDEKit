@@ -30,11 +30,11 @@ internal static class QuickPickSeam
 	/// The theme of the box gives it a margin that holds its shadow, because a transparent popup draws
 	/// nothing outside its child.
 	/// </remarks>
-	internal static Popup CreatePopup(UIElement host, QuickPickBox box)
+	internal static Popup CreatePopup(UIElement placementTarget, QuickPickBox box)
 	{
 		var popup = new Popup
 		{
-			PlacementTarget = host,
+			PlacementTarget = placementTarget,
 			Placement = PlacementMode.Custom,
 			StaysOpen = false,
 			AllowsTransparency = true,

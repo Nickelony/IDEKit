@@ -120,12 +120,12 @@ internal sealed class RecordingFileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <inheritdoc/>
-	public FileChangeBatch BuildDeltaBatch(
+	public FileChangeBatch CompareSnapshots(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
 	)
 	{
-		return FileSnapshotDiffer.Build(
+		return FileSnapshotDiffer.Compare(
 			previousSnapshot,
 			currentSnapshot,
 			pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,

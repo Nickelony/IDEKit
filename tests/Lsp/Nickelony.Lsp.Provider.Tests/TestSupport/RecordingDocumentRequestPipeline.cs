@@ -61,7 +61,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 				SupportsRequest: request.SupportsRequest,
 				SerializeParameters: () => CaptureParameters(built),
 				FallbackValue: request.FallbackValue,
-				UnsupportedValue: request.UnsupportedValue is { } unsupportedValue ? client => unsupportedValue(client) : null
+				UnsupportedValue: request.GetUnsupportedValue is { } unsupportedValue ? client => unsupportedValue(client) : null
 			)
 		);
 

@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// boundaries without protocol coupling: a provider that receives protocol line and character coordinates translates
 /// them against the request-time snapshot before constructing an item. <see cref="NewText"/> is the committed
 /// text (falling back to <see cref="CompletionItem.InsertText"/>), and <see cref="ReplaceRange"/> must start
-/// at <see cref="InsertRange"/>'s offset and contain it. <see cref="ReplacementRange"/> falls back to the insert range
+/// at <see cref="InsertRange"/>'s offset and contain it. <see cref="EffectiveReplaceRange"/> falls back to the insert range
 /// when <see cref="ReplaceRange"/> is <see langword="null"/>.
 /// </remarks>
 public readonly record struct CompletionTextEdit
@@ -40,7 +40,7 @@ public readonly record struct CompletionTextEdit
 	public TextRange InsertRange { get; }
 
 	/// <summary>
-	/// The optional replace range; <see cref="ReplacementRange"/> falls back to <see cref="InsertRange"/>
+	/// The optional replace range; <see cref="EffectiveReplaceRange"/> falls back to <see cref="InsertRange"/>
 	/// when it is <see langword="null"/>.
 	/// </summary>
 	public TextRange? ReplaceRange { get; }
@@ -60,10 +60,10 @@ public readonly record struct CompletionTextEdit
 	/// An offset beyond the text lands the caret at its end, and a multi-line text keeps the offset on the character
 	/// it named when the commit rewrites the line terminators.
 	/// </remarks>
-	public int? CaretOffset { get; init; }
+	public int? CaretOffsetInNewText { get; init; }
 
 	/// <summary>The effective replacement range, falling back to <see cref="InsertRange"/>.</summary>
-	public TextRange ReplacementRange => ReplaceRange ?? InsertRange;
+	public TextRange EffectiveReplaceRange => ReplaceRange ?? InsertRange;
 
 	/// <summary>Deconstructs the edit into its components.</summary>
 	/// <param name="insertRange">Receives the insert range.</param>

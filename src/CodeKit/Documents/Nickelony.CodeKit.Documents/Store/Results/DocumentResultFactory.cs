@@ -14,7 +14,7 @@ internal static class DocumentResultFactory
 			DocumentUri: document.DocumentUri,
 			DisplayName: document.DisplayName,
 			Version: document.Version,
-			PersistedVersion: document.PersistedVersion,
+			SavedVersion: document.SavedVersion,
 			IsDirty: document.IsDirty,
 			Text: new StringTextSnapshot(document.Content),
 			FileFormat: document.FileFormat,
@@ -44,15 +44,15 @@ internal static class DocumentResultFactory
 		return snapshots;
 	}
 
-	internal static DocumentCommitResult CreateCommitResult(
-		DocumentCommitRequest request,
-		DocumentCommitOutcome outcome,
+	internal static DocumentSaveResult CreateSaveResult(
+		DocumentSaveRequest request,
+		DocumentSaveOutcome outcome,
 		DocumentSnapshot? snapshot,
 		FileStamp? observedOnDiskStamp = null,
 		DocumentOperationFailure? failure = null
 	)
 	{
-		return new DocumentCommitResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
+		return new DocumentSaveResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
 	}
 
 	internal static DocumentReloadResult CreateReloadResult(
@@ -84,23 +84,23 @@ internal static class DocumentResultFactory
 		);
 	}
 
-	internal static DocumentConflictResolutionResult CreateConflictResolutionFromCommit(
+	internal static DocumentConflictResolutionResult CreateConflictResolutionFromSave(
 		DocumentConflictResolutionRequest request,
-		DocumentCommitResult commitResult
+		DocumentSaveResult commitResult
 	)
 	{
 		DocumentConflictResolutionOutcome outcome = commitResult.Outcome switch
 		{
-			DocumentCommitOutcome.Committed => DocumentConflictResolutionOutcome.ResolvedWithLogical,
-			DocumentCommitOutcome.StaleDocument => DocumentConflictResolutionOutcome.StaleDocument,
-			DocumentCommitOutcome.StaleDocumentInstance => DocumentConflictResolutionOutcome.StaleDocumentInstance,
-			DocumentCommitOutcome.DocumentNotFound => DocumentConflictResolutionOutcome.DocumentNotFound,
-			DocumentCommitOutcome.OperationInProgress => DocumentConflictResolutionOutcome.OperationInProgress,
-			DocumentCommitOutcome.ExternalFileConflict => DocumentConflictResolutionOutcome.ExternalFileConflict,
-			DocumentCommitOutcome.WriteFailed => DocumentConflictResolutionOutcome.WriteFailed,
-			DocumentCommitOutcome.ReplacementStateUnknown => DocumentConflictResolutionOutcome.ReplacementStateUnknown,
-			DocumentCommitOutcome.Canceled => DocumentConflictResolutionOutcome.Canceled,
-			DocumentCommitOutcome.NotOnDisk => DocumentConflictResolutionOutcome.NotOnDisk,
+			DocumentSaveOutcome.Saved => DocumentConflictResolutionOutcome.ResolvedWithLogical,
+			DocumentSaveOutcome.StaleVersion => DocumentConflictResolutionOutcome.StaleVersion,
+			DocumentSaveOutcome.StaleInstance => DocumentConflictResolutionOutcome.StaleInstance,
+			DocumentSaveOutcome.DocumentNotFound => DocumentConflictResolutionOutcome.DocumentNotFound,
+			DocumentSaveOutcome.OperationInProgress => DocumentConflictResolutionOutcome.OperationInProgress,
+			DocumentSaveOutcome.ExternalFileConflict => DocumentConflictResolutionOutcome.ExternalFileConflict,
+			DocumentSaveOutcome.WriteFailed => DocumentConflictResolutionOutcome.WriteFailed,
+			DocumentSaveOutcome.ReplacementStateUnknown => DocumentConflictResolutionOutcome.ReplacementStateUnknown,
+			DocumentSaveOutcome.Canceled => DocumentConflictResolutionOutcome.Canceled,
+			DocumentSaveOutcome.NotOnDisk => DocumentConflictResolutionOutcome.NotOnDisk,
 			_ => DocumentConflictResolutionOutcome.WriteFailed,
 		};
 
@@ -157,13 +157,13 @@ internal static class DocumentResultFactory
 		return new DocumentDeleteResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
 	}
 
-	internal static DocumentReleaseResult CreateReleaseResult(
-		DocumentReleaseRequest request,
-		DocumentReleaseOutcome outcome,
+	internal static DocumentCloseResult CreateReleaseResult(
+		DocumentCloseRequest request,
+		DocumentCloseOutcome outcome,
 		DocumentSnapshot? snapshot
 	)
 	{
-		return new DocumentReleaseResult(outcome, RequestedIdentity: request.Identity, snapshot);
+		return new DocumentCloseResult(outcome, RequestedIdentity: request.Identity, snapshot);
 	}
 
 	internal static DocumentFolderRenameResult CreateFolderRenameResult(

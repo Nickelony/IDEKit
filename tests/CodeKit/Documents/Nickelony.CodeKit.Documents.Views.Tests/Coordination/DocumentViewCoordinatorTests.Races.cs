@@ -86,8 +86,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, edited.Outcome);
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> commit = fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> commit = fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -104,8 +104,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.View.HasPendingEdits = true;
 		fileSystem.ReleaseWrite();
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> result = await commit;
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.StoreResult?.Outcome);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> result = await commit;
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.StoreResult?.Outcome);
 
 		// The report covers view state, not only failures: the entry carries no failure detail,
 		// because the blocking state itself is the reason and the host can inspect it on the view.
@@ -142,8 +142,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		await refreshed.WaitAsync(TimeSpan.FromSeconds(10), TestContext.CancellationToken);
 		Assert.AreEqual("behind the view", fixture.View.Text);
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await fixture.Coordinator.CommitAsync(
-			new DocumentCommitRequest(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await fixture.Coordinator.SaveAsync(
+			new DocumentSaveRequest(
 				new(behind.Snapshot!.DocumentKey, behind.Snapshot.DocumentUri, behind.Snapshot.Version),
 				behind.Snapshot.OnDiskStamp
 			),
@@ -151,7 +151,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 		Assert.AreEqual(DocumentViewSynchronizationOutcome.Synchronized, committed.ViewSynchronization.Outcome);
 		Assert.AreEqual("behind the view", File.ReadAllText(fixture.DocumentPath));
 	}

@@ -17,7 +17,7 @@ public static class ImageDecoderOperations
 	/// <param name="decoders">The decoders a host supports.</param>
 	/// <returns>The largest <see cref="IImageDecoder.MinHeaderLength"/> of the list, or 0 for an empty list.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="decoders"/> is <see langword="null"/>.</exception>
-	public static int GetMinHeaderLength(IReadOnlyList<IImageDecoder> decoders)
+	public static int GetMinHeaderBytes(IReadOnlyList<IImageDecoder> decoders)
 	{
 		ArgumentNullException.ThrowIfNull(decoders);
 

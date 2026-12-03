@@ -53,28 +53,28 @@ public static class BreadcrumbsControllerFactory
 
 		void HandleCaretMoved(object? sender, EventArgs e) => controller?.HandleCaretMoved(editor.CaretOffset);
 
-		void HandleSymbolPicked(object? sender, SymbolPickedEventArgs e) => controller?.Pick(e.Symbol);
+		void HandleSymbolPicked(object? sender, SymbolActivatedEventArgs e) => controller?.Pick(e.Symbol);
 
 		void MoveCaretTo(TextRange range)
 		{
 			if (!editor.HasDocument || range.EndOffset > editor.TextLength)
 				return;
 
-			editor.ApplyLocation(new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredDocumentLine: null));
+			editor.ApplyLocation(new NavigationLocation(DocumentUri: null, CaretOffset: range.Offset, Selection: range, PreferredLineNumber: null));
 		}
 
 		void Detach()
 		{
 			editor.CaretMoved -= HandleCaretMoved;
-			bar.SymbolPicked -= HandleSymbolPicked;
+			bar.SymbolActivated -= HandleSymbolPicked;
 		}
 
 		editor.CaretMoved += HandleCaretMoved;
-		bar.SymbolPicked += HandleSymbolPicked;
+		bar.SymbolActivated += HandleSymbolPicked;
 
 		try
 		{
-			controller = new BreadcrumbsController(symbols, new BreadcrumbsControllerHooks(bar.ShowPath, MoveCaretTo, Detach), logger);
+			controller = new BreadcrumbsController(symbols, new BreadcrumbsControllerHooks(bar.SetSegments, MoveCaretTo, Detach), logger);
 		}
 		catch
 		{

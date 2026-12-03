@@ -153,7 +153,7 @@ public sealed partial class CodeActionControllerTests
 		controller.InvalidateRequests();
 
 		controller.RequestAsync().GetAwaiter().GetResult();
-		controller.ExecuteActionAsync(CodeActionTestHost.CreateItem("Fix it")).GetAwaiter().GetResult();
+		controller.RunAsync(CodeActionTestHost.CreateItem("Fix it")).GetAwaiter().GetResult();
 
 		Assert.IsFalse(controller.HasActions);
 		Assert.IsEmpty(controller.Actions);
@@ -177,7 +177,7 @@ public sealed partial class CodeActionControllerTests
 
 			controller.RequestAsync().GetAwaiter().GetResult();
 
-			controller.ExecuteActionAsync(CodeActionTestHost.CreateItem("Fix it")).GetAwaiter().GetResult();
+			controller.RunAsync(CodeActionTestHost.CreateItem("Fix it")).GetAwaiter().GetResult();
 
 			controller.Dispose();
 		});
@@ -198,7 +198,7 @@ public sealed partial class CodeActionControllerTests
 		Exception? failure = CaptureOffThreadFailure(() =>
 		{
 			request = controller.RequestAsync();
-			execute = controller.ExecuteActionAsync(CodeActionTestHost.CreateItem("Fix it"));
+			execute = controller.RunAsync(CodeActionTestHost.CreateItem("Fix it"));
 		});
 
 		// The asynchronous members report the thread violation through the task they return.
@@ -459,7 +459,7 @@ public sealed partial class CodeActionControllerTests
 		using CodeActionController controller = host.CreateController();
 
 		Publish(host, controller, item);
-		host.RunToCompletion(controller.ExecuteActionAsync(item));
+		host.RunToCompletion(controller.RunAsync(item));
 
 		Assert.HasCount(1, host.Executed);
 		Assert.AreSame(item, host.Executed[0]);
@@ -480,7 +480,7 @@ public sealed partial class CodeActionControllerTests
 
 		Publish(host, controller, item);
 
-		Task execution = controller.ExecuteActionAsync(item);
+		Task execution = controller.RunAsync(item);
 
 		controller.Dispose();
 
@@ -502,7 +502,7 @@ public sealed partial class CodeActionControllerTests
 		CodeAction item = CodeActionTestHost.CreateItem("Fix it");
 
 		Publish(host, controller, item);
-		host.RunToCompletion(controller.ExecuteActionAsync(item));
+		host.RunToCompletion(controller.RunAsync(item));
 
 		Assert.HasCount(1, host.Executed);
 		Assert.HasCount(1, logger.Entries);
@@ -515,7 +515,7 @@ public sealed partial class CodeActionControllerTests
 		using var host = new CodeActionTestHost();
 		using CodeActionController controller = host.CreateController();
 
-		Task execution = controller.ExecuteActionAsync(null!);
+		Task execution = controller.RunAsync(null!);
 
 		Assert.IsTrue(execution.IsFaulted);
 		Assert.IsInstanceOfType<ArgumentNullException>(execution.Exception?.InnerException);

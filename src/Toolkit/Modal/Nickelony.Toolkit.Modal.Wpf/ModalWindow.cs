@@ -34,7 +34,7 @@ internal sealed class ModalWindow : Window
 		ShowInTaskbar = options.ShowInTaskbar;
 		Topmost = options.Topmost;
 
-		SetResourceReference(StyleProperty, options.WindowStyleOverrideKey ?? (object)ModalResourceKeys.ModalWindowStyle);
+		SetResourceReference(StyleProperty, options.WindowStyleClasses ?? (object)ModalResourceKeys.ModalWindowStyle);
 
 		RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
 

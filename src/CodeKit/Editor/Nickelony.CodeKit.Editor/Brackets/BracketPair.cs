@@ -9,7 +9,7 @@ public readonly record struct BracketPair(char Open, char Close)
 	public static BracketPair Parentheses { get; } = new('(', ')');
 
 	/// <summary>The square brackets <c>[</c> and <c>]</c>.</summary>
-	public static BracketPair Brackets { get; } = new('[', ']');
+	public static BracketPair SquareBrackets { get; } = new('[', ']');
 
 	/// <summary>The curly brackets <c>{</c> and <c>}</c>.</summary>
 	public static BracketPair Braces { get; } = new('{', '}');

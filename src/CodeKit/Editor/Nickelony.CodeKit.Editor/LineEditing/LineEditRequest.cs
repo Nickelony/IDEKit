@@ -34,7 +34,7 @@ public readonly record struct LineEditRequest(ITextSnapshot Snapshot, EditorSele
 	/// name no single terminator, so a fallback ignores them and counts them as <see langword="null"/>, where a setting
 	/// that names the terminator to write rejects them.
 	/// </remarks>
-	public LineTerminatorStyle? FallbackTerminator { get; init; }
+	public LineTerminatorStyle? FallbackLineTerminator { get; init; }
 
 	/// <summary>
 	/// The policy that decides the indentation of a line that <see cref="LineEditKind.InsertLineBelow"/>
@@ -42,7 +42,7 @@ public readonly record struct LineEditRequest(ITextSnapshot Snapshot, EditorSele
 	/// </summary>
 	/// <remarks>
 	/// The policy is asked as for a line that a line break creates, so a line below a block opener is indented
-	/// a level deeper. With <see langword="null"/>, or when the policy answers <see cref="EnterActionKind.Keep"/>,
+	/// a level deeper. With <see langword="null"/>, or when the policy answers <see cref="EnterActionKind.LeaveUnchanged"/>,
 	/// the new line takes the indentation of the line it starts beside.
 	/// </remarks>
 	public IIndentationPolicy? IndentationPolicy { get; init; }

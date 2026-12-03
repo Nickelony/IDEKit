@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// <para>
 /// A double tap is two clean taps of one modifier: each press is alone, with no other modifier held and no other key
-/// or pointer press between the press and the release, and the two releases come within <see cref="Window"/>.
+/// or pointer press between the press and the release, and the two releases come within <see cref="MaxTapInterval"/>.
 /// A modifier that was used, as in <c>Shift+A</c> or <c>Shift+Click</c>, never counts as a tap, so typing a capital
 /// letter twice cannot raise <see cref="KeyCode.ShiftDoubleTap"/>.
 /// </para>
@@ -26,27 +26,27 @@ public sealed class ModifierDoubleTapDetector
 	private KeyModifiers _tapped;
 	private long _tappedTimestamp;
 
-	/// <param name="window">
-	/// The longest time between the two releases, or <see langword="null"/> for <see cref="DefaultWindow"/>.
+	/// <param name="maxTapInterval">
+	/// The longest time between the two releases, or <see langword="null"/> for <see cref="DefaultMaxTapInterval"/>.
 	/// </param>
 	/// <param name="timeProvider">
 	/// The source of time, or <see langword="null"/> for <see cref="TimeProvider.System"/>.
 	/// </param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="window"/> is zero or negative.</exception>
-	public ModifierDoubleTapDetector(TimeSpan? window = null, TimeProvider? timeProvider = null)
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="maxTapInterval"/> is zero or negative.</exception>
+	public ModifierDoubleTapDetector(TimeSpan? maxTapInterval = null, TimeProvider? timeProvider = null)
 	{
-		if (window is { } given && given <= TimeSpan.Zero)
-			throw new ArgumentOutOfRangeException(nameof(window), given, "The window must be longer than zero.");
+		if (maxTapInterval is { } given && given <= TimeSpan.Zero)
+			throw new ArgumentOutOfRangeException(nameof(maxTapInterval), given, "The window must be longer than zero.");
 
-		Window = window ?? DefaultWindow;
+		MaxTapInterval = maxTapInterval ?? DefaultMaxTapInterval;
 		_timeProvider = timeProvider ?? TimeProvider.System;
 	}
 
 	/// <summary>The longest time between the two releases when the host gives none: half a second.</summary>
-	public static TimeSpan DefaultWindow { get; } = TimeSpan.FromMilliseconds(500);
+	public static TimeSpan DefaultMaxTapInterval { get; } = TimeSpan.FromMilliseconds(500);
 
 	/// <summary>The longest time between the two releases of a double tap.</summary>
-	public TimeSpan Window { get; }
+	public TimeSpan MaxTapInterval { get; }
 
 	/// <summary>Tells the detector that a modifier key went down.</summary>
 	/// <param name="modifier">The modifier the key is, exactly one defined flag.</param>
@@ -97,7 +97,7 @@ public sealed class ModifierDoubleTapDetector
 
 		long now = _timeProvider.GetTimestamp();
 
-		if (_tapped == modifier && _timeProvider.GetElapsedTime(_tappedTimestamp, now) <= Window)
+		if (_tapped == modifier && _timeProvider.GetElapsedTime(_tappedTimestamp, now) <= MaxTapInterval)
 		{
 			_tapped = KeyModifiers.None;
 			return new KeyStroke(ToDoubleTapKey(modifier), KeyModifiers.None);

@@ -27,7 +27,7 @@ public sealed partial class DocumentStoreTests
 				Identity: typed.Identity,
 				ExpectedOnDiskStamp: typed.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -87,7 +87,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -119,13 +119,13 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentRenameOutcome.DestinationInUse, renamed.Outcome);
+		Assert.AreEqual(DocumentRenameOutcome.DestinationTracked, renamed.Outcome);
 		Assert.AreEqual("from b", File.ReadAllText(destination));
 		Assert.IsTrue(File.Exists(source));
 	}
@@ -149,7 +149,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -178,7 +178,7 @@ public sealed partial class DocumentStoreTests
 				Identity: opened.Identity,
 				ExpectedOnDiskStamp: opened.OnDiskStamp,
 				DestinationPath: destination,
-				ReplaceExisting: true
+				Overwrite: true
 			),
 
 			cancellationToken: TestContext.CancellationToken
@@ -205,7 +205,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = (await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
@@ -263,11 +263,11 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(Path.Combine(destination, "old.txt"), s_openOptions, TestContext.CancellationToken);
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, destination, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, destination, Overwrite: true),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, renamed.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, renamed.Outcome);
 		Assert.IsTrue(File.Exists(Path.Combine(destination, "old.txt")));
 		Assert.IsTrue(Directory.Exists(source));
 	}
@@ -287,7 +287,7 @@ public sealed partial class DocumentStoreTests
 		await store.OpenAsync(Path.Combine(source, "util.txt"), s_openOptions, TestContext.CancellationToken);
 
 		DocumentFolderRenameResult renamed = await store.RenameFolderAsync(
-			new DocumentFolderRenameRequest(source, parent, ReplaceExisting: true),
+			new DocumentFolderRenameRequest(source, parent, Overwrite: true),
 			TestContext.CancellationToken
 		);
 

@@ -11,7 +11,7 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleOutputLog
 {
-	private const int MaxLength = 20_000;
+	private const int MaxCharacters = 20_000;
 
 	private readonly SampleStatusBar _statusBar;
 	private readonly StringBuilder _text = new();
@@ -33,8 +33,8 @@ internal sealed class SampleOutputLog
 	{
 		_text.AppendLine(text.TrimEnd());
 
-		if (_text.Length > MaxLength)
-			_text.Remove(0, _text.Length - MaxLength);
+		if (_text.Length > MaxCharacters)
+			_text.Remove(0, _text.Length - MaxCharacters);
 
 		OutputChanged?.Invoke(this, new OutputChangedEventArgs(_text.ToString(), reveal));
 	}

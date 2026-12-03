@@ -22,16 +22,16 @@ namespace Nickelony.Samples;
 internal sealed partial class SampleProjectDiagnostics : IDisposable
 {
 	// A file this long is not a note, so the check skips it instead of reading it on every change.
-	private const long MaxFileLength = 1_000_000;
+	private const long MaxFileBytes = 1_000_000;
 
 	// The check waits this long after the last change, so typing runs it once.
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
-	private readonly string _root;
+	private readonly string _rootFolderPath;
 	private readonly Func<IReadOnlyDictionary<string, string>> _captureEditorTexts;
 	private readonly ProjectDiagnosticsSource _source;
 
-	/// <param name="root">The sample folder, whose Markdown and text files the check reads.</param>
+	/// <param name="rootFolderPath">The sample folder, whose Markdown and text files the check reads.</param>
 	/// <param name="captureEditorTexts">
 	/// Returns the text of each open editor of a covered file, keyed by path; it runs on the UI thread,
 	/// which an editor requires.
@@ -39,23 +39,23 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="logger">Receives the failures of the source, or <see langword="null"/> to log nothing.</param>
 	internal SampleProjectDiagnostics(
-		string root,
+		string rootFolderPath,
 		Func<IReadOnlyDictionary<string, string>> captureEditorTexts,
 		IUiDispatcher dispatcher,
 		ILogger? logger = null
 	)
 	{
-		_root = root;
+		_rootFolderPath = rootFolderPath;
 		_captureEditorTexts = captureEditorTexts;
 
 		_source = new ProjectDiagnosticsSource(
 			hooks: new ProjectDiagnosticsSourceHooks(AnalyzeAsync),
-			identity: SampleDocuments.Identity,
+			identityPolicy: SampleDocuments.IdentityPolicy,
 			dispatcher,
 
 			options: ProjectDiagnosticsSourceOptions.Default with
 			{
-				SettleDelay = s_settleDelay,
+				DebounceDelay = s_debounceDelay,
 			},
 
 			logger
@@ -93,7 +93,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	{
 		var result = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>(SampleDocuments.UriComparer);
 
-		foreach (string path in Directory.EnumerateFiles(_root, "*", SearchOption.AllDirectories).Where(Covers))
+		foreach (string path in Directory.EnumerateFiles(_rootFolderPath, "*", SearchOption.AllDirectories).Where(Covers))
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
@@ -113,7 +113,7 @@ internal sealed partial class SampleProjectDiagnostics : IDisposable
 	{
 		try
 		{
-			return new FileInfo(path).Length <= MaxFileLength ? File.ReadAllText(path) : null;
+			return new FileInfo(path).Length <= MaxFileBytes ? File.ReadAllText(path) : null;
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

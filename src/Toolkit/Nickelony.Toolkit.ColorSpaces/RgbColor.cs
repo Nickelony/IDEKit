@@ -47,7 +47,7 @@ public readonly record struct RgbColor(double Red, double Green, double Blue, do
 	/// <summary>Multiplies the color channels by an intensity, which undoes <see cref="SplitIntensity"/>.</summary>
 	/// <param name="intensity">The factor for the red, green and blue channels.</param>
 	/// <returns>The scaled color; the alpha channel is unchanged.</returns>
-	public RgbColor WithIntensity(double intensity) => new(Red: Red * intensity, Green: Green * intensity, Blue: Blue * intensity, Alpha);
+	public RgbColor ApplyIntensity(double intensity) => new(Red: Red * intensity, Green: Green * intensity, Blue: Blue * intensity, Alpha);
 
 	/// <summary>Converts the color to hue, saturation and value.</summary>
 	/// <param name="achromaticHue">

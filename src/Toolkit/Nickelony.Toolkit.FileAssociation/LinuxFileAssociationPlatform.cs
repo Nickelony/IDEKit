@@ -89,7 +89,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 	}
 
-	public FileAssociationResult Clear(string extension, string openWith, string identifier)
+	public FileAssociationResult Clear(string extension, string executablePath, string identifier)
 	{
 		string packagePath = Path.Combine(_packagesFolder, $"{identifier}.xml");
 		string desktopPath = Path.Combine(_applicationsFolder, $"{identifier}.desktop");
@@ -114,7 +114,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 	}
 
-	public string? GetAssociatedExecutable(string extension)
+	public string? GetAssociatedExecutablePath(string extension)
 	{
 		string probeFolder = Path.Combine(Path.GetTempPath(), $"nickelony-association-{Guid.NewGuid():N}");
 
@@ -187,10 +187,10 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 			.Append("[Desktop Entry]\n")
 			.Append("Type=Application\n")
 			.Append("Name=")
-			.Append(EscapeValue(Path.GetFileNameWithoutExtension(request.OpenWith)))
+			.Append(EscapeValue(Path.GetFileNameWithoutExtension(request.ExecutablePath)))
 			.Append('\n')
 			.Append("Exec=")
-			.Append(EscapeValue(QuoteExec(request.OpenWith)))
+			.Append(EscapeValue(QuoteExec(request.ExecutablePath)))
 			.Append(" %f\n")
 			.Append("MimeType=")
 			.Append(mimeType)
@@ -298,11 +298,11 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		return program.Length == 0 ? null : program.ToString();
 	}
 
-	private static void DeleteIfPossible(string directory)
+	private static void DeleteIfPossible(string folderPath)
 	{
 		try
 		{
-			Directory.Delete(directory, recursive: true);
+			Directory.Delete(folderPath, recursive: true);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

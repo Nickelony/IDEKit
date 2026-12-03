@@ -22,7 +22,7 @@ public sealed record LocalizerOptions
 	/// <remarks>
 	/// The default is <c>en</c>.
 	/// </remarks>
-	public string? FallbackLanguage { get; init; } = "en";
+	public string? FallbackLanguageTag { get; init; } = "en";
 
 	/// <summary>The suffixes that a type name drops when it becomes the scope of a key.</summary>
 	/// <remarks>

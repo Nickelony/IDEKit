@@ -119,8 +119,8 @@ public sealed class EditorContextDocumentTests
 
 		EditorViewSnapshot view = document.CaptureView();
 
-		Assert.IsNull(view.FirstVisibleLine);
-		Assert.IsNull(view.LastVisibleLine);
+		Assert.IsNull(view.FirstVisibleLineIndex);
+		Assert.IsNull(view.LastVisibleLineIndex);
 	}
 
 	[TestMethod]
@@ -133,18 +133,18 @@ public sealed class EditorContextDocumentTests
 
 		EditorViewSnapshot top = document.CaptureView();
 
-		Assert.AreEqual(0, top.FirstVisibleLine);
-		Assert.IsGreaterThan(0, top.LastVisibleLine!.Value);
-		Assert.IsLessThan(299, top.LastVisibleLine.Value);
+		Assert.AreEqual(0, top.FirstVisibleLineIndex);
+		Assert.IsGreaterThan(0, top.LastVisibleLineIndex!.Value);
+		Assert.IsLessThan(299, top.LastVisibleLineIndex.Value);
 
 		editor.ScrollToLine(250);
 		TestHost.PumpDispatcher(hostWindow.Dispatcher, DispatcherPriority.Background);
 
 		EditorViewSnapshot scrolled = document.CaptureView();
 
-		Assert.IsGreaterThan(0, scrolled.FirstVisibleLine!.Value);
-		Assert.IsLessThanOrEqualTo(249, scrolled.FirstVisibleLine.Value);
-		Assert.IsGreaterThanOrEqualTo(249, scrolled.LastVisibleLine!.Value);
+		Assert.IsGreaterThan(0, scrolled.FirstVisibleLineIndex!.Value);
+		Assert.IsLessThanOrEqualTo(249, scrolled.FirstVisibleLineIndex.Value);
+		Assert.IsGreaterThanOrEqualTo(249, scrolled.LastVisibleLineIndex!.Value);
 	}
 
 	[TestMethod]

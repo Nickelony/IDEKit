@@ -604,7 +604,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 		var tracker = new UnsavedChangesTracker(() => editor.Document);
 		int changeCount = 0;
 
-		tracker.SetBaseline(text);
+		tracker.SetSavedText(text);
 
 		// The first read attaches the tracker to the document.
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
@@ -658,7 +658,7 @@ public sealed class CodeEditorIndentationExtensionsTests
 	[TestMethod]
 	public void DetectIndentation_ReadsOnlyTheLinesTheDetectorCaps_AndLeavesTheText()
 	{
-		string unindented = string.Concat(Enumerable.Repeat("x\n", IndentationDetector.MaxScannedLineCount));
+		string unindented = string.Concat(Enumerable.Repeat("x\n", IndentationDetector.MaxScannedLines));
 		string indented = "a\n    b\n    c\n        d\n    e\n";
 
 		TextEditor late = CreateEditor(unindented + indented);

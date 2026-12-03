@@ -226,7 +226,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		queries.Report(["a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		queries.Report(["z", "a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 4);
@@ -245,7 +245,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		queries.Report(["a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 
 		queries.Release(["z", "a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 4);
@@ -264,7 +264,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		queries.Report(["a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 
 		queries.Report(["a", "b", "c", "d"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 4);
@@ -288,7 +288,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		queries.Report(["a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 
 		host.Controller.SetText("x");
 		host.PassDebounce();
@@ -313,7 +313,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		queries.Release(["a", "b", "c"]);
 		host.Dispatcher.PumpUntil(() => host.Keys.Count == 3);
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 
 		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
 

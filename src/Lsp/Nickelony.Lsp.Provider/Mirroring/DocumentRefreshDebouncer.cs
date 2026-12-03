@@ -21,7 +21,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 	private readonly ProviderContext _context;
 	private readonly Action<MirroredDocumentSnapshot> _startRefresh;
 	private readonly TimeProvider _timeProvider;
-	private readonly TimeSpan _delay;
+	private readonly TimeSpan _debounceDelay;
 	private readonly object _syncRoot = new();
 	private readonly Dictionary<DocumentUri, HeldRefresh> _held;
 
@@ -36,8 +36,8 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 		_context = context;
 		_startRefresh = startRefresh;
 		_timeProvider = context.TimeProvider;
-		_delay = context.Options.RefreshDebounceDelay;
-		_held = new Dictionary<DocumentUri, HeldRefresh>(context.Options.DocumentIdentity.Comparer);
+		_debounceDelay = context.Options.RefreshDebounceDelay;
+		_held = new Dictionary<DocumentUri, HeldRefresh>(context.Options.IdentityPolicy.Comparer);
 	}
 
 	/// <summary>
@@ -65,7 +65,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 	/// </remarks>
 	internal void Refresh(MirroredDocumentSnapshot document, DocumentSynchronizationKind kind)
 	{
-		if (kind == DocumentSynchronizationKind.Change && _delay > TimeSpan.Zero)
+		if (kind == DocumentSynchronizationKind.Change && _debounceDelay > TimeSpan.Zero)
 		{
 			Hold(document);
 			return;
@@ -131,7 +131,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 			}
 
 			var created = new HeldRefresh(document, now);
-			created.Timer = _timeProvider.CreateTimer(callback: HandleTimer, state: created, dueTime: _delay, period: Timeout.InfiniteTimeSpan);
+			created.Timer = _timeProvider.CreateTimer(callback: HandleTimer, state: created, dueTime: _debounceDelay, period: Timeout.InfiniteTimeSpan);
 			_held.Add(created.Key, created);
 		}
 	}
@@ -149,7 +149,7 @@ internal sealed class DocumentRefreshDebouncer : IDisposable
 			if (_isDisposed || !_held.TryGetValue(due.Key, out HeldRefresh? held) || !ReferenceEquals(held, due))
 				return;
 
-			TimeSpan remaining = _delay - _timeProvider.GetElapsedTime(due.LastChangeTimestamp);
+			TimeSpan remaining = _debounceDelay - _timeProvider.GetElapsedTime(due.LastChangeTimestamp);
 
 			if (remaining > TimeSpan.Zero)
 			{

@@ -7,5 +7,5 @@ internal static class ImageDecodeResultTestExtensions
 {
 	/// <summary>Gives the image, and fails the test with the outcome and its detail when the decode gave none.</summary>
 	internal static RasterImage GetImage(this ImageDecodeResult result) =>
-		result.Image ?? throw new AssertFailedException($"The decode gave no image: {result.Outcome}. {result.Detail}");
+		result.Image ?? throw new AssertFailedException($"The decode gave no image: {result.Outcome}. {result.Message}");
 }

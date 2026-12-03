@@ -264,7 +264,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(commands, symbols);
 
 		host.Controller.Open("?");
-		Assert.IsTrue(host.Controller.MoveActive(1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(1));
 
 		Assert.IsTrue(host.Accept());
 		Assert.IsTrue(host.Controller.State.IsOpen);

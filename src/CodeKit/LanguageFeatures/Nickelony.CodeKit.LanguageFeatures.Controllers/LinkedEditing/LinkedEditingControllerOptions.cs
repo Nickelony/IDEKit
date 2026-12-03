@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.LinkedEditing;
 /// </remarks>
 public sealed record LinkedEditingControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(150.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(150.0);
 	private readonly string _defaultWordPattern = @"[\p{L}\p{N}_-]*";
 
 	/// <summary>
@@ -21,10 +21,10 @@ public sealed record LinkedEditingControllerOptions
 	/// <remarks>
 	/// Every move of the caret restarts the delay, so a run of cursor keys asks once, where the caret stops.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>

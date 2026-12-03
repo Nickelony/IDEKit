@@ -32,8 +32,8 @@ public sealed record LanguageServerLaunchOptions
 	/// </remarks>
 	public static LanguageServerLaunchOptions Default { get; } = new();
 
-	private IReadOnlyList<string> _serverArguments = [];
-	private string? _serverWorkingDirectory;
+	private IReadOnlyList<string> _argumentList = [];
+	private string? _workingDirectory;
 	private IReadOnlyDictionary<string, string> _environmentVariables = s_emptyEnvironmentVariables;
 	private StringComparer _environmentVariableNameComparer = StringComparer.Ordinal;
 
@@ -42,10 +42,10 @@ public sealed record LanguageServerLaunchOptions
 	/// and <see langword="null"/> means no arguments.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> entry.</exception>
-	public IReadOnlyList<string> ServerArguments
+	public IReadOnlyList<string> ArgumentList
 	{
-		get => _serverArguments;
-		init => _serverArguments = value is null ? [] : ValidateServerArguments(value, nameof(ServerArguments));
+		get => _argumentList;
+		init => _argumentList = value is null ? [] : ValidateArgumentList(value, nameof(ArgumentList));
 	}
 
 	/// <summary>
@@ -55,13 +55,13 @@ public sealed record LanguageServerLaunchOptions
 	/// <exception cref="ArgumentException">The assigned value is empty or whitespace-only.</exception>
 	/// <remarks>
 	/// Servers that resolve configuration or support files relative
-	/// to the workspace root need <see cref="ServerWorkingDirectory"/> set to that root, because the process default
+	/// to the workspace root need <see cref="WorkingDirectory"/> set to that root, because the process default
 	/// is the executable's own folder. The transport resolves the default on each connect.
 	/// </remarks>
-	public string? ServerWorkingDirectory
+	public string? WorkingDirectory
 	{
-		get => _serverWorkingDirectory;
-		init => _serverWorkingDirectory = value is null ? null : ValidateServerWorkingDirectory(value, nameof(ServerWorkingDirectory));
+		get => _workingDirectory;
+		init => _workingDirectory = value is null ? null : ValidateWorkingDirectory(value, nameof(WorkingDirectory));
 	}
 
 	/// <summary>
@@ -131,7 +131,7 @@ public sealed record LanguageServerLaunchOptions
 	/// <param name="value">The argument list to validate.</param>
 	/// <param name="propertyName">The property name reported in the validation failure.</param>
 	/// <exception cref="ArgumentException">The list contains a <see langword="null"/> entry.</exception>
-	private static ReadOnlyCollection<string> ValidateServerArguments(IReadOnlyList<string> value, string propertyName)
+	private static ReadOnlyCollection<string> ValidateArgumentList(IReadOnlyList<string> value, string propertyName)
 	{
 		string[] arguments = [.. value];
 
@@ -148,7 +148,7 @@ public sealed record LanguageServerLaunchOptions
 	/// <param name="value">The folder path to validate.</param>
 	/// <param name="propertyName">The property name used in the thrown exception.</param>
 	/// <exception cref="ArgumentException">The value is empty or whitespace-only.</exception>
-	private static string ValidateServerWorkingDirectory(string value, string propertyName)
+	private static string ValidateWorkingDirectory(string value, string propertyName)
 	{
 		if (string.IsNullOrWhiteSpace(value))
 			throw new ArgumentException("The server working directory must not be empty or whitespace-only.", propertyName);

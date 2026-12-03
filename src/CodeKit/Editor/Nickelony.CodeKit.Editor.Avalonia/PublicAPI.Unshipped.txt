@@ -1,6 +1,6 @@
 #nullable enable
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService
-Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.ApplyTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
+Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.HandleTextEntering(AvaloniaEdit.TextEditor! editor, Avalonia.Input.TextInputEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> Nickelony.CodeKit.Editor.AutoClosing.AppliedAutoClosing
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.AutoClosingService() -> void
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryDeletePair(AvaloniaEdit.TextEditor! editor, Avalonia.Input.KeyEventArgs! e, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, Nickelony.CodeKit.Text.Editing.ITextEditTarget? editTarget = null) -> bool
 Nickelony.CodeKit.Editor.Avalonia.AutoClosing.AutoClosingService.TryPlanAction(Nickelony.CodeKit.Text.ITextSnapshot! snapshot, int caretOffset, string! inputText, Nickelony.CodeKit.Editor.AutoClosing.AutoClosingOptions! options, out Nickelony.CodeKit.Editor.AutoClosing.AutoClosingAction action) -> bool
@@ -8,7 +8,7 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.BookmarkMargin(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkSource! bookmarkSource, Nickelony.CodeKit.Editor.Bookmarks.IBookmarkToggler! bookmarkToggler) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(AvaloniaEdit.Editing.TextArea! textArea) -> void
-Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.BookmarkTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! getDocument) -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ClearBookmarks() -> void
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.Dispose() -> void
@@ -21,7 +21,7 @@ Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFrom(Nickelon
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.RestoreFromAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.SaveTo(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.SaveToAsync(Nickelony.CodeKit.Editor.Bookmarks.IBookmarkStore! store, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
-Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ToggleBookmark(int documentOffset) -> void
+Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkTracker.ToggleBookmark(int offset) -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.BracketPairColorizer(AvaloniaEdit.Editing.TextArea! textArea) -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Comments.get -> Nickelony.CodeKit.Editor.Scanning.CommentSyntax
@@ -33,8 +33,8 @@ Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsPairColoringEn
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.IsPairColoringEnabled.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MatchBackground.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextLength.get -> int
-Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextLength.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextCharacters.get -> int
+Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.MaxTextCharacters.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.get -> System.Collections.Generic.IReadOnlyList<Avalonia.Media.IBrush!>!
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.PairBrushes.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Brackets.BracketPairColorizer.Pairs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Brackets.BracketPair>!
@@ -48,18 +48,18 @@ Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Comments.
 Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
-Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextLength.get -> int
-Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextLength.set -> void
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextCharacters.get -> int
+Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.MaxTextCharacters.set -> void
 Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Options.get -> Nickelony.CodeKit.Editor.CharacterMarks.CharacterMarkOptions!
 Nickelony.CodeKit.Editor.Avalonia.CharacterMarks.CharacterMarkRenderer.Options.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.ClearSegments() -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.SetSpans(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan>! spans) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.ClearSpans() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticTagColorizer.DiagnosticTagColorizer(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.AttachAboveSelection() -> System.IDisposable!
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ApplySegments(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ClearSegments() -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.SetSpans(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan>! spans) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ClearSpans() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.DiagnosticsRenderer(AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.ErrorPen.get -> Avalonia.Media.IPen!
@@ -74,8 +74,8 @@ Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.InformationPen
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.InformationPen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.Layer.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryFindSegmentAt(int offset, out int index) -> bool
-Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryGetSegmentRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryFindSpanAt(int offset, out int index) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.TryGetSpanRange(int index, out Nickelony.CodeKit.Text.TextRange range) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.WarningPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Diagnostics.DiagnosticsRenderer.WarningPen.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer
@@ -85,7 +85,7 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Highlights.get -> N
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Highlights.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHighlightRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin
-Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin.DiffHunkMargin(Avalonia.Media.Geometry! icon, System.Func<Nickelony.Toolkit.TextDiff.DiffHunk!, Nickelony.Toolkit.TextDiff.LineSpan>! lines, System.Action<Nickelony.Toolkit.TextDiff.DiffHunk!>! activate) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin.DiffHunkMargin(Avalonia.Media.Geometry! icon, System.Func<Nickelony.Toolkit.TextDiff.DiffHunk!, Nickelony.Toolkit.TextDiff.LineSpan>! getLines, System.Action<Nickelony.Toolkit.TextDiff.DiffHunk!>! activate) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffHunkMargin.SetHunks(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextDiff.DiffHunk!>! hunks) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel
 Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.DiffPanel() -> void
@@ -139,7 +139,7 @@ Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.MainR
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Name.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.NamedHighlightingColors.get -> System.Collections.Generic.IEnumerable<AvaloniaEdit.Highlighting.HighlightingColor!>!
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Properties.get -> System.Collections.Generic.IDictionary<string!, string!>!
-Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? options = null) -> void
 Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer
 Nickelony.CodeKit.Editor.Avalonia.Indentation.IndentationGuideRenderer.ActivePen.get -> Avalonia.Media.IPen!
@@ -182,18 +182,18 @@ Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Changed -> Sy
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.Follow(Nickelony.CodeKit.Text.ISavedTextSource! source) -> void
 Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.GetMarkedLineNumbers() -> System.Collections.Generic.IReadOnlyList<int>!
-Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.SetBaseline(string! content) -> void
-Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! documentProvider) -> void
+Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.SetSavedText(string! text) -> void
+Nickelony.CodeKit.Editor.Avalonia.LineStatus.UnsavedChangesTracker.UnsavedChangesTracker(System.Func<AvaloniaEdit.Document.TextDocument?>! getDocument) -> void
 Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver
-Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.CreateLocation() -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.CaptureLocation() -> Nickelony.CodeKit.Editor.Navigation.NavigationLocation
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.Dispose() -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.DocumentUri.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.HandleActivated() -> void
 Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.NavigationHistoryObserver(AvaloniaEdit.TextEditor! editor, Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Editor.Navigation.NavigationHistory! history) -> void
-Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportsTextChanges.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportTextChanges.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Navigation.NavigationHistoryObserver.ReportTextChanges.set -> void
 Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions
 Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions
 Nickelony.CodeKit.Editor.Avalonia.Rendering.DerivedTypefaceCache
@@ -218,10 +218,10 @@ Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache.GetOrAdd(Nickelony.Toolkit.ColorSpaces.ArgbColor? foreground, bool isBold, bool isItalic, bool isUnderline, bool isStrikethrough) -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleCache.TextRunStyleCache() -> void
-Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>
-Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.Dispose() -> void
-Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.DocumentLineStateCache(AvaloniaEdit.Document.TextDocument! document, System.Func<string!, TState, TState>! transition) -> void
-Nickelony.CodeKit.Editor.Avalonia.Text.DocumentLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
+Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentLineStateCache<TState>
+Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentLineStateCache<TState>.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentLineStateCache<TState>.TextDocumentLineStateCache(AvaloniaEdit.Document.TextDocument! document, System.Func<string!, TState, TState>! transition) -> void
+Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentLineStateCache<TState>.GetLineStartState(int lineNumber) -> TState
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot
 Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentSnapshot.GetCharAt(int offset) -> char
@@ -250,19 +250,19 @@ override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.Measu
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.OnTextViewChanged(AvaloniaEdit.Rendering.TextView? oldTextView, AvaloniaEdit.Rendering.TextView? newTextView) -> void
 override Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.Render(Avalonia.Media.DrawingContext! context) -> void
 override Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.GetHashCode() -> int
-static Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.SampleIconGeometry.get -> Avalonia.Media.Geometry!
+static Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.DefaultIconGeometry.get -> Avalonia.Media.Geometry!
 static Nickelony.CodeKit.Editor.Avalonia.Editing.DocumentChangeConversion.ToTextChanges(AvaloniaEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! rulesProvider, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? spansProvider = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionOptions? options = null) -> Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition!
+static Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! buildRules, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? buildSpans = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? options = null) -> Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition!
 static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
-static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.RejectNullValue(object? value) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.ValidateNotNull(object? value) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToBrush(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> Avalonia.Media.Immutable.ImmutableSolidColorBrush!
 static Nickelony.CodeKit.Editor.Avalonia.Media.ArgbColorExtensions.ToColor(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> Avalonia.Media.Color
 static Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
-static Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions.TryGetTextOffsetFromPoint(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.TextAreaExtensions.TryGetOffsetOverText(this AvaloniaEdit.Editing.TextArea! textArea, Avalonia.Point point, out int offset) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryGetOffsetFromPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point, out int offset) -> bool
-static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToMousePosition(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Input.PointerEventArgs! e) -> bool
+static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPointerPosition(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Input.PointerEventArgs! e) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Navigation.TextEditorNavigationExtensions.TryMoveCaretToPoint(this AvaloniaEdit.TextEditor! textEditor, Avalonia.Point point) -> bool
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.Empty.get -> Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.operator !=(Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle left, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle right) -> bool
@@ -271,10 +271,10 @@ static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(Ava
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.Apply(AvaloniaEdit.Rendering.VisualLineElement! element, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style, Avalonia.Media.Typeface typeface) -> void
 static Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyleApplier.CreateTypeface(Avalonia.Media.Typeface baseTypeface, Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle style) -> Avalonia.Media.Typeface
 static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ClampOffset(this AvaloniaEdit.Document.TextDocument! document, int offset) -> int
-static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.GetLiveLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
+static Nickelony.CodeKit.Editor.Avalonia.Text.TextDocumentExtensions.ValidateLine(this AvaloniaEdit.Document.TextDocument! document, AvaloniaEdit.Document.DocumentLine! line) -> AvaloniaEdit.Document.DocumentLine!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.IconGeometryProperty -> Avalonia.StyledProperty<Avalonia.Media.Geometry!>!
 static readonly Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusMarginBase.MarginWidthProperty -> Avalonia.StyledProperty<double>!
-virtual Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.OnBookmarkToggleRequested(int documentOffset) -> bool
+virtual Nickelony.CodeKit.Editor.Avalonia.Bookmarks.BookmarkMargin.OnBookmarkToggleRequested(int offset) -> bool
 virtual Nickelony.CodeKit.Editor.Avalonia.Highlighting.RegexHighlightingDefinition.BuildSpans() -> System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!
 virtual Nickelony.CodeKit.Editor.Avalonia.LineStatus.LineStatusIconMarginBase.OnIconClicked(AvaloniaEdit.Rendering.VisualLine! visualLine, Avalonia.Point position) -> bool
 ~override Nickelony.CodeKit.Editor.Avalonia.Rendering.TextRunStyle.Equals(object obj) -> bool
@@ -288,8 +288,8 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Controller.get -> Nickelon
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindBar(AvaloniaEdit.TextEditor! editor) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNext() -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPrevious() -> bool
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandlesEditorKeys.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandlesEditorKeys.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandleEditorKeys.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.HandleEditorKeys.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.IsOpen.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Open(bool showReplace) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Query.get -> Nickelony.CodeKit.Editor.FindReplace.FindQuery
@@ -314,7 +314,7 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceText.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.AddTrack(Nickelony.CodeKit.Editor.LineStatus.ILineStatusSource! source, Avalonia.Media.IBrush! brush) -> void
-Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ApplyDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSegment>! segments) -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.SetDiagnostics(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Diagnostics.DiagnosticSpan>! spans) -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.Background.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.CaretBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.CaretBrush.set -> void
@@ -324,8 +324,8 @@ Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ErrorBrush.get -> Avalo
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.ErrorBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatchBrush.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatches.get -> Nickelony.CodeKit.Editor.FindReplace.FindController?
-Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindMatches.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindController.get -> Nickelony.CodeKit.Editor.FindReplace.FindController?
+Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.FindController.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.HintBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.HintBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Overview.OverviewRuler.InformationBrush.get -> Avalonia.Media.IBrush!
@@ -361,8 +361,8 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingEditor.get -> Avalonia
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitle.get -> string!
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IncomingTitle.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.IsResolved.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Load(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
-Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Load(string! baseText, string! currentText, string! incomingText) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SetMerge(Nickelony.Toolkit.TextDiff.MergeResult! result) -> void
+Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.SetMerge(string! baseText, string! currentText, string! incomingText) -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.MergePanel() -> void
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.ResolutionChanged -> System.EventHandler<Nickelony.CodeKit.Editor.Diff.ResolutionChangedEventArgs!>?
 Nickelony.CodeKit.Editor.Avalonia.Diff.MergePanel.Resolve(Nickelony.Toolkit.TextDiff.MergeSegment! conflict, Nickelony.CodeKit.Editor.Diff.MergeResolution resolution) -> void
@@ -382,13 +382,13 @@ Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel.HunkActionRequested -> System.E
 Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter
 Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Engine.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Editor.Avalonia.TextEditorExtensions
-override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretColumn.get -> int
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretColumnNumber.get -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretLineNumber.get -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretMoved -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.get -> int
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaretOffset.set -> void
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ChosenLineTerminator.get -> Nickelony.Toolkit.TextFiles.LineTerminatorStyle?
-override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CreateSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.CaptureSnapshot() -> Nickelony.CodeKit.Text.ITextSnapshot!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher!
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.DocumentReplaced -> System.EventHandler?
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.EditTarget.get -> Nickelony.CodeKit.Text.Editing.ITextEditVersionTarget!
@@ -402,7 +402,7 @@ override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.InsertSpaces.get ->
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.InsertSpaces.set -> void
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.IsRectangularSelection.get -> bool
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.LineCount.get -> int
-override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.MoveCaret(int lineNumber, int column) -> void
+override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.MoveCaret(int lineNumber, int columnNumber) -> void
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.RevealCaret() -> void
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.RevealLine(int lineNumber) -> void
 override Nickelony.CodeKit.Editor.Avalonia.TextEditorAdapter.ScrollChanged -> System.EventHandler?
@@ -428,9 +428,9 @@ override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnApplyTemplate(A
 override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelActionIconBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedLineBrush.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedWordBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelAddedInlineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedLineBrush.get -> string!
-static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedWordBrush.get -> string!
+static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelRemovedInlineBrush.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceCurrentLineBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.EditorSurfaceFoldingPlaceholderForeground.get -> string!
@@ -488,21 +488,21 @@ static readonly Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface.LineHeigh
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorSurface
 Nickelony.CodeKit.Editor.Avalonia.Themes.EditorThemeColorApplier
 override Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.OnCreateAutomationPeer() -> Avalonia.Automation.Peers.AutomationPeer!
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.Dispose() -> void
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.WheelZoomSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.FontSizeChanged -> System.EventHandler?
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.IsEnabled.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.IsEnabled.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSubscription.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.WheelZoomSession(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Zoom.WheelZoomOptions? options = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.FontSizeChanged -> System.EventHandler?
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.IsEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.IsEnabled.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.ZoomBy(double delta) -> bool
 Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.Dispose() -> void
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.PasteReindentSubscription(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IndentationPolicy.set -> void
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSubscription.IsEnabled.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.Dispose() -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.PasteReindentSession(AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy? indentationPolicy = null) -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.IndentationPolicy.get -> Nickelony.CodeKit.Editor.Indentation.IIndentationPolicy?
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.IndentationPolicy.set -> void
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.IsEnabled.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.IsEnabled.set -> void
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.DiffPanelSplitterBackground.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.MergePanelBackground.get -> string!
@@ -573,7 +573,7 @@ override Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor.ToString(
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Labels.set -> void
 static readonly Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.LabelsProperty -> Avalonia.StyledProperty<Nickelony.CodeKit.Editor.FindReplace.FindBarLabels!>!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Adopt(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Open(Nickelony.CodeKit.Editor.FindReplace.FindBarState! state, bool fromEnd, bool focusQueryBox) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
@@ -592,10 +592,10 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Scope.get -> Nickelony.Cod
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.Scope.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ScopeItems.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.FindReplace.FindScopeItem!>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ScopeItemsChanged -> System.EventHandler?
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SearchHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SearchHistory.set -> void
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedsFromWordAtCaret.get -> bool
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedsFromWordAtCaret.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindHistory.get -> Nickelony.CodeKit.Editor.FindReplace.FindHistory!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindHistory.set -> void
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedFromWordAtCaret.get -> bool
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.SeedFromWordAtCaret.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.State.get -> Nickelony.CodeKit.Editor.FindReplace.FindBarState!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarDropDownIconGeometry.get -> string!
 static Nickelony.CodeKit.Editor.Avalonia.EditorResourceKeys.FindBarMinWidth.get -> string!

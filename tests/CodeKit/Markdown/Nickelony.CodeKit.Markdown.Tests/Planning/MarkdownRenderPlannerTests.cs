@@ -144,10 +144,10 @@ public sealed class MarkdownRenderPlannerTests
 
 		Assert.AreEqual(
 			new MarkdownThickness(
-				Left: MarkdownLayout.QuotePaddingHorizontal,
-				Top: MarkdownLayout.QuotePaddingVertical,
-				Right: MarkdownLayout.QuotePaddingHorizontal,
-				Bottom: MarkdownLayout.QuotePaddingVertical
+				Left: MarkdownLayout.QuoteHorizontalPadding,
+				Top: MarkdownLayout.QuoteVerticalPadding,
+				Right: MarkdownLayout.QuoteHorizontalPadding,
+				Bottom: MarkdownLayout.QuoteVerticalPadding
 			),
 
 			plan.Padding
@@ -159,7 +159,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_List_IndentsByTheLayoutIndentAndSpacesBelow()
 	{
-		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startNumber: 1, isLoose: false, itemCount: 1));
 
 		Assert.AreEqual(new MarkdownThickness(Left: MarkdownRenderTheme.Default.ListIndent, Top: 0.0, Right: 0.0, Bottom: 7.0), plan.Margin);
 		Assert.AreEqual(MarkdownLayout.ListMarkerGap, plan.MarkerGap);
@@ -168,19 +168,19 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_BulletedList_GivesEveryItemTheBulletMarker()
 	{
-		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startNumber: 1, isLoose: false, itemCount: 2));
 
 		Assert.IsFalse(plan.IsOrdered);
 		Assert.AreSequenceEqual(["\u2022", "\u2022"], [.. plan.Items.Select(item => item.Marker)]);
 	}
 
 	[TestMethod]
-	public void Plan_OrderedList_NumbersTheMarkersFromTheStartIndex()
+	public void Plan_OrderedList_NumbersTheMarkersFromTheStartNumber()
 	{
-		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: true, startIndex: 9, isLoose: false, itemCount: 3));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: true, startNumber: 9, isLoose: false, itemCount: 3));
 
 		Assert.IsTrue(plan.IsOrdered);
-		Assert.AreEqual(9, plan.StartIndex);
+		Assert.AreEqual(9, plan.StartNumber);
 
 		Assert.AreSequenceEqual(["9.", "10.", "11."], [.. plan.Items.Select(item => item.Marker)]);
 	}
@@ -188,7 +188,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_TightList_SuppressesTheVerticalSpacingOfItsItemBlocks()
 	{
-		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startNumber: 1, isLoose: false, itemCount: 2));
 
 		Assert.IsTrue(plan.Items.SelectMany(item => item.Blocks).All(block => block.SuppressVerticalSpacing));
 		Assert.IsFalse(plan.SuppressVerticalSpacing);
@@ -197,7 +197,7 @@ public sealed class MarkdownRenderPlannerTests
 	[TestMethod]
 	public void Plan_LooseList_KeepsTheVerticalSpacingOfItsItemBlocks()
 	{
-		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: true, itemCount: 2));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(List(isOrdered: false, startNumber: 1, isLoose: true, itemCount: 2));
 		Assert.DoesNotContain(block => block.SuppressVerticalSpacing, plan.Items.SelectMany(item => item.Blocks));
 	}
 
@@ -207,7 +207,7 @@ public sealed class MarkdownRenderPlannerTests
 		var quote = new MarkdownQuote([new MarkdownParagraph([])]);
 		var item = new MarkdownListItem([quote]);
 
-		MarkdownListPlan plan = Single<MarkdownListPlan>(new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: false, Items: [item]));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(new MarkdownList(IsOrdered: false, StartNumber: 1, IsLoose: false, Items: [item]));
 		var quotePlan = (MarkdownQuotePlan)plan.Items.Single().Blocks.Single();
 
 		Assert.IsTrue(quotePlan.SuppressVerticalSpacing);
@@ -218,7 +218,7 @@ public sealed class MarkdownRenderPlannerTests
 	public void Plan_ListItemBlockOfAnUnknownKind_IsLeftOut()
 	{
 		var item = new MarkdownListItem([new UnknownBlock(), new MarkdownThematicBreak()]);
-		MarkdownListPlan plan = Single<MarkdownListPlan>(new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: true, Items: [item]));
+		MarkdownListPlan plan = Single<MarkdownListPlan>(new MarkdownList(IsOrdered: false, StartNumber: 1, IsLoose: true, Items: [item]));
 
 		Assert.IsInstanceOfType<MarkdownThematicBreakPlan>(plan.Items.Single().Blocks.Single());
 	}
@@ -347,7 +347,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownLinkPlan link = PlanLink(
 			new MarkdownLink(new Uri("https://example.com/"), []),
-			new MarkdownRenderOptions { UnderlineLinks = false, HandCursorOverLinks = false }
+			new MarkdownRenderOptions { UnderlineLinks = false, UseHandCursorOverLinks = false }
 		);
 
 		Assert.IsFalse(link.IsUnderlined);
@@ -355,10 +355,10 @@ public sealed class MarkdownRenderPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_Link_FocusableLinksOverridesContentInteraction_ForAnOpenableTargetOnly()
+	public void Plan_Link_AllowLinkFocusOverridesContentInteraction_ForAnOpenableTargetOnly()
 	{
-		var focusable = new MarkdownRenderOptions { FocusableLinks = true };
-		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, FocusableLinks = false };
+		var focusable = new MarkdownRenderOptions { AllowLinkFocus = true };
+		var notFocusable = new MarkdownRenderOptions { AllowContentInteraction = true, AllowLinkFocus = false };
 
 		Assert.IsTrue(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), focusable).IsFocusable);
 		Assert.IsFalse(PlanLink(new MarkdownLink(new Uri("https://example.com/"), []), notFocusable).IsFocusable);
@@ -384,7 +384,7 @@ public sealed class MarkdownRenderPlannerTests
 
 		Assert.AreEqual(
 			24.0,
-			((MarkdownListPlan)Plan(theme, List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 1)).Single()).Margin.Left
+			((MarkdownListPlan)Plan(theme, List(isOrdered: false, startNumber: 1, isLoose: false, itemCount: 1)).Single()).Margin.Left
 		);
 
 		var code = (MarkdownCodeBlockPlan)Plan(theme, new MarkdownCodeBlock("lua", "x")).Single();
@@ -483,7 +483,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		MarkdownDocumentModel model = MarkdownDocumentModelBuilder.Build(
 			"# Title\n\ntext\n\n1. one\n2. two\n\n---\n",
-			MarkdownRenderOptions.Default.SupportedHyperlinkSchemes
+			MarkdownRenderOptions.Default.SupportedLinkSchemes
 		);
 
 		IReadOnlyList<MarkdownBlockPlan> plans = MarkdownRenderPlanner.Plan(model, s_theme, MarkdownRenderOptions.Default);
@@ -545,7 +545,7 @@ public sealed class MarkdownRenderPlannerTests
 
 	[TestMethod]
 	public void Plan_ListOfPlainItems_HasMarkers() =>
-		Assert.IsTrue(Single<MarkdownListPlan>(List(isOrdered: false, startIndex: 1, isLoose: false, itemCount: 2)).HasMarkers);
+		Assert.IsTrue(Single<MarkdownListPlan>(List(isOrdered: false, startNumber: 1, isLoose: false, itemCount: 2)).HasMarkers);
 
 	[TestMethod]
 	public void Plan_BlockWithSourceText_CarriesItToItsPlanInsideAContainer()
@@ -563,7 +563,7 @@ public sealed class MarkdownRenderPlannerTests
 	{
 		var list = new MarkdownList(
 			IsOrdered: false,
-			StartIndex: 1,
+			StartNumber: 1,
 			IsLoose: false,
 			Items: [new MarkdownListItem([new MarkdownParagraph([]) { SourceText = "item" }])]
 		);
@@ -585,7 +585,7 @@ public sealed class MarkdownRenderPlannerTests
 			.. Enumerable.Range(0, plainItemCount).Select(_ => Plain()),
 		];
 
-		return new MarkdownList(isOrdered, StartIndex: 1, IsLoose: false, items);
+		return new MarkdownList(isOrdered, StartNumber: 1, IsLoose: false, items);
 	}
 
 	[TestMethod]
@@ -631,7 +631,7 @@ public sealed class MarkdownRenderPlannerTests
 		double inList = GetRequiredWidth(
 			theme,
 			ScrollingOptions,
-			new MarkdownList(IsOrdered: false, StartIndex: 1, IsLoose: false, Items: [new MarkdownListItem([table])])
+			new MarkdownList(IsOrdered: false, StartNumber: 1, IsLoose: false, Items: [new MarkdownListItem([table])])
 		);
 
 		Assert.AreEqual(320.0, bare);
@@ -690,10 +690,10 @@ public sealed class MarkdownRenderPlannerTests
 		return (MarkdownLinkPlan)((MarkdownParagraphPlan)plans.Single()).Inlines.Single();
 	}
 
-	private static MarkdownList List(bool isOrdered, int startIndex, bool isLoose, int itemCount)
+	private static MarkdownList List(bool isOrdered, int startNumber, bool isLoose, int itemCount)
 	{
 		MarkdownListItem[] items = [.. Enumerable.Range(0, itemCount).Select(_ => new MarkdownListItem([new MarkdownParagraph([])]))];
-		return new MarkdownList(isOrdered, startIndex, isLoose, items);
+		return new MarkdownList(isOrdered, startNumber, isLoose, items);
 	}
 
 	private static MarkdownTable Table(IReadOnlyList<MarkdownColumnAlignment?> alignments, IReadOnlyList<MarkdownTableRow> rows) =>

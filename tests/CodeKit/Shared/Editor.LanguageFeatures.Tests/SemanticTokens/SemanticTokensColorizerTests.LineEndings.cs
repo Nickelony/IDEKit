@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class SemanticTokensColorizerTests
 {
 	[TestMethod]
-	public void ApplyTokens_OnTheSecondLineOfACrLfDocument_AppliesToThatLine()
+	public void SetTokens_OnTheSecondLineOfACrLfDocument_AppliesToThatLine()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("one\r\ntwo", resolver);
@@ -32,7 +32,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			// Offset 5 is the first character of the second line; the token is assigned to the line
 			// containing its start offset, counting the CRLF delimiter as a single line break.
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(5, 3), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(5, 3), SemanticTokenTypes.Variable)]));
 			Assert.AreEqual(Brushes.Red, GetElementPropertiesOnVisualLine(editor, 2, 5).ForegroundBrush);
 		}
 	}

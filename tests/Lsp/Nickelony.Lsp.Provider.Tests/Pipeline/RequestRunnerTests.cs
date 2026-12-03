@@ -20,7 +20,7 @@ public sealed class RequestRunnerTests
 	{
 		return new(
 			new RequestRunnerContext(
-				WorkspaceRootsDisplayText: TestPaths.Root,
+				WorkspaceRootFolderPathsDisplayText: TestPaths.Root,
 				client,
 
 				Options: new LanguageServerFeatureProviderOptions
@@ -370,7 +370,7 @@ public sealed class RequestRunnerTests
 				callCount++;
 
 				return callCount == 2
-					? Task.FromException<object?>(new LanguageServerRequestRejectedException(-32603, "Simulated rejection.", null))
+					? Task.FromException<object?>(new LanguageServerResponseErrorException(-32603, "Simulated rejection.", null))
 					: DelayUntilCanceled(method, parameters, cancellationToken);
 			},
 		};
@@ -409,7 +409,7 @@ public sealed class RequestRunnerTests
 		Assert.AreEqual(RequestAttemptOutcome.TimedOut, timedOut.Outcome);
 
 		client.SendRequestHandler = static (_, _, _) =>
-			throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
+			throw new LanguageServerResponseErrorException(-32801, "Content modified.", innerException: null);
 
 		RequestAttemptResult<string> rejected = await runner
 			.SendClassifiedAsync(TestRequests.Untyped<string>("m", new object()), CancellationToken.None)
@@ -749,7 +749,7 @@ public sealed class RequestRunnerTests
 		var client = new FakeLanguageServerClient
 		{
 			ConnectionGeneration = 7,
-			SendRequestHandler = (_, _, _) => throw new LanguageServerRequestRejectedException(-32602, "Invalid parameters.", null),
+			SendRequestHandler = (_, _, _) => throw new LanguageServerResponseErrorException(-32602, "Invalid parameters.", null),
 		};
 
 		RequestRunner runner = CreateRunner(client);
@@ -778,7 +778,7 @@ public sealed class RequestRunnerTests
 		var client = new FakeLanguageServerClient
 		{
 			ConnectionGeneration = 7,
-			SendRequestHandler = (_, _, _) => throw new LanguageServerRequestRejectedException(errorCode, "Rejected.", null),
+			SendRequestHandler = (_, _, _) => throw new LanguageServerResponseErrorException(errorCode, "Rejected.", null),
 		};
 
 		RequestRunner runner = CreateRunner(client, logger: logger);
@@ -1064,7 +1064,7 @@ public sealed class RequestRunnerTests
 	[DataRow(typeof(IOException))]
 	[DataRow(typeof(LanguageServerConnectionUnavailableException))]
 	[DataRow(typeof(LanguageServerConnectionSupersededException))]
-	[DataRow(typeof(LanguageServerRequestRejectedException))]
+	[DataRow(typeof(LanguageServerResponseErrorException))]
 	[DataRow(typeof(JsonException))]
 	[DataRow(typeof(OperationCanceledException))]
 	public async Task SendAsync_WhenTheClientFailsOnTheConnectionOrTheResponse_ReturnsTheFallbackValueAndThrowsNothing(Type failure)
@@ -1112,8 +1112,8 @@ public sealed class RequestRunnerTests
 
 	private static Exception CreateFailure(Type failure)
 	{
-		if (failure == typeof(LanguageServerRequestRejectedException))
-			return new LanguageServerRequestRejectedException(-32603, "Rejected.", null);
+		if (failure == typeof(LanguageServerResponseErrorException))
+			return new LanguageServerResponseErrorException(-32603, "Rejected.", null);
 
 		if (failure == typeof(ObjectDisposedException))
 			return new ObjectDisposedException(nameof(FakeLanguageServerClient));

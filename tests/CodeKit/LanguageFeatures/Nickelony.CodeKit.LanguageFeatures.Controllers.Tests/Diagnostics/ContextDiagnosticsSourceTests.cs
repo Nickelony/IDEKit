@@ -48,7 +48,7 @@ public sealed class ContextDiagnosticsSourceTests
 			new Diagnostic(DiagnosticSeverity.Error, "first", new TextRange(0, 3))
 		);
 
-		IReadOnlyList<DiagnosticContext> read = source.GetDiagnostics(s_uri, TextLineMap.Build(host.Text));
+		IReadOnlyList<ContextDiagnostic> read = source.GetDiagnostics(s_uri, TextLineMap.Build(host.Text));
 
 		Assert.HasCount(2, read);
 		Assert.AreEqual("first", read[0].Message);
@@ -78,7 +78,7 @@ public sealed class ContextDiagnosticsSourceTests
 		host.ShownRanges[1] = null;
 		host.Text = "new\none\ntwo";
 
-		IReadOnlyList<DiagnosticContext> read = source.GetDiagnostics(s_uri, TextLineMap.Build(host.Text));
+		IReadOnlyList<ContextDiagnostic> read = source.GetDiagnostics(s_uri, TextLineMap.Build(host.Text));
 
 		Assert.HasCount(1, read);
 		Assert.AreEqual("moved", read[0].Message);
@@ -142,7 +142,7 @@ public sealed class ContextDiagnosticsSourceTests
 		source.Attach(s_uri, second.CreateController());
 		second.Push(new Diagnostic(DiagnosticSeverity.Hint, "second", new TextRange(0, 3)));
 
-		IReadOnlyList<DiagnosticContext> read = source.GetDiagnostics(s_uri, TextLineMap.Build(second.Text));
+		IReadOnlyList<ContextDiagnostic> read = source.GetDiagnostics(s_uri, TextLineMap.Build(second.Text));
 
 		Assert.HasCount(1, read);
 		Assert.AreEqual("second", read[0].Message);
@@ -168,12 +168,12 @@ public sealed class ContextDiagnosticsSourceTests
 
 	private sealed class PushSource : IDiagnosticsSource
 	{
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+		public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
 		internal void Raise(IReadOnlyList<Diagnostic> diagnostics) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(s_uri, diagnostics, version: null));
+			DiagnosticsChanged?.Invoke(this, new DiagnosticsChangedEventArgs(s_uri, diagnostics, version: null));
 	}
 
 	/// <summary>Owns the dispatcher, the pushed source and the editor hooks one controller test drives.</summary>
@@ -192,7 +192,7 @@ public sealed class ContextDiagnosticsSourceTests
 		{
 			return new(
 				documentUri: s_uri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: null,
 				source: _source,
 

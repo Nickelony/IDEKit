@@ -11,7 +11,7 @@ public sealed class SignatureHelpControllerOptionsTests
 	public void Default_PinsTheFiftyMillisecondRequestDebounce()
 	{
 		// The default is pinned so the option value and its XML doc cannot drift apart.
-		Assert.AreEqual(TimeSpan.FromMilliseconds(50.0), SignatureHelpControllerOptions.Default.RequestDebounceDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(50.0), SignatureHelpControllerOptions.Default.DebounceDelay);
 	}
 
 	[TestMethod]
@@ -20,7 +20,7 @@ public sealed class SignatureHelpControllerOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}

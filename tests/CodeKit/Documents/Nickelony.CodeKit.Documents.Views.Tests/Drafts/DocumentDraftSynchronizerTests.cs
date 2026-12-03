@@ -112,12 +112,12 @@ public sealed class DocumentDraftSynchronizerTests
 
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await host.Coordinator.CommitAsync(
-			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await host.Coordinator.SaveAsync(
+			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 
 		await synchronizer.FlushAsync(TestContext.CancellationToken);
 
@@ -162,7 +162,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await drafts.WriteAsync(typed, TestContext.CancellationToken);
 
 		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(typed.Identity), TestContext.CancellationToken);
-		host.Store.Release(new DocumentReleaseRequest(Current(host).Identity));
+		host.Store.Close(new DocumentCloseRequest(Current(host).Identity));
 
 		File.WriteAllText(host.DocumentPath, "changed by another program");
 
@@ -202,7 +202,7 @@ public sealed class DocumentDraftSynchronizerTests
 		await drafts.WriteAsync(typed, TestContext.CancellationToken);
 
 		await host.Coordinator.DiscardAsync(new DocumentDiscardRequest(typed.Identity), TestContext.CancellationToken);
-		host.Store.Release(new DocumentReleaseRequest(Current(host).Identity));
+		host.Store.Close(new DocumentCloseRequest(Current(host).Identity));
 
 		File.WriteAllText(host.DocumentPath, "changed by another program");
 
@@ -253,12 +253,12 @@ public sealed class DocumentDraftSynchronizerTests
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 
 		// A save that no event announced leaves the draft, and the rename that follows removes it.
-		DocumentCommitResult saved = await host.Store.CommitAsync(
-			new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp),
+		DocumentSaveResult saved = await host.Store.SaveAsync(
+			new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, saved.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, saved.Outcome);
 
 		DocumentSnapshot clean = Current(host);
 
@@ -290,7 +290,7 @@ public sealed class DocumentDraftSynchronizerTests
 		Assert.HasCount(1, (await drafts.ReadAllAsync(TestContext.CancellationToken)).Drafts);
 
 		// A save that no event announced leaves the draft, and the close that follows removes it.
-		await host.Store.CommitAsync(new DocumentCommitRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
+		await host.Store.SaveAsync(new DocumentSaveRequest(typed.Identity, typed.OnDiskStamp), TestContext.CancellationToken);
 		host.Coordinator.DetachView(host.View);
 
 		clock.RunPending();

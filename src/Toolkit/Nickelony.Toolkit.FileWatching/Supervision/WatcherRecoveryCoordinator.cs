@@ -253,8 +253,8 @@ internal sealed class WatcherRecoveryCoordinator
 			}
 			else
 			{
-				startupFailed = startResult.Outcome == FileWatcherStartOutcome.StartupFailed;
-				rootFolderUnavailable = startResult.Outcome == FileWatcherStartOutcome.RootFolderMissing;
+				startupFailed = startResult.Outcome == FileWatcherStartOutcome.Failed;
+				rootFolderUnavailable = startResult.Outcome == FileWatcherStartOutcome.RootUnavailable;
 				startupException = startResult.Exception;
 				replacementWatcherToDispose = replacementWatcher;
 			}

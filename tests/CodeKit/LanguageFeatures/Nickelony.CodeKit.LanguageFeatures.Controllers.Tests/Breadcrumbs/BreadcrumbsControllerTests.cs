@@ -144,7 +144,7 @@ public sealed class BreadcrumbsControllerTests
 
 		using var controller = new BreadcrumbsController(
 			host.Controller,
-			new BreadcrumbsControllerHooks(ShowPath: _ => throw new InvalidOperationException("boom"), MoveCaretTo: _ => { })
+			new BreadcrumbsControllerHooks(ShowSegments: _ => throw new InvalidOperationException("boom"), MoveCaretTo: _ => { })
 		);
 
 		controller.HandleCaretMoved(DocumentSymbolControllerTestHost.OffsetOf("return 2"));

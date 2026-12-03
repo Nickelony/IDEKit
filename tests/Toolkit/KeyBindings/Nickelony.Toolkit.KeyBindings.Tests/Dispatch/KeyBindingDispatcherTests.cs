@@ -193,10 +193,10 @@ public sealed class KeyBindingDispatcherTests
 		var dispatcher = new KeyBindingDispatcher(new StubEndlessPrefixLookup(), new KeyBindingDispatcherHooks(_ => true, ran.Add));
 		var stroke = new KeyStroke(KeyCode.A, KeyModifiers.None);
 
-		for (int count = 1; count <= KeyChord.MaxStrokeCount; count++)
+		for (int count = 1; count <= KeyChord.MaxStrokes; count++)
 			Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, dispatcher.Dispatch(stroke, null), $"Stroke {count}.");
 
-		Assert.AreEqual(KeyChord.MaxStrokeCount, dispatcher.PendingChord.Strokes.Length);
+		Assert.AreEqual(KeyChord.MaxStrokes, dispatcher.PendingChord.Strokes.Length);
 
 		Assert.AreEqual(KeyStrokeDispatchOutcome.Abandoned, dispatcher.Dispatch(stroke, null));
 		Assert.IsFalse(dispatcher.HasPendingChord);

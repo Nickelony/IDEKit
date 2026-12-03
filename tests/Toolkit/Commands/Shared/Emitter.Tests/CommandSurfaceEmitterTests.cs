@@ -149,12 +149,12 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.IsTrue(IsActive(save));
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 
 		Assert.IsFalse(IsActive(save));
 
 		reason = null;
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged();
 
 		Assert.IsTrue(IsActive(save));
 	}
@@ -173,7 +173,7 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 	}
@@ -194,7 +194,7 @@ public sealed class CommandSurfaceEmitterTests
 		Assert.AreEqual(ToggleState.Off, ToggleStateOf(wrap));
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.AreEqual(ToggleState.On, ToggleStateOf(wrap));
 #if !AVALONIA
@@ -337,7 +337,7 @@ public sealed class CommandSurfaceEmitterTests
 		Flush();
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.IsFalse(wrap.IsChecked, "An item of a menu that left its window ignores the commands, so the commands do not keep it alive.");
 

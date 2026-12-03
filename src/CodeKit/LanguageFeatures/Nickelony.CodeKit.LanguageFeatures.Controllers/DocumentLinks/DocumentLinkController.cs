@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentLinks;
 /// logs the failure, an answer of <see langword="null"/> keeps them without a log entry, and an empty answer removes them.
 /// </para>
 /// <para>
-/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="DocumentLinkControllerOptions.SettleDelay"/>,
+/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="DocumentLinkControllerOptions.DebounceDelay"/>,
 /// so typing asks once after the last keystroke. The controller asks once on the dispatcher turn after its creation. <see cref="OpenAsync"/> opens
 /// a link the user chose, and resolves its target first when the provider listed none.
 /// </para>
@@ -107,7 +107,7 @@ public sealed partial class DocumentLinkController : IDisposable
 		_tryOpenAsync = hooks.TryOpenAsync;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}

@@ -56,7 +56,7 @@ static Nickelony.Toolkit.TextFiles.TextFileCodec.Decode(System.ReadOnlySpan<byte
 static Nickelony.Toolkit.TextFiles.TextFileCodec.Encode(string! content, Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom) -> byte[]!
 static Nickelony.Toolkit.TextFiles.TextFileCodec.LooksBinary(System.ReadOnlySpan<byte> bytes, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings) -> bool
 static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateBom(Nickelony.Toolkit.TextFiles.TextEncoding encoding, bool hasBom, string? hasBomExpression = null) -> void
-static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateCandidates(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! candidates, string? candidatesExpression = null) -> void
+static Nickelony.Toolkit.TextFiles.TextFileCodec.ValidateNoBomEncodings(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>! noBomEncodings, string? noBomEncodingsExpression = null) -> void
 static Nickelony.Toolkit.TextFiles.TextFileFormat.operator !=(Nickelony.Toolkit.TextFiles.TextFileFormat left, Nickelony.Toolkit.TextFiles.TextFileFormat right) -> bool
 static Nickelony.Toolkit.TextFiles.TextFileFormat.operator ==(Nickelony.Toolkit.TextFiles.TextFileFormat left, Nickelony.Toolkit.TextFiles.TextFileFormat right) -> bool
 ~override Nickelony.Toolkit.TextFiles.TextFileFormat.Equals(object obj) -> bool

@@ -179,8 +179,8 @@ public sealed class DocumentStoreSoakTests
 							break;
 
 						case 4 when AnyTracked() is { } toCommit:
-							DocumentCommitResult committed = await store.CommitAsync(
-								new DocumentCommitRequest(toCommit.Identity, toCommit.OnDiskStamp)
+							DocumentSaveResult committed = await store.SaveAsync(
+								new DocumentSaveRequest(toCommit.Identity, toCommit.OnDiskStamp)
 							);
 
 							log.Observe(committed.Snapshot);
@@ -193,7 +193,7 @@ public sealed class DocumentStoreSoakTests
 									Identity: toRename.Identity,
 									ExpectedOnDiskStamp: toRename.OnDiskStamp,
 									DestinationPath: AnyPath(),
-									ReplaceExisting: random.Next(3) == 0
+									Overwrite: random.Next(3) == 0
 								)
 							);
 
@@ -220,7 +220,7 @@ public sealed class DocumentStoreSoakTests
 							break;
 
 						case 8 when AnyTracked() is { } toRelease:
-							Count("Release", store.Release(new DocumentReleaseRequest(toRelease.Identity)).Outcome);
+							Count("Release", store.Close(new DocumentCloseRequest(toRelease.Identity)).Outcome);
 							break;
 
 						case 9:
@@ -229,7 +229,7 @@ public sealed class DocumentStoreSoakTests
 							string onto = favorFreeDestinations ? FreeFolder() ?? AnyFolder() : AnyFolder();
 
 							DocumentFolderRenameResult folderRenamed = await store.RenameFolderAsync(
-								new DocumentFolderRenameRequest(from, onto, ReplaceExisting: random.Next(3) == 0)
+								new DocumentFolderRenameRequest(from, onto, Overwrite: random.Next(3) == 0)
 							);
 
 							foreach (DocumentSnapshot moved in folderRenamed.Snapshots)
@@ -330,11 +330,11 @@ public sealed class DocumentStoreSoakTests
 				if (!snapshot.IsDirty)
 					break;
 
-				DocumentCommitResult committed = await store.CommitAsync(new DocumentCommitRequest(identity, snapshot.OnDiskStamp));
+				DocumentSaveResult committed = await store.SaveAsync(new DocumentSaveRequest(identity, snapshot.OnDiskStamp));
 
 				log.Record("Commit", committed.Outcome, committed.Failure);
 				log.Observe(committed.Snapshot);
-				Expect(log, committed.Outcome == DocumentCommitOutcome.Committed, $"The commit of {own.Path} ended {committed.Outcome}.");
+				Expect(log, committed.Outcome == DocumentSaveOutcome.Saved, $"The commit of {own.Path} ended {committed.Outcome}.");
 				own.Disk = own.Logical;
 				break;
 
@@ -445,7 +445,7 @@ public sealed class DocumentStoreSoakTests
 				break;
 
 			case 3:
-				DocumentCommitResult committed = await store.CommitAsync(new DocumentCommitRequest(identity, basis.OnDiskStamp));
+				DocumentSaveResult committed = await store.SaveAsync(new DocumentSaveRequest(identity, basis.OnDiskStamp));
 
 				log.Record("Commit", committed.Outcome, committed.Failure);
 				log.Observe(committed.Snapshot);

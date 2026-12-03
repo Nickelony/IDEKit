@@ -47,7 +47,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		FallbackValue = fallbackValue;
 		SupportsRequest = supportsRequest;
 		Offset = offset;
-		UnsupportedValue = unsupportedValue;
+		GetUnsupportedValue = unsupportedValue;
 	}
 
 	/// <summary>
@@ -78,5 +78,5 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 	/// Creates the result for a server that fails the capability gate, or <see langword="null"/> to return the fallback
 	/// value then.
 	/// </summary>
-	internal Func<ILanguageServerClient, TResult>? UnsupportedValue { get; }
+	internal Func<ILanguageServerClient, TResult>? GetUnsupportedValue { get; }
 }

@@ -16,7 +16,7 @@ public sealed class SignatureHelpPresentationStateTests
 		Assert.IsFalse(state.IsVisible);
 		Assert.IsFalse(state.IsRequestInFlight);
 		Assert.IsFalse(state.IsRequestScheduled);
-		Assert.IsFalse(state.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(state.IsPresentationVisibleOrRequestPending);
 	}
 
 	[TestMethod]
@@ -33,7 +33,7 @@ public sealed class SignatureHelpPresentationStateTests
 
 		// Unlike the completion record, the signature help union includes an in-flight request and a
 		// scheduled request.
-		Assert.IsTrue(state.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsTrue(state.IsPresentationVisibleOrRequestPending);
 	}
 
 	[TestMethod]
@@ -46,6 +46,6 @@ public sealed class SignatureHelpPresentationStateTests
 		var state = new SignatureHelpPresentationState(signatureHelp, IsVisible: false, IsRequestInFlight: false, IsRequestScheduled: false);
 
 		Assert.IsNotNull(state.SignatureHelp);
-		Assert.IsFalse(state.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(state.IsPresentationVisibleOrRequestPending);
 	}
 }

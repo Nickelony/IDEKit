@@ -21,10 +21,10 @@ namespace Nickelony.Lsp.Provider;
 /// reads no record.
 /// </para>
 /// </remarks>
-internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy identity)
+internal sealed class TrackedDocumentSet(object syncRoot, DocumentIdentityPolicy identityPolicy)
 {
-	private readonly Dictionary<DocumentUri, TrackedDocumentState> _documents = new(identity.Comparer);
-	private readonly DocumentUriComparer _comparer = identity.Comparer;
+	private readonly Dictionary<DocumentUri, TrackedDocumentState> _documents = new(identityPolicy.Comparer);
+	private readonly DocumentUriComparer _comparer = identityPolicy.Comparer;
 
 	private long _nextAccessStamp;
 	private int _idleCount;

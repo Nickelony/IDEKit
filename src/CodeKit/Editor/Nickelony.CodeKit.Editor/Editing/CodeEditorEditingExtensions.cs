@@ -57,11 +57,11 @@ public static class CodeEditorEditingExtensions
 	}
 
 	/// <summary>
-	/// Inserts <paramref name="newText"/> at <paramref name="insertOffset"/> as a single edit operation and places
+	/// Inserts <paramref name="newText"/> at <paramref name="offset"/> as a single edit operation and places
 	/// the caret immediately after the inserted text.
 	/// </summary>
 	/// <param name="editor">The editor whose caret is updated.</param>
-	/// <param name="insertOffset">The zero-based offset at which to insert the text.</param>
+	/// <param name="offset">The zero-based offset at which to insert the text.</param>
 	/// <param name="newText">The text to insert.</param>
 	/// <param name="editTarget">
 	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
@@ -70,7 +70,7 @@ public static class CodeEditorEditingExtensions
 	/// <paramref name="editor"/> or <paramref name="newText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// <paramref name="insertOffset"/> is negative, or the target (or the editor's
+	/// <paramref name="offset"/> is negative, or the target (or the editor's
 	/// document without one) rejects the requested range.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">The editor has no document assigned.</exception>
@@ -78,14 +78,14 @@ public static class CodeEditorEditingExtensions
 	/// Replacing a range or setting the caret explicitly goes
 	/// through <see cref="ApplyEdit(CodeEditor, TextEditRequest, ITextEditTarget?)"/>.
 	/// </remarks>
-	public static void InsertText(this CodeEditor editor, int insertOffset, string newText, ITextEditTarget? editTarget = null)
+	public static void InsertText(this CodeEditor editor, int offset, string newText, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
 		ArgumentNullException.ThrowIfNull(newText);
 
-		ArgumentOutOfRangeException.ThrowIfNegative(insertOffset);
+		ArgumentOutOfRangeException.ThrowIfNegative(offset);
 
-		ApplyEdit(editor, new TextEditRequest(new TextRange(insertOffset, 0), newText), editTarget);
+		ApplyEdit(editor, new TextEditRequest(new TextRange(offset, 0), newText), editTarget);
 	}
 
 	/// <summary>Selects a document line's content, excluding its line terminator.</summary>
@@ -112,7 +112,7 @@ public static class CodeEditorEditingExtensions
 	/// <param name="editor">The editor whose document is updated.</param>
 	/// <param name="lineNumber">The one-based line whose content is replaced.</param>
 	/// <param name="replacement">The replacement text.</param>
-	/// <param name="selection">What happens to the selection after the replacement.</param>
+	/// <param name="selectionMode">What happens to the selection after the replacement.</param>
 	/// <param name="editTarget">
 	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
@@ -126,7 +126,7 @@ public static class CodeEditorEditingExtensions
 	/// <remarks>
 	/// The replaced line's terminator is preserved, so the caret ends up in front
 	/// of it when one is present, and the caret is always placed at the end of the replacement text even when that text
-	/// spans multiple lines. When <paramref name="selection"/> is <see cref="LineReplacementSelectionMode.Select"/>,
+	/// spans multiple lines. When <paramref name="selectionMode"/> is <see cref="LineReplacementSelectionMode.Select"/>,
 	/// the replacement stays selected with the caret at its end. Replacing a line with identical text
 	/// leaves the document and its undo stack untouched. The post-edit selection is applied to the editor's document,
 	/// also when <paramref name="editTarget"/> is supplied.
@@ -135,7 +135,7 @@ public static class CodeEditorEditingExtensions
 		this CodeEditor editor,
 		int lineNumber,
 		string replacement,
-		LineReplacementSelectionMode selection = LineReplacementSelectionMode.Collapse,
+		LineReplacementSelectionMode selectionMode = LineReplacementSelectionMode.Collapse,
 		ITextEditTarget? editTarget = null
 	)
 	{
@@ -156,7 +156,7 @@ public static class CodeEditorEditingExtensions
 				StartOffset: lineOffset,
 				CurrentText: editor.GetText(lineOffset, editor.GetLineLength(lineNumber)),
 				replacement,
-				selection
+				selectionMode
 			),
 
 			editTarget
@@ -170,7 +170,7 @@ public static class CodeEditorEditingExtensions
 	/// <param name="replacementSelector">
 	/// Returns replacement text for a line, or <see langword="null"/> to skip that line.
 	/// </param>
-	/// <param name="scrollToLine">
+	/// <param name="scrollingMode">
 	/// <see cref="LineScrollingMode.ScrollToLine"/> to scroll
 	/// to the replaced line; otherwise, <see cref="LineScrollingMode.LeaveUnchanged"/>.
 	/// </param>
@@ -196,7 +196,7 @@ public static class CodeEditorEditingExtensions
 	public static bool TryReplaceFirstMatchingLine(
 		this CodeEditor editor,
 		Func<string, string?> replacementSelector,
-		LineScrollingMode scrollToLine = LineScrollingMode.ScrollToLine,
+		LineScrollingMode scrollingMode = LineScrollingMode.ScrollToLine,
 		ITextEditTarget? editTarget = null
 	)
 	{
@@ -219,7 +219,7 @@ public static class CodeEditorEditingExtensions
 		// Find the match before editing, because the document must not change while its lines are enumerated, and the captured line data must
 		// describe the document as scanned. The scan captures the offset and the line number, so the edit and the scroll use the scanned
 		// range and line, even if the snapshot would resolve differently after a mutation-performing selector.
-		ITextSnapshot snapshot = editor.CreateSnapshot();
+		ITextSnapshot snapshot = editor.CaptureSnapshot();
 
 		foreach (ITextLine line in snapshot.Lines)
 		{
@@ -257,7 +257,7 @@ public static class CodeEditorEditingExtensions
 			editTarget
 		);
 
-		if (scrollToLine == LineScrollingMode.ScrollToLine)
+		if (scrollingMode == LineScrollingMode.ScrollToLine)
 			editor.RevealLine(matchedLineNumber);
 
 		return true;
@@ -268,12 +268,12 @@ public static class CodeEditorEditingExtensions
 	/// the selection and the scroll position.
 	/// </summary>
 	/// <param name="editor">The editor whose document is updated.</param>
-	/// <param name="newContent">The content to set.</param>
+	/// <param name="newText">The content to set.</param>
 	/// <param name="editTarget">
 	/// The target that receives the edits, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/> or <paramref name="newContent"/> is <see langword="null"/>.
+	/// <paramref name="editor"/> or <paramref name="newText"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or the content of <paramref name="editTarget"/> differs
@@ -287,10 +287,10 @@ public static class CodeEditorEditingExtensions
 	/// such as an undo of a conversion of the indentation, therefore leaves the caret and the selection on their text.
 	/// Identical content leaves the document, its undo stack and the selection untouched.
 	/// </remarks>
-	public static void ReplaceContent(this CodeEditor editor, string newContent, ITextEditTarget? editTarget = null)
+	public static void ReplaceText(this CodeEditor editor, string newText, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
-		ArgumentNullException.ThrowIfNull(newContent);
+		ArgumentNullException.ThrowIfNull(newText);
 
 		CodeEditorValidation.RequireDocument(editor);
 
@@ -300,7 +300,7 @@ public static class CodeEditorEditingExtensions
 		if (editTarget is not null && !string.Equals(editTarget.Text, currentContent, StringComparison.Ordinal))
 			throw new InvalidOperationException("The edit target's content does not match the editor's document.");
 
-		IReadOnlyList<TextIncrementalEdit> changes = TextIncrementalEditCalculator.ComputeHunkEdits(currentContent, newContent);
+		IReadOnlyList<TextIncrementalEdit> changes = TextIncrementalEditCalculator.ComputeHunkEdits(currentContent, newText);
 
 		if (changes.Count == 0)
 			return;

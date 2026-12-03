@@ -113,7 +113,7 @@ public sealed class AtomicFileWriterTests
 		int publishes = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { ReplaceFile = (_, _, _) => publishes++ });
-		var options = new AtomicWriteOptions { Precondition = _ => throw new IOException("The destination cannot be read.", GenericIOFailure) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => throw new IOException("The destination cannot be read.", GenericIOFailure) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -138,7 +138,7 @@ public sealed class AtomicFileWriterTests
 		int publishes = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { ReplaceFile = (_, _, _) => publishes++ });
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(false) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(false) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -165,7 +165,7 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions
 		{
-			Precondition = _ =>
+			CheckPreconditionAsync = _ =>
 			{
 				checks++;
 				stagedFilesAtCheck = StagedFiles(temp).Length;
@@ -509,7 +509,7 @@ public sealed class AtomicFileWriterTests
 			new AtomicFilePrimitives { ReplaceFile = (_, _, _) => throw new IOException("The destination is in use.", SharingViolation) }
 		);
 
-		var options = new AtomicWriteOptions { Precondition = _ => checks++ == 0 ? Task.FromResult(true) : throw thrown };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => checks++ == 0 ? Task.FromResult(true) : throw thrown };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -545,7 +545,7 @@ public sealed class AtomicFileWriterTests
 			}
 		);
 
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(checks++ == 0) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(checks++ == 0) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -587,7 +587,7 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions
 		{
-			Precondition = _ =>
+			CheckPreconditionAsync = _ =>
 			{
 				source.Cancel();
 				return Task.FromResult(true);
@@ -615,7 +615,7 @@ public sealed class AtomicFileWriterTests
 
 		own.Cancel();
 
-		var options = new AtomicWriteOptions { Precondition = _ => throw new OperationCanceledException(own.Token) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => throw new OperationCanceledException(own.Token) };
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(async () =>
 			await new AtomicFileWriter().WriteAsync(
@@ -974,7 +974,7 @@ public sealed class AtomicFileWriterTests
 		{
 			Mode = AtomicWriteMode.CreateNew,
 
-			Precondition = async token =>
+			CheckPreconditionAsync = async token =>
 			{
 				await File.WriteAllTextAsync(destination, "someone else's", token);
 				return true;
@@ -1104,7 +1104,7 @@ public sealed class AtomicFileWriterTests
 		int checks = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { FileExists = StaleOnFirstProbe(destination, staleAnswer: false) });
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks == 1) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(++checks == 1) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -1128,7 +1128,7 @@ public sealed class AtomicFileWriterTests
 		int checks = 0;
 
 		var writer = new AtomicFileWriter(new AtomicFilePrimitives { FileExists = StaleOnFirstProbe(destination, staleAnswer: false) });
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks > 0) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(++checks > 0) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -1159,7 +1159,7 @@ public sealed class AtomicFileWriterTests
 			}
 		);
 
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks == 1) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(++checks == 1) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -1190,7 +1190,7 @@ public sealed class AtomicFileWriterTests
 			}
 		);
 
-		var options = new AtomicWriteOptions { Precondition = _ => Task.FromResult(++checks > 0) };
+		var options = new AtomicWriteOptions { CheckPreconditionAsync = _ => Task.FromResult(++checks > 0) };
 
 		AtomicWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
@@ -1217,7 +1217,7 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions
 		{
-			Precondition = _ =>
+			CheckPreconditionAsync = _ =>
 			{
 				if (++checks == 2)
 					cancellation.Cancel();
@@ -1447,7 +1447,7 @@ public sealed class AtomicFileWriterTests
 
 		var options = new AtomicWriteOptions
 		{
-			Precondition = _ =>
+			CheckPreconditionAsync = _ =>
 			{
 				stagedRules = AccessRulesOf(Assert.ContainsSingle(Directory.GetFiles(directory, "*.tmp")));
 				return Task.FromResult(true);
@@ -1492,7 +1492,7 @@ public sealed class AtomicFileWriterTests
 		{
 			Mode = writeMode,
 
-			Precondition = _ =>
+			CheckPreconditionAsync = _ =>
 			{
 				stagedModes.AddRange(Directory.GetFiles(directory, "*.tmp").Select(File.GetUnixFileMode));
 				return Task.FromResult(true);

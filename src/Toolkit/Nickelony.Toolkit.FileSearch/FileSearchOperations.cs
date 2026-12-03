@@ -25,7 +25,7 @@ public static class FileSearchOperations
 	/// <summary>
 	/// Starts a search of a folder on a thread of the pool and returns the handle that streams its files.
 	/// </summary>
-	/// <param name="root">The absolute path of the folder to search.</param>
+	/// <param name="rootFolderPath">The absolute path of the folder to search.</param>
 	/// <param name="query">What to find and which files to read.</param>
 	/// <param name="options">
 	/// The unsaved text of open documents and the encodings of the files;
@@ -37,32 +37,32 @@ public static class FileSearchOperations
 	/// </param>
 	/// <returns>The handle of the running search.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="root"/> or <paramref name="query"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPath"/> or <paramref name="query"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="root"/> is not an absolute path, or <paramref name="query"/> is unusable,
+	/// <paramref name="rootFolderPath"/> is not an absolute path, or <paramref name="query"/> is unusable,
 	/// which <see cref="FileSearchQuery.Validate"/> describes.
 	/// </exception>
 	/// <remarks>
-	/// <see cref="FileSearchOptions.UnsavedText"/> runs on the thread of the search.
+	/// <see cref="FileSearchOptions.GetUnsavedText"/> runs on the thread of the search.
 	/// A file whose match attempt exceeds the time limit of the pattern is not searched, and the totals count
 	/// it in <see cref="FileSearchProgress.FilesTimedOut"/>.
 	/// </remarks>
 	public static FileSearchHandle StartSearch(
-		string root,
+		string rootFolderPath,
 		FileSearchQuery query,
 		FileSearchOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentNullException.ThrowIfNull(root);
+		ArgumentNullException.ThrowIfNull(rootFolderPath);
 		ArgumentNullException.ThrowIfNull(query);
 
 		if (query.Validate() is { } reason)
 			throw new ArgumentException(reason, nameof(query));
 
 		return StartSearch(
-			root: LocalPath.Normalize(root),
+			rootFolderPath: LocalPath.Normalize(rootFolderPath),
 			query,
 			regex: FileSearchMatcher.CreateRegex(query),
 			options: options ?? FileSearchOptions.Default,
@@ -71,18 +71,18 @@ public static class FileSearchOperations
 	}
 
 	internal static FileSearchHandle StartSearch(
-		string root,
+		string rootFolderPath,
 		FileSearchQuery query,
 		Regex regex,
 		FileSearchOptions options,
 		CancellationToken cancellationToken
 	)
 	{
-		return new FileSearchHandle(handle => Search(root, query, regex, handle, options, cancellationToken));
+		return new FileSearchHandle(handle => Search(rootFolderPath, query, regex, handle, options, cancellationToken));
 	}
 
 	private static FileSearchResult Search(
-		string root,
+		string rootFolderPath,
 		FileSearchQuery query,
 		Regex regex,
 		FileSearchHandle handle,
@@ -97,22 +97,22 @@ public static class FileSearchOperations
 		var excludes = new PathGlobFilter(query.ExcludeGlobs, query.PathComparison);
 
 		PathGlobFilter? includes = query.IncludeGlobs.Count > 0 ? new PathGlobFilter(query.IncludeGlobs, query.PathComparison) : null;
-		GitIgnoreFilter? gitIgnore = query.HonorGitIgnore ? new GitIgnoreFilter(root, fileSystem, query.PathComparison) : null;
+		GitIgnoreFilter? gitIgnore = query.HonorGitIgnore ? new GitIgnoreFilter(rootFolderPath, fileSystem, query.PathComparison) : null;
 
 		var totals = new FileSearchProgress();
 		bool truncated = false;
 
 		foreach (
-			string path in FileTreeWalker.List(folderPath: root, root, filter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken)
+			string path in FileTreeWalker.EnumerateFiles(folderPath: rootFolderPath, rootFolderPath, pathFilter: excludes, fileSystem, gitIgnore, entryFilter: null, cancellationToken)
 		)
 		{
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (includes is not null && !IsIncluded(includes, path, root, query))
+			if (includes is not null && !IsIncluded(includes, path, rootFolderPath, query))
 				continue;
 
 			bool fromUnsavedText = false;
-			string? text = options.UnsavedText?.Invoke(path);
+			string? text = options.GetUnsavedText?.Invoke(path);
 
 			if (text is not null)
 				fromUnsavedText = true;
@@ -123,7 +123,7 @@ public static class FileSearchOperations
 			{
 				totals = totals with { FilesSkipped = totals.FilesSkipped + 1 };
 			}
-			else if (TryFindMatches(text, regex, limit: query.MaxMatches - totals.Matches, out List<FileSearchMatch> matches, out bool limited))
+			else if (TryFindMatches(text, regex, maxMatches: query.MaxMatches - totals.Matches, out List<FileSearchMatch> matches, out bool limited))
 			{
 				totals = totals with { FilesSearched = totals.FilesSearched + 1 };
 
@@ -136,7 +136,7 @@ public static class FileSearchOperations
 					}
 
 					totals = totals with { MatchedFiles = totals.MatchedFiles + 1, Matches = totals.Matches + matches.Count };
-					handle.Add(new FileSearchFileResult(path, matches, fromUnsavedText));
+					handle.Add(new FileSearchFileMatch(path, matches, fromUnsavedText));
 				}
 
 				if (limited)
@@ -156,12 +156,12 @@ public static class FileSearchOperations
 		return new FileSearchResult(totals, truncated);
 	}
 
-	private static bool IsIncluded(PathGlobFilter includes, string path, string root, FileSearchQuery query)
+	private static bool IsIncluded(PathGlobFilter includes, string path, string rootFolderPath, FileSearchQuery query)
 	{
 		return LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedFolder: root,
-				comparison: query.PathComparison,
+				normalizedFolder: rootFolderPath,
+				pathComparison: query.PathComparison,
 				out string relativePath
 			) && includes.ExcludesPath(relativePath);
 	}
@@ -189,7 +189,7 @@ public static class FileSearchOperations
 	}
 
 	// A false result means a match attempt timed out, so the file counts as timed out and its partial matches are dropped.
-	private static bool TryFindMatches(string text, Regex regex, int limit, out List<FileSearchMatch> matches, out bool limited)
+	private static bool TryFindMatches(string text, Regex regex, int maxMatches, out List<FileSearchMatch> matches, out bool limited)
 	{
 		matches = [];
 		limited = false;
@@ -203,7 +203,7 @@ public static class FileSearchOperations
 				if (match.Length == 0)
 					continue;
 
-				if (matches.Count >= limit)
+				if (matches.Count >= maxMatches)
 				{
 					limited = true;
 					break;
@@ -271,7 +271,7 @@ public static class FileSearchOperations
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeded the time limit of the pattern.</exception>
 	/// <remarks>
 	/// A host that lists the results of a scope that is not a folder, such as the open documents or the selection of one,
-	/// builds a <see cref="FileSearchFileResult"/> for each text from this and shows it as it shows a search.
+	/// builds a <see cref="FileSearchFileMatch"/> for each text from this and shows it as it shows a search.
 	/// </remarks>
 	public static IReadOnlyList<FileSearchMatch> FindMatches(string text, FileSearchQuery query)
 	{
@@ -281,7 +281,7 @@ public static class FileSearchOperations
 		if (query.Validate() is { } reason)
 			throw new ArgumentException(reason, nameof(query));
 
-		return TryFindMatches(text, FileSearchMatcher.CreateRegex(query), limit: query.MaxMatches, out List<FileSearchMatch> matches, out _)
+		return TryFindMatches(text, FileSearchMatcher.CreateRegex(query), maxMatches: query.MaxMatches, out List<FileSearchMatch> matches, out _)
 			? matches
 			: throw new RegexMatchTimeoutException(string.Empty, string.Empty, TimeSpan.Zero);
 	}

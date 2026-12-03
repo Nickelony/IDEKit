@@ -17,7 +17,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.N
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationMessages.NoReasonFormat.init -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.CompleteAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.FailedAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.RollbackAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Exception! failure, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationParticipant.PrepareAsync(Nickelony.Toolkit.FileOperations.FileOperationStep! operationStep, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<string?>
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Copy(string! sourcePath, string! destinationPath, bool overwrite) -> void
@@ -32,7 +32,7 @@ Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSys
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.GetPathOnDisk(string! folderPath, string! name) -> string!
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.Move(string! sourcePath, string! destinationPath, bool overwrite) -> void
 Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadDirectory(string! path) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileEnumeration.FileTreeEntry>!
-Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadText(string! filePath) -> string?
+Nickelony.CodeKit.Documents.Views.FileOperations.DocumentWritableFileTreeFileSystem.ReadText(string! path) -> string?
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Views.FileOperations.DocumentFileOperationHooks.ToString() -> string!

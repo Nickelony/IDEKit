@@ -17,8 +17,8 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.CommandMcpAgentSnippetOptions() -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions? other) -> bool
-Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Executable.get -> string?
-Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Executable.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.ExecutablePath.get -> string?
+Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.ExecutablePath.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.RelayArguments.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.RelayArguments.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Shell.get -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind?
@@ -26,7 +26,7 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpAgentSnippetOptions.Shell.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowForSession = 2 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.AllowOnce = 1 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
-Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.Refuse = 0 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
+Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision.Deny = 0 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalDecision
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpApprovalRequest.Arguments.get -> System.Text.Json.JsonElement?
@@ -57,8 +57,8 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.get ->
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxAttachmentBytes.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.get -> int?
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.MaxTextBytes.init -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.get -> System.TimeSpan
-Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownGrace.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownTimeout.get -> System.TimeSpan
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ShutdownTimeout.init -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
 Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind.CommandPrompt = 3 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
 Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind.Posix = 1 -> Nickelony.Toolkit.Commands.Mcp.CommandMcpShellKind
@@ -114,15 +114,15 @@ override Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.Equals(object? obj)
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.Equals(Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult? other) -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.<Clone>$() -> Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.Deconstruct(out string! Text, out bool IsError) -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult.CommandMcpToolResult(string! Text, bool IsError = false) -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.Arguments.get -> System.Text.Json.JsonElement
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.EnsureApprovedAsync(string! id, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult?>!
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.GetCommands() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest.RunCommandAsync(string! id, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext.Arguments.get -> System.Text.Json.JsonElement
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext.EnsureApprovedAsync(string! commandId, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult?>!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext.GetCommands() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext.RunCommandAsync(string! commandId, System.Text.Json.JsonElement? arguments, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ExtraTools.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor!>!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ExtraTools.init -> void
-Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.CommandMcpToolDescriptor(string! name, string! description, System.Text.Json.JsonElement inputSchema, System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!>! callAsync) -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.CommandMcpToolDescriptor(string! name, string! description, System.Text.Json.JsonElement inputSchema, System.Func<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolContext!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.Toolkit.Commands.Mcp.CommandMcpToolResult!>!>! handlerAsync) -> void
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.Description.get -> string!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.Name.get -> string!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.InputSchema.get -> System.Text.Json.JsonElement

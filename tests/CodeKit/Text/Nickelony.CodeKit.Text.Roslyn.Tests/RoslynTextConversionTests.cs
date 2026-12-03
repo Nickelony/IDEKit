@@ -27,7 +27,7 @@ public sealed class RoslynTextConversionTests
 	{
 		var change = new RoslynTextChange(new TextSpan(2, 5), "abc");
 
-		TextIncrementalEdit edit = RoslynTextConversion.ToTextEdit(change);
+		TextIncrementalEdit edit = RoslynTextConversion.ToTextIncrementalEdit(change);
 
 		Assert.AreEqual(new TextIncrementalEdit(new TextRange(2, 5), "abc"), edit);
 		Assert.AreEqual(change, RoslynTextConversion.ToTextChange(edit));
@@ -37,7 +37,7 @@ public sealed class RoslynTextConversionTests
 	public void ADefaultChangeOrEdit_ConvertsWithEmptyText()
 	{
 		// A default change and a default edit carry no text, which both conversions read as the empty text of a deletion.
-		TextIncrementalEdit edit = RoslynTextConversion.ToTextEdit(default);
+		TextIncrementalEdit edit = RoslynTextConversion.ToTextIncrementalEdit(default);
 
 		Assert.AreEqual(string.Empty, edit.NewText);
 		Assert.AreEqual(string.Empty, RoslynTextConversion.ToTextChange(default).NewText);

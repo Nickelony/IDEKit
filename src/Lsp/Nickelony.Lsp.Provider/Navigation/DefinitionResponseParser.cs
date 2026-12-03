@@ -79,7 +79,7 @@ internal static class DefinitionResponseParser
 			return null;
 		}
 
-		TextPositionRange? selectionRange = ProtocolRangeConversion.TryGetTextPositionRange(target.SelectionRange, out TextPositionRange selection)
+		TextPositionRange? selectionRange = ProtocolRangeConversion.TryGetTextPositionRange(target.TargetSelectionRange, out TextPositionRange selection)
 			? selection
 			: null;
 

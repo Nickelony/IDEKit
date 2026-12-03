@@ -180,7 +180,7 @@ public sealed partial class DialogService : IDialogService
 		}
 	}
 
-	private DialogOwner? FindOwner(INotifyPropertyChanged? owner) => owner is null ? null : _ownerResolver.Find(owner);
+	private DialogOwner? ResolveOwner(INotifyPropertyChanged? owner) => owner is null ? null : _ownerResolver.Resolve(owner);
 
 	private Task<TResult> ShowCoreAsync<TResult>(
 		INotifyPropertyChanged? owner,
@@ -194,7 +194,7 @@ public sealed partial class DialogService : IDialogService
 
 		try
 		{
-			task = ModalPresenter.ShowAsync(FindOwner(owner), prepared.Content, prepared.Session, dialog.Title, prepared.Modal);
+			task = ModalPresenter.ShowAsync(ResolveOwner(owner), prepared.Content, prepared.Session, dialog.Title, prepared.Modal);
 		}
 		catch
 		{

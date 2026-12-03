@@ -21,10 +21,10 @@ public enum ChangeReviewOutcome
 	Blocked = 3,
 
 	/// <summary>The hunk is not a pending hunk of the document, such as one that an earlier action settled.</summary>
-	UnknownHunk = 4,
+	HunkNotFound = 4,
 
 	/// <summary>The review holds no document with that URI.</summary>
-	UnknownDocument = 5,
+	DocumentNotFound = 5,
 
 	/// <summary>The store refused the replacement of a document.</summary>
 	Failed = 6,

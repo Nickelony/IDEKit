@@ -41,7 +41,7 @@ public sealed class EditorContextService : IDisposable
 		_dispatcher = dispatcher;
 		_diagnostics = diagnostics;
 		_options = options ?? EditorContextOptions.Default;
-		_debouncer = new DispatcherDebouncer(_options.ChangeDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(_options.DebounceDelay, dispatcher);
 
 		if (_diagnostics is not null)
 			_diagnostics.Changed += HandleDiagnosticsChanged;
@@ -160,7 +160,7 @@ public sealed class EditorContextService : IDisposable
 
 		if (_options.IncludeSelectedText && selectionLength > 0)
 		{
-			int take = Math.Min(selectionLength, _options.MaxSelectedTextLength);
+			int take = Math.Min(selectionLength, _options.MaxSelectedTextCharacters);
 
 			// A cut never splits a surrogate pair, so the text stays valid.
 			if (take > 0 && take < selectionLength && char.IsHighSurrogate(view.Text[selectionStart + take - 1]))
@@ -178,22 +178,22 @@ public sealed class EditorContextService : IDisposable
 			CaretOffset: caret,
 			Caret: lines.GetPosition(caret),
 			Selection: new TextRange(selectionStart, selectionLength),
-			SelectionRange: lines.GetPositionRange(new TextRange(selectionStart, selectionLength)),
+			SelectionPositionRange: lines.GetPositionRange(new TextRange(selectionStart, selectionLength)),
 			SelectedText: selected,
 			SelectedTextTruncated: truncated,
-			FirstVisibleLine: view.FirstVisibleLine,
-			LastVisibleLine: view.LastVisibleLine
+			FirstVisibleLineIndex: view.FirstVisibleLineIndex,
+			LastVisibleLineIndex: view.LastVisibleLineIndex
 		);
 	}
 
 	private OpenDocumentContext DescribeOpen(IEditorContextDocument document, bool isActive, TextLineMap? lines)
 	{
-		IReadOnlyList<DiagnosticContext> diagnostics = [];
+		IReadOnlyList<ContextDiagnostic> diagnostics = [];
 		int count = 0;
 
 		if (lines is not null && _diagnostics is not null)
 		{
-			IReadOnlyList<DiagnosticContext> all = _diagnostics.GetDiagnostics(document.DocumentUri, lines);
+			IReadOnlyList<ContextDiagnostic> all = _diagnostics.GetDiagnostics(document.DocumentUri, lines);
 
 			count = all.Count;
 			diagnostics = count <= _options.MaxDiagnosticsPerDocument ? all : [.. all.Take(_options.MaxDiagnosticsPerDocument)];

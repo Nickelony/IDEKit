@@ -24,7 +24,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
 		);
@@ -59,7 +59,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri,
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
 		);
@@ -83,7 +83,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (diagnostics, version) => delivered.Add((diagnostics, version))
 		);
@@ -107,7 +107,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "A.lua")),
-			identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+			identityPolicy: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 			dispatcher,
 			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
 		);
@@ -128,7 +128,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new RecordingDiagnosticsSource().Subscribe(
 				documentUri: TestDocumentUris.Of("a.lua"),
-				identity: null!,
+				identityPolicy: null!,
 				dispatcher,
 				onChanged: static (_, _) => { }
 			)
@@ -145,7 +145,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of(Path.Combine(Path.GetTempPath(), "A.lua")),
-			identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+			identityPolicy: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 			dispatcher,
 			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
 		);
@@ -166,7 +166,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (diagnostics, _) => delivered.Add(diagnostics)
 		);
@@ -188,7 +188,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			source.Subscribe(
 				documentUri: TestDocumentUris.Of("a.lua"),
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				dispatcher,
 				onChanged: static (_, _) => { }
 			)
@@ -199,7 +199,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 	private sealed class RecordingDiagnosticsSource : IDiagnosticsSource
 	{
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+		public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 		internal Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Current { get; } = [];
 
@@ -207,7 +207,7 @@ public sealed class DiagnosticsSourceExtensionsTests
 
 		internal Dictionary<DocumentUri, long> Versions { get; } = [];
 
-		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
+		internal int HandlerCount => DiagnosticsChanged?.GetInvocationList().Length ?? 0;
 
 		internal Action? AfterRead { get; set; }
 
@@ -227,6 +227,6 @@ public sealed class DiagnosticsSourceExtensionsTests
 		}
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
+			DiagnosticsChanged?.Invoke(this, new DiagnosticsChangedEventArgs(documentUri, diagnostics, version));
 	}
 }

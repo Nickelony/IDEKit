@@ -64,8 +64,8 @@ internal sealed class DocumentReloader
 					DocumentOutcomeConversion.ToFailureResult(
 						begin,
 						documentNotFound: DocumentReloadOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentReloadOutcome.StaleDocumentInstance,
-						staleDocument: DocumentReloadOutcome.StaleDocument,
+						staleInstance: DocumentReloadOutcome.StaleInstance,
+						staleVersion: DocumentReloadOutcome.StaleVersion,
 						notOnDisk: DocumentReloadOutcome.NotOnDisk,
 						operationInProgress: DocumentReloadOutcome.OperationInProgress,
 						factory: (outcome, snapshot) => CreateReloadResult(request, outcome, snapshot)
@@ -145,7 +145,7 @@ internal sealed class DocumentReloader
 		{
 			return CreateReloadResult(
 				request,
-				outcome: DocumentReloadOutcome.StaleDocument,
+				outcome: DocumentReloadOutcome.StaleVersion,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: observedStamp
 			);
@@ -356,7 +356,7 @@ internal sealed class DocumentReloader
 		{
 			return CreateReloadResult(
 				request,
-				outcome: DocumentReloadOutcome.StaleDocument,
+				outcome: DocumentReloadOutcome.StaleVersion,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: file.OnDiskStamp
 			);

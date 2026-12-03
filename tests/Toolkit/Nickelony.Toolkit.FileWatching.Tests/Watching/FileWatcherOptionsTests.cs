@@ -10,7 +10,7 @@ public sealed class FileWatcherOptionsTests
 	{
 		FileWatcherOptions options = FileWatcherOptions.Default;
 
-		Assert.AreEqual(TimeSpan.FromMilliseconds(250), options.DispatchDebounce);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(250), options.DispatchDebounceDelay);
 		Assert.AreEqual(TimeSpan.FromSeconds(2), options.MaxDispatchDelay);
 		Assert.AreEqual(3, options.MaxDispatchAttempts);
 		Assert.AreEqual(TimeSpan.Zero, options.MaxLockedFileWait);
@@ -20,7 +20,7 @@ public sealed class FileWatcherOptionsTests
 	[TestMethod]
 	public void TheDelays_RejectAZeroOrNegativeValue()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { DispatchDebounce = TimeSpan.Zero });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { DispatchDebounceDelay = TimeSpan.Zero });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileWatcherOptions { MaxDispatchDelay = TimeSpan.FromSeconds(-1) });
 	}
 
@@ -67,7 +67,7 @@ public sealed class FileWatcherOptionsTests
 	{
 		var options = new FileWatcherOptions
 		{
-			DispatchDebounce = TimeSpan.FromMilliseconds(10),
+			DispatchDebounceDelay = TimeSpan.FromMilliseconds(10),
 			MaxDispatchDelay = TimeSpan.FromMilliseconds(50),
 			MaxDispatchAttempts = 5,
 			MaxLockedFileWait = TimeSpan.FromSeconds(1),

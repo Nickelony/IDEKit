@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// Reads the entries of the root object of a theme file that the importer uses: its name, its type,

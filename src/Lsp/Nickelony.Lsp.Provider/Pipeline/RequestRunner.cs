@@ -24,13 +24,13 @@ internal sealed class RequestRunner
 	/// <param name="context">The collaborators and values the runner is built from.</param>
 	internal RequestRunner(RequestRunnerContext context)
 	{
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_client = context.Client;
 		_disposal = context.Disposal;
 		_ensureConnectionStartedAsync = context.EnsureConnectionStartedAsync;
 
 		_attempts = new RequestAttemptRunner(
-			workspaceRootsDisplayText: context.WorkspaceRootsDisplayText,
+			workspaceRootsDisplayText: context.WorkspaceRootFolderPathsDisplayText,
 			requestTimeout: context.Options.RequestTimeout,
 			disposal: context.Disposal,
 			timeouts: context.Timeouts,

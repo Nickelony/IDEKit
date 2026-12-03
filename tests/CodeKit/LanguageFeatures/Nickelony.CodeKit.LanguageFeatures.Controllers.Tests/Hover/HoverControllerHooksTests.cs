@@ -17,7 +17,7 @@ public sealed class HoverControllerHooksTests
 		static int Original() => 1;
 		Func<int> replacement = static () => 2;
 
-		var hooks = new HoverControllerHooks { ShowHover = static (_, _, _) => { }, ContextVersionProvider = Original };
+		var hooks = new HoverControllerHooks { ShowHover = static (_, _, _) => { }, GetContextVersion = Original };
 
 		// Every other init property of the group is set through reflection, so a hook added later is set here too and must come back from the copy.
 		PropertyInfo[] hookProperties = GetInitProperties();
@@ -26,7 +26,7 @@ public sealed class HoverControllerHooksTests
 
 		foreach (PropertyInfo property in hookProperties)
 		{
-			if (property.Name is nameof(HoverControllerHooks.ShowHover) or nameof(HoverControllerHooks.ContextVersionProvider))
+			if (property.Name is nameof(HoverControllerHooks.ShowHover) or nameof(HoverControllerHooks.GetContextVersion))
 				continue;
 
 			property.SetValue(hooks, CreateValue(property));
@@ -36,14 +36,14 @@ public sealed class HoverControllerHooksTests
 
 		foreach (PropertyInfo property in hookProperties)
 		{
-			object? expected = property.Name == nameof(HoverControllerHooks.ContextVersionProvider) ? replacement : property.GetValue(hooks);
+			object? expected = property.Name == nameof(HoverControllerHooks.GetContextVersion) ? replacement : property.GetValue(hooks);
 
 			Assert.IsNotNull(expected, $"The test set no value for {property.Name}.");
 			Assert.AreSame(expected, property.GetValue(copy), $"The copy does not carry over {property.Name}.");
 		}
 
 		// The source group is not touched.
-		Assert.AreSame(Original, hooks.ContextVersionProvider);
+		Assert.AreSame(Original, hooks.GetContextVersion);
 	}
 
 	[TestMethod]
@@ -56,7 +56,7 @@ public sealed class HoverControllerHooksTests
 		Assert.IsNull(copy.BuildDecision);
 		Assert.IsNull(copy.BuildRequest);
 		Assert.IsNull(copy.ResolveRequestOffset);
-		Assert.IsNotNull(copy.ContextVersionProvider);
+		Assert.IsNotNull(copy.GetContextVersion);
 	}
 
 	[TestMethod]

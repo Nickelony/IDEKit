@@ -35,9 +35,9 @@ public sealed record ApplicationIconRequest
 
 	/// <summary>
 	/// The resource ids of the icon group of <see cref="ExecutablePath"/>;
-	/// <see langword="null"/> takes <see cref="ExecutableIconWriteOptions.Default"/>.
+	/// <see langword="null"/> takes <see cref="ExecutableIconOptions.Default"/>.
 	/// </summary>
-	public ExecutableIconWriteOptions? ExecutableOptions { get; init; }
+	public ExecutableIconOptions? ExecutableOptions { get; init; }
 
 	/// <summary>The path of an <c>.ico</c> file to write.</summary>
 	public string? IcoFilePath { get; init; }
@@ -49,7 +49,7 @@ public sealed record ApplicationIconRequest
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">The value is empty.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// A size is outside the range from 1 to <see cref="IconFileCodec.MaxImageSize"/>.
+	/// A size is outside the range from 1 to <see cref="IcoCodec.MaxImageSize"/>.
 	/// </exception>
 	/// <remarks>
 	/// The defaults cover the display scales of Windows. The sizes below 256 are stored as bitmaps and 256 as PNG.
@@ -67,7 +67,7 @@ public sealed record ApplicationIconRequest
 			foreach (int size in value)
 			{
 				ArgumentOutOfRangeException.ThrowIfLessThan(size, 1, nameof(WindowsSizes));
-				ArgumentOutOfRangeException.ThrowIfGreaterThan(size, IconFileCodec.MaxImageSize, nameof(WindowsSizes));
+				ArgumentOutOfRangeException.ThrowIfGreaterThan(size, IcoCodec.MaxImageSize, nameof(WindowsSizes));
 			}
 
 			_windowsSizes = [.. value];
@@ -91,9 +91,9 @@ public sealed record ApplicationIconRequest
 	/// <summary>
 	/// The prefix of a Linux installation, such as a staging folder, below which <c>share/icons</c> is written.
 	/// </summary>
-	public string? ThemeRootPath { get; init; }
+	public string? ThemePrefixFolderPath { get; init; }
 
-	/// <summary>The name of the Linux icon, which is required with <see cref="ThemeRootPath"/>.</summary>
+	/// <summary>The name of the Linux icon, which is required with <see cref="ThemePrefixFolderPath"/>.</summary>
 	public string? ThemeIconName { get; init; }
 
 	/// <summary>

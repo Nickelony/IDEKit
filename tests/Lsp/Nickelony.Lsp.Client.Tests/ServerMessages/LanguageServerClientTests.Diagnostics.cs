@@ -61,7 +61,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task PublishDiagnostics_WhenPayloadIsDegraded_DropsNotificationWithoutRaising()
+	public async Task PublishDiagnostics_WhenPayloadIsMalformed_DropsNotificationWithoutRaising()
 	{
 		// A started client runs both loops, so a payload that the target failed to drop would reach the subscriber.
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
@@ -73,7 +73,7 @@ public sealed partial class LanguageServerClientTests
 
 		// A degraded payload is what the converter produces for a malformed notification; the RPC
 		// target must drop it so it can never surface as "clear diagnostics for this document".
-		var degradedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsDegraded = true };
+		var degradedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsMalformed = true };
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
 		rpcTarget.PublishDiagnostics(degradedPayload);
@@ -133,7 +133,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: s_defaultClientOptions with
 			{
-				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+				IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 			},
 
 			logger: null,
@@ -178,7 +178,7 @@ public sealed partial class LanguageServerClientTests
 
 			options: s_defaultClientOptions with
 			{
-				DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+				IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 			},
 
 			logger: null,

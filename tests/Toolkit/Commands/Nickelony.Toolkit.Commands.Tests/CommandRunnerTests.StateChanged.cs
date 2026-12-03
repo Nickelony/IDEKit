@@ -10,12 +10,12 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(options: null);
 		List<(string? CommandId, int ThreadId)> raised = [];
 
-		EventHandler<StateChangedEventArgs> handler = (_, e) => raised.Add((e.CommandId, Environment.CurrentManagedThreadId));
+		EventHandler<CommandStateChangedEventArgs> handler = (_, e) => raised.Add((e.CommandId, Environment.CurrentManagedThreadId));
 
-		runner.StateChanged += handler;
+		runner.CommandStateChanged += handler;
 
-		runner.RaiseStateChanged("file.save");
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged("file.save");
+		runner.RaiseCommandStateChanged();
 
 		Assert.AreSequenceEqual(["file.save", null], raised.Select(entry => entry.CommandId));
 		Assert.IsTrue(raised.All(entry => entry.ThreadId == Environment.CurrentManagedThreadId));
@@ -29,13 +29,13 @@ public sealed partial class CommandRunnerTests
 		using var raised = new ManualResetEventSlim();
 		int raisedOn = 0;
 
-		runner.StateChanged += (_, _) =>
+		runner.CommandStateChanged += (_, _) =>
 		{
 			raisedOn = Environment.CurrentManagedThreadId;
 			raised.Set();
 		};
 
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 
 		Assert.IsTrue(raised.Wait(TimeSpan.FromSeconds(5.0)));
 		Assert.AreEqual(dispatcher.ThreadId, raisedOn);
@@ -48,10 +48,10 @@ public sealed partial class CommandRunnerTests
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add });
 		int seen = 0;
 
-		runner.StateChanged += (_, _) => throw new InvalidOperationException("boom");
-		runner.StateChanged += (_, _) => seen++;
+		runner.CommandStateChanged += (_, _) => throw new InvalidOperationException("boom");
+		runner.CommandStateChanged += (_, _) => seen++;
 
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged();
 
 		Assert.AreEqual(1, seen);
 		Assert.HasCount(1, faults);
@@ -63,8 +63,8 @@ public sealed partial class CommandRunnerTests
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
 
-		runner.StateChanged += (_, _) => { };
+		runner.CommandStateChanged += (_, _) => { };
 
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged();
 	}
 }

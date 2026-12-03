@@ -19,7 +19,7 @@ public sealed class DiffHighlightMapTests
 			[.. map.LineSpans.Where(span => !span.Lines.IsEmpty)]
 		);
 
-		DiffWordSpan word = Assert.ContainsSingle(map.WordSpans);
+		DiffInlineSpan word = Assert.ContainsSingle(map.InlineSpans);
 
 		Assert.AreEqual(DiffHighlightKind.Removed, word.Kind);
 		Assert.AreEqual("words", Original.Substring(word.Range.Offset, word.Range.Length));
@@ -34,7 +34,7 @@ public sealed class DiffHighlightMapTests
 		Assert.AreEqual(2, map.LineSpans.Sum(span => span.Lines.Count));
 
 		// The replaced word, and the break and the word of the inserted line; the final break matches the break that ended the original line.
-		Assert.AreSequenceEqual(["other", "\ninserted"], [.. map.WordSpans.Select(word => Modified.Substring(word.Range.Offset, word.Range.Length))]);
+		Assert.AreSequenceEqual(["other", "\ninserted"], [.. map.InlineSpans.Select(word => Modified.Substring(word.Range.Offset, word.Range.Length))]);
 	}
 
 	[TestMethod]
@@ -59,7 +59,7 @@ public sealed class DiffHighlightMapTests
 
 		Assert.HasCount(1, map.LineSpans);
 		Assert.IsEmpty(DiffHighlightMap.Empty.LineSpans);
-		Assert.IsEmpty(DiffHighlightMap.Empty.WordSpans);
+		Assert.IsEmpty(DiffHighlightMap.Empty.InlineSpans);
 	}
 
 	[TestMethod]

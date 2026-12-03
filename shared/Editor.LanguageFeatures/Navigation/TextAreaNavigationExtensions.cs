@@ -60,7 +60,7 @@ public static class TextAreaNavigationExtensions
 	/// <param name="provider">
 	/// The provider that resolves the definition, for example a language-server provider.
 	/// </param>
-	/// <param name="tryNavigateCrossFileDefinitionAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// An optional callback that navigates to a definition in another file;
 	/// see <see cref="CodeEditorDefinitionExtensions"/> for how a cross-file location is reported.
 	/// </param>
@@ -98,11 +98,11 @@ public static class TextAreaNavigationExtensions
 	/// says.
 	/// </para>
 	/// </remarks>
-	public static IDisposable AttachPointerNavigation(
+	public static IDisposable AttachGoToDefinitionOnClick(
 		this TextArea textArea,
 		DocumentUri documentUri,
 		IDefinitionProvider provider,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync = null,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 #if AVALONIA
 		KeyModifiers? modifiers = null,
 #else
@@ -126,7 +126,7 @@ public static class TextAreaNavigationExtensions
 			textArea,
 			documentUri,
 			provider,
-			tryNavigateCrossFileDefinitionAsync,
+			tryNavigateToOtherDocumentAsync,
 			modifiers: navigationModifiers,
 			logger: logger
 		);

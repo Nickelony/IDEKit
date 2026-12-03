@@ -50,7 +50,7 @@ public sealed class UiDispatcherCommandRunnerTests
 		CommandRunOutcome? outcome = null;
 
 		CommandRunner runner = CreateRunner(() => handlerThreadId = Environment.CurrentManagedThreadId);
-		runner.Ran += (_, e) => outcome = e.Result.Outcome;
+		runner.CommandRunCompleted += (_, e) => outcome = e.Result.Outcome;
 
 		StartOnAnotherThread(() =>
 			{

@@ -313,7 +313,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// </remarks>
 	internal Task<bool> ShowServerDocumentAsync(ShowDocumentRequest request)
 	{
-		if (request.IsExternal || request.Document?.LocalPath is not { } path || !IsAtOrUnder(path, _files.Root))
+		if (request.IsExternal || request.DocumentUri?.LocalPath is not { } path || !IsAtOrUnder(path, _files.Root))
 			return Task.FromResult(false);
 
 		var shown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -349,14 +349,14 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	)
 	{
 		// Extracting an archive reads megabytes, so it runs off the UI thread.
-		string executable = await Task.Run(() => LuaServerArchive.Resolve(serverPath, LuaServerArchive.DefaultExtractionRoot));
+		string executable = await Task.Run(() => LuaServerArchive.Resolve(serverPath, LuaServerArchive.DefaultExtractionFolderPath));
 		return SampleLanguageServers.CreateLua(files, executablePath: executable, logger, hooks, trace, reportFailure: report);
 	}
 
-	private static bool IsAtOrUnder(string path, string root)
+	private static bool IsAtOrUnder(string path, string rootFolderPath)
 	{
-		return SampleDocuments.PathComparer.Equals(path, root)
-			|| path.StartsWith(root.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+		return SampleDocuments.PathComparer.Equals(path, rootFolderPath)
+			|| path.StartsWith(rootFolderPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 	}
 
 	private void StartRoslyn(string serverPath)
@@ -385,7 +385,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	private void WatchWorkspaceDiagnostics(ILanguageServerFeatureProvider? server)
 	{
 		if (server is not null)
-			server.WorkspaceDiagnosticsUpdated += (_, _) => _dispatcher.Post(() => WorkspaceDiagnosticsChanged?.Invoke(this, EventArgs.Empty));
+			server.WorkspaceDiagnosticsChanged += (_, _) => _dispatcher.Post(() => WorkspaceDiagnosticsChanged?.Invoke(this, EventArgs.Empty));
 	}
 
 	private async Task ReplaceFeaturesAsync(SampleDocumentKind kind, ILanguageServerFeatureProvider? previous)

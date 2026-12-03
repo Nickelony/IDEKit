@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.LocalPaths;
 internal static class FinalPathResolver
 {
 	// POSIX allows at least eight links on one path, and the common systems follow 40 before they report a loop.
-	private const int MaxLinkFollowCount = 40;
+	private const int MaxLinkFollows = 40;
 
 	// The shares that no file lives in: the pipe and mailslot namespaces, the inter-process share and the WebDAV redirector.
 	private static readonly string[] s_refusedShares = ["pipe", "mailslot", "IPC$", "DavWWWRoot"];
@@ -245,7 +245,7 @@ internal static class FinalPathResolver
 				continue;
 			}
 
-			if (++followCount > MaxLinkFollowCount)
+			if (++followCount > MaxLinkFollows)
 				return false;
 
 			string targetRoot = Path.GetPathRoot(target) ?? string.Empty;

@@ -11,7 +11,7 @@ public sealed class MarkdownLayoutTests
 	[TestMethod]
 	public void GetHeadingFontSize_ScalesTheBodySizeByTheLevel()
 	{
-		double size = MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 2, upperBound: double.PositiveInfinity);
+		double size = MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 2, maxFontSize: double.PositiveInfinity);
 		Assert.AreEqual(12.0, size);
 	}
 
@@ -20,7 +20,7 @@ public sealed class MarkdownLayoutTests
 	{
 		Assert.AreEqual(
 			15.0,
-			MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 1, upperBound: double.PositiveInfinity)
+			MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 1, maxFontSize: double.PositiveInfinity)
 		);
 	}
 
@@ -29,21 +29,21 @@ public sealed class MarkdownLayoutTests
 	{
 		Assert.AreEqual(
 			15.0,
-			MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 0, upperBound: double.PositiveInfinity)
+			MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [1.5, 1.2], level: 0, maxFontSize: double.PositiveInfinity)
 		);
 	}
 
 	[TestMethod]
 	public void GetHeadingFontSize_EmptyScaleList_UsesTheBodySize() =>
-		Assert.AreEqual(10.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [], level: 3, upperBound: double.PositiveInfinity));
+		Assert.AreEqual(10.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [], level: 3, maxFontSize: double.PositiveInfinity));
 
 	[TestMethod]
 	public void GetHeadingFontSize_LevelBeyondTheScaleList_ReusesTheLastScale() =>
-		Assert.AreEqual(20.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [2.0], level: 5, upperBound: double.PositiveInfinity));
+		Assert.AreEqual(20.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [2.0], level: 5, maxFontSize: double.PositiveInfinity));
 
 	[TestMethod]
 	public void GetHeadingFontSize_ExtremeScale_ClampsToTheUpperBound() =>
-		Assert.AreEqual(123.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [200000.0], level: 1, upperBound: 123.0));
+		Assert.AreEqual(123.0, MarkdownLayout.GetHeadingFontSize(bodyFontSize: 10.0, scales: [200000.0], level: 1, maxFontSize: 123.0));
 
 	[TestMethod]
 	public void GetInnerContentWidth_CarvesPaddingAndBorderOutOfTheSurfaceWidth() =>

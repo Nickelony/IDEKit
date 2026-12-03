@@ -59,7 +59,7 @@ internal sealed class DockedPanelLayout
 			CanPin = false,
 		};
 
-		_entries.Add(new Entry(Id: panel.Id, tool, Side: panel.Side, Size: ClampShare(panel.Size, DefaultPanelShare), IsVisible: true));
+		_entries.Add(new Entry(Id: panel.Id, tool, Side: panel.Side, Share: ClampShare(panel.Share, DefaultPanelShare), IsVisible: true));
 
 		Rebuild();
 	}
@@ -92,7 +92,7 @@ internal sealed class DockedPanelLayout
 			{
 				Id = entry.Id,
 				Side = entry.Side,
-				Size = entry.Size,
+				Share = entry.Share,
 				IsVisible = entry.IsVisible,
 			}),
 		];
@@ -113,7 +113,7 @@ internal sealed class DockedPanelLayout
 				_entries[index] = _entries[index] with
 				{
 					Side = state.Side,
-					Size = ClampShare(state.Size, _entries[index].Size),
+					Share = ClampShare(state.Share, _entries[index].Share),
 					IsVisible = state.IsVisible,
 				};
 
@@ -145,7 +145,7 @@ internal sealed class DockedPanelLayout
 				for (int i = 0; i < _entries.Count; i++)
 				{
 					if (_entries[i].Side == side)
-						_entries[i] = _entries[i] with { Size = Math.Clamp(dock.Proportion, MinPanelShare, MaxPanelShare) };
+						_entries[i] = _entries[i] with { Share = Math.Clamp(dock.Proportion, MinPanelShare, MaxPanelShare) };
 				}
 			}
 
@@ -174,7 +174,7 @@ internal sealed class DockedPanelLayout
 
 			dock.VisibleDockables = _factory.CreateList(tools);
 			dock.ActiveDockable = tools.FirstOrDefault();
-			dock.Proportion = _entries.Where(entry => entry.Side == side).Select(entry => entry.Size).DefaultIfEmpty(DefaultPanelShare).First();
+			dock.Proportion = _entries.Where(entry => entry.Side == side).Select(entry => entry.Share).DefaultIfEmpty(DefaultPanelShare).First();
 
 			foreach (IDockable tool in tools)
 				_factory.InitDockable(tool, dock);
@@ -234,5 +234,5 @@ internal sealed class DockedPanelLayout
 		};
 	}
 
-	private sealed record Entry(string Id, Tool Tool, DockedPanelSide Side, double Size, bool IsVisible);
+	private sealed record Entry(string Id, Tool Tool, DockedPanelSide Side, double Share, bool IsVisible);
 }

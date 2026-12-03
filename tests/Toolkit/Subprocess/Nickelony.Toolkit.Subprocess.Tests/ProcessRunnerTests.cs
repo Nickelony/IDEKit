@@ -15,14 +15,14 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 public sealed class ProcessRunnerTests
 {
 	private static readonly TimeSpan s_grace = TimeSpan.FromMilliseconds(250);
-	private static readonly ProcessRunnerOptions s_graceOptions = new() { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = s_grace };
+	private static readonly ProcessRunnerOptions s_graceOptions = new() { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = s_grace };
 
 	// The delayed-exit probe proves the runner awaits a slow kill confirmation instead of assuming the exit.
 	// Its simulated confirmation delay (100 ms) must stay far below the grace cap, so a loaded machine, where
 	// the delay's continuation can be scheduled late, cannot push the confirmation past the cap.
 	private static readonly ProcessRunnerOptions s_delayedExitOptions = new()
 	{
-		TerminationConfirmationGracePeriod = TimeSpan.FromSeconds(5),
+		KillConfirmationGracePeriod = TimeSpan.FromSeconds(5),
 		OutputDrainGracePeriod = TimeSpan.FromSeconds(5),
 	};
 
@@ -413,7 +413,7 @@ public sealed class ProcessRunnerTests
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromMilliseconds(50) }
+			new ProcessRunnerOptions { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromMilliseconds(50) }
 		);
 
 		var stopwatch = Stopwatch.StartNew();
@@ -461,7 +461,7 @@ public sealed class ProcessRunnerTests
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationConfirmationGracePeriod = TimeSpan.FromSeconds(30) }
+			new ProcessRunnerOptions { KillConfirmationGracePeriod = TimeSpan.FromSeconds(30) }
 		);
 
 		var stopwatch = Stopwatch.StartNew();
@@ -470,7 +470,7 @@ public sealed class ProcessRunnerTests
 			TestRequests.Default with
 			{
 				Timeout = TimeSpan.FromMilliseconds(50),
-				TerminationConfirmationGracePeriod = TimeSpan.FromMilliseconds(50),
+				KillConfirmationGracePeriod = TimeSpan.FromMilliseconds(50),
 			},
 
 			TestContext.CancellationToken
@@ -487,12 +487,12 @@ public sealed class ProcessRunnerTests
 	public void Run_GracePeriodOverridesNotSet_PassesTheRunnerOptionsToTheFactory()
 	{
 		var factory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
-		var options = new ProcessRunnerOptions { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = s_grace };
+		var options = new ProcessRunnerOptions { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = s_grace };
 
 		new ProcessRunner(factory, options).Run(TestRequests.Default, TestContext.CancellationToken);
 
 		Assert.AreEqual(options, factory.LastOptions);
-		Assert.IsNull(factory.LastRequest?.TerminationConfirmationGracePeriod);
+		Assert.IsNull(factory.LastRequest?.KillConfirmationGracePeriod);
 		Assert.IsNull(factory.LastRequest?.OutputDrainGracePeriod);
 	}
 
@@ -527,7 +527,7 @@ public sealed class ProcessRunnerTests
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = drainGracePeriod }
+			new ProcessRunnerOptions { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = drainGracePeriod }
 		);
 
 		var stopwatch = Stopwatch.StartNew();
@@ -720,7 +720,7 @@ public sealed class ProcessRunnerTests
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromSeconds(30) }
+			new ProcessRunnerOptions { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromSeconds(30) }
 		);
 
 		ProcessRunResult result = await runner.RunAsync(TestRequests.Default with { RedirectStandardOutput = true }, cancellation.Token);
@@ -753,7 +753,7 @@ public sealed class ProcessRunnerTests
 
 		var runner = new ProcessRunner(
 			new FakeProcessHandleFactory(_ => handle),
-			new ProcessRunnerOptions { TerminationConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromMilliseconds(400) }
+			new ProcessRunnerOptions { KillConfirmationGracePeriod = s_grace, OutputDrainGracePeriod = TimeSpan.FromMilliseconds(400) }
 		);
 
 		var stopwatch = Stopwatch.StartNew();
@@ -899,10 +899,10 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	public void Run_WithEndDescendantsWithRun_PassesTheOptionToTheHandleFactory()
+	public void Run_WithKillDescendantsWithRun_PassesTheOptionToTheHandleFactory()
 	{
 		var handleFactory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
-		var options = new ProcessRunnerOptions { EndDescendantsWithRun = true };
+		var options = new ProcessRunnerOptions { KillDescendantsWithRun = true };
 
 		new ProcessRunner(handleFactory, options).Run(TestRequests.Default, TestContext.CancellationToken);
 
@@ -910,15 +910,15 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	public void Start_WithEndDescendantsWithRun_AsksTheHandleFactoryForNoScope()
+	public void Start_WithKillDescendantsWithRun_AsksTheHandleFactoryForNoScope()
 	{
 		var handleFactory = new FakeProcessHandleFactory(_ => new FakeProcessHandle());
-		var options = new ProcessRunnerOptions { EndDescendantsWithRun = true, MaxCapturedCharactersPerStream = 7 };
+		var options = new ProcessRunnerOptions { KillDescendantsWithRun = true, MaxCapturedCharactersPerStream = 7 };
 
 		new ProcessRunner(handleFactory, options).Start(TestRequests.Default);
 
 		Assert.IsNotNull(handleFactory.LastOptions);
-		Assert.IsFalse(handleFactory.LastOptions.EndDescendantsWithRun);
+		Assert.IsFalse(handleFactory.LastOptions.KillDescendantsWithRun);
 		Assert.AreEqual(7, handleFactory.LastOptions.MaxCapturedCharactersPerStream);
 	}
 

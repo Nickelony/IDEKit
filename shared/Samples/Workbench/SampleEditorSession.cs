@@ -92,7 +92,7 @@ internal sealed class SampleEditorSession : IDisposable
 		_characterMarks = new SampleCharacterMarks(editor);
 
 		Breadcrumbs = new BreadcrumbBar { FontSize = 12.0, FileName = System.IO.Path.GetFileName(documentId) };
-		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLines = () => (_highlighting as TextMateHighlighter)?.LinesInsideStrings };
+		Editing = new SampleEditingFeatures(editor, Kind) { LiteralLineNumbers = () => (_highlighting as TextMateHighlighter)?.LineNumbersInsideStrings };
 		Search = new SampleSearch(editor);
 		LineStatus = new SampleLineStatus(editor, bookmarkStore);
 		Overview = new SampleOverview(editor, theme, LineStatus, Search);
@@ -324,7 +324,7 @@ internal sealed class SampleEditorSession : IDisposable
 			theme: _theme,
 			hoverDelay: _hoverDelay,
 			applyEditAsync: _applyEditAsync,
-			navigateToDocumentAsync: _navigateToDocumentAsync,
+			tryNavigateToOtherDocumentAsync: _navigateToDocumentAsync,
 			logger: _logger,
 			openLinkAsync: _openLinkAsync,
 			runCommand: _runCommand

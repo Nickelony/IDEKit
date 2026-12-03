@@ -41,7 +41,7 @@ public sealed partial class DialogService
 
 		try
 		{
-			result = ModalPresenter.Show(FindOwner(owner), prepared.Content, prepared.Session, dialog.Title, prepared.Modal);
+			result = ModalPresenter.Show(ResolveOwner(owner), prepared.Content, prepared.Session, dialog.Title, prepared.Modal);
 		}
 		catch
 		{
@@ -63,7 +63,7 @@ public sealed partial class DialogService
 	{
 		OpenFileDialog dialog = CreateOpenDialog(options ?? OpenFilePickerOptions.Default);
 
-		bool? accepted = FindOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
+		bool? accepted = ResolveOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
 
 		return Task.FromResult(accepted == true ? new PickerResult(dialog.FileNames) : PickerResult.Canceled);
 	}
@@ -74,7 +74,7 @@ public sealed partial class DialogService
 	{
 		SaveFileDialog dialog = CreateSaveDialog(options ?? SaveFilePickerOptions.Default);
 
-		bool? accepted = FindOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
+		bool? accepted = ResolveOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
 
 		return Task.FromResult(accepted == true ? new PickerResult([dialog.FileName]) : PickerResult.Canceled);
 	}
@@ -85,7 +85,7 @@ public sealed partial class DialogService
 	{
 		OpenFolderDialog dialog = CreateFolderDialog(options ?? FolderPickerOptions.Default);
 
-		bool? accepted = FindOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
+		bool? accepted = ResolveOwner(owner) is { } window ? dialog.ShowDialog(window) : dialog.ShowDialog();
 
 		return Task.FromResult(accepted == true ? new PickerResult(dialog.FolderNames) : PickerResult.Canceled);
 	}

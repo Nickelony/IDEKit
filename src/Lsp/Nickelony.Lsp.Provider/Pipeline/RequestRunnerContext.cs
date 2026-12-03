@@ -1,7 +1,7 @@
 namespace Nickelony.Lsp.Provider;
 
 /// <summary>The collaborators and values a <see cref="RequestRunner"/> is built from.</summary>
-/// <param name="WorkspaceRootsDisplayText">The comma-joined normalized workspace root paths used in log text.</param>
+/// <param name="WorkspaceRootFolderPathsDisplayText">The comma-joined normalized workspace root paths used in log text.</param>
 /// <param name="Client">
 /// The client that carries the requests, or <see langword="null"/> when none is configured.
 /// </param>
@@ -14,7 +14,7 @@ namespace Nickelony.Lsp.Provider;
 /// The clock that drives the request timeout, or <see langword="null"/> for the system clock.
 /// </param>
 internal sealed record RequestRunnerContext(
-	string WorkspaceRootsDisplayText,
+	string WorkspaceRootFolderPathsDisplayText,
 	ILanguageServerClient? Client,
 	LanguageServerFeatureProviderOptions Options,
 	ProviderLifetime Disposal,

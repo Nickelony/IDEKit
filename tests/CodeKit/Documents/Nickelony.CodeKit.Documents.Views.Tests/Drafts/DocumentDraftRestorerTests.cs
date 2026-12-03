@@ -189,7 +189,7 @@ public sealed class DocumentDraftRestorerTests
 			Content: "text",
 			FileFormat: TestSnapshots.FileFormat,
 			BaseStamp: FileStamp.Missing,
-			SavedAt: DateTimeOffset.UtcNow
+			WrittenAt: DateTimeOffset.UtcNow
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
@@ -212,7 +212,7 @@ public sealed class DocumentDraftRestorerTests
 			Content: text,
 			FileFormat: s_fileFormat,
 			BaseStamp: await StampOfAsync(host.DocumentPath),
-			SavedAt: DateTimeOffset.UtcNow
+			WrittenAt: DateTimeOffset.UtcNow
 		);
 	}
 

@@ -49,7 +49,7 @@ public sealed class ThreeWayMergerTests
 	{
 		MergeResult result = ThreeWayMerger.Merge("1\n2\n3\n4\n5\n", "V1\n2\nV3\n4\n5\n", "1\n2\nS3\n4\nS5\n");
 
-		string resolved = result.DecideAll(takesOurs ? MergeDecision.Ours : MergeDecision.Theirs).GetText();
+		string resolved = result.DecideAll(takesOurs ? MergeDecision.Current : MergeDecision.Incoming).GetText();
 
 		Assert.AreEqual(expected, resolved);
 	}
@@ -62,9 +62,9 @@ public sealed class ThreeWayMergerTests
 		Assert.AreSequenceEqual(
 			[
 				MergeSegmentKind.Unchanged,
-				MergeSegmentKind.ChangedByOurs,
+				MergeSegmentKind.ChangedByCurrent,
 				MergeSegmentKind.Unchanged,
-				MergeSegmentKind.ChangedByTheirs,
+				MergeSegmentKind.ChangedByIncoming,
 				MergeSegmentKind.Unchanged,
 				MergeSegmentKind.ChangedByBoth,
 				MergeSegmentKind.Unchanged,
@@ -86,8 +86,8 @@ public sealed class ThreeWayMergerTests
 
 		Assert.IsTrue(conflict.IsConflict);
 		Assert.AreSequenceEqual(["b\n"], conflict.BaseLines);
-		Assert.AreSequenceEqual(["ours\n"], conflict.OurLines);
-		Assert.AreSequenceEqual(["theirs\n"], conflict.TheirLines);
+		Assert.AreSequenceEqual(["ours\n"], conflict.CurrentLines);
+		Assert.AreSequenceEqual(["theirs\n"], conflict.IncomingLines);
 	}
 
 	[TestMethod]
@@ -122,14 +122,14 @@ public sealed class ThreeWayMergerTests
 
 		Assert.HasCount(2, merged.Conflicts);
 
-		MergeResult first = merged.Decide(merged.Conflicts[0].Index, MergeDecision.Theirs);
+		MergeResult first = merged.Decide(merged.Conflicts[0].Index, MergeDecision.Incoming);
 
 		Assert.IsFalse(first.IsResolved);
 		Assert.HasCount(1, first.Decisions);
 		Assert.IsEmpty(merged.Decisions);
 		Assert.StartsWith("a\nP\nc\n<<<<<<< ours\nY\n", first.GetText());
 
-		MergeResult second = first.Decide(merged.Conflicts[1].Index, MergeDecision.Ours);
+		MergeResult second = first.Decide(merged.Conflicts[1].Index, MergeDecision.Current);
 
 		Assert.IsTrue(second.IsResolved);
 		Assert.AreEqual("a\nP\nc\nY\ne\n", second.GetText());
@@ -156,8 +156,8 @@ public sealed class ThreeWayMergerTests
 	[TestMethod]
 	public void MergeDecision_NamesTheKindOfItsLines()
 	{
-		Assert.AreEqual(MergeDecisionKind.Ours, MergeDecision.Ours.Kind);
-		Assert.AreEqual(MergeDecisionKind.Theirs, MergeDecision.Theirs.Kind);
+		Assert.AreEqual(MergeDecisionKind.Current, MergeDecision.Current.Kind);
+		Assert.AreEqual(MergeDecisionKind.Incoming, MergeDecision.Incoming.Kind);
 		Assert.AreEqual(MergeDecisionKind.Both, MergeDecision.Both.Kind);
 		Assert.AreEqual(MergeDecisionKind.Edited, MergeDecision.Edit(["x\n"]).Kind);
 		Assert.Throws<ArgumentNullException>(() => MergeDecision.Edit(null!));
@@ -168,8 +168,8 @@ public sealed class ThreeWayMergerTests
 	{
 		MergeResult merged = ThreeWayMerger.Merge("a\nb\nc\n", "a\nours\nc\n", "a\ntheirs\nc\n");
 
-		Assert.Throws<ArgumentOutOfRangeException>(() => merged.Decide(0, MergeDecision.Ours));
-		Assert.Throws<ArgumentOutOfRangeException>(() => merged.Decide(99, MergeDecision.Ours));
+		Assert.Throws<ArgumentOutOfRangeException>(() => merged.Decide(0, MergeDecision.Current));
+		Assert.Throws<ArgumentOutOfRangeException>(() => merged.Decide(99, MergeDecision.Current));
 		Assert.Throws<ArgumentNullException>(() => merged.Decide(1, null!));
 	}
 
@@ -177,7 +177,7 @@ public sealed class ThreeWayMergerTests
 	public void Undecide_AfterADecision_ReopensTheConflict_AndLeavesTheOthersDecided()
 	{
 		MergeResult merged = ThreeWayMerger.Merge("a\nb\nc\nd\ne\n", "a\nX\nc\nY\ne\n", "a\nP\nc\nQ\ne\n");
-		MergeResult decided = merged.DecideAll(MergeDecision.Ours);
+		MergeResult decided = merged.DecideAll(MergeDecision.Current);
 
 		MergeResult reopened = decided.Undecide(merged.Conflicts[0].Index);
 
@@ -198,7 +198,7 @@ public sealed class ThreeWayMergerTests
 		Assert.AreSequenceEqual(["a\n"], [.. merged.GetSegmentLines(0)]);
 		Assert.AreSequenceEqual(["<<<<<<< ours\n", "ours\n", "=======\n", "theirs\n", ">>>>>>> theirs\n"], [.. merged.GetSegmentLines(1)]);
 
-		MergeResult decided = merged.Decide(1, MergeDecision.Theirs);
+		MergeResult decided = merged.Decide(1, MergeDecision.Incoming);
 
 		Assert.AreSequenceEqual(["theirs\n"], [.. decided.GetSegmentLines(1)]);
 		Assert.AreEqual(string.Concat(Enumerable.Range(0, decided.Segments.Count).SelectMany(decided.GetSegmentLines)), decided.GetText());
@@ -239,8 +239,8 @@ public sealed class ThreeWayMergerTests
 			if (!result.HasConflicts)
 			{
 				// Without a conflict the choice of a side changes nothing.
-				Assert.AreEqual(result.GetText(), result.DecideAll(MergeDecision.Ours).GetText());
-				Assert.AreEqual(result.GetText(), result.DecideAll(MergeDecision.Theirs).GetText());
+				Assert.AreEqual(result.GetText(), result.DecideAll(MergeDecision.Current).GetText());
+				Assert.AreEqual(result.GetText(), result.DecideAll(MergeDecision.Incoming).GetText());
 			}
 		}
 	}

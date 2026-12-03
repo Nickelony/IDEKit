@@ -37,14 +37,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual(2, calls);
 		Assert.AreEqual("replacement", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -68,14 +68,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("created"),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual(2, calls);
 		Assert.AreEqual("created", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -98,14 +98,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 		Assert.AreEqual(5, calls);
 		Assert.AreEqual("original", File.ReadAllText(destinationPath));
@@ -132,14 +132,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(1, calls);
 	}
 
@@ -160,7 +160,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
@@ -194,14 +194,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(1, calls);
 		Assert.AreEqual("written by another process", File.ReadAllText(destinationPath));
 		Assert.AreEqual(await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None), result.ObservedOnDiskStamp);
@@ -231,9 +231,9 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(fileSystem, destinationPath, content: "replacement", cancellationToken: cancellation.Token);
+		FileWriteResult result = await WriteAsync(fileSystem, destinationPath, content: "replacement", cancellationToken: cancellation.Token);
 
-		Assert.AreEqual(FileReplacementOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(1, calls);
 		Assert.AreEqual("original", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -547,14 +547,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(2, calls);
 		Assert.AreEqual("written by another process", File.ReadAllText(destinationPath));
 	}
@@ -570,13 +570,13 @@ public sealed partial class LocalDocumentFileSystemTests
 		var fileSystem = new LocalDocumentFileSystem();
 
 		FileStamp expectedStamp = await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None);
-		FileReplacementResult result;
+		FileWriteResult result;
 
 		// The holder denies reading too, so the evidence capture after the last attempt fails as well; the
 		// replace still published nothing.
 		using (new FileStream(path: destinationPath, mode: FileMode.Open, access: FileAccess.Read, share: FileShare.None))
 		{
-			result = await fileSystem.WriteFileAsync(
+			result = await fileSystem.WriteAsync(
 				destinationPath,
 				content: Encoding.UTF8.GetBytes("replacement"),
 				expectedStamp,
@@ -584,7 +584,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			);
 		}
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 		Assert.AreEqual("original", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -616,14 +616,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		try
 		{
-			FileReplacementResult result = await WriteAsync(
+			FileWriteResult result = await WriteAsync(
 				fileSystem,
 				destinationPath,
 				content: "replacement",
 				cancellationToken: CancellationToken.None
 			);
 
-			Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+			Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 			Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 			Assert.AreEqual(1, calls);
 		}
@@ -658,14 +658,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			moveFile: static (source, destination) => File.Move(source, destination, overwrite: false)
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("replacement", File.ReadAllText(destinationPath));
 		Assert.AreEqual(await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None), result.ObservedOnDiskStamp);
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -688,14 +688,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			moveFile: static (_, _) => throw new IOException("The move failed.", GenericIOFailure)
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, result.Failure!.Code);
 
 		string temporaryPath = Directory.GetFiles(temp.Path, "*.tmp").Single();
@@ -727,14 +727,14 @@ public sealed partial class LocalDocumentFileSystemTests
 			}
 		);
 
-		FileReplacementResult result = await WriteAsync(
+		FileWriteResult result = await WriteAsync(
 			fileSystem,
 			destinationPath,
 			content: "replacement",
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(2, deletes);
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -842,7 +842,7 @@ public sealed partial class LocalDocumentFileSystemTests
 				sourcePath,
 				destinationPath,
 				expectedSourceStamp,
-				identity: CaseInsensitiveIdentity,
+				identityPolicy: CaseInsensitiveIdentity,
 				cancellationToken: CancellationToken.None
 			);
 		}
@@ -1028,7 +1028,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		);
 	}
 
-	private static async Task<FileReplacementResult> WriteAsync(
+	private static async Task<FileWriteResult> WriteAsync(
 		LocalDocumentFileSystem fileSystem,
 		string destinationPath,
 		string content,
@@ -1036,7 +1036,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	)
 	{
 		FileStamp expectedStamp = await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None);
-		return await fileSystem.WriteFileAsync(destinationPath, content: Encoding.UTF8.GetBytes(content), expectedStamp, cancellationToken);
+		return await fileSystem.WriteAsync(destinationPath, content: Encoding.UTF8.GetBytes(content), expectedStamp, cancellationToken);
 	}
 
 	private static async Task<FileMoveResult> MoveAsync(
@@ -1053,7 +1053,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp,
-			identity: identity ?? DocumentFileSystemTestExtensions.PlatformIdentity,
+			identityPolicy: identity ?? DocumentFileSystemTestExtensions.PlatformIdentityPolicy,
 			cancellationToken
 		);
 	}

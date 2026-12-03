@@ -25,7 +25,7 @@ public sealed class HoverDefinitionResolverTests
 		Assert.AreEqual(DocumentText, definitionProvider.LastRequest.DocumentText);
 		Assert.AreEqual("charlie", definitionProvider.LastRequest.SymbolName);
 		Assert.IsNull(definitionProvider.LastRequest.Discriminator);
-		Assert.AreEqual(new TextPosition(2, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(2, 7), target.NavigationStart);
 	}
 
 	[TestMethod]
@@ -115,7 +115,7 @@ public sealed class HoverDefinitionResolverTests
 		Assert.IsNotNull(definitionRequest);
 		Assert.AreEqual(DocumentText, definitionRequest.DocumentText);
 		Assert.AreEqual("charlie", definitionRequest.SymbolName);
-		Assert.AreEqual(new TextPosition(2, 7), target.DocumentStart);
+		Assert.AreEqual(new TextPosition(2, 7), target.NavigationStart);
 	}
 
 	[TestMethod]

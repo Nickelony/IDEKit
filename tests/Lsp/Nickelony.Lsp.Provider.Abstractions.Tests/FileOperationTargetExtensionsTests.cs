@@ -49,13 +49,13 @@ public sealed class FileOperationTargetExtensionsTests
 			kind: FileOperationKind.Rename,
 			files: s_files,
 
-			applyEdit: (_, _) =>
+			applyEditAsync: (_, _) =>
 			{
 				steps.Add("apply");
 				return Task.FromResult(true);
 			},
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				steps.Add("perform");
 				return Task.CompletedTask;
@@ -73,9 +73,9 @@ public sealed class FileOperationTargetExtensionsTests
 		await new RecordingTarget(steps, edit: null).RunFileOperationAsync(
 			kind: FileOperationKind.Create,
 			files: s_files,
-			applyEdit: (_, _) => throw new InvalidOperationException("No edit was asked for."),
+			applyEditAsync: (_, _) => throw new InvalidOperationException("No edit was asked for."),
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				steps.Add("perform");
 				return Task.CompletedTask;
@@ -93,9 +93,9 @@ public sealed class FileOperationTargetExtensionsTests
 		await new RecordingTarget(steps, AnEdit()).RunFileOperationAsync(
 			kind: FileOperationKind.Delete,
 			files: s_files,
-			applyEdit: static (_, _) => Task.FromResult(false),
+			applyEditAsync: static (_, _) => Task.FromResult(false),
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				steps.Add("perform");
 				return Task.CompletedTask;
@@ -115,8 +115,8 @@ public sealed class FileOperationTargetExtensionsTests
 			target.RunFileOperationAsync(
 				kind: FileOperationKind.Create,
 				files: s_files,
-				applyEdit: static (_, _) => Task.FromResult(true),
-				perform: static _ => throw new IOException("The disk is full.")
+				applyEditAsync: static (_, _) => Task.FromResult(true),
+				performAsync: static _ => throw new IOException("The disk is full.")
 			)
 		);
 
@@ -132,9 +132,9 @@ public sealed class FileOperationTargetExtensionsTests
 		await new RecordingTarget(steps, edit: null).RunFileOperationAsync(
 			kind: FileOperationKind.Rename,
 			files: s_files,
-			applyEdit: static (_, _) => Task.FromResult(true),
+			applyEditAsync: static (_, _) => Task.FromResult(true),
 
-			perform: _ =>
+			performAsync: _ =>
 			{
 				steps.Add("perform");
 				cancellation.Cancel();
@@ -161,7 +161,7 @@ public sealed class FileOperationTargetExtensionsTests
 				kind: FileOperationKind.Rename,
 				files: s_files,
 
-				applyEdit: (_, _) =>
+				applyEditAsync: (_, _) =>
 				{
 					steps.Add("apply");
 					cancellation.Cancel();
@@ -169,7 +169,7 @@ public sealed class FileOperationTargetExtensionsTests
 					return Task.FromResult(true);
 				},
 
-				perform: static token =>
+				performAsync: static token =>
 				{
 					token.ThrowIfCancellationRequested();
 					return Task.CompletedTask;
@@ -192,8 +192,8 @@ public sealed class FileOperationTargetExtensionsTests
 				target: null!,
 				kind: FileOperationKind.Create,
 				files: s_files,
-				applyEdit: static (_, _) => Task.FromResult(true),
-				perform: static _ => Task.CompletedTask
+				applyEditAsync: static (_, _) => Task.FromResult(true),
+				performAsync: static _ => Task.CompletedTask
 			)
 		);
 
@@ -201,21 +201,21 @@ public sealed class FileOperationTargetExtensionsTests
 			target.RunFileOperationAsync(
 				kind: FileOperationKind.Create,
 				files: null!,
-				applyEdit: static (_, _) => Task.FromResult(true),
-				perform: static _ => Task.CompletedTask
+				applyEditAsync: static (_, _) => Task.FromResult(true),
+				performAsync: static _ => Task.CompletedTask
 			)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
-			target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEdit: null!, perform: static _ => Task.CompletedTask)
+			target.RunFileOperationAsync(kind: FileOperationKind.Create, files: s_files, applyEditAsync: null!, performAsync: static _ => Task.CompletedTask)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() =>
 			target.RunFileOperationAsync(
 				kind: FileOperationKind.Create,
 				files: s_files,
-				applyEdit: static (_, _) => Task.FromResult(true),
-				perform: null!
+				applyEditAsync: static (_, _) => Task.FromResult(true),
+				performAsync: null!
 			)
 		);
 	}

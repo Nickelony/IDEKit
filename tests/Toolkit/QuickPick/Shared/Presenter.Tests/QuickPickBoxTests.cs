@@ -64,7 +64,7 @@ public sealed class QuickPickBoxTests
 
 		box.Placeholder = "Go to line";
 		box.MaxVisibleRows = 4;
-		box.RowHeight = 30.0;
+		box.MinRowHeight = 30.0;
 		box.IsBusy = true;
 		box.Rows = [Model(QuickPickRow.ForMessage("Nothing"))];
 
@@ -304,7 +304,7 @@ public sealed class QuickPickBoxTests
 		using IDisposable scope = TestHost.Realize(box);
 
 		Assert.AreEqual(10, box.MaxVisibleRows);
-		Assert.AreEqual(24.0, box.RowHeight);
+		Assert.AreEqual(24.0, box.MinRowHeight);
 		Assert.AreEqual(12.0, box.TopOffset);
 		Assert.AreEqual(600.0, box.Width);
 		Assert.AreEqual(240.0, box.List!.MaxHeight);
@@ -313,7 +313,7 @@ public sealed class QuickPickBoxTests
 	[TestMethod]
 	public void MaxVisibleRowsAndRowHeight_BoundTheHeightOfTheList()
 	{
-		var box = new QuickPickBox { MaxVisibleRows = 3, RowHeight = 20.0 };
+		var box = new QuickPickBox { MaxVisibleRows = 3, MinRowHeight = 20.0 };
 
 		using IDisposable scope = TestHost.Realize(box);
 
@@ -330,8 +330,8 @@ public sealed class QuickPickBoxTests
 		var box = new QuickPickBox();
 
 		Assert.Throws<ArgumentException>(() => box.MaxVisibleRows = 0);
-		Assert.Throws<ArgumentException>(() => box.RowHeight = 0.0);
-		Assert.Throws<ArgumentException>(() => box.RowHeight = double.NaN);
+		Assert.Throws<ArgumentException>(() => box.MinRowHeight = 0.0);
+		Assert.Throws<ArgumentException>(() => box.MinRowHeight = double.NaN);
 		Assert.Throws<ArgumentException>(() => box.TopOffset = -1.0);
 		Assert.Throws<ArgumentException>(() => box.TopOffset = double.PositiveInfinity);
 		Assert.Throws<ArgumentException>(() => box.Placeholder = null!);

@@ -19,7 +19,7 @@ Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.IsBusy.get -> bool
 Nickelony.Toolkit.Dialogs.Wpf.DialogFrame.IsBusy.set -> void
 Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver
 Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.DialogOwnerResolver() -> void
-Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> System.Windows.Window?
+Nickelony.Toolkit.Dialogs.Wpf.DialogOwnerResolver.Resolve(System.ComponentModel.INotifyPropertyChanged! viewModel) -> System.Windows.Window?
 Nickelony.Toolkit.Dialogs.Wpf.DialogService
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
 Nickelony.Toolkit.Dialogs.Wpf.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool

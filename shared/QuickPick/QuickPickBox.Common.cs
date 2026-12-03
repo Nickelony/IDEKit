@@ -101,7 +101,7 @@ public sealed partial class QuickPickBox
 	private void UpdateListHeight()
 	{
 		if (List is not null)
-			List.MaxHeight = MaxVisibleRows * RowHeight;
+			List.MaxHeight = MaxVisibleRows * MinRowHeight;
 	}
 
 	private void UpdateHasText() => SetHasText(!string.IsNullOrEmpty(Input?.Text));

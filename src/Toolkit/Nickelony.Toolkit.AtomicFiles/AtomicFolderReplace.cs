@@ -7,7 +7,7 @@ public sealed record AtomicFolderReplaceRequest
 	/// The folder that holds the new content, complete, on the same volume as <see cref="DestinationFolderPath"/>.
 	/// </summary>
 	/// <remarks>
-	/// <see cref="AtomicFolderReplacer.CreateStagingFolderPath"/> names a sibling of the destination,
+	/// <see cref="AtomicFolderReplacer.GetStagedFolderPath"/> names a sibling of the destination,
 	/// which is on its volume.
 	/// </remarks>
 	public required string StagedFolderPath { get; init; }

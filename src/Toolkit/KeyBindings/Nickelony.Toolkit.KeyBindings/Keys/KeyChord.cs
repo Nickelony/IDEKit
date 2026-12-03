@@ -25,7 +25,7 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <exception cref="ArgumentNullException"><paramref name="strokes"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke,
-	/// holds more than <see cref="MaxStrokeCount"/> strokes, or holds a gesture beside another stroke.
+	/// holds more than <see cref="MaxStrokes"/> strokes, or holds a gesture beside another stroke.
 	/// </exception>
 	public KeyChord(params KeyStroke[] strokes)
 	{
@@ -41,7 +41,7 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <param name="strokes">The strokes in press order; validated exactly like the public constructor.</param>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="strokes"/> is empty, contains an uninitialized stroke,
-	/// or holds more than <see cref="MaxStrokeCount"/> strokes.
+	/// or holds more than <see cref="MaxStrokes"/> strokes.
 	/// </exception>
 	internal KeyChord(ReadOnlySpan<KeyStroke> strokes)
 	{
@@ -56,7 +56,7 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 	/// <remarks>
 	/// The constructor throws past the cap, and <see cref="TryParse(string?, out KeyChord)"/> returns <see langword="false"/> past it.
 	/// </remarks>
-	public static int MaxStrokeCount { get; } = 8;
+	public static int MaxStrokes { get; } = 8;
 
 	/// <summary>The number of strokes in the chord; <c>0</c> for the <see langword="default"/> value.</summary>
 	public int StrokeCount => _strokes?.Length ?? 0;
@@ -167,10 +167,10 @@ public readonly struct KeyChord : IEquatable<KeyChord>
 		if (strokes.IsEmpty)
 			throw new ArgumentException("A key chord must contain at least one stroke.", nameof(strokes));
 
-		if (strokes.Length > MaxStrokeCount)
+		if (strokes.Length > MaxStrokes)
 		{
 			throw new ArgumentException(
-				$"A key chord must not contain more than {MaxStrokeCount.ToString(CultureInfo.InvariantCulture)} strokes.",
+				$"A key chord must not contain more than {MaxStrokes.ToString(CultureInfo.InvariantCulture)} strokes.",
 				nameof(strokes)
 			);
 		}

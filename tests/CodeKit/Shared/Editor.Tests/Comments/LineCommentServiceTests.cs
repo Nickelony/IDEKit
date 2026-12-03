@@ -42,10 +42,10 @@ public sealed class LineCommentServiceTests
 		var document = new TextDocument(string.Empty);
 		var service = new LineCommentService();
 
-		bool created = service.TryCreateEdit(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, 0),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
 			placement: LineCommentPlacementMode.AtLineIndentation,
@@ -63,10 +63,10 @@ public sealed class LineCommentServiceTests
 		var service = new LineCommentService();
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
 
-		bool created = service.TryCreateEdit(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
-			commentSyntax: syntaxWithoutLineComments,
+			syntax: syntaxWithoutLineComments,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
 			placement: LineCommentPlacementMode.AtLineIndentation,
@@ -83,10 +83,10 @@ public sealed class LineCommentServiceTests
 		var document = new TextDocument("first" + "\r\n" + "  second");
 		var service = new LineCommentService();
 
-		bool created = service.TryCreateEdit(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
 			placement: LineCommentPlacementMode.AtLineIndentation,
@@ -107,10 +107,10 @@ public sealed class LineCommentServiceTests
 
 		// Removing a delimiter the line does not have leaves the text unchanged; the planner still
 		// reports the edit, and ApplyEdit is what skips the identical replacement.
-		bool created = service.TryCreateEdit(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment,
 			spacing: LineCommentSpacingStyle.SpaceAfterDelimiter,
 			placement: LineCommentPlacementMode.AtLineIndentation,
@@ -163,7 +163,7 @@ public sealed class LineCommentServiceTests
 
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			editTarget: target
 		);
@@ -208,7 +208,7 @@ public sealed class LineCommentServiceTests
 
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			editTarget: new TextEditorEditTarget(editor)
 		);
@@ -230,7 +230,7 @@ public sealed class LineCommentServiceTests
 
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			editTarget: target
 		);
@@ -288,10 +288,10 @@ public sealed class LineCommentServiceTests
 		var document = new TextDocument("first" + "\r\n" + "  second");
 		var service = new LineCommentService();
 
-		bool created = service.TryCreateEdit(
+		bool created = service.TryPlan(
 			snapshot: new TextDocumentSnapshot(document),
 			selection: new TextRange(0, document.TextLength),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly,
 			placement: LineCommentPlacementMode.AtLineIndentation,
@@ -312,7 +312,7 @@ public sealed class LineCommentServiceTests
 
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly
 		);
@@ -326,7 +326,7 @@ public sealed class LineCommentServiceTests
 		// spacing, so the bare form round-trips as well.
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Uncomment,
 			spacing: LineCommentSpacingStyle.DelimiterOnly
 		);
@@ -365,7 +365,7 @@ public sealed class LineCommentServiceTests
 
 		service.ApplyEdit(
 			editor: editor.GetCodeEditor(),
-			commentSyntax: s_doubleSlashSyntax,
+			syntax: s_doubleSlashSyntax,
 			action: LineCommentActionKind.Comment,
 			placement: LineCommentPlacementMode.AtMinimumIndentation
 		);

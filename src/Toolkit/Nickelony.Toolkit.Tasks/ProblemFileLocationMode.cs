@@ -9,18 +9,18 @@ public enum ProblemFileLocationMode
 	Absolute = 1,
 
 	/// <summary>
-	/// The name is relative to <see cref="ProblemMatcher.FileRootPath"/>, or to the folder that the session is created
+	/// The name is relative to <see cref="ProblemMatcher.BaseDirectory"/>, or to the folder that the session is created
 	/// with when that is <see langword="null"/>, and a fully qualified name stays as it is.
 	/// </summary>
 	Relative = 2,
 
 	/// <summary>
-	/// The name is tried as a full path and then relative to <see cref="ProblemMatcher.FileRootPath"/>,
+	/// The name is tried as a full path and then relative to <see cref="ProblemMatcher.BaseDirectory"/>,
 	/// or to the folder that the session is created with when that is <see langword="null"/>, and the first candidate
 	/// that names an existing file wins.
 	/// </summary>
 	/// <remarks>
 	/// When neither candidate names an existing file, the first candidate that can be formed is used.
 	/// </remarks>
-	Either = 3,
+	AutoDetect = 3,
 }

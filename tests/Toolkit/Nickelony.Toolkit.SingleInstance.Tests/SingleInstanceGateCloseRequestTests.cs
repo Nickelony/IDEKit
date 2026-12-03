@@ -37,7 +37,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 				name,
 				out gate,
 
-				handleCloseRequest: (_, _) =>
+				handleCloseRequestAsync: (_, _) =>
 					Task.FromResult(
 						SingleInstanceCloseDecision.Agree(() =>
 						{
@@ -49,7 +49,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 			)
 		);
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
 		await exited.Task.WaitAsync(TimeSpan.FromSeconds(10), Token);
 
 		Assert.AreEqual(SingleInstanceCloseOutcome.Closed, result.Answers.Single().Outcome);
@@ -67,7 +67,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 				name,
 				out SingleInstanceGate? gate,
 
-				handleCloseRequest: (reason, _) =>
+				handleCloseRequestAsync: (reason, _) =>
 				{
 					seen = reason;
 					return Task.FromResult(SingleInstanceCloseDecision.Refuse("busy"));
@@ -77,7 +77,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 
 		using (gate)
 		{
-			SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name, "Updating to 2.1"), Token);
+			SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name, "Updating to 2.1"), Token);
 
 			Assert.AreEqual("Updating to 2.1", seen);
 			Assert.AreEqual("busy", result.Refusals.Single().Reason);
@@ -95,7 +95,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 				name,
 				out SingleInstanceGate? gate,
 
-				handleCloseRequest: (reason, _) =>
+				handleCloseRequestAsync: (reason, _) =>
 				{
 					seen = reason;
 					return Task.FromResult(SingleInstanceCloseDecision.Refuse());
@@ -105,7 +105,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 
 		using (gate)
 		{
-			await SingleInstanceCloser.RequestAsync(Request(name, new string('x', 10_000)), Token);
+			await SingleInstanceCloser.CloseAsync(Request(name, new string('x', 10_000)), Token);
 			Assert.AreEqual(4096, seen!.Length);
 		}
 	}
@@ -121,13 +121,13 @@ public sealed class SingleInstanceGateCloseRequestTests
 				appName: name,
 				out SingleInstanceGate? gate,
 				reportFault: faults.Add,
-				handleCloseRequest: (_, _) => throw new InvalidOperationException("The document store is locked.")
+				handleCloseRequestAsync: (_, _) => throw new InvalidOperationException("The document store is locked.")
 			)
 		);
 
 		using (gate)
 		{
-			SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+			SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
 
 			SingleInstanceCloseAnswer refusal = result.Refusals.Single();
 
@@ -150,13 +150,13 @@ public sealed class SingleInstanceGateCloseRequestTests
 				appName: name,
 				out SingleInstanceGate? gate,
 				dispatcher: dispatcher,
-				handleCloseRequest: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Agree(() => exited.SetResult()))
+				handleCloseRequestAsync: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Agree(() => exited.SetResult()))
 			)
 		);
 
 		using (gate)
 		{
-			SingleInstanceCloseResult answered = await SingleInstanceCloser.RequestAsync(
+			SingleInstanceCloseResult answered = await SingleInstanceCloser.CloseAsync(
 				Request(name) with
 				{
 					ExitTimeout = TimeSpan.FromMilliseconds(300),
@@ -190,7 +190,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 				name,
 				out SingleInstanceGate? gate,
 
-				handleCloseRequest: async (_, cancellationToken) =>
+				handleCloseRequestAsync: async (_, cancellationToken) =>
 				{
 					handlerToken.SetResult(cancellationToken);
 					handlerStarted.SetResult();
@@ -202,7 +202,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 			)
 		);
 
-		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.RequestAsync(
+		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.CloseAsync(
 			Request(name) with
 			{
 				AnswerTimeout = TimeSpan.FromSeconds(5),
@@ -230,7 +230,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 				appName: name,
 				out SingleInstanceGate? gate,
 				handleArguments: received.SetResult,
-				handleCloseRequest: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Refuse())
+				handleCloseRequestAsync: (_, _) => Task.FromResult(SingleInstanceCloseDecision.Refuse())
 			)
 		);
 
@@ -244,7 +244,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	[TestMethod]
 	public async Task RequestAsync_OfSeveralNames_AnswersEachInTheOrderOfTheRequest()
 	{
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
 			new SingleInstanceCloseRequest { AppNames = [NewName(), NewName(), NewName()] },
 			Token
 		);
@@ -259,7 +259,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(NewName()), canceled.Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(NewName()), canceled.Token);
 
 		Assert.AreEqual(SingleInstanceCloseOutcome.Canceled, result.Answers.Single().Outcome);
 		Assert.IsFalse(result.CanProceed);
@@ -268,14 +268,14 @@ public sealed class SingleInstanceGateCloseRequestTests
 	[TestMethod]
 	public async Task RequestAsync_WithoutANameOrWithABadOne_Throws()
 	{
-		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SingleInstanceCloser.RequestAsync(null!, Token));
+		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SingleInstanceCloser.CloseAsync(null!, Token));
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = [] }, Token)
+			SingleInstanceCloser.CloseAsync(new SingleInstanceCloseRequest { AppNames = [] }, Token)
 		);
 
 		await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
-			SingleInstanceCloser.RequestAsync(new SingleInstanceCloseRequest { AppNames = ["bad name!"] }, Token)
+			SingleInstanceCloser.CloseAsync(new SingleInstanceCloseRequest { AppNames = ["bad name!"] }, Token)
 		);
 	}
 

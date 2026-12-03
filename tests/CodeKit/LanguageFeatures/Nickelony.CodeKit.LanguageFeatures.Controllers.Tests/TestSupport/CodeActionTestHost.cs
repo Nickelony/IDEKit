@@ -27,7 +27,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// </summary>
 	internal static readonly CodeActionControllerOptions s_fastOptions = CodeActionControllerOptions.Default with
 	{
-		RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	/// <param name="installSynchronizationContext">
@@ -128,7 +128,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 				return BuildRequest(context);
 			},
 
-			ExecuteActionAsync: (item, token) =>
+			ApplyEditAsync: (item, token) =>
 			{
 				Executed.Add(item);
 				ExecuteTokens.Add(token);
@@ -141,7 +141,7 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>
 	/// Moves the virtual clock past the debounce delay of <see cref="s_fastOptions"/>, so a scheduled request runs.
 	/// </summary>
-	internal void SettleDebounce() => Dispatcher.Advance(TimeSpan.FromMilliseconds(5.0));
+	internal void PassDebounce() => Dispatcher.Advance(TimeSpan.FromMilliseconds(5.0));
 
 	/// <summary>
 	/// Runs an asynchronously completing controller operation to completion by pumping the dispatcher.

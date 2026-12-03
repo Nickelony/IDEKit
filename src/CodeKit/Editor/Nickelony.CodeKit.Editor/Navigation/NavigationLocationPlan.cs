@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// <param name="CaretOffset">
 /// The caret offset to apply, always inside or at an edge of <paramref name="Selection"/>.
 /// </param>
-/// <param name="ScrollLine">
+/// <param name="ScrollLineNumber">
 /// The one-based line to reveal, or <see langword="null"/> to reveal the line that contains the start
 /// of <paramref name="Selection"/>.
 /// </param>
-public readonly record struct NavigationLocationPlan(TextRange Selection, int CaretOffset, int? ScrollLine);
+public readonly record struct NavigationLocationPlan(TextRange Selection, int CaretOffset, int? ScrollLineNumber);

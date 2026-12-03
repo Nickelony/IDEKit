@@ -54,12 +54,12 @@ public sealed class TreeListFileClipboardTests
 		Assert.IsNotNull(cut);
 		Assert.IsTrue(cut.IsCut);
 
-		Assert.AreSequenceEqual([file, folder], [.. cut.Paths], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
+		Assert.AreSequenceEqual([file, folder], [.. cut.FilePaths], Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder);
 
 		Assert.IsNotNull(copy);
 		Assert.IsFalse(copy.IsCut);
 
-		Assert.AreSequenceEqual([file], [.. copy.Paths]);
+		Assert.AreSequenceEqual([file], [.. copy.FilePaths]);
 
 		Assert.IsNull(cleared);
 	}

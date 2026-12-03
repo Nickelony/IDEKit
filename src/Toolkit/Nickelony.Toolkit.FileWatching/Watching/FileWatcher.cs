@@ -160,7 +160,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 		// Changes within the debounce delay of each other coalesce into one dispatch, but a sustained edit stream still dispatches at least once
 		// per maximum dispatch delay. A failed dispatch is retried with the debounce delay as the base of its exponential backoff.
 		_changeDebouncer = new FileChangeDebouncer(
-			debounceDelay: options.DispatchDebounce,
+			debounceDelay: options.DispatchDebounceDelay,
 			maxDispatchDelay: options.MaxDispatchDelay,
 			dispatchPendingChanges: () => _ = DispatchPendingChangesAsync(),
 			pathComparison: pathComparison
@@ -170,7 +170,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			debouncer: _changeDebouncer,
 			dispatchAsync,
 			isDisposed: () => _isDisposed,
-			retryBaseDelay: options.DispatchDebounce,
+			retryBaseDelay: options.DispatchDebounceDelay,
 			maxDispatchAttempts: options.MaxDispatchAttempts,
 			onRetriesExhausted: HandleDispatchRetriesExhausted,
 			rootFolderPath,
@@ -207,9 +207,9 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// The watcher startup result, carrying the outcome and the startup exception when a start failed.
 	/// </returns>
 	/// <remarks>
-	/// Only a <see cref="FileWatcherStartOutcome.StartupFailed"/>
+	/// Only a <see cref="FileWatcherStartOutcome.Failed"/>
 	/// result disposes this watcher instance, so later retries should use a replacement watcher;
-	/// a <see cref="FileWatcherStartOutcome.RootFolderMissing"/> result leaves the instance startable
+	/// a <see cref="FileWatcherStartOutcome.RootUnavailable"/> result leaves the instance startable
 	/// once the root exists.
 	/// </remarks>
 	public FileWatcherStartResult Start()
@@ -222,7 +222,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 			if (!Directory.Exists(_rootFolderPath))
 			{
 				_logger.LogDebug("File watcher start skipped because '{RootFolder}' does not exist.", _rootFolderPath);
-				return new(FileWatcherStartOutcome.RootFolderMissing, null);
+				return new(FileWatcherStartOutcome.RootUnavailable, null);
 			}
 		}
 		catch (Exception exception)
@@ -231,7 +231,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 			Dispose();
 
-			return new(FileWatcherStartOutcome.StartupFailed, exception);
+			return new(FileWatcherStartOutcome.Failed, exception);
 		}
 
 		try
@@ -253,7 +253,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 				case FileSystemWatcherActivationOutcome.FailedDuringActivation:
 					Dispose();
-					return new(FileWatcherStartOutcome.StartupFailed, null);
+					return new(FileWatcherStartOutcome.Failed, null);
 
 				default:
 					return new(FileWatcherStartOutcome.Started, null);
@@ -265,7 +265,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 			Dispose();
 
-			return new(FileWatcherStartOutcome.StartupFailed, exception);
+			return new(FileWatcherStartOutcome.Failed, exception);
 		}
 	}
 

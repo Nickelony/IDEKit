@@ -7,14 +7,14 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// The style and the size
 /// are detected independently, so a text can show its size and leave the style to the default. A half the text
 /// does not show takes the default, and its flag in the result stays <see langword="false"/>. Blank lines and lines
-/// that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLineCount"/> lines are read. The
+/// that hold only spaces and tabs are ignored, and only the first <see cref="MaxScannedLines"/> lines are read. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorIndentationGuide.md#how-detection-votes">editor indentation guide</see>
 /// describes how the lines vote.
 /// </remarks>
 public static class IndentationDetector
 {
 	/// <summary>The number of lines at the start of a text that the detector reads.</summary>
-	public static int MaxScannedLineCount => 10_000;
+	public static int MaxScannedLines => 10_000;
 
 	private const int MinimumEvidenceCount = 2;
 	private const int MaxDetectedSize = 8;
@@ -50,7 +50,7 @@ public static class IndentationDetector
 
 		var lines = new TextLineEnumerator(text);
 
-		while (scannedLineCount < MaxScannedLineCount && lines.MoveNext())
+		while (scannedLineCount < MaxScannedLines && lines.MoveNext())
 		{
 			scannedLineCount++;
 

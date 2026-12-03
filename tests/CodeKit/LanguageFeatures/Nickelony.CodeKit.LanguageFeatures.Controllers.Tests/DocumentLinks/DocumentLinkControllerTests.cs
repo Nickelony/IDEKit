@@ -14,7 +14,7 @@ public sealed class DocumentLinkControllerTests
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("link-test.lua");
 	private static readonly DocumentUri s_target = TestDocumentUris.Of("lib/util.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(500.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(500.0);
 
 	private static DocumentLink LinkWithATarget() => new(new TextRange(22, 8), s_target);
 
@@ -54,7 +54,7 @@ public sealed class DocumentLinkControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(Source + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -108,7 +108,7 @@ public sealed class DocumentLinkControllerTests
 
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1]);
@@ -126,7 +126,7 @@ public sealed class DocumentLinkControllerTests
 
 		host.Provider.Answer = null;
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 		host.Settle();
 
@@ -146,7 +146,7 @@ public sealed class DocumentLinkControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1110));
 
 		Assert.HasCount(1, host.Shown);
@@ -284,7 +284,7 @@ public sealed class DocumentLinkControllerTests
 
 		request.Complete([LinkWithATarget()]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(shownCount, host.Shown);
@@ -315,7 +315,7 @@ public sealed class DocumentLinkControllerTests
 
 		request.Complete([LinkWithATarget()]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Shown);
@@ -413,12 +413,12 @@ public sealed class DocumentLinkControllerTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), DocumentLinkControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), DocumentLinkControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			DocumentLinkControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -539,7 +539,7 @@ public sealed class DocumentLinkControllerTests
 
 				options: DocumentLinkControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -553,7 +553,7 @@ public sealed class DocumentLinkControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

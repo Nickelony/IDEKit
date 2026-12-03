@@ -17,7 +17,7 @@ Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.IsBusy.get -> bool
 Nickelony.Toolkit.Dialogs.Avalonia.DialogFrame.IsBusy.set -> void
 Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver
 Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.DialogOwnerResolver() -> void
-Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> Avalonia.Controls.TopLevel?
+Nickelony.Toolkit.Dialogs.Avalonia.DialogOwnerResolver.Resolve(System.ComponentModel.INotifyPropertyChanged! viewModel) -> Avalonia.Controls.TopLevel?
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
 Nickelony.Toolkit.Dialogs.Avalonia.DialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool

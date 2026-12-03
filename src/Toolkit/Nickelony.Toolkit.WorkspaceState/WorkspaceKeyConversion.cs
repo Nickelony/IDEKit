@@ -13,13 +13,13 @@ internal static class WorkspaceKeyConversion
 	/// <summary>Maps a fully qualified path to its key.</summary>
 	/// <param name="normalizedRootFolderPath">The normalized root folder of the workspace.</param>
 	/// <param name="filePath">The path of the document.</param>
-	/// <param name="comparison">The policy that decides whether the path lies below the root folder.</param>
+	/// <param name="pathComparison">The policy that decides whether the path lies below the root folder.</param>
 	/// <param name="key">The key; empty when the method returns <see langword="false"/>.</param>
 	/// <returns>
 	/// <see langword="false"/> when the path is blank, relative or unnormalizable,
 	/// or names the root folder itself, which is no document.
 	/// </returns>
-	internal static bool TryGetKey(string normalizedRootFolderPath, string filePath, LocalPathComparisonPolicy comparison, out string key)
+	internal static bool TryGetKey(string normalizedRootFolderPath, string filePath, LocalPathComparisonPolicy pathComparison, out string key)
 	{
 		key = string.Empty;
 
@@ -30,7 +30,7 @@ internal static class WorkspaceKeyConversion
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: normalized,
 				normalizedFolder: normalizedRootFolderPath,
-				comparison,
+				pathComparison,
 				relativePath: out string below
 			)
 		)
@@ -49,12 +49,12 @@ internal static class WorkspaceKeyConversion
 	/// <summary>Maps a key back to the normalized path of its document.</summary>
 	/// <param name="normalizedRootFolderPath">The normalized root folder of the workspace.</param>
 	/// <param name="key">The key to map.</param>
-	/// <param name="comparison">The policy that decides whether a relative key stays below the root folder.</param>
+	/// <param name="pathComparison">The policy that decides whether a relative key stays below the root folder.</param>
 	/// <param name="filePath">The normalized path; empty when the method returns <see langword="false"/>.</param>
 	/// <returns>
 	/// <see langword="false"/> when the key is blank, unnormalizable, or a relative key that leaves the root folder.
 	/// </returns>
-	internal static bool TryGetFilePath(string normalizedRootFolderPath, string key, LocalPathComparisonPolicy comparison, out string filePath)
+	internal static bool TryGetFilePath(string normalizedRootFolderPath, string key, LocalPathComparisonPolicy pathComparison, out string filePath)
 	{
 		filePath = string.Empty;
 
@@ -69,7 +69,7 @@ internal static class WorkspaceKeyConversion
 		if (
 			!LocalPath.TryNormalize(Path.Combine(normalizedRootFolderPath, below), out string normalized)
 			|| normalized.Length <= normalizedRootFolderPath.Length
-			|| !LocalPath.IsFolderOrDescendant(normalized, normalizedRootFolderPath, comparison)
+			|| !LocalPath.IsFolderOrDescendant(normalized, normalizedRootFolderPath, pathComparison)
 		)
 		{
 			return false;

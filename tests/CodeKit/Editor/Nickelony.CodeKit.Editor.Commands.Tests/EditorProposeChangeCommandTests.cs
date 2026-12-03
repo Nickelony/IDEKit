@@ -55,9 +55,9 @@ public sealed class EditorProposeChangeCommandTests
 							[
 								.. request.Documents.Select(document => new DocumentReviewDecision(
 									DocumentUri: document.DocumentUri,
-									Accepted: 1,
-									Rejected: 0,
-									Pending: 0
+									AcceptedCount: 1,
+									RejectedCount: 0,
+									PendingCount: 0
 								)),
 							]
 					);
@@ -97,7 +97,7 @@ public sealed class EditorProposeChangeCommandTests
 
 		using var host = new ReviewingHost(
 			texts,
-			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 1, Pending: 0)]
+			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, AcceptedCount: 1, RejectedCount: 1, PendingCount: 0)]
 		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(
@@ -111,7 +111,7 @@ public sealed class EditorProposeChangeCommandTests
 		ProposedDocument document = Assert.ContainsSingle(request.Documents);
 
 		Assert.AreEqual("Shout", request.Title);
-		Assert.IsTrue(TestPaths.Identity.Comparer.Equals(s_first, document.DocumentUri));
+		Assert.IsTrue(TestPaths.IdentityPolicy.Comparer.Equals(s_first, document.DocumentUri));
 		Assert.AreEqual("ALPHA\nbeta\nGAMMA\n", document.Text);
 
 		Assert.AreEqual(s_firstPath, answer.GetProperty("files")[0].GetProperty("path").GetString());
@@ -144,7 +144,7 @@ public sealed class EditorProposeChangeCommandTests
 		Assert.IsFalse(running.IsCompleted);
 		Assert.IsTrue(progress.Messages.All(message => message == "Waiting for the user to review the proposed change to 1 document."));
 
-		review.SetResult([new DocumentReviewDecision(DocumentUri: s_first, Accepted: 1, Rejected: 0, Pending: 0)]);
+		review.SetResult([new DocumentReviewDecision(DocumentUri: s_first, AcceptedCount: 1, RejectedCount: 0, PendingCount: 0)]);
 
 		Assert.AreEqual(CommandRunOutcome.Completed, (await running.WaitAsync(TimeSpan.FromSeconds(10))).Outcome);
 
@@ -215,7 +215,7 @@ public sealed class EditorProposeChangeCommandTests
 				version = 5;
 
 				return Task.FromResult<IReadOnlyList<DocumentReviewDecision>>([
-					new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 1, Rejected: 0, Pending: 0),
+					new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, AcceptedCount: 1, RejectedCount: 0, PendingCount: 0),
 				]);
 			},
 
@@ -286,7 +286,7 @@ public sealed class EditorProposeChangeCommandTests
 
 		ProposedDocument document = Assert.ContainsSingle(Assert.ContainsSingle(host.Requests).Documents);
 
-		Assert.IsTrue(TestPaths.Identity.Comparer.Equals(s_second, document.DocumentUri));
+		Assert.IsTrue(TestPaths.IdentityPolicy.Comparer.Equals(s_second, document.DocumentUri));
 		Assert.AreEqual("BETA", document.Text);
 	}
 
@@ -376,7 +376,7 @@ public sealed class EditorProposeChangeCommandTests
 	[TestMethod]
 	public async Task ProposeChange_ABlankPathOrOneOutsideTheWorkspaceFolders_IsInvalid()
 	{
-		using var host = new ReviewingHost([], options: new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new ReviewingHost([], options: new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 
 		CommandRunResult blank = await host.Host.RunAsync("editor.proposeChange", new { edits = new[] { Edit(" ", "a", "b") } });
 
@@ -409,7 +409,7 @@ public sealed class EditorProposeChangeCommandTests
 
 		using var host = new ReviewingHost(
 			new Dictionary<string, string> { [expected] = "alpha" },
-			options: new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }
+			options: new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }
 		);
 
 		EditorCommandTestHost.ValueOf(
@@ -439,7 +439,7 @@ public sealed class EditorProposeChangeCommandTests
 	{
 		using var host = new ReviewingHost(
 			new Dictionary<string, string> { [s_firstPath] = "alpha" },
-			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, Accepted: 0, Rejected: 1, Pending: 2)]
+			request => [new DocumentReviewDecision(DocumentUri: request.Documents[0].DocumentUri, AcceptedCount: 0, RejectedCount: 1, PendingCount: 2)]
 		);
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(

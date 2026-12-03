@@ -140,7 +140,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 			dispatchAsync,
 			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 			onWatcherFailed,
-			pathComparison: _documents.Options.DocumentIdentity.FileDefault,
+			pathComparison: _documents.Options.IdentityPolicy.DefaultPathComparison,
 			logger: _logger
 		);
 	}
@@ -150,7 +150,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		return new(
 			rootFolderPath: folder,
 			watchSpecifications: specifications,
-			pathComparison: _documents.Options.DocumentIdentity.FileDefault,
+			pathComparison: _documents.Options.IdentityPolicy.DefaultPathComparison,
 			logger: _logger
 		);
 	}
@@ -160,7 +160,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		if (_isDisposed)
 			return Task.CompletedTask;
 
-		FileChange[] relevant = [.. batch.Entries.Where(change => !IsIgnored(change.FilePath))];
+		FileChange[] relevant = [.. batch.Changes.Where(change => !IsIgnored(change.FilePath))];
 
 		if (relevant.Length > 0)
 		{
@@ -173,7 +173,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 
 		// The supervisor reconciles a restart against the changes applied to its snapshot, which keeps the ignored folder too, so the snapshot
 		// stays the disk as it is.
-		supervisor.ApplyTrackedChanges(batch.Entries);
+		supervisor.ApplyTrackedChanges(batch.Changes);
 
 		return Task.CompletedTask;
 	}
@@ -181,7 +181,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private bool IsIgnored(string filePath)
 	{
 		return _ignoredFolderPath is not null
-			&& LocalPath.IsFolderOrDescendant(filePath, _ignoredFolderPath, _documents.Options.DocumentIdentity.FileDefault);
+			&& LocalPath.IsFolderOrDescendant(filePath, _ignoredFolderPath, _documents.Options.IdentityPolicy.DefaultPathComparison);
 	}
 
 	private async Task RunPassAsync()

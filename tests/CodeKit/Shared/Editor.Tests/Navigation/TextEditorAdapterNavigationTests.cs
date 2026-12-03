@@ -46,7 +46,7 @@ public sealed class TextEditorAdapterNavigationTests
 		Assert.AreEqual(3, target.GetLineLength(2));
 		Assert.AreEqual(5, target.GetLineLength(3));
 		Assert.AreEqual(2, target.CaretLineNumber);
-		Assert.AreEqual(2, target.CaretColumn);
+		Assert.AreEqual(2, target.CaretColumnNumber);
 	}
 
 	[TestMethod]
@@ -74,7 +74,7 @@ public sealed class TextEditorAdapterNavigationTests
 
 		Assert.AreEqual(11, editor.CaretOffset);
 		Assert.AreEqual(3, target.CaretLineNumber);
-		Assert.AreEqual(2, target.CaretColumn);
+		Assert.AreEqual(2, target.CaretColumnNumber);
 		Assert.AreEqual(0, editor.SelectionLength);
 	}
 

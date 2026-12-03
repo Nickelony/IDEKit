@@ -29,7 +29,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class SemanticTokensColorizerTests
 {
 	[TestMethod]
-	public void ApplyTokens_InsertionBeforeAToken_MovesItsColorWithItsText()
+	public void SetTokens_InsertionBeforeAToken_MovesItsColorWithItsText()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -38,7 +38,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetPropertiesAt(editor, 0).ForegroundBrush;
 
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
 
 			editor.Document.Insert(0, "local ");
 
@@ -51,7 +51,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_SetForTheTextBeforeAnEdit_StaysOnItsWordsWhenALineIsTypedAbove()
+	public void SetTokens_SetForTheTextBeforeAnEdit_StaysOnItsWordsWhenALineIsTypedAbove()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("a = 1\nfinal value = 1", resolver);
@@ -61,7 +61,7 @@ public sealed partial class SemanticTokensColorizerTests
 			Brush? unstyledForeground = GetPropertiesAt(editor, 0).ForegroundBrush;
 
 			// The set describes the text before the edit: "value" on the second line.
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(12, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(12, 5), SemanticTokenTypes.Variable)]);
 
 			editor.Document.Insert(0, "local b = 2\n");
 
@@ -76,7 +76,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_ThenADocumentReplacement_ShowsNoStylingUntilTheNextPush()
+	public void SetTokens_ThenADocumentReplacement_ShowsNoStylingUntilTheNextPush()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -86,18 +86,18 @@ public sealed partial class SemanticTokensColorizerTests
 			Brush? unstyledForeground = GetPropertiesAt(editor, 0).ForegroundBrush;
 			var token = new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable);
 
-			colorizer.ApplyTokens([token]);
+			colorizer.SetTokens([token]);
 			editor.Document = new TextDocument("final value = 1");
 
 			// The spans belong to the replaced document, so the new one is unstyled, and the same set is no repeat on it.
 			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 0).ForegroundBrush);
-			Assert.IsTrue(colorizer.ApplyTokens([token]));
+			Assert.IsTrue(colorizer.SetTokens([token]));
 			Assert.AreEqual(Brushes.Red, GetPropertiesAt(editor, 0).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_LineBreakTypedInsideAToken_DropsTheToken()
+	public void SetTokens_LineBreakTypedInsideAToken_DropsTheToken()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -106,7 +106,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetPropertiesAt(editor, 6).ForegroundBrush;
 
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
 			// The line break splits the token into text that does not read as the word the token named, so neither half keeps the color.
 			editor.Document.Insert(2, "\n");
@@ -117,14 +117,14 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_WordCharactersTypedAtTheEndOfAToken_ColorTheTypedCharacters()
+	public void SetTokens_WordCharactersTypedAtTheEndOfAToken_ColorTheTypedCharacters()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
 
 			editor.Document.Insert(11, "s2");
 
@@ -136,14 +136,14 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_PunctuationTypedAtTheEndOfAToken_LeavesTheTypedTextUncolored()
+	public void SetTokens_PunctuationTypedAtTheEndOfAToken_LeavesTheTypedTextUncolored()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable)]);
 
 			editor.Document.Insert(11, "(");
 
@@ -153,14 +153,14 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_DeletionAcrossTheEndOfAToken_DropsTheTokenWhileAnotherKeepsItsColor()
+	public void SetTokens_DeletionAcrossTheEndOfAToken_DropsTheTokenWhileAnotherKeepsItsColor()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
 		{
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable),
 			]);
@@ -174,7 +174,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_ThenTheWholeTextIsReplaced_PaintsNothing()
+	public void SetTokens_ThenTheWholeTextIsReplaced_PaintsNothing()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
@@ -183,7 +183,7 @@ public sealed partial class SemanticTokensColorizerTests
 		{
 			Brush? unstyledForeground = GetPropertiesAt(editor, 6).ForegroundBrush;
 
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
 			// Replacing the whole text deletes every token's text, so no span is left to paint.
 			editor.Document.Text = "final value = 2";
@@ -193,7 +193,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TokenPastTheEndOrEmpty_IsNeverResolved()
+	public void SetTokens_TokenPastTheEndOrEmpty_IsNeverResolved()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		List<SemanticToken> resolved = [];
@@ -208,7 +208,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(10_000, 5), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(15, 0), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(3, 0), SemanticTokenTypes.Variable),
@@ -223,7 +223,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TokensWithOneStart_PaintTheLongerThenTheLaterOverTheOthers()
+	public void SetTokens_TokensWithOneStart_PaintTheLongerThenTheLaterOverTheOthers()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 
@@ -245,7 +245,7 @@ public sealed partial class SemanticTokensColorizerTests
 		using (window)
 		{
 			// The longer token is painted after the shorter one, so it wins where they overlap whatever their order in the set.
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Function),
 				new SemanticToken(new TextRange(0, 3), SemanticTokenTypes.Method),
 			]);
@@ -253,14 +253,14 @@ public sealed partial class SemanticTokensColorizerTests
 			Assert.AreEqual(Brushes.Lime, GetPropertiesAt(editor, 1).ForegroundBrush);
 
 			// With the same start and length, the later token in the set wins.
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Method),
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Function),
 			]);
 
 			Assert.AreEqual(Brushes.Lime, GetPropertiesAt(editor, 1).ForegroundBrush);
 
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Function),
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Method),
 			]);

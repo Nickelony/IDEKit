@@ -66,7 +66,7 @@ public sealed class MalformedPcxTests
 		{
 			int cut = length;
 
-			if (length < PcxCodec.MinHeaderLength)
+			if (length < PcxCodec.MinHeaderBytes)
 				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PcxCodec.Decode(pcx.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
 			else
 				Assert.ThrowsExactly<InvalidDataException>(() => PcxCodec.Decode(pcx.AsSpan(0, cut)), $"{name}: cut at {length} of {pcx.Length}");

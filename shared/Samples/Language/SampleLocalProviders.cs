@@ -88,7 +88,7 @@ internal static class SampleLocalProviders
 	/// Creates the options of the word completion of a language, for a provider that adds words to a list of its own.
 	/// </summary>
 	internal static WordCompletionOptions CreateWordOptions(SampleDocumentKind kind, Func<IReadOnlyList<string>> otherDocuments) =>
-		new() { WordPattern = WordPatternOf(kind), OtherDocuments = otherDocuments };
+		new() { WordPattern = WordPatternOf(kind), GetOtherDocumentTexts = otherDocuments };
 
 	/// <summary>Creates the provider that marks the occurrences of the word at the caret.</summary>
 	internal static IDocumentHighlightProvider CreateHighlights(SampleDocumentKind kind) => new WordDocumentHighlightProvider(WordPatternOf(kind));
@@ -126,7 +126,7 @@ internal static class SampleLocalProviders
 			// A C# block ends at a closing brace, so the brackets fold it, and the regions fold by their markers.
 			SampleDocumentKind.CSharp => new StructuralFoldingOptions
 			{
-				ByIndentation = false,
+				FoldByIndentation = false,
 				BracketPairs = BracketOperations.StandardPairs,
 				Comments = SampleEditingFeatures.CodeSyntaxOf(kind) ?? default,
 				MarkerStart = Pattern(@"^[ \t]*#region\b"),
@@ -143,7 +143,7 @@ internal static class SampleLocalProviders
 
 			SampleDocumentKind.Json => new StructuralFoldingOptions
 			{
-				ByIndentation = false,
+				FoldByIndentation = false,
 				BracketPairs = BracketOperations.StandardPairs,
 				Comments = new CommentSyntax(null, null, StringLiteralStyles.DoubleQuoted),
 			},

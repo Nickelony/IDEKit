@@ -12,17 +12,17 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void CodeActionExecutionOutcomeValues_AreStable()
+	public void CodeActionRunOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
-			(CodeActionExecutionOutcome.Unknown, 0),
-			(CodeActionExecutionOutcome.Completed, 1),
-			(CodeActionExecutionOutcome.Stale, 2),
-			(CodeActionExecutionOutcome.NotResolved, 3),
-			(CodeActionExecutionOutcome.AlreadyRunning, 4),
-			(CodeActionExecutionOutcome.HookFailed, 5),
-			(CodeActionExecutionOutcome.CommandFailed, 6),
-			(CodeActionExecutionOutcome.Disposed, 7)
+			(CodeActionRunOutcome.Unknown, 0),
+			(CodeActionRunOutcome.Completed, 1),
+			(CodeActionRunOutcome.Stale, 2),
+			(CodeActionRunOutcome.NotResolved, 3),
+			(CodeActionRunOutcome.AlreadyRunning, 4),
+			(CodeActionRunOutcome.HookFailed, 5),
+			(CodeActionRunOutcome.CommandFailed, 6),
+			(CodeActionRunOutcome.Canceled, 7)
 		);
 	}
 
@@ -30,21 +30,21 @@ public sealed class EnumValueStabilityTests
 	public void CompletionScopesValues_AreStable()
 	{
 		AssertPinnedValues(
-			(CompletionScopes.None, 0),
-			(CompletionScopes.Code, 1),
-			(CompletionScopes.Comment, 2),
-			(CompletionScopes.StringLiteral, 4)
+			(CompletionScopeKinds.None, 0),
+			(CompletionScopeKinds.Code, 1),
+			(CompletionScopeKinds.Comment, 2),
+			(CompletionScopeKinds.StringLiteral, 4)
 		);
 	}
 
 	[TestMethod]
-	public void HierarchyKindValues_AreStable()
+	public void HierarchyDirectionValues_AreStable()
 	{
 		AssertPinnedValues(
-			(HierarchyKind.IncomingCalls, 1),
-			(HierarchyKind.OutgoingCalls, 2),
-			(HierarchyKind.Supertypes, 3),
-			(HierarchyKind.Subtypes, 4)
+			(HierarchyDirection.IncomingCalls, 1),
+			(HierarchyDirection.OutgoingCalls, 2),
+			(HierarchyDirection.Supertypes, 3),
+			(HierarchyDirection.Subtypes, 4)
 		);
 	}
 

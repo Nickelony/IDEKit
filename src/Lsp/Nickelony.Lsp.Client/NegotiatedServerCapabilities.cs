@@ -130,16 +130,16 @@ public sealed record NegotiatedServerCapabilities
 	/// A command that the server does not list here is not a server command: the server may name it in a code action
 	/// for the client to interpret, as the Roslyn language server does for its <c>roslyn.client.*</c> commands.
 	/// </remarks>
-	public IReadOnlyList<string> ExecuteCommands { get; init; } = [];
+	public IReadOnlyList<string> ExecuteCommandNames { get; init; } = [];
 
 	/// <summary>Whether the server supports <c>textDocument/references</c>.</summary>
 	public bool SupportsReferences { get; init; }
 
 	/// <summary>Whether the server supports <c>textDocument/documentHighlight</c>.</summary>
-	public bool SupportsDocumentHighlight { get; init; }
+	public bool SupportsDocumentHighlights { get; init; }
 
 	/// <summary>Whether the server supports <c>textDocument/selectionRange</c>.</summary>
-	public bool SupportsSelectionRange { get; init; }
+	public bool SupportsSelectionRanges { get; init; }
 
 	/// <summary>Whether the server supports <c>textDocument/documentLink</c>.</summary>
 	public bool SupportsDocumentLinks { get; init; }
@@ -162,7 +162,7 @@ public sealed record NegotiatedServerCapabilities
 	public bool SupportsInlayHintResolve { get; init; }
 
 	/// <summary>Whether the server supports <c>textDocument/inlineCompletion</c>.</summary>
-	public bool SupportsInlineCompletion { get; init; }
+	public bool SupportsInlineCompletions { get; init; }
 
 	/// <summary>Whether the server supports <c>textDocument/codeLens</c>.</summary>
 	public bool SupportsCodeLenses { get; init; }
@@ -290,7 +290,7 @@ public sealed record NegotiatedServerCapabilities
 	/// exactly when <see cref="SupportsPullDiagnostics"/> is <see langword="false"/>, and it holds more than one entry
 	/// when the server registered several sources, as one for a document's own diagnostics and one for its project's.
 	/// </remarks>
-	public IReadOnlyList<string?> DiagnosticIdentifiers { get; init; } = [];
+	public IReadOnlyList<string?> PullDiagnosticIdentifiers { get; init; } = [];
 
 	/// <summary>
 	/// The watchers the server registered for <c>workspace/didChangeWatchedFiles</c> on the current connection,
@@ -334,15 +334,15 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsCodeActions == other.SupportsCodeActions
 			&& SupportsCodeActionResolve == other.SupportsCodeActionResolve
 			&& CodeActionKinds.SequenceEqual(other.CodeActionKinds)
-			&& ExecuteCommands.SequenceEqual(other.ExecuteCommands)
+			&& ExecuteCommandNames.SequenceEqual(other.ExecuteCommandNames)
 			&& SupportsReferences == other.SupportsReferences
-			&& SupportsDocumentHighlight == other.SupportsDocumentHighlight
-			&& SupportsSelectionRange == other.SupportsSelectionRange
+			&& SupportsDocumentHighlights == other.SupportsDocumentHighlights
+			&& SupportsSelectionRanges == other.SupportsSelectionRanges
 			&& SupportsDocumentLinks == other.SupportsDocumentLinks
 			&& SupportsDocumentLinkResolve == other.SupportsDocumentLinkResolve
 			&& SupportsInlayHints == other.SupportsInlayHints
 			&& SupportsInlayHintResolve == other.SupportsInlayHintResolve
-			&& SupportsInlineCompletion == other.SupportsInlineCompletion
+			&& SupportsInlineCompletions == other.SupportsInlineCompletions
 			&& SupportsCodeLenses == other.SupportsCodeLenses
 			&& SupportsCodeLensResolve == other.SupportsCodeLensResolve
 			&& SupportsDocumentColors == other.SupportsDocumentColors
@@ -372,7 +372,7 @@ public sealed record NegotiatedServerCapabilities
 			&& SupportsWorkspaceDiagnostics == other.SupportsWorkspaceDiagnostics
 			&& SupportsWorkspaceFolderChanges == other.SupportsWorkspaceFolderChanges
 			&& FileOperations.Equals(other.FileOperations)
-			&& DiagnosticIdentifiers.SequenceEqual(other.DiagnosticIdentifiers)
+			&& PullDiagnosticIdentifiers.SequenceEqual(other.PullDiagnosticIdentifiers)
 			&& FileWatchers.SequenceEqual(other.FileWatchers);
 	}
 
@@ -404,16 +404,16 @@ public sealed record NegotiatedServerCapabilities
 
 		AddItems(ref hash, CodeActionKinds);
 
-		AddItems(ref hash, ExecuteCommands);
+		AddItems(ref hash, ExecuteCommandNames);
 
 		hash.Add(SupportsReferences);
-		hash.Add(SupportsDocumentHighlight);
-		hash.Add(SupportsSelectionRange);
+		hash.Add(SupportsDocumentHighlights);
+		hash.Add(SupportsSelectionRanges);
 		hash.Add(SupportsDocumentLinks);
 		hash.Add(SupportsDocumentLinkResolve);
 		hash.Add(SupportsInlayHints);
 		hash.Add(SupportsInlayHintResolve);
-		hash.Add(SupportsInlineCompletion);
+		hash.Add(SupportsInlineCompletions);
 		hash.Add(SupportsCodeLenses);
 		hash.Add(SupportsCodeLensResolve);
 		hash.Add(SupportsDocumentColors);
@@ -448,9 +448,9 @@ public sealed record NegotiatedServerCapabilities
 		hash.Add(SupportsWorkspaceFolderChanges);
 		hash.Add(FileOperations);
 
-		hash.Add(DiagnosticIdentifiers.Count);
+		hash.Add(PullDiagnosticIdentifiers.Count);
 
-		foreach (string? identifier in DiagnosticIdentifiers)
+		foreach (string? identifier in PullDiagnosticIdentifiers)
 			hash.Add(identifier);
 
 		hash.Add(FileWatchers.Count);

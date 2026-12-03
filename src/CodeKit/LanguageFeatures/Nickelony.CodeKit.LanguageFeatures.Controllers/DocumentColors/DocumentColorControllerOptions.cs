@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentColors;
 /// </remarks>
 public sealed record DocumentColorControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	/// <summary>
 	/// How long the text must stay unchanged before the controller asks for the colors; defaults to 300 milliseconds.
@@ -20,10 +20,10 @@ public sealed record DocumentColorControllerOptions
 	/// <remarks>
 	/// Every edit restarts the delay, so typing asks once, after the last edit.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>

@@ -18,20 +18,20 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 	private readonly VolumeEntry _defaultEntry;
 
-	internal DocumentUriComparer(LocalPathComparisonPolicy fileDefault, IReadOnlyDictionary<string, LocalPathComparisonPolicy> volumes)
+	internal DocumentUriComparer(LocalPathComparisonPolicy defaultPathComparison, IReadOnlyDictionary<string, LocalPathComparisonPolicy> volumePathComparisons)
 	{
-		_defaultEntry = new VolumeEntry(string.Empty, string.Empty, fileDefault);
+		_defaultEntry = new VolumeEntry(string.Empty, string.Empty, defaultPathComparison);
 
 		// A root is placed below the volumes that contain it, so the shorter roots go first. Within one length the order is ordinal, which
 		// makes the tree the same for the same volumes.
 		foreach (
-			(string root, LocalPathComparisonPolicy policy) in volumes
+			(string root, LocalPathComparisonPolicy policy) in volumePathComparisons
 				.OrderBy(volume => volume.Key.Length)
 				.ThenBy(volume => volume.Key, StringComparer.Ordinal)
 		)
 		{
 			VolumeEntry parent = Descend(_defaultEntry, FoldVolumeDesignator(root), out string below);
-			parent.Children.Add(new VolumeEntry(below, Join(parent.Prefix, Fold(below, parent.Comparison)), policy));
+			parent.Children.Add(new VolumeEntry(below, Join(parent.Prefix, Fold(below, parent.PathComparison)), policy));
 		}
 	}
 
@@ -165,7 +165,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	private string GetPathKey(string path)
 	{
 		VolumeEntry entry = Descend(_defaultEntry, FoldVolumeDesignator(path), out string below);
-		return below.Length == 0 ? entry.Prefix : Join(entry.Prefix, Fold(below, entry.Comparison));
+		return below.Length == 0 ? entry.Prefix : Join(entry.Prefix, Fold(below, entry.PathComparison));
 	}
 
 	// A drive root already ends with its separator, and any other folder needs one right after it, so a sibling that shares its name prefix
@@ -200,7 +200,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 	{
 		foreach (VolumeEntry candidate in entry.Children)
 		{
-			if (TryStripRoot(path, root: candidate.RelativeRoot, comparison: entry.Comparison.Comparison, out below))
+			if (TryStripRoot(path, root: candidate.RelativeRoot, comparison: entry.PathComparison.Comparison, out below))
 			{
 				child = candidate;
 				return true;
@@ -239,7 +239,7 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 		return true;
 	}
 
-	private static string Fold(string text, LocalPathComparisonPolicy comparison) => comparison.IgnoreCase ? text.ToUpperInvariant() : text;
+	private static string Fold(string text, LocalPathComparisonPolicy pathComparison) => pathComparison.IgnoreCase ? text.ToUpperInvariant() : text;
 
 	// Windows reads the drive letter, and the server and the share of a UNC path, without regard to case whatever the rule of the folders below
 	// them, so the designator folds under every policy and a case-sensitive default cannot split one drive in two. Each character folds to one
@@ -283,13 +283,13 @@ public sealed class DocumentUriComparer : IEqualityComparer<DocumentUri>, ICompa
 
 	// One node of the tree of volumes: the part of a file system that follows one case rule, with the volumes declared inside it as children.
 	// RelativeRoot is the root as the enclosing entry spells it, and Prefix is the canonical spelling of the whole root, which every key below it begins with.
-	private sealed class VolumeEntry(string relativeRoot, string prefix, LocalPathComparisonPolicy comparison)
+	private sealed class VolumeEntry(string relativeRoot, string prefix, LocalPathComparisonPolicy pathComparison)
 	{
 		internal string RelativeRoot { get; } = relativeRoot;
 
 		internal string Prefix { get; } = prefix;
 
-		internal LocalPathComparisonPolicy Comparison { get; } = comparison;
+		internal LocalPathComparisonPolicy PathComparison { get; } = pathComparison;
 
 		internal List<VolumeEntry> Children { get; } = [];
 	}

@@ -28,7 +28,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	private readonly SampleLanguageFeatures _features;
 	private readonly DocumentUri _documentUri;
 	private readonly ILogger? _logger;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 
 	private SampleTheme _theme;
 
@@ -41,7 +41,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <param name="theme">The look of the popups, the windows and the menus.</param>
 	/// <param name="hoverDelay">How long the pointer rests over a name before its hover shows.</param>
 	/// <param name="applyEditAsync">Applies a code action's edit to every document it names.</param>
-	/// <param name="navigateToDocumentAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
 	/// <param name="logger">
@@ -59,7 +59,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		SampleTheme theme,
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		ILogger? logger = null,
 		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null,
 		Action<string>? runCommand = null
@@ -70,7 +70,7 @@ internal sealed class SampleLanguageSession : IDisposable
 		_documentUri = SampleDocuments.UriOf(documentId);
 		_theme = theme;
 		_logger = logger;
-		_navigateToDocumentAsync = navigateToDocumentAsync;
+		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 
 		Diagnostics = SampleDiagnostics.Create(editor, features, documentUri: _documentUri);
 
@@ -100,9 +100,9 @@ internal sealed class SampleLanguageSession : IDisposable
 				findDiagnostic: offset => Diagnostics?.FindAt(offset),
 				theme,
 				restDelay: hoverDelay,
-				navigateToDocumentAsync,
+				tryNavigateToOtherDocumentAsync,
 				logger,
-				quickFixes: QuickFixes?.Hooks
+				quickFixHooks: QuickFixes?.Hooks
 			);
 		}
 
@@ -179,7 +179,7 @@ internal sealed class SampleLanguageSession : IDisposable
 			declarations: features.Declarations,
 			implementations: features.Implementations,
 			documentUri: _documentUri,
-			navigateToDocumentAsync,
+			tryNavigateToOtherDocumentAsync,
 			logger
 		);
 
@@ -348,9 +348,9 @@ internal sealed class SampleLanguageSession : IDisposable
 			findDiagnostic: offset => Diagnostics?.FindAt(offset),
 			theme: _theme,
 			restDelay: hoverDelay,
-			navigateToDocumentAsync: _navigateToDocumentAsync,
+			tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync,
 			logger: _logger,
-			quickFixes: QuickFixes?.Hooks
+			quickFixHooks: QuickFixes?.Hooks
 		);
 	}
 

@@ -6,10 +6,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Requests persistence of the current logical document content.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <param name="ExpectedOnDiskStamp">The on-disk stamp that must still match before writing.</param>
-public sealed record DocumentCommitRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
+public sealed record DocumentSaveRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp);
 
 /// <summary>Describes the outcome of persisting a document.</summary>
-public enum DocumentCommitOutcome
+public enum DocumentSaveOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
@@ -18,13 +18,13 @@ public enum DocumentCommitOutcome
 	/// The captured logical content and format were installed as the persisted baseline; a clean existing document
 	/// commits as a no-op.
 	/// </summary>
-	Committed = 1,
+	Saved = 1,
 
 	/// <summary>The tracked document's version differs from the request's version.</summary>
-	StaleDocument = 2,
+	StaleVersion = 2,
 
 	/// <summary>The tracked document instance does not match the request's document key.</summary>
-	StaleDocumentInstance = 3,
+	StaleInstance = 3,
 
 	/// <summary>No document is tracked at the request's URI.</summary>
 	DocumentNotFound = 4,
@@ -71,10 +71,10 @@ public enum DocumentCommitOutcome
 /// <remarks>
 /// After a successful write, the stamp is the one the replacement reports,
 /// or a fresh capture when the file system reports none. A completed write whose stamp cannot be captured
-/// reports <see cref="DocumentCommitOutcome.ReplacementStateUnknown"/>.
+/// reports <see cref="DocumentSaveOutcome.ReplacementStateUnknown"/>.
 /// </remarks>
-public sealed record DocumentCommitResult(
-	DocumentCommitOutcome Outcome,
+public sealed record DocumentSaveResult(
+	DocumentSaveOutcome Outcome,
 	DocumentRequestIdentity RequestedIdentity,
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,

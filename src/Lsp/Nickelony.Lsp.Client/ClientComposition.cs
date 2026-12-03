@@ -86,7 +86,7 @@ internal sealed class ClientComposition
 
 		SettingsCache = new SettingsSnapshotCache(options.SettingsFactory, logger, options.ResourceSettingsFactory);
 
-		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer = DiagnosticsDocumentKey.CreateComparer(options.DocumentIdentity);
+		IEqualityComparer<DiagnosticsDocumentKey> documentKeyComparer = DiagnosticsDocumentKey.CreateComparer(options.IdentityPolicy);
 
 		Subscribers = new ServerMessageSubscriberSet(eventSender: owner, documentKeyComparer, testHooks, logger);
 

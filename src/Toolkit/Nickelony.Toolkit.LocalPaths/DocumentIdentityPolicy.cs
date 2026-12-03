@@ -7,28 +7,28 @@ namespace Nickelony.Toolkit.LocalPaths;
 /// A <c>file</c> URI is identified by its path
 /// under the case rule of the innermost declared volume that contains it, and every other scheme compares ordinally.
 /// The policy covers case only, and a volume is declared, never probed. Two policies are equal
-/// when they have the same <see cref="FileDefault"/> and the same <see cref="Volumes"/> by content.
+/// when they have the same <see cref="DefaultPathComparison"/> and the same <see cref="VolumePathComparisons"/> by content.
 /// </remarks>
 public sealed record DocumentIdentityPolicy
 {
-	private readonly LocalPathComparisonPolicy _fileDefault = LocalPathComparisonPolicy.ForCurrentPlatform;
-	private readonly FrozenDictionary<string, LocalPathComparisonPolicy> _volumes = FrozenDictionary<string, LocalPathComparisonPolicy>.Empty;
+	private readonly LocalPathComparisonPolicy _defaultPathComparison = LocalPathComparisonPolicy.ForCurrentPlatform;
+	private readonly FrozenDictionary<string, LocalPathComparisonPolicy> _volumePathComparisons = FrozenDictionary<string, LocalPathComparisonPolicy>.Empty;
 	private readonly DocumentUriComparer _comparer;
 
 	/// <summary>Creates the policy of the current platform, with no declared volume.</summary>
-	public DocumentIdentityPolicy() => _comparer = new DocumentUriComparer(_fileDefault, _volumes);
+	public DocumentIdentityPolicy() => _comparer = new DocumentUriComparer(_defaultPathComparison, _volumePathComparisons);
 
 	/// <summary>
 	/// The case rule of a <c>file</c> path outside every declared volume,
 	/// which defaults to <see cref="LocalPathComparisonPolicy.ForCurrentPlatform"/>.
 	/// </summary>
-	public LocalPathComparisonPolicy FileDefault
+	public LocalPathComparisonPolicy DefaultPathComparison
 	{
-		get => _fileDefault;
+		get => _defaultPathComparison;
 		init
 		{
-			_fileDefault = value;
-			_comparer = new DocumentUriComparer(_fileDefault, _volumes);
+			_defaultPathComparison = value;
+			_comparer = new DocumentUriComparer(_defaultPathComparison, _volumePathComparisons);
 		}
 	}
 
@@ -43,13 +43,13 @@ public sealed record DocumentIdentityPolicy
 	/// The policy copies the dictionary and returns its roots normalized, so a later change to the caller's dictionary
 	/// has no effect.
 	/// </remarks>
-	public IReadOnlyDictionary<string, LocalPathComparisonPolicy> Volumes
+	public IReadOnlyDictionary<string, LocalPathComparisonPolicy> VolumePathComparisons
 	{
-		get => _volumes;
+		get => _volumePathComparisons;
 		init
 		{
-			_volumes = NormalizeVolumes(value ?? throw new ArgumentNullException(nameof(Volumes)));
-			_comparer = new DocumentUriComparer(_fileDefault, _volumes);
+			_volumePathComparisons = NormalizeVolumes(value ?? throw new ArgumentNullException(nameof(VolumePathComparisons)));
+			_comparer = new DocumentUriComparer(_defaultPathComparison, _volumePathComparisons);
 		}
 	}
 
@@ -57,7 +57,7 @@ public sealed record DocumentIdentityPolicy
 	public DocumentUriComparer Comparer => _comparer;
 
 	/// <summary>
-	/// Determines whether two policies have the same <see cref="FileDefault"/> and the same <see cref="Volumes"/>
+	/// Determines whether two policies have the same <see cref="DefaultPathComparison"/> and the same <see cref="VolumePathComparisons"/>
 	/// by content.
 	/// </summary>
 	/// <param name="other">The policy to compare with, or <see langword="null"/>.</param>
@@ -72,12 +72,12 @@ public sealed record DocumentIdentityPolicy
 		if (ReferenceEquals(this, other))
 			return true;
 
-		if (_fileDefault != other._fileDefault || _volumes.Count != other._volumes.Count)
+		if (_defaultPathComparison != other._defaultPathComparison || _volumePathComparisons.Count != other._volumePathComparisons.Count)
 			return false;
 
-		foreach ((string root, LocalPathComparisonPolicy policy) in _volumes)
+		foreach ((string root, LocalPathComparisonPolicy policy) in _volumePathComparisons)
 		{
-			if (!other._volumes.TryGetValue(root, out LocalPathComparisonPolicy otherPolicy) || policy != otherPolicy)
+			if (!other._volumePathComparisons.TryGetValue(root, out LocalPathComparisonPolicy otherPolicy) || policy != otherPolicy)
 				return false;
 		}
 
@@ -85,7 +85,7 @@ public sealed record DocumentIdentityPolicy
 	}
 
 	/// <summary>
-	/// Returns a hash code over <see cref="FileDefault"/> and the content of <see cref="Volumes"/>, whatever the order
+	/// Returns a hash code over <see cref="DefaultPathComparison"/> and the content of <see cref="VolumePathComparisons"/>, whatever the order
 	/// of the roots.
 	/// </summary>
 	/// <returns>The hash code.</returns>
@@ -93,10 +93,10 @@ public sealed record DocumentIdentityPolicy
 	{
 		int volumes = 0;
 
-		foreach ((string root, LocalPathComparisonPolicy policy) in _volumes)
+		foreach ((string root, LocalPathComparisonPolicy policy) in _volumePathComparisons)
 			volumes ^= HashCode.Combine(StringComparer.Ordinal.GetHashCode(root), policy);
 
-		return HashCode.Combine(_fileDefault, volumes);
+		return HashCode.Combine(_defaultPathComparison, volumes);
 	}
 
 	private static FrozenDictionary<string, LocalPathComparisonPolicy> NormalizeVolumes(

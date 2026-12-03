@@ -35,9 +35,9 @@ public sealed partial class QuickPickBox : TemplatedControl
 		validate: IsPositive
 	);
 
-	/// <summary>Identifies the <see cref="RowHeight"/> styled property.</summary>
-	public static readonly StyledProperty<double> RowHeightProperty = AvaloniaProperty.Register<QuickPickBox, double>(
-		nameof(RowHeight),
+	/// <summary>Identifies the <see cref="MinRowHeight"/> styled property.</summary>
+	public static readonly StyledProperty<double> MinRowHeightProperty = AvaloniaProperty.Register<QuickPickBox, double>(
+		nameof(MinRowHeight),
 		24.0,
 		validate: IsFinitePositive
 	);
@@ -127,7 +127,7 @@ public sealed partial class QuickPickBox : TemplatedControl
 	{
 		RowsProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateHasRows());
 		MaxVisibleRowsProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateListHeight());
-		RowHeightProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateListHeight());
+		MinRowHeightProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateListHeight());
 		IsBusyProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.PseudoClasses.Set(":busy", box.IsBusy));
 
 		InputBackgroundProperty.Changed.AddClassHandler<QuickPickBox>((box, _) => box.UpdateActualInputBrushes());
@@ -184,10 +184,10 @@ public sealed partial class QuickPickBox : TemplatedControl
 
 	/// <summary>The least height of a row; defaults to <c>24</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is zero, negative, or not finite.</exception>
-	public double RowHeight
+	public double MinRowHeight
 	{
-		get => GetValue(RowHeightProperty);
-		set => SetValue(RowHeightProperty, value);
+		get => GetValue(MinRowHeightProperty);
+		set => SetValue(MinRowHeightProperty, value);
 	}
 
 	/// <summary>The distance between the top of the host and the popup; defaults to <c>12</c>.</summary>

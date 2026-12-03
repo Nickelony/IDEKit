@@ -28,7 +28,7 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 		if (root.ValueKind != JsonValueKind.Object)
 		{
 			Logger.LogWarning("Ignoring malformed publish-diagnostics payload because its JSON kind {Kind} is not an object.", root.ValueKind);
-			return new PublishDiagnosticsParams(null, null, null) { IsDegraded = true };
+			return new PublishDiagnosticsParams(null, null, null) { IsMalformed = true };
 		}
 
 		bool isDegraded = false;
@@ -90,7 +90,7 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 			isDegraded = true;
 		}
 
-		return new(uri, version, diagnostics) { IsDegraded = isDegraded };
+		return new(uri, version, diagnostics) { IsMalformed = isDegraded };
 	}
 
 	/// <inheritdoc/>

@@ -19,5 +19,5 @@ public interface IContextDiagnosticsSource : IChangeNotificationSource
 	/// <returns>
 	/// The diagnostics in document order, or an empty list when the source holds none for the document.
 	/// </returns>
-	IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines);
+	IReadOnlyList<ContextDiagnostic> GetDiagnostics(DocumentUri documentUri, TextLineMap lines);
 }

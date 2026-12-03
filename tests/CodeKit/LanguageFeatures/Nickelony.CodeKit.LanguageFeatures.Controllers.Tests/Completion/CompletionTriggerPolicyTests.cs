@@ -10,8 +10,8 @@ public sealed class CompletionTriggerPolicyTests
 	{
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default;
 
-		Assert.AreEqual(CompletionScopes.Code, policy.WordScopes);
-		Assert.IsTrue(policy.TriggerCharactersInEveryScope);
+		Assert.AreEqual(CompletionScopeKinds.Code, policy.WordScopes);
+		Assert.IsTrue(policy.AllowTriggerCharactersInEveryScope);
 	}
 
 	[TestMethod]
@@ -19,8 +19,8 @@ public sealed class CompletionTriggerPolicyTests
 	{
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Manual;
 
-		Assert.AreEqual(CompletionScopes.None, policy.WordScopes);
-		Assert.IsFalse(policy.TriggerCharactersInEveryScope);
+		Assert.AreEqual(CompletionScopeKinds.None, policy.WordScopes);
+		Assert.IsFalse(policy.AllowTriggerCharactersInEveryScope);
 	}
 
 	[TestMethod]
@@ -31,7 +31,7 @@ public sealed class CompletionTriggerPolicyTests
 	[DataRow('.', false)]
 	[DataRow(' ', false)]
 	public void Default_WordStart_IsALetterOrAnUnderscore(char character, bool startsAWord) =>
-		Assert.AreEqual(startsAWord, CompletionTriggerPolicy.Default.WordStart(character));
+		Assert.AreEqual(startsAWord, CompletionTriggerPolicy.Default.IsWordStart(character));
 
 	[TestMethod]
 	public void WordScopes_WithAnUndefinedFlag_Throws()
@@ -39,7 +39,7 @@ public sealed class CompletionTriggerPolicyTests
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CompletionTriggerPolicy.Default with
 			{
-				WordScopes = (CompletionScopes)8,
+				WordScopes = (CompletionScopeKinds)8,
 			}
 		);
 
@@ -49,10 +49,10 @@ public sealed class CompletionTriggerPolicyTests
 	[TestMethod]
 	public void WordScopes_EveryDefinedCombination_IsAccepted()
 	{
-		CompletionScopes all = CompletionScopes.Code | CompletionScopes.Comment | CompletionScopes.StringLiteral;
+		CompletionScopeKinds all = CompletionScopeKinds.Code | CompletionScopeKinds.Comment | CompletionScopeKinds.StringLiteral;
 
 		Assert.AreEqual(all, (CompletionTriggerPolicy.Default with { WordScopes = all }).WordScopes);
-		Assert.AreEqual(CompletionScopes.None, (CompletionTriggerPolicy.Default with { WordScopes = CompletionScopes.None }).WordScopes);
+		Assert.AreEqual(CompletionScopeKinds.None, (CompletionTriggerPolicy.Default with { WordScopes = CompletionScopeKinds.None }).WordScopes);
 	}
 
 	[TestMethod]
@@ -61,7 +61,7 @@ public sealed class CompletionTriggerPolicyTests
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CompletionTriggerPolicy.Default with
 			{
-				WordStart = null!,
+				IsWordStart = null!,
 			}
 		);
 
@@ -73,10 +73,10 @@ public sealed class CompletionTriggerPolicyTests
 	{
 		Func<char, bool> digits = char.IsDigit;
 
-		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { WordStart = digits };
+		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { IsWordStart = digits };
 
-		Assert.AreSame(digits, policy.WordStart);
-		Assert.IsTrue(policy.WordStart('7'));
+		Assert.AreSame(digits, policy.IsWordStart);
+		Assert.IsTrue(policy.IsWordStart('7'));
 	}
 
 	[TestMethod]

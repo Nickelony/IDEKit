@@ -72,7 +72,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	private const double ScrollBarClearance = 12;
 
 	private readonly bool _isDeprecated;
-	private readonly bool _showsKind;
+	private readonly bool _showKind;
 
 	private readonly CompletionItemAdapterHooks? _hooks;
 	private readonly TimeSpan _commitResolveTimeout;
@@ -107,19 +107,19 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		TimeSpan? commitResolveTimeout,
 		TimeProvider timeProvider,
 		Func<bool>? isPresenterDisposed = null,
-		bool showsKind = false
+		bool showKind = false
 	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
 		Item = item;
-		_showsKind = showsKind;
+		_showKind = showKind;
 
 		_hooks = hooks;
 		_timeProvider = timeProvider;
 		_isPresenterDisposed = isPresenterDisposed;
 
-		_commitResolveTimeout = NumericValidation.NonNegative(
+		_commitResolveTimeout = NumericValidation.ValidateNonNegative(
 			commitResolveTimeout ?? CompletionPresentationOptions.Default.CommitResolveTimeout,
 			nameof(commitResolveTimeout)
 		);
@@ -141,16 +141,16 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// of its own, or <see langword="null"/> when the row shows none.
 	/// </summary>
 	private string? KindLabel =>
-		_showsKind && Item.Kind != CompletionItemKind.Generic && string.IsNullOrEmpty(Item.LabelDetails?.Description)
+		_showKind && Item.Kind != CompletionItemKind.Generic && string.IsNullOrEmpty(Item.LabelDetails?.Description)
 			? DescribeKind(Item.Kind)
 			: null;
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The image is what <see cref="CompletionItemAdapterHooks.ImageFor"/> returns for the item,
+	/// The image is what <see cref="CompletionItemAdapterHooks.GetImage"/> returns for the item,
 	/// or <see langword="null"/> without the hook.
 	/// </remarks>
-	public ImageSource? Image => _hooks?.ImageFor?.Invoke(Item);
+	public ImageSource? Image => _hooks?.GetImage?.Invoke(Item);
 
 	/// <inheritdoc/>
 	public string Text => Item.FilterText;
@@ -169,7 +169,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// <description>
 	/// An item with <see cref="CompletionItem.LabelDetails"/>
 	/// renders a row: the label, the muted detail right after it, and the muted description at the right edge,
-	/// as VS Code does. With <see cref="CompletionPresentationOptions.ShowsKind"/>, an item with no description shows
+	/// as VS Code does. With <see cref="CompletionPresentationOptions.ShowKind"/>, an item with no description shows
 	/// its kind there.
 	/// </description>
 	/// </item>
@@ -269,7 +269,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	public IReadOnlyList<string> CommitCharacters => Item.CommitCharacters;
 
 	/// <inheritdoc/>
-	public bool IsPreselected => Item.IsPreselected;
+	public bool Preselect => Item.Preselect;
 
 #if !AVALONIA
 	// Never raised, because no property changes; WPF's binding otherwise keeps a deprecated item and its closed popup alive in a static table.
@@ -424,7 +424,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				AdjustInsertion: _hooks?.AdjustInsertion,
 				// A typed commit character reaches the document after the commit, so a snippet commit by text input leaves the caret at the final tabstop,
 				// where the character lands, and starts its session with no tabstop selected, where selecting the first one would let the character overwrite it.
-				SelectsFirstTabstop: !isTyped
+				SelectFirstTabstop: !isTyped
 			)
 		);
 
@@ -486,7 +486,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
 	/// once the presenter is disposed.
 	/// </param>
-	/// <param name="showsKind">
+	/// <param name="showKind">
 	/// Whether each adapter this method creates shows the kind of an item with no description.
 	/// </param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
@@ -499,7 +499,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		CompletionItemAdapterHooks? hooks,
 		TimeSpan commitResolveTimeout,
 		Func<bool>? isPresenterDisposed = null,
-		bool showsKind = false
+		bool showKind = false
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -515,7 +515,7 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 					commitResolveTimeout,
 					timeProvider: TimeProvider.System,
 					isPresenterDisposed,
-					showsKind
+					showKind
 				)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");

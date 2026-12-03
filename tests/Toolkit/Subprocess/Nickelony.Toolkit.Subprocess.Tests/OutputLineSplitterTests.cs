@@ -89,11 +89,11 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength + 10));
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters + 10));
 		splitter.Append("\n");
 
 		Assert.HasCount(2, lines);
-		Assert.AreEqual(OutputLineSplitter.MaxLineLength, lines[0].Length);
+		Assert.AreEqual(OutputLineSplitter.MaxLineCharacters, lines[0].Length);
 		Assert.AreEqual(10, lines[1].Length);
 	}
 
@@ -103,10 +103,10 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength));
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters));
 		splitter.Append("\n");
 
-		Assert.AreEqual(OutputLineSplitter.MaxLineLength, Assert.ContainsSingle(lines).Length);
+		Assert.AreEqual(OutputLineSplitter.MaxLineCharacters, Assert.ContainsSingle(lines).Length);
 	}
 
 	[TestMethod]
@@ -115,9 +115,9 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\r\nnext\r\n");
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters) + "\r\nnext\r\n");
 
-		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "next"], lines);
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineCharacters), "next"], lines);
 	}
 
 	[TestMethod]
@@ -126,11 +126,11 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength));
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters));
 		splitter.Append("\r");
 		splitter.Append("\nnext\n");
 
-		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "next"], lines);
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineCharacters), "next"], lines);
 	}
 
 	[TestMethod]
@@ -139,9 +139,9 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\rtail\n");
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters) + "\rtail\n");
 
-		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineLength), "\rtail"], lines);
+		Assert.AreSequenceEqual([new string('x', OutputLineSplitter.MaxLineCharacters), "\rtail"], lines);
 	}
 
 	[TestMethod]
@@ -150,10 +150,10 @@ public sealed class OutputLineSplitterTests
 		var lines = new List<string>();
 		var splitter = new OutputLineSplitter(lines.Add);
 
-		splitter.Append(new string('x', OutputLineSplitter.MaxLineLength) + "\r");
+		splitter.Append(new string('x', OutputLineSplitter.MaxLineCharacters) + "\r");
 		splitter.Complete();
 
-		Assert.AreEqual(OutputLineSplitter.MaxLineLength, Assert.ContainsSingle(lines).Length);
+		Assert.AreEqual(OutputLineSplitter.MaxLineCharacters, Assert.ContainsSingle(lines).Length);
 	}
 
 	[TestMethod]

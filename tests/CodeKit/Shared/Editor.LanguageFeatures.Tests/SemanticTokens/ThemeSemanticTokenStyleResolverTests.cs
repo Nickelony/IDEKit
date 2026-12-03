@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.ColorSpaces;
 #if AVALONIA
 using Avalonia.Media;
@@ -46,7 +46,7 @@ public sealed class ThemeSemanticTokenStyleResolverTests
 
 		Assert.IsTrue(result.Succeeded, result.Issue?.Message);
 
-		return result.Theme.SemanticStyles;
+		return result.Theme.SemanticTokenStyles;
 	}
 
 	private static SemanticToken CreateToken(string type, params string[] modifiers) => new(new TextRange(0, 1), type, modifiers);

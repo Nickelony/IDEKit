@@ -1,46 +1,46 @@
 #nullable enable
-Nickelony.Toolkit.Operations.ChangedEventArgs
-Nickelony.Toolkit.Operations.ChangedEventArgs.ChangedEventArgs(Nickelony.Toolkit.Operations.OperationSnapshot! operation) -> void
-Nickelony.Toolkit.Operations.ChangedEventArgs.Operation.get -> Nickelony.Toolkit.Operations.OperationSnapshot!
-Nickelony.Toolkit.Operations.OperationHandle
-Nickelony.Toolkit.Operations.OperationHandle.Cancel() -> void
-Nickelony.Toolkit.Operations.OperationHandle.Complete() -> void
-Nickelony.Toolkit.Operations.OperationHandle.Dispose() -> void
-Nickelony.Toolkit.Operations.OperationHandle.Fail(string! message) -> void
-Nickelony.Toolkit.Operations.OperationHandle.Id.get -> long
-Nickelony.Toolkit.Operations.OperationHandle.Report(double? fraction, string? message = null) -> void
-Nickelony.Toolkit.Operations.OperationHandle.Token.get -> System.Threading.CancellationToken
-Nickelony.Toolkit.Operations.OperationSnapshot
-Nickelony.Toolkit.Operations.OperationSnapshot.<Clone>$() -> Nickelony.Toolkit.Operations.OperationSnapshot!
-Nickelony.Toolkit.Operations.OperationSnapshot.Deconstruct(out long Id, out string! Title, out Nickelony.Toolkit.Operations.OperationState State, out bool IsCancelable, out double? Progress, out string? Message) -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.Equals(Nickelony.Toolkit.Operations.OperationSnapshot? other) -> bool
-Nickelony.Toolkit.Operations.OperationSnapshot.Id.get -> long
-Nickelony.Toolkit.Operations.OperationSnapshot.Id.init -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.IsCancelable.get -> bool
-Nickelony.Toolkit.Operations.OperationSnapshot.IsCancelable.init -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.Message.get -> string?
-Nickelony.Toolkit.Operations.OperationSnapshot.Message.init -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.OperationSnapshot(long Id, string! Title, Nickelony.Toolkit.Operations.OperationState State, bool IsCancelable, double? Progress = null, string? Message = null) -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.Progress.get -> double?
-Nickelony.Toolkit.Operations.OperationSnapshot.Progress.init -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.State.get -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationSnapshot.State.init -> void
-Nickelony.Toolkit.Operations.OperationSnapshot.Title.get -> string!
-Nickelony.Toolkit.Operations.OperationSnapshot.Title.init -> void
-Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationState.Canceled = 4 -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationState.Completed = 2 -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationState.Failed = 3 -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationState.Running = 1 -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationState.Unknown = 0 -> Nickelony.Toolkit.Operations.OperationState
-Nickelony.Toolkit.Operations.OperationTracker
-Nickelony.Toolkit.Operations.OperationTracker.Begin(string! title, bool isCancelable = false) -> Nickelony.Toolkit.Operations.OperationHandle!
-Nickelony.Toolkit.Operations.OperationTracker.CaptureRunning() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Operations.OperationSnapshot!>!
-Nickelony.Toolkit.Operations.OperationTracker.Changed -> System.EventHandler<Nickelony.Toolkit.Operations.ChangedEventArgs!>?
-Nickelony.Toolkit.Operations.OperationTracker.OperationTracker(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.Action<System.Exception!>? reportFault = null) -> void
-Nickelony.Toolkit.Operations.OperationTracker.RequestCancel(long operationId) -> bool
-override Nickelony.Toolkit.Operations.OperationSnapshot.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Operations.OperationSnapshot.GetHashCode() -> int
-override Nickelony.Toolkit.Operations.OperationSnapshot.ToString() -> string!
-static Nickelony.Toolkit.Operations.OperationSnapshot.operator !=(Nickelony.Toolkit.Operations.OperationSnapshot? left, Nickelony.Toolkit.Operations.OperationSnapshot? right) -> bool
-static Nickelony.Toolkit.Operations.OperationSnapshot.operator ==(Nickelony.Toolkit.Operations.OperationSnapshot? left, Nickelony.Toolkit.Operations.OperationSnapshot? right) -> bool
+Nickelony.Toolkit.OperationTracking.OperationChangedEventArgs
+Nickelony.Toolkit.OperationTracking.OperationChangedEventArgs.OperationChangedEventArgs(Nickelony.Toolkit.OperationTracking.OperationSnapshot! operation) -> void
+Nickelony.Toolkit.OperationTracking.OperationChangedEventArgs.Operation.get -> Nickelony.Toolkit.OperationTracking.OperationSnapshot!
+Nickelony.Toolkit.OperationTracking.OperationHandle
+Nickelony.Toolkit.OperationTracking.OperationHandle.Cancel() -> void
+Nickelony.Toolkit.OperationTracking.OperationHandle.Complete() -> void
+Nickelony.Toolkit.OperationTracking.OperationHandle.Dispose() -> void
+Nickelony.Toolkit.OperationTracking.OperationHandle.Fail(string! message) -> void
+Nickelony.Toolkit.OperationTracking.OperationHandle.Id.get -> long
+Nickelony.Toolkit.OperationTracking.OperationHandle.Report(double? fraction, string? message = null) -> void
+Nickelony.Toolkit.OperationTracking.OperationHandle.Token.get -> System.Threading.CancellationToken
+Nickelony.Toolkit.OperationTracking.OperationSnapshot
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.<Clone>$() -> Nickelony.Toolkit.OperationTracking.OperationSnapshot!
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Deconstruct(out long Id, out string! Title, out Nickelony.Toolkit.OperationTracking.OperationState State, out bool IsCancelable, out double? Fraction, out string? Message) -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Equals(Nickelony.Toolkit.OperationTracking.OperationSnapshot? other) -> bool
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Id.get -> long
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Id.init -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.IsCancelable.get -> bool
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.IsCancelable.init -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Message.get -> string?
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Message.init -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.OperationSnapshot(long Id, string! Title, Nickelony.Toolkit.OperationTracking.OperationState State, bool IsCancelable, double? Fraction = null, string? Message = null) -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Fraction.get -> double?
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Fraction.init -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.State.get -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.State.init -> void
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Title.get -> string!
+Nickelony.Toolkit.OperationTracking.OperationSnapshot.Title.init -> void
+Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationState.Canceled = 4 -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationState.Completed = 2 -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationState.Failed = 3 -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationState.Running = 1 -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationState.Unknown = 0 -> Nickelony.Toolkit.OperationTracking.OperationState
+Nickelony.Toolkit.OperationTracking.OperationTracker
+Nickelony.Toolkit.OperationTracking.OperationTracker.Begin(string! title, bool isCancelable = false) -> Nickelony.Toolkit.OperationTracking.OperationHandle!
+Nickelony.Toolkit.OperationTracking.OperationTracker.CaptureRunning() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.OperationTracking.OperationSnapshot!>!
+Nickelony.Toolkit.OperationTracking.OperationTracker.OperationChanged -> System.EventHandler<Nickelony.Toolkit.OperationTracking.OperationChangedEventArgs!>?
+Nickelony.Toolkit.OperationTracking.OperationTracker.OperationTracker(Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher? dispatcher = null, System.Action<System.Exception!>? reportFault = null) -> void
+Nickelony.Toolkit.OperationTracking.OperationTracker.RequestCancel(long operationId) -> bool
+override Nickelony.Toolkit.OperationTracking.OperationSnapshot.Equals(object? obj) -> bool
+override Nickelony.Toolkit.OperationTracking.OperationSnapshot.GetHashCode() -> int
+override Nickelony.Toolkit.OperationTracking.OperationSnapshot.ToString() -> string!
+static Nickelony.Toolkit.OperationTracking.OperationSnapshot.operator !=(Nickelony.Toolkit.OperationTracking.OperationSnapshot? left, Nickelony.Toolkit.OperationTracking.OperationSnapshot? right) -> bool
+static Nickelony.Toolkit.OperationTracking.OperationSnapshot.operator ==(Nickelony.Toolkit.OperationTracking.OperationSnapshot? left, Nickelony.Toolkit.OperationTracking.OperationSnapshot? right) -> bool

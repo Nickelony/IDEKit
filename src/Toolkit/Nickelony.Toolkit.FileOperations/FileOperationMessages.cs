@@ -108,7 +108,7 @@ public sealed record FileOperationMessages
 	public string InvalidNameFormat
 	{
 		get => _invalidNameFormat;
-		init => _invalidNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(InvalidNameFormat)), nameof(InvalidNameFormat), 1);
+		init => _invalidNameFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(InvalidNameFormat)), nameof(InvalidNameFormat), 1);
 	}
 
 	/// <summary>
@@ -152,7 +152,7 @@ public sealed record FileOperationMessages
 	public string ForbiddenCharacterFormat
 	{
 		get => _forbiddenCharacterFormat;
-		init => _forbiddenCharacterFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ForbiddenCharacterFormat)), nameof(ForbiddenCharacterFormat), 1);
+		init => _forbiddenCharacterFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ForbiddenCharacterFormat)), nameof(ForbiddenCharacterFormat), 1);
 	}
 
 	/// <summary>
@@ -210,7 +210,7 @@ public sealed record FileOperationMessages
 	public string ReservedDeviceNameFormat
 	{
 		get => _reservedDeviceNameFormat;
-		init => _reservedDeviceNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ReservedDeviceNameFormat)), nameof(ReservedDeviceNameFormat), 1);
+		init => _reservedDeviceNameFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ReservedDeviceNameFormat)), nameof(ReservedDeviceNameFormat), 1);
 	}
 
 	/// <summary>
@@ -225,7 +225,7 @@ public sealed record FileOperationMessages
 	public string NameTooLongFormat
 	{
 		get => _nameTooLongFormat;
-		init => _nameTooLongFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NameTooLongFormat)), nameof(NameTooLongFormat), 1);
+		init => _nameTooLongFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(NameTooLongFormat)), nameof(NameTooLongFormat), 1);
 	}
 
 	/// <summary>
@@ -240,7 +240,7 @@ public sealed record FileOperationMessages
 	public string NameTooLongInBytesFormat
 	{
 		get => _nameTooLongInBytesFormat;
-		init => _nameTooLongInBytesFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(NameTooLongInBytesFormat)), nameof(NameTooLongInBytesFormat), 1);
+		init => _nameTooLongInBytesFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(NameTooLongInBytesFormat)), nameof(NameTooLongInBytesFormat), 1);
 	}
 
 	/// <summary>
@@ -279,7 +279,7 @@ public sealed record FileOperationMessages
 	public string CopyNameFormat
 	{
 		get => _copyNameFormat;
-		init => _copyNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyNameFormat)), nameof(CopyNameFormat), 2);
+		init => _copyNameFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyNameFormat)), nameof(CopyNameFormat), 2);
 	}
 
 	/// <summary>The composite format of the name of a later copy of an item; defaults to <c>{0} copy {1}{2}</c>.</summary>
@@ -294,7 +294,7 @@ public sealed record FileOperationMessages
 	public string CopyNumberedNameFormat
 	{
 		get => _copyNumberedNameFormat;
-		init => _copyNumberedNameFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyNumberedNameFormat)), nameof(CopyNumberedNameFormat), 3);
+		init => _copyNumberedNameFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyNumberedNameFormat)), nameof(CopyNumberedNameFormat), 3);
 	}
 
 	/// <summary>
@@ -328,7 +328,7 @@ public sealed record FileOperationMessages
 	public string AlreadyExistsInFolderFormat
 	{
 		get => _alreadyExistsInFolderFormat;
-		init => _alreadyExistsInFolderFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(AlreadyExistsInFolderFormat)), nameof(AlreadyExistsInFolderFormat), 1);
+		init => _alreadyExistsInFolderFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(AlreadyExistsInFolderFormat)), nameof(AlreadyExistsInFolderFormat), 1);
 	}
 
 	/// <summary>
@@ -343,7 +343,7 @@ public sealed record FileOperationMessages
 	public string FileCannotHoldFormat
 	{
 		get => _fileCannotHoldFormat;
-		init => _fileCannotHoldFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileCannotHoldFormat)), nameof(FileCannotHoldFormat), 2);
+		init => _fileCannotHoldFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FileCannotHoldFormat)), nameof(FileCannotHoldFormat), 2);
 	}
 
 	/// <summary>The reason for the rename of a root; defaults to <c>A root cannot be renamed.</c>.</summary>
@@ -377,7 +377,7 @@ public sealed record FileOperationMessages
 	public string FolderMissingFormat
 	{
 		get => _folderMissingFormat;
-		init => _folderMissingFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderMissingFormat)), nameof(FolderMissingFormat), 1);
+		init => _folderMissingFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FolderMissingFormat)), nameof(FolderMissingFormat), 1);
 	}
 
 	/// <summary>
@@ -392,7 +392,7 @@ public sealed record FileOperationMessages
 	public string CopyIntoItselfFormat
 	{
 		get => _copyIntoItselfFormat;
-		init => _copyIntoItselfFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyIntoItselfFormat)), nameof(CopyIntoItselfFormat), 1);
+		init => _copyIntoItselfFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyIntoItselfFormat)), nameof(CopyIntoItselfFormat), 1);
 	}
 
 	/// <summary>
@@ -407,7 +407,7 @@ public sealed record FileOperationMessages
 	public string MoveIntoItselfFormat
 	{
 		get => _moveIntoItselfFormat;
-		init => _moveIntoItselfFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveIntoItselfFormat)), nameof(MoveIntoItselfFormat), 1);
+		init => _moveIntoItselfFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveIntoItselfFormat)), nameof(MoveIntoItselfFormat), 1);
 	}
 
 	/// <summary>
@@ -433,7 +433,7 @@ public sealed record FileOperationMessages
 	public string CannotReplaceOtherKindFormat
 	{
 		get => _cannotReplaceOtherKindFormat;
-		init => _cannotReplaceOtherKindFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CannotReplaceOtherKindFormat)), nameof(CannotReplaceOtherKindFormat), 1);
+		init => _cannotReplaceOtherKindFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CannotReplaceOtherKindFormat)), nameof(CannotReplaceOtherKindFormat), 1);
 	}
 
 	/// <summary>
@@ -448,7 +448,7 @@ public sealed record FileOperationMessages
 	public string KeepsNameInvalidFormat
 	{
 		get => _keepsNameInvalidFormat;
-		init => _keepsNameInvalidFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(KeepsNameInvalidFormat)), nameof(KeepsNameInvalidFormat), 2);
+		init => _keepsNameInvalidFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(KeepsNameInvalidFormat)), nameof(KeepsNameInvalidFormat), 2);
 	}
 
 	/// <summary>
@@ -463,7 +463,7 @@ public sealed record FileOperationMessages
 	public string KeepsNameTakenFormat
 	{
 		get => _keepsNameTakenFormat;
-		init => _keepsNameTakenFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(KeepsNameTakenFormat)), nameof(KeepsNameTakenFormat), 2);
+		init => _keepsNameTakenFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(KeepsNameTakenFormat)), nameof(KeepsNameTakenFormat), 2);
 	}
 
 	/// <summary>The label of a refused plan to create an item; defaults to <c>Create</c>.</summary>
@@ -507,7 +507,7 @@ public sealed record FileOperationMessages
 	public string CreateItemLabelFormat
 	{
 		get => _createItemLabelFormat;
-		init => _createItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CreateItemLabelFormat)), nameof(CreateItemLabelFormat), 1);
+		init => _createItemLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CreateItemLabelFormat)), nameof(CreateItemLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -521,7 +521,7 @@ public sealed record FileOperationMessages
 	public string RenameItemLabelFormat
 	{
 		get => _renameItemLabelFormat;
-		init => _renameItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RenameItemLabelFormat)), nameof(RenameItemLabelFormat), 1);
+		init => _renameItemLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(RenameItemLabelFormat)), nameof(RenameItemLabelFormat), 1);
 	}
 
 	/// <summary>The composite format of the label of a rename; defaults to <c>Rename {0} to {1}</c>.</summary>
@@ -533,7 +533,7 @@ public sealed record FileOperationMessages
 	public string RenameToLabelFormat
 	{
 		get => _renameToLabelFormat;
-		init => _renameToLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(RenameToLabelFormat)), nameof(RenameToLabelFormat), 2);
+		init => _renameToLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(RenameToLabelFormat)), nameof(RenameToLabelFormat), 2);
 	}
 
 	/// <summary>The composite format of the label of the copy of one item; defaults to <c>Copy {0}</c>.</summary>
@@ -545,7 +545,7 @@ public sealed record FileOperationMessages
 	public string CopyItemLabelFormat
 	{
 		get => _copyItemLabelFormat;
-		init => _copyItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyItemLabelFormat)), nameof(CopyItemLabelFormat), 1);
+		init => _copyItemLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyItemLabelFormat)), nameof(CopyItemLabelFormat), 1);
 	}
 
 	/// <summary>The composite format of the label of the move of one item; defaults to <c>Move {0}</c>.</summary>
@@ -557,7 +557,7 @@ public sealed record FileOperationMessages
 	public string MoveItemLabelFormat
 	{
 		get => _moveItemLabelFormat;
-		init => _moveItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveItemLabelFormat)), nameof(MoveItemLabelFormat), 1);
+		init => _moveItemLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveItemLabelFormat)), nameof(MoveItemLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -573,7 +573,7 @@ public sealed record FileOperationMessages
 	public PluralText CopyItemsLabelFormat
 	{
 		get => _copyItemsLabelFormat;
-		init => _copyItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat), 1);
+		init => _copyItemsLabelFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(CopyItemsLabelFormat)), nameof(CopyItemsLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -589,7 +589,7 @@ public sealed record FileOperationMessages
 	public PluralText MoveItemsLabelFormat
 	{
 		get => _moveItemsLabelFormat;
-		init => _moveItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat), 1);
+		init => _moveItemsLabelFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(MoveItemsLabelFormat)), nameof(MoveItemsLabelFormat), 1);
 	}
 
 	/// <summary>The composite format of the label of the delete of one item; defaults to <c>Delete {0}</c>.</summary>
@@ -601,7 +601,7 @@ public sealed record FileOperationMessages
 	public string DeleteItemLabelFormat
 	{
 		get => _deleteItemLabelFormat;
-		init => _deleteItemLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(DeleteItemLabelFormat)), nameof(DeleteItemLabelFormat), 1);
+		init => _deleteItemLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(DeleteItemLabelFormat)), nameof(DeleteItemLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -617,7 +617,7 @@ public sealed record FileOperationMessages
 	public PluralText DeleteItemsLabelFormat
 	{
 		get => _deleteItemsLabelFormat;
-		init => _deleteItemsLabelFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat), 1);
+		init => _deleteItemsLabelFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(DeleteItemsLabelFormat)), nameof(DeleteItemsLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -631,7 +631,7 @@ public sealed record FileOperationMessages
 	public string UndoLabelFormat
 	{
 		get => _undoLabelFormat;
-		init => _undoLabelFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(UndoLabelFormat)), nameof(UndoLabelFormat), 1);
+		init => _undoLabelFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(UndoLabelFormat)), nameof(UndoLabelFormat), 1);
 	}
 
 	/// <summary>
@@ -645,7 +645,7 @@ public sealed record FileOperationMessages
 	public string ItemGoneFormat
 	{
 		get => _itemGoneFormat;
-		init => _itemGoneFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(ItemGoneFormat)), nameof(ItemGoneFormat), 1);
+		init => _itemGoneFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ItemGoneFormat)), nameof(ItemGoneFormat), 1);
 	}
 
 	/// <summary>
@@ -660,7 +660,7 @@ public sealed record FileOperationMessages
 	public string AlreadyExistsFormat
 	{
 		get => _alreadyExistsFormat;
-		init => _alreadyExistsFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(AlreadyExistsFormat)), nameof(AlreadyExistsFormat), 1);
+		init => _alreadyExistsFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(AlreadyExistsFormat)), nameof(AlreadyExistsFormat), 1);
 	}
 
 	/// <summary>
@@ -675,7 +675,7 @@ public sealed record FileOperationMessages
 	public string CopyUnverifiableFormat
 	{
 		get => _copyUnverifiableFormat;
-		init => _copyUnverifiableFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyUnverifiableFormat)), nameof(CopyUnverifiableFormat), 1);
+		init => _copyUnverifiableFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyUnverifiableFormat)), nameof(CopyUnverifiableFormat), 1);
 	}
 
 	/// <summary>
@@ -690,7 +690,7 @@ public sealed record FileOperationMessages
 	public string CopyChangedFormat
 	{
 		get => _copyChangedFormat;
-		init => _copyChangedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyChangedFormat)), nameof(CopyChangedFormat), 1);
+		init => _copyChangedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyChangedFormat)), nameof(CopyChangedFormat), 1);
 	}
 
 	/// <summary>
@@ -705,7 +705,7 @@ public sealed record FileOperationMessages
 	public string GoneFromTrashFormat
 	{
 		get => _goneFromTrashFormat;
-		init => _goneFromTrashFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(GoneFromTrashFormat)), nameof(GoneFromTrashFormat), 1);
+		init => _goneFromTrashFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(GoneFromTrashFormat)), nameof(GoneFromTrashFormat), 1);
 	}
 
 	/// <summary>
@@ -720,7 +720,7 @@ public sealed record FileOperationMessages
 	public string FolderGoneFormat
 	{
 		get => _folderGoneFormat;
-		init => _folderGoneFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderGoneFormat)), nameof(FolderGoneFormat), 1);
+		init => _folderGoneFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FolderGoneFormat)), nameof(FolderGoneFormat), 1);
 	}
 
 	/// <summary>
@@ -735,7 +735,7 @@ public sealed record FileOperationMessages
 	public string OperationFailedFormat
 	{
 		get => _operationFailedFormat;
-		init => _operationFailedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(OperationFailedFormat)), nameof(OperationFailedFormat), 1);
+		init => _operationFailedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(OperationFailedFormat)), nameof(OperationFailedFormat), 1);
 	}
 
 	/// <summary>
@@ -750,7 +750,7 @@ public sealed record FileOperationMessages
 	public string FolderNotEmptyFormat
 	{
 		get => _folderNotEmptyFormat;
-		init => _folderNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderNotEmptyFormat)), nameof(FolderNotEmptyFormat), 1);
+		init => _folderNotEmptyFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FolderNotEmptyFormat)), nameof(FolderNotEmptyFormat), 1);
 	}
 
 	/// <summary>
@@ -765,7 +765,7 @@ public sealed record FileOperationMessages
 	public string FileNotEmptyFormat
 	{
 		get => _fileNotEmptyFormat;
-		init => _fileNotEmptyFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
+		init => _fileNotEmptyFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FileNotEmptyFormat)), nameof(FileNotEmptyFormat), 1);
 	}
 
 	/// <summary>
@@ -780,7 +780,7 @@ public sealed record FileOperationMessages
 	public string FolderNotPutBackFormat
 	{
 		get => _folderNotPutBackFormat;
-		init => _folderNotPutBackFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderNotPutBackFormat)), nameof(FolderNotPutBackFormat), 2);
+		init => _folderNotPutBackFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FolderNotPutBackFormat)), nameof(FolderNotPutBackFormat), 2);
 	}
 
 	/// <summary>
@@ -797,7 +797,7 @@ public sealed record FileOperationMessages
 	public string SourceNotRemovedFormat
 	{
 		get => _sourceNotRemovedFormat;
-		init => _sourceNotRemovedFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(SourceNotRemovedFormat)), nameof(SourceNotRemovedFormat), 3);
+		init => _sourceNotRemovedFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(SourceNotRemovedFormat)), nameof(SourceNotRemovedFormat), 3);
 	}
 
 	/// <summary>
@@ -812,7 +812,7 @@ public sealed record FileOperationMessages
 	public string FolderHoldsLinkFormat
 	{
 		get => _folderHoldsLinkFormat;
-		init => _folderHoldsLinkFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(FolderHoldsLinkFormat)), nameof(FolderHoldsLinkFormat), 2);
+		init => _folderHoldsLinkFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(FolderHoldsLinkFormat)), nameof(FolderHoldsLinkFormat), 2);
 	}
 
 	/// <summary>
@@ -851,7 +851,7 @@ public sealed record FileOperationMessages
 	public string CopyHintFormat
 	{
 		get => _copyHintFormat;
-		init => _copyHintFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(CopyHintFormat)), nameof(CopyHintFormat), 2);
+		init => _copyHintFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(CopyHintFormat)), nameof(CopyHintFormat), 2);
 	}
 
 	/// <summary>
@@ -868,7 +868,7 @@ public sealed record FileOperationMessages
 	public string MoveHintFormat
 	{
 		get => _moveHintFormat;
-		init => _moveHintFormat = CompositeFormatValidation.Require(value ?? throw new ArgumentNullException(nameof(MoveHintFormat)), nameof(MoveHintFormat), 2);
+		init => _moveHintFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(MoveHintFormat)), nameof(MoveHintFormat), 2);
 	}
 
 	/// <summary>
@@ -884,7 +884,7 @@ public sealed record FileOperationMessages
 	public PluralText ItemCountFormat
 	{
 		get => _itemCountFormat;
-		init => _itemCountFormat = CompositeFormatValidation.RequirePlural(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
+		init => _itemCountFormat = CompositeFormatValidation.ValidatePlural(value ?? throw new ArgumentNullException(nameof(ItemCountFormat)), nameof(ItemCountFormat), 1);
 	}
 
 	/// <summary>

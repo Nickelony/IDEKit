@@ -73,7 +73,7 @@ namespace Nickelony.CodeKit.Chat.Wpf;
 internal sealed partial class ChatMessageElement
 {
 	// A run of the open code block grows until it holds this many characters, so adding text copies a bounded run and the runs stay few.
-	private const int MaxRunLength = 8192;
+	private const int MaxRunCharacters = 8192;
 
 	private readonly StackPanel _content = new() { Orientation = Orientation.Vertical };
 	private readonly List<(Button Button, string Name)> _buttons = [];
@@ -360,7 +360,7 @@ internal sealed partial class ChatMessageElement
 			&& markdown.OpenBlockLength >= _openCodeLength
 		)
 		{
-			ShowOpenCode(markdown.ReadOpenBlock(_openCodeLength));
+			ShowOpenCode(markdown.GetOpenBlockText(_openCodeLength));
 			return;
 		}
 
@@ -404,7 +404,7 @@ internal sealed partial class ChatMessageElement
 		Blocks.Children.Clear();
 
 		Owner.CountWholeMessageRender();
-		Blocks.Children.Add(MarkdownRenderer.CreateContent(Message.Text, Owner.MarkdownTheme, Owner.RenderOptions));
+		Blocks.Children.Add(MarkdownRenderer.CreateContent(Message.Text, Owner.MarkdownTheme, Owner.MarkdownOptions));
 
 		_closedRendered = Message.Markdown.ClosedBlocks.Count;
 		_wholeRendered = true;
@@ -415,7 +415,7 @@ internal sealed partial class ChatMessageElement
 		Owner.CountRender(isClosed: true);
 
 		if (block.Kind == StreamedMarkdownBlockKind.Text)
-			return MarkdownRenderer.CreateContent(block.Text, Owner.MarkdownTheme, Owner.RenderOptions);
+			return MarkdownRenderer.CreateContent(block.Text, Owner.MarkdownTheme, Owner.MarkdownOptions);
 
 		var panel = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(left: 0.0, top: 4.0, right: 0.0, bottom: 4.0) };
 
@@ -424,7 +424,7 @@ internal sealed partial class ChatMessageElement
 				language: block.Language,
 				code: block.Text,
 				theme: Owner.MarkdownTheme,
-				options: Owner.RenderOptions
+				options: Owner.MarkdownOptions
 			)
 		);
 
@@ -440,7 +440,7 @@ internal sealed partial class ChatMessageElement
 		Owner.CountRender(isClosed: false);
 
 		if (block.Kind == StreamedMarkdownBlockKind.Text)
-			return MarkdownRenderer.CreateContent(block.Text, Owner.MarkdownTheme, Owner.RenderOptions);
+			return MarkdownRenderer.CreateContent(block.Text, Owner.MarkdownTheme, Owner.MarkdownOptions);
 
 		MarkdownThemeResources resources = Owner.ThemeResources;
 
@@ -479,7 +479,7 @@ internal sealed partial class ChatMessageElement
 
 		Owner.CountOpenCode(text.Length);
 
-		if (_openCodeRuns.Count > 0 && _lastRunLength + text.Length <= MaxRunLength)
+		if (_openCodeRuns.Count > 0 && _lastRunLength + text.Length <= MaxRunCharacters)
 		{
 			_openCodeRuns[^1].Text += text;
 			_lastRunLength += text.Length;
@@ -581,7 +581,7 @@ internal sealed partial class ChatMessageElement
 			},
 
 			Border.BorderBrushProperty,
-			MarkdownColorKind.Border
+			MarkdownColorKind.BorderBrush
 		);
 	}
 

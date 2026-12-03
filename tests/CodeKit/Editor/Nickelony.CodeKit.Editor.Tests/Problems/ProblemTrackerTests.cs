@@ -56,7 +56,7 @@ public sealed class ProblemTrackerTests
 
 		ProblemGroup file = game.Children.Single();
 
-		Assert.AreEqual(ProblemGroupKind.File, file.Kind);
+		Assert.AreEqual(ProblemGroupKind.Document, file.Kind);
 		Assert.AreEqual("first.lua", file.Label);
 		Assert.IsEmpty(file.Children);
 
@@ -69,7 +69,7 @@ public sealed class ProblemTrackerTests
 	public void Groups_BySourceThenProjectThenFile_NestsThreeLevels()
 	{
 		var tracker = new ProblemTracker(
-			new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Project, ProblemGroupKind.File] }
+			new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Project, ProblemGroupKind.Document] }
 		);
 
 		tracker.SetDocumentProblems(
@@ -183,8 +183,8 @@ public sealed class ProblemTrackerTests
 		tracker.SetDocumentProblems(s_first, []);
 
 		Assert.AreEqual(1, tracker.TotalCounts.Total);
-		Assert.IsTrue(tracker.RemoveDocument(s_second));
-		Assert.IsFalse(tracker.RemoveDocument(s_second));
+		Assert.IsTrue(tracker.RemoveDocumentProblems(s_second));
+		Assert.IsFalse(tracker.RemoveDocumentProblems(s_second));
 		Assert.IsEmpty(tracker.Groups);
 	}
 
@@ -215,9 +215,9 @@ public sealed class ProblemTrackerTests
 
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: before,
+			beforeText: before,
 			changes: [TextChange.FromInsertedText(0, 0, "-- one\n-- two\n")],
-			textAfter: after
+			afterText: after
 		);
 
 		ProblemEntry moved = tracker.Groups.Single().Children.Single().Entries.Single();
@@ -237,9 +237,9 @@ public sealed class ProblemTrackerTests
 
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: "print(b)",
+			beforeText: "print(b)",
 			changes: [TextChange.FromInsertedText(0, 0, "  ")],
-			textAfter: "  print(b)"
+			afterText: "  print(b)"
 		);
 
 		Assert.AreEqual(
@@ -258,9 +258,9 @@ public sealed class ProblemTrackerTests
 		// A character typed right before the word, and one typed right after it in the text that the first change left.
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: "print(bad)",
+			beforeText: "print(bad)",
 			changes: [TextChange.FromInsertedText(6, 0, "x"), TextChange.FromInsertedText(10, 0, "y")],
-			textAfter: "print(xbady)"
+			afterText: "print(xbady)"
 		);
 
 		Assert.AreEqual(
@@ -278,9 +278,9 @@ public sealed class ProblemTrackerTests
 
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: "print(bad)",
+			beforeText: "print(bad)",
 			changes: [TextChange.FromInsertedText(8, 0, "dd")],
-			textAfter: "print(baddd)"
+			afterText: "print(baddd)"
 		);
 
 		Assert.AreEqual(
@@ -295,7 +295,7 @@ public sealed class ProblemTrackerTests
 		var tracker = new ProblemTracker();
 
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "bad", start: 6, end: 9)]);
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "print(bad)", changes: [new TextChange(6, 3, 0)], textAfter: "print()");
+		tracker.HandleTextChanged(documentUri: s_first, beforeText: "print(bad)", changes: [new TextChange(6, 3, 0)], afterText: "print()");
 
 		Assert.AreEqual(
 			new TextPositionRange(new TextPosition(0, 6), new TextPosition(0, 6)),
@@ -312,9 +312,9 @@ public sealed class ProblemTrackerTests
 
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: "print(bad)",
+			beforeText: "print(bad)",
 			changes: [TextChange.FromInsertedText(6, 3, "good!")],
-			textAfter: "print(good!)"
+			afterText: "print(good!)"
 		);
 
 		Assert.AreEqual(
@@ -333,9 +333,9 @@ public sealed class ProblemTrackerTests
 		// The two characters before the word and its first letter are replaced by one character, so the problem starts at that character.
 		tracker.HandleTextChanged(
 			documentUri: s_first,
-			textBefore: "print(bad)",
+			beforeText: "print(bad)",
 			changes: [TextChange.FromInsertedText(4, 3, "x")],
-			textAfter: "prinxad)"
+			afterText: "prinxad)"
 		);
 
 		Assert.AreEqual(
@@ -352,7 +352,7 @@ public sealed class ProblemTrackerTests
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, severity: DiagnosticSeverity.Error, message: "a", start: 2, end: 3)]);
 		tracker.SetDocumentProblems(s_second, [Entry(documentUri: s_second, severity: DiagnosticSeverity.Error, message: "b", start: 2, end: 3)]);
 
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "abcd", changes: [TextChange.FromInsertedText(0, 0, "xx")], textAfter: "xxabcd");
+		tracker.HandleTextChanged(documentUri: s_first, beforeText: "abcd", changes: [TextChange.FromInsertedText(0, 0, "xx")], afterText: "xxabcd");
 
 		ProblemGroup second = tracker.Groups.Single().Children.Single(group => group.Label == "second.lua");
 
@@ -391,7 +391,7 @@ public sealed class ProblemTrackerTests
 	{
 		var options = new ProblemTrackerOptions
 		{
-			Identity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(IgnoreCase: true) },
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = new LocalPathComparisonPolicy(IgnoreCase: true) },
 		};
 
 		var tracker = new ProblemTracker(options);
@@ -403,7 +403,7 @@ public sealed class ProblemTrackerTests
 		tracker.SetDocumentProblems(upper, [Entry(upper, DiagnosticSeverity.Warning, "new")]);
 
 		Assert.AreEqual(1, tracker.TotalCounts.Total);
-		Assert.IsTrue(tracker.RemoveDocument(lower));
+		Assert.IsTrue(tracker.RemoveDocumentProblems(lower));
 		Assert.IsEmpty(tracker.Groups);
 	}
 
@@ -433,7 +433,7 @@ public sealed class ProblemTrackerTests
 		int raised = 0;
 
 		tracker.Changed += (_, _) => raised++;
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "a", changes: [TextChange.FromInsertedText(0, 0, "b")], textAfter: "ba");
+		tracker.HandleTextChanged(documentUri: s_first, beforeText: "a", changes: [TextChange.FromInsertedText(0, 0, "b")], afterText: "ba");
 
 		Assert.AreEqual(0, raised);
 	}
@@ -448,12 +448,12 @@ public sealed class ProblemTrackerTests
 
 		tracker.SetDocumentProblems(s_first, [Entry(s_first, DiagnosticSeverity.Error, "a")]);
 		tracker.SetFilter(new ProblemFilter { Text = "a" });
-		tracker.RemoveDocument(s_first);
+		tracker.RemoveDocumentProblems(s_first);
 
 		// A call that finds nothing to change raises nothing.
 		tracker.SetFilter(new ProblemFilter { Text = "a" });
 		tracker.SetDocumentProblems(s_second, []);
-		tracker.RemoveDocument(s_second);
+		tracker.RemoveDocumentProblems(s_second);
 		tracker.Clear();
 
 		Assert.AreEqual(3, raised);
@@ -463,6 +463,6 @@ public sealed class ProblemTrackerTests
 	public void Options_GroupingThatIsEmptyOrRepeats_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new ProblemTrackerOptions { Grouping = [] });
-		Assert.ThrowsExactly<ArgumentException>(() => new ProblemTrackerOptions { Grouping = [ProblemGroupKind.File, ProblemGroupKind.File] });
+		Assert.ThrowsExactly<ArgumentException>(() => new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Document, ProblemGroupKind.Document] });
 	}
 }

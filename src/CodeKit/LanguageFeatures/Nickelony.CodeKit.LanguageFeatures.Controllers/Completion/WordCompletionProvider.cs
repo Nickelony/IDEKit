@@ -41,7 +41,7 @@ public sealed class WordCompletionProvider : ICompletionProvider
 		// The host's list of other documents is read on the calling thread, which owns what it reads, and copied there, because the host may
 		// return a live list that changes after the call. The scan of every text runs on the thread pool, because a large document would hold
 		// the UI thread for the length of the scan.
-		IReadOnlyList<string>? otherDocuments = _options.OtherDocuments?.Invoke();
+		IReadOnlyList<string>? otherDocuments = _options.GetOtherDocumentTexts?.Invoke();
 		string[]? otherTexts = otherDocuments is null ? null : [.. otherDocuments];
 
 		// The scan observes the token itself, so a canceled request ends with the OperationCanceledException that the scan throws.
@@ -58,7 +58,7 @@ public sealed class WordCompletionProvider : ICompletionProvider
 
 		foreach (TextRange word in WordScanner.FindWords(text, _options.WordPattern, cancellationToken))
 		{
-			if (word.Length < _options.MinimumWordLength || word == typed)
+			if (word.Length < _options.MinWordCharacters || word == typed)
 				continue;
 
 			int distance = word.Offset >= request.CaretOffset ? word.Offset - request.CaretOffset : request.CaretOffset - word.EndOffset;
@@ -74,7 +74,7 @@ public sealed class WordCompletionProvider : ICompletionProvider
 			{
 				foreach (TextRange word in WordScanner.FindWords(otherText, _options.WordPattern, cancellationToken))
 				{
-					if (word.Length < _options.MinimumWordLength)
+					if (word.Length < _options.MinWordCharacters)
 						continue;
 
 					candidates.TryAdd(otherText.Substring(word.Offset, word.Length), (int.MaxValue, OtherDocumentDetail));

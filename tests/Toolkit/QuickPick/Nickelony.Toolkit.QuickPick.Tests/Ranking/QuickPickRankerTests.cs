@@ -145,7 +145,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_Groups_AreOrderedByTheirFirstItemAndShowTheirCounts()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var functions = new QuickPickGroup("function", "Functions", showsCount: true);
+		var functions = new QuickPickGroup("function", "Functions", showCount: true);
 		var variables = new QuickPickGroup("variable", "Variables");
 
 		QuickPickItem[] items =
@@ -176,7 +176,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_GroupCount_FollowsTheFilter()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var group = new QuickPickGroup("function", "Functions", showsCount: true);
+		var group = new QuickPickGroup("function", "Functions", showCount: true);
 
 		QuickPickItem[] items =
 		[
@@ -195,7 +195,7 @@ public sealed class QuickPickRankerTests
 	public void Rank_MoreItemsThanTheBound_DropsTheLowestRankedAndCountsWhatIsShown()
 	{
 		var provider = new ScriptedQuickPickProvider();
-		var group = new QuickPickGroup("g", "Group", showsCount: true);
+		var group = new QuickPickGroup("g", "Group", showCount: true);
 
 		QuickPickItem[] items = [.. Enumerable.Range(0, 10).Select(index => new QuickPickItem($"i{index}", $"i{index}") { Group = group })];
 

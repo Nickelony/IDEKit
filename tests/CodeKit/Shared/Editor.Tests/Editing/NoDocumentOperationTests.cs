@@ -94,7 +94,7 @@ public sealed class NoDocumentOperationTests
 	{
 		var editor = CreateEditorWithoutDocument();
 
-		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceContent("content"));
+		var exception = Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceText("content"));
 
 		Assert.AreEqual(NoDocumentMessage, exception.Message);
 	}
@@ -132,7 +132,7 @@ public sealed class NoDocumentOperationTests
 		var service = new AutoClosingService();
 		var e = CreateTextArgs(editor, "(");
 
-		AppliedAutoClosing result = service.ApplyTextEntering(editor, e, AutoClosingOptions.Default);
+		AppliedAutoClosing result = service.HandleTextEntering(editor, e, AutoClosingOptions.Default);
 
 		// There is nothing to resolve against or to insert into, so the input stays unhandled and
 		// normal text input applies.

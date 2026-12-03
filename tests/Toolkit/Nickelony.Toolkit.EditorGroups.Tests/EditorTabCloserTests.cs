@@ -108,7 +108,7 @@ public sealed class EditorTabCloserTests
 		using var scene = new Scene();
 
 		EditorTab first = scene.Open("a", isDirty: true);
-		EditorTab beside = scene.Layout.Split(first, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = scene.Layout.Split(first, EditorSplitDirection.Right, tag: "a2");
 
 		EditorTabCloseResult closeFirst = await scene.Closer.CloseAsync(first, TestContext.CancellationToken);
 
@@ -147,7 +147,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseOthersAsync(a, TestContext.CancellationToken);
 
@@ -206,7 +206,7 @@ public sealed class EditorTabCloserTests
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseSavedAsync(a.Group, TestContext.CancellationToken);
 
@@ -253,7 +253,7 @@ public sealed class EditorTabCloserTests
 		using var scene = new Scene();
 
 		EditorTab a = scene.Open("a");
-		EditorTab beside = scene.Layout.Split(a, EditorSplitKind.Down, tag: "a2");
+		EditorTab beside = scene.Layout.Split(a, EditorSplitDirection.Down, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
@@ -289,8 +289,8 @@ public sealed class EditorTabCloserTests
 
 		EditorTab a = scene.Open("a", isDirty: true);
 
-		scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
-		scene.Layout.Split(a, EditorSplitKind.Down, tag: "a3");
+		scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
+		scene.Layout.Split(a, EditorSplitDirection.Down, tag: "a3");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAllAsync(cancellationToken: TestContext.CancellationToken);
 
@@ -496,7 +496,7 @@ public sealed class EditorTabCloserTests
 		EditorTab a = scene.Open("a", isDirty: true);
 		EditorTab b = scene.Open("b", isDirty: true);
 		EditorTab clean = scene.Open("clean");
-		EditorTab a2 = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab a2 = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		EditorTabCloseResult result = await scene.Closer.CloseAsync([b, a, clean, a2], TestContext.CancellationToken);
 
@@ -556,7 +556,7 @@ public sealed class EditorTabCloserTests
 
 		scene.Layout.Move(c, (EditorGroup)area.Root);
 
-		EditorGroup beside = scene.Layout.Split(tab: c, kind: EditorSplitKind.Right, tag: "beside", documentUri: c.DocumentUri).Group!;
+		EditorGroup beside = scene.Layout.Split(tab: c, direction: EditorSplitDirection.Right, tag: "beside", documentUri: c.DocumentUri).Group!;
 
 		Assert.AreSame(area, beside.Area);
 
@@ -582,7 +582,7 @@ public sealed class EditorTabCloserTests
 		EditorArea area = scene.Layout.Float(b);
 		var floated = (EditorGroup)area.Root;
 
-		scene.Layout.MoveGroup(floated, a.Group!, EditorSplitKind.Right);
+		scene.Layout.MoveGroup(floated, a.Group!, EditorSplitDirection.Right);
 
 		Assert.IsEmpty(scene.Layout.FloatingAreas);
 		Assert.IsEmpty(area.Groups);

@@ -123,7 +123,7 @@ public sealed class AutoClosingScopeProbe
 
 	private bool IsClosed(string text, CommentSpan comment)
 	{
-		if (_syntax.BlockComments is not { } block)
+		if (_syntax.BlockComment is not { } block)
 			return false;
 
 		int length = comment.Range.EndOffset - comment.DelimiterStart;

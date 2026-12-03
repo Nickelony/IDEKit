@@ -91,7 +91,7 @@ public sealed class WorkspaceEditPlannerTests
 			store.Options
 		).ApplyAsync(plan.Targets, TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentReplacementOutcome.Completed, result.Outcome);
+		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(first), out DocumentSnapshot? firstSnapshot));
 		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(second), out DocumentSnapshot? secondSnapshot));
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", firstSnapshot?.Content);
@@ -131,7 +131,7 @@ public sealed class WorkspaceEditPlannerTests
 			new DocumentReplaceRequest(plan.Targets[0].Identity, plan.Targets[0].AfterContent, plan.Targets[0].AfterFileFormat)
 		);
 
-		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, stale.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.StaleVersion, stale.Outcome);
 	}
 
 	[TestMethod]

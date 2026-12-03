@@ -402,7 +402,7 @@ public abstract class LineStatusMarginBaseTestsBase
 
 	private sealed class ExposedMargin : LineStatusMarginBase
 	{
-		public static bool RejectNull(object? value) => RejectNullValue(value);
+		public static bool RejectNull(object? value) => ValidateNotNull(value);
 
 		public double EffectiveMarginWidth => GetEffectiveMarginWidth();
 

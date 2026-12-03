@@ -194,7 +194,7 @@ public sealed class WadTransferScenarioTests
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
+		public void OnDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
 	}
 
 	private sealed class SlotDropPolicy(List<Slot> slots, DelegateTreeListSource<Slot, int> source) : IDropPolicy

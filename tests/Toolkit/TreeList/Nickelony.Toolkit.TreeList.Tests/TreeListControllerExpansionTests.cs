@@ -208,7 +208,7 @@ public sealed class TreeListControllerExpansionTests
 		adapter.SelectRow(1, InputModifiers.None);
 
 		Assert.AreEqual(5, adapter.RowCount);
-		Assert.AreEqual(1, adapter.FocusIndex);
+		Assert.AreEqual(1, adapter.CurrentRowIndex);
 		Assert.AreEqual(1, adapter.SelectedCount);
 		Assert.IsNull(adapter.Edit);
 		Assert.IsTrue(adapter.HandleKey(TreeListKeyKind.Down, InputModifiers.None, 10));

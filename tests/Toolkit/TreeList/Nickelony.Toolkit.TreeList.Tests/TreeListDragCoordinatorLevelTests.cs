@@ -134,21 +134,21 @@ public sealed class TreeListDragCoordinatorLevelTests
 	}
 
 	[TestMethod]
-	public async Task TheClosedAncestorsOfARow_AreTheFoldersWhoseSubtreeItEnds()
+	public async Task TheEndingAncestorsOfARow_AreTheFoldersWhoseSubtreeItEnds()
 	{
 		using TreeListTestHost host = await CreateHostAsync();
 
-		Assert.AreSequenceEqual(["mid", "top"], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key)]);
-		Assert.AreSequenceEqual([1, 0], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => ancestor.Depth)]);
+		Assert.AreSequenceEqual(["mid", "top"], [.. host.Controller.GetEndingAncestors(2).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual([1, 0], [.. host.Controller.GetEndingAncestors(2).Select(ancestor => ancestor.Depth)]);
 
 		// The folder with children, and the file below the folder, end no subtree of an ancestor.
-		Assert.IsEmpty(host.Controller.GetClosedAncestors(0));
-		Assert.IsEmpty(host.Controller.GetClosedAncestors(1));
-		Assert.IsEmpty(host.Controller.GetClosedAncestors(3));
+		Assert.IsEmpty(host.Controller.GetEndingAncestors(0));
+		Assert.IsEmpty(host.Controller.GetEndingAncestors(1));
+		Assert.IsEmpty(host.Controller.GetEndingAncestors(3));
 	}
 
 	[TestMethod]
-	public async Task TheClosedAncestorsOfARowThatIsNotLast_StopAtTheFolderThatContinues()
+	public async Task TheEndingAncestorsOfARowThatIsNotLast_StopAtTheFolderThatContinues()
 	{
 		using TreeListTestHost host = new([
 			TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c")), TreeListTestHost.File("d")),
@@ -157,7 +157,7 @@ public sealed class TreeListDragCoordinatorLevelTests
 		await host.Controller.ExpandSubtreeAsync("a");
 
 		// Rows: a(0), b(1), c(2), d(3). Row c ends b but not a, because d follows in a.
-		Assert.AreSequenceEqual(["b"], [.. host.Controller.GetClosedAncestors(2).Select(ancestor => (string)ancestor.Key)]);
-		Assert.AreSequenceEqual(["a"], [.. host.Controller.GetClosedAncestors(3).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual(["b"], [.. host.Controller.GetEndingAncestors(2).Select(ancestor => (string)ancestor.Key)]);
+		Assert.AreSequenceEqual(["a"], [.. host.Controller.GetEndingAncestors(3).Select(ancestor => (string)ancestor.Key)]);
 	}
 }

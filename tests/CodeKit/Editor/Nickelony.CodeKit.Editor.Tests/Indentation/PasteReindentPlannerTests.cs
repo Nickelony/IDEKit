@@ -49,11 +49,11 @@ public sealed class PasteReindentPlannerTests
 
 	[TestMethod]
 	public void Plan_WhenThePolicyKeepsTheLine_LeavesThePasteAlone() =>
-		Assert.AreEqual(Unchanged, Run("[[\n    <<a\nb>>", policy: new StubPolicy(EnterAction.Keep)));
+		Assert.AreEqual(Unchanged, Run("[[\n    <<a\nb>>", policy: new StubPolicy(EnterAction.LeaveUnchanged)));
 
 	[TestMethod]
 	public void Plan_WhenThePolicyKeepsTheLine_LeavesAPasteAfterCodeAlone() =>
-		Assert.AreEqual(Unchanged, Run("[[\n  x(<<a,\n    b>>)", policy: new StubPolicy(EnterAction.Keep)));
+		Assert.AreEqual(Unchanged, Run("[[\n  x(<<a,\n    b>>)", policy: new StubPolicy(EnterAction.LeaveUnchanged)));
 
 	[TestMethod]
 	public void Plan_ThePolicyIsAskedAboutTheLineBeforeThePaste()

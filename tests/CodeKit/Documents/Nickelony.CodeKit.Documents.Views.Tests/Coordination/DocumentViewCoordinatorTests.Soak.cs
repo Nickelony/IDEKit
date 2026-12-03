@@ -186,8 +186,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		if (!snapshot.IsDirty)
 			return;
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
-			new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp)
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await coordinator.SaveAsync(
+			new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp)
 		);
 
 		ExpectSynchronized(log, "Commit", committed.ViewSynchronization);
@@ -196,7 +196,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			log.Record("Commit", commit.Outcome, commit.Failure);
 			log.Observe(commit.Snapshot);
-			Expect(log, commit.Outcome == DocumentCommitOutcome.Committed, $"The commit of {own.Path} ended {commit.Outcome}.");
+			Expect(log, commit.Outcome == DocumentSaveOutcome.Saved, $"The commit of {own.Path} ended {commit.Outcome}.");
 		}
 
 		own.Disk = own.Logical;
@@ -381,8 +381,8 @@ public sealed partial class DocumentViewCoordinatorTests
 				break;
 
 			case 3:
-				DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await coordinator.CommitAsync(
-					new DocumentCommitRequest(identity, basis.OnDiskStamp)
+				DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await coordinator.SaveAsync(
+					new DocumentSaveRequest(identity, basis.OnDiskStamp)
 				);
 
 				ExpectSynchronized(log, "Commit", committed.ViewSynchronization);

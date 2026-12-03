@@ -42,7 +42,7 @@ public sealed record RenamePreparation
 	{
 		ArgumentNullException.ThrowIfNull(documentText);
 
-		TextRange? span = IdentifierOperations.FindTokenSpan(new StringTextSnapshot(documentText), offset, IdentifierCharacterPolicy.Default);
+		TextRange? span = IdentifierOperations.FindTokenRange(new StringTextSnapshot(documentText), offset, IdentifierCharacterPolicy.Default);
 
 		if (span is not { } word)
 			return null;

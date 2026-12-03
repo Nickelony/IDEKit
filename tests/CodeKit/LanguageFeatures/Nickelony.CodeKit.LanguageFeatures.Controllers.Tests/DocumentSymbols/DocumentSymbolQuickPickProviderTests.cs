@@ -144,7 +144,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 
 		Assert.HasCount(1, items.Select(item => item.Group).Distinct());
 		Assert.AreEqual("symbols", items[0].Group!.Label);
-		Assert.IsTrue(items[0].Group!.ShowsCount);
+		Assert.IsTrue(items[0].Group!.ShowCount);
 	}
 
 	[TestMethod]
@@ -694,7 +694,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 			DocumentSymbolQuickPickOptions.Default with
 			{
 				GroupByKind = true,
-				GroupLabel = _ => "same",
+				GetGroupLabel = _ => "same",
 			}
 		);
 
@@ -711,7 +711,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		DocumentSymbolQuickPickOptions options = DocumentSymbolQuickPickOptions.Default with
 		{
 			GroupByKind = true,
-			GroupLabel = kind => kind == DocumentSymbolKind.Class ? "Typen" : null,
+			GetGroupLabel = kind => kind == DocumentSymbolKind.Class ? "Typen" : null,
 		};
 
 		DocumentSymbolQuickPickProvider provider = ProviderOver(new RecordingDocumentSymbolProvider(Outline()), Target(), options);
@@ -804,7 +804,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.AreSequenceEqual(["save", "select:0:6-0:11", "select:1:9-1:12"], target.Log);
 	}
@@ -816,7 +816,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		host.Controller.Dismiss();
 		host.Controller.Dismiss();
@@ -831,13 +831,13 @@ public sealed class DocumentSymbolQuickPickProviderTests
 		using var host = new QuickPickTestHost(ProviderOver(new RecordingDocumentSymbolProvider(Outline()), target));
 
 		host.Open("@");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.IsTrue(host.Accept());
 
 		Assert.AreSequenceEqual(["save", "select:0:6-0:11", "select:1:9-1:12", "select:1:9-1:12"], target.Log);
 		Assert.AreEqual(2, target.CaretLineNumber);
-		Assert.AreEqual(13, target.CaretColumn);
+		Assert.AreEqual(13, target.CaretColumnNumber);
 	}
 
 	[TestMethod]
@@ -915,7 +915,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Options_RejectANullGroupLabelAndANullText()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { GroupLabel = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { GetGroupLabel = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { Name = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { GroupedName = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { Placeholder = null! });

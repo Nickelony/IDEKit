@@ -10,7 +10,7 @@ internal static class ServerMessageTestHelpers
 	/// coalesce under.
 	/// </summary>
 	internal static IEqualityComparer<DiagnosticsDocumentKey> DocumentKeyComparer { get; } =
-		DiagnosticsDocumentKey.CreateComparer(TestPaths.Identity);
+		DiagnosticsDocumentKey.CreateComparer(TestPaths.IdentityPolicy);
 
 	/// <summary>
 	/// Creates a payload for <paramref name="uri"/> with one diagnostic that carries <paramref name="message"/>.

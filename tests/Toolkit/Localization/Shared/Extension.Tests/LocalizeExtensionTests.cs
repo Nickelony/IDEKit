@@ -46,11 +46,11 @@ public sealed class LocalizeExtensionTests
 	[TestMethod]
 	public void ProvideValue_WithoutALocalizer_ThrowsInvalidOperationException()
 	{
-		Localizer? before = Localizer.Default;
+		Localizer? before = Localizer.Current;
 
 		try
 		{
-			Localizer.Default = null;
+			Localizer.Current = null;
 
 			var extension = new LocalizeExtension("~App.Title");
 
@@ -58,7 +58,7 @@ public sealed class LocalizeExtensionTests
 		}
 		finally
 		{
-			Localizer.Default = before;
+			Localizer.Current = before;
 		}
 	}
 
@@ -86,16 +86,16 @@ public sealed class LocalizeExtensionTests
 	[TestMethod]
 	public void ProvideValue_TheDefaultLocalizer_IsReadWhenNoSourceIsSet()
 	{
-		Localizer? before = Localizer.Default;
+		Localizer? before = Localizer.Current;
 
 		try
 		{
-			Localizer.Default = CreateLocalizer();
+			Localizer.Current = CreateLocalizer();
 			Assert.AreEqual("Save the file", BindText(new LocalizeExtension("~App.Title"), root: null).Text);
 		}
 		finally
 		{
-			Localizer.Default = before;
+			Localizer.Current = before;
 		}
 	}
 

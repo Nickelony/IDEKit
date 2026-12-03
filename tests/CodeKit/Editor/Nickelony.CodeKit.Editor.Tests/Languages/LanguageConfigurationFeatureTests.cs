@@ -40,7 +40,7 @@ public sealed class LanguageConfigurationFeatureTests
 	[DataRow("x = 1", "y = 2", EnterActionKind.None, DisplayName = "APlainLineKeepsTheIndentation")]
 	[DataRow("-- if x then", "", EnterActionKind.None, DisplayName = "ACommentedOpenerOpensNothing")]
 	[DataRow("if (x)", "", EnterActionKind.Indent, DisplayName = "ALineThatIndentsTheNextLineIndentsIt")]
-	[DataRow("x = 1", "--[[ text", EnterActionKind.Keep, DisplayName = "AnUnindentedLineIsKept")]
+	[DataRow("x = 1", "--[[ text", EnterActionKind.LeaveUnchanged, DisplayName = "AnUnindentedLineIsKept")]
 	public void TheIndentationRules_ChooseTheActionOfALine(string previous, string current, EnterActionKind expected) =>
 		Assert.AreEqual(expected, Enter(LanguageConfigurationParser.Parse(Lua).CreateIndentationPolicy(), previous, current).Kind);
 
@@ -205,7 +205,7 @@ public sealed class LanguageConfigurationFeatureTests
 			CaretOffset: snapshot.TextLength,
 			InputText: "\"",
 			options,
-			ScopeAtOffset: offset => options.GetScopeAt!(snapshot, offset)
+			GetScopeAt: offset => options.GetScopeAt!(snapshot, offset)
 		);
 
 		return AutoClosingPlanner.TryPlanAction(request, out _);

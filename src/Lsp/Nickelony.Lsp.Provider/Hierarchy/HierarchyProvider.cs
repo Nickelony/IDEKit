@@ -45,7 +45,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	{
 		return ExpandAsync(
 			item,
-			method: LspMethodNames.IncomingCalls,
+			method: LspMethodNames.CallHierarchyIncomingCalls,
 			send: LanguageServerClientExtensions.RequestIncomingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, _, response) => parser.ParseIncoming(response),
@@ -58,7 +58,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	{
 		return ExpandAsync(
 			item,
-			method: LspMethodNames.OutgoingCalls,
+			method: LspMethodNames.CallHierarchyOutgoingCalls,
 			send: LanguageServerClientExtensions.RequestOutgoingCallsAsync,
 			supportsRequest: static client => client.NegotiatedCapabilities.SupportsCallHierarchy,
 			parse: static (parser, item, response) => parser.ParseOutgoing(response, item.DocumentUri),
@@ -71,7 +71,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	{
 		return await ExpandAsync(
 				item,
-				method: LspMethodNames.Supertypes,
+				method: LspMethodNames.TypeHierarchySupertypes,
 				send: LanguageServerClientExtensions.RequestSupertypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
@@ -85,7 +85,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 	{
 		return await ExpandAsync(
 				item,
-				method: LspMethodNames.Subtypes,
+				method: LspMethodNames.TypeHierarchySubtypes,
 				send: LanguageServerClientExtensions.RequestSubtypesAsync,
 				supportsRequest: static client => client.NegotiatedCapabilities.SupportsTypeHierarchy,
 				parse: static (parser, _, response) => parser.ParseItems(response),
@@ -113,7 +113,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 				parseResponse: (response, document) =>
 					CreateParser(
 							request.DocumentUri,
-							document.BeginLocationPositions(context.PositionMapper, context.Options.DocumentIdentity.Comparer)
+							document.BeginLocationPositions(context.PositionMapper, context.Options.IdentityPolicy.Comparer)
 						)
 						.ParseItems(response),
 
@@ -186,7 +186,7 @@ internal sealed class HierarchyProvider(IDocumentRequestPipeline pipeline, Provi
 			connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
 			authority: context.Options.FileUriAuthority,
 			requestDocumentUri,
-			comparer: context.Options.DocumentIdentity.Comparer,
+			comparer: context.Options.IdentityPolicy.Comparer,
 			positions
 		);
 	}

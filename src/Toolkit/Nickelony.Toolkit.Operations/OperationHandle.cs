@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 
-namespace Nickelony.Toolkit.Operations;
+namespace Nickelony.Toolkit.OperationTracking;
 
 /// <summary>
 /// The code that runs an operation holds this handle to report its progress, to observe a cancel request and to end it.
@@ -26,7 +26,7 @@ public sealed class OperationHandle : IDisposable
 	private readonly CancellationTokenSource? _cancellation;
 
 	private OperationState _state = OperationState.Running;
-	private double? _progress;
+	private double? _fraction;
 	private string? _message;
 
 	internal OperationHandle(OperationTracker tracker, long id, string title, bool isCancelable)
@@ -66,7 +66,7 @@ public sealed class OperationHandle : IDisposable
 			if (_state is not OperationState.Running)
 				return;
 
-			_progress = fraction is { } value && !double.IsNaN(value) ? Math.Clamp(value, 0, 1) : null;
+			_fraction = fraction is { } value && !double.IsNaN(value) ? Math.Clamp(value, 0, 1) : null;
 			_message = message ?? _message;
 
 			_tracker.Publish(CaptureLocked());
@@ -103,7 +103,7 @@ public sealed class OperationHandle : IDisposable
 
 	/// <summary>Captures the operation; the caller holds the lock of the tracker.</summary>
 	internal OperationSnapshot CaptureLocked() =>
-		new(Id, Title: _title, State: _state, IsCancelable: _isCancelable, Progress: _progress, Message: _message);
+		new(Id, Title: _title, State: _state, IsCancelable: _isCancelable, Fraction: _fraction, Message: _message);
 
 	internal bool RequestCancel(Action<Exception> reportFault)
 	{
@@ -125,7 +125,7 @@ public sealed class OperationHandle : IDisposable
 
 			_state = state;
 			_message = message ?? _message;
-			_progress = state is OperationState.Completed ? 1 : _progress;
+			_fraction = state is OperationState.Completed ? 1 : _fraction;
 
 			_tracker.Forget(Id);
 			_tracker.Publish(CaptureLocked());

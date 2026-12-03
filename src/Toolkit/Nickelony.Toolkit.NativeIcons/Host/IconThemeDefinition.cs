@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>The <c>index.theme</c> of one icon theme: the themes it inherits and the size folders it lists.</summary>
 /// <param name="Name">The name of the theme folder.</param>

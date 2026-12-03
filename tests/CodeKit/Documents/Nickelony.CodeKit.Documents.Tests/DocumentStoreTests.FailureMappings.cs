@@ -38,7 +38,7 @@ public sealed partial class DocumentStoreTests
 	public async Task RenameFolder_GateContention_ReportsOperationInProgressAndReleasesAcquiredGates()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -54,8 +54,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "edited", second.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -73,13 +73,13 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentFolderRenameOutcome.OperationInProgress, rename.Outcome);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
 
 		// The failed rename must release the gates it acquired; otherwise, the earlier document would
 		// keep reporting OperationInProgress for later disk operations.
@@ -134,7 +134,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Rename_GateContention_ReportsOperationInProgressWithoutMoving()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 		await using var store = new DocumentStore(fileSystem);
@@ -146,8 +146,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -172,13 +172,13 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
 	}
 
 	[TestMethod]
@@ -186,7 +186,7 @@ public sealed partial class DocumentStoreTests
 	public async Task SaveAs_GateContention_ReportsOperationInProgressWithoutWriting()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -200,8 +200,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -228,13 +228,13 @@ public sealed partial class DocumentStoreTests
 		Assert.IsFalse(store.TryGetSnapshot(TestDocumentUris.Of(destinationPath), out _));
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
 	}
 
 	[TestMethod]
@@ -242,7 +242,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Delete_GateContention_ReportsOperationInProgressWithoutDeleting()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 		await using var store = new DocumentStore(fileSystem);
@@ -254,8 +254,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "edited", initial.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -279,13 +279,13 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
 	}
 
 	[TestMethod]

@@ -51,7 +51,7 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 
 	public override int CaretOffset
 	{
-		get => OffsetOf(CaretLineNumber, CaretColumn);
+		get => OffsetOf(CaretLineNumber, CaretColumnNumber);
 		set => throw new NotSupportedException();
 	}
 
@@ -63,7 +63,7 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 
 	public override int CaretLineNumber => _line;
 
-	public override int CaretColumn => _column;
+	public override int CaretColumnNumber => _column;
 
 	public override (int First, int Last)? VisibleLines => null;
 
@@ -113,18 +113,18 @@ internal sealed class FakeCodeEditor(params int[] lineLengths) : CodeEditor
 		remove { }
 	}
 
-	public override ITextSnapshot CreateSnapshot() => new StringTextSnapshot(Text);
+	public override ITextSnapshot CaptureSnapshot() => new StringTextSnapshot(Text);
 
 	public override int GetLineLength(int lineNumber) => lineLengths[lineNumber - 1];
 
 	public override void SetSelection(int offset, int length) => throw new NotSupportedException();
 
-	public override void MoveCaret(int lineNumber, int column)
+	public override void MoveCaret(int lineNumber, int columnNumber)
 	{
-		Log.Add($"move:{lineNumber}:{column}");
+		Log.Add($"move:{lineNumber}:{columnNumber}");
 
 		_line = lineNumber;
-		_column = column;
+		_column = columnNumber;
 	}
 
 	public override void SelectRange(TextPositionRange range)

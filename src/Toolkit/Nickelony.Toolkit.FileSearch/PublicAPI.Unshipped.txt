@@ -14,20 +14,20 @@ Nickelony.Toolkit.FileSearch.FileSearchEdit.Line.get -> int
 Nickelony.Toolkit.FileSearch.FileSearchEdit.Line.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchEdit.NewText.get -> string!
 Nickelony.Toolkit.FileSearch.FileSearchEdit.NewText.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.<Clone>$() -> Nickelony.Toolkit.FileSearch.FileSearchFileResult!
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Deconstruct(out string! FilePath, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, out bool FromUnsavedText) -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Equals(Nickelony.Toolkit.FileSearch.FileSearchFileResult? other) -> bool
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FileSearchFileResult(string! FilePath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, bool FromUnsavedText) -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FromUnsavedText.get -> bool
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FromUnsavedText.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Matches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>!
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.Matches.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FilePath.get -> string!
-Nickelony.Toolkit.FileSearch.FileSearchFileResult.FilePath.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.<Clone>$() -> Nickelony.Toolkit.FileSearch.FileSearchFileMatch!
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.Deconstruct(out string! FilePath, out System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, out bool FromUnsavedText) -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.Equals(Nickelony.Toolkit.FileSearch.FileSearchFileMatch? other) -> bool
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.FileSearchFileMatch(string! FilePath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>! Matches, bool FromUnsavedText) -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.FromUnsavedText.get -> bool
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.FromUnsavedText.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.Matches.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>!
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.Matches.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.FilePath.get -> string!
+Nickelony.Toolkit.FileSearch.FileSearchFileMatch.FilePath.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchHandle
 Nickelony.Toolkit.FileSearch.FileSearchHandle.Completion.get -> System.Threading.Tasks.Task<Nickelony.Toolkit.FileSearch.FileSearchResult!>!
-Nickelony.Toolkit.FileSearch.FileSearchHandle.Files.get -> System.Collections.Generic.IAsyncEnumerable<Nickelony.Toolkit.FileSearch.FileSearchFileResult!>!
+Nickelony.Toolkit.FileSearch.FileSearchHandle.Files.get -> System.Collections.Generic.IAsyncEnumerable<Nickelony.Toolkit.FileSearch.FileSearchFileMatch!>!
 Nickelony.Toolkit.FileSearch.FileSearchHandle.Progress.get -> Nickelony.Toolkit.FileSearch.FileSearchProgress
 Nickelony.Toolkit.FileSearch.FileSearchMatch
 Nickelony.Toolkit.FileSearch.FileSearchMatch.Character.get -> int
@@ -59,8 +59,8 @@ Nickelony.Toolkit.FileSearch.FileSearchOptions.Equals(Nickelony.Toolkit.FileSear
 Nickelony.Toolkit.FileSearch.FileSearchOptions.FileSearchOptions() -> void
 Nickelony.Toolkit.FileSearch.FileSearchOptions.NoBomEncodings.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.TextFiles.TextEncoding>!
 Nickelony.Toolkit.FileSearch.FileSearchOptions.NoBomEncodings.init -> void
-Nickelony.Toolkit.FileSearch.FileSearchOptions.UnsavedText.get -> System.Func<string!, string?>?
-Nickelony.Toolkit.FileSearch.FileSearchOptions.UnsavedText.init -> void
+Nickelony.Toolkit.FileSearch.FileSearchOptions.GetUnsavedText.get -> System.Func<string!, string?>?
+Nickelony.Toolkit.FileSearch.FileSearchOptions.GetUnsavedText.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchProgress
 Nickelony.Toolkit.FileSearch.FileSearchProgress.Deconstruct(out int FilesSearched, out int FilesSkipped, out int FilesTimedOut, out int MatchedFiles, out int Matches) -> void
 Nickelony.Toolkit.FileSearch.FileSearchProgress.Equals(Nickelony.Toolkit.FileSearch.FileSearchProgress other) -> bool
@@ -114,9 +114,9 @@ Nickelony.Toolkit.FileSearch.FileSearchResult.Progress.init -> void
 Nickelony.Toolkit.FileSearch.FileSearchResult.Truncated.get -> bool
 Nickelony.Toolkit.FileSearch.FileSearchResult.Truncated.init -> void
 override Nickelony.Toolkit.FileSearch.FileSearchEdit.GetHashCode() -> int
-override Nickelony.Toolkit.FileSearch.FileSearchFileResult.Equals(object? obj) -> bool
-override Nickelony.Toolkit.FileSearch.FileSearchFileResult.GetHashCode() -> int
-override Nickelony.Toolkit.FileSearch.FileSearchFileResult.ToString() -> string!
+override Nickelony.Toolkit.FileSearch.FileSearchFileMatch.Equals(object? obj) -> bool
+override Nickelony.Toolkit.FileSearch.FileSearchFileMatch.GetHashCode() -> int
+override Nickelony.Toolkit.FileSearch.FileSearchFileMatch.ToString() -> string!
 override Nickelony.Toolkit.FileSearch.FileSearchMatch.GetHashCode() -> int
 override Nickelony.Toolkit.FileSearch.FileSearchOptions.Equals(object? obj) -> bool
 override Nickelony.Toolkit.FileSearch.FileSearchOptions.GetHashCode() -> int
@@ -130,13 +130,13 @@ override Nickelony.Toolkit.FileSearch.FileSearchResult.GetHashCode() -> int
 override Nickelony.Toolkit.FileSearch.FileSearchResult.ToString() -> string!
 static Nickelony.Toolkit.FileSearch.FileSearchEdit.operator !=(Nickelony.Toolkit.FileSearch.FileSearchEdit left, Nickelony.Toolkit.FileSearch.FileSearchEdit right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchEdit.operator ==(Nickelony.Toolkit.FileSearch.FileSearchEdit left, Nickelony.Toolkit.FileSearch.FileSearchEdit right) -> bool
-static Nickelony.Toolkit.FileSearch.FileSearchFileResult.operator !=(Nickelony.Toolkit.FileSearch.FileSearchFileResult? left, Nickelony.Toolkit.FileSearch.FileSearchFileResult? right) -> bool
-static Nickelony.Toolkit.FileSearch.FileSearchFileResult.operator ==(Nickelony.Toolkit.FileSearch.FileSearchFileResult? left, Nickelony.Toolkit.FileSearch.FileSearchFileResult? right) -> bool
+static Nickelony.Toolkit.FileSearch.FileSearchFileMatch.operator !=(Nickelony.Toolkit.FileSearch.FileSearchFileMatch? left, Nickelony.Toolkit.FileSearch.FileSearchFileMatch? right) -> bool
+static Nickelony.Toolkit.FileSearch.FileSearchFileMatch.operator ==(Nickelony.Toolkit.FileSearch.FileSearchFileMatch? left, Nickelony.Toolkit.FileSearch.FileSearchFileMatch? right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchMatch.operator !=(Nickelony.Toolkit.FileSearch.FileSearchMatch left, Nickelony.Toolkit.FileSearch.FileSearchMatch right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchMatch.operator ==(Nickelony.Toolkit.FileSearch.FileSearchMatch left, Nickelony.Toolkit.FileSearch.FileSearchMatch right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchOperations.FindMatches(string! text, Nickelony.Toolkit.FileSearch.FileSearchQuery! query) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchMatch>!
 static Nickelony.Toolkit.FileSearch.FileSearchOperations.PlanReplacement(string! text, Nickelony.Toolkit.FileSearch.FileSearchQuery! query, string! replacement) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileSearch.FileSearchEdit>!
-static Nickelony.Toolkit.FileSearch.FileSearchOperations.StartSearch(string! root, Nickelony.Toolkit.FileSearch.FileSearchQuery! query, Nickelony.Toolkit.FileSearch.FileSearchOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.FileSearch.FileSearchHandle!
+static Nickelony.Toolkit.FileSearch.FileSearchOperations.StartSearch(string! rootFolderPath, Nickelony.Toolkit.FileSearch.FileSearchQuery! query, Nickelony.Toolkit.FileSearch.FileSearchOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> Nickelony.Toolkit.FileSearch.FileSearchHandle!
 static Nickelony.Toolkit.FileSearch.FileSearchOptions.Default.get -> Nickelony.Toolkit.FileSearch.FileSearchOptions!
 static Nickelony.Toolkit.FileSearch.FileSearchOptions.operator !=(Nickelony.Toolkit.FileSearch.FileSearchOptions? left, Nickelony.Toolkit.FileSearch.FileSearchOptions? right) -> bool
 static Nickelony.Toolkit.FileSearch.FileSearchOptions.operator ==(Nickelony.Toolkit.FileSearch.FileSearchOptions? left, Nickelony.Toolkit.FileSearch.FileSearchOptions? right) -> bool

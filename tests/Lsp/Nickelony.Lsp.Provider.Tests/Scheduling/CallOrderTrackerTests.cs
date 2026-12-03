@@ -17,7 +17,7 @@ public sealed class CallOrderTrackerTests
 		{
 			Tracker = new CallOrderTracker(
 				SyncRoot,
-				new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
+				new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }
 			);
 		}
 

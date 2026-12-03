@@ -14,16 +14,16 @@ internal static class FileAssociationTestHelpers
 		string? executable = null,
 		string description = "TombEditor Project File",
 		bool withIcon = true,
-		bool replacesUserChoice = false
+		bool replaceUserChoice = false
 	)
 	{
 		return new()
 		{
 			Extension = extension,
-			OpenWith = executable ?? Executable,
+			ExecutablePath = executable ?? Executable,
 			Description = description,
 			IconPath = withIcon ? Icon : null,
-			ReplacesUserChoice = replacesUserChoice,
+			ReplaceUserChoice = replaceUserChoice,
 		};
 	}
 }

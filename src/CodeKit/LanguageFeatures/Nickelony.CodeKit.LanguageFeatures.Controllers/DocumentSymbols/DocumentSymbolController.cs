@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// </para>
 /// <para>
 /// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the
-/// <see cref="DocumentSymbolControllerOptions.SettleDelay"/>, so typing asks once after the last keystroke. The controller asks once on the
+/// <see cref="DocumentSymbolControllerOptions.DebounceDelay"/>, so typing asks once after the last keystroke. The controller asks once on the
 /// dispatcher turn after its creation.
 /// </para>
 /// <para>
@@ -107,7 +107,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 		_getText = hooks.GetText;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		Snapshot = DocumentSymbolSnapshot.Empty;
 

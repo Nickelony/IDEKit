@@ -21,14 +21,14 @@ internal static class FileOperationFilterMatcher
 	/// <summary>Selects the files that at least one filter asks for.</summary>
 	/// <param name="filters">The filters of the operation.</param>
 	/// <param name="files">The files or folders the operation affects.</param>
-	/// <param name="identity">The document identity whose file case rule and comparer decide how paths match.</param>
-	/// <param name="workspaceRoots">The normalized workspace roots.</param>
+	/// <param name="identityPolicy">The document identity whose file case rule and comparer decide how paths match.</param>
+	/// <param name="workspaceRootFolderPaths">The normalized workspace roots.</param>
 	/// <returns>The files a filter selects, in the order of <paramref name="files"/>.</returns>
 	internal static IReadOnlyList<FileOperationDescriptor> Select(
 		IReadOnlyList<FileOperationFilterPayload> filters,
 		IReadOnlyList<FileOperationDescriptor> files,
-		DocumentIdentityPolicy identity,
-		IReadOnlyList<string> workspaceRoots
+		DocumentIdentityPolicy identityPolicy,
+		IReadOnlyList<string> workspaceRootFolderPaths
 	)
 	{
 		if (filters.Count == 0 || files.Count == 0)
@@ -45,24 +45,24 @@ internal static class FileOperationFilterMatcher
 
 						filter.Pattern.Options is FileOperationPatternOptionsPayload { IgnoreCase: true }
 							? LocalPathComparisonPolicy.CaseInsensitive
-							: identity.FileDefault
+							: identityPolicy.DefaultPathComparison
 					)
 				)
 			),
 		];
 
-		return [.. files.Where(file => globs.Any(entry => Matches(filter: entry.Filter, glob: entry.Glob, file, identity, workspaceRoots)))];
+		return [.. files.Where(file => globs.Any(entry => Matches(filter: entry.Filter, glob: entry.Glob, file, identityPolicy, workspaceRootFolderPaths)))];
 	}
 
 	private static bool Matches(
 		FileOperationFilterPayload filter,
 		ServerGlobMatcher glob,
 		FileOperationDescriptor file,
-		DocumentIdentityPolicy identity,
-		IReadOnlyList<string> workspaceRoots
+		DocumentIdentityPolicy identityPolicy,
+		IReadOnlyList<string> workspaceRootFolderPaths
 	)
 	{
-		if (filter.Scheme is { Length: > 0 } scheme && !string.Equals(scheme, file.Uri.Scheme, StringComparison.OrdinalIgnoreCase))
+		if (filter.Scheme is { Length: > 0 } scheme && !string.Equals(scheme, file.DocumentUri.Scheme, StringComparison.OrdinalIgnoreCase))
 			return false;
 
 		bool kindMatches = filter.Pattern.Matches switch
@@ -75,6 +75,6 @@ internal static class FileOperationFilterMatcher
 		if (!kindMatches)
 			return false;
 
-		return file.Uri.LocalPath is { } path && glob.MatchesAny(ServerGlobMatcher.CandidatesOf(path, workspaceRoots, identity.Comparer));
+		return file.DocumentUri.LocalPath is { } path && glob.MatchesAny(ServerGlobMatcher.CandidatesOf(path, workspaceRootFolderPaths, identityPolicy.Comparer));
 	}
 }

@@ -648,14 +648,14 @@ internal sealed class ProviderLifecycleCoordinator
 	/// <remarks>
 	/// Idempotent: the failure is logged and raised at most once.
 	/// </remarks>
-	internal void ReportMissingClientFailure()
+	internal void ReportClientUnavailableFailure()
 	{
 		if (_disposal.IsDisposed || _client is not null)
 			return;
 
 		SetProviderState(LanguageServerFeatureProviderState.Failed, notifyCapabilitiesChanged: true);
 
-		_failureReporter.ReportMissingClientFailure();
+		_failureReporter.ReportClientUnavailableFailure();
 	}
 
 	/// <summary>
@@ -673,7 +673,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// </remarks>
 	private bool TryLatchHardFailure()
 	{
-		if (_startupState.ConsecutiveStartupFailures < _options.HardStartupFailureThreshold && !HasEndedClient)
+		if (_startupState.ConsecutiveStartupFailures < _options.MaxConsecutiveStartupFailures && !HasEndedClient)
 			return false;
 
 		SetProviderState(LanguageServerFeatureProviderState.Failed);
@@ -983,14 +983,14 @@ internal sealed class ProviderLifecycleCoordinator
 	/// The exception is the unexpected startup exception, or <see langword="null"/> for a start that the client
 	/// reported as not ready. A failed tracked-document replay is recorded here as well, so a start that succeeds
 	/// but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
-	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.HardStartupFailureThreshold"/>,
+	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>,
 	/// the provider enters <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start
 	/// until <see cref="RestartServerAsync"/> runs or it is recreated.
 	/// </remarks>
 	private void RegisterFailedStartupAttempt(Exception? exception = null)
 	{
 		int consecutiveStartupFailures = _startupState.RegisterStartupFailure();
-		bool isPersistentFailure = consecutiveStartupFailures >= _options.HardStartupFailureThreshold;
+		bool isPersistentFailure = consecutiveStartupFailures >= _options.MaxConsecutiveStartupFailures;
 
 		SetProviderState(
 			isPersistentFailure ? LanguageServerFeatureProviderState.Failed : LanguageServerFeatureProviderState.Unavailable,

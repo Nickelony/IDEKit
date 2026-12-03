@@ -97,7 +97,7 @@ public sealed class DialogOwnerResolverTests
 			Task<int> result = service.ShowDialogAsync(ownerViewModel, dialog, DialogOptions.Default with { Presentation = ModalPresentationMode.Overlay });
 
 			Assert.HasCount(1, DialogTestHelpers.FramesIn(owner), "The dialog shows in the window that holds its owner.");
-			Assert.AreSame(owner, resolver.Find(dialog), "A dialog that another dialog opens finds the window of the first.");
+			Assert.AreSame(owner, resolver.Resolve(dialog), "A dialog that another dialog opens finds the window of the first.");
 
 			dialog.Finish(1);
 
@@ -120,7 +120,7 @@ public sealed class DialogOwnerResolverTests
 
 			window.DataContext = viewModel;
 
-			Assert.IsNull(new DialogOwnerResolver().Find(viewModel), "The test application has no windows of its own for the resolver to search.");
+			Assert.IsNull(new DialogOwnerResolver().Resolve(viewModel), "The test application has no windows of its own for the resolver to search.");
 
 			TestDialogView? view = null;
 
@@ -141,5 +141,5 @@ public sealed class DialogOwnerResolverTests
 	}
 
 	[TestMethod]
-	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Find(null!));
+	public void TheResolver_RejectsNull() => Assert.ThrowsExactly<ArgumentNullException>(() => new DialogOwnerResolver().Resolve(null!));
 }

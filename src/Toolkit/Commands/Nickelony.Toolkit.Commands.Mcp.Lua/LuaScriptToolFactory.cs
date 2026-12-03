@@ -25,7 +25,7 @@ namespace Nickelony.Toolkit.Commands.Mcp.Lua;
 /// </item>
 /// <item>
 /// <description>
-/// Each call of a script is a run that raises <see cref="CommandRunner.Ran"/>, so the approval of the user and the turn
+/// Each call of a script is a run that raises <see cref="CommandRunner.CommandRunCompleted"/>, so the approval of the user and the turn
 /// of the actions apply to it.
 /// </description>
 /// </item>
@@ -66,12 +66,12 @@ public static class LuaScriptToolFactory
 			name: ToolName,
 			Description,
 			inputSchema: schema.RootElement,
-			callAsync: (request, cancellationToken) => RunAsync(request, bounds, cancellationToken)
+			handlerAsync: (request, cancellationToken) => RunAsync(request, bounds, cancellationToken)
 		);
 	}
 
 	private static async Task<CommandMcpToolResult> RunAsync(
-		CommandMcpToolRequest request,
+		CommandMcpToolContext request,
 		LuaScriptToolOptions options,
 		CancellationToken cancellationToken
 	)
@@ -117,7 +117,7 @@ public static class LuaScriptToolFactory
 	// string of any size are replaced, and the watcher ends a script that outgrows the memory bound.
 	private static LuaMemoryWatcher Open(
 		LuaState state,
-		CommandMcpToolRequest request,
+		CommandMcpToolContext request,
 		LuaScriptToolOptions options,
 		CancellationTokenSource run,
 		LuaScriptTimer timer
@@ -150,8 +150,8 @@ public static class LuaScriptToolFactory
 
 					async (context, token) =>
 					{
-						if (Interlocked.Increment(ref calls) > options.MaxCommandCount)
-							throw Raise(context.State, $"A script may call at most {options.MaxCommandCount} commands.");
+						if (Interlocked.Increment(ref calls) > options.MaxCommands)
+							throw Raise(context.State, $"A script may call at most {options.MaxCommands} commands.");
 
 						JsonElement? arguments = null;
 

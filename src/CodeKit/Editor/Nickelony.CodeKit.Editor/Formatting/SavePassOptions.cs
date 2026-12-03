@@ -25,7 +25,7 @@ public sealed record SavePassOptions
 
 	/// <summary>
 	/// Whether the spaces and tabs at the end of each line are removed, except on a line that holds a caret,
-	/// because a user who stopped there is still typing, and on a line of <see cref="LiteralLines"/>.
+	/// because a user who stopped there is still typing, and on a line of <see cref="LiteralLineNumbers"/>.
 	/// </summary>
 	public bool TrimTrailingWhitespace { get; init; }
 
@@ -37,7 +37,7 @@ public sealed record SavePassOptions
 	/// A line number starts at <c>1</c> and counts the lines of the text before the pass, which the pass never adds a line to. A number
 	/// outside the text matches no line. The line terminator of such a line still converts.
 	/// </remarks>
-	public IReadOnlySet<int>? LiteralLines { get; init; }
+	public IReadOnlySet<int>? LiteralLineNumbers { get; init; }
 
 	/// <summary>
 	/// The numbers of lines that also keep their trailing whitespace, besides the lines of the carets of the request, because another view
@@ -46,7 +46,7 @@ public sealed record SavePassOptions
 	/// <remarks>
 	/// A line number starts at <c>1</c> and counts the lines of the text before the pass. A number outside the text matches no line.
 	/// </remarks>
-	public IReadOnlySet<int>? ExtraCaretLines { get; init; }
+	public IReadOnlySet<int>? ExtraCaretLineNumbers { get; init; }
 
 	/// <summary>
 	/// The style that every line terminator takes, or <see langword="null"/> to keep the terminators the text has.

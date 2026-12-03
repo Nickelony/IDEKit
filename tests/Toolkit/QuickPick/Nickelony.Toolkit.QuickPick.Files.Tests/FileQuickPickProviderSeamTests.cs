@@ -174,7 +174,7 @@ public sealed class FileQuickPickProviderSeamTests
 	}
 
 	[TestMethod]
-	public async Task GetHistoryPaths_ListsTheHostFilesAfterTheAcceptedOnesNewestFirstAndDropsADeletedOne()
+	public async Task GetRecentlyOpenedPaths_ListsTheHostFilesAfterTheAcceptedOnesNewestFirstAndDropsADeletedOne()
 	{
 		using var host = new FileListTestHost();
 
@@ -182,7 +182,7 @@ public sealed class FileQuickPickProviderSeamTests
 		string missing = host.PathOf("gone.txt");
 
 		using FileQuickPickProvider provider = host.CreateProvider(
-			options: new FileQuickPickOptions { GetHistoryPaths = () => [files[0], files[1], missing] }
+			options: new FileQuickPickOptions { GetRecentlyOpenedPaths = () => [files[0], files[1], missing] }
 		);
 
 		IReadOnlyList<QuickPickItem> items = await ItemsAsync(provider, files[2]);
@@ -192,7 +192,7 @@ public sealed class FileQuickPickProviderSeamTests
 	}
 
 	[TestMethod]
-	public async Task GetHistoryPaths_NullOrAFailingHook_ListsNothingExtra()
+	public async Task GetRecentlyOpenedPaths_NullOrAFailingHook_ListsNothingExtra()
 	{
 		using var host = new FileListTestHost();
 
@@ -201,7 +201,7 @@ public sealed class FileQuickPickProviderSeamTests
 		using FileQuickPickProvider withoutHook = host.CreateProvider();
 
 		using FileQuickPickProvider failing = host.CreateProvider(
-			options: new FileQuickPickOptions { GetHistoryPaths = () => throw new InvalidOperationException("history") }
+			options: new FileQuickPickOptions { GetRecentlyOpenedPaths = () => throw new InvalidOperationException("history") }
 		);
 
 		Assert.IsEmpty((await ItemsAsync(withoutHook)).Where(item => item.Group == withoutHook.RecentGroup));
@@ -212,7 +212,7 @@ public sealed class FileQuickPickProviderSeamTests
 	}
 
 	[TestMethod]
-	public async Task GetHistoryPaths_AHostPathThatIsAnOpenDocumentOrAnAcceptedFile_IsListedOnce()
+	public async Task GetRecentlyOpenedPaths_AHostPathThatIsAnOpenDocumentOrAnAcceptedFile_IsListedOnce()
 	{
 		using var host = new FileListTestHost();
 
@@ -220,7 +220,7 @@ public sealed class FileQuickPickProviderSeamTests
 
 		using FileQuickPickProvider provider = host.CreateProvider(
 			listOpenTabs: () => [new OpenTabDescriptor("a.txt", DocumentUri.FromLocalPath(path), false)],
-			options: new FileQuickPickOptions { GetHistoryPaths = () => [path] }
+			options: new FileQuickPickOptions { GetRecentlyOpenedPaths = () => [path] }
 		);
 
 		Assert.HasCount(1, await ItemsAsync(provider, path));
@@ -235,7 +235,7 @@ public sealed class FileQuickPickProviderSeamTests
 		string missing = Path.Combine(folder.Path, "gone");
 
 		using var provider = new FileQuickPickProvider(
-			rootPaths: [folder.Path, missing],
+			rootFolderPaths: [folder.Path, missing],
 			pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
 			openFileAsync: (_, _) => Task.CompletedTask,
 			logger: logger
@@ -284,8 +284,8 @@ public sealed class FileQuickPickProviderSeamTests
 		tree.AddFile("sub/b.txt");
 
 		using var provider = new FileQuickPickProvider(
-			rootPaths: [tree.Root],
-			pathComparison: FileListTestHost.Comparison,
+			rootFolderPaths: [tree.Root],
+			pathComparison: FileListTestHost.PathComparison,
 
 			openFileAsync: (request, _) =>
 			{
@@ -311,7 +311,7 @@ public sealed class FileQuickPickProviderSeamTests
 
 		await provider.AcceptAsync(new QuickPickAcceptRequest(items.Single(item => item.Label == "c.txt"), "c.txt:3"));
 
-		Assert.AreEqual(new FileOpenRequest(created, line: 3), opened.Single());
+		Assert.AreEqual(new FileOpenRequest(created, lineNumber: 3), opened.Single());
 		Assert.IsEmpty(host.Faults);
 	}
 
@@ -321,7 +321,7 @@ public sealed class FileQuickPickProviderSeamTests
 		FileQuickPickOptions options = FileQuickPickOptions.Default;
 
 		Assert.IsFalse(options.HonorGitIgnore);
-		Assert.IsNull(options.GetHistoryPaths);
+		Assert.IsNull(options.GetRecentlyOpenedPaths);
 		Assert.IsNull(options.FileSystem);
 		Assert.IsNull(options.CreateWatcher);
 	}

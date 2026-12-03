@@ -10,9 +10,9 @@ Nickelony.Toolkit.FileWatching.FileChange.Kind.get -> Nickelony.Toolkit.FileWatc
 Nickelony.Toolkit.FileWatching.FileChange.Kind.init -> void
 Nickelony.Toolkit.FileWatching.FileChangeBatch
 Nickelony.Toolkit.FileWatching.FileChangeBatch.Count.get -> int
-Nickelony.Toolkit.FileWatching.FileChangeBatch.Entries.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>!
-Nickelony.Toolkit.FileWatching.FileChangeBatch.FileChangeBatch(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! entries) -> void
-Nickelony.Toolkit.FileWatching.FileChangeBatch.FileChangeBatch(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! entries, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! lockedChanges) -> void
+Nickelony.Toolkit.FileWatching.FileChangeBatch.Changes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>!
+Nickelony.Toolkit.FileWatching.FileChangeBatch.FileChangeBatch(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! changes) -> void
+Nickelony.Toolkit.FileWatching.FileChangeBatch.FileChangeBatch(System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! changes, System.Collections.Generic.IEnumerable<Nickelony.Toolkit.FileWatching.FileChange>! lockedChanges) -> void
 Nickelony.Toolkit.FileWatching.FileChangeBatch.LockedChanges.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>!
 Nickelony.Toolkit.FileWatching.FileChangeBuffer
 Nickelony.Toolkit.FileWatching.FileChangeBuffer.AddPending(string! filePath, Nickelony.Toolkit.FileWatching.FileChangeKind kind) -> void
@@ -31,19 +31,19 @@ Nickelony.Toolkit.FileWatching.FileSnapshotDiffer
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.ContentFingerprint.get -> ulong
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.ContentFingerprint.init -> void
-Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Deconstruct(out bool IsDirectory, out long LastWriteUtcTicks, out long Length, out ulong ContentFingerprint) -> void
+Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Deconstruct(out bool IsDirectory, out long LastWriteTimeUtcTicks, out long Length, out ulong ContentFingerprint) -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Equals(Nickelony.Toolkit.FileWatching.FileSnapshotEntry other) -> bool
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.FileSnapshotEntry() -> void
-Nickelony.Toolkit.FileWatching.FileSnapshotEntry.FileSnapshotEntry(bool IsDirectory, long LastWriteUtcTicks, long Length, ulong ContentFingerprint) -> void
+Nickelony.Toolkit.FileWatching.FileSnapshotEntry.FileSnapshotEntry(bool IsDirectory, long LastWriteTimeUtcTicks, long Length, ulong ContentFingerprint) -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.IsDirectory.get -> bool
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.IsDirectory.init -> void
-Nickelony.Toolkit.FileWatching.FileSnapshotEntry.LastWriteUtcTicks.get -> long
-Nickelony.Toolkit.FileWatching.FileSnapshotEntry.LastWriteUtcTicks.init -> void
+Nickelony.Toolkit.FileWatching.FileSnapshotEntry.LastWriteTimeUtcTicks.get -> long
+Nickelony.Toolkit.FileWatching.FileSnapshotEntry.LastWriteTimeUtcTicks.init -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Length.get -> long
 Nickelony.Toolkit.FileWatching.FileSnapshotEntry.Length.init -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.ApplyChanges(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>! changes) -> void
-Nickelony.Toolkit.FileWatching.FileSnapshotTracker.BuildDeltaBatch(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
+Nickelony.Toolkit.FileWatching.FileSnapshotTracker.CompareSnapshots(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.CaptureTrackedSnapshot(System.Threading.CancellationToken cancellationToken) -> void
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.CloneTrackedSnapshot() -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>!
 Nickelony.Toolkit.FileWatching.FileSnapshotTracker.FileSnapshotTracker(string! rootFolderPath, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! watchSpecifications, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy? pathComparison = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
@@ -121,8 +121,8 @@ Nickelony.Toolkit.FileWatching.FileWatcherOptions
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.<Clone>$() -> Nickelony.Toolkit.FileWatching.FileWatcherOptions!
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.BufferSize.get -> int
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.BufferSize.init -> void
-Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounce.get -> System.TimeSpan
-Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounce.init -> void
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounceDelay.get -> System.TimeSpan
+Nickelony.Toolkit.FileWatching.FileWatcherOptions.DispatchDebounceDelay.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.Equals(Nickelony.Toolkit.FileWatching.FileWatcherOptions? other) -> bool
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.FileWatcherOptions() -> void
 Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxDispatchAttempts.get -> int
@@ -134,9 +134,9 @@ Nickelony.Toolkit.FileWatching.FileWatcherOptions.MaxLockedFileWait.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.AlreadyRunning = 2 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Disposed = 3 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
-Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.RootFolderMissing = 4 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
+Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.RootUnavailable = 4 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Started = 1 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
-Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.StartupFailed = 5 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
+Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Failed = 5 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome.Unknown = 0 -> Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Deconstruct(out Nickelony.Toolkit.FileWatching.FileWatcherStartOutcome Outcome, out System.Exception? Exception) -> void
@@ -150,7 +150,7 @@ Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Outcome.init -> void
 Nickelony.Toolkit.FileWatching.FileWatcherStartResult.Succeeded.get -> bool
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.ApplyChanges(System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileChange>! changes) -> void
-Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.BuildDeltaBatch(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
+Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.CompareSnapshots(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.CaptureTrackedSnapshot(System.Threading.CancellationToken cancellationToken) -> void
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.CloneTrackedSnapshot() -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>!
 Nickelony.Toolkit.FileWatching.IFileSnapshotTracker.ReplaceTrackedSnapshotWithCurrent(System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>!
@@ -175,7 +175,7 @@ override Nickelony.Toolkit.FileWatching.FileWatcherOptions.ToString() -> string!
 override Nickelony.Toolkit.FileWatching.FileWatcherStartResult.GetHashCode() -> int
 static Nickelony.Toolkit.FileWatching.FileChange.operator !=(Nickelony.Toolkit.FileWatching.FileChange left, Nickelony.Toolkit.FileWatching.FileChange right) -> bool
 static Nickelony.Toolkit.FileWatching.FileChange.operator ==(Nickelony.Toolkit.FileWatching.FileChange left, Nickelony.Toolkit.FileWatching.FileChange right) -> bool
-static Nickelony.Toolkit.FileWatching.FileSnapshotDiffer.Build(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<string!, bool>! isPathMissing) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
+static Nickelony.Toolkit.FileWatching.FileSnapshotDiffer.Compare(System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! previousSnapshot, System.Collections.Generic.IReadOnlyDictionary<string!, Nickelony.Toolkit.FileWatching.FileSnapshotEntry>! currentSnapshot, Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy pathComparison, System.Func<string!, bool>! isPathMissing) -> Nickelony.Toolkit.FileWatching.FileChangeBatch!
 static Nickelony.Toolkit.FileWatching.FileSnapshotEntry.operator !=(Nickelony.Toolkit.FileWatching.FileSnapshotEntry left, Nickelony.Toolkit.FileWatching.FileSnapshotEntry right) -> bool
 static Nickelony.Toolkit.FileWatching.FileSnapshotEntry.operator ==(Nickelony.Toolkit.FileWatching.FileSnapshotEntry left, Nickelony.Toolkit.FileWatching.FileSnapshotEntry right) -> bool
 static Nickelony.Toolkit.FileWatching.FileWatchFailure.operator !=(Nickelony.Toolkit.FileWatching.FileWatchFailure? left, Nickelony.Toolkit.FileWatching.FileWatchFailure? right) -> bool

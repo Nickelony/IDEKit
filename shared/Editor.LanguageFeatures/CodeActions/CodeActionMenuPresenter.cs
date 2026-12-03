@@ -74,7 +74,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	private readonly List<(MenuItem Item, CodeAction Action)> _actionItems = [];
 
 	private ContextMenu? _menu;
-	private Func<CodeAction, Task<CodeActionExecutionOutcome>>? _invoked;
+	private Func<CodeAction, Task<CodeActionRunOutcome>>? _runAsync;
 	private IInputElement? _focusedBeforeOpen;
 	private bool _isDisposed;
 
@@ -105,7 +105,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	/// and is still open; otherwise, <see langword="false"/> when the presenter has been disposed or the host closed
 	/// the menu while opening it.
 	/// </returns>
-	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
+	public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionRunOutcome>> runAsync)
 	{
 		if (_isDisposed)
 			return false;
@@ -118,7 +118,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		CodeActionMenuSeam.ApplyStyle(menu);
 		CodeActionMenuSeam.ApplyPlacement(menu, _textArea, anchor);
 
-		_actionItems.AddRange(CreateItems(actions, invoked));
+		_actionItems.AddRange(CreateItems(actions, runAsync));
 
 		foreach ((MenuItem item, _) in _actionItems)
 			menu.Items.Add(item);
@@ -136,7 +136,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		menu.Closed += HandleMenuClosed;
 		_focusedBeforeOpen = CodeActionMenuSeam.GetFocusedElement(_textArea);
-		_invoked = invoked;
+		_runAsync = runAsync;
 		_menu = menu;
 
 		try
@@ -163,7 +163,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	/// <inheritdoc/>
 	public bool TryRefresh(IReadOnlyList<CodeAction> actions)
 	{
-		if (_isDisposed || _menu is not { } menu || _invoked is not { } invoked)
+		if (_isDisposed || _menu is not { } menu || _runAsync is not { } invoked)
 			return false;
 
 		// The item the user is on is read before the items change, and the new item of the same title takes the focus, else the first one. A menu
@@ -226,7 +226,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 	private List<(MenuItem Item, CodeAction Action)> CreateItems(
 		IReadOnlyList<CodeAction> actions,
-		Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked
+		Func<CodeAction, Task<CodeActionRunOutcome>> runAsync
 	)
 	{
 		List<(MenuItem Item, CodeAction Action)> items = [];
@@ -250,12 +250,12 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 			// A submenu opens its children and runs nothing itself, so only an action without children is invoked.
 			if (item.Children.Count > 0)
 			{
-				foreach ((MenuItem child, _) in CreateItems(item.Children, invoked))
+				foreach ((MenuItem child, _) in CreateItems(item.Children, runAsync))
 					menuItem.Items.Add(child);
 			}
 			else
 			{
-				menuItem.Click += (_, _) => _ = invoked(item);
+				menuItem.Click += (_, _) => _ = runAsync(item);
 			}
 
 			_configureMenuItem?.Invoke(menuItem, item);
@@ -274,7 +274,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 
 		menu.Closed -= HandleMenuClosed;
 		_menu = null;
-		_invoked = null;
+		_runAsync = null;
 
 		_actionItems.Clear();
 

@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// <remarks>
 /// <para>
 /// The command, each argument, the working directory,
-/// each value of the environment and the <see cref="ProblemMatcher.FileRootPath"/> of each matcher may hold variables,
+/// each value of the environment and the <see cref="ProblemMatcher.BaseDirectory"/> of each matcher may hold variables,
 /// which <see cref="TaskVariableExpander"/> documents and <see cref="TaskRunner"/> expands before it starts the tool.
 /// </para>
 /// <para>

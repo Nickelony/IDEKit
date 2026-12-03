@@ -195,7 +195,7 @@ public sealed class WorkspaceSymbolProviderStreamingTests
 			client.SendRequestHandler = (_, parameters, _) =>
 			{
 				client.PartialResults.Stream(TokenOf(parameters), Batch(Symbol("alpha", "a.test")));
-				throw new LanguageServerRequestRejectedException(-32603, "The server fell over.", null);
+				throw new LanguageServerResponseErrorException(-32603, "The server fell over.", null);
 			}
 		);
 

@@ -26,8 +26,8 @@ Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Topmost.get -> bool
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.Topmost.init -> void
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStartupLocation.get -> Avalonia.Controls.WindowStartupLocation
 Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStartupLocation.init -> void
-Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleOverrideKey.get -> string?
-Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleOverrideKey.init -> void
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleClasses.get -> string?
+Nickelony.Toolkit.Modal.Avalonia.ModalOptions.WindowStyleClasses.init -> void
 Nickelony.Toolkit.Modal.Avalonia.ModalOverlay
 Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Caption.get -> string?
 Nickelony.Toolkit.Modal.Avalonia.ModalOverlay.Caption.set -> void

@@ -19,7 +19,7 @@ public sealed record ColorPickerLabels
 	private string _hue = "Hue";
 	private string _intensity = "Intensity";
 	private string _square = "Saturation and value";
-	private string _recent = "Recent";
+	private string _recentColors = "Recent";
 	private string _swatchGrid = "Color swatches";
 	private string _emptySwatch = "Empty";
 	private string _colorButton = "Color";
@@ -113,10 +113,10 @@ public sealed record ColorPickerLabels
 
 	/// <summary>The name of the hue slider for a screen reader; the default is "Hue".</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string Hue
+	public string HueName
 	{
 		get => _hue;
-		init => _hue = value ?? throw new ArgumentNullException(nameof(Hue));
+		init => _hue = value ?? throw new ArgumentNullException(nameof(HueName));
 	}
 
 	/// <summary>
@@ -134,18 +134,18 @@ public sealed record ColorPickerLabels
 	/// The name of the saturation and value square for a screen reader; the default is "Saturation and value".
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string Square
+	public string SquareName
 	{
 		get => _square;
-		init => _square = value ?? throw new ArgumentNullException(nameof(Square));
+		init => _square = value ?? throw new ArgumentNullException(nameof(SquareName));
 	}
 
 	/// <summary>The caption above the swatches of the recent colors; the default is "Recent".</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string Recent
+	public string RecentColors
 	{
-		get => _recent;
-		init => _recent = value ?? throw new ArgumentNullException(nameof(Recent));
+		get => _recentColors;
+		init => _recentColors = value ?? throw new ArgumentNullException(nameof(RecentColors));
 	}
 
 	/// <summary>
@@ -153,18 +153,18 @@ public sealed record ColorPickerLabels
 	/// the default is "Color swatches".
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string SwatchGrid
+	public string SwatchGridName
 	{
 		get => _swatchGrid;
-		init => _swatchGrid = value ?? throw new ArgumentNullException(nameof(SwatchGrid));
+		init => _swatchGrid = value ?? throw new ArgumentNullException(nameof(SwatchGridName));
 	}
 
 	/// <summary>The name of a swatch whose slot holds no color for a screen reader; the default is "Empty".</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string EmptySwatch
+	public string EmptySwatchName
 	{
 		get => _emptySwatch;
-		init => _emptySwatch = value ?? throw new ArgumentNullException(nameof(EmptySwatch));
+		init => _emptySwatch = value ?? throw new ArgumentNullException(nameof(EmptySwatchName));
 	}
 
 	/// <summary>
@@ -172,10 +172,10 @@ public sealed record ColorPickerLabels
 	/// the default is "Color".
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public string ColorButton
+	public string ColorButtonName
 	{
 		get => _colorButton;
-		init => _colorButton = value ?? throw new ArgumentNullException(nameof(ColorButton));
+		init => _colorButton = value ?? throw new ArgumentNullException(nameof(ColorButtonName));
 	}
 
 	/// <summary>

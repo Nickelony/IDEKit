@@ -30,8 +30,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="ApplySegments"/> anchors each tagged segment to the document the view shows, so the edits made
-/// after it move it until the next <see cref="ApplySegments"/> replaces the set. A document replaced in the view draws
+/// <see cref="SetSpans"/> anchors each tagged segment to the document the view shows, so the edits made
+/// after it move it until the next <see cref="SetSpans"/> replaces the set. A document replaced in the view draws
 /// nothing until then, and text that several segments tag the same way fades once.
 /// </description>
 /// </item>
@@ -56,7 +56,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ApplySegments"/> moves the colorizer behind the other line transformers of the view,
+/// <see cref="SetSpans"/> moves the colorizer behind the other line transformers of the view,
 /// because one that runs later sets the foreground again.
 /// </description>
 /// </item>
@@ -122,18 +122,18 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 	}
 
 	/// <summary>Replaces the tagged text with the tagged segments of a set and redraws the view.</summary>
-	/// <param name="segments">
+	/// <param name="spans">
 	/// The segments of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes
 	/// no text.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
 	/// Each range is clamped to the document, and a range that is empty after the clamp changes no text.
 	/// </remarks>
-	public void ApplySegments(IReadOnlyList<DiagnosticSegment> segments)
+	public void SetSpans(IReadOnlyList<DiagnosticSpan> spans)
 	{
-		ArgumentNullException.ThrowIfNull(segments);
+		ArgumentNullException.ThrowIfNull(spans);
 
 		_textView.Dispatcher.VerifyAccess();
 
@@ -142,7 +142,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 		if (document is not null)
 		{
-			foreach (DiagnosticSegment segment in segments)
+			foreach (DiagnosticSpan segment in spans)
 			{
 				if (segment.Tags == DiagnosticTags.None)
 					continue;
@@ -169,7 +169,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 	/// <summary>Removes every tagged text and redraws the view.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
-	public void ClearSegments()
+	public void ClearSpans()
 	{
 		_textView.Dispatcher.VerifyAccess();
 

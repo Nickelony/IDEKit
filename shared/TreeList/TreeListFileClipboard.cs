@@ -61,7 +61,7 @@ public sealed class TreeListFileClipboard : IFileClipboard
 	public Task SetAsync(FileClipboardSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
-		return TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.SetClipboardFilesAsync(_owner, snapshot.Paths, snapshot.IsCut));
+		return TreeListSeam.InvokeAsync(_owner, () => TreeListSeam.SetClipboardFilesAsync(_owner, snapshot.FilePaths, snapshot.IsCut));
 	}
 
 	/// <inheritdoc/>

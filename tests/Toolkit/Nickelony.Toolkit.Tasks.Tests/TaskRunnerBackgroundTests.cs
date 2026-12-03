@@ -26,7 +26,7 @@ public sealed partial class TaskRunnerBackgroundTests
 		TaskDefinition task = TestMatchers.Task(matcher) with { IsBackground = true };
 
 		TaskRunResult result = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = task, ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = task, ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 
@@ -170,7 +170,7 @@ public sealed partial class TaskRunnerBackgroundTests
 		List<TaskProblemSet> published = [];
 
 		_ = await new TaskRunner(runner).RunAsync(
-			new TaskRunRequest { Task = TestMatchers.Task(TestMatchers.Watching()), ProblemsPublished = published.Add },
+			new TaskRunRequest { Definition = TestMatchers.Task(TestMatchers.Watching()), ProblemsPublished = published.Add },
 			TestContext.CancellationToken
 		);
 

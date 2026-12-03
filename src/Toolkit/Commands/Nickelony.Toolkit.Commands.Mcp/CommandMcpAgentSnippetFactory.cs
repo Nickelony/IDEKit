@@ -36,7 +36,7 @@ public static partial class CommandMcpAgentSnippetFactory
 	/// <returns>The snippets, each with the agent, where the text goes and the text.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="server"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">
-	/// <see cref="CommandMcpAgentSnippetOptions.Executable"/> is <see langword="null"/> and the running executable
+	/// <see cref="CommandMcpAgentSnippetOptions.ExecutablePath"/> is <see langword="null"/> and the running executable
 	/// cannot be found.
 	/// </exception>
 	public static IReadOnlyList<CommandMcpAgentSnippet> Create(CommandMcpServer server, CommandMcpAgentSnippetOptions? options = null)
@@ -46,7 +46,7 @@ public static partial class CommandMcpAgentSnippetFactory
 		options ??= CommandMcpAgentSnippetOptions.Default;
 
 		string name = server.Name;
-		string executable = options.Executable ?? FindRunningExecutable();
+		string executable = options.ExecutablePath ?? FindRunningExecutable();
 
 		IReadOnlyList<string> arguments = options.RelayArguments;
 		CommandMcpShellKind shell = options.Shell ?? (OperatingSystem.IsWindows() ? CommandMcpShellKind.PowerShell : CommandMcpShellKind.Posix);

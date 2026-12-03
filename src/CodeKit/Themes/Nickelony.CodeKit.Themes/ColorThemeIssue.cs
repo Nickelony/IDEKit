@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// The problem that stopped the reading of a color theme file, with the place where the reader found it.

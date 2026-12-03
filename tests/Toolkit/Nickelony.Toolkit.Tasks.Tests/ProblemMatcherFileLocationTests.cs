@@ -11,7 +11,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 		return new()
 		{
 			FileLocation = mode,
-			FileRootPath = rootPath,
+			BaseDirectory = rootPath,
 			Patterns = [new ProblemPattern { Regex = FileAndMessage() }],
 		};
 	}
@@ -74,7 +74,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 		string path = directory.GetFilePath("a.cs");
 		File.WriteAllText(path, string.Empty);
 
-		Assert.AreEqual(LocalPath.Normalize(path), FileOf(MatcherOf(ProblemFileLocationMode.Either), path, Path.GetTempPath()));
+		Assert.AreEqual(LocalPath.Normalize(path), FileOf(MatcherOf(ProblemFileLocationMode.AutoDetect), path, Path.GetTempPath()));
 	}
 
 	[TestMethod]
@@ -82,7 +82,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 	{
 		using var directory = new TemporaryFolder("tasks-");
 
-		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Either), Path.Combine("src", "a.cs"), directory.Path);
+		string? file = FileOf(MatcherOf(ProblemFileLocationMode.AutoDetect), Path.Combine("src", "a.cs"), directory.Path);
 
 		Assert.AreEqual(LocalPath.Normalize(Path.Combine(directory.Path, "src", "a.cs")), file);
 	}
@@ -96,7 +96,7 @@ public sealed partial class ProblemMatcherFileLocationTests
 		File.WriteAllText(below, string.Empty);
 
 		// The tool printed a name that opens with a separator, as a path relative to the project root, and no such file exists at the root of the drive.
-		string? file = FileOf(MatcherOf(ProblemFileLocationMode.Either), "/src/a.cs", directory.Path);
+		string? file = FileOf(MatcherOf(ProblemFileLocationMode.AutoDetect), "/src/a.cs", directory.Path);
 
 		Assert.AreEqual(LocalPath.Normalize(below), file);
 	}
@@ -107,17 +107,17 @@ public sealed partial class ProblemMatcherFileLocationTests
 		using var directory = new TemporaryFolder("tasks-");
 		string printed = Path.Combine(directory.Path, "missing.cs");
 
-		Assert.AreEqual(LocalPath.Normalize(printed), FileOf(MatcherOf(ProblemFileLocationMode.Either), printed, directory.Path));
+		Assert.AreEqual(LocalPath.Normalize(printed), FileOf(MatcherOf(ProblemFileLocationMode.AutoDetect), printed, directory.Path));
 	}
 
 	[TestMethod]
-	public void Either_ARelativeNameWithNoFolder_NamesNoFile() => Assert.IsNull(FileOf(MatcherOf(ProblemFileLocationMode.Either), "a.cs"));
+	public void Either_ARelativeNameWithNoFolder_NamesNoFile() => Assert.IsNull(FileOf(MatcherOf(ProblemFileLocationMode.AutoDetect), "a.cs"));
 
 	[TestMethod]
 	public void FileLocation_TheDefault_IsEither()
 	{
 		Assert.AreEqual(
-			ProblemFileLocationMode.Either,
+			ProblemFileLocationMode.AutoDetect,
 			new ProblemMatcher { Patterns = [new ProblemPattern { Regex = MessageOnly() }] }.FileLocation
 		);
 	}

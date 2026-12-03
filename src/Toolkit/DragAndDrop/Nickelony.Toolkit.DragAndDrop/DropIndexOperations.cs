@@ -7,17 +7,17 @@ public static class DropIndexOperations
 	/// Returns the index at which to insert the moved items after they were removed from the same collection.
 	/// </summary>
 	/// <param name="insertIndex">The index in the collection before the removal where the drop lands.</param>
-	/// <param name="sourceIndexes">
+	/// <param name="originIndexes">
 	/// The indexes of the moved items in the collection before the removal, in any order.
 	/// </param>
 	/// <returns>
 	/// The insertion index after the removal: <paramref name="insertIndex"/> less the number of moved items before it.
 	/// </returns>
-	/// <exception cref="ArgumentNullException"><paramref name="sourceIndexes"/> is <see langword="null"/>.</exception>
-	public static int GetInsertionIndex(int insertIndex, IEnumerable<int> sourceIndexes)
+	/// <exception cref="ArgumentNullException"><paramref name="originIndexes"/> is <see langword="null"/>.</exception>
+	public static int GetInsertionIndex(int insertIndex, IEnumerable<int> originIndexes)
 	{
-		ArgumentNullException.ThrowIfNull(sourceIndexes);
-		return insertIndex - sourceIndexes.Count(index => index < insertIndex);
+		ArgumentNullException.ThrowIfNull(originIndexes);
+		return insertIndex - originIndexes.Count(index => index < insertIndex);
 	}
 
 	/// <summary>
@@ -25,16 +25,16 @@ public static class DropIndexOperations
 	/// inside or next to them.
 	/// </summary>
 	/// <param name="insertIndex">The index in the collection before the removal where the drop lands.</param>
-	/// <param name="sourceIndexes">
+	/// <param name="originIndexes">
 	/// The indexes of the moved items in the collection before the removal, in any order.
 	/// </param>
 	/// <returns><see langword="true"/> when no item changes its place; otherwise, <see langword="false"/>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="sourceIndexes"/> is <see langword="null"/>.</exception>
-	public static bool IsNoOp(int insertIndex, IEnumerable<int> sourceIndexes)
+	/// <exception cref="ArgumentNullException"><paramref name="originIndexes"/> is <see langword="null"/>.</exception>
+	public static bool IsNoOp(int insertIndex, IEnumerable<int> originIndexes)
 	{
-		ArgumentNullException.ThrowIfNull(sourceIndexes);
+		ArgumentNullException.ThrowIfNull(originIndexes);
 
-		int[] sorted = [.. sourceIndexes.Order()];
+		int[] sorted = [.. originIndexes.Order()];
 
 		if (sorted.Length == 0)
 			return true;

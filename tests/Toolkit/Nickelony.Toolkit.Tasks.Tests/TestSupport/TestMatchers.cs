@@ -5,7 +5,7 @@ internal static partial class TestMatchers
 {
 	/// <summary>A tool that prints <c>file(line,column): severity CODE: message</c> on one line.</summary>
 	public static ProblemMatcher Flat(string? rootPath = null) =>
-		new() { FileRootPath = rootPath, Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }] };
+		new() { BaseDirectory = rootPath, Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }] };
 
 	/// <summary>
 	/// A tool that prints a file name once, then an indented line for each problem of the file, and a blank line
@@ -15,7 +15,7 @@ internal static partial class TestMatchers
 	{
 		return new()
 		{
-			FileRootPath = rootPath,
+			BaseDirectory = rootPath,
 			Patterns = [new ProblemPattern { Regex = FileHeading() }, new ProblemPattern { IsLoop = true, Regex = LintFinding() }],
 		};
 	}

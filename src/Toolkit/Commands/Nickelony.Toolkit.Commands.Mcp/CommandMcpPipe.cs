@@ -13,5 +13,5 @@ internal static class CommandMcpPipe
 	/// The pipe name of an application name, which holds a tag of the current user so users of one machine never share
 	/// a pipe.
 	/// </summary>
-	internal static string PipeName(string name) => UserPipe.PipeName(PipePrefix, name);
+	internal static string PipeName(string name) => UserPipeOperations.PipeName(PipePrefix, name);
 }

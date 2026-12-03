@@ -27,7 +27,7 @@ internal static class MonitorInterop
 	/// </summary>
 	/// <param name="screenPoint">A point in device pixels of the virtual screen.</param>
 	/// <returns>The work area in device pixels, or an area without limit when the system reports no monitor.</returns>
-	internal static Rect GetWorkArea(Point screenPoint)
+	internal static Rect GetWorkingArea(Point screenPoint)
 	{
 		int x = (int)Math.Round(screenPoint.X);
 		int y = (int)Math.Round(screenPoint.Y);

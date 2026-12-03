@@ -191,7 +191,7 @@ public sealed class TcpLanguageServerTransportTests
 		var transport = TcpLanguageServerTransport.Create(
 			serverExecutablePath: "dotnet",
 			port,
-			launch: new LanguageServerLaunchOptions { ServerArguments = FakeServerArguments(port, "--listen-delay-ms", "600000") },
+			launch: new LanguageServerLaunchOptions { ArgumentList = FakeServerArguments(port, "--listen-delay-ms", "600000") },
 			options: new TcpLanguageServerTransportOptions { ListenTimeout = TimeSpan.FromSeconds(1) },
 			timeProvider: clock
 		);
@@ -220,7 +220,7 @@ public sealed class TcpLanguageServerTransportTests
 		var transport = TcpLanguageServerTransport.Launch(
 			"dotnet",
 			port,
-			new LanguageServerLaunchOptions { ServerArguments = FakeServerArguments(port, "--listen-delay-ms", "600000") }
+			new LanguageServerLaunchOptions { ArgumentList = FakeServerArguments(port, "--listen-delay-ms", "600000") }
 		);
 
 		Task<ILanguageServerConnection> connecting = transport.ConnectAsync(s_request, cancellation.Token);

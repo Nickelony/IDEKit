@@ -157,7 +157,7 @@ internal sealed class ReconciliationRunner
 		if (previousSnapshot is null || IsOver() || !OwnsDelta(generation))
 			return;
 
-		FileChangeBatch batch = _context.SnapshotTracker.BuildDeltaBatch(previousSnapshot, currentSnapshot);
+		FileChangeBatch batch = _context.SnapshotTracker.CompareSnapshots(previousSnapshot, currentSnapshot);
 
 		if (batch.Count == 0)
 		{
@@ -216,7 +216,7 @@ internal sealed class ReconciliationRunner
 
 				try
 				{
-					await Task.Delay(delay, _context.Clock, reconciliation.Token).ConfigureAwait(false);
+					await Task.Delay(delay, _context.TimeProvider, reconciliation.Token).ConfigureAwait(false);
 				}
 				catch (OperationCanceledException)
 				{

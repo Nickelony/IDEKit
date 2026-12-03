@@ -13,11 +13,11 @@ namespace Nickelony.Samples;
 internal sealed class SampleConflictResolver : IFileConflictResolver
 {
 	/// <summary>Asks the user how to settle the conflicts, or <see langword="null"/> to keep both items.</summary>
-	internal Func<IReadOnlyList<FileConflict>, Task<FileConflictPolicy>>? Decide { get; set; }
+	internal Func<IReadOnlyList<FileConflict>, Task<FileConflictPolicy>>? DecideAsync { get; set; }
 
 	public async Task<IReadOnlyList<FileConflictPolicy>> ResolveAsync(IReadOnlyList<FileConflict> conflicts, CancellationToken cancellationToken)
 	{
-		FileConflictPolicy answer = Decide is null ? FileConflictPolicy.KeepBoth : await Decide(conflicts);
+		FileConflictPolicy answer = DecideAsync is null ? FileConflictPolicy.KeepBoth : await DecideAsync(conflicts);
 		return [.. conflicts.Select(_ => answer)];
 	}
 }

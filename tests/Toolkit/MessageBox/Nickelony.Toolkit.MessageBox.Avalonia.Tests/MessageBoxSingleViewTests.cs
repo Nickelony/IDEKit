@@ -20,15 +20,15 @@ public sealed class MessageBoxSingleViewTests
 
 		owner.ApplyTemplate();
 
-		Task<MessageBoxOutcome> outcome = MessageBoxWindow.ShowAsync(owner, "Save the changes?", buttons: MessageBoxButtons.YesNo);
+		Task<MessageBoxOutcome> outcome = MessageBoxPresenter.ShowAsync(owner, "Save the changes?", buttons: MessageBoxButtons.YesNo);
 
 		ModalOverlay overlay = Assert.ContainsSingle(OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<ModalOverlay>());
 
 		var content = (MessageBoxContent)overlay.Content!;
 
-		MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
+		MessageBoxPresenterTestHelpers.Click(content.Buttons[1]);
 
-		Assert.AreEqual(MessageBoxOutcome.No, MessageBoxWindowTestHelpers.Await(outcome));
+		Assert.AreEqual(MessageBoxOutcome.No, MessageBoxPresenterTestHelpers.Await(outcome));
 		Assert.IsEmpty(OverlayLayer.GetOverlayLayer(owner)!.Children.OfType<ModalOverlay>());
 	}
 

@@ -115,7 +115,7 @@ public sealed partial class DialogService
 
 	private IStorageProvider FindStorage(INotifyPropertyChanged? owner)
 	{
-		TopLevel? topLevel = FindOwner(owner) ?? FindActiveTopLevel();
+		TopLevel? topLevel = ResolveOwner(owner) ?? FindActiveTopLevel();
 
 		return topLevel?.StorageProvider ?? throw new InvalidOperationException("The application has no window to show the picker over.");
 	}

@@ -44,7 +44,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				using (hosted.Controller)
 				{
 					// The item has no documentation until it resolves, as an item of a language server does.
-					CompletionItem item = new("format") { ResolveCallback = _ => Task.FromResult(ResolvedItem("format", FormatMarkdown)) };
+					CompletionItem item = new("format") { ResolveCallbackAsync = _ => Task.FromResult(ResolvedItem("format", FormatMarkdown)) };
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
 
@@ -82,7 +82,7 @@ public sealed partial class CompletionPresenterTooltipTests
 			{
 				using (hosted.Controller)
 				{
-					CompletionItem item = new("format") { ResolveCallback = _ => Task.FromResult(ResolvedItem("format", FormatMarkdown)) };
+					CompletionItem item = new("format") { ResolveCallbackAsync = _ => Task.FromResult(ResolvedItem("format", FormatMarkdown)) };
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
 
@@ -123,7 +123,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					{
 						Documentation = new MarkupContent(FormatMarkdown, MarkupKind.Markdown),
 
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							resolved.SetResult();
 							return Task.FromResult(new CompletionItem("format"));
@@ -169,7 +169,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					CompletionItem item = new("format")
 					{
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							itemResolves++;
 							return Task.FromResult(ResolvedItem("format", FormatMarkdown));
@@ -208,7 +208,7 @@ public sealed partial class CompletionPresenterTooltipTests
 				{
 					CompletionItem first = new("first")
 					{
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							firstResolves++;
 							return Task.FromResult(ResolvedItem("first", "one"));
@@ -217,7 +217,7 @@ public sealed partial class CompletionPresenterTooltipTests
 
 					CompletionItem second = new("second")
 					{
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							secondResolves++;
 							return Task.FromResult(ResolvedItem("second", "two"));
@@ -269,7 +269,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					CompletionItem item = new("format")
 					{
 						Documentation = new MarkupContent(FormatMarkdown, MarkupKind.Markdown),
-						ResolveCallback = _ => throw new InvalidOperationException("The server failed."),
+						ResolveCallbackAsync = _ => throw new InvalidOperationException("The server failed."),
 					};
 
 					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(item)], TextRange.FromBounds(0, 0)));
@@ -321,7 +321,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					{
 						Documentation = "Formats its arguments.",
 
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							resolved.SetResult();
 							throw new OperationCanceledException();
@@ -367,7 +367,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					{
 						Documentation = new MarkupContent(FormatMarkdown, MarkupKind.Markdown),
 
-						ResolveCallback = _ =>
+						ResolveCallbackAsync = _ =>
 						{
 							resolved.SetResult();
 							return Task.FromResult(ResolvedItem("format", FormatMarkdown));
@@ -514,7 +514,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					var first = new CompletionItemAdapter(
 						new CompletionItem("first")
 						{
-							ResolveCallback = _ =>
+							ResolveCallbackAsync = _ =>
 							{
 								resolves++;
 								return Task.FromResult(ResolvedItem("first", "one"));
@@ -566,7 +566,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					var first = new CompletionItemAdapter(
 						new CompletionItem("first")
 						{
-							ResolveCallback = _ =>
+							ResolveCallbackAsync = _ =>
 							{
 								resolves++;
 
@@ -624,7 +624,7 @@ public sealed partial class CompletionPresenterTooltipTests
 					var first = new CompletionItemAdapter(
 						new CompletionItem("first")
 						{
-							ResolveCallback = _ =>
+							ResolveCallbackAsync = _ =>
 							{
 								resolves++;
 								return resolves == 1 ? throw new OperationCanceledException() : Task.FromResult(ResolvedItem("first", "one"));

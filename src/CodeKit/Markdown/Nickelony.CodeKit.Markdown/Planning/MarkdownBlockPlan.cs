@@ -76,7 +76,7 @@ public sealed record MarkdownQuotePlan(
 /// <remarks>
 /// The left edge of <c>Margin</c> indents the items. <c>HasMarkers</c> is <see langword="false"/> for a bulleted
 /// list whose every item starts with a task checkbox, because the checkbox is the marker. A toolkit that flows markers
-/// natively reads <see cref="IsOrdered"/>, <see cref="StartIndex"/> and <see cref="HasMarkers"/>, and one that draws
+/// natively reads <see cref="IsOrdered"/>, <see cref="StartNumber"/> and <see cref="HasMarkers"/>, and one that draws
 /// a marker beside the content reads <see cref="MarkdownListItemPlan.Marker"/> and <see cref="MarkerGap"/>,
 /// the gap between a drawn marker and its item content. Both derive from the same list, so the numbering
 /// cannot diverge.
@@ -84,7 +84,7 @@ public sealed record MarkdownQuotePlan(
 public sealed record MarkdownListPlan(
 	MarkdownThickness Margin,
 	bool IsOrdered,
-	int StartIndex,
+	int StartNumber,
 	bool HasMarkers,
 	double MarkerGap,
 	IReadOnlyList<MarkdownListItemPlan> Items

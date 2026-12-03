@@ -16,9 +16,9 @@ namespace Nickelony.Lsp.Provider;
 /// the scheduler's lock, except <see cref="Release"/>, which takes it itself.
 /// </para>
 /// </remarks>
-internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPolicy identity)
+internal sealed class OperationLaneTracker(object syncRoot, DocumentIdentityPolicy identityPolicy)
 {
-	private readonly Dictionary<DocumentUri, OperationLane> _documentLanes = new(identity.Comparer);
+	private readonly Dictionary<DocumentUri, OperationLane> _documentLanes = new(identityPolicy.Comparer);
 	private readonly OperationLane _exclusiveLane = new(documentUri: null);
 
 	/// <summary>The number of document lanes that hold a queued or running node.</summary>

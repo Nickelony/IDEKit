@@ -47,7 +47,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	/// <summary>The shortest time between two attempts to start the watcher of one root from a query.</summary>
 	internal static TimeSpan RetryInterval { get; } = TimeSpan.FromSeconds(5.0);
 
-	private readonly string[] _roots;
+	private readonly string[] _rootFolderPaths;
 	private readonly FileWatcherFactory _createWatcher;
 	private readonly TimeProvider _timeProvider;
 	private readonly Func<FileChangeBatch, Task> _handleBatch;
@@ -63,7 +63,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 
 	private bool _isDisposed;
 
-	/// <param name="roots">The normalized root folders.</param>
+	/// <param name="rootFolderPaths">The normalized root folders.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="timeProvider">The clock that measures the retry interval.</param>
 	/// <param name="handleBatch">Receives the batches of changes that the watchers report.</param>
@@ -74,7 +74,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 	/// </param>
 	/// <param name="reportFault">Receives each failure the supervisor contained.</param>
 	internal RootFolderWatchSupervisor(
-		IReadOnlyList<string> roots,
+		IReadOnlyList<string> rootFolderPaths,
 		FileWatcherFactory createWatcher,
 		TimeProvider timeProvider,
 		Func<FileChangeBatch, Task> handleBatch,
@@ -84,7 +84,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		Action<Exception> reportFault
 	)
 	{
-		_roots = [.. roots];
+		_rootFolderPaths = [.. rootFolderPaths];
 		_createWatcher = createWatcher;
 		_timeProvider = timeProvider;
 		_handleBatch = handleBatch;
@@ -92,16 +92,16 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		_rootMissing = rootMissing;
 		_directoryExists = directoryExists;
 		_reportFault = reportFault;
-		_watchers = new IFileWatcher?[_roots.Length];
-		_isRecovering = new bool[_roots.Length];
-		_lastAttempt = new long[_roots.Length];
-		_lastReportedFailure = new string?[_roots.Length];
+		_watchers = new IFileWatcher?[_rootFolderPaths.Length];
+		_isRecovering = new bool[_rootFolderPaths.Length];
+		_lastAttempt = new long[_rootFolderPaths.Length];
+		_lastReportedFailure = new string?[_rootFolderPaths.Length];
 	}
 
 	/// <summary>Starts the watcher of every root, so a change made while the first walk runs is reported.</summary>
 	internal void StartAll()
 	{
-		for (int index = 0; index < _roots.Length; index++)
+		for (int index = 0; index < _rootFolderPaths.Length; index++)
 			TryStart(index);
 	}
 
@@ -117,7 +117,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 			if (_isDisposed)
 				return;
 
-			for (int index = 0; index < _roots.Length; index++)
+			for (int index = 0; index < _rootFolderPaths.Length; index++)
 			{
 				if (_watchers[index] is null && !_isRecovering[index] && _timeProvider.GetElapsedTime(_lastAttempt[index]) >= RetryInterval)
 				{
@@ -162,7 +162,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		try
 		{
 			watcher = _createWatcher(
-				_roots[index],
+				_rootFolderPaths[index],
 				(batch, _) => _handleBatch(batch),
 				(failed, exception) => HandleFailure(index, failed, exception)
 			);
@@ -283,7 +283,7 @@ internal sealed class RootFolderWatchSupervisor : IDisposable
 		{
 			if (TryStart(index))
 				_rescan();
-			else if (!_directoryExists(_roots[index]))
+			else if (!_directoryExists(_rootFolderPaths[index]))
 				_rootMissing(index);
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)

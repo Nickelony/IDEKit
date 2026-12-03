@@ -9,7 +9,7 @@ internal static class TextMateThemeTestHelpers
 	/// <summary>Returns the resolved foreground in uppercase <c>#AARRGGBB</c> form.</summary>
 	/// <param name="style">The style whose foreground is read.</param>
 	/// <returns>The foreground color in uppercase <c>#AARRGGBB</c> form.</returns>
-	internal static string GetForegroundColor(TextMateTokenStyle style)
+	internal static string GetForegroundColor(TokenStyle style)
 	{
 		Assert.IsNotNull(style.Foreground);
 

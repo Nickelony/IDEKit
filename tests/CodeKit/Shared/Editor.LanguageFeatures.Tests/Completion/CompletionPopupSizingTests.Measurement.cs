@@ -136,7 +136,7 @@ public sealed partial class CompletionPopupSizingTests
 
 			// The item template reads the image of every item that it lays out.
 			Assert.IsGreaterThan(0, laidOut);
-			Assert.IsLessThanOrEqualTo(CompletionPopupSizing.MaxMeasuredItemCount, laidOut);
+			Assert.IsLessThanOrEqualTo(CompletionPopupSizing.MaxMeasuredItems, laidOut);
 		}
 	}
 
@@ -152,7 +152,7 @@ public sealed partial class CompletionPopupSizingTests
 
 			ICompletionData[] limitItems =
 			[
-				.. Enumerable.Range(0, CompletionPopupSizing.MaxMeasuredItemCount).Select(index => new StubCompletionData($"item{index}")),
+				.. Enumerable.Range(0, CompletionPopupSizing.MaxMeasuredItems).Select(index => new StubCompletionData($"item{index}")),
 			];
 
 			ICompletionData[] manyItems = [.. Enumerable.Range(0, 5000).Select(index => new StubCompletionData($"item{index}"))];

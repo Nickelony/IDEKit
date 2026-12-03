@@ -75,7 +75,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.OverriddenByUserChoice, result.Outcome);
-		Assert.AreEqual(@"Applications\notepad.exe", result.Detail);
+		Assert.AreEqual(@"Applications\notepad.exe", result.Message);
 		Assert.IsFalse(result.IsInEffect);
 		Assert.AreEqual(@"Applications\notepad.exe", _registry.GetUserChoice(".prj2"), "The choice of the user stays.");
 		Assert.AreEqual("Tomb_Editor.prj2", _registry.GetValue(".prj2", string.Empty), "The association is registered for the day the choice goes.");
@@ -101,7 +101,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
 
-		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request(replacesUserChoice: true));
+		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request(replaceUserChoice: true));
 
 		Assert.AreEqual(FileAssociationOutcome.Applied, result.Outcome);
 		Assert.IsTrue(result.IsInEffect);
@@ -115,10 +115,10 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		_registry.ChooseProgram(".prj2", "Tomb_Editor.prj2");
 
-		FileAssociationResult same = Platform.Set(FileAssociationTestHelpers.Request(replacesUserChoice: true));
+		FileAssociationResult same = Platform.Set(FileAssociationTestHelpers.Request(replaceUserChoice: true));
 
 		FileAssociationResult changed = Platform.Set(
-			FileAssociationTestHelpers.Request(description: "Another description", replacesUserChoice: true)
+			FileAssociationTestHelpers.Request(description: "Another description", replaceUserChoice: true)
 		);
 
 		Assert.AreEqual(FileAssociationOutcome.Unchanged, same.Outcome);
@@ -134,7 +134,7 @@ public sealed class WindowsFileAssociationPlatformTests
 		FileAssociationResult result = Platform.Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.Failed, result.Outcome);
-		Assert.AreEqual("Access to the registry key is denied.", result.Detail);
+		Assert.AreEqual("Access to the registry key is denied.", result.Message);
 		Assert.AreEqual(0, _registry.NotifyCount);
 	}
 
@@ -231,7 +231,7 @@ public sealed class WindowsFileAssociationPlatformTests
 	public void GetAssociatedExecutable_AfterASet_ReturnsTheExecutable()
 	{
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
-		Assert.AreEqual(FileAssociationTestHelpers.Executable, Platform.GetAssociatedExecutable(".prj2"));
+		Assert.AreEqual(FileAssociationTestHelpers.Executable, Platform.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]
@@ -241,17 +241,17 @@ public sealed class WindowsFileAssociationPlatformTests
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		_registry.ChooseProgram(".prj2", @"Applications\notepad.exe");
 
-		Assert.AreEqual(@"C:\Windows\notepad.exe", Platform.GetAssociatedExecutable(".prj2"));
+		Assert.AreEqual(@"C:\Windows\notepad.exe", Platform.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_NothingAssociated_ReturnsNull() => Assert.IsNull(Platform.GetAssociatedExecutable(".prj2"));
+	public void GetAssociatedExecutable_NothingAssociated_ReturnsNull() => Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));
 
 	[TestMethod]
 	public void GetAssociatedExecutable_AnIdentifierWithoutACommand_ReturnsNull()
 	{
 		_registry.SetValue(".prj2", string.Empty, "Orphan");
-		Assert.IsNull(Platform.GetAssociatedExecutable(".prj2"));
+		Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]

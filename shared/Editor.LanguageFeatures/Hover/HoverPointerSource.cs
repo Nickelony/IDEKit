@@ -71,7 +71,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	private readonly IDisposable _subscription;
 	private readonly IDisposable _pressSubscription;
 	private readonly TextArea _textArea;
-	private readonly Func<Point, int?> _offsetFromPoint;
+	private readonly Func<Point, int?> _getOffsetOverText;
 	private readonly UiDispatcher? _dispatcher;
 	private readonly DispatcherDebouncer? _rest;
 	private readonly Action? _requestHover;
@@ -91,7 +91,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	private Vector _scrollOffset;
 
 	/// <param name="textArea">The text area whose pointer the source tracks.</param>
-	/// <param name="offsetFromPoint">
+	/// <param name="getOffsetOverText">
 	/// Maps a text-area point to a document offset, or to <see langword="null"/> when it has no document position.
 	/// The source calls it on every read, so a test replaces it rather than placing a real pointer over rendered text.
 	/// </param>
@@ -102,9 +102,9 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	/// <param name="requestHover">
 	/// Asks the controller for a hover, or <see langword="null"/> when the host asks itself.
 	/// </param>
-	internal HoverPointerSource(TextArea textArea, Func<Point, int?> offsetFromPoint, TimeSpan? restDelay = null, Action? requestHover = null)
+	internal HoverPointerSource(TextArea textArea, Func<Point, int?> getOffsetOverText, TimeSpan? restDelay = null, Action? requestHover = null)
 	{
-		_offsetFromPoint = offsetFromPoint;
+		_getOffsetOverText = getOffsetOverText;
 		_textArea = textArea;
 
 		if (restDelay is { } delay && requestHover is not null)
@@ -140,7 +140,7 @@ internal sealed class HoverPointerSource : IHoverPointerSource
 	internal int ContextVersion { get; private set; }
 
 	/// <inheritdoc/>
-	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition && !_isButtonDown ? _offsetFromPoint(pointerPosition) : null;
+	public int? GetHoveredOffset() => _pointerPosition is { } pointerPosition && !_isButtonDown ? _getOffsetOverText(pointerPosition) : null;
 
 	/// <inheritdoc/>
 	public void Dispose()

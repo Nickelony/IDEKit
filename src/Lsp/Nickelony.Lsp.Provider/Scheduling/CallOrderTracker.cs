@@ -45,9 +45,9 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// </list>
 /// </remarks>
-internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy identity)
+internal sealed class CallOrderTracker(object syncRoot, DocumentIdentityPolicy identityPolicy)
 {
-	private readonly Dictionary<DocumentUri, DocumentCalls> _calls = new(identity.Comparer);
+	private readonly Dictionary<DocumentUri, DocumentCalls> _calls = new(identityPolicy.Comparer);
 
 	/// <summary>The number of documents that hold an incomplete reservation.</summary>
 	/// <remarks>

@@ -48,7 +48,7 @@ public sealed partial class LanguageServerFeatureProvider
 		IWorkspaceFolderTarget,
 		IWillSaveTarget,
 		IFileOperationTarget,
-		ISemanticTokenRangeTarget
+		ISemanticTokensRangeTarget
 {
 	/// <inheritdoc/>
 	/// <remarks>
@@ -638,7 +638,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <remarks>
 	/// The provider sends <c>workspace/executeCommand</c> for a command that the server lists
 	/// in its <c>executeCommandProvider</c>. The server may ask the host to apply an edit while it runs the command,
-	/// which reaches the host through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/>.
+	/// which reaches the host through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEditAsync"/>.
 	/// The provider sends the command once. The request has no timeout, so a command that runs long is not abandoned,
 	/// and a connection that ends before the server answers is not followed by a second send, because the server
 	/// may already have run the command; the call then returns <see langword="false"/>.
@@ -653,14 +653,14 @@ public sealed partial class LanguageServerFeatureProvider
 	public Task<WorkspaceEdit?> WillSaveDocumentAsync(
 		DocumentUri documentUri,
 		string documentText,
-		DocumentSaveKind kind,
+		DocumentSaveReason reason,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(documentText);
 
-		return Composition.WillSave.GetWillSaveEditsAsync(documentUri, documentText, kind, cancellationToken);
+		return Composition.WillSave.GetWillSaveEditsAsync(documentUri, documentText, reason, cancellationToken);
 	}
 
 	/// <inheritdoc/>

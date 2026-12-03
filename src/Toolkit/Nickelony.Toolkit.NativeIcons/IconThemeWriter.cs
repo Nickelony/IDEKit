@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.NativeIcons;
 public static class IconThemeWriter
 {
 	/// <summary>Writes the icon of an application into a theme tree.</summary>
-	/// <param name="rootPath">
+	/// <param name="prefixFolderPath">
 	/// The prefix that holds <c>share/icons</c>; the folder is created when it is missing.
 	/// </param>
 	/// <param name="iconName">
@@ -34,20 +34,20 @@ public static class IconThemeWriter
 	/// The outcome and the files written. A failure to write is reported in the outcome and is not thrown.
 	/// </returns>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootPath"/> is blank, or <paramref name="iconName"/> is not a valid icon name.
+	/// <paramref name="prefixFolderPath"/> is blank, or <paramref name="iconName"/> is not a valid icon name.
 	/// </exception>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="iconName"/> or <paramref name="source"/> is <see langword="null"/>.
 	/// </exception>
 	public static async Task<IconTargetResult> WriteAsync(
-		string rootPath,
+		string prefixFolderPath,
 		string iconName,
 		IconImageSet source,
 		IconThemeOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{
-		ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
+		ArgumentException.ThrowIfNullOrWhiteSpace(prefixFolderPath);
 
 		ArgumentNullException.ThrowIfNull(iconName);
 		ArgumentNullException.ThrowIfNull(source);
@@ -56,7 +56,7 @@ public static class IconThemeWriter
 
 		try
 		{
-			return await WriteCoreAsync(rootPath, iconName, source, options: options ?? IconThemeOptions.Default, cancellationToken)
+			return await WriteCoreAsync(prefixFolderPath, iconName, source, options: options ?? IconThemeOptions.Default, cancellationToken)
 				.ConfigureAwait(false);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -84,7 +84,7 @@ public static class IconThemeWriter
 			return IconTargetResult.Refused(
 				kind: IconTargetKind.LinuxIconTheme,
 				outcome: IconTargetOutcome.NoImages,
-				detail: "The source has no square image for any size of the icon.",
+				message: "The source has no square image for any size of the icon.",
 				missingSizes: sized.MissingSizes
 			);
 		}
@@ -113,7 +113,7 @@ public static class IconThemeWriter
 		{
 			Kind = IconTargetKind.LinuxIconTheme,
 			Outcome = sized.MissingSizes.Count > 0 ? IconTargetOutcome.WrittenWithMissingSizes : IconTargetOutcome.Written,
-			WrittenFiles = written,
+			WrittenPaths = written,
 			MissingSizes = sized.MissingSizes,
 			UpscaledSizes = sized.UpscaledSizes,
 		};

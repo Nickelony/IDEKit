@@ -132,7 +132,7 @@ public sealed class WorkspaceSymbolProviderTests
 	public async Task GetWorkspaceSymbolsAsync_WhenTheServerRejectsTheRequest_AnswersEmpty()
 	{
 		(SynchronizerTestHost host, WorkspaceSymbolProvider provider) = Create(client =>
-			client.SendRequestHandler = (_, _, _) => throw new LanguageServerRequestRejectedException(-32601, "Not implemented.", null)
+			client.SendRequestHandler = (_, _, _) => throw new LanguageServerResponseErrorException(-32601, "Not implemented.", null)
 		);
 
 		using (host)

@@ -25,7 +25,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 		editor.Select(0, 3);
 		_ = TestBitmapRendering.PumpAndRender(editor);
 
-		bool moved = editor.TryMoveCaretToMousePosition(CreatePointerEvent(editor, hostWindow, PositionOverLine(editor, lineNumber: 2)));
+		bool moved = editor.TryMoveCaretToPointerPosition(CreatePointerEvent(editor, hostWindow, PositionOverLine(editor, lineNumber: 2)));
 
 		Assert.IsTrue(moved);
 		Assert.AreEqual(0, editor.SelectionLength);
@@ -44,7 +44,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 
 		var pointer = new Point(textViewOrigin.X + boundary.X + 1.0, textViewOrigin.Y + boundary.Y + 2.0);
 
-		bool moved = editor.TryMoveCaretToMousePosition(CreatePointerEvent(editor, hostWindow, pointer));
+		bool moved = editor.TryMoveCaretToPointerPosition(CreatePointerEvent(editor, hostWindow, pointer));
 
 		Assert.IsTrue(moved);
 		Assert.AreEqual(editor.Document.GetLineByNumber(3).Offset + 3, editor.CaretOffset);
@@ -57,7 +57,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 
 		Point belowTheText = PositionOverLine(editor, lineNumber: 3) + new Vector(0.0, 200.0);
 
-		bool moved = editor.TryMoveCaretToMousePosition(CreatePointerEvent(editor, hostWindow, belowTheText));
+		bool moved = editor.TryMoveCaretToPointerPosition(CreatePointerEvent(editor, hostWindow, belowTheText));
 
 		Assert.IsFalse(moved);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -70,7 +70,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 
 		Point overTheLineNumbers = PositionOverLine(editor, lineNumber: 2) - new Vector(4.0, 0.0);
 
-		bool moved = editor.TryMoveCaretToMousePosition(CreatePointerEvent(editor, hostWindow, overTheLineNumbers));
+		bool moved = editor.TryMoveCaretToPointerPosition(CreatePointerEvent(editor, hostWindow, overTheLineNumbers));
 
 		Assert.IsFalse(moved);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -81,7 +81,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
-		bool moved = editor.TryMoveCaretToMousePosition(CreatePointerEvent(editor, hostWindow, new Point(-50.0, -50.0)));
+		bool moved = editor.TryMoveCaretToPointerPosition(CreatePointerEvent(editor, hostWindow, new Point(-50.0, -50.0)));
 
 		Assert.IsFalse(moved);
 		Assert.AreEqual(0, editor.CaretOffset);
@@ -92,10 +92,10 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => editor.TryMoveCaretToMousePosition((PointerEventArgs)null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => editor.TryMoveCaretToPointerPosition((PointerEventArgs)null!));
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			TextEditorNavigationExtensions.TryMoveCaretToMousePosition(null!, CreatePointerEvent(editor, hostWindow, new Point(0.0, 0.0)))
+			TextEditorNavigationExtensions.TryMoveCaretToPointerPosition(null!, CreatePointerEvent(editor, hostWindow, new Point(0.0, 0.0)))
 		);
 	}
 

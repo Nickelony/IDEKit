@@ -1,111 +1,111 @@
 #nullable enable
 Nickelony.Toolkit.Settings.ChangedEventArgs<T>
-Nickelony.Toolkit.Settings.ChangedEventArgs<T>.ChangedEventArgs(Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>! load) -> void
-Nickelony.Toolkit.Settings.ChangedEventArgs<T>.Load.get -> Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!
-Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy
-Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy.Merge = 1 -> Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy
-Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy.Refuse = 0 -> Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome.Canceled = 4 -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome.Missing = 2 -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome.Read = 1 -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome.Rejected = 3 -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome.Unknown = 0 -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Deconstruct(out Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome Outcome, out T! Value, out string? RejectionReason, out System.Exception? Exception) -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Exception.get -> System.Exception?
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Exception.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.JsonDocumentLoadResult(Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome Outcome, T! Value, string? RejectionReason = null, System.Exception? Exception = null) -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Outcome.get -> Nickelony.Toolkit.Settings.JsonDocumentLoadOutcome
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Outcome.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.PropertyIssues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue!>!
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.PropertyIssues.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.RejectionReason.get -> string?
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.RejectionReason.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Value.get -> T!
-Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Value.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy
-Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy.Reject = 0 -> Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy
-Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy.UseDefault = 1 -> Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.<Clone>$() -> Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue!
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.Deconstruct(out string! PropertyName, out string! Reason) -> void
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.Equals(Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue? other) -> bool
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.JsonDocumentPropertyIssue(string! PropertyName, string! Reason) -> void
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.PropertyName.get -> string!
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.PropertyName.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.Reason.get -> string!
-Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.Reason.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Canceled = 3 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Conflict = 5 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Failed = 4 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Merged = 6 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Rejected = 2 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Saved = 1 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome.Unknown = 0 -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.<Clone>$() -> Nickelony.Toolkit.Settings.JsonDocumentSaveResult!
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Deconstruct(out Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome Outcome, out string? RejectionReason, out System.Exception? Exception) -> void
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Equals(Nickelony.Toolkit.Settings.JsonDocumentSaveResult? other) -> bool
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Exception.get -> System.Exception?
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Exception.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.JsonDocumentSaveResult(Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome Outcome, string? RejectionReason = null, System.Exception? Exception = null) -> void
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Outcome.get -> Nickelony.Toolkit.Settings.JsonDocumentSaveOutcome
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Outcome.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.RejectionReason.get -> string?
-Nickelony.Toolkit.Settings.JsonDocumentSaveResult.RejectionReason.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Changed -> System.EventHandler<Nickelony.Toolkit.Settings.ChangedEventArgs<T!>!>?
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Current.get -> T!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.FilePath.get -> string!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.JsonDocumentStore(string! filePath, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Func<T!>! createDefaults, System.Func<T!, T!>? normalize = null, Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? options = null) -> void
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Load() -> Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!>!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Reject(string! reason) -> void
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.RejectionReason.get -> string?
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Reload() -> Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.ReloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T!>!>!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Save(T! document) -> Nickelony.Toolkit.Settings.JsonDocumentSaveResult!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.SaveAsync(T! document, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentSaveResult!>!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.Update(System.Func<T!, T!>! update) -> Nickelony.Toolkit.Settings.JsonDocumentSaveResult!
-Nickelony.Toolkit.Settings.JsonDocumentStore<T>.UpdateAsync(System.Func<T!, T!>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonDocumentSaveResult!>!
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.<Clone>$() -> Nickelony.Toolkit.Settings.JsonDocumentStoreOptions!
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.ConflictPolicy.get -> Nickelony.Toolkit.Settings.JsonDocumentConflictPolicy
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.ConflictPolicy.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Dispatcher.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Equals(Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? other) -> bool
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.JsonDocumentStoreOptions() -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.MismatchPolicy.get -> Nickelony.Toolkit.Settings.JsonDocumentMismatchPolicy
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.MismatchPolicy.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.SetProperties.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.SetProperties.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Upgrades.get -> System.Collections.Generic.IReadOnlyList<System.Action<System.Text.Json.Nodes.JsonObject!>!>!
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Upgrades.init -> void
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.VersionPropertyName.get -> string!
-Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.VersionPropertyName.init -> void
-override Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.GetHashCode() -> int
-override Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.ToString() -> string!
-override Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.GetHashCode() -> int
-override Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.ToString() -> string!
-override Nickelony.Toolkit.Settings.JsonDocumentSaveResult.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Settings.JsonDocumentSaveResult.GetHashCode() -> int
-override Nickelony.Toolkit.Settings.JsonDocumentSaveResult.ToString() -> string!
-override Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.GetHashCode() -> int
-override Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.ToString() -> string!
-static Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.operator !=(Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue? left, Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue? right) -> bool
-static Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue.operator ==(Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue? left, Nickelony.Toolkit.Settings.JsonDocumentPropertyIssue? right) -> bool
-static Nickelony.Toolkit.Settings.JsonDocumentSaveResult.operator !=(Nickelony.Toolkit.Settings.JsonDocumentSaveResult? left, Nickelony.Toolkit.Settings.JsonDocumentSaveResult? right) -> bool
-static Nickelony.Toolkit.Settings.JsonDocumentSaveResult.operator ==(Nickelony.Toolkit.Settings.JsonDocumentSaveResult? left, Nickelony.Toolkit.Settings.JsonDocumentSaveResult? right) -> bool
-static Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.Default.get -> Nickelony.Toolkit.Settings.JsonDocumentStoreOptions!
-static Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.operator !=(Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? left, Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? right) -> bool
-static Nickelony.Toolkit.Settings.JsonDocumentStoreOptions.operator ==(Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? left, Nickelony.Toolkit.Settings.JsonDocumentStoreOptions? right) -> bool
-~Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.<Clone>$() -> Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>!
-~Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.Equals(Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>? other) -> bool
-~static Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.operator !=(Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>? left, Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>? right) -> bool
-~static Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>.operator ==(Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>? left, Nickelony.Toolkit.Settings.JsonDocumentLoadResult<T>? right) -> bool
+Nickelony.Toolkit.Settings.ChangedEventArgs<T>.ChangedEventArgs(Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>! load) -> void
+Nickelony.Toolkit.Settings.ChangedEventArgs<T>.Load.get -> Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>!
+Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy
+Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy.Merge = 1 -> Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy
+Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy.Refuse = 0 -> Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome.Canceled = 4 -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome.Missing = 2 -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome.Read = 1 -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome.Rejected = 3 -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome.Unknown = 0 -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Deconstruct(out Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome Outcome, out T! Value, out string? RejectionReason, out System.Exception? Exception) -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Exception.get -> System.Exception?
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Exception.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.JsonSettingsLoadResult(Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome Outcome, T! Value, string? RejectionReason = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Outcome.get -> Nickelony.Toolkit.Settings.JsonSettingsLoadOutcome
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Outcome.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.PropertyIssues.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue!>!
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.PropertyIssues.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.RejectionReason.get -> string?
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.RejectionReason.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Value.get -> T!
+Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Value.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy
+Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy.Reject = 0 -> Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy
+Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy.UseDefault = 1 -> Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.<Clone>$() -> Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue!
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.Deconstruct(out string! PropertyName, out string! Reason) -> void
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.Equals(Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue? other) -> bool
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.JsonSettingsPropertyIssue(string! PropertyName, string! Reason) -> void
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.PropertyName.get -> string!
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.PropertyName.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.Reason.get -> string!
+Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.Reason.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Canceled = 3 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Conflict = 5 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Failed = 4 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Merged = 6 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Rejected = 2 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Saved = 1 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome.Unknown = 0 -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.<Clone>$() -> Nickelony.Toolkit.Settings.JsonSettingsSaveResult!
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Deconstruct(out Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome Outcome, out string? RejectionReason, out System.Exception? Exception) -> void
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Equals(Nickelony.Toolkit.Settings.JsonSettingsSaveResult? other) -> bool
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Exception.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.JsonSettingsSaveResult(Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome Outcome, string? RejectionReason = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Outcome.get -> Nickelony.Toolkit.Settings.JsonSettingsSaveOutcome
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Outcome.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.RejectionReason.get -> string?
+Nickelony.Toolkit.Settings.JsonSettingsSaveResult.RejectionReason.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Changed -> System.EventHandler<Nickelony.Toolkit.Settings.ChangedEventArgs<T!>!>?
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Current.get -> T!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.FilePath.get -> string!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.JsonSettingsStore(string! filePath, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T!>! typeInfo, System.Func<T!>! createDefaults, System.Func<T!, T!>? normalize = null, Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? options = null) -> void
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Load() -> Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.LoadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>!>!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Reject(string! reason) -> void
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.RejectionReason.get -> string?
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Reload() -> Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.ReloadAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T!>!>!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Save(T! document) -> Nickelony.Toolkit.Settings.JsonSettingsSaveResult!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.SaveAsync(T! document, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonSettingsSaveResult!>!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.Update(System.Func<T!, T!>! update) -> Nickelony.Toolkit.Settings.JsonSettingsSaveResult!
+Nickelony.Toolkit.Settings.JsonSettingsStore<T>.UpdateAsync(System.Func<T!, T!>! update, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.Settings.JsonSettingsSaveResult!>!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.<Clone>$() -> Nickelony.Toolkit.Settings.JsonSettingsStoreOptions!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.ConflictPolicy.get -> Nickelony.Toolkit.Settings.JsonSettingsConflictPolicy
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.ConflictPolicy.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Dispatcher.get -> Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher?
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Dispatcher.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Equals(Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? other) -> bool
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.JsonSettingsStoreOptions() -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.MismatchPolicy.get -> Nickelony.Toolkit.Settings.JsonSettingsMismatchPolicy
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.MismatchPolicy.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.SetValuedProperties.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.SetValuedProperties.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Upgrades.get -> System.Collections.Generic.IReadOnlyList<System.Action<System.Text.Json.Nodes.JsonObject!>!>!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Upgrades.init -> void
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.VersionPropertyName.get -> string!
+Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.VersionPropertyName.init -> void
+override Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.GetHashCode() -> int
+override Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.ToString() -> string!
+override Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.GetHashCode() -> int
+override Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.ToString() -> string!
+override Nickelony.Toolkit.Settings.JsonSettingsSaveResult.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Settings.JsonSettingsSaveResult.GetHashCode() -> int
+override Nickelony.Toolkit.Settings.JsonSettingsSaveResult.ToString() -> string!
+override Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.ToString() -> string!
+static Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.operator !=(Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue? left, Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue? right) -> bool
+static Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue.operator ==(Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue? left, Nickelony.Toolkit.Settings.JsonSettingsPropertyIssue? right) -> bool
+static Nickelony.Toolkit.Settings.JsonSettingsSaveResult.operator !=(Nickelony.Toolkit.Settings.JsonSettingsSaveResult? left, Nickelony.Toolkit.Settings.JsonSettingsSaveResult? right) -> bool
+static Nickelony.Toolkit.Settings.JsonSettingsSaveResult.operator ==(Nickelony.Toolkit.Settings.JsonSettingsSaveResult? left, Nickelony.Toolkit.Settings.JsonSettingsSaveResult? right) -> bool
+static Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.Default.get -> Nickelony.Toolkit.Settings.JsonSettingsStoreOptions!
+static Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.operator !=(Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? left, Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? right) -> bool
+static Nickelony.Toolkit.Settings.JsonSettingsStoreOptions.operator ==(Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? left, Nickelony.Toolkit.Settings.JsonSettingsStoreOptions? right) -> bool
+~Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.<Clone>$() -> Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>!
+~Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.Equals(Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>? other) -> bool
+~static Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.operator !=(Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>? left, Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>? right) -> bool
+~static Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>.operator ==(Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>? left, Nickelony.Toolkit.Settings.JsonSettingsLoadResult<T>? right) -> bool

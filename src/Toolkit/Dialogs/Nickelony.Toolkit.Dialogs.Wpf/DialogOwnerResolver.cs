@@ -27,11 +27,11 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<Window>
 	public DialogOwnerResolver()
 		: this(ApplicationWindows) { }
 
-	internal DialogOwnerResolver(Func<IEnumerable<Window>> windows) => _windows = windows;
+	internal DialogOwnerResolver(Func<IEnumerable<Window>> getWindows) => _windows = getWindows;
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
-	public Window? Find(INotifyPropertyChanged viewModel)
+	public Window? Resolve(INotifyPropertyChanged viewModel)
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 

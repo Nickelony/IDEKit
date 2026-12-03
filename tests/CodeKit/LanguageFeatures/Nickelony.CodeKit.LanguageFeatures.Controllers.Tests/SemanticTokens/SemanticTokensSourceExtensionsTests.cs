@@ -22,7 +22,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (tokens, version) => delivered.Add((tokens, version))
 		);
@@ -60,7 +60,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (tokens, version) => delivered.Add((tokens, version))
 		);
@@ -82,7 +82,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		using IDisposable subscription = source.Subscribe(
 			documentUri: TestDocumentUris.Of("a.lua"),
-			identity: new DocumentIdentityPolicy(),
+			identityPolicy: new DocumentIdentityPolicy(),
 			dispatcher,
 			onChanged: (_, version) => versions.Add(version)
 		);
@@ -106,7 +106,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 		Assert.ThrowsExactly<InvalidOperationException>(() =>
 			source.Subscribe(
 				documentUri: TestDocumentUris.Of("a.lua"),
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				dispatcher,
 				onChanged: static (_, _) => { }
 			)
@@ -117,7 +117,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 	private sealed class RecordingSemanticTokensSource(SemanticToken current) : ISemanticTokensSource
 	{
-		public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+		public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
 		internal SemanticToken Current { get; set; } = current;
 
@@ -129,7 +129,7 @@ public sealed class SemanticTokensSourceExtensionsTests
 
 		internal Action? OnTokensRead { get; set; }
 
-		internal int HandlerCount => SemanticTokensUpdated?.GetInvocationList().Length ?? 0;
+		internal int HandlerCount => SemanticTokensChanged?.GetInvocationList().Length ?? 0;
 
 		public SemanticTokensSnapshot GetSemanticTokens(DocumentUri documentUri)
 		{
@@ -147,6 +147,6 @@ public sealed class SemanticTokensSourceExtensionsTests
 		}
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<SemanticToken> tokens, long? version) =>
-			SemanticTokensUpdated?.Invoke(this, new SemanticTokensUpdatedEventArgs(documentUri, tokens, version));
+			SemanticTokensChanged?.Invoke(this, new SemanticTokensChangedEventArgs(documentUri, tokens, version));
 	}
 }

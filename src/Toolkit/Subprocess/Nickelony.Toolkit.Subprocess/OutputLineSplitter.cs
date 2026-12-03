@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.Subprocess;
 /// </summary>
 /// <remarks>
 /// A line ends at a line feed, and the carriage return before it is dropped, also when the line
-/// holds exactly <see cref="MaxLineLength"/> characters. A line that reaches <see cref="MaxLineLength"/> characters
+/// holds exactly <see cref="MaxLineCharacters"/> characters. A line that reaches <see cref="MaxLineCharacters"/> characters
 /// is delivered in pieces, so a stream without line terminators cannot grow the buffer without bound. The callback runs
 /// on the caller's thread; an exception it throws ends the callbacks, and the splitter drops the rest of the text
 /// so the stream keeps draining.
@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.Subprocess;
 internal sealed class OutputLineSplitter
 {
 	/// <summary>The length at which a line that has not ended is delivered in pieces.</summary>
-	internal const int MaxLineLength = 65_536;
+	internal const int MaxLineCharacters = 65_536;
 
 	private readonly Action<string> _lineReceived;
 	private readonly StringBuilder _line = new();
@@ -66,7 +66,7 @@ internal sealed class OutputLineSplitter
 	{
 		while (!piece.IsEmpty)
 		{
-			if (_line.Length == MaxLineLength)
+			if (_line.Length == MaxLineCharacters)
 			{
 				if (!_holdsCarriageReturn && piece[0] == '\r')
 				{
@@ -90,7 +90,7 @@ internal sealed class OutputLineSplitter
 				continue;
 			}
 
-			int count = Math.Min(MaxLineLength - _line.Length, piece.Length);
+			int count = Math.Min(MaxLineCharacters - _line.Length, piece.Length);
 
 			_line.Append(piece[..count]);
 			piece = piece[count..];

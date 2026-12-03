@@ -6,13 +6,13 @@ namespace Nickelony.Toolkit.TextDiff;
 /// </summary>
 /// <remarks>
 /// Both texts are cut into tokens and matched like lines are, so a token that the two sides share stays
-/// unchanged wherever its line sits. A hunk of more tokens than <see cref="MaxTokenCount"/> on a side is not searched,
+/// unchanged wherever its line sits. A hunk of more tokens than <see cref="MaxTokens"/> on a side is not searched,
 /// because the cost grows with the size of the change.
 /// </remarks>
 internal static class InlineChangeScanner
 {
 	/// <summary>The most tokens of one side that the search accepts.</summary>
-	internal const int MaxTokenCount = 4096;
+	internal const int MaxTokens = 4096;
 
 	private readonly record struct Token(int Start, int Length)
 	{
@@ -40,7 +40,7 @@ internal static class InlineChangeScanner
 		List<Token> originalTokens = Tokenize(original, mode, dropWhitespace);
 		List<Token> modifiedTokens = Tokenize(modified, mode, dropWhitespace);
 
-		if (originalTokens.Count > MaxTokenCount || modifiedTokens.Count > MaxTokenCount)
+		if (originalTokens.Count > MaxTokens || modifiedTokens.Count > MaxTokens)
 			return [];
 
 		var keys = new Dictionary<string, int>(StringComparer.Ordinal);

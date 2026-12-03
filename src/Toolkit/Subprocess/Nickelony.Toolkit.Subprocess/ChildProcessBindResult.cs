@@ -15,7 +15,7 @@ public sealed record ChildProcessBindResult
 	/// where the platform gave one; set when <see cref="Outcome"/> is <see cref="ChildProcessBindOutcome.Failed"/>,
 	/// otherwise <see langword="null"/>.
 	/// </summary>
-	public string? FailureReason { get; init; }
+	public string? Message { get; init; }
 
 	/// <summary>
 	/// The exception that ended the attempt, or <see langword="null"/> when the failure came from a native error code.
@@ -47,7 +47,7 @@ public enum ChildProcessBindOutcome
 	NotGuarded = 2,
 
 	/// <summary>
-	/// The guard tried and failed; <see cref="ChildProcessBindResult.FailureReason"/> says why, and the process
+	/// The guard tried and failed; <see cref="ChildProcessBindResult.Message"/> says why, and the process
 	/// is not guarded.
 	/// </summary>
 	Failed = 3,

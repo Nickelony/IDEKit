@@ -15,7 +15,7 @@ internal static class ClientHooksFactory
 {
 	/// <summary>Creates the client hooks for the host hooks of a provider.</summary>
 	/// <param name="hooks">The host hooks.</param>
-	/// <param name="documentIdentity">The identity that decides whether two edited URIs are one document.</param>
+	/// <param name="identityPolicy">The identity that decides whether two edited URIs are one document.</param>
 	/// <param name="logger">The logger that records an edit that the shared model cannot represent.</param>
 	/// <param name="authority">What an edit target URI with a remote authority becomes.</param>
 	/// <param name="maxLoggedTextCharacters">
@@ -38,7 +38,7 @@ internal static class ClientHooksFactory
 	/// </param>
 	internal static LanguageServerClientHooks Create(
 		LanguageServerFeatureProviderHooks hooks,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger logger,
 		FileUriAuthorityPolicy authority = FileUriAuthorityPolicy.LocalOnly,
 		int? maxLoggedTextCharacters = null,
@@ -52,7 +52,7 @@ internal static class ClientHooksFactory
 		{
 			ShowMessage = hooks.ShowMessage is { } showMessage ? parameters => ShowMessage(showMessage, parameters) : null,
 
-			ShowMessageRequest = hooks.ShowMessageRequest is { } showMessageRequest
+			ShowMessageRequestAsync = hooks.ShowMessageRequestAsync is { } showMessageRequest
 				? (parameters, cancellationToken) => ShowMessageRequestAsync(showMessageRequest, parameters, cancellationToken)
 				: null,
 
@@ -62,18 +62,18 @@ internal static class ClientHooksFactory
 				hooks.Progress is null && observeProgress is null ? null : parameters => ReportProgress(parameters, observeProgress, hooks.Progress),
 
 			TelemetryEvent = hooks.TelemetryEvent,
-			ServerMessages = hooks.ServerMessages,
+			ServerMessageHandlers = hooks.ServerMessageHandlers,
 
-			ShowDocument = hooks.ShowDocument is { } showDocument
+			ShowDocumentAsync = hooks.ShowDocumentAsync is { } showDocument
 				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, positions, cancellationToken)
 				: null,
 
-			ApplyWorkspaceEdit = hooks.ApplyWorkspaceEdit is { } applyWorkspaceEdit
+			ApplyWorkspaceEditAsync = hooks.ApplyWorkspaceEditAsync is { } applyWorkspaceEdit
 				? (parameters, cancellationToken) =>
 					ApplyWorkspaceEditAsync(
 						hook: applyWorkspaceEdit,
 						parameters,
-						documentIdentity,
+						identityPolicy,
 						logger,
 						authority,
 						maxLoggedTextCharacters,
@@ -158,7 +158,7 @@ internal static class ClientHooksFactory
 	private static async Task<ApplyWorkspaceEditResponse> ApplyWorkspaceEditAsync(
 		Func<WorkspaceEdit, CancellationToken, Task<bool>> hook,
 		ApplyWorkspaceEditParams parameters,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger logger,
 		FileUriAuthorityPolicy authority,
 		int? maxLoggedTextCharacters,
@@ -170,7 +170,7 @@ internal static class ClientHooksFactory
 	{
 		WorkspaceEdit? edit = WorkspaceEditParser.Parse(
 			response: parameters.Edit,
-			documentIdentity,
+			identityPolicy,
 			logger,
 			authority: authority,
 			maxLoggedTextCharacters: maxLoggedTextCharacters,

@@ -169,12 +169,12 @@ internal sealed class FakeFileTree : IFileTreeFileSystem
 	public string GetPathOnDisk(string folderPath, string name) => Path.Combine(folderPath, name);
 
 	/// <inheritdoc/>
-	public string? ReadText(string filePath)
+	public string? ReadText(string path)
 	{
 		lock (_syncRoot)
 		{
-			_textReads.Add(filePath);
-			return _files.GetValueOrDefault(filePath);
+			_textReads.Add(path);
+			return _files.GetValueOrDefault(path);
 		}
 	}
 

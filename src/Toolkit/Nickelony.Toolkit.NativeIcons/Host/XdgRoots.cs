@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// The folders of the XDG base directory specification that the icon lookup and the installer read and write.

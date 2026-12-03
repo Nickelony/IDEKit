@@ -35,7 +35,7 @@ internal static class CursorInterop
 
 #if AVALONIA
 		if (OperatingSystem.IsMacOS())
-			return MacCursorInterop.TryGetPosition(out x, out y);
+			return MacOSCursorInterop.TryGetPosition(out x, out y);
 
 		if (OperatingSystem.IsLinux())
 			return X11CursorInterop.TryGetPosition(out x, out y);

@@ -15,11 +15,11 @@ public sealed record EditorGroupState
 	/// <summary>
 	/// The document of the tab that the group showed, or <see langword="null"/> for the tab used most recently.
 	/// </summary>
-	public string? ActiveDocument { get; init; }
+	public string? ActiveDocumentUri { get; init; }
 
 	/// <summary>
 	/// The documents of the group's tabs from the one shown most recently to the one shown least recently,
 	/// or <see langword="null"/> for strip order.
 	/// </summary>
-	public IReadOnlyList<string>? RecentDocuments { get; init; }
+	public IReadOnlyList<string>? RecentDocumentUris { get; init; }
 }

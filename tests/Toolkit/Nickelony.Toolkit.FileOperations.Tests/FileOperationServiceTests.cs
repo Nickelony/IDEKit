@@ -20,7 +20,7 @@ public sealed class FileOperationServiceTests
 		FileOperationService service = CreateService();
 
 		FileOperationResult result = await service.CreateAsync(
-			parentFolder: _tree.Root,
+			parentFolderPath: _tree.Root,
 			rawInput: "a/b/c.txt",
 			isFolder: false,
 			cancellationToken: CancellationToken.None
@@ -38,7 +38,7 @@ public sealed class FileOperationServiceTests
 	public async Task UndoAsync_OfACreation_RemovesTheCreatedItemsAndRedoCreatesThemAgain()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a/b/c.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a/b/c.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		UndoResult undo = await service.History.UndoAsync();
 
@@ -56,7 +56,7 @@ public sealed class FileOperationServiceTests
 	public async Task UndoAsync_OfACreationWhoseFileWasEdited_IsRefusedAndKeepsTheFile()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "note.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "note.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		_ = _tree.AddFile("note.txt", length: 12);
 
 		UndoResult undo = await service.History.UndoAsync();
@@ -344,7 +344,7 @@ public sealed class FileOperationServiceTests
 	public async Task TransferAsync_WithOverwrite_ReplacesAndEmptiesTheHistory()
 	{
 		FileOperationService service = CreateService(new ScriptedConflictResolver(FileConflictPolicy.Overwrite));
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		string a = _tree.AddFile("a.txt", length: 5);
 		string target = _tree.AddFolder("target");
@@ -394,7 +394,7 @@ public sealed class FileOperationServiceTests
 	public async Task DeleteAsync_DeletesPermanentlyAndEmptiesTheHistory()
 	{
 		FileOperationService service = CreateService();
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "x.txt", isFolder: false, cancellationToken: CancellationToken.None);
 		string folder = _tree.AddFolder("src");
 		_ = _tree.AddFile("src/a.txt");
 
@@ -412,7 +412,7 @@ public sealed class FileOperationServiceTests
 		_tree.FailWhen = (verb, path) => true;
 
 		FileOperationResult result = await service.CreateAsync(
-			parentFolder: _tree.Root,
+			parentFolderPath: _tree.Root,
 			rawInput: "a.txt",
 			isFolder: false,
 			cancellationToken: CancellationToken.None
@@ -430,7 +430,7 @@ public sealed class FileOperationServiceTests
 		_tree.FailWhen = (verb, path) => verb == "create-file";
 
 		FileOperationResult result = await service.CreateAsync(
-			parentFolder: _tree.Root,
+			parentFolderPath: _tree.Root,
 			rawInput: "a/b.txt",
 			isFolder: false,
 			cancellationToken: CancellationToken.None
@@ -450,7 +450,7 @@ public sealed class FileOperationServiceTests
 		List<string> journal = [];
 		FileOperationService service = CreateService(participants: [new RecordingParticipant("doc", journal)]);
 
-		_ = await service.CreateAsync(parentFolder: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
+		_ = await service.CreateAsync(parentFolderPath: _tree.Root, rawInput: "a.txt", isFolder: false, cancellationToken: CancellationToken.None);
 
 		Assert.AreSequenceEqual(["doc prepare CreateFile a.txt", "doc complete CreateFile a.txt"], journal);
 	}

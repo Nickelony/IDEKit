@@ -185,7 +185,7 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		return this;
 	}
 
-	/// <summary>Makes <see cref="EnterDeleteLeaseAsync"/> answer that the view cannot enter the lease.</summary>
+	/// <summary>Makes <see cref="AcquireDeleteLeaseAsync"/> answer that the view cannot enter the lease.</summary>
 	public GatedDocumentView RejectLease()
 	{
 		_rejectsLease = true;
@@ -303,18 +303,18 @@ internal class GatedDocumentView(string viewId = "yielding") : IDocumentPublishi
 		End(nameof(CloseAsync));
 	}
 
-	public async ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
+	public async ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
-		await PauseAsync(nameof(EnterDeleteLeaseAsync), cancellationToken).ConfigureAwait(false);
+		await PauseAsync(nameof(AcquireDeleteLeaseAsync), cancellationToken).ConfigureAwait(false);
 
 		DocumentViewDeleteLeaseResult result = _rejectsLease
 			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed)
-			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Entered);
+			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Acquired);
 
 		if (!_rejectsLease)
 			Interlocked.Increment(ref _leaseDepth);
 
-		End(nameof(EnterDeleteLeaseAsync));
+		End(nameof(AcquireDeleteLeaseAsync));
 		return result;
 	}
 

@@ -136,7 +136,7 @@ public sealed class StreamedMarkdown
 	/// </summary>
 	/// <remarks>
 	/// The length of an open code block costs no copy. While a code block stays open its text only grows at the end,
-	/// so a view that shows the first n characters reads the rest with <see cref="ReadOpenBlock"/>.
+	/// so a view that shows the first n characters reads the rest with <see cref="GetOpenBlockText"/>.
 	/// </remarks>
 	public int OpenBlockLength
 	{
@@ -220,7 +220,7 @@ public sealed class StreamedMarkdown
 	/// For an open code block the copy costs the characters it returns. For an open text block it costs the length
 	/// of the block, as reading <see cref="OpenBlock"/> does.
 	/// </remarks>
-	public string ReadOpenBlock(int start)
+	public string GetOpenBlockText(int start)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(start);
 

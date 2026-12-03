@@ -76,25 +76,25 @@ public sealed record CreateFile : ResourceOperation
 /// </remarks>
 public sealed record RenameFile : ResourceOperation
 {
-	/// <param name="oldUri">The URI of the resource before the rename.</param>
-	/// <param name="newUri">The URI of the resource after the rename.</param>
+	/// <param name="oldDocumentUri">The URI of the resource before the rename.</param>
+	/// <param name="newDocumentUri">The URI of the resource after the rename.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="oldUri"/> or <paramref name="newUri"/> is <see langword="null"/>.
+	/// <paramref name="oldDocumentUri"/> or <paramref name="newDocumentUri"/> is <see langword="null"/>.
 	/// </exception>
-	public RenameFile(DocumentUri oldUri, DocumentUri newUri)
+	public RenameFile(DocumentUri oldDocumentUri, DocumentUri newDocumentUri)
 	{
-		ArgumentNullException.ThrowIfNull(oldUri);
-		ArgumentNullException.ThrowIfNull(newUri);
+		ArgumentNullException.ThrowIfNull(oldDocumentUri);
+		ArgumentNullException.ThrowIfNull(newDocumentUri);
 
-		OldUri = oldUri;
-		NewUri = newUri;
+		OldDocumentUri = oldDocumentUri;
+		NewDocumentUri = newDocumentUri;
 	}
 
 	/// <summary>The URI of the resource before the rename.</summary>
-	public DocumentUri OldUri { get; }
+	public DocumentUri OldDocumentUri { get; }
 
 	/// <summary>The URI of the resource after the rename.</summary>
-	public DocumentUri NewUri { get; }
+	public DocumentUri NewDocumentUri { get; }
 
 	/// <summary>Whether an existing destination file is replaced.</summary>
 	public bool Overwrite { get; init; }
@@ -108,8 +108,8 @@ public sealed record RenameFile : ResourceOperation
 	public bool Equals(RenameFile? other)
 	{
 		return other is not null
-			&& SameSpelling(OldUri, other.OldUri)
-			&& SameSpelling(NewUri, other.NewUri)
+			&& SameSpelling(OldDocumentUri, other.OldDocumentUri)
+			&& SameSpelling(NewDocumentUri, other.NewDocumentUri)
 			&& Overwrite == other.Overwrite
 			&& IgnoreIfExists == other.IgnoreIfExists
 			&& Equals(Annotation, other.Annotation);
@@ -118,7 +118,7 @@ public sealed record RenameFile : ResourceOperation
 	/// <summary>Serves as the hash function for <see cref="RenameFile"/>.</summary>
 	/// <returns>A hash code over the spelling of both URIs and the options.</returns>
 	public override int GetHashCode() =>
-		HashCode.Combine(value1: SpellingHash(OldUri), value2: SpellingHash(NewUri), value3: Overwrite, value4: IgnoreIfExists, value5: Annotation);
+		HashCode.Combine(value1: SpellingHash(OldDocumentUri), value2: SpellingHash(NewDocumentUri), value3: Overwrite, value4: IgnoreIfExists, value5: Annotation);
 }
 
 /// <summary>Deletes a file or folder.</summary>

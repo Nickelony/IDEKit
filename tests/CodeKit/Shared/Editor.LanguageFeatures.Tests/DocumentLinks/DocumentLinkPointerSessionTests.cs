@@ -272,13 +272,13 @@ public sealed class DocumentLinkPointerSessionTests
 			textArea,
 			DocumentUri,
 			provider,
-			tryNavigateCrossFileDefinitionAsync: null,
+			tryNavigateToOtherDocumentAsync: null,
 			PointerModifiers.Control,
-			textOffsetFromPoint: _ => clickedOffset(),
+			getOffsetOverText: _ => clickedOffset(),
 #if AVALONIA
-			heldModifiers: null
+			getHeldModifiers: null
 #else
-			heldModifiers: () => _held
+			getHeldModifiers: () => _held
 #endif
 		);
 	}
@@ -346,11 +346,11 @@ public sealed class DocumentLinkPointerSessionTests
 				colorizer,
 				controller,
 				PointerModifiers.Control,
-				textOffsetFromPoint: _ => clickedOffset(),
+				getOffsetOverText: _ => clickedOffset(),
 #if AVALONIA
-				heldModifiers: null,
+				getHeldModifiers: null,
 #else
-				heldModifiers: () => test._held,
+				getHeldModifiers: () => test._held,
 #endif
 				logger: logger
 			);

@@ -17,7 +17,7 @@ internal static class DocumentSymbolResponseParser
 		DocumentSymbolResponse? response,
 		TextLineMap lineMap,
 		DocumentUri requestDocumentUri,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger = null,
 		int? maxLoggedTextCharacters = null
 	)
@@ -31,7 +31,7 @@ internal static class DocumentSymbolResponseParser
 
 		for (int i = 0; i < symbols.Count; i++)
 		{
-			DocumentSymbol? symbol = ParseSymbol(payload: symbols[i], lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters);
+			DocumentSymbol? symbol = ParseSymbol(payload: symbols[i], lineMap, requestDocumentUri, identityPolicy, logger, maxLoggedTextCharacters);
 
 			if (symbol is not null)
 				result.Add(symbol);
@@ -44,7 +44,7 @@ internal static class DocumentSymbolResponseParser
 	/// <param name="payload">The symbol payload to parse.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
 	/// <param name="requestDocumentUri">The URI of the requested document.</param>
-	/// <param name="documentIdentity">
+	/// <param name="identityPolicy">
 	/// The identity that decides whether a flat symbol entry targets the requested document.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
@@ -56,7 +56,7 @@ internal static class DocumentSymbolResponseParser
 		DocumentSymbolPayload payload,
 		TextLineMap lineMap,
 		DocumentUri requestDocumentUri,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger,
 		int? maxLoggedTextCharacters
 	)
@@ -77,7 +77,7 @@ internal static class DocumentSymbolResponseParser
 			// The URI is only compared with the outlined document and is never opened.
 			if (
 				!DocumentUri.TryParse(location.Uri, FileUriAuthorityPolicy.AllowRemote, out DocumentUri? locationDocumentUri)
-				|| !documentIdentity.Comparer.Equals(locationDocumentUri, requestDocumentUri)
+				|| !identityPolicy.Comparer.Equals(locationDocumentUri, requestDocumentUri)
 			)
 			{
 				return null;
@@ -112,7 +112,7 @@ internal static class DocumentSymbolResponseParser
 		)
 		{
 			Detail = payload.Detail,
-			Children = ParseChildSymbols(children: payload.Children, lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters),
+			Children = ParseChildSymbols(children: payload.Children, lineMap, requestDocumentUri, identityPolicy, logger, maxLoggedTextCharacters),
 		};
 	}
 
@@ -120,7 +120,7 @@ internal static class DocumentSymbolResponseParser
 	/// <param name="children">The child payloads, or <see langword="null"/> when none are present.</param>
 	/// <param name="lineMap">The line map of the document content.</param>
 	/// <param name="requestDocumentUri">The URI of the requested document.</param>
-	/// <param name="documentIdentity">
+	/// <param name="identityPolicy">
 	/// The identity that decides whether a flat symbol entry targets the requested document.
 	/// </param>
 	/// <param name="logger">The logger instance, or <see langword="null"/> for no logging.</param>
@@ -132,7 +132,7 @@ internal static class DocumentSymbolResponseParser
 		IReadOnlyList<DocumentSymbolPayload>? children,
 		TextLineMap lineMap,
 		DocumentUri requestDocumentUri,
-		DocumentIdentityPolicy documentIdentity,
+		DocumentIdentityPolicy identityPolicy,
 		ILogger? logger,
 		int? maxLoggedTextCharacters
 	)
@@ -144,7 +144,7 @@ internal static class DocumentSymbolResponseParser
 
 		for (int i = 0; i < children.Count; i++)
 		{
-			DocumentSymbol? child = ParseSymbol(payload: children[i], lineMap, requestDocumentUri, documentIdentity, logger, maxLoggedTextCharacters);
+			DocumentSymbol? child = ParseSymbol(payload: children[i], lineMap, requestDocumentUri, identityPolicy, logger, maxLoggedTextCharacters);
 
 			if (child is not null)
 				result.Add(child);

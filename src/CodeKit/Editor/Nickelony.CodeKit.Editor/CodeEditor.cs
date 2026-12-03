@@ -109,7 +109,7 @@ public abstract class CodeEditor
 	public abstract int CaretLineNumber { get; }
 
 	/// <summary>The one-based column of the caret.</summary>
-	public abstract int CaretColumn { get; }
+	public abstract int CaretColumnNumber { get; }
 
 	/// <summary>
 	/// The first and last zero-based line the editor drew last, or <see langword="null"/> when it has not been laid
@@ -167,7 +167,7 @@ public abstract class CodeEditor
 	/// </summary>
 	/// <returns>The snapshot, which later edits do not change.</returns>
 	/// <exception cref="InvalidOperationException">The editor has no document.</exception>
-	public abstract ITextSnapshot CreateSnapshot();
+	public abstract ITextSnapshot CaptureSnapshot();
 
 	/// <summary>Returns the length of a line without its line terminator.</summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
@@ -185,7 +185,7 @@ public abstract class CodeEditor
 		if (!HasDocument)
 			return 0;
 
-		ITextSnapshot snapshot = CreateSnapshot();
+		ITextSnapshot snapshot = CaptureSnapshot();
 
 		return snapshot.GetLineByNumber(Math.Clamp(lineNumber, 1, snapshot.LineCount)).Offset;
 	}
@@ -196,7 +196,7 @@ public abstract class CodeEditor
 	/// <remarks>
 	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
 	/// </remarks>
-	public virtual int GetLineNumber(int offset) => HasDocument ? CreateSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
+	public virtual int GetLineNumber(int offset) => HasDocument ? CaptureSnapshot().GetLineByOffset(Math.Clamp(offset, 0, TextLength)).LineNumber : 1;
 
 	/// <summary>Returns a part of the text of the document.</summary>
 	/// <param name="offset">The zero-based start of the part.</param>
@@ -207,7 +207,7 @@ public abstract class CodeEditor
 	/// <remarks>
 	/// The default reads a snapshot, so an editor that can answer from its document overrides it.
 	/// </remarks>
-	public virtual string GetText(int offset, int length) => CreateSnapshot().GetText(offset, length);
+	public virtual string GetText(int offset, int length) => CaptureSnapshot().GetText(offset, length);
 
 	/// <summary>Selects a range with the caret at its end.</summary>
 	/// <param name="offset">The zero-based start of the range.</param>
@@ -223,11 +223,11 @@ public abstract class CodeEditor
 	/// without taking the keyboard focus.
 	/// </summary>
 	/// <param name="lineNumber">The one-based line; a line outside the document clamps to it.</param>
-	/// <param name="column">The one-based column; a column outside the line clamps to it.</param>
+	/// <param name="columnNumber">The one-based column; a column outside the line clamps to it.</param>
 	/// <remarks>
 	/// An editor without a document ignores the call.
 	/// </remarks>
-	public abstract void MoveCaret(int lineNumber, int column);
+	public abstract void MoveCaret(int lineNumber, int columnNumber);
 
 	/// <summary>
 	/// Selects a range with the caret at its end and scrolls the line of its start and then the caret into view,

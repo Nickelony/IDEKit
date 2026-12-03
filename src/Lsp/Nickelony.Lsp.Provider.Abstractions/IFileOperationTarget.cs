@@ -33,7 +33,7 @@ public interface IFileOperationTarget
 	/// <exception cref="ArgumentException">
 	/// <paramref name="files"/> contains a <see langword="null"/> entry,
 	/// or <paramref name="kind"/> is <see cref="FileOperationKind.Rename"/> and an entry
-	/// has no <see cref="FileOperationDescriptor.NewUri"/>.
+	/// has no <see cref="FileOperationDescriptor.NewDocumentUri"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
 	/// <exception cref="OperationCanceledException">
@@ -54,7 +54,7 @@ public interface IFileOperationTarget
 	/// <exception cref="ArgumentException">
 	/// <paramref name="files"/> contains a <see langword="null"/> entry,
 	/// or <paramref name="kind"/> is <see cref="FileOperationKind.Rename"/> and an entry
-	/// has no <see cref="FileOperationDescriptor.NewUri"/>.
+	/// has no <see cref="FileOperationDescriptor.NewDocumentUri"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a defined operation.</exception>
 	/// <exception cref="OperationCanceledException">

@@ -227,13 +227,13 @@ internal sealed class SampleFiles
 			""";
 	}
 
-	/// <param name="root">The folder the files live in, which the constructor creates when it is missing.</param>
+	/// <param name="rootFolderPath">The folder the files live in, which the constructor creates when it is missing.</param>
 	/// <param name="writeStarterFiles">
 	/// Whether each missing starter file is written, which a folder of the user's own, such as a project, does without.
 	/// </param>
-	internal SampleFiles(string root, bool writeStarterFiles = true)
+	internal SampleFiles(string rootFolderPath, bool writeStarterFiles = true)
 	{
-		Root = Path.GetFullPath(root);
+		Root = Path.GetFullPath(rootFolderPath);
 		LuaPath = Path.Combine(Root, LuaFileName);
 		SettingsPath = Path.Combine(Root, SettingsFileName);
 		ReadmePath = Path.Combine(Root, ReadmeFileName);

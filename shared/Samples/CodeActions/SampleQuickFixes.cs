@@ -50,7 +50,7 @@ internal sealed class SampleQuickFixes : IDisposable
 			editor: editor.GetCodeEditor(),
 			provider,
 			documentUri,
-			executeActionAsync: (action, _) => SampleCodeActions.ApplyAsync(action, applyEditAsync),
+			applyEditAsync: (action, _) => SampleCodeActions.ApplyAsync(action, applyEditAsync),
 			logger
 		);
 
@@ -58,10 +58,10 @@ internal sealed class SampleQuickFixes : IDisposable
 		_presenter = new CodeActionPresenter(
 			editor.TextArea,
 			_controller.Controller,
-			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true } }
+			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true } }
 		);
 
-		Hooks = new HoverQuickFixHooks(HasQuickFixesAsync: _controller.RequestAsync, OpenQuickFixes: (_, anchor) => _presenter.TryOpenMenu(anchor));
+		Hooks = new HoverQuickFixHooks(HasQuickFixesAsync: _controller.RequestAsync, TryOpenQuickFixes: (_, anchor) => _presenter.TryOpenMenu(anchor));
 	}
 
 	/// <summary>The hooks that give the hover popup of a diagnostic its quick-fix row.</summary>

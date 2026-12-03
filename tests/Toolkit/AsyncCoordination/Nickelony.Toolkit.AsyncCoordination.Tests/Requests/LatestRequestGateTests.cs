@@ -138,7 +138,7 @@ public sealed partial class LatestRequestGateTests
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		gate.CancelPendingRequest();
+		gate.CancelInFlightRequest();
 		start.SetResult(42);
 
 		Assert.AreEqual(RequestOutcome.Canceled, await request);

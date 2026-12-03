@@ -42,9 +42,9 @@ public sealed partial class SemanticTokensColorizerTests
 			SemanticToken[] tokens = CreateTokens(editor, lineCount, tokensPerLine);
 			SemanticToken[] alternateTokens = CreateTokens(editor, lineCount, tokensPerLine, tokenType: SemanticTokenTypes.Parameter);
 
-			Assert.IsTrue(colorizer.ApplyTokens(tokens));
-			Assert.IsTrue(colorizer.ApplyTokens(alternateTokens));
-			Assert.IsTrue(colorizer.ApplyTokens(tokens));
+			Assert.IsTrue(colorizer.SetTokens(tokens));
+			Assert.IsTrue(colorizer.SetTokens(alternateTokens));
+			Assert.IsTrue(colorizer.SetTokens(tokens));
 			Assert.IsTrue(colorizer.ClearTokens());
 		}
 	}
@@ -65,10 +65,10 @@ public sealed partial class SemanticTokensColorizerTests
 			SemanticToken[] tokens = CreateTokens(editor, lineCount, tokensPerLine);
 			SemanticToken[] alternateTokens = CreateTokens(editor, lineCount, tokensPerLine, tokenType: SemanticTokenTypes.Parameter);
 
-			Assert.IsTrue(colorizer.ApplyTokens(tokens));
+			Assert.IsTrue(colorizer.SetTokens(tokens));
 
 			// Re-pushing the unchanged set must stay cheap: the comparison builds one index of the pushed set and redraws nothing.
-			long repeatAllocated = MeasureAllocations(() => colorizer.ApplyTokens(tokens), iterations);
+			long repeatAllocated = MeasureAllocations(() => colorizer.SetTokens(tokens), iterations);
 
 			Assert.IsLessThan(
 				8L * 1024L * 1024L,
@@ -78,7 +78,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 			// Alternate between two distinct sets so every measured push exercises the full application path.
 			int pushIndex = 0;
-			void PushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
+			void PushAlternating() => colorizer.SetTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
 
 			long allocated = MeasureAllocations(PushAlternating, iterations);
 
@@ -105,10 +105,10 @@ public sealed partial class SemanticTokensColorizerTests
 			SemanticToken[] tokens = CreateTokens(editor, lineCount, tokensPerLine);
 			SemanticToken[] alternateTokens = CreateTokens(editor, lineCount, tokensPerLine, tokenType: SemanticTokenTypes.Parameter);
 
-			Assert.IsTrue(colorizer.ApplyTokens(tokens));
+			Assert.IsTrue(colorizer.SetTokens(tokens));
 
 			int pushIndex = 0;
-			void PushAlternating() => colorizer.ApplyTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
+			void PushAlternating() => colorizer.SetTokens((pushIndex++ & 1) == 0 ? tokens : alternateTokens);
 
 			double elapsed = MeasureElapsed(PushAlternating, iterations);
 

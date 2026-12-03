@@ -128,7 +128,7 @@ internal sealed class MirroredDocumentSynchronizer
 	internal void Save(DocumentUri documentUri)
 	{
 		CallOrderTracker.CallReservation reservation = _scheduler.ReserveCall(documentUri);
-		_context.ObserveBackgroundTask(SaveDocumentAsync(reservation, documentUri), $"Document save '{documentUri}'");
+		_context.ObserveBackgroundTask(MarkDocumentSavedAsync(reservation, documentUri), $"Document save '{documentUri}'");
 	}
 
 	/// <summary>Renames a tracked document to a new URI in the background.</summary>
@@ -367,7 +367,7 @@ internal sealed class MirroredDocumentSynchronizer
 	/// changes no text. A save that finds a skipped update of the document with its retry still owed leaves the lane,
 	/// waits for the retry and queues again, so it follows the retried change.
 	/// </remarks>
-	private async Task SaveDocumentAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
+	private async Task MarkDocumentSavedAsync(CallOrderTracker.CallReservation reservation, DocumentUri documentUri)
 	{
 		try
 		{
@@ -498,7 +498,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		if (_client is null)
 		{
-			_lifecycle.ReportMissingClientFailure();
+			_lifecycle.ReportClientUnavailableFailure();
 			return null;
 		}
 
@@ -578,7 +578,7 @@ internal sealed class MirroredDocumentSynchronizer
 
 		if (_client is null)
 		{
-			_lifecycle.ReportMissingClientFailure();
+			_lifecycle.ReportClientUnavailableFailure();
 			return new(DocumentMirrorOutcome.Failed, Document: null);
 		}
 

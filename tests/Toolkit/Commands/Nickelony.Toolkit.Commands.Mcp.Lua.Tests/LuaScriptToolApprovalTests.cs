@@ -72,10 +72,10 @@ public sealed class LuaScriptToolApprovalTests
 	[TestMethod]
 	public async Task Script_ARefusedCommand_RaisesALuaErrorThatNamesTheRefusalAndPcallCatches()
 	{
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"local ok, message = pcall(commands['a']) return { ok = ok, message = message }",
 			[Query("a", 1)],
-			approve: (_, _) => Task.FromResult(CommandMcpApprovalDecision.Refuse)
+			approve: (_, _) => Task.FromResult(CommandMcpApprovalDecision.Deny)
 		);
 
 		Assert.AreNotEqual(true, result.IsError, TextOf(result));

@@ -17,7 +17,7 @@ public sealed class FolderOperationRunnerTests
 	private sealed class TestHost : StoreTestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
-			: this(new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
+			: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
 		internal TestHost(DocumentIdentityPolicy identity)
 			: base(identity)
@@ -88,8 +88,8 @@ public sealed class FolderOperationRunnerTests
 	{
 		return new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 	}
 
@@ -98,8 +98,8 @@ public sealed class FolderOperationRunnerTests
 	{
 		return new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 	}
 
@@ -204,7 +204,7 @@ public sealed class FolderOperationRunnerTests
 	[TestMethod]
 	public async Task RenameAsync_HandsTheIdentityPolicyOfTheStoreToTheFileSystem()
 	{
-		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var identity = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 		var fixture = new TestHost(identity);
 
 		fixture.Add("src", "a.txt");
@@ -227,7 +227,7 @@ public sealed class FolderOperationRunnerTests
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.Unchanged, result.Outcome);
 		Assert.AreEqual(document.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
@@ -302,7 +302,7 @@ public sealed class FolderOperationRunnerTests
 
 		DocumentFolderRenameResult result = await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.AreEqual(moving.DocumentUri, result.Snapshots.Single().DocumentUri);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 
@@ -696,7 +696,7 @@ public sealed class FolderOperationRunnerTests
 
 		DocumentFolderRenameResult result = await RenameAsync(fixture, "plain", Path.Combine("ci", "moved")).ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationInUse, result.Outcome);
+		Assert.AreEqual(DocumentFolderRenameOutcome.DestinationTracked, result.Outcome);
 		Assert.HasCount(2, result.Snapshots);
 		Assert.IsEmpty(fixture.FileSystem.Calls);
 		Assert.AreEqual(PathOf("plain", "Src", "a.txt"), lower.DocumentUri.LocalPath);

@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <see cref="DocumentUri.LocalPath"/> holds that.
 /// </param>
 /// <param name="Version">The logical document version.</param>
-/// <param name="PersistedVersion">
+/// <param name="SavedVersion">
 /// The logical version whose content and format the persisted baseline represents.
 /// </param>
 /// <param name="IsDirty">
@@ -27,7 +27,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <param name="FileFormat">The format associated with the current logical content.</param>
 /// <param name="OnDiskStamp">The last observed on-disk stamp of the document's file.</param>
 /// <remarks>
-/// <see cref="PersistedVersion"/> is the baseline the persisted file represents, not a write counter and not tied
+/// <see cref="SavedVersion"/> is the baseline the persisted file represents, not a write counter and not tied
 /// to the path; it can trail <see cref="Version"/>. <see cref="IsDirty"/> is the authority for unsaved changes,
 /// computed from the current content and format rather than the versions, so an edit that restores the baseline content
 /// leaves the document clean while the versions differ.
@@ -37,7 +37,7 @@ public sealed record DocumentSnapshot(
 	DocumentUri DocumentUri,
 	string DisplayName,
 	long Version,
-	long PersistedVersion,
+	long SavedVersion,
 	bool IsDirty,
 	ITextSnapshot Text,
 	TextFileFormat FileFormat,

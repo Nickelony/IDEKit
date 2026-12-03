@@ -13,16 +13,16 @@ namespace Nickelony.Toolkit.Commands.Mcp;
 /// </remarks>
 public sealed class CommandMcpToolDescriptor
 {
-	private const int MaxNameLength = 64;
+	private const int MaxNameCharacters = 64;
 
 	/// <param name="name">The name of the tool: from one to 64 letters, digits, <c>_</c> or <c>-</c>.</param>
 	/// <param name="description">What the tool does, in words an agent reads when it lists the tools.</param>
 	/// <param name="inputSchema">The JSON Schema of the arguments of the tool, an object schema.</param>
-	/// <param name="callAsync">
+	/// <param name="handlerAsync">
 	/// Answers one call. It runs on a bridge thread, and an exception it throws ends the call as <c>Failed</c>.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="description"/> or <paramref name="callAsync"/> is <see langword="null"/>.
+	/// <paramref name="description"/> or <paramref name="handlerAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="name"/> is not a valid tool name, or <paramref name="inputSchema"/> is not a JSON object.
@@ -31,18 +31,18 @@ public sealed class CommandMcpToolDescriptor
 		string name,
 		string description,
 		JsonElement inputSchema,
-		Func<CommandMcpToolRequest, CancellationToken, Task<CommandMcpToolResult>> callAsync
+		Func<CommandMcpToolContext, CancellationToken, Task<CommandMcpToolResult>> handlerAsync
 	)
 	{
 		ArgumentException.ThrowIfNullOrEmpty(name);
 
 		ArgumentNullException.ThrowIfNull(description);
-		ArgumentNullException.ThrowIfNull(callAsync);
+		ArgumentNullException.ThrowIfNull(handlerAsync);
 
-		if (name.Length > MaxNameLength || !name.All(static character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-'))
+		if (name.Length > MaxNameCharacters || !name.All(static character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-'))
 		{
 			throw new ArgumentException(
-				$"The tool name '{name}' must be from 1 to {MaxNameLength} letters, digits, underscores or hyphens.",
+				$"The tool name '{name}' must be from 1 to {MaxNameCharacters} letters, digits, underscores or hyphens.",
 				nameof(name)
 			);
 		}
@@ -53,7 +53,7 @@ public sealed class CommandMcpToolDescriptor
 		Name = name;
 		Description = description;
 		InputSchema = inputSchema.Clone();
-		CallAsync = callAsync;
+		HandlerAsync = handlerAsync;
 	}
 
 	/// <summary>The name of the tool, which an agent calls.</summary>
@@ -76,5 +76,5 @@ public sealed class CommandMcpToolDescriptor
 	public bool IsReadOnly { get; init; }
 
 	/// <summary>Answers one call of an agent, which only the bridge makes.</summary>
-	internal Func<CommandMcpToolRequest, CancellationToken, Task<CommandMcpToolResult>> CallAsync { get; }
+	internal Func<CommandMcpToolContext, CancellationToken, Task<CommandMcpToolResult>> HandlerAsync { get; }
 }

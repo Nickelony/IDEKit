@@ -313,17 +313,17 @@ public sealed class MarkdownDocumentModelBuilderTests
 		var list = (MarkdownList)SingleBlock(Build("- one\n- two"));
 
 		Assert.IsFalse(list.IsOrdered);
-		Assert.AreEqual(1, list.StartIndex);
+		Assert.AreEqual(1, list.StartNumber);
 		Assert.HasCount(2, list.Items);
 	}
 
 	[TestMethod]
-	public void Build_OrderedList_ReportsStartIndex()
+	public void Build_OrderedList_ReportsStartNumber()
 	{
 		var list = (MarkdownList)SingleBlock(Build("3. three\n4. four"));
 
 		Assert.IsTrue(list.IsOrdered);
-		Assert.AreEqual(3, list.StartIndex);
+		Assert.AreEqual(3, list.StartNumber);
 	}
 
 	[TestMethod]
@@ -331,7 +331,7 @@ public sealed class MarkdownDocumentModelBuilderTests
 	{
 		var list = (MarkdownList)SingleBlock(Build("0. zero\n1. one"));
 
-		Assert.AreEqual(1, list.StartIndex);
+		Assert.AreEqual(1, list.StartNumber);
 		Assert.HasCount(2, list.Items);
 	}
 
@@ -443,7 +443,7 @@ public sealed class MarkdownDocumentModelBuilderTests
 		var list = (MarkdownList)model.Blocks[2];
 
 		Assert.IsTrue(list.IsOrdered);
-		Assert.AreEqual(1, list.StartIndex);
+		Assert.AreEqual(1, list.StartNumber);
 		Assert.IsFalse(list.IsLoose);
 
 		string[] notes = [.. list.Items.Select(item => GetText(((MarkdownParagraph)item.Blocks.Single()).Inlines))];

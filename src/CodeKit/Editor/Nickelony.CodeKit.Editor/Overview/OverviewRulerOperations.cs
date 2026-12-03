@@ -147,7 +147,7 @@ public static class OverviewRulerOperations
 	/// The window moves proportionally, so the top of the document shows at the top of the minimap and the end
 	/// of the document at its bottom.
 	/// </remarks>
-	public static int GetMinimapFirstLine(double scrollFraction, int lineCount, int windowLineCount)
+	public static int GetMinimapFirstLineIndex(double scrollFraction, int lineCount, int windowLineCount)
 	{
 		if (lineCount <= windowLineCount || windowLineCount <= 0)
 			return 0;

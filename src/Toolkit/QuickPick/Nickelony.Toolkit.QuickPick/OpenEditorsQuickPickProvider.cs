@@ -11,7 +11,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// The host supplies the tabs in the order it wants them listed,
 /// such as the order of its tab strip or the most recently used first, so the list of an empty query is that order.
 /// A query filters the tabs by title and by folder, as the file mode does. A row shows the folder of the document
-/// below its workspace root, as <see cref="OpenEditorsQuickPickOptions.RootPaths"/> says. A tab whose document
+/// below its workspace root, as <see cref="OpenEditorsQuickPickOptions.RootFolderPaths"/> says. A tab whose document
 /// has unsaved changes shows <see cref="OpenEditorsQuickPickOptions.UnsavedText"/> at the right edge
 /// and carries <see cref="OpenTabDescriptor.UnsavedIconKey"/>.
 /// </para>
@@ -24,36 +24,36 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 {
 	private readonly Func<IReadOnlyList<OpenTabDescriptor>> _listOpenTabs;
 	private readonly Action<OpenTabDescriptor> _activate;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly OpenEditorsQuickPickOptions _options;
 
 	/// <param name="listOpenTabs">
 	/// Lists the open tabs in the order the quick pick shows them. It runs on the dispatcher thread.
 	/// </param>
 	/// <param name="activate">Makes the tab of a descriptor the active one. It runs on the dispatcher thread.</param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides which workspace roots hold a document, by the case rule
 	/// of the volume that holds each folder.
 	/// </param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="listOpenTabs"/>, <paramref name="activate"/> or <paramref name="identity"/>
+	/// <paramref name="listOpenTabs"/>, <paramref name="activate"/> or <paramref name="identityPolicy"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	public OpenEditorsQuickPickProvider(
 		Func<IReadOnlyList<OpenTabDescriptor>> listOpenTabs,
 		Action<OpenTabDescriptor> activate,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		OpenEditorsQuickPickOptions? options = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(listOpenTabs);
 		ArgumentNullException.ThrowIfNull(activate);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		_listOpenTabs = listOpenTabs;
 		_activate = activate;
-		_identity = identity;
+		_identityPolicy = identityPolicy;
 		_options = options ?? OpenEditorsQuickPickOptions.Default;
 	}
 
@@ -125,7 +125,7 @@ public sealed class OpenEditorsQuickPickProvider : IQuickPickProvider
 			return null;
 
 		return LocalPath.TryNormalize(folder, out string normalized)
-			? LocalPath.DescribeFolder(_options.RootPaths, normalized, _identity.Comparer)
+			? LocalPath.DescribeFolder(_options.RootFolderPaths, normalized, _identityPolicy.Comparer)
 			: folder;
 	}
 }

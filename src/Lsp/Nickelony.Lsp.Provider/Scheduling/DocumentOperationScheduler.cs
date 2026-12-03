@@ -28,7 +28,7 @@ internal sealed class DocumentOperationScheduler
 	/// </param>
 	internal DocumentOperationScheduler(LanguageServerFeatureProviderOptions? options = null)
 	{
-		DocumentIdentityPolicy identity = LanguageServerFeatureProviderOptions.DocumentIdentityOf(options);
+		DocumentIdentityPolicy identity = LanguageServerFeatureProviderOptions.GetIdentityPolicy(options);
 
 		_comparer = identity.Comparer;
 		_lanes = new OperationLaneTracker(_syncRoot, identity);

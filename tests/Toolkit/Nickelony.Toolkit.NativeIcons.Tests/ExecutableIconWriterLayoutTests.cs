@@ -32,7 +32,7 @@ public sealed class ExecutableIconWriterLayoutTests
 
 			var raster = new RasterImage(edge, edge, pixels);
 
-			images.Add(edge < IconFileCodec.MaxImageSize ? IconImage.FromBitmap(raster) : IconImage.FromPng(raster));
+			images.Add(edge < IcoCodec.MaxImageSize ? IconImage.FromBitmap(raster) : IconImage.FromPng(raster));
 		}
 
 		return new IconImageSet(images);
@@ -365,7 +365,7 @@ public sealed class ExecutableIconWriterLayoutTests
 		byte[] image = Build(layout);
 		IconImageSet icon = AlphaIcon();
 
-		byte[] changed = ExecutableIconWriter.Replace(image, icon, new ExecutableIconWriteOptions { RemoveSignature = true });
+		byte[] changed = ExecutableIconWriter.Replace(image, icon, new ExecutableIconOptions { RemoveSignature = true });
 
 		PEHeaders after = PeImageTestHelpers.Headers(changed);
 
@@ -387,7 +387,7 @@ public sealed class ExecutableIconWriterLayoutTests
 
 		Assert.AreSequenceEqual(
 			ExecutableIconWriter.Replace(image, icon),
-			ExecutableIconWriter.Replace(image, icon, new ExecutableIconWriteOptions { RemoveSignature = true })
+			ExecutableIconWriter.Replace(image, icon, new ExecutableIconOptions { RemoveSignature = true })
 		);
 	}
 

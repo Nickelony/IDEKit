@@ -176,24 +176,24 @@ public sealed class DiagnosticQuickFixControllerTests
 		host.Editor.Edit(0, 0, "zero ");
 
 		// The edit unpinned the diagnostic and cleared what it published, so the action that was offered for the older text has nothing to run for.
-		CodeActionExecutionOutcome outcome = host.Run(controller.Controller.ExecuteActionAsync(new CodeAction("Remove it", kind: "quickfix")));
+		CodeActionRunOutcome outcome = host.Run(controller.Controller.RunAsync(new CodeAction("Remove it", kind: "quickfix")));
 
-		Assert.AreEqual(CodeActionExecutionOutcome.Stale, outcome);
+		Assert.AreEqual(CodeActionRunOutcome.Stale, outcome);
 		Assert.IsEmpty(host.Executed);
 		Assert.IsFalse(controller.Controller.HasActions);
 	}
 
 	[TestMethod]
-	public void Controller_PublishedAction_RunsTheExecuteHookWithIt()
+	public void Controller_PublishedAction_RunsTheApplyEditHookWithIt()
 	{
 		using var host = new QuickFixHost { Answer = static (_, _) => OneFix("Remove it") };
 		using DiagnosticQuickFixController controller = host.CreateController();
 
 		Assert.IsTrue(host.Run(controller.RequestAsync(s_second)));
 
-		CodeActionExecutionOutcome outcome = host.Run(controller.Controller.ExecuteActionAsync(controller.Controller.Actions[0]));
+		CodeActionRunOutcome outcome = host.Run(controller.Controller.RunAsync(controller.Controller.Actions[0]));
 
-		Assert.AreEqual(CodeActionExecutionOutcome.Completed, outcome);
+		Assert.AreEqual(CodeActionRunOutcome.Completed, outcome);
 		Assert.AreEqual("Remove it", host.Executed.Single().Title);
 	}
 
@@ -266,7 +266,7 @@ public sealed class DiagnosticQuickFixControllerTests
 				provider: this,
 				documentUri: s_documentUri,
 
-				executeActionAsync: (action, _) =>
+				applyEditAsync: (action, _) =>
 				{
 					Executed.Add(action);
 					return Task.CompletedTask;

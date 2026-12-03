@@ -44,7 +44,7 @@ public sealed class SettingsBuilderTests
 			EnableSemanticKeywordHighlighting = true,
 			EnableInlayHints = true,
 			EnableCodeLenses = true,
-			DisabledDiagnostics = ["unused-local"],
+			DisabledDiagnosticCodes = ["unused-local"],
 			AdditionalLibraryFolders = [Path.Combine(TestPaths.Root, "Libraries", "Extra")],
 		};
 
@@ -103,7 +103,7 @@ public sealed class SettingsBuilderTests
 						Path.Combine(TestPaths.Root, "Libraries", "B"),
 					],
 
-					DisabledDiagnostics = ["unused-local", "  ", ""],
+					DisabledDiagnosticCodes = ["unused-local", "  ", ""],
 				}
 			)
 			.GetProperty("Lua");

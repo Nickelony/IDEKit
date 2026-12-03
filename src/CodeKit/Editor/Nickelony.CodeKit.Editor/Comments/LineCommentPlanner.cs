@@ -35,7 +35,7 @@ public static class LineCommentPlanner
 	/// of a line includes it, and offsets outside the snapshot are clamped. The returned edit can be a no-op,
 	/// so a caller that applies edits directly should skip identical text to avoid a pointless undo entry.
 	/// </remarks>
-	public static bool TryCreateEdit(in LineCommentRequest request, out LineCommentEdit edit)
+	public static bool TryPlan(in LineCommentRequest request, out LineCommentEdit edit)
 	{
 		ITextSnapshot snapshot = request.Snapshot;
 		ArgumentNullException.ThrowIfNull(snapshot);

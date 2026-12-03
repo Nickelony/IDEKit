@@ -111,7 +111,7 @@ public sealed class CompletionPopupScreenTests
 		var anchorSize = new Size(anchorInView.Width / toDipX, anchorInView.Height / toDipY);
 
 		Point anchorCorner = textView.PointToScreen(anchorInView.TopLeft);
-		Rect workArea = MonitorInterop.GetWorkArea(anchorCorner);
+		Rect workArea = MonitorInterop.GetWorkingArea(anchorCorner);
 
 		double moveX = 0.0;
 		double moveY = 0.0;

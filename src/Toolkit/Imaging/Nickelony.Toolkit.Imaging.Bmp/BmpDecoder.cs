@@ -43,14 +43,14 @@ internal static class BmpDecoder
 
 	/// <param name="dib">The bitmap, starting at its header. The pixel data follows the header, any masks and the palette.</param>
 	/// <param name="options">The bounds of the decode; a larger image is refused before any pixel is allocated.</param>
-	/// <param name="length">Receives the offset at which the bitmap ends, or 0 when the decode gave no image.</param>
+	/// <param name="bytesConsumed">Receives the offset at which the bitmap ends, or 0 when the decode gave no image.</param>
 	/// <exception cref="InvalidDataException">The bitmap is damaged.</exception>
-	internal static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> dib, ImageDecodeOptions options, out int length) =>
-		Decode(dib, options, declaredDataStart: null, out length);
+	internal static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> dib, ImageDecodeOptions options, out int bytesConsumed) =>
+		Decode(dib, options, declaredDataStart: null, out bytesConsumed);
 
-	private static ImageDecodeResult Decode(ReadOnlySpan<byte> dib, ImageDecodeOptions options, int? declaredDataStart, out int length)
+	private static ImageDecodeResult Decode(ReadOnlySpan<byte> dib, ImageDecodeOptions options, int? declaredDataStart, out int bytesConsumed)
 	{
-		length = 0;
+		bytesConsumed = 0;
 
 		BmpHeader header = BmpHeader.Read(dib);
 
@@ -106,8 +106,8 @@ internal static class BmpDecoder
 
 		byte[] pixels =
 			header.Compression is BmpCompressionKind.Rle8 or BmpCompressionKind.Rle4
-				? BmpRleDecoder.Decode(dib, header, palette, dataStart, out length)
-				: DecodeRows(dib, header, palette, dataStart, out length);
+				? BmpRleDecoder.Decode(dib, header, palette, dataStart, out bytesConsumed)
+				: DecodeRows(dib, header, palette, dataStart, out bytesConsumed);
 
 		return ImageDecodeResult.FromImage(new RasterImage(header.Width, header.Height, pixels));
 	}
@@ -128,14 +128,14 @@ internal static class BmpDecoder
 		return palette;
 	}
 
-	private static byte[] DecodeRows(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int length)
+	private static byte[] DecodeRows(ReadOnlySpan<byte> dib, BmpHeader header, byte[] palette, int dataStart, out int bytesConsumed)
 	{
 		long stride = (((long)header.Width * header.Depth) + 31) / 32 * 4;
 
 		if (stride * header.Height > dib.Length - dataStart)
 			throw new InvalidDataException("The pixel rows of the bitmap are truncated.");
 
-		length = dataStart + (int)(stride * header.Height);
+		bytesConsumed = dataStart + (int)(stride * header.Height);
 
 		byte[] pixels = new byte[header.Width * header.Height * 4];
 		byte[] indices = header.IsIndexed ? new byte[header.Width] : [];

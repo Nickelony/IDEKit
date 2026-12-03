@@ -82,7 +82,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// edit made while the commit runs stays dirty in the returned snapshot, while the captured version becomes
 	/// the persisted baseline.
 	/// </remarks>
-	Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, CancellationToken cancellationToken = default);
+	Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken cancellationToken = default);
 
 	/// <summary>Reloads a tracked document from disk, preserving unsaved logical content.</summary>
 	/// <param name="request">The reload request.</param>
@@ -162,7 +162,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <summary>Replaces the logical content and format of a tracked document without writing to disk.</summary>
 	/// <returns>
 	/// The mutation outcome; a request that matches the tracked content and format
-	/// reports <see cref="DocumentMutationOutcome.NoChange"/>.
+	/// reports <see cref="DocumentMutationOutcome.Unchanged"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/>, its document URI,
@@ -182,7 +182,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 
 	/// <summary>Discards unsaved logical content and format changes by restoring the persisted baseline.</summary>
 	/// <returns>
-	/// The mutation outcome; a clean document reports <see cref="DocumentMutationOutcome.NoChange"/>.
+	/// The mutation outcome; a clean document reports <see cref="DocumentMutationOutcome.Unchanged"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
@@ -204,14 +204,14 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
-	/// A document with unsaved changes stays tracked and reports <see cref="DocumentReleaseOutcome.UnsavedChanges"/>,
+	/// A document with unsaved changes stays tracked and reports <see cref="DocumentCloseOutcome.UnsavedChanges"/>,
 	/// so the caller commits or discards first. A document that a file operation
-	/// holds reports <see cref="DocumentReleaseOutcome.OperationInProgress"/>. The store does not know the views
+	/// holds reports <see cref="DocumentCloseOutcome.OperationInProgress"/>. The store does not know the views
 	/// of a document, so a host that attaches views through a view coordinator releases through the coordinator. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#release">document store guide</see>
 	/// describes the release and what follows it.
 	/// </remarks>
-	DocumentReleaseResult Release(DocumentReleaseRequest request);
+	DocumentCloseResult Close(DocumentCloseRequest request);
 
 	/// <summary>Renames a tracked document: moves its file to a new path and updates its document URI.</summary>
 	/// <param name="request">The rename request; its destination path becomes the document URI.</param>

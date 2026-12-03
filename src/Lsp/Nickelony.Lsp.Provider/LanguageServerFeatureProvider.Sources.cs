@@ -12,10 +12,10 @@ public sealed partial class LanguageServerFeatureProvider
 	/// or handler applies back-pressure to diagnostics delivery for that client. Handlers must therefore be cheap
 	/// and must not block.
 	/// </remarks>
-	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated
+	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged
 	{
-		add => Composition.DiagnosticsSource.DiagnosticsUpdated += value;
-		remove => Composition.DiagnosticsSource.DiagnosticsUpdated -= value;
+		add => Composition.DiagnosticsSource.DiagnosticsChanged += value;
+		remove => Composition.DiagnosticsSource.DiagnosticsChanged -= value;
 	}
 
 	/// <inheritdoc/>
@@ -38,17 +38,17 @@ public sealed partial class LanguageServerFeatureProvider
 	/// <description>
 	/// The event is raised synchronously on the thread that applies the change. That is the thread
 	/// that reads the server's messages for a publication and for a streamed batch of a pull, with the back-pressure
-	/// that <see cref="DiagnosticsUpdated"/> describes. The final answer of a pull is raised on a thread-pool thread.
+	/// that <see cref="DiagnosticsChanged"/> describes. The final answer of a pull is raised on a thread-pool thread.
 	/// For the empty set after the host opens the document, the thread that refreshes the document or reads a payload
 	/// for it raises the event.
 	/// </description>
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated
+	public event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged
 	{
-		add => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated += value;
-		remove => Composition.DiagnosticsSource.WorkspaceDiagnosticsUpdated -= value;
+		add => Composition.DiagnosticsSource.WorkspaceDiagnosticsChanged += value;
+		remove => Composition.DiagnosticsSource.WorkspaceDiagnosticsChanged -= value;
 	}
 
 	/// <inheritdoc/>
@@ -67,10 +67,10 @@ public sealed partial class LanguageServerFeatureProvider
 	/// and with an empty list when a content-changing rename clears them. A failed refresh keeps the last cached tokens
 	/// and raises nothing.
 	/// </remarks>
-	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated
+	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged
 	{
-		add => Composition.SemanticTokensSource.SemanticTokensUpdated += value;
-		remove => Composition.SemanticTokensSource.SemanticTokensUpdated -= value;
+		add => Composition.SemanticTokensSource.SemanticTokensChanged += value;
+		remove => Composition.SemanticTokensSource.SemanticTokensChanged -= value;
 	}
 
 	/// <inheritdoc/>
@@ -81,7 +81,7 @@ public sealed partial class LanguageServerFeatureProvider
 	/// is the <c>documentVersion</c> that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/>
 	/// stated for the text that the provider had mirrored to the server when the diagnostics arrived,
 	/// also when the host stated newer text since, and <see langword="null"/> for a text the host stated
-	/// no version for. The diagnostics and the version come from one read, and <see cref="DiagnosticsUpdated"/> carries
+	/// no version for. The diagnostics and the version come from one read, and <see cref="DiagnosticsChanged"/> carries
 	/// the same version.
 	/// </remarks>
 	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
@@ -92,7 +92,7 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// A session without full semantic-token support never raises <see cref="SemanticTokensUpdated"/>
+	/// A session without full semantic-token support never raises <see cref="SemanticTokensChanged"/>
 	/// and reads an empty set. On a document URI whose scheme the profile does not serve the read
 	/// degrades to an empty set, and the provider logs the URI. The version of the set is the <c>documentVersion</c>
 	/// that <see cref="OpenDocument"/> or <see cref="UpdateDocument"/> stated for the text the server computed

@@ -100,7 +100,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		var source = new IconImageSet([IconImage.FromPng(new RasterImage(64, 64, new byte[64 * 64 * 4]))]);
 
 		IconTargetResult written = await IconThemeWriter.WriteAsync(
-			rootPath: Path.Combine(_dataHome, "prefix"),
+			prefixFolderPath: Path.Combine(_dataHome, "prefix"),
 			iconName: "tomb-editor",
 			source,
 			options: new IconThemeOptions { Sizes = [32, 64] },
@@ -113,7 +113,7 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		Assert.IsTrue(written.Succeeded);
 		Assert.AreEqual("tomb-editor", iconName);
-		Assert.IsTrue(written.WrittenFiles.All(file => Path.GetFileNameWithoutExtension(file) == iconName));
+		Assert.IsTrue(written.WrittenPaths.All(file => Path.GetFileNameWithoutExtension(file) == iconName));
 		Assert.IsTrue(File.Exists(Path.Combine(_dataHome, "prefix", "share", "icons", "hicolor", "64x64", "apps", $"{iconName}.png")));
 	}
 
@@ -165,7 +165,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		FileAssociationResult result = Platform().Set(FileAssociationTestHelpers.Request());
 
 		Assert.AreEqual(FileAssociationOutcome.Failed, result.Outcome);
-		Assert.Contains("xdg-mime could not start", result.Detail!);
+		Assert.Contains("xdg-mime could not start", result.Message!);
 	}
 
 	[TestMethod]
@@ -299,7 +299,7 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		_runner.AnswerAny("xdg-mime query filetype ", 0, probeAnswer);
 
-		Assert.AreEqual(FileAssociationTestHelpers.Executable, Platform().GetAssociatedExecutable(".prj2"));
+		Assert.AreEqual(FileAssociationTestHelpers.Executable, Platform().GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]
@@ -316,21 +316,21 @@ public sealed class LinuxFileAssociationPlatformTests
 		_runner.AnswerAny("xdg-mime query filetype ", 0, "image/x-demo\n");
 		_runner.Answer("xdg-mime query default image/x-demo", 0, "viewer.desktop\n");
 
-		Assert.AreEqual("/usr/bin/viewer", Platform(system).GetAssociatedExecutable(".demo"));
+		Assert.AreEqual("/usr/bin/viewer", Platform(system).GetAssociatedExecutablePath(".demo"));
 	}
 
 	[TestMethod]
 	public void GetAssociatedExecutable_WhenNoDefaultIsRegistered_ReturnsNull()
 	{
 		_runner.AnswerAny("xdg-mime query filetype ", 0, "image/x-demo\n");
-		Assert.IsNull(Platform().GetAssociatedExecutable(".demo"));
+		Assert.IsNull(Platform().GetAssociatedExecutablePath(".demo"));
 	}
 
 	[TestMethod]
 	public void GetAssociatedExecutable_WhenXdgMimeIsMissing_ReturnsNull()
 	{
 		_runner.MissingAny("xdg-mime query filetype ");
-		Assert.IsNull(Platform().GetAssociatedExecutable(".demo"));
+		Assert.IsNull(Platform().GetAssociatedExecutablePath(".demo"));
 	}
 
 	[TestMethod]

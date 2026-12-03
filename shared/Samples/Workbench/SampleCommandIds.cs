@@ -51,8 +51,8 @@ internal static class SampleCommandIds
 	internal const string ConvertToCamelCase = "edit.convertToCamelCase";
 	internal const string ConvertToSnakeCase = "edit.convertToSnakeCase";
 	internal const string ConvertToKebabCase = "edit.convertToKebabCase";
-	internal const string SwapCharacters = "edit.swapCharacters";
-	internal const string SwapWords = "edit.swapWords";
+	internal const string TransposeCharacters = "edit.swapCharacters";
+	internal const string TransposeWords = "edit.swapWords";
 	internal const string TogglePasteReindent = "edit.togglePasteReindent";
 	internal const string Format = "edit.format";
 	internal const string FormatSelection = "edit.formatSelection";
@@ -75,7 +75,7 @@ internal static class SampleCommandIds
 	internal const string ReplaceInFiles = "find.replaceInFiles";
 	internal const string GoBack = "navigate.back";
 	internal const string GoForward = "navigate.forward";
-	internal const string GoToLastEdit = "navigate.lastEdit";
+	internal const string GoToPreviousEdit = "navigate.lastEdit";
 	internal const string GoToNextEdit = "navigate.nextEdit";
 	internal const string QuickOpen = "navigate.quickOpen";
 	internal const string GoToLine = "navigate.goToLine";

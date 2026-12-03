@@ -13,7 +13,7 @@ public static class NumericValidation
 	/// Intended for a member that accepts any finite value, including a negative one, such as an offset a host
 	/// may place on either side of its anchor.
 	/// </remarks>
-	public static double Finite(double value, string parameterName)
+	public static double ValidateFinite(double value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
 		return double.IsFinite(value) ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The value must be finite.");
@@ -32,7 +32,7 @@ public static class NumericValidation
 	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not finite, or it is negative.</exception>
-	public static double FiniteNonNegative(double value, string parameterName)
+	public static double ValidateFiniteNonNegative(double value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
 
@@ -54,7 +54,7 @@ public static class NumericValidation
 	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The value is not finite, or it is zero or negative.</exception>
-	public static double FinitePositive(double value, string parameterName)
+	public static double ValidateFinitePositive(double value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
 
@@ -71,21 +71,21 @@ public static class NumericValidation
 	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The value is zero, negative, or NaN.</exception>
-	public static double Positive(double value, string parameterName)
+	public static double ValidatePositive(double value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
 		return value > 0.0 ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The value must be greater than zero.");
 	}
 
 	/// <summary>Returns the delay when it is non-negative; otherwise, throws.</summary>
-	/// <param name="delay">The delay to validate.</param>
+	/// <param name="value">The delay to validate.</param>
 	/// <param name="parameterName">The parameter or property name reported by the exception.</param>
-	/// <returns><paramref name="delay"/>, unchanged.</returns>
+	/// <returns><paramref name="value"/>, unchanged.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="parameterName"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException">The delay is negative.</exception>
-	public static TimeSpan NonNegative(TimeSpan delay, string parameterName)
+	public static TimeSpan ValidateNonNegative(TimeSpan value, string parameterName)
 	{
 		ArgumentNullException.ThrowIfNull(parameterName);
-		return delay >= TimeSpan.Zero ? delay : throw new ArgumentOutOfRangeException(parameterName, delay, "The delay must not be negative.");
+		return value >= TimeSpan.Zero ? value : throw new ArgumentOutOfRangeException(parameterName, value, "The delay must not be negative.");
 	}
 }

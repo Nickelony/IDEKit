@@ -34,7 +34,7 @@ public sealed class LocalFileTreeFileSystemSyncedFolderTests
 
 		string[] listed =
 		[
-			.. FileTreeWalker.List(folderPath: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal),
+			.. FileTreeWalker.EnumerateFiles(folderPath: root, root, filter, cancellationToken: CancellationToken.None).Order(StringComparer.Ordinal),
 		];
 
 		string[] expected = [.. synced.ListFiles(root).Select(LocalPath.Normalize).Order(StringComparer.Ordinal)];

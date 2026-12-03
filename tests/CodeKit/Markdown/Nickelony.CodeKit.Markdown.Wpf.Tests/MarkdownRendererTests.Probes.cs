@@ -54,7 +54,7 @@ public sealed partial class MarkdownRendererTests
 	{
 		return
 		[
-			.. FindAll<Paragraph>(MarkdownRenderer.CreateContentTree(content: markdown, theme: null, options, customHighlightingInstaller: installer))
+			.. FindAll<Paragraph>(MarkdownRenderer.CreateContentTree(markdown: markdown, theme: null, options, customHighlightingInstaller: installer))
 				.Select(GetParagraphText),
 		];
 	}

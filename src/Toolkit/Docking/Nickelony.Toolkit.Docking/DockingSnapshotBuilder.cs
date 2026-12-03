@@ -36,7 +36,7 @@ internal static class DockingSnapshotBuilder
 			{
 				Orientation = split.Orientation,
 				Children = [.. split.Children.Select(child => BuildNode(child, map))],
-				Sizes = [.. split.Sizes],
+				Shares = [.. split.Shares],
 			};
 		}
 

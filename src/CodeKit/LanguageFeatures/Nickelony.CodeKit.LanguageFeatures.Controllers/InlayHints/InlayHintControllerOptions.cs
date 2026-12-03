@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.InlayHints;
 /// </remarks>
 public sealed record InlayHintControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	/// <summary>
 	/// How long the text and the viewport must stay unchanged before the controller asks for the hints;
@@ -20,10 +20,10 @@ public sealed record InlayHintControllerOptions
 	/// <remarks>
 	/// Every edit and every scroll restarts the delay, so typing and scrolling ask once, after the last change.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options a controller uses when the host passes none.</summary>

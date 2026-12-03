@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// Reads the JSON of a theme file, with comments and trailing commas, into nodes that remember where each value starts.

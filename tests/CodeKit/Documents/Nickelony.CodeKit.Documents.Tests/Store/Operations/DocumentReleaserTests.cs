@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed class DocumentReleaserTests
 {
-	private static DocumentReleaseRequest ReleaseOf(LogicalDocument document) => new(StoreCollaboratorsTestHost.IdentityOf(document));
+	private static DocumentCloseRequest ReleaseOf(LogicalDocument document) => new(StoreCollaboratorsTestHost.IdentityOf(document));
 
 	private static bool IsTracked(StoreCollaboratorsTestHost host, LogicalDocument document) =>
 		host.Locked(tracker => tracker.TryGetDocument(document.DocumentUri, out _));
@@ -19,9 +19,9 @@ public sealed class DocumentReleaserTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
 
-		DocumentReleaseResult result = host.Releaser.Release(ReleaseOf(document));
+		DocumentCloseResult result = host.Releaser.Release(ReleaseOf(document));
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, result.Outcome);
 		Assert.AreEqual(StoreCollaboratorsTestHost.IdentityOf(document), result.RequestedIdentity);
 		Assert.AreEqual("content", result.Snapshot!.Content);
 		Assert.IsFalse(IsTracked(host, document));
@@ -34,9 +34,9 @@ public sealed class DocumentReleaserTests
 		LogicalDocument document = host.AddDocument("doc");
 		host.Edit(document, "changed");
 
-		DocumentReleaseResult result = host.Releaser.Release(ReleaseOf(document));
+		DocumentCloseResult result = host.Releaser.Release(ReleaseOf(document));
 
-		Assert.AreEqual(DocumentReleaseOutcome.UnsavedChanges, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, result.Outcome);
 		Assert.IsTrue(result.Snapshot!.IsDirty);
 		Assert.IsTrue(IsTracked(host, document));
 	}
@@ -48,9 +48,9 @@ public sealed class DocumentReleaserTests
 		LogicalDocument document = host.AddDocument("doc");
 		var identity = new DocumentRequestIdentity(document.DocumentKey, TestDocumentUris.Of("other"), 0);
 
-		DocumentReleaseResult result = host.Releaser.Release(new DocumentReleaseRequest(identity));
+		DocumentCloseResult result = host.Releaser.Release(new DocumentCloseRequest(identity));
 
-		Assert.AreEqual(DocumentReleaseOutcome.DocumentNotFound, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, result.Outcome);
 		Assert.IsNull(result.Snapshot);
 		Assert.IsTrue(IsTracked(host, document));
 	}
@@ -62,9 +62,9 @@ public sealed class DocumentReleaserTests
 		LogicalDocument document = host.AddDocument("doc");
 		var identity = new DocumentRequestIdentity(new DocumentKey(Guid.NewGuid()), document.DocumentUri, document.Version);
 
-		DocumentReleaseResult result = host.Releaser.Release(new DocumentReleaseRequest(identity));
+		DocumentCloseResult result = host.Releaser.Release(new DocumentCloseRequest(identity));
 
-		Assert.AreEqual(DocumentReleaseOutcome.StaleDocumentInstance, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.StaleInstance, result.Outcome);
 		Assert.AreEqual(document.DocumentKey, result.Snapshot!.DocumentKey);
 		Assert.IsTrue(IsTracked(host, document));
 	}
@@ -75,13 +75,13 @@ public sealed class DocumentReleaserTests
 		var host = new StoreCollaboratorsTestHost();
 
 		LogicalDocument document = host.AddDocument("doc");
-		DocumentReleaseRequest request = ReleaseOf(document);
+		DocumentCloseRequest request = ReleaseOf(document);
 
 		host.Edit(document, "changed");
 
-		DocumentReleaseResult result = host.Releaser.Release(request);
+		DocumentCloseResult result = host.Releaser.Release(request);
 
-		Assert.AreEqual(DocumentReleaseOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.StaleVersion, result.Outcome);
 		Assert.IsTrue(IsTracked(host, document));
 	}
 
@@ -93,9 +93,9 @@ public sealed class DocumentReleaserTests
 		host.Edit(document, "changed");
 		Assert.IsTrue(document.DiskOperationGate.Wait(0, CancellationToken.None));
 
-		DocumentReleaseResult result = host.Releaser.Release(ReleaseOf(document));
+		DocumentCloseResult result = host.Releaser.Release(ReleaseOf(document));
 
-		Assert.AreEqual(DocumentReleaseOutcome.OperationInProgress, result.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, result.Outcome);
 		Assert.IsTrue(IsTracked(host, document));
 	}
 

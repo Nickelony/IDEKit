@@ -48,7 +48,7 @@ public sealed class HoverPresenterScenarioTests
 
 			options: new HoverPointerOptions { RestDelay = TimeSpan.FromMilliseconds(10) },
 			logger: null,
-			offsetFromPoint: static _ => 2
+			getOffsetOverText: static _ => 2
 		);
 
 		TestHoverPointerEvents.RaiseMoved(host.Editor.TextArea);

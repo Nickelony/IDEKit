@@ -432,8 +432,8 @@ public sealed class FindBarWidgetLayoutTests
 
 		using (window)
 		{
-			bar.SearchHistory.Add("older");
-			bar.SearchHistory.Add("newer");
+			bar.FindHistory.Add("older");
+			bar.FindHistory.Add("newer");
 			Settle();
 
 			var box = (TextBox)PartOf(bar, FindBar.FindInputPartName);
@@ -462,7 +462,7 @@ public sealed class FindBarWidgetLayoutTests
 
 		using (window)
 		{
-			bar.SearchHistory.Add("older");
+			bar.FindHistory.Add("older");
 			Settle();
 
 			var box = (TextBox)PartOf(bar, FindBar.FindInputPartName);
@@ -617,7 +617,7 @@ public sealed class FindBarWidgetLayoutTests
 
 		public FindBlock? GetBlock(int offset) => null;
 
-		public Task<bool> StepAsync(FindScopeKind kind, FindBarState state, bool forward) => Task.FromResult(false);
+		public Task<bool> TryContinueInOtherDocumentAsync(FindScopeKind kind, FindBarState state, bool forward) => Task.FromResult(false);
 
 		public Task FindAllAsync(FindScopeKind kind, FindBarState state, Nickelony.CodeKit.Text.TextRange? range)
 		{

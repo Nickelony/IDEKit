@@ -247,8 +247,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		string[] calls = a.Calls;
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(snapshot.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(snapshot.Identity),
 			TestContext.CancellationToken
 		);
 
@@ -268,12 +268,12 @@ public sealed partial class DocumentViewCoordinatorTests
 		await late.StartedAsync(Open);
 
 		// The view is not registered, so nothing blocks the release.
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(snapshot.Identity),
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(snapshot.Identity),
 			TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 
 		late.Resume(Open);
 		DocumentViewCoordinatorOpenResult result = await open.WaitAsync(s_viewTimeout);

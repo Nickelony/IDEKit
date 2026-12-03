@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <summary>Creates and applies line-comment edits for selected lines in the document of an editor.</summary>
 /// <remarks>
 /// The edit computation is editor-neutral and lives in <see cref="LineCommentPlanner"/>,
-/// which <see cref="TryCreateEdit"/> delegates to over a snapshot. <see cref="ApplyEdit"/> edits the editor's
+/// which <see cref="TryPlan"/> delegates to over a snapshot. <see cref="ApplyEdit"/> edits the editor's
 /// document directly by default; pass a host-owned <see cref="ITextEditTarget"/> to route
 /// the edit through it instead. The planner preserves leading whitespace, leaves whitespace-only lines unchanged,
 /// keeps each line's terminator, and gives a final unterminated line no new one. The service keeps no per-call state,
@@ -24,7 +24,7 @@ public sealed class LineCommentService
 	/// <summary>Creates an edit for the requested line-comment transformation on the selected lines.</summary>
 	/// <param name="snapshot">A snapshot of the editor's document, which holds the selection.</param>
 	/// <param name="selection">The zero-based selection range within the document.</param>
-	/// <param name="commentSyntax">The comment syntax whose line-comment delimiter is applied.</param>
+	/// <param name="syntax">The comment syntax whose line-comment delimiter is applied.</param>
 	/// <param name="action">The line-comment transformation to apply.</param>
 	/// <param name="spacing">
 	/// How a commented line follows its delimiter; see <see cref="LineCommentSpacingStyle"/>.
@@ -36,7 +36,7 @@ public sealed class LineCommentService
 	/// The created edit when the method returns <see langword="true"/>; otherwise, the default edit.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the document contains text and <paramref name="commentSyntax"/> provides
+	/// <see langword="true"/> when the document contains text and <paramref name="syntax"/> provides
 	/// a non-blank line-comment delimiter; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
@@ -50,10 +50,10 @@ public sealed class LineCommentService
 	/// <see cref="LineCommentPlanner"/> directly.
 	/// </remarks>
 	[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = InstanceSeamJustification)]
-	public bool TryCreateEdit(
+	public bool TryPlan(
 		ITextSnapshot snapshot,
 		TextRange selection,
-		CommentSyntax commentSyntax,
+		CommentSyntax syntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing,
 		LineCommentPlacementMode placement,
@@ -62,15 +62,15 @@ public sealed class LineCommentService
 	{
 		ArgumentNullException.ThrowIfNull(snapshot);
 
-		return LineCommentPlanner.TryCreateEdit(
-			new LineCommentRequest(snapshot, selection, Syntax: commentSyntax, action, spacing) { Placement = placement },
+		return LineCommentPlanner.TryPlan(
+			new LineCommentRequest(snapshot, selection, Syntax: syntax, action, spacing) { Placement = placement },
 			out edit
 		);
 	}
 
 	/// <summary>Applies the requested line-comment transformation to the editor's current selection.</summary>
 	/// <param name="editor">The editor whose current selection is transformed.</param>
-	/// <param name="commentSyntax">The syntax providing the line-comment delimiter.</param>
+	/// <param name="syntax">The syntax providing the line-comment delimiter.</param>
 	/// <param name="action">The transformation to apply.</param>
 	/// <param name="spacing">
 	/// How a commented line follows its delimiter; see <see cref="LineCommentSpacingStyle"/>.
@@ -91,7 +91,7 @@ public sealed class LineCommentService
 	/// </remarks>
 	public void ApplyEdit(
 		CodeEditor editor,
-		CommentSyntax commentSyntax,
+		CommentSyntax syntax,
 		LineCommentActionKind action,
 		LineCommentSpacingStyle spacing = LineCommentSpacingStyle.SpaceAfterDelimiter,
 		LineCommentPlacementMode placement = LineCommentPlacementMode.AtLineIndentation,
@@ -103,10 +103,10 @@ public sealed class LineCommentService
 		CodeEditorValidation.RequireDocument(editor);
 
 		if (
-			!TryCreateEdit(
-				snapshot: editor.CreateSnapshot(),
+			!TryPlan(
+				snapshot: editor.CaptureSnapshot(),
 				selection: editor.Selection,
-				commentSyntax,
+				syntax,
 				action,
 				spacing,
 				placement,

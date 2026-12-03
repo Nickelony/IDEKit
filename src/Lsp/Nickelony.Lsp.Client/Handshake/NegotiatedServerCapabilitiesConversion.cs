@@ -93,7 +93,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 		};
 	}
 
-	private static FileOperationFilterPayload[] FiltersOf(FileOperationRegistrationPayload? registration) =>
+	private static FileOperationFilterPayload[] FiltersOf(FileOperationRegistrationOptionsPayload? registration) =>
 		registration?.Filters is { } filters ? [.. filters.Where(static filter => !string.IsNullOrWhiteSpace(filter.Pattern.Glob))] : [];
 
 	/// <summary>Reads the negotiated capabilities from the capabilities a server stated.</summary>
@@ -145,15 +145,15 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsCodeActions = capabilities.CodeActionProvider?.IsSupported == true,
 			SupportsCodeActionResolve = capabilities.CodeActionProvider?.ResolveProvider == true,
 			CodeActionKinds = Array.AsReadOnly(capabilities.CodeActionProvider?.CodeActionKinds?.ToArray() ?? []),
-			ExecuteCommands = Array.AsReadOnly(capabilities.ExecuteCommandProvider?.Commands?.ToArray() ?? []),
+			ExecuteCommandNames = Array.AsReadOnly(capabilities.ExecuteCommandProvider?.Commands?.ToArray() ?? []),
 			SupportsReferences = capabilities.ReferencesProvider?.IsSupported == true,
-			SupportsDocumentHighlight = capabilities.DocumentHighlightProvider?.IsSupported == true,
-			SupportsSelectionRange = capabilities.SelectionRangeProvider?.IsSupported == true,
+			SupportsDocumentHighlights = capabilities.DocumentHighlightProvider?.IsSupported == true,
+			SupportsSelectionRanges = capabilities.SelectionRangeProvider?.IsSupported == true,
 			SupportsDocumentLinks = capabilities.DocumentLinkProvider?.IsSupported == true,
 			SupportsDocumentLinkResolve = capabilities.DocumentLinkProvider?.ResolveProvider == true,
 			SupportsInlayHints = capabilities.InlayHintProvider?.IsSupported == true,
 			SupportsInlayHintResolve = capabilities.InlayHintProvider?.ResolveProvider == true,
-			SupportsInlineCompletion = capabilities.InlineCompletionProvider?.IsSupported == true,
+			SupportsInlineCompletions = capabilities.InlineCompletionProvider?.IsSupported == true,
 			SupportsCodeLenses = capabilities.CodeLensProvider?.IsSupported == true,
 			SupportsCodeLensResolve = capabilities.CodeLensProvider?.ResolveProvider == true,
 			SupportsDocumentColors = capabilities.ColorProvider?.IsSupported == true,
@@ -186,7 +186,7 @@ internal static class NegotiatedServerCapabilitiesConversion
 			SupportsWorkspaceFolderChanges =
 				capabilities.Workspace is WorkspaceCapability { WorkspaceFolders: WorkspaceFoldersCapability { ChangeNotifications: true } },
 
-			DiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
+			PullDiagnosticIdentifiers = capabilities.DiagnosticProvider is { IsSupported: true } diagnostics ? [diagnostics.Identifier] : [],
 		};
 	}
 }

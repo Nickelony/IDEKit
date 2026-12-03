@@ -44,14 +44,14 @@ public sealed partial class SemanticTokensColorizerTests
 			Brush? unstyledForeground = GetFirstElementProperties(editor).ForegroundBrush;
 
 			// A range that starts beyond the document end must be ignored without changing the text or styling.
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(10_000, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(10_000, 5), SemanticTokenTypes.Variable)]);
 
 			Assert.AreEqual(unstyledForeground, GetFirstElementProperties(editor).ForegroundBrush);
 		}
 	}
 
 	[TestMethod]
-	public void ApplyTokens_WithOverlappingTokens_LaterTokensWinInOverlapRegions()
+	public void SetTokens_WithOverlappingTokens_LaterTokensWinInOverlapRegions()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 
@@ -76,7 +76,7 @@ public sealed partial class SemanticTokensColorizerTests
 			// must survive the styling pass unchanged.
 			Brush? unstyledForeground = GetElementPropertiesAtOffset(editor, 1).ForegroundBrush;
 
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 10), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(3, 4), SemanticTokenTypes.Function),
 				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Method),
@@ -94,7 +94,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_WithModifiers_AppliesModifierDependentStyle()
+	public void SetTokens_WithModifiers_AppliesModifierDependentStyle()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		resolver.SetStyle(Brushes.Red, boldModifier: SemanticTokenModifiers.Deprecated);
@@ -103,7 +103,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable, [SemanticTokenModifiers.Deprecated])]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable, [SemanticTokenModifiers.Deprecated])]);
 
 			// The modifier reaches the resolver, whose modifier-dependent bold style is applied.
 			VisualLineElementTextRunProperties properties = GetFirstElementProperties(editor);
@@ -114,7 +114,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_TokenSpanningMultipleLines_ColorsEveryLineItSpans()
+	public void SetTokens_TokenSpanningMultipleLines_ColorsEveryLineItSpans()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor editor, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("local\nvalue\nlast", resolver);
@@ -124,7 +124,7 @@ public sealed partial class SemanticTokensColorizerTests
 			Brush? unstyledForeground = GetPropertiesAt(editor, 0).ForegroundBrush;
 
 			// The token starts inside the first line, covers the whole second line and ends with the third.
-			Assert.IsTrue(colorizer.ApplyTokens([new SemanticToken(new TextRange(2, 14), SemanticTokenTypes.Variable)]));
+			Assert.IsTrue(colorizer.SetTokens([new SemanticToken(new TextRange(2, 14), SemanticTokenTypes.Variable)]));
 
 			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 0).ForegroundBrush);
 			Assert.AreEqual(unstyledForeground, GetPropertiesAt(editor, 1).ForegroundBrush);
@@ -148,13 +148,13 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_NullCollection_ThrowsArgumentNullException()
+	public void SetTokens_NullCollection_ThrowsArgumentNullException()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		(TextEditor _, SemanticTokensColorizer colorizer, HostWindow window) = CreateHostedColorizer("final value = 1", resolver);
 
 		using (window)
-			Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.ApplyTokens(null!));
+			Assert.ThrowsExactly<ArgumentNullException>(() => colorizer.SetTokens(null!));
 	}
 
 	[TestMethod]
@@ -171,7 +171,7 @@ public sealed partial class SemanticTokensColorizerTests
 			// must be rejected, because only the UI thread owns the text view. A dedicated thread runs genuinely
 			// off the editor thread.
 			Exception? applyTokensFailure = TestThreads.CaptureFailure(() =>
-				colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)])
+				colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)])
 			);
 
 			Exception? clearFailure = TestThreads.CaptureFailure(() => colorizer.ClearTokens());

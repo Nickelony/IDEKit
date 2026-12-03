@@ -155,9 +155,9 @@ override Nickelony.Toolkit.Undo.UndoTrackerOptions.ToString() -> string!
 static Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.operator !=(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? left, Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? right) -> bool
 static Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>.operator ==(Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? left, Nickelony.Toolkit.Undo.UndoCaptureRequest<TState>? right) -> bool
 static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Action! undo, System.Action! redo) -> Nickelony.Toolkit.Undo.IUndoEntry!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undo, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! redo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.Create(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! redoAsync) -> Nickelony.Toolkit.Undo.IUndoEntry!
 static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Action! undo) -> Nickelony.Toolkit.Undo.IUndoEntry!
-static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undo) -> Nickelony.Toolkit.Undo.IUndoEntry!
+static Nickelony.Toolkit.Undo.UndoEntryFactory.CreateWithoutRedo(string! description, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask>! undoAsync) -> Nickelony.Toolkit.Undo.IUndoEntry!
 static Nickelony.Toolkit.Undo.UndoHistoryOptions.Default.get -> Nickelony.Toolkit.Undo.UndoHistoryOptions!
 static Nickelony.Toolkit.Undo.UndoHistoryOptions.operator !=(Nickelony.Toolkit.Undo.UndoHistoryOptions? left, Nickelony.Toolkit.Undo.UndoHistoryOptions? right) -> bool
 static Nickelony.Toolkit.Undo.UndoHistoryOptions.operator ==(Nickelony.Toolkit.Undo.UndoHistoryOptions? left, Nickelony.Toolkit.Undo.UndoHistoryOptions? right) -> bool

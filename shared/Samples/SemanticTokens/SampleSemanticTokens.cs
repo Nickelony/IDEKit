@@ -74,11 +74,11 @@ internal sealed class SampleSemanticTokens : IDisposable
 
 			options = options with
 			{
-				Changes = _changes.Tracker,
+				Changes = _changes.ChangeTracker,
 				RequestRangeAsync = (range, cancellationToken) => tokenizer.RequestRangeAsync(documentUri, range, cancellationToken),
 			};
 		}
-		else if (source is ISemanticTokenRangeTarget rangeTarget)
+		else if (source is ISemanticTokensRangeTarget rangeTarget)
 		{
 			options = options with
 			{
@@ -95,9 +95,9 @@ internal sealed class SampleSemanticTokens : IDisposable
 			{
 				_changes = new EditorChangeTracker(editor.GetCodeEditor());
 
-				var versions = new SampleEditorVersions(editor, _changes.Tracker);
+				var versions = new SampleEditorVersions(editor, _changes.ChangeTracker);
 				_serverWatch = serverVersions.Watch(documentUri, versions.Note);
-				options = options with { Changes = _changes.Tracker, ChangesVersionOf = versions.Resolve };
+				options = options with { Changes = _changes.ChangeTracker, GetChangesVersion = versions.Resolve };
 			}
 		}
 
@@ -105,7 +105,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 		_controller = SemanticTokensControllerFactory.Create(
 			textArea: editor.TextArea,
 			documentUri,
-			identity: SampleDocuments.Identity,
+			identityPolicy: SampleDocuments.IdentityPolicy,
 			source,
 			styleResolver: _styles,
 			options
@@ -119,7 +119,7 @@ internal sealed class SampleSemanticTokens : IDisposable
 	}
 
 	/// <summary>The tracker of the editor's changes, or <see langword="null"/> when the source needs none.</summary>
-	internal ChangeTracker? Changes => _changes?.Tracker;
+	internal ChangeTracker? Changes => _changes?.ChangeTracker;
 
 	internal void ApplyTheme(SampleTheme theme)
 	{
@@ -137,13 +137,13 @@ internal sealed class SampleSemanticTokens : IDisposable
 	}
 
 	// The version of the text is the number of the changes recorded so far, which is the number that the controller carries a set by.
-	private long VersionOfText() => _changes?.Tracker.Version ?? 0;
+	private long VersionOfText() => _changes?.ChangeTracker.Version ?? 0;
 
 	private void HandleTextChanged(object? sender, EventArgs e)
 	{
 		_tokenizer?.Update(_documentUri, _editor.Text, VersionOfText());
 
 		// A set that describes a text older than the retained changes is superseded, so the tracker forgets the changes before them.
-		_changes?.Tracker.Discard(_changes.Tracker.Version - RetainedChangeCount);
+		_changes?.ChangeTracker.DiscardBefore(_changes.ChangeTracker.Version - RetainedChangeCount);
 	}
 }

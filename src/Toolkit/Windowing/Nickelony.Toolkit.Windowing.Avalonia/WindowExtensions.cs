@@ -157,8 +157,8 @@ public static class WindowExtensions
 			{
 				Bounds = wanted,
 				Screens = screens,
-				MinimumWidth = (int)Math.Ceiling(window.MinWidth * scaling),
-				MinimumHeight = (int)Math.Ceiling(window.MinHeight * scaling),
+				MinWidth = (int)Math.Ceiling(window.MinWidth * scaling),
+				MinHeight = (int)Math.Ceiling(window.MinHeight * scaling),
 				CenterOver = centerOver,
 			}
 		);

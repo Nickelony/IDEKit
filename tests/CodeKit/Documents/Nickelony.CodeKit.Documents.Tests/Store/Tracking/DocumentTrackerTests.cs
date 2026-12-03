@@ -16,10 +16,10 @@ public sealed class DocumentTrackerTests
 	private sealed class TestHost
 	{
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
-			: this(new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
+			: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
 		internal TestHost(DocumentIdentityPolicy identity) =>
-			Tracker = new DocumentTracker(SyncRoot, new DocumentStoreOptions { DocumentIdentity = identity });
+			Tracker = new DocumentTracker(SyncRoot, new DocumentStoreOptions { IdentityPolicy = identity });
 
 		internal object SyncRoot { get; } = new();
 
@@ -675,8 +675,8 @@ public sealed class DocumentTrackerTests
 	{
 		return new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("Tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("Tree", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 	}
 
@@ -685,8 +685,8 @@ public sealed class DocumentTrackerTests
 	{
 		return new()
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("ci")] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 	}
 }

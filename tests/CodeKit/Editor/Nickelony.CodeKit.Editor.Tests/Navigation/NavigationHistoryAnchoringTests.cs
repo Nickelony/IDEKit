@@ -133,7 +133,7 @@ public sealed class NavigationHistoryAnchoringTests
 		int start = (50 * LineWidth) + 2;
 
 		host.History.Observe(
-			new NavigationLocation(DocumentUri: a, CaretOffset: start + 4, Selection: new TextRange(start, 4), PreferredDocumentLine: null),
+			new NavigationLocation(DocumentUri: a, CaretOffset: start + 4, Selection: new TextRange(start, 4), PreferredLineNumber: null),
 			host.Snapshot(a)
 		);
 
@@ -155,7 +155,7 @@ public sealed class NavigationHistoryAnchoringTests
 		int offset = 50 * LineWidth;
 
 		host.History.Observe(
-			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40),
+			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredLineNumber: 40),
 			host.Snapshot(a)
 		);
 
@@ -164,7 +164,7 @@ public sealed class NavigationHistoryAnchoringTests
 		// A change below the place leaves the view where it was.
 		host.Insert(a, 160 * LineWidth, "inserted\n");
 
-		Assert.AreEqual(40, host.GoBack(At(a, 150))?.PreferredDocumentLine);
+		Assert.AreEqual(40, host.GoBack(At(a, 150))?.PreferredLineNumber);
 	}
 
 	[TestMethod]
@@ -176,14 +176,14 @@ public sealed class NavigationHistoryAnchoringTests
 		int offset = 50 * LineWidth;
 
 		host.History.Observe(
-			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: 40),
+			new NavigationLocation(DocumentUri: a, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredLineNumber: 40),
 			host.Snapshot(a)
 		);
 
 		host.MoveTo(a, 150);
 		host.Insert(a, offset: 0, "inserted\n");
 
-		Assert.IsNull(host.GoBack(At(a, 150))?.PreferredDocumentLine);
+		Assert.IsNull(host.GoBack(At(a, 150))?.PreferredLineNumber);
 	}
 
 	[TestMethod]

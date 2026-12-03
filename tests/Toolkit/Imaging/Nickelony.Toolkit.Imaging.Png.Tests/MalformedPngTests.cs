@@ -94,7 +94,7 @@ public sealed class MalformedPngTests
 		{
 			int cut = length;
 
-			if (length < PngCodec.MinHeaderLength)
+			if (length < PngCodec.MinHeaderBytes)
 				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PngCodec.Decode(png.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
 			else
 				Assert.ThrowsExactly<InvalidDataException>(() => PngCodec.Decode(png.AsSpan(0, cut)), $"{name}: cut at {length} of {png.Length}");

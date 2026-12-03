@@ -1,4 +1,4 @@
-using Nickelony.Toolkit.NativeIcons.Host;
+using Nickelony.Toolkit.NativeIcons.Platform;
 
 namespace Nickelony.Toolkit.NativeIcons.Tests;
 
@@ -170,7 +170,7 @@ public sealed class WindowsFileIconPlatformTests
 
 		FileIconResult result = new FileIconService().Get(SystemExecutable(), FileIconSizeKind.Large);
 
-		IconImageSet ico = IconFileCodec.Decode(result.ToIcoBytes());
+		IconImageSet ico = IcoCodec.Decode(result.ToIcoBytes());
 
 		Assert.HasCount(1, ico);
 		Assert.AreEqual(result.Image!.Width, ico[0].Width);
@@ -186,7 +186,7 @@ public sealed class WindowsFileIconPlatformTests
 		{
 			FileIconResult result = service.Get(path, size);
 
-			Assert.AreEqual(FileIconOutcome.Found, result.Outcome, $"{path} at {size}: {result.Detail}");
+			Assert.AreEqual(FileIconOutcome.Found, result.Outcome, $"{path} at {size}: {result.Message}");
 			Assert.IsNotNull(result.Image);
 			Assert.IsTrue(result.Image.IsPng);
 

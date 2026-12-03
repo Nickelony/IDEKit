@@ -22,50 +22,50 @@ public sealed record RenamePreview
 		ArgumentNullException.ThrowIfNull(documents);
 
 		Documents = CollectionSnapshots.Capture(documents, "documents", nameof(documents));
-		ChangeCount = Documents.Sum(static document => document.Changes.Count);
+		EditCount = Documents.Sum(static document => document.Edits.Count);
 	}
 
 	/// <summary>The documents the rename changes, in the order of the edit.</summary>
 	public IReadOnlyList<RenamePreviewDocument> Documents { get; }
 
 	/// <summary>The number of changes over all documents.</summary>
-	public int ChangeCount { get; }
+	public int EditCount { get; }
 }
 
 /// <summary>Lists the changes a rename makes to one document.</summary>
 public sealed record RenamePreviewDocument
 {
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="changes">The changes, ordered by position.</param>
+	/// <param name="edits">The changes, ordered by position.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/> or <paramref name="changes"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/> or <paramref name="edits"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="changes"/> contains a <see langword="null"/> element.
+	/// <paramref name="edits"/> contains a <see langword="null"/> element.
 	/// </exception>
-	public RenamePreviewDocument(DocumentUri documentUri, IReadOnlyList<RenamePreviewChange> changes)
+	public RenamePreviewDocument(DocumentUri documentUri, IReadOnlyList<RenamePreviewEdit> edits)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(changes);
+		ArgumentNullException.ThrowIfNull(edits);
 
 		DocumentUri = documentUri;
-		Changes = CollectionSnapshots.Capture(changes, "changes", nameof(changes));
+		Edits = CollectionSnapshots.Capture(edits, "changes", nameof(edits));
 	}
 
 	/// <summary>The URI of the document.</summary>
 	public DocumentUri DocumentUri { get; }
 
 	/// <summary>The changes, ordered by position.</summary>
-	public IReadOnlyList<RenamePreviewChange> Changes { get; }
+	public IReadOnlyList<RenamePreviewEdit> Edits { get; }
 }
 
 /// <summary>Describes one edit of a rename together with the line it changes.</summary>
-public sealed record RenamePreviewChange
+public sealed record RenamePreviewEdit
 {
 	/// <param name="range">The range the edit replaces.</param>
 	/// <param name="newText">The replacement text.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="newText"/> is <see langword="null"/>.</exception>
-	public RenamePreviewChange(TextPositionRange range, string newText)
+	public RenamePreviewEdit(TextPositionRange range, string newText)
 	{
 		ArgumentNullException.ThrowIfNull(newText);
 

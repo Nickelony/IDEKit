@@ -145,13 +145,13 @@ public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTest
 		var editor = new TextEditor { Document = document, FontSize = 12.0 };
 
 		// The baseline matches the document, so nothing is marked yet.
-		tracker.SetBaseline(document.Text);
+		tracker.SetSavedText(document.Text);
 
 		using var host = new HostedMarginTestHost(editor, margin);
 
 		// Changing the baseline on a background thread notifies the margin, which must
 		// marshal its repaint instead of touching the visual from the wrong thread.
-		Task.Run(() => tracker.SetBaseline("one\r\nTWO\r\nthree")).GetAwaiter().GetResult();
+		Task.Run(() => tracker.SetSavedText("one\r\nTWO\r\nthree")).GetAwaiter().GetResult();
 
 		var bitmap = TestBitmapRendering.PumpAndRender(editor);
 
@@ -174,7 +174,7 @@ public abstract class ChangeMarkerMarginTestsBase : LineStatusMarginContractTest
 		Assert.IsTrue(margin.IsSourceSubscribed);
 
 		// Queue a repaint while the margin is still connected to the text view...
-		tracker.SetBaseline("one\r\nTWO");
+		tracker.SetSavedText("one\r\nTWO");
 
 		// ...then detach it before the queued callback runs. The queued invalidation observes the
 		// detached text view: pumping it must neither throw nor re-subscribe the margin to the source.

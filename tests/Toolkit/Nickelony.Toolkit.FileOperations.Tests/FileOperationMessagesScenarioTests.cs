@@ -110,7 +110,7 @@ public sealed class FileOperationMessagesScenarioTests
 	{
 		HashSet<string> taken = ["datei.txt", "datei Kopie.txt"];
 
-		Assert.AreEqual("datei Kopie 2.txt", FileNamePolicy.GetUniqueName("datei.txt", taken.Contains, isDirectory: false, s_german));
+		Assert.AreEqual("datei Kopie 2.txt", FileNamePolicy.GetUniqueName("datei.txt", taken.Contains, isFolder: false, s_german));
 		Assert.AreEqual("datei copy 2.txt", FileNamePolicy.GetUniqueName("datei.txt", new HashSet<string> { "datei.txt", "datei copy.txt" }.Contains));
 	}
 
@@ -265,7 +265,7 @@ public sealed class FileOperationMessagesScenarioTests
 	[TestMethod]
 	public void CreateInverse_WithMessages_WordsTheLabelOfTheUndo()
 	{
-		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse("a.txt erstellen", [new FileOperationStep(FileOperationKind.CreateFile, _tree.PathOf("a.txt"))], s_german);
+		FileOperationPlan? inverse = FileOperationPlanner.CreateInverse("a.txt erstellen", [new FileOperationStep(FileOperationStepKind.CreateFile, _tree.PathOf("a.txt"))], s_german);
 
 		Assert.AreEqual("a.txt erstellen zuruecknehmen", inverse!.Label);
 	}

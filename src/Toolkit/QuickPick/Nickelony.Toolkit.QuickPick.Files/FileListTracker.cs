@@ -37,7 +37,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// </remarks>
 internal sealed class FileListTracker : IDisposable
 {
-	private readonly string[] _roots;
+	private readonly string[] _rootFolderPaths;
 	private readonly PathGlobFilter _filter;
 	private readonly int _maxFileCount;
 	private readonly FileEnumerator _enumerate;
@@ -67,7 +67,7 @@ internal sealed class FileListTracker : IDisposable
 
 	private int _walkCount;
 
-	/// <param name="rootPaths">The root folders, as absolute paths.</param>
+	/// <param name="rootFolderPaths">The root folders, as absolute paths.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
 	/// <param name="maxFileCount">The largest number of files the list holds.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
@@ -87,7 +87,7 @@ internal sealed class FileListTracker : IDisposable
 	/// A root is <see langword="null"/>, empty, relative or listed twice.
 	/// </exception>
 	internal FileListTracker(
-		IReadOnlyList<string> rootPaths,
+		IReadOnlyList<string> rootFolderPaths,
 		PathGlobFilter filter,
 		int maxFileCount,
 		FileWatcherFactory createWatcher,
@@ -103,7 +103,7 @@ internal sealed class FileListTracker : IDisposable
 	{
 		PathComparison = pathComparison;
 
-		_roots = [.. LocalPath.NormalizeRoots(rootPaths, new DocumentIdentityPolicy { FileDefault = pathComparison })];
+		_rootFolderPaths = [.. LocalPath.NormalizeRoots(rootFolderPaths, new DocumentIdentityPolicy { DefaultPathComparison = pathComparison })];
 		_filter = filter;
 		_maxFileCount = maxFileCount;
 		_enumerate = enumerate;
@@ -115,7 +115,7 @@ internal sealed class FileListTracker : IDisposable
 		_lifetimeToken = _lifetime.Token;
 
 		_watchers = new RootFolderWatchSupervisor(
-			roots: _roots,
+			rootFolderPaths: _rootFolderPaths,
 			createWatcher,
 			timeProvider,
 			handleBatch: HandleBatchAsync,
@@ -233,7 +233,7 @@ internal sealed class FileListTracker : IDisposable
 		return byName != 0 ? byName : string.CompareOrdinal(left.Key, right.Key);
 	}
 
-	private bool IsBelow(string root, string path) => path.Length > root.Length && LocalPath.IsFolderOrDescendant(path, root, PathComparison);
+	private bool IsBelow(string rootFolderPath, string path) => path.Length > rootFolderPath.Length && LocalPath.IsFolderOrDescendant(path, rootFolderPath, PathComparison);
 
 	private void StartAndWalk()
 	{
@@ -277,7 +277,7 @@ internal sealed class FileListTracker : IDisposable
 			try
 			{
 				// The roots take the bound in order, so an earlier root can leave none of it for a later one.
-				for (int index = 0; index < _roots.Length && items.Count < _maxFileCount; index++)
+				for (int index = 0; index < _rootFolderPaths.Length && items.Count < _maxFileCount; index++)
 					WalkRoot(index, items, folders);
 			}
 			catch (OperationCanceledException)
@@ -370,13 +370,13 @@ internal sealed class FileListTracker : IDisposable
 
 	// One filter per root serves a whole batch of changes, so the .gitignore files are read once for it.
 	private GitIgnoreFilter? GitIgnoreOf(GitIgnoreFilter?[] gitIgnores, int index) =>
-		_honorsGitIgnore ? gitIgnores[index] ??= CreateGitIgnore(_roots[index]) : null;
+		_honorsGitIgnore ? gitIgnores[index] ??= CreateGitIgnore(_rootFolderPaths[index]) : null;
 
 	private GitIgnoreFilter? CreateGitIgnore(string root) => _honorsGitIgnore ? new GitIgnoreFilter(root, _fileSystem, PathComparison) : null;
 
 	private void WalkRoot(int index, Dictionary<string, QuickPickItem> items, HashSet<string> folders)
 	{
-		string root = _roots[index];
+		string root = _rootFolderPaths[index];
 
 		string? lastFolder = null;
 		string? lastDescription = null;
@@ -394,7 +394,7 @@ internal sealed class FileListTracker : IDisposable
 				if (!string.Equals(folder, lastFolder, StringComparison.Ordinal))
 				{
 					lastFolder = folder;
-					lastDescription = LocalPath.DescribeFolder(_roots, folder, PathComparison);
+					lastDescription = LocalPath.DescribeFolder(_rootFolderPaths, folder, PathComparison);
 				}
 
 				if (items.TryAdd(path, CreateItem(path, lastDescription)))
@@ -421,7 +421,7 @@ internal sealed class FileListTracker : IDisposable
 					if (_isDisposed)
 						return;
 
-					string root = _roots[index];
+					string root = _rootFolderPaths[index];
 					string[] keys = [.. _items.Keys.Where(key => LocalPath.IsFolderOrDescendant(key, root, PathComparison))];
 
 					foreach (string key in keys)
@@ -446,7 +446,7 @@ internal sealed class FileListTracker : IDisposable
 		bool changed;
 
 		// Any change of a .gitignore, its content included, can include or exclude files anywhere below its folder, so the list is built again.
-		bool changesPatterns = _honorsGitIgnore && batch.Entries.Any(static change => IsGitIgnoreFile(change.FilePath));
+		bool changesPatterns = _honorsGitIgnore && batch.Changes.Any(static change => IsGitIgnoreFile(change.FilePath));
 
 		lock (_reconcileLock)
 		{
@@ -458,7 +458,7 @@ internal sealed class FileListTracker : IDisposable
 				// While a walk runs, its result would replace what the batch changes, so the batch waits for the walk.
 				if (_pending is not null)
 				{
-					foreach (FileChange change in batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed))
+					foreach (FileChange change in batch.Changes.Where(static change => change.Kind != FileChangeKind.Changed))
 						_pending.Add(change.FilePath);
 
 					_isRescanRequested |= changesPatterns;
@@ -467,7 +467,7 @@ internal sealed class FileListTracker : IDisposable
 				}
 			}
 
-			changed = Reconcile(batch.Entries.Where(static change => change.Kind != FileChangeKind.Changed).Select(static change => change.FilePath));
+			changed = Reconcile(batch.Changes.Where(static change => change.Kind != FileChangeKind.Changed).Select(static change => change.FilePath));
 		}
 
 		if (changed)
@@ -485,7 +485,7 @@ internal sealed class FileListTracker : IDisposable
 	private bool Reconcile(IEnumerable<string> paths)
 	{
 		bool changed = false;
-		var gitIgnores = new GitIgnoreFilter?[_roots.Length];
+		var gitIgnores = new GitIgnoreFilter?[_rootFolderPaths.Length];
 
 		// A batch judges each folder above its paths once.
 		Dictionary<string, bool> shownFolders = new(PathComparison.Comparer);
@@ -515,8 +515,8 @@ internal sealed class FileListTracker : IDisposable
 			index < 0
 			|| !LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: path,
-				normalizedFolder: _roots[index],
-				comparison: PathComparison,
+				normalizedFolder: _rootFolderPaths[index],
+				pathComparison: PathComparison,
 				out string relativePath
 			)
 			|| _filter.ExcludesPath(relativePath)
@@ -566,7 +566,7 @@ internal sealed class FileListTracker : IDisposable
 		if (_entryFilter is not { } filter)
 			return true;
 
-		string root = _roots[index];
+		string root = _rootFolderPaths[index];
 		Stack<string> folders = new();
 
 		for (string? folder = Path.GetDirectoryName(path); folder is { } && IsBelow(root, folder); folder = Path.GetDirectoryName(folder))
@@ -604,7 +604,7 @@ internal sealed class FileListTracker : IDisposable
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: folder,
 				normalizedFolder: root,
-				comparison: PathComparison,
+				pathComparison: PathComparison,
 				out string relativePath
 			)
 		)
@@ -640,7 +640,7 @@ internal sealed class FileListTracker : IDisposable
 
 		try
 		{
-			foreach (string path in _enumerate(folder, _roots[index], _filter, CreateGitIgnore(_roots[index]), _entryFilter, _lifetimeToken))
+			foreach (string path in _enumerate(folder, _rootFolderPaths[index], _filter, CreateGitIgnore(_rootFolderPaths[index]), _entryFilter, _lifetimeToken))
 				added |= Add(index, path);
 		}
 		catch (OperationCanceledException)
@@ -675,10 +675,10 @@ internal sealed class FileListTracker : IDisposable
 				return false;
 			}
 
-			string folder = Path.GetDirectoryName(path) ?? _roots[index];
+			string folder = Path.GetDirectoryName(path) ?? _rootFolderPaths[index];
 
-			_items.Add(path, CreateItem(path, LocalPath.DescribeFolder(_roots, folder, PathComparison)));
-			AddFolders(_folders, _roots[index], folder);
+			_items.Add(path, CreateItem(path, LocalPath.DescribeFolder(_rootFolderPaths, folder, PathComparison)));
+			AddFolders(_folders, _rootFolderPaths[index], folder);
 			_snapshot = null;
 
 			return true;
@@ -710,9 +710,9 @@ internal sealed class FileListTracker : IDisposable
 
 	private int IndexOfRoot(string path)
 	{
-		for (int index = 0; index < _roots.Length; index++)
+		for (int index = 0; index < _rootFolderPaths.Length; index++)
 		{
-			if (IsBelow(_roots[index], path))
+			if (IsBelow(_rootFolderPaths[index], path))
 				return index;
 		}
 

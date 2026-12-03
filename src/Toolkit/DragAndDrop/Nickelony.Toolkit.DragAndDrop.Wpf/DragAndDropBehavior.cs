@@ -88,7 +88,7 @@ public static partial class DragAndDropBehavior
 	);
 
 	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
-	public static readonly DependencyProperty ReordersWithKeysProperty = DependencyProperty.RegisterAttached(
+	public static readonly DependencyProperty ReorderWithKeysProperty = DependencyProperty.RegisterAttached(
 		name: "ReordersWithKeys",
 		propertyType: typeof(bool),
 		ownerType: typeof(DragAndDropBehavior),
@@ -275,19 +275,19 @@ public static partial class DragAndDropBehavior
 	}
 
 	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
-	public static bool GetReordersWithKeys(DependencyObject element)
+	public static bool GetReorderWithKeys(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-		return (bool)element.GetValue(ReordersWithKeysProperty);
+		return (bool)element.GetValue(ReorderWithKeysProperty);
 	}
 
 	/// <summary>Sets whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
 	/// <param name="element">The items control whose selected items the keys move.</param>
 	/// <param name="value"><see langword="true"/> to move the items with the keys.</param>
-	public static void SetReordersWithKeys(DependencyObject element, bool value)
+	public static void SetReorderWithKeys(DependencyObject element, bool value)
 	{
 		ArgumentNullException.ThrowIfNull(element);
-		element.SetValue(ReordersWithKeysProperty, value);
+		element.SetValue(ReorderWithKeysProperty, value);
 	}
 
 	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReportFault']/*"/>

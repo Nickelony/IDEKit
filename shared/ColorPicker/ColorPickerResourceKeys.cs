@@ -24,7 +24,7 @@ public static class ColorPickerResourceKeys
 	public static ResourceKey ColorSquareBorderBrush { get; } = Create(typeof(ColorSquare), nameof(ColorSquareBorderBrush));
 
 	/// <summary>The border of the square while it holds the keyboard focus.</summary>
-	public static ResourceKey ColorSquareBorderBrushActive { get; } = Create(typeof(ColorSquare), nameof(ColorSquareBorderBrushActive));
+	public static ResourceKey ColorSquareBorderBrushFocused { get; } = Create(typeof(ColorSquare), nameof(ColorSquareBorderBrushFocused));
 
 	/// <summary>The outer ring of the thumb of the square, which keeps the thumb visible on a light color.</summary>
 	public static ResourceKey ColorSquareThumbOuterBorderBrush { get; } = Create(typeof(ColorSquare), nameof(ColorSquareThumbOuterBorderBrush));
@@ -36,7 +36,7 @@ public static class ColorPickerResourceKeys
 	public static ResourceKey ColorSliderBorderBrush { get; } = Create(typeof(ColorSlider), nameof(ColorSliderBorderBrush));
 
 	/// <summary>The border of the channel slider while it holds the keyboard focus.</summary>
-	public static ResourceKey ColorSliderBorderBrushActive { get; } = Create(typeof(ColorSlider), nameof(ColorSliderBorderBrushActive));
+	public static ResourceKey ColorSliderBorderBrushFocused { get; } = Create(typeof(ColorSlider), nameof(ColorSliderBorderBrushFocused));
 
 	/// <summary>The fill of the thumb of the channel slider.</summary>
 	public static ResourceKey ColorSliderThumbBackground { get; } = Create(typeof(ColorSlider), nameof(ColorSliderThumbBackground));
@@ -123,8 +123,8 @@ public static class ColorPickerResourceKeys
 		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushPressed));
 
 	/// <summary>The border of the swatch button while it holds the keyboard focus.</summary>
-	public static ResourceKey ColorPickerButtonBorderBrushActive { get; } =
-		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushActive));
+	public static ResourceKey ColorPickerButtonBorderBrushFocused { get; } =
+		Create(typeof(ColorPickerButton), nameof(ColorPickerButtonBorderBrushFocused));
 
 	/// <summary>The border of the swatch button while it is disabled.</summary>
 	public static ResourceKey ColorPickerButtonBorderBrushDisabled { get; } =

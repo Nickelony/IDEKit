@@ -7,7 +7,7 @@ using Nickelony.CodeKit.Editor.Navigation;
 using Nickelony.CodeKit.Editor.Zoom;
 using Nickelony.CodeKit.LanguageFeatures.Navigation;
 using Nickelony.CodeKit.Text;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.Commands;
 using Nickelony.Toolkit.EditorGroups;
@@ -39,9 +39,9 @@ internal sealed class SampleTabs : IDisposable
 	internal const string NoDocumentReason = "Open a document first.";
 
 	// A view publishes its text once typing pauses this long, so the other views of its document follow while the user types.
-	private static readonly TimeSpan s_publishDelay = TimeSpan.FromMilliseconds(300);
+	private static readonly TimeSpan s_publishDebounceDelay = TimeSpan.FromMilliseconds(300);
 
-	private readonly string _root;
+	private readonly string _rootFolderPath;
 	private readonly ILogger _logger;
 	private readonly IBookmarkStore _bookmarkStore;
 	private readonly SampleDocuments _documents;
@@ -70,7 +70,7 @@ internal sealed class SampleTabs : IDisposable
 	private ThemeCatalog<SampleTheme> _themes = SampleThemes.Catalog;
 
 	/// <param name="panes">The set that holds the open panes, which the tabs add to and remove from.</param>
-	/// <param name="root">The open folder, which a relative path of a command starts at.</param>
+	/// <param name="rootFolderPath">The open folder, which a relative path of a command starts at.</param>
 	/// <param name="settings">The settings that the editors start with.</param>
 	/// <param name="logger">Receives the contained failures of the editor controllers.</param>
 	/// <param name="bookmarkStore">Persists the bookmarks of every editor.</param>
@@ -83,7 +83,7 @@ internal sealed class SampleTabs : IDisposable
 	/// <param name="editApplier">Applies the workspace edits that the editors produce.</param>
 	internal SampleTabs(
 		SamplePaneSet panes,
-		string root,
+		string rootFolderPath,
 		SampleSettings settings,
 		ILogger logger,
 		IBookmarkStore bookmarkStore,
@@ -98,9 +98,9 @@ internal sealed class SampleTabs : IDisposable
 	{
 		Panes = panes;
 		Settings = settings;
-		Theme = _themes.GetTheme(settings.Theme);
+		Theme = _themes.GetThemeOrDefault(settings.Theme);
 
-		_root = root;
+		_rootFolderPath = rootFolderPath;
 		_logger = logger;
 		_bookmarkStore = bookmarkStore;
 		_documents = documents;
@@ -111,7 +111,7 @@ internal sealed class SampleTabs : IDisposable
 		_servers = servers;
 		_editApplier = editApplier;
 
-		Layout = new EditorLayout(SampleDocuments.Identity);
+		Layout = new EditorLayout(SampleDocuments.IdentityPolicy);
 
 		Closer = new EditorTabCloser(
 			Layout,
@@ -324,7 +324,7 @@ internal sealed class SampleTabs : IDisposable
 		var selection = new TextRange(start, Math.Clamp(location.Range.Length, 0, length - start));
 
 		pane.CodeEditor.ApplyLocation(
-			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredDocumentLine: null)
+			new NavigationLocation(DocumentUri: SampleDocuments.UriOf(pane.FilePath), CaretOffset: start, selection, PreferredLineNumber: null)
 		);
 
 		NavigatedPane = pane;
@@ -379,7 +379,7 @@ internal sealed class SampleTabs : IDisposable
 	/// </summary>
 	/// <param name="pane">The pane whose document the new group shows.</param>
 	/// <param name="kind">Whether the new group stands to the right of the group of the pane or below it.</param>
-	internal async Task<SamplePane?> SplitAsync(SamplePane? pane, EditorSplitKind kind = EditorSplitKind.Right) =>
+	internal async Task<SamplePane?> SplitAsync(SamplePane? pane, EditorSplitDirection kind = EditorSplitDirection.Right) =>
 		pane is null ? null : await SplitCoreAsync(pane, kind);
 
 	/// <summary>
@@ -392,7 +392,7 @@ internal sealed class SampleTabs : IDisposable
 			return null;
 
 		if (FindSideGroup(group) is not { } side)
-			return await SplitCoreAsync(pane, EditorSplitKind.Right);
+			return await SplitCoreAsync(pane, EditorSplitDirection.Right);
 
 		if (Layout.FindTab(SampleDocuments.UriOf(pane.FilePath), side)?.Tag is SamplePane shown)
 		{
@@ -432,7 +432,7 @@ internal sealed class SampleTabs : IDisposable
 	/// </summary>
 	internal void SetTheme(string name)
 	{
-		Theme = _themes.GetTheme(name);
+		Theme = _themes.GetThemeOrDefault(name);
 
 		// The colors of an imported theme go into the resources first, so the editors that the theme restyles read them.
 		_themeColors.Apply(Theme);
@@ -608,7 +608,7 @@ internal sealed class SampleTabs : IDisposable
 		var reader = new ColorThemeReader(_logger);
 		List<SampleTheme> imported = [];
 
-		foreach (string path in SampleThemeFiles.Write(Path.Combine(_root, SampleThemeFiles.FolderName)))
+		foreach (string path in SampleThemeFiles.Write(Path.Combine(_rootFolderPath, SampleThemeFiles.FolderName)))
 		{
 			ColorThemeReadResult result = reader.ReadFile(path);
 
@@ -699,7 +699,7 @@ internal sealed class SampleTabs : IDisposable
 	{
 		try
 		{
-			return Path.GetFullPath(path, _root);
+			return Path.GetFullPath(path, _rootFolderPath);
 		}
 		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
 		{
@@ -731,9 +731,9 @@ internal sealed class SampleTabs : IDisposable
 		};
 	}
 
-	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitKind.Right);
+	internal async Task<OpenedFile> SplitTabAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitDirection.Right);
 
-	internal async Task<OpenedFile> SplitTabDownAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitKind.Down);
+	internal async Task<OpenedFile> SplitTabDownAsync(DocumentArguments arguments) => await SplitTabCoreAsync(arguments, EditorSplitDirection.Down);
 
 	internal Task<OpenedFile> PinTabAsync(DocumentArguments arguments)
 	{
@@ -779,7 +779,7 @@ internal sealed class SampleTabs : IDisposable
 	/// Awaits the release of the untitled documents that the last close carried away, so a command answers
 	/// once their names are free.
 	/// </summary>
-	internal async Task AwaitReleasesAsync()
+	internal async Task AwaitClosesAsync()
 	{
 		Task[] pending = [.. _releases];
 
@@ -841,13 +841,13 @@ internal sealed class SampleTabs : IDisposable
 		}
 	}
 
-	private async Task<OpenedFile> SplitTabCoreAsync(DocumentArguments arguments, EditorSplitKind kind)
+	private async Task<OpenedFile> SplitTabCoreAsync(DocumentArguments arguments, EditorSplitDirection kind)
 	{
 		SamplePane split = await SplitCoreAsync(RequireDocument(arguments.Path), kind);
 		return new OpenedFile(split.FilePath, split.Title);
 	}
 
-	private async Task<SamplePane> SplitCoreAsync(SamplePane pane, EditorSplitKind kind)
+	private async Task<SamplePane> SplitCoreAsync(SamplePane pane, EditorSplitDirection kind)
 	{
 		SamplePane split = await CreateViewAsync(pane);
 
@@ -944,7 +944,7 @@ internal sealed class SampleTabs : IDisposable
 		else if (FindSideGroup(group) is { } side)
 			Layout.Open(previewUri, tag: preview, group: side);
 		else
-			Layout.Split(tab: source, kind: EditorSplitKind.Right, tag: preview, documentUri: previewUri);
+			Layout.Split(tab: source, direction: EditorSplitDirection.Right, tag: preview, documentUri: previewUri);
 
 		return preview;
 	}
@@ -1006,12 +1006,12 @@ internal sealed class SampleTabs : IDisposable
 	// The undo and redo commands act on the history of the part that has the keyboard focus: the explorer, or else the document of the shown pane.
 	private void UpdateActiveHistory()
 	{
-		UndoTracker tracker = _documents.Undo.Tracker;
+		UndoTracker tracker = _documents.Undo.UndoTracker;
 
 		if (IsExplorerFocused && tracker.TryGetHistory(SampleExplorer.HistoryKey, out UndoHistory? explorer))
 			tracker.ActiveHistory = explorer;
 		else
-			tracker.ActiveHistory = _activePane is null ? null : _documents.Undo.GetHistory(SampleDocuments.UriOf(_activePane.FilePath));
+			tracker.ActiveHistory = _activePane is null ? null : _documents.Undo.GetOrCreateHistory(SampleDocuments.UriOf(_activePane.FilePath));
 	}
 
 	private SamplePane CreatePane(string path, string text, int instance)
@@ -1055,7 +1055,7 @@ internal sealed class SampleTabs : IDisposable
 		// The text shows how it indents, and the tab size of the settings serves where it shows nothing.
 		session.Editing.DetectIndentation(Settings.TabSize);
 
-		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDelay);
+		var view = new EditorDocumentView($"{path} #{++_viewCount}", editor, s_publishDebounceDelay);
 		var pane = new SamplePane(editor, session, view, instance);
 
 		// The user who types in a preview tab means to keep it, and the next preview would otherwise close it with the text.

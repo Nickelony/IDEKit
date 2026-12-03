@@ -3,7 +3,7 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>Describes the outcome of conditionally replacing a destination file.</summary>
-public enum FileReplacementOutcome
+public enum FileWriteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
@@ -24,7 +24,7 @@ public enum FileReplacementOutcome
 	ReplacementStateUnknown = 4,
 
 	/// <summary>The replacement did not complete because of an unexpected error.</summary>
-	Failed = 5,
+	WriteFailed = 5,
 
 	/// <summary>The replacement was canceled before the destination was touched.</summary>
 	Canceled = 6,
@@ -36,8 +36,8 @@ public enum FileReplacementOutcome
 /// The stamp observed during conflict detection or after replacement, when available.
 /// </param>
 /// <param name="Failure">Explains a failed or indeterminate operation, when one occurred.</param>
-public sealed record FileReplacementResult(
-	FileReplacementOutcome Outcome,
+public sealed record FileWriteResult(
+	FileWriteOutcome Outcome,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
 );

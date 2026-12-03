@@ -17,7 +17,7 @@ public enum DocumentViewDeleteLeaseOutcome
 	Unknown = 0,
 
 	/// <summary>The view entered the lease.</summary>
-	Entered = 1,
+	Acquired = 1,
 
 	/// <summary>The view released the lease, or held none to release.</summary>
 	Released = 2,

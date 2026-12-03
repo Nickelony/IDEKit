@@ -15,7 +15,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicFileWriter
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.AtomicFileWriter(Nickelony.Toolkit.AtomicFiles.AtomicFilePrimitives! primitives) -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteAsync(string! destinationPath, System.ReadOnlyMemory<byte> content, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
-Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteStreamAsync(string! destinationPath, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! writeContent, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
+Nickelony.Toolkit.AtomicFiles.AtomicFileWriter.WriteStreamAsync(string! destinationPath, System.Func<System.IO.Stream!, System.Threading.CancellationToken, System.Threading.Tasks.Task!>! writeContentAsync, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicWriteResult!>!
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Canceled = 3 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome.Failed = 2 -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
@@ -61,8 +61,8 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.LastWriteTimeUtc.get -> System.
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.LastWriteTimeUtc.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteMode
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Mode.init -> void
-Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Precondition.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
-Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Precondition.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.CheckPreconditionAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.CheckPreconditionAsync.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Canceled = 3 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome.Failed = 4 -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOutcome
@@ -84,7 +84,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.StagedFilePath.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.ThrowIfNotWritten(string? destinationPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Dispose() -> void
-Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Path.get -> string!
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.FilePath.get -> string!
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Acquired = 1 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.HeldByOther = 2 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
@@ -92,13 +92,13 @@ Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Unavailable = 3 -> Nickel
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome.Unknown = 0 -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.<Clone>$() -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult!
-Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Deconstruct(out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock, out System.ReadOnlyMemory<byte>? HolderInformation, out System.Exception? Exception) -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Deconstruct(out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, out Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock, out System.ReadOnlyMemory<byte>? HolderData, out System.Exception? Exception) -> void
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Equals(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? other) -> bool
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Exception.get -> System.Exception?
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Exception.init -> void
-Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.ExclusiveFileLockResult(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock = null, System.ReadOnlyMemory<byte>? HolderInformation = null, System.Exception? Exception = null) -> void
-Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderInformation.get -> System.ReadOnlyMemory<byte>?
-Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderInformation.init -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.ExclusiveFileLockResult(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome Outcome, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock? Lock = null, System.ReadOnlyMemory<byte>? HolderData = null, System.Exception? Exception = null) -> void
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderData.get -> System.ReadOnlyMemory<byte>?
+Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.HolderData.init -> void
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Lock.get -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock?
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Lock.init -> void
 Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockOutcome
@@ -143,13 +143,13 @@ static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.operator !=(Nick
 static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? left, Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult? right) -> bool
-static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.CreateStagingFolderPath(string! destinationFolderPath) -> string!
+static Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.GetStagedFolderPath(string! destinationFolderPath) -> string!
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.Default.get -> Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions!
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteOptions? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator !=(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.AtomicWriteResult.operator ==(Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? left, Nickelony.Toolkit.AtomicFiles.AtomicWriteResult? right) -> bool
-static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Acquire(string! path, System.ReadOnlySpan<byte> holder = default(System.ReadOnlySpan<byte>)) -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult!
+static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLock.Acquire(string! path, System.ReadOnlySpan<byte> holderData = default(System.ReadOnlySpan<byte>)) -> Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult!
 static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.operator !=(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? left, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult.operator ==(Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? left, Nickelony.Toolkit.AtomicFiles.ExclusiveFileLockResult? right) -> bool
 static Nickelony.Toolkit.AtomicFiles.FileHolder.operator !=(Nickelony.Toolkit.AtomicFiles.FileHolder? left, Nickelony.Toolkit.AtomicFiles.FileHolder? right) -> bool
@@ -158,5 +158,5 @@ static Nickelony.Toolkit.AtomicFiles.FileHolderLocator.Find(string! path) -> Sys
 static Nickelony.Toolkit.AtomicFiles.FileHolderLocator.MaxFilesAsked.get -> int
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.IsSharingViolation(System.IO.IOException! exception) -> bool
 static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync(System.Action! operation, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
-static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync<TRejection>(System.Action! operation, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TRejection?>!>? precondition, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TRejection?>!
+static Nickelony.Toolkit.AtomicFiles.SharingViolationRetry.RunAsync<TRejection>(System.Action! operation, System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TRejection?>!>? checkPreconditionAsync, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<TRejection?>!
 static Nickelony.Toolkit.AtomicFiles.SymbolicLinkResolver.Resolve(string! path) -> string!

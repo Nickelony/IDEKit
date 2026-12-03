@@ -24,7 +24,7 @@ public sealed class ViewTrackerTests
 
 				options: new DocumentStoreOptions
 				{
-					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+					IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				},
 
 				onApplyRequested: static (_, _) => { }
@@ -399,10 +399,10 @@ public sealed class ViewTrackerTests
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
 
-		fixture.Register(view, TestHost.Snapshot("doc", version: 5) with { PersistedVersion = 4, IsDirty = true });
+		fixture.Register(view, TestHost.Snapshot("doc", version: 5) with { SavedVersion = 4, IsDirty = true });
 
 		Assert.IsTrue(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 5)));
-		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 5) with { PersistedVersion = 4, IsDirty = true }));
+		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 5) with { SavedVersion = 4, IsDirty = true }));
 		Assert.IsFalse(fixture.Tracker.IsBehind(view, TestHost.Snapshot("doc", version: 3)));
 
 		fixture.Tracker.RecordResult(view, synchronized: true, failure: null, snapshot: TestHost.Snapshot("doc", version: 5));
@@ -542,7 +542,7 @@ public sealed class ViewTrackerTests
 
 		fixture.Register(new FakeDocumentView("a"), snapshot);
 
-		fixture.Tracker.ObserveSnapshot(snapshot with { Version = 2, PersistedVersion = 2, FileFormat = snapshot.FileFormat with { HasBom = true } });
+		fixture.Tracker.ObserveSnapshot(snapshot with { Version = 2, SavedVersion = 2, FileFormat = snapshot.FileFormat with { HasBom = true } });
 
 		Assert.AreSequenceEqual(["Opened doc", "ContentChanged doc"], TakeChanges(fixture.Tracker));
 	}
@@ -578,15 +578,15 @@ public sealed class ViewTrackerTests
 	public void ObserveWrite_AWriteThatMovesThePersistedVersion_QueuesASave()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { PersistedVersion = 1, IsDirty = true };
+		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { SavedVersion = 1, IsDirty = true };
 
 		fixture.Register(new FakeDocumentView("a"), dirty);
 		_ = TakeChanges(fixture.Tracker);
 
-		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 2, IsDirty = false }, forcedWrite: false);
+		fixture.Tracker.ObserveWrite(dirty with { SavedVersion = 2, IsDirty = false }, forcedWrite: false);
 
 		Assert.AreSequenceEqual(["Saved doc"], TakeChanges(fixture.Tracker));
-		Assert.AreEqual(2, fixture.Tracker.GetAttachedDocuments().Single().PersistedVersion);
+		Assert.AreEqual(2, fixture.Tracker.GetAttachedDocuments().Single().SavedVersion);
 	}
 
 	[TestMethod]
@@ -659,14 +659,14 @@ public sealed class ViewTrackerTests
 	public void ObserveWrite_AWriteThatLeftUnsavedChanges_QueuesNoSave()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { PersistedVersion = 1, IsDirty = true };
+		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { SavedVersion = 1, IsDirty = true };
 
 		fixture.Register(new FakeDocumentView("a"), dirty);
 		_ = TakeChanges(fixture.Tracker);
 
 		// An edit that landed during the write leaves the file with older text than the document carries.
-		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 1, IsDirty = true }, forcedWrite: true);
-		fixture.Tracker.ObserveWrite(dirty with { PersistedVersion = 2, IsDirty = true }, forcedWrite: false);
+		fixture.Tracker.ObserveWrite(dirty with { SavedVersion = 1, IsDirty = true }, forcedWrite: true);
+		fixture.Tracker.ObserveWrite(dirty with { SavedVersion = 2, IsDirty = true }, forcedWrite: false);
 
 		Assert.IsEmpty(TakeChanges(fixture.Tracker));
 	}
@@ -675,7 +675,7 @@ public sealed class ViewTrackerTests
 	public void ObserveWrite_ASnapshotOlderThanTheTrackedOne_QueuesNothing()
 	{
 		var fixture = new TestHost();
-		DocumentSnapshot current = TestSnapshots.Create("doc", "two", version: 3) with { PersistedVersion = 1, IsDirty = true };
+		DocumentSnapshot current = TestSnapshots.Create("doc", "two", version: 3) with { SavedVersion = 1, IsDirty = true };
 
 		fixture.Register(new FakeDocumentView("a"), current);
 		_ = TakeChanges(fixture.Tracker);
@@ -683,7 +683,7 @@ public sealed class ViewTrackerTests
 		fixture.Tracker.ObserveWrite(
 			TestSnapshots.Create(document: "doc", content: "one", version: 2, documentKey: current.DocumentKey) with
 			{
-				PersistedVersion = 2,
+				SavedVersion = 2,
 			},
 
 			forcedWrite: true

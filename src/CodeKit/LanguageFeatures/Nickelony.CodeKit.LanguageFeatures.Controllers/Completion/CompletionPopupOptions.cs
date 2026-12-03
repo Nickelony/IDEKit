@@ -42,7 +42,7 @@ public sealed record CompletionPopupOptions
 	public double MinWidth
 	{
 		get => _minWidth;
-		init => _minWidth = NumericValidation.FiniteNonNegative(value, nameof(MinWidth));
+		init => _minWidth = NumericValidation.ValidateFiniteNonNegative(value, nameof(MinWidth));
 	}
 
 	/// <summary>
@@ -53,7 +53,7 @@ public sealed record CompletionPopupOptions
 	public double MaxWidth
 	{
 		get => _maxWidth;
-		init => _maxWidth = NumericValidation.FiniteNonNegative(value, nameof(MaxWidth));
+		init => _maxWidth = NumericValidation.ValidateFiniteNonNegative(value, nameof(MaxWidth));
 	}
 
 	/// <summary>
@@ -63,7 +63,7 @@ public sealed record CompletionPopupOptions
 	public double MaxHeight
 	{
 		get => _maxHeight;
-		init => _maxHeight = NumericValidation.FiniteNonNegative(value, nameof(MaxHeight));
+		init => _maxHeight = NumericValidation.ValidateFiniteNonNegative(value, nameof(MaxHeight));
 	}
 
 	/// <summary>

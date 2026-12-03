@@ -216,7 +216,7 @@ public sealed class WindowExtensionsTests
 	{
 		RunOnWindow(window =>
 		{
-			WindowBounds? area = WindowExtensions.GetCursorScreenWorkArea();
+			WindowBounds? area = WindowExtensions.GetCursorScreenWorkingArea();
 
 			Assert.IsNotNull(area);
 			Assert.IsTrue(window.CenterOnCursorScreen());

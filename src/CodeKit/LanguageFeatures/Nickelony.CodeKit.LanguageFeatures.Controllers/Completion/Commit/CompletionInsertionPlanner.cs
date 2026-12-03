@@ -73,7 +73,7 @@ public static class CompletionInsertionPlanner
 		if (string.Equals(planned, text, StringComparison.Ordinal))
 			return insertion;
 
-		return new CompletionInsertion(planned, MapCaretOffset(insertion.CaretOffset, offsetMap))
+		return new CompletionInsertion(planned, MapCaretOffset(insertion.CaretOffsetInText, offsetMap))
 		{
 			Placeholders = MapPlaceholders(insertion.Placeholders, offsetMap),
 		};

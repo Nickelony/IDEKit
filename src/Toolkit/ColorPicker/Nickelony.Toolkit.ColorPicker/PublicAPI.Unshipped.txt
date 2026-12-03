@@ -31,24 +31,24 @@ Nickelony.Toolkit.ColorPicker.ColorPickerLabels.GreenName.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.GreenName.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hex.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hex.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hue.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Hue.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.HueName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.HueName.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Intensity.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Recent.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGrid.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGrid.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatch.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatch.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButton.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButton.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RecentColors.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RecentColors.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGridName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SwatchGridName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatchName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.EmptySwatchName.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButtonName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.ColorButtonName.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Red.init -> void
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RedName.get -> string!
 Nickelony.Toolkit.ColorPicker.ColorPickerLabels.RedName.init -> void
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Square.get -> string!
-Nickelony.Toolkit.ColorPicker.ColorPickerLabels.Square.init -> void
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SquareName.get -> string!
+Nickelony.Toolkit.ColorPicker.ColorPickerLabels.SquareName.init -> void
 Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
 Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Assign = 1 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind
 Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind.Choose = 0 -> Nickelony.Toolkit.ColorPicker.ColorSwatchActionKind

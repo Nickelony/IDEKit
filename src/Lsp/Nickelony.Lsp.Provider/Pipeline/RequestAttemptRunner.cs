@@ -120,7 +120,7 @@ internal sealed class RequestAttemptRunner
 
 			return new(RequestAttemptOutcome.Fallback, default);
 		}
-		catch (LanguageServerRequestRejectedException exception)
+		catch (LanguageServerResponseErrorException exception)
 		{
 			// Caller cancellation wins over the rejection outcome; without this check a cancellation that races the
 			// rejection would surface the rejection instead of cancellation.
@@ -271,7 +271,7 @@ internal sealed class RequestAttemptRunner
 	/// <param name="method">The LSP method name used in log text.</param>
 	/// <param name="connectionGeneration">The connection generation the attempt observed.</param>
 	/// <param name="exception">The rejection reported by the client.</param>
-	private void LogRequestRejected(string method, long connectionGeneration, LanguageServerRequestRejectedException exception)
+	private void LogRequestRejected(string method, long connectionGeneration, LanguageServerResponseErrorException exception)
 	{
 		if (exception.ErrorCode == MethodNotFoundErrorCode)
 		{

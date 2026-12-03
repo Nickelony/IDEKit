@@ -59,8 +59,8 @@ public sealed class DocumentSnapshotReaderTests
 	{
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("src", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [PathOf("src", "cs")] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		var host = new StoreCollaboratorsTestHost(identity);

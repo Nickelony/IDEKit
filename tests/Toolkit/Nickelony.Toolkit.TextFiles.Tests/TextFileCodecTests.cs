@@ -547,18 +547,18 @@ public sealed class TextFileCodecTests
 	}
 
 	[TestMethod]
-	public void TextFileCodec_ValidateCandidates_AcceptsADistinctList() =>
-		TextFileCodec.ValidateCandidates([TextEncoding.Utf8, Windows1250, ShiftJis], "candidates");
+	public void TextFileCodec_ValidateNoBomEncodings_AcceptsADistinctList() =>
+		TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, ShiftJis], "candidates");
 
 	[TestMethod]
-	public void TextFileCodec_ValidateCandidates_RejectsANullEmptyOrRepeatingListAndNamesTheArgument()
+	public void TextFileCodec_ValidateNoBomEncodings_RejectsANullEmptyOrRepeatingListAndNamesTheArgument()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates(null!, "candidates"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateNoBomEncodings(null!, "candidates"));
 
-		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates([], "candidates"));
+		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings([], "candidates"));
 
 		ArgumentException repeated = Assert.ThrowsExactly<ArgumentException>(() =>
-			TextFileCodec.ValidateCandidates([TextEncoding.Utf8, Windows1250, TextEncoding.Utf8], "candidates")
+			TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, TextEncoding.Utf8], "candidates")
 		);
 
 		Assert.AreEqual("candidates", empty.ParamName);
@@ -567,15 +567,15 @@ public sealed class TextFileCodecTests
 	}
 
 	[TestMethod]
-	public void TextFileCodec_ValidateCandidates_WithoutAName_ReportsTheTextOfTheArgument()
+	public void TextFileCodec_ValidateNoBomEncodings_WithoutAName_ReportsTheTextOfTheArgument()
 	{
 		IReadOnlyList<TextEncoding> noCandidates = [];
 		IReadOnlyList<TextEncoding> repeating = [TextEncoding.Utf8, TextEncoding.Utf8];
 		IReadOnlyList<TextEncoding> missing = null!;
 
-		Assert.AreEqual("noCandidates", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates(noCandidates)).ParamName);
-		Assert.AreEqual("repeating", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateCandidates(repeating)).ParamName);
-		Assert.AreEqual("missing", Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateCandidates(missing)).ParamName);
+		Assert.AreEqual("noCandidates", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings(noCandidates)).ParamName);
+		Assert.AreEqual("repeating", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings(repeating)).ParamName);
+		Assert.AreEqual("missing", Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateNoBomEncodings(missing)).ParamName);
 	}
 
 	[TestMethod]

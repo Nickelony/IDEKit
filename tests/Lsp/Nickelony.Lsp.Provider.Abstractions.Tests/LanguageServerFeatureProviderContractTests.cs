@@ -71,7 +71,7 @@ public sealed class LanguageServerFeatureProviderContractTests
 			[typeof(IWorkspaceFolderTarget)],
 			[typeof(IWillSaveTarget)],
 			[typeof(IFileOperationTarget)],
-			[typeof(ISemanticTokenRangeTarget)],
+			[typeof(ISemanticTokensRangeTarget)],
 		];
 	}
 

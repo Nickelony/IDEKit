@@ -27,7 +27,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 
 		JsonElement parameters = client.GetLastNotificationParameters(DidSaveMethod);
@@ -44,7 +44,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 2");
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 		Assert.AreEqual("local value = 2", client.GetLastNotificationParameters(DidSaveMethod).GetProperty("text").GetString());
@@ -59,7 +59,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -73,7 +73,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -92,7 +92,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.CloseDocument(TestDocumentUris.Of(s_filePath));
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidCloseMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -111,7 +111,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
 		client.RaiseConnectionUnavailable();
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -135,7 +135,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 2");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidChangeMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		// The change is still in flight, and the save waits behind it in the document's lane. The held change keeps its background task
 		// pending, so only the window can show that the save has not been sent.
@@ -158,7 +158,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 2");
 		provider.UpdateDocument(TestDocumentUris.Of(s_filePath), "local value = 3");
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 
@@ -180,7 +180,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidOpenMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		// The blocked open keeps its background task pending, so only the window can show that the save has not been sent.
 		Assert.IsFalse(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.AbsenceWindow));
@@ -200,7 +200,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		client.BlockNextEnsureStartedAsync();
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		// Neither call reached the server, because the connection is still starting, and the save did not overtake the open. The blocked
 		// start keeps both background tasks pending, so only the window can show that nothing has been sent.
@@ -221,8 +221,8 @@ public sealed class LanguageServerFeatureProviderSaveTests
 
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 2, TestPolling.DefaultTimeout));
 
@@ -238,7 +238,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
 		provider.Dispose();
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsFalse(client.GetSentMethodNames().Contains(DidSaveMethod));
 	}
@@ -249,7 +249,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => provider.SaveDocument(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => provider.MarkDocumentSaved(null!));
 	}
 
 	[TestMethod]
@@ -258,7 +258,7 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsDidSave = true };
 		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client);
 
-		provider.SaveDocument(TestDocumentUris.Of("not a path"));
+		provider.MarkDocumentSaved(TestDocumentUris.Of("not a path"));
 
 		await provider.WaitForBackgroundTasksAsync();
 
@@ -276,8 +276,8 @@ public sealed class LanguageServerFeatureProviderSaveTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		provider.RenameDocument(TestDocumentUris.Of(s_filePath), TestDocumentUris.Of(renamedPath), "local value = 1");
 
-		provider.SaveDocument(TestDocumentUris.Of(renamedPath));
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(renamedPath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 

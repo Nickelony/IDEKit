@@ -190,7 +190,7 @@ public static class PasteReindentPlanner
 
 				EnterAction action = policy.GetEnterAction(in question);
 
-				if (action.Kind == EnterActionKind.Keep)
+				if (action.Kind == EnterActionKind.LeaveUnchanged)
 				{
 					target = string.Empty;
 					return false;

@@ -62,7 +62,7 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 
 		// A watch tool outlives the run that started it, so the process runner ends the descendants of the tool with the run.
 		_runner = new TaskRunner(
-			new ProcessRunner(new ProcessRunnerOptions { EndDescendantsWithRun = true }),
+			new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true }),
 			reportFault: exception => dispatcher.Post(() => statusBar.Report($"A task callback failed: {exception.Message}"))
 		);
 
@@ -169,7 +169,7 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 	{
 		return new TaskRunRequest
 		{
-			Task = task,
+			Definition = task,
 
 			Context = new TaskContext
 			{

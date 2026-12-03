@@ -399,8 +399,8 @@ public sealed class ModalPresenterTests
 
 			Task<string> second = ModalTestHelpers.Show(owner, secondPanel, session, caption: "Again", ModalTestHelpers.Options(mode));
 
-			Assert.AreSame(session.Result, first);
-			Assert.AreSame(session.Result, second);
+			Assert.AreSame(session.Completion, first);
+			Assert.AreSame(session.Completion, second);
 
 			ModalTestHelpers.Click(panel.AcceptButton);
 

@@ -21,7 +21,7 @@ public sealed class DragOptionsTests
 	{
 		PluralText forms = DragOptions.Default.ItemCountFormat;
 
-		Assert.AreEqual("en", forms.Language);
+		Assert.AreEqual("en", forms.LanguageTag);
 		Assert.AreEqual("21 items", forms.Format(21, CultureInfo.GetCultureInfo("ru-RU")));
 		Assert.AreEqual("2 items", forms.Format(2, CultureInfo.GetCultureInfo("fil-PH")));
 	}

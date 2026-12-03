@@ -35,7 +35,7 @@ public sealed record UnderlineGeometryOptions
 	public double SquiggleAmplitude
 	{
 		get => _squiggleAmplitude;
-		init => _squiggleAmplitude = NumericValidation.FinitePositive(value, nameof(SquiggleAmplitude));
+		init => _squiggleAmplitude = NumericValidation.ValidateFinitePositive(value, nameof(SquiggleAmplitude));
 	}
 
 	/// <summary>The horizontal length of one full wave of a squiggle, from crest to crest; defaults to 6.</summary>
@@ -74,7 +74,7 @@ public sealed record UnderlineGeometryOptions
 	public double SquiggleInset
 	{
 		get => _squiggleInset;
-		init => _squiggleInset = NumericValidation.FiniteNonNegative(value, nameof(SquiggleInset));
+		init => _squiggleInset = NumericValidation.ValidateFiniteNonNegative(value, nameof(SquiggleInset));
 	}
 
 	/// <summary>The distance a straight underline keeps above the bottom of the line box; defaults to 1.</summary>
@@ -82,7 +82,7 @@ public sealed record UnderlineGeometryOptions
 	public double StraightInset
 	{
 		get => _straightInset;
-		init => _straightInset = NumericValidation.FiniteNonNegative(value, nameof(StraightInset));
+		init => _straightInset = NumericValidation.ValidateFiniteNonNegative(value, nameof(StraightInset));
 	}
 
 	/// <summary>

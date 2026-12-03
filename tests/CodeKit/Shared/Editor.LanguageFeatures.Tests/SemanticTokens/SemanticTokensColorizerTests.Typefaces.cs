@@ -28,7 +28,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class SemanticTokensColorizerTests
 {
 	[TestMethod]
-	public void ApplyTokens_BoldTokens_ReuseOneDerivedTypefaceAcrossPasses()
+	public void SetTokens_BoldTokens_ReuseOneDerivedTypefaceAcrossPasses()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		resolver.SetStyle(Brushes.Red, isBold: true);
@@ -37,7 +37,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Variable),
 			]);
@@ -58,7 +58,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_BoldAndItalicTokens_KeepOneDerivedTypefaceEach()
+	public void SetTokens_BoldAndItalicTokens_KeepOneDerivedTypefaceEach()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 
@@ -73,7 +73,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplyTokens([
+			colorizer.SetTokens([
 				new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable),
 				new SemanticToken(new TextRange(6, 5), SemanticTokenTypes.Function),
 			]);
@@ -97,7 +97,7 @@ public sealed partial class SemanticTokensColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplyTokens_NoBoldOrItalicToken_KeepsTheBaseTypeface()
+	public void SetTokens_NoBoldOrItalicToken_KeepsTheBaseTypeface()
 	{
 		var resolver = new StubSemanticTokenStyleResolver();
 		resolver.SetStyle(Brushes.Red);
@@ -106,7 +106,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 		using (window)
 		{
-			colorizer.ApplyTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
+			colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)]);
 
 			Typeface typeface = GetFirstElementProperties(editor).Typeface;
 

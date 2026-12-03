@@ -18,8 +18,8 @@ public sealed class FileOperationFilterMatcherTests
 		return
 		[
 			.. FileOperationFilterMatcher
-				.Select(filters, files, identity: TestPaths.Identity, workspaceRoots: s_roots)
-				.Select(static file => file.Uri.LocalPath!),
+				.Select(filters, files, identityPolicy: TestPaths.IdentityPolicy, workspaceRootFolderPaths: s_roots)
+				.Select(static file => file.DocumentUri.LocalPath!),
 		];
 	}
 
@@ -62,7 +62,7 @@ public sealed class FileOperationFilterMatcherTests
 		var untitled = new FileOperationDescriptor(TestDocumentUris.Of("untitled:Scratch"));
 
 		Assert.IsEmpty(
-			FileOperationFilterMatcher.Select(filters: [Filter("**")], files: [untitled], identity: TestPaths.Identity, workspaceRoots: s_roots)
+			FileOperationFilterMatcher.Select(filters: [Filter("**")], files: [untitled], identityPolicy: TestPaths.IdentityPolicy, workspaceRootFolderPaths: s_roots)
 		);
 	}
 

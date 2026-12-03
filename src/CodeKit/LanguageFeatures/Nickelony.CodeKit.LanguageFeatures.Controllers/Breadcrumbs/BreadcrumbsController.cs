@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 /// <para>
 /// The path is the chain of nested symbols that contains the caret, as <see cref="DocumentSymbolPath.Find"/> defines it. The host reports each
 /// caret move through <see cref="HandleCaretMoved"/>, and the controller recomputes the path after each new answer of the symbol controller.
-/// It calls <see cref="BreadcrumbsControllerHooks.ShowPath"/> only when the chain of symbols changed, so a caret that moves within one
+/// It calls <see cref="BreadcrumbsControllerHooks.ShowSegments"/> only when the chain of symbols changed, so a caret that moves within one
 /// symbol shows nothing new.
 /// </para>
 /// <para>
@@ -37,7 +37,7 @@ public sealed partial class BreadcrumbsController : IDisposable
 	private static partial void LogHostCallbackFailed(ILogger logger, Exception? exception);
 
 	private readonly DocumentSymbolController _symbols;
-	private readonly Action<IReadOnlyList<DocumentSymbolPathSegment>> _showPath;
+	private readonly Action<IReadOnlyList<DocumentSymbolPathSegment>> _showSegments;
 	private readonly Action<TextRange> _moveCaretTo;
 	private readonly Action? _detach;
 	private readonly ILogger _logger;
@@ -57,11 +57,11 @@ public sealed partial class BreadcrumbsController : IDisposable
 	public BreadcrumbsController(DocumentSymbolController symbols, BreadcrumbsControllerHooks hooks, ILogger? logger = null)
 	{
 		ArgumentNullException.ThrowIfNull(symbols);
-		ArgumentNullException.ThrowIfNull(hooks.ShowPath);
+		ArgumentNullException.ThrowIfNull(hooks.ShowSegments);
 		ArgumentNullException.ThrowIfNull(hooks.MoveCaretTo);
 
 		_symbols = symbols;
-		_showPath = hooks.ShowPath;
+		_showSegments = hooks.ShowSegments;
 		_moveCaretTo = hooks.MoveCaretTo;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
@@ -72,19 +72,19 @@ public sealed partial class BreadcrumbsController : IDisposable
 	}
 
 	/// <summary>Reports the offset of the caret, which recomputes the path.</summary>
-	/// <param name="offset">The zero-based offset of the caret in the text of the document.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative.</exception>
+	/// <param name="caretOffset">The zero-based offset of the caret in the text of the document.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="caretOffset"/> is negative.</exception>
 	/// <remarks>
 	/// A call after disposal does nothing.
 	/// </remarks>
-	public void HandleCaretMoved(int offset)
+	public void HandleCaretMoved(int caretOffset)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(offset);
+		ArgumentOutOfRangeException.ThrowIfNegative(caretOffset);
 
 		if (_isDisposed)
 			return;
 
-		_caretOffset = offset;
+		_caretOffset = caretOffset;
 
 		Update();
 	}
@@ -138,7 +138,7 @@ public sealed partial class BreadcrumbsController : IDisposable
 
 		_path = path;
 
-		CallbackContainment.TryRun(() => _showPath(path), ReportHostCallbackFault);
+		CallbackContainment.TryRun(() => _showSegments(path), ReportHostCallbackFault);
 	}
 
 	// The chain compares by symbol, because the siblings of a segment follow from its symbol.

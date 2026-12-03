@@ -104,7 +104,7 @@ public sealed class ReferenceProviderTests
 
 		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		var pipeline = new RecordingDocumentRequestPipeline

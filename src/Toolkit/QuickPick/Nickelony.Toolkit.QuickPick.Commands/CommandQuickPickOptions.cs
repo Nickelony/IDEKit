@@ -24,7 +24,7 @@ public sealed record CommandQuickPickOptions
 	/// </summary>
 	/// <remarks>
 	/// A query answers with data and the palette shows none, so a run from the palette has an effect only for a host
-	/// that reads the answer from <see cref="CommandRunner.Ran"/>, such as a log panel.
+	/// that reads the answer from <see cref="CommandRunner.CommandRunCompleted"/>, such as a log panel.
 	/// </remarks>
 	public bool IncludeQueries { get; init; }
 

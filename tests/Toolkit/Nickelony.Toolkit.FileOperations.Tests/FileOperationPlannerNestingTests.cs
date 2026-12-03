@@ -16,7 +16,7 @@ public sealed class FileOperationPlannerNestingTests
 			.. plan.Steps.Select(step =>
 				(
 					Path.GetRelativePath(_tree.Root, step.SourcePath!).Replace('\\', '/'),
-					Path.GetRelativePath(_tree.Root, step.FilePath).Replace('\\', '/')
+					Path.GetRelativePath(_tree.Root, step.TargetPath).Replace('\\', '/')
 				)
 			),
 		];
@@ -47,7 +47,7 @@ public sealed class FileOperationPlannerNestingTests
 
 		Assert.AreEqual(parent, plan.Steps[0].SourcePath, "The file goes first, so a failure of the file leaves the nested files alone.");
 
-		Assert.AreSequenceEqual([_tree.PathOf("pages/Clicker.razor")], [.. plan.ResultPaths]);
+		Assert.AreSequenceEqual([_tree.PathOf("pages/Clicker.razor")], [.. plan.CreatedPaths]);
 	}
 
 	[TestMethod]
@@ -198,10 +198,10 @@ public sealed class FileOperationPlannerNestingTests
 		FileOperationPlan plan = CreatePlanner().PlanRename(parent, "counter.razor");
 
 		Assert.HasCount(4, plan.Steps);
-		Assert.AreEqual(_tree.PathOf("counter.razor"), plan.Steps[1].FilePath);
-		Assert.AreEqual(_tree.PathOf("counter.razor.cs"), plan.Steps[3].FilePath);
-		Assert.AreEqual(plan.Steps[0].FilePath, plan.Steps[1].SourcePath);
-		Assert.AreEqual(plan.Steps[2].FilePath, plan.Steps[3].SourcePath);
+		Assert.AreEqual(_tree.PathOf("counter.razor"), plan.Steps[1].TargetPath);
+		Assert.AreEqual(_tree.PathOf("counter.razor.cs"), plan.Steps[3].TargetPath);
+		Assert.AreEqual(plan.Steps[0].TargetPath, plan.Steps[1].SourcePath);
+		Assert.AreEqual(plan.Steps[2].TargetPath, plan.Steps[3].SourcePath);
 	}
 
 	[TestMethod]

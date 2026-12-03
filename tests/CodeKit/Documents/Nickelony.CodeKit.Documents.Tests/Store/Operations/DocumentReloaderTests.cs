@@ -27,7 +27,7 @@ public sealed class DocumentReloaderTests
 
 		Assert.AreEqual(DocumentReloadOutcome.Reloaded, result.Outcome);
 		Assert.AreEqual("disk", document.Content);
-		Assert.AreEqual("disk", document.PersistedContent);
+		Assert.AreEqual("disk", document.SavedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(1, document.Version);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);

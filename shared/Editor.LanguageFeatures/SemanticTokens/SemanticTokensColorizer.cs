@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// <remarks>
 /// <para>
 /// The host removes the colorizer from the text view's line transformers before the view
-/// is torn down. <see cref="ApplyTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
+/// is torn down. <see cref="SetTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
 /// <see cref="InvalidOperationException"/> off it.
 /// </para>
 /// <para>
@@ -82,7 +82,7 @@ public sealed class SemanticTokensColorizer : DocumentColorizingTransformer
 	/// The text view redraws only the lines that hold a token which the push adds, removes or restyles, so an equal
 	/// push redraws nothing.
 	/// </remarks>
-	public bool ApplyTokens(IReadOnlyList<SemanticToken> tokens)
+	public bool SetTokens(IReadOnlyList<SemanticToken> tokens)
 	{
 		ArgumentNullException.ThrowIfNull(tokens);
 

@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Tasks;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A name that <see cref="TaskContext.Values"/> holds is replaced
+/// A name that <see cref="TaskContext.Variables"/> holds is replaced
 /// with that value. Otherwise, a variable is one of these, and a variable whose source the context lacks is unresolved:
 /// </para>
 /// <list type="bullet">
@@ -98,7 +98,7 @@ public static class TaskVariableExpander
 
 	private static string? Resolve(string name, TaskContext context)
 	{
-		if (context.Values.TryGetValue(name, out string? supplied))
+		if (context.Variables.TryGetValue(name, out string? supplied))
 			return supplied;
 
 		if (name.StartsWith("env:", StringComparison.Ordinal))

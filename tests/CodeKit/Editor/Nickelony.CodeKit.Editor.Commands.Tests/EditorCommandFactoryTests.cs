@@ -33,10 +33,10 @@ public sealed class EditorCommandFactoryTests
 	[TestMethod]
 	public void CreateCommands_RootsThatAreRelativeOrDuplicate_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = ["relative"] }));
+		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = ["relative"] }));
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.Root] })
+			new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root, TestPaths.Root] })
 		);
 	}
 
@@ -111,7 +111,7 @@ public sealed class EditorCommandFactoryTests
 		var inside = new FakeContextDocument(s_first, "one");
 		var elsewhere = new FakeContextDocument(outside, "two") { IsActive = true };
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, documents: [inside, elsewhere]);
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, documents: [inside, elsewhere]);
 
 		JsonElement value = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getContext"));
 
@@ -371,7 +371,7 @@ public sealed class EditorCommandFactoryTests
 	{
 		string outside = Path.Combine(TestPaths.SecondaryRoot, "other.lua");
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 
 		host.AddEditor(TestDocumentUris.Of(outside), 5);
 
@@ -399,11 +399,11 @@ public sealed class EditorCommandFactoryTests
 		string respelled = Path.Combine(TestPaths.Root.ToUpperInvariant(), "inside.lua");
 		string argument = JsonSerializer.Serialize(new { path = respelled });
 
-		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
-		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var caseSensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
-		using var sensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, identity: caseSensitive);
-		using var insensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] }, identity: caseInsensitive);
+		using var sensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identity: caseSensitive);
+		using var insensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identity: caseInsensitive);
 
 		insensitive.AddEditor(TestDocumentUris.Of(respelled), 5);
 
@@ -420,7 +420,7 @@ public sealed class EditorCommandFactoryTests
 	[TestMethod]
 	public async Task APathInsideTheWorkspaceFolders_IsAcceptedAndARelativePathStartsAtTheFirstFolder()
 	{
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root, TestPaths.SecondaryRoot] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root, TestPaths.SecondaryRoot] });
 
 		host.AddEditor(s_first, 5);
 
@@ -440,7 +440,7 @@ public sealed class EditorCommandFactoryTests
 	{
 		string sibling = Path.Combine(TestPaths.Root + "Backup", "first.lua");
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path = sibling })}");
 
@@ -461,7 +461,7 @@ public sealed class EditorCommandFactoryTests
 	[TestMethod]
 	public async Task ADocumentThatIsNoFile_GoesToTheHostWithoutAFolderTest()
 	{
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 		FakeCodeEditor editor = host.AddEditor(TestDocumentUris.NonFile, 4);
 
 		string arguments = JsonSerializer.Serialize(
@@ -485,7 +485,7 @@ public sealed class EditorCommandFactoryTests
 	[DataRow("Z:..")]
 	public async Task ADriveRelativePath_IsALocalPathAndNeverReachesTheHostAsAUri(string path)
 	{
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] });
 
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path })}");
 
@@ -528,7 +528,7 @@ public sealed class EditorCommandFactoryTests
 	[TestMethod]
 	public async Task AUriOfAListedScheme_GoesToTheHost()
 	{
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { DocumentSchemes = ["Git"] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { AdditionalDocumentSchemes = ["Git"] });
 
 		host.AddEditor(TestDocumentUris.Of("git:/repo/a.lua"), 5);
 
@@ -551,17 +551,17 @@ public sealed class EditorCommandFactoryTests
 	[DataRow("a:b")]
 	public void DocumentSchemes_AnEntryThatIsNoScheme_Throws(string entry)
 	{
-		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandOptions { DocumentSchemes = ["git", entry] });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { DocumentSchemes = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { DocumentSchemes = [null!] });
+		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandOptions { AdditionalDocumentSchemes = ["git", entry] });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { AdditionalDocumentSchemes = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { AdditionalDocumentSchemes = [null!] });
 	}
 
 	[TestMethod]
 	public void DocumentSchemes_AreLowercasedAndDeduplicated_AndDefaultToUntitled()
 	{
-		Assert.AreSequenceEqual(["untitled"], [.. EditorCommandOptions.Default.DocumentSchemes]);
-		Assert.AreSequenceEqual(["git", "jar"], [.. new EditorCommandOptions { DocumentSchemes = ["GIT", "git", "Jar"] }.DocumentSchemes]);
-		Assert.IsEmpty(new EditorCommandOptions { DocumentSchemes = [] }.DocumentSchemes);
+		Assert.AreSequenceEqual(["untitled"], [.. EditorCommandOptions.Default.AdditionalDocumentSchemes]);
+		Assert.AreSequenceEqual(["git", "jar"], [.. new EditorCommandOptions { AdditionalDocumentSchemes = ["GIT", "git", "Jar"] }.AdditionalDocumentSchemes]);
+		Assert.IsEmpty(new EditorCommandOptions { AdditionalDocumentSchemes = [] }.AdditionalDocumentSchemes);
 	}
 
 	[TestMethod]

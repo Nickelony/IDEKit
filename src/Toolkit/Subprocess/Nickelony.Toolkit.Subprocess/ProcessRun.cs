@@ -277,7 +277,7 @@ public sealed record ProcessRunRequest
 		init => _stopGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(StopGracePeriod)) : null;
 	}
 
-	private readonly TimeSpan? _terminationConfirmationGracePeriod;
+	private readonly TimeSpan? _killConfirmationGracePeriod;
 
 	/// <summary>
 	/// The time to wait for a terminated process to exit for this run,
@@ -287,16 +287,16 @@ public sealed record ProcessRunRequest
 	/// The value is negative or it is longer than <see cref="int.MaxValue"/> milliseconds.
 	/// </exception>
 	/// <remarks>
-	/// The member overrides <see cref="ProcessRunnerOptions.TerminationConfirmationGracePeriod"/>
+	/// The member overrides <see cref="ProcessRunnerOptions.KillConfirmationGracePeriod"/>
 	/// for <see cref="IProcessRunner.Run"/> and <see cref="IProcessRunner.RunAsync"/>, so one runner serves
 	/// a fast linter and a slow compiler. A handle from <see cref="IProcessLauncher.Start"/> is driven by the caller,
 	/// so the member has no effect there.
 	/// </remarks>
-	public TimeSpan? TerminationConfirmationGracePeriod
+	public TimeSpan? KillConfirmationGracePeriod
 	{
-		get => _terminationConfirmationGracePeriod;
+		get => _killConfirmationGracePeriod;
 		init =>
-			_terminationConfirmationGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(TerminationConfirmationGracePeriod)) : null;
+			_killConfirmationGracePeriod = value is { } period ? ProcessRunnerOptions.ValidateGracePeriod(period, nameof(KillConfirmationGracePeriod)) : null;
 	}
 
 	private readonly TimeSpan? _outputDrainGracePeriod;
@@ -394,7 +394,7 @@ public sealed record ProcessRunRequest
 			|| StandardOutputLineReceived != other.StandardOutputLineReceived
 			|| StandardErrorLineReceived != other.StandardErrorLineReceived
 			|| _stopGracePeriod != other._stopGracePeriod
-			|| _terminationConfirmationGracePeriod != other._terminationConfirmationGracePeriod
+			|| _killConfirmationGracePeriod != other._killConfirmationGracePeriod
 			|| _outputDrainGracePeriod != other._outputDrainGracePeriod
 			|| _argumentList.Count != other._argumentList.Count
 			|| _environmentVariables.Count != other._environmentVariables.Count
@@ -438,7 +438,7 @@ public sealed record ProcessRunRequest
 		hash.Add(StandardOutputLineReceived);
 		hash.Add(StandardErrorLineReceived);
 		hash.Add(_stopGracePeriod);
-		hash.Add(_terminationConfirmationGracePeriod);
+		hash.Add(_killConfirmationGracePeriod);
 		hash.Add(_outputDrainGracePeriod);
 
 		foreach (string argument in _argumentList)

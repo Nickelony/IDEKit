@@ -33,7 +33,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
-		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown);
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateLinesDown);
 
 		Assert.IsTrue(changed);
 		Assert.AreEqual("a\nbc\nbc\nd", editor.Text);
@@ -45,7 +45,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb\nc\nd", caret: 2, selectionLength: 3);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveUp);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveLinesUp);
 
 		Assert.AreEqual("b\nc\na\nd", editor.Text);
 		Assert.AreEqual(0, editor.SelectionStart);
@@ -57,7 +57,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb\nc", caret: 2);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveLinesDown);
 		editor.Document.UndoStack.Undo();
 
 		Assert.AreEqual("a\nb\nc", editor.Text);
@@ -69,7 +69,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nb", caret: 0);
 
-		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveUp);
+		bool changed = editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveLinesUp);
 
 		Assert.IsFalse(changed);
 		Assert.AreEqual("a\nb", editor.Text);
@@ -81,7 +81,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\n   b\nc", caret: 0);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.Join);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.JoinLines);
 
 		Assert.AreEqual("a b\nc", editor.Text);
 		Assert.AreEqual(1, editor.CaretOffset);
@@ -92,7 +92,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	{
 		TextEditor editor = CreateEditor("a\nbc\nd", caret: 3);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.Delete);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DeleteLines);
 
 		Assert.AreEqual("a\nd", editor.Text);
 		Assert.AreEqual(3, editor.CaretOffset);
@@ -107,7 +107,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 
 		fold.IsFolded = true;
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveLinesDown);
 
 		Assert.AreEqual("b\nc\nd\na\ne", editor.Text);
 
@@ -122,7 +122,7 @@ public sealed class CodeEditorLineEditingExtensionsTests
 
 		manager.CreateFolding(3, 7);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveDown);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.MoveLinesDown);
 
 		Assert.AreEqual("b\na\nc\nd\ne", editor.Text);
 
@@ -135,14 +135,14 @@ public sealed class CodeEditorLineEditingExtensionsTests
 		TextEditor editor = CreateEditor("a\nb", caret: 0);
 		var target = new FakeEditTarget(editor);
 
-		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown, target);
+		editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateLinesDown, target);
 
 		Assert.AreEqual("a\na\nb", target.Text);
 	}
 
 	[TestMethod]
 	public void ApplyLineEdit_NullEditor_Throws() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => ((CodeEditor)null!).ApplyLineEdit(LineEditKind.Delete));
+		Assert.ThrowsExactly<ArgumentNullException>(() => ((CodeEditor)null!).ApplyLineEdit(LineEditKind.DeleteLines));
 
 	[TestMethod]
 	public void ApplyLineEdit_UnknownCommand_Throws()
@@ -269,8 +269,8 @@ public sealed class CodeEditorLineEditingExtensionsTests
 	[DataRow(LineEditKind.ConvertToCamelCase, "foo_bar", 0, 7, "fooBar", 0, 6)]
 	[DataRow(LineEditKind.ConvertToSnakeCase, "fooBar", 0, 6, "foo_bar", 0, 7)]
 	[DataRow(LineEditKind.ConvertToKebabCase, "fooBar", 0, 6, "foo-bar", 0, 7)]
-	[DataRow(LineEditKind.SwapCharacters, "abcd", 2, 0, "acbd", 3, 0)]
-	[DataRow(LineEditKind.SwapWords, "foo bar", 3, 0, "bar foo", 7, 0)]
+	[DataRow(LineEditKind.TransposeCharacters, "abcd", 2, 0, "acbd", 3, 0)]
+	[DataRow(LineEditKind.TransposeWords, "foo bar", 3, 0, "bar foo", 7, 0)]
 	public void ApplyLineEdit_ATransform_ChangesTheTextAndIsOneUndoStep(
 		LineEditKind kind,
 		string text,

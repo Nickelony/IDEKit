@@ -18,7 +18,7 @@ public sealed class EnumValueStabilityTests
 	[TestMethod]
 	[DataRow(ProblemFileLocationMode.Absolute, 1)]
 	[DataRow(ProblemFileLocationMode.Relative, 2)]
-	[DataRow(ProblemFileLocationMode.Either, 3)]
+	[DataRow(ProblemFileLocationMode.AutoDetect, 3)]
 	public void ProblemFileLocationMode_Member_KeepsItsValue(ProblemFileLocationMode mode, int value) => Assert.AreEqual(value, (int)mode);
 
 	[TestMethod]

@@ -60,9 +60,9 @@ internal static class CompletionCommitEditApplier
 
 		var planRequest = new CompletionCommitPlanRequest(
 			Snapshot: new TextDocumentSnapshot(document),
-			CompletionSegment: new TextRange(request.CompletionSegment.Offset, request.CompletionSegment.Length),
+			ReplacementRange: new TextRange(request.ReplacementSegment.Offset, request.ReplacementSegment.Length),
 			InsertText: request.Insertion.Text,
-			CaretOffsetInInsertText: request.Insertion.CaretOffset,
+			CaretOffsetInInsertText: request.Insertion.CaretOffsetInText,
 			AdditionalTextEdits: request.AdditionalTextEdits,
 			PrimaryEdit: request.PrimaryEdit,
 			IsOverstrikeMode: request.TextArea.OverstrikeMode,
@@ -72,7 +72,7 @@ internal static class CompletionCommitEditApplier
 		int replacementOffset = CompletionCommitPlanner.ResolvePrimaryRange(planRequest).Offset;
 		CompletionInsertion insertion = PlanInsertion(request, planRequest.Snapshot, replacementOffset);
 
-		planRequest = planRequest with { InsertText = insertion.Text, CaretOffsetInInsertText = insertion.CaretOffset };
+		planRequest = planRequest with { InsertText = insertion.Text, CaretOffsetInInsertText = insertion.CaretOffsetInText };
 
 		CompletionCommitPlan plan = CompletionCommitPlanner.Plan(planRequest);
 
@@ -129,7 +129,7 @@ internal static class CompletionCommitEditApplier
 				planned.Placeholders is { } plannedPlaceholders ? SnippetPlaceholderMapper.Map(plannedPlaceholders, planned.Text, adjustedText) : null
 			);
 
-		return new CompletionInsertion(adjustedText, adjusted.CaretOffset) { Placeholders = placeholders };
+		return new CompletionInsertion(adjustedText, adjusted.CaretOffsetInText) { Placeholders = placeholders };
 	}
 
 	// The operations apply from the highest offset to the lowest, so those after the primary replacement in the plan lie at or below its start and
@@ -189,9 +189,9 @@ internal static class CompletionCommitEditApplier
 					document.Replace(operation.Range.Offset, operation.Range.Length, operation.NewText);
 			}
 
-			document.Replace(snippet.Span.Offset, primary.Range.Length, snippet.Text);
+			document.Replace(snippet.Range.Offset, primary.Range.Length, snippet.Text);
 		}
 
-		CompletionSnippetSession.Start(textArea: request.TextArea, editor, model: snippet, selectsFirstTabstop: request.SelectsFirstTabstop);
+		CompletionSnippetSession.Start(textArea: request.TextArea, editor, model: snippet, selectFirstTabstop: request.SelectFirstTabstop);
 	}
 }

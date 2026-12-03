@@ -22,7 +22,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open("a");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		host.Controller.Open("b");
 
 		Assert.AreEqual("b", host.Controller.State.Text);
@@ -87,7 +87,7 @@ public sealed partial class QuickPickControllerTests
 			Probe(() => controller.Open());
 			Probe(() => controller.SetText("a"));
 			Probe(() => controller.Refresh());
-			Probe(() => controller.MoveActive(1));
+			Probe(() => controller.MoveActiveRow(1));
 			Probe(() => controller.SetActiveRow(0));
 			Probe(() => controller.AcceptAsync());
 			Probe(() => controller.Dismiss());
@@ -127,7 +127,7 @@ public sealed partial class QuickPickControllerTests
 		controller.Refresh();
 		controller.Dismiss();
 
-		Assert.IsFalse(controller.MoveActive(1));
+		Assert.IsFalse(controller.MoveActiveRow(1));
 		Assert.IsFalse(controller.SetActiveRow(0));
 		Assert.IsFalse(controller.AcceptAsync().Result);
 		Assert.IsEmpty(provider.Requests);

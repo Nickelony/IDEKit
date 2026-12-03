@@ -82,7 +82,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	{
 		["MarkdownRendererForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipForeground),
 		["MarkdownRendererLinkForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipLinkForeground),
-		["MarkdownRendererBorderBrush"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipDividerBrush),
+		["MarkdownRendererBorderBrush"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipMarkdownBorderBrush),
 		["MarkdownRendererCodeBackground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipCodeBackground),
 		["MarkdownRendererMutedForeground"] = nameof(LanguageFeaturesResourceKeys.CompletionPresenterTooltipMutedForeground),
 	};
@@ -118,14 +118,14 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 	/// and Markdown building from, or <see langword="null"/> when the host supplied none. Without a resolve hook,
 	/// the resolve is left to the item of the default adapter.
 	/// </param>
-	/// <param name="resolveDelay">The delay before a selection change updates the tooltip.</param>
+	/// <param name="resolveDebounceDelay">The delay before a selection change updates the tooltip.</param>
 	/// <param name="logger">The logger for tooltip failures.</param>
 	internal CompletionTooltipPresenter(
 		CompletionTooltipPresenterContext context,
 		PlacementMode placement,
 		double horizontalOffset,
 		CompletionPresenterHooks? hooks,
-		TimeSpan resolveDelay,
+		TimeSpan resolveDebounceDelay,
 		ILogger logger
 	)
 	{
@@ -144,7 +144,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		// timer, so debounced description updates work even when the host schedules no requests. The debouncer
 		// is bound to the editor dispatcher explicitly, even when the presenter was created on a thread whose
 		// dispatcher is not the editor's.
-		_updateDebouncer = new DispatcherDebouncer(resolveDelay, context.Dispatcher);
+		_updateDebouncer = new DispatcherDebouncer(resolveDebounceDelay, context.Dispatcher);
 	}
 
 	/// <summary>Whether a debounced tooltip update is waiting for its delay.</summary>
@@ -210,7 +210,7 @@ internal sealed partial class CompletionTooltipPresenter : IDisposable
 		_shown = null;
 
 		_updates.Invalidate();
-		_updates.CancelPendingRequest();
+		_updates.CancelInFlightRequest();
 		_updateDebouncer.Cancel();
 	}
 

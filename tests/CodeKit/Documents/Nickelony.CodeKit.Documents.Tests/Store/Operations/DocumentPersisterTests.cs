@@ -15,7 +15,7 @@ public sealed class DocumentPersisterTests
 
 	public required TestContext TestContext { get; set; }
 
-	private static DocumentCommitRequest CommitOf(LogicalDocument document, FileStamp expected) =>
+	private static DocumentSaveRequest CommitOf(LogicalDocument document, FileStamp expected) =>
 		new(StoreCollaboratorsTestHost.IdentityOf(document), expected);
 
 	[TestMethod]
@@ -25,14 +25,14 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
 
-		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
-		DocumentCommitResult result = await host
-			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+		DocumentSaveResult result = await host
+			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
-		Assert.AreEqual("changed", document.PersistedContent);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
+		Assert.AreEqual("changed", document.SavedContent);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.IsFalse(document.IsDirty);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
@@ -44,11 +44,11 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		DocumentCommitResult result = await host
-			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+		DocumentSaveResult result = await host
+			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.IsEmpty(host.FileSystem.Calls);
 	}
 
@@ -58,11 +58,11 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		DocumentCommitResult result = await host
-			.Persister.CommitAsync(CommitOf(document, s_stampB), forceWrite: false, TestContext.CancellationToken)
+		DocumentSaveResult result = await host
+			.Persister.SaveAsync(CommitOf(document, s_stampB), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentCommitOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(s_stampA, result.ObservedOnDiskStamp);
 		Assert.IsEmpty(host.FileSystem.Calls);
 	}
@@ -73,13 +73,13 @@ public sealed class DocumentPersisterTests
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 
-		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
-		DocumentCommitResult result = await host
-			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
+		DocumentSaveResult result = await host
+			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: true, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, result.Outcome);
 		Assert.HasCount(1, host.FileSystem.Calls);
 	}
 
@@ -91,11 +91,11 @@ public sealed class DocumentPersisterTests
 		host.Edit(document, "changed");
 		host.FileSystem.OnWrite = (_, _, _, _) => throw new IOException("disk full");
 
-		DocumentCommitResult result = await host
-			.Persister.CommitAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
+		DocumentSaveResult result = await host
+			.Persister.SaveAsync(CommitOf(document, s_stampA), forceWrite: false, TestContext.CancellationToken)
 			.ConfigureAwait(false);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure?.Code);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 		Assert.IsEmpty(host.Stop());
@@ -153,7 +153,7 @@ public sealed class DocumentPersisterTests
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
 		host.Edit(document, "changed");
 
-		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced, s_stampB));
+		host.FileSystem.OnWrite = (_, _, _, _) => Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced, s_stampB));
 
 		var request = new DocumentConflictResolutionRequest(
 			StoreCollaboratorsTestHost.IdentityOf(document),

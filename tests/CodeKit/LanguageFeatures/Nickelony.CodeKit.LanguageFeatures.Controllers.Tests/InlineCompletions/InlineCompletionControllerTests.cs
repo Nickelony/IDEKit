@@ -11,7 +11,7 @@ public sealed class InlineCompletionControllerTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("inline-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(250.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(250.0);
 
 	private static InlineCompletionItem Item(string insertText, TextRange? range = null) => new(insertText, range);
 
@@ -29,7 +29,7 @@ public sealed class InlineCompletionControllerTests
 
 		Assert.IsEmpty(host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		PendingRequest request = Assert.ContainsSingle(host.Provider.Requests);
 
@@ -68,7 +68,7 @@ public sealed class InlineCompletionControllerTests
 
 		Assert.AreEqual("bar", host.LastShown!.Value.Text);
 
-		Assert.IsTrue(controller.AcceptAll());
+		Assert.IsTrue(controller.Accept());
 
 		Assert.AreEqual((new TextRange(4, 1), "bar)"), Assert.ContainsSingle(host.Replacements));
 		Assert.AreEqual("foo(bar)", host.Text);
@@ -250,7 +250,7 @@ public sealed class InlineCompletionControllerTests
 		host.Ask(controller);
 
 		host.Type(controller, "r");
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.AreEqual(new InlineCompletionGhost(Offset: 3, Text: " i", Index: 0, Count: 1), controller.Current);
 		Assert.HasCount(1, host.Provider.Requests);
@@ -274,7 +274,7 @@ public sealed class InlineCompletionControllerTests
 
 		Assert.IsNull(controller.Current);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 	}
@@ -293,7 +293,7 @@ public sealed class InlineCompletionControllerTests
 		Assert.IsNull(controller.Current);
 		Assert.IsNull(host.LastShown);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 	}
@@ -323,7 +323,7 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
-	public void AcceptAll_ReplacesTheRestOfTheRange_AsOneEdit_AndAsksForNoNewSuggestion()
+	public void Accept_ReplacesTheRestOfTheRange_AsOneEdit_AndAsksForNoNewSuggestion()
 	{
 		using var host = new Host { Text = "fo()", Caret = 2 };
 		using InlineCompletionController controller = host.Create();
@@ -331,12 +331,12 @@ public sealed class InlineCompletionControllerTests
 		host.Provider.Answer = [Item("for x", new TextRange(0, 4))];
 		host.Ask(controller);
 
-		Assert.IsTrue(controller.AcceptAll());
+		Assert.IsTrue(controller.Accept());
 
 		Assert.AreEqual((new TextRange(2, 2), "r x"), Assert.ContainsSingle(host.Replacements));
 		Assert.IsNull(controller.Current);
 
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.HasCount(1, host.Provider.Requests);
 	}
@@ -431,12 +431,12 @@ public sealed class InlineCompletionControllerTests
 		host.Type(controller, "x");
 		Assert.IsFalse(controller.Dismiss());
 
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.HasCount(1, host.Provider.Requests);
 
 		host.Type(controller, "y");
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 	}
@@ -447,7 +447,7 @@ public sealed class InlineCompletionControllerTests
 		using var host = new Host();
 		using InlineCompletionController controller = host.Create();
 
-		Assert.IsFalse(controller.AcceptAll());
+		Assert.IsFalse(controller.Accept());
 		Assert.IsFalse(controller.AcceptNextWord());
 		Assert.IsFalse(controller.ShowNext());
 		Assert.IsFalse(controller.ShowPrevious());
@@ -465,7 +465,7 @@ public sealed class InlineCompletionControllerTests
 
 		host.Caret = 5;
 
-		Assert.IsFalse(controller.AcceptAll());
+		Assert.IsFalse(controller.Accept());
 		Assert.IsNull(controller.Current);
 		Assert.IsEmpty(host.Replacements);
 	}
@@ -485,7 +485,7 @@ public sealed class InlineCompletionControllerTests
 
 		host.Type(controller, "x");
 		controller.Trigger();
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.HasCount(1, host.Provider.Requests);
 
@@ -510,7 +510,7 @@ public sealed class InlineCompletionControllerTests
 
 		controller.Trigger();
 		host.Type(controller, "x");
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.HasCount(1, host.Provider.Requests);
 	}
@@ -560,7 +560,7 @@ public sealed class InlineCompletionControllerTests
 		controller.Dispose();
 
 		host.Type(controller, "x");
-		host.Dispatcher.Advance(s_settleDelay * 2);
+		host.Dispatcher.Advance(s_debounceDelay * 2);
 
 		Assert.AreEqual(1, host.DetachCount);
 		Assert.IsEmpty(host.Provider.Requests);
@@ -613,7 +613,7 @@ public sealed class InlineCompletionControllerTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			InlineCompletionControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -728,7 +728,7 @@ public sealed class InlineCompletionControllerTests
 
 				options: InlineCompletionControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger

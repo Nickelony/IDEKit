@@ -35,13 +35,13 @@ public sealed class StartupFailureReporterTests
 				new StartupFailureReporterContext(
 					StartupState,
 					Events,
-					WorkspaceRootsDisplayText: "workspace",
+					WorkspaceRootFolderPathsDisplayText: "workspace",
 					ProviderDisplayName: "Test",
 					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: transientMessage,
 					PersistentStartupFailureMessage: persistentMessage,
-					MissingClientFailureMessage: missingClientMessage,
-					Options: new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = hardStartupFailureThreshold },
+					ClientUnavailableFailureMessage: missingClientMessage,
+					Options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = hardStartupFailureThreshold },
 					Logger
 				)
 			);
@@ -241,8 +241,8 @@ public sealed class StartupFailureReporterTests
 	{
 		using var fixture = new TestHost();
 
-		fixture.Reporter.ReportMissingClientFailure();
-		fixture.Reporter.ReportMissingClientFailure();
+		fixture.Reporter.ReportClientUnavailableFailure();
+		fixture.Reporter.ReportClientUnavailableFailure();
 
 		Assert.AreEqual(1, CountLogs(fixture, LogLevel.Error));
 
@@ -261,7 +261,7 @@ public sealed class StartupFailureReporterTests
 	{
 		using var fixture = new TestHost(missingClientMessage: " ");
 
-		fixture.Reporter.ReportMissingClientFailure();
+		fixture.Reporter.ReportClientUnavailableFailure();
 
 		Assert.AreEqual(1, CountLogs(fixture, LogLevel.Error));
 		Assert.IsEmpty(fixture.Failures);
@@ -273,7 +273,7 @@ public sealed class StartupFailureReporterTests
 		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: true);
-		fixture.Reporter.ReportMissingClientFailure();
+		fixture.Reporter.ReportClientUnavailableFailure();
 
 		// Both reports share the one persistent claim, so the host hears of a persistent failure once.
 		Assert.HasCount(1, fixture.Failures);

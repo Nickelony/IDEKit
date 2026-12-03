@@ -15,7 +15,7 @@ internal static class KeyBindingOverrideValidation
 	/// <exception cref="ArgumentException">
 	/// A list, entry, command id, binding or stroke is <see langword="null"/>.
 	/// </exception>
-	internal static void ThrowIfMalformed(KeyBindingOverrides overrides, string parameterName)
+	internal static void Validate(KeyBindingOverrides overrides, string parameterName)
 	{
 		if (overrides.Entries is null)
 			throw new ArgumentException("The loaded overrides must have a non-null entry list.", parameterName);

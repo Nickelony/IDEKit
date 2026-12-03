@@ -51,7 +51,7 @@ public sealed class KeyBindingServiceOptionsTests
 
 		KeyBindingService service = KeyBindingTestHelpers.CreateService(overrides);
 
-		Assert.AreEqual("Control+S", service.GetDisplayText(TestCommand.Save));
+		Assert.AreEqual("Control+S", service.GetShortcutText(TestCommand.Save));
 	}
 
 	/// <summary>A distinct formatter instance so the host override can be observed by reference.</summary>

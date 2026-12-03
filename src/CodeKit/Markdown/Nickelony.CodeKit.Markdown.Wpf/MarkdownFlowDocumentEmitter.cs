@@ -48,18 +48,18 @@ internal static class MarkdownFlowDocumentEmitter
 	}
 
 	/// <summary>
-	/// Creates a flow document that shows <paramref name="content"/> as a single plain-text paragraph,
+	/// Creates a flow document that shows <paramref name="text"/> as a single plain-text paragraph,
 	/// used by the fallback paths.
 	/// </summary>
-	/// <param name="content">The text to show.</param>
+	/// <param name="text">The text to show.</param>
 	/// <param name="resources">The resolved theme resources to render with.</param>
 	/// <returns>The plain-text document.</returns>
-	internal static FlowDocument CreatePlainTextDocument(string content, MarkdownThemeResources resources)
+	internal static FlowDocument CreatePlainTextDocument(string text, MarkdownThemeResources resources)
 	{
 		FlowDocument flowDocument = CreateBaseDocument(resources);
 
 		flowDocument.Blocks.Add(
-			new Paragraph(new Run(content)) { Margin = new Thickness(left: 0.0, top: 0.0, right: 0.0, bottom: resources.Theme.BlockSpacing) }
+			new Paragraph(new Run(text)) { Margin = new Thickness(left: 0.0, top: 0.0, right: 0.0, bottom: resources.Theme.BlockSpacing) }
 		);
 
 		return flowDocument;
@@ -125,10 +125,10 @@ internal static class MarkdownFlowDocumentEmitter
 				MarkdownCodeBlockFactory.CreateCodeBlockElement(plan: codeBlock, resources, options, customHighlightingInstaller)
 			),
 
-			MarkdownQuotePlan quote => CreateQuoteBlock(plan: quote, resources, options, customHighlightingInstaller),
-			MarkdownListPlan list => CreateListBlock(plan: list, resources, options, customHighlightingInstaller),
+			MarkdownQuotePlan quote => CreateQuote(plan: quote, resources, options, customHighlightingInstaller),
+			MarkdownListPlan list => CreateList(plan: list, resources, options, customHighlightingInstaller),
 			MarkdownThematicBreakPlan thematicBreak => CreateThematicBreak(thematicBreak, resources),
-			MarkdownTablePlan table => CreateTableBlock(plan: table, resources, options, customHighlightingInstaller),
+			MarkdownTablePlan table => CreateTable(plan: table, resources, options, customHighlightingInstaller),
 			_ => throw new UnreachableException($"The render plan holds a block of the unknown kind {plan.GetType().Name}."),
 		};
 
@@ -159,7 +159,7 @@ internal static class MarkdownFlowDocumentEmitter
 		return paragraph;
 	}
 
-	private static Section CreateQuoteBlock(
+	private static Section CreateQuote(
 		MarkdownQuotePlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -175,7 +175,7 @@ internal static class MarkdownFlowDocumentEmitter
 			},
 
 			Block.BorderBrushProperty,
-			MarkdownColorKind.Border
+			MarkdownColorKind.BorderBrush
 		);
 
 		foreach (MarkdownBlockPlan child in plan.Blocks)
@@ -184,7 +184,7 @@ internal static class MarkdownFlowDocumentEmitter
 		return section;
 	}
 
-	private static List CreateListBlock(
+	private static List CreateList(
 		MarkdownListPlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -202,7 +202,7 @@ internal static class MarkdownFlowDocumentEmitter
 				: plan.IsOrdered ? TextMarkerStyle.Decimal
 				: TextMarkerStyle.Disc,
 
-			StartIndex = plan.StartIndex,
+			StartIndex = plan.StartNumber,
 			MarkerOffset = plan.MarkerGap,
 			Padding = new Thickness(left: MeasureWidestMarker(plan, resources) + plan.MarkerGap, top: 0.0, right: 0.0, bottom: 0.0),
 		};
@@ -255,12 +255,12 @@ internal static class MarkdownFlowDocumentEmitter
 			resources.Apply(
 				new Border { Height = plan.Thickness, Margin = MarkdownThicknessConversion.ToEngine(plan.Margin) },
 				Border.BackgroundProperty,
-				MarkdownColorKind.Border
+				MarkdownColorKind.BorderBrush
 			)
 		);
 	}
 
-	private static Table CreateTableBlock(
+	private static Table CreateTable(
 		MarkdownTablePlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -288,7 +288,7 @@ internal static class MarkdownFlowDocumentEmitter
 					},
 
 					Block.BorderBrushProperty,
-					MarkdownColorKind.Border
+					MarkdownColorKind.BorderBrush
 				);
 
 				foreach (MarkdownBlockPlan child in cellPlan.Blocks)
@@ -296,7 +296,7 @@ internal static class MarkdownFlowDocumentEmitter
 
 				// The table is built from rows and cells with no TableColumns, so GFM column alignment is
 				// applied per cell instead of through column-level metadata.
-				if (MarkdownTextAlignmentConversion.ToEngine(cellPlan.Alignment) is TextAlignment textAlignment)
+				if (MarkdownColumnAlignmentConversion.ToEngine(cellPlan.Alignment) is TextAlignment textAlignment)
 					ApplyTextAlignment(cell, textAlignment);
 
 				row.Cells.Add(cell);
@@ -378,7 +378,7 @@ internal static class MarkdownFlowDocumentEmitter
 		{
 			MarkdownTextPlan text => new Run(text.Text),
 			MarkdownCodeSpanPlan codeSpan => CreateInlineCode(codeSpan, resources),
-			MarkdownCodeTextPlan codeText => CreateInlineCodeText(codeText, resources),
+			MarkdownCodeTextPlan codeText => CreateCodeText(codeText, resources),
 			MarkdownLinkPlan link => CreateLink(link, resources, options),
 			MarkdownEmphasisPlan emphasis => CreateEmphasis(emphasis, resources, options),
 			MarkdownLineBreakPlan => new LineBreak(),
@@ -437,7 +437,7 @@ internal static class MarkdownFlowDocumentEmitter
 
 			hyperlink.Click += (_, e) =>
 			{
-				MarkdownHyperlinkActivator.TryOpenHyperlink(openableUri, options);
+				MarkdownLinkActivator.TryOpenLink(openableUri, options);
 				e.Handled = true;
 			};
 		}
@@ -460,7 +460,7 @@ internal static class MarkdownFlowDocumentEmitter
 
 	// A run belongs to the text range of its paragraph, so the viewer selects and copies it. The explicit foreground keeps the code in the body
 	// color inside a link, as the chip does.
-	private static Run CreateInlineCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources)
+	private static Run CreateCodeText(MarkdownCodeTextPlan plan, MarkdownThemeResources resources)
 	{
 		Run run = resources.Apply(
 			new Run(plan.Text) { FontFamily = resources.CodeFontFamily, FontSize = resources.Theme.CodeFontSize },
@@ -501,7 +501,7 @@ internal static class MarkdownFlowDocumentEmitter
 			MarkdownColorKind.CodeBackground
 		);
 
-		return new InlineUIContainer(resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.Border))
+		return new InlineUIContainer(resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.BorderBrush))
 		{
 			BaselineAlignment = BaselineAlignment.Center,
 		};

@@ -357,7 +357,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 		var tracker = new UnsavedChangesTracker(() => editor.Document);
 		int changeCount = 0;
 
-		tracker.SetBaseline(text);
+		tracker.SetSavedText(text);
 
 		// The first read attaches the tracker to the document.
 		Assert.IsEmpty(tracker.GetMarkedLineNumbers());
@@ -621,7 +621,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.CaretOffset = 3;
 
-		Assert.IsTrue(editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown));
+		Assert.IsTrue(editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateLinesDown));
 		Assert.AreEqual("one line" + TerminatorOf(style) + "one line", editor.Text);
 	}
 
@@ -632,7 +632,7 @@ public sealed class CodeEditorLineTerminatorExtensionsTests
 
 		editor.CaretOffset = 3;
 
-		Assert.IsTrue(editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateDown));
+		Assert.IsTrue(editor.GetCodeEditor().ApplyLineEdit(LineEditKind.DuplicateLinesDown));
 		Assert.AreEqual("one line" + Environment.NewLine + "one line", editor.Text);
 	}
 

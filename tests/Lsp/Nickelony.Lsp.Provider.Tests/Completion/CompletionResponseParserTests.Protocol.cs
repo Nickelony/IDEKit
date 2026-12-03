@@ -110,8 +110,8 @@ public sealed partial class CompletionResponseParserTests
 
 		CompletionTextEdit edit = item.AdditionalTextEdits[0];
 
-		Assert.AreEqual(6, edit.ReplacementRange.Offset);
-		Assert.AreEqual(0, edit.ReplacementRange.Length);
+		Assert.AreEqual(6, edit.EffectiveReplaceRange.Offset);
+		Assert.AreEqual(0, edit.EffectiveReplaceRange.Length);
 		Assert.AreEqual("local print = print\n", edit.NewText);
 	}
 

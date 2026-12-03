@@ -25,7 +25,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 		LanguageServerFeatureProviderOptions options = providerOptions ?? LanguageServerFeatureProviderOptions.Default;
 
 		// Every collaborator that compares paths reads the same options, as the provider composition builds them.
-		Documents = new MirroredDocumentTracker(options.DocumentIdentity);
+		Documents = new MirroredDocumentTracker(options.IdentityPolicy);
 		Scheduler = new DocumentOperationScheduler(options);
 		PendingCloses = new PendingCloseTracker(options);
 
@@ -37,12 +37,12 @@ internal sealed class SynchronizerTestHost : IDisposable
 			new StartupFailureReporterContext(
 				startupState,
 				Events,
-				WorkspaceRootsDisplayText: "workspace",
+				WorkspaceRootFolderPathsDisplayText: "workspace",
 				ProviderDisplayName: "Test",
 				ServerDisplayName: "test language server",
 				TransientStartupFailureMessage: "start failed",
 				PersistentStartupFailureMessage: "start failed",
-				MissingClientFailureMessage: "no client",
+				ClientUnavailableFailureMessage: "no client",
 				options,
 				Logger: NullLogger.Instance
 			)
@@ -67,7 +67,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 
 		Runner = new RequestRunner(
 			new RequestRunnerContext(
-				WorkspaceRootsDisplayText: "workspace",
+				WorkspaceRootFolderPathsDisplayText: "workspace",
 				Client,
 				options,
 				Disposal,
@@ -101,7 +101,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 			DiagnosticsDropped: documentUri => Record($"diagnostics-dropped:{Path.GetFileName(documentUri.LocalPath)}")
 		);
 
-		var notificationSender = new DocumentNotificationSender(Context, languageId: static _ => "test");
+		var notificationSender = new DocumentNotificationSender(Context, getLanguageId: static _ => "test");
 
 		Closer = new DocumentCloser(Context, Scheduler, PendingCloses, notificationSender, signals);
 		ReleaseRunner = new DocumentRequestReleaseRunner(Context, Scheduler, PendingCloses, Closer, TestHooks);

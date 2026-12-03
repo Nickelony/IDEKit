@@ -56,26 +56,26 @@ public sealed class RuleSetCache<TRuleSet>
 	private static HashSet<RuleSetCache<TRuleSet>>? s_buildsInProgress;
 
 	private readonly Func<TRuleSet> _build;
-	private readonly Func<int>? _cacheVersion;
+	private readonly Func<int>? _getCacheVersion;
 	private readonly Lazy<TRuleSet>? _staticRuleSet;
 
 	private Snapshot? _snapshot;
 
 	/// <param name="build">Builds the rule set; it must not read <see cref="Value"/> of this cache.</param>
-	/// <param name="cacheVersion">
+	/// <param name="getCacheVersion">
 	/// Returns the current version of the data the rule set derives from, or <see langword="null"/> to build
 	/// the rule set once. A callback must not read <see cref="Value"/> of this cache.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="build"/> is <see langword="null"/>.</exception>
-	public RuleSetCache(Func<TRuleSet> build, Func<int>? cacheVersion = null)
+	public RuleSetCache(Func<TRuleSet> build, Func<int>? getCacheVersion = null)
 	{
 		ArgumentNullException.ThrowIfNull(build);
 
 		_build = build;
-		_cacheVersion = cacheVersion;
+		_getCacheVersion = getCacheVersion;
 
 		// PublicationOnly keeps a failed build from being cached, so a transient failure does not poison the cache.
-		if (_cacheVersion is null)
+		if (_getCacheVersion is null)
 			_staticRuleSet = new Lazy<TRuleSet>(BuildStatic, LazyThreadSafetyMode.PublicationOnly);
 	}
 
@@ -110,7 +110,7 @@ public sealed class RuleSetCache<TRuleSet>
 			}
 
 			// Static and versioned are mutually exclusive: the constructor creates the lazy path only when there is no cache version.
-			if (_cacheVersion is null)
+			if (_getCacheVersion is null)
 			{
 				Debug.Assert(_staticRuleSet is not null, "The static rule set is created whenever there is no cache version.");
 				return _staticRuleSet.Value;
@@ -127,7 +127,7 @@ public sealed class RuleSetCache<TRuleSet>
 
 			try
 			{
-				version = _cacheVersion();
+				version = _getCacheVersion();
 			}
 			finally
 			{

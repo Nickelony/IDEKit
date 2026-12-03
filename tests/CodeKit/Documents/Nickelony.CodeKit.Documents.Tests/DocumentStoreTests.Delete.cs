@@ -172,7 +172,7 @@ public sealed partial class DocumentStoreTests
 	public async Task DeleteFolder_GateContention_LeavesEarlierDocumentsReplaceable()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -188,8 +188,8 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(second.DocumentKey, second.DocumentUri, second.Version), "edited", second.FileFormat)
 		);
 
-		Task<DocumentCommitResult> commit = store.CommitAsync(
-			new DocumentCommitRequest(
+		Task<DocumentSaveResult> commit = store.SaveAsync(
+			new DocumentSaveRequest(
 				new(edited.Snapshot!.DocumentKey, edited.Snapshot.DocumentUri, edited.Snapshot.Version),
 				edited.Snapshot.OnDiskStamp
 			),
@@ -207,13 +207,13 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(DocumentFolderDeleteOutcome.OperationInProgress, delete.Outcome);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "committed")
 			)
 		);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, (await commit).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await commit).Outcome);
 
 		// The failed delete must not leave the earlier document's delete reservation behind; otherwise, it
 		// rejects every later Replace with OperationInProgress.

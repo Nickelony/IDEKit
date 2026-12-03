@@ -36,7 +36,7 @@ public sealed class EditorUndoClosedDocumentTests
 
 		b.Editor.Document.Insert(0, "x");
 
-		using (host.Histories.Tracker.BeginGroup("Rename symbol"))
+		using (host.Histories.UndoTracker.BeginGroup("Rename symbol"))
 		{
 			a.Editor.Document.Replace(0, 5, "ALPHA");
 			b.Editor.Document.Replace(6, 3, "new");
@@ -85,7 +85,7 @@ public sealed class EditorUndoClosedDocumentTests
 		EditorUndoTestHost.Pane a = await host.OpenFileAsync(pathA, s_noMerge);
 		EditorUndoTestHost.Pane b = await host.OpenFileAsync(pathB, s_noMerge);
 
-		using (host.Histories.Tracker.BeginGroup("Rename symbol"))
+		using (host.Histories.UndoTracker.BeginGroup("Rename symbol"))
 		{
 			a.Editor.Document.Replace(0, 5, "ALPHA");
 			b.Editor.Document.Replace(5, 3, "new");
@@ -113,7 +113,7 @@ public sealed class EditorUndoClosedDocumentTests
 		EditorUndoTestHost.Pane a = await host.OpenAsync(s_noMerge, host.NewDocument("alpha"));
 		EditorUndoTestHost.Pane b = await host.OpenAsync(s_noMerge, host.NewDocument("beta old"));
 
-		using (host.Histories.Tracker.BeginGroup("Rename symbol"))
+		using (host.Histories.UndoTracker.BeginGroup("Rename symbol"))
 		{
 			a.Editor.Document.Replace(0, 5, "ALPHA");
 			b.Editor.Document.Replace(5, 3, "new");

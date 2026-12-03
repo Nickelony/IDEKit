@@ -1,7 +1,7 @@
 #nullable enable
 Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>
 Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.DefaultTheme.get -> TTheme!
-Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.GetTheme(string? nameOrAlias) -> TTheme!
+Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.GetThemeOrDefault(string? nameOrAlias) -> TTheme!
 Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.ThemeCatalog(System.Collections.Generic.IEnumerable<TTheme!>! themes, string! defaultThemeName, Nickelony.Toolkit.Theming.ThemeCatalogHooks<TTheme!> hooks) -> void
 Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.Themes.get -> System.Collections.Generic.IReadOnlyList<TTheme!>!
 Nickelony.Toolkit.Theming.ThemeCatalog<TTheme>.TryGetTheme(string? nameOrAlias, out TTheme? theme) -> bool

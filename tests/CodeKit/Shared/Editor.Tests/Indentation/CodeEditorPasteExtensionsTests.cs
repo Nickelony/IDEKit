@@ -106,6 +106,6 @@ public sealed class CodeEditorPasteExtensionsTests
 
 	private sealed class KeepingPolicy : IIndentationPolicy
 	{
-		public EnterAction GetEnterAction(in IndentationRequest request) => EnterAction.Keep;
+		public EnterAction GetEnterAction(in IndentationRequest request) => EnterAction.LeaveUnchanged;
 	}
 }

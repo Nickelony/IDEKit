@@ -243,7 +243,7 @@ public partial class FindBar : Control
 	// The recent texts of a box open under it as a menu, and a choice goes into the box as the user's own edit.
 	partial void ShowHistory(bool replace)
 	{
-		FindHistory history = replace ? ReplaceHistory : SearchHistory;
+		FindHistory history = replace ? ReplaceHistory : FindHistory;
 		TextBox? box = replace ? ReplaceBoxPart : FindBoxPart;
 
 		if (box is null || history.Items.Count == 0 || !box.IsVisible)

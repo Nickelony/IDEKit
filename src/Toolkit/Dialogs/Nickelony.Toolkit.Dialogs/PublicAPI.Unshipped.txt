@@ -68,7 +68,7 @@ Nickelony.Toolkit.Dialogs.FolderPickerOptions.InitialFolderPath.init -> void
 Nickelony.Toolkit.Dialogs.FolderPickerOptions.Title.get -> string?
 Nickelony.Toolkit.Dialogs.FolderPickerOptions.Title.init -> void
 Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<TOwner>
-Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<TOwner>.Find(System.ComponentModel.INotifyPropertyChanged! viewModel) -> TOwner?
+Nickelony.Toolkit.Dialogs.IDialogOwnerResolver<TOwner>.Resolve(System.ComponentModel.INotifyPropertyChanged! viewModel) -> TOwner?
 Nickelony.Toolkit.Dialogs.IDialogService
 Nickelony.Toolkit.Dialogs.IDialogService.Activate(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool
 Nickelony.Toolkit.Dialogs.IDialogService.Close(System.ComponentModel.INotifyPropertyChanged! viewModel) -> bool

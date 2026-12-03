@@ -20,20 +20,20 @@ public sealed class DockEditorTargetTests
 
 		factory.InitLayout(root);
 
-		var hooks = new EditorDockPresenterHooks { TitleOf = static _ => string.Empty, ContentOf = static _ => new TextBlock() };
+		var hooks = new EditorDockPresenterHooks { GetTitle = static _ => string.Empty, GetContent = static _ => new TextBlock() };
 		var target = new DockEditorTarget(factory, root, area, hooks);
 
 		root.FocusedDockable = empty;
 
-		Assert.IsNull(target.Describe().ActivePaneKey, "A dock with no document has no group that the layout could make active.");
+		Assert.IsNull(target.Capture().ActivePaneKey, "A dock with no document has no group that the layout could make active.");
 
 		root.FocusedDockable = document;
 
-		Assert.AreSame(filled, target.Describe().ActivePaneKey);
+		Assert.AreSame(filled, target.Capture().ActivePaneKey);
 
 		root.FocusedDockable = filled;
 
-		Assert.AreSame(filled, target.Describe().ActivePaneKey);
+		Assert.AreSame(filled, target.Capture().ActivePaneKey);
 	}
 
 	[TestMethod]
@@ -45,7 +45,7 @@ public sealed class DockEditorTargetTests
 
 		factory.InitLayout(root);
 
-		var hooks = new EditorDockPresenterHooks { TitleOf = static tab => (string)tab.Tag!, ContentOf = static _ => new TextBlock() };
+		var hooks = new EditorDockPresenterHooks { GetTitle = static tab => (string)tab.Tag!, GetContent = static _ => new TextBlock() };
 		var target = new DockEditorTarget(factory, root, area, hooks);
 		var map = new DockingMap();
 		var layout = new EditorLayout();
@@ -53,12 +53,12 @@ public sealed class DockEditorTargetTests
 		EditorTab a = layout.Open(TestDocumentUris.Of("a"), tag: "a");
 		EditorTab b = layout.Open(TestDocumentUris.Of("b"), tag: "b");
 
-		target.Realize(Show(a, b), map);
+		target.Apply(Show(a, b), map);
 
 		Assert.AreEqual(2, target.DocumentCount);
 
 		layout.Remove(b);
-		target.Realize(Show(a), map);
+		target.Apply(Show(a), map);
 
 		Assert.IsFalse(b.IsOpen);
 		Assert.AreEqual(1, target.DocumentCount, "A closed tab that the host still holds keeps no document.");

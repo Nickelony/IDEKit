@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <see cref="DocumentHistoryTracker.Join"/> hands one to a recorder. The first recorder
+/// <see cref="DocumentHistoryTracker.JoinRecording"/> hands one to a recorder. The first recorder
 /// of a document records it, and the others wait. The tracker hands the recording to the next one in line
 /// when the recorder that holds it calls <see cref="Release"/>.
 /// </para>

@@ -104,7 +104,7 @@ public sealed class DockingSnapshotTests
 		{
 			Orientation = orientation,
 			Children = [Pane(s_paneA, s_documentA), Pane(s_paneB, s_documentB)],
-			Sizes = sizes,
+			Shares = sizes,
 		};
 	}
 }

@@ -29,7 +29,7 @@ public sealed partial class CompletionControllerFactoryTests
 			CompletionTestHelpers.CreateHostedController(
 				hooks: new CompletionPresenterHooks
 				{
-					CompletionItemFactory = static _ => throw new InvalidOperationException("The item factory failed."),
+					CompletionDataFactory = static _ => throw new InvalidOperationException("The item factory failed."),
 				},
 
 				logger: logger,

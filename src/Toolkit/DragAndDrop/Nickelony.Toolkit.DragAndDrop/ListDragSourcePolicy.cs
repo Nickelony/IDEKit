@@ -65,7 +65,7 @@ public sealed class ListDragSourcePolicy : IDragSourcePolicy
 	/// <remarks>
 	/// A list has nothing to do when a drag ends: the target changed the lists already.
 	/// </remarks>
-	public void HandleDragCompleted(DragSession session, TransferResult result)
+	public void OnDragCompleted(DragSession session, TransferResult result)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 		ArgumentNullException.ThrowIfNull(result);

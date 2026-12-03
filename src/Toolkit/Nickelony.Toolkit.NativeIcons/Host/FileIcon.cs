@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>
 /// The size of the icon that the shell shows for a file, by the names that the Windows shell gives its image lists.
@@ -47,7 +47,7 @@ public enum FileIconOutcome
 	Unsupported = 5,
 
 	/// <summary>
-	/// The system or a tool refused the lookup; <see cref="FileIconResult.Detail"/> names the reason.
+	/// The system or a tool refused the lookup; <see cref="FileIconResult.Message"/> names the reason.
 	/// </summary>
 	Failed = 6,
 }
@@ -126,7 +126,7 @@ public sealed record FileIconResult
 	public ReadOnlyMemory<byte>? Svg { get; init; }
 
 	/// <summary>The reason of a failure, or a note about the icon.</summary>
-	public string? Detail { get; init; }
+	public string? Message { get; init; }
 
 	/// <summary>
 	/// Writes the image as the bytes of an ICO file, which <c>System.Drawing.Icon</c> and most imaging libraries read.
@@ -140,10 +140,10 @@ public sealed record FileIconResult
 		if (Image is not { } image)
 			throw new InvalidOperationException("The result holds no raster image.");
 
-		return image.Width > IconFileCodec.MaxImageSize || image.Height > IconFileCodec.MaxImageSize
+		return image.Width > IcoCodec.MaxImageSize || image.Height > IcoCodec.MaxImageSize
 			? throw new InvalidOperationException(
-				$"An ICO file holds images of at most {IconFileCodec.MaxImageSize} pixels, and the icon is {image.Width} by {image.Height}."
+				$"An ICO file holds images of at most {IcoCodec.MaxImageSize} pixels, and the icon is {image.Width} by {image.Height}."
 			)
-			: IconFileCodec.Encode(new IconImageSet([image]));
+			: IcoCodec.Encode(new IconImageSet([image]));
 	}
 }

@@ -82,15 +82,15 @@ public sealed record ProblemMatcher
 	public ProblemSeverity DefaultSeverity { get; init; } = ProblemSeverity.Error;
 
 	/// <summary>
-	/// How the file name of a problem is read; defaults to <see cref="ProblemFileLocationMode.Either"/>.
+	/// How the file name of a problem is read; defaults to <see cref="ProblemFileLocationMode.AutoDetect"/>.
 	/// </summary>
-	public ProblemFileLocationMode FileLocation { get; init; } = ProblemFileLocationMode.Either;
+	public ProblemFileLocationMode FileLocation { get; init; } = ProblemFileLocationMode.AutoDetect;
 
 	/// <summary>
 	/// The folder that a relative file name is relative to; <see langword="null"/> uses the folder
 	/// that <see cref="CreateSession"/> receives, which a task sets to its working directory.
 	/// </summary>
-	public string? FileRootPath { get; init; }
+	public string? BaseDirectory { get; init; }
 
 	/// <summary>
 	/// The patterns that bracket the cycles of a background task, or <see langword="null"/> for a matcher
@@ -99,16 +99,16 @@ public sealed record ProblemMatcher
 	public BackgroundPatternPair? Background { get; init; }
 
 	/// <summary>Creates the object that reads the lines of one run.</summary>
-	/// <param name="defaultRootPath">
-	/// The folder that a relative file name is relative to when <see cref="FileRootPath"/> is <see langword="null"/>.
+	/// <param name="defaultBaseDirectory">
+	/// The folder that a relative file name is relative to when <see cref="BaseDirectory"/> is <see langword="null"/>.
 	/// </param>
 	/// <returns>A session that holds no state yet.</returns>
-	public ProblemMatchSession CreateSession(string? defaultRootPath = null) => new(this, _resolved, FileRootPath ?? defaultRootPath);
+	public ProblemMatchSession CreateSession(string? defaultBaseDirectory = null) => new(this, _resolved, BaseDirectory ?? defaultBaseDirectory);
 
 	/// <summary>Finds every problem in the lines of one complete output.</summary>
 	/// <param name="lines">The lines of the output, in order and without their line terminators.</param>
-	/// <param name="defaultRootPath">
-	/// The folder that a relative file name is relative to when <see cref="FileRootPath"/> is <see langword="null"/>.
+	/// <param name="defaultBaseDirectory">
+	/// The folder that a relative file name is relative to when <see cref="BaseDirectory"/> is <see langword="null"/>.
 	/// </param>
 	/// <returns>The problems in the order of the lines, or an empty list when none matches.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="lines"/> is <see langword="null"/>.</exception>
@@ -117,11 +117,11 @@ public sealed record ProblemMatcher
 	/// of a compiler it ran in its own process reads it in one call, and a host that wants the cycles of a background
 	/// tool runs the tool through <see cref="TaskRunner"/>.
 	/// </remarks>
-	public IReadOnlyList<ProblemMatch> FindProblems(IEnumerable<string> lines, string? defaultRootPath = null)
+	public IReadOnlyList<ProblemMatch> FindProblems(IEnumerable<string> lines, string? defaultBaseDirectory = null)
 	{
 		ArgumentNullException.ThrowIfNull(lines);
 
-		ProblemMatchSession session = CreateSession(defaultRootPath);
+		ProblemMatchSession session = CreateSession(defaultBaseDirectory);
 		List<ProblemMatch> problems = [];
 
 		foreach (string line in lines)

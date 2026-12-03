@@ -30,7 +30,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 			Host = new SynchronizerTestHost(Client);
 			Source = new SemanticTokensSource(context: Host.Context, requestRunner: Host.Runner, scheduler: Host.Scheduler, events: Host.Events);
 
-			Source.SemanticTokensUpdated += (_, eventArgs) =>
+			Source.SemanticTokensChanged += (_, eventArgs) =>
 			{
 				lock (_syncRoot)
 					Raised.Add(eventArgs);
@@ -43,7 +43,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 
 		internal SemanticTokensSource Source { get; }
 
-		internal List<SemanticTokensUpdatedEventArgs> Raised { get; } = [];
+		internal List<SemanticTokensChangedEventArgs> Raised { get; } = [];
 
 		internal List<object> Requests { get; } = [];
 
@@ -135,7 +135,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 
 		Assert.AreEqual("r1", delta.PreviousResultId);
 		Assert.AreEqual(1, scenario.Count(LspMethodNames.SemanticTokensFull));
-		Assert.AreSequenceEqual(["keyword", "variable"], [.. scenario.Raised[1].SemanticTokens.Select(static token => token.Type)]);
+		Assert.AreSequenceEqual(["keyword", "variable"], [.. scenario.Raised[1].Tokens.Select(static token => token.Type)]);
 	}
 
 	[TestMethod]
@@ -166,7 +166,7 @@ public sealed class SemanticTokensDeltaAndRangeTests
 		await scenario.RefreshAsync(document);
 		await scenario.RefreshAsync(document);
 
-		SemanticToken token = Assert.ContainsSingle(scenario.Raised[1].SemanticTokens);
+		SemanticToken token = Assert.ContainsSingle(scenario.Raised[1].Tokens);
 
 		Assert.AreEqual("variable", token.Type);
 	}

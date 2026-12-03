@@ -40,7 +40,7 @@ public sealed partial class DocumentStoreTests
 		await using (
 			var sensitive = new DocumentStore(
 				sensitiveFileSystem,
-				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+				new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } }
 			)
 		)
 		{
@@ -59,7 +59,7 @@ public sealed partial class DocumentStoreTests
 		await using (
 			var insensitive = new DocumentStore(
 				insensitiveFileSystem,
-				new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+				new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } }
 			)
 		)
 		{
@@ -81,18 +81,18 @@ public sealed partial class DocumentStoreTests
 
 		await using var caseSensitiveStore = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive } }
 		);
 
 		await using var caseInsensitiveStore = new DocumentStore(
 			fileSystem,
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive } }
 		);
 
 		// The explicitly supplied policy is exposed; the case-variant open test pins the behavioral
 		// difference between the two policies.
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, caseSensitiveStore.Options.DocumentIdentity.FileDefault);
-		Assert.AreEqual(LocalPathComparisonPolicy.CaseInsensitive, caseInsensitiveStore.Options.DocumentIdentity.FileDefault);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseSensitive, caseSensitiveStore.Options.IdentityPolicy.DefaultPathComparison);
+		Assert.AreEqual(LocalPathComparisonPolicy.CaseInsensitive, caseInsensitiveStore.Options.IdentityPolicy.DefaultPathComparison);
 	}
 
 	[TestMethod]
@@ -300,7 +300,7 @@ public sealed partial class DocumentStoreTests
 	public async Task Open_WaitsForSaveAsDestinationReservationAndReturnsRetargetedDocument()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
-		var pendingReplacement = new TaskCompletionSource<FileReplacementResult>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		fileSystem.PendingReplacement = pendingReplacement.Task;
 
@@ -323,8 +323,8 @@ public sealed partial class DocumentStoreTests
 		Assert.IsFalse(open.IsCompleted);
 
 		pendingReplacement.SetResult(
-			new FileReplacementResult(
-				FileReplacementOutcome.Replaced,
+			new FileWriteResult(
+				FileWriteOutcome.Replaced,
 				new FileStamp(Exists: true, Length: 7, LastWriteTimeUtc: DateTime.UnixEpoch.AddMinutes(1), ContentHash: "saved")
 			)
 		);
@@ -458,7 +458,7 @@ public sealed partial class DocumentStoreTests
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 		DocumentSnapshot opened = (await store.OpenAsync(path, options, TestContext.CancellationToken)).Snapshot!;
-		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(opened), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(opened), TestContext.CancellationToken);
 
 		Assert.IsFalse(opened.ExistsOnDisk);
 		Assert.AreEqual(string.Empty, opened.Content);
@@ -467,7 +467,7 @@ public sealed partial class DocumentStoreTests
 		Assert.IsNull(opened.OnDiskStamp.Length);
 		Assert.IsNull(opened.OnDiskStamp.LastWriteTimeUtc);
 		Assert.IsNull(opened.OnDiskStamp.ContentHash);
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.IsTrue(File.Exists(path));
 		Assert.AreEqual(2, new FileInfo(path).Length);
 		Assert.AreSequenceEqual(new byte[] { 0xFF, 0xFE }, File.ReadAllBytes(path));
@@ -496,9 +496,9 @@ public sealed partial class DocumentStoreTests
 			new DocumentReplaceRequest(new(opened.DocumentKey, opened.DocumentUri, opened.Version), "café", opened.FileFormat)
 		);
 
-		DocumentCommitResult committed = await store.CommitAsync(CreateCommitRequest(replaced.Snapshot!), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(replaced.Snapshot!), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreSequenceEqual(new byte[] { 0x63, 0x61, 0x66, 0xE9 }, File.ReadAllBytes(path));
 		Assert.IsFalse(committed.Snapshot!.IsDirty);
 	}

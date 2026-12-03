@@ -140,7 +140,7 @@ public sealed partial class DocumentTextViewBaseTests
 		// A rejection of a request at another version is not this publication.
 		DocumentSnapshot stale = Snapshot("print(1)", version: 0, key: opened.DocumentKey);
 
-		view.AcknowledgeApply(new DocumentMutationResult(DocumentMutationOutcome.StaleDocument, stale.Identity with { Version = 7 }, stale));
+		view.AcknowledgeApply(new DocumentMutationResult(DocumentMutationOutcome.StaleVersion, stale.Identity with { Version = 7 }, stale));
 
 		// A discard requested against the same version carries other text, so it is not this publication either.
 		DocumentSnapshot discarded = Snapshot("print(1)", version: 1, key: opened.DocumentKey);

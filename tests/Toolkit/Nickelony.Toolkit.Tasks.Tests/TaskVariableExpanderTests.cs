@@ -66,7 +66,7 @@ public sealed class TaskVariableExpanderTests
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("open ${file} in ${workspaceFolder}", new TaskContext());
 
 		Assert.AreEqual("open ${file} in ${workspaceFolder}", expansion.Text);
-		Assert.AreSequenceEqual(["file", "workspaceFolder"], [.. expansion.UnresolvedNames]);
+		Assert.AreSequenceEqual(["file", "workspaceFolder"], [.. expansion.UnresolvedVariables]);
 		Assert.IsFalse(expansion.IsComplete);
 	}
 
@@ -74,21 +74,21 @@ public sealed class TaskVariableExpanderTests
 	public void Expand_RelativeFileWithNoFolder_IsUnresolved()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${relativeFile}", new TaskContext { FilePath = s_file });
-		Assert.AreSequenceEqual(["relativeFile"], [.. expansion.UnresolvedNames]);
+		Assert.AreSequenceEqual(["relativeFile"], [.. expansion.UnresolvedVariables]);
 	}
 
 	[TestMethod]
 	public void Expand_AnUnknownName_IsUnresolved()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${nothing} and ${config:tabSize}", Context());
-		Assert.AreSequenceEqual(["nothing", "config:tabSize"], [.. expansion.UnresolvedNames]);
+		Assert.AreSequenceEqual(["nothing", "config:tabSize"], [.. expansion.UnresolvedVariables]);
 	}
 
 	[TestMethod]
 	public void Expand_TheSameUnresolvedNameTwice_IsListedOnce()
 	{
 		TaskVariableExpansion expansion = TaskVariableExpander.Expand("${a}${b}${a}", new TaskContext());
-		Assert.AreSequenceEqual(["a", "b"], [.. expansion.UnresolvedNames]);
+		Assert.AreSequenceEqual(["a", "b"], [.. expansion.UnresolvedVariables]);
 	}
 
 	[TestMethod]
@@ -114,7 +114,7 @@ public sealed class TaskVariableExpanderTests
 	{
 		TaskContext context = new()
 		{
-			Values = new Dictionary<string, string> { ["config:tabSize"] = "4", ["target"] = "net8.0" },
+			Variables = new Dictionary<string, string> { ["config:tabSize"] = "4", ["target"] = "net8.0" },
 		};
 
 		Assert.AreEqual("-t net8.0 --tabs 4", TaskVariableExpander.Expand("-t ${target} --tabs ${config:tabSize}", context).Text);
@@ -123,7 +123,7 @@ public sealed class TaskVariableExpanderTests
 	[TestMethod]
 	public void Expand_AVariableOfTheHost_WinsOverTheOneThePackageDefines()
 	{
-		TaskContext context = Context() with { Values = new Dictionary<string, string> { ["file"] = "chosen.lua" } };
+		TaskContext context = Context() with { Variables = new Dictionary<string, string> { ["file"] = "chosen.lua" } };
 		Assert.AreEqual("chosen.lua", TaskVariableExpander.Expand("${file}", context).Text);
 	}
 
@@ -132,7 +132,7 @@ public sealed class TaskVariableExpanderTests
 	{
 		TaskContext context = new()
 		{
-			Values = new Dictionary<string, string> { ["a"] = "${b}", ["b"] = "x" },
+			Variables = new Dictionary<string, string> { ["a"] = "${b}", ["b"] = "x" },
 		};
 
 		Assert.AreEqual("${b}", TaskVariableExpander.Expand("${a}", context).Text);
@@ -192,7 +192,7 @@ public sealed class TaskVariableExpanderTests
 	public void Values_TheDictionaryOfTheCaller_IsCopied()
 	{
 		Dictionary<string, string> values = new() { ["a"] = "1" };
-		TaskContext context = new() { Values = values };
+		TaskContext context = new() { Variables = values };
 
 		values["a"] = "2";
 

@@ -238,19 +238,19 @@ public static class LspMethodNames
 	public const string PrepareCallHierarchy = "textDocument/prepareCallHierarchy";
 
 	/// <summary>The wire name of the <c>callHierarchy/incomingCalls</c> method.</summary>
-	public const string IncomingCalls = "callHierarchy/incomingCalls";
+	public const string CallHierarchyIncomingCalls = "callHierarchy/incomingCalls";
 
 	/// <summary>The wire name of the <c>callHierarchy/outgoingCalls</c> method.</summary>
-	public const string OutgoingCalls = "callHierarchy/outgoingCalls";
+	public const string CallHierarchyOutgoingCalls = "callHierarchy/outgoingCalls";
 
 	/// <summary>The wire name of the <c>textDocument/prepareTypeHierarchy</c> method.</summary>
 	public const string PrepareTypeHierarchy = "textDocument/prepareTypeHierarchy";
 
 	/// <summary>The wire name of the <c>typeHierarchy/supertypes</c> method.</summary>
-	public const string Supertypes = "typeHierarchy/supertypes";
+	public const string TypeHierarchySupertypes = "typeHierarchy/supertypes";
 
 	/// <summary>The wire name of the <c>typeHierarchy/subtypes</c> method.</summary>
-	public const string Subtypes = "typeHierarchy/subtypes";
+	public const string TypeHierarchySubtypes = "typeHierarchy/subtypes";
 
 	/// <summary>The wire name of the <c>textDocument/prepareRename</c> method.</summary>
 	public const string PrepareRename = "textDocument/prepareRename";

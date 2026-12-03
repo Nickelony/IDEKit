@@ -36,12 +36,12 @@ public sealed class TreeListRowElementTests
 {
 	private static readonly TreeListViewLayout s_layout = new(RowHeight: 22.0, IndentWidth: 16.0, Width: 300.0);
 
-	private static TreeListRow Item(string label = "file.cs", bool isSelected = false, bool isFocused = false)
+	private static TreeListRow Item(string label = "file.cs", bool isSelected = false, bool isCurrent = false)
 	{
 		return new(Index: 0, Key: label, Kind: TreeListRowKind.Item, Depth: 1, Descriptor: new TreeListItemDescriptor(label))
 		{
 			IsSelected = isSelected,
-			IsFocused = isFocused,
+			IsCurrent = isCurrent,
 		};
 	}
 
@@ -432,19 +432,19 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
-	public void TheFocusedRow_ShowsItsOutlineOnlyWhileTheListHasTheFocus()
+	public void TheCurrentRow_ShowsItsOutlineOnlyWhileTheListHasTheFocus()
 	{
 		using ViewTestHost host = new([]);
 		TreeListRowElement row = new(host.View);
 
 		using IDisposable scope = TestHost.Realize(row);
 
-		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
+		row.Bind(row: Item(isCurrent: true), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
 
 		Assert.IsTrue(row.IsCurrent);
 		Assert.AreEqual(Color.FromRgb(0x00, 0x5A, 0x9E), ColorOf(row.BorderBrush));
 
-		row.Bind(row: Item(isFocused: true), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
+		row.Bind(row: Item(isCurrent: true), layout: s_layout, listHasFocus: false, iconContent: string.Empty);
 
 		Assert.AreEqual(Colors.Transparent, ColorOf(row.BorderBrush));
 	}

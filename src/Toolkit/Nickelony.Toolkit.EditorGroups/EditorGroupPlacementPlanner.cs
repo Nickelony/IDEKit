@@ -22,7 +22,7 @@ internal static class EditorGroupPlacementPlanner
 
 			foreach (EditorTabState saved in group.Tabs ?? [])
 			{
-				if (!DocumentUri.TryParse(saved.Document, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri))
+				if (!DocumentUri.TryParse(saved.DocumentUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri))
 					continue;
 
 				if (tabs.Exists(other => documents.Equals(other.DocumentUri, documentUri)))

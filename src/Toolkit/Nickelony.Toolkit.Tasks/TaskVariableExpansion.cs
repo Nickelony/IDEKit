@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.Tasks;
 /// <param name="Text">
 /// The text with each defined variable replaced; an undefined variable stays in it as written.
 /// </param>
-/// <param name="UnresolvedNames">
+/// <param name="UnresolvedVariables">
 /// The names of the variables that nothing defined, each once, in the order they first appear.
 /// </param>
-public sealed record TaskVariableExpansion(string Text, IReadOnlyList<string> UnresolvedNames)
+public sealed record TaskVariableExpansion(string Text, IReadOnlyList<string> UnresolvedVariables)
 {
 	/// <summary>Whether every variable of the text was defined.</summary>
-	public bool IsComplete => UnresolvedNames.Count == 0;
+	public bool IsComplete => UnresolvedVariables.Count == 0;
 }

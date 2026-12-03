@@ -20,15 +20,15 @@ public sealed class NegotiatedServerCapabilitiesTests
 		Assert.IsFalse(none.SupportsCodeActions);
 		Assert.IsFalse(none.SupportsCodeActionResolve);
 		Assert.IsEmpty(none.CodeActionKinds);
-		Assert.IsEmpty(none.ExecuteCommands);
+		Assert.IsEmpty(none.ExecuteCommandNames);
 		Assert.IsFalse(none.SupportsReferences);
-		Assert.IsFalse(none.SupportsDocumentHighlight);
-		Assert.IsFalse(none.SupportsSelectionRange);
+		Assert.IsFalse(none.SupportsDocumentHighlights);
+		Assert.IsFalse(none.SupportsSelectionRanges);
 		Assert.IsFalse(none.SupportsDocumentLinks);
 		Assert.IsFalse(none.SupportsDocumentLinkResolve);
 		Assert.IsFalse(none.SupportsInlayHints);
 		Assert.IsFalse(none.SupportsInlayHintResolve);
-		Assert.IsFalse(none.SupportsInlineCompletion);
+		Assert.IsFalse(none.SupportsInlineCompletions);
 		Assert.IsFalse(none.SupportsCodeLenses);
 		Assert.IsFalse(none.SupportsCodeLensResolve);
 		Assert.IsFalse(none.SupportsDocumentColors);
@@ -81,15 +81,15 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SupportsCodeActions = true,
 			SupportsCodeActionResolve = true,
 			CodeActionKinds = ["quickfix"],
-			ExecuteCommands = ["lua.run"],
+			ExecuteCommandNames = ["lua.run"],
 			SupportsReferences = true,
-			SupportsDocumentHighlight = true,
-			SupportsSelectionRange = true,
+			SupportsDocumentHighlights = true,
+			SupportsSelectionRanges = true,
 			SupportsDocumentLinks = true,
 			SupportsDocumentLinkResolve = true,
 			SupportsInlayHints = true,
 			SupportsInlayHintResolve = true,
-			SupportsInlineCompletion = true,
+			SupportsInlineCompletions = true,
 			SupportsCodeLenses = true,
 			SupportsCodeLensResolve = true,
 			SupportsDocumentColors = true,
@@ -128,7 +128,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SemanticTokenModifiers = ["declaration"],
 			CompletionTriggerCharacters = [".", ":"],
 			CodeActionKinds = ["quickfix"],
-			ExecuteCommands = ["lua.run"],
+			ExecuteCommandNames = ["lua.run"],
 			SignatureHelpTriggerCharacters = ["("],
 			SignatureHelpRetriggerCharacters = [","],
 		};
@@ -158,7 +158,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 		Assert.AreNotEqual(baseline, baseline with { CompletionTriggerCharacters = ["."] });
 		Assert.AreNotEqual(baseline, baseline with { CodeActionKinds = [] });
-		Assert.AreNotEqual(baseline, baseline with { ExecuteCommands = [] });
+		Assert.AreNotEqual(baseline, baseline with { ExecuteCommandNames = [] });
 		Assert.AreNotEqual(baseline, baseline with { SignatureHelpTriggerCharacters = ["[", "("] });
 		Assert.AreNotEqual(baseline, baseline with { SignatureHelpRetriggerCharacters = [";"] });
 	}
@@ -237,12 +237,12 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 			baseline with
 			{
-				SupportsDocumentHighlight = false,
+				SupportsDocumentHighlights = false,
 			},
 
 			baseline with
 			{
-				SupportsSelectionRange = false,
+				SupportsSelectionRanges = false,
 			},
 
 			baseline with
@@ -267,7 +267,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 
 			baseline with
 			{
-				SupportsInlineCompletion = false,
+				SupportsInlineCompletions = false,
 			},
 
 			baseline with
@@ -393,7 +393,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 	{
 		NegotiatedServerCapabilities types = NegotiatedServerCapabilities.None with { SemanticTokenTypes = ["x"] };
 		NegotiatedServerCapabilities modifiers = NegotiatedServerCapabilities.None with { SemanticTokenModifiers = ["x"] };
-		NegotiatedServerCapabilities commands = NegotiatedServerCapabilities.None with { ExecuteCommands = ["x"] };
+		NegotiatedServerCapabilities commands = NegotiatedServerCapabilities.None with { ExecuteCommandNames = ["x"] };
 
 		Assert.AreNotEqual(types, modifiers);
 		Assert.AreNotEqual(modifiers, commands);
@@ -408,7 +408,7 @@ public sealed class NegotiatedServerCapabilitiesTests
 			SemanticTokenTypes = [],
 			SemanticTokenModifiers = [],
 			CompletionTriggerCharacters = [],
-			ExecuteCommands = [],
+			ExecuteCommandNames = [],
 			SignatureHelpTriggerCharacters = [],
 			SignatureHelpRetriggerCharacters = [],
 		};

@@ -2,7 +2,7 @@ using System.Buffers;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Nickelony.Toolkit.TextSearch;
+namespace Nickelony.Toolkit.FindPattern;
 
 /// <summary>Builds the regular expression and the options that find the text the user typed into a find box.</summary>
 /// <remarks>

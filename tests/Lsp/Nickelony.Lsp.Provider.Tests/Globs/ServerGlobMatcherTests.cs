@@ -50,7 +50,7 @@ public sealed class ServerGlobMatcherTests
 	{
 		string path = Path.Combine(TestPaths.Root, "Scripts", "a.lua");
 
-		string[] candidates = ServerGlobMatcher.CandidatesOf(path, [TestPaths.Root, TestPaths.SecondaryRoot], TestPaths.Identity.Comparer);
+		string[] candidates = ServerGlobMatcher.CandidatesOf(path, [TestPaths.Root, TestPaths.SecondaryRoot], TestPaths.IdentityPolicy.Comparer);
 
 		Assert.AreEqual("Scripts/a.lua", candidates[0]);
 		Assert.HasCount(2, candidates);

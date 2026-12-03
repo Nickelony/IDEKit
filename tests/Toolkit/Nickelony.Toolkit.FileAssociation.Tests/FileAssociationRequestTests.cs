@@ -45,7 +45,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				IconPath = "a.ico",
 			}
@@ -63,7 +63,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				IconName = name,
 			}
@@ -79,7 +79,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				IconName = "org.example.App-1_x+y",
 			}.IconName
@@ -93,7 +93,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				Identifier = "a b",
 			}
@@ -113,7 +113,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				Identifier = identifier,
 			}
@@ -144,7 +144,7 @@ public sealed class FileAssociationRequestTests
 			new FileAssociationRequest
 			{
 				Extension = ".a",
-				OpenWith = FileAssociationTestHelpers.Executable,
+				ExecutablePath = FileAssociationTestHelpers.Executable,
 				Description = "A",
 				Identifier = "my.app",
 			}.ResolveIdentifier()

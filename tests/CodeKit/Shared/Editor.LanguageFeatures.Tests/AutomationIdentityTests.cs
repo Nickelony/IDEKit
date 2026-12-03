@@ -145,7 +145,7 @@ public sealed class AutomationIdentityTests
 	public void CompletionRows_OfTheDefaultAdapter_AreNamedByLabelAndKind()
 	{
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
-			CreateHostedController(presentation: CreatePresentation() with { ShowsKind = true });
+			CreateHostedController(presentation: CreatePresentation() with { ShowKind = true });
 
 		using (hosted.HostWindow)
 		{
@@ -215,14 +215,14 @@ public sealed class AutomationIdentityTests
 
 		var bar = new BreadcrumbBar();
 
-		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
 			Assert.AreEqual("Group", RoleOf(bar));
 			Assert.AreEqual("Breadcrumbs", NameOf(bar));
 
-			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+			Button[] segments = [.. bar.SegmentsPanel.Children.OfType<Button>()];
 
 			Assert.AreEqual("f|inner", string.Join("|", segments.Select(NameOf)));
 			Assert.IsTrue(segments.All(segment => RoleOf(segment) == "Button"));
@@ -240,7 +240,7 @@ public sealed class AutomationIdentityTests
 		{
 			Assert.AreEqual("Breadcrumbs", NameOf(bar));
 
-			var gap = bar.Segments.Children[0];
+			var gap = bar.SegmentsPanel.Children[0];
 
 #if AVALONIA
 			Assert.AreEqual(AccessibilityView.Raw, AutomationProperties.GetAccessibilityView(gap));
@@ -257,7 +257,7 @@ public sealed class AutomationIdentityTests
 
 		var bar = new BreadcrumbBar { FileName = "main.lua" };
 
-		bar.ShowPath([new DocumentSymbolPathSegment(function, [function])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(function, [function])]);
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
@@ -274,7 +274,7 @@ public sealed class AutomationIdentityTests
 		var strip = new StickyScrollStrip { RowHeight = 18.0 };
 		var symbol = new DocumentSymbol("f", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-		strip.ShowHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "inner")]);
+		strip.SetHeaders([new(symbol, 0, "function f()"), new(symbol, 1, "inner")]);
 
 		using (TestHost.ShowInHostWindow(strip))
 		{

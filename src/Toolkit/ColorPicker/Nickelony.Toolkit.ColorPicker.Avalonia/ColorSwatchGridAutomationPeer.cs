@@ -40,7 +40,7 @@ internal sealed class ColorSwatchGridAutomationPeer : ControlAutomationPeer, ISe
 	protected override string GetClassNameCore() => nameof(ColorSwatchGrid);
 
 	/// <inheritdoc/>
-	protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _grid.Labels.SwatchGrid;
+	protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _grid.Labels.SwatchGridName;
 
 	/// <inheritdoc/>
 	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [.. _grid.Models.Select(GetItem)];

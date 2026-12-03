@@ -18,14 +18,14 @@ public sealed class DocumentFileSystemDecoratorTests
 		FileReadResult read = await decorator.ReadAsync("script.lua", CancellationToken.None);
 		FileStamp stamp = await decorator.CaptureStampAsync("script.lua", CancellationToken.None);
 
-		FileReplacementResult written = await decorator.WriteFileAsync(
-			destinationPath: "script.lua",
+		FileWriteResult written = await decorator.WriteAsync(
+			path: "script.lua",
 			content: new byte[] { 1 },
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: CancellationToken.None
 		);
 
-		var identity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+		var identity = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
 		FileMoveResult moved = await decorator.MoveAsync(
 			sourcePath: "source.lua",
@@ -48,7 +48,7 @@ public sealed class DocumentFileSystemDecoratorTests
 		// Every member the decorator does not override forwards to the inner file system.
 		Assert.AreEqual("content", read.Content);
 		Assert.AreEqual(FileStamp.Missing, stamp);
-		Assert.AreEqual(FileReplacementOutcome.Replaced, written.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, written.Outcome);
 		Assert.AreEqual(FileMoveOutcome.Moved, moved.Outcome);
 		Assert.AreEqual(FileMoveOutcome.Moved, directoryMoved.Outcome);
 		Assert.AreEqual(FileDeleteOutcome.Deleted, directoryDeleted.Outcome);
@@ -59,7 +59,7 @@ public sealed class DocumentFileSystemDecoratorTests
 		Assert.AreEqual(1, inner.WriteCount);
 		Assert.AreEqual(1, inner.MoveCount);
 		Assert.AreEqual(1, inner.MoveDirectoryCount);
-		Assert.AreSame(identity, inner.LastIdentity);
+		Assert.AreSame(identity, inner.LastIdentityPolicy);
 		Assert.AreSame(identity, inner.LastDirectoryIdentity);
 		Assert.AreEqual(1, inner.DeleteDirectoryCount);
 	}
@@ -146,7 +146,7 @@ public sealed class DocumentFileSystemDecoratorTests
 
 		public int MoveCount { get; private set; }
 
-		public DocumentIdentityPolicy? LastIdentity { get; private set; }
+		public DocumentIdentityPolicy? LastIdentityPolicy { get; private set; }
 
 		public DocumentIdentityPolicy? LastDirectoryIdentity { get; private set; }
 
@@ -170,27 +170,27 @@ public sealed class DocumentFileSystemDecoratorTests
 			return Task.FromResult(FileStamp.Missing);
 		}
 
-		public Task<FileReplacementResult> WriteFileAsync(
-			string destinationPath,
+		public Task<FileWriteResult> WriteAsync(
+			string path,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
 			CancellationToken cancellationToken
 		)
 		{
 			WriteCount++;
-			return Task.FromResult(new FileReplacementResult(FileReplacementOutcome.Replaced));
+			return Task.FromResult(new FileWriteResult(FileWriteOutcome.Replaced));
 		}
 
 		public Task<FileMoveResult> MoveAsync(
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{
 			MoveCount++;
-			LastIdentity = identity;
+			LastIdentityPolicy = identityPolicy;
 
 			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
 		}
@@ -198,12 +198,12 @@ public sealed class DocumentFileSystemDecoratorTests
 		public Task<FileMoveResult> MoveDirectoryAsync(
 			string sourcePath,
 			string destinationPath,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{
 			MoveDirectoryCount++;
-			LastDirectoryIdentity = identity;
+			LastDirectoryIdentity = identityPolicy;
 
 			return Task.FromResult(new FileMoveResult(FileMoveOutcome.Moved));
 		}

@@ -31,9 +31,9 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// A <see cref="DiagnosticsUpdated"/>
-/// or <see cref="SemanticTokensUpdated"/> event names its document by the URI the host
-/// last opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/>.
+/// A <see cref="DiagnosticsChanged"/>
+/// or <see cref="SemanticTokensChanged"/> event names its document by the URI the host
+/// last opened or renamed it with, matched under <see cref="LanguageServerFeatureProviderOptions.IdentityPolicy"/>.
 /// A document tracked only for a request or an update keeps the URI that call carried, so a host that compares URIs
 /// finds its own document however the server spells the URI.
 /// </description>
@@ -101,7 +101,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// </exception>
 	/// <remarks>
 	/// Entries may be nested, but a duplicate is rejected
-	/// when <see cref="LanguageServerFeatureProviderOptions.DocumentIdentity"/> treats two normalized entries
+	/// when <see cref="LanguageServerFeatureProviderOptions.IdentityPolicy"/> treats two normalized entries
 	/// as one folder, by the case rule of the volume that holds them. Every entry must be a fully qualified local
 	/// folder path.
 	/// </remarks>
@@ -205,7 +205,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 
 			IReadOnlyList<string> normalizedWorkspaceRootFolderPaths = LocalPath.NormalizeRoots(
 				workspaceRootFolderPaths,
-				providerOptions.DocumentIdentity
+				providerOptions.IdentityPolicy
 			);
 
 			// Validate the specification content here, not only in the tracker: the tracker is created lazily, so a
@@ -314,11 +314,11 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 				SupportsImplementation = negotiated.SupportsImplementation,
 				SupportsSignatureHelp = negotiated.SupportsSignatureHelp,
 				SupportsReferences = negotiated.SupportsReferences,
-				SupportsDocumentHighlight = negotiated.SupportsDocumentHighlight,
-				SupportsSelectionRange = negotiated.SupportsSelectionRange,
+				SupportsDocumentHighlights = negotiated.SupportsDocumentHighlights,
+				SupportsSelectionRanges = negotiated.SupportsSelectionRanges,
 				SupportsDocumentLinks = negotiated.SupportsDocumentLinks,
 				SupportsInlayHints = negotiated.SupportsInlayHints,
-				SupportsInlineCompletion = negotiated.SupportsInlineCompletion,
+				SupportsInlineCompletions = negotiated.SupportsInlineCompletions,
 				SupportsCodeLenses = negotiated.SupportsCodeLenses,
 				SupportsDocumentColors = negotiated.SupportsDocumentColors,
 				SupportsLinkedEditing = negotiated.SupportsLinkedEditing,
@@ -656,7 +656,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 	/// because it changes no text.
 	/// </para>
 	/// </remarks>
-	public void SaveDocument(DocumentUri documentUri)
+	public void MarkDocumentSaved(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
@@ -824,7 +824,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		// folderless provider, matching a folderless client session.
 		IReadOnlyList<string> normalizedRoots = LocalPath.NormalizeRoots(
 			workspaceRootFolderPaths,
-			LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions)
+			LanguageServerFeatureProviderOptions.GetIdentityPolicy(providerOptions)
 		);
 
 		if (string.IsNullOrWhiteSpace(serverExecutablePath))
@@ -839,7 +839,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		// that advertises work-done progress, and a search waits on that work.
 		LanguageServerClientHooks clientHooks = ClientHooksFactory.Create(
 			hooks: hooks ?? new LanguageServerFeatureProviderHooks(),
-			documentIdentity: LanguageServerFeatureProviderOptions.DocumentIdentityOf(providerOptions),
+			identityPolicy: LanguageServerFeatureProviderOptions.GetIdentityPolicy(providerOptions),
 			logger: logger ?? NullLogger.Instance,
 			authority: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).FileUriAuthority,
 			maxLoggedTextCharacters: (providerOptions ?? LanguageServerFeatureProviderOptions.Default).ServerOutput.MaxLoggedTextCharacters,

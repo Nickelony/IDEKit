@@ -41,7 +41,7 @@ internal sealed class TextMateHighlighter : ISampleHighlighter
 	/// The one-based numbers of the lines that begin inside a string, or <see langword="null"/> until the grammar
 	/// has read the whole text.
 	/// </summary>
-	internal IReadOnlySet<int>? LinesInsideStrings => _session.GetLinesInsideStrings();
+	internal IReadOnlySet<int>? LineNumbersInsideStrings => _session.GetLineNumbersInsideStrings();
 
 	public void ApplyTheme(SampleTheme theme) => _session.Theme = theme.TokenTheme;
 

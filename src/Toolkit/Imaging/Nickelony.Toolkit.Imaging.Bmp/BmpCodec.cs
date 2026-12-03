@@ -37,13 +37,13 @@ public sealed class BmpCodec : IImageCodec
 	public static IImageCodec Instance { get; } = new BmpCodec();
 
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the file header and the size of the bitmap header.</summary>
-	public static int MinHeaderLength => 18;
+	public static int MinHeaderBytes => 18;
 
 	/// <summary>Tests whether the data starts with the signature of a BMP file and the size of a bitmap header that this codec reads.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns><see langword="true"/> when the data looks like a BMP file.</returns>
 	public static bool CanDecode(ReadOnlySpan<byte> data) =>
-		data.Length >= MinHeaderLength
+		data.Length >= MinHeaderBytes
 		&& data[0] == (byte)'B'
 		&& data[1] == (byte)'M'
 		&& BinaryPrimitives.ReadUInt32LittleEndian(data[14..]) is 12 or 40 or 52 or 56 or 108 or 124;
@@ -81,17 +81,17 @@ public sealed class BmpCodec : IImageCodec
 	/// <summary>Decodes a bitmap that has no file header, and says where its data ends.</summary>
 	/// <param name="data">The bitmap, starting at its header.</param>
 	/// <param name="options">The bounds of the decode.</param>
-	/// <param name="length">
+	/// <param name="bytesConsumed">
 	/// Receives the number of bytes from the start of <paramref name="data"/> to the end of the pixel data, so a caller
 	/// that stores more after the bitmap, such as the mask of an icon image, finds it there; 0 when the decode gave no image.
 	/// </param>
 	/// <returns>The image or the outcome that says why none came, as <see cref="Decode(ReadOnlySpan{byte})"/> says.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidDataException">The bitmap is truncated or damaged, or its header is of a size that no specification defines.</exception>
-	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data, ImageDecodeOptions options, out int length)
+	public static ImageDecodeResult DecodeDib(ReadOnlySpan<byte> data, ImageDecodeOptions options, out int bytesConsumed)
 	{
 		ArgumentNullException.ThrowIfNull(options);
-		return BmpDecoder.DecodeDib(data, options, out length);
+		return BmpDecoder.DecodeDib(data, options, out bytesConsumed);
 	}
 
 	/// <summary>Writes the pixels of an image as a BMP file.</summary>
@@ -115,7 +115,7 @@ public sealed class BmpCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

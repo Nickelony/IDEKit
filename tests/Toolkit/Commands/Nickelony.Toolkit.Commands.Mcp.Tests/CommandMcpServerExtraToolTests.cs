@@ -18,7 +18,7 @@ public sealed class CommandMcpServerExtraToolTests
 
 	private static CommandMcpToolDescriptor Tool(
 		string name,
-		Func<CommandMcpToolRequest, CancellationToken, Task<CommandMcpToolResult>> callAsync,
+		Func<CommandMcpToolContext, CancellationToken, Task<CommandMcpToolResult>> callAsync,
 		bool isReadOnly = false
 	)
 	{
@@ -143,7 +143,7 @@ public sealed class CommandMcpServerExtraToolTests
 	{
 		var options = new CommandMcpServerOptions
 		{
-			ApproveAsync = (_, _) => Task.FromResult(CommandMcpApprovalDecision.Refuse),
+			ApproveAsync = (_, _) => Task.FromResult(CommandMcpApprovalDecision.Deny),
 			ExtraTools = [Tool("run_a", async (request, cancellationToken) => await request.RunCommandAsync("a", null, cancellationToken))],
 		};
 
@@ -383,12 +383,12 @@ public sealed class CommandMcpServerExtraToolTests
 				name: "tool",
 				description: "text",
 				inputSchema: array,
-				callAsync: (_, _) => Task.FromResult(new CommandMcpToolResult(""))
+				handlerAsync: (_, _) => Task.FromResult(new CommandMcpToolResult(""))
 			)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new CommandMcpToolDescriptor(name: "tool", description: "text", inputSchema: s_objectSchema, callAsync: null!)
+			new CommandMcpToolDescriptor(name: "tool", description: "text", inputSchema: s_objectSchema, handlerAsync: null!)
 		);
 	}
 }

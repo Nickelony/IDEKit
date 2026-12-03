@@ -22,16 +22,16 @@ public sealed class ProblemMatchSession
 {
 	private readonly ProblemMatcher _matcher;
 	private readonly IReadOnlyList<ResolvedProblemPattern> _patterns;
-	private readonly string? _rootPath;
+	private readonly string? _baseDirectory;
 	private readonly string?[] _fields = new string?[ResolvedProblemPattern.FieldCount];
 
 	private int _next;
 
-	internal ProblemMatchSession(ProblemMatcher matcher, IReadOnlyList<ResolvedProblemPattern> patterns, string? rootPath)
+	internal ProblemMatchSession(ProblemMatcher matcher, IReadOnlyList<ResolvedProblemPattern> patterns, string? baseDirectory)
 	{
 		_matcher = matcher;
 		_patterns = patterns;
-		_rootPath = rootPath;
+		_baseDirectory = baseDirectory;
 	}
 
 	/// <summary>Reads the next line of the output.</summary>
@@ -98,7 +98,7 @@ public sealed class ProblemMatchSession
 		ProblemSeverity severity = ParseSeverity(fields[ResolvedProblemPattern.SeverityField]) ?? _matcher.DefaultSeverity;
 
 		string? filePath = fields[ResolvedProblemPattern.FileField] is { } file
-			? ProblemFileLocator.Find(file, _matcher.FileLocation, _rootPath)
+			? ProblemFileLocator.Find(file, _matcher.FileLocation, _baseDirectory)
 			: null;
 
 		return new ProblemMatch(severity, message)

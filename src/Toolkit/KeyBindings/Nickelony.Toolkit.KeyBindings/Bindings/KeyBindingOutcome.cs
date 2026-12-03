@@ -18,10 +18,10 @@ public enum KeyBindingOutcome
 	UnknownCommand = 2,
 
 	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostManaged"/>.</summary>
-	HostManaged = 3,
+	HostManagedCommand = 3,
 
 	/// <summary>The command is <see cref="KeyBindingRemappingPolicy.HostReserved"/>.</summary>
-	HostReserved = 4,
+	HostReservedCommand = 4,
 
 	/// <summary>The proposed binding set contains the same key chord more than once.</summary>
 	DuplicateInCommand = 5,

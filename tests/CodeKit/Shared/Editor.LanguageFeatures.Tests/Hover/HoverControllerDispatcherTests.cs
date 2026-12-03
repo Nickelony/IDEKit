@@ -49,7 +49,7 @@ public sealed class HoverControllerDispatcherTests
 		var source = new HoverPointerSource(
 			editor.TextArea,
 
-			offsetFromPoint: _ =>
+			getOffsetOverText: _ =>
 			{
 				pointerThreadIds.Add(Environment.CurrentManagedThreadId);
 				return 3;

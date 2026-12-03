@@ -19,14 +19,14 @@ namespace Nickelony.CodeKit.Documents;
 internal sealed class ReplacedItem
 {
 	private readonly IDocumentFileSystem _fileSystem;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly string _originalPath;
 	private readonly FileStamp? _fileStamp;
 
-	private ReplacedItem(IDocumentFileSystem fileSystem, DocumentIdentityPolicy identity, string originalPath, string asidePath, FileStamp? fileStamp)
+	private ReplacedItem(IDocumentFileSystem fileSystem, DocumentIdentityPolicy identityPolicy, string originalPath, string asidePath, FileStamp? fileStamp)
 	{
 		_fileSystem = fileSystem;
-		_identity = identity;
+		_identityPolicy = identityPolicy;
 		_originalPath = originalPath;
 
 		AsidePath = asidePath;
@@ -38,14 +38,14 @@ internal sealed class ReplacedItem
 
 	/// <summary>Moves a file out of the way of a replacing rename.</summary>
 	/// <param name="fileSystem">The file system that moves and deletes the file.</param>
-	/// <param name="identity">The identity policy of the store, which the move applies.</param>
+	/// <param name="identityPolicy">The identity policy of the store, which the move applies.</param>
 	/// <param name="path">The file to set aside.</param>
 	/// <param name="stamp">The stamp the file had when the caller captured it; the move refuses a changed file.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The aside item, or the failed move when the file could not be set aside.</returns>
 	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetFileAsideAsync(
 		IDocumentFileSystem fileSystem,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		string path,
 		FileStamp stamp,
 		CancellationToken cancellationToken
@@ -54,26 +54,26 @@ internal sealed class ReplacedItem
 		string asidePath = CreateAsidePath(path);
 
 		FileMoveResult moved = await fileSystem
-			.MoveAsync(sourcePath: path, destinationPath: asidePath, expectedSourceStamp: stamp, identity, cancellationToken)
+			.MoveAsync(sourcePath: path, destinationPath: asidePath, expectedSourceStamp: stamp, identityPolicy, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (moved.Outcome != FileMoveOutcome.Moved)
 			return (null, moved);
 
-		ReplacedItem item = new(fileSystem, identity, originalPath: path, asidePath, fileStamp: moved.ObservedOnDiskStamp ?? stamp);
+		ReplacedItem item = new(fileSystem, identityPolicy, originalPath: path, asidePath, fileStamp: moved.ObservedOnDiskStamp ?? stamp);
 
 		return (item, null);
 	}
 
 	/// <summary>Moves a folder out of the way of a replacing rename.</summary>
 	/// <param name="fileSystem">The file system that moves and deletes the folder.</param>
-	/// <param name="identity">The identity policy of the store, which the move applies.</param>
+	/// <param name="identityPolicy">The identity policy of the store, which the move applies.</param>
 	/// <param name="path">The folder to set aside.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>The aside item, or the failed move when the folder could not be set aside.</returns>
 	internal static async Task<(ReplacedItem? Item, FileMoveResult? Failed)> SetFolderAsideAsync(
 		IDocumentFileSystem fileSystem,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		string path,
 		CancellationToken cancellationToken
 	)
@@ -81,13 +81,13 @@ internal sealed class ReplacedItem
 		string asidePath = CreateAsidePath(path);
 
 		FileMoveResult moved = await fileSystem
-			.MoveDirectoryAsync(sourcePath: path, destinationPath: asidePath, identity, cancellationToken)
+			.MoveDirectoryAsync(sourcePath: path, destinationPath: asidePath, identityPolicy, cancellationToken)
 			.ConfigureAwait(false);
 
 		if (moved.Outcome != FileMoveOutcome.Moved)
 			return (null, moved);
 
-		ReplacedItem item = new(fileSystem, identity, originalPath: path, asidePath, fileStamp: null);
+		ReplacedItem item = new(fileSystem, identityPolicy, originalPath: path, asidePath, fileStamp: null);
 
 		return (item, null);
 	}
@@ -108,7 +108,7 @@ internal sealed class ReplacedItem
 						sourcePath: AsidePath,
 						destinationPath: _originalPath,
 						expectedSourceStamp: stamp,
-						identity: _identity,
+						identityPolicy: _identityPolicy,
 						cancellationToken: CancellationToken.None
 					)
 					.ConfigureAwait(false)
@@ -116,7 +116,7 @@ internal sealed class ReplacedItem
 					.MoveDirectoryAsync(
 						sourcePath: AsidePath,
 						destinationPath: _originalPath,
-						identity: _identity,
+						identityPolicy: _identityPolicy,
 						cancellationToken: CancellationToken.None
 					)
 					.ConfigureAwait(false);

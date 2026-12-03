@@ -145,7 +145,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), "local value = 1");
 		Assert.IsTrue(await client.WaitForMethodCountAsync(SemanticTokensMethod, 1, TestPolling.DefaultTimeout));
 
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(await client.WaitForMethodCountAsync(DidSaveMethod, 1, TestPolling.DefaultTimeout));
 		Assert.IsFalse(client.GetSentMethodNames().Contains(DidOpenMethod));
@@ -166,7 +166,7 @@ public sealed class LanguageServerFeatureProviderOpenCloseTests
 		);
 
 		client.ThrowIOExceptionOnNextDidSave = true;
-		provider.SaveDocument(TestDocumentUris.Of(s_filePath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(s_filePath));
 
 		Assert.IsTrue(
 			await TestPolling.ForConditionAsync(() => provider.State == LanguageServerFeatureProviderState.Unavailable, TestPolling.DefaultTimeout)

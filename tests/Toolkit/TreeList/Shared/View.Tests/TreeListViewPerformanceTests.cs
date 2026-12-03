@@ -184,7 +184,7 @@ public sealed class TreeListViewPerformanceTests
 				_ = host.View.HandleDragOver(
 					new DropInput(
 						DescriptorText: null,
-						Files: ["C:\\x.txt"],
+						FilePaths: ["C:\\x.txt"],
 						Text: null,
 						X: 100.0,
 						y,

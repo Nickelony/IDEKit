@@ -46,7 +46,7 @@ internal static class TestSnapshots
 			documentUri,
 			DisplayName: displayName ?? documentUri.LocalPath ?? documentUri.ToString(),
 			version,
-			PersistedVersion: version,
+			SavedVersion: version,
 			IsDirty: false,
 			Text: new StringTextSnapshot(content),
 			FileFormat,

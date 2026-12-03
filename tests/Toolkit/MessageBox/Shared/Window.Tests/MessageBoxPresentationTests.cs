@@ -32,15 +32,15 @@ public sealed class MessageBoxPresentationTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void ABox_AnswersTheOutcomeOfTheButtonThatIsClicked_InEveryPresentation(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, mode, out MessageBoxContent content);
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[1]);
 
-			Assert.AreEqual(MessageBoxOutcome.No, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.No, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -53,15 +53,15 @@ public sealed class MessageBoxPresentationTests
 	[DataRow(ModalPresentationMode.Overlay)]
 	public void ABox_AnswersTheCancelButton_WhenTheCancelKeyIsUsed_InEveryPresentation(ModalPresentationMode mode)
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, mode, out MessageBoxContent content);
 
-			MessageBoxWindowTestHelpers.PressEscape(content);
+			MessageBoxPresenterTestHelpers.PressEscape(content);
 
-			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -72,18 +72,18 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheWindowPresentation_ShowsTheContentInAWindowOfItsOwn()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Window, out MessageBoxContent content);
 
-			Assert.IsNotNull(MessageBoxWindowTestHelpers.WindowOf(content));
-			Assert.IsEmpty(MessageBoxWindowTestHelpers.OverlaysIn(owner));
+			Assert.IsNotNull(MessageBoxPresenterTestHelpers.WindowOf(content));
+			Assert.IsEmpty(MessageBoxPresenterTestHelpers.OverlaysIn(owner));
 
-			MessageBoxWindowTestHelpers.WindowOf(content)!.Close();
+			MessageBoxPresenterTestHelpers.WindowOf(content)!.Close();
 
-			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -94,22 +94,22 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheOverlayPresentation_ShowsTheContentInTheOwnerAndRemovesItselfWhenItAnswers()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out MessageBoxContent content);
 
-			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxPresenterTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsNull(MessageBoxWindowTestHelpers.WindowOf(content));
+			Assert.IsNull(MessageBoxPresenterTestHelpers.WindowOf(content));
 			Assert.AreSame(content, overlay.Content);
 			Assert.AreEqual("Unsaved changes", overlay.Caption);
 
-			MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+			MessageBoxPresenterTestHelpers.Click(content.Buttons[0]);
 
-			Assert.AreEqual(MessageBoxOutcome.Yes, MessageBoxWindowTestHelpers.Await(outcome));
-			Assert.IsEmpty(MessageBoxWindowTestHelpers.OverlaysIn(owner));
+			Assert.AreEqual(MessageBoxOutcome.Yes, MessageBoxPresenterTestHelpers.Await(outcome));
+			Assert.IsEmpty(MessageBoxPresenterTestHelpers.OverlaysIn(owner));
 		}
 		finally
 		{
@@ -120,17 +120,17 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheOverlay_AnswersEscapeAsTheCancelButtonDoes()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out _);
 
-			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxPresenterTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Escape));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(overlay, Key.Escape));
 
-			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.Cancel, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -141,17 +141,17 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheOverlay_AnswersEnterAsTheDefaultButtonDoes()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
 			Task<MessageBoxOutcome> outcome = Present(owner, ModalPresentationMode.Overlay, out _);
 
-			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxPresenterTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Enter));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(overlay, Key.Enter));
 
-			Assert.AreEqual(MessageBoxOutcome.Yes, MessageBoxWindowTestHelpers.Await(outcome));
+			Assert.AreEqual(MessageBoxOutcome.Yes, MessageBoxPresenterTestHelpers.Await(outcome));
 		}
 		finally
 		{
@@ -162,14 +162,14 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheOverlay_OfASetWithNoCancelButton_StaysOpenOnEscape()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
-			Task<MessageBoxOutcome> outcome = MessageBoxWindowTestHelpers.PresentAsync(
+			Task<MessageBoxOutcome> outcome = MessageBoxPresenterTestHelpers.PresentAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 				},
@@ -178,11 +178,11 @@ public sealed class MessageBoxPresentationTests
 				content: out _
 			);
 
-			ModalOverlay overlay = MessageBoxWindowTestHelpers.OverlaysIn(owner).Single();
+			ModalOverlay overlay = MessageBoxPresenterTestHelpers.OverlaysIn(owner).Single();
 
-			Assert.IsTrue(MessageBoxWindowTestHelpers.RaiseKey(overlay, Key.Escape));
+			Assert.IsTrue(MessageBoxPresenterTestHelpers.RaiseKey(overlay, Key.Escape));
 			Assert.IsFalse(outcome.IsCompleted);
-			Assert.HasCount(1, MessageBoxWindowTestHelpers.OverlaysIn(owner));
+			Assert.HasCount(1, MessageBoxPresenterTestHelpers.OverlaysIn(owner));
 		}
 		finally
 		{
@@ -193,14 +193,14 @@ public sealed class MessageBoxPresentationTests
 	[TestMethod]
 	public void TheOverlay_FollowsTheThemeThroughItsKeys()
 	{
-		Window owner = MessageBoxWindowTestHelpers.ShowOwner();
+		Window owner = MessageBoxPresenterTestHelpers.ShowOwner();
 
 		try
 		{
-			_ = MessageBoxWindowTestHelpers.PresentAsync(
+			_ = MessageBoxPresenterTestHelpers.PresentAsync(
 				owner,
 
-				options: MessageBoxWindowOptions.Default with
+				options: MessageBoxPresentationOptions.Default with
 				{
 					Modal = ModalOptions.Default with { Presentation = ModalPresentationMode.Overlay },
 					ConfigureContent = content => content.Resources[MessageBoxResourceKeys.MessageBoxContentBackground] = ColorBrush(),
@@ -220,10 +220,10 @@ public sealed class MessageBoxPresentationTests
 
 	private static Task<MessageBoxOutcome> Present(Window owner, ModalPresentationMode mode, out MessageBoxContent content)
 	{
-		return MessageBoxWindowTestHelpers.PresentAsync(
+		return MessageBoxPresenterTestHelpers.PresentAsync(
 			owner,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Modal = ModalOptions.Default with { Presentation = mode },
 			},

@@ -18,10 +18,10 @@ internal static class WorkspaceStateHash
 
 	/// <summary>Computes the folder name of a workspace.</summary>
 	/// <param name="normalizedRootFolderPath">The normalized root folder, which has no trailing separator.</param>
-	/// <param name="comparison">The policy that decides whether casing separates two roots.</param>
-	internal static string Compute(string normalizedRootFolderPath, LocalPathComparisonPolicy comparison)
+	/// <param name="pathComparison">The policy that decides whether casing separates two roots.</param>
+	internal static string Compute(string normalizedRootFolderPath, LocalPathComparisonPolicy pathComparison)
 	{
-		string folded = comparison.IgnoreCase ? normalizedRootFolderPath.ToUpperInvariant() : normalizedRootFolderPath;
+		string folded = pathComparison.IgnoreCase ? normalizedRootFolderPath.ToUpperInvariant() : normalizedRootFolderPath;
 
 		Span<byte> hash = stackalloc byte[SHA256.HashSizeInBytes];
 		SHA256.HashData(Encoding.UTF8.GetBytes(folded), hash);

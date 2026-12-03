@@ -37,10 +37,10 @@ internal sealed class DocumentPersister
 	/// <param name="cancellationToken">A token that can cancel the commit.</param>
 	/// <returns>The outcome and the snapshot of the document after the commit.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
-	internal Task<DocumentCommitResult> CommitAsync(DocumentCommitRequest request, bool forceWrite, CancellationToken cancellationToken)
+	internal Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, bool forceWrite, CancellationToken cancellationToken)
 	{
 		return _runner.RunAsync(
-			new AdmittedOperationDescriptor<DocumentCommitResult>
+			new AdmittedOperationDescriptor<DocumentSaveResult>
 			{
 				Identity = request.Identity,
 				RequiresFile = true,
@@ -48,12 +48,12 @@ internal sealed class DocumentPersister
 				CreateRefusal = begin =>
 					DocumentOutcomeConversion.ToFailureResult(
 						begin,
-						documentNotFound: DocumentCommitOutcome.DocumentNotFound,
-						staleDocumentInstance: DocumentCommitOutcome.StaleDocumentInstance,
-						staleDocument: DocumentCommitOutcome.StaleDocument,
-						notOnDisk: DocumentCommitOutcome.NotOnDisk,
-						operationInProgress: DocumentCommitOutcome.OperationInProgress,
-						factory: (outcome, snapshot) => CreateCommitResult(request, outcome, snapshot)
+						documentNotFound: DocumentSaveOutcome.DocumentNotFound,
+						staleInstance: DocumentSaveOutcome.StaleInstance,
+						staleVersion: DocumentSaveOutcome.StaleVersion,
+						notOnDisk: DocumentSaveOutcome.NotOnDisk,
+						operationInProgress: DocumentSaveOutcome.OperationInProgress,
+						factory: (outcome, snapshot) => CreateSaveResult(request, outcome, snapshot)
 					),
 
 				ExecuteAsync = (operation, token) => WriteAsync(request, forceWrite, operation, cancellationToken: token),
@@ -61,16 +61,16 @@ internal sealed class DocumentPersister
 				CreateCanceled = document =>
 				{
 					lock (_syncRoot)
-						return CreateCommitResult(request, DocumentCommitOutcome.Canceled, CreateSnapshot(document));
+						return CreateSaveResult(request, DocumentSaveOutcome.Canceled, CreateSnapshot(document));
 				},
 
 				CreateFaulted = (document, exception) =>
 				{
 					lock (_syncRoot)
 					{
-						return CreateCommitResult(
+						return CreateSaveResult(
 							request,
-							outcome: DocumentCommitOutcome.WriteFailed,
+							outcome: DocumentSaveOutcome.WriteFailed,
 							snapshot: CreateSnapshot(document),
 
 							failure: new DocumentOperationFailure(
@@ -118,8 +118,8 @@ internal sealed class DocumentPersister
 						DocumentOutcomeConversion.ToFailureResult(
 							begin,
 							documentNotFound: DocumentConflictResolutionOutcome.DocumentNotFound,
-							staleDocumentInstance: DocumentConflictResolutionOutcome.StaleDocumentInstance,
-							staleDocument: DocumentConflictResolutionOutcome.StaleDocument,
+							staleInstance: DocumentConflictResolutionOutcome.StaleInstance,
+							staleVersion: DocumentConflictResolutionOutcome.StaleVersion,
 							notOnDisk: DocumentConflictResolutionOutcome.NotOnDisk,
 							operationInProgress: DocumentConflictResolutionOutcome.OperationInProgress,
 							factory: (outcome, snapshot) => CreateConflictResolutionResult(request, outcome, snapshot)
@@ -133,8 +133,8 @@ internal sealed class DocumentPersister
 			.ConfigureAwait(false);
 	}
 
-	private async Task<DocumentCommitResult> WriteAsync(
-		DocumentCommitRequest request,
+	private async Task<DocumentSaveResult> WriteAsync(
+		DocumentSaveRequest request,
 		bool forceWrite,
 		AdmittedOperation operation,
 		CancellationToken cancellationToken
@@ -147,9 +147,9 @@ internal sealed class DocumentPersister
 		// so an accepted commit that writes reads and hashes the file once. A clean tracked document
 		// whose file exists is a no-op, validated against the tracked stamp rather than a fresh capture.
 		if (!forceWrite && !capturedSnapshot.IsDirty && capturedSnapshot.ExistsOnDisk)
-			return ResolveCleanCommitNoOp(request, document, capturedSnapshot);
+			return ResolveCleanSaveNoOp(request, document, capturedSnapshot);
 
-		(FileReplacementResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
+		(FileWriteResult? replacement, FileStamp? resolvedStamp, DocumentOperationFailure? stampFailure) = await _io.WriteReplacementAsync(
 				filePath: capturedSnapshot.DocumentUri.GetFilePath(),
 				content: capturedSnapshot.Content,
 				fileFormat: capturedSnapshot.FileFormat,
@@ -158,41 +158,41 @@ internal sealed class DocumentPersister
 			)
 			.ConfigureAwait(false);
 
-		if (replacement.Outcome == FileReplacementOutcome.Replaced)
+		if (replacement.Outcome == FileWriteOutcome.Replaced)
 		{
 			if (resolvedStamp is null)
 			{
-				return CreateCurrentCommitResult(
+				return CreateCurrentSaveResult(
 					request,
 					document,
-					outcome: DocumentCommitOutcome.ReplacementStateUnknown,
+					outcome: DocumentSaveOutcome.ReplacementStateUnknown,
 					observedOnDiskStamp: null,
 					failure: stampFailure
 				);
 			}
 
-			return InstallCommittedBaseline(request, document, capturedSnapshot, onDiskStamp: resolvedStamp.Value);
+			return InstallSavedBaseline(request, document, capturedSnapshot, onDiskStamp: resolvedStamp.Value);
 		}
 
 		return replacement.Outcome switch
 		{
-			FileReplacementOutcome.ExternalFileConflict => ReportExternalConflict(request, document, replacement.ObservedOnDiskStamp),
+			FileWriteOutcome.ExternalFileConflict => ReportExternalConflict(request, document, replacement.ObservedOnDiskStamp),
 
-			FileReplacementOutcome.Canceled => CreateCommitResult(
+			FileWriteOutcome.Canceled => CreateSaveResult(
 				request,
-				DocumentCommitOutcome.Canceled,
+				DocumentSaveOutcome.Canceled,
 				CreateSnapshotUnderLock(_syncRoot, document)
 			),
 
 			// Nothing was written, so the stamp the file shows now may be another program's change, and the tracked stamp stays the one the
 			// content was read from; the result carries the observed stamp for the caller.
-			FileReplacementOutcome.DestinationExists => CreateWriteFailedResult(request, document, replacement),
+			FileWriteOutcome.DestinationExists => CreateWriteFailedResult(request, document, replacement),
 
 			// The write may have happened, so the observed stamp is installed and the next explicit save recovers from it.
-			FileReplacementOutcome.ReplacementStateUnknown => CreateCurrentCommitResult(
+			FileWriteOutcome.ReplacementStateUnknown => CreateCurrentSaveResult(
 				request,
 				document,
-				outcome: DocumentCommitOutcome.ReplacementStateUnknown,
+				outcome: DocumentSaveOutcome.ReplacementStateUnknown,
 				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
 				failure: replacement.Failure
 			),
@@ -204,20 +204,20 @@ internal sealed class DocumentPersister
 	// Handles a clean, on-disk commit that has nothing to write: the caller's expectation is validated
 	// against the tracked stamp instead of a fresh capture, and a match commits without re-reading the
 	// file.
-	private DocumentCommitResult ResolveCleanCommitNoOp(DocumentCommitRequest request, LogicalDocument document, DocumentSnapshot capturedSnapshot)
+	private DocumentSaveResult ResolveCleanSaveNoOp(DocumentSaveRequest request, LogicalDocument document, DocumentSnapshot capturedSnapshot)
 	{
 		if (request.ExpectedOnDiskStamp != capturedSnapshot.OnDiskStamp)
 		{
-			return CreateCommitResult(
+			return CreateSaveResult(
 				request,
-				outcome: DocumentCommitOutcome.ExternalFileConflict,
+				outcome: DocumentSaveOutcome.ExternalFileConflict,
 				snapshot: capturedSnapshot,
 				observedOnDiskStamp: capturedSnapshot.OnDiskStamp
 			);
 		}
 
 		lock (_syncRoot)
-			return CreateCommitResult(request, DocumentCommitOutcome.Committed, CreateSnapshot(document));
+			return CreateSaveResult(request, DocumentSaveOutcome.Saved, CreateSnapshot(document));
 	}
 
 	// Resolves a conflict in favor of the logical content by committing it over the disk state,
@@ -227,14 +227,14 @@ internal sealed class DocumentPersister
 		CancellationToken cancellationToken
 	)
 	{
-		DocumentCommitResult commitResult = await CommitAsync(
-				new DocumentCommitRequest(request.Identity, request.ObservedOnDiskStamp),
+		DocumentSaveResult commitResult = await SaveAsync(
+				new DocumentSaveRequest(request.Identity, request.ObservedOnDiskStamp),
 				forceWrite: true,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return CreateConflictResolutionFromCommit(request, commitResult);
+		return CreateConflictResolutionFromSave(request, commitResult);
 	}
 
 	private async Task<DocumentConflictResolutionResult> AdoptDiskAsync(
@@ -333,7 +333,7 @@ internal sealed class DocumentPersister
 			{
 				return CreateConflictResolutionResult(
 					request,
-					outcome: DocumentConflictResolutionOutcome.StaleDocument,
+					outcome: DocumentConflictResolutionOutcome.StaleVersion,
 					snapshot: CreateSnapshot(document),
 					observedOnDiskStamp: file.OnDiskStamp
 				);
@@ -350,8 +350,8 @@ internal sealed class DocumentPersister
 		}
 	}
 
-	private DocumentCommitResult InstallCommittedBaseline(
-		DocumentCommitRequest request,
+	private DocumentSaveResult InstallSavedBaseline(
+		DocumentSaveRequest request,
 		LogicalDocument document,
 		DocumentSnapshot capturedSnapshot,
 		FileStamp onDiskStamp
@@ -366,9 +366,9 @@ internal sealed class DocumentPersister
 				onDiskStamp
 			);
 
-			return CreateCommitResult(
+			return CreateSaveResult(
 				request,
-				outcome: DocumentCommitOutcome.Committed,
+				outcome: DocumentSaveOutcome.Saved,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: onDiskStamp
 			);
@@ -377,26 +377,26 @@ internal sealed class DocumentPersister
 
 	// The tracked stamp stays the one the content was read from, so the next commit, the draft base and a reload of
 	// the dirty document all still see the conflict; the result carries the observed stamp for the caller.
-	private DocumentCommitResult ReportExternalConflict(DocumentCommitRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
+	private DocumentSaveResult ReportExternalConflict(DocumentSaveRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
 	{
 		lock (_syncRoot)
 		{
-			return CreateCommitResult(
+			return CreateSaveResult(
 				request,
-				outcome: DocumentCommitOutcome.ExternalFileConflict,
+				outcome: DocumentSaveOutcome.ExternalFileConflict,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp
 			);
 		}
 	}
 
-	private DocumentCommitResult CreateWriteFailedResult(DocumentCommitRequest request, LogicalDocument document, FileReplacementResult replacement)
+	private DocumentSaveResult CreateWriteFailedResult(DocumentSaveRequest request, LogicalDocument document, FileWriteResult replacement)
 	{
 		lock (_syncRoot)
 		{
-			return CreateCommitResult(
+			return CreateSaveResult(
 				request,
-				outcome: DocumentCommitOutcome.WriteFailed,
+				outcome: DocumentSaveOutcome.WriteFailed,
 				snapshot: CreateSnapshot(document),
 				observedOnDiskStamp: replacement.ObservedOnDiskStamp,
 				failure: replacement.Failure
@@ -404,10 +404,10 @@ internal sealed class DocumentPersister
 		}
 	}
 
-	private DocumentCommitResult CreateCurrentCommitResult(
-		DocumentCommitRequest request,
+	private DocumentSaveResult CreateCurrentSaveResult(
+		DocumentSaveRequest request,
 		LogicalDocument document,
-		DocumentCommitOutcome outcome,
+		DocumentSaveOutcome outcome,
 		FileStamp? observedOnDiskStamp,
 		DocumentOperationFailure? failure
 	)
@@ -417,7 +417,7 @@ internal sealed class DocumentPersister
 			if (observedOnDiskStamp.HasValue)
 				document.ObserveOnDiskStamp(observedOnDiskStamp.Value);
 
-			return CreateCommitResult(request, outcome, snapshot: CreateSnapshot(document), observedOnDiskStamp, failure);
+			return CreateSaveResult(request, outcome, snapshot: CreateSnapshot(document), observedOnDiskStamp, failure);
 		}
 	}
 }

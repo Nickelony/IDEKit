@@ -55,10 +55,10 @@ public sealed class DocumentStoreReloadRaceTests
 			.Replace(new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "logical", initial.FileFormat))
 			.Snapshot!;
 
-		Task<DocumentCommitResult> commit = Task.Run(
+		Task<DocumentSaveResult> commit = Task.Run(
 			() =>
-				store.CommitAsync(
-					new DocumentCommitRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
+				store.SaveAsync(
+					new DocumentSaveRequest(new(dirty.DocumentKey, dirty.DocumentUri, dirty.Version), dirty.OnDiskStamp),
 					TestContext.CancellationToken
 				),
 
@@ -86,9 +86,9 @@ public sealed class DocumentStoreReloadRaceTests
 		Assert.IsTrue(reload.Snapshot!.IsDirty);
 		Assert.AreEqual("logical", reload.Snapshot.Content);
 
-		DocumentCommitResult committed = await commit;
+		DocumentSaveResult committed = await commit;
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreEqual("logical", await File.ReadAllTextAsync(path, TestContext.CancellationToken));
 	}
 }

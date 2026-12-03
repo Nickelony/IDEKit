@@ -67,7 +67,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(-1);
+		host.Controller.MoveActiveRow(-1);
 
 		Assert.AreEqual("bx", host.Controller.State.ActiveItem!.Key);
 
@@ -113,9 +113,9 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 
 		Assert.AreEqual("a", host.Controller.State.ActiveItem!.Key);
-		Assert.IsTrue(host.Controller.MoveActive(1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(1));
 		Assert.AreEqual("b", host.Controller.State.ActiveItem!.Key);
-		Assert.IsTrue(host.Controller.MoveActive(-1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(-1));
 		Assert.AreEqual("a", host.Controller.State.ActiveItem!.Key);
 	}
 
@@ -127,9 +127,9 @@ public sealed partial class QuickPickControllerTests
 
 		host.Controller.Open();
 
-		Assert.IsTrue(host.Controller.MoveActive(-1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(-1));
 		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
-		Assert.IsTrue(host.Controller.MoveActive(1));
+		Assert.IsTrue(host.Controller.MoveActiveRow(1));
 		Assert.AreEqual("a", host.Controller.State.ActiveItem!.Key);
 	}
 
@@ -141,10 +141,10 @@ public sealed partial class QuickPickControllerTests
 
 		host.Controller.Open();
 
-		Assert.IsTrue(host.Controller.MoveActive(10, wrap: false));
+		Assert.IsTrue(host.Controller.MoveActiveRow(10, wrap: false));
 		Assert.AreEqual("c", host.Controller.State.ActiveItem!.Key);
-		Assert.IsFalse(host.Controller.MoveActive(10, wrap: false));
-		Assert.IsTrue(host.Controller.MoveActive(-10, wrap: false));
+		Assert.IsFalse(host.Controller.MoveActiveRow(10, wrap: false));
+		Assert.IsTrue(host.Controller.MoveActiveRow(-10, wrap: false));
 		Assert.AreEqual("a", host.Controller.State.ActiveItem!.Key);
 	}
 
@@ -154,12 +154,12 @@ public sealed partial class QuickPickControllerTests
 		ScriptedQuickPickProvider provider = ProviderOf("", "only");
 		using var host = new QuickPickTestHost(provider);
 
-		Assert.IsFalse(host.Controller.MoveActive(1));
+		Assert.IsFalse(host.Controller.MoveActiveRow(1));
 
 		host.Controller.Open();
 
-		Assert.IsFalse(host.Controller.MoveActive(1));
-		Assert.IsFalse(host.Controller.MoveActive(0));
+		Assert.IsFalse(host.Controller.MoveActiveRow(1));
+		Assert.IsFalse(host.Controller.MoveActiveRow(0));
 		Assert.AreEqual("only", host.Controller.State.ActiveItem!.Key);
 	}
 
@@ -205,7 +205,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 		Assert.AreEqual("a3", host.Controller.State.ActiveItem!.Key);
 
 		host.Controller.SetText("a");
@@ -221,7 +221,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		Assert.AreEqual("b", host.Controller.State.ActiveItem!.Key);
 
 		// A new item lands before the active one, so the active row moves while the active item stays.
@@ -239,7 +239,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		provider.Items.RemoveAt(1);
 		host.Controller.Refresh();
 
@@ -253,7 +253,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		provider.Items[1] = ScriptedQuickPickProvider.Item("b", isEnabled: false);
 		host.Controller.Refresh();
 
@@ -267,7 +267,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 		Assert.AreEqual("a3", host.Controller.State.ActiveItem!.Key);
 
 		// The typed query waits for its debounce, and the rows on screen still answer the older text.
@@ -284,7 +284,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
-		host.Controller.MoveActive(2);
+		host.Controller.MoveActiveRow(2);
 
 		var answers = new GatedAnswers(provider);
 
@@ -307,7 +307,7 @@ public sealed partial class QuickPickControllerTests
 		host.Controller.Open();
 		host.Controller.SetText("a");
 		host.PassDebounce();
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 		host.Controller.Refresh();
 
 		Assert.AreEqual("a2", host.Controller.State.ActiveItem!.Key);

@@ -20,7 +20,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = async (filePath, _) =>
+				ReloadDocumentAsync = async (filePath, _) =>
 				{
 					lock (hookThreads)
 						hookThreads.Add(Thread.CurrentThread);
@@ -50,7 +50,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = async (filePath, _) =>
+				ReloadDocumentAsync = async (filePath, _) =>
 				{
 					if (earlierHookIsAsynchronous)
 						await release.Task;
@@ -58,13 +58,13 @@ public sealed partial class FileReloadCoordinatorTests
 					return CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict);
 				},
 
-				DecideReload = (_, _) =>
+				DecideConflictAsync = (_, _) =>
 				{
 					hookThread = Thread.CurrentThread;
 					return Task.FromResult(KeepPromptResult);
 				},
 
-				ResolveConflict = (_, _, _) => Task.FromResult<DocumentConflictResolutionResult?>(null),
+				ResolveConflictAsync = (_, _, _) => Task.FromResult<DocumentConflictResolutionResult?>(null),
 			}
 		);
 
@@ -84,9 +84,9 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
+				ReloadDocumentAsync = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
 
-				DecideReload = async (_, _) =>
+				DecideConflictAsync = async (_, _) =>
 				{
 					if (earlierHookIsAsynchronous)
 						await release.Task;
@@ -94,7 +94,7 @@ public sealed partial class FileReloadCoordinatorTests
 					return KeepPromptResult;
 				},
 
-				ResolveConflict = (_, _, _) =>
+				ResolveConflictAsync = (_, _, _) =>
 				{
 					hookThread = Thread.CurrentThread;
 					return Task.FromResult<DocumentConflictResolutionResult?>(null);
@@ -118,7 +118,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = async (filePath, _) =>
+				ReloadDocumentAsync = async (filePath, _) =>
 				{
 					if (earlierHookIsAsynchronous)
 						await release.Task;
@@ -126,7 +126,7 @@ public sealed partial class FileReloadCoordinatorTests
 					return CreateReloadResult(filePath, DocumentReloadOutcome.ReadFailed);
 				},
 
-				ReportReloadFailure = (_, _) =>
+				ReportReloadFailureAsync = (_, _) =>
 				{
 					hookThread = Thread.CurrentThread;
 					return Task.CompletedTask;

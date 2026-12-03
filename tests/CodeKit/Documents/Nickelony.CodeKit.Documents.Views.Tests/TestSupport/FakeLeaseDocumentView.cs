@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 /// </summary>
 internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocumentView(viewId), IDocumentDeleteLeaseView
 {
-	public DocumentViewDeleteLeaseResult EnterLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Entered);
+	public DocumentViewDeleteLeaseResult EnterLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Acquired);
 
 	public DocumentViewDeleteLeaseResult ReleaseLeaseResult { get; set; } = new(DocumentViewDeleteLeaseOutcome.Released);
 
@@ -24,7 +24,7 @@ internal sealed class FakeLeaseDocumentView(string viewId = "view") : FakeDocume
 	/// </summary>
 	public Action? OnReleaseLease { get; set; }
 
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		EnterLeaseCount++;
 

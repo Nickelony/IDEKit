@@ -20,7 +20,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 
 	/// <summary>
 	/// The directory that must exist for <see cref="Start"/> to return <see cref="StartResult"/>;
-	/// while it is missing, the start reports <see cref="FileWatcherStartOutcome.RootFolderMissing"/>,
+	/// while it is missing, the start reports <see cref="FileWatcherStartOutcome.RootUnavailable"/>,
 	/// as the real watcher does. <see langword="null"/> skips the check.
 	/// </summary>
 	public string? RequiredDirectory { get; set; }
@@ -60,7 +60,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 
 			StartResult = startupFailure is null
 				? new FileWatcherStartResult(FileWatcherStartOutcome.Started, null)
-				: new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, startupFailure),
+				: new FileWatcherStartResult(FileWatcherStartOutcome.Failed, startupFailure),
 		};
 	}
 
@@ -74,7 +74,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 	{
 		Exception startupException = new IOException("Simulated synchronous startup failure.");
 
-		var watcher = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, startupException) };
+		var watcher = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, startupException) };
 
 		watcher.OnStart = () => onWatcherFailed(watcher, startupException);
 
@@ -88,7 +88,7 @@ internal sealed class StubFileWatcher : IFileWatcher
 		OnStart?.Invoke();
 
 		if (RequiredDirectory is not null && !Directory.Exists(RequiredDirectory))
-			return new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null);
+			return new FileWatcherStartResult(FileWatcherStartOutcome.RootUnavailable, null);
 
 		return StartResult;
 	}

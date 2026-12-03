@@ -61,11 +61,11 @@ public sealed partial class DocumentViewCoordinatorTests
 		{
 			await TestPolling.UntilAsync(() => dispatcher.IsParked, TimeSpan.FromSeconds(10));
 
-			DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> released = await fixture.Coordinator.ReleaseAsync(
-				new DocumentReleaseRequest(tracked.Identity)
+			DocumentViewCoordinatorDocumentResult<DocumentCloseResult> released = await fixture.Coordinator.CloseAsync(
+				new DocumentCloseRequest(tracked.Identity)
 			);
 
-			Assert.AreEqual(DocumentReleaseOutcome.Released, released.StoreResult?.Outcome);
+			Assert.AreEqual(DocumentCloseOutcome.Closed, released.StoreResult?.Outcome);
 		}
 		finally
 		{
@@ -96,8 +96,8 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The release is requested and its dispatched check waits, so the attach registers first.
 		dispatcher.ParkAfter(0);
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> releasing = fixture.Coordinator.ReleaseAsync(
-			new DocumentReleaseRequest(tracked.Identity)
+		Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> releasing = fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(tracked.Identity)
 		);
 
 		DocumentViewCoordinatorOpenResult opened;
@@ -112,7 +112,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			dispatcher.ReleaseParked();
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentReleaseResult> blocked = await releasing;
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await releasing;
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 		Assert.IsNull(blocked.StoreResult);

@@ -41,8 +41,8 @@ public sealed class EnumValueStabilityTests
 		AssertPinnedValues((DocumentHighlightKind.Text, 0), (DocumentHighlightKind.Read, 1), (DocumentHighlightKind.Write, 2));
 
 	[TestMethod]
-	public void DocumentSaveKindValues_AreStable() =>
-		AssertPinnedValues((DocumentSaveKind.Manual, 1), (DocumentSaveKind.AfterDelay, 2), (DocumentSaveKind.FocusOut, 3));
+	public void DocumentSaveReasonValues_AreStable() =>
+		AssertPinnedValues((DocumentSaveReason.Manual, 1), (DocumentSaveReason.AfterDelay, 2), (DocumentSaveReason.FocusOut, 3));
 
 	[TestMethod]
 	public void TextEditConversionOutcomeValues_AreStable()

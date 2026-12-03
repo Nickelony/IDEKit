@@ -278,8 +278,8 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		{
 			Launch = packaged.Launch with
 			{
-				ServerArguments = arguments,
-				ServerWorkingDirectory = directory.Path,
+				ArgumentList = arguments,
+				WorkingDirectory = directory.Path,
 				EnvironmentVariables = new Dictionary<string, string> { ["NICKELONY_LUA_LAUNCH_PROBE"] = "probe-value" },
 			},
 		};

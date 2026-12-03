@@ -207,7 +207,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	internal IEqualityComparer<TKey> KeyComparer => _source.KeyComparer;
 
 	/// <inheritdoc/>
-	public int FocusIndex
+	public int CurrentRowIndex
 	{
 		get
 		{
@@ -286,7 +286,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <remarks>
 	/// An ancestor is closed when the next row sits at its depth or above it, or when the row is the last one.
 	/// </remarks>
-	internal IReadOnlyList<(object Key, int Depth)> GetClosedAncestors(int index)
+	internal IReadOnlyList<(object Key, int Depth)> GetEndingAncestors(int index)
 	{
 		if (ItemNodeAt(index) is not { } node)
 			return [];
@@ -370,17 +370,17 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	}
 
 	/// <summary>Expands the ancestors of an item and selects and focuses it.</summary>
-	/// <param name="ancestorPath">The keys of the ancestors of the item from the top level down.</param>
+	/// <param name="ancestorKeys">The keys of the ancestors of the item from the top level down.</param>
 	/// <param name="key">The key of the item.</param>
 	/// <returns>The index of the item's row, or -1 when the item did not appear.</returns>
-	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorPath, TKey key)
+	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key)
 	{
-		ArgumentNullException.ThrowIfNull(ancestorPath);
+		ArgumentNullException.ThrowIfNull(ancestorKeys);
 
 		if (key is null)
 			throw new ArgumentNullException(nameof(key));
 
-		foreach (TKey ancestor in ancestorPath)
+		foreach (TKey ancestor in ancestorKeys)
 			await ExpandAsync(ancestor).ConfigureAwait(true);
 
 		SelectKeys([key]);
@@ -390,7 +390,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <summary>Selects the items with these keys, focuses the last and clears the rest of the selection.</summary>
 	/// <param name="keys">
 	/// The keys. A key that has no row yet stays selected
-	/// and shows as soon as its row appears. In <see cref="TreeListSelectionMode.SingleItem"/> only the last key stays,
+	/// and shows as soon as its row appears. In <see cref="TreeListSelectionMode.Single"/> only the last key stays,
 	/// and in <see cref="TreeListSelectionMode.None"/> no key does.
 	/// </param>
 	public void SelectKeys(IEnumerable<TKey> keys)
@@ -403,7 +403,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		TKey[] selected = _options.SelectionMode switch
 		{
 			TreeListSelectionMode.None => [],
-			TreeListSelectionMode.SingleItem => list.Length > 0 ? [list[^1]] : [],
+			TreeListSelectionMode.Single => list.Length > 0 ? [list[^1]] : [],
 			_ => list,
 		};
 
@@ -565,7 +565,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public bool HandleKey(TreeListKeyKind key, InputModifiers modifiers, int pageSize)
 	{
 		int count = RowCount;
-		int focus = FocusIndex;
+		int focus = CurrentRowIndex;
 		int page = Math.Max(1, pageSize);
 
 		switch (key)
@@ -652,7 +652,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			return false;
 
 		string typed = _typeAhead.Append(text);
-		int start = FocusIndex;
+		int start = CurrentRowIndex;
 
 		// One character typed again moves on to the next match, while a longer prefix keeps the current row when it still matches.
 		bool cycles = typed.Length == 1 || _typeAhead.IsRepeatedCharacter;
@@ -670,7 +670,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <inheritdoc/>
 	public bool BeginRename()
 	{
-		int focus = FocusIndex;
+		int focus = CurrentRowIndex;
 
 		if (_edit is null || focus < 0 || ItemNodeAt(focus) is not { } node || !_edit.BeginRename(node))
 			return false;
@@ -705,7 +705,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		(TreeListEditOutcome outcome, TreeListEditResult? result) = await _edit.CommitAsync(text, cancellationToken).ConfigureAwait(true);
 
-		if (result is { Outcome: TreeListEditOutcome.Committed, ResultKey: TKey resultKey })
+		if (result is { Outcome: TreeListEditOutcome.Committed, Key: TKey resultKey })
 			SelectKeys([resultKey]);
 		else
 			Publish();
@@ -759,7 +759,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_filter.Apply(text);
 
 		// A focus on a hidden row leaves the keyboard with nothing to move, so the first match takes it; the selection stays as the user left it.
-		if (_filter.Rows is { Count: > 0 } filtered && FocusIndex < 0)
+		if (_filter.Rows is { Count: > 0 } filtered && CurrentRowIndex < 0)
 		{
 			TKey first = filtered.GetNode(Math.Max(0, filtered.FirstMatchIndex)).Key;
 
@@ -819,7 +819,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 					IsExpandable = IsExpandableInView(node),
 					IsExpanded = IsExpandedInView(node),
 					IsSelected = _selection.IsSelected(node.Key),
-					IsFocused = _selection.IsFocus(node.Key),
+					IsCurrent = _selection.IsFocus(node.Key),
 					Decoration = _decorations is { } decorations ? decorations.Resolve(node.Key, descriptor.Decoration) : descriptor.Decoration,
 					MatchRanges = Filter is { } filter ? filter.GetMatchRanges(index) : [],
 				};
@@ -1374,7 +1374,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_edit?.CancelIfRowGone();
 
 		Version++;
-		_lastFocusIndex = FocusIndex;
+		_lastFocusIndex = CurrentRowIndex;
 
 		StateChanged?.Invoke(this, EventArgs.Empty);
 	}

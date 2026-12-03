@@ -60,7 +60,7 @@ public sealed class ChangeReviewPanelTests
 		PendingFilesFormat = new PluralText("de", "in {0} Dateien") { One = "in {0} Datei" },
 		RebasedStatusFormat = "Eine Datei hat sich geaendert. {0}",
 		DocumentClosedStatusFormat = "Eine Datei wurde geschlossen. {0}",
-		FailureFormat = "Pruefung fehlgeschlagen: {0}",
+		ErrorStatusFormat = "Pruefung fehlgeschlagen: {0}",
 	};
 
 	public required TestContext TestContext { get; set; }
@@ -731,7 +731,7 @@ public sealed class ChangeReviewPanelTests
 			_coordinator!.DetachView(_views[path]);
 
 			Assert.IsTrue(_store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? closing));
-			_coordinator.ReleaseAsync(new DocumentReleaseRequest(closing.Identity)).GetAwaiter().GetResult();
+			_coordinator.CloseAsync(new DocumentCloseRequest(closing.Identity)).GetAwaiter().GetResult();
 		}
 
 		// Changes a document in the store directly, as the publication of another view does.
@@ -766,7 +766,7 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	// A view over a string, which the coordinator keeps in step with the store.
-	private sealed class StringView(string viewId, IUiDispatcher dispatcher) : DocumentTextViewBase(viewId, dispatcher, publishDelay: null)
+	private sealed class StringView(string viewId, IUiDispatcher dispatcher) : DocumentTextViewBase(viewId, dispatcher, publishDebounceDelay: null)
 	{
 		private string _text = string.Empty;
 

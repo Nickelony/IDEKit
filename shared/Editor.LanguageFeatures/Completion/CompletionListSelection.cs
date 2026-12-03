@@ -162,7 +162,7 @@ internal static class CompletionListSelection
 				continue;
 
 			// The flag is read through ICompletionPreselection, so the default adapter and custom host data follow the same policy.
-			if (completionItem is not ICompletionPreselection { IsPreselected: true })
+			if (completionItem is not ICompletionPreselection { Preselect: true })
 				continue;
 
 			completionPopup.CompletionList.ListBox.SelectedItem = completionItem;

@@ -17,7 +17,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 
 		var raisedUris = new List<DocumentUri>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (raisedUris)
 				raisedUris.Add(eventArgs.DocumentUri);
@@ -48,7 +48,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 
 		var raisedUris = new List<DocumentUri>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (raisedUris)
 				raisedUris.Add(eventArgs.DocumentUri);
@@ -87,7 +87,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 
 		var raisedUris = new List<DocumentUri>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (raisedUris)
 				raisedUris.Add(eventArgs.DocumentUri);
@@ -107,7 +107,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 	}
 
 	[TestMethod]
-	public async Task SemanticTokensUpdated_ForAnOpenDocument_RaisesTheUriTheHostOpenedItWith()
+	public async Task SemanticTokensChanged_ForAnOpenDocument_RaisesTheUriTheHostOpenedItWith()
 	{
 		DocumentUri hostDocumentUri = TestDocumentUris.Of(TestPaths.Script("test.test"));
 
@@ -116,7 +116,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 
 		var raisedUri = new TaskCompletionSource<DocumentUri>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensUpdated += (_, eventArgs) => raisedUri.TrySetResult(eventArgs.DocumentUri);
+		provider.SemanticTokensChanged += (_, eventArgs) => raisedUri.TrySetResult(eventArgs.DocumentUri);
 
 		provider.OpenDocument(hostDocumentUri, "local value = 1");
 
@@ -138,7 +138,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 
 		var raisedUris = new List<DocumentUri>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (raisedUris)
 				raisedUris.Add(eventArgs.DocumentUri);
@@ -180,7 +180,7 @@ public sealed class LanguageServerFeatureProviderEventDocumentUriTests
 			CreateDiagnostics(filePath: TestPaths.Script("test.test"), version: 1, startCharacter: 6, endCharacter: 11, message: "Warning.")
 		);
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => renamedUri.TrySetResult(eventArgs.DocumentUri);
+		provider.DiagnosticsChanged += (_, eventArgs) => renamedUri.TrySetResult(eventArgs.DocumentUri);
 		provider.RenameDocument(oldDocumentUri, newDocumentUri, "local value = 1");
 
 		Task completedTask = await Task.WhenAny(renamedUri.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))

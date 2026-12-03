@@ -18,11 +18,11 @@ public sealed class CommandMcpServerLifetimeTests
 		string name = McpTestHost.UniqueName();
 		string pipeName = CommandMcpPipe.PipeName(name);
 
-		Assert.IsFalse(UserPipe.IsServed(pipeName), "Nothing listens until a host starts the server.");
+		Assert.IsFalse(UserPipeOperations.IsServed(pipeName), "Nothing listens until a host starts the server.");
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 
-		Assert.IsTrue(UserPipe.IsServed(pipeName));
+		Assert.IsTrue(UserPipeOperations.IsServed(pipeName));
 	}
 
 	[TestMethod]
@@ -84,7 +84,7 @@ public sealed class CommandMcpServerLifetimeTests
 	[TestMethod]
 	public async Task Start_ANameOfTheLongestAllowedLength_Works()
 	{
-		string name = new('n', UserPipe.MaxNameLength);
+		string name = new('n', UserPipeOperations.MaxNameCharacters);
 
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All(), name: name);
 		McpClient client = await host.ConnectAsync();
@@ -98,7 +98,7 @@ public sealed class CommandMcpServerLifetimeTests
 		await using var host = McpTestHost.Start(new RecordingMcpCommands().All());
 
 		// The session of an agent that left frees its instance, so the pipe serves any number of agents in turn.
-		for (int index = 0; index < UserPipe.MaxInstances * 2; index++)
+		for (int index = 0; index < UserPipeOperations.MaxInstances * 2; index++)
 		{
 			McpClient client = await host.ConnectAsync();
 
@@ -149,7 +149,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		try
 		{
-			for (int index = 0; index < UserPipe.MaxInstances; index++)
+			for (int index = 0; index < UserPipeOperations.MaxInstances; index++)
 			{
 				NamedPipeClientStream pipe = McpTestHost.ConnectPipe(host.Name);
 				pipes.Add(pipe);
@@ -248,10 +248,10 @@ public sealed class CommandMcpServerLifetimeTests
 		await server.DisposeAsync();
 
 		await client.Completion.WaitAsync(s_timeout);
-		Assert.IsFalse(UserPipe.IsServed(CommandMcpPipe.PipeName(name)));
+		Assert.IsFalse(UserPipeOperations.IsServed(CommandMcpPipe.PipeName(name)));
 
 		await using CommandMcpServer again = StartServer(name, new RecordingMcpCommands());
-		Assert.IsTrue(UserPipe.IsServed(CommandMcpPipe.PipeName(name)));
+		Assert.IsTrue(UserPipeOperations.IsServed(CommandMcpPipe.PipeName(name)));
 
 		await client.DisposeAsync();
 		await pipe.DisposeAsync();
@@ -389,7 +389,7 @@ public sealed class CommandMcpServerLifetimeTests
 		int entriesAtReturn = logger.Entries.Count;
 
 		// The accept loop accepted this connection before it saw the canceled token.
-		await using NamedPipeServerStream late = UserPipe.CreateServer(CommandMcpPipe.PipeName(McpTestHost.UniqueName()), isFirstInstance: true);
+		await using NamedPipeServerStream late = UserPipeOperations.CreateServer(CommandMcpPipe.PipeName(McpTestHost.UniqueName()), isFirstInstance: true);
 
 		Assert.IsFalse(server.TryStartSession(late));
 
@@ -482,7 +482,7 @@ public sealed class CommandMcpServerLifetimeTests
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
-			options: new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromMilliseconds(200) },
+			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromMilliseconds(200) },
 			logger
 		);
 
@@ -518,18 +518,18 @@ public sealed class CommandMcpServerLifetimeTests
 
 	[TestMethod]
 	public void Options_ShutdownGrace_DefaultsToFiveSeconds() =>
-		Assert.AreEqual(TimeSpan.FromSeconds(5), new CommandMcpServerOptions().ShutdownGrace);
+		Assert.AreEqual(TimeSpan.FromSeconds(5), new CommandMcpServerOptions().ShutdownTimeout);
 
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
 	[DataRow(100_000)]
 	public void Options_ShutdownGraceOutsideItsRange_Throws(int seconds) =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromSeconds(seconds) });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromSeconds(seconds) });
 
 	[TestMethod]
 	public void Options_ShutdownGraceOfOneDay_IsAccepted() =>
-		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromDays(1) }.ShutdownGrace);
+		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromDays(1) }.ShutdownTimeout);
 
 	[TestMethod]
 	public async Task DisposeAsync_AHandlerThatHonorsItsToken_FinishesWithinALongGraceWithoutAWarning()
@@ -543,7 +543,7 @@ public sealed class CommandMcpServerLifetimeTests
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
-			options: new CommandMcpServerOptions { ShutdownGrace = TimeSpan.FromSeconds(30) },
+			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromSeconds(30) },
 			logger
 		);
 

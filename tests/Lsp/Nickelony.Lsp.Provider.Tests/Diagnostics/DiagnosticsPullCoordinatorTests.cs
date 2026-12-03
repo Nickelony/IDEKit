@@ -47,7 +47,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 					return (mapped ?? (static () => []))();
 				},
 
-				raiseUpdated: (path, _, version) => Raised.Add((path, version)),
+				raiseChanged: (path, _, version) => Raised.Add((path, version)),
 				reportUntracked: static (_, _) => { }
 			);
 		}
@@ -265,7 +265,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 
 			// The server drops the first request of the project source, as it does when a workspace file changes.
 			if (identifier == "project" && Interlocked.Increment(ref projectAttempts) == 1)
-				throw new LanguageServerRequestRejectedException(-32801, "Content modified.", innerException: null);
+				throw new LanguageServerResponseErrorException(-32801, "Content modified.", innerException: null);
 
 			return Task.FromResult<object?>(FullReport($"r-{identifier}"));
 		};

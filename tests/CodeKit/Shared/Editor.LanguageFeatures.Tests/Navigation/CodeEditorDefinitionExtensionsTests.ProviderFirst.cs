@@ -57,7 +57,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					provider: new StubDefinitionProvider(LocationAt(3, 8, DocumentUri)),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					tryNavigateToOtherDocumentAsync: (_, _) =>
 					{
 						callbackCalled = true;
 						return Task.FromResult(false);
@@ -87,7 +87,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					provider: new StubDefinitionProvider(LocationAt(2, documentUri: TestDocumentUris.Of("other.txt"))),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (location, _) =>
+					tryNavigateToOtherDocumentAsync: (location, _) =>
 					{
 						reported = location;
 						return Task.FromResult(true);
@@ -178,7 +178,7 @@ public sealed partial class CodeEditorDefinitionExtensionsTests
 					provider: new ScriptedDefinitionProvider((_, _) => answer.Task),
 					offset: 0,
 
-					tryNavigateCrossFileDefinitionAsync: (_, _) =>
+					tryNavigateToOtherDocumentAsync: (_, _) =>
 					{
 						callbackCalled = true;
 						return Task.FromResult(true);

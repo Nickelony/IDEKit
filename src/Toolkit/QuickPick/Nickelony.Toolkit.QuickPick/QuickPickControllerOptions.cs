@@ -67,7 +67,7 @@ public sealed record QuickPickControllerOptions
 	/// The largest number of items the list shows; the controller drops the lowest-ranked items beyond it.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
-	public int MaxItemCount
+	public int MaxItems
 	{
 		get => _maxItemCount;
 		init
@@ -79,7 +79,7 @@ public sealed record QuickPickControllerOptions
 
 	/// <summary>The number of recently accepted keys the controller keeps for each mode.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
-	public int MaxRecentCount
+	public int MaxRecentItems
 	{
 		get => _maxRecentCount;
 		init

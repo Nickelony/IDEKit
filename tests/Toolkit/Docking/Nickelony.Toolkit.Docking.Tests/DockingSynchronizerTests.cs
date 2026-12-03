@@ -15,7 +15,7 @@ public sealed class DockingSynchronizerTests
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		EditorTab beside = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "a2", documentUri: DockingTestHost.Uri("a2"));
+		EditorTab beside = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "a2", documentUri: DockingTestHost.Uri("a2"));
 
 		Assert.AreEqual("cols([a *b] [*a2])", scene.Target.Show());
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
@@ -47,7 +47,7 @@ public sealed class DockingSynchronizerTests
 
 		EditorGroup first = a.Group!;
 
-		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(first), EditorSplitKind.Right);
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(first), EditorSplitDirection.Right);
 		scene.Settle();
 
 		Assert.HasCount(2, scene.Layout.Groups);
@@ -65,7 +65,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab a2 = scene.Layout.Split(a, EditorSplitKind.Right, tag: "a2");
+		EditorTab a2 = scene.Layout.Split(a, EditorSplitDirection.Right, tag: "a2");
 
 		scene.Closed.Clear();
 		scene.Target.MoveDocument(scene.DocumentOf(a2), scene.PaneOf(a.Group!), 1);
@@ -124,13 +124,13 @@ public sealed class DockingSynchronizerTests
 		EditorTab b = scene.Open("b");
 
 		EditorArea area = scene.Layout.Float(b);
-		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+		EditorTab c = scene.Layout.Split(tab: b, direction: EditorSplitDirection.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
 
 		Assert.AreEqual("[*a] | window cols([*b] [*c])", scene.Target.Show());
 
 		FakeDockingTarget.Window window = Assert.ContainsSingle(scene.Target.Floating);
 
-		scene.Target.DockWindowOnEdge(window, scene.PaneOf(a.Group!), EditorSplitKind.Right);
+		scene.Target.DockWindowOnEdge(window, scene.PaneOf(a.Group!), EditorSplitDirection.Right);
 		scene.Settle();
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
@@ -175,7 +175,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		EditorGroup group = b.Group!;
 		string id = group.Id;
@@ -200,11 +200,11 @@ public sealed class DockingSynchronizerTests
 		scene.Target.KeepsEmptyPanes = true;
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		EditorGroup first = a.Group!;
 
-		scene.Target.DropOnEdge(scene.DocumentOf(a), scene.PaneOf(b.Group!), EditorSplitKind.Right);
+		scene.Target.DropOnEdge(scene.DocumentOf(a), scene.PaneOf(b.Group!), EditorSplitDirection.Right);
 		scene.Settle();
 
 		Assert.AreSame(first, a.Group);
@@ -221,7 +221,7 @@ public sealed class DockingSynchronizerTests
 		scene.Target.KeepsEmptyPanes = true;
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		EditorGroup first = a.Group!;
 		var bounds = new WindowBounds(X: 10, Y: 20, Width: 300, Height: 200);
@@ -335,13 +335,13 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void ASplitterDrag_ChangesTheSizesOfTheSplit()
+	public void ASplitterDrag_ChangesTheSharesOfTheSplit()
 	{
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
 
-		scene.Layout.Split(a, EditorSplitKind.Right, tag: "b");
+		scene.Layout.Split(a, EditorSplitDirection.Right, tag: "b");
 
 		FakeDockingTarget.Split split = Assert.IsInstanceOfType<FakeDockingTarget.Split>(scene.Target.Main.Root);
 
@@ -350,8 +350,8 @@ public sealed class DockingSynchronizerTests
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
-		Assert.AreEqual(0.75, root.Sizes[0], 1e-9);
-		Assert.AreEqual(0.25, root.Sizes[1], 1e-9);
+		Assert.AreEqual(0.75, root.Shares[0], 1e-9);
+		Assert.AreEqual(0.25, root.Shares[1], 1e-9);
 	}
 
 	[TestMethod]
@@ -361,8 +361,8 @@ public sealed class DockingSynchronizerTests
 
 		EditorTab a = scene.Open("a");
 
-		scene.Layout.Split(a, EditorSplitKind.Right, tag: "b");
-		scene.Layout.SetSizes(Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root), [3, 1]);
+		scene.Layout.Split(a, EditorSplitDirection.Right, tag: "b");
+		scene.Layout.SetShares(Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root), [3, 1]);
 
 		FakeDockingTarget.Split split = Assert.IsInstanceOfType<FakeDockingTarget.Split>(scene.Target.Main.Root);
 
@@ -371,8 +371,8 @@ public sealed class DockingSynchronizerTests
 
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(scene.Layout.MainArea.Root);
 
-		Assert.AreEqual(0.5, root.Sizes[0], 1e-9);
-		Assert.AreEqual(0.5, root.Sizes[1], 1e-9);
+		Assert.AreEqual(0.5, root.Shares[0], 1e-9);
+		Assert.AreEqual(0.5, root.Shares[1], 1e-9);
 	}
 
 	[TestMethod]
@@ -401,7 +401,7 @@ public sealed class DockingSynchronizerTests
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
-		EditorTab other = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "other", documentUri: DockingTestHost.Uri("other"));
+		EditorTab other = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "other", documentUri: DockingTestHost.Uri("other"));
 
 		Assert.AreSame(other.Group, scene.Layout.ActiveGroup);
 
@@ -425,8 +425,8 @@ public sealed class DockingSynchronizerTests
 
 		EditorTab a1 = scene.Open("a1");
 		EditorTab a2 = scene.Open("a2");
-		EditorTab b = scene.Layout.Split(tab: a1, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
-		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+		EditorTab b = scene.Layout.Split(tab: a1, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab c = scene.Layout.Split(tab: b, direction: EditorSplitDirection.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
 
 		EditorGroup second = b.Group!;
 
@@ -453,7 +453,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Settle();
 
@@ -475,7 +475,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Target.Focus(scene.PaneOf(b.Group!));
 		scene.Settle();
@@ -500,7 +500,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		Assert.AreSame(b.Group, scene.Layout.ActiveGroup);
 		Assert.AreSame(scene.PaneOf(b.Group!), scene.Target.Focused);
@@ -512,7 +512,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Target.Focus(scene.PaneOf(b.Group!));
 		scene.Settle();
@@ -534,7 +534,7 @@ public sealed class DockingSynchronizerTests
 
 		EditorTab a = source.Open(DockingTestHost.Uri("a"), tag: "a");
 		EditorTab b = source.Open(DockingTestHost.Uri("b"), tag: "b");
-		EditorTab c = source.Split(tab: a, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+		EditorTab c = source.Split(tab: a, direction: EditorSplitDirection.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
 
 		_ = source.Float(b, new WindowBounds(X: 7, Y: 8, Width: 9, Height: 10));
 
@@ -546,9 +546,9 @@ public sealed class DockingSynchronizerTests
 			state,
 
 			(tab, _) =>
-				tab.Document == DockingTestHost.Uri("b").ToString()
+				tab.DocumentUri == DockingTestHost.Uri("b").ToString()
 					? EditorTabRestoreDecision.Drop
-					: EditorTabRestoreDecision.Keep(tab.Document[(tab.Document.IndexOf(':') + 1)..])
+					: EditorTabRestoreDecision.Keep(tab.DocumentUri[(tab.DocumentUri.IndexOf(':') + 1)..])
 		);
 
 		Assert.IsEmpty(scene.Layout.FloatingAreas);
@@ -557,7 +557,7 @@ public sealed class DockingSynchronizerTests
 		Assert.IsNull(scene.Target.FindDocument("b"));
 		Assert.IsNotNull(c);
 
-		scene.Layout.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.Document[(tab.Document.IndexOf(':') + 1)..]));
+		scene.Layout.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.DocumentUri[(tab.DocumentUri.IndexOf(':') + 1)..]));
 
 		Assert.AreEqual(scene.ShowLayout(), scene.Target.Show());
 		Assert.HasCount(1, scene.Target.Floating);
@@ -572,9 +572,9 @@ public sealed class DockingSynchronizerTests
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		IDisposable hold = scene.Synchronizer.Hold();
+		IDisposable hold = scene.Synchronizer.DeferReconcile();
 
-		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Down);
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitDirection.Down);
 
 		Assert.AreEqual(0, scene.Dispatcher.QueuedCount, "A held reconcile posts nothing.");
 
@@ -601,7 +601,7 @@ public sealed class DockingSynchronizerTests
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Right);
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitDirection.Right);
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
 		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
@@ -633,7 +633,7 @@ public sealed class DockingSynchronizerTests
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitKind.Right);
+		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitDirection.Right);
 
 		EditorTab c = scene.Layout.Open(DockingTestHost.Uri("c"), tag: "c", group: a.Group);
 
@@ -653,14 +653,14 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Settle();
 		scene.Closed.Clear();
 
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
-		EditorTab beside = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "a2");
+		EditorTab beside = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "a2");
 
 		Assert.IsNull(scene.Map.KeyOf(beside.Group!), "The library is not touched while its own edit waits to be read.");
 
@@ -707,7 +707,7 @@ public sealed class DockingSynchronizerTests
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(b.Group!));
 
-		EditorTab beside = scene.Layout.Split(tab: b, kind: EditorSplitKind.Down, tag: "b2");
+		EditorTab beside = scene.Layout.Split(tab: b, direction: EditorSplitDirection.Down, tag: "b2");
 
 		scene.Settle();
 
@@ -730,7 +730,7 @@ public sealed class DockingSynchronizerTests
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
-		scene.Layout.MoveGroup(b.Group!, a.Group!, EditorSplitKind.Right);
+		scene.Layout.MoveGroup(b.Group!, a.Group!, EditorSplitDirection.Right);
 
 		string moved = scene.ShowLayout();
 
@@ -750,13 +750,13 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost(logger);
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
-		EditorTab c = scene.Layout.Split(tab: b, kind: EditorSplitKind.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab c = scene.Layout.Split(tab: b, direction: EditorSplitDirection.Right, tag: "c", documentUri: DockingTestHost.Uri("c"));
 
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
-		scene.Layout.MoveGroup(c.Group!, a.Group!, EditorSplitKind.Left);
+		scene.Layout.MoveGroup(c.Group!, a.Group!, EditorSplitDirection.Left);
 
 		string moved = scene.ShowLayout();
 
@@ -775,7 +775,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost(logger);
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(a.Group!));
@@ -847,7 +847,7 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost(logger);
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		EditorGroup second = b.Group!;
 
@@ -893,12 +893,12 @@ public sealed class DockingSynchronizerTests
 		using var scene = new DockingTestHost(logger);
 
 		EditorTab a = scene.Open("a");
-		EditorTab b = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		EditorTab b = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		scene.Settle();
 		scene.Target.Focus(scene.PaneOf(a.Group!));
 
-		scene.Layout.MoveGroup(b.Group!, a.Group!, kind: null);
+		scene.Layout.MoveGroup(b.Group!, a.Group!, direction: null);
 		scene.Settle();
 
 		EditorGroup merged = Assert.ContainsSingle(scene.Layout.Groups);
@@ -918,9 +918,9 @@ public sealed class DockingSynchronizerTests
 
 		EditorTab a = scene.Open("a");
 
-		IDisposable hold = scene.Synchronizer.Hold();
+		IDisposable hold = scene.Synchronizer.DeferReconcile();
 
-		_ = scene.Layout.Split(tab: a, kind: EditorSplitKind.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
+		_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
 		Assert.AreEqual("[*a]", scene.Target.Show(), "A hold keeps the library as it is.");
@@ -989,7 +989,7 @@ public sealed class DockingSynchronizerTests
 		scene.Open("b");
 		scene.Synchronizer.RequestReconcile();
 		scene.Synchronizer.Reconcile();
-		scene.Synchronizer.Realize();
+		scene.Synchronizer.ApplyLayout();
 
 		Assert.AreEqual(realized, scene.Target.RealizeCount);
 		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);

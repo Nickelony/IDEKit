@@ -18,7 +18,7 @@ internal static class ListDropKernel
 	/// <param name="target">The list that receives the items.</param>
 	/// <param name="items">The dragged items in visual order.</param>
 	/// <param name="origin">The list the items come from, or <see langword="null"/> when the source names none.</param>
-	/// <param name="sourceIndexes">
+	/// <param name="originIndexes">
 	/// The indexes of the items in the origin, or <see langword="null"/> when the source knows none.
 	/// </param>
 	internal static DropDecision Decide(
@@ -27,12 +27,12 @@ internal static class ListDropKernel
 		IList target,
 		IReadOnlyList<object> items,
 		IList? origin,
-		IReadOnlyList<int>? sourceIndexes = null
+		IReadOnlyList<int>? originIndexes = null
 	)
 	{
 		if (ReferenceEquals(origin, target))
 		{
-			int[] indexes = GetIndexes(target, items, sourceIndexes);
+			int[] indexes = GetIndexes(target, items, originIndexes);
 
 			if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(GetInsertIndex(request, target), indexes))
 				return DropDecision.Reject();
@@ -60,7 +60,7 @@ internal static class ListDropKernel
 	// A drop inside a node asks the tree to expand it when the pointer rests there, so the user can drop deeper.
 	private static DropDecision Accept(TransferEffects effect, DropRequest request)
 	{
-		return DropDecision.Accept(effect) with { ExpandsTarget = request.Position.Placement == DropPlacementKind.Inside };
+		return DropDecision.Accept(effect) with { ExpandTarget = request.Position.Placement == DropPlacementKind.Inside };
 	}
 
 	/// <summary>Carries out an accepted drop on a list.</summary>
@@ -70,7 +70,7 @@ internal static class ListDropKernel
 	/// <param name="target">The list that receives the items.</param>
 	/// <param name="items">The dragged items in visual order.</param>
 	/// <param name="origin">The list the items come from, or <see langword="null"/> when the source names none.</param>
-	/// <param name="sourceIndexes">
+	/// <param name="originIndexes">
 	/// The indexes of the items in the origin, or <see langword="null"/> when the source knows none.
 	/// </param>
 	internal static TransferResult Drop(
@@ -80,13 +80,13 @@ internal static class ListDropKernel
 		IList target,
 		IReadOnlyList<object> items,
 		IList? origin,
-		IReadOnlyList<int>? sourceIndexes = null
+		IReadOnlyList<int>? originIndexes = null
 	)
 	{
 		int insertIndex = GetInsertIndex(request, target);
 
 		if (ReferenceEquals(origin, target))
-			return Reorder(options, list: target, items, insertIndex, sourceIndexes);
+			return Reorder(options, list: target, items, insertIndex, originIndexes);
 
 		object[] arriving = decision.Effect == TransferEffects.Copy && options.CloneItem is { } clone ? [.. items.Select(clone)] : [.. items];
 
@@ -97,7 +97,7 @@ internal static class ListDropKernel
 		// has no origin here, and its source removes the originals once the drop reports the move.
 		if (decision.Effect == TransferEffects.Move && origin is not null)
 		{
-			foreach (int index in GetIndexes(origin, items, sourceIndexes).Reverse())
+			foreach (int index in GetIndexes(origin, items, originIndexes).Reverse())
 				options.Remove(origin, index);
 		}
 
@@ -108,7 +108,7 @@ internal static class ListDropKernel
 	/// <param name="policy">The policy that decides and carries out the move.</param>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move.</param>
-	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
+	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="cancellationToken">A token that can cancel the move.</param>
 	/// <returns>
 	/// What the move did; a canceled result when the items cannot move that way or the policy refuses.
@@ -117,11 +117,11 @@ internal static class ListDropKernel
 		IDropPolicy policy,
 		IList list,
 		IReadOnlyList<object> items,
-		int offset,
+		int delta,
 		CancellationToken cancellationToken
 	)
 	{
-		var request = DropRequest.CreateMove(list, items, offset);
+		var request = DropRequest.CreateMove(list, items, delta);
 
 		if (request is null)
 			return Task.FromResult(TransferResult.Canceled());
@@ -135,10 +135,10 @@ internal static class ListDropKernel
 		IList list,
 		IReadOnlyList<object> items,
 		int insertIndex,
-		IReadOnlyList<int>? sourceIndexes
+		IReadOnlyList<int>? originIndexes
 	)
 	{
-		int[] indexes = GetIndexes(list, items, sourceIndexes);
+		int[] indexes = GetIndexes(list, items, originIndexes);
 
 		if (indexes.Length != items.Count || DropIndexOperations.IsNoOp(insertIndex, indexes))
 			return TransferResult.Canceled();
@@ -165,10 +165,10 @@ internal static class ListDropKernel
 	// The indexes of the items in a list in ascending order. The indexes that the source named win while the list still holds
 	// each item there, because a search by value would find the first of two equal items. Without them, each distinct item
 	// counts once, at the place of the same instance, and only then at the first place it equals.
-	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items, IReadOnlyList<int>? sourceIndexes = null)
+	internal static int[] GetIndexes(IList list, IReadOnlyList<object> items, IReadOnlyList<int>? originIndexes = null)
 	{
-		if (sourceIndexes is not null && sourceIndexes.Count == items.Count && AreHeldAt(list, items, sourceIndexes))
-			return [.. sourceIndexes.Order()];
+		if (originIndexes is not null && originIndexes.Count == items.Count && AreHeldAt(list, items, originIndexes))
+			return [.. originIndexes.Order()];
 
 		return [.. items.Select(item => IndexOf(list, item)).Where(index => index >= 0).Distinct().Order()];
 	}

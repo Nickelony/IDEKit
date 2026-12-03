@@ -22,13 +22,13 @@ public sealed class LanguageServerFeatureProviderCompositionTests
 
 		var order = new List<string>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) =>
+		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			lock (order)
 				order.Add($"diagnostics:{Path.GetFileName(eventArgs.DocumentUri.LocalPath)}");
 		};
 
-		provider.SemanticTokensUpdated += (_, eventArgs) =>
+		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			lock (order)
 				order.Add($"tokens:{Path.GetFileName(eventArgs.DocumentUri.LocalPath)}");

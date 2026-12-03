@@ -35,13 +35,13 @@ public sealed partial class StickyScrollController : IDisposable
 
 	private readonly DocumentSymbolController _symbols;
 	private readonly Action<IReadOnlyList<StickyScrollHeader>> _showHeaders;
-	private readonly Action<int> _scrollToLine;
+	private readonly Action<int> _scrollToLineIndex;
 	private readonly Action? _detach;
 	private readonly int _maxLines;
 	private readonly ILogger _logger;
 
 	private IReadOnlyList<StickyScrollHeader> _headers = [];
-	private int _firstVisibleLine;
+	private int _firstVisibleLineIndex;
 	private bool _isDisposed;
 
 	/// <param name="symbols">
@@ -62,11 +62,11 @@ public sealed partial class StickyScrollController : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(symbols);
 		ArgumentNullException.ThrowIfNull(hooks.ShowHeaders);
-		ArgumentNullException.ThrowIfNull(hooks.ScrollToLine);
+		ArgumentNullException.ThrowIfNull(hooks.ScrollToLineIndex);
 
 		_symbols = symbols;
 		_showHeaders = hooks.ShowHeaders;
-		_scrollToLine = hooks.ScrollToLine;
+		_scrollToLineIndex = hooks.ScrollToLineIndex;
 		_detach = hooks.Detach;
 		_maxLines = (options ?? StickyScrollControllerOptions.Default).MaxLines;
 		_logger = logger ?? NullLogger.Instance;
@@ -77,19 +77,19 @@ public sealed partial class StickyScrollController : IDisposable
 	}
 
 	/// <summary>Reports the first visible line of the view, which recomputes the headers.</summary>
-	/// <param name="firstVisibleLine">The zero-based first line of the view, before a header covers it.</param>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="firstVisibleLine"/> is negative.</exception>
+	/// <param name="firstVisibleLineIndex">The zero-based first line of the view, before a header covers it.</param>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="firstVisibleLineIndex"/> is negative.</exception>
 	/// <remarks>
 	/// A call after disposal does nothing.
 	/// </remarks>
-	public void HandleViewportChanged(int firstVisibleLine)
+	public void HandleViewportChanged(int firstVisibleLineIndex)
 	{
-		ArgumentOutOfRangeException.ThrowIfNegative(firstVisibleLine);
+		ArgumentOutOfRangeException.ThrowIfNegative(firstVisibleLineIndex);
 
 		if (_isDisposed)
 			return;
 
-		_firstVisibleLine = firstVisibleLine;
+		_firstVisibleLineIndex = firstVisibleLineIndex;
 
 		Update();
 	}
@@ -118,9 +118,9 @@ public sealed partial class StickyScrollController : IDisposable
 			return false;
 
 		// The headers of the scopes around it stay pinned after the scroll, so it lands below them.
-		int line = Math.Max(0, header.Line - index);
+		int line = Math.Max(0, header.LineIndex - index);
 
-		CallbackContainment.TryRun(() => _scrollToLine(line), ReportHostCallbackFault);
+		CallbackContainment.TryRun(() => _scrollToLineIndex(line), ReportHostCallbackFault);
 
 		return true;
 	}
@@ -156,7 +156,7 @@ public sealed partial class StickyScrollController : IDisposable
 
 	private void Update()
 	{
-		IReadOnlyList<StickyScrollHeader> headers = StickyScrollPlanner.Plan(_symbols.Snapshot, _firstVisibleLine, _maxLines);
+		IReadOnlyList<StickyScrollHeader> headers = StickyScrollPlanner.Plan(_symbols.Snapshot, _firstVisibleLineIndex, _maxLines);
 
 		if (_headers.SequenceEqual(headers))
 			return;

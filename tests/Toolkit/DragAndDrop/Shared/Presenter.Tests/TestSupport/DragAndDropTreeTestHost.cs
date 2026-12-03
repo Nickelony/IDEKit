@@ -185,7 +185,7 @@ internal sealed class DragAndDropTreeTestHost : IDisposable
 	{
 		return new(
 			DescriptorText: Request!.DescriptorText,
-			Files: [],
+			FilePaths: [],
 			Text: null,
 			x,
 			y,

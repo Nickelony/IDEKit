@@ -54,7 +54,7 @@ public sealed class EditorDocumentView : DocumentTextViewBase
 	protected override string ReadText() => _editor.Text;
 
 	/// <inheritdoc/>
-	protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceContent(text);
+	protected override void ReplaceText(string text) => _editor.GetCodeEditor().ReplaceText(text);
 
 	/// <inheritdoc/>
 	protected override void Dispose(bool disposing)

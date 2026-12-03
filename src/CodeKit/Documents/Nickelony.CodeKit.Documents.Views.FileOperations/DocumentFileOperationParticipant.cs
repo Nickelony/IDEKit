@@ -53,10 +53,10 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 	{
 		ArgumentNullException.ThrowIfNull(operationStep);
 
-		if (operationStep.Kind != FileOperationKind.Delete)
+		if (operationStep.Kind != FileOperationStepKind.Delete)
 			return null;
 
-		if (await DescribeUnsavedAsync(operationStep.FilePath, cancellationToken).ConfigureAwait(false) is { } refusal)
+		if (await DescribeUnsavedAsync(operationStep.TargetPath, cancellationToken).ConfigureAwait(false) is { } refusal)
 			return refusal;
 
 		if (_hooks.Deleting is { } deleting)
@@ -72,9 +72,9 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 
 		Func<FileOperationStep, CancellationToken, ValueTask>? hook = operationStep.Kind switch
 		{
-			FileOperationKind.CreateFile => _hooks.Created,
-			FileOperationKind.Move => _hooks.Moved,
-			FileOperationKind.Delete => _hooks.Deleted,
+			FileOperationStepKind.CreateFile => _hooks.Created,
+			FileOperationStepKind.Move => _hooks.Moved,
+			FileOperationStepKind.Delete => _hooks.Deleted,
 			_ => null,
 		};
 
@@ -83,11 +83,11 @@ public sealed class DocumentFileOperationParticipant : IFileOperationParticipant
 	}
 
 	/// <inheritdoc/>
-	public async ValueTask FailedAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
+	public async ValueTask RollbackAsync(FileOperationStep operationStep, Exception failure, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(operationStep);
 
-		if (operationStep.Kind == FileOperationKind.Delete && _hooks.DeleteFailed is { } deleteFailed)
+		if (operationStep.Kind == FileOperationStepKind.Delete && _hooks.DeleteFailed is { } deleteFailed)
 			await deleteFailed(operationStep, failure, cancellationToken).ConfigureAwait(false);
 	}
 

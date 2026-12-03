@@ -86,12 +86,12 @@ internal sealed class InitializeParamsBuilder
 	{
 		var built = new InitializeParams(
 			ProcessId: Environment.ProcessId,
-			InitializationOptions: BuildInitializationOptionsPayload(roots.Paths),
+			InitializationOptions: BuildInitializationOptionsPayload(roots.RootFolderPaths),
 			RootUri: roots.Folders.Count > 0 ? roots.Folders[0].Uri : null,
 			WorkspaceFolders: roots.Folders.Count > 0 ? roots.Folders : null,
 
 			Capabilities: ClientCapabilitiesBuilder.Build(
-				clientCapabilities: _clientCapabilitiesFactory(roots.Paths),
+				clientCapabilities: _clientCapabilitiesFactory(roots.RootFolderPaths),
 				hooks: _hooks,
 				logger: _logger,
 				honorDynamicRegistration: _honorDynamicRegistration
@@ -104,7 +104,7 @@ internal sealed class InitializeParamsBuilder
 		};
 
 		string capabilitiesBeforeFactory = built.Capabilities.ToJsonString();
-		InitializeParams customized = _initializeParametersFactory(roots.Paths, built);
+		InitializeParams customized = _initializeParametersFactory(roots.RootFolderPaths, built);
 
 		// The factory may have edited the capabilities it received in place, so the same object counts as unchanged only when its text is.
 		bool capabilitiesUnchanged =
@@ -128,9 +128,9 @@ internal sealed class InitializeParamsBuilder
 	/// Builds the initialization-options payload, normalizing member casing to the protocol's lower-camel convention.
 	/// </summary>
 	/// <returns>The normalized initialization options, or <see langword="null"/> when the host supplied none.</returns>
-	private JsonNode? BuildInitializationOptionsPayload(IReadOnlyList<string> rootPaths)
+	private JsonNode? BuildInitializationOptionsPayload(IReadOnlyList<string> rootFolderPaths)
 	{
-		object? initializationOptions = _initializationOptionsFactory(rootPaths);
+		object? initializationOptions = _initializationOptionsFactory(rootFolderPaths);
 		return initializationOptions is null ? null : JsonSerializer.SerializeToNode(initializationOptions, LspSerialization.ForPayloads());
 	}
 }

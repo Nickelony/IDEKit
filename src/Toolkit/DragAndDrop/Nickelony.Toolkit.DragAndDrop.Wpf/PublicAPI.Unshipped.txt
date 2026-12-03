@@ -29,14 +29,14 @@ Nickelony.Toolkit.DragAndDrop.Wpf.DropHint.Text.set -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.AllowedEffects.get -> Nickelony.Toolkit.DragAndDrop.TransferEffects
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.AllowedEffects.init -> void
-Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Deconstruct(out string? DescriptorText, out System.Collections.Generic.IReadOnlyList<string!>! Files, out string? Text, out double X, out double Y, out Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, out Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Deconstruct(out string? DescriptorText, out System.Collections.Generic.IReadOnlyList<string!>! FilePaths, out string? Text, out double X, out double Y, out Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, out Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.DescriptorText.get -> string?
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.DescriptorText.init -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.DropInput() -> void
-Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.DropInput(string? DescriptorText, System.Collections.Generic.IReadOnlyList<string!>! Files, string? Text, double X, double Y, Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
+Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.DropInput(string? DescriptorText, System.Collections.Generic.IReadOnlyList<string!>! FilePaths, string? Text, double X, double Y, Nickelony.Toolkit.DragAndDrop.InputModifiers Modifiers, Nickelony.Toolkit.DragAndDrop.TransferEffects AllowedEffects) -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Equals(Nickelony.Toolkit.DragAndDrop.Wpf.DropInput other) -> bool
-Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Files.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Files.init -> void
+Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.FilePaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.FilePaths.init -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Modifiers.get -> Nickelony.Toolkit.DragAndDrop.InputModifiers
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Modifiers.init -> void
 Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.Text.get -> string?
@@ -63,7 +63,7 @@ static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetIsDropTarget(Sys
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetOptions(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragAndDrop.DragOptions?
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetOrientation(System.Windows.DependencyObject! element) -> System.Windows.Controls.Orientation?
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetPreviewTemplate(System.Windows.DependencyObject! element) -> System.Windows.DataTemplate?
-static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetReordersWithKeys(System.Windows.DependencyObject! element) -> bool
+static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetReorderWithKeys(System.Windows.DependencyObject! element) -> bool
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetReportFault(System.Windows.DependencyObject! element) -> System.Action<System.Exception!>?
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetShowsPreview(System.Windows.DependencyObject! element) -> bool
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.GetSourcePolicy(System.Windows.DependencyObject! element) -> Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy?
@@ -75,7 +75,7 @@ static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetIsDropTarget(Sys
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetOptions(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragAndDrop.DragOptions? value) -> void
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetOrientation(System.Windows.DependencyObject! element, System.Windows.Controls.Orientation? value) -> void
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetPreviewTemplate(System.Windows.DependencyObject! element, System.Windows.DataTemplate? value) -> void
-static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetReordersWithKeys(System.Windows.DependencyObject! element, bool value) -> void
+static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetReorderWithKeys(System.Windows.DependencyObject! element, bool value) -> void
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetReportFault(System.Windows.DependencyObject! element, System.Action<System.Exception!>? value) -> void
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetShowsPreview(System.Windows.DependencyObject! element, bool value) -> void
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SetSourcePolicy(System.Windows.DependencyObject! element, Nickelony.Toolkit.DragAndDrop.IDragSourcePolicy? value) -> void
@@ -100,8 +100,8 @@ static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.DropLineThickne
 static Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.operator !=(Nickelony.Toolkit.DragAndDrop.Wpf.DropInput left, Nickelony.Toolkit.DragAndDrop.Wpf.DropInput right) -> bool
 static Nickelony.Toolkit.DragAndDrop.Wpf.DropInput.operator ==(Nickelony.Toolkit.DragAndDrop.Wpf.DropInput left, Nickelony.Toolkit.DragAndDrop.Wpf.DropInput right) -> bool
-static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragAndDrop.Wpf.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! over, System.Action! leave, System.Func<Nickelony.Toolkit.DragAndDrop.Wpf.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! drop) -> System.IDisposable!
-static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? pressSource, Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferEffects>!
+static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.AttachTarget(System.Windows.FrameworkElement! target, System.Func<Nickelony.Toolkit.DragAndDrop.Wpf.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! dragOver, System.Action! dragLeave, System.Func<Nickelony.Toolkit.DragAndDrop.Wpf.DropInput, Nickelony.Toolkit.DragAndDrop.TransferEffects>! drop) -> System.IDisposable!
+static Nickelony.Toolkit.DragAndDrop.Wpf.SystemDrag.StartAsync(System.Windows.FrameworkElement! source, object? triggerEvent, Nickelony.Toolkit.DragAndDrop.Adapters.SystemDragRequest! request) -> System.Threading.Tasks.Task<Nickelony.Toolkit.DragAndDrop.TransferEffects>!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.AutoScrollProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.DropPolicyProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.HubProperty -> System.Windows.DependencyProperty!
@@ -110,7 +110,7 @@ static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.IsDropTarg
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.OptionsProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.OrientationProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.PreviewTemplateProperty -> System.Windows.DependencyProperty!
-static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.ReordersWithKeysProperty -> System.Windows.DependencyProperty!
+static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.ReorderWithKeysProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.ReportFaultProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.ShowsPreviewProperty -> System.Windows.DependencyProperty!
 static readonly Nickelony.Toolkit.DragAndDrop.Wpf.DragAndDropBehavior.SourcePolicyProperty -> System.Windows.DependencyProperty!

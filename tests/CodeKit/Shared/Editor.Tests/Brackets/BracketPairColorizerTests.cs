@@ -168,7 +168,7 @@ public sealed class BracketPairColorizerTests
 		using (window)
 		using (colorizer)
 		{
-			colorizer.Comments = new CommentSyntax(lineCommentDelimiter: null, blockComments: null, StringLiteralStyles.TripleDoubleQuoted);
+			colorizer.Comments = new CommentSyntax(lineCommentDelimiter: null, blockComment: null, StringLiteralStyles.TripleDoubleQuoted);
 			colorizer.IsPairColoringEnabled = true;
 
 			Brush? plain = GetPropertiesAt(editor, 0).ForegroundBrush;
@@ -299,7 +299,7 @@ public sealed class BracketPairColorizerTests
 
 		using (window)
 		using (colorizer)
-			Assert.AreEqual(200_000, colorizer.MaxTextLength);
+			Assert.AreEqual(200_000, colorizer.MaxTextCharacters);
 	}
 
 	[TestMethod]
@@ -347,11 +347,11 @@ public sealed class BracketPairColorizerTests
 			Brush? plain = GetPropertiesAt(editor, 1).ForegroundBrush;
 
 			colorizer.IsPairColoringEnabled = true;
-			colorizer.MaxTextLength = 2;
+			colorizer.MaxTextCharacters = 2;
 
 			Assert.AreEqual(plain, GetPropertiesAt(editor, 0).ForegroundBrush);
 
-			colorizer.MaxTextLength = 3;
+			colorizer.MaxTextCharacters = 3;
 
 			Assert.AreEqual(Brushes.Gold, GetPropertiesAt(editor, 0).ForegroundBrush);
 		}
@@ -388,7 +388,7 @@ public sealed class BracketPairColorizerTests
 		{
 			Assert.ThrowsExactly<ArgumentException>(() => colorizer.PairBrushes = []);
 			Assert.ThrowsExactly<ArgumentException>(() => colorizer.PairBrushes = [Brushes.Gold, null!]);
-			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => colorizer.MaxTextLength = -1);
+			Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => colorizer.MaxTextCharacters = -1);
 		}
 	}
 

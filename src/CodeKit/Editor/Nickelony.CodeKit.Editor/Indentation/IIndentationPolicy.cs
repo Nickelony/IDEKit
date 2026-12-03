@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// <remarks>
 /// Implementations are supplied by the host or language layer. The strategy places the line
 /// at the indentation of the line above, adjusted by the returned <see cref="EnterAction"/>, and replaces the leading
-/// whitespace of the line with it; <see cref="EnterActionKind.Keep"/> leaves the line untouched.
+/// whitespace of the line with it; <see cref="EnterActionKind.LeaveUnchanged"/> leaves the line untouched.
 /// With <see cref="IndentationRequest.UseSmartIndent"/> <see langword="false"/>,
 /// return <see cref="EnterAction.None"/> instead of applying language-aware rules; a document's first line
 /// is never presented to a policy.

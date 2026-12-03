@@ -1,6 +1,6 @@
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// One entry of <c>semanticTokenColors</c>: a selector and the style properties it sets,

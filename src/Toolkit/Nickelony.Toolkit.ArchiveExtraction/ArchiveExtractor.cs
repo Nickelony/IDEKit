@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.ArchiveExtraction;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// Every target path is resolved by <see cref="ConfinedPath.Resolve"/> before anything is written, so an archive with an entry
+/// Every target path is resolved by <see cref="ConfinedPathResolver.Resolve"/> before anything is written, so an archive with an entry
 /// that escapes the folder extracts nothing at all, and not even the folder is created for it.
 /// </description>
 /// </item>
@@ -49,7 +49,7 @@ public sealed class ArchiveExtractor
 
 	/// <summary>Extracts the entries of already opened archives into a folder.</summary>
 	/// <param name="entries">The entries, which stay valid until the call returns; the caller disposes their archive.</param>
-	/// <param name="targetDirectory">The folder to extract into, which is created when it is absent.</param>
+	/// <param name="destinationFolderPath">The folder to extract into, which is created when it is absent.</param>
 	/// <param name="options">How to write the entries, or <see langword="null"/> for <see cref="ArchiveExtractionOptions.Default"/>.</param>
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
@@ -65,22 +65,22 @@ public sealed class ArchiveExtractor
 	/// </remarks>
 	public async Task<ArchiveExtractionResult> ExtractAsync(
 		IEnumerable<ZipArchiveEntry> entries,
-		string targetDirectory,
+		string destinationFolderPath,
 		ArchiveExtractionOptions? options = null,
 		IProgress<ArchiveExtractionProgress>? progress = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(entries);
-		ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
+		ArgumentException.ThrowIfNullOrWhiteSpace(destinationFolderPath);
 
 		options ??= ArchiveExtractionOptions.Default;
 
-		List<PlannedEntry> plan = Plan(entries, targetDirectory, options);
+		List<PlannedEntry> plan = Plan(entries, destinationFolderPath, options);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		_ = Directory.CreateDirectory(targetDirectory);
+		_ = Directory.CreateDirectory(destinationFolderPath);
 
 		int written = 0;
 		int skipped = 0;
@@ -117,7 +117,7 @@ public sealed class ArchiveExtractor
 
 	/// <summary>Opens the archives, which are zip files in this version, extracts all their entries into a folder, and disposes them.</summary>
 	/// <param name="archivePaths">The archives, extracted in order, so an entry of a later file replaces one of an earlier file.</param>
-	/// <param name="targetDirectory">The folder to extract into, which is created when it is absent.</param>
+	/// <param name="destinationFolderPath">The folder to extract into, which is created when it is absent.</param>
 	/// <param name="options">How to write the entries, or <see langword="null"/> for <see cref="ArchiveExtractionOptions.Default"/>.</param>
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
@@ -128,14 +128,14 @@ public sealed class ArchiveExtractor
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	public async Task<ArchiveExtractionResult> ExtractArchivesAsync(
 		IReadOnlyList<string> archivePaths,
-		string targetDirectory,
+		string destinationFolderPath,
 		ArchiveExtractionOptions? options = null,
 		IProgress<ArchiveExtractionProgress>? progress = null,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(archivePaths);
-		ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
+		ArgumentException.ThrowIfNullOrWhiteSpace(destinationFolderPath);
 
 		var archives = new List<ZipArchive>();
 
@@ -146,7 +146,7 @@ public sealed class ArchiveExtractor
 
 			return await ExtractAsync(
 					archives.SelectMany(static archive => archive.Entries),
-					targetDirectory,
+					destinationFolderPath,
 					options,
 					progress,
 					cancellationToken
@@ -176,15 +176,15 @@ public sealed class ArchiveExtractor
 		}
 	}
 
-	private static List<PlannedEntry> Plan(IEnumerable<ZipArchiveEntry> entries, string targetDirectory, ArchiveExtractionOptions options)
+	private static List<PlannedEntry> Plan(IEnumerable<ZipArchiveEntry> entries, string destinationFolderPath, ArchiveExtractionOptions options)
 	{
 		var plan = new List<PlannedEntry>();
 
 		foreach (ZipArchiveEntry entry in entries)
 		{
-			string relativePath = TrimSubPath(entry.FullName, options.SubPathToTrim);
+			string relativePath = TrimPathPrefix(entry.FullName, options.PathPrefixToTrim);
 			bool isExtracted = !string.IsNullOrEmpty(relativePath) && (options.ShouldExtract?.Invoke(relativePath) ?? true);
-			string? targetPath = isExtracted ? PlanTarget(entry, targetDirectory, relativePath) : null;
+			string? targetPath = isExtracted ? PlanTarget(entry, destinationFolderPath, relativePath) : null;
 
 			plan.Add(new PlannedEntry(entry, targetPath, IsDirectory(entry)));
 		}
@@ -193,10 +193,10 @@ public sealed class ArchiveExtractor
 	}
 
 	// A folder entry can be the target folder itself ("./"); a file entry cannot, because it would replace the folder.
-	private static string PlanTarget(ZipArchiveEntry entry, string targetDirectory, string relativePath)
+	private static string PlanTarget(ZipArchiveEntry entry, string destinationFolderPath, string relativePath)
 	{
-		string fullPath = ConfinedPath.Resolve(targetDirectory, relativePath);
-		string target = LocalPath.Normalize(targetDirectory);
+		string fullPath = ConfinedPathResolver.Resolve(destinationFolderPath, relativePath);
+		string target = LocalPath.Normalize(destinationFolderPath);
 
 		if (!IsDirectory(entry) && string.Equals(fullPath, target, LocalPathComparisonPolicy.ForCurrentPlatform.Comparison))
 			throw new InvalidDataException($"The archive entry '{relativePath}' is a file that would replace the target folder '{target}'.");
@@ -206,7 +206,7 @@ public sealed class ArchiveExtractor
 
 	private static bool IsDirectory(ZipArchiveEntry entry) => entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\');
 
-	private static string TrimSubPath(string fullPath, string? subPathToTrim)
+	private static string TrimPathPrefix(string fullPath, string? subPathToTrim)
 	{
 		if (string.IsNullOrEmpty(subPathToTrim))
 			return fullPath;

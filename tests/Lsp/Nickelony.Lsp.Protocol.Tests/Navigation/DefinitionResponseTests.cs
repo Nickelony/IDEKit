@@ -57,10 +57,10 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(2, response.Targets);
 		Assert.AreEqual(new Uri(firstPath).AbsoluteUri, response.Targets[0].Uri);
 		Assert.AreEqual(Range(startLine: 2, startCharacter: 4, endLine: 2, endCharacter: 10), response.Targets[0].TargetRange);
-		Assert.IsNull(response.Targets[0].SelectionRange);
+		Assert.IsNull(response.Targets[0].TargetSelectionRange);
 		Assert.AreEqual(new Uri(secondPath).AbsoluteUri, response.Targets[1].Uri);
 		Assert.AreEqual(Range(startLine: 8, startCharacter: 1, endLine: 8, endCharacter: 5), response.Targets[1].TargetRange);
-		Assert.IsNull(response.Targets[1].SelectionRange);
+		Assert.IsNull(response.Targets[1].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -84,7 +84,7 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(1, response.Targets);
 		Assert.AreEqual(new Uri(validPath).AbsoluteUri, response.Targets[0].Uri);
 		Assert.AreEqual(Range(startLine: 3, startCharacter: 2, endLine: 3, endCharacter: 7), response.Targets[0].TargetRange);
-		Assert.IsNull(response.Targets[0].SelectionRange);
+		Assert.IsNull(response.Targets[0].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -104,7 +104,7 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(1, response.Targets);
 		Assert.AreEqual(new Uri(targetPath).AbsoluteUri, response.Targets[0].Uri);
 		Assert.AreEqual(Range(startLine: 6, startCharacter: 3, endLine: 6, endCharacter: 8), response.Targets[0].TargetRange);
-		Assert.IsNull(response.Targets[0].SelectionRange);
+		Assert.IsNull(response.Targets[0].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -124,7 +124,7 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(1, response.Targets);
 		Assert.AreEqual(new Uri(linkedPath).AbsoluteUri, response.Targets[0].Uri);
 		Assert.AreEqual(Range(startLine: 2, startCharacter: 0, endLine: 8, endCharacter: 3), response.Targets[0].TargetRange);
-		Assert.AreEqual(Range(startLine: 2, startCharacter: 6, endLine: 2, endCharacter: 11), response.Targets[0].SelectionRange);
+		Assert.AreEqual(Range(startLine: 2, startCharacter: 6, endLine: 2, endCharacter: 11), response.Targets[0].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -138,7 +138,7 @@ public sealed class DefinitionResponseTests
 
 		Assert.HasCount(1, response.Targets);
 		Assert.AreEqual(Range(startLine: 1, startCharacter: 2, endLine: 1, endCharacter: 2), response.Targets[0].TargetRange);
-		Assert.IsNull(response.Targets[0].SelectionRange);
+		Assert.IsNull(response.Targets[0].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -161,10 +161,10 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(2, roundTripped.Targets);
 		Assert.AreEqual(firstUri, roundTripped.Targets[0].Uri);
 		Assert.AreEqual(Range(startLine: 3, startCharacter: 5, endLine: 3, endCharacter: 11), roundTripped.Targets[0].TargetRange);
-		Assert.IsNull(roundTripped.Targets[0].SelectionRange);
+		Assert.IsNull(roundTripped.Targets[0].TargetSelectionRange);
 		Assert.AreEqual(secondUri, roundTripped.Targets[1].Uri);
 		Assert.AreEqual(Range(startLine: 9, startCharacter: 2, endLine: 9, endCharacter: 6), roundTripped.Targets[1].TargetRange);
-		Assert.IsNull(roundTripped.Targets[1].SelectionRange);
+		Assert.IsNull(roundTripped.Targets[1].TargetSelectionRange);
 	}
 
 	[TestMethod]
@@ -186,7 +186,7 @@ public sealed class DefinitionResponseTests
 		Assert.HasCount(1, roundTripped.Targets);
 		Assert.AreEqual(uri, roundTripped.Targets[0].Uri);
 		Assert.AreEqual(targetRange, roundTripped.Targets[0].TargetRange);
-		Assert.AreEqual(selectionRange, roundTripped.Targets[0].SelectionRange);
+		Assert.AreEqual(selectionRange, roundTripped.Targets[0].TargetSelectionRange);
 	}
 
 	[TestMethod]

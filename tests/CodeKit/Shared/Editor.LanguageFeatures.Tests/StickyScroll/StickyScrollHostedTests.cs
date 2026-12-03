@@ -49,7 +49,7 @@ public sealed class StickyScrollHostedTests
 
 	private static readonly DocumentSymbolControllerOptions s_fastOptions = DocumentSymbolControllerOptions.Default with
 	{
-		SettleDelay = TimeSpan.FromMilliseconds(1.0),
+		DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 	};
 
 	// A function that spans every line, so one header is pinned whenever the view starts below the first line.

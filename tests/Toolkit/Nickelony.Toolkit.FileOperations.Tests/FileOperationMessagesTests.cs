@@ -118,7 +118,7 @@ public sealed class FileOperationMessagesTests
 		{
 			var text = (PluralText)property.GetValue(FileOperationMessages.Default)!;
 
-			Assert.AreEqual("en", text.Language, property.Name);
+			Assert.AreEqual("en", text.LanguageTag, property.Name);
 			Assert.AreEqual(text.Format(21, CultureInfo.InvariantCulture), text.Format(21, CultureInfo.GetCultureInfo("ru-RU")), property.Name);
 			Assert.AreEqual(text.Format(2, CultureInfo.InvariantCulture), text.Format(2, CultureInfo.GetCultureInfo("fil-PH")), property.Name);
 			Assert.EndsWith("items", text.Format(21, CultureInfo.GetCultureInfo("ru-RU")), property.Name);

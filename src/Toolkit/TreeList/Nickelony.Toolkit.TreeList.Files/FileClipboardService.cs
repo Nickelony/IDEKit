@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// the clipboard once they moved. The clipboard is shared with the file manager and other applications,
 /// so files copied there paste into the tree as a copy, and files cut there paste as a move. A paste settles
 /// name conflicts through the conflict resolver of the service, once for the whole paste, and does not ask the move
-/// question of <see cref="FileTreePolicy.ConfirmMove"/>, because the user already chose the move.
+/// question of <see cref="FileTreePolicy.ConfirmMoveAsync"/>, because the user already chose the move.
 /// </para>
 /// </remarks>
 public sealed class FileClipboardService
@@ -81,16 +81,16 @@ public sealed class FileClipboardService
 	{
 		FileClipboardSnapshot? snapshot = await _clipboard.GetAsync(cancellationToken).ConfigureAwait(false);
 
-		if (snapshot is not { Paths.Count: > 0 })
+		if (snapshot is not { FilePaths.Count: > 0 })
 			return null;
 
 		string folder = targetPath is null ? _source.RootFolderPath : _service.Planner.GetFolderOf(targetPath) ?? _source.RootFolderPath;
 
-		bool isCut = snapshot.IsCut || IsOwnCut(snapshot.Paths);
+		bool isCut = snapshot.IsCut || IsOwnCut(snapshot.FilePaths);
 
 		FileOperationResult result = await _service
 			.TransferAsync(
-				sourcePaths: snapshot.Paths,
+				sourcePaths: snapshot.FilePaths,
 				destinationFolderPath: folder,
 				mode: isCut ? FileTransferMode.Move : FileTransferMode.Copy,
 				cancellationToken

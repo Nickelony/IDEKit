@@ -87,15 +87,15 @@ public sealed class FileOperationPlanner
 		new(new ListingCacheFileSystem(_fileSystem, lifetime, timeProvider ?? TimeProvider.System), NamePolicy, _nesting, _messages);
 
 	/// <summary>Plans the creation of a file or a folder, and of the folders above it that do not exist.</summary>
-	/// <param name="parentFolder">The folder that receives the new item.</param>
+	/// <param name="parentFolderPath">The folder that receives the new item.</param>
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="parentFolder"/> or <paramref name="rawInput"/> is <see langword="null"/>.
+	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
 	/// </exception>
-	public FileOperationPlan PlanCreate(string parentFolder, string rawInput, bool isFolder)
+	public FileOperationPlan PlanCreate(string parentFolderPath, string rawInput, bool isFolder)
 	{
-		ArgumentNullException.ThrowIfNull(parentFolder);
+		ArgumentNullException.ThrowIfNull(parentFolderPath);
 		ArgumentNullException.ThrowIfNull(rawInput);
 
 		string text = rawInput.Replace('\\', '/');
@@ -124,7 +124,7 @@ public sealed class FileOperationPlanner
 
 		bool lastIsFolder = isFolder || text.EndsWith('/');
 		List<FileOperationStep> steps = [];
-		string current = parentFolder;
+		string current = parentFolderPath;
 
 		for (int index = 0; index < segments.Length; index++)
 		{
@@ -145,13 +145,13 @@ public sealed class FileOperationPlanner
 			}
 
 			current = Combine(current, segment);
-			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationKind.CreateFolder : FileOperationKind.CreateFile, current));
+			steps.Add(new FileOperationStep(!isLast || lastIsFolder ? FileOperationStepKind.CreateFolder : FileOperationStepKind.CreateFile, current));
 		}
 
 		return new FileOperationPlan(FileOperationMessages.Format(_messages.CreateItemLabelFormat, segments[^1]), steps)
 		{
 			Issue = warning,
-			ResultPaths = [current],
+			CreatedPaths = [current],
 		};
 	}
 
@@ -191,7 +191,7 @@ public sealed class FileOperationPlanner
 		string destination = Combine(parent, newName);
 		FileTreeEntry? sibling = FindEntry(parent, newName);
 
-		if (sibling is { } other && !NamePolicy.Comparison.Comparer.Equals(Path.GetFullPath(other.FilePath), Path.GetFullPath(path)))
+		if (sibling is { } other && !NamePolicy.PathComparison.Comparer.Equals(Path.GetFullPath(other.FilePath), Path.GetFullPath(path)))
 			return Refuse(_messages.RenameLabel, FileOperationMessages.Format(_messages.AlreadyExistsInFolderFormat, newName));
 
 		List<FileOperationStep> steps = [];
@@ -203,7 +203,7 @@ public sealed class FileOperationPlanner
 		return new FileOperationPlan(FileOperationMessages.Format(_messages.RenameToLabelFormat, name, newName), steps)
 		{
 			Issue = issue ?? nestedIssue,
-			ResultPaths = [destination],
+			CreatedPaths = [destination],
 		};
 	}
 
@@ -271,7 +271,7 @@ public sealed class FileOperationPlanner
 
 		List<FileOperationStep> steps = [];
 		List<string> results = [];
-		HashSet<string> planned = new(NamePolicy.Comparison.Comparer);
+		HashSet<string> planned = new(NamePolicy.PathComparison.Comparer);
 		bool reversible = true;
 
 		foreach (string source in GetRoots(sourcePaths))
@@ -281,7 +281,7 @@ public sealed class FileOperationPlanner
 
 			if (
 				isDirectory
-				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.Comparison)
+				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.PathComparison)
 			)
 			{
 				return Refuse(verb, FileOperationMessages.Format(copy ? _messages.CopyIntoItselfFormat : _messages.MoveIntoItselfFormat, name));
@@ -353,7 +353,7 @@ public sealed class FileOperationPlanner
 			results.Add(destination);
 
 			steps.Add(
-				new FileOperationStep(copy ? FileOperationKind.Copy : FileOperationKind.Move, destination)
+				new FileOperationStep(copy ? FileOperationStepKind.Copy : FileOperationStepKind.Move, destination)
 				{
 					SourcePath = source,
 					Overwrite = overwrite,
@@ -369,7 +369,7 @@ public sealed class FileOperationPlanner
 				)
 				: (copy ? _messages.CopyItemsLabelFormat : _messages.MoveItemsLabelFormat).Format(steps.Count, CultureInfo.CurrentCulture);
 
-		return new FileOperationPlan(label, steps) { ResultPaths = results, IsReversible = reversible };
+		return new FileOperationPlan(label, steps) { CreatedPaths = results, IsReversible = reversible };
 	}
 
 	/// <summary>Plans the delete of items, for good or into the trash.</summary>
@@ -383,10 +383,10 @@ public sealed class FileOperationPlanner
 	{
 		ArgumentNullException.ThrowIfNull(paths);
 
-		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationKind.Delete, path) { ToTrash = toTrash })];
+		FileOperationStep[] steps = [.. GetRoots(paths).Select(path => new FileOperationStep(FileOperationStepKind.Delete, path) { ToTrash = toTrash })];
 		string label =
 			steps.Length == 1
-				? FileOperationMessages.Format(_messages.DeleteItemLabelFormat, Path.GetFileName(steps[0].FilePath))
+				? FileOperationMessages.Format(_messages.DeleteItemLabelFormat, Path.GetFileName(steps[0].TargetPath))
 				: _messages.DeleteItemsLabelFormat.Format(steps.Length, CultureInfo.CurrentCulture);
 
 		return new FileOperationPlan(label, steps) { IsReversible = toTrash };
@@ -405,21 +405,21 @@ public sealed class FileOperationPlanner
 		{
 			switch (step.Kind)
 			{
-				case FileOperationKind.CreateFolder:
-				case FileOperationKind.CreateFile:
-					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath) { OnlyIfEmpty = true });
+				case FileOperationStepKind.CreateFolder:
+				case FileOperationStepKind.CreateFile:
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath) { OnlyIfEmpty = true });
 					break;
 
-				case FileOperationKind.Move when !step.Overwrite && step.SourcePath is not null:
-					inverse.Add(new FileOperationStep(FileOperationKind.Move, step.SourcePath) { SourcePath = step.FilePath });
+				case FileOperationStepKind.Move when !step.Overwrite && step.SourcePath is not null:
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Move, step.SourcePath) { SourcePath = step.TargetPath });
 					break;
 
-				case FileOperationKind.Copy when !step.Overwrite:
-					inverse.Add(new FileOperationStep(FileOperationKind.Delete, step.FilePath));
+				case FileOperationStepKind.Copy when !step.Overwrite:
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Delete, step.TargetPath));
 					break;
 
-				case FileOperationKind.Delete when step.ToTrash && step.TrashToken is { } token:
-					inverse.Add(new FileOperationStep(FileOperationKind.Restore, step.FilePath) { TrashToken = token });
+				case FileOperationStepKind.Delete when step.ToTrash && step.TrashToken is { } token:
+					inverse.Add(new FileOperationStep(FileOperationStepKind.Restore, step.TargetPath) { TrashToken = token });
 					break;
 
 				default:
@@ -448,14 +448,14 @@ public sealed class FileOperationPlanner
 	{
 		if (!viaTemporaryName)
 		{
-			steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = path });
+			steps.Add(new FileOperationStep(FileOperationStepKind.Move, destination) { SourcePath = path });
 			return;
 		}
 
 		string temporary = Combine(folder, $".{Guid.NewGuid():N}.rename");
 
-		steps.Add(new FileOperationStep(FileOperationKind.Move, temporary) { SourcePath = path });
-		steps.Add(new FileOperationStep(FileOperationKind.Move, destination) { SourcePath = temporary });
+		steps.Add(new FileOperationStep(FileOperationStepKind.Move, temporary) { SourcePath = path });
+		steps.Add(new FileOperationStep(FileOperationStepKind.Move, destination) { SourcePath = temporary });
 	}
 
 	// Renames the files that nest under a renamed file, each by the name its rule gives. A file whose new name is invalid or taken by another item keeps
@@ -468,10 +468,10 @@ public sealed class FileOperationPlanner
 		IReadOnlyList<FileTreeEntry> entries = ReadDirectoryOrEmpty(folder);
 		string[] files = [.. entries.Where(entry => !entry.IsDirectory).Select(entry => entry.Name)];
 
-		if (!files.Contains(name, NamePolicy.Comparison.Comparer))
+		if (!files.Contains(name, NamePolicy.PathComparison.Comparer))
 			return null;
 
-		HashSet<string> taken = new(NamePolicy.Comparison.Comparer) { newName };
+		HashSet<string> taken = new(NamePolicy.PathComparison.Comparer) { newName };
 		FileOperationIssue? warning = null;
 
 		foreach ((string nestedName, string renamed) in _nesting.GetFollowingNames(files, name, newName))
@@ -519,7 +519,7 @@ public sealed class FileOperationPlanner
 	private static string Combine(string folder, string name) => LocalPath.Normalize(Path.Combine(folder, name));
 
 	private bool SamePath(string? left, string right) =>
-		left is not null && NamePolicy.Comparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
+		left is not null && NamePolicy.PathComparison.Comparer.Equals(LocalPath.Normalize(left), LocalPath.Normalize(right));
 
 	private FileTreeEntry? FindEntry(string folder, string name)
 	{
@@ -557,11 +557,11 @@ public sealed class FileOperationPlanner
 			{
 				covered =
 					other != index
-					&& !NamePolicy.Comparison.Comparer.Equals(normalized[index], normalized[other])
-					&& LocalPath.IsFolderOrDescendant(normalized[index], normalized[other], NamePolicy.Comparison);
+					&& !NamePolicy.PathComparison.Comparer.Equals(normalized[index], normalized[other])
+					&& LocalPath.IsFolderOrDescendant(normalized[index], normalized[other], NamePolicy.PathComparison);
 			}
 
-			if (!covered && !roots.Contains(normalized[index], NamePolicy.Comparison.Comparer))
+			if (!covered && !roots.Contains(normalized[index], NamePolicy.PathComparison.Comparer))
 				roots.Add(normalized[index]);
 		}
 

@@ -10,10 +10,10 @@ public sealed partial class DocumentStoreTests
 	{
 		return new()
 		{
-			DocumentIdentity = new DocumentIdentityPolicy
+			IdentityPolicy = new DocumentIdentityPolicy
 			{
-				FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [TestPath("cs")] = LocalPathComparisonPolicy.CaseSensitive },
+				DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [TestPath("cs")] = LocalPathComparisonPolicy.CaseSensitive },
 			},
 		};
 	}

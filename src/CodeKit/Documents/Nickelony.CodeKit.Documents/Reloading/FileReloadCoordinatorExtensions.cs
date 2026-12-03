@@ -29,7 +29,7 @@ public static class FileReloadCoordinatorExtensions
 		ArgumentNullException.ThrowIfNull(coordinator);
 		ArgumentNullException.ThrowIfNull(batch);
 
-		string[] paths = [.. batch.Entries.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath)];
+		string[] paths = [.. batch.Changes.Where(change => change.Kind != FileChangeKind.Deleted).Select(change => change.FilePath)];
 
 		coordinator.QueueFiles(paths);
 

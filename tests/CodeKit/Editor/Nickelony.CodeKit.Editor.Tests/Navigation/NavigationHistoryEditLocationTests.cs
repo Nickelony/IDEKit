@@ -130,7 +130,7 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(a, 70);
 
-		using (NavigationStep? step = host.History.BeginLastEdit(At(a, 150), host.Snapshot(a)))
+		using (NavigationStep? step = host.History.BeginPreviousEdit(At(a, 150), host.Snapshot(a)))
 			Assert.IsNotNull(step);
 
 		Assert.IsFalse(host.History.CanGoBack);
@@ -146,14 +146,14 @@ public sealed class NavigationHistoryEditLocationTests
 
 		Assert.IsNull(host.GoToLastEdit(At(a, 150)));
 		Assert.IsNull(host.GoToNextEdit(At(a, 150)));
-		Assert.IsFalse(host.History.CanGoToLastEdit);
+		Assert.IsFalse(host.History.CanGoToPreviousEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
 	}
 
 	[TestMethod]
 	public void RecordEdit_ABoundedListKeepsTheNewestEdits()
 	{
-		var host = new NavigationHistoryTestHost(new NavigationHistoryOptions { MaxPlaceCount = 3 });
+		var host = new NavigationHistoryTestHost(new NavigationHistoryOptions { MaxPlaces = 3 });
 		DocumentUri a = host.Open("a.lua", lineCount: 300);
 
 		foreach (int line in new[] { 10, 30, 50, 70, 90 })
@@ -191,19 +191,19 @@ public sealed class NavigationHistoryEditLocationTests
 
 		host.Edit(a, 30);
 
-		Assert.IsTrue(host.History.CanGoToLastEdit);
+		Assert.IsTrue(host.History.CanGoToPreviousEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
 		Assert.AreEqual(1, host.AvailabilityChangedCount);
 
 		host.Edit(a, 70);
 		host.GoToLastEdit(At(a, 150));
 
-		Assert.IsTrue(host.History.CanGoToLastEdit);
+		Assert.IsTrue(host.History.CanGoToPreviousEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
 
 		host.GoToLastEdit(AtOffset(a, (70 * LineWidth) + 1));
 
-		Assert.IsFalse(host.History.CanGoToLastEdit);
+		Assert.IsFalse(host.History.CanGoToPreviousEdit);
 		Assert.IsTrue(host.History.CanGoToNextEdit);
 	}
 

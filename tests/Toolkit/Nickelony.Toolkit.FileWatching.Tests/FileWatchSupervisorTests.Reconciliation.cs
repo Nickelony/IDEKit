@@ -46,7 +46,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
-		Assert.AreSequenceEqual([new FileChange(createdPath, FileChangeKind.Created)], [.. call.Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(createdPath, FileChangeKind.Created)], [.. call.Batch.Changes]);
 		Assert.AreEqual(1, fixture.Tracker.CaptureCount);
 		Assert.AreEqual(1, fixture.Tracker.ReplaceCount);
 	}
@@ -125,8 +125,8 @@ public sealed partial class FileWatchSupervisorTests
 		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
 
 		Assert.HasCount(2, fixture.Dispatches);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[0].Batch.Entries]);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[1].Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[0].Batch.Changes]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[1].Batch.Changes]);
 		Assert.IsEmpty(fixture.Failures);
 	}
 
@@ -163,7 +163,7 @@ public sealed partial class FileWatchSupervisorTests
 		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.HasCount(4, fixture.Dispatches);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[3].Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[3].Batch.Changes]);
 
 		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
@@ -245,7 +245,7 @@ public sealed partial class FileWatchSupervisorTests
 		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.HasCount(2, fixture.Dispatches);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Changes]);
 
 		fixture.Time.Advance(TimeSpan.FromSeconds(5));
 
@@ -278,7 +278,7 @@ public sealed partial class FileWatchSupervisorTests
 		await fixture.BackgroundTasks[1].WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.HasCount(2, fixture.Dispatches);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Deleted)], [.. fixture.Dispatches[1].Batch.Changes]);
 
 		fixture.Time.Advance(TimeSpan.FromSeconds(5));
 
@@ -305,7 +305,7 @@ public sealed partial class FileWatchSupervisorTests
 		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.HasCount(2, fixture.Dispatches);
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[1].Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. fixture.Dispatches[1].Batch.Changes]);
 	}
 
 	[TestMethod]
@@ -343,7 +343,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Changes]);
 
 		releaseOlderCapture.Set();
 
@@ -393,7 +393,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Changes]);
 	}
 
 	[TestMethod]
@@ -424,13 +424,13 @@ public sealed partial class FileWatchSupervisorTests
 
 		Assert.IsEmpty(fixture.Dispatches, "The first rescan has nothing to compare with, so its capture becomes the baseline.");
 
-		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { LastWriteUtcTicks = 2 } };
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { LastWriteTimeUtcTicks = 2 } };
 
 		await fixture.Supervisor.RescanAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
 		DispatchCall call = Assert.ContainsSingle(fixture.Dispatches);
 
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. call.Batch.Changes]);
 	}
 
 	[TestMethod]
@@ -519,7 +519,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
-		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { LastWriteUtcTicks = 2 } };
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { LastWriteTimeUtcTicks = 2 } };
 
 		return watcher;
 	}

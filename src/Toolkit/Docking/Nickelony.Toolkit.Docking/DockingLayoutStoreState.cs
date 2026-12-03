@@ -16,7 +16,7 @@ public sealed record DockingLayoutStoreState
 	/// <summary>
 	/// What the host last saved for the default layout, or <see langword="null"/> when it saved none.
 	/// </summary>
-	public DockingNamedLayout? Default { get; init; }
+	public DockingNamedLayout? DefaultLayout { get; init; }
 
 	/// <summary>
 	/// The name of the layout that is in force, or <see langword="null"/> while the default layout is.

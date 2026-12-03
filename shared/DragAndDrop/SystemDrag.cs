@@ -28,7 +28,7 @@ public static class SystemDrag
 {
 	/// <summary>Starts the drag of the operating system and waits for its end.</summary>
 	/// <param name="source">The element that starts the drag.</param>
-	/// <param name="pressSource">
+	/// <param name="triggerEvent">
 	/// The event data of the press that began the drag, which the Avalonia drag needs and the WPF drag ignores;
 	/// <see langword="null"/> starts no drag in Avalonia.
 	/// </param>
@@ -39,32 +39,32 @@ public static class SystemDrag
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="source"/> or <paramref name="request"/> is <see langword="null"/>.
 	/// </exception>
-	public static Task<TransferEffects> StartAsync(Element source, object? pressSource, SystemDragRequest request)
+	public static Task<TransferEffects> StartAsync(Element source, object? triggerEvent, SystemDragRequest request)
 	{
 		ArgumentNullException.ThrowIfNull(source);
 		ArgumentNullException.ThrowIfNull(request);
 
-		return DragAndDropSeam.StartDragAsync(source, pressSource, request);
+		return DragAndDropSeam.StartDragAsync(source, triggerEvent, request);
 	}
 
 	/// <summary>
 	/// Lets an element take drops of the operating system and reads each event into a <see cref="DropInput"/>.
 	/// </summary>
 	/// <param name="target">The element that takes the drops, and which the positions are relative to.</param>
-	/// <param name="over">
+	/// <param name="dragOver">
 	/// Receives each drag over the element, and returns the single effect to hand back to the system.
 	/// </param>
-	/// <param name="leave">Called when a drag leaves the element.</param>
+	/// <param name="dragLeave">Called when a drag leaves the element.</param>
 	/// <param name="drop">Receives the drop, and returns the single effect to hand back to the system.</param>
 	/// <returns>A subscription that takes the handlers off the element and gives its drop setting back.</returns>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-	public static IDisposable AttachTarget(Element target, Func<DropInput, TransferEffects> over, Action leave, Func<DropInput, TransferEffects> drop)
+	public static IDisposable AttachTarget(Element target, Func<DropInput, TransferEffects> dragOver, Action dragLeave, Func<DropInput, TransferEffects> drop)
 	{
 		ArgumentNullException.ThrowIfNull(target);
-		ArgumentNullException.ThrowIfNull(over);
-		ArgumentNullException.ThrowIfNull(leave);
+		ArgumentNullException.ThrowIfNull(dragOver);
+		ArgumentNullException.ThrowIfNull(dragLeave);
 		ArgumentNullException.ThrowIfNull(drop);
 
-		return DragAndDropSeam.AttachDropTarget(target, over, leave, drop);
+		return DragAndDropSeam.AttachDropTarget(target, dragOver, dragLeave, drop);
 	}
 }

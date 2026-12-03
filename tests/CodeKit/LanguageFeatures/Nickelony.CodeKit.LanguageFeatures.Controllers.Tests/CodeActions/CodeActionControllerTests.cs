@@ -405,13 +405,13 @@ public sealed partial class CodeActionControllerTests
 			Assert.ThrowsExactly<ArgumentNullException>(() => new CodeActionController(contextSource, provider, hooks, dispatcher));
 
 		string? requestParameter = Reject(
-			new CodeActionControllerHooks(BuildRequest: null!, ExecuteActionAsync: static (_, _) => Task.CompletedTask)
+			new CodeActionControllerHooks(BuildRequest: null!, ApplyEditAsync: static (_, _) => Task.CompletedTask)
 		).ParamName;
 
 		Assert.IsNotNull(requestParameter);
 		Assert.Contains("BuildRequest", requestParameter);
 
-		string? executeParameter = Reject(new CodeActionControllerHooks(BuildRequest: static _ => null, ExecuteActionAsync: null!)).ParamName;
+		string? executeParameter = Reject(new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: null!)).ParamName;
 
 		Assert.IsNotNull(executeParameter);
 		Assert.Contains("ExecuteActionAsync", executeParameter);

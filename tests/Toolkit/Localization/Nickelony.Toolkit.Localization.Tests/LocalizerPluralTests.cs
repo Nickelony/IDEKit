@@ -93,7 +93,7 @@ public sealed class LocalizerPluralTests
 		LocalizationIssue issue = issues.Single();
 
 		Assert.AreEqual(LocalizationIssueKind.MissingPluralRule, issue.Kind);
-		Assert.AreEqual("xx", issue.Language);
+		Assert.AreEqual("xx", issue.LanguageTag);
 	}
 
 	[TestMethod]
@@ -149,7 +149,7 @@ public sealed class LocalizerPluralTests
 
 		Assert.IsTrue(localizer.LoadLanguage("pt-PT"));
 		Assert.AreEqual("0 ficheiros", localizer.GetPlural("App.Files", 0));
-		Assert.AreEqual("pt-PT", localizer.GetPluralText("App.Files").Language);
+		Assert.AreEqual("pt-PT", localizer.GetPluralText("App.Files").LanguageTag);
 
 		Assert.IsTrue(localizer.LoadLanguage("pt-BR"));
 		Assert.AreEqual("0 ficheiro", localizer.GetPlural("App.Files", 0));
@@ -222,7 +222,7 @@ public sealed class LocalizerPluralTests
 
 		Assert.AreEqual("Open { and {0:Z} and {name", text.Replace("{0:Z}", "{0:Z}"));
 		Assert.IsNotEmpty(issues);
-		Assert.IsTrue(issues.All(issue => issue.Kind == LocalizationIssueKind.BadPlaceholder));
+		Assert.IsTrue(issues.All(issue => issue.Kind == LocalizationIssueKind.InvalidPlaceholder));
 	}
 
 	[TestMethod]

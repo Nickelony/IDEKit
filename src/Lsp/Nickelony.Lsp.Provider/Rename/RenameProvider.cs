@@ -48,7 +48,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 			return RenamePreparationResult.Unsupported();
 
 		// The pipeline reads a rejection as a request without an answer, so the send keeps the message of the server for the result.
-		LanguageServerRequestRejectedException? rejection = null;
+		LanguageServerResponseErrorException? rejection = null;
 
 		try
 		{
@@ -111,7 +111,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 						RequestedDocumentUriReplacer.Replace(
 							edit: WorkspaceEditParser.Parse(
 								response,
-								documentIdentity: context.Options.DocumentIdentity,
+								identityPolicy: context.Options.IdentityPolicy,
 								logger: context.Logger,
 								hostVersionOf: context.Documents.GetHostVersion,
 								isTracked: context.Documents.IsTracked,
@@ -122,7 +122,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 							),
 
 							requestDocumentUri: request.DocumentUri,
-							comparer: context.Options.DocumentIdentity.Comparer
+							comparer: context.Options.IdentityPolicy.Comparer
 						),
 
 					fallbackValue: null,
@@ -140,7 +140,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 	private static async Task<PrepareRenameResponse?> SendPrepareRenameAsync(
 		ILanguageServerClient client,
 		TextDocumentPositionParams parameters,
-		Action<LanguageServerRequestRejectedException> reject,
+		Action<LanguageServerResponseErrorException> reject,
 		CancellationToken cancellationToken
 	)
 	{
@@ -148,14 +148,14 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 		{
 			return await client.RequestPrepareRenameAsync(parameters, cancellationToken).ConfigureAwait(false) ?? new PrepareRenameResponse();
 		}
-		catch (LanguageServerRequestRejectedException exception)
+		catch (LanguageServerResponseErrorException exception)
 		{
 			reject(exception);
 			throw;
 		}
 	}
 
-	private static RenamePreparationResult ClassifyRejection(LanguageServerRequestRejectedException rejection)
+	private static RenamePreparationResult ClassifyRejection(LanguageServerResponseErrorException rejection)
 	{
 		return rejection.ErrorCode switch
 		{
@@ -186,7 +186,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 
 		if (
 			!ProtocolRangeConversion.TryGetTextPositionRange(response.Range, out TextPositionRange range)
-			|| !document.LineMap.TryGetOffsets(range, out TextRange offsetRange)
+			|| !document.LineMap.TryGetOffsetRange(range, out TextRange offsetRange)
 		)
 		{
 			return RenamePreparationResult.NotRenameable();

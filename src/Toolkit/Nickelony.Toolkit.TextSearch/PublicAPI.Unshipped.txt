@@ -1,4 +1,4 @@
 #nullable enable
-Nickelony.Toolkit.TextSearch.FindPatternBuilder
-static Nickelony.Toolkit.TextSearch.FindPatternBuilder.Build(string! findText, bool useRegex, bool matchWholeWord) -> string!
-static Nickelony.Toolkit.TextSearch.FindPatternBuilder.BuildOptions(bool matchCase) -> System.Text.RegularExpressions.RegexOptions
+Nickelony.Toolkit.FindPattern.FindPatternBuilder
+static Nickelony.Toolkit.FindPattern.FindPatternBuilder.Build(string! findText, bool useRegex, bool matchWholeWord) -> string!
+static Nickelony.Toolkit.FindPattern.FindPatternBuilder.BuildOptions(bool matchCase) -> System.Text.RegularExpressions.RegexOptions

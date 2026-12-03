@@ -28,10 +28,10 @@ internal static class GoToLinePlanner
 		if (!LineColumnQuery.TryParse(query, out LineColumnQuery parsed))
 			return null;
 
-		int clampedLine = LineColumnQuery.ResolveLine(parsed.Line, lineCount);
+		int clampedLine = LineColumnQuery.ResolveLine(parsed.LineNumber, lineCount);
 
-		if (parsed.Column is not { } requestedColumn)
-			return new GoToLinePlan(clampedLine, Column: 1, HasColumn: false);
+		if (parsed.ColumnNumber is not { } requestedColumn)
+			return new GoToLinePlan(clampedLine, ColumnNumber: 1, HasColumn: false);
 
 		int clampedColumn = Math.Clamp(requestedColumn, 1, getLineLength(clampedLine) + 1);
 

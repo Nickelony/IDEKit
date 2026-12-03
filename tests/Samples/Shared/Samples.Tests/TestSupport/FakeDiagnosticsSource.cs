@@ -14,10 +14,10 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// </summary>
 internal sealed class FakeDiagnosticsSource : IDiagnosticsSource
 {
-	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 	public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri) => DiagnosticsSnapshot.Empty;
 
 	internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
-		DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
+		DiagnosticsChanged?.Invoke(this, new DiagnosticsChangedEventArgs(documentUri, diagnostics, version));
 }

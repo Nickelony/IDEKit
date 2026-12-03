@@ -35,7 +35,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		renderer.ErrorPen = CreateFrozenPen(Colors.Magenta);
@@ -74,7 +74,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(5, 10), DiagnosticSeverity.Error)
 		);
 
 		renderer.ErrorPen = CreateFrozenPen(Colors.Magenta);

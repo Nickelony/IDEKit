@@ -187,7 +187,7 @@ public sealed class MinimapSurfaceTests
 			[new LineColorRun(0, 1, s_red)],
 		]);
 
-		MinimapSurface surface = Create(1, new MinimapOptions { MaxColoredLineCount = 2 });
+		MinimapSurface surface = Create(1, new MinimapOptions { MaxColoredLines = 2 });
 
 		RenderText(surface, "a\nb\nc", colors);
 

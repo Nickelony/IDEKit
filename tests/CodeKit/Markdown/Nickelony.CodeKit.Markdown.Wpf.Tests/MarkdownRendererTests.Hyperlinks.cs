@@ -55,7 +55,7 @@ public sealed partial class MarkdownRendererTests
 		{
 			AllowContentInteraction = true,
 
-			OpenHyperlink = uri =>
+			OpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;
@@ -85,7 +85,7 @@ public sealed partial class MarkdownRendererTests
 		{
 			AllowContentInteraction = true,
 
-			OpenHyperlink = uri =>
+			OpenLink = uri =>
 			{
 				openedUri = uri;
 				return true;

@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 [TestClass]
 public sealed partial class LocalDocumentFileSystemTests
 {
-	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	[TestMethod]
 	public async Task LocalDocumentFileSystem_WriteFileAsync_MissingDestinationDirectory_ReportsFailed()
@@ -20,14 +20,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		// The staged file cannot be created in a directory that does not exist, and the failure has a
 		// known final state: nothing was published.
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
-			destinationPath: Path.Combine(directory, "missing", "destination.txt"),
+		FileWriteResult result = await fileSystem.WriteAsync(
+			path: Path.Combine(directory, "missing", "destination.txt"),
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.IsNotNull(result.Failure);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 	}
@@ -142,7 +142,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		bool volumeResolvesCaseVariants = File.Exists(Path.Combine(directory, "SCRIPT.lua"));
 
 		var caseSensitive = new LocalDocumentFileSystem();
-		var caseSensitiveIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
+		var caseSensitiveIdentity = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
 		FileStamp sourceStamp = await caseSensitive.CaptureStampAsync(sourcePath, CancellationToken.None);
 
@@ -150,7 +150,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
-			identity: caseSensitiveIdentity,
+			identityPolicy: caseSensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -172,7 +172,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: resetStamp,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -201,7 +201,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		FileMoveResult moved = await caseInsensitive.MoveDirectoryAsync(
 			sourcePath,
 			destinationPath,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -217,7 +217,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		FileMoveResult missing = await caseInsensitive.MoveDirectoryAsync(
 			sourcePath: Path.Combine(directory, "absent"),
 			destinationPath: Path.Combine(directory, "other"),
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -244,14 +244,14 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The expected stamp says the destination is missing while the destination exists: the
 		// conflict is reported with the observed stamp instead of a publish attempt, and the staged
 		// file is removed.
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsTrue(result.ObservedOnDiskStamp!.Value.Exists);
 		Assert.AreEqual("existing", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
@@ -271,14 +271,14 @@ public sealed partial class LocalDocumentFileSystemTests
 		// file was staged.
 		FileStamp expectedExisting = new(Exists: true, Length: 5, LastWriteTimeUtc: DateTime.UtcNow, ContentHash: "ABCDEF");
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: expectedExisting,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsFalse(result.ObservedOnDiskStamp!.Value.Exists);
 	}
 
@@ -314,14 +314,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp destinationStamp = await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: destinationStamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsNotNull(result.ObservedOnDiskStamp);
 		Assert.IsFalse(result.ObservedOnDiskStamp!.Value.Exists);
 		Assert.IsNull(result.Failure);
@@ -363,7 +363,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			)
 		);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: FileStamp.Missing,
@@ -373,7 +373,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		// The staged file is the one the substituted move received, and it is removed afterwards.
 		Assert.IsNotNull(movedSourcePath);
 		Assert.AreEqual(directory, Path.GetDirectoryName(movedSourcePath));
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.IsTrue(result.ObservedOnDiskStamp!.Value.Exists);
 		Assert.AreEqual((long)"concurrent".Length, result.ObservedOnDiskStamp!.Value.Length);
 		Assert.IsNull(result.Failure);
@@ -403,8 +403,8 @@ public sealed partial class LocalDocumentFileSystemTests
 		FileMoveResult directoryMove = await fileSystem.MoveDirectoryAsync(directory, directory + "-moved", cancellation.Token);
 		FileDeleteResult directoryDelete = await fileSystem.DeleteDirectoryAsync(directory, cancellation.Token);
 
-		FileReplacementResult replacement = await fileSystem.WriteFileAsync(
-			destinationPath: Path.Combine(directory, "replaced.lua"),
+		FileWriteResult replacement = await fileSystem.WriteAsync(
+			path: Path.Combine(directory, "replaced.lua"),
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: cancellation.Token
@@ -414,7 +414,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		Assert.AreEqual(FileDeleteOutcome.Canceled, delete.Outcome);
 		Assert.AreEqual(FileMoveOutcome.Canceled, directoryMove.Outcome);
 		Assert.AreEqual(FileDeleteOutcome.Canceled, directoryDelete.Outcome);
-		Assert.AreEqual(FileReplacementOutcome.Canceled, replacement.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Canceled, replacement.Outcome);
 	}
 
 	[TestMethod]
@@ -426,7 +426,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		string destinationPath = Path.Combine(directory, "destination");
 		Directory.CreateDirectory(destinationPath);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: FileStamp.Missing,
@@ -435,7 +435,7 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		// A directory occupies the destination where a missing file was expected: the publish is not
 		// attempted and the deterministic conflict is reported with the path-kind code.
-		Assert.AreEqual(FileReplacementOutcome.DestinationExists, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.DestinationExists, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.IsDirectory, result.Failure?.Code);
 		Assert.IsTrue(Directory.Exists(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(directory, "*.tmp"));
@@ -557,14 +557,14 @@ public sealed partial class LocalDocumentFileSystemTests
 		byte[] content = Encoding.UTF8.GetBytes("temporary");
 
 		// Creating a missing destination publishes the staged file and removes it.
-		FileReplacementResult created = await fileSystem.WriteFileAsync(
+		FileWriteResult created = await fileSystem.WriteAsync(
 			destinationPath,
 			content,
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, created.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, created.Outcome);
 		Assert.AreEqual((long)content.Length, created.ObservedOnDiskStamp!.Value.Length);
 		Assert.AreEqual("temporary", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -573,14 +573,14 @@ public sealed partial class LocalDocumentFileSystemTests
 		byte[] replacement = Encoding.UTF8.GetBytes("replaced");
 		FileStamp existingStamp = await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult replaced = await fileSystem.WriteFileAsync(
+		FileWriteResult replaced = await fileSystem.WriteAsync(
 			destinationPath,
 			content: replacement,
 			expectedStamp: existingStamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, replaced.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, replaced.Outcome);
 		Assert.AreEqual("replaced", File.ReadAllText(destinationPath));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -647,14 +647,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp unchangedStamp = await unchanged.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult result = await unchanged.WriteFileAsync(
+		FileWriteResult result = await unchanged.WriteAsync(
 			destinationPath,
 			content: replacementBytes,
 			expectedStamp: unchangedStamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 		Assert.AreEqual(unchangedStamp, result.ObservedOnDiskStamp);
 		Assert.AreEqual("original", File.ReadAllText(destinationPath));
@@ -692,14 +692,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp completedStamp = await completed.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult result = await completed.WriteFileAsync(
+		FileWriteResult result = await completed.WriteAsync(
 			destinationPath,
 			content: replacementBytes,
 			expectedStamp: completedStamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual((long)replacementBytes.Length, result.ObservedOnDiskStamp!.Value.Length);
 	}
 
@@ -735,14 +735,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp unknownStamp = await unknown.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult result = await unknown.WriteFileAsync(
+		FileWriteResult result = await unknown.WriteAsync(
 			destinationPath,
 			content: replacementBytes,
 			expectedStamp: unknownStamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, result.Failure!.Code);
 	}
 
@@ -788,7 +788,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -814,8 +814,8 @@ public sealed partial class LocalDocumentFileSystemTests
 		// the route and performs no I/O, so the assertion is volume-independent.
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseInsensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
 		var moves = new List<(string Source, string Destination)>();
@@ -854,8 +854,8 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [temp.Path] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		var moves = new List<(string Source, string Destination)>();
@@ -933,7 +933,7 @@ public sealed partial class LocalDocumentFileSystemTests
 		FileMoveResult result = await fileSystem.MoveDirectoryAsync(
 			sourcePath,
 			destinationPath,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -998,7 +998,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -1072,7 +1072,7 @@ public sealed partial class LocalDocumentFileSystemTests
 			sourcePath,
 			destinationPath,
 			expectedSourceStamp: sourceStamp,
-			identity: CaseInsensitiveIdentity,
+			identityPolicy: CaseInsensitiveIdentity,
 			cancellationToken: CancellationToken.None
 		);
 
@@ -1120,14 +1120,14 @@ public sealed partial class LocalDocumentFileSystemTests
 
 		FileStamp stamp = await fileSystem.CaptureStampAsync(destinationPath, CancellationToken.None);
 
-		FileReplacementResult result = await fileSystem.WriteFileAsync(
+		FileWriteResult result = await fileSystem.WriteAsync(
 			destinationPath,
 			content: Encoding.UTF8.GetBytes("content"),
 			expectedStamp: stamp,
 			cancellationToken: CancellationToken.None
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
 	}
 }

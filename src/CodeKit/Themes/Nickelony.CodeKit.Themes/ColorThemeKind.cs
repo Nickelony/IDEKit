@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>The kind of a color theme, which also chooses the colors that the file leaves out.</summary>
 /// <remarks>

@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Describes one target's prepared and runtime application state.</summary>
 /// <remarks>
-/// <see cref="ActualVersion"/> is <see langword="null"/> when no post-application version was observed:
+/// <see cref="ObservedVersion"/> is <see langword="null"/> when no post-application version was observed:
 /// an unknown outcome, a target that was not applied, or one that was not attempted. <see cref="Failure"/> is set
 /// only for a deterministic rejection, an unknown outcome, or the cascade rejection of a later target of a document
 /// whose replacement was not applied; a target that was not attempted carries no failure.
@@ -36,7 +36,7 @@ public sealed record DocumentReplacementTargetResult
 	/// The document version observed while applying this target, from the store result or an earlier target
 	/// of the same document.
 	/// </summary>
-	public long? ActualVersion { get; init; }
+	public long? ObservedVersion { get; init; }
 
 	/// <summary>
 	/// The number of replacement operations the target contributes: one when its content or format differs

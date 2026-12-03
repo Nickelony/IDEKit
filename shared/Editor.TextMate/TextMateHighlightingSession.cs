@@ -323,7 +323,7 @@ public sealed class TextMateHighlightingSession : IDisposable, ILineColorSource,
 	/// <item><description>Call it on the thread of the view, after the tokenizer has caught up.</description></item>
 	/// </list>
 	/// </remarks>
-	public IReadOnlySet<int>? GetLinesInsideStrings()
+	public IReadOnlySet<int>? GetLineNumbersInsideStrings()
 	{
 		if (Volatile.Read(ref _isDisposed) != 0)
 			return null;

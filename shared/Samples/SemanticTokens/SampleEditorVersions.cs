@@ -63,7 +63,7 @@ internal sealed class SampleEditorVersions
 			_versions.Remove(_order.Dequeue());
 
 		// No answer can map from a version older than the oldest one kept, so the tracker forgets the changes before it.
-		_changes.Discard(_versions.Values.Min());
+		_changes.DiscardBefore(_versions.Values.Min());
 	}
 
 	/// <summary>Returns the tracker version at which the editor showed the text of a store version.</summary>

@@ -23,8 +23,8 @@ namespace Nickelony.Toolkit.QuickPick;
 internal static class QuickPickRanker
 {
 	private static readonly FuzzyCandidateComparer<Candidate> s_scoreComparer = new(
-		select: static candidate => candidate.ToFuzzyCandidate(),
-		tiebreak: Comparer<Candidate>.Create(static (left, right) => left.RecentRank.CompareTo(right.RecentRank))
+		selector: static candidate => candidate.ToFuzzyCandidate(),
+		tieBreaker: Comparer<Candidate>.Create(static (left, right) => left.RecentRank.CompareTo(right.RecentRank))
 	);
 
 	/// <summary>Builds the rows for one query.</summary>
@@ -391,7 +391,7 @@ internal static class QuickPickRanker
 			remaining -= count;
 
 			if (run[0].Item.Group is { Label: { } label } group)
-				rows.Add(QuickPickRow.ForSeparator(group.ShowsCount ? $"{label} ({count})" : label));
+				rows.Add(QuickPickRow.ForSeparator(group.ShowCount ? $"{label} ({count})" : label));
 
 			for (int index = 0; index < count; index++)
 				rows.Add(QuickPickRow.ForItem(Highlighted(run[index], matcher)));
@@ -403,7 +403,7 @@ internal static class QuickPickRanker
 	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes rows group by group and caps the total, so a
 	// candidate beyond its group's cap never reaches a row, and the best candidate of every group stays, which fixes the group order.
 	// The memory is bounded by maxItemCount times the groups, whatever the number of items.
-	private sealed class BestOfEachGroup(int capacity)
+	private sealed class BestOfEachGroup(int maxItems)
 	{
 		private readonly Dictionary<string, List<Candidate>> _heapsByGroupId = new(StringComparer.Ordinal);
 		private readonly List<Candidate> _ungroupedHeap = [];
@@ -438,10 +438,10 @@ internal static class QuickPickRanker
 		// A heap whose root is the worst of the kept candidates, so a candidate that ranks below the root costs one comparison.
 		private void AddToHeap(List<Candidate> heap, Candidate candidate)
 		{
-			if (capacity <= 0)
+			if (maxItems <= 0)
 				return;
 
-			if (heap.Count < capacity)
+			if (heap.Count < maxItems)
 			{
 				heap.Add(candidate);
 				SiftUp(heap, heap.Count - 1);

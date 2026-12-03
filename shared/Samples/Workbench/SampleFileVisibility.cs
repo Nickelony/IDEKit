@@ -10,7 +10,7 @@ namespace Nickelony.Samples;
 /// <remarks>
 /// The files of the sample are the source, project, script, text and data files that its editors open, and every folder
 /// that is not hidden. A hidden entry, whose name starts with a dot or whose attributes say hidden or system,
-/// and a file of another kind are hidden, or dimmed while <see cref="ShowsAllFiles"/> is set. The explorer and the file
+/// and a file of another kind are hidden, or dimmed while <see cref="ShowAllFiles"/> is set. The explorer and the file
 /// list take the one <see cref="Filter"/>, so both show the same entries, and a change of the switch reloads the open
 /// explorer in place.
 /// </remarks>
@@ -35,12 +35,12 @@ internal sealed class SampleFileVisibility
 	internal FileTreeEntryFilter Filter { get; }
 
 	/// <summary>Whether the entries that the sample does not own show dimmed instead of staying out.</summary>
-	internal bool ShowsAllFiles
+	internal bool ShowAllFiles
 	{
 		get => Volatile.Read(ref _showsAllFiles);
 		set
 		{
-			if (value == ShowsAllFiles)
+			if (value == ShowAllFiles)
 				return;
 
 			Volatile.Write(ref _showsAllFiles, value);
@@ -55,6 +55,6 @@ internal sealed class SampleFileVisibility
 		if (!isHidden && (entry.IsDirectory || s_ownedExtensions.Contains(Path.GetExtension(entry.Name))))
 			return FileTreeEntryVisibility.Shown;
 
-		return ShowsAllFiles ? FileTreeEntryVisibility.Dimmed : FileTreeEntryVisibility.Hidden;
+		return ShowAllFiles ? FileTreeEntryVisibility.Dimmed : FileTreeEntryVisibility.Hidden;
 	}
 }

@@ -32,7 +32,7 @@ if (listens)
 	};
 }
 
-if (!SingleInstanceGate.TryAcquire(appName, out SingleInstanceGate? gate, handleCloseRequest: handler))
+if (!SingleInstanceGate.TryAcquire(appName, out SingleInstanceGate? gate, handleCloseRequestAsync: handler))
 	return 1;
 
 Console.Out.WriteLine("ready");

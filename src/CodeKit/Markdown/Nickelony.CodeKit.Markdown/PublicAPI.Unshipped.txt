@@ -8,7 +8,7 @@ Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownFlowDirection.LeftToRight = 0 -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownFlowDirection.RightToLeft = 1 -> Nickelony.CodeKit.Markdown.MarkdownFlowDirection
 Nickelony.CodeKit.Markdown.MarkdownHighlightingResolver
-Nickelony.CodeKit.Markdown.MarkdownHyperlinkActivator
+Nickelony.CodeKit.Markdown.MarkdownLinkActivator
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.<Clone>$() -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.AllowCodeBlockSelection.get -> bool
@@ -27,10 +27,10 @@ Nickelony.CodeKit.Markdown.MarkdownRenderOptions.Logger.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.MarkdownRenderOptions() -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenExternalUri.get -> System.Func<System.Uri!, bool>?
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenExternalUri.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenHyperlink.get -> System.Func<System.Uri!, bool>?
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenHyperlink.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedHyperlinkSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedHyperlinkSchemes.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLink.get -> System.Func<System.Uri!, bool>?
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.OpenLink.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedLinkSchemes.get -> System.Collections.Generic.IReadOnlySet<string!>!
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.SupportedLinkSchemes.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.get -> Nickelony.CodeKit.Markdown.MarkdownWideContentMode
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.WideContent.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderPipeline
@@ -165,7 +165,7 @@ Nickelony.CodeKit.Markdown.Model.MarkdownLink.MarkdownLink(System.Uri? OpenableU
 Nickelony.CodeKit.Markdown.Model.MarkdownLink.OpenableUri.get -> System.Uri?
 Nickelony.CodeKit.Markdown.Model.MarkdownLink.OpenableUri.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownList
-Nickelony.CodeKit.Markdown.Model.MarkdownList.Deconstruct(out bool IsOrdered, out int StartIndex, out bool IsLoose, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>! Items) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownList.Deconstruct(out bool IsOrdered, out int StartNumber, out bool IsLoose, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>! Items) -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownList.Equals(Nickelony.CodeKit.Markdown.Model.MarkdownList? other) -> bool
 Nickelony.CodeKit.Markdown.Model.MarkdownList.IsLoose.get -> bool
 Nickelony.CodeKit.Markdown.Model.MarkdownList.IsLoose.init -> void
@@ -173,9 +173,9 @@ Nickelony.CodeKit.Markdown.Model.MarkdownList.IsOrdered.get -> bool
 Nickelony.CodeKit.Markdown.Model.MarkdownList.IsOrdered.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownList.Items.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>!
 Nickelony.CodeKit.Markdown.Model.MarkdownList.Items.init -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownList.MarkdownList(bool IsOrdered, int StartIndex, bool IsLoose, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>! Items) -> void
-Nickelony.CodeKit.Markdown.Model.MarkdownList.StartIndex.get -> int
-Nickelony.CodeKit.Markdown.Model.MarkdownList.StartIndex.init -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownList.MarkdownList(bool IsOrdered, int StartNumber, bool IsLoose, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownListItem!>! Items) -> void
+Nickelony.CodeKit.Markdown.Model.MarkdownList.StartNumber.get -> int
+Nickelony.CodeKit.Markdown.Model.MarkdownList.StartNumber.init -> void
 Nickelony.CodeKit.Markdown.Model.MarkdownListItem
 Nickelony.CodeKit.Markdown.Model.MarkdownListItem.<Clone>$() -> Nickelony.CodeKit.Markdown.Model.MarkdownListItem!
 Nickelony.CodeKit.Markdown.Model.MarkdownListItem.Blocks.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Model.MarkdownBlock!>!
@@ -346,7 +346,7 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.MarkdownListItemPlan(st
 Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.Marker.get -> string!
 Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan.Marker.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out bool IsOrdered, out int StartIndex, out bool HasMarkers, out double MarkerGap, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out bool IsOrdered, out int StartNumber, out bool HasMarkers, out double MarkerGap, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan? other) -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.HasMarkers.get -> bool
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.HasMarkers.init -> void
@@ -356,11 +356,11 @@ Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Items.get -> System.Collect
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Items.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Margin.get -> Nickelony.CodeKit.Markdown.MarkdownThickness
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.Margin.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkdownListPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, bool IsOrdered, int StartIndex, bool HasMarkers, double MarkerGap, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkdownListPlan(Nickelony.CodeKit.Markdown.MarkdownThickness Margin, bool IsOrdered, int StartNumber, bool HasMarkers, double MarkerGap, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownListItemPlan!>! Items) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkerGap.get -> double
 Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.MarkerGap.init -> void
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartIndex.get -> int
-Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartIndex.init -> void
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartNumber.get -> int
+Nickelony.CodeKit.Markdown.Planning.MarkdownListPlan.StartNumber.init -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Deconstruct(out Nickelony.CodeKit.Markdown.MarkdownThickness Margin, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan!>! Inlines) -> void
 Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownParagraphPlan? other) -> bool
@@ -652,13 +652,13 @@ override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownTaskCheckboxPlan.Equ
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownTextPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownInlinePlan? other) -> bool
 override sealed Nickelony.CodeKit.Markdown.Planning.MarkdownThematicBreakPlan.Equals(Nickelony.CodeKit.Markdown.Planning.MarkdownBlockPlan? other) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownHighlightingResolver.Resolve<TDefinition>(string? language, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! aliases, Nickelony.CodeKit.Markdown.IMarkdownHighlightingCatalog<TDefinition!>! catalog) -> TDefinition?
-static Nickelony.CodeKit.Markdown.MarkdownHyperlinkActivator.TryOpenHyperlink(System.Uri! uri, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options) -> bool
+static Nickelony.CodeKit.Markdown.MarkdownLinkActivator.TryOpenLink(System.Uri! uri, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownRenderOptions.Default.get -> Nickelony.CodeKit.Markdown.MarkdownRenderOptions!
 static Nickelony.CodeKit.Markdown.MarkdownRenderOptions.operator !=(Nickelony.CodeKit.Markdown.MarkdownRenderOptions? left, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? right) -> bool
 static Nickelony.CodeKit.Markdown.MarkdownRenderOptions.operator ==(Nickelony.CodeKit.Markdown.MarkdownRenderOptions? left, Nickelony.CodeKit.Markdown.MarkdownRenderOptions? right) -> bool
-static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreateContent<TTree, TContent>(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options, System.Func<Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!, TTree!>! emit, System.Func<TTree!, TContent>! createViewer, System.Func<string!, TContent>! createFallback) -> TContent
-static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreateContentTree<TTree>(string! content, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options, System.Func<Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!, TTree!>! emit, System.Func<TTree!>! createEmpty, System.Func<string!, TTree!>! createPlainText) -> TTree!
-static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreatePlainTextContent<TContent>(string! content, System.Func<string!, TContent>! createFallback) -> TContent
+static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreateContent<TTree, TContent>(string! markdown, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options, System.Func<Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!, TTree!>! emit, System.Func<TTree!, TContent>! createViewer, System.Func<string!, TContent>! createPlainText) -> TContent
+static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreateContentTree<TTree>(string! markdown, Nickelony.CodeKit.Markdown.MarkdownRenderOptions! options, System.Func<Nickelony.CodeKit.Markdown.Model.MarkdownDocumentModel!, TTree!>! emit, System.Func<TTree!>! createEmpty, System.Func<string!, TTree!>! createPlainText) -> TTree!
+static Nickelony.CodeKit.Markdown.MarkdownRenderPipeline.CreatePlainTextContent<TContent>(string! text, System.Func<string!, TContent>! createPlainText) -> TContent
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.Default.get -> Nickelony.CodeKit.Markdown.MarkdownRenderTheme!
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.DefaultCodeFontFamily.get -> string!
 static Nickelony.CodeKit.Markdown.MarkdownRenderTheme.MaxFontSize.get -> double
@@ -780,10 +780,10 @@ Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.None = 0 -> Nickelony.Code
 Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode.TabStop = 2 -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.CodeBlockFocus.get -> Nickelony.CodeKit.Markdown.MarkdownCodeBlockFocusMode
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.CodeBlockFocus.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.FocusableLinks.get -> bool?
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.FocusableLinks.init -> void
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.HandCursorOverLinks.get -> bool
-Nickelony.CodeKit.Markdown.MarkdownRenderOptions.HandCursorOverLinks.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.AllowLinkFocus.get -> bool?
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.AllowLinkFocus.init -> void
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.UseHandCursorOverLinks.get -> bool
+Nickelony.CodeKit.Markdown.MarkdownRenderOptions.UseHandCursorOverLinks.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.ImagePlaceholderText.get -> string!
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.ImagePlaceholderText.init -> void
 Nickelony.CodeKit.Markdown.MarkdownRenderOptions.UnderlineLinks.get -> bool

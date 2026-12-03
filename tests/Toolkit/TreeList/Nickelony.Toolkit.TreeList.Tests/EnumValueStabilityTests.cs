@@ -8,7 +8,7 @@ public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
 	[DataRow(TreeListSelectionMode.None, 0)]
-	[DataRow(TreeListSelectionMode.SingleItem, 1)]
+	[DataRow(TreeListSelectionMode.Single, 1)]
 	[DataRow(TreeListSelectionMode.Extended, 2)]
 	public void TreeListSelectionMode_Member_KeepsItsValue(TreeListSelectionMode member, int value) => Assert.AreEqual(value, (int)member);
 

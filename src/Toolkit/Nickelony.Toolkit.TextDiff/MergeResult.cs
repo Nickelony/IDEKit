@@ -159,13 +159,13 @@ public sealed class MergeResult
 				lines.AddRange(segment.BaseLines);
 				break;
 
-			case MergeSegmentKind.ChangedByOurs:
+			case MergeSegmentKind.ChangedByCurrent:
 			case MergeSegmentKind.ChangedByBoth:
-				lines.AddRange(segment.OurLines);
+				lines.AddRange(segment.CurrentLines);
 				break;
 
-			case MergeSegmentKind.ChangedByTheirs:
-				lines.AddRange(segment.TheirLines);
+			case MergeSegmentKind.ChangedByIncoming:
+				lines.AddRange(segment.IncomingLines);
 				break;
 
 			default:
@@ -179,9 +179,9 @@ public sealed class MergeResult
 		if (!Decisions.TryGetValue(segment.Index, out MergeDecision? decision))
 		{
 			lines.Add("<<<<<<< ours" + _lineTerminator);
-			AddTerminated(lines, segment.OurLines);
+			AddTerminated(lines, segment.CurrentLines);
 			lines.Add("=======" + _lineTerminator);
-			AddTerminated(lines, segment.TheirLines);
+			AddTerminated(lines, segment.IncomingLines);
 			lines.Add(">>>>>>> theirs" + _lineTerminator);
 
 			return;
@@ -189,17 +189,17 @@ public sealed class MergeResult
 
 		switch (decision.Kind)
 		{
-			case MergeDecisionKind.Ours:
-				lines.AddRange(segment.OurLines);
+			case MergeDecisionKind.Current:
+				lines.AddRange(segment.CurrentLines);
 				break;
 
-			case MergeDecisionKind.Theirs:
-				lines.AddRange(segment.TheirLines);
+			case MergeDecisionKind.Incoming:
+				lines.AddRange(segment.IncomingLines);
 				break;
 
 			case MergeDecisionKind.Both:
-				AddTerminated(lines, segment.OurLines);
-				lines.AddRange(segment.TheirLines);
+				AddTerminated(lines, segment.CurrentLines);
+				lines.AddRange(segment.IncomingLines);
 				break;
 
 			default:

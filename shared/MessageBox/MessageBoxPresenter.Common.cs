@@ -1,15 +1,9 @@
 #if AVALONIA
-using Nickelony.Toolkit.Modal;
-using Nickelony.Toolkit.Modal.Avalonia;
-using IconImage = Avalonia.Media.IImage;
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
 
 namespace Nickelony.Toolkit.MessageBox.Avalonia;
 
 #else
-using Nickelony.Toolkit.Modal;
-using Nickelony.Toolkit.Modal.Wpf;
-using IconImage = System.Windows.Media.ImageSource;
 using MessageBoxOwner = System.Windows.Window;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
@@ -17,169 +11,280 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 #endif // AVALONIA
 
 /// <summary>
-/// Builds the content of a message box from its options and hands it to the modal that shows it, so a window
-/// and an overlay answer by one path.
+/// A message box: a question with an icon, a message, an optional host input and a row of buttons,
+/// which answers with the outcome of the button the user chose.
 /// </summary>
-internal static partial class MessageBoxPresenter
+/// <remarks>
+/// <list type="bullet">
+/// <item>
+/// <description>
+/// The overload without a generic parameter shows a preset set of buttons and answers
+/// a <see cref="MessageBoxOutcome"/>.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// The generic overloads show the host's own buttons and answer the outcome type of the host.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A <see cref="MessageBoxInput"/> adds a control of the host below the message, and <c>PromptAsync</c> asks
+/// for one line of text.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// Every overload takes the options of one box, or uses <see cref="DefaultOptions"/> when it has none.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A WPF window opens as a modal dialog, and an Avalonia window with an owner opens
+/// as a dialog too, whereas one without an owner opens beside the others. The box is a content that
+/// <c>ModalPresenter</c> of <c>Nickelony.Toolkit.Modal</c> shows.
+/// </description>
+/// </item>
+/// </list>
+/// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/MessageBoxGuide.md">message box guide</see>
+/// covers the presentations, the answer of a close and the blocking calls.
+/// </remarks>
+public static partial class MessageBoxPresenter
 {
-	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
+	private static MessageBoxPresentationOptions s_defaultOptions = MessageBoxPresentationOptions.Default;
+
+	/// <summary>
+	/// The options that every box without options of its own reads;
+	/// defaults to <see cref="MessageBoxPresentationOptions.Default"/>.
+	/// </summary>
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the dialog
-	/// in the call and returns the completed task. <c>content</c> receives the content that the box shows.
+	/// A host sets its options once at startup,
+	/// for example with <c>DefaultOptions = DefaultOptions with { Labels = ... }</c>. A box reads the value
+	/// once when it is created, so a box in construction never sees a half-changed default, and an open box keeps
+	/// the options it started with.
 	/// </remarks>
-	internal static Task<TOutcome> PresentAsync<TOutcome>(
+	public static MessageBoxPresentationOptions DefaultOptions
+	{
+		get => Volatile.Read(ref s_defaultOptions);
+		set
+		{
+			ArgumentNullException.ThrowIfNull(value);
+			Volatile.Write(ref s_defaultOptions, value);
+		}
+	}
+
+	/// <summary>Shows a message box with a preset set of buttons.</summary>
+	/// <param name="owner">
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// </param>
+	/// <param name="message">The message: text, which wraps, or a control.</param>
+	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
+	/// <param name="buttons">The preset set of buttons.</param>
+	/// <param name="icon">The icon beside the message.</param>
+	/// <param name="defaultButton">Which button answers Enter.</param>
+	/// <param name="options">
+	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
+	/// </param>
+	/// <param name="input">
+	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
+	/// </param>
+	/// <returns>
+	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// <paramref name="buttons"/>, <paramref name="icon"/> or <paramref name="defaultButton"/> is not a defined value.
+	/// </exception>
+	public static Task<MessageBoxOutcome> ShowAsync(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption = null,
+		MessageBoxButtons buttons = MessageBoxButtons.OK,
+		MessageBoxIcon icon = MessageBoxIcon.None,
+		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
+		MessageBoxPresentationOptions? options = null,
+		MessageBoxInput? input = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(message);
+
+		options ??= DefaultOptions;
+
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels);
+
+		return ShowAsync(owner, message, caption, icon, buttons: presets, options, input);
+	}
+
+	/// <summary>
+	/// Shows a message box with a text field below its message and the OK and Cancel buttons, and answers with the text
+	/// the user accepted.
+	/// </summary>
+	/// <param name="owner">
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// </param>
+	/// <param name="message">The message above the field: text, which wraps, or a control.</param>
+	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
+	/// <param name="icon">The icon beside the message.</param>
+	/// <param name="prompt">
+	/// The initial text, the hint and the check of the field,
+	/// or <see langword="null"/> for <see cref="MessageBoxPromptOptions.Default"/>.
+	/// </param>
+	/// <param name="options">
+	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
+	/// </param>
+	/// <returns>
+	/// The outcome of the button the user chose, with the text of the field when that button is OK. The Cancel outcome
+	/// has no text, and the user gets it with Escape, the Cancel button or the window's close button.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	/// <remarks>
+	/// The OK button has the default role, so it stays disabled and Enter answers nothing while the check
+	/// of <paramref name="prompt"/> refuses the text. The labels of <paramref name="options"/> name the buttons.
+	/// </remarks>
+	public static Task<MessageBoxPromptResult> PromptAsync(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption = null,
+		MessageBoxIcon icon = MessageBoxIcon.None,
+		MessageBoxPromptOptions? prompt = null,
+		MessageBoxPresentationOptions? options = null
+	)
+	{
+		ArgumentNullException.ThrowIfNull(message);
+
+		return PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: false);
+	}
+
+	/// <summary>
+	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>.
+	/// </summary>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='options' or @name='input')]|/returns"/>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	public static Task<TOutcome> ShowAsync<TOutcome>(
+		MessageBoxOwner? owner,
+		object message,
+		string? caption,
+		MessageBoxIcon icon,
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons
+	)
+		where TOutcome : struct
+	{
+		return ShowAsync(owner, message, caption, icon, buttons, options: null);
+	}
+
+	/// <summary>Shows a message box with the host's own buttons.</summary>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='input')]|/returns|/exception"/>
+	public static Task<TOutcome> ShowAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
-		MessageBoxWindowOptions options,
-		MessageBoxInput? input,
-		bool blocks,
-		out MessageBoxContent content
+		MessageBoxPresentationOptions? options
 	)
 		where TOutcome : struct
 	{
-		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, out content);
+		return ShowAsync(owner, message, caption, icon, buttons, options, input: null);
 	}
 
-	/// <summary>
-	/// Builds the content and shows it like the other overload, and completes with what <c>answer</c> makes
-	/// of the outcome.
-	/// </summary>
-	/// <remarks>
-	/// The answer runs on the UI thread at the moment the box answers, so it can read the controls of the box
-	/// before they are released.
-	/// </remarks>
-	internal static Task<TResult> PresentAsync<TOutcome, TResult>(
+	/// <summary>Shows a message box with the host's own buttons and a control of the host below its message.</summary>
+	/// <typeparam name="TOutcome">The outcome type of the host's buttons.</typeparam>
+	/// <param name="owner">
+	/// The window the box belongs to, or <see langword="null"/> for the active window, and without one the main window.
+	/// An Avalonia owner may be any top level, and one that is no window shows the box as an overlay in it.
+	/// </param>
+	/// <param name="message">The message: text, which wraps, or a control.</param>
+	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
+	/// <param name="icon">The icon beside the message.</param>
+	/// <param name="buttons">The buttons, left to right.</param>
+	/// <param name="options">
+	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
+	/// </param>
+	/// <param name="input">
+	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
+	/// </param>
+	/// <returns>
+	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	public static Task<TOutcome> ShowAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
-		MessageBoxWindowOptions options,
-		MessageBoxInput? input,
-		bool blocks,
-		Func<TOutcome, TResult> answer,
-		out MessageBoxContent content
+		MessageBoxPresentationOptions? options,
+		MessageBoxInput? input
 	)
 		where TOutcome : struct
 	{
-		MessageBoxContent box = CreateContent(message, icon, options, input);
+		ArgumentNullException.ThrowIfNull(message);
+		ArgumentNullException.ThrowIfNull(buttons);
 
-		// A box that closes without a choice answers the outcome of its cancel button, or the default outcome when it has none.
-		var session = new ModalSession<TResult>(answer(FindCancelOutcome(buttons)));
-
-		box.SetButtons(buttons, outcome => session.TryComplete(answer(outcome)));
-
-		// The control of the host leaves the box with its answer, also when the window closes first, so the host can show it in a box again.
-		session.Ended += (_, _) => box.SetInput(null);
-
-		content = box;
-
-		return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+		return ShowCoreAsync(owner, message, caption, icon, buttons, options, input, blocks: false);
 	}
 
-	/// <summary>
-	/// Shows a text prompt: the field below the message, and the OK and Cancel buttons of the labels.
-	/// </summary>
-	/// <remarks>
-	/// It completes with the text of the field when the OK button answers, which it reads on the UI thread
-	/// at that moment.
-	/// </remarks>
-	internal static Task<MessageBoxPromptResult> PresentPromptAsync(
+	// A WPF window that is modal runs its own loop on the thread of the caller when blocks is set, which only the blocking calls do.
+	private static Task<TOutcome> ShowCoreAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
 		MessageBoxIcon icon,
-		MessageBoxPromptOptions prompt,
-		MessageBoxWindowOptions options,
-		bool blocks,
-		out MessageBoxContent content
+		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxPresentationOptions? options,
+		MessageBoxInput? input,
+		bool blocks
 	)
+		where TOutcome : struct
 	{
-		// The field has no label of its own, so it takes the question that the box asks, then the hint of the field, then the caption.
-		var field = new MessageBoxPromptInput(prompt, accessibleName: message as string ?? prompt.Placeholder ?? caption);
+		if (!Enum.IsDefined(icon))
+			throw new ArgumentOutOfRangeException(nameof(icon));
 
-		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
-			MessageBoxButtons.OKCancel,
-			MessageBoxDefaultButton.Button1,
-			labels: options.Labels
-		);
-
-		return PresentAsync(
+		return MessageBoxPresenter.PresentAsync(
 			owner,
 			message,
 			caption,
 			icon,
 			buttons,
-			options,
-			input: field.Input,
+			options: options ?? DefaultOptions,
+			input,
 			blocks,
-			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
-			out content
+			content: out _
 		);
 	}
 
-	/// <summary>Returns the outcome of the first button with the cancel role, or the default outcome when none has it.</summary>
-	private static TOutcome FindCancelOutcome<TOutcome>(IReadOnlyList<MessageBoxButton<TOutcome>> buttons)
-		where TOutcome : struct
-	{
-		foreach (MessageBoxButton<TOutcome> button in buttons)
-		{
-			if (button.Roles.HasFlag(ModalButtonRoles.Cancel))
-				return button.Outcome;
-		}
-
-		return default;
-	}
-
-	/// <summary>
-	/// Creates the content with the message, the icon and the input,
-	/// lets the options configure it, and gives it the image of its icon.
-	/// </summary>
-	internal static MessageBoxContent CreateContent(
+	private static Task<MessageBoxPromptResult> PromptCoreAsync(
+		MessageBoxOwner? owner,
 		object message,
+		string? caption,
 		MessageBoxIcon icon,
-		MessageBoxWindowOptions options,
-		MessageBoxInput? input = null
+		MessageBoxPromptOptions? prompt,
+		MessageBoxPresentationOptions? options,
+		bool blocks
 	)
 	{
-		var content = new MessageBoxContent { Message = message, Icon = icon };
+		if (!Enum.IsDefined(icon))
+			throw new ArgumentOutOfRangeException(nameof(icon));
 
-		content.SetInput(input);
-
-		options.ConfigureContent?.Invoke(content);
-
-		// The image is resolved after the hook, because the system icon of WPF loads at the size the hook may have changed.
-		content.IconImage ??= ResolveIconImage(content, icon, options);
-
-		return content;
-	}
-
-	/// <summary>
-	/// Returns the image that replaces the icon glyph, or <see langword="null"/> when the glyph shows.
-	/// </summary>
-	/// <remarks>
-	/// An image of the host wins, then the icon of the box decides: none collapses the area, and otherwise the override
-	/// of the icon.
-	/// </remarks>
-	private static IconImage? ResolveIconImage(MessageBoxContent content, MessageBoxIcon icon, MessageBoxWindowOptions options)
-	{
-		if (options.CustomIcon is { } customIcon)
-			return customIcon;
-
-		return icon == MessageBoxIcon.None ? null : ResolveKindImage(content, icon, options);
-	}
-
-	private static IconImage? OverrideOf(MessageBoxIcon icon, MessageBoxWindowOptions options)
-	{
-		return icon switch
-		{
-			MessageBoxIcon.Question => options.QuestionIconOverride,
-			MessageBoxIcon.Error => options.ErrorIconOverride,
-			MessageBoxIcon.Warning => options.WarningIconOverride,
-			_ => options.InformationIconOverride,
-		};
+		return MessageBoxPresenter.PresentPromptAsync(
+			owner,
+			message,
+			caption,
+			icon,
+			prompt: prompt ?? MessageBoxPromptOptions.Default,
+			options: options ?? DefaultOptions,
+			blocks,
+			content: out _
+		);
 	}
 }

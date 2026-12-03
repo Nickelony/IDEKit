@@ -75,7 +75,7 @@ public sealed class IncrementalLineStateCache<TState>
 	/// before it unchanged. The cache cannot verify that precondition - a later offset keeps states computed
 	/// from changed text - but it rejects an offset outside the new snapshot.
 	/// </remarks>
-	public void ApplyEdit(ITextSnapshot newSnapshot, int firstChangedOffset)
+	public void HandleTextChanged(ITextSnapshot newSnapshot, int firstChangedOffset)
 	{
 		ArgumentNullException.ThrowIfNull(newSnapshot);
 		ArgumentOutOfRangeException.ThrowIfNegative(firstChangedOffset);

@@ -34,7 +34,7 @@ internal sealed class ScriptedDragPolicy : IDragSourcePolicy, IDropPolicy
 
 	public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => Files;
 
-	public void HandleDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
+	public void OnDragCompleted(DragSession session, TransferResult result) => Completed.Add(result);
 
 	public DropDecision Decide(DropRequest request)
 	{

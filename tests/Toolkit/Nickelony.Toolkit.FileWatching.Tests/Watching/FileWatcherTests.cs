@@ -36,8 +36,8 @@ public sealed class FileWatcherTests
 
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
-		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
+		Assert.AreEqual(filePath, dispatchedBatch.Changes[0].FilePath);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Changes[0].Kind);
 	}
 
 	[TestMethod]
@@ -73,8 +73,8 @@ public sealed class FileWatcherTests
 
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(LocalPath.Normalize(normalizedPath), dispatchedBatch.Entries[0].FilePath);
-		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
+		Assert.AreEqual(LocalPath.Normalize(normalizedPath), dispatchedBatch.Changes[0].FilePath);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Changes[0].Kind);
 	}
 
 	[TestMethod]
@@ -115,7 +115,7 @@ public sealed class FileWatcherTests
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Changes[0].Kind);
 	}
 
 	[TestMethod]
@@ -131,7 +131,7 @@ public sealed class FileWatcherTests
 
 		FileWatcherStartResult startResult = watcher.Start();
 
-		Assert.AreEqual(FileWatcherStartOutcome.RootFolderMissing, startResult.Outcome);
+		Assert.AreEqual(FileWatcherStartOutcome.RootUnavailable, startResult.Outcome);
 		Assert.IsNull(startResult.Exception);
 		Assert.AreEqual(0, watcher.ActiveWatcherCount);
 	}
@@ -151,7 +151,7 @@ public sealed class FileWatcherTests
 
 		FileWatcherStartResult startResult = watcher.Start();
 
-		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, startResult.Outcome);
+		Assert.AreEqual(FileWatcherStartOutcome.Failed, startResult.Outcome);
 		Assert.IsNotNull(startResult.Exception);
 		Assert.IsTrue(watcher.IsDisposed);
 	}
@@ -171,7 +171,7 @@ public sealed class FileWatcherTests
 
 		FileWatcherStartResult startResult = watcher.Start();
 
-		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, startResult.Outcome);
+		Assert.AreEqual(FileWatcherStartOutcome.Failed, startResult.Outcome);
 		Assert.IsNotNull(startResult.Exception);
 		Assert.IsTrue(watcher.IsDisposed);
 	}
@@ -205,7 +205,7 @@ public sealed class FileWatcherTests
 		{
 			FileWatcherStartOutcome startOutcome = watcher.Start().Outcome;
 
-			Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, startOutcome);
+			Assert.AreEqual(FileWatcherStartOutcome.Failed, startOutcome);
 			Assert.AreEqual(1, Volatile.Read(ref watcherFailedCallCount));
 			Assert.AreEqual(0, watcher.ActiveWatcherCount);
 			Assert.IsTrue(watcher.IsDisposed);
@@ -253,7 +253,7 @@ public sealed class FileWatcherTests
 		FileWatcherStartResult firstStartResult = watcher.Start();
 		FileWatcherStartResult retryResult = watcher.Start();
 
-		Assert.AreEqual(FileWatcherStartOutcome.StartupFailed, firstStartResult.Outcome);
+		Assert.AreEqual(FileWatcherStartOutcome.Failed, firstStartResult.Outcome);
 		Assert.IsNotNull(firstStartResult.Exception);
 		Assert.AreEqual(FileWatcherStartOutcome.Disposed, retryResult.Outcome);
 		Assert.IsNull(retryResult.Exception);
@@ -300,8 +300,8 @@ public sealed class FileWatcherTests
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
-		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
+		Assert.AreEqual(filePath, dispatchedBatch.Changes[0].FilePath);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Changes[0].Kind);
 
 		Assert.Contains(
 			log =>
@@ -355,8 +355,8 @@ public sealed class FileWatcherTests
 		Assert.AreEqual(2, dispatchAttemptCount);
 		Assert.IsNotNull(dispatchedBatch);
 		Assert.AreEqual(1, dispatchedBatch.Count);
-		Assert.AreEqual(filePath, dispatchedBatch.Entries[0].FilePath);
-		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Entries[0].Kind);
+		Assert.AreEqual(filePath, dispatchedBatch.Changes[0].FilePath);
+		Assert.AreEqual(FileChangeKind.Changed, dispatchedBatch.Changes[0].Kind);
 
 		Assert.Contains(
 			log =>
@@ -1177,8 +1177,8 @@ public sealed class FileWatcherTests
 
 		Assert.Contains(
 			entry => string.Equals(entry.FilePath, normalizedFilePath, StringComparison.OrdinalIgnoreCase),
-			batch.Entries,
-			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.FilePath))
+			batch.Changes,
+			string.Join(Environment.NewLine, batch.Changes.Select(entry => entry.FilePath))
 		);
 	}
 
@@ -1201,7 +1201,7 @@ public sealed class FileWatcherTests
 
 			(batch, _) =>
 			{
-				if (batch.Entries.Any(entry => string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)))
+				if (batch.Changes.Any(entry => string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)))
 					renamedEndpointDispatched.TrySetResult(true);
 
 				return Task.CompletedTask;
@@ -1245,7 +1245,7 @@ public sealed class FileWatcherTests
 			(batch, _) =>
 			{
 				if (
-					batch.Entries.Any(entry =>
+					batch.Changes.Any(entry =>
 						string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase)
 						&& entry.Kind == FileChangeKind.Created
 					)
@@ -1278,13 +1278,13 @@ public sealed class FileWatcherTests
 
 		Assert.Contains(
 			entry => string.Equals(entry.FilePath, normalizedRenamedPath, StringComparison.OrdinalIgnoreCase) && entry.Kind == FileChangeKind.Created,
-			batch.Entries
+			batch.Changes
 		);
 
 		Assert.DoesNotContain(
 			entry => string.Equals(entry.FilePath, normalizedOriginalPath, StringComparison.OrdinalIgnoreCase),
-			batch.Entries,
-			string.Join(Environment.NewLine, batch.Entries.Select(entry => entry.FilePath))
+			batch.Changes,
+			string.Join(Environment.NewLine, batch.Changes.Select(entry => entry.FilePath))
 		);
 	}
 
@@ -1306,7 +1306,7 @@ public sealed class FileWatcherTests
 
 			(batch, _) =>
 			{
-				foreach (FileChange entry in batch.Entries)
+				foreach (FileChange entry in batch.Changes)
 					delivered.Enqueue(entry);
 
 				return Task.CompletedTask;
@@ -1361,7 +1361,7 @@ public sealed class FileWatcherTests
 
 			(batch, _) =>
 			{
-				foreach (FileChange entry in batch.Entries)
+				foreach (FileChange entry in batch.Changes)
 					delivered.Enqueue(entry);
 
 				return Task.CompletedTask;

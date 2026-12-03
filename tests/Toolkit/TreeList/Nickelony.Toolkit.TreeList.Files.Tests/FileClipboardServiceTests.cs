@@ -18,7 +18,7 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(_clipboard.Content);
 		Assert.IsFalse(_clipboard.Content.IsCut);
 
-		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt"), host.Tree.PathOf("b.txt")], [.. _clipboard.Content.Paths]);
+		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt"), host.Tree.PathOf("b.txt")], [.. _clipboard.Content.FilePaths]);
 	}
 
 	[TestMethod]
@@ -32,7 +32,7 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(_clipboard.Content);
 		Assert.IsTrue(_clipboard.Content.IsCut);
 
-		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt")], [.. _clipboard.Content.Paths]);
+		Assert.AreSequenceEqual([host.Tree.PathOf("a.txt")], [.. _clipboard.Content.FilePaths]);
 	}
 
 	[TestMethod]
@@ -62,7 +62,7 @@ public sealed class FileClipboardServiceTests
 		Assert.IsNotNull(result);
 		Assert.IsTrue(result.Succeeded);
 
-		Assert.AreSequenceEqual([host.Tree.PathOf("target/a.txt")], [.. result.ResultPaths]);
+		Assert.AreSequenceEqual([host.Tree.PathOf("target/a.txt")], [.. result.CreatedPaths]);
 		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 		Assert.IsNotNull(_clipboard.Content);

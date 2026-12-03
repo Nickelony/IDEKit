@@ -250,7 +250,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		return new CompletionInsertion(
 			text.Replace("\n", "\n" + prefix, StringComparison.Ordinal),
-			insertion.CaretOffset is int caret ? Map(caret) : null
+			insertion.CaretOffsetInText is int caret ? Map(caret) : null
 		)
 		{
 			Placeholders =

@@ -40,8 +40,8 @@ public sealed partial class CompletionControllerTests
 		{
 			Options = CompletionControllerOptions.Default with
 			{
-				RequestDebounceDelay = CompletionControllerTestHost.s_debounceDelay,
-				ClosesOnEmptyAnswer = false,
+				DebounceDelay = CompletionControllerTestHost.s_debounceDelay,
+				CloseOnEmptyAnswer = false,
 			},
 		};
 

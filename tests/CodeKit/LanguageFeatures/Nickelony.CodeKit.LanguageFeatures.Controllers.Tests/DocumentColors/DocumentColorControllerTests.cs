@@ -15,7 +15,7 @@ public sealed class DocumentColorControllerTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("color-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	private static DocumentColor Color(int offset = 11, int length = 7) =>
 		new(new TextRange(offset, length), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)));
@@ -55,7 +55,7 @@ public sealed class DocumentColorControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(Source + "xxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -108,7 +108,7 @@ public sealed class DocumentColorControllerTests
 
 		host.Provider.Answer = null;
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Provider.Requests.Count == 2);
 		host.Settle();
 
@@ -128,7 +128,7 @@ public sealed class DocumentColorControllerTests
 
 		host.Provider.Answer = [];
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Shown.Count == 2);
 
 		Assert.IsEmpty(host.Shown[1]);
@@ -146,7 +146,7 @@ public sealed class DocumentColorControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The server failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1152));
 
 		Assert.HasCount(1, host.Shown);
@@ -183,7 +183,7 @@ public sealed class DocumentColorControllerTests
 		int requestCount = host.Provider.Requests.Count;
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(requestCount, host.Provider.Requests);
@@ -227,7 +227,7 @@ public sealed class DocumentColorControllerTests
 
 		request.Complete([Color()]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(2, host.Shown);
@@ -436,8 +436,8 @@ public sealed class DocumentColorControllerTests
 			IReadOnlyList<TextIncrementalEdit> edits = Assert.ContainsSingle(host.Applied);
 
 			Assert.HasCount(2, edits);
-			Assert.AreEqual(presentations[1].Edit, edits[0]);
-			Assert.AreEqual(presentations[1].AdditionalEdits[0], edits[1]);
+			Assert.AreEqual(presentations[1].TextEdit, edits[0]);
+			Assert.AreEqual(presentations[1].AdditionalTextEdits[0], edits[1]);
 
 			Assert.IsFalse(controller.TryApplyPresentation(presentations[1]), "A presentation is spent once its edits are applied.");
 			Assert.HasCount(1, host.Applied);
@@ -609,12 +609,12 @@ public sealed class DocumentColorControllerTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DocumentColorControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DocumentColorControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			DocumentColorControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -687,7 +687,7 @@ public sealed class DocumentColorControllerTests
 
 				new ColorPresentation("rgb(255, 128, 0)", new TextIncrementalEdit(request.Range, "rgb(255, 128, 0)"))
 				{
-					AdditionalEdits = [new TextIncrementalEdit(new TextRange(0, 0), "-- \n")],
+					AdditionalTextEdits = [new TextIncrementalEdit(new TextRange(0, 0), "-- \n")],
 				},
 			];
 		}
@@ -790,7 +790,7 @@ public sealed class DocumentColorControllerTests
 
 				options: DocumentColorControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 					PresentationProvider = Presenter,
 				},
 
@@ -804,7 +804,7 @@ public sealed class DocumentColorControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

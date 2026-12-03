@@ -1,7 +1,7 @@
 namespace Nickelony.CodeKit.Text.Tests;
 
 /// <summary>
-/// Verifies the nearest-token lookup of <see cref="IdentifierSpanMode.Nearest"/>: touching tokens, distances,
+/// Verifies the nearest-token lookup of <see cref="IdentifierRangeMode.Nearest"/>: touching tokens, distances,
 /// ties and line limits.
 /// </summary>
 [TestClass]
@@ -15,11 +15,11 @@ public sealed class IdentifierOperationsNearestTests
 
 	private static string? Find(string text, int offset, IdentifierCharacterPolicy? policy = null)
 	{
-		TextRange? range = IdentifierOperations.FindTokenSpan(
+		TextRange? range = IdentifierOperations.FindTokenRange(
 			snapshot: new StringTextSnapshot(text),
 			offset,
 			policy: policy ?? IdentifierCharacterPolicy.Default,
-			mode: IdentifierSpanMode.Nearest
+			mode: IdentifierRangeMode.Nearest
 		);
 
 		return range is { } found ? text.Substring(found.Offset, found.Length) : null;

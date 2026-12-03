@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 /// <remarks>
 /// <para>
 /// The host reports each caret move through <see cref="HandleCaretMoved"/> and each edit through <see cref="HandleTextChanged"/>, which restart the
-/// <see cref="DocumentHighlightControllerOptions.SettleDelay"/>, so a caret that travels asks once, where it stops. A caret move drops the answer in flight
+/// <see cref="DocumentHighlightControllerOptions.DebounceDelay"/>, so a caret that travels asks once, where it stops. A caret move drops the answer in flight
 /// and keeps the shown occurrences only while the caret stays inside one of them, so they follow the caret through the symbol and leave with it.
 /// An edit drops the answer in flight and removes the shown occurrences at once, because their ranges address text that is gone.
 /// </para>
@@ -113,7 +113,7 @@ public sealed partial class DocumentHighlightController : IDisposable
 		_showHighlights = hooks.ShowHighlights;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
 		dispatcher.Post(() => _ = RequestAsync());
 	}

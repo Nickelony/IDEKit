@@ -197,10 +197,10 @@ public sealed class KeyTextParserTests
 		Assert.IsTrue(KeyTextParser.Canonical.TryParseChord("ctrl+k,\tctrl+s  A,, B ,", out KeyChord chord));
 		Assert.AreEqual(4, chord.StrokeCount);
 
-		Assert.IsTrue(KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount)), out _));
+		Assert.IsTrue(KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokes)), out _));
 
 		Assert.IsFalse(
-			KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokeCount + 1)), out KeyChord tooLong)
+			KeyTextParser.Canonical.TryParseChord(string.Join(' ', Enumerable.Repeat("A", KeyChord.MaxStrokes + 1)), out KeyChord tooLong)
 		);
 
 		Assert.IsFalse(tooLong.IsInitialized);
@@ -269,8 +269,8 @@ public sealed class KeyTextParserTests
 
 		KeyDisplayProfile german = KeyDisplayProfile.Windows with
 		{
-			KeyLabelOverride = key => keys.GetValueOrDefault(key),
-			ModifierLabelOverride = modifier => modifiers.GetValueOrDefault(modifier),
+			GetKeyLabelOverride = key => keys.GetValueOrDefault(key),
+			GetModifierLabelOverride = modifier => modifiers.GetValueOrDefault(modifier),
 		};
 
 		var formatter = new DesktopKeyDisplayTextFormatter(german);
@@ -304,7 +304,7 @@ public sealed class KeyTextParserTests
 
 		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
 		{
-			ModifierLabelOverride = modifier => modifier == KeyModifiers.Control && language == "de" ? "Strg" : null,
+			GetModifierLabelOverride = modifier => modifier == KeyModifiers.Control && language == "de" ? "Strg" : null,
 		};
 
 		var formatter = new DesktopKeyDisplayTextFormatter(profile);
@@ -322,8 +322,8 @@ public sealed class KeyTextParserTests
 	{
 		Func<KeyCode, string?> same = _ => null;
 
-		Assert.AreEqual(KeyDisplayProfile.Windows with { KeyLabelOverride = same }, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
-		Assert.AreNotEqual(KeyDisplayProfile.Windows, KeyDisplayProfile.Windows with { KeyLabelOverride = same });
+		Assert.AreEqual(KeyDisplayProfile.Windows with { GetKeyLabelOverride = same }, KeyDisplayProfile.Windows with { GetKeyLabelOverride = same });
+		Assert.AreNotEqual(KeyDisplayProfile.Windows, KeyDisplayProfile.Windows with { GetKeyLabelOverride = same });
 		Assert.AreEqual("Ctrl", KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control));
 		Assert.AreEqual(string.Empty, KeyDisplayProfile.Windows.GetModifierLabel(KeyModifiers.Control | KeyModifiers.Shift));
 	}
@@ -345,7 +345,7 @@ public sealed class KeyTextParserTests
 	{
 		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
 		{
-			KeyLabelOverride = key =>
+			GetKeyLabelOverride = key =>
 				key switch
 				{
 					KeyCode.PageUp => "Seite",

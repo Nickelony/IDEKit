@@ -6,25 +6,25 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// The completion controller applies the rule
 /// when a character is typed. A typed character that starts a word schedules a request in the <see cref="WordScopes"/>,
 /// and a provider's trigger character requests completion at once, in every scope or only in the word scopes.
-/// A scope of <see cref="CompletionScopes.None"/> opens nothing. A host that starts every request
+/// A scope of <see cref="CompletionScopeKinds.None"/> opens nothing. A host that starts every request
 /// itself uses <see cref="Manual"/>. Each option validates itself when assigned.
 /// </para>
 /// <para>
-/// Record equality compares <see cref="WordStart"/> and <see cref="AcceptsTriggerCharacter"/> by reference.
+/// Record equality compares <see cref="IsWordStart"/> and <see cref="AcceptsTriggerCharacter"/> by reference.
 /// </para>
 /// </remarks>
 public sealed record CompletionTriggerPolicy
 {
-	private const CompletionScopes AllScopes = CompletionScopes.Code | CompletionScopes.Comment | CompletionScopes.StringLiteral;
+	private const CompletionScopeKinds AllScopes = CompletionScopeKinds.Code | CompletionScopeKinds.Comment | CompletionScopeKinds.StringLiteral;
 
 	// Letters and underscores start a word, so a typed digit, such as one of a number, schedules no request.
-	private static readonly Func<char, bool> s_wordStart = static character => char.IsLetter(character) || character == '_';
+	private static readonly Func<char, bool> s_isWordStart = static character => char.IsLetter(character) || character == '_';
 
 	private static readonly Func<char, bool> s_acceptsEveryCharacter = static _ => true;
 
-	private readonly CompletionScopes _wordScopes = CompletionScopes.Code;
+	private readonly CompletionScopeKinds _wordScopes = CompletionScopeKinds.Code;
 
-	private readonly Func<char, bool> _wordStart = s_wordStart;
+	private readonly Func<char, bool> _isWordStart = s_isWordStart;
 	private readonly Func<char, bool> _acceptsTriggerCharacter = s_acceptsEveryCharacter;
 
 	/// <summary>
@@ -37,15 +37,15 @@ public sealed record CompletionTriggerPolicy
 	/// The policy under which no typed character opens completion, for a host that calls the controller's
 	/// requests itself.
 	/// </summary>
-	public static CompletionTriggerPolicy Manual { get; } = new() { WordScopes = CompletionScopes.None, TriggerCharactersInEveryScope = false };
+	public static CompletionTriggerPolicy Manual { get; } = new() { WordScopes = CompletionScopeKinds.None, AllowTriggerCharactersInEveryScope = false };
 
 	/// <summary>
-	/// The scopes in which a typed word character schedules a request; defaults to <see cref="CompletionScopes.Code"/>.
+	/// The scopes in which a typed word character schedules a request; defaults to <see cref="CompletionScopeKinds.Code"/>.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">
-	/// The assigned value holds a flag that <see cref="CompletionScopes"/> does not define.
+	/// The assigned value holds a flag that <see cref="CompletionScopeKinds"/> does not define.
 	/// </exception>
-	public CompletionScopes WordScopes
+	public CompletionScopeKinds WordScopes
 	{
 		get => _wordScopes;
 		init =>
@@ -65,19 +65,19 @@ public sealed record CompletionTriggerPolicy
 	/// after a dot.
 	/// </summary>
 	/// <remarks>
-	/// Every scope means every scope but <see cref="CompletionScopes.None"/>, which a host answers where completion
+	/// Every scope means every scope but <see cref="CompletionScopeKinds.None"/>, which a host answers where completion
 	/// is off.
 	/// </remarks>
-	public bool TriggerCharactersInEveryScope { get; init; } = true;
+	public bool AllowTriggerCharactersInEveryScope { get; init; } = true;
 
 	/// <summary>
 	/// Whether a typed character starts a word and so schedules a request; defaults to a letter or an underscore.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public Func<char, bool> WordStart
+	public Func<char, bool> IsWordStart
 	{
-		get => _wordStart;
-		init => _wordStart = value ?? throw new ArgumentNullException(nameof(WordStart));
+		get => _isWordStart;
+		init => _isWordStart = value ?? throw new ArgumentNullException(nameof(IsWordStart));
 	}
 
 	/// <summary>
@@ -88,7 +88,7 @@ public sealed record CompletionTriggerPolicy
 	/// <remarks>
 	/// A server can announce a space, a parenthesis or a quote, and each of them then requests completion.
 	/// A host that wants only some of them rejects the others here. A rejected character still schedules a request
-	/// when <see cref="WordStart"/> accepts it in a word scope.
+	/// when <see cref="IsWordStart"/> accepts it in a word scope.
 	/// </remarks>
 	public Func<char, bool> AcceptsTriggerCharacter
 	{

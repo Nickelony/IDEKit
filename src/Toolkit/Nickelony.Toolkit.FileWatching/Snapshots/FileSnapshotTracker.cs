@@ -61,7 +61,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	/// The clock that stamps the start of each capture, which decides whether a held fingerprint is old
 	/// enough to reuse.
 	/// </summary>
-	internal TimeProvider Clock { get; init; } = TimeProvider.System;
+	internal TimeProvider TimeProvider { get; init; } = TimeProvider.System;
 
 	/// <summary>
 	/// The number of per-path commit markers currently retained for the overlapping capture or apply operations.
@@ -169,7 +169,7 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 		{
 			captureTicket = ++_nextApplyTicket;
 			BeginTicketOperation(captureTicket);
-			captureStartUtc = Clock.GetUtcNow();
+			captureStartUtc = TimeProvider.GetUtcNow();
 		}
 
 		// A capture against a briefly-missing root yields an empty set; installing it would make the next delta
@@ -405,12 +405,12 @@ public sealed class FileSnapshotTracker : IFileSnapshotTracker
 	}
 
 	/// <inheritdoc/>
-	public FileChangeBatch BuildDeltaBatch(
+	public FileChangeBatch CompareSnapshots(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
 	)
 	{
-		return FileSnapshotDiffer.Build(
+		return FileSnapshotDiffer.Compare(
 			previousSnapshot,
 			currentSnapshot,
 			pathComparison: _pathComparison,

@@ -57,23 +57,23 @@ Nickelony.Toolkit.Windowing.WindowCloseGate.Intercept(Nickelony.Toolkit.Windowin
 Nickelony.Toolkit.Windowing.WindowCloseGate.IsClosing.get -> bool
 Nickelony.Toolkit.Windowing.WindowCloseGate.IsStopped.get -> bool
 Nickelony.Toolkit.Windowing.WindowCloseGate.StopAsync() -> System.Threading.Tasks.Task!
-Nickelony.Toolkit.Windowing.WindowCloseGate.WindowCloseGate(Nickelony.Toolkit.Windowing.WindowCloseGateOptions! options) -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.<Clone>$() -> Nickelony.Toolkit.Windowing.WindowCloseGateOptions!
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Close.get -> System.Action!
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Close.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ConfirmAsync.get -> System.Func<System.Threading.Tasks.Task<bool>!>!
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ConfirmAsync.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Equals(Nickelony.Toolkit.Windowing.WindowCloseGateOptions? other) -> bool
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.IsDirty.get -> System.Func<bool>?
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.IsDirty.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Post.get -> System.Action<System.Action!>!
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Post.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ReportFault.get -> System.Action<System.Exception!>?
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ReportFault.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.StopAsync.get -> System.Func<System.Threading.Tasks.Task!>?
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.StopAsync.init -> void
-Nickelony.Toolkit.Windowing.WindowCloseGateOptions.WindowCloseGateOptions() -> void
+Nickelony.Toolkit.Windowing.WindowCloseGate.WindowCloseGate(Nickelony.Toolkit.Windowing.WindowCloseGateHooks! hooks) -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.<Clone>$() -> Nickelony.Toolkit.Windowing.WindowCloseGateHooks!
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Close.get -> System.Action!
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Close.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.ConfirmAsync.get -> System.Func<System.Threading.Tasks.Task<bool>!>!
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.ConfirmAsync.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Equals(Nickelony.Toolkit.Windowing.WindowCloseGateHooks? other) -> bool
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.IsDirty.get -> System.Func<bool>?
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.IsDirty.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Post.get -> System.Action<System.Action!>!
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Post.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.ReportFault.get -> System.Action<System.Exception!>?
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.ReportFault.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.StopAsync.get -> System.Func<System.Threading.Tasks.Task!>?
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.StopAsync.init -> void
+Nickelony.Toolkit.Windowing.WindowCloseGateHooks.WindowCloseGateHooks() -> void
 Nickelony.Toolkit.Windowing.WindowCloseReason
 Nickelony.Toolkit.Windowing.WindowCloseReason.Normal = 0 -> Nickelony.Toolkit.Windowing.WindowCloseReason
 Nickelony.Toolkit.Windowing.WindowCloseReason.SessionEnding = 1 -> Nickelony.Toolkit.Windowing.WindowCloseReason
@@ -96,10 +96,10 @@ Nickelony.Toolkit.Windowing.WindowFitRequest.Bounds.init -> void
 Nickelony.Toolkit.Windowing.WindowFitRequest.CenterOver.get -> Nickelony.Toolkit.Windowing.WindowBounds?
 Nickelony.Toolkit.Windowing.WindowFitRequest.CenterOver.init -> void
 Nickelony.Toolkit.Windowing.WindowFitRequest.Equals(Nickelony.Toolkit.Windowing.WindowFitRequest? other) -> bool
-Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumHeight.get -> int
-Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumHeight.init -> void
-Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumWidth.get -> int
-Nickelony.Toolkit.Windowing.WindowFitRequest.MinimumWidth.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinHeight.get -> int
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinHeight.init -> void
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinWidth.get -> int
+Nickelony.Toolkit.Windowing.WindowFitRequest.MinWidth.init -> void
 Nickelony.Toolkit.Windowing.WindowFitRequest.Screens.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Windowing.ScreenDescriptor!>!
 Nickelony.Toolkit.Windowing.WindowFitRequest.Screens.init -> void
 Nickelony.Toolkit.Windowing.WindowFitRequest.WindowFitRequest() -> void
@@ -108,9 +108,9 @@ override Nickelony.Toolkit.Windowing.ScreenDescriptor.Equals(object? obj) -> boo
 override Nickelony.Toolkit.Windowing.ScreenDescriptor.GetHashCode() -> int
 override Nickelony.Toolkit.Windowing.ScreenDescriptor.ToString() -> string!
 override Nickelony.Toolkit.Windowing.WindowBounds.GetHashCode() -> int
-override Nickelony.Toolkit.Windowing.WindowCloseGateOptions.Equals(object? obj) -> bool
-override Nickelony.Toolkit.Windowing.WindowCloseGateOptions.GetHashCode() -> int
-override Nickelony.Toolkit.Windowing.WindowCloseGateOptions.ToString() -> string!
+override Nickelony.Toolkit.Windowing.WindowCloseGateHooks.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Windowing.WindowCloseGateHooks.GetHashCode() -> int
+override Nickelony.Toolkit.Windowing.WindowCloseGateHooks.ToString() -> string!
 override Nickelony.Toolkit.Windowing.WindowFitPlan.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Windowing.WindowFitPlan.GetHashCode() -> int
 override Nickelony.Toolkit.Windowing.WindowFitPlan.ToString() -> string!
@@ -125,8 +125,8 @@ static Nickelony.Toolkit.Windowing.TaskbarProgressHandle.Create(Nickelony.Toolki
 static Nickelony.Toolkit.Windowing.WindowAttentionHandle.Request(Nickelony.Toolkit.Windowing.NativeWindow window) -> Nickelony.Toolkit.Windowing.WindowAttentionHandle!
 static Nickelony.Toolkit.Windowing.WindowBounds.operator !=(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool
 static Nickelony.Toolkit.Windowing.WindowBounds.operator ==(Nickelony.Toolkit.Windowing.WindowBounds left, Nickelony.Toolkit.Windowing.WindowBounds right) -> bool
-static Nickelony.Toolkit.Windowing.WindowCloseGateOptions.operator !=(Nickelony.Toolkit.Windowing.WindowCloseGateOptions? left, Nickelony.Toolkit.Windowing.WindowCloseGateOptions? right) -> bool
-static Nickelony.Toolkit.Windowing.WindowCloseGateOptions.operator ==(Nickelony.Toolkit.Windowing.WindowCloseGateOptions? left, Nickelony.Toolkit.Windowing.WindowCloseGateOptions? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowCloseGateHooks.operator !=(Nickelony.Toolkit.Windowing.WindowCloseGateHooks? left, Nickelony.Toolkit.Windowing.WindowCloseGateHooks? right) -> bool
+static Nickelony.Toolkit.Windowing.WindowCloseGateHooks.operator ==(Nickelony.Toolkit.Windowing.WindowCloseGateHooks? left, Nickelony.Toolkit.Windowing.WindowCloseGateHooks? right) -> bool
 static Nickelony.Toolkit.Windowing.WindowFitPlan.operator !=(Nickelony.Toolkit.Windowing.WindowFitPlan? left, Nickelony.Toolkit.Windowing.WindowFitPlan? right) -> bool
 static Nickelony.Toolkit.Windowing.WindowFitPlan.operator ==(Nickelony.Toolkit.Windowing.WindowFitPlan? left, Nickelony.Toolkit.Windowing.WindowFitPlan? right) -> bool
 static Nickelony.Toolkit.Windowing.WindowFitPlanner.Plan(Nickelony.Toolkit.Windowing.WindowFitRequest! request) -> Nickelony.Toolkit.Windowing.WindowFitPlan!

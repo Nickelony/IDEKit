@@ -55,7 +55,7 @@ public sealed class FileListTrackerTests
 
 			startsWhenWalking = creations.Count == 0 ? 0 : ((StubFileWatcher)creations[0].Watcher!).StartCount;
 
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -140,7 +140,7 @@ public sealed class FileListTrackerTests
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			walked.Add(folderPath);
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker(excludeGlobs: ["bin", "obj", "*.tmp"]);
@@ -189,7 +189,7 @@ public sealed class FileListTrackerTests
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
 		{
 			walked.Add(folderPath);
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -432,7 +432,7 @@ public sealed class FileListTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ThePathSpelledWithAnotherCase_FollowsThePathComparison()
 	{
-		if (!FileListTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.PathComparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case.");
 
 		using var host = new FileListTestHost();
@@ -499,7 +499,7 @@ public sealed class FileListTrackerTests
 		host.Write("kept.txt");
 
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), walked, release);
+			HoldAfterListing(FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token), walked, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task ready = tracker.EnsureStartedAsync(CancellationToken.None);
@@ -538,7 +538,7 @@ public sealed class FileListTrackerTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileListTracker tracker = host.CreateTracker();
@@ -566,7 +566,7 @@ public sealed class FileListTrackerTests
 		host.Write("a.txt");
 
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), started, release);
+			HoldAfterListing(FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token), started, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task canceled = tracker.EnsureStartedAsync(query.Token);
@@ -703,7 +703,7 @@ public sealed class FileListTrackerTests
 
 		var broken = new StubFileWatcher
 		{
-			StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, new IOException("no watcher")),
+			StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, new IOException("no watcher")),
 		};
 
 		host.Write("a.txt");
@@ -741,7 +741,7 @@ public sealed class FileListTrackerTests
 		{
 			host.Watchers.Enqueue(
 				host.Root,
-				new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, new IOException("no watcher")) }
+				new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, new IOException("no watcher")) }
 			);
 		}
 
@@ -750,7 +750,7 @@ public sealed class FileListTrackerTests
 
 			new StubFileWatcher
 			{
-				StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, new IOException("another failure")),
+				StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, new IOException("another failure")),
 			}
 		);
 
@@ -819,13 +819,13 @@ public sealed class FileListTrackerTests
 	public async Task EnsureStartedAsync_ARootWithoutAWatcher_IsTriedAfterTheIntervalAndNotWalkedAgainWhileItStaysUnwatched()
 	{
 		using var host = new FileListTestHost();
-		var missing = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) };
+		var missing = new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootUnavailable, null) };
 
 		host.Watchers.Enqueue(host.Root, missing);
 
 		host.Watchers.Enqueue(
 			host.Root,
-			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) }
+			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootUnavailable, null) }
 		);
 
 		FileListTracker tracker = host.CreateTracker();
@@ -853,7 +853,7 @@ public sealed class FileListTrackerTests
 		File.WriteAllText(Path.Combine(second.Path, "ok.txt"), "text");
 
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
-			root == host.Root ? throw new InvalidOperationException("walk") : FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			root == host.Root ? throw new InvalidOperationException("walk") : FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 
 		FileListTracker tracker = host.CreateTracker([host.Root, second.Path]);
 
@@ -1007,7 +1007,7 @@ public sealed class FileListTrackerTests
 
 		host.Watchers.Enqueue(
 			host.Root,
-			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, new IOException("cannot watch")) }
+			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, new IOException("cannot watch")) }
 		);
 
 		creation.OnWatcherFailed(creation.Watcher!, null);
@@ -1021,7 +1021,7 @@ public sealed class FileListTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameOfAFile_UpdatesTheSpellingOfTheEntry()
 	{
-		if (!FileListTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.PathComparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
 		using var host = new FileListTestHost();
@@ -1048,7 +1048,7 @@ public sealed class FileListTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameReportedByTheOldSpellingOnly_StillUpdatesTheEntry()
 	{
-		if (!FileListTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.PathComparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
 		using var host = new FileListTestHost();
@@ -1069,7 +1069,7 @@ public sealed class FileListTrackerTests
 	[TestMethod]
 	public async Task DeliverAsync_ACaseOnlyRenameOfAFolder_UpdatesTheSpellingOfItsFiles()
 	{
-		if (!FileListTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.PathComparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case, so a case-only rename is a move.");
 
 		using var host = new FileListTestHost();
@@ -1106,7 +1106,7 @@ public sealed class FileListTrackerTests
 		host.Write("a.txt");
 
 		host.Enumerator = (folderPath, root, filter, _, _, token) =>
-			HoldAfterListing(FileTreeWalker.List(folderPath, root, filter, cancellationToken: token), started, release);
+			HoldAfterListing(FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token), started, release);
 
 		FileListTracker tracker = host.CreateTracker();
 		Task waiting = tracker.EnsureStartedAsync(CancellationToken.None);

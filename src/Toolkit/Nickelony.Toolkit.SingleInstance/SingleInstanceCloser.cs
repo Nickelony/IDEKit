@@ -41,9 +41,9 @@ public static class SingleInstanceCloser
 	/// <paramref name="request"/> or its names are <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The request names no application, or a name breaks the rules of <see cref="UserPipe.ValidateName"/>.
+	/// The request names no application, or a name breaks the rules of <see cref="UserPipeOperations.ValidateName"/>.
 	/// </exception>
-	public static async Task<SingleInstanceCloseResult> RequestAsync(
+	public static async Task<SingleInstanceCloseResult> CloseAsync(
 		SingleInstanceCloseRequest request,
 		CancellationToken cancellationToken = default
 	)
@@ -55,7 +55,7 @@ public static class SingleInstanceCloser
 			throw new ArgumentException("A request to close names at least one application.", nameof(request));
 
 		foreach (string appName in request.AppNames)
-			UserPipe.ValidateName(appName, nameof(request));
+			UserPipeOperations.ValidateName(appName, nameof(request));
 
 		SingleInstanceCloseAnswer[] answers = await Task.WhenAll(request.AppNames.Select(appName => AskAsync(appName, request, cancellationToken)))
 			.ConfigureAwait(false);
@@ -75,14 +75,14 @@ public static class SingleInstanceCloser
 		if (!InstanceLockFolder.IsHeld(SingleInstanceGate.PipeNameOf(appName)))
 			return new SingleInstanceCloseAnswer(appName, SingleInstanceCloseOutcome.NotRunning);
 
-		using NamedPipeClientStream client = UserPipe.CreateClient(SingleInstanceGate.ClosePipeNameOf(appName));
+		using NamedPipeClientStream client = UserPipeOperations.CreateClient(SingleInstanceGate.ClosePipeNameOf(appName));
 
 		try
 		{
 			await client.ConnectAsync((int)s_connectTimeout.TotalMilliseconds, cancellationToken).ConfigureAwait(false);
 
 			// The request names no secret, but a squatter of low integrity must not answer it as the instance.
-			UserPipe.VerifyServer(client);
+			UserPipeOperations.VerifyServer(client);
 
 			await CloseRequestCodec.WriteRequestAsync(client, request.Reason, cancellationToken).ConfigureAwait(false);
 

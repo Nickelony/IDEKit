@@ -29,7 +29,7 @@ public sealed class ProblemTrackerSourceTests
 	private static string[] Messages(ProblemTracker tracker) =>
 		[.. tracker.Groups.SelectMany(source => source.Children).SelectMany(file => file.Entries).Select(entry => entry.Message).Order()];
 
-	private static ProblemTracker SourceTracker() => new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File] });
+	private static ProblemTracker SourceTracker() => new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Document] });
 
 	[TestMethod]
 	public void SetSourceProblems_FilesEachProblemUnderItsOwnDocumentAndStampsTheSource()
@@ -103,7 +103,7 @@ public sealed class ProblemTrackerSourceTests
 	[TestMethod]
 	public void Groups_ADocumentWithProblemsOfTwoChannels_IsOneFileGroupOfEachSource()
 	{
-		ProblemTracker tracker = new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.File] });
+		ProblemTracker tracker = new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Document] });
 
 		tracker.SetDocumentProblems(s_first, [Entry(s_first, "from the server")]);
 		tracker.SetSourceProblems("build", [Entry(s_first, "from the build")]);
@@ -119,8 +119,8 @@ public sealed class ProblemTrackerSourceTests
 	{
 		var options = new ProblemTrackerOptions
 		{
-			Grouping = [ProblemGroupKind.File],
-			Identity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(IgnoreCase: true) },
+			Grouping = [ProblemGroupKind.Document],
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = new LocalPathComparisonPolicy(IgnoreCase: true) },
 		};
 
 		var tracker = new ProblemTracker(options);
@@ -142,9 +142,9 @@ public sealed class ProblemTrackerSourceTests
 		tracker.SetDocumentProblems(s_first, [Entry(s_first, "from the server")]);
 		tracker.SetSourceProblems("build", [Entry(s_first, "from the build")]);
 
-		Assert.IsTrue(tracker.RemoveDocument(s_first));
+		Assert.IsTrue(tracker.RemoveDocumentProblems(s_first));
 		Assert.AreSequenceEqual(["from the build"], Messages(tracker));
-		Assert.IsFalse(tracker.RemoveDocument(s_first));
+		Assert.IsFalse(tracker.RemoveDocumentProblems(s_first));
 	}
 
 	[TestMethod]
@@ -169,7 +169,7 @@ public sealed class ProblemTrackerSourceTests
 			[Entry(documentUri: s_first, message: "a", start: 2, end: 3), Entry(documentUri: s_second, message: "b", start: 2, end: 3)]
 		);
 
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "abcd", changes: [TextChange.FromInsertedText(0, 0, "xx")], textAfter: "xxabcd");
+		tracker.HandleTextChanged(documentUri: s_first, beforeText: "abcd", changes: [TextChange.FromInsertedText(0, 0, "xx")], afterText: "xxabcd");
 
 		ProblemGroup files = tracker.Groups.Single();
 
@@ -185,7 +185,7 @@ public sealed class ProblemTrackerSourceTests
 		tracker.SetDocumentProblems(s_first, [Entry(documentUri: s_first, message: "from the server", start: 2, end: 3)]);
 		tracker.SetSourceProblems("build", [Entry(documentUri: s_first, message: "from the build", start: 2, end: 3)]);
 
-		tracker.HandleTextChanged(documentUri: s_first, textBefore: "abcd", changes: [TextChange.FromInsertedText(0, 0, "x")], textAfter: "xabcd");
+		tracker.HandleTextChanged(documentUri: s_first, beforeText: "abcd", changes: [TextChange.FromInsertedText(0, 0, "x")], afterText: "xabcd");
 
 		Assert.IsTrue(
 			tracker.Groups.SelectMany(source => source.Children).SelectMany(file => file.Entries).All(entry => entry.Range.Start.Character == 3)

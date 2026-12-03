@@ -8,7 +8,7 @@ public sealed class TreeListControllerDecorationTests
 		Kind = TreeListDecorationKind.Dimmed,
 		Badge = "M",
 		Tooltip = "Modified",
-		PropagatesToAncestors = true,
+		PropagateToAncestors = true,
 	};
 
 	private readonly FakeDecorationSource _source = new();
@@ -187,7 +187,7 @@ public sealed class TreeListControllerDecorationTests
 	[TestMethod]
 	public async Task ADecorationThatDoesNotPropagate_LeavesTheFoldersAlone()
 	{
-		_source.Set("c.txt", s_modified with { PropagatesToAncestors = false });
+		_source.Set("c.txt", s_modified with { PropagateToAncestors = false });
 
 		using TreeListController<FakeNode, string> controller = Create(Tree());
 

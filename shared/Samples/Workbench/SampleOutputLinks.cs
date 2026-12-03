@@ -19,12 +19,12 @@ internal sealed class SampleOutputLinks
 	private readonly SampleTabs _tabs;
 	private readonly SampleStatusBar _statusBar;
 
-	/// <param name="root">The sample folder, which a relative path of the output is looked for in.</param>
+	/// <param name="rootFolderPath">The sample folder, which a relative path of the output is looked for in.</param>
 	/// <param name="tabs">Opens the file of a link.</param>
 	/// <param name="statusBar">Receives the outcome of following a link.</param>
-	internal SampleOutputLinks(string root, SampleTabs tabs, SampleStatusBar statusBar)
+	internal SampleOutputLinks(string rootFolderPath, SampleTabs tabs, SampleStatusBar statusBar)
 	{
-		_scanner = new OutputLinkScanner(new OutputLinkScannerOptions { Folders = [root] });
+		_scanner = new OutputLinkScanner(new OutputLinkScannerOptions { Folders = [rootFolderPath] });
 		_tabs = tabs;
 		_statusBar = statusBar;
 	}

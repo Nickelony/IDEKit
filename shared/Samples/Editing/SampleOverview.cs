@@ -48,7 +48,7 @@ internal sealed class SampleOverview
 	/// </summary>
 	internal void ApplyTheme(SampleTheme theme)
 	{
-		Ruler.FindMatches = _search.Bar.Controller;
+		Ruler.FindController = _search.Bar.Controller;
 		Ruler.ClearTracks();
 
 		Ruler.AddTrack(_lineStatus.ChangeSource, theme.Keyword.ToBrush());
@@ -83,5 +83,5 @@ internal sealed class SampleOverview
 	internal void FollowColors(ISampleHighlighter? highlighter) => Ruler.ColorSource = (highlighter as TextMateHighlighter)?.ColorSource;
 
 	private void HandleDiagnosticsChanged(object? sender, EventArgs e) =>
-		Ruler.ApplyDiagnostics(DiagnosticSegmentConversion.Project(_diagnostics?.Current ?? []));
+		Ruler.SetDiagnostics(DiagnosticSpanConversion.ToSpans(_diagnostics?.Current ?? []));
 }

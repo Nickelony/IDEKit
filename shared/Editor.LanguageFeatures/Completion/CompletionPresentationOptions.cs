@@ -72,7 +72,7 @@ public sealed record CompletionPresentationOptions
 	public double TooltipHorizontalOffset
 	{
 		get => _tooltipHorizontalOffset;
-		init => _tooltipHorizontalOffset = NumericValidation.Finite(value, nameof(TooltipHorizontalOffset));
+		init => _tooltipHorizontalOffset = NumericValidation.ValidateFinite(value, nameof(TooltipHorizontalOffset));
 	}
 
 	/// <summary>The delay before the tooltip of the selected item is updated; defaults to 120 milliseconds.</summary>
@@ -81,10 +81,10 @@ public sealed record CompletionPresentationOptions
 	/// The delay debounces the description resolve after each selection change, so moving through the list quickly
 	/// resolves only the item it stops on.
 	/// </remarks>
-	public TimeSpan TooltipResolveDelay
+	public TimeSpan TooltipResolveDebounceDelay
 	{
 		get => _tooltipResolveDelay;
-		init => _tooltipResolveDelay = NumericValidation.NonNegative(value, nameof(TooltipResolveDelay));
+		init => _tooltipResolveDelay = NumericValidation.ValidateNonNegative(value, nameof(TooltipResolveDebounceDelay));
 	}
 
 	/// <summary>
@@ -97,7 +97,7 @@ public sealed record CompletionPresentationOptions
 	/// so the list shows every item the kernel kept in the kernel's order. The engine selects its best match,
 	/// and the first item when its match rejects every item.
 	/// </remarks>
-	public bool FiltersList { get; init; } = true;
+	public bool FilterList { get; init; } = true;
 
 	/// <summary>
 	/// Whether a character that the selected item declares as a commit character accepts the item
@@ -123,7 +123,7 @@ public sealed record CompletionPresentationOptions
 	/// item mapping builds; an item factory of the host builds its own. The name that assistive technology announces
 	/// carries the kind whether or not the row shows it.
 	/// </remarks>
-	public bool ShowsKind { get; init; }
+	public bool ShowKind { get; init; }
 
 	/// <summary>
 	/// Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click
@@ -148,6 +148,6 @@ public sealed record CompletionPresentationOptions
 	public TimeSpan CommitResolveTimeout
 	{
 		get => _commitResolveTimeout;
-		init => _commitResolveTimeout = NumericValidation.NonNegative(value, nameof(CommitResolveTimeout));
+		init => _commitResolveTimeout = NumericValidation.ValidateNonNegative(value, nameof(CommitResolveTimeout));
 	}
 }

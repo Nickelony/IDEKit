@@ -123,7 +123,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	public override int CaretLineNumber => Engine.TextArea.Caret.Line;
 
 	/// <inheritdoc/>
-	public override int CaretColumn => Engine.TextArea.Caret.Column;
+	public override int CaretColumnNumber => Engine.TextArea.Caret.Column;
 
 	/// <inheritdoc/>
 	public override (int First, int Last)? VisibleLines
@@ -181,7 +181,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	}
 
 	/// <inheritdoc/>
-	public override LineTerminatorStyle? ChosenLineTerminator => LineTerminatorSubscription.GetChosenStyle(Engine);
+	public override LineTerminatorStyle? ChosenLineTerminator => LineTerminatorSession.GetChosenStyle(Engine);
 
 	/// <inheritdoc/>
 	public override event EventHandler? DocumentReplaced
@@ -289,7 +289,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	/// <remarks>
 	/// The snapshot reads the text lazily from the engine's snapshot of the document, which later edits do not change.
 	/// </remarks>
-	public override ITextSnapshot CreateSnapshot() => new TextDocumentSnapshot(RequireDocument());
+	public override ITextSnapshot CaptureSnapshot() => new TextDocumentSnapshot(RequireDocument());
 
 	/// <inheritdoc/>
 	public override int GetLineLength(int lineNumber) =>
@@ -314,13 +314,13 @@ public sealed class TextEditorAdapter : CodeEditor
 	}
 
 	/// <inheritdoc/>
-	public override void MoveCaret(int lineNumber, int column)
+	public override void MoveCaret(int lineNumber, int columnNumber)
 	{
 		if (Engine.Document is not { } document)
 			return;
 
 		int line = Math.Clamp(lineNumber, 1, document.LineCount);
-		int clampedColumn = Math.Clamp(column, 1, document.GetLineByNumber(line).Length + 1);
+		int clampedColumn = Math.Clamp(columnNumber, 1, document.GetLineByNumber(line).Length + 1);
 
 		Engine.Select(document.GetOffset(line, clampedColumn), 0);
 		Engine.ScrollToLine(line);
@@ -360,7 +360,7 @@ public sealed class TextEditorAdapter : CodeEditor
 	public override void Focus() => Engine.TextArea.Focus();
 
 	/// <inheritdoc/>
-	public override IDisposable UseLineTerminator(LineTerminatorStyle style) => LineTerminatorSubscription.Start(Engine, style);
+	public override IDisposable UseLineTerminator(LineTerminatorStyle style) => LineTerminatorSession.Start(Engine, style);
 
 	// A position is zero-based and may lie outside the document; the document clamps the column, so only the line needs clamping here.
 	private static int OffsetOf(TextDocument document, TextPosition position) =>

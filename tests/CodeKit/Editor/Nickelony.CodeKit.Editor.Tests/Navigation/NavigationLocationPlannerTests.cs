@@ -6,14 +6,14 @@ namespace Nickelony.CodeKit.Editor.Tests;
 [TestClass]
 public sealed class NavigationLocationPlannerTests
 {
-	private static NavigationLocationPlan Plan(string text, int caretOffset, TextRange selection, int? preferredDocumentLine = null)
+	private static NavigationLocationPlan Plan(string text, int caretOffset, TextRange selection, int? preferredLineNumber = null)
 	{
 		var snapshot = new StringTextSnapshot(text);
 
 		return NavigationLocationPlanner.Plan(
 			snapshot,
 			snapshot.LineCount,
-			new NavigationLocation(DocumentUri: TestDocumentUris.Of("doc"), caretOffset, selection, preferredDocumentLine)
+			new NavigationLocation(DocumentUri: TestDocumentUris.Of("doc"), caretOffset, selection, preferredLineNumber)
 		);
 	}
 
@@ -24,7 +24,7 @@ public sealed class NavigationLocationPlannerTests
 			NavigationLocationPlanner.Plan<StringTextSnapshot>(
 				text: null!,
 				lineCount: 1,
-				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredLineNumber: null)
 			)
 		);
 	}
@@ -36,7 +36,7 @@ public sealed class NavigationLocationPlannerTests
 			NavigationLocationPlanner.Plan(
 				new StringTextSnapshot("a"),
 				lineCount: 0,
-				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredDocumentLine: null)
+				new NavigationLocation(DocumentUri: null, CaretOffset: 0, Selection: new TextRange(0, 0), PreferredLineNumber: null)
 			)
 		);
 	}
@@ -122,13 +122,13 @@ public sealed class NavigationLocationPlannerTests
 
 	[TestMethod]
 	public void Plan_WithoutPreferredLine_ScrollsToTheLineOfTheSelectionStart() =>
-		Assert.IsNull(Plan("a\nb\nc", caretOffset: 2, new TextRange(2, 0)).ScrollLine);
+		Assert.IsNull(Plan("a\nb\nc", caretOffset: 2, new TextRange(2, 0)).ScrollLineNumber);
 
 	[TestMethod]
 	public void Plan_PreferredLineBeyondTheDocument_ClampsToTheLastLine() =>
-		Assert.AreEqual(3, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredDocumentLine: 99).ScrollLine);
+		Assert.AreEqual(3, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredLineNumber: 99).ScrollLineNumber);
 
 	[TestMethod]
 	public void Plan_PreferredLineBelowOne_ClampsToTheFirstLine() =>
-		Assert.AreEqual(1, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredDocumentLine: -4).ScrollLine);
+		Assert.AreEqual(1, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredLineNumber: -4).ScrollLineNumber);
 }

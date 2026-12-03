@@ -103,7 +103,7 @@ internal sealed class SampleAssetBins : IDisposable
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result)
+		public void OnDragCompleted(DragSession session, TransferResult result)
 		{
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Copied {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "model" : "models")} into the slots");
@@ -122,7 +122,7 @@ internal sealed class SampleAssetBins : IDisposable
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result)
+		public void OnDragCompleted(DragSession session, TransferResult result)
 		{
 			if (result.Outcome == TransferOutcome.Completed)
 				report($"Moved {result.NewKeys.Count} {(result.NewKeys.Count == 1 ? "slot" : "slots")}");
@@ -133,7 +133,7 @@ internal sealed class SampleAssetBins : IDisposable
 	{
 		public DropDecision Decide(DropRequest request)
 		{
-			if (request.IsSameTarget && request.Payload.Session is { SourceKind: SlotsKind } moving)
+			if (request.IsFromTarget && request.Payload.Session is { SourceKind: SlotsKind } moving)
 			{
 				return DropIndexOperations.IsNoOp(GetInsertIndex(request.Position), GetIndexes(moving))
 					? DropDecision.Reject("The slots stay where they are.")
@@ -147,7 +147,7 @@ internal sealed class SampleAssetBins : IDisposable
 
 		public Task<TransferResult> DropAsync(DropRequest request, DropDecision decision, CancellationToken cancellationToken)
 		{
-			return request.IsSameTarget && request.Payload.Session is { SourceKind: SlotsKind } moving
+			return request.IsFromTarget && request.Payload.Session is { SourceKind: SlotsKind } moving
 				? Task.FromResult(Reorder(moving, GetInsertIndex(request.Position)))
 				: Task.FromResult(Copy(request));
 		}

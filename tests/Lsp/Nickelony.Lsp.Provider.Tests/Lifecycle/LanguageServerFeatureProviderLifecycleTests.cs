@@ -614,7 +614,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create(
 			[s_workspaceRoot],
 			client,
-			new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 2 }
+			new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 2 }
 		);
 
 		var failures = new List<StartupFailure>();
@@ -794,7 +794,7 @@ public sealed partial class LanguageServerFeatureProviderLifecycleTests
 
 		public void ApplyChanges(IReadOnlyList<FileChange> changes) { }
 
-		public FileChangeBatch BuildDeltaBatch(
+		public FileChangeBatch CompareSnapshots(
 			IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 			IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
 		)

@@ -47,7 +47,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </item>
 /// <item>
 /// <description>
-/// With <see cref="CodeActionMenuOptions.RefreshesOpenMenu"/>, a replaced set that still holds actions changes
+/// With <see cref="CodeActionMenuOptions.RefreshOpenMenu"/>, a replaced set that still holds actions changes
 /// the items of the open menu instead.
 /// </description>
 /// </item>
@@ -221,7 +221,7 @@ public sealed class CodeActionPresenter : IDisposable
 
 		IReadOnlyList<CodeAction> actions = _controller.Actions;
 
-		bool opened = _menu.TryOpen(actions, anchor, invoked: InvokeActionAsync);
+		bool opened = _menu.TryOpen(actions, anchor, runAsync: RunActionAsync);
 
 		_shownActions = opened ? actions : null;
 
@@ -286,8 +286,8 @@ public sealed class CodeActionPresenter : IDisposable
 			return false;
 
 		anchor = new Point(
-			CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorXOffset,
-			areaPoint.Y + _menuOptions.MarginAnchorYOffset
+			CodeActionMenuSeam.GetTextViewOrigin(_textArea).X + _menuOptions.AnchorHorizontalOffset,
+			areaPoint.Y + _menuOptions.MarginAnchorVerticalOffset
 		);
 
 		return true;
@@ -295,14 +295,14 @@ public sealed class CodeActionPresenter : IDisposable
 
 	// The menu is the host's when a factory supplies it, and it may call from any thread, so the action starts on the thread of the text area,
 	// where the controller requires it. A call from that thread runs inline.
-	private async Task<CodeActionExecutionOutcome> InvokeActionAsync(CodeAction item)
+	private async Task<CodeActionRunOutcome> RunActionAsync(CodeAction item)
 	{
 		if (_isDisposed)
-			return CodeActionExecutionOutcome.Disposed;
+			return CodeActionRunOutcome.Canceled;
 
-		Task<CodeActionExecutionOutcome> execution = Task.FromResult(CodeActionExecutionOutcome.Unknown);
+		Task<CodeActionRunOutcome> execution = Task.FromResult(CodeActionRunOutcome.Unknown);
 
-		await _dispatcher.InvokeAsync(() => execution = _controller.ExecuteActionAsync(item)).ConfigureAwait(true);
+		await _dispatcher.InvokeAsync(() => execution = _controller.RunAsync(item)).ConfigureAwait(true);
 
 		return await execution.ConfigureAwait(true);
 	}
@@ -327,7 +327,7 @@ public sealed class CodeActionPresenter : IDisposable
 
 		if (_menu.IsOpen && !ReferenceEquals(_shownActions, _controller.Actions))
 		{
-			if (_menuOptions.RefreshesOpenMenu && _controller.HasActions && _menu.TryRefresh(_controller.Actions))
+			if (_menuOptions.RefreshOpenMenu && _controller.HasActions && _menu.TryRefresh(_controller.Actions))
 				_shownActions = _controller.Actions;
 			else
 				_menu.Close();
@@ -353,6 +353,6 @@ public sealed class CodeActionPresenter : IDisposable
 		if (indicatorLine > 0 && textView.VisualLinesValid && textView.GetVisualLine(indicatorLine) is VisualLine line)
 			y += line.VisualTop - textView.VerticalOffset;
 
-		return new Point(origin.X + _menuOptions.AnchorXOffset, y + _menuOptions.CaretAnchorYOffset);
+		return new Point(origin.X + _menuOptions.AnchorHorizontalOffset, y + _menuOptions.CaretAnchorVerticalOffset);
 	}
 }

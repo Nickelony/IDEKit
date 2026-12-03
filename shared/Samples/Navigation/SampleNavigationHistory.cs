@@ -21,7 +21,7 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleNavigationHistory
 {
-	private readonly NavigationHistory _history = new(new NavigationHistoryOptions { IdentityPolicy = SampleDocuments.Identity });
+	private readonly NavigationHistory _history = new(new NavigationHistoryOptions { IdentityPolicy = SampleDocuments.IdentityPolicy });
 	private readonly Dictionary<SamplePane, NavigationHistoryObserver> _observers = [];
 
 	/// <summary>
@@ -38,7 +38,7 @@ internal sealed class SampleNavigationHistory
 
 	internal bool CanGoForward => _history.CanGoForward;
 
-	internal bool CanGoToLastEdit => _history.CanGoToLastEdit;
+	internal bool CanGoToPreviousEdit => _history.CanGoToPreviousEdit;
 
 	internal bool CanGoToNextEdit => _history.CanGoToNextEdit;
 
@@ -114,17 +114,17 @@ internal sealed class SampleNavigationHistory
 	/// The step to complete once the target is shown, or <see langword="null"/> when nothing is recorded.
 	/// </returns>
 	internal NavigationStep? BeginJump(SamplePane? origin) =>
-		origin is not null && Find(origin) is { } observer ? _history.BeginJump(observer.CreateLocation()) : null;
+		origin is not null && Find(origin) is { } observer ? _history.BeginJump(observer.CaptureLocation()) : null;
 
-	internal NavigationStep? BeginBack(SamplePane pane) => Find(pane) is { } observer ? _history.BeginBack(observer.CreateLocation()) : null;
+	internal NavigationStep? BeginBack(SamplePane pane) => Find(pane) is { } observer ? _history.BeginBack(observer.CaptureLocation()) : null;
 
-	internal NavigationStep? BeginForward(SamplePane pane) => Find(pane) is { } observer ? _history.BeginForward(observer.CreateLocation()) : null;
+	internal NavigationStep? BeginForward(SamplePane pane) => Find(pane) is { } observer ? _history.BeginForward(observer.CaptureLocation()) : null;
 
-	internal NavigationStep? BeginLastEdit(SamplePane pane) =>
-		Find(pane) is { } observer ? _history.BeginLastEdit(observer.CreateLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+	internal NavigationStep? BeginPreviousEdit(SamplePane pane) =>
+		Find(pane) is { } observer ? _history.BeginPreviousEdit(observer.CaptureLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
 
 	internal NavigationStep? BeginNextEdit(SamplePane pane) =>
-		Find(pane) is { } observer ? _history.BeginNextEdit(observer.CreateLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
+		Find(pane) is { } observer ? _history.BeginNextEdit(observer.CaptureLocation(), new TextDocumentSnapshot(pane.Editor.Document)) : null;
 
 	private NavigationHistoryObserver? Find(SamplePane pane) => _observers.GetValueOrDefault(pane);
 
@@ -140,7 +140,7 @@ internal sealed class SampleNavigationHistory
 
 		foreach (NavigationHistoryObserver observer in views)
 		{
-			observer.ReportsTextChanges = !chosen;
+			observer.ReportTextChanges = !chosen;
 			chosen = true;
 		}
 	}

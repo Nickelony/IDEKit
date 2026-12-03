@@ -72,9 +72,9 @@ public partial class BookmarkMargin
 	}
 
 	/// <include file="../../docs/BookmarkMargin.xml" path="doc/members/member[@name='OnBookmarkToggleRequested']/*"/>
-	protected virtual bool OnBookmarkToggleRequested(int documentOffset)
+	protected virtual bool OnBookmarkToggleRequested(int offset)
 	{
-		_bookmarkToggler.ToggleBookmark(documentOffset);
+		_bookmarkToggler.ToggleBookmark(offset);
 		return true;
 	}
 }

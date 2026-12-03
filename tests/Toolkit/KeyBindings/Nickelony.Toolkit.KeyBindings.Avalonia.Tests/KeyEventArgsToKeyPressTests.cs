@@ -305,7 +305,7 @@ public sealed class KeyEventArgsToKeyPressTests
 	[TestMethod]
 	public void Record_PlainTabWhileTheHostRecordsIt_RecordsTheStrokeAndMarksTheEventHandled()
 	{
-		var recorder = new KeyChordRecorder { RecordsPlainTab = true };
+		var recorder = new KeyChordRecorder { RecordPlainTab = true };
 		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab, physicalKey: PhysicalKey.Tab);
 
 		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(e));

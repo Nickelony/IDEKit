@@ -21,7 +21,7 @@ public sealed class DragSession
 		IReadOnlyList<string> filePaths,
 		object? origin,
 		Action<DragSession, TransferResult>? completed,
-		IReadOnlyList<int>? sourceIndexes = null
+		IReadOnlyList<int>? originIndexes = null
 	)
 	{
 		SourceId = sourceId;
@@ -33,13 +33,13 @@ public sealed class DragSession
 		Label = label;
 		FilePaths = filePaths;
 		Origin = origin;
-		SourceIndexes = sourceIndexes;
+		OriginIndexes = originIndexes;
 
 		_completed = completed;
 	}
 
 	/// <summary>The id of the session, which the descriptor in the data of the operating system carries.</summary>
-	public Guid SessionId { get; } = Guid.NewGuid();
+	public Guid Id { get; } = Guid.NewGuid();
 
 	/// <summary>The id of the source that started the drag.</summary>
 	public Guid SourceId { get; }
@@ -88,7 +88,7 @@ public sealed class DragSession
 	/// can be equal and a search by value finds the first of them. A target uses them only while the origin still holds
 	/// each item at its index, which for an item of a reference type means the same instance.
 	/// </remarks>
-	public IReadOnlyList<int>? SourceIndexes { get; }
+	public IReadOnlyList<int>? OriginIndexes { get; }
 
 	/// <summary>
 	/// The result of the drop, which completes after the target has done its work, possibly long after the operating

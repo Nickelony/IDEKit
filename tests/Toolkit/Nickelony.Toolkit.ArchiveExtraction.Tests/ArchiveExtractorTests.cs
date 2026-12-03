@@ -160,12 +160,12 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
-	public async Task ExtractAsync_WithASubPathToTrim_RemovesThePrefixAndKeepsOnlyTheNameOfAnEntryOutsideIt()
+	public async Task ExtractAsync_WithAPathPrefixToTrim_RemovesThePrefixAndKeepsOnlyTheNameOfAnEntryOutsideIt()
 	{
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
 
-		await ExtractAsync(Zip(("Engine/Bin/x64/game.exe", "exe"), ("Readme.txt", "r")), target, new ArchiveExtractionOptions { SubPathToTrim = "Engine/Bin/" });
+		await ExtractAsync(Zip(("Engine/Bin/x64/game.exe", "exe"), ("Readme.txt", "r")), target, new ArchiveExtractionOptions { PathPrefixToTrim = "Engine/Bin/" });
 
 		Assert.IsTrue(File.Exists(Path.Combine(target, "x64", "game.exe")));
 		Assert.IsTrue(File.Exists(Path.Combine(target, "Readme.txt")));
@@ -294,7 +294,7 @@ public sealed class ArchiveExtractorTests
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
 
-		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "../out-sibling/file.txt"));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(target, "../out-sibling/file.txt"));
 	}
 
 	[TestMethod]
@@ -306,7 +306,7 @@ public sealed class ArchiveExtractorTests
 	{
 		using var temp = new TemporaryFolder();
 
-		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(temp.GetFilePath("out"), name));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(temp.GetFilePath("out"), name));
 	}
 
 	[TestMethod]
@@ -316,10 +316,10 @@ public sealed class ArchiveExtractorTests
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
 
-		Assert.AreEqual(Path.Combine(target, "a:b.txt"), ConfinedPath.Resolve(target, "a:b.txt"));
-		Assert.AreEqual(Path.Combine(target, "C:", "x.txt"), ConfinedPath.Resolve(target, "C:/x.txt"));
-		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "C:/../../x.txt"));
-		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPath.Resolve(target, "a:b/../../out-sibling/x.txt"));
+		Assert.AreEqual(Path.Combine(target, "a:b.txt"), ConfinedPathResolver.Resolve(target, "a:b.txt"));
+		Assert.AreEqual(Path.Combine(target, "C:", "x.txt"), ConfinedPathResolver.Resolve(target, "C:/x.txt"));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(target, "C:/../../x.txt"));
+		Assert.ThrowsExactly<InvalidDataException>(() => ConfinedPathResolver.Resolve(target, "a:b/../../out-sibling/x.txt"));
 	}
 
 	[TestMethod]
@@ -328,7 +328,7 @@ public sealed class ArchiveExtractorTests
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
 
-		string resolved = ConfinedPath.Resolve(target, "a/b/../c.txt");
+		string resolved = ConfinedPathResolver.Resolve(target, "a/b/../c.txt");
 
 		Assert.AreEqual(Path.Combine(target, "a", "c.txt"), resolved);
 	}

@@ -166,7 +166,7 @@ public sealed class SampleLanguageServersTests
 			hooks.TelemetryEvent!(payload.RootElement);
 
 		Assert.AreEqual("""Roslyn telemetry: {"event":"startup"}""", traces[^1]);
-		Assert.IsNotNull(hooks.ShowDocument);
+		Assert.IsNotNull(hooks.ShowDocumentAsync);
 
 		hooks.ShowMessage!(new WindowMessage(WindowMessageKind.Warning, "The project is restoring"));
 
@@ -174,11 +174,11 @@ public sealed class SampleLanguageServersTests
 			new WorkDoneProgress(Token: "load", Kind: WorkDoneProgressKind.Begin, Title: "Loading projects", Message: null, Percentage: null)
 		);
 
-		Assert.IsTrue(await hooks.ApplyWorkspaceEdit!(s_edit, CancellationToken.None));
+		Assert.IsTrue(await hooks.ApplyWorkspaceEditAsync!(s_edit, CancellationToken.None));
 
 		Assert.AreSequenceEqual(["Roslyn: The project is restoring", "Roslyn: Loading projects"], lines);
 		Assert.AreSame(s_edit, edits.Single());
-		Assert.IsNull(hooks.ShowMessageRequest);
+		Assert.IsNull(hooks.ShowMessageRequestAsync);
 	}
 
 	[TestMethod]
@@ -187,8 +187,8 @@ public sealed class SampleLanguageServersTests
 		string applicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
 		Assert.IsNotEmpty(applicationData);
-		Assert.StartsWith(applicationData, LuaServerArchive.DefaultExtractionRoot, StringComparison.OrdinalIgnoreCase);
-		Assert.DoesNotStartWith(Path.GetTempPath(), LuaServerArchive.DefaultExtractionRoot, StringComparison.OrdinalIgnoreCase);
+		Assert.StartsWith(applicationData, LuaServerArchive.DefaultExtractionFolderPath, StringComparison.OrdinalIgnoreCase);
+		Assert.DoesNotStartWith(Path.GetTempPath(), LuaServerArchive.DefaultExtractionFolderPath, StringComparison.OrdinalIgnoreCase);
 	}
 
 	[TestMethod]

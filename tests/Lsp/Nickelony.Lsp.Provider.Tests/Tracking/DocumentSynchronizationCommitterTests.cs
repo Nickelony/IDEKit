@@ -18,7 +18,7 @@ public sealed class DocumentSynchronizationCommitterTests
 
 		internal TestHost(LineTerminatorMode serverLineTerminators = LineTerminatorMode.Standard)
 		{
-			Set = new TrackedDocumentSet(_syncRoot, new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive });
+			Set = new TrackedDocumentSet(_syncRoot, new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive });
 			Committer = new DocumentSynchronizationCommitter(_syncRoot, Set, serverLineTerminators);
 		}
 

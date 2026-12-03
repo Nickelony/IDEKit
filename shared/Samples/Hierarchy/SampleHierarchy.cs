@@ -36,23 +36,23 @@ internal sealed class SampleHierarchy
 	internal bool HasTypes => _types is not null;
 
 	/// <summary>Prepares the call hierarchy at the caret.</summary>
-	/// <param name="kind">Whether to list the callers or the callees below each item.</param>
+	/// <param name="direction">Whether to list the callers or the callees below each item.</param>
 	/// <returns>The tree, which has no root when the caret names no function.</returns>
 	/// <exception cref="InvalidOperationException">The language of the document answers no call hierarchy.</exception>
-	internal Task<HierarchyTree> OpenCallsAsync(HierarchyKind kind)
+	internal Task<HierarchyTree> OpenCallsAsync(HierarchyDirection direction)
 	{
 		ICallHierarchyProvider provider = _calls ?? throw new InvalidOperationException("The document has no call hierarchy.");
-		return HierarchyTree.OpenCallsAsync(provider, CreateRequest(), kind);
+		return HierarchyTree.OpenCallsAsync(provider, CreateRequest(), direction);
 	}
 
 	/// <summary>Prepares the type hierarchy at the caret.</summary>
-	/// <param name="kind">Whether to list the supertypes or the subtypes below each item.</param>
+	/// <param name="direction">Whether to list the supertypes or the subtypes below each item.</param>
 	/// <returns>The tree, which has no root when the caret names no type.</returns>
 	/// <exception cref="InvalidOperationException">The language of the document answers no type hierarchy.</exception>
-	internal Task<HierarchyTree> OpenTypesAsync(HierarchyKind kind)
+	internal Task<HierarchyTree> OpenTypesAsync(HierarchyDirection direction)
 	{
 		ITypeHierarchyProvider provider = _types ?? throw new InvalidOperationException("The document has no type hierarchy.");
-		return HierarchyTree.OpenTypesAsync(provider, CreateRequest(), kind);
+		return HierarchyTree.OpenTypesAsync(provider, CreateRequest(), direction);
 	}
 
 	private HierarchyRequest CreateRequest() => new(_documentUri, _editor.Text, _editor.CaretOffset);

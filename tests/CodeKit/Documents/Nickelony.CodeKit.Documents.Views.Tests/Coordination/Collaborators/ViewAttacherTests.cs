@@ -25,7 +25,7 @@ public sealed class ViewAttacherTests
 
 				options: new DocumentStoreOptions
 				{
-					DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+					IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 				},
 
 				onApplyRequested: static (_, _) => { }

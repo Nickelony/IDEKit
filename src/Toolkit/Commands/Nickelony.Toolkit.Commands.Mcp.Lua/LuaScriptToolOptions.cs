@@ -42,7 +42,7 @@ public sealed record LuaScriptToolOptions
 	/// A call past the bound raises a Lua error that the script can catch, so a loop that calls a command cannot run
 	/// for good.
 	/// </remarks>
-	public int MaxCommandCount
+	public int MaxCommands
 	{
 		get => _maxCommandCount;
 		init

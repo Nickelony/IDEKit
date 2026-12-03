@@ -9,7 +9,7 @@ public sealed partial class CommandRunnerTests
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { BeginUndoGroup = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -57,7 +57,7 @@ public sealed partial class CommandRunnerTests
 		int started = 0;
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { Dispatcher = dispatcher, UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { Dispatcher = dispatcher, BeginUndoGroup = history.Factory },
 
 			TestCommands.Parameterless(
 				"view.reset",
@@ -99,7 +99,7 @@ public sealed partial class CommandRunnerTests
 		var running = new TaskCompletionSource();
 
 		CommandRunner runner = CreateRunner(
-			new CommandRunnerOptions { UndoGroupFactory = history.Factory },
+			new CommandRunnerOptions { BeginUndoGroup = history.Factory },
 
 			TestCommands.WithHandler(
 				"rooms.long",

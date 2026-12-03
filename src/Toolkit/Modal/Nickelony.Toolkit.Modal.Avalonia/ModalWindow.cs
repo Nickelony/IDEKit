@@ -35,7 +35,7 @@ internal sealed class ModalWindow : Window
 		Topmost = options.Topmost;
 
 		Classes.Add(ModalResourceKeys.ModalWindowStyleClass);
-		AddClasses(Classes, options.WindowStyleOverrideKey);
+		AddClasses(Classes, options.WindowStyleClasses);
 
 		RenderOptions.SetBitmapInterpolationMode(this, BitmapInterpolationMode.HighQuality);
 

@@ -16,7 +16,7 @@ public static class FileSnapshotDiffer
 	/// <paramref name="previousSnapshot"/>, <paramref name="currentSnapshot"/> or <paramref name="isPathMissing"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	public static FileChangeBatch Build(
+	public static FileChangeBatch Compare(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot,
 		LocalPathComparisonPolicy pathComparison,

@@ -42,7 +42,7 @@ public sealed class CompletionPresenterValidationTests
 		Assert.IsFalse(options.AcceptOnSingleClick);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), options.CommitResolveTimeout);
 #if !AVALONIA
-		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.TooltipResolveDebounceDelay);
 		Assert.AreEqual(PlacementMode.Right, options.TooltipPlacement);
 		Assert.AreEqual(10.0, options.TooltipHorizontalOffset);
 #endif
@@ -88,7 +88,7 @@ public sealed class CompletionPresenterValidationTests
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CompletionPresentationOptions.Default with
 			{
-				TooltipResolveDelay = TimeSpan.FromMilliseconds(-1.0),
+				TooltipResolveDebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 
@@ -98,8 +98,8 @@ public sealed class CompletionPresenterValidationTests
 	[TestMethod]
 	public void PresentationOptions_ZeroTooltipResolveDelay_IsAccepted()
 	{
-		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { TooltipResolveDelay = TimeSpan.Zero };
-		Assert.AreEqual(TimeSpan.Zero, options.TooltipResolveDelay);
+		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { TooltipResolveDebounceDelay = TimeSpan.Zero };
+		Assert.AreEqual(TimeSpan.Zero, options.TooltipResolveDebounceDelay);
 	}
 #endif // !AVALONIA
 

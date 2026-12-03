@@ -19,7 +19,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(new CompletionItem("print") { InsertText = "print()" });
 
 		Assert.AreEqual("print()", insertion.Text);
-		Assert.IsNull(insertion.CaretOffset);
+		Assert.IsNull(insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -39,12 +39,12 @@ public sealed class CompletionInsertionResolverTests
 	[TestMethod]
 	public void Resolve_PlainItemWhoseEditNamesACaret_PlacesTheCaretThere()
 	{
-		var item = new CompletionItem("print") { TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") { CaretOffset = 6 } };
+		var item = new CompletionItem("print") { TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "print()") { CaretOffsetInNewText = 6 } };
 
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
 		Assert.AreEqual("print()", insertion.Text);
-		Assert.AreEqual(6, insertion.CaretOffset);
+		Assert.AreEqual(6, insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -53,10 +53,10 @@ public sealed class CompletionInsertionResolverTests
 		var item = new CompletionItem("call")
 		{
 			InsertTextFormat = CompletionInsertTextFormat.Snippet,
-			TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "call($0)") { CaretOffset = 1 },
+			TextEdit = new CompletionTextEdit(new TextRange(0, 2), newText: "call($0)") { CaretOffsetInNewText = 1 },
 		};
 
-		Assert.AreEqual(5, CompletionInsertionResolver.Resolve(item).CaretOffset);
+		Assert.AreEqual(5, CompletionInsertionResolver.Resolve(item).CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -67,7 +67,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
 		Assert.AreEqual("call()", insertion.Text);
-		Assert.AreEqual(5, insertion.CaretOffset);
+		Assert.AreEqual(5, insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -78,7 +78,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
 		Assert.AreEqual("call(arg)", insertion.Text);
-		Assert.IsNull(insertion.CaretOffset);
+		Assert.IsNull(insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -93,7 +93,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item);
 
 		Assert.AreEqual("go()", insertion.Text);
-		Assert.AreEqual(3, insertion.CaretOffset);
+		Assert.AreEqual(3, insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Default.Expand("call(${1:a})${0:tail}"));
 
 		Assert.AreEqual("call(a)tail", insertion.Text);
-		Assert.AreEqual("call(a)tail".Length, insertion.CaretOffset);
+		Assert.AreEqual("call(a)tail".Length, insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -111,7 +111,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(SnippetExpander.Default.Expand("call(${1:a})"));
 
 		Assert.AreEqual("call(a)", insertion.Text);
-		Assert.IsNull(insertion.CaretOffset);
+		Assert.IsNull(insertion.CaretOffsetInText);
 	}
 
 	[TestMethod]
@@ -162,7 +162,7 @@ public sealed class CompletionInsertionResolverTests
 		CompletionInsertion insertion = CompletionInsertionResolver.Resolve(item, new DefaultExpansionExpander());
 
 		Assert.AreEqual("call($0)", insertion.Text);
-		Assert.IsNull(insertion.CaretOffset);
+		Assert.IsNull(insertion.CaretOffsetInText);
 		Assert.IsNull(insertion.Placeholders);
 	}
 

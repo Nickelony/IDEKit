@@ -1,4 +1,4 @@
-namespace Nickelony.Toolkit.NativeIcons.Host;
+namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Looks up the icon of a file on one operating system.</summary>
 internal interface IFileIconPlatform

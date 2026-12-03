@@ -135,10 +135,10 @@ public sealed class FileNamePolicyTests
 	[TestMethod]
 	public void Comparison_IsCaseSensitiveOnlyOnLinux()
 	{
-		Assert.IsTrue(FileNamePolicy.Windows.Comparison.IgnoreCase);
-		Assert.IsFalse(FileNamePolicy.Linux.Comparison.IgnoreCase);
-		Assert.IsTrue(FileNamePolicy.MacOS.Comparison.IgnoreCase);
-		Assert.IsTrue(FileNamePolicy.Portable.Comparison.IgnoreCase);
+		Assert.IsTrue(FileNamePolicy.Windows.PathComparison.IgnoreCase);
+		Assert.IsFalse(FileNamePolicy.Linux.PathComparison.IgnoreCase);
+		Assert.IsTrue(FileNamePolicy.MacOS.PathComparison.IgnoreCase);
+		Assert.IsTrue(FileNamePolicy.Portable.PathComparison.IgnoreCase);
 	}
 
 	[TestMethod]
@@ -158,7 +158,7 @@ public sealed class FileNamePolicyTests
 	public void GetUniqueName_OfAFolder_AppendsTheCopyToTheWholeName()
 	{
 		HashSet<string> taken = ["my.folder", "my.folder copy"];
-		Assert.AreEqual("my.folder copy 2", FileNamePolicy.GetUniqueName("my.folder", taken.Contains, isDirectory: true));
+		Assert.AreEqual("my.folder copy 2", FileNamePolicy.GetUniqueName("my.folder", taken.Contains, isFolder: true));
 	}
 
 	[TestMethod]

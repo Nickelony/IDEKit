@@ -62,7 +62,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "TWO", selectionMode: LineReplacementSelectionMode.Select);
 
 		Assert.AreEqual("one\r\nTWO\r\nthree", editor.Text);
 		Assert.AreEqual(5, editor.SelectionStart);
@@ -89,7 +89,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		DocumentLine line = editor.Document.GetLineByNumber(2);
 
-		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "A\r\nB", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(line.LineNumber, "A\r\nB", selectionMode: LineReplacementSelectionMode.Select);
 
 		Assert.AreEqual("one\r\nA\r\nB\r\nthree", editor.Text);
 		Assert.AreEqual(5, editor.SelectionStart);
@@ -104,7 +104,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		int caret = editor.Text.IndexOf("three", StringComparison.Ordinal) + 2;
 		editor.CaretOffset = caret;
 
-		editor.GetCodeEditor().ReplaceContent("one\r\nsecond\r\nthree");
+		editor.GetCodeEditor().ReplaceText("one\r\nsecond\r\nthree");
 
 		Assert.AreEqual("one\r\nsecond\r\nthree", editor.Text);
 		Assert.AreEqual(caret + "second".Length - "two".Length, editor.CaretOffset);
@@ -120,7 +120,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		var target = new FakeEditTarget(editor);
 		editor.Document.Text = "two";
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceContent("three", target));
+		Assert.ThrowsExactly<InvalidOperationException>(() => editor.GetCodeEditor().ReplaceText("three", target));
 	}
 
 	[TestMethod]
@@ -142,7 +142,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		editor.Document.UndoStack.ClearAll();
 
-		editor.GetCodeEditor().ReplaceLine(1, "one", selection: LineReplacementSelectionMode.Select);
+		editor.GetCodeEditor().ReplaceLine(1, "one", selectionMode: LineReplacementSelectionMode.Select);
 
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
 		Assert.AreEqual(0, editor.SelectionStart);
@@ -157,7 +157,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 		editor.Document.UndoStack.ClearAll();
 		editor.Select(0, 2);
 
-		editor.GetCodeEditor().ReplaceContent("one\r\ntwo");
+		editor.GetCodeEditor().ReplaceText("one\r\ntwo");
 
 		Assert.AreEqual("one\r\ntwo", editor.Text);
 		Assert.IsFalse(editor.Document.UndoStack.CanUndo);
@@ -199,7 +199,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 
 		var target = new FakeEditTarget(editor);
 
-		editor.GetCodeEditor().ReplaceContent("x", target);
+		editor.GetCodeEditor().ReplaceText("x", target);
 
 		Assert.HasCount(1, target.Operations);
 

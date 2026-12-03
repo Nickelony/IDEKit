@@ -127,7 +127,7 @@ public sealed class EditorUndoOwnershipTests
 
 		int epoch = pane.Recorder.Epoch;
 
-		using (rig.Histories.Tracker.BeginGroup("Paste"))
+		using (rig.Histories.UndoTracker.BeginGroup("Paste"))
 		{
 			pane.Editor.Document.Insert(0, "ab");
 			Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
@@ -157,7 +157,7 @@ public sealed class EditorUndoOwnershipTests
 
 		int epoch = pane.Recorder.Epoch;
 
-		using (rig.Histories.Tracker.BeginGroup("Paste"))
+		using (rig.Histories.UndoTracker.BeginGroup("Paste"))
 			pane.Editor.Document.Insert(0, "ab");
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
@@ -249,7 +249,7 @@ public sealed class EditorUndoOwnershipTests
 		EditorUndoTestHost.Pane pane = await rig.OpenAsync(s_noMerge);
 
 		pane.Editor.Document.Insert(0, "ab");
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
+		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Continue(pane, () => pane.Editor.Document.Replace(0, 2, "AB"));
 
@@ -274,8 +274,8 @@ public sealed class EditorUndoOwnershipTests
 		pane.Editor.Document.Insert(0, "ab");
 
 		// The owner leaves the history through the depth before the continuation arrives, so no step holds its group.
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
-		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", textBefore: "abkeep ", textAfter: "abkeep "));
+		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
+		pane.History.Record(rig.Histories.CreateTextEntry(documentUri: pane.Uri, description: "Other", beforeText: "abkeep ", afterText: "abkeep "));
 
 		Assert.AreSequenceEqual(["Other", "Other"], [.. pane.History.UndoDescriptions]);
 
@@ -381,7 +381,7 @@ public sealed class EditorUndoOwnershipTests
 	// Replaces the whole of a with a capitalized word and the three characters of b that start at the offset with "new", as one step.
 	private static void RenameAcrossBoth(EditorUndoTestHost rig, EditorUndoTestHost.Pane a, EditorUndoTestHost.Pane b, int bOffset)
 	{
-		using (rig.Histories.Tracker.BeginGroup("Rename symbol"))
+		using (rig.Histories.UndoTracker.BeginGroup("Rename symbol"))
 		{
 			a.Editor.Document.Replace(0, a.Editor.Document.TextLength, a.Editor.Text.ToUpperInvariant());
 			b.Editor.Document.Replace(bOffset, 3, "new");

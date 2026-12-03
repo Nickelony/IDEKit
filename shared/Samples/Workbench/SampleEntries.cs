@@ -15,18 +15,18 @@ namespace Nickelony.Samples;
 /// </remarks>
 internal sealed class SampleEntries
 {
-	private readonly string _root;
+	private readonly string _rootFolderPath;
 	private readonly SampleExplorer _explorer;
 	private readonly SampleTabs _tabs;
 	private readonly SampleStatusBar _statusBar;
 
-	/// <param name="root">The open folder, which an entry without a folder falls back to.</param>
+	/// <param name="rootFolderPath">The open folder, which an entry without a folder falls back to.</param>
 	/// <param name="explorer">Runs the operations and reads the tree again after each change.</param>
 	/// <param name="tabs">Names the active document, whose folder a new entry goes into.</param>
 	/// <param name="statusBar">Receives the reason an operation did not run.</param>
-	internal SampleEntries(string root, SampleExplorer explorer, SampleTabs tabs, SampleStatusBar statusBar)
+	internal SampleEntries(string rootFolderPath, SampleExplorer explorer, SampleTabs tabs, SampleStatusBar statusBar)
 	{
-		_root = root;
+		_rootFolderPath = rootFolderPath;
 		_explorer = explorer;
 		_tabs = tabs;
 		_statusBar = statusBar;
@@ -35,7 +35,7 @@ internal sealed class SampleEntries
 	/// <summary>
 	/// Returns the folder of the active document, or the open folder when no tab is open or the document has no file.
 	/// </summary>
-	internal string ActiveFolder() => _tabs.ActivePane is { IsUntitled: false } pane ? Path.GetDirectoryName(pane.FilePath) ?? _root : _root;
+	internal string ActiveFolder() => _tabs.ActivePane is { IsUntitled: false } pane ? Path.GetDirectoryName(pane.FilePath) ?? _rootFolderPath : _rootFolderPath;
 
 	/// <summary>
 	/// Creates an empty file in a folder and opens it; a name such as <c>a/b/c.txt</c> creates the folders it names.
@@ -43,7 +43,7 @@ internal sealed class SampleEntries
 	internal async Task CreateFileAsync(string folder, string name)
 	{
 		Report(
-			await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: false, cancellationToken: CancellationToken.None),
+			await _explorer.Service.CreateAsync(parentFolderPath: folder, rawInput: name, isFolder: false, cancellationToken: CancellationToken.None),
 			$"Creating {name}"
 		);
 	}
@@ -52,7 +52,7 @@ internal sealed class SampleEntries
 	internal async Task CreateFolderAsync(string folder, string name)
 	{
 		Report(
-			await _explorer.Service.CreateAsync(parentFolder: folder, rawInput: name, isFolder: true, cancellationToken: CancellationToken.None),
+			await _explorer.Service.CreateAsync(parentFolderPath: folder, rawInput: name, isFolder: true, cancellationToken: CancellationToken.None),
 			$"Creating {name}"
 		);
 	}
@@ -116,10 +116,10 @@ internal sealed class SampleEntries
 
 		Report(result, "Paste");
 
-		if (result.ResultPaths.Count > 0)
+		if (result.CreatedPaths.Count > 0)
 		{
-			_ = await _explorer.RevealAsync(result.ResultPaths[0]);
-			_explorer.Controller.SelectKeys(result.ResultPaths);
+			_ = await _explorer.RevealAsync(result.CreatedPaths[0]);
+			_explorer.Controller.SelectKeys(result.CreatedPaths);
 		}
 	}
 

@@ -73,7 +73,7 @@ public sealed class MalformedPsdTests
 		{
 			int cut = length;
 
-			if (length < PsdDecoder.MinHeaderLength)
+			if (length < PsdDecoder.MinHeaderBytes)
 				Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PsdDecoder.Decode(psd.AsSpan(0, cut)).Outcome, $"{name}: cut at {length}");
 			else
 				Assert.ThrowsExactly<InvalidDataException>(() => PsdDecoder.Decode(psd.AsSpan(0, cut)), $"{name}: cut at {length} of {psd.Length}");

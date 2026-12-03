@@ -74,7 +74,7 @@ public sealed partial class FileReloadCoordinatorTests
 		int reloads = 0;
 
 		var documents = new TrackingReader(
-			new DocumentStoreOptions { DocumentIdentity = new DocumentIdentityPolicy { FileDefault = new LocalPathComparisonPolicy(ignoreCase) } }
+			new DocumentStoreOptions { IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = new LocalPathComparisonPolicy(ignoreCase) } }
 		);
 
 		var coordinator = new FileReloadCoordinator<string>(
@@ -156,7 +156,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				DecideReload = (result, _) =>
+				DecideConflictAsync = (result, _) =>
 				{
 					promptedDocumentId = result.RequestedIdentity.DocumentUri.LocalPath;
 					promptedOutcome = result.Outcome;
@@ -164,15 +164,15 @@ public sealed partial class FileReloadCoordinatorTests
 					return Task.FromResult(KeepPromptResult);
 				},
 
-				ReloadDocument = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
+				ReloadDocumentAsync = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
 
-				ReportReloadFailure = (result, _) =>
+				ReportReloadFailureAsync = (result, _) =>
 				{
 					failures.Add(result);
 					return Task.CompletedTask;
 				},
 
-				ResolveConflict = (result, choice, _) =>
+				ResolveConflictAsync = (result, choice, _) =>
 				{
 					// The stub resolves with logical content regardless of the prompt result, but records
 					// the forwarded choice so the prompt-to-resolver data flow is pinned.
@@ -228,15 +228,15 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				DecideReload = (_, _) =>
+				DecideConflictAsync = (_, _) =>
 				{
 					promptCount++;
 					return Task.FromResult(ReloadPromptResult);
 				},
 
-				ReloadDocument = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
+				ReloadDocumentAsync = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
 
-				ReportReloadFailure = (result, _) =>
+				ReportReloadFailureAsync = (result, _) =>
 				{
 					failures.Add(result);
 					return Task.CompletedTask;
@@ -322,7 +322,7 @@ public sealed partial class FileReloadCoordinatorTests
 		FileReloadCoordinator<string> coordinator = CreateCoordinator(
 			new FileReloadHooks<string>
 			{
-				ReloadDocument = async (filePath, _) =>
+				ReloadDocumentAsync = async (filePath, _) =>
 				{
 					hookThread = Environment.CurrentManagedThreadId;
 
@@ -468,8 +468,8 @@ public sealed partial class FileReloadCoordinatorTests
 			CreateCoordinator(
 				new FileReloadHooks<string>
 				{
-					ReloadDocument = (_, _) => Task.FromResult(CreateReloadResult("one.txt", DocumentReloadOutcome.Reloaded)),
-					ResolveConflict = (_, _, _) => Task.FromResult<DocumentConflictResolutionResult?>(null),
+					ReloadDocumentAsync = (_, _) => Task.FromResult(CreateReloadResult("one.txt", DocumentReloadOutcome.Reloaded)),
+					ResolveConflictAsync = (_, _, _) => Task.FromResult<DocumentConflictResolutionResult?>(null),
 				}
 			)
 		);
@@ -550,10 +550,10 @@ public sealed partial class FileReloadCoordinatorTests
 	{
 		return new FileReloadHooks<string>
 		{
-			DecideReload = (_, _) => Task.FromResult(ReloadPromptResult),
-			ReloadDocument = (filePath, _) => Task.FromResult(reloadDocument(filePath)),
+			DecideConflictAsync = (_, _) => Task.FromResult(ReloadPromptResult),
+			ReloadDocumentAsync = (filePath, _) => Task.FromResult(reloadDocument(filePath)),
 
-			ReportReloadFailure = reportReloadFailure is null
+			ReportReloadFailureAsync = reportReloadFailure is null
 				? null
 				: (result, _) =>
 				{
@@ -561,7 +561,7 @@ public sealed partial class FileReloadCoordinatorTests
 					return Task.CompletedTask;
 				},
 
-			ResolveConflict = resolveConflict is null ? null : (result, choice, _) => Task.FromResult(resolveConflict(result, choice)),
+			ResolveConflictAsync = resolveConflict is null ? null : (result, choice, _) => Task.FromResult(resolveConflict(result, choice)),
 		};
 	}
 

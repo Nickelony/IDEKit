@@ -245,7 +245,7 @@ public sealed class EditorLayout
 	/// <summary>Opens a document in a new group beside another group, so no group loses its preview tab.</summary>
 	/// <param name="documentUri">The document to show.</param>
 	/// <param name="beside">The group the new group stands beside, in any area.</param>
-	/// <param name="kind">Which side of <paramref name="beside"/> the new group stands on.</param>
+	/// <param name="direction">Which side of <paramref name="beside"/> the new group stands on.</param>
 	/// <param name="tag">The host's object for the new tab.</param>
 	/// <param name="activate">Whether the new tab becomes the active tab; otherwise, the active group stays.</param>
 	/// <param name="isPreview">Whether the new tab is a preview tab, which a later preview replaces.</param>
@@ -255,7 +255,7 @@ public sealed class EditorLayout
 	/// </exception>
 	/// <exception cref="ArgumentException"><paramref name="beside"/> is not a group of this layout.</exception>
 	/// <exception cref="InvalidEnumArgumentException">
-	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// <paramref name="direction"/> is not a member of <see cref="EditorSplitDirection"/>.
 	/// </exception>
 	/// <remarks>
 	/// <see cref="Open"/> with <c>isPreview</c> replaces the preview tab of its group, so a host that wants
@@ -266,7 +266,7 @@ public sealed class EditorLayout
 	public EditorTab OpenBeside(
 		DocumentUri documentUri,
 		EditorGroup beside,
-		EditorSplitKind kind,
+		EditorSplitDirection direction,
 		object? tag = null,
 		bool activate = true,
 		bool isPreview = false
@@ -276,9 +276,9 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(beside);
 
 		RequireGroup(beside);
-		RequireKind(kind);
+		RequireKind(direction);
 		EditorGroup created = NewGroup(beside.Area);
-		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, kind);
+		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, direction);
 		var tab = new EditorTab(documentUri, tag, isPinned: false) { IsPreview = isPreview };
 
 		Attach(created, tab, index: null);
@@ -460,7 +460,7 @@ public sealed class EditorLayout
 	/// and makes that tab the shown one.
 	/// </summary>
 	/// <param name="tab">The tab whose document the new group shows.</param>
-	/// <param name="kind">Which side of the group of <paramref name="tab"/> the new group stands on.</param>
+	/// <param name="direction">Which side of the group of <paramref name="tab"/> the new group stands on.</param>
 	/// <param name="tag">The host's object for the tab of the new group, such as a view made for it.</param>
 	/// <param name="documentUri">
 	/// The document the new group shows, or <see langword="null"/> for the document of <paramref name="tab"/>.
@@ -469,22 +469,22 @@ public sealed class EditorLayout
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="tab"/> is closed or belongs to another layout.</exception>
 	/// <exception cref="InvalidEnumArgumentException">
-	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// <paramref name="direction"/> is not a member of <see cref="EditorSplitDirection"/>.
 	/// </exception>
 	/// <remarks>
 	/// The tab of the original group stays where it is, so a split of the same document leaves it two tabs
-	/// that each need a view of their own. A group that stands in a split of the orientation of <paramref name="kind"/>
+	/// that each need a view of their own. A group that stands in a split of the orientation of <paramref name="direction"/>
 	/// gets the new group as a sibling and shares its room with it, and a group in a split of the other orientation,
 	/// or in none, is replaced by a new split of the two.
 	/// </remarks>
-	public EditorTab Split(EditorTab tab, EditorSplitKind kind, object? tag = null, DocumentUri? documentUri = null)
+	public EditorTab Split(EditorTab tab, EditorSplitDirection direction, object? tag = null, DocumentUri? documentUri = null)
 	{
 		ArgumentNullException.ThrowIfNull(tab);
 
 		EditorGroup source = RequireTab(tab);
-		RequireKind(kind);
+		RequireKind(direction);
 		EditorGroup created = NewGroup(source.Area);
-		EditorTree.InsertBeside(area: source.Area, target: source, node: created, kind);
+		EditorTree.InsertBeside(area: source.Area, target: source, node: created, direction);
 		var shown = new EditorTab(documentUri ?? tab.DocumentUri, tag, isPinned: false);
 
 		Attach(created, shown, index: null);
@@ -500,7 +500,7 @@ public sealed class EditorLayout
 	/// </summary>
 	/// <param name="tab">The tab to move.</param>
 	/// <param name="beside">The group the new group stands beside, in any area.</param>
-	/// <param name="kind">Which side of <paramref name="beside"/> the new group stands on.</param>
+	/// <param name="direction">Which side of <paramref name="beside"/> the new group stands on.</param>
 	/// <returns>
 	/// The new group, which shows the tab, or the group of the tab when it is <paramref name="beside"/> and holds
 	/// the tab alone.
@@ -512,14 +512,14 @@ public sealed class EditorLayout
 	/// <paramref name="tab"/> is closed or <paramref name="beside"/> is not a group of this layout.
 	/// </exception>
 	/// <exception cref="InvalidEnumArgumentException">
-	/// <paramref name="kind"/> is not a member of <see cref="EditorSplitKind"/>.
+	/// <paramref name="direction"/> is not a member of <see cref="EditorSplitDirection"/>.
 	/// </exception>
 	/// <remarks>
 	/// <see cref="Split"/> makes a second tab for a document and leaves the first, whereas this moves the tab,
 	/// so no tab closes and nothing asks the closer about unsaved text. A group that the move leaves empty
 	/// leaves the layout. The group that holds only the tab it is moved beside stays where it is.
 	/// </remarks>
-	public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitKind kind)
+	public EditorGroup MoveToNewGroup(EditorTab tab, EditorGroup beside, EditorSplitDirection direction)
 	{
 		ArgumentNullException.ThrowIfNull(tab);
 		ArgumentNullException.ThrowIfNull(beside);
@@ -527,7 +527,7 @@ public sealed class EditorLayout
 		EditorGroup source = RequireTab(tab);
 
 		RequireGroup(beside);
-		RequireKind(kind);
+		RequireKind(direction);
 
 		if (ReferenceEquals(source, beside) && source.TabList.Count == 1)
 			return source;
@@ -536,7 +536,7 @@ public sealed class EditorLayout
 
 		EditorGroup created = NewGroup(beside.Area);
 
-		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, kind);
+		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, direction);
 
 		Attach(created, tab, index: null);
 		Show(created, tab);
@@ -623,7 +623,7 @@ public sealed class EditorLayout
 	/// </summary>
 	/// <param name="group">The group to move, with its tabs, its order of use and its identity.</param>
 	/// <param name="target">The group to move it beside or into.</param>
-	/// <param name="kind">
+	/// <param name="direction">
 	/// Which side of <paramref name="target"/> the group stands on, or <see langword="null"/> to merge its tabs
 	/// into the strip of <paramref name="target"/>.
 	/// </param>
@@ -634,7 +634,7 @@ public sealed class EditorLayout
 	/// <paramref name="group"/> or <paramref name="target"/> is not a group of this layout.
 	/// </exception>
 	/// <exception cref="InvalidEnumArgumentException">
-	/// <paramref name="kind"/> is not <see langword="null"/> and no member of <see cref="EditorSplitKind"/>.
+	/// <paramref name="direction"/> is not <see langword="null"/> and no member of <see cref="EditorSplitDirection"/>.
 	/// </exception>
 	/// <remarks>
 	/// A group that was the whole of a floating area closes the area, and the only group of the main
@@ -642,7 +642,7 @@ public sealed class EditorLayout
 	/// <paramref name="target"/> shows closes, and the others join the end of the strip. Moving a group
 	/// beside itself changes nothing.
 	/// </remarks>
-	public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitKind? kind)
+	public void MoveGroup(EditorGroup group, EditorGroup target, EditorSplitDirection? direction)
 	{
 		ArgumentNullException.ThrowIfNull(group);
 		ArgumentNullException.ThrowIfNull(target);
@@ -650,13 +650,13 @@ public sealed class EditorLayout
 		RequireGroup(group);
 		RequireGroup(target);
 
-		if (kind is { } side)
+		if (direction is { } side)
 			RequireKind(side);
 
 		if (ReferenceEquals(group, target))
 			return;
 
-		if (kind is { } place)
+		if (direction is { } place)
 			PlaceGroupBeside(group, target, place);
 		else
 			MergeGroup(group, target);
@@ -666,39 +666,39 @@ public sealed class EditorLayout
 
 	/// <summary>Sets the share that each child of a split takes.</summary>
 	/// <param name="split">The split whose children are resized, which a node of this layout holds.</param>
-	/// <param name="sizes">One positive, finite share for each child, which the layout scales to sum to 1.</param>
+	/// <param name="shares">One positive, finite share for each child, which the layout scales to sum to 1.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="split"/> or <paramref name="sizes"/> is <see langword="null"/>.
+	/// <paramref name="split"/> or <paramref name="shares"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="split"/> is not part of this layout, <paramref name="sizes"/> holds another count
+	/// <paramref name="split"/> is not part of this layout, <paramref name="shares"/> holds another count
 	/// than the split has children, or a size is not positive and finite.
 	/// </exception>
 	/// <remarks>
 	/// A change of every share by less than a millionth changes nothing and raises nothing, so a splitter that reports
 	/// every pixel does not flood <see cref="Changed"/>.
 	/// </remarks>
-	public void SetSizes(EditorSplit split, IReadOnlyList<double> sizes)
+	public void SetShares(EditorSplit split, IReadOnlyList<double> shares)
 	{
 		ArgumentNullException.ThrowIfNull(split);
-		ArgumentNullException.ThrowIfNull(sizes);
+		ArgumentNullException.ThrowIfNull(shares);
 
 		if (!IsPartOfLayout(split))
 			throw new ArgumentException("The split is not part of this layout.", nameof(split));
 
-		if (sizes.Count != split.ChildList.Count)
-			throw new ArgumentException("A split needs one size for each child.", nameof(sizes));
+		if (shares.Count != split.ChildList.Count)
+			throw new ArgumentException("A split needs one size for each child.", nameof(shares));
 
-		if (sizes.Any(static size => !double.IsFinite(size) || size <= 0))
-			throw new ArgumentException("A size must be positive and finite.", nameof(sizes));
+		if (shares.Any(static size => !double.IsFinite(size) || size <= 0))
+			throw new ArgumentException("A size must be positive and finite.", nameof(shares));
 
-		IReadOnlyList<double> normalizedShares = EditorTree.Normalize(sizes);
+		IReadOnlyList<double> normalizedShares = EditorTree.Normalize(shares);
 
-		if (EditorTree.AreSameSizes(normalizedShares, split.SizeList))
+		if (EditorTree.AreSameShares(normalizedShares, split.ShareList))
 			return;
 
-		split.SizeList.Clear();
-		split.SizeList.AddRange(normalizedShares);
+		split.ShareList.Clear();
+		split.ShareList.AddRange(normalizedShares);
 
 		_isChanged = true;
 
@@ -1054,10 +1054,10 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	private static void RequireKind(EditorSplitKind kind)
+	private static void RequireKind(EditorSplitDirection direction)
 	{
-		if (!Enum.IsDefined(kind))
-			throw new InvalidEnumArgumentException(nameof(kind), (int)kind, typeof(EditorSplitKind));
+		if (!Enum.IsDefined(direction))
+			throw new InvalidEnumArgumentException(nameof(direction), (int)direction, typeof(EditorSplitDirection));
 	}
 
 	private static int CountPinned(EditorGroup group) => group.TabList.Count(static tab => tab.IsPinned);
@@ -1296,11 +1296,11 @@ public sealed class EditorLayout
 		return NewFloatingArea(area => EditorTree.Adopt(area, group), bounds);
 	}
 
-	private void PlaceGroupBeside(EditorGroup group, EditorGroup target, EditorSplitKind kind)
+	private void PlaceGroupBeside(EditorGroup group, EditorGroup target, EditorSplitDirection direction)
 	{
 		RemoveFromArea(group);
 
-		EditorTree.InsertBeside(area: target.Area, target, node: group, kind);
+		EditorTree.InsertBeside(area: target.Area, target, node: group, direction);
 
 		group.Area = target.Area;
 	}
@@ -1529,7 +1529,7 @@ public sealed class EditorLayout
 		bool isTaken = EnumerateGroups().Any(group => group.Id == preferredId);
 		EditorGroup created = NewGroup(MainArea, isTaken ? null : preferredId);
 
-		EditorTree.InsertBeside(area: MainArea, target: EditorTree.EnumerateGroups(MainArea.Root).Last(), node: created, kind: EditorSplitKind.Right);
+		EditorTree.InsertBeside(area: MainArea, target: EditorTree.EnumerateGroups(MainArea.Root).Last(), node: created, direction: EditorSplitDirection.Right);
 
 		return created;
 	}
@@ -1570,7 +1570,7 @@ public sealed class EditorLayout
 		foreach (EditorTabState tabState in state.Tabs ?? [])
 		{
 			if (
-				!DocumentUri.TryParse(tabState.Document, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)
+				!DocumentUri.TryParse(tabState.DocumentUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)
 				|| tabs.Exists(other => _documents.Equals(other.DocumentUri, documentUri))
 			)
 			{
@@ -1665,7 +1665,7 @@ public sealed class EditorLayout
 		for (int i = 0; i < split.ChildList.Count; i++)
 		{
 			Describe(text, split.ChildList[i]);
-			text.Append(':').Append(split.SizeList[i].ToString("0.000000000", CultureInfo.InvariantCulture)).Append(',');
+			text.Append(':').Append(split.ShareList[i].ToString("0.000000000", CultureInfo.InvariantCulture)).Append(',');
 		}
 
 		text.Append(')');

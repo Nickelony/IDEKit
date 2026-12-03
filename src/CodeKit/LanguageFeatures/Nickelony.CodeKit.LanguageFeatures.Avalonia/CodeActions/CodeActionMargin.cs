@@ -24,16 +24,16 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	private readonly CodeActionPresenter _presenter;
 
 	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpensOnLeftClickProperty']/*"/>
-	public static readonly StyledProperty<bool> OpensOnLeftClickProperty = AvaloniaProperty.Register<CodeActionMargin, bool>(
-		nameof(OpensOnLeftClick),
+	public static readonly StyledProperty<bool> OpenOnLeftClickProperty = AvaloniaProperty.Register<CodeActionMargin, bool>(
+		nameof(OpenOnLeftClick),
 		defaultValue: true
 	);
 
 	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpensOnLeftClick']/*"/>
-	public bool OpensOnLeftClick
+	public bool OpenOnLeftClick
 	{
-		get => GetValue(OpensOnLeftClickProperty);
-		set => SetValue(OpensOnLeftClickProperty, value);
+		get => GetValue(OpenOnLeftClickProperty);
+		set => SetValue(OpenOnLeftClickProperty, value);
 	}
 
 	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='IndicatorPressed']/*"/>
@@ -68,7 +68,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		IndicatorPressed?.Invoke(this, new IndicatorPressedEventArgs(lineNumber, position, anchor));
 
 		// The host owns the gesture when it disabled the default one; the press stays untouched.
-		if (!OpensOnLeftClick)
+		if (!OpenOnLeftClick)
 			return false;
 
 		return _presenter.TryOpenMenu(lineNumber, anchor);

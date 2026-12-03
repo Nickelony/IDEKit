@@ -24,16 +24,16 @@ public sealed class ExclusiveFileLock : IDisposable
 
 	private ExclusiveFileLock(string path, FileStream stream)
 	{
-		Path = path;
+		FilePath = path;
 		_stream = stream;
 	}
 
 	/// <summary>The full path of the lock file.</summary>
-	public string Path { get; }
+	public string FilePath { get; }
 
 	/// <summary>Takes the lock when no other process holds it, and records the holder in the file.</summary>
 	/// <param name="path">The path of the lock file, whose folder is created when it is absent.</param>
-	/// <param name="holder">
+	/// <param name="holderData">
 	/// What a contender reads to learn who holds the lock, such as a JSON document with a process id and a user name; empty for none.
 	/// </param>
 	/// <returns>
@@ -43,7 +43,7 @@ public sealed class ExclusiveFileLock : IDisposable
 	/// <remarks>
 	/// The call never throws for an I/O or an authorization error, which it reports as <see cref="ExclusiveFileLockOutcome.Unavailable"/>.
 	/// </remarks>
-	public static ExclusiveFileLockResult Acquire(string path, ReadOnlySpan<byte> holder = default)
+	public static ExclusiveFileLockResult Acquire(string path, ReadOnlySpan<byte> holderData = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(path);
 
@@ -62,7 +62,7 @@ public sealed class ExclusiveFileLock : IDisposable
 			try
 			{
 				stream.SetLength(0);
-				stream.Write(holder);
+				stream.Write(holderData);
 				stream.Flush();
 
 				return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.Acquired, new ExclusiveFileLock(full, stream));
@@ -76,7 +76,7 @@ public sealed class ExclusiveFileLock : IDisposable
 		}
 		catch (IOException exception) when (SharingViolationRetry.IsSharingViolation(exception) || (!OperatingSystem.IsWindows() && File.Exists(full)))
 		{
-			return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.HeldByOther, HolderInformation: ReadHolder(full));
+			return new ExclusiveFileLockResult(ExclusiveFileLockOutcome.HeldByOther, HolderData: ReadHolder(full));
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
 		{
@@ -125,7 +125,7 @@ public enum ExclusiveFileLockOutcome
 /// <summary>Contains the outcome of an attempt to take an <see cref="ExclusiveFileLock"/>.</summary>
 /// <param name="Outcome">How the attempt ended.</param>
 /// <param name="Lock">The lock for <see cref="ExclusiveFileLockOutcome.Acquired"/>, which the caller disposes; otherwise, <see langword="null"/>.</param>
-/// <param name="HolderInformation">
+/// <param name="HolderData">
 /// The bytes that the holder wrote into the file for <see cref="ExclusiveFileLockOutcome.HeldByOther"/>, or <see langword="null"/>
 /// when the holder has not written them yet or the lock refuses the read, as it does on a Unix-like system.
 /// </param>
@@ -133,6 +133,6 @@ public enum ExclusiveFileLockOutcome
 public sealed record ExclusiveFileLockResult(
 	ExclusiveFileLockOutcome Outcome,
 	ExclusiveFileLock? Lock = null,
-	ReadOnlyMemory<byte>? HolderInformation = null,
+	ReadOnlyMemory<byte>? HolderData = null,
 	Exception? Exception = null
 );

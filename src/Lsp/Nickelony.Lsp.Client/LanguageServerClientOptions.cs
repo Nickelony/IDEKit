@@ -54,7 +54,7 @@ public sealed record LanguageServerClientOptions
 
 	private HangReportOptions _hangReport = HangReportOptions.Default;
 
-	private DocumentIdentityPolicy _documentIdentity = new();
+	private DocumentIdentityPolicy _identityPolicy = new();
 
 	private Func<IReadOnlyList<string>, object?> _clientCapabilitiesFactory = static _ => new { };
 	private Func<IReadOnlyList<string>, object?> _initializationOptionsFactory = static _ => new { };
@@ -368,7 +368,7 @@ public sealed record LanguageServerClientOptions
 	/// segment of the path. The roots keep their paths whatever the names are, so the name never decides which folders
 	/// are duplicates.
 	/// </remarks>
-	public Func<string, string>? WorkspaceFolderName { get; init; }
+	public Func<string, string>? GetWorkspaceFolderName { get; init; }
 
 	/// <summary>
 	/// The policy that decides whether two URI spellings identify one workspace root or one document;
@@ -378,15 +378,15 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// The client rejects a duplicate workspace root and coalesces
 	/// the diagnostics payloads of a document under this value, so a host with a case-sensitive volume declares
-	/// it in <see cref="DocumentIdentityPolicy.Volumes"/> and two paths that differ only by case on it stay two.
+	/// it in <see cref="DocumentIdentityPolicy.VolumePathComparisons"/> and two paths that differ only by case on it stay two.
 	/// A provider that creates its client hands it the <c>DocumentIdentity</c> of its own options. A host that builds
 	/// the client itself gives the client and the provider the same policy instance, so the two agree on which paths
 	/// are one document.
 	/// </remarks>
-	public DocumentIdentityPolicy DocumentIdentity
+	public DocumentIdentityPolicy IdentityPolicy
 	{
-		get => _documentIdentity;
-		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+		get => _identityPolicy;
+		init => _identityPolicy = value ?? throw new ArgumentNullException(nameof(IdentityPolicy));
 	}
 
 	/// <summary>

@@ -36,14 +36,14 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="ApplySegments"/> anchors each segment to the document the view shows,
-/// so an underline follows the edits made after it until the next <see cref="ApplySegments"/> replaces the set.
+/// <see cref="SetSpans"/> anchors each segment to the document the view shows,
+/// so an underline follows the edits made after it until the next <see cref="SetSpans"/> replaces the set.
 /// An insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline
 /// when the deletion covers it whole.
 /// </description>
 /// </item>
 /// <item>
-/// <description>A document replaced in the view draws nothing until the next <see cref="ApplySegments"/>.</description>
+/// <description>A document replaced in the view draws nothing until the next <see cref="SetSpans"/>.</description>
 /// </item>
 /// <item>
 /// <description>
@@ -360,10 +360,10 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// Replaces the underlined segments with a new set, anchored to the document
 	/// the view shows now, and redraws the layer.
 	/// </summary>
-	/// <param name="segments">
+	/// <param name="spans">
 	/// The segments to underline; the renderer copies them, and an empty list underlines nothing.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
 	/// Each range is clamped to the document. A range that is empty
@@ -372,15 +372,15 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// against the document as it is when the call runs, so a set computed for older text underlines at its offsets
 	/// in the current text until the next set. A view without a document holds no segments.
 	/// </remarks>
-	public void ApplySegments(IReadOnlyList<DiagnosticSegment> segments)
+	public void SetSpans(IReadOnlyList<DiagnosticSpan> spans)
 	{
-		ArgumentNullException.ThrowIfNull(segments);
+		ArgumentNullException.ThrowIfNull(spans);
 
 		_textView.Dispatcher.VerifyAccess();
 
 		if (_textView.Document is not TextDocument document)
 		{
-			ClearSegments();
+			ClearSpans();
 			return;
 		}
 
@@ -393,11 +393,11 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		anchored.Clear();
 
 		int textLength = document.TextLength;
-		var byIndex = new UnderlineSegment[segments.Count];
+		var byIndex = new UnderlineSegment[spans.Count];
 
-		for (int index = 0; index < segments.Count; index++)
+		for (int index = 0; index < spans.Count; index++)
 		{
-			DiagnosticSegment segment = segments[index];
+			DiagnosticSpan segment = spans[index];
 
 			int startOffset = Math.Min(segment.Range.Offset, textLength);
 			int endOffset = Math.Min(segment.Range.EndOffset, textLength);
@@ -420,7 +420,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 	/// <summary>Removes every underlined segment and redraws the layer.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
-	public void ClearSegments()
+	public void ClearSpans()
 	{
 		_textView.Dispatcher.VerifyAccess();
 
@@ -443,7 +443,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>Returns where an applied segment sits in the document as it is now.</summary>
-	/// <param name="index">The position of the segment in the list that <see cref="ApplySegments"/> took.</param>
+	/// <param name="index">The position of the segment in the list that <see cref="SetSpans"/> took.</param>
 	/// <param name="range">
 	/// Receives the anchored range of the segment; an empty range at its offset for a position.
 	/// </param>
@@ -453,7 +453,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// shows another document.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
-	public bool TryGetSegmentRange(int index, out TextRange range)
+	public bool TryGetSpanRange(int index, out TextRange range)
 	{
 		_textView.Dispatcher.VerifyAccess();
 
@@ -474,7 +474,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <summary>Finds the applied segment that covers an offset of the document as it is now.</summary>
 	/// <param name="offset">The zero-based offset in the current document.</param>
 	/// <param name="index">
-	/// Receives the position of the segment in the list that <see cref="ApplySegments"/> took,
+	/// Receives the position of the segment in the list that <see cref="SetSpans"/> took,
 	/// or <c>-1</c> when no segment covers the offset.
 	/// </param>
 	/// <returns><see langword="true"/> when a segment covers the offset; otherwise, <see langword="false"/>.</returns>
@@ -485,7 +485,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// of the document also covers the last character, where it is painted. Where several segments cover the offset,
 	/// the first one in the applied list answers.
 	/// </remarks>
-	public bool TryFindSegmentAt(int offset, out int index)
+	public bool TryFindSpanAt(int offset, out int index)
 	{
 		_textView.Dispatcher.VerifyAccess();
 
@@ -797,7 +797,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <summary>One applied segment, whose offsets the collection moves with the edits of its document.</summary>
 	private sealed class UnderlineSegment(int index, DiagnosticSeverity severity, bool marksPosition) : TextSegment
 	{
-		/// <summary>The position of the segment in the list that <see cref="ApplySegments"/> took.</summary>
+		/// <summary>The position of the segment in the list that <see cref="SetSpans"/> took.</summary>
 		internal int Index { get; } = index;
 
 		internal DiagnosticSeverity Severity { get; } = severity;

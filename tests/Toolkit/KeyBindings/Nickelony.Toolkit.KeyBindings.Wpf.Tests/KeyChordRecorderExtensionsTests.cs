@@ -87,7 +87,7 @@ public sealed class KeyChordRecorderExtensionsTests
 	[TestMethod]
 	public void Record_PlainTabWhileTheHostRecordsIt_RecordsTheStrokeAndMarksTheEventHandled()
 	{
-		var recorder = new KeyChordRecorder { RecordsPlainTab = true };
+		var recorder = new KeyChordRecorder { RecordPlainTab = true };
 		KeyEventArgs e = TestKeyEvents.CreateKeyDown(Key.Tab);
 
 		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(e));

@@ -38,13 +38,13 @@ public sealed class PsdDecoder : IImageDecoder
 	public static IImageDecoder Instance { get; } = new PsdDecoder();
 
 	/// <summary>The fewest bytes from the start of a file that <see cref="CanDecode"/> needs: the signature and the version.</summary>
-	public static int MinHeaderLength => 6;
+	public static int MinHeaderBytes => 6;
 
 	/// <summary>Tests whether the data starts with the signature <c>8BPS</c> and the version 1 of a PSD file or the version 2 of a PSB file.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns><see langword="true"/> when the data starts with the signature and a version.</returns>
 	public static bool CanDecode(ReadOnlySpan<byte> data) =>
-		data.Length >= MinHeaderLength && data[..4].SequenceEqual("8BPS"u8) && data[4] == 0 && data[5] is 1 or 2;
+		data.Length >= MinHeaderBytes && data[..4].SequenceEqual("8BPS"u8) && data[4] == 0 && data[5] is 1 or 2;
 
 	/// <summary>Decodes the flattened image of a PSD or PSB file with the default bounds.</summary>
 	/// <param name="data">The complete content of the file.</param>
@@ -72,7 +72,7 @@ public sealed class PsdDecoder : IImageDecoder
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderLength;
+	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

@@ -12,8 +12,8 @@ public sealed class IndentationCaretMapperTests
 		var snapshot = new StringTextSnapshot(text);
 
 		IReadOnlyList<TextIncrementalEdit> plan = toTabs
-			? IndentationPlanner.PlanToTabs(snapshot, size)
-			: IndentationPlanner.PlanToSpaces(snapshot, size);
+			? IndentationConversionPlanner.PlanToTabs(snapshot, size)
+			: IndentationConversionPlanner.PlanToSpaces(snapshot, size);
 
 		return IndentationCaretMapper.MapOffset(edits: TextEditKernel.Prepare(snapshot, plan).Edits, before: snapshot, offset, indentationSize: size);
 	}
@@ -46,7 +46,7 @@ public sealed class IndentationCaretMapperTests
 	public void MapOffset_AnOffsetOutsideTheIndentation_MapsLikeThePreparedEdits()
 	{
 		var snapshot = new StringTextSnapshot("a\n\tb\nc");
-		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationPlanner.PlanToSpaces(snapshot, 4)).Edits;
+		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationConversionPlanner.PlanToSpaces(snapshot, 4)).Edits;
 
 		foreach (int offset in new[] { 0, 1, 4, 5, 6 })
 			Assert.AreEqual(edits.MapOffset(offset), IndentationCaretMapper.MapOffset(edits, before: snapshot, offset, indentationSize: 4));
@@ -59,7 +59,7 @@ public sealed class IndentationCaretMapperTests
 	public void MapOffset_InvalidArguments_Throw()
 	{
 		var snapshot = new StringTextSnapshot("\ta");
-		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationPlanner.PlanToSpaces(snapshot, 4)).Edits;
+		PreparedTextEdits edits = TextEditKernel.Prepare(snapshot, IndentationConversionPlanner.PlanToSpaces(snapshot, 4)).Edits;
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			IndentationCaretMapper.MapOffset(edits: null!, before: snapshot, offset: 0, indentationSize: 4)

@@ -58,8 +58,8 @@ internal static class MarkdownPanelEmitter
 	internal static StackPanel CreateBasePanel(MarkdownThemeResources resources) =>
 		new() { Orientation = Orientation.Vertical, FlowDirection = MarkdownFlowDirectionConversion.ToEngine(resources.Theme.FlowDirection) };
 
-	/// <summary>Creates a panel that shows <paramref name="content"/> as a single plain-text block.</summary>
-	internal static StackPanel CreatePlainTextPanel(string content, MarkdownThemeResources resources)
+	/// <summary>Creates a panel that shows <paramref name="text"/> as a single plain-text block.</summary>
+	internal static StackPanel CreatePlainTextPanel(string text, MarkdownThemeResources resources)
 	{
 		StackPanel panel = CreateBasePanel(resources);
 
@@ -67,7 +67,7 @@ internal static class MarkdownPanelEmitter
 			resources.Apply(
 				new TextBlock
 				{
-					Text = content,
+					Text = text,
 					TextWrapping = TextWrapping.Wrap,
 					FontFamily = resources.BodyFontFamily,
 					FontSize = resources.Theme.BodyFontSize,
@@ -123,10 +123,10 @@ internal static class MarkdownPanelEmitter
 				customHighlightingInstaller
 			),
 
-			MarkdownQuotePlan quote => CreateQuoteBlock(plan: quote, resources, options, customHighlightingInstaller),
-			MarkdownListPlan list => CreateListBlock(plan: list, resources, options, customHighlightingInstaller),
+			MarkdownQuotePlan quote => CreateQuote(plan: quote, resources, options, customHighlightingInstaller),
+			MarkdownListPlan list => CreateList(plan: list, resources, options, customHighlightingInstaller),
 			MarkdownThematicBreakPlan thematicBreak => CreateThematicBreak(thematicBreak, resources),
-			MarkdownTablePlan table => CreateTableBlock(plan: table, resources, options, customHighlightingInstaller),
+			MarkdownTablePlan table => CreateTable(plan: table, resources, options, customHighlightingInstaller),
 			_ => throw new UnreachableException($"The render plan holds a block of the unknown kind {plan.GetType().Name}."),
 		};
 
@@ -170,7 +170,7 @@ internal static class MarkdownPanelEmitter
 		return textBlock;
 	}
 
-	private static Border CreateQuoteBlock(
+	private static Border CreateQuote(
 		MarkdownQuotePlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -193,11 +193,11 @@ internal static class MarkdownPanelEmitter
 			},
 
 			Border.BorderBrushProperty,
-			MarkdownColorKind.Border
+			MarkdownColorKind.BorderBrush
 		);
 	}
 
-	private static StackPanel CreateListBlock(
+	private static StackPanel CreateList(
 		MarkdownListPlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -257,11 +257,11 @@ internal static class MarkdownPanelEmitter
 		return resources.Apply(
 			new Border { Height = plan.Thickness, Margin = MarkdownThicknessConversion.ToEngine(plan.Margin) },
 			Border.BackgroundProperty,
-			MarkdownColorKind.Border
+			MarkdownColorKind.BorderBrush
 		);
 	}
 
-	private static Grid CreateTableBlock(
+	private static Grid CreateTable(
 		MarkdownTablePlan plan,
 		MarkdownThemeResources resources,
 		MarkdownRenderOptions options,
@@ -304,7 +304,7 @@ internal static class MarkdownPanelEmitter
 	)
 	{
 		var content = new StackPanel { Orientation = Orientation.Vertical };
-		TextAlignment? textAlignment = MarkdownTextAlignmentConversion.ToEngine(plan.Alignment);
+		TextAlignment? textAlignment = MarkdownColumnAlignmentConversion.ToEngine(plan.Alignment);
 
 		foreach (MarkdownBlockPlan child in plan.Blocks)
 		{
@@ -324,7 +324,7 @@ internal static class MarkdownPanelEmitter
 			},
 
 			Border.BorderBrushProperty,
-			MarkdownColorKind.Border
+			MarkdownColorKind.BorderBrush
 		);
 	}
 
@@ -395,7 +395,7 @@ internal static class MarkdownPanelEmitter
 				MarkdownColorKind.MutedForeground
 			),
 
-			MarkdownSpanPlan span => CreateSpan(span: new Span(), plans: span.Inlines, resources, options),
+			MarkdownSpanPlan span => FillSpan(span: new Span(), plans: span.Inlines, resources, options),
 			_ => throw new UnreachableException($"The render plan holds an inline of the unknown kind {plan.GetType().Name}."),
 		};
 	}
@@ -409,10 +409,10 @@ internal static class MarkdownPanelEmitter
 			_ => new Italic(),
 		};
 
-		return CreateSpan(span, plans: plan.Inlines, resources, options);
+		return FillSpan(span, plans: plan.Inlines, resources, options);
 	}
 
-	private static Span CreateSpan(
+	private static Span FillSpan(
 		Span span,
 		IReadOnlyList<MarkdownInlinePlan> plans,
 		MarkdownThemeResources resources,
@@ -425,7 +425,7 @@ internal static class MarkdownPanelEmitter
 
 	private static MarkdownLinkElement CreateLink(MarkdownLinkPlan plan, MarkdownThemeResources resources, MarkdownRenderOptions options)
 	{
-		var element = MarkdownLinkElement.Create(resources, plan, open: uri => MarkdownHyperlinkActivator.TryOpenHyperlink(uri, options));
+		var element = MarkdownLinkElement.Create(resources, plan, open: uri => MarkdownLinkActivator.TryOpenLink(uri, options));
 
 		element.Inlines = [.. EmitInlines(plan.Inlines, resources, options)];
 		return element;
@@ -475,6 +475,6 @@ internal static class MarkdownPanelEmitter
 			MarkdownColorKind.CodeBackground
 		);
 
-		return resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.Border);
+		return resources.Apply(chip, Border.BorderBrushProperty, MarkdownColorKind.BorderBrush);
 	}
 }

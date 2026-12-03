@@ -94,7 +94,7 @@ public sealed class CommandMcpServerEventTests
 				if (Interlocked.Increment(ref created) > 1)
 					throw new IOException("injected");
 
-				return UserPipe.CreateServer(pipeName, isFirstInstance);
+				return UserPipeOperations.CreateServer(pipeName, isFirstInstance);
 			}
 		);
 

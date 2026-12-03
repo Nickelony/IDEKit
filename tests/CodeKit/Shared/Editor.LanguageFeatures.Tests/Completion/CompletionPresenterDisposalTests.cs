@@ -149,7 +149,7 @@ public sealed class CompletionPresenterDisposalTests
 			{
 				InsertText = "print",
 				ResolveBeforeCommit = true,
-				ResolveCallback = _ => gate.Task,
+				ResolveCallbackAsync = _ => gate.Task,
 			};
 
 			Assert.IsTrue(hosted.Completion.ApplyDirective(CompletionSessionDirective.Open([item], TextRange.FromBounds(0, 2))));

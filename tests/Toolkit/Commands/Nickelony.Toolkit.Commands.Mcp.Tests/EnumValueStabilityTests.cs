@@ -12,7 +12,7 @@ public sealed class EnumValueStabilityTests
 	public void CommandMcpApprovalDecisionValues_AreStable()
 	{
 		AssertPinnedValues(
-			(CommandMcpApprovalDecision.Refuse, 0),
+			(CommandMcpApprovalDecision.Deny, 0),
 			(CommandMcpApprovalDecision.AllowOnce, 1),
 			(CommandMcpApprovalDecision.AllowForSession, 2)
 		);

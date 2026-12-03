@@ -21,7 +21,7 @@ public sealed record FileSearchOptions
 	/// A host that must read its editors on the UI thread copies their text into a dictionary before the search
 	/// and answers from it.
 	/// </remarks>
-	public Func<string, string?>? UnsavedText { get; init; }
+	public Func<string, string?>? GetUnsavedText { get; init; }
 
 	/// <summary>
 	/// The candidate encodings for a file without a byte-order mark, in order of preference;
@@ -40,7 +40,7 @@ public sealed record FileSearchOptions
 		{
 			ArgumentNullException.ThrowIfNull(value);
 
-			TextFileCodec.ValidateCandidates(value);
+			TextFileCodec.ValidateNoBomEncodings(value);
 			_noBomEncodings = value;
 		}
 	}

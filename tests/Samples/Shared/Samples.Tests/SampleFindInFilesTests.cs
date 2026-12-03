@@ -205,7 +205,7 @@ public sealed class SampleFindInFilesTests
 				workbench.FindAndReplace.Search = new SampleSearchOptions("shout", MatchCase: true);
 				workbench.FindAndReplace.ReplaceText = "yell";
 
-				workbench.FindAndReplace.ConfirmReplaceInFiles = (files, matches) =>
+				workbench.FindAndReplace.ConfirmReplaceInFilesAsync = (files, matches) =>
 				{
 					asked = (files, matches);
 					return Task.FromResult(false);

@@ -29,7 +29,7 @@ public sealed class EditorCommandNetworkTests : IDisposable
 		using var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
 		Task connection = server.WaitForConnectionAsync();
 
-		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRoots = [_folder.Path] });
+		using var host = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [_folder.Path] });
 
 		CommandRunResult result = await host.RunAsync($"editor.openDocument {JsonSerializer.Serialize(new { path })}");
 

@@ -277,7 +277,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	{
 		try
 		{
-			return await view.EnterDeleteLeaseAsync(cancellationToken).ConfigureAwait(false);
+			return await view.AcquireDeleteLeaseAsync(cancellationToken).ConfigureAwait(false);
 		}
 		catch (Exception exception)
 		{
@@ -311,7 +311,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 
 				completed: lease =>
 				{
-					if (lease.Outcome == DocumentViewDeleteLeaseOutcome.Entered)
+					if (lease.Outcome == DocumentViewDeleteLeaseOutcome.Acquired)
 						enteredLeases.Add(leaseView);
 					else
 						failedLeaseIssues.Add(DocumentViewSynchronizationIssue.FailedView(ViewIdReader.Read(view), lease.Failure));

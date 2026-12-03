@@ -1,7 +1,7 @@
 using Nickelony.Toolkit.AsyncCoordination.Threading;
-using Nickelony.Toolkit.Operations;
+using Nickelony.Toolkit.OperationTracking;
 
-namespace Nickelony.Toolkit.Windowing.Operations.Tests;
+namespace Nickelony.Toolkit.Windowing.OperationTracking.Tests;
 
 /// <summary>
 /// Verifies what the taskbar button shows for the operations that a tracker runs, and when it is asked to show it.

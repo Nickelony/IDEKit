@@ -10,9 +10,9 @@ internal static class TextEditConflictDetector
 	/// <remarks>
 	/// Conflicts are ordered by the left (replacement) operation under the candidate
 	/// order and then by the triggering operation, so they are not globally sorted by the triggering edit.
-	/// At most <paramref name="maximumConflictCount"/> are collected; the batch stays rejected regardless.
+	/// At most <paramref name="maximumConflicts"/> are collected; the batch stays rejected regardless.
 	/// </remarks>
-	internal static List<TextEditConflict> FindConflicts(IReadOnlyList<TextEditOperation> operations, int maximumConflictCount = int.MaxValue)
+	internal static List<TextEditConflict> FindConflicts(IReadOnlyList<TextEditOperation> operations, int maximumConflicts = int.MaxValue)
 	{
 		var candidates = new List<TextEditOperation>(operations.Count);
 
@@ -24,7 +24,7 @@ internal static class TextEditConflictDetector
 
 		candidates.Sort(static (left, right) => TextEditOrderKey.From(left).CompareTo(TextEditOrderKey.From(right)));
 
-		return CollectConflicts(candidates, maximumConflictCount);
+		return CollectConflicts(candidates, maximumConflicts);
 	}
 
 	/// <summary>Returns the conflicts in a batch that the caller already ordered and filtered.</summary>
@@ -38,10 +38,10 @@ internal static class TextEditConflictDetector
 	/// </remarks>
 	internal static List<TextEditConflict> FindConflictsInCandidateOrder(
 		IReadOnlyList<TextEditOperation> sortedOperations,
-		int maximumConflictCount = int.MaxValue
+		int maximumConflicts = int.MaxValue
 	)
 	{
-		return CollectConflicts(sortedOperations, maximumConflictCount);
+		return CollectConflicts(sortedOperations, maximumConflicts);
 	}
 
 	/// <summary>Reports whether two operations conflict under the shared range rule set.</summary>
@@ -72,7 +72,7 @@ internal static class TextEditConflictDetector
 		return firstRange.Offset < secondRange.EndOffset && secondRange.Offset < firstRange.EndOffset;
 	}
 
-	private static List<TextEditConflict> CollectConflicts(IReadOnlyList<TextEditOperation> candidates, int maximumConflictCount)
+	private static List<TextEditConflict> CollectConflicts(IReadOnlyList<TextEditOperation> candidates, int maximumConflicts)
 	{
 		var conflicts = new List<TextEditConflict>();
 
@@ -114,7 +114,7 @@ internal static class TextEditConflictDetector
 						)
 					);
 
-					if (conflicts.Count >= maximumConflictCount)
+					if (conflicts.Count >= maximumConflicts)
 						return conflicts;
 				}
 			}

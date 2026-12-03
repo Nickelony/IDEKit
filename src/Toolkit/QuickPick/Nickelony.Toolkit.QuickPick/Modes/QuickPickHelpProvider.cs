@@ -55,8 +55,8 @@ internal sealed class QuickPickHelpProvider : IQuickPickProvider
 
 		foreach ((string prefix, IQuickPickProvider mode) in _modes)
 		{
-			string name = CallbackContainment.Invoke(() => mode.Name, prefix, _reportFault);
-			string? placeholder = CallbackContainment.Invoke<string?>(() => mode.Placeholder, fallbackValue: null, _reportFault);
+			string name = CallbackContainment.RunOrDefault(() => mode.Name, prefix, _reportFault);
+			string? placeholder = CallbackContainment.RunOrDefault<string?>(() => mode.Placeholder, fallbackValue: null, _reportFault);
 
 			items.Add(new QuickPickItem(prefix, name) { Description = placeholder, TrailingText = prefix.Length == 0 ? null : prefix.TrimEnd() });
 		}

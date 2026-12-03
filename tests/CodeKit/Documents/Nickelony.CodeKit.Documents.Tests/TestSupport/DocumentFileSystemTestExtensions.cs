@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 internal static class DocumentFileSystemTestExtensions
 {
 	/// <summary>The policy of the platform, with no declared volume.</summary>
-	internal static DocumentIdentityPolicy PlatformIdentity { get; } = new();
+	internal static DocumentIdentityPolicy PlatformIdentityPolicy { get; } = new();
 
 	internal static Task<FileMoveResult> MoveAsync(
 		this IDocumentFileSystem fileSystem,
@@ -19,7 +19,7 @@ internal static class DocumentFileSystemTestExtensions
 		CancellationToken cancellationToken = default
 	)
 	{
-		return fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity: PlatformIdentity, cancellationToken);
+		return fileSystem.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identityPolicy: PlatformIdentityPolicy, cancellationToken);
 	}
 
 	internal static Task<FileMoveResult> MoveDirectoryAsync(
@@ -29,6 +29,6 @@ internal static class DocumentFileSystemTestExtensions
 		CancellationToken cancellationToken = default
 	)
 	{
-		return fileSystem.MoveDirectoryAsync(sourcePath, destinationPath, identity: PlatformIdentity, cancellationToken);
+		return fileSystem.MoveDirectoryAsync(sourcePath, destinationPath, identityPolicy: PlatformIdentityPolicy, cancellationToken);
 	}
 }

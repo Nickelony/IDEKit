@@ -260,7 +260,7 @@ public sealed class FileQuickPickProviderTests
 		for (int index = 0; index < 5; index++)
 			host.Write($"f{index}.txt");
 
-		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { MaxFileCount = 2 });
+		using FileQuickPickProvider provider = host.CreateProvider(options: new FileQuickPickOptions { MaxFiles = 2 });
 
 		Assert.HasCount(2, await ItemsAsync(provider));
 	}
@@ -279,7 +279,7 @@ public sealed class FileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		FileQuickPickProvider provider = host.CreateProvider();
@@ -352,7 +352,7 @@ public sealed class FileQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_ADocumentSpelledWithAnotherCase_IsTheSameFileWhenThePolicyIgnoresCase()
 	{
-		if (!FileListTestHost.Comparison.IgnoreCase)
+		if (!FileListTestHost.PathComparison.IgnoreCase)
 			Assert.Inconclusive("The paths of this platform compare by case.");
 
 		using var host = new FileListTestHost();
@@ -488,12 +488,12 @@ public sealed class FileQuickPickProviderTests
 
 		QuickPickItem item = (await ItemsAsync(provider)).Single();
 
-		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4") { OpensToSide = true });
+		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4") { OpenToSide = true });
 		await provider.AcceptAsync(new QuickPickAcceptRequest(item, "a.txt:4"));
 
-		Assert.AreEqual(new FileOpenRequest(path, line: 4) { OpensToSide = true }, opened[0]);
-		Assert.IsTrue(opened[0].OpensToSide);
-		Assert.IsFalse(opened[1].OpensToSide);
+		Assert.AreEqual(new FileOpenRequest(path, lineNumber: 4) { OpenToSide = true }, opened[0]);
+		Assert.IsTrue(opened[0].OpenToSide);
+		Assert.IsFalse(opened[1].OpenToSide);
 	}
 
 	[TestMethod]
@@ -614,7 +614,7 @@ public sealed class FileQuickPickProviderTests
 	public void OpenRequest_ABadArgument_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => new FileOpenRequest(null!));
-		Assert.ThrowsExactly<ArgumentException>(() => new FileOpenRequest("a.txt", line: null, column: 3));
+		Assert.ThrowsExactly<ArgumentException>(() => new FileOpenRequest("a.txt", lineNumber: null, columnNumber: 3));
 	}
 
 	[TestMethod]
@@ -746,7 +746,7 @@ public sealed class FileQuickPickProviderTests
 		using var controller = new QuickPickTestHost(provider);
 
 		controller.Open();
-		controller.Controller.MoveActive(1);
+		controller.Controller.MoveActiveRow(1);
 
 		Assert.AreEqual("b_kept.txt", controller.Controller.State.ActiveItem!.Label);
 
@@ -854,7 +854,7 @@ public sealed class FileQuickPickProviderTests
 			started.Set();
 			release.Wait(s_wait, token);
 
-			return FileTreeWalker.List(folderPath, root, filter, cancellationToken: token);
+			return FileTreeWalker.EnumerateFiles(folderPath, root, filter, cancellationToken: token);
 		};
 
 		using FileQuickPickProvider provider = host.CreateProvider();
@@ -918,7 +918,7 @@ public sealed class FileQuickPickProviderTests
 		File.WriteAllText(Path.Combine(folder.Path, "keep.txt"), "text");
 
 		using var provider = new FileQuickPickProvider(
-			rootPaths: [folder.Path],
+			rootFolderPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,
 			options: new FileQuickPickOptions { ExcludeGlobs = ["BIN"] }
@@ -942,7 +942,7 @@ public sealed class FileQuickPickProviderTests
 		File.WriteAllText(path, "text");
 
 		using var provider = new FileQuickPickProvider(
-			rootPaths: [folder.Path],
+			rootFolderPaths: [folder.Path],
 			pathComparison: new LocalPathComparisonPolicy(ignoreCase),
 			openFileAsync: (_, _) => Task.CompletedTask,
 			listOpenTabs: () => [new OpenTabDescriptor("A.TXT", DocumentUri.FromLocalPath(Path.Combine(folder.Path, "A.TXT")), isDirty: false)]

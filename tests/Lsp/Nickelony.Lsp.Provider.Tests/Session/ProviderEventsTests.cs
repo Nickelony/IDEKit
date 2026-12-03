@@ -13,22 +13,22 @@ public sealed class ProviderEventsTests
 	private static readonly Diagnostic[] s_diagnostics = [new(DiagnosticSeverity.Error, "message", new TextRange(0, 1))];
 
 	[TestMethod]
-	public void RaiseDiagnosticsUpdated_PassesTheSenderAndTheEventData()
+	public void RaiseDiagnosticsChanged_PassesTheSenderAndTheEventData()
 	{
 		object sender = new();
 
 		var gate = new ProviderEvents(sender, new ProviderLifetime(), NullLogger.Instance);
 
 		object? observedSender = null;
-		DiagnosticsUpdatedEventArgs? observedArguments = null;
+		DiagnosticsChangedEventArgs? observedArguments = null;
 
-		gate.DiagnosticsUpdated += (eventSender, eventArguments) =>
+		gate.DiagnosticsChanged += (eventSender, eventArguments) =>
 		{
 			observedSender = eventSender;
 			observedArguments = eventArguments;
 		};
 
-		gate.RaiseDiagnosticsUpdated(TestDocumentUris.Of("file.lua"), s_diagnostics, version: null);
+		gate.RaiseDiagnosticsChanged(TestDocumentUris.Of("file.lua"), s_diagnostics, version: null);
 
 		Assert.AreSame(sender, observedSender);
 		Assert.AreEqual(TestDocumentUris.Of("file.lua").ToString(), observedArguments?.DocumentUri.ToString());
@@ -41,17 +41,17 @@ public sealed class ProviderEventsTests
 		var gate = new ProviderEvents(new object(), new ProviderLifetime(), NullLogger.Instance);
 		List<string> raised = [];
 
-		gate.DiagnosticsUpdated += (_, _) => raised.Add("diagnostics");
-		gate.SemanticTokensUpdated += (_, _) => raised.Add("semantic tokens");
+		gate.DiagnosticsChanged += (_, _) => raised.Add("diagnostics");
+		gate.SemanticTokensChanged += (_, _) => raised.Add("semantic tokens");
 		gate.CapabilitiesChanged += (_, _) => raised.Add("capabilities");
 		gate.StartupFailed += (_, _) => raised.Add("startup failure");
 		gate.WorkspaceFileWatchFailed += (_, _) => raised.Add("watcher failure");
 
-		gate.RaiseSemanticTokensUpdated(TestDocumentUris.Of("file.lua"), [], version: 1);
+		gate.RaiseSemanticTokensChanged(TestDocumentUris.Of("file.lua"), [], version: 1);
 		gate.RaiseWorkspaceFileWatchFailed(new WorkspaceFileWatchFailure(ProviderFailureCodes.FileWatchStartFailed, "failed"));
 		gate.RaiseCapabilitiesChanged();
 		gate.RaiseStartupFailed(new StartupFailure(ProviderFailureCodes.StartFailed, "failed", isPersistent: false));
-		gate.RaiseDiagnosticsUpdated(TestDocumentUris.Of("file.lua"), s_diagnostics, version: null);
+		gate.RaiseDiagnosticsChanged(TestDocumentUris.Of("file.lua"), s_diagnostics, version: null);
 
 		Assert.AreSequenceEqual(["semantic tokens", "watcher failure", "capabilities", "startup failure", "diagnostics"], raised);
 	}

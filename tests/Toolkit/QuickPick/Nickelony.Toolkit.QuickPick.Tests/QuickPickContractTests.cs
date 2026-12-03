@@ -47,7 +47,7 @@ public sealed class QuickPickContractTests
 
 		Assert.AreEqual("recent", group.Id);
 		Assert.IsNull(group.Label);
-		Assert.IsFalse(group.ShowsCount);
+		Assert.IsFalse(group.ShowCount);
 	}
 
 	[TestMethod]
@@ -201,8 +201,8 @@ public sealed class QuickPickContractTests
 	[TestMethod]
 	public void Options_InvalidValues_Throw()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => QuickPickControllerOptions.Default with { MaxItemCount = 0 });
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => QuickPickControllerOptions.Default with { MaxRecentCount = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => QuickPickControllerOptions.Default with { MaxItems = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => QuickPickControllerOptions.Default with { MaxRecentItems = 0 });
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			QuickPickControllerOptions.Default with

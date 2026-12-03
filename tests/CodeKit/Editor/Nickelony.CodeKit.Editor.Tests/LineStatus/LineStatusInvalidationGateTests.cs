@@ -165,7 +165,7 @@ public sealed class LineStatusInvalidationGateTests
 		var gate = new LineStatusInvalidationGate(() => true, () => invalidations++, pending.Add);
 
 		gate.QueueInvalidation();
-		gate.BumpConnectionVersion();
+		gate.AdvanceConnectionGeneration();
 
 		pending[0]();
 

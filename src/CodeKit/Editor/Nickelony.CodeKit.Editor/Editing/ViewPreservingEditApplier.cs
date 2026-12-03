@@ -29,7 +29,7 @@ internal static class ViewPreservingEditApplier
 		// edits keeps the selection whole when an edit lies inside it, which the mapper would take for a replaced selection.
 		if (!isRectangle && preparedEdits.Operations.Count == 1)
 		{
-			EditorSelection after = EditorSelectionMapper.Map(edits: preparedEdits, before, caretLineNumber, editedText: editor.CreateSnapshot());
+			EditorSelection after = EditorSelectionMapper.Map(edits: preparedEdits, before, caretLineNumber, editedText: editor.CaptureSnapshot());
 
 			editor.SetSelection(after.Selection.Offset, after.Selection.Length);
 			editor.CaretOffset = after.CaretOffset;

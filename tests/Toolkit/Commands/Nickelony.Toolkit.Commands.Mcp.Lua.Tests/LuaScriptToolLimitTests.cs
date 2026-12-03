@@ -39,7 +39,7 @@ public sealed class LuaScriptToolLimitTests
 	[TestMethod]
 	public async Task CommandArguments_ThatAreLargerThanTheBound_RaiseALuaErrorThatPcallCatchesAndRunNothing()
 	{
-		(CallToolResult result, List<RanEventArgs> ran) = await RunAsync(
+		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"""
 			local a = {}
 			for depth = 1, 30 do a = { a, a } end

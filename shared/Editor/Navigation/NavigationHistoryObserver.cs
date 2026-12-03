@@ -47,7 +47,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Navigation;
 /// <item>
 /// <description>
 /// A document that several editors show is reported by one of them. The others set
-/// <see cref="ReportsTextChanges"/> to <see langword="false"/>, because a change that every editor reported would move
+/// <see cref="ReportTextChanges"/> to <see langword="false"/>, because a change that every editor reported would move
 /// the places once for each.
 /// </description>
 /// </item>
@@ -120,11 +120,11 @@ public sealed class NavigationHistoryObserver : IDisposable
 	/// <remarks>
 	/// The caret and the focus are reported whatever the value.
 	/// </remarks>
-	public bool ReportsTextChanges { get; set; } = true;
+	public bool ReportTextChanges { get; set; } = true;
 
 	/// <summary>Reads the caret and the selection of the editor as a location of its document.</summary>
 	/// <returns>The location that a host passes to a step of the history as the place the user is at.</returns>
-	public NavigationLocation CreateLocation()
+	public NavigationLocation CaptureLocation()
 	{
 		TextArea textArea = _editor.TextArea;
 		int caretOffset = textArea.Caret.Offset;
@@ -134,7 +134,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 				? new TextRange(caretOffset, 0)
 				: TextRange.FromBounds(segment.Offset, segment.EndOffset);
 
-		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection, PreferredDocumentLine: null);
+		return new NavigationLocation(DocumentUri: _documentUri, caretOffset, selection, PreferredLineNumber: null);
 	}
 
 	/// <summary>
@@ -186,7 +186,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 
 	private void HandleDocumentChanged(object? sender, DocumentChangeEventArgs e)
 	{
-		if (!ReportsTextChanges || _document is not { } document)
+		if (!ReportTextChanges || _document is not { } document)
 			return;
 
 		IReadOnlyList<TextChange> changes = DocumentChangeConversion.ToTextChanges(e);
@@ -209,7 +209,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 			DocumentUri: _documentUri,
 			caretOffset,
 			Selection: new TextRange(caretOffset, 0),
-			PreferredDocumentLine: null
+			PreferredLineNumber: null
 		);
 
 		_history.RecordEdit(location, new TextDocumentSnapshot(document));
@@ -218,7 +218,7 @@ public sealed class NavigationHistoryObserver : IDisposable
 	private void ReportPlace()
 	{
 		if (_document is { } document)
-			_history.Observe(CreateLocation(), new TextDocumentSnapshot(document));
+			_history.Observe(CaptureLocation(), new TextDocumentSnapshot(document));
 	}
 
 	private void Attach(TextDocument? document)

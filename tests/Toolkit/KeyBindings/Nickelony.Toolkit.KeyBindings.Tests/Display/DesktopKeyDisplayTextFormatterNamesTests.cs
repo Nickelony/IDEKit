@@ -96,8 +96,8 @@ public sealed class DesktopKeyDisplayTextFormatterNamesTests
 	{
 		KeyDisplayProfile profile = KeyDisplayProfile.Windows with
 		{
-			KeyLabelOverride = key => key == KeyCode.Delete ? "Del" : null,
-			ModifierLabelOverride = modifier => modifier == KeyModifiers.Control ? "Ctl" : null,
+			GetKeyLabelOverride = key => key == KeyCode.Delete ? "Del" : null,
+			GetModifierLabelOverride = modifier => modifier == KeyModifiers.Control ? "Ctl" : null,
 		};
 
 		var formatter = new DesktopKeyDisplayTextFormatter(profile with { Names = KeyNameProfile.ForCulture(s_german) });
@@ -240,7 +240,7 @@ public sealed class DesktopKeyDisplayTextFormatterNamesTests
 
 		Assert.AreEqual("⌃", mac.GetModifierLabel(KeyModifiers.Control));
 		Assert.AreEqual("⇧", mac.GetModifierLabel(KeyModifiers.Shift));
-		Assert.AreEqual("Ctl", (mac with { ModifierLabelOverride = modifier => modifier == KeyModifiers.Control ? "Ctl" : null }).GetModifierLabel(KeyModifiers.Control));
+		Assert.AreEqual("Ctl", (mac with { GetModifierLabelOverride = modifier => modifier == KeyModifiers.Control ? "Ctl" : null }).GetModifierLabel(KeyModifiers.Control));
 	}
 
 	[TestMethod]

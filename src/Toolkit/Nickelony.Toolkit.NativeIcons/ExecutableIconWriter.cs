@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <remarks>
 /// <para>
 /// The writer replaces the images of one group icon, which is the first group
-/// of the file unless <see cref="ExecutableIconWriteOptions.GroupId"/> names another, and keeps the other resources,
+/// of the file unless <see cref="ExecutableIconOptions.GroupId"/> names another, and keeps the other resources,
 /// such as the manifest and the version. It keeps the virtual address of every other section,
 /// so the executable runs as before. The new resource section stays where it was when it still fits
 /// before the next section. Otherwise, it moves behind the last section and leaves its old range as an empty
@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// </para>
 /// <para>
 /// A rewrite invalidates an Authenticode signature, so the writer refuses a signed executable, unless
-/// <see cref="ExecutableIconWriteOptions.RemoveSignature"/> asks it to remove the signature. The host signs the
+/// <see cref="ExecutableIconOptions.RemoveSignature"/> asks it to remove the signature. The host signs the
 /// executable after it replaces the icon.
 /// </para>
 /// <para>
@@ -37,28 +37,28 @@ public static class ExecutableIconWriter
 	/// <param name="icon">The images of the new icon.</param>
 	/// <param name="options">
 	/// The ids of the group icon and of its first image;
-	/// <see langword="null"/> takes <see cref="ExecutableIconWriteOptions.Default"/>.
+	/// <see langword="null"/> takes <see cref="ExecutableIconOptions.Default"/>.
 	/// </param>
 	/// <returns>The complete content of the changed executable.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="icon"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">
-	/// An image of <paramref name="icon"/> is wider or higher than <see cref="IconFileCodec.MaxImageSize"/> pixels,
-	/// the image ids from <see cref="ExecutableIconWriteOptions.FirstImageId"/> pass 65535, or an image id belongs
+	/// An image of <paramref name="icon"/> is wider or higher than <see cref="IcoCodec.MaxImageSize"/> pixels,
+	/// the image ids from <see cref="ExecutableIconOptions.FirstImageId"/> pass 65535, or an image id belongs
 	/// to another group icon of the file.
 	/// </exception>
 	/// <exception cref="InvalidDataException">
 	/// The bytes are no PE image, or its headers or resources are malformed.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The executable has no resource section, it is signed and <see cref="ExecutableIconWriteOptions.RemoveSignature"/>
+	/// The executable has no resource section, it is signed and <see cref="ExecutableIconOptions.RemoveSignature"/>
 	/// is <see langword="false"/>, or its layout allows no place for the new resource section; the message names
 	/// the constraint.
 	/// </exception>
-	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconWriteOptions? options = null)
+	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(icon);
 
-		options ??= ExecutableIconWriteOptions.Default;
+		options ??= ExecutableIconOptions.Default;
 
 		var pe = PeImage.Open(image.ToArray());
 
@@ -86,7 +86,7 @@ public static class ExecutableIconWriter
 	/// <param name="icon">The images of the new icon.</param>
 	/// <param name="options">
 	/// The ids of the group icon and of its first image;
-	/// <see langword="null"/> takes <see cref="ExecutableIconWriteOptions.Default"/>.
+	/// <see langword="null"/> takes <see cref="ExecutableIconOptions.Default"/>.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the write.</param>
 	/// <returns>
@@ -94,15 +94,15 @@ public static class ExecutableIconWriter
 	/// </returns>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="path"/> is blank, an image of <paramref name="icon"/>
-	/// is wider or higher than <see cref="IconFileCodec.MaxImageSize"/> pixels, the image ids
-	/// from <see cref="ExecutableIconWriteOptions.FirstImageId"/> pass 65535, or an image id belongs to another group
+	/// is wider or higher than <see cref="IcoCodec.MaxImageSize"/> pixels, the image ids
+	/// from <see cref="ExecutableIconOptions.FirstImageId"/> pass 65535, or an image id belongs to another group
 	/// icon of the file.
 	/// </exception>
 	/// <exception cref="InvalidDataException">
 	/// The file is no PE image, or its headers or resources are malformed.
 	/// </exception>
 	/// <exception cref="NotSupportedException">
-	/// The executable has no resource section, it is signed and <see cref="ExecutableIconWriteOptions.RemoveSignature"/>
+	/// The executable has no resource section, it is signed and <see cref="ExecutableIconOptions.RemoveSignature"/>
 	/// is <see langword="false"/>, or its layout allows no place for the new resource section; the message names
 	/// the constraint.
 	/// </exception>
@@ -115,7 +115,7 @@ public static class ExecutableIconWriter
 	public static async Task ReplaceAsync(
 		string path,
 		IconImageSet icon,
-		ExecutableIconWriteOptions? options = null,
+		ExecutableIconOptions? options = null,
 		CancellationToken cancellationToken = default
 	)
 	{

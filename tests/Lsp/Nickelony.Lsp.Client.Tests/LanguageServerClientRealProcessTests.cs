@@ -29,7 +29,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath] }
+				new LanguageServerLaunchOptions { ArgumentList = [fakeServerAssemblyPath] }
 			),
 
 			hooks: null,
@@ -82,7 +82,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ArgumentList = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			hooks: null,
@@ -129,7 +129,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ArgumentList = [fakeServerAssemblyPath, "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			hooks: null,
@@ -170,7 +170,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new LanguageServerLaunchOptions { ServerArguments = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
+				new LanguageServerLaunchOptions { ArgumentList = [GetFakeServerAssemblyPath(), "--capabilities", """{"textDocumentSync":2}"""] }
 			),
 
 			options: LanguageServerClientOptions.Default with
@@ -189,8 +189,8 @@ public sealed class LanguageServerClientRealProcessTests
 
 			Assert.IsTrue(startResult.Succeeded);
 
-			LanguageServerRequestRejectedException rejection = await Assert
-				.ThrowsExactlyAsync<LanguageServerRequestRejectedException>(() =>
+			LanguageServerResponseErrorException rejection = await Assert
+				.ThrowsExactlyAsync<LanguageServerResponseErrorException>(() =>
 					client.SendRequestAsync<JsonElement>("example/unknown", new { }, CancellationToken.None)
 				)
 				.ConfigureAwait(false);
@@ -223,7 +223,7 @@ public sealed class LanguageServerClientRealProcessTests
 
 			transport: new StdioLanguageServerTransport(
 				GetDotnetExecutableName(),
-				new LanguageServerLaunchOptions { ServerArguments = [fakeServerAssemblyPath, "--exit-immediately"] }
+				new LanguageServerLaunchOptions { ArgumentList = [fakeServerAssemblyPath, "--exit-immediately"] }
 			),
 
 			hooks: null,

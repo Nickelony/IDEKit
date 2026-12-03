@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// The text a completion item inserts, where the caret lands inside it, and the tabstops of a snippet.
 /// </summary>
 /// <param name="Text">The text to insert, with a snippet already expanded.</param>
-/// <param name="CaretOffset">
+/// <param name="CaretOffsetInText">
 /// The offset inside <paramref name="Text"/> where the caret lands, or <see langword="null"/> to place the caret
 /// after the inserted text.
 /// </param>
@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 /// A host that rewrites the text of a snippet keeps the tabstop navigation of the commit by returning the rewritten
 /// text with <see cref="Placeholders"/> remapped to it.
 /// </remarks>
-public readonly record struct CompletionInsertion(string Text, int? CaretOffset)
+public readonly record struct CompletionInsertion(string Text, int? CaretOffsetInText)
 {
 	/// <summary>
 	/// The tabstops of a snippet as ranges into <see cref="Text"/>, or <see langword="null"/> for an insertion

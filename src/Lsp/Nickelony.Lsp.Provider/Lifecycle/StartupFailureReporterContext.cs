@@ -4,12 +4,12 @@ namespace Nickelony.Lsp.Provider;
 internal sealed record StartupFailureReporterContext(
 	StartupState StartupState,
 	ProviderEvents Events,
-	string WorkspaceRootsDisplayText,
+	string WorkspaceRootFolderPathsDisplayText,
 	string ProviderDisplayName,
 	string ServerDisplayName,
 	string? TransientStartupFailureMessage,
 	string? PersistentStartupFailureMessage,
-	string? MissingClientFailureMessage,
+	string? ClientUnavailableFailureMessage,
 	LanguageServerFeatureProviderOptions Options,
 	ILogger Logger
 );

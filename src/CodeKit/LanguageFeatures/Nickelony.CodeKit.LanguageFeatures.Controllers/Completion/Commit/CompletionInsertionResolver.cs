@@ -18,7 +18,7 @@ public static class CompletionInsertionResolver
 	/// text-edit semantics require, so an item that carries one inserts its replacement text. A snippet is expanded
 	/// and the caret lands after the text of its final tabstop when it has one. An item that inserts
 	/// plain text has no <see cref="CompletionInsertion.Placeholders"/>, and the expander
-	/// is not consulted; its caret offset is the <see cref="CompletionTextEdit.CaretOffset"/> of the item's edit,
+	/// is not consulted; its caret offset is the <see cref="CompletionTextEdit.CaretOffsetInNewText"/> of the item's edit,
 	/// or <see langword="null"/> when the edit names none. A snippet whose expander returns <see langword="default"/>,
 	/// which the contract forbids, inserts its text as plain text.
 	/// </remarks>
@@ -29,13 +29,13 @@ public static class CompletionInsertionResolver
 		string text = item.TextEdit?.NewText ?? item.InsertText;
 
 		if (item.InsertTextFormat != CompletionInsertTextFormat.Snippet)
-			return new CompletionInsertion(text, item.TextEdit?.CaretOffset);
+			return new CompletionInsertion(text, item.TextEdit?.CaretOffsetInNewText);
 
 		SnippetExpansion expansion = (snippetExpander ?? SnippetExpander.Default).Expand(text);
 
 		// A default expansion is no valid result of an expander. The commit runs on the UI thread, so a throw would lose it, and the text goes in as
 		// it came.
-		return expansion.Placeholders is null ? new CompletionInsertion(text, CaretOffset: null) : Resolve(expansion);
+		return expansion.Placeholders is null ? new CompletionInsertion(text, CaretOffsetInText: null) : Resolve(expansion);
 	}
 
 	/// <summary>Resolves the insertion of an expanded snippet.</summary>
@@ -57,6 +57,6 @@ public static class CompletionInsertionResolver
 				return new CompletionInsertion(expansion.Text, placeholder.Range.EndOffset) { Placeholders = expansion.Placeholders };
 		}
 
-		return new CompletionInsertion(expansion.Text, CaretOffset: null) { Placeholders = expansion.Placeholders };
+		return new CompletionInsertion(expansion.Text, CaretOffsetInText: null) { Placeholders = expansion.Placeholders };
 	}
 }

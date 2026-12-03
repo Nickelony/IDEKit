@@ -15,7 +15,7 @@ public sealed class RoslynClientCommandReaderTests
 	public void TryReadPeekReferences_ReadsThePositionOfTheDeclaration_FromTheArgumentsTheServerSends()
 	{
 		CodeActionCommand command = Command(
-			RoslynClientCommandReader.PeekReferences,
+			RoslynClientCommandReader.PeekReferencesCommandName,
 			Element("file:///C:/work/Probe.cs"),
 			Element(new { line = 2, character = 16 })
 		);
@@ -42,15 +42,15 @@ public sealed class RoslynClientCommandReaderTests
 	[TestMethod]
 	public void TryReadPeekReferences_ArgumentsOtherThanTheDocumentAndThePosition_AreNotRead()
 	{
-		Assert.IsFalse(RoslynClientCommandReader.TryReadPeekReferences(Command(RoslynClientCommandReader.PeekReferences), out _, out _));
+		Assert.IsFalse(RoslynClientCommandReader.TryReadPeekReferences(Command(RoslynClientCommandReader.PeekReferencesCommandName), out _, out _));
 
 		Assert.IsFalse(
-			RoslynClientCommandReader.TryReadPeekReferences(Command(RoslynClientCommandReader.PeekReferences, Element("file:///x.cs")), out _, out _)
+			RoslynClientCommandReader.TryReadPeekReferences(Command(RoslynClientCommandReader.PeekReferencesCommandName, Element("file:///x.cs")), out _, out _)
 		);
 
 		Assert.IsFalse(
 			RoslynClientCommandReader.TryReadPeekReferences(
-				Command(RoslynClientCommandReader.PeekReferences, Element(7), Element(new { line = 1, character = 2 })),
+				Command(RoslynClientCommandReader.PeekReferencesCommandName, Element(7), Element(new { line = 1, character = 2 })),
 				out _,
 				out _
 			)
@@ -58,7 +58,7 @@ public sealed class RoslynClientCommandReaderTests
 
 		Assert.IsFalse(
 			RoslynClientCommandReader.TryReadPeekReferences(
-				Command(RoslynClientCommandReader.PeekReferences, Element("file:///x.cs"), Element(new { line = "1", character = 2 })),
+				Command(RoslynClientCommandReader.PeekReferencesCommandName, Element("file:///x.cs"), Element(new { line = "1", character = 2 })),
 				out _,
 				out _
 			)
@@ -66,7 +66,7 @@ public sealed class RoslynClientCommandReaderTests
 
 		Assert.IsFalse(
 			RoslynClientCommandReader.TryReadPeekReferences(
-				Command(RoslynClientCommandReader.PeekReferences, "file:///x.cs", new TextPosition(1, 2)),
+				Command(RoslynClientCommandReader.PeekReferencesCommandName, "file:///x.cs", new TextPosition(1, 2)),
 				out _,
 				out _
 			)

@@ -76,9 +76,9 @@ public sealed class OverviewRulerTests
 
 		var ruler = new OverviewRuler(editor);
 
-		ruler.ApplyDiagnostics([
-			new DiagnosticSegment(LineRange(editor, 20), DiagnosticSeverity.Error),
-			new DiagnosticSegment(LineRange(editor, 35), DiagnosticSeverity.Error),
+		ruler.SetDiagnostics([
+			new DiagnosticSpan(LineRange(editor, 20), DiagnosticSeverity.Error),
+			new DiagnosticSpan(LineRange(editor, 35), DiagnosticSeverity.Error),
 		]);
 
 		TextView textView = editor.TextArea.TextView;
@@ -106,8 +106,8 @@ public sealed class OverviewRulerTests
 		var controller = new FindController { Text = editor.Text, Query = new FindQuery("line 5") };
 
 		ruler.AddTrack(new StubLineStatusSource(() => editor.Document, [10, 60], notifiesChanges: false), Brushes.Green);
-		ruler.FindMatches = controller;
-		ruler.ApplyDiagnostics([new DiagnosticSegment(LineRange(editor, 80), DiagnosticSeverity.Warning)]);
+		ruler.FindController = controller;
+		ruler.SetDiagnostics([new DiagnosticSpan(LineRange(editor, 80), DiagnosticSeverity.Warning)]);
 		editor.TextArea.Caret.Line = 3;
 
 		IReadOnlyList<int> lanes = [.. ruler.BuildFrame(RulerHeight).Marks.Select(mark => mark.Lane)];

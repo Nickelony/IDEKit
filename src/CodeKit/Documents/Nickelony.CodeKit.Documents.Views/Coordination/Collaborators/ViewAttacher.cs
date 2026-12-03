@@ -514,7 +514,7 @@ internal sealed class ViewAttacher
 		if (registration.Entry is not { } entry)
 			return ViewAttachResult.Duplicate(openResult, viewId, registration.CloseDuplicateAttachment);
 
-		if (current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion)
+		if (current.Version != opened.Version || current.SavedVersion != opened.SavedVersion)
 			_synchronizer.RefreshPeerViews(section, views: [view], snapshot: current, failedViewIssues: null);
 
 		return ViewAttachResult.Created(openResult, viewId, entry, snapshot: current);
@@ -529,7 +529,7 @@ internal sealed class ViewAttacher
 		if (!_documents.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)
 			return null;
 
-		return current.Version != opened.Version || current.PersistedVersion != opened.PersistedVersion ? current : opened;
+		return current.Version != opened.Version || current.SavedVersion != opened.SavedVersion ? current : opened;
 	}
 
 	// Subscribes a registered view to its apply requests through the registration's own forwarder

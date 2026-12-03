@@ -71,9 +71,9 @@ internal sealed class StubFeatureProvider
 		StartupFailed is not null
 		|| WorkspaceFileWatchFailed is not null
 		|| CapabilitiesChanged is not null
-		|| DiagnosticsUpdated is not null
-		|| SemanticTokensUpdated is not null
-		|| WorkspaceDiagnosticsUpdated is not null
+		|| DiagnosticsChanged is not null
+		|| SemanticTokensChanged is not null
+		|| WorkspaceDiagnosticsChanged is not null
 		|| FeatureRefreshRequested is not null;
 
 	public event EventHandler<StartupFailedEventArgs>? StartupFailed;
@@ -82,11 +82,11 @@ internal sealed class StubFeatureProvider
 
 	public event EventHandler? CapabilitiesChanged;
 
-	public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
-	public event EventHandler<SemanticTokensUpdatedEventArgs>? SemanticTokensUpdated;
+	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged;
 
-	public event EventHandler<WorkspaceDiagnosticsUpdatedEventArgs>? WorkspaceDiagnosticsUpdated;
+	public event EventHandler<WorkspaceDiagnosticsChangedEventArgs>? WorkspaceDiagnosticsChanged;
 
 	public event EventHandler<FeatureRefreshRequestedEventArgs>? FeatureRefreshRequested;
 
@@ -128,13 +128,13 @@ internal sealed class StubFeatureProvider
 
 	public void RaiseCapabilitiesChanged(object? sender) => CapabilitiesChanged?.Invoke(sender, EventArgs.Empty);
 
-	public void RaiseDiagnosticsUpdated(object? sender, DiagnosticsUpdatedEventArgs eventArgs) => DiagnosticsUpdated?.Invoke(sender, eventArgs);
+	public void RaiseDiagnosticsChanged(object? sender, DiagnosticsChangedEventArgs eventArgs) => DiagnosticsChanged?.Invoke(sender, eventArgs);
 
-	public void RaiseSemanticTokensUpdated(object? sender, SemanticTokensUpdatedEventArgs eventArgs) =>
-		SemanticTokensUpdated?.Invoke(sender, eventArgs);
+	public void RaiseSemanticTokensChanged(object? sender, SemanticTokensChangedEventArgs eventArgs) =>
+		SemanticTokensChanged?.Invoke(sender, eventArgs);
 
-	public void RaiseWorkspaceDiagnosticsUpdated(object? sender, WorkspaceDiagnosticsUpdatedEventArgs eventArgs) =>
-		WorkspaceDiagnosticsUpdated?.Invoke(sender, eventArgs);
+	public void RaiseWorkspaceDiagnosticsChanged(object? sender, WorkspaceDiagnosticsChangedEventArgs eventArgs) =>
+		WorkspaceDiagnosticsChanged?.Invoke(sender, eventArgs);
 
 	public void RaiseFeatureRefreshRequested(object? sender, FeatureRefreshRequestedEventArgs eventArgs) =>
 		FeatureRefreshRequested?.Invoke(sender, eventArgs);
@@ -253,7 +253,7 @@ internal sealed class StubFeatureProvider
 
 	public void CloseDocument(DocumentUri documentUri) => Run<object?>(nameof(CloseDocument), [documentUri], null);
 
-	public void SaveDocument(DocumentUri documentUri) => Run<object?>(nameof(SaveDocument), [documentUri], null);
+	public void MarkDocumentSaved(DocumentUri documentUri) => Run<object?>(nameof(MarkDocumentSaved), [documentUri], null);
 
 	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default) =>
 		Run(nameof(AddWorkspaceFolderAsync), [folderPath, cancellationToken], Task.FromResult(false));
@@ -264,11 +264,11 @@ internal sealed class StubFeatureProvider
 	public Task<WorkspaceEdit?> WillSaveDocumentAsync(
 		DocumentUri documentUri,
 		string documentText,
-		DocumentSaveKind kind,
+		DocumentSaveReason reason,
 		CancellationToken cancellationToken = default
 	)
 	{
-		return Run(nameof(WillSaveDocumentAsync), [documentUri, documentText, kind, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
+		return Run(nameof(WillSaveDocumentAsync), [documentUri, documentText, reason, cancellationToken], Task.FromResult<WorkspaceEdit?>(null));
 	}
 
 	public Task<WorkspaceEdit?> WillRunFileOperationAsync(

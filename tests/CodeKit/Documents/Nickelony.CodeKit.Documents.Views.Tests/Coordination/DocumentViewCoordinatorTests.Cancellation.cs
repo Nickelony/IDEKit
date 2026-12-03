@@ -124,17 +124,17 @@ public sealed partial class DocumentViewCoordinatorTests
 				"ReleaseAsync",
 
 				async (host, snapshot) =>
-					(await host.Coordinator.ReleaseAsync(new DocumentReleaseRequest(snapshot.Identity), canceled)).StoreResult?.Outcome
-					== DocumentReleaseOutcome.Canceled
+					(await host.Coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity), canceled)).StoreResult?.Outcome
+					== DocumentCloseOutcome.Canceled
 			),
 
 			(
 				"CommitAsync",
 
 				async (host, snapshot) =>
-					(await host.Coordinator.CommitAsync(new DocumentCommitRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled))
+					(await host.Coordinator.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled))
 						.StoreResult
-						?.Outcome == DocumentCommitOutcome.Canceled
+						?.Outcome == DocumentSaveOutcome.Canceled
 			),
 
 			(

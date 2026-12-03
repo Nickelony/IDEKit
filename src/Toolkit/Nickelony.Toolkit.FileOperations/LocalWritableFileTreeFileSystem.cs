@@ -56,7 +56,7 @@ public sealed class LocalWritableFileTreeFileSystem : IWritableFileTreeFileSyste
 	public string GetPathOnDisk(string folderPath, string name) => _reader.GetPathOnDisk(folderPath, name);
 
 	/// <inheritdoc/>
-	public string? ReadText(string filePath) => _reader.ReadText(filePath);
+	public string? ReadText(string path) => _reader.ReadText(path);
 
 	/// <inheritdoc/>
 	public bool FileExists(string path) => File.Exists(path);

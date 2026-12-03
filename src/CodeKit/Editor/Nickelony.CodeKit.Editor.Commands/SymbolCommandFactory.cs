@@ -96,7 +96,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		if (providers.Count == 0)
 			throw new CommandUnavailableException("No language server answers workspace symbols now. Start the one for the language first.");
 
-		var merger = new WorkspaceSymbolMerger(providers, paths.Identity);
+		var merger = new WorkspaceSymbolMerger(providers, paths.IdentityPolicy);
 		var request = new WorkspaceSymbolRequest(arguments.Query);
 
 		WorkspaceSymbolMergeResult merged = await merger.MergeAsync(request, cancellationToken).ConfigureAwait(true);
@@ -127,7 +127,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 	// server that never says it is done.
 	private async Task<bool> WaitForLoadingAsync(IReadOnlyList<IWorkspaceSymbolProvider> providers, CancellationToken cancellationToken)
 	{
-		if (options.WorkspaceSymbolLoadWait == TimeSpan.Zero)
+		if (options.WorkspaceSymbolLoadTimeout == TimeSpan.Zero)
 			return false;
 
 		Task[] waits =
@@ -143,7 +143,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 
 		try
 		{
-			await Task.WhenAll(waits).WaitAsync(options.WorkspaceSymbolLoadWait, cancellationToken).ConfigureAwait(true);
+			await Task.WhenAll(waits).WaitAsync(options.WorkspaceSymbolLoadTimeout, cancellationToken).ConfigureAwait(true);
 		}
 		catch (TimeoutException)
 		{

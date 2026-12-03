@@ -290,7 +290,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 		return new DocumentViewIdentityResult(DocumentViewIdentityOutcome.Updated);
 	}
 
-	public ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default)
+	public ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default)
 	{
 		OnDeleteLeaseEntered?.Invoke();
 
@@ -299,7 +299,7 @@ internal sealed class FakeCoordinatorView(CoordinatorTestHost fixture, string vi
 
 		DocumentViewDeleteLeaseResult result = BlockDeleteLease
 			? new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Failed, DeleteLeaseFailure)
-			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Entered);
+			: new DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome.Acquired);
 
 		return new ValueTask<DocumentViewDeleteLeaseResult>(result);
 	}

@@ -88,8 +88,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			new WorkspaceEditApplierOptions
 			{
 				OpenOptions = SampleEncodings.OpenOptions with { CreateIfMissing = false },
-				CommitsUnattachedDocuments = true,
-				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEdit(groups, cancellationToken),
+				SaveUnattachedDocuments = true,
+				ConfirmAnnotatedEditAsync = (groups, cancellationToken) => ConfirmAnnotatedEditAsync(groups, cancellationToken),
 				Histories = Undo,
 			}
 		);
@@ -100,9 +100,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
 			coordinator: _coordinator,
 			dispatcher,
-			decideConflict: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
-			reportFailure: (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
-			reportReloaded: ReportReloadedAsync
+			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
+			reportFailureAsync: (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
+			reportReloadedAsync: ReportReloadedAsync
 		);
 
 		Reloader = new SampleFileReloader(documents: _store, hooks: ObserveReloads(hooks), ReportAsync, watcherFactory, ignoredFolderPath, logger);
@@ -128,22 +128,22 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The policy that decides which spellings of a document URI name one document, which every component
 	/// of the sample shares.
 	/// </summary>
-	internal static DocumentIdentityPolicy Identity { get; } = new();
+	internal static DocumentIdentityPolicy IdentityPolicy { get; } = new();
 
 	/// <summary>The options that the store and the reloader share.</summary>
-	internal static DocumentStoreOptions Options { get; } = new() { DocumentIdentity = Identity };
+	internal static DocumentStoreOptions Options { get; } = new() { IdentityPolicy = IdentityPolicy };
 
 	/// <summary>
 	/// The case rule of the local paths, for the members that compare paths, such as the file list
 	/// and the workspace state.
 	/// </summary>
-	internal static LocalPathComparisonPolicy PathComparison => Identity.FileDefault;
+	internal static LocalPathComparisonPolicy PathComparison => IdentityPolicy.DefaultPathComparison;
 
 	/// <summary>The comparison that decides whether two paths name one document.</summary>
 	internal static StringComparer PathComparer => PathComparison.Comparer;
 
 	/// <summary>The comparison that decides whether two document URIs name one document.</summary>
-	internal static DocumentUriComparer UriComparer => Identity.Comparer;
+	internal static DocumentUriComparer UriComparer => IdentityPolicy.Comparer;
 
 	/// <summary>
 	/// Names a document by its URI: the document of a file by its path, an untitled document by the text of its URI.
@@ -390,8 +390,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task<string?> SaveTextAsync(string path)
 	{
-		DocumentCommitResult? committed = await CommitAsync(path);
-		return committed is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written } ? written.Content : null;
+		DocumentSaveResult? committed = await SaveAsync(path);
+		return committed is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written } ? written.Content : null;
 	}
 
 	/// <summary>
@@ -411,7 +411,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// for example because the text holds a character the encoding cannot represent, leaves the document
 	/// with the format it had, and the file as it was.
 	/// </remarks>
-	internal async Task<DocumentCommitResult?> CommitAsync(string path, TextFileFormat? format = null)
+	internal async Task<DocumentSaveResult?> SaveAsync(string path, TextFileFormat? format = null)
 	{
 		DocumentViewCoordinatorPublicationResult published = await _coordinator.PublishPendingEditsAsync(UriOf(path));
 
@@ -434,13 +434,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			current = changed;
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentCommitResult> committed = await _coordinator.CommitAsync(
-			new DocumentCommitRequest(current.Identity, current.OnDiskStamp)
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator.SaveAsync(
+			new DocumentSaveRequest(current.Identity, current.OnDiskStamp)
 		);
 
 		if (
 			format is not null
-			&& committed.StoreResult?.Outcome != DocumentCommitOutcome.Committed
+			&& committed.StoreResult?.Outcome != DocumentSaveOutcome.Saved
 			&& (committed.StoreResult?.Snapshot ?? committed.BlockedSnapshot) is { } kept
 		)
 		{
@@ -535,7 +535,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The question that an edit with a change annotation that needs confirmation asks the user; the window replaces
 	/// it with a dialog, and it accepts until then.
 	/// </summary>
-	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEdit { get; set; } =
+	internal Func<IReadOnlyList<ChangeAnnotationGroup>, CancellationToken, Task<bool>> ConfirmAnnotatedEditAsync { get; set; } =
 		static (_, _) => Task.FromResult(true);
 
 	/// <summary>
@@ -563,10 +563,10 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 		// A committed document is clean, so the store need not keep the ones the apply opened; a document whose commit failed or that stayed
 		// uncommitted keeps its text, and a document the store tracked before the apply stays tracked.
-		foreach (DocumentSnapshot committed in applied.CommittedDocuments)
+		foreach (DocumentSnapshot committed in applied.SavedDocuments)
 		{
-			if (applied.OpenedDocuments.Contains(committed.DocumentUri, _coordinator.Documents.Options.DocumentIdentity.Comparer))
-				await _coordinator.ReleaseAsync(new DocumentReleaseRequest(committed.Identity));
+			if (applied.OpenedDocuments.Contains(committed.DocumentUri, _coordinator.Documents.Options.IdentityPolicy.Comparer))
+				await _coordinator.CloseAsync(new DocumentCloseRequest(committed.Identity));
 		}
 
 		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step =>
@@ -584,7 +584,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 
 		DocumentReplacementResult replaced = applied.Replacement!;
 
-		if (replaced.Outcome != DocumentReplacementOutcome.Completed)
+		if (replaced.Outcome != DocumentReplacementOutcome.Applied)
 		{
 			throw new InvalidOperationException(
 				$"The edit was applied to {replaced.ChangedDocumentUris.Count} document(s) only: {replaced.Failure?.Message}"
@@ -604,7 +604,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	internal async Task ReleaseAsync(string documentId)
 	{
 		if (_store.TryGetSnapshot(UriOf(documentId), out DocumentSnapshot? current))
-			await _coordinator.ReleaseAsync(new DocumentReleaseRequest(current.Identity));
+			await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity));
 	}
 
 	/// <summary>
@@ -692,13 +692,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	private FileReloadHooks<DocumentConflictResolutionMode?> ObserveReloads(FileReloadHooks<DocumentConflictResolutionMode?> hooks)
 	{
 		Func<DocumentReloadResult, DocumentConflictResolutionMode?, CancellationToken, Task<DocumentConflictResolutionResult?>>? resolve =
-			hooks.ResolveConflict;
+			hooks.ResolveConflictAsync;
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
 		{
-			ReloadDocument = async (path, cancellationToken) =>
+			ReloadDocumentAsync = async (path, cancellationToken) =>
 			{
-				DocumentReloadResult result = await hooks.ReloadDocument(path, cancellationToken).ConfigureAwait(false);
+				DocumentReloadResult result = await hooks.ReloadDocumentAsync(path, cancellationToken).ConfigureAwait(false);
 
 				if (result is { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } reloaded })
 				{
@@ -709,9 +709,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 				return result;
 			},
 
-			DecideReload = hooks.DecideReload,
+			DecideConflictAsync = hooks.DecideConflictAsync,
 
-			ResolveConflict = resolve is null
+			ResolveConflictAsync = resolve is null
 				? null
 				: async (conflict, mode, cancellationToken) =>
 				{
@@ -725,7 +725,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 					return resolved;
 				},
 
-			ReportReloadFailure = hooks.ReportReloadFailure,
+			ReportReloadFailureAsync = hooks.ReportReloadFailureAsync,
 		};
 	}
 

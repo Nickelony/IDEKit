@@ -18,7 +18,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -49,7 +49,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(100.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(100.0),
 			}
 		);
 
@@ -79,7 +79,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(100.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(100.0),
 			}
 		);
 
@@ -111,7 +111,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -140,7 +140,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -195,7 +195,7 @@ public sealed partial class SignatureHelpControllerTests
 		host.Dispatcher.PumpUntil(() => firstRequest.IsCompleted);
 		firstRequest.GetAwaiter().GetResult();
 
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 		Assert.IsFalse(controller.CurrentPresentation.IsVisible);
 
 		controller.Dispose();
@@ -217,7 +217,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -230,7 +230,7 @@ public sealed partial class SignatureHelpControllerTests
 		controller.ScheduleRequest();
 
 		Assert.IsFalse(controller.CurrentPresentation.IsRequestScheduled);
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 		Assert.AreEqual(0, host.Dispatcher.PendingTimerCount);
 
 		// The canceled request must not reach the provider after the debounce elapses.
@@ -255,7 +255,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -287,7 +287,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			},
 
 			logger
@@ -311,7 +311,7 @@ public sealed partial class SignatureHelpControllerTests
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 
@@ -334,7 +334,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -356,7 +356,7 @@ public sealed partial class SignatureHelpControllerTests
 		firstRequest.GetAwaiter().GetResult();
 		host.Dispatcher.PumpUntil(() => !controller.CurrentPresentation.IsRequestInFlight);
 
-		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestScheduled);
+		Assert.IsFalse(controller.CurrentPresentation.IsPresentationVisibleOrRequestPending);
 
 		controller.Dispose();
 	}
@@ -377,7 +377,7 @@ public sealed partial class SignatureHelpControllerTests
 		SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 
@@ -409,7 +409,7 @@ public sealed partial class SignatureHelpControllerTests
 		using SignatureHelpController controller = host.CreateController(
 			SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 

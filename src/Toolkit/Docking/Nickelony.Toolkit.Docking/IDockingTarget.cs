@@ -22,7 +22,7 @@ public interface IDockingTarget
 	/// It leaves <see cref="DockingSnapshot.ActivePaneKey"/> <see langword="null"/> while a panel has the focus,
 	/// and names the pane that last had it in <see cref="DockingSnapshot.LastActivePaneKey"/>.
 	/// </remarks>
-	DockingSnapshot Describe();
+	DockingSnapshot Capture();
 
 	/// <summary>Makes the library show what the layout wants.</summary>
 	/// <param name="wanted">
@@ -34,5 +34,5 @@ public interface IDockingTarget
 	/// keeps its place and its state, and removes the documents, panes and windows that the snapshot lacks.
 	/// The library edits it makes are no proposals, and the synchronizer does not read them as such.
 	/// </remarks>
-	void Realize(DockingSnapshot wanted, DockingMap map);
+	void Apply(DockingSnapshot wanted, DockingMap map);
 }

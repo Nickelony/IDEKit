@@ -38,10 +38,10 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ForEveryOutcome_IsRaisedOnceWithTheRequestAndTheResultThatTheRunReturns()
+	public async Task CommandRunCompleted_ForEveryOutcome_IsRaisedOnceWithTheRequestAndTheResultThatTheRunReturns()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		List<CommandRunResult> returned = [];
 		List<CommandRunRequest> sent = [];
@@ -72,7 +72,7 @@ public sealed partial class CommandRunnerTests
 
 		for (int index = 0; index < outcomes.Length; index++)
 		{
-			RecordingRanLog.Entry entry = log.Entries[index];
+			RecordingCommandRunCompletedLog.Entry entry = log.Entries[index];
 
 			Assert.AreEqual(outcomes[index], returned[index].Outcome);
 			Assert.AreSame(runner, entry.Sender);
@@ -82,12 +82,12 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_IsRaisedBeforeTheTaskOfTheRunCompletes()
+	public async Task CommandRunCompleted_IsRaisedBeforeTheTaskOfTheRunCompletes()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
 		List<string> order = [];
 
-		runner.Ran += (_, e) => order.Add($"ran {e.Result.Outcome}");
+		runner.CommandRunCompleted += (_, e) => order.Add($"ran {e.Result.Outcome}");
 
 		await runner.RunAsync(TestCommands.Request("rooms.late", """{"quarterTurns":1}"""));
 		order.Add("returned");
@@ -96,12 +96,12 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_IsRaisedAfterTheUndoStepClosed()
+	public async Task CommandRunCompleted_IsRaisedAfterTheUndoStepClosed()
 	{
 		var history = new RecordingUndoHistory();
-		CommandRunner runner = CreateRunner(new CommandRunnerOptions { UndoGroupFactory = history.Factory }, OutcomeCommands(() => [1]));
+		CommandRunner runner = CreateRunner(new CommandRunnerOptions { BeginUndoGroup = history.Factory }, OutcomeCommands(() => [1]));
 
-		runner.Ran += (_, e) => history.Note($"ran {e.Request.CommandId}");
+		runner.CommandRunCompleted += (_, e) => history.Note($"ran {e.Request.CommandId}");
 
 		await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1}"""));
 
@@ -109,11 +109,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_WithADispatcher_IsRaisedOnItsThreadForEveryOutcome()
+	public async Task CommandRunCompleted_WithADispatcher_IsRaisedOnItsThreadForEveryOutcome()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher }, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		foreach ((_, CommandRunRequest request, bool canceled) in OutcomeRequests())
 		{
@@ -140,11 +140,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_WithADispatcher_ARunFromTheKeyPathRaisesItOnTheDispatcherThreadToo()
+	public async Task CommandRunCompleted_WithADispatcher_ARunFromTheKeyPathRaisesItOnTheDispatcherThreadToo()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher }, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		await Task.Run(() => runner.Start(TestCommands.Request("rooms.fail", """{"quarterTurns":1}""")));
 		await Task.Run(() => runner.Start(TestCommands.Request("rooms.missing")));
@@ -155,10 +155,10 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_WithNoDispatcher_IsRaisedOnTheThreadThatFinishedTheRun()
+	public async Task CommandRunCompleted_WithNoDispatcher_IsRaisedOnTheThreadThatFinishedTheRun()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 		int callerThread = Environment.CurrentManagedThreadId;
 
 		await runner.RunAsync(TestCommands.Request("rooms.missing"));
@@ -174,11 +174,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ARunWhoseDispatcherRefusesIt_IsRaisedOnceOnTheCallingSide()
+	public async Task CommandRunCompleted_ARunWhoseDispatcherRefusesIt_IsRaisedOnceOnTheCallingSide()
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher }, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		CommandRunResult result = await Task.Run(() => runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}""")));
 
@@ -189,7 +189,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ARunWhoseDispatcherRefusesTheClosingVisit_IsRaisedOnceOnTheThreadThatFinishedIt()
+	public async Task CommandRunCompleted_ARunWhoseDispatcherRefusesTheClosingVisit_IsRaisedOnceOnTheThreadThatFinishedIt()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 
@@ -212,7 +212,7 @@ public sealed partial class CommandRunnerTests
 			)
 		);
 
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		Task<CommandRunResult> pending = Task.Run(() => runner.RunAsync(TestCommands.Request("view.reset")));
 
@@ -229,16 +229,16 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ASubscriberThatThrows_ChangesNoResultAndSkipsNoOtherSubscriber()
+	public async Task CommandRunCompleted_ASubscriberThatThrows_ChangesNoResultAndSkipsNoOtherSubscriber()
 	{
 		var faults = new List<Exception>();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add }, OutcomeCommands(() => s_noSelection));
-		var before = new RecordingRanLog(runner);
+		var before = new RecordingCommandRunCompletedLog(runner);
 
 		// The throwing subscriber sits between two recorders, so each side proves the event went on.
-		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+		runner.CommandRunCompleted += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
-		var behind = new RecordingRanLog(runner);
+		var behind = new RecordingCommandRunCompletedLog(runner);
 		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
 		runner.Start(TestCommands.Request("rooms.missing"));
@@ -254,16 +254,16 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_AFaultReporterThatThrows_ChangesNoResultAndReachesNoCaller()
+	public async Task CommandRunCompleted_AFaultReporterThatThrows_ChangesNoResultAndReachesNoCaller()
 	{
 		CommandRunner runner = CreateRunner(
 			new CommandRunnerOptions { ReportFault = _ => throw new InvalidOperationException("The reporter is gone.") },
 			OutcomeCommands(() => s_noSelection)
 		);
 
-		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+		runner.CommandRunCompleted += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
-		var behind = new RecordingRanLog(runner);
+		var behind = new RecordingCommandRunCompletedLog(runner);
 
 		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
@@ -272,11 +272,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ASubscriberThatThrowsWithNoFaultReporter_ChangesNoResult()
+	public async Task CommandRunCompleted_ASubscriberThatThrowsWithNoFaultReporter_ChangesNoResult()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
 
-		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+		runner.CommandRunCompleted += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
 		CommandRunResult completed = await runner.RunAsync(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
 
@@ -284,12 +284,12 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_AThrowingSubscriberOnTheKeyPath_NeverReachesTheCaller()
+	public async Task CommandRunCompleted_AThrowingSubscriberOnTheKeyPath_NeverReachesTheCaller()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
-		runner.Ran += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
+		runner.CommandRunCompleted += static (_, _) => throw new InvalidOperationException("The log panel is gone.");
 
 		runner.Start(TestCommands.Request("rooms.fail", """{"quarterTurns":1}"""));
 		runner.Start(TestCommands.Request("rooms.rotate", """{"quarterTurns":1,"rooms":[2]}"""));
@@ -301,11 +301,11 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_ConcurrentRuns_RaiseOncePerRun()
+	public async Task CommandRunCompleted_ConcurrentRuns_RaiseOncePerRun()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher }, OutcomeCommands(() => s_noSelection));
-		var log = new RecordingRanLog(runner);
+		var log = new RecordingCommandRunCompletedLog(runner);
 
 		await Task.WhenAll(
 			Enumerable
@@ -318,16 +318,16 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Ran_AnUnsubscribedHandler_HearsNothingMore()
+	public async Task CommandRunCompleted_AnUnsubscribedHandler_HearsNothingMore()
 	{
 		CommandRunner runner = CreateRunner(null, OutcomeCommands(() => s_noSelection));
 		int heard = 0;
 
-		void Hear(object? sender, RanEventArgs e) => heard++;
+		void Hear(object? sender, CommandRunCompletedEventArgs e) => heard++;
 
-		runner.Ran += Hear;
+		runner.CommandRunCompleted += Hear;
 		await runner.RunAsync(TestCommands.Request("rooms.missing"));
-		runner.Ran -= Hear;
+		runner.CommandRunCompleted -= Hear;
 		await runner.RunAsync(TestCommands.Request("rooms.missing"));
 
 		Assert.AreEqual(1, heard);
@@ -339,9 +339,9 @@ public sealed partial class CommandRunnerTests
 		var request = new CommandRunRequest("rooms.rotate");
 		var result = new CommandRunResult(CommandRunOutcome.Completed);
 
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RanEventArgs(null!, result));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new RanEventArgs(request, null!));
-		Assert.AreSame(request, new RanEventArgs(request, result).Request);
-		Assert.AreSame(result, new RanEventArgs(request, result).Result);
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunCompletedEventArgs(null!, result));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new CommandRunCompletedEventArgs(request, null!));
+		Assert.AreSame(request, new CommandRunCompletedEventArgs(request, result).Request);
+		Assert.AreSame(result, new CommandRunCompletedEventArgs(request, result).Result);
 	}
 }

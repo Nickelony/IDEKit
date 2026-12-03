@@ -305,7 +305,7 @@ internal sealed class CommandMcpApprovalGate
 	{
 		switch (decision)
 		{
-			case CommandMcpApprovalDecision.Refuse:
+			case CommandMcpApprovalDecision.Deny:
 				return CommandMcpApprovalOutcome.Denied;
 
 			case CommandMcpApprovalDecision.AllowOnce:

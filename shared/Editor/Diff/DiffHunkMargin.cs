@@ -45,19 +45,19 @@ public sealed class DiffHunkMargin : LineStatusIconMarginBase
 	private IReadOnlyList<DiffHunk> _hunks = [];
 
 	/// <param name="icon">The icon that marks a hunk.</param>
-	/// <param name="lines">Selects the lines of a hunk on the side of the editor that shows this gutter.</param>
+	/// <param name="getLines">Selects the lines of a hunk on the side of the editor that shows this gutter.</param>
 	/// <param name="activate">Runs the action of a hunk when its icon is clicked.</param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> lines, Action<DiffHunk> activate)
+	public DiffHunkMargin(Geometry icon, Func<DiffHunk, LineSpan> getLines, Action<DiffHunk> activate)
 		: base(EditorResourceKeys.DiffPanelActionIconBrush, s_fallbackIconBrush)
 	{
 		ArgumentNullException.ThrowIfNull(icon);
-		ArgumentNullException.ThrowIfNull(lines);
+		ArgumentNullException.ThrowIfNull(getLines);
 		ArgumentNullException.ThrowIfNull(activate);
 
 		AutomationProperties.SetName(this, "Diff hunks");
 
-		_lines = lines;
+		_lines = getLines;
 		_activate = activate;
 
 		IconGeometry = icon;

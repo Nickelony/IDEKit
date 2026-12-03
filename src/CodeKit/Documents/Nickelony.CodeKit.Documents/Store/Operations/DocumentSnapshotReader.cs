@@ -26,7 +26,7 @@ internal sealed class DocumentSnapshotReader
 		_syncRoot = syncRoot;
 		_tracker = tracker;
 		_operationGate = operationGate;
-		_comparer = options.DocumentIdentity.Comparer;
+		_comparer = options.IdentityPolicy.Comparer;
 	}
 
 	/// <summary>Looks up the snapshot of the document tracked for a URI.</summary>

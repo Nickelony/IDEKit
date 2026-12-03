@@ -24,7 +24,7 @@ internal static class DragAndDropSeam
 {
 	private const double PreviewOffset = 16.0;
 
-	internal static Task<TransferEffects> StartDragAsync(Element source, object? pressSource, SystemDragRequest request)
+	internal static Task<TransferEffects> StartDragAsync(Element source, object? triggerEvent, SystemDragRequest request)
 	{
 		DataObject data = new();
 
@@ -44,15 +44,15 @@ internal static class DragAndDropSeam
 
 	internal static IDisposable AttachDropTarget(
 		Element target,
-		Func<DropInput, TransferEffects> over,
-		Action leave,
+		Func<DropInput, TransferEffects> dragOver,
+		Action dragLeave,
 		Func<DropInput, TransferEffects> drop
 	)
 	{
 		bool allowedBefore = target.AllowDrop;
 
-		void HandleEnterOrOver(object sender, DragEventArgs e) => HandleDragOver(e, target, over);
-		void HandleLeave(object sender, DragEventArgs e) => leave();
+		void HandleEnterOrOver(object sender, DragEventArgs e) => HandleDragOver(e, target, dragOver);
+		void HandleLeave(object sender, DragEventArgs e) => dragLeave();
 
 		void HandleDrop(object sender, DragEventArgs e)
 		{

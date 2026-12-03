@@ -42,14 +42,14 @@ public sealed partial class QuickPickBox : Control
 	);
 
 	/// <summary>
-	/// Identifies the <see cref="RowHeight"/> dependency property, which the elements of a row inherit.
+	/// Identifies the <see cref="MinRowHeight"/> dependency property, which the elements of a row inherit.
 	/// </summary>
 	/// <remarks>
 	/// The property is registered as an attached property so that it inherits, which lets a row read
 	/// it from itself at once, and not through a binding to the box that resolves after the list measured the row.
 	/// </remarks>
-	public static readonly DependencyProperty RowHeightProperty = DependencyProperty.RegisterAttached(
-		name: nameof(RowHeight),
+	public static readonly DependencyProperty MinRowHeightProperty = DependencyProperty.RegisterAttached(
+		name: nameof(MinRowHeight),
 		propertyType: typeof(double),
 		ownerType: typeof(QuickPickBox),
 
@@ -199,10 +199,10 @@ public sealed partial class QuickPickBox : Control
 
 	/// <summary>The least height of a row; defaults to <c>24</c>.</summary>
 	/// <exception cref="ArgumentException">The assigned value is zero, negative, or not finite.</exception>
-	public double RowHeight
+	public double MinRowHeight
 	{
-		get => (double)GetValue(RowHeightProperty);
-		set => SetValue(RowHeightProperty, value);
+		get => (double)GetValue(MinRowHeightProperty);
+		set => SetValue(MinRowHeightProperty, value);
 	}
 
 	/// <summary>The distance between the top of the host and the popup; defaults to <c>12</c>.</summary>

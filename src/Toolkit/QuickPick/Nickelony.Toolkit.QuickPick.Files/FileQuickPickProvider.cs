@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 /// The first query walks the roots on a pool thread, so the first list can take a moment
 /// while the query reports a busy state. After that, the list follows a file watcher per root, and a query never walks.
 /// <see cref="FilesChanged"/> tells the host to call <c>QuickPickController.RequestRefresh</c>. The list holds
-/// at most <see cref="FileQuickPickOptions.MaxFileCount"/> files.
+/// at most <see cref="FileQuickPickOptions.MaxFiles"/> files.
 /// </para>
 /// <para>
 /// The provider is thread-safe apart from what <see cref="IQuickPickProvider"/> asks of the dispatcher thread.
@@ -44,10 +44,10 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	private readonly FileQuickPickOptions _options;
 	private readonly Action<Exception> _reportFault;
 
-	/// <param name="rootPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
+	/// <param name="rootFolderPaths">The root folders, as absolute paths. A path that is not a folder lists no files.</param>
 	/// <param name="pathComparison">
 	/// The comparison that decides which paths are one file and how a glob's casing reads.
-	/// Pass the <see cref="DocumentIdentityPolicy.FileDefault"/> of the document store's identity policy, so the list
+	/// Pass the <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> of the document store's identity policy, so the list
 	/// and the documents cannot disagree about which paths are one file.
 	/// </param>
 	/// <param name="openFileAsync">
@@ -72,13 +72,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	/// a <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="rootPaths"/> or <paramref name="openFileAsync"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPaths"/> or <paramref name="openFileAsync"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// A root is <see langword="null"/>, empty, not an absolute path, or listed twice.
 	/// </exception>
 	public FileQuickPickProvider(
-		IReadOnlyList<string> rootPaths,
+		IReadOnlyList<string> rootFolderPaths,
 		LocalPathComparisonPolicy pathComparison,
 		Func<FileOpenRequest, CancellationToken, Task> openFileAsync,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
@@ -88,7 +88,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	)
 		: this(
 			tracker: CreateTracker(
-				rootPaths: rootPaths ?? throw new ArgumentNullException(nameof(rootPaths)),
+				rootFolderPaths: rootFolderPaths ?? throw new ArgumentNullException(nameof(rootFolderPaths)),
 				pathComparison,
 				options: options ?? FileQuickPickOptions.Default,
 				logger,
@@ -171,14 +171,14 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		// The open documents belong to the UI thread, so they are read here, before the work moves to a pool thread.
 		IReadOnlyList<OpenTabDescriptor> tabs = _listOpenTabs is null
 			? []
-			: CallbackContainment.Invoke<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
+			: CallbackContainment.RunOrDefault<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
 
 		// The history of the host belongs to the UI thread as well.
-		IReadOnlyList<string> history = _options.GetHistoryPaths is null
+		IReadOnlyList<string> history = _options.GetRecentlyOpenedPaths is null
 			? []
-			: CallbackContainment.Invoke<IReadOnlyList<string>>(_options.GetHistoryPaths, [], _reportFault) ?? [];
+			: CallbackContainment.RunOrDefault<IReadOnlyList<string>>(_options.GetRecentlyOpenedPaths, [], _reportFault) ?? [];
 
-		return GetItemsCoreAsync(recentKeys: request.RecentKeys, historyPaths: history, tabs, cancellationToken);
+		return GetItemsCoreAsync(recentKeys: request.RecentKeys, recentlyOpenedPaths: history, tabs, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -189,7 +189,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		(_, LineColumnQuery? position) = SplitQuery(request.Query);
 
 		return _openFileAsync(
-			new FileOpenRequest(request.Item.Key, position?.Line, position?.Column) { OpensToSide = request.OpensToSide },
+			new FileOpenRequest(request.Item.Key, position?.LineNumber, position?.ColumnNumber) { OpenToSide = request.OpenToSide },
 			cancellationToken
 		);
 	}
@@ -200,7 +200,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	private static void Ignore(Exception exception) { }
 
 	private static FileListTracker CreateTracker(
-		IReadOnlyList<string> rootPaths,
+		IReadOnlyList<string> rootFolderPaths,
 		LocalPathComparisonPolicy pathComparison,
 		FileQuickPickOptions options,
 		ILogger? logger,
@@ -210,9 +210,9 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		IFileTreeFileSystem fileSystem = options.FileSystem ?? LocalFileTreeFileSystem.Instance;
 
 		return new FileListTracker(
-			rootPaths,
+			rootFolderPaths,
 			filter: new PathGlobFilter(options.ExcludeGlobs, pathComparison),
-			maxFileCount: options.MaxFileCount,
+			maxFileCount: options.MaxFiles,
 
 			createWatcher: options.CreateWatcher
 				?? (
@@ -228,7 +228,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 				),
 
 			enumerate: (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-				FileTreeWalker.List(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
+				FileTreeWalker.EnumerateFiles(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
 
 			fileSystem,
 			honorsGitIgnore: options.HonorGitIgnore,
@@ -269,7 +269,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 	private async Task<IReadOnlyList<QuickPickItem>> GetItemsCoreAsync(
 		IReadOnlyList<string> recentKeys,
-		IReadOnlyList<string> historyPaths,
+		IReadOnlyList<string> recentlyOpenedPaths,
 		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
@@ -278,7 +278,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 
 		// The wait ends on the dispatcher thread when the first walk is over already, so the work on the whole list moves to a pool thread.
 		IReadOnlyList<QuickPickItem> items = await Task.Run(
-				() => Arrange(snapshot: _tracker.Capture(), recentKeys, historyPaths, tabs, cancellationToken),
+				() => Arrange(snapshot: _tracker.Capture(), recentKeys, recentlyOpenedPaths, tabs, cancellationToken),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -293,7 +293,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 	private IReadOnlyList<QuickPickItem> Arrange(
 		FileListSnapshot snapshot,
 		IReadOnlyList<string> recentKeys,
-		IReadOnlyList<string> historyPaths,
+		IReadOnlyList<string> recentlyOpenedPaths,
 		IReadOnlyList<OpenTabDescriptor> tabs,
 		CancellationToken cancellationToken
 	)
@@ -337,9 +337,9 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			AddRecent(Normalize(key));
 
 		// The hook lists from the oldest to the newest, and the group lists the newest first.
-		for (int index = historyPaths.Count - 1; index >= 0; index--)
+		for (int index = recentlyOpenedPaths.Count - 1; index >= 0; index--)
 		{
-			if (historyPaths[index] is { } path)
+			if (recentlyOpenedPaths[index] is { } path)
 				AddRecent(Normalize(path));
 		}
 

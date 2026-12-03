@@ -35,7 +35,7 @@ public sealed class SingleInstanceCloserTests
 		using FakeApplicationProcess editorProcess = await FakeApplicationProcess.StartAsync(editor, Token);
 		using FakeApplicationProcess ideProcess = await FakeApplicationProcess.StartAsync(ide, Token);
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(editor, ide), Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(editor, ide), Token);
 
 		Assert.IsTrue(result.CanProceed, string.Join(", ", result.Answers));
 
@@ -57,7 +57,7 @@ public sealed class SingleInstanceCloserTests
 		using FakeApplicationProcess editorProcess = await FakeApplicationProcess.StartAsync(editor, Token, "--unsaved", "level.prj2");
 		using FakeApplicationProcess ideProcess = await FakeApplicationProcess.StartAsync(ide, Token);
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(editor, ide), Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(editor, ide), Token);
 
 		Assert.IsFalse(result.CanProceed);
 		SingleInstanceCloseAnswer refusal = result.Refusals.Single();
@@ -82,7 +82,7 @@ public sealed class SingleInstanceCloserTests
 		string editor = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess editorProcess = await FakeApplicationProcess.StartAsync(editor, Token, "--unsaved", "a.prj2");
 
-		await SingleInstanceCloser.RequestAsync(Request(editor), Token);
+		await SingleInstanceCloser.CloseAsync(Request(editor), Token);
 
 		Assert.AreEqual("asked: Updating to 2.1", await editorProcess.ReadLineAsync(Token));
 	}
@@ -90,7 +90,7 @@ public sealed class SingleInstanceCloserTests
 	[TestMethod]
 	public async Task RequestAsync_OfAnApplicationThatIsNotRunning_ReportsNotRunningAndLetsTheHostProceed()
 	{
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(FakeApplicationProcess.NewAppName()), Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(FakeApplicationProcess.NewAppName()), Token);
 
 		Assert.IsTrue(result.CanProceed);
 		Assert.AreEqual(SingleInstanceCloseOutcome.NotRunning, result.Answers.Single().Outcome);
@@ -102,7 +102,7 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--no-handler");
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
 
 		Assert.IsFalse(result.CanProceed);
 		Assert.AreEqual(SingleInstanceCloseOutcome.Unreachable, result.Answers.Single().Outcome);
@@ -126,7 +126,7 @@ public sealed class SingleInstanceCloserTests
 
 			Task<int> written = FakeLowIntegrityServer.CountWhatTheClientWritesAsync(squatter, Token);
 
-			SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+			SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
 
 			// The closer hung up before it wrote the request, so the squatter reads the end of the stream.
 			Assert.AreEqual(0, await written, "The squatter read bytes of the request.");
@@ -154,7 +154,7 @@ public sealed class SingleInstanceCloserTests
 
 			using (gate)
 			{
-				await using NamedPipeServerStream server = UserPipe.CreateServer(SingleInstanceGate.ClosePipeNameOf(name), isFirstInstance: true);
+				await using NamedPipeServerStream server = UserPipeOperations.CreateServer(SingleInstanceGate.ClosePipeNameOf(name), isFirstInstance: true);
 
 				Task hangingUp = Task.Run(
 					async () =>
@@ -166,7 +166,7 @@ public sealed class SingleInstanceCloserTests
 					Token
 				);
 
-				SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(Request(name), Token);
+				SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(name), Token);
 
 				await hangingUp;
 
@@ -181,7 +181,7 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--stay");
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
 			Request(name) with
 			{
 				ExitTimeout = TimeSpan.FromMilliseconds(500),
@@ -200,7 +200,7 @@ public sealed class SingleInstanceCloserTests
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--hang");
 
-		SingleInstanceCloseResult result = await SingleInstanceCloser.RequestAsync(
+		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
 			Request(name) with
 			{
 				AnswerTimeout = TimeSpan.FromMilliseconds(500),
@@ -221,7 +221,7 @@ public sealed class SingleInstanceCloserTests
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--hang");
 		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(Token);
 
-		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.RequestAsync(Request(name), cancellation.Token);
+		Task<SingleInstanceCloseResult> pending = SingleInstanceCloser.CloseAsync(Request(name), cancellation.Token);
 
 		await Task.Delay(500, Token);
 		await cancellation.CancelAsync();

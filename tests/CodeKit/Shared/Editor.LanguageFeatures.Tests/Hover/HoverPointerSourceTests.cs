@@ -38,7 +38,7 @@ public sealed class HoverPointerSourceTests
 		using var source = new HoverPointerSource(
 			editor.TextArea,
 
-			offsetFromPoint: _ =>
+			getOffsetOverText: _ =>
 			{
 				mappingCalls++;
 				return 3;
@@ -60,7 +60,7 @@ public sealed class HoverPointerSourceTests
 		using var source = new HoverPointerSource(
 			editor.TextArea,
 
-			offsetFromPoint: _ =>
+			getOffsetOverText: _ =>
 			{
 				mappingCalls++;
 				return 3;
@@ -78,7 +78,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		// A child that consumes a pointer move must not leave a stale position behind, so the source listens to handled events too.
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea, handled: true);
@@ -93,7 +93,7 @@ public sealed class HoverPointerSourceTests
 
 		int answer = 3;
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: _ => answer);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: _ => answer);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 
@@ -110,7 +110,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => null);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => null);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 
@@ -122,7 +122,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		TestHoverPointerEvents.RaiseLeft(editor.TextArea);
@@ -136,7 +136,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		TestPointerPressEvents.RaisePress(editor.TextArea);
@@ -154,7 +154,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		TestPointerPressEvents.RaisePress(editor.TextArea);
@@ -174,7 +174,7 @@ public sealed class HoverPointerSourceTests
 
 		using var source = new HoverPointerSource(
 			editor.TextArea,
-			offsetFromPoint: static _ => 3,
+			getOffsetOverText: static _ => 3,
 			restDelay: TimeSpan.FromMilliseconds(10),
 			requestHover: () => requests++
 		);
@@ -195,7 +195,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		TestHoverPointerEvents.RaiseLeft(editor.TextArea);
@@ -209,7 +209,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		source.Dispose();
@@ -226,7 +226,7 @@ public sealed class HoverPointerSourceTests
 		TextEditor editor = TestHost.CreateEditor("sample");
 		TextDocument first = editor.Document;
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		int initial = source.ContextVersion;
 
@@ -253,7 +253,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		int initial = source.ContextVersion;
 
@@ -271,7 +271,7 @@ public sealed class HoverPointerSourceTests
 	{
 		TextEditor editor = TestHost.CreateEditor("sample");
 
-		using var source = new HoverPointerSource(editor.TextArea, offsetFromPoint: static _ => 3);
+		using var source = new HoverPointerSource(editor.TextArea, getOffsetOverText: static _ => 3);
 
 		TestHoverPointerEvents.RaiseMoved(editor.TextArea);
 		TestPointerPressEvents.RaisePress(editor.TextArea);
@@ -305,7 +305,7 @@ public sealed class HoverPointerSourceTests
 	[MethodImpl(MethodImplOptions.NoInlining)]
 	private static WeakReference CreateAndDisposeSource(TextArea textArea)
 	{
-		var source = new HoverPointerSource(textArea, offsetFromPoint: static _ => 3);
+		var source = new HoverPointerSource(textArea, getOffsetOverText: static _ => 3);
 		source.Dispose();
 
 		return new WeakReference(source);

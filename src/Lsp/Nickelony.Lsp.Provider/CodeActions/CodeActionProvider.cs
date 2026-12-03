@@ -23,7 +23,7 @@ internal sealed class CodeActionProvider(
 	IDocumentRequestPipeline pipeline,
 	ProviderContext context,
 	RequestRunner requestRunner,
-	Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActionsFactory = null
+	Func<ClientCodeActionCommand, IReadOnlyList<ClientCodeAction>?>? clientCodeActionsFactory = null
 ) : ICodeActionProvider, ICodeActionResolver, ICodeActionCommandRunner
 {
 	// Host-built command arguments reach the server with the wire casing the client uses for every payload it serializes itself.
@@ -71,7 +71,7 @@ internal sealed class CodeActionProvider(
 							// The connection that is active as the pipeline hands over the response answered it, and the data of each action means something only to it.
 							connectionGeneration: context.Client?.ConnectionGeneration ?? 0,
 							capabilities: context.Client?.NegotiatedCapabilities ?? NegotiatedServerCapabilities.None,
-							documentIdentity: context.Options.DocumentIdentity,
+							identityPolicy: context.Options.IdentityPolicy,
 							logger: context.Logger,
 							authority: context.Options.FileUriAuthority,
 							maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
@@ -80,14 +80,14 @@ internal sealed class CodeActionProvider(
 								IsTracked: context.Documents.IsTracked,
 								Positions: context.PositionMapper,
 								HostVersionOf: context.Documents.GetHostVersion,
-								AllowsResourceOperations: context.Options.ApplyResourceOperations
+								AllowResourceOperations: context.Options.ApplyResourceOperations
 							),
 
 							clientCodeActions: clientCodeActionsFactory
 						),
 
 						requestDocumentUri: request.DocumentUri,
-						comparer: context.Options.DocumentIdentity.Comparer
+						comparer: context.Options.IdentityPolicy.Comparer
 					),
 
 				fallbackValue: [],
@@ -180,7 +180,7 @@ internal sealed class CodeActionProvider(
 			resolved,
 			offer,
 			capabilities: client.NegotiatedCapabilities,
-			documentIdentity: context.Options.DocumentIdentity,
+			identityPolicy: context.Options.IdentityPolicy,
 			logger: context.Logger,
 			authority: context.Options.FileUriAuthority,
 			maxLoggedTextCharacters: context.Options.ServerOutput.MaxLoggedTextCharacters,
@@ -189,7 +189,7 @@ internal sealed class CodeActionProvider(
 				IsTracked: context.Documents.IsTracked,
 				Positions: context.PositionMapper,
 				HostVersionOf: context.Documents.GetHostVersion,
-				AllowsResourceOperations: context.Options.ApplyResourceOperations
+				AllowResourceOperations: context.Options.ApplyResourceOperations
 			)
 		);
 
@@ -199,14 +199,14 @@ internal sealed class CodeActionProvider(
 		return RequestedDocumentUriReplacer.Replace(
 			actions: [resolvedAction],
 			requestDocumentUri: offer.DocumentUri,
-			comparer: context.Options.DocumentIdentity.Comparer
+			comparer: context.Options.IdentityPolicy.Comparer
 		)[0];
 	}
 
 	/// <inheritdoc/>
 	public async Task<bool> TryRunAsync(CodeActionCommand command, CancellationToken cancellationToken = default)
 	{
-		if (context.Client is not { } client || !client.NegotiatedCapabilities.ExecuteCommands.Contains(command.Name, StringComparer.Ordinal))
+		if (context.Client is not { } client || !client.NegotiatedCapabilities.ExecuteCommandNames.Contains(command.Name, StringComparer.Ordinal))
 		{
 			context.Logger.LogDebug(
 				"Not running command '{Command}' because the {DisplayName} server does not execute it.",

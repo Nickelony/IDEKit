@@ -13,7 +13,7 @@ public sealed partial class ProblemTrackerTaskExtensionsTests
 	private static readonly string s_first = Path.Combine(Path.GetTempPath(), "tasks", "first.lua");
 	private static readonly string s_second = Path.Combine(Path.GetTempPath(), "tasks", "second.lua");
 
-	private static ProblemTracker Tracker() => new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.File] });
+	private static ProblemTracker Tracker() => new(new ProblemTrackerOptions { Grouping = [ProblemGroupKind.Source, ProblemGroupKind.Document] });
 
 	private static ProblemEntry[] Entries(ProblemTracker tracker) =>
 		[.. tracker.Groups.SelectMany(source => source.Children).SelectMany(file => file.Entries)];
@@ -231,7 +231,7 @@ public sealed partial class ProblemTrackerTaskExtensionsTests
 
 		var matcher = new ProblemMatcher
 		{
-			FileRootPath = Path.GetDirectoryName(s_first),
+			BaseDirectory = Path.GetDirectoryName(s_first),
 			Patterns = [new ProblemPattern { Regex = BuildDiagnostic() }],
 		};
 
@@ -249,11 +249,11 @@ public sealed partial class ProblemTrackerTaskExtensionsTests
 		process.Print("first.lua(1,1): error E1: one", "second.lua(2,2): warning W2: two");
 		process.Print("second.lua(2,2): warning W2: two");
 
-		_ = await runner.RunAsync(new TaskRunRequest { Task = task, ProblemsPublished = tracker.SetTaskProblems }, TestContext.CancellationToken);
+		_ = await runner.RunAsync(new TaskRunRequest { Definition = task, ProblemsPublished = tracker.SetTaskProblems }, TestContext.CancellationToken);
 
 		Assert.AreEqual(2, tracker.TotalCounts.Total);
 
-		_ = await runner.RunAsync(new TaskRunRequest { Task = task, ProblemsPublished = tracker.SetTaskProblems }, TestContext.CancellationToken);
+		_ = await runner.RunAsync(new TaskRunRequest { Definition = task, ProblemsPublished = tracker.SetTaskProblems }, TestContext.CancellationToken);
 
 		ProblemEntry remaining = Entries(tracker).Single();
 

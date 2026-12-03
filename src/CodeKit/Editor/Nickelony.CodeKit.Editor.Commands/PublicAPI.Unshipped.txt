@@ -10,10 +10,10 @@ Nickelony.CodeKit.Editor.Commands.ChangeReviewRequest.Title.get -> string!
 Nickelony.CodeKit.Editor.Commands.ChangeReviewRequest.Title.init -> void
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics!
-Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out bool IsOpen, out long? Version, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>! Diagnostics) -> void
-Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>!
+Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out bool IsOpen, out long? Version, out System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics) -> void
+Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>!
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Diagnostics.init -> void
-Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.DocumentDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, bool IsOpen, long? Version, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.DiagnosticContext!>! Diagnostics) -> void
+Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.DocumentDiagnostics(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, bool IsOpen, long? Version, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Context.ContextDiagnostic!>! Diagnostics) -> void
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.DocumentUri.init -> void
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Equals(Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics? other) -> bool
@@ -23,17 +23,17 @@ Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Version.get -> long?
 Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.Version.init -> void
 Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision
 Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision!
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Accepted.get -> int
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Accepted.init -> void
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out int Accepted, out int Rejected, out int Pending) -> void
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.DocumentReviewDecision(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, int Accepted, int Rejected, int Pending) -> void
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.AcceptedCount.get -> int
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.AcceptedCount.init -> void
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out int AcceptedCount, out int RejectedCount, out int PendingCount) -> void
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.DocumentReviewDecision(Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, int AcceptedCount, int RejectedCount, int PendingCount) -> void
 Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.DocumentUri.init -> void
 Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Equals(Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision? other) -> bool
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Pending.get -> int
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Pending.init -> void
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Rejected.get -> int
-Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.Rejected.init -> void
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.PendingCount.get -> int
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.PendingCount.init -> void
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.RejectedCount.get -> int
+Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.RejectedCount.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandFactory
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.EditorCommandHooks() -> void
@@ -45,26 +45,26 @@ Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceSymbolProviders
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceSymbolProviders.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.CodeEditor?>!>!
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.OpenDocumentAsync.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadDiagnosticsAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics?>!>?
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadDiagnosticsAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDiagnosticsAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics?>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetDiagnosticsAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadTextAsync.get -> System.Func<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<string?>!>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadTextAsync.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadWorkspaceDiagnosticsAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics!>!>!>?
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReadWorkspaceDiagnosticsAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceDiagnosticsAsync.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics!>!>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.GetWorkspaceDiagnosticsAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReviewChangeAsync.get -> System.Func<Nickelony.CodeKit.Editor.Commands.ChangeReviewRequest!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision!>!>!>?
 Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.ReviewChangeAsync.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
-Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunEditorCommandAsync.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunCommandAsync.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<bool>!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandHooks.RunCommandAsync.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.DocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.DocumentSchemes.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.AdditionalDocumentSchemes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.AdditionalDocumentSchemes.init -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.EditorCommandOptions() -> void
 Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Equals(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? other) -> bool
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRoots.get -> System.Collections.Generic.IReadOnlyList<string!>?
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRoots.init -> void
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceSymbolLoadWait.get -> System.TimeSpan
-Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceSymbolLoadWait.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRootFolderPaths.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceRootFolderPaths.init -> void
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceSymbolLoadTimeout.get -> System.TimeSpan
+Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.WorkspaceSymbolLoadTimeout.init -> void
 Nickelony.CodeKit.Editor.Commands.ProposedDocument
 Nickelony.CodeKit.Editor.Commands.ProposedDocument.<Clone>$() -> Nickelony.CodeKit.Editor.Commands.ProposedDocument!
 Nickelony.CodeKit.Editor.Commands.ProposedDocument.Deconstruct(out Nickelony.Toolkit.LocalPaths.DocumentUri! DocumentUri, out string! Text) -> void
@@ -95,7 +95,7 @@ static Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.operator !=(Nickelo
 static Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics.operator ==(Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics? left, Nickelony.CodeKit.Editor.Commands.DocumentDiagnostics? right) -> bool
 static Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.operator !=(Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision? left, Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision? right) -> bool
 static Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision.operator ==(Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision? left, Nickelony.CodeKit.Editor.Commands.DocumentReviewDecision? right) -> bool
-static Nickelony.CodeKit.Editor.Commands.EditorCommandFactory.CreateCommands(Nickelony.CodeKit.Editor.Context.EditorContextService! context, Nickelony.CodeKit.Editor.Commands.EditorCommandHooks! hooks, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identity, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
+static Nickelony.CodeKit.Editor.Commands.EditorCommandFactory.CreateCommands(Nickelony.CodeKit.Editor.Context.EditorContextService! context, Nickelony.CodeKit.Editor.Commands.EditorCommandHooks! hooks, Nickelony.Toolkit.LocalPaths.DocumentIdentityPolicy! identityPolicy, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? options = null) -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Commands.CommandDescriptor!>!
 static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.Default.get -> Nickelony.CodeKit.Editor.Commands.EditorCommandOptions!
 static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.operator !=(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? left, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? right) -> bool
 static Nickelony.CodeKit.Editor.Commands.EditorCommandOptions.operator ==(Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? left, Nickelony.CodeKit.Editor.Commands.EditorCommandOptions? right) -> bool

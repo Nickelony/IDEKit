@@ -64,13 +64,13 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// Esc closes the bar, whether the bar or the editor has the focus, and whether or not <see cref="HandlesEditorKeys"/>
+/// Esc closes the bar, whether the bar or the editor has the focus, and whether or not <see cref="HandleEditorKeys"/>
 /// is set.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// With <see cref="HandlesEditorKeys"/>, Ctrl+F and Ctrl+H open the bar, and F3 and Shift+F3 select the next
+/// With <see cref="HandleEditorKeys"/>, Ctrl+F and Ctrl+H open the bar, and F3 and Shift+F3 select the next
 /// and the previous match, while the editor has the focus.
 /// </description>
 /// </item>
@@ -272,13 +272,13 @@ public partial class FindBar
 	/// <see cref="FindNextAsync"/> and <see cref="FindPreviousAsync"/>, which go on in another document as F3 does when the
 	/// scope spans documents. Esc still closes the open bar.
 	/// </remarks>
-	public bool HandlesEditorKeys { get; set; } = true;
+	public bool HandleEditorKeys { get; set; } = true;
 
 	/// <summary>
 	/// Whether opening the bar with nothing selected puts the word at the caret into the query box, as the find widget of Visual Studio does;
 	/// the default is <see langword="false"/>, and a selection of one line seeds the query either way.
 	/// </summary>
-	public bool SeedsFromWordAtCaret { get; set; }
+	public bool SeedFromWordAtCaret { get; set; }
 
 	/// <summary>The controller that holds the matches the bar shows.</summary>
 	public FindController Controller { get; }
@@ -297,7 +297,7 @@ public partial class FindBar
 
 	/// <summary>The recent queries, newest first; a host shares one history among its bars and keeps it.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
-	public FindHistory SearchHistory
+	public FindHistory FindHistory
 	{
 		get => _searchHistory;
 		set
@@ -708,7 +708,7 @@ public partial class FindBar
 
 		SetEnabled(_parts?.NextMenu, IsOpen);
 		SetEnabled(_parts?.ClearFind, IsOpen && FindText.Length > 0);
-		SetEnabled(_parts?.FindHistoryButton, IsOpen && SearchHistory.Items.Count > 0);
+		SetEnabled(_parts?.FindHistoryButton, IsOpen && FindHistory.Items.Count > 0);
 		SetEnabled(_parts?.ReplaceHistoryButton, IsOpen && ReplaceHistory.Items.Count > 0);
 		SetEnabled(_scopeBox, IsOpen);
 		SetEnabled(_parts?.Replace, IsOpen && IsReplaceVisible && hasQuery);
@@ -850,7 +850,7 @@ public partial class FindBar
 			LimitsToSelection = true;
 		else if (selected.Length > 0)
 			Assign(() => FindText = selected);
-		else if (!IsOpen && SeedsFromWordAtCaret && WordAtCaret() is { Length: > 0 } word)
+		else if (!IsOpen && SeedFromWordAtCaret && WordAtCaret() is { Length: > 0 } word)
 			Assign(() => FindText = word);
 
 		_searchOrigin = _editor.SelectionStart;
@@ -962,7 +962,7 @@ public partial class FindBar
 		RecordSearch();
 		SyncText();
 
-		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScope() : null;
+		TextRange? range = Scope is FindScopeKind.CurrentBlock or FindScopeKind.Selection ? ReadScopeRange() : null;
 
 		_ = await CallHostAsync(async () =>
 			{
@@ -1001,7 +1001,7 @@ public partial class FindBar
 	/// <param name="fromEnd">Whether to select the last match instead of the first, as a search that goes backwards does.</param>
 	/// <param name="focusQueryBox">Whether the focus goes to the query box; otherwise, it goes to the editor.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="state"/> is <see langword="null"/>.</exception>
-	public void Adopt(FindBarState state, bool fromEnd, bool focusQueryBox)
+	public void Open(FindBarState state, bool fromEnd, bool focusQueryBox)
 	{
 		ArgumentNullException.ThrowIfNull(state);
 
@@ -1073,7 +1073,7 @@ public partial class FindBar
 
 			if (
 				!(forward ? Controller.HasNext(selection) : Controller.HasPrevious(selection))
-				&& await CallHostAsync(() => host.StepAsync(Scope, State, forward)).ConfigureAwait(true)
+				&& await CallHostAsync(() => host.TryContinueInOtherDocumentAsync(Scope, State, forward)).ConfigureAwait(true)
 			)
 			{
 				return true;
@@ -1125,7 +1125,7 @@ public partial class FindBar
 		RecordSearch();
 		RecordReplace();
 
-		Controller.UpdateSelection(ReadSelection());
+		Controller.HandleSelectionChanged(ReadSelection());
 
 		if (Controller.GetReplaceCurrentEdit(ReplaceInput, PreserveCaseOn) is not { } edit)
 		{
@@ -1262,13 +1262,13 @@ public partial class FindBar
 
 		CodeEditor editor = _editor.GetCodeEditor();
 
-		editor.EditTarget.Apply(TextEditKernel.Prepare(editor.CreateSnapshot(), edits).Edits);
+		editor.EditTarget.Apply(TextEditKernel.Prepare(editor.CaptureSnapshot(), edits).Edits);
 	}
 
 	// Brings the controller to the text of the editor, with the scope that the anchors follow, before a query or a move reads it.
 	private void SyncText()
 	{
-		Controller.Scope = ReadScope();
+		Controller.ScopeRange = ReadScopeRange();
 		Controller.Text = _editor.Document?.Text ?? string.Empty;
 	}
 
@@ -1278,7 +1278,7 @@ public partial class FindBar
 		Controller.Query = ReadQuery();
 	}
 
-	private TextRange? ReadScope()
+	private TextRange? ReadScopeRange()
 	{
 		return _scopeStart is { IsDeleted: false } start && _scopeEnd is { IsDeleted: false } end && end.Offset >= start.Offset
 			? new TextRange(start.Offset, end.Offset - start.Offset)
@@ -1573,7 +1573,7 @@ public partial class FindBar
 				if (Controller.Query.Text.Length > 0)
 					SyncText();
 
-				Controller.UpdateSelection(ReadSelection());
+				Controller.HandleSelectionChanged(ReadSelection());
 			}
 		});
 	}
@@ -1602,7 +1602,7 @@ public partial class FindBar
 			return;
 
 		_searchOrigin = _editor.SelectionStart;
-		Controller.UpdateSelection(ReadSelection());
+		Controller.HandleSelectionChanged(ReadSelection());
 	}
 
 	private void HandleControllerChanged()
@@ -1621,7 +1621,7 @@ public partial class FindBar
 		if (Controller.IsSearching)
 		{
 			// The text of the find widget is a question mark while the position is unknown, and the tooltip says why.
-			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.Searching, announce: false);
+			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.SearchingTooltip, announce: false);
 			return;
 		}
 
@@ -1665,7 +1665,7 @@ public partial class FindBar
 				return true;
 			}
 
-			if (!HandlesEditorKeys)
+			if (!HandleEditorKeys)
 				return false;
 		}
 

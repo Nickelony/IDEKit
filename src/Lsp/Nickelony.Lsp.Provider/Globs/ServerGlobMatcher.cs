@@ -24,11 +24,11 @@ internal sealed class ServerGlobMatcher
 	private readonly PathGlobFilter? _filter;
 
 	/// <param name="pattern">The glob pattern, in the grammar of the specification.</param>
-	/// <param name="comparison">The comparison that decides whether casing matters.</param>
-	internal ServerGlobMatcher(string pattern, LocalPathComparisonPolicy comparison)
+	/// <param name="pathComparison">The comparison that decides whether casing matters.</param>
+	internal ServerGlobMatcher(string pattern, LocalPathComparisonPolicy pathComparison)
 	{
 		if (!pattern.Contains('[') && ExpandAlternatives(pattern) is { } globs)
-			_filter = new PathGlobFilter(globs, comparison);
+			_filter = new PathGlobFilter(globs, pathComparison);
 	}
 
 	/// <summary>Reports whether the glob accepts a candidate.</summary>
@@ -49,14 +49,14 @@ internal sealed class ServerGlobMatcher
 
 	/// <summary>Builds the candidates of a path: relative to each workspace root that holds it, and absolute.</summary>
 	/// <param name="normalizedPath">The normalized path.</param>
-	/// <param name="workspaceRoots">The normalized workspace roots.</param>
+	/// <param name="workspaceRootFolderPaths">The normalized workspace roots.</param>
 	/// <param name="comparer">The comparer that decides which roots hold the path.</param>
 	/// <returns>The candidates, with the absolute path last.</returns>
-	internal static string[] CandidatesOf(string normalizedPath, IReadOnlyList<string> workspaceRoots, DocumentUriComparer comparer)
+	internal static string[] CandidatesOf(string normalizedPath, IReadOnlyList<string> workspaceRootFolderPaths, DocumentUriComparer comparer)
 	{
 		var candidates = new List<string>();
 
-		foreach (string root in workspaceRoots)
+		foreach (string root in workspaceRootFolderPaths)
 		{
 			if (comparer.IsFolderOrDescendant(normalizedPath, root))
 				candidates.Add(RelativeTo(root, normalizedPath));

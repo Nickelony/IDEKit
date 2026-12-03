@@ -75,7 +75,7 @@ public sealed partial class CompletionPresenterTooltipTests
 
 				presentation: CreatePresentation() with
 				{
-					TooltipResolveDelay = TimeSpan.FromHours(1.0),
+					TooltipResolveDebounceDelay = TimeSpan.FromHours(1.0),
 				}
 			);
 

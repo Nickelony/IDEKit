@@ -48,7 +48,7 @@ public sealed class SampleQuickPickTests
 				Assert.AreEqual("File", save.Description);
 				Assert.AreEqual("File", save.IconKey);
 				Assert.AreEqual(SampleCommandIds.Save, save.Key);
-				Assert.AreEqual(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.Save), save.TrailingText);
+				Assert.AreEqual(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.Save), save.TrailingText);
 				Assert.IsNotEmpty(save.TrailingText!);
 
 				Assert.AreEqual("Command palette...", ItemOf(workbench, SampleCommandIds.CommandPalette).Label);
@@ -556,7 +556,7 @@ public sealed class SampleQuickPickTests
 				Assert.AreSequenceEqual([SampleFiles.LuaFileName, SampleFiles.SettingsFileName], LabelsOf(workbench));
 				Assert.AreSame(workbench.LuaPane(), workbench.Tabs.ActivePane);
 
-				Assert.IsTrue(workbench.Commands.QuickPick.Controller.MoveActive(1));
+				Assert.IsTrue(workbench.Commands.QuickPick.Controller.MoveActiveRow(1));
 				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync());
 
 				Assert.AreSame(workbench.SettingsPane(), workbench.Tabs.ActivePane);
@@ -882,8 +882,8 @@ public sealed class SampleQuickPickTests
 
 			workbench =>
 			{
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToSymbol));
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToWorkspaceSymbol));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.GoToSymbol));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.GoToWorkspaceSymbol));
 
 				workbench.Commands.RunCommand(SampleCommandIds.GoToSymbol);
 
@@ -919,7 +919,7 @@ public sealed class SampleQuickPickTests
 				workbench.Commands.QuickPick.Controller.Dismiss();
 
 				// The command acts on the active editor, so its stroke only runs while an editor has the keyboard focus.
-				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetDisplayText(SampleCommandIds.GoToLine));
+				Assert.IsNotEmpty(workbench.Commands.KeyBindings.GetShortcutText(SampleCommandIds.GoToLine));
 
 				workbench.Commands.RunCommand(SampleCommandIds.GoToLine);
 

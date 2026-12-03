@@ -3,8 +3,8 @@ Nickelony.Lsp.Lua.LuaLanguageServerOptions
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.<Clone>$() -> Nickelony.Lsp.Lua.LuaLanguageServerOptions!
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.AdditionalLibraryFolders.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.AdditionalLibraryFolders.init -> void
-Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnostics.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnostics.init -> void
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnosticCodes.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Lua.LuaLanguageServerOptions.DisabledDiagnosticCodes.init -> void
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticAnnotationHighlighting.get -> bool
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticAnnotationHighlighting.init -> void
 Nickelony.Lsp.Lua.LuaLanguageServerOptions.EnableSemanticHighlighting.get -> bool

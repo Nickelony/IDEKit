@@ -37,7 +37,7 @@ internal sealed class SampleHover : IDisposable
 {
 	private readonly TextEditor _editor;
 	private readonly DocumentUri _documentUri;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 	private readonly Func<int, Diagnostic?> _findDiagnostic;
 	private readonly HoverPresenter _presenter;
 	private readonly HoverController _controller;
@@ -54,14 +54,14 @@ internal sealed class SampleHover : IDisposable
 	/// </param>
 	/// <param name="theme">The token theme of the code blocks of the Markdown it renders.</param>
 	/// <param name="restDelay">How long the pointer rests over a name before the hover shows.</param>
-	/// <param name="navigateToDocumentAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// Shows a related place of a diagnostic that lies in another document, or <see langword="null"/> to report
 	/// such a place as not shown.
 	/// </param>
 	/// <param name="logger">
 	/// Receives the controller's contained failures, or <see langword="null"/> to log nothing.
 	/// </param>
-	/// <param name="quickFixes">
+	/// <param name="quickFixHooks">
 	/// The hooks that add a row to the popup of a diagnostic that opens its quick fixes,
 	/// or <see langword="null"/> to show no row.
 	/// </param>
@@ -72,14 +72,14 @@ internal sealed class SampleHover : IDisposable
 		Func<int, Diagnostic?> findDiagnostic,
 		SampleTheme theme,
 		TimeSpan restDelay,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		ILogger? logger = null,
-		HoverQuickFixHooks? quickFixes = null
+		HoverQuickFixHooks? quickFixHooks = null
 	)
 	{
 		_editor = editor;
 		_documentUri = documentUri;
-		_navigateToDocumentAsync = navigateToDocumentAsync;
+		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 		_findDiagnostic = findDiagnostic;
 		_theme = theme;
 
@@ -87,7 +87,7 @@ internal sealed class SampleHover : IDisposable
 			textArea: editor.TextArea,
 			BuildContent,
 			presentation: new HoverPresentationOptions { KeepOpenOverPopup = true },
-			quickFixes
+			quickFixHooks
 		);
 
 		_controller = HoverControllerFactory.Create(
@@ -134,12 +134,12 @@ internal sealed class SampleHover : IDisposable
 	{
 		return new MarkdownRenderOptions
 		{
-			SupportedHyperlinkSchemes = new HashSet<string>(MarkdownRenderOptions.Default.SupportedHyperlinkSchemes)
+			SupportedLinkSchemes = new HashSet<string>(MarkdownRenderOptions.Default.SupportedLinkSchemes)
 			{
 				DiagnosticHoverOperations.RelatedInformationScheme,
 			},
 
-			OpenHyperlink = link => OpenRelatedInformation(diagnostic, link),
+			OpenLink = link => OpenRelatedInformation(diagnostic, link),
 			OpenExternalUri = OpenInBrowser,
 		};
 	}
@@ -157,12 +157,12 @@ internal sealed class SampleHover : IDisposable
 				_documentUri,
 				related,
 
-				navigateToOtherDocument: other =>
+				tryNavigateToOtherDocument: other =>
 				{
-					if (_navigateToDocumentAsync is null)
+					if (_tryNavigateToOtherDocumentAsync is null)
 						return false;
 
-					_ = _navigateToDocumentAsync(new DefinitionLocation(other.Range, other.DocumentUri), CancellationToken.None);
+					_ = _tryNavigateToOtherDocumentAsync(new DefinitionLocation(other.Range, other.DocumentUri), CancellationToken.None);
 					return true;
 				}
 			);

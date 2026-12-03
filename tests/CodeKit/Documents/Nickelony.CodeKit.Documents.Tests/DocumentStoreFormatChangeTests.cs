@@ -23,7 +23,7 @@ public sealed class DocumentStoreFormatChangeTests
 	private static DocumentReplaceRequest ReplaceRequest(DocumentSnapshot snapshot, string content, TextFileFormat format) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), content, format);
 
-	private static DocumentCommitRequest CommitRequest(DocumentSnapshot snapshot) =>
+	private static DocumentSaveRequest CommitRequest(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp);
 
 	private static DocumentDiscardRequest DiscardRequest(DocumentSnapshot snapshot) =>
@@ -52,9 +52,9 @@ public sealed class DocumentStoreFormatChangeTests
 
 		Assert.IsTrue(converted.IsDirty);
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(converted), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(converted), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreSequenceEqual("one\ntwo\nthree\n"u8.ToArray(), File.ReadAllBytes(path));
 		Assert.IsFalse(committed.Snapshot!.IsDirty);
 		Assert.AreEqual(LineTerminatorStyle.Lf, committed.Snapshot.FileFormat.LineTerminatorStyle);
@@ -104,9 +104,9 @@ public sealed class DocumentStoreFormatChangeTests
 		Assert.AreEqual(DocumentMutationOutcome.Changed, chosen.Outcome);
 		Assert.IsTrue(chosen.Snapshot!.IsDirty);
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(chosen.Snapshot), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(chosen.Snapshot), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
 		Assert.AreSequenceEqual("one line"u8.ToArray(), File.ReadAllBytes(path));
 	}
 
@@ -123,7 +123,7 @@ public sealed class DocumentStoreFormatChangeTests
 		DocumentSnapshot opened = await OpenAsync(store, path);
 		DocumentMutationResult same = store.Replace(ReplaceRequest(opened, opened.Content, opened.FileFormat));
 
-		Assert.AreEqual(DocumentMutationOutcome.NoChange, same.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Unchanged, same.Outcome);
 		Assert.IsFalse(same.Snapshot!.IsDirty);
 		Assert.AreEqual(opened.Version, same.Snapshot.Version);
 	}
@@ -164,9 +164,9 @@ public sealed class DocumentStoreFormatChangeTests
 
 			Assert.IsTrue(reencoded.IsDirty, label);
 
-			DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext.CancellationToken);
+			DocumentSaveResult committed = await store.SaveAsync(CommitRequest(reencoded), TestContext.CancellationToken);
 
-			Assert.AreEqual(DocumentCommitOutcome.Committed, committed.Outcome, label);
+			Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome, label);
 			Assert.AreSequenceEqual(expected, File.ReadAllBytes(path), label);
 			Assert.AreEqual(label, committed.Snapshot!.FileFormat.EncodingDisplayName);
 			Assert.AreEqual("café", committed.Snapshot.Content, label);
@@ -191,9 +191,9 @@ public sealed class DocumentStoreFormatChangeTests
 			.Replace(ReplaceRequest(opened, opened.Content, opened.FileFormat with { Encoding = TextEncoding.Windows1252 }))
 			.Snapshot!;
 
-		DocumentCommitResult committed = await store.CommitAsync(CommitRequest(reencoded), TestContext.CancellationToken);
+		DocumentSaveResult committed = await store.SaveAsync(CommitRequest(reencoded), TestContext.CancellationToken);
 
-		Assert.AreEqual(DocumentCommitOutcome.WriteFailed, committed.Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, committed.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.InvalidEncoding, committed.Failure!.Code);
 		Assert.AreSequenceEqual(original, File.ReadAllBytes(path));
 		Assert.IsTrue(committed.Snapshot!.IsDirty);

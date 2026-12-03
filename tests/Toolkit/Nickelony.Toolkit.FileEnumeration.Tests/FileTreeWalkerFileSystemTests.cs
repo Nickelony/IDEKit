@@ -21,10 +21,10 @@ public sealed class FileTreeWalkerFileSystemTests
 		return
 		[
 			.. FileTreeWalker
-				.List(
+				.EnumerateFiles(
 					folderPath: s_root,
-					root: s_root,
-					filter: new PathGlobFilter(excludeGlobs, comparison),
+					rootFolderPath: s_root,
+					pathFilter: new PathGlobFilter(excludeGlobs, comparison),
 					fileSystem: tree,
 					gitIgnore: honorsGitIgnore ? new GitIgnoreFilter(s_root, tree, comparison) : null,
 					entryFilter,
@@ -197,9 +197,9 @@ public sealed class FileTreeWalkerFileSystemTests
 		var filter = new PathGlobFilter([], LocalPathComparisonPolicy.CaseSensitive);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			FileTreeWalker.List(
+			FileTreeWalker.EnumerateFiles(
 				folderPath: s_root,
-				root: s_root,
+				rootFolderPath: s_root,
 				filter,
 				fileSystem: null!,
 				gitIgnore: null,
@@ -224,6 +224,6 @@ public sealed class FileTreeWalkerFileSystemTests
 
 		public string GetPathOnDisk(string folderPath, string name) => _inner.GetPathOnDisk(folderPath, name);
 
-		public string? ReadText(string filePath) => _inner.ReadText(filePath);
+		public string? ReadText(string path) => _inner.ReadText(path);
 	}
 }

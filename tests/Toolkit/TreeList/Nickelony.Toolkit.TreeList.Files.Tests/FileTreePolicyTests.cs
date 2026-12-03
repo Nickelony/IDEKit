@@ -194,7 +194,7 @@ public sealed class FileTreePolicyTests
 		);
 
 		Assert.AreEqual(TreeListEditOutcome.Committed, result.Outcome);
-		Assert.AreEqual(host.Tree.PathOf("a/b/c.txt"), result.ResultKey);
+		Assert.AreEqual(host.Tree.PathOf("a/b/c.txt"), result.Key);
 
 		Assert.AreSequenceEqual(["a", "a/b", "a/b/c.txt"], [.. host.Tree.Paths()]);
 	}

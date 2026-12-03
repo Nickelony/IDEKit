@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// </remarks>
 public sealed record DocumentSymbolControllerOptions
 {
-	private readonly TimeSpan _settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private readonly TimeSpan _debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	/// <summary>
 	/// How long the text must stay unchanged after an edit before the controller asks for the symbols;
@@ -20,10 +20,10 @@ public sealed record DocumentSymbolControllerOptions
 	/// <remarks>
 	/// Every edit restarts the delay, so typing asks once, after the last keystroke.
 	/// </remarks>
-	public TimeSpan SettleDelay
+	public TimeSpan DebounceDelay
 	{
-		get => _settleDelay;
-		init => _settleDelay = NumericValidation.NonNegative(value, nameof(SettleDelay));
+		get => _debounceDelay;
+		init => _debounceDelay = NumericValidation.ValidateNonNegative(value, nameof(DebounceDelay));
 	}
 
 	/// <summary>The options with every member at its default.</summary>

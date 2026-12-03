@@ -35,7 +35,7 @@ public sealed class DocumentColorControllerFactoryTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("color-wiring-test.lua");
 
-	private static readonly DocumentColorControllerOptions s_options = DocumentColorControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly DocumentColorControllerOptions s_options = DocumentColorControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 
 	private static readonly DocumentColor s_orange = new(new TextRange(11, 7), RgbColor.FromArgb(ArgbColor.FromRgb(255, 128, 0)));
 
@@ -340,7 +340,7 @@ public sealed class DocumentColorControllerFactoryTests
 				: new TextIncrementalEdit(new TextRange(0, 0), "-- colors\n");
 
 			return Task.FromResult<IReadOnlyList<ColorPresentation>>([
-				new ColorPresentation("rgb(255, 128, 0)", edit) { AdditionalEdits = [additional] },
+				new ColorPresentation("rgb(255, 128, 0)", edit) { AdditionalTextEdits = [additional] },
 			]);
 		}
 	}

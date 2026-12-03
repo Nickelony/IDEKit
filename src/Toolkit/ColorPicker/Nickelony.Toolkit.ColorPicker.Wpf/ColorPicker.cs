@@ -44,12 +44,12 @@ public sealed partial class ColorPicker : Control
 		validateValueCallback: value => IsAtLeastOne((double)value)
 	);
 
-	/// <summary>Identifies the <see cref="HasAlpha"/> dependency property.</summary>
-	public static readonly DependencyProperty HasAlphaProperty = DependencyProperty.Register(
-		name: nameof(HasAlpha),
+	/// <summary>Identifies the <see cref="IsAlphaEnabled"/> dependency property.</summary>
+	public static readonly DependencyProperty IsAlphaEnabledProperty = DependencyProperty.Register(
+		name: nameof(IsAlphaEnabled),
 		propertyType: typeof(bool),
 		ownerType: typeof(ColorPicker),
-		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleHasAlphaChanged())
+		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleIsAlphaEnabledChanged())
 	);
 
 	/// <summary>Identifies the <see cref="IsExpanded"/> dependency property.</summary>
@@ -97,8 +97,8 @@ public sealed partial class ColorPicker : Control
 		defaultMetadata: new FrameworkPropertyMetadata(false)
 	);
 
-	private static readonly DependencyPropertyKey s_recentPropertyKey = DependencyProperty.RegisterReadOnly(
-		name: nameof(Recent),
+	private static readonly DependencyPropertyKey s_recentColorsPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(RecentColors),
 		propertyType: typeof(ColorPalette),
 		ownerType: typeof(ColorPicker),
 		typeMetadata: new FrameworkPropertyMetadata(null)
@@ -118,15 +118,15 @@ public sealed partial class ColorPicker : Control
 		typeMetadata: new FrameworkPropertyMetadata(false)
 	);
 
-	private static readonly DependencyPropertyKey s_hasRecentPropertyKey = DependencyProperty.RegisterReadOnly(
-		name: nameof(HasRecent),
+	private static readonly DependencyPropertyKey s_hasRecentColorsPropertyKey = DependencyProperty.RegisterReadOnly(
+		name: nameof(HasRecentColors),
 		propertyType: typeof(bool),
 		ownerType: typeof(ColorPicker),
 		typeMetadata: new FrameworkPropertyMetadata(false)
 	);
 
-	/// <summary>Identifies the <see cref="Recent"/> dependency property.</summary>
-	public static readonly DependencyProperty RecentProperty = s_recentPropertyKey.DependencyProperty;
+	/// <summary>Identifies the <see cref="RecentColors"/> dependency property.</summary>
+	public static readonly DependencyProperty RecentColorsProperty = s_recentColorsPropertyKey.DependencyProperty;
 
 	/// <summary>Identifies the <see cref="LiveColor"/> dependency property.</summary>
 	public static readonly DependencyProperty LiveColorProperty = s_liveColorPropertyKey.DependencyProperty;
@@ -134,8 +134,8 @@ public sealed partial class ColorPicker : Control
 	/// <summary>Identifies the <see cref="HasIntensity"/> dependency property.</summary>
 	public static readonly DependencyProperty HasIntensityProperty = s_hasIntensityPropertyKey.DependencyProperty;
 
-	/// <summary>Identifies the <see cref="HasRecent"/> dependency property.</summary>
-	public static readonly DependencyProperty HasRecentProperty = s_hasRecentPropertyKey.DependencyProperty;
+	/// <summary>Identifies the <see cref="HasRecentColors"/> dependency property.</summary>
+	public static readonly DependencyProperty HasRecentColorsProperty = s_hasRecentColorsPropertyKey.DependencyProperty;
 
 	static ColorPicker()
 	{
@@ -146,8 +146,8 @@ public sealed partial class ColorPicker : Control
 	/// <summary>Creates a picker that holds opaque black and has no palettes.</summary>
 	public ColorPicker()
 	{
-		SetValue(s_recentPropertyKey, new ColorPalette("Recent", []));
-		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (EventHandler<SwatchInvokedEventArgs>)((_, e) => HandleSwatchInvoked(e)));
+		SetValue(s_recentColorsPropertyKey, new ColorPalette("Recent", []));
+		AddHandler(ColorSwatchGrid.SwatchActionRequestedEvent, (EventHandler<SwatchActionRequestedEventArgs>)((_, e) => HandleSwatchActionRequested(e)));
 
 		InitializeState();
 	}
@@ -189,10 +189,10 @@ public sealed partial class ColorPicker : Control
 	/// Without it the picker keeps the alpha opaque, formats the hex text as <c>#RRGGBB</c>, and the default template
 	/// hides the alpha parts.
 	/// </remarks>
-	public bool HasAlpha
+	public bool IsAlphaEnabled
 	{
-		get => (bool)GetValue(HasAlphaProperty);
-		set => SetValue(HasAlphaProperty, value);
+		get => (bool)GetValue(IsAlphaEnabledProperty);
+		set => SetValue(IsAlphaEnabledProperty, value);
 	}
 
 	/// <summary>
@@ -234,13 +234,13 @@ public sealed partial class ColorPicker : Control
 	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves
 	/// it from its change event.
 	/// </summary>
-	public ColorPalette Recent => (ColorPalette)GetValue(RecentProperty);
+	public ColorPalette RecentColors => (ColorPalette)GetValue(RecentColorsProperty);
 
 	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
 	public bool HasIntensity => (bool)GetValue(HasIntensityProperty);
 
-	/// <summary>Whether <see cref="Recent"/> holds a color, so its swatches show.</summary>
-	public bool HasRecent => (bool)GetValue(HasRecentProperty);
+	/// <summary>Whether <see cref="RecentColors"/> holds a color, so its swatches show.</summary>
+	public bool HasRecentColors => (bool)GetValue(HasRecentColorsProperty);
 
 	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
 	/// <param name="element">The field whose text is checked.</param>
@@ -284,5 +284,5 @@ public sealed partial class ColorPicker : Control
 
 	private void SetHasIntensity(bool value) => SetValue(s_hasIntensityPropertyKey, value);
 
-	private void SetHasRecent(bool value) => SetValue(s_hasRecentPropertyKey, value);
+	private void SetHasRecentColors(bool value) => SetValue(s_hasRecentColorsPropertyKey, value);
 }

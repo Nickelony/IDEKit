@@ -94,7 +94,7 @@ public sealed class CompletionPopupPlacementTests
 	}
 
 	[TestMethod]
-	public void Place_FitsNeitherBelowNorAbove_SitsAboveAndPinsToTheTopOfTheWorkArea()
+	public void Place_FitsNeitherBelowNorAbove_SitsAboveAndPinsToTheTopOfTheWorkingArea()
 	{
 		Point corner = Place(Line(left: 100.0, top: 150.0), new Size(300.0, 700.0), s_workArea);
 		Assert.AreEqual(new Point(100.0, 0.0), corner);
@@ -108,14 +108,14 @@ public sealed class CompletionPopupPlacementTests
 	}
 
 	[TestMethod]
-	public void Place_WiderThanTheWorkArea_PinsToTheLeftEdge()
+	public void Place_WiderThanTheWorkingArea_PinsToTheLeftEdge()
 	{
 		Point corner = Place(Line(left: 100.0, top: 200.0), new Size(1200.0, 200.0), s_workArea);
 		Assert.AreEqual(0.0, corner.X);
 	}
 
 	[TestMethod]
-	public void Place_AnchorLeftOfTheWorkArea_PinsToTheLeftEdge()
+	public void Place_AnchorLeftOfTheWorkingArea_PinsToTheLeftEdge()
 	{
 		Point corner = Place(Line(left: -50.0, top: 200.0), s_popupSize, s_workArea);
 		Assert.AreEqual(0.0, corner.X);

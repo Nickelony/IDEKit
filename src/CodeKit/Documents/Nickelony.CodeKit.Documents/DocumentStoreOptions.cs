@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentStoreOptions
 {
 	private DocumentOpenOptions _openDefaults = DocumentOpenOptions.Default;
-	private DocumentIdentityPolicy _documentIdentity = new();
+	private DocumentIdentityPolicy _identityPolicy = new();
 
 	/// <summary>
 	/// The default options, which follow the operating system's identity rules and the default open options.
@@ -40,9 +40,9 @@ public sealed record DocumentStoreOptions
 	/// and decides which documents lie under a folder with the same comparer, so each part of a path is read
 	/// by the case rule of the volume that holds it.
 	/// </remarks>
-	public DocumentIdentityPolicy DocumentIdentity
+	public DocumentIdentityPolicy IdentityPolicy
 	{
-		get => _documentIdentity;
-		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+		get => _identityPolicy;
+		init => _identityPolicy = value ?? throw new ArgumentNullException(nameof(IdentityPolicy));
 	}
 }

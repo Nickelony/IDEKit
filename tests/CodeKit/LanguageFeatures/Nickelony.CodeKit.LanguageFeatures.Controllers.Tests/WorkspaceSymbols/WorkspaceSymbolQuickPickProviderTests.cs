@@ -44,9 +44,9 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		return new(
 			getProviders: () => providers,
-			openAsync: openAsync ?? ((_, _) => Task.CompletedTask),
-			identity: identity ?? new DocumentIdentityPolicy(),
-			options: options ?? WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] },
+			openSymbolAsync: openAsync ?? ((_, _) => Task.CompletedTask),
+			identityPolicy: identity ?? new DocumentIdentityPolicy(),
+			options: options ?? WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root] },
 			reportFault
 		);
 	}
@@ -62,7 +62,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 			options: WorkspaceSymbolQuickPickOptions.Default with
 			{
-				RootPaths = [s_root],
+				RootFolderPaths = [s_root],
 				InterimInterval = interval ?? TimeSpan.Zero,
 			}
 		);
@@ -194,7 +194,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), container: "Core")
 		);
 
-		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root], ContainerSeparator = " in " };
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root], ContainerSeparator = " in " };
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server], options: options), "u", TestContext.CancellationToken);
 
@@ -206,7 +206,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		string other = LocalPath.Normalize(Path.Combine(Path.GetTempPath(), "other-root"));
 		var server = new RecordingWorkspaceSymbolProvider(Symbol("Util", DocumentSymbolKind.Class, Path.Combine(other, "lib", "util.lua")));
-		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root, other] };
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root, other] };
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(ProviderOver([server], options: options), "u", TestContext.CancellationToken);
 
@@ -283,13 +283,13 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		var upper = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("Util.lua"), line: 3));
 		var lower = new RecordingWorkspaceSymbolProvider(Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("util.lua"), line: 3));
 
-		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> ignoringCase = await ListAsync(
 			ProviderOver(
 				[upper, lower],
 				options: options,
-				identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive }
+				identity: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 			),
 
 			"u",
@@ -300,7 +300,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			ProviderOver(
 				[upper, lower],
 				options: options,
-				identity: new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive }
+				identity: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive }
 			),
 
 			"u",
@@ -316,8 +316,8 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	{
 		var identity = new DocumentIdentityPolicy
 		{
-			FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-			Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [InRoot("cs")] = LocalPathComparisonPolicy.CaseSensitive },
+			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [InRoot("cs")] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 		var upper = new RecordingWorkspaceSymbolProvider(
@@ -330,7 +330,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: InRoot("cs", "util.lua"), line: 3)
 		);
 
-		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [s_root] };
+		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(
 			ProviderOver([upper, lower], options: options, identity: identity),
@@ -976,8 +976,8 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	[TestMethod]
 	public void Options_RejectNullRootsNullTextsAndANegativeDelay()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { RootPaths = null! });
-		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { RootPaths = [null!] });
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [null!] });
 		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { Name = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { Placeholder = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceSymbolQuickPickOptions.Default with { EmptyText = null! });
@@ -1071,8 +1071,8 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 			options: WorkspaceSymbolQuickPickOptions.Default with
 			{
-				RootPaths = [s_root],
-				LoadingWait = TimeSpan.FromMilliseconds(50),
+				RootFolderPaths = [s_root],
+				LoadTimeout = TimeSpan.FromMilliseconds(50),
 			}
 		);
 
@@ -1090,8 +1090,8 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 			options: WorkspaceSymbolQuickPickOptions.Default with
 			{
-				RootPaths = [s_root],
-				LoadingWait = TimeSpan.Zero,
+				RootFolderPaths = [s_root],
+				LoadTimeout = TimeSpan.Zero,
 			}
 		);
 
@@ -1120,7 +1120,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			WorkspaceSymbolQuickPickOptions.Default with
 			{
-				LoadingWait = TimeSpan.FromMilliseconds(-1),
+				LoadTimeout = TimeSpan.FromMilliseconds(-1),
 			}
 		);
 	}

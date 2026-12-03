@@ -13,9 +13,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions;
 public sealed record CodeActionMenuOptions
 {
 	private readonly double _maxHeight = 320.0;
-	private readonly double _anchorXOffset = 2.0;
-	private readonly double _caretAnchorYOffset = 2.0;
-	private readonly double _marginAnchorYOffset = 4.0;
+	private readonly double _anchorHorizontalOffset = 2.0;
+	private readonly double _caretAnchorVerticalOffset = 2.0;
+	private readonly double _marginAnchorVerticalOffset = 4.0;
 
 	/// <summary>
 	/// The maximum height of the actions menu in device-independent pixels; a taller item list scrolls;
@@ -25,7 +25,7 @@ public sealed record CodeActionMenuOptions
 	public double MaxHeight
 	{
 		get => _maxHeight;
-		init => _maxHeight = NumericValidation.FiniteNonNegative(value, nameof(MaxHeight));
+		init => _maxHeight = NumericValidation.ValidateFiniteNonNegative(value, nameof(MaxHeight));
 	}
 
 	/// <summary>
@@ -33,10 +33,10 @@ public sealed record CodeActionMenuOptions
 	/// applied to the caret-anchored and the margin-anchored paths; defaults to 2.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
-	public double AnchorXOffset
+	public double AnchorHorizontalOffset
 	{
-		get => _anchorXOffset;
-		init => _anchorXOffset = NumericValidation.FiniteNonNegative(value, nameof(AnchorXOffset));
+		get => _anchorHorizontalOffset;
+		init => _anchorHorizontalOffset = NumericValidation.ValidateFiniteNonNegative(value, nameof(AnchorHorizontalOffset));
 	}
 
 	/// <summary>
@@ -44,10 +44,10 @@ public sealed record CodeActionMenuOptions
 	/// applied to the caret-anchored path; defaults to 2.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative or not finite.</exception>
-	public double CaretAnchorYOffset
+	public double CaretAnchorVerticalOffset
 	{
-		get => _caretAnchorYOffset;
-		init => _caretAnchorYOffset = NumericValidation.FiniteNonNegative(value, nameof(CaretAnchorYOffset));
+		get => _caretAnchorVerticalOffset;
+		init => _caretAnchorVerticalOffset = NumericValidation.ValidateFiniteNonNegative(value, nameof(CaretAnchorVerticalOffset));
 	}
 
 	/// <summary>
@@ -59,10 +59,10 @@ public sealed record CodeActionMenuOptions
 	/// The margin path anchors at the click position instead of the line top, and its larger default offset keeps
 	/// the mouse release that opened the menu from landing on a menu item.
 	/// </remarks>
-	public double MarginAnchorYOffset
+	public double MarginAnchorVerticalOffset
 	{
-		get => _marginAnchorYOffset;
-		init => _marginAnchorYOffset = NumericValidation.FiniteNonNegative(value, nameof(MarginAnchorYOffset));
+		get => _marginAnchorVerticalOffset;
+		init => _marginAnchorVerticalOffset = NumericValidation.ValidateFiniteNonNegative(value, nameof(MarginAnchorVerticalOffset));
 	}
 
 	/// <summary>
@@ -75,7 +75,7 @@ public sealed record CodeActionMenuOptions
 	/// holds no such title, and it never passes through the editor. A replacement menu that cannot change its actions
 	/// in place closes, as it does with the option off.
 	/// </remarks>
-	public bool RefreshesOpenMenu { get; init; }
+	public bool RefreshOpenMenu { get; init; }
 
 	/// <summary>The options with every property at its documented default.</summary>
 	public static CodeActionMenuOptions Default { get; } = new();

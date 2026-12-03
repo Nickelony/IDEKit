@@ -57,7 +57,7 @@ public sealed class CommandSurfaceTests
 
 		Assert.AreEqual("Main", toolbar.Name);
 		Assert.AreSequenceEqual(["file.new", "file.save", "-", "edit.undo"], Describe(toolbar.Entries));
-		Assert.AreEqual("new", ((SurfaceCommand)toolbar.Entries[0]).IconId);
+		Assert.AreEqual("new", ((SurfaceCommand)toolbar.Entries[0]).IconKey);
 	}
 
 	[TestMethod]
@@ -153,19 +153,19 @@ public sealed class CommandSurfaceTests
 		Assert.IsTrue(save.Command.CanExecute(null));
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("file.save");
+		runner.RaiseCommandStateChanged("file.save");
 
 		Assert.IsFalse(save.IsEnabled);
-		Assert.AreEqual("Nothing to save.", save.DisabledReason);
+		Assert.AreEqual("Nothing to save.", save.UnavailableReason);
 		Assert.IsFalse(save.Command.CanExecute(null));
 		Assert.AreEqual(1, canExecuteChanges);
 		Assert.AreEqual(1, changes);
 
 		reason = null;
-		runner.RaiseStateChanged();
+		runner.RaiseCommandStateChanged();
 
 		Assert.IsTrue(save.IsEnabled);
-		Assert.IsNull(save.DisabledReason);
+		Assert.IsNull(save.UnavailableReason);
 		Assert.AreEqual(2, canExecuteChanges);
 	}
 
@@ -179,7 +179,7 @@ public sealed class CommandSurfaceTests
 		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
 
 		reason = "Nothing to save.";
-		runner.RaiseStateChanged("edit.undo");
+		runner.RaiseCommandStateChanged("edit.undo");
 
 		Assert.IsTrue(save.IsEnabled);
 
@@ -201,7 +201,7 @@ public sealed class CommandSurfaceTests
 		Assert.IsFalse(wrap.IsChecked);
 
 		wrapped = true;
-		runner.RaiseStateChanged("view.wordWrap");
+		runner.RaiseCommandStateChanged("view.wordWrap");
 
 		Assert.IsTrue(wrap.IsChecked);
 
@@ -637,7 +637,7 @@ public sealed class CommandSurfaceTests
 		var item = (SurfaceCommand)surface.Menus.Single().Entries.Single();
 
 		Assert.IsTrue(item.IsEnabled);
-		Assert.IsNull(item.DisabledReason);
+		Assert.IsNull(item.UnavailableReason);
 		Assert.IsFalse(item.IsChecked);
 	}
 

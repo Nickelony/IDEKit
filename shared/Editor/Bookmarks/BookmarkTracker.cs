@@ -34,7 +34,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Bookmarks;
 /// </remarks>
 public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChangeNotificationSource, IDisposable
 {
-	private readonly Func<TextDocument?> _documentProvider;
+	private readonly Func<TextDocument?> _getDocument;
 	private readonly TextArea? _textArea;
 	private readonly List<TextAnchor> _bookmarkAnchors = [];
 
@@ -64,18 +64,18 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// </remarks>
 	public event EventHandler? Changed;
 
-	/// <param name="documentProvider">
+	/// <param name="getDocument">
 	/// Provides the editor's <see cref="TextDocument"/> used for bookmark operations,
 	/// or <see langword="null"/> when no document is current; reads report the absence of bookmarks in that state
 	/// instead of throwing.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentProvider"/> is <see langword="null"/>.
+	/// <paramref name="getDocument"/> is <see langword="null"/>.
 	/// </exception>
-	public BookmarkTracker(Func<TextDocument?> documentProvider)
+	public BookmarkTracker(Func<TextDocument?> getDocument)
 	{
-		ArgumentNullException.ThrowIfNull(documentProvider);
-		_documentProvider = documentProvider;
+		ArgumentNullException.ThrowIfNull(getDocument);
+		_getDocument = getDocument;
 	}
 
 	/// <param name="textArea">The text area whose document the bookmarks mark.</param>
@@ -89,7 +89,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		ArgumentNullException.ThrowIfNull(textArea);
 
 		_textArea = textArea;
-		_documentProvider = () => textArea.Document;
+		_getDocument = () => textArea.Document;
 
 		textArea.DocumentChanged += HandleDocumentChanged;
 	}
@@ -123,7 +123,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	{
 		get
 		{
-			TextDocument? document = _documentProvider();
+			TextDocument? document = _getDocument();
 			return document is not null && ReferenceEquals(_bookmarkDocument, document);
 		}
 	}
@@ -137,7 +137,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// </remarks>
 	public IReadOnlyList<int> GetMarkedLineNumbers()
 	{
-		TextDocument? document = _documentProvider();
+		TextDocument? document = _getDocument();
 
 		if (document is null)
 			return s_emptyLineNumbers;
@@ -152,13 +152,13 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// to the same line, which can happen after edits merge bookmarked lines, are removed by the next toggle
 	/// so the visible bookmarks and the anchors stay in sync.
 	/// </remarks>
-	public void ToggleBookmark(int documentOffset)
+	public void ToggleBookmark(int offset)
 	{
 		TextDocument document = ReconcileDocument();
 
 		PruneInvalidAnchors(document);
 
-		DocumentLine currentLine = document.GetLineByOffset(document.ClampOffset(documentOffset));
+		DocumentLine currentLine = document.GetLineByOffset(document.ClampOffset(offset));
 		TextAnchor? bookmarkAnchor = FindBookmarkAnchor(document, currentLine);
 
 		if (bookmarkAnchor is null)
@@ -257,7 +257,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// </returns>
 	private DocumentLine? GetAdjacentBookmarkLine(int offset, bool searchForward)
 	{
-		TextDocument? document = _documentProvider();
+		TextDocument? document = _getDocument();
 
 		if (document is null || !BookmarksApplyTo(document))
 			return null;
@@ -277,7 +277,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <summary>Returns the document currently returned by the provider.</summary>
 	/// <returns>The current document.</returns>
 	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
-	private TextDocument GetCurrentDocument() => _documentProvider() ?? throw new InvalidOperationException("The document provider returned null.");
+	private TextDocument GetCurrentDocument() => _getDocument() ?? throw new InvalidOperationException("The document provider returned null.");
 
 	/// <summary>Saves the tracker's current one-based bookmark line numbers through the supplied store.</summary>
 	/// <param name="store">The store that saves the bookmarks.</param>
@@ -372,11 +372,11 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 		ArgumentNullException.ThrowIfNull(store);
 		ArgumentNullException.ThrowIfNull(documentUri);
 
-		TextDocument? document = _documentProvider();
+		TextDocument? document = _getDocument();
 
 		BookmarkLoadResult loaded = await store.LoadAsync(documentUri, cancellationToken).ConfigureAwait(true);
 
-		if (!loaded.Succeeded || !ReferenceEquals(_documentProvider(), document))
+		if (!loaded.Succeeded || !ReferenceEquals(_getDocument(), document))
 			return false;
 
 		RestoreBookmarks(loaded.LineNumbers);
@@ -489,7 +489,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <summary>Releases the anchors when the text area shows a document other than the one that holds them.</summary>
 	private void HandleDocumentChanged(object? sender, EventArgs e)
 	{
-		if (_bookmarkDocument is not null && !ReferenceEquals(_bookmarkDocument, _documentProvider()))
+		if (_bookmarkDocument is not null && !ReferenceEquals(_bookmarkDocument, _getDocument()))
 			ReleaseAnchors();
 	}
 

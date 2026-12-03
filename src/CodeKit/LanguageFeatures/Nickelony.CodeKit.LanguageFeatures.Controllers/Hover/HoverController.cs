@@ -101,7 +101,7 @@ public sealed partial class HoverController : IDisposable
 	private readonly Func<int, HoverRequest?>? _buildRequest;
 	private readonly Func<int, int?>? _resolveRequestOffset;
 	private readonly Action<HoverInformation?, Diagnostic?, int?> _showHover;
-	private readonly Func<int>? _contextVersionProvider;
+	private readonly Func<int>? _getContextVersion;
 
 	private readonly RequestLifetime _lifetime = new();
 	private bool _isOffsetMismatchWarningLogged;
@@ -155,7 +155,7 @@ public sealed partial class HoverController : IDisposable
 		_buildRequest = hooks.BuildRequest;
 		_resolveRequestOffset = hooks.ResolveRequestOffset;
 		_showHover = hooks.ShowHover;
-		_contextVersionProvider = hooks.ContextVersionProvider;
+		_getContextVersion = hooks.GetContextVersion;
 	}
 
 	/// <summary>
@@ -224,7 +224,7 @@ public sealed partial class HoverController : IDisposable
 			if (_resolveRequestOffset is null && decision.RequestOffset != hoveredOffset.Value)
 				LogOffsetMismatchOnce();
 
-			int contextVersion = _contextVersionProvider?.Invoke() ?? 0;
+			int contextVersion = _getContextVersion?.Invoke() ?? 0;
 
 			// The request starts a new generation, so a result of an earlier request cannot publish after this point.
 			int generation = _lifetime.AdvanceGeneration();
@@ -328,7 +328,7 @@ public sealed partial class HoverController : IDisposable
 		_pointerSource.Dispose();
 	}
 
-	private bool IsContextVersionCurrent(int contextVersion) => _contextVersionProvider is null || contextVersion == _contextVersionProvider();
+	private bool IsContextVersionCurrent(int contextVersion) => _getContextVersion is null || contextVersion == _getContextVersion();
 
 	// Publishes a completed hover result on the owner's thread. The checks run here, so the acceptance decision and the display form one dispatched step, and an accepted result is shown for the pointer's current offset.
 	// A throwing check still propagates, so the caller's fallback applies, and only the host show callback is contained and logged as a host-callback failure.

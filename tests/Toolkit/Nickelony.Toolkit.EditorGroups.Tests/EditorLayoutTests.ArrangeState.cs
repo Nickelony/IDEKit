@@ -87,7 +87,7 @@ public sealed partial class EditorLayoutTests
 		var target = new EditorLayout();
 
 		EditorTab first = target.Open(Uri("a"), tag: "first");
-		EditorTab twin = target.Split(first, EditorSplitKind.Right, tag: "twin");
+		EditorTab twin = target.Split(first, EditorSplitDirection.Right, tag: "twin");
 
 		var closed = new List<TabClosedEventArgs>();
 
@@ -132,7 +132,7 @@ public sealed partial class EditorLayoutTests
 		var target = new EditorLayout();
 
 		EditorTab a = target.Open(Uri("a"), tag: "a", isPreview: true);
-		EditorTab right = target.Split(a, EditorSplitKind.Right, tag: "right", documentUri: Uri("other"));
+		EditorTab right = target.Split(a, EditorSplitDirection.Right, tag: "right", documentUri: Uri("other"));
 		EditorTab b = target.Open(Uri("b"), tag: "b", group: right.Group, isPreview: true);
 
 		target.Arrange(state);
@@ -170,7 +170,7 @@ public sealed partial class EditorLayoutTests
 		var target = new EditorLayout();
 
 		EditorTab first = target.Open(Uri("a"), tag: "first");
-		EditorTab twin = target.Split(first, EditorSplitKind.Right, tag: "twin");
+		EditorTab twin = target.Split(first, EditorSplitDirection.Right, tag: "twin");
 		EditorTab b = target.Open(Uri("b"), tag: "b", group: twin.Group);
 
 		target.Arrange(state);
@@ -250,7 +250,7 @@ public sealed partial class EditorLayoutTests
 				{
 					Id = "left",
 					Tabs = [Saved("a"), Saved("b")],
-					ActiveDocument = Uri("a").ToString(),
+					ActiveDocumentUri = Uri("a").ToString(),
 				},
 				new EditorGroupState { Id = "right", Tabs = [Saved("c")] },
 			],
@@ -335,7 +335,7 @@ public sealed partial class EditorLayoutTests
 
 		var restored = new EditorLayout();
 
-		restored.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.Document));
+		restored.Restore(state, (tab, _) => EditorTabRestoreDecision.Keep(tab.DocumentUri));
 
 		EditorLayout arranged = OpenInOneGroup(["a", "b", "p", "right", "below", "float"], out _);
 
@@ -359,7 +359,7 @@ public sealed partial class EditorLayoutTests
 	// The places of the groups without the pin and preview marks, which the layout of the state had and the open tabs lack.
 	private static string PlainShape(EditorLayout layout) => Shape(layout).Replace("!", string.Empty).Replace("?", string.Empty);
 
-	private static EditorTabState Saved(string name) => new() { Document = Uri(name).ToString() };
+	private static EditorTabState Saved(string name) => new() { DocumentUri = Uri(name).ToString() };
 
 	// Two columns, "left" and "right", that hold the named documents in their strips.
 	private static EditorLayoutState TwoColumns(string[][] documents)

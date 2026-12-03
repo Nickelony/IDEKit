@@ -36,7 +36,7 @@ public sealed class LinkedEditingControllerFactoryTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("linked-wiring-test.lua");
 
-	private static readonly LinkedEditingControllerOptions s_options = LinkedEditingControllerOptions.Default with { SettleDelay = TimeSpan.Zero };
+	private static readonly LinkedEditingControllerOptions s_options = LinkedEditingControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 
 	private static readonly TextRange[] s_names = [new(0, 4), new(7, 4), new(14, 4)];
 

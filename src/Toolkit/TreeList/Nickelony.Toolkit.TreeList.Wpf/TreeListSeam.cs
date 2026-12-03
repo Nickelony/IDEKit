@@ -286,7 +286,7 @@ internal static class TreeListSeam
 		surface.LostMouseCapture += (_, _) => hooks.CaptureLost();
 		surface.MouseWheel += (_, e) => hooks.Wheel(e.Delta > 0 ? -1 : 1);
 
-		_ = SystemDrag.AttachTarget(target: surface, over: hooks.DragOver, leave: hooks.DragLeave, drop: hooks.Drop);
+		_ = SystemDrag.AttachTarget(target: surface, dragOver: hooks.DragOver, dragLeave: hooks.DragLeave, drop: hooks.Drop);
 	}
 
 	private static TreeListPointerInput ReadPointer(MouseEventArgs e, Element surface, bool isPrimary, int clickCount)

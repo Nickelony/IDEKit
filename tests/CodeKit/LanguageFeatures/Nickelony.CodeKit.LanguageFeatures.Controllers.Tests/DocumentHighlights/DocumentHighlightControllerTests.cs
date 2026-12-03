@@ -13,7 +13,7 @@ public sealed class DocumentHighlightControllerTests
 
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("highlight-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(250.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(250.0);
 
 	private static readonly DocumentHighlight[] s_count =
 	[
@@ -59,7 +59,7 @@ public sealed class DocumentHighlightControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual(24, host.Provider.Requests[1].Request.CaretOffset);
@@ -110,7 +110,7 @@ public sealed class DocumentHighlightControllerTests
 		Assert.IsEmpty(host.Shown[1]);
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual("x" + Source, host.Provider.Requests[1].Request.DocumentText);
@@ -191,7 +191,7 @@ public sealed class DocumentHighlightControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The provider failed.");
 		controller.HandleCaretMoved();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.HasCount(1, host.Shown);
@@ -214,7 +214,7 @@ public sealed class DocumentHighlightControllerTests
 
 		controller.HandleCaretMoved();
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(1, host.Provider.Requests);
 	}
@@ -237,7 +237,7 @@ public sealed class DocumentHighlightControllerTests
 
 		request.Complete(s_count);
 		controller.HandleCaretMoved();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Settle();
 
 		Assert.IsEmpty(host.Shown);
@@ -319,7 +319,7 @@ public sealed class DocumentHighlightControllerTests
 	public void TheSettleDelayOption_RejectsANegativeValue()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			_ = DocumentHighlightControllerOptions.Default with { SettleDelay = TimeSpan.FromMilliseconds(-1.0) }
+			_ = DocumentHighlightControllerOptions.Default with { DebounceDelay = TimeSpan.FromMilliseconds(-1.0) }
 		);
 	}
 
@@ -407,7 +407,7 @@ public sealed class DocumentHighlightControllerTests
 
 				options: DocumentHighlightControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -423,7 +423,7 @@ public sealed class DocumentHighlightControllerTests
 			Caret = caret;
 
 			controller.HandleCaretMoved();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

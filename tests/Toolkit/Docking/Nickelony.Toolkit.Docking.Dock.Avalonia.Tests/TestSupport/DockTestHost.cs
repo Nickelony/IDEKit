@@ -42,15 +42,15 @@ internal sealed class DockTestHost : IAsyncDisposable
 
 			hooks: new EditorDockPresenterHooks
 			{
-				TitleOf = static tab => (string)tab.Tag!,
+				GetTitle = static tab => (string)tab.Tag!,
 
-				ContentOf = tab =>
+				GetContent = tab =>
 				{
 					Created.Add(tab);
 					return new TextBlock { Text = (string)tab.Tag! };
 				},
 
-				IsDirtyOf = tab => Dirty.Contains(tab),
+				IsDirty = tab => Dirty.Contains(tab),
 
 				AttachWindow = window =>
 				{

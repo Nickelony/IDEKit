@@ -61,7 +61,7 @@ public sealed class EditorMarginAutomationTests
 
 	[TestMethod]
 	public void TheDiffHunkMargin_IsNamedDiffHunks() =>
-		Assert.AreEqual("Diff hunks", NameOf(new DiffHunkMargin(new StreamGeometry(), lines: _ => default, activate: _ => { })));
+		Assert.AreEqual("Diff hunks", NameOf(new DiffHunkMargin(new StreamGeometry(), getLines: _ => default, activate: _ => { })));
 
 	[TestMethod]
 	public void TheMergeConflictMargin_IsNamedMergeConflicts() =>

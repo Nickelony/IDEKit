@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// Until <see cref="SetBaseline"/> sets a baseline, the baseline is empty, so every line is reported as changed.
+/// Until <see cref="SetSavedText"/> sets a baseline, the baseline is empty, so every line is reported as changed.
 /// </description>
 /// </item>
 /// <item>
@@ -36,7 +36,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="SetBaseline"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
+/// <see cref="SetSavedText"/> may run on any thread and raises <see cref="Changed"/> on the calling thread,
 /// while <see cref="GetMarkedLineNumbers"/> reads the document and must run on the document's owner thread.
 /// </description>
 /// </item>
@@ -55,7 +55,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// <description>
 /// Disposal is optional and releases
 /// the source and document subscriptions and the maintained line view. After disposal, the read returns an empty list,
-/// and <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/>.
+/// and <see cref="SetSavedText"/> throws <see cref="ObjectDisposedException"/>.
 /// </description>
 /// </item>
 /// </list>
@@ -72,7 +72,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	private ISavedTextSource? _savedTextSource;
 
-	private readonly Func<TextDocument?> _documentProvider;
+	private readonly Func<TextDocument?> _getDocument;
 
 	private string[] _baselineLines = [];
 
@@ -106,12 +106,12 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	internal int MarkedLinesComputationCount { get; private set; }
 
 	/// <summary>
-	/// Raised after <see cref="SetBaseline"/> replaces the comparison baseline, and after a document
+	/// Raised after <see cref="SetSavedText"/> replaces the comparison baseline, and after a document
 	/// change once the first <see cref="GetMarkedLineNumbers"/> call attaches the tracker to the document,
 	/// because either can change the marked lines.
 	/// </summary>
 	/// <remarks>
-	/// The event is raised on the thread that caused it: the calling thread for <see cref="SetBaseline"/>,
+	/// The event is raised on the thread that caused it: the calling thread for <see cref="SetSavedText"/>,
 	/// and the document's owner thread for edits, where it arrives inside the document's change notification.
 	/// A host subscriber that touches the editor must marshal the work itself and must not edit
 	/// the document synchronously, because the document rejects a change inside another change;
@@ -119,36 +119,36 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// </remarks>
 	public event EventHandler? Changed;
 
-	/// <param name="documentProvider">
+	/// <param name="getDocument">
 	/// Provides the document whose lines are tracked, or <see langword="null"/> when no document is current;
 	/// the tracker marks nothing in that state instead of throwing.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentProvider"/> is <see langword="null"/>.
+	/// <paramref name="getDocument"/> is <see langword="null"/>.
 	/// </exception>
-	public UnsavedChangesTracker(Func<TextDocument?> documentProvider)
+	public UnsavedChangesTracker(Func<TextDocument?> getDocument)
 	{
-		ArgumentNullException.ThrowIfNull(documentProvider);
-		_documentProvider = documentProvider;
+		ArgumentNullException.ThrowIfNull(getDocument);
+		_getDocument = getDocument;
 	}
 
-	/// <summary>Replaces the comparison baseline with <paramref name="content"/>.</summary>
-	/// <param name="content">The content to compare with the current document.</param>
-	/// <exception cref="ArgumentNullException"><paramref name="content"/> is <see langword="null"/>.</exception>
+	/// <summary>Replaces the comparison baseline with <paramref name="text"/>.</summary>
+	/// <param name="text">The content to compare with the current document.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The instance has been disposed.</exception>
 	/// <remarks>
 	/// May be called from any thread; the <see cref="Changed"/> notification is raised on the calling thread.
 	/// </remarks>
-	public void SetBaseline(string content)
+	public void SetSavedText(string text)
 	{
-		ArgumentNullException.ThrowIfNull(content);
+		ArgumentNullException.ThrowIfNull(text);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
 		// The baseline write precedes the revision bump, so a reader that captures the new revision is guaranteed to observe
 		// the new baseline. The revision guard invalidates the cached marked lines. The cache is owner-thread-only, so this
 		// method, which may run on any thread, must not touch it. A reader that misses the revision bump recomputes from the
 		// new baseline.
-		_baselineLines = TextLineSplitter.Split(content);
+		_baselineLines = TextLineSplitter.Split(text);
 		Interlocked.Increment(ref _revision);
 
 		Changed?.Invoke(this, EventArgs.Empty);
@@ -164,7 +164,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// <exception cref="ObjectDisposedException">The tracker is disposed.</exception>
 	/// <remarks>
 	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved
-	/// text leaves the baseline as it is, and <see cref="SetBaseline"/> still sets one by hand. The baseline changes
+	/// text leaves the baseline as it is, and <see cref="SetSavedText"/> still sets one by hand. The baseline changes
 	/// on the thread that raises the source's event, so a source that raises it off the thread of the document makes
 	/// <see cref="Changed"/> fire there.
 	/// </remarks>
@@ -197,7 +197,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		if (_isDisposed)
 			return s_emptyLineNumbers;
 
-		TextDocument? document = _documentProvider();
+		TextDocument? document = _getDocument();
 
 		if (document is null)
 			return s_emptyLineNumbers;
@@ -211,7 +211,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	/// <remarks>
 	/// Disposal is optional, because the editor typically owns
 	/// the tracker and its document together; it releases an abandoned tracker from the document's change subscription.
-	/// <see cref="SetBaseline"/> throws <see cref="ObjectDisposedException"/> after disposal,
+	/// <see cref="SetSavedText"/> throws <see cref="ObjectDisposedException"/> after disposal,
 	/// <see cref="GetMarkedLineNumbers"/> keeps returning an empty list, and repeated calls have no effect.
 	/// </remarks>
 	public void Dispose()
@@ -248,7 +248,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	private void ApplySavedText(ISavedTextSource source)
 	{
 		if (source.SavedText is { } saved)
-			SetBaseline(saved.GetText(0, saved.TextLength));
+			SetSavedText(saved.GetText(0, saved.TextLength));
 	}
 
 	private IReadOnlyList<int> CollectMarkedLineNumbers(TextDocument document)

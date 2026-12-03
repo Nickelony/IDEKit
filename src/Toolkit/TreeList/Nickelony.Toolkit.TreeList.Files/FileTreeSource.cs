@@ -296,7 +296,7 @@ public sealed class FileTreeSource
 			return _index ??= new FileTreeIndex(
 				RootFolderPath,
 				readDirectory: ReadVisibleForIndex,
-				comparison: _options.PathComparison,
+				pathComparison: _options.PathComparison,
 				nesting: _options.Nesting,
 				cancellationToken: _lifetime.Token
 			);
@@ -483,8 +483,8 @@ public sealed class FileTreeSource
 			// A moved item keeps its state under its new path, so the tree hears of the move before it reloads the folders.
 			foreach (FileOperationStep step in e.Steps)
 			{
-				if (step is { Kind: FileOperationKind.Move, SourcePath: { } source })
-					RaiseMoved(source, step.FilePath);
+				if (step is { Kind: FileOperationStepKind.Move, SourcePath: { } source })
+					RaiseMoved(source, step.TargetPath);
 			}
 
 			HandleFoldersChanged(e.FolderPaths, e.CreatedPaths, e.DeletedPaths);
@@ -616,7 +616,7 @@ public sealed class FileTreeSource
 		HashSet<string> folders = new(KeyComparer);
 		bool changesIgnoreRules = false;
 
-		foreach (FileChange change in batch.Entries)
+		foreach (FileChange change in batch.Changes)
 		{
 			// An edit of a .gitignore file changes which entries show, though it adds and removes no entry itself.
 			changesIgnoreRules |= _options.CreateGitIgnore is not null && IsGitIgnoreFile(change.FilePath);
@@ -792,7 +792,7 @@ public sealed class FileTreeSource
 		bool isInRoot = LocalPath.TryGetRelativePathWithSlashes(
 			normalizedPath: entry.FilePath,
 			normalizedFolder: RootFolderPath,
-			comparison: _options.PathComparison,
+			pathComparison: _options.PathComparison,
 			relativePath: out string relative
 		);
 

@@ -64,22 +64,22 @@ public sealed class CommandDescriptorTests
 	[TestMethod]
 	public void IsValidId_AcceptsTheLongestLengthAndRefusesOneCharacterMore()
 	{
-		Assert.IsTrue(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdLength)));
-		Assert.IsFalse(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdLength + 1)));
+		Assert.IsTrue(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdCharacters)));
+		Assert.IsFalse(CommandDescriptor.IsValidId(new string('a', CommandDescriptor.MaxIdCharacters + 1)));
 	}
 
 	[TestMethod]
 	public void Create_AnIdOfTheLongestLength_IsAcceptedAndOneCharacterMoreThrows()
 	{
-		var longest = CommandDescriptor.Create<int>(new string('a', CommandDescriptor.MaxIdLength), CommandKind.Action, (_, _) => Task.FromResult(1));
+		var longest = CommandDescriptor.Create<int>(new string('a', CommandDescriptor.MaxIdCharacters), CommandKind.Action, (_, _) => Task.FromResult(1));
 
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
-			CommandDescriptor.Create<int>(new string('a', CommandDescriptor.MaxIdLength + 1), CommandKind.Action, (_, _) => Task.FromResult(1))
+			CommandDescriptor.Create<int>(new string('a', CommandDescriptor.MaxIdCharacters + 1), CommandKind.Action, (_, _) => Task.FromResult(1))
 		);
 
-		Assert.AreEqual(CommandDescriptor.MaxIdLength, longest.Id.Length);
+		Assert.AreEqual(CommandDescriptor.MaxIdCharacters, longest.Id.Length);
 		Assert.AreEqual("id", exception.ParamName);
-		Assert.Contains(CommandDescriptor.MaxIdLength.ToString(CultureInfo.InvariantCulture), exception.Message);
+		Assert.Contains(CommandDescriptor.MaxIdCharacters.ToString(CultureInfo.InvariantCulture), exception.Message);
 	}
 
 	[TestMethod]

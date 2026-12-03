@@ -54,7 +54,7 @@ public sealed class WorkspaceChangeDispatcherTests
 			Dispatcher = new WorkspaceChangeDispatcher(
 				new WorkspaceChangeDispatcherContext(
 					WorkspaceRootFolderPaths: workspaceRoots,
-					WorkspaceRootsDisplayText: string.Join(", ", workspaceRoots),
+					WorkspaceRootFolderPathsDisplayText: string.Join(", ", workspaceRoots),
 					ProviderDisplayName: "Test",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
 					FileWatcherFactory: Watchers.Factory,
@@ -153,7 +153,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	private static string Uri(FileChange change) => FileUriConversion.FromPath(change.FilePath);
 
 	private static StubFileWatcher MissingRootWatcher() =>
-		new() { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootFolderMissing, null) };
+		new() { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.RootUnavailable, null) };
 
 	[TestMethod]
 	public async Task EnsureWorkspaceFileWatcherStartedAsync_StartsTheWatcherOfEveryRootInOrderAndCapturesEachBaseline()
@@ -242,7 +242,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		string keptPath = Path.Combine(s_rootA, "kept.test");
 		string createdPath = Path.Combine(s_rootA, "created.test");
 
-		var entry = new FileSnapshotEntry(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
+		var entry = new FileSnapshotEntry(IsDirectory: false, LastWriteTimeUtcTicks: 1, Length: 10, ContentFingerprint: 100);
 
 		RecordingFileSnapshotTracker tracker = fixture.TrackerFor(s_rootA);
 
@@ -295,7 +295,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		FileChange change = Change(s_rootB, "b.test");
 		await fixture.DeliverAsync(s_rootB, change).ConfigureAwait(false);
 
-		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootPaths]);
+		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootFolderPaths]);
 		Assert.AreSequenceEqual([Uri(change)], [.. fixture.ForwardedUris()]);
 		Assert.AreSequenceEqual([change], [.. fixture.TrackerFor(s_rootB).AppliedChanges]);
 	}
@@ -308,7 +308,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		await fixture.Client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.CreationsFor(s_rootB));
-		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootPaths]);
+		Assert.AreSequenceEqual([s_rootA, s_rootB], [.. fixture.Dispatcher.RootFolderPaths]);
 
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -327,7 +327,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		Assert.IsTrue(await fixture.Client.RemoveWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false));
 
-		Assert.AreSequenceEqual([s_rootA], [.. fixture.Dispatcher.RootPaths]);
+		Assert.AreSequenceEqual([s_rootA], [.. fixture.Dispatcher.RootFolderPaths]);
 		Assert.IsNull(fixture.Watchers.GetActiveWatcher(s_rootB));
 
 		// A path below the removed root is outside every root now, and it is forwarded as delivered.
@@ -346,7 +346,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
 
 		Assert.IsEmpty(fixture.Watchers.Creations);
-		Assert.IsEmpty(fixture.Dispatcher.RootPaths);
+		Assert.IsEmpty(fixture.Dispatcher.RootFolderPaths);
 	}
 
 	[TestMethod]
@@ -358,7 +358,7 @@ public sealed class WorkspaceChangeDispatcherTests
 		fixture.Dispatcher.Dispose();
 		await client.AddWorkspaceFolderAsync(s_rootB, CancellationToken.None).ConfigureAwait(false);
 
-		Assert.IsEmpty(fixture.Dispatcher.RootPaths);
+		Assert.IsEmpty(fixture.Dispatcher.RootFolderPaths);
 		Assert.IsEmpty(fixture.Watchers.CreationsFor(s_rootB));
 
 		fixture.Dispose();
@@ -404,10 +404,10 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy
+			IdentityPolicy = new DocumentIdentityPolicy
 			{
-				FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
+				DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseSensitive },
 			},
 		};
 
@@ -459,7 +459,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		fixture.Watchers.Enqueue(
 			s_nestedRoot,
-			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.StartupFailed, null) }
+			new StubFileWatcher { StartResult = new FileWatcherStartResult(FileWatcherStartOutcome.Failed, null) }
 		);
 
 		await fixture.Dispatcher.EnsureWorkspaceFileWatcherStartedAsync(CancellationToken.None).ConfigureAwait(false);
@@ -646,7 +646,7 @@ public sealed class WorkspaceChangeDispatcherTests
 
 		FileChange inB = Change(s_rootB, "b.test");
 		FileChange[] inA = [.. Enumerable.Range(0, WorkspaceChangeForwarder.DefaultMaxBufferedPaths).Select(i => Change(s_rootA, $"a{i}.test"))];
-		FileSnapshotEntry entry = new(IsDirectory: false, LastWriteUtcTicks: 1, Length: 10, ContentFingerprint: 100);
+		FileSnapshotEntry entry = new(IsDirectory: false, LastWriteTimeUtcTicks: 1, Length: 10, ContentFingerprint: 100);
 
 		fixture.EnsureConnectionStarted = static _ => Task.FromResult(false);
 

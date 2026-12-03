@@ -160,7 +160,7 @@ public sealed class ColorSwatchGridTests
 
 		List<(int Index, ColorSwatchActionKind Action, ArgbColor? Color)> gestures = [];
 
-		grid.SwatchInvoked += (_, e) => gestures.Add((e.Index, e.Action, e.Color));
+		grid.SwatchActionRequested += (_, e) => gestures.Add((e.Index, e.Action, e.Color));
 
 		grid.HandleKey(Key.Right, isControlHeld: false);
 
@@ -208,7 +208,7 @@ public sealed class ColorSwatchGridTests
 		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Custom", [s_red, s_green], isEditable: true) };
 		List<(int Index, ColorSwatchActionKind Action)> gestures = [];
 
-		grid.SwatchInvoked += (_, e) => gestures.Add((e.Index, e.Action));
+		grid.SwatchActionRequested += (_, e) => gestures.Add((e.Index, e.Action));
 
 		Assert.IsTrue(grid.HandlePress(ColorPickerTestHelpers.SourceOf(grid.Swatches[1]), clickCount: 1, isControlHeld: false));
 		Assert.IsTrue(grid.HandlePress(ColorPickerTestHelpers.SourceOf(grid.Swatches[0]), clickCount: 2, isControlHeld: false));
@@ -237,7 +237,7 @@ public sealed class ColorSwatchGridTests
 	{
 		var grid = new ColorSwatchGrid { Palette = new ColorPalette("Basic", [s_red]) };
 		int gestures = 0;
-		grid.SwatchInvoked += (_, _) => gestures++;
+		grid.SwatchActionRequested += (_, _) => gestures++;
 
 		Assert.IsFalse(grid.HandlePress(source: null, clickCount: 1, isControlHeld: false));
 		Assert.AreEqual(0, gestures);
@@ -250,9 +250,9 @@ public sealed class ColorSwatchGridTests
 		var grid = new ColorSwatchGrid { Palette = palette };
 		var host = new Border { Child = grid };
 
-		SwatchInvokedEventArgs? received = null;
+		SwatchActionRequestedEventArgs? received = null;
 
-		host.AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (EventHandler<SwatchInvokedEventArgs>)((_, e) => received = e));
+		host.AddHandler(ColorSwatchGrid.SwatchActionRequestedEvent, (EventHandler<SwatchActionRequestedEventArgs>)((_, e) => received = e));
 
 		grid.HandleKey(Key.Right, isControlHeld: false);
 		grid.HandleKey(Key.Space, isControlHeld: false);

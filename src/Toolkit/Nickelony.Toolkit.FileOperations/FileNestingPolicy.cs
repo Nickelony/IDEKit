@@ -8,7 +8,7 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// Nesting is one level deep. A file that two rules put under different parents goes under the parent
 /// of the earlier rule, a file whose parent is nested itself goes under that parent's parent, and files whose parents
-/// go round in a circle nest under none. A name compares by the <see cref="Comparison"/> of the policy.
+/// go round in a circle nest under none. A name compares by the <see cref="PathComparison"/> of the policy.
 /// </para>
 /// <para>
 /// <see cref="Default"/> covers the files that .NET user interface markup, designers and T4 templates generate,
@@ -19,12 +19,12 @@ namespace Nickelony.Toolkit.FileOperations;
 public sealed class FileNestingPolicy
 {
 	private readonly CompiledRule[] _rules;
-	private readonly StringComparison _comparison;
+	private readonly StringComparison _pathComparison;
 	private readonly StringComparer _comparer;
 
 	/// <summary>Creates a policy.</summary>
 	/// <param name="rules">The rules, in the order that decides between two parents of one file.</param>
-	/// <param name="comparison">
+	/// <param name="pathComparison">
 	/// How names compare, or <see langword="null"/> for the assumption for the current platform.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
@@ -41,15 +41,15 @@ public sealed class FileNestingPolicy
 	/// <item><description>A parent without a <c>*</c> has a child with it.</description></item>
 	/// </list>
 	/// </exception>
-	public FileNestingPolicy(IEnumerable<FileNestingRule> rules, LocalPathComparisonPolicy? comparison = null)
+	public FileNestingPolicy(IEnumerable<FileNestingRule> rules, LocalPathComparisonPolicy? pathComparison = null)
 	{
 		ArgumentNullException.ThrowIfNull(rules);
 
-		LocalPathComparisonPolicy policy = comparison ?? LocalPathComparisonPolicy.ForCurrentPlatform;
+		LocalPathComparisonPolicy policy = pathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform;
 
-		Comparison = policy;
+		PathComparison = policy;
 
-		_comparison = policy.Comparison;
+		_pathComparison = policy.Comparison;
 		_comparer = policy.Comparer;
 
 		FileNestingRule[] list = [.. rules];
@@ -112,7 +112,7 @@ public sealed class FileNestingPolicy
 	public IReadOnlyList<FileNestingRule> Rules { get; }
 
 	/// <summary>How the names compare.</summary>
-	public LocalPathComparisonPolicy Comparison { get; }
+	public LocalPathComparisonPolicy PathComparison { get; }
 
 	/// <summary>Finds the file each nested file of a folder goes under.</summary>
 	/// <param name="names">The file names of one folder.</param>
@@ -173,7 +173,7 @@ public sealed class FileNestingPolicy
 		{
 			foreach (NameMatcher child in rule.Children)
 			{
-				if (!child.TryMatch(name, _comparison, out string? capture))
+				if (!child.TryMatch(name, _pathComparison, out string? capture))
 					continue;
 
 				string? parent = rule.Parent.Substitute(capture);
@@ -278,8 +278,8 @@ public sealed class FileNestingPolicy
 		{
 			if (
 				!rule.Parent.HasCapture
-				|| !rule.Parent.TryMatch(parentName, _comparison, out string? capture)
-				|| !rule.Parent.TryMatch(newParentName, _comparison, out string? newCapture)
+				|| !rule.Parent.TryMatch(parentName, _pathComparison, out string? capture)
+				|| !rule.Parent.TryMatch(newParentName, _pathComparison, out string? newCapture)
 			)
 			{
 				continue;

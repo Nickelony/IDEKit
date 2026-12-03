@@ -15,12 +15,12 @@ namespace Nickelony.CodeKit.Documents.Replacement;
 /// it applies prepared whole-content replacements and does not create, rename, delete, or compute edits from scratch.
 /// Targets are processed in list order and the operation is non-atomic, so a confirmed change stays
 /// applied when a later target fails. Each replacement completes before the next target is attempted. A no-op target
-/// or a <see cref="DocumentMutationOutcome.NoChange"/> result writes nothing and adds no change record.
+/// or a <see cref="DocumentMutationOutcome.Unchanged"/> result writes nothing and adds no change record.
 /// </remarks>
 public sealed class DocumentReplacementApplier
 {
 	private readonly Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> _replaceAsync;
-	private readonly DocumentStoreOptions _options;
+	private readonly DocumentStoreOptions _storeOptions;
 	private readonly bool _continueOnFailure;
 
 	/// <summary>Creates an applier that replaces documents through <paramref name="replaceAsync"/>.</summary>
@@ -28,7 +28,7 @@ public sealed class DocumentReplacementApplier
 	/// Replaces the logical content of one tracked document and returns the store's result, such as the result
 	/// of <see cref="IDocumentStore.Replace"/> in a completed task, or refuses before it reaches the document.
 	/// </param>
-	/// <param name="options">
+	/// <param name="storeOptions">
 	/// The store options whose identity policy compares the document URIs of the targets and results;
 	/// the default follows the operating system.
 	/// </param>
@@ -46,14 +46,14 @@ public sealed class DocumentReplacementApplier
 	/// </remarks>
 	public DocumentReplacementApplier(
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
-		DocumentStoreOptions? options = null,
+		DocumentStoreOptions? storeOptions = null,
 		DocumentReplacementApplierOptions? applierOptions = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(replaceAsync);
 
 		_replaceAsync = replaceAsync;
-		_options = options ?? DocumentStoreOptions.Default;
+		_storeOptions = storeOptions ?? DocumentStoreOptions.Default;
 		_continueOnFailure = (applierOptions ?? DocumentReplacementApplierOptions.Default).ContinueOnFailure;
 	}
 
@@ -103,9 +103,9 @@ public sealed class DocumentReplacementApplier
 	)
 	{
 		if (targets.Count == 0)
-			return CreateCompletedResult([], [], _options);
+			return CreateCompletedResult([], [], _storeOptions);
 
-		var state = new ApplicationState(_replaceAsync, _options, targets.Count);
+		var state = new ApplicationState(_replaceAsync, _storeOptions, targets.Count);
 		DocumentOperationFailure? firstFailure = null;
 
 		for (int targetIndex = 0; targetIndex < targets.Count; targetIndex++)
@@ -119,7 +119,7 @@ public sealed class DocumentReplacementApplier
 					targetResults: state.TargetResults,
 					unknownDocumentUris: state.UnknownDocumentUris,
 					firstFailure,
-					options: _options
+					storeOptions: _storeOptions
 				);
 			}
 
@@ -134,7 +134,7 @@ public sealed class DocumentReplacementApplier
 					targetResults: state.TargetResults,
 					unknownDocumentUris: state.UnknownDocumentUris,
 					firstFailure,
-					options: _options,
+					storeOptions: _storeOptions,
 					cancellation: step.Cancellation
 				);
 			}
@@ -153,19 +153,19 @@ public sealed class DocumentReplacementApplier
 					targetResults: state.TargetResults,
 					unknownDocumentUris: state.UnknownDocumentUris,
 					failure,
-					options: _options
+					storeOptions: _storeOptions
 				);
 			}
 		}
 
 		return firstFailure is null
-			? CreateCompletedResult(state.DocumentChanges, state.TargetResults, _options)
+			? CreateCompletedResult(state.DocumentChanges, state.TargetResults, _storeOptions)
 			: CreatePartialResult(
 				documentChanges: state.DocumentChanges,
 				targetResults: state.TargetResults,
 				unknownDocumentUris: state.UnknownDocumentUris,
 				failure: firstFailure,
-				options: _options
+				storeOptions: _storeOptions
 			);
 	}
 
@@ -181,7 +181,7 @@ public sealed class DocumentReplacementApplier
 		{
 			DocumentUri = target.Identity.DocumentUri,
 			ExpectedVersion = target.Identity.Version,
-			ActualVersion = actualVersion,
+			ObservedVersion = actualVersion,
 			PreparedOperationCount = preparedOperationCount,
 			Outcome = outcome,
 			Failure = failure,
@@ -240,8 +240,8 @@ public sealed class DocumentReplacementApplier
 	private static bool IsDeterministicRejection(DocumentMutationOutcome outcome)
 	{
 		return outcome
-			is DocumentMutationOutcome.StaleDocument
-				or DocumentMutationOutcome.StaleDocumentInstance
+			is DocumentMutationOutcome.StaleVersion
+				or DocumentMutationOutcome.StaleInstance
 				or DocumentMutationOutcome.DocumentNotFound
 				or DocumentMutationOutcome.OperationInProgress;
 	}
@@ -249,10 +249,10 @@ public sealed class DocumentReplacementApplier
 	private static DocumentReplacementResult CreateCompletedResult(
 		IReadOnlyList<DocumentReplacementChange> documentChanges,
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		DocumentStoreOptions options
+		DocumentStoreOptions storeOptions
 	)
 	{
-		return DocumentReplacementResult.Completed(targetResults, new DocumentReplacementChanges(documentChanges), options);
+		return DocumentReplacementResult.Applied(targetResults, new DocumentReplacementChanges(documentChanges), storeOptions);
 	}
 
 	// No partial application exists when no failure occurred and no change was recorded: each processed target was a no-op or
@@ -262,12 +262,12 @@ public sealed class DocumentReplacementApplier
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure? firstFailure,
-		DocumentStoreOptions options,
+		DocumentStoreOptions storeOptions,
 		OperationCanceledException? cancellation = null
 	)
 	{
 		if (firstFailure is null && documentChanges.Count == 0)
-			return CreateCanceledResult(targetResults, options, cancellation);
+			return CreateCanceledResult(targetResults, storeOptions, cancellation);
 
 		return CreatePartialResult(
 			documentChanges,
@@ -281,13 +281,13 @@ public sealed class DocumentReplacementApplier
 					cancellation
 				),
 
-			options
+			storeOptions
 		);
 	}
 
 	private static DocumentReplacementResult CreateCanceledResult(
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
-		DocumentStoreOptions options,
+		DocumentStoreOptions storeOptions,
 		OperationCanceledException? cancellation = null
 	)
 	{
@@ -300,7 +300,7 @@ public sealed class DocumentReplacementApplier
 				cancellation
 			),
 
-			options
+			storeOptions
 		);
 	}
 
@@ -309,7 +309,7 @@ public sealed class DocumentReplacementApplier
 		IReadOnlyList<DocumentReplacementTargetResult> targetResults,
 		IReadOnlyList<DocumentUri> unknownDocumentUris,
 		DocumentOperationFailure failure,
-		DocumentStoreOptions options
+		DocumentStoreOptions storeOptions
 	)
 	{
 		return DocumentReplacementResult.PartiallyApplied(
@@ -317,7 +317,7 @@ public sealed class DocumentReplacementApplier
 			unknownDocumentUris,
 			failure,
 			changes: new DocumentReplacementChanges(documentChanges),
-			options
+			storeOptions
 		);
 	}
 
@@ -348,20 +348,20 @@ public sealed class DocumentReplacementApplier
 	// is reusable, so this state belongs to one call and not to the applier.
 	private sealed class ApplicationState(
 		Func<DocumentReplaceRequest, CancellationToken, Task<DocumentReplacementAttemptResult>> replaceAsync,
-		DocumentStoreOptions options,
+		DocumentStoreOptions storeOptions,
 		int targetCount
 	)
 	{
 		// One or more prepared changes can target the same document. The store advances the version on each accepted
 		// replacement, so a later request for that document uses the version the earlier result confirmed, not its own stale
 		// preflight version. The dictionary uses the configured identity comparer, so case-variant URIs count as one document.
-		private readonly Dictionary<DocumentUri, long> _observedVersions = new(options.DocumentIdentity.Comparer);
+		private readonly Dictionary<DocumentUri, long> _observedVersions = new(storeOptions.IdentityPolicy.Comparer);
 
 		// Documents whose replacement did not apply (deterministic rejection or unknown outcome). A
 		// later target for the same document is not attempted: it was prepared against a document state
 		// the applier has not confirmed, and a rejection must never authorize a later write against
 		// state the application did not observe.
-		private readonly HashSet<DocumentUri> _rejectedDocuments = new(options.DocumentIdentity.Comparer);
+		private readonly HashSet<DocumentUri> _rejectedDocuments = new(storeOptions.IdentityPolicy.Comparer);
 
 		internal List<DocumentReplacementChange> DocumentChanges { get; } = [];
 

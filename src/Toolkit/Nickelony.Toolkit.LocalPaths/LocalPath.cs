@@ -76,21 +76,21 @@ public static class LocalPath
 	/// <summary>
 	/// Validates and normalizes a list of root folders, rejecting the roots that one volume treats as one folder.
 	/// </summary>
-	/// <param name="rootPaths">The root folders to normalize.</param>
-	/// <param name="identity">
+	/// <param name="rootFolderPaths">The root folders to normalize.</param>
+	/// <param name="identityPolicy">
 	/// The policy that decides which roots are duplicates, by the case rule of the volume that holds each root.
 	/// </param>
-	/// <param name="rootPathsExpression">
-	/// The argument expression of <paramref name="rootPaths"/>, which the compiler supplies and the exceptions
+	/// <param name="rootFolderPathsExpression">
+	/// The argument expression of <paramref name="rootFolderPaths"/>, which the compiler supplies and the exceptions
 	/// report as the parameter name, so a constructor that forwards its own parameter reports that parameter.
 	/// A caller omits it.
 	/// </param>
 	/// <returns>The normalized root paths in caller order, which preserve the caller's casing.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="rootPaths"/> or <paramref name="identity"/> is <see langword="null"/>.
+	/// <paramref name="rootFolderPaths"/> or <paramref name="identityPolicy"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="rootPaths"/> contains one of the following, where duplicates follow <paramref name="identity"/>:
+	/// <paramref name="rootFolderPaths"/> contains one of the following, where duplicates follow <paramref name="identityPolicy"/>:
 	/// <list type="bullet">
 	/// <item><description><see langword="null"/>, empty or whitespace-only.</description></item>
 	/// <item><description>Relative.</description></item>
@@ -105,22 +105,22 @@ public static class LocalPath
 	/// folders on a volume that it declares case-sensitive. An empty list is valid and names no root folder.
 	/// </remarks>
 	public static IReadOnlyList<string> NormalizeRoots(
-		IReadOnlyList<string> rootPaths,
-		DocumentIdentityPolicy identity,
-		[CallerArgumentExpression(nameof(rootPaths))] string? rootPathsExpression = null
+		IReadOnlyList<string> rootFolderPaths,
+		DocumentIdentityPolicy identityPolicy,
+		[CallerArgumentExpression(nameof(rootFolderPaths))] string? rootFolderPathsExpression = null
 	)
 	{
-		ArgumentNullException.ThrowIfNull(rootPaths, rootPathsExpression ?? nameof(rootPaths));
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(rootFolderPaths, rootFolderPathsExpression ?? nameof(rootFolderPaths));
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
-		string paramName = rootPathsExpression ?? nameof(rootPaths);
+		string paramName = rootFolderPathsExpression ?? nameof(rootFolderPaths);
 
-		string[] normalizedRootPaths = new string[rootPaths.Count];
-		var seenRootPaths = new HashSet<DocumentUri>(identity.Comparer);
+		string[] normalizedRootPaths = new string[rootFolderPaths.Count];
+		var seenRootPaths = new HashSet<DocumentUri>(identityPolicy.Comparer);
 
-		for (int i = 0; i < rootPaths.Count; i++)
+		for (int i = 0; i < rootFolderPaths.Count; i++)
 		{
-			string rootPath = rootPaths[i];
+			string rootPath = rootFolderPaths[i];
 
 			if (string.IsNullOrWhiteSpace(rootPath))
 				throw new ArgumentException("Root folder paths must not be null, empty, or whitespace-only.", paramName);
@@ -144,7 +144,7 @@ public static class LocalPath
 	/// <param name="normalizedFolder">
 	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
-	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="pathComparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
 	/// <see langword="true"/> when the path equals the folder or continues
 	/// it past a directory separator; otherwise, <see langword="false"/>.
@@ -157,12 +157,12 @@ public static class LocalPath
 	/// a path that spells a separator with the alternate character, where the platform has one, does not continue
 	/// the folder.
 	/// </remarks>
-	public static bool IsFolderOrDescendant(string normalizedPath, string normalizedFolder, LocalPathComparisonPolicy comparison)
+	public static bool IsFolderOrDescendant(string normalizedPath, string normalizedFolder, LocalPathComparisonPolicy pathComparison)
 	{
 		ArgumentNullException.ThrowIfNull(normalizedPath);
 		ArgumentNullException.ThrowIfNull(normalizedFolder);
 
-		if (!normalizedPath.StartsWith(normalizedFolder, comparison.Comparison))
+		if (!normalizedPath.StartsWith(normalizedFolder, pathComparison.Comparison))
 			return false;
 
 		// A drive root already ends with a separator, and any other folder, a share root included, needs a separator right after it
@@ -229,7 +229,7 @@ public static class LocalPath
 	/// </summary>
 	/// <param name="path">The fully qualified path to test, which need not exist.</param>
 	/// <param name="folder">The fully qualified folder.</param>
-	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="pathComparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
 	/// <see langword="true"/> when the final path of the path equals the final path of the folder or continues it past a
 	/// directory separator; <see langword="false"/> when it leads elsewhere, when either final path cannot be read, and
@@ -266,12 +266,12 @@ public static class LocalPath
 	/// <see cref="TryGetFinalPath"/> and calls <see cref="IsFolderOrDescendant"/> on the final paths.
 	/// </para>
 	/// </remarks>
-	public static bool IsFolderOrDescendantThroughLinks(string path, string folder, LocalPathComparisonPolicy comparison)
+	public static bool IsFolderOrDescendantThroughLinks(string path, string folder, LocalPathComparisonPolicy pathComparison)
 	{
 		ArgumentNullException.ThrowIfNull(path);
 		ArgumentNullException.ThrowIfNull(folder);
 
-		return IsInsideThroughLinks(path, folder, (finalPath, finalFolder) => IsFolderOrDescendant(finalPath, finalFolder, comparison));
+		return IsInsideThroughLinks(path, folder, (finalPath, finalFolder) => IsFolderOrDescendant(finalPath, finalFolder, pathComparison));
 	}
 
 	/// <summary>
@@ -311,7 +311,7 @@ public static class LocalPath
 	/// <param name="normalizedFolder">
 	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
-	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="pathComparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
 	/// The path below the folder, which is empty when the path is the folder itself and when the method
 	/// returns <see langword="false"/>.
@@ -331,7 +331,7 @@ public static class LocalPath
 	public static bool TryGetRelativePath(
 		string normalizedPath,
 		string normalizedFolder,
-		LocalPathComparisonPolicy comparison,
+		LocalPathComparisonPolicy pathComparison,
 		out string relativePath
 	)
 	{
@@ -340,7 +340,7 @@ public static class LocalPath
 
 		relativePath = string.Empty;
 
-		if (!IsFolderOrDescendant(normalizedPath, normalizedFolder, comparison))
+		if (!IsFolderOrDescendant(normalizedPath, normalizedFolder, pathComparison))
 			return false;
 
 		if (normalizedPath.Length > normalizedFolder.Length)
@@ -359,7 +359,7 @@ public static class LocalPath
 	/// <param name="normalizedFolder">
 	/// The normalized folder, which ends in a separator only when it is a drive root.
 	/// </param>
-	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="pathComparison">The policy that decides whether two spellings name one location.</param>
 	/// <param name="relativePath">
 	/// The path below the folder, which is empty when the path is the folder itself and when the method
 	/// returns <see langword="false"/>.
@@ -377,11 +377,11 @@ public static class LocalPath
 	public static bool TryGetRelativePathWithSlashes(
 		string normalizedPath,
 		string normalizedFolder,
-		LocalPathComparisonPolicy comparison,
+		LocalPathComparisonPolicy pathComparison,
 		out string relativePath
 	)
 	{
-		bool isBelow = TryGetRelativePath(normalizedPath, normalizedFolder, comparison, out relativePath);
+		bool isBelow = TryGetRelativePath(normalizedPath, normalizedFolder, pathComparison, out relativePath);
 
 		if (Path.DirectorySeparatorChar != '/')
 			relativePath = relativePath.Replace(Path.DirectorySeparatorChar, '/');
@@ -393,7 +393,7 @@ public static class LocalPath
 	/// <param name="normalizedPath">The normalized path to move, which is the source folder or lies beneath it.</param>
 	/// <param name="normalizedSourceFolder">The normalized folder that the path lies beneath.</param>
 	/// <param name="destinationFolder">The folder that takes its place, which is used as given.</param>
-	/// <param name="comparison">The policy that decides whether the path lies beneath the source folder.</param>
+	/// <param name="pathComparison">The policy that decides whether the path lies beneath the source folder.</param>
 	/// <returns>The destination folder joined with the part of the path below the source folder.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="normalizedPath"/>, <paramref name="normalizedSourceFolder"/> or <paramref name="destinationFolder"/>
@@ -402,13 +402,13 @@ public static class LocalPath
 	/// <exception cref="ArgumentException">
 	/// <paramref name="normalizedPath"/> is neither <paramref name="normalizedSourceFolder"/> nor beneath it.
 	/// </exception>
-	public static string Rebase(string normalizedPath, string normalizedSourceFolder, string destinationFolder, LocalPathComparisonPolicy comparison)
+	public static string Rebase(string normalizedPath, string normalizedSourceFolder, string destinationFolder, LocalPathComparisonPolicy pathComparison)
 	{
 		ArgumentNullException.ThrowIfNull(normalizedPath);
 		ArgumentNullException.ThrowIfNull(normalizedSourceFolder);
 		ArgumentNullException.ThrowIfNull(destinationFolder);
 
-		if (!TryGetRelativePath(normalizedPath, normalizedFolder: normalizedSourceFolder, comparison, out string relativePath))
+		if (!TryGetRelativePath(normalizedPath, normalizedFolder: normalizedSourceFolder, pathComparison, out string relativePath))
 			throw new ArgumentException($"The path '{normalizedPath}' is neither '{normalizedSourceFolder}' nor beneath it.", nameof(normalizedPath));
 
 		return Path.Combine(destinationFolder, relativePath);
@@ -417,29 +417,29 @@ public static class LocalPath
 	/// <summary>
 	/// Describes a folder by its path below the root folder that holds it, for a list that shows where a file lives.
 	/// </summary>
-	/// <param name="normalizedRoots">The normalized root folders.</param>
+	/// <param name="normalizedRootFolderPaths">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
-	/// <param name="comparison">The policy that decides whether two spellings name one location.</param>
+	/// <param name="pathComparison">The policy that decides whether two spellings name one location.</param>
 	/// <returns>
 	/// The path below the first root that holds the folder, in slashes, with the root's name in front
 	/// when there are several roots. A root itself is <see langword="null"/> for one root, and its name for several.
 	/// A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedRoots"/>, an entry of it or <paramref name="normalizedFolder"/>
+	/// <paramref name="normalizedRootFolderPaths"/>, an entry of it or <paramref name="normalizedFolder"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	public static string? DescribeFolder(IReadOnlyList<string> normalizedRoots, string normalizedFolder, LocalPathComparisonPolicy comparison)
+	public static string? DescribeFolder(IReadOnlyList<string> normalizedRootFolderPaths, string normalizedFolder, LocalPathComparisonPolicy pathComparison)
 	{
-		ArgumentNullException.ThrowIfNull(normalizedRoots);
+		ArgumentNullException.ThrowIfNull(normalizedRootFolderPaths);
 		ArgumentNullException.ThrowIfNull(normalizedFolder);
 
-		foreach (string root in normalizedRoots)
+		foreach (string root in normalizedRootFolderPaths)
 		{
-			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
+			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRootFolderPaths));
 
-			if (TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: root, comparison, relativePath: out string below))
-				return DescribeBelow(normalizedRoots, root, below);
+			if (TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: root, pathComparison, relativePath: out string below))
+				return DescribeBelow(normalizedRootFolderPaths, root, below);
 		}
 
 		return normalizedFolder;
@@ -449,7 +449,7 @@ public static class LocalPath
 	/// Describes a folder by its path below the root folder that holds it, reading each folder name by the rule
 	/// of the volume that holds it.
 	/// </summary>
-	/// <param name="normalizedRoots">The normalized root folders.</param>
+	/// <param name="normalizedRootFolderPaths">The normalized root folders.</param>
 	/// <param name="normalizedFolder">The normalized folder to describe.</param>
 	/// <param name="comparer">The comparer that decides whether the folder lies below a root.</param>
 	/// <returns>
@@ -458,25 +458,25 @@ public static class LocalPath
 	/// A folder that no root holds is its normalized path.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="normalizedRoots"/>, an entry of it, <paramref name="normalizedFolder"/>
+	/// <paramref name="normalizedRootFolderPaths"/>, an entry of it, <paramref name="normalizedFolder"/>
 	/// or <paramref name="comparer"/> is <see langword="null"/>.
 	/// </exception>
-	public static string? DescribeFolder(IReadOnlyList<string> normalizedRoots, string normalizedFolder, DocumentUriComparer comparer)
+	public static string? DescribeFolder(IReadOnlyList<string> normalizedRootFolderPaths, string normalizedFolder, DocumentUriComparer comparer)
 	{
-		ArgumentNullException.ThrowIfNull(normalizedRoots);
+		ArgumentNullException.ThrowIfNull(normalizedRootFolderPaths);
 		ArgumentNullException.ThrowIfNull(normalizedFolder);
 		ArgumentNullException.ThrowIfNull(comparer);
 
-		foreach (string root in normalizedRoots)
+		foreach (string root in normalizedRootFolderPaths)
 		{
-			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRoots));
+			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRootFolderPaths));
 
 			if (comparer.TryGetRelativePath(normalizedPath: normalizedFolder, normalizedFolder: root, relativePath: out string below))
 			{
 				if (Path.DirectorySeparatorChar != '/')
 					below = below.Replace(Path.DirectorySeparatorChar, '/');
 
-				return DescribeBelow(normalizedRoots, root, below);
+				return DescribeBelow(normalizedRootFolderPaths, root, below);
 			}
 		}
 
@@ -503,14 +503,14 @@ public static class LocalPath
 
 	// The description of a folder that a root holds: the name of the root leads when there are several roots, and the root itself has none
 	// when it is the only one.
-	private static string? DescribeBelow(IReadOnlyList<string> normalizedRoots, string root, string below)
+	private static string? DescribeBelow(IReadOnlyList<string> normalizedRootFolderPaths, string rootFolderPath, string below)
 	{
-		if (normalizedRoots.Count > 1)
+		if (normalizedRootFolderPaths.Count > 1)
 		{
-			string rootName = Path.GetFileName(root);
+			string rootName = Path.GetFileName(rootFolderPath);
 
 			if (rootName.Length == 0)
-				rootName = root;
+				rootName = rootFolderPath;
 
 			return below.Length == 0 ? rootName : $"{rootName}/{below}";
 		}

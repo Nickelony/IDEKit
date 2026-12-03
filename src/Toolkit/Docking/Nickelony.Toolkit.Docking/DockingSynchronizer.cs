@@ -10,13 +10,13 @@ namespace Nickelony.Toolkit.Docking;
 /// <para>
 /// A library edit is a proposal: <see cref="Reconcile"/> reads what the library shows,
 /// the layout applies its rules to it, and the library then shows the layout
-/// again where the two differ. A change of the layout reaches the library through <see cref="Realize"/> on its own. The
+/// again where the two differ. A change of the layout reaches the library through <see cref="ApplyLayout"/> on its own. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md#how-an-edit-travels">docking guide</see>
 /// walks through each step.
 /// </para>
 /// <para>
 /// A synchronizer belongs to the thread of its library and of its layout.
-/// Call <see cref="Realize"/> once after the wiring so the library shows the layout, and dispose the synchronizer
+/// Call <see cref="ApplyLayout"/> once after the wiring so the library shows the layout, and dispose the synchronizer
 /// before the library.
 /// </para>
 /// </remarks>
@@ -104,12 +104,12 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
 	/// <remarks>
 	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
-	/// after it read it. During a <see cref="Hold"/> it asks for the reconcile that runs when the last hold ends,
+	/// after it read it. During a <see cref="DeferReconcile"/> it asks for the reconcile that runs when the last hold ends,
 	/// so a change of the layout reaches the library even when the library raised no event meanwhile. A call that fails
 	/// is logged and asks for a reconcile, which repairs the library on the next turn, so no exception reaches the host
 	/// call that changed the layout.
 	/// </remarks>
-	public void Realize()
+	public void ApplyLayout()
 	{
 		if (_isApplying || _isDisposed || _isPosted || _isPending)
 			return;
@@ -130,9 +130,9 @@ public sealed class DockingSynchronizer : IDisposable
 
 			DockingSnapshot wanted = DockingSnapshotBuilder.Build(_layout, Map);
 
-			if (!wanted.Matches(_target.Describe()))
+			if (!wanted.Matches(_target.Capture()))
 			{
-				_target.Realize(wanted, Map);
+				_target.Apply(wanted, Map);
 
 				// The target bound the objects it made, so the snapshot of what the library shows names them.
 				wanted = DockingSnapshotBuilder.Build(_layout, Map);
@@ -158,7 +158,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// Asks for a reconcile that runs once on the dispatcher after the call that raised the library event has returned.
 	/// </summary>
 	/// <remarks>
-	/// Requests that arrive before it runs share it, and a request during a <see cref="Hold"/> waits
+	/// Requests that arrive before it runs share it, and a request during a <see cref="DeferReconcile"/> waits
 	/// for the release of the last hold. A request that arrives while the synchronizer applies a change is the library
 	/// reporting that change, and is ignored.
 	/// </remarks>
@@ -189,7 +189,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// A handle that releases the hold; the reconcile that was requested meanwhile is requested again when the last
 	/// hold is released.
 	/// </returns>
-	public IDisposable Hold()
+	public IDisposable DeferReconcile()
 	{
 		_holds++;
 		return new HoldLease(this);
@@ -205,11 +205,11 @@ public sealed class DockingSynchronizer : IDisposable
 		_layout.Changed -= HandleLayoutChanged;
 	}
 
-	private void HandleLayoutChanged(object? sender, EventArgs e) => Realize();
+	private void HandleLayoutChanged(object? sender, EventArgs e) => ApplyLayout();
 
 	private void ReconcileCore()
 	{
-		DockingSnapshot shown = _target.Describe();
+		DockingSnapshot shown = _target.Capture();
 
 		// A library that shows no pane anywhere has not been realized yet, so its state says nothing about the layout. A main area with no pane
 		// beside a window that has one is the library moving the only dock of the main area, which is a change to read.
@@ -227,7 +227,7 @@ public sealed class DockingSynchronizer : IDisposable
 
 		if (!wanted.Matches(shown))
 		{
-			_target.Realize(wanted, Map);
+			_target.Apply(wanted, Map);
 			wanted = DockingSnapshotBuilder.Build(_layout, Map);
 		}
 
@@ -237,7 +237,7 @@ public sealed class DockingSynchronizer : IDisposable
 	private void ShowLayout()
 	{
 		Map.Prune(_layout);
-		_target.Realize(DockingSnapshotBuilder.Build(_layout, Map), Map);
+		_target.Apply(DockingSnapshotBuilder.Build(_layout, Map), Map);
 		_synced = DockingSnapshotBuilder.Build(_layout, Map);
 	}
 

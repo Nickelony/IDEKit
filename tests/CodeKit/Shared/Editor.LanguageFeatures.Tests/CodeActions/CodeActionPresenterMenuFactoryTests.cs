@@ -56,7 +56,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 	}
 
 	[TestMethod]
-	public void TheInvokedCallback_ExecutesTheChosenActionThroughTheController()
+	public void TheRunCallback_RunsTheChosenActionThroughTheController()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
 		using CodeActionController controller = host.CreateController();
@@ -70,11 +70,11 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		CodeActionPresenterTestHost.RunToCompletion(menu.Invoked!(menu.Actions[0]));
 
-		Assert.AreEqual("Fix it", host.Executed.Single().Title);
+		Assert.AreEqual("Fix it", host.Applied.Single().Title);
 	}
 
 	[TestMethod]
-	public void TheInvokedCallback_CalledFromAnotherThread_ExecutesOnTheTextAreaThreadAndReportsTheOutcome()
+	public void TheRunCallback_CalledFromAnotherThread_ExecutesOnTheTextAreaThreadAndReportsTheOutcome()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
 		using CodeActionController controller = host.CreateController();
@@ -88,13 +88,13 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		int textAreaThread = Environment.CurrentManagedThreadId;
 		CodeAction chosen = menu.Actions[0];
-		Task<CodeActionExecutionOutcome> choice = Task.Run(() => menu.Invoked!(chosen));
+		Task<CodeActionRunOutcome> choice = Task.Run(() => menu.Invoked!(chosen));
 
 		DispatcherTestHelpers.PumpUntil(() => choice.IsCompleted);
 
-		Assert.AreEqual(CodeActionExecutionOutcome.Completed, choice.GetAwaiter().GetResult());
-		Assert.AreEqual("Fix it", host.Executed.Single().Title);
-		Assert.AreEqual(textAreaThread, host.ExecutionThreadIds.Single());
+		Assert.AreEqual(CodeActionRunOutcome.Completed, choice.GetAwaiter().GetResult());
+		Assert.AreEqual("Fix it", host.Applied.Single().Title);
+		Assert.AreEqual(textAreaThread, host.ApplyThreadIds.Single());
 	}
 
 	[TestMethod]
@@ -130,7 +130,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 			new CodeActionPresentationOptions
 			{
 				MenuFactory = _ => menu,
-				MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true },
+				MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true },
 			}
 		);
 
@@ -163,7 +163,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 			new CodeActionPresentationOptions
 			{
 				MenuFactory = _ => menu,
-				MenuOptions = CodeActionMenuOptions.Default with { RefreshesOpenMenu = true },
+				MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true },
 			}
 		);
 
@@ -215,7 +215,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		public Point Anchor { get; private set; }
 
-		public Func<CodeAction, Task<CodeActionExecutionOutcome>>? Invoked { get; private set; }
+		public Func<CodeAction, Task<CodeActionRunOutcome>>? Invoked { get; private set; }
 
 		public int CloseCount { get; private set; }
 
@@ -227,11 +227,11 @@ public sealed class CodeActionPresenterMenuFactoryTests
 
 		public bool IsOpen { get; private set; }
 
-		public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionExecutionOutcome>> invoked)
+		public bool TryOpen(IReadOnlyList<CodeAction> actions, Point anchor, Func<CodeAction, Task<CodeActionRunOutcome>> runAsync)
 		{
 			Actions = actions;
 			Anchor = anchor;
-			Invoked = invoked;
+			Invoked = runAsync;
 			IsOpen = true;
 
 			return true;

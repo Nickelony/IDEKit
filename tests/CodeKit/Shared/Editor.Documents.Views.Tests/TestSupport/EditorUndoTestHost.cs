@@ -111,13 +111,13 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 	{
 		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? saved));
 
-		_ = await Coordinator.CommitAsync(new DocumentCommitRequest(saved.Identity, saved.OnDiskStamp));
+		_ = await Coordinator.SaveAsync(new DocumentSaveRequest(saved.Identity, saved.OnDiskStamp));
 
 		Close(pane);
 
 		Assert.IsTrue(Store.TryGetSnapshot(pane.Uri, out DocumentSnapshot? closed));
 
-		_ = await Coordinator.ReleaseAsync(new DocumentReleaseRequest(closed.Identity));
+		_ = await Coordinator.CloseAsync(new DocumentCloseRequest(closed.Identity));
 	}
 
 	public async ValueTask DisposeAsync()
@@ -140,7 +140,7 @@ internal sealed class EditorUndoTestHost : IAsyncDisposable
 
 			options: (options ?? EditorUndoRecorderOptions.Default) with
 			{
-				Clock = Clock,
+				TimeProvider = Clock,
 			}
 		);
 

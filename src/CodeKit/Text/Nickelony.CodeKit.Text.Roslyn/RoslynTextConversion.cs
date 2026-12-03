@@ -34,7 +34,7 @@ public static class RoslynTextConversion
 	/// <summary>Converts a Roslyn change into an edit.</summary>
 	/// <param name="change">The change to convert.</param>
 	/// <returns>The edit, whose replacement text is empty for a change that deletes its span.</returns>
-	public static TextIncrementalEdit ToTextEdit(RoslynTextChange change) => new(ToTextRange(change.Span), change.NewText ?? string.Empty);
+	public static TextIncrementalEdit ToTextIncrementalEdit(RoslynTextChange change) => new(ToTextRange(change.Span), change.NewText ?? string.Empty);
 
 	/// <summary>Converts an edit into a Roslyn change.</summary>
 	/// <param name="edit">The edit to convert.</param>

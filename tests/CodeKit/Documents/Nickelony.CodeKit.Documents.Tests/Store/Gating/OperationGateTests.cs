@@ -94,7 +94,7 @@ public sealed class OperationGateTests
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(TestHost.IdentityOf(document, version: 1), captureSnapshot: false);
 
-		Assert.AreEqual(OperationBeginOutcome.StaleDocument, begin.Outcome);
+		Assert.AreEqual(OperationBeginOutcome.StaleVersion, begin.Outcome);
 		Assert.AreEqual(3, begin.FailureSnapshot?.Version);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}
@@ -176,7 +176,7 @@ public sealed class OperationGateTests
 			requiresFile: true
 		);
 
-		Assert.AreEqual(OperationBeginOutcome.StaleDocument, begin.Outcome);
+		Assert.AreEqual(OperationBeginOutcome.StaleVersion, begin.Outcome);
 		Assert.IsNull(begin.PreGateOutcome);
 	}
 

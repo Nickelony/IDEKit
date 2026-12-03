@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// at its offsets in the current text until the next set, and <see cref="CurrentVersion"/> names that text.
 /// </para>
 /// <para>
-/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="DiagnosticsControllerOptions.SettleDelay"/>,
+/// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the <see cref="DiagnosticsControllerOptions.DebounceDelay"/>,
 /// so typing pulls once after the last keystroke. The controller pulls once more on the dispatcher turn after its creation, and the source's
 /// subscription delivers the diagnostics the source already holds on that turn too.
 /// </para>
@@ -65,7 +65,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesGuide.md#one-controller-per-document">language-features guide</see>
 	/// says.
 	/// </param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether the URI of a pushed set
 	/// names <paramref name="documentUri"/>.
 	/// </param>
@@ -78,7 +78,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for pull and hook failures.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="identity"/>,
+	/// <paramref name="documentUri"/>, <paramref name="identityPolicy"/>,
 	/// <paramref name="hooks"/> or <paramref name="dispatcher"/> is <see langword="null"/>, or a required hook
 	/// is <see langword="null"/>.
 	/// </exception>
@@ -91,7 +91,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// </exception>
 	public DiagnosticsController(
 		DocumentUri documentUri,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		IDiagnosticsProvider? provider,
 		IDiagnosticsSource? source,
 		DiagnosticsControllerHooks hooks,
@@ -101,7 +101,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		ArgumentNullException.ThrowIfNull(hooks);
 		ArgumentNullException.ThrowIfNull(dispatcher);
@@ -125,9 +125,9 @@ public sealed partial class DiagnosticsController : IDisposable
 		_getShownRange = hooks.GetShownRange;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_debouncer = new DispatcherDebouncer(resolvedOptions.SettleDelay, dispatcher);
+		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
-		_subscription = source?.Subscribe(documentUri, identity, dispatcher, onChanged: HandlePushed);
+		_subscription = source?.Subscribe(documentUri, identityPolicy, dispatcher, onChanged: HandlePushed);
 
 		if (provider is not null)
 			dispatcher.Post(() => _ = PullAsync());

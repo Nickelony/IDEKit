@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <item>
 /// <description>
 /// The coordinator reads the state of the views only after every entry completed, so the barrier must hold
-/// once the task of <see cref="EnterDeleteLeaseAsync"/> completes. Typing the view accepted before that is seen
+/// once the task of <see cref="AcquireDeleteLeaseAsync"/> completes. Typing the view accepted before that is seen
 /// by the check, and typing after it is refused.
 /// </description>
 /// </item>
@@ -37,10 +37,10 @@ public interface IDocumentDeleteLeaseView : IDocumentView
 	/// A token that can cancel the entry, which the coordinator cancels when it stops.
 	/// </param>
 	/// <returns>
-	/// <see cref="DocumentViewDeleteLeaseOutcome.Entered"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/>
+	/// <see cref="DocumentViewDeleteLeaseOutcome.Acquired"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/>
 	/// from a view that cannot enter the lease.
 	/// </returns>
-	ValueTask<DocumentViewDeleteLeaseResult> EnterDeleteLeaseAsync(CancellationToken cancellationToken = default);
+	ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default);
 
 	/// <summary>Releases one entry of the view's delete lease after its operation completed or was abandoned.</summary>
 	/// <param name="cancellationToken">

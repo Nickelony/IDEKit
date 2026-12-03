@@ -1,6 +1,6 @@
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.CodeKit.TextMate;
-using Nickelony.CodeKit.Themes;
+using Nickelony.CodeKit.ColorThemes;
 #if AVALONIA
 using Nickelony.CodeKit.Editor.Avalonia.Rendering;
 
@@ -91,7 +91,7 @@ public sealed class ThemeSemanticTokenStyleResolver : ISemanticTokenStyleResolve
 	{
 		ArgumentNullException.ThrowIfNull(token);
 
-		TextMateTokenStyle style = _styles.Resolve(token.Type, token.Modifiers, LanguageId);
+		TokenStyle style = _styles.Resolve(token.Type, token.Modifiers, LanguageId);
 
 		return _runStyles.GetOrAdd(style.Foreground, style.IsBold, style.IsItalic, style.IsUnderline, style.IsStrikethrough);
 	}

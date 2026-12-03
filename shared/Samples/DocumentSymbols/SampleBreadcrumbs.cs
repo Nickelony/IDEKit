@@ -42,7 +42,7 @@ internal sealed class SampleBreadcrumbs : IDisposable
 	public void Dispose()
 	{
 		_controller.Dispose();
-		_bar.ShowPath([]);
+		_bar.SetSegments([]);
 		SetShown(_bar, false);
 	}
 

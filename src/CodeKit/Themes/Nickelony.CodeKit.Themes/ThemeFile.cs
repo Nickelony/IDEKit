@@ -1,4 +1,4 @@
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>
 /// The UTF-8 text of one theme file and where it came from, which turns the offset of a value into the place

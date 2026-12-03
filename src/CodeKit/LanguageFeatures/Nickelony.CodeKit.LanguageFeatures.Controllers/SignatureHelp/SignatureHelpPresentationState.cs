@@ -23,5 +23,5 @@ public readonly record struct SignatureHelpPresentationState(
 		new(SignatureHelp: null, IsVisible: false, IsRequestInFlight: false, IsRequestScheduled: false);
 
 	/// <summary>Whether the popup is visible, a request is in flight, or a request is scheduled.</summary>
-	public bool IsPresentationVisibleOrRequestScheduled => IsVisible || IsRequestInFlight || IsRequestScheduled;
+	public bool IsPresentationVisibleOrRequestPending => IsVisible || IsRequestInFlight || IsRequestScheduled;
 }

@@ -19,19 +19,19 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 {
 	private readonly Func<IReadOnlyList<IWorkspaceSymbolProvider>> _getProviders;
-	private readonly Func<WorkspaceSymbol, CancellationToken, Task> _openAsync;
-	private readonly DocumentIdentityPolicy _identity;
+	private readonly Func<WorkspaceSymbol, CancellationToken, Task> _openSymbolAsync;
+	private readonly DocumentIdentityPolicy _identityPolicy;
 	private readonly WorkspaceSymbolQuickPickOptions _options;
 	private readonly Action<Exception>? _reportFault;
 
 	/// <param name="getProviders">
 	/// Gets the providers to search, in the order their symbols list. It runs on the dispatcher thread.
 	/// </param>
-	/// <param name="openAsync">
+	/// <param name="openSymbolAsync">
 	/// Opens the document of a symbol at its range, or at its start when the range stayed unknown.
 	/// It runs on the dispatcher thread, so it may touch the UI.
 	/// </param>
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides which workspace roots hold a document, and which results name
 	/// one document.
 	/// </param>
@@ -41,24 +41,24 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 	/// It runs on the dispatcher thread, so it may touch the UI. A <see langword="null"/> value drops the failures.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="getProviders"/>, <paramref name="openAsync"/> or <paramref name="identity"/>
+	/// <paramref name="getProviders"/>, <paramref name="openSymbolAsync"/> or <paramref name="identityPolicy"/>
 	/// is <see langword="null"/>.
 	/// </exception>
 	public WorkspaceSymbolQuickPickProvider(
 		Func<IReadOnlyList<IWorkspaceSymbolProvider>> getProviders,
-		Func<WorkspaceSymbol, CancellationToken, Task> openAsync,
-		DocumentIdentityPolicy identity,
+		Func<WorkspaceSymbol, CancellationToken, Task> openSymbolAsync,
+		DocumentIdentityPolicy identityPolicy,
 		WorkspaceSymbolQuickPickOptions? options = null,
 		Action<Exception>? reportFault = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(getProviders);
-		ArgumentNullException.ThrowIfNull(openAsync);
-		ArgumentNullException.ThrowIfNull(identity);
+		ArgumentNullException.ThrowIfNull(openSymbolAsync);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
 
 		_getProviders = getProviders;
-		_openAsync = openAsync;
-		_identity = identity;
+		_openSymbolAsync = openSymbolAsync;
+		_identityPolicy = identityPolicy;
 		_options = options ?? WorkspaceSymbolQuickPickOptions.Default;
 		_reportFault = reportFault;
 	}
@@ -99,7 +99,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 			return [];
 
 		IReadOnlyList<IWorkspaceSymbolProvider> providers = _getProviders();
-		var merger = new WorkspaceSymbolMerger(providers, _identity);
+		var merger = new WorkspaceSymbolMerger(providers, _identityPolicy);
 
 		var matcher = new SymbolQueryMatcher(request.Query);
 
@@ -158,13 +158,13 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 			}
 		}
 
-		await _openAsync(symbol, cancellationToken).ConfigureAwait(true);
+		await _openSymbolAsync(symbol, cancellationToken).ConfigureAwait(true);
 	}
 
 	// Waits until every provider that is loading has finished, and tells whether it waited for one; the wait is bounded by the option.
 	private async Task<bool> WaitForLoadingAsync(IReadOnlyList<IWorkspaceSymbolProvider> providers, CancellationToken cancellationToken)
 	{
-		if (_options.LoadingWait == TimeSpan.Zero)
+		if (_options.LoadTimeout == TimeSpan.Zero)
 			return false;
 
 		var waits = new List<Task>();
@@ -180,7 +180,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 
 		try
 		{
-			await Task.WhenAll(waits).WaitAsync(_options.LoadingWait, cancellationToken).ConfigureAwait(true);
+			await Task.WhenAll(waits).WaitAsync(_options.LoadTimeout, cancellationToken).ConfigureAwait(true);
 		}
 		catch (TimeoutException)
 		{
@@ -293,7 +293,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 				continue;
 
 			items.Add(
-				new QuickPickItem($"{symbol.Location.DocumentUri}|{entry.Identity}", symbol.Name)
+				new QuickPickItem($"{symbol.Location.DocumentUri}|{entry.Key}", symbol.Name)
 				{
 					Description = description,
 					IconKey = symbol.Kind.ToIconKey(),
@@ -324,7 +324,7 @@ public sealed class WorkspaceSymbolQuickPickProvider : IQuickPickProvider
 		if (string.IsNullOrEmpty(folder))
 			return fileName;
 
-		string? described = LocalPath.DescribeFolder(_options.RootPaths, folder, _identity.Comparer);
+		string? described = LocalPath.DescribeFolder(_options.RootFolderPaths, folder, _identityPolicy.Comparer);
 
 		return string.IsNullOrEmpty(described) ? fileName : $"{described}/{fileName}";
 	}

@@ -18,7 +18,7 @@ public sealed class RegisteredWatchPlannerTests
 		new(pattern, baseUri, kind);
 
 	private static IReadOnlyList<RegisteredWatchPlan> Plan(params FileSystemWatcherPayload[] watchers) =>
-		RegisteredWatchPlanner.Plan(watchers, workspaceRoots: s_roots, profileSpecifications: s_profile, identity: TestPaths.Identity);
+		RegisteredWatchPlanner.Plan(watchers, workspaceRoots: s_roots, profileSpecifications: s_profile, identityPolicy: TestPaths.IdentityPolicy);
 
 	private static string Described(RegisteredWatchPlan plan) =>
 		Path.GetRelativePath(TestPaths.Root, plan.FolderPath) + ":" + string.Join(",", plan.Specifications.Select(Described));
@@ -118,7 +118,7 @@ public sealed class RegisteredWatchPlannerTests
 			watchers: [Watcher("**/*.cfg")],
 			workspaceRoots: s_roots,
 			profileSpecifications: direct,
-			identity: TestPaths.Identity
+			identityPolicy: TestPaths.IdentityPolicy
 		);
 
 		Assert.AreSequenceEqual([".:**/*.cfg"], [.. plans.Select(Described)]);
@@ -128,7 +128,7 @@ public sealed class RegisteredWatchPlannerTests
 				watchers: [Watcher("*.cfg", baseUri: null)],
 				workspaceRoots: s_roots,
 				profileSpecifications: [new("*.cfg", IncludeSubdirectories: true)],
-				identity: TestPaths.Identity
+				identityPolicy: TestPaths.IdentityPolicy
 			)
 		);
 	}
@@ -149,7 +149,7 @@ public sealed class RegisteredWatchPlannerTests
 				specifications: direct,
 				folderPath: TestPaths.Root,
 				normalizedPath: child,
-				comparison: TestPaths.PathComparison
+				pathComparison: TestPaths.PathComparison
 			)
 		);
 
@@ -158,7 +158,7 @@ public sealed class RegisteredWatchPlannerTests
 				specifications: direct,
 				folderPath: TestPaths.Root,
 				normalizedPath: deeper,
-				comparison: TestPaths.PathComparison
+				pathComparison: TestPaths.PathComparison
 			)
 		);
 
@@ -167,7 +167,7 @@ public sealed class RegisteredWatchPlannerTests
 				specifications: recursive,
 				folderPath: TestPaths.Root,
 				normalizedPath: deeper,
-				comparison: TestPaths.PathComparison
+				pathComparison: TestPaths.PathComparison
 			)
 		);
 
@@ -176,7 +176,7 @@ public sealed class RegisteredWatchPlannerTests
 				specifications: recursive,
 				folderPath: TestPaths.Root,
 				normalizedPath: other,
-				comparison: TestPaths.PathComparison
+				pathComparison: TestPaths.PathComparison
 			)
 		);
 
@@ -185,7 +185,7 @@ public sealed class RegisteredWatchPlannerTests
 				specifications: recursive,
 				folderPath: TestPaths.Root,
 				normalizedPath: outside,
-				comparison: TestPaths.PathComparison
+				pathComparison: TestPaths.PathComparison
 			)
 		);
 	}

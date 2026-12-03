@@ -13,10 +13,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.WorkspaceSymbols;
 /// </remarks>
 public sealed record WorkspaceSymbolQuickPickOptions
 {
-	private IReadOnlyList<string> _rootPaths = [];
+	private IReadOnlyList<string> _rootFolderPaths = [];
 
 	private TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(200.0);
-	private TimeSpan _loadingWait = TimeSpan.FromSeconds(30.0);
+	private TimeSpan _loadTimeout = TimeSpan.FromSeconds(30.0);
 	private TimeSpan _interimInterval = TimeSpan.FromMilliseconds(100.0);
 
 	private string _name = "Go to symbol in workspace";
@@ -35,17 +35,17 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	/// A document below a root shows its path below that root, written with slashes, with the name of the root in front
 	/// when there are several roots. A document outside every root shows its own path.
 	/// </remarks>
-	public IReadOnlyList<string> RootPaths
+	public IReadOnlyList<string> RootFolderPaths
 	{
-		get => _rootPaths;
+		get => _rootFolderPaths;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
 
 			foreach (string root in value)
-				ArgumentNullException.ThrowIfNull(root, nameof(RootPaths));
+				ArgumentNullException.ThrowIfNull(root, nameof(RootFolderPaths));
 
-			_rootPaths = [.. value];
+			_rootFolderPaths = [.. value];
 		}
 	}
 
@@ -60,7 +60,7 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	public TimeSpan QueryDebounceDelay
 	{
 		get => _queryDebounceDelay;
-		init => _queryDebounceDelay = NumericValidation.NonNegative(value, nameof(QueryDebounceDelay));
+		init => _queryDebounceDelay = NumericValidation.ValidateNonNegative(value, nameof(QueryDebounceDelay));
 	}
 
 	/// <summary>
@@ -72,10 +72,10 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	/// Only a provider that implements <see cref="IWorkspaceSymbolReadiness"/> is waited for. The wait ends
 	/// when the load ends, and a search that ends on this bound answers what it found.
 	/// </remarks>
-	public TimeSpan LoadingWait
+	public TimeSpan LoadTimeout
 	{
-		get => _loadingWait;
-		init => _loadingWait = NumericValidation.NonNegative(value, nameof(LoadingWait));
+		get => _loadTimeout;
+		init => _loadTimeout = NumericValidation.ValidateNonNegative(value, nameof(LoadTimeout));
 	}
 
 	/// <summary>
@@ -91,7 +91,7 @@ public sealed record WorkspaceSymbolQuickPickOptions
 	public TimeSpan InterimInterval
 	{
 		get => _interimInterval;
-		init => _interimInterval = NumericValidation.NonNegative(value, nameof(InterimInterval));
+		init => _interimInterval = NumericValidation.ValidateNonNegative(value, nameof(InterimInterval));
 	}
 
 	/// <summary>

@@ -144,7 +144,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		TextView textView = editor.TextArea.TextView;
 
-		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSegment(TextRange.FromBounds(0, LineLength), DiagnosticSeverity.Error));
+		DiagnosticsRenderer renderer = CreateRenderer(textView, new DiagnosticSpan(TextRange.FromBounds(0, LineLength), DiagnosticSeverity.Error));
 
 		Rect wide = RenderGeometryBounds(renderer, editor);
 
@@ -257,14 +257,14 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		GeometryDrawing errorDrawing = RenderSingleDrawing(renderer, editor.TextArea.TextView);
 
 		Assert.AreSame(renderer.ErrorPen, errorDrawing.Pen);
 
-		renderer.ApplySegments([new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Hint)]);
+		renderer.SetSpans([new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Hint)]);
 
 		// The range, the document, the layout and the scroll offset are those of the first pass; only the applied set differs.
 		GeometryDrawing hintDrawing = RenderSingleDrawing(renderer, editor.TextArea.TextView);
@@ -284,16 +284,16 @@ public abstract partial class DiagnosticsRendererTestsBase
 
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
+			new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Error)
 		);
 
 		_ = RenderSingleDrawing(renderer, editor.TextArea.TextView);
 
-		renderer.ClearSegments();
+		renderer.ClearSpans();
 
 		Assert.IsNull(Render(renderer, editor.TextArea.TextView));
 
-		renderer.ApplySegments([new DiagnosticSegment(TextRange.FromBounds(0, 40), DiagnosticSeverity.Warning)]);
+		renderer.SetSpans([new DiagnosticSpan(TextRange.FromBounds(0, 40), DiagnosticSeverity.Warning)]);
 
 		GeometryDrawing warningDrawing = RenderSingleDrawing(renderer, editor.TextArea.TextView);
 
@@ -335,7 +335,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 		// One error underline on each of the first 100 lines, so the visible lines all carry one.
 		DiagnosticsRenderer renderer = CreateRenderer(
 			editor.TextArea.TextView,
-			[.. Enumerable.Range(0, 100).Select(line => new DiagnosticSegment(new TextRange((line * LineStride) + 10, 20), DiagnosticSeverity.Error))]
+			[.. Enumerable.Range(0, 100).Select(line => new DiagnosticSpan(new TextRange((line * LineStride) + 10, 20), DiagnosticSeverity.Error))]
 		);
 
 		return (editor, renderer, hostWindow);

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.TextMate;
 using Nickelony.Toolkit.ColorSpaces;
 
-namespace Nickelony.CodeKit.Themes;
+namespace Nickelony.CodeKit.ColorThemes;
 
 /// <summary>Reads a color theme file of Visual Studio Code into a <see cref="ColorTheme"/>.</summary>
 /// <remarks>
@@ -82,7 +82,7 @@ public sealed partial class ColorThemeReader
 			}
 
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
-			ThemeDocument document = Load(file: new ThemeFile(utf8, fullPath), directory: Path.GetDirectoryName(fullPath), chain, depth: 0);
+			ThemeDocument document = Load(file: new ThemeFile(utf8, fullPath), baseDirectory: Path.GetDirectoryName(fullPath), chain, depth: 0);
 
 			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
 		}
@@ -111,7 +111,7 @@ public sealed partial class ColorThemeReader
 		{
 			ThemeDocument document = Load(
 				file: new ThemeFile(Encoding.UTF8.GetBytes(json), FilePath: null),
-				directory: baseDirectory,
+				baseDirectory: baseDirectory,
 				chain: new HashSet<string>(s_pathComparer),
 				depth: 0
 			);
@@ -132,7 +132,7 @@ public sealed partial class ColorThemeReader
 		return bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 	}
 
-	private ThemeDocument Load(ThemeFile file, string? directory, HashSet<string> chain, int depth)
+	private ThemeDocument Load(ThemeFile file, string? baseDirectory, HashSet<string> chain, int depth)
 	{
 		ThemeJsonNode root = ThemeJsonParser.Parse(file.Utf8, file.FilePath);
 
@@ -147,13 +147,13 @@ public sealed partial class ColorThemeReader
 		if (include.Kind != ThemeJsonKind.String || string.IsNullOrWhiteSpace(include.Text))
 			throw file.Fail(include.Offset, "The member 'include' must be the path of a theme file.");
 
-		if (directory is null)
+		if (baseDirectory is null)
 			throw file.Fail(include.Offset, "The theme names an include, but a theme read from text has no folder to resolve it in.");
 
 		if (depth >= MaxIncludeDepth)
 			throw file.Fail(include.Offset, "The includes nest too deeply.");
 
-		string includedPath = Path.GetFullPath(include.Text, directory);
+		string includedPath = Path.GetFullPath(include.Text, baseDirectory);
 
 		if (!chain.Add(includedPath))
 			throw file.Fail(include.Offset, $"The include '{include.Text}' leads back to a file that is being read.");
@@ -171,7 +171,7 @@ public sealed partial class ColorThemeReader
 
 		ThemeDocument included = Load(
 			file: new ThemeFile(utf8, includedPath),
-			directory: Path.GetDirectoryName(includedPath),
+			baseDirectory: Path.GetDirectoryName(includedPath),
 			chain,
 			depth: depth + 1
 		);
@@ -210,7 +210,7 @@ public sealed partial class ColorThemeReader
 			Name: document.Name ?? fallbackName,
 			kind,
 			TokenTheme: new TextMateTokenTheme { Rules = document.TokenRules },
-			SemanticStyles: new SemanticTokenStyleSet(document.SemanticRules),
+			SemanticTokenStyles: new SemanticTokenStyleSet(document.SemanticRules),
 			Colors: new ReadOnlyDictionary<string, ArgbColor>(EditorColorMap.Resolve(fileColors, kind))
 		);
 

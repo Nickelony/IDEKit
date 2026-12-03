@@ -122,7 +122,7 @@ public sealed partial class TreeListRowElement : Control
 	// The focused row is the focused element for assistive technology while the list has the keyboard focus.
 	private void NotifyRowChanged(TreeListRow? previous, TreeListRow? row, bool listHasFocus)
 	{
-		bool isFocused = row is { IsFocused: true } && listHasFocus;
+		bool isFocused = row is { IsCurrent: true } && listHasFocus;
 
 		if (UIElementAutomationPeer.FromElement(this) is TreeListRowAutomationPeer peer)
 		{

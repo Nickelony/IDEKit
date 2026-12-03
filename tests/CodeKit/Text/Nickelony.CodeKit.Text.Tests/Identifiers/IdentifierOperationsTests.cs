@@ -81,11 +81,11 @@ public sealed class IdentifierOperationsTests
 		{
 			string prefix = IdentifierOperations.GetWordEndingAt(text, offset);
 
-			TextRange? span = IdentifierOperations.FindTokenSpan(
+			TextRange? span = IdentifierOperations.FindTokenRange(
 				snapshot,
 				offset,
 				policy: IdentifierCharacterPolicy.Default,
-				mode: IdentifierSpanMode.EndingAtOffset
+				mode: IdentifierRangeMode.EndingAtOffset
 			);
 
 			if (span is null)

@@ -116,7 +116,7 @@ public sealed partial class CompletionControllerTests
 			// A long debounce keeps a request that typing schedules from superseding the pending one.
 			Host = new CompletionControllerTestHost(MemberAccess)
 			{
-				Options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.FromHours(1.0) },
+				Options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.FromHours(1.0) },
 			};
 
 			Host.Provider.Answer = _answer.AnswerAsync;

@@ -102,7 +102,7 @@ public sealed class SignatureHelpControllerFactoryTests
 
 			options: SignatureHelpControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 			}
 		);
 

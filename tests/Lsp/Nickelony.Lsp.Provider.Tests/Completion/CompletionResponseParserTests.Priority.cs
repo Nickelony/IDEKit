@@ -51,7 +51,7 @@ public sealed partial class CompletionResponseParserTests
 
 		Assert.IsNotNull(item);
 		Assert.AreEqual("0002", item.SortText);
-		Assert.IsTrue(item.IsPreselected);
+		Assert.IsTrue(item.Preselect);
 	}
 
 	[TestMethod]
@@ -70,7 +70,7 @@ public sealed partial class CompletionResponseParserTests
 
 		Assert.IsNotNull(item);
 		Assert.IsNull(item.SortText);
-		Assert.IsFalse(item.IsPreselected);
+		Assert.IsFalse(item.Preselect);
 	}
 
 	[TestMethod]

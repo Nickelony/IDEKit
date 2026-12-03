@@ -201,7 +201,7 @@ public sealed class KillOnCloseJobObject : IDisposable
 		}
 	}
 
-	private static JobObjectFailure Failed(string reason, Exception? exception = null) => new() { FailureReason = reason, Exception = exception };
+	private static JobObjectFailure Failed(string reason, Exception? exception = null) => new() { Message = reason, Exception = exception };
 
 	private enum JobObjectInformationClass
 	{

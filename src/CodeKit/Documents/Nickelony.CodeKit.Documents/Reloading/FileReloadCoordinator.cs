@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// only for conflicts.
 /// </summary>
 /// <typeparam name="TDecision">
-/// The host-neutral value that <see cref="FileReloadHooks{TDecision}.DecideReload"/>
-/// produces and <see cref="FileReloadHooks{TDecision}.ResolveConflict"/> receives. The coordinator passes
+/// The host-neutral value that <see cref="FileReloadHooks{TDecision}.DecideConflictAsync"/>
+/// produces and <see cref="FileReloadHooks{TDecision}.ResolveConflictAsync"/> receives. The coordinator passes
 /// it through without interpreting it, which is why the type parameter cannot be erased behind a non-generic facade.
 /// </typeparam>
 /// <remarks>
@@ -41,8 +41,8 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// <param name="hooks">Reload a document, decide and resolve a conflict, and report a failed reload.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documents"/> or <paramref name="hooks"/> is <see langword="null"/>,
-	/// or <see cref="FileReloadHooks{TDecision}.ResolveConflict"/> is supplied
-	/// while <see cref="FileReloadHooks{TDecision}.DecideReload"/> is <see langword="null"/>.
+	/// or <see cref="FileReloadHooks{TDecision}.ResolveConflictAsync"/> is supplied
+	/// while <see cref="FileReloadHooks{TDecision}.DecideConflictAsync"/> is <see langword="null"/>.
 	/// </exception>
 	public FileReloadCoordinator(IDocumentReader documents, FileReloadHooks<TDecision> hooks)
 	{
@@ -50,12 +50,12 @@ public sealed class FileReloadCoordinator<TDecision>
 		ArgumentNullException.ThrowIfNull(hooks);
 
 		// The decision callback is only consumed by a resolver, so it is required only when one is supplied.
-		if (hooks.ResolveConflict is not null)
-			ArgumentNullException.ThrowIfNull(hooks.DecideReload);
+		if (hooks.ResolveConflictAsync is not null)
+			ArgumentNullException.ThrowIfNull(hooks.DecideConflictAsync);
 
 		_hooks = hooks;
 		_documents = documents;
-		_queuedPaths = new HashSet<string>(new FilePathComparer(documents.Options.DocumentIdentity.Comparer));
+		_queuedPaths = new HashSet<string>(new FilePathComparer(documents.Options.IdentityPolicy.Comparer));
 	}
 
 	/// <summary>Whether a pass runs.</summary>
@@ -220,7 +220,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	// Returns true when the pass must stop without reporting a failure: a result whose outcome is Canceled is not a per-file failure.
 	private async Task<bool> ProcessFileAsync(string filePath, CancellationToken cancellationToken)
 	{
-		DocumentReloadResult result = await _hooks.ReloadDocument(filePath, cancellationToken).ConfigureAwait(false);
+		DocumentReloadResult result = await _hooks.ReloadDocumentAsync(filePath, cancellationToken).ConfigureAwait(false);
 
 		if (result.Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged or DocumentReloadOutcome.FileMissing)
 			return false;
@@ -232,8 +232,8 @@ public sealed class FileReloadCoordinator<TDecision>
 		// consumes the answer: asking for a decision that is then discarded would confuse the user.
 		if (
 			result.Outcome == DocumentReloadOutcome.ExternalFileConflict
-			&& _hooks.ResolveConflict is { } resolveConflict
-			&& _hooks.DecideReload is { } decideReload
+			&& _hooks.ResolveConflictAsync is { } resolveConflict
+			&& _hooks.DecideConflictAsync is { } decideReload
 		)
 		{
 			TDecision choice = await decideReload(result, cancellationToken).ConfigureAwait(false);
@@ -243,7 +243,7 @@ public sealed class FileReloadCoordinator<TDecision>
 				return false;
 		}
 
-		if (_hooks.ReportReloadFailure is { } reportReloadFailure)
+		if (_hooks.ReportReloadFailureAsync is { } reportReloadFailure)
 			await reportReloadFailure(result, cancellationToken).ConfigureAwait(false);
 
 		return false;

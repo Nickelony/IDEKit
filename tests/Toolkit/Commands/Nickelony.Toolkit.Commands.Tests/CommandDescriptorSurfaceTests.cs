@@ -17,9 +17,9 @@ public sealed class CommandDescriptorSurfaceTests
 		Assert.IsNull(descriptor.MenuPlacement);
 		Assert.IsNull(descriptor.ToolbarPlacement);
 		Assert.IsNull(descriptor.AccessKey);
-		Assert.IsNull(descriptor.IconId);
+		Assert.IsNull(descriptor.IconKey);
 		Assert.IsFalse(descriptor.IsCheckable);
-		Assert.IsFalse(descriptor.GetIsChecked());
+		Assert.IsFalse(descriptor.IsChecked());
 	}
 
 	[TestMethod]
@@ -42,9 +42,9 @@ public sealed class CommandDescriptorSurfaceTests
 		Assert.IsFalse(placed.ToolbarPlacement.BeginsGroup);
 		Assert.AreEqual(0, placed.ToolbarPlacement.Order, "A toolbar order that nobody gave is the catalog order.");
 		Assert.AreEqual(0, menu.Order);
-		Assert.AreEqual("reset", placed.IconId);
+		Assert.AreEqual("reset", placed.IconKey);
 		Assert.IsTrue(placed.IsCheckable);
-		Assert.IsTrue(placed.GetIsChecked());
+		Assert.IsTrue(placed.IsChecked());
 		Assert.AreEqual("Reset", placed.Title);
 		Assert.AreEqual("View", placed.Category);
 		Assert.AreEqual("Resets the view.", placed.Description);
@@ -60,7 +60,7 @@ public sealed class CommandDescriptorSurfaceTests
 
 		Assert.AreEqual("File", later.MenuPlacement!.Container);
 		Assert.AreEqual('F', later.AccessKey);
-		Assert.AreEqual("i", later.IconId);
+		Assert.AreEqual("i", later.IconKey);
 		Assert.IsTrue(later.IsCheckable);
 	}
 
@@ -123,10 +123,10 @@ public sealed class CommandDescriptorSurfaceTests
 		bool state = false;
 		CommandDescriptor descriptor = Plain().WithChecked(() => state);
 
-		Assert.IsFalse(descriptor.GetIsChecked());
+		Assert.IsFalse(descriptor.IsChecked());
 
 		state = true;
 
-		Assert.IsTrue(descriptor.GetIsChecked());
+		Assert.IsTrue(descriptor.IsChecked());
 	}
 }

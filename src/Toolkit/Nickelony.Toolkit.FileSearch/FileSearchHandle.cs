@@ -13,7 +13,7 @@ namespace Nickelony.Toolkit.FileSearch;
 /// </remarks>
 public sealed class FileSearchHandle
 {
-	private readonly Channel<FileSearchFileResult> _files = Channel.CreateUnbounded<FileSearchFileResult>(
+	private readonly Channel<FileSearchFileMatch> _files = Channel.CreateUnbounded<FileSearchFileMatch>(
 		new UnboundedChannelOptions { SingleReader = true, SingleWriter = true }
 	);
 
@@ -44,7 +44,7 @@ public sealed class FileSearchHandle
 	/// to <see cref="FileSearchOperations.StartSearch(string, FileSearchQuery, FileSearchOptions, CancellationToken)"/>;
 	/// the token of <c>WithCancellation</c> only stops the enumeration, and the search goes on until it ends.
 	/// </remarks>
-	public IAsyncEnumerable<FileSearchFileResult> Files => _files.Reader.ReadAllAsync();
+	public IAsyncEnumerable<FileSearchFileMatch> Files => _files.Reader.ReadAllAsync();
 
 	/// <summary>The totals of the search so far, which a host reads at any moment to show its progress.</summary>
 	public FileSearchProgress Progress
@@ -63,7 +63,7 @@ public sealed class FileSearchHandle
 	/// </remarks>
 	public Task<FileSearchResult> Completion { get; }
 
-	internal void Add(FileSearchFileResult file) => _files.Writer.TryWrite(file);
+	internal void Add(FileSearchFileMatch file) => _files.Writer.TryWrite(file);
 
 	internal void Update(FileSearchProgress progress)
 	{

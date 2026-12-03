@@ -44,14 +44,14 @@ public sealed class StampedFileWriterTests
 			)
 		);
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content,
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.IsTrue(content.AsSpan().SequenceEqual(stagedAtPublish), "The temporary file held the complete content when it was published.");
 		Assert.AreEqual("original", destinationAtPublish, "The destination held the original until the publish.");
 		Assert.IsTrue(content.AsSpan().SequenceEqual(File.ReadAllBytes(destination)));
@@ -67,14 +67,14 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(Primitives());
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "created"u8.ToArray(),
 			expectedStamp: FileStamp.Missing,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("created", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -87,14 +87,14 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(Primitives(replace: (_, _, _) => throw new IOException("The disk is full.", GenericIOFailure)));
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Failed, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.WriteFailed, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.WriteFailed, result.Failure!.Code);
 		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
@@ -108,14 +108,14 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(Primitives());
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: new CancellationToken(canceled: true)
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Canceled, result.Outcome);
 		Assert.AreEqual("original", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -136,14 +136,14 @@ public sealed class StampedFileWriterTests
 			)
 		);
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.Replaced, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.Replaced, result.Outcome);
 		Assert.AreEqual("replacement", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));
 		Assert.IsEmpty(Directory.GetFiles(temp.Path, "*.tmp"));
 	}
@@ -166,14 +166,14 @@ public sealed class StampedFileWriterTests
 			)
 		);
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ReplacementStateUnknown, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ReplacementStateUnknown, result.Outcome);
 		Assert.AreEqual(DocumentOperationFailureCodes.ReplacementStateUnknown, result.Failure!.Code);
 		Assert.IsFalse(File.Exists(destination));
 
@@ -193,14 +193,14 @@ public sealed class StampedFileWriterTests
 
 		var writer = new StampedFileWriter(Primitives(replace: (_, _, _) => publishes++));
 
-		FileReplacementResult result = await writer.WriteAsync(
+		FileWriteResult result = await writer.WriteAsync(
 			destinationPath: destination,
 			content: "replacement"u8.ToArray(),
 			expectedStamp: expected,
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.AreEqual(FileReplacementOutcome.ExternalFileConflict, result.Outcome);
+		Assert.AreEqual(FileWriteOutcome.ExternalFileConflict, result.Outcome);
 		Assert.AreEqual(await FileStampReader.CaptureAsync(destination, TestContext.CancellationToken), result.ObservedOnDiskStamp);
 		Assert.AreEqual(0, publishes);
 		Assert.AreEqual("changed by someone else", await File.ReadAllTextAsync(destination, TestContext.CancellationToken));

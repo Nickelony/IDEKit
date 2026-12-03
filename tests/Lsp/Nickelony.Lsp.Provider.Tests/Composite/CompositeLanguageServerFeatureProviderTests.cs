@@ -313,7 +313,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public void DiagnosticsUpdated_CarriesTheDiagnosticsOfEveryMemberNotOnlyOfTheOneThatRaisedIt()
+	public void DiagnosticsChanged_CarriesTheDiagnosticsOfEveryMemberNotOnlyOfTheOneThatRaisedIt()
 	{
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
@@ -323,25 +323,25 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		var received = new List<DiagnosticsUpdatedEventArgs>();
+		var received = new List<DiagnosticsChangedEventArgs>();
 		object? sender = null;
 
-		composite.DiagnosticsUpdated += (eventSender, eventArgs) =>
+		composite.DiagnosticsChanged += (eventSender, eventArgs) =>
 		{
 			sender = eventSender;
 			received.Add(eventArgs);
 		};
 
-		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: null));
+		second.RaiseDiagnosticsChanged(second, new DiagnosticsChangedEventArgs(s_document, [raised], version: null));
 
-		DiagnosticsUpdatedEventArgs update = Assert.ContainsSingle(received);
+		DiagnosticsChangedEventArgs update = Assert.ContainsSingle(received);
 
 		Assert.AreSame(composite, sender);
 		Assert.AreSequenceEqual([held, raised], update.Diagnostics);
 	}
 
 	[TestMethod]
-	public void DiagnosticsUpdated_NamesTheOldestVersionTheMembersState()
+	public void DiagnosticsChanged_NamesTheOldestVersionTheMembersState()
 	{
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
@@ -351,10 +351,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		DiagnosticsUpdatedEventArgs? update = null;
-		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+		DiagnosticsChangedEventArgs? update = null;
+		composite.DiagnosticsChanged += (_, eventArgs) => update = eventArgs;
 
-		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: 7));
+		second.RaiseDiagnosticsChanged(second, new DiagnosticsChangedEventArgs(s_document, [raised], version: 7));
 
 		// The first member computed its set for the text numbered 5, so the merged set describes that text too.
 		Assert.AreEqual(5L, update!.Version);
@@ -362,7 +362,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
-	public void DiagnosticsUpdated_WhenAMemberThatHoldsDiagnosticsStatesNoVersion_StatesNone()
+	public void DiagnosticsChanged_WhenAMemberThatHoldsDiagnosticsStatesNoVersion_StatesNone()
 	{
 		Diagnostic held = Warning("held by the first");
 		Diagnostic raised = Warning("raised by the second");
@@ -372,26 +372,26 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		DiagnosticsUpdatedEventArgs? update = null;
-		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+		DiagnosticsChangedEventArgs? update = null;
+		composite.DiagnosticsChanged += (_, eventArgs) => update = eventArgs;
 
-		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [raised], version: 7));
+		second.RaiseDiagnosticsChanged(second, new DiagnosticsChangedEventArgs(s_document, [raised], version: 7));
 
 		Assert.IsNull(update!.Version);
 	}
 
 	[TestMethod]
-	public void DiagnosticsUpdated_AMemberThatHoldsNothingAndStatesNoVersion_SaysNothingAboutTheText()
+	public void DiagnosticsChanged_AMemberThatHoldsNothingAndStatesNoVersion_SaysNothingAboutTheText()
 	{
 		StubFeatureProvider first = Member();
 		StubFeatureProvider second = Member();
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		DiagnosticsUpdatedEventArgs? update = null;
-		composite.DiagnosticsUpdated += (_, eventArgs) => update = eventArgs;
+		DiagnosticsChangedEventArgs? update = null;
+		composite.DiagnosticsChanged += (_, eventArgs) => update = eventArgs;
 
-		second.RaiseDiagnosticsUpdated(second, new DiagnosticsUpdatedEventArgs(s_document, [Warning("raised by the second")], version: 7));
+		second.RaiseDiagnosticsChanged(second, new DiagnosticsChangedEventArgs(s_document, [Warning("raised by the second")], version: 7));
 
 		Assert.AreEqual(7L, update!.Version);
 	}
@@ -434,13 +434,13 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		SemanticTokensUpdatedEventArgs? update = null;
-		composite.SemanticTokensUpdated += (_, eventArgs) => update = eventArgs;
+		SemanticTokensChangedEventArgs? update = null;
+		composite.SemanticTokensChanged += (_, eventArgs) => update = eventArgs;
 
-		second.RaiseSemanticTokensUpdated(second, new SemanticTokensUpdatedEventArgs(s_document, [token], 4));
+		second.RaiseSemanticTokensChanged(second, new SemanticTokensChangedEventArgs(s_document, [token], 4));
 
 		Assert.AreSequenceEqual([token], composite.GetSemanticTokens(s_document).Tokens);
-		Assert.AreSequenceEqual([token], update!.SemanticTokens);
+		Assert.AreSequenceEqual([token], update!.Tokens);
 		Assert.AreEqual(4L, update.Version);
 	}
 
@@ -579,7 +579,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		WorkspaceEdit? merged = await composite.WillSaveDocumentAsync(
 			documentUri: s_document,
 			documentText: "x",
-			kind: DocumentSaveKind.Manual,
+			reason: DocumentSaveReason.Manual,
 			cancellationToken: TestContext.CancellationToken
 		);
 

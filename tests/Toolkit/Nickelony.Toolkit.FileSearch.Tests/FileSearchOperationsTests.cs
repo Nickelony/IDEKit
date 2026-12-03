@@ -20,7 +20,7 @@ public sealed partial class FileSearchOperationsTests
 
 		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("total"));
 
-		FileSearchFileResult file = run.Files.Single();
+		FileSearchFileMatch file = run.Files.Single();
 
 		Assert.AreSequenceEqual(
 			[(1, 7, 1, 12), (2, 2, 2, 7), (2, 14, 2, 19)],
@@ -172,12 +172,12 @@ public sealed partial class FileSearchOperationsTests
 		string open = host.Write("open.txt", "on disk: alpha");
 		host.Write("closed.txt", "on disk: alpha");
 
-		var options = new FileSearchOptions { UnsavedText = path => path == open ? "typed: alpha\nbeta alpha" : null };
+		var options = new FileSearchOptions { GetUnsavedText = path => path == open ? "typed: alpha\nbeta alpha" : null };
 
 		SearchTestHost.SearchRun run = await host.SearchAsync(new FileSearchQuery("alpha"), options);
 
-		FileSearchFileResult openResult = run.Files.Single(file => file.FilePath == open);
-		FileSearchFileResult closedResult = run.Files.Single(file => file.FilePath != open);
+		FileSearchFileMatch openResult = run.Files.Single(file => file.FilePath == open);
+		FileSearchFileMatch closedResult = run.Files.Single(file => file.FilePath != open);
 
 		Assert.IsTrue(openResult.FromUnsavedText);
 		Assert.AreSequenceEqual([(0, 7), (1, 5)], [.. openResult.Matches.Select(match => (match.Line, match.Character))]);
@@ -194,7 +194,7 @@ public sealed partial class FileSearchOperationsTests
 
 		SearchTestHost.SearchRun run = await host.SearchAsync(
 			new FileSearchQuery("alpha"),
-			new FileSearchOptions { UnsavedText = _ => "typed over it" }
+			new FileSearchOptions { GetUnsavedText = _ => "typed over it" }
 		);
 
 		Assert.IsEmpty(run.Files);
@@ -383,7 +383,7 @@ public sealed partial class FileSearchOperationsTests
 		// The search calls the hook once per file on its own thread, and still finishes the file it is on after the cancel.
 		var options = new FileSearchOptions
 		{
-			UnsavedText = _ =>
+			GetUnsavedText = _ =>
 			{
 				if (Interlocked.Increment(ref reads) == 2)
 					cancellation.Cancel();
@@ -393,17 +393,17 @@ public sealed partial class FileSearchOperationsTests
 		};
 
 		FileSearchHandle search = FileSearchOperations.StartSearch(
-			root: host.Root,
+			rootFolderPath: host.Root,
 			query: new FileSearchQuery("needle"),
 			options,
 			cancellationToken: cancellation.Token
 		);
 
-		List<FileSearchFileResult> files = [];
+		List<FileSearchFileMatch> files = [];
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
 		{
-			await foreach (FileSearchFileResult file in search.Files)
+			await foreach (FileSearchFileMatch file in search.Files)
 				files.Add(file);
 		});
 
@@ -426,11 +426,11 @@ public sealed partial class FileSearchOperationsTests
 			cancellationToken: new CancellationToken(canceled: true)
 		);
 
-		List<FileSearchFileResult> files = [];
+		List<FileSearchFileMatch> files = [];
 
 		await Assert.ThrowsAsync<OperationCanceledException>(async () =>
 		{
-			await foreach (FileSearchFileResult file in search.Files)
+			await foreach (FileSearchFileMatch file in search.Files)
 				files.Add(file);
 		});
 
@@ -452,7 +452,7 @@ public sealed partial class FileSearchOperationsTests
 
 		var options = new FileSearchOptions
 		{
-			UnsavedText = path =>
+			GetUnsavedText = path =>
 			{
 				lock (walked)
 					walked.Add(path);
@@ -464,7 +464,7 @@ public sealed partial class FileSearchOperationsTests
 		FileSearchHandle search = FileSearchOperations.StartSearch(host.Root, new FileSearchQuery("needle"), options);
 		List<string> received = [];
 
-		await foreach (FileSearchFileResult file in search.Files)
+		await foreach (FileSearchFileMatch file in search.Files)
 			received.Add(file.FilePath);
 
 		FileSearchResult summary = await search.Completion;
@@ -503,7 +503,7 @@ public sealed partial class FileSearchOperationsTests
 		var regex = new Regex(query.Text, RegexOptions.None, TimeSpan.FromMilliseconds(50));
 
 		FileSearchHandle search = FileSearchOperations.StartSearch(
-			root: LocalPath.Normalize(host.Root),
+			rootFolderPath: LocalPath.Normalize(host.Root),
 			query,
 			regex,
 			options: FileSearchOptions.Default,

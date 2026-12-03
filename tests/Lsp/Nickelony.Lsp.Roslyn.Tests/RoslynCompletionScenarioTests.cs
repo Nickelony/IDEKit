@@ -63,7 +63,7 @@ public sealed class RoslynCompletionScenarioTests
 
 		// The edit replaces "override " and the empty word, from the first character of the keyword.
 		Assert.AreEqual(new TextRange(139, 9), edit.InsertRange);
-		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.InsertRange.Offset + edit.CaretOffset);
+		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResultCaret, edit.InsertRange.Offset + edit.CaretOffsetInNewText);
 		Assert.AreEqual(RoslynCompletionTestHelpers.OverrideResult, Apply(RoslynCompletionTestHelpers.OverrideSource, edit));
 	}
 
@@ -88,7 +88,7 @@ public sealed class RoslynCompletionScenarioTests
 
 		// The edit starts above the word, in the line of the method, and the server names no caret, so the caret stays after the text.
 		Assert.IsLessThan(listed.TextEdit!.Value.InsertRange.Offset, edit.InsertRange.Offset);
-		Assert.IsNull(edit.CaretOffset);
+		Assert.IsNull(edit.CaretOffsetInNewText);
 
 		Assert.AreEqual(RoslynCompletionTestHelpers.AwaitResult, Apply(RoslynCompletionTestHelpers.AwaitSource, edit));
 	}
@@ -121,7 +121,7 @@ public sealed class RoslynCompletionScenarioTests
 
 		Assert.IsNull(resolved.Command);
 		Assert.AreEqual(new TextRange(RoslynCompletionTestHelpers.OverrideCaret, 0), resolved.TextEdit?.InsertRange);
-		Assert.IsNull(resolved.TextEdit?.CaretOffset);
+		Assert.IsNull(resolved.TextEdit?.CaretOffsetInNewText);
 	}
 
 	private static FakeStatefulLanguageServerClient CreateClient(JsonElement list, JsonElement resolved)

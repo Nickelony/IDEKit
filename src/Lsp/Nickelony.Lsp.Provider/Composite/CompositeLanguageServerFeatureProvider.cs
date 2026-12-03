@@ -21,7 +21,7 @@ namespace Nickelony.Lsp.Provider;
 /// </list>
 /// <para>
 /// The composite owns its members: disposing it unsubscribes
-/// from them and disposes each. Its events carry the composite as sender, and <see cref="DiagnosticsUpdated"/> carries
+/// from them and disposes each. Its events carry the composite as sender, and <see cref="DiagnosticsChanged"/> carries
 /// the diagnostics of every member. Each member runs on its own threads, so the events and the answers can arrive
 /// on any of them, as those of one provider do.
 /// </para>

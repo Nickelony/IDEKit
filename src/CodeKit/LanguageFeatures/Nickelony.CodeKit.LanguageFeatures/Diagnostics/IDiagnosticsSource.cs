@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// <remarks>
 /// <para>
 /// A language server pushes diagnostics, and a local analyzer may produce them on its own schedule, so a source
-/// announces each change with <see cref="DiagnosticsUpdated"/> instead of answering a request. A producer that answers
+/// announces each change with <see cref="DiagnosticsChanged"/> instead of answering a request. A producer that answers
 /// a request for one snapshot implements <see cref="IDiagnosticsProvider"/>.
 /// </para>
 /// <para>
@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// </para>
 /// <para>
 /// A set also names the version of the text the producer computed it for, which is the number
-/// the host gave that text, when the producer knows it: <see cref="DiagnosticsUpdatedEventArgs.Version"/>
+/// the host gave that text, when the producer knows it: <see cref="DiagnosticsChangedEventArgs.Version"/>
 /// and <see cref="DiagnosticsSnapshot.Version"/> carry it. The text the host changed since is newer than the set,
 /// so a host that tells an agent which text its diagnostics describe reports that version and not the one it holds now.
 /// </para>
@@ -30,7 +30,7 @@ public interface IDiagnosticsSource
 	/// <remarks>
 	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns.
 	/// </remarks>
-	event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+	event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 	/// <summary>
 	/// Returns the current diagnostics for a document with the version of the text they were computed for.

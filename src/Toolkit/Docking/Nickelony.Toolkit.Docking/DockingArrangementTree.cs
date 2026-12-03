@@ -32,7 +32,7 @@ internal static class DockingArrangementTree
 		if (node.Children is not { } children)
 			return null;
 
-		IReadOnlyList<double> shares = DockingNodeSnapshot.Shares(node.Sizes, children.Count);
+		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> kept = [];
 		List<double> sizes = [];
 
@@ -49,7 +49,7 @@ internal static class DockingArrangementTree
 		{
 			0 => null,
 			1 => kept[0],
-			_ => node with { Children = kept, Sizes = sizes },
+			_ => node with { Children = kept, Shares = sizes },
 		};
 	}
 
@@ -80,7 +80,7 @@ internal static class DockingArrangementTree
 				{
 					Orientation = EditorSplitOrientation.Columns,
 					Children = [root, leaf],
-					Sizes = [present.Count, 1],
+					Shares = [present.Count, 1],
 				};
 			}
 
@@ -131,14 +131,14 @@ internal static class DockingArrangementTree
 			{
 				Orientation = neighbor.Orientation,
 				Children = neighbor.IsAfter ? [node, leaf] : [leaf, node],
-				Sizes = [1, 1],
+				Shares = [1, 1],
 			};
 		}
 
 		if (node.Children is not { } children)
 			return node;
 
-		IReadOnlyList<double> shares = DockingNodeSnapshot.Shares(node.Sizes, children.Count);
+		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> next = [];
 		List<double> sizes = [];
 
@@ -161,7 +161,7 @@ internal static class DockingArrangementTree
 		return node with
 		{
 			Children = next,
-			Sizes = sizes,
+			Shares = sizes,
 		};
 	}
 

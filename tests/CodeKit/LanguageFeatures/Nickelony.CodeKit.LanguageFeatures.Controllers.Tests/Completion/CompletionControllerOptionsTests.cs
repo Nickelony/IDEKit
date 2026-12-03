@@ -13,9 +13,9 @@ public sealed class CompletionControllerOptionsTests
 		// The defaults are pinned so the option values and their XML docs cannot drift apart.
 		CompletionControllerOptions options = CompletionControllerOptions.Default;
 
-		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.RequestDebounceDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(120.0), options.DebounceDelay);
 		Assert.AreSame(CompletionTriggerPolicy.Default, options.Triggers);
-		Assert.IsTrue(options.ClosesOnEmptyAnswer);
+		Assert.IsTrue(options.CloseOnEmptyAnswer);
 	}
 
 	[TestMethod]
@@ -37,7 +37,7 @@ public sealed class CompletionControllerOptionsTests
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CompletionControllerOptions.Default with
 			{
-				RequestDebounceDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 
@@ -47,7 +47,7 @@ public sealed class CompletionControllerOptionsTests
 	[TestMethod]
 	public void RequestDebounceDelay_Zero_IsAccepted()
 	{
-		CompletionControllerOptions options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.Zero };
-		Assert.AreEqual(TimeSpan.Zero, options.RequestDebounceDelay);
+		CompletionControllerOptions options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
+		Assert.AreEqual(TimeSpan.Zero, options.DebounceDelay);
 	}
 }

@@ -72,11 +72,11 @@ public sealed class KeyChordRecorderTests
 	{
 		var recorder = new KeyChordRecorder();
 
-		for (int index = 0; index < KeyChord.MaxStrokeCount; index++)
+		for (int index = 0; index < KeyChord.MaxStrokes; index++)
 			Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(s_s, KeyModifiers.None));
 
 		Assert.AreEqual(KeyChordRecordOutcome.Ignored, recorder.Record(s_s, KeyModifiers.None));
-		Assert.AreEqual(KeyChord.MaxStrokeCount, recorder.Draft.StrokeCount);
+		Assert.AreEqual(KeyChord.MaxStrokes, recorder.Draft.StrokeCount);
 
 		recorder.Reset();
 
@@ -134,7 +134,7 @@ public sealed class KeyChordRecorderTests
 	[DataRow(KeyModifiers.Shift)]
 	public void Record_PlainTabWhileTheHostRecordsIt_RecordsTheStroke(KeyModifiers modifiers)
 	{
-		var recorder = new KeyChordRecorder { RecordsPlainTab = true };
+		var recorder = new KeyChordRecorder { RecordPlainTab = true };
 		var stroke = new KeyStroke(KeyCode.Tab, modifiers);
 
 		Assert.AreEqual(KeyChordRecordOutcome.Recorded, recorder.Record(stroke, modifiers));
@@ -142,7 +142,7 @@ public sealed class KeyChordRecorderTests
 	}
 
 	[TestMethod]
-	public void RecordsPlainTab_ByDefault_IsOff() => Assert.IsFalse(new KeyChordRecorder().RecordsPlainTab);
+	public void RecordsPlainTab_ByDefault_IsOff() => Assert.IsFalse(new KeyChordRecorder().RecordPlainTab);
 
 	[TestMethod]
 	public void Record_APositionKindAndPlainTab_PassesOnBecauseTabHasNoPlace()

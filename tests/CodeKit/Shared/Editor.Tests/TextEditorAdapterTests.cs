@@ -89,7 +89,7 @@ public sealed class TextEditorAdapterTests
 		TextEditor control = TestHost.CreateEditor("before");
 		CodeEditor editor = control.GetCodeEditor();
 
-		ITextSnapshot snapshot = editor.CreateSnapshot();
+		ITextSnapshot snapshot = editor.CaptureSnapshot();
 
 		control.Document.Insert(0, "x");
 
@@ -99,7 +99,7 @@ public sealed class TextEditorAdapterTests
 
 	[TestMethod]
 	public void CreateSnapshot_WithoutADocument_Throws() =>
-		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetCodeEditor().CreateSnapshot());
+		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetCodeEditor().CaptureSnapshot());
 
 	[TestMethod]
 	public void EditTarget_IsOneTargetForTheLifetimeOfTheControl()

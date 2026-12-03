@@ -22,14 +22,14 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 {
 	private readonly Dictionary<DocumentUri, DiagnosticsController> _controllers;
 
-	/// <param name="identity">
+	/// <param name="identityPolicy">
 	/// The identity policy of the host, which decides whether two document URIs name one document.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="identity"/> is <see langword="null"/>.</exception>
-	public ContextDiagnosticsSource(DocumentIdentityPolicy identity)
+	/// <exception cref="ArgumentNullException"><paramref name="identityPolicy"/> is <see langword="null"/>.</exception>
+	public ContextDiagnosticsSource(DocumentIdentityPolicy identityPolicy)
 	{
-		ArgumentNullException.ThrowIfNull(identity);
-		_controllers = new Dictionary<DocumentUri, DiagnosticsController>(identity.Comparer);
+		ArgumentNullException.ThrowIfNull(identityPolicy);
+		_controllers = new Dictionary<DocumentUri, DiagnosticsController>(identityPolicy.Comparer);
 	}
 
 	/// <inheritdoc/>
@@ -44,7 +44,7 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="lines"/> is <see langword="null"/>.
 	/// </exception>
-	public IReadOnlyList<DiagnosticContext> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
+	public IReadOnlyList<ContextDiagnostic> GetDiagnostics(DocumentUri documentUri, TextLineMap lines)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(lines);
@@ -52,7 +52,7 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 		if (!_controllers.TryGetValue(documentUri, out DiagnosticsController? controller))
 			return [];
 
-		List<(TextRange Range, DiagnosticContext Context)> found = [];
+		List<(TextRange Range, ContextDiagnostic Context)> found = [];
 
 		for (int index = 0; index < controller.Current.Count; index++)
 		{
@@ -68,7 +68,7 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 				(
 					range,
 
-					new DiagnosticContext(
+					new ContextDiagnostic(
 						Severity: diagnostic.Severity,
 						Message: diagnostic.Message,
 						Code: diagnostic.Code,

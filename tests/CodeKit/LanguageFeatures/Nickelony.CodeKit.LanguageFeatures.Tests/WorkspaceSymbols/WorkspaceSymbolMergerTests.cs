@@ -115,7 +115,7 @@ public sealed class WorkspaceSymbolMergerTests
 
 			merged
 				.Entries.Where(entry => entry.Symbol.Location.DocumentUri.ToString() == TestDocumentUris.Of("util.lua").ToString())
-				.Select(entry => entry.Identity)
+				.Select(entry => entry.Key)
 				.Distinct()
 		);
 	}
@@ -143,8 +143,8 @@ public sealed class WorkspaceSymbolMergerTests
 		WorkspaceSymbolEntry first = (await MergeAsync(merger, "u")).Entries.Single();
 		WorkspaceSymbolEntry second = (await MergeAsync(merger, "ut")).Entries.Single();
 
-		Assert.AreEqual("Class||Util|3:2", first.Identity);
-		Assert.AreEqual(first.Identity, second.Identity);
+		Assert.AreEqual("Class||Util|3:2", first.Key);
+		Assert.AreEqual(first.Key, second.Key);
 	}
 
 	[TestMethod]
@@ -160,8 +160,8 @@ public sealed class WorkspaceSymbolMergerTests
 			Symbol(name: "Util", kind: DocumentSymbolKind.Class, path: Path.Combine(folder, "util.lua"), line: 3)
 		);
 
-		var caseSensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive };
-		var caseInsensitive = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive };
+		var caseSensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+		var caseInsensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 		WorkspaceSymbolMergeResult ordinal = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseSensitive));
 		WorkspaceSymbolMergeResult ignoringCase = await MergeAsync(new WorkspaceSymbolMerger([upper, lower], caseInsensitive));

@@ -70,7 +70,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.CharacterMarks;
 /// <item>
 /// <description>
 /// The scan covers the whole document once per version, right after each edit; a document longer
-/// than <see cref="MaxTextLength"/> shows no marks, and an edit that changes the marks redraws the view.
+/// than <see cref="MaxTextCharacters"/> shows no marks, and an edit that changes the marks redraws the view.
 /// </description>
 /// </item>
 /// <item><description>Use the renderer on the thread of its text view.</description></item>
@@ -108,7 +108,7 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 
 	private TextDocument? _document;
 
-	private int _maxTextLength = 1_000_000;
+	private int _maxTextCharacters = 1_000_000;
 	private long _revision;
 	private bool _isDisposed;
 
@@ -181,14 +181,14 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 	/// The default is 1,000,000. Each edit rescans the document on the UI thread, so a larger bound costs time
 	/// on every keystroke.
 	/// </remarks>
-	public int MaxTextLength
+	public int MaxTextCharacters
 	{
-		get => _maxTextLength;
+		get => _maxTextCharacters;
 		set
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
 
-			_maxTextLength = value;
+			_maxTextCharacters = value;
 			Invalidate();
 		}
 	}
@@ -297,7 +297,7 @@ public sealed class CharacterMarkRenderer : VisualLineElementGenerator, IBackgro
 			return [];
 
 		// A document over the bound is read as an empty list, so the next edit compares with the list the view was built from.
-		IReadOnlyList<CharacterMark> marks = document.TextLength > _maxTextLength ? [] : _marksCache.GetOrCreate(document, CreateMarks, _revision);
+		IReadOnlyList<CharacterMark> marks = document.TextLength > _maxTextCharacters ? [] : _marksCache.GetOrCreate(document, CreateMarks, _revision);
 
 		_readMarks = marks;
 		_readLength = document.TextLength;

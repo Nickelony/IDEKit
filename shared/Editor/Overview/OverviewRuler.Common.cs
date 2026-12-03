@@ -70,7 +70,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Overview;
 /// <item>
 /// <description>
 /// The minimap paints only the rows that a scroll, an edit or a recolor touched. A document longer
-/// than <see cref="MinimapOptions.MaxColoredLineCount"/> paints in one color.
+/// than <see cref="MinimapOptions.MaxColoredLines"/> paints in one color.
 /// </description>
 /// </item>
 /// <item><description>A click or a drag scrolls the editor.</description></item>
@@ -130,8 +130,8 @@ public partial class OverviewRuler
 	private MinimapOptions _minimapOptions = MinimapOptions.Default;
 	private MinimapSurface _surface = new(MinimapOptions.Default);
 	private ILineColorSource? _colorSource;
-	private FindController? _findMatches;
-	private IReadOnlyList<DiagnosticSegment> _diagnostics = [];
+	private FindController? _findController;
+	private IReadOnlyList<DiagnosticSpan> _diagnostics = [];
 	private bool _isMinimapShown;
 	private int _minimapColumns = MinimapOptions.Default.MaxColumns;
 	private TextDocument? _document;
@@ -152,7 +152,7 @@ public partial class OverviewRuler
 	private uint[] _rowBuffer = [];
 
 	// The first line of the minimap window while a drag runs, so the window does not move under the pointer.
-	private int? _dragFirstLine;
+	private int? _dragFirstLineIndex;
 
 	/// <param name="editor">The editor the ruler shows and scrolls.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
@@ -380,43 +380,43 @@ public partial class OverviewRuler
 	/// <summary>
 	/// The find controller whose matches the middle lane marks, or <see langword="null"/> to mark none.
 	/// </summary>
-	public FindController? FindMatches
+	public FindController? FindController
 	{
-		get => _findMatches;
+		get => _findController;
 		set
 		{
-			if (ReferenceEquals(value, _findMatches))
+			if (ReferenceEquals(value, _findController))
 				return;
 
-			if (_findMatches is not null)
-				_findMatches.Changed -= HandleFindMatchesChanged;
+			if (_findController is not null)
+				_findController.Changed -= HandleFindControllerChanged;
 
-			_findMatches = value;
+			_findController = value;
 			_findLines = null;
 
 			DiscardBands();
 
 			if (value is not null)
-				value.Changed += HandleFindMatchesChanged;
+				value.Changed += HandleFindControllerChanged;
 
 			RequestRender();
 		}
 	}
 
 	/// <summary>Replaces the diagnostics the right lane marks.</summary>
-	/// <param name="segments">
+	/// <param name="spans">
 	/// The diagnostic segments of the document as it is now, the list the host also gives a diagnostics renderer.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="segments"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The ruler copies the list and reads the lines of the segments from the document when it draws, so a host applies
 	/// the segments again after the text changed enough to move them.
 	/// </remarks>
-	public void ApplyDiagnostics(IReadOnlyList<DiagnosticSegment> segments)
+	public void SetDiagnostics(IReadOnlyList<DiagnosticSpan> spans)
 	{
-		ArgumentNullException.ThrowIfNull(segments);
+		ArgumentNullException.ThrowIfNull(spans);
 
-		_diagnostics = [.. segments];
+		_diagnostics = [.. spans];
 		_diagnosticLines = null;
 
 		DiscardBands();
@@ -624,7 +624,7 @@ public partial class OverviewRuler
 			AddBands(frame, bands, lane: 0, brush: track.Brush);
 		}
 
-		if (_findMatches is not null)
+		if (_findController is not null)
 		{
 			AddBands(
 				frame,
@@ -753,7 +753,7 @@ public partial class OverviewRuler
 		double scrollFraction = scrollRange > 0.0 ? scrollOffset / scrollRange : 0.0;
 
 		_surface.Resize(windowLineCount);
-		_surface.ScrollTo(_dragFirstLine ?? OverviewRulerOperations.GetMinimapFirstLine(scrollFraction, document.LineCount, windowLineCount));
+		_surface.ScrollTo(_dragFirstLineIndex ?? OverviewRulerOperations.GetMinimapFirstLineIndex(scrollFraction, document.LineCount, windowLineCount));
 
 		frame.MinimapWidth = _minimapColumns;
 
@@ -802,7 +802,7 @@ public partial class OverviewRuler
 		List<int> lines = [];
 		int previous = 0;
 
-		foreach (Nickelony.CodeKit.Text.TextRange match in _findMatches?.Matches ?? [])
+		foreach (Nickelony.CodeKit.Text.TextRange match in _findController?.Matches ?? [])
 		{
 			int lineNumber = document.GetLineByOffset(Math.Min(match.Offset, document.TextLength)).LineNumber;
 
@@ -830,7 +830,7 @@ public partial class OverviewRuler
 			[DiagnosticSeverity.Hint] = [],
 		};
 
-		foreach (DiagnosticSegment segment in _diagnostics)
+		foreach (DiagnosticSpan segment in _diagnostics)
 		{
 			if (lines.TryGetValue(segment.Severity, out List<int>? severityLines))
 				severityLines.Add(document.GetLineByOffset(Math.Min(segment.Range.Offset, document.TextLength)).LineNumber);
@@ -900,7 +900,7 @@ public partial class OverviewRuler
 		});
 	}
 
-	private void HandleFindMatchesChanged(object? sender, EventArgs e)
+	private void HandleFindControllerChanged(object? sender, EventArgs e)
 	{
 		_findLines = null;
 
@@ -926,13 +926,13 @@ public partial class OverviewRuler
 		double documentHeight = textView.DocumentHeight;
 		double offset;
 
-		if (MinimapVisible && (x < _minimapColumns || _dragFirstLine is not null))
+		if (MinimapVisible && (x < _minimapColumns || _dragFirstLineIndex is not null))
 		{
 			if (isStart)
-				_dragFirstLine = _surface.FirstLineIndex;
+				_dragFirstLineIndex = _surface.FirstLineIndex;
 
 			int lineIndex = Math.Clamp(
-				(_dragFirstLine ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight),
+				(_dragFirstLineIndex ?? _surface.FirstLineIndex) + (int)(y / _minimapOptions.LineHeight),
 				0,
 				textView.Document.LineCount - 1
 			);
@@ -947,8 +947,8 @@ public partial class OverviewRuler
 		ScrollOffsetRestorer.Restore(_editor, textView.ScrollOffset.X, offset);
 	}
 
-	internal void EndDrag() => _dragFirstLine = null;
+	internal void EndDrag() => _dragFirstLineIndex = null;
 
 	/// <summary>Whether a minimap drag is under way, so the minimap window stays where the press found it.</summary>
-	internal bool IsDragging => _dragFirstLine is not null;
+	internal bool IsDragging => _dragFirstLineIndex is not null;
 }

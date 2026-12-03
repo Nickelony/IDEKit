@@ -34,7 +34,7 @@ public static class InlineValueControllerFactory
 	/// The number of lines above and below the shown lines that a request covers, so a short scroll finds its values
 	/// already drawn.
 	/// </summary>
-	public static int DefaultMarginLines { get; } = 30;
+	public static int DefaultOverscanLines { get; } = 30;
 
 	/// <summary>
 	/// Creates a controller that asks <paramref name="provider"/> for the values
@@ -60,9 +60,9 @@ public static class InlineValueControllerFactory
 	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the values on show
 	/// with <see cref="InlineValueGenerator.Values"/>.
 	/// </param>
-	/// <param name="marginLines">
+	/// <param name="overscanLines">
 	/// The number of lines above and below the shown lines that a request covers,
-	/// or <see langword="null"/> for <see cref="DefaultMarginLines"/>.
+	/// or <see langword="null"/> for <see cref="DefaultOverscanLines"/>.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request, evaluation and hook failures.</param>
@@ -71,7 +71,7 @@ public static class InlineValueControllerFactory
 	/// <paramref name="textArea"/>, <paramref name="documentUri"/> or <paramref name="provider"/>
 	/// is <see langword="null"/>.
 	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="marginLines"/> is negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="overscanLines"/> is negative.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread that owns <paramref name="textArea"/>.
 	/// </exception>
@@ -85,7 +85,7 @@ public static class InlineValueControllerFactory
 		IInlineValueProvider provider,
 		Func<InlineValue, CancellationToken, Task<string?>>? evaluateAsync = null,
 		Action<InlineValueGenerator>? configureGenerator = null,
-		int? marginLines = null,
+		int? overscanLines = null,
 		InlineValueControllerOptions? options = null,
 		ILogger? logger = null
 	)
@@ -94,9 +94,9 @@ public static class InlineValueControllerFactory
 		ArgumentNullException.ThrowIfNull(documentUri);
 		ArgumentNullException.ThrowIfNull(provider);
 
-		ArgumentOutOfRangeException.ThrowIfNegative(marginLines ?? 0);
+		ArgumentOutOfRangeException.ThrowIfNegative(overscanLines ?? 0);
 
-		int margin = marginLines ?? DefaultMarginLines;
+		int margin = overscanLines ?? DefaultOverscanLines;
 
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
 

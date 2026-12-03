@@ -63,7 +63,7 @@ internal sealed class NavigationHistoryTestHost
 	internal static NavigationLocation At(DocumentUri documentUri, int line, int column = 0) => AtOffset(documentUri, (line * LineWidth) + column);
 
 	internal static NavigationLocation AtOffset(DocumentUri documentUri, int offset) =>
-		new(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredDocumentLine: null);
+		new(documentUri, CaretOffset: offset, Selection: new TextRange(offset, 0), PreferredLineNumber: null);
 
 	/// <summary>Moves the caret the way the person does: the binding reports the new location.</summary>
 	internal void MoveTo(DocumentUri documentUri, int line, int column = 0) => MoveToOffset(documentUri, (line * LineWidth) + column);
@@ -111,7 +111,7 @@ internal sealed class NavigationHistoryTestHost
 
 	internal NavigationLocation? GoForward(NavigationLocation here) => Complete(History.BeginForward(here));
 
-	internal NavigationLocation? GoToLastEdit(NavigationLocation here) => Complete(History.BeginLastEdit(here, Snapshot(here.DocumentUri!)));
+	internal NavigationLocation? GoToLastEdit(NavigationLocation here) => Complete(History.BeginPreviousEdit(here, Snapshot(here.DocumentUri!)));
 
 	internal NavigationLocation? GoToNextEdit(NavigationLocation here) => Complete(History.BeginNextEdit(here, Snapshot(here.DocumentUri!)));
 

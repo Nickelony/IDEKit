@@ -13,7 +13,7 @@ public sealed class AutoClosingOptionsTests
 			[
 				AutoClosingPair.Parentheses,
 				AutoClosingPair.Braces,
-				AutoClosingPair.Brackets,
+				AutoClosingPair.SquareBrackets,
 				AutoClosingPair.DoubleQuotes,
 				AutoClosingPair.SingleQuotes,
 			],

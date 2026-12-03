@@ -33,7 +33,7 @@ public sealed class TypedTextSubscriptionTests
 		editor.CaretOffset = 2;
 		List<(char Character, int CaretOffset, string Text)> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, caret) => reports.Add((typed, caret, editor.Text)));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, caret) => reports.Add((typed, caret, editor.Text)));
 
 		TypeThroughInputRoute(editor, "i");
 
@@ -52,7 +52,7 @@ public sealed class TypedTextSubscriptionTests
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
 		List<char> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		editor.TextArea.PerformTextInput(".");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -69,9 +69,9 @@ public sealed class TypedTextSubscriptionTests
 		List<(char Character, int CaretOffset)> reports = [];
 
 		// The service subscribes first, so it applies the pair and marks the input handled before the subscription's own TextEntering stage.
-		editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses);
+		editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses);
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
 
 		TypeThroughInputRoute(editor, "(");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -90,9 +90,9 @@ public sealed class TypedTextSubscriptionTests
 
 		// Programmatic input reaches no preview stage, so the subscription's baseline is taken on TextEntering, after the service changed the
 		// document: the documented limit of programmatic input.
-		editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses);
+		editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses);
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		editor.TextArea.PerformTextInput("(");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -107,10 +107,10 @@ public sealed class TypedTextSubscriptionTests
 		TextEditor editor = TestHost.CreateEditor("print");
 		editor.CaretOffset = 5;
 		var autoClosing = new AutoClosingService();
-		editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses);
+		editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses);
 		List<(char Character, int CaretOffset)> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
 
 		TypeThroughInputRoute(editor, "(");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -133,7 +133,7 @@ public sealed class TypedTextSubscriptionTests
 
 		List<char> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		TypeThroughInputRoute(editor, "a");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -147,11 +147,11 @@ public sealed class TypedTextSubscriptionTests
 	{
 		TextEditor editor = TestHost.CreateEditor("name");
 		var autoClosing = new AutoClosingService();
-		editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses);
+		editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses);
 		editor.Select(0, 4);
 		List<char> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		TypeThroughInputRoute(editor, "(");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -167,7 +167,7 @@ public sealed class TypedTextSubscriptionTests
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
 		List<char> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		TypeThroughInputRoute(editor, "ab");
 		DispatcherTestHelpers.PumpUntilIdle();
@@ -182,7 +182,7 @@ public sealed class TypedTextSubscriptionTests
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
 		List<(char Character, int CaretOffset)> reports = [];
 
-		using var subscription = new TypedTextSubscription(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
+		using var subscription = new TypedTextSession(editor.TextArea, (typed, caret) => reports.Add((typed, caret)));
 
 		TypeThroughInputRoute(editor, "a");
 		TypeThroughInputRoute(editor, ".");
@@ -198,7 +198,7 @@ public sealed class TypedTextSubscriptionTests
 		TextEditor editor = TestHost.CreateEditor(string.Empty);
 		List<char> reports = [];
 
-		var subscription = new TypedTextSubscription(editor.TextArea, (typed, _) => reports.Add(typed));
+		var subscription = new TypedTextSession(editor.TextArea, (typed, _) => reports.Add(typed));
 
 		TypeThroughInputRoute(editor, "a");
 		subscription.Dispose();

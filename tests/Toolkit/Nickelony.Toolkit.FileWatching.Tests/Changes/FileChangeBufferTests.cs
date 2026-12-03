@@ -46,7 +46,7 @@ public sealed class FileChangeBufferTests
 
 		FileChangeBatch batch = buffer.DrainBatch();
 
-		Assert.AreSequenceEqual([Change("b.test", FileChangeKind.Created), Change("a.test", FileChangeKind.Changed)], [.. batch.Entries]);
+		Assert.AreSequenceEqual([Change("b.test", FileChangeKind.Created), Change("a.test", FileChangeKind.Changed)], [.. batch.Changes]);
 		Assert.IsTrue(buffer.IsEmpty);
 		Assert.AreEqual(0, buffer.DrainBatch().Count);
 	}
@@ -59,7 +59,7 @@ public sealed class FileChangeBufferTests
 
 		buffer.AddReplayed(drained);
 
-		Assert.AreSequenceEqual([.. drained.Entries], [.. buffer.DrainBatch().Entries]);
+		Assert.AreSequenceEqual([.. drained.Changes], [.. buffer.DrainBatch().Changes]);
 		Assert.IsTrue(buffer.IsEmpty);
 	}
 
@@ -82,7 +82,7 @@ public sealed class FileChangeBufferTests
 
 		Assert.AreSequenceEqual(
 			[Change("replayed.test", FileChangeKind.Created), Change("pending.test", FileChangeKind.Changed)],
-			[.. batch.Entries]
+			[.. batch.Changes]
 		);
 
 		Assert.IsTrue(buffer.IsEmpty);
@@ -98,7 +98,7 @@ public sealed class FileChangeBufferTests
 
 		Assert.AreSequenceEqual(
 			[Change("a.test", FileChangeKind.Deleted), Change("a.test", FileChangeKind.Created)],
-			[.. buffer.DrainBatch().Entries]
+			[.. buffer.DrainBatch().Changes]
 		);
 	}
 

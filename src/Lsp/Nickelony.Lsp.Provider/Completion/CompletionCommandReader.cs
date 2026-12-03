@@ -91,7 +91,7 @@ internal sealed class CompletionCommandReader(ProviderContext context, Func<Clie
 			return null;
 		}
 
-		if (edit is null || !TryGetOffsets(edit.Range, lineMap, out TextRange range))
+		if (edit is null || !TryGetOffsetRange(edit.Range, lineMap, out TextRange range))
 			return null;
 
 		// The server counts the caret from the start of the document, and the edit counts it from the start of its text.
@@ -101,13 +101,13 @@ internal sealed class CompletionCommandReader(ProviderContext context, Func<Clie
 			caretOffset = null;
 
 		return new CompletionClientEdit(
-			new CompletionTextEdit(range, newText: edit.NewText) { CaretOffset = caretOffset },
+			new CompletionTextEdit(range, newText: edit.NewText) { CaretOffsetInNewText = caretOffset },
 			edit.IsSnippet ? CompletionInsertTextFormat.Snippet : CompletionInsertTextFormat.PlainText
 		);
 	}
 
 	// A range outside the document is dropped instead of clamped, as the range of a listed edit is, because it addresses text that is not there.
-	private static bool TryGetOffsets(TextPositionRange range, TextLineMap lineMap, out TextRange offsets)
+	private static bool TryGetOffsetRange(TextPositionRange range, TextLineMap lineMap, out TextRange offsets)
 	{
 		offsets = default;
 
@@ -115,9 +115,9 @@ internal sealed class CompletionCommandReader(ProviderContext context, Func<Clie
 			&& range.Start.Character >= 0
 			&& range.End.Character >= 0
 			&& range.End.Line < lineMap.LineCount
-			&& lineMap.TryGetOffsets(range, out offsets);
+			&& lineMap.TryGetOffsetRange(range, out offsets);
 	}
 
 	private bool IsExecutedByServer(string name) =>
-		context.Client is { } client && client.NegotiatedCapabilities.ExecuteCommands.Contains(name, StringComparer.Ordinal);
+		context.Client is { } client && client.NegotiatedCapabilities.ExecuteCommandNames.Contains(name, StringComparer.Ordinal);
 }

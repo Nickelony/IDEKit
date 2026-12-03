@@ -5,8 +5,8 @@ namespace Nickelony.CodeKit.Editor.Commands;
 /// <summary>Bounds what the editor commands may reach.</summary>
 public sealed record EditorCommandOptions
 {
-	private IReadOnlyList<string> _documentSchemes = Array.AsReadOnly(["untitled"]);
-	private TimeSpan _workspaceSymbolLoadWait = TimeSpan.FromSeconds(10);
+	private IReadOnlyList<string> _additionalDocumentSchemes = Array.AsReadOnly(["untitled"]);
+	private TimeSpan _workspaceSymbolLoadTimeout = TimeSpan.FromSeconds(10);
 
 	/// <summary>The options the commands use when a host sets none.</summary>
 	public static EditorCommandOptions Default { get; } = new();
@@ -19,7 +19,7 @@ public sealed record EditorCommandOptions
 	/// <para>
 	/// A path outside every folder is refused before the host sees it, and <c>editor.getContext</c> leaves
 	/// out an open document outside them, so the host sets the folders once and needs no second rule for the context.
-	/// A document that is not a file has no path to test, so only the schemes of <see cref="DocumentSchemes"/>
+	/// A document that is not a file has no path to test, so only the schemes of <see cref="AdditionalDocumentSchemes"/>
 	/// reach the host, and the host decides about those in <see cref="EditorCommandHooks.OpenDocumentAsync"/>.
 	/// </para>
 	/// <para>
@@ -36,7 +36,7 @@ public sealed record EditorCommandOptions
 	/// claims. A host that wants a link out of a folder to work lists the target of the link as another folder.
 	/// </para>
 	/// </remarks>
-	public IReadOnlyList<string>? WorkspaceRoots { get; init; }
+	public IReadOnlyList<string>? WorkspaceRootFolderPaths { get; init; }
 
 	/// <summary>
 	/// The URI schemes, beside <c>file</c>, that a path argument may name; <c>untitled</c> by default.
@@ -50,16 +50,16 @@ public sealed record EditorCommandOptions
 	/// A URI of any other scheme is refused before the host sees it, and so is a document
 	/// of another scheme that a hook returns, such as a symbol or a diagnostic. The commands read a text of one letter
 	/// and a colon (<c>C:</c>, <c>C:..</c>) as a Windows path, never as a scheme, so a drive-relative path is checked
-	/// against <see cref="WorkspaceRoots"/> like any other.
+	/// against <see cref="WorkspaceRootFolderPaths"/> like any other.
 	/// </para>
 	/// <para>
 	/// The folders cannot bound a document that is not a file, so a host that lists a scheme decides in its hooks
 	/// which documents of it exist. An empty list serves no document but files.
 	/// </para>
 	/// </remarks>
-	public IReadOnlyList<string> DocumentSchemes
+	public IReadOnlyList<string> AdditionalDocumentSchemes
 	{
-		get => _documentSchemes;
+		get => _additionalDocumentSchemes;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
@@ -86,7 +86,7 @@ public sealed record EditorCommandOptions
 					schemes.Add(lowercase);
 			}
 
-			_documentSchemes = Array.AsReadOnly([.. schemes]);
+			_additionalDocumentSchemes = Array.AsReadOnly([.. schemes]);
 		}
 	}
 
@@ -99,13 +99,13 @@ public sealed record EditorCommandOptions
 	/// A server that loads a workspace answers an empty list until it has finished, which reads like a search
 	/// with no match. <see cref="TimeSpan.Zero"/> asks once and answers at once.
 	/// </remarks>
-	public TimeSpan WorkspaceSymbolLoadWait
+	public TimeSpan WorkspaceSymbolLoadTimeout
 	{
-		get => _workspaceSymbolLoadWait;
+		get => _workspaceSymbolLoadTimeout;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThan(value, TimeSpan.Zero);
-			_workspaceSymbolLoadWait = value;
+			_workspaceSymbolLoadTimeout = value;
 		}
 	}
 }

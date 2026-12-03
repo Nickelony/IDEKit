@@ -229,6 +229,6 @@ public sealed class DragSourceCoordinatorTests
 
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) => [];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result) => throw new InvalidOperationException("broken");
+		public void OnDragCompleted(DragSession session, TransferResult result) => throw new InvalidOperationException("broken");
 	}
 }

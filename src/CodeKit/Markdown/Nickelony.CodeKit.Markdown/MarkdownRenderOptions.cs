@@ -17,7 +17,7 @@ public sealed record MarkdownRenderOptions
 	// The defaults are shared by every instance; an assigned collection replaces its field with a
 	// frozen copy under the same case-insensitive semantics. The static fields precede Default because
 	// static initializers run in textual order and Default captures them in its field initializers.
-	private static readonly FrozenSet<string> s_defaultSupportedHyperlinkSchemes = FrozenSet.ToFrozenSet<string>(
+	private static readonly FrozenSet<string> s_defaultSupportedLinkSchemes = FrozenSet.ToFrozenSet<string>(
 		[Uri.UriSchemeHttp, Uri.UriSchemeHttps],
 		StringComparer.OrdinalIgnoreCase
 	);
@@ -30,7 +30,7 @@ public sealed record MarkdownRenderOptions
 	/// <summary>The options with every member at its default value.</summary>
 	public static MarkdownRenderOptions Default { get; } = new();
 
-	private readonly IReadOnlySet<string> _supportedHyperlinkSchemes = s_defaultSupportedHyperlinkSchemes;
+	private readonly IReadOnlySet<string> _supportedLinkSchemes = s_defaultSupportedLinkSchemes;
 	private readonly IReadOnlyDictionary<string, string> _highlightingAliases = s_defaultHighlightingAliases;
 	private readonly string _imagePlaceholderText = MarkdownDocumentModelBuilder.DefaultImagePlaceholderText;
 
@@ -114,7 +114,7 @@ public sealed record MarkdownRenderOptions
 	/// <remarks>
 	/// When <see langword="false"/>, an openable link shows the arrow, as a link that cannot be opened always does.
 	/// </remarks>
-	public bool HandCursorOverLinks { get; init; } = true;
+	public bool UseHandCursorOverLinks { get; init; } = true;
 
 	/// <summary>
 	/// Whether an openable hyperlink is a keyboard stop, or <see langword="null"/> (the default)
@@ -124,7 +124,7 @@ public sealed record MarkdownRenderOptions
 	/// A link whose target cannot be opened is never a keyboard stop, so a value of <see langword="true"/> adds no dead
 	/// stop either.
 	/// </remarks>
-	public bool? FocusableLinks { get; init; }
+	public bool? AllowLinkFocus { get; init; }
 
 	/// <summary>
 	/// Whether an embedded code block takes keyboard focus and a Tab stop;
@@ -162,13 +162,13 @@ public sealed record MarkdownRenderOptions
 	/// Email autolinks (for example <c>&lt;user@example.com&gt;</c>) target <c>mailto:</c> and stay unopenable
 	/// until the set allows the <c>mailto</c> scheme.
 	/// </remarks>
-	public IReadOnlySet<string> SupportedHyperlinkSchemes
+	public IReadOnlySet<string> SupportedLinkSchemes
 	{
-		get => _supportedHyperlinkSchemes;
+		get => _supportedLinkSchemes;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_supportedHyperlinkSchemes = FrozenSet.ToFrozenSet(value, StringComparer.OrdinalIgnoreCase);
+			_supportedLinkSchemes = FrozenSet.ToFrozenSet(value, StringComparer.OrdinalIgnoreCase);
 		}
 	}
 
@@ -198,22 +198,22 @@ public sealed record MarkdownRenderOptions
 	/// <summary>The callback that opens a supported hyperlink; defaults to <see langword="null"/>.</summary>
 	/// <remarks>
 	/// The callback runs on the UI
-	/// thread when a hyperlink whose scheme is listed in <see cref="SupportedHyperlinkSchemes"/> is activated.
+	/// thread when a hyperlink whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
 	/// counts as not handled and falls through to <see cref="OpenExternalUri"/>, except an out-of-memory
 	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored;
-	/// exclude a scheme from <see cref="SupportedHyperlinkSchemes"/> to keep its links from being treated
+	/// exclude a scheme from <see cref="SupportedLinkSchemes"/> to keep its links from being treated
 	/// as activatable at all. An exception that falls through is reported as a warning through <see cref="Logger"/>
 	/// when one is set.
 	/// </remarks>
-	public Func<Uri, bool>? OpenHyperlink { get; init; }
+	public Func<Uri, bool>? OpenLink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported hyperlink which <see cref="OpenHyperlink"/> did not handle,
-	/// including the case where <see cref="OpenHyperlink"/> is not configured; defaults to <see langword="null"/>.
+	/// The callback that opens a supported hyperlink which <see cref="OpenLink"/> did not handle,
+	/// including the case where <see cref="OpenLink"/> is not configured; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
-	/// This callback is the last step of the activation chain; see <see cref="OpenHyperlink"/> for the chain contract,
+	/// This callback is the last step of the activation chain; see <see cref="OpenLink"/> for the chain contract,
 	/// which governs the result and exceptions of both callbacks.
 	/// </remarks>
 	public Func<Uri, bool>? OpenExternalUri { get; init; }

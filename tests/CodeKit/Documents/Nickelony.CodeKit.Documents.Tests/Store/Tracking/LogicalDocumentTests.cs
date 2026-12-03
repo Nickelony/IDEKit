@@ -62,9 +62,9 @@ public sealed class LogicalDocumentTests
 		Assert.AreEqual("changed", document.Content);
 		Assert.AreEqual(s_crlf, document.FileFormat);
 		Assert.AreEqual(1, document.Version);
-		Assert.AreEqual(0, document.PersistedVersion);
-		Assert.AreEqual("content", document.PersistedContent);
-		Assert.AreEqual(TestSnapshots.FileFormat, document.PersistedFileFormat);
+		Assert.AreEqual(0, document.SavedVersion);
+		Assert.AreEqual("content", document.SavedContent);
+		Assert.AreEqual(TestSnapshots.FileFormat, document.SavedFileFormat);
 		Assert.AreEqual(s_stampA, document.OnDiskStamp);
 		Assert.IsTrue(document.IsDirty);
 	}
@@ -79,7 +79,7 @@ public sealed class LogicalDocumentTests
 
 		Assert.IsFalse(host.Document.IsDirty);
 		Assert.AreEqual(2, host.Document.Version);
-		Assert.AreEqual(0, host.Document.PersistedVersion);
+		Assert.AreEqual(0, host.Document.SavedVersion);
 	}
 
 	[TestMethod]
@@ -105,7 +105,7 @@ public sealed class LogicalDocumentTests
 		Assert.AreEqual("content", document.Content);
 		Assert.AreEqual(TestSnapshots.FileFormat, document.FileFormat);
 		Assert.AreEqual(2, document.Version);
-		Assert.AreEqual(2, document.PersistedVersion);
+		Assert.AreEqual(2, document.SavedVersion);
 		Assert.AreEqual(s_stampA, document.OnDiskStamp);
 		Assert.IsFalse(document.IsDirty);
 	}
@@ -121,11 +121,11 @@ public sealed class LogicalDocumentTests
 		LogicalDocument document = host.Document;
 
 		Assert.AreEqual("disk", document.Content);
-		Assert.AreEqual("disk", document.PersistedContent);
+		Assert.AreEqual("disk", document.SavedContent);
 		Assert.AreEqual(s_crlf, document.FileFormat);
-		Assert.AreEqual(s_crlf, document.PersistedFileFormat);
+		Assert.AreEqual(s_crlf, document.SavedFileFormat);
 		Assert.AreEqual(2, document.Version);
-		Assert.AreEqual(2, document.PersistedVersion);
+		Assert.AreEqual(2, document.SavedVersion);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.IsFalse(document.IsDirty);
 	}
@@ -144,8 +144,8 @@ public sealed class LogicalDocumentTests
 
 		LogicalDocument document = host.Document;
 
-		Assert.AreEqual("written", document.PersistedContent);
-		Assert.AreEqual(1, document.PersistedVersion);
+		Assert.AreEqual("written", document.SavedContent);
+		Assert.AreEqual(1, document.SavedVersion);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual("typed meanwhile", document.Content);
 		Assert.AreEqual(2, document.Version);
@@ -161,7 +161,7 @@ public sealed class LogicalDocumentTests
 		host.Locked(document => document.InstallBaseline(content: "written", fileFormat: s_crlf, version: 1, onDiskStamp: s_stampB));
 
 		Assert.IsFalse(host.Document.IsDirty);
-		Assert.AreEqual(host.Document.Version, host.Document.PersistedVersion);
+		Assert.AreEqual(host.Document.Version, host.Document.SavedVersion);
 	}
 
 	[TestMethod]
@@ -229,10 +229,10 @@ public sealed class LogicalDocumentTests
 		Assert.AreEqual("moved path", document.DisplayName);
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(2, document.Version);
-		Assert.AreEqual(0, document.PersistedVersion);
+		Assert.AreEqual(0, document.SavedVersion);
 		Assert.AreEqual(key, document.DocumentKey);
 		Assert.AreEqual("changed", document.Content);
-		Assert.AreEqual("content", document.PersistedContent);
+		Assert.AreEqual("content", document.SavedContent);
 		Assert.IsTrue(document.IsDirty);
 	}
 
@@ -294,7 +294,7 @@ public sealed class LogicalDocumentTests
 
 		Assert.AreEqual(s_stampB, document.OnDiskStamp);
 		Assert.AreEqual(0, document.Version);
-		Assert.AreEqual(0, document.PersistedVersion);
+		Assert.AreEqual(0, document.SavedVersion);
 		Assert.AreEqual("content", document.Content);
 		Assert.IsFalse(document.IsDirty);
 	}
@@ -327,12 +327,12 @@ public sealed class LogicalDocumentTests
 
 			Assert.AreEqual(TestDocumentUris.Of(s_documentPath), document.DocumentUri, name);
 			Assert.AreEqual("content", document.Content, name);
-			Assert.AreEqual("content", document.PersistedContent, name);
+			Assert.AreEqual("content", document.SavedContent, name);
 			Assert.AreEqual(TestSnapshots.FileFormat, document.FileFormat, name);
-			Assert.AreEqual(TestSnapshots.FileFormat, document.PersistedFileFormat, name);
+			Assert.AreEqual(TestSnapshots.FileFormat, document.SavedFileFormat, name);
 			Assert.AreEqual(s_stampA, document.OnDiskStamp, name);
 			Assert.AreEqual(0, document.Version, name);
-			Assert.AreEqual(0, document.PersistedVersion, name);
+			Assert.AreEqual(0, document.SavedVersion, name);
 			Assert.IsTrue(document.NoBomEncodings.SequenceEqual([TextEncoding.Utf8]), name);
 		}
 	}
@@ -351,7 +351,7 @@ public sealed class LogicalDocumentTests
 			LogicalDocument document = host.Document;
 
 			long version = document.Version;
-			long persistedVersion = document.PersistedVersion;
+			long persistedVersion = document.SavedVersion;
 
 			bool movesTheVersion = true;
 			string content = $"content {random.Next(3)}";
@@ -367,7 +367,7 @@ public sealed class LogicalDocumentTests
 				case 1:
 					host.Locked(d => d.DiscardChanges());
 
-					Assert.AreEqual(document.Version, document.PersistedVersion);
+					Assert.AreEqual(document.Version, document.SavedVersion);
 					Assert.IsFalse(document.IsDirty);
 
 					break;
@@ -375,7 +375,7 @@ public sealed class LogicalDocumentTests
 				case 2:
 					host.Locked(d => d.AdoptDiskContent(content, format, stamp));
 
-					Assert.AreEqual(document.Version, document.PersistedVersion);
+					Assert.AreEqual(document.Version, document.SavedVersion);
 					Assert.IsFalse(document.IsDirty);
 
 					break;
@@ -384,7 +384,7 @@ public sealed class LogicalDocumentTests
 					movesTheVersion = false;
 					long written = random.NextInt64(persistedVersion, version + 1);
 					host.Locked(d => d.InstallBaseline(content, fileFormat: format, version: written, onDiskStamp: stamp));
-					Assert.AreEqual(written, document.PersistedVersion);
+					Assert.AreEqual(written, document.SavedVersion);
 					break;
 
 				case 4:
@@ -405,11 +405,11 @@ public sealed class LogicalDocumentTests
 			}
 
 			Assert.AreEqual(movesTheVersion ? version + 1 : version, document.Version, $"step {step}");
-			Assert.IsLessThanOrEqualTo(document.Version, document.PersistedVersion, $"step {step}");
+			Assert.IsLessThanOrEqualTo(document.Version, document.SavedVersion, $"step {step}");
 
 			bool dirty =
-				document.FileFormat != document.PersistedFileFormat
-				|| !string.Equals(document.Content, document.PersistedContent, StringComparison.Ordinal);
+				document.FileFormat != document.SavedFileFormat
+				|| !string.Equals(document.Content, document.SavedContent, StringComparison.Ordinal);
 
 			Assert.AreEqual(dirty, document.IsDirty, $"step {step}");
 		}

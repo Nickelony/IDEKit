@@ -259,7 +259,7 @@ public sealed class HierarchyProviderTests
 				sent = parameters;
 
 				return Task.FromResult<object?>(
-					method == LspMethodNames.IncomingCalls ? TestPayloads.Deserialize<CallHierarchyIncomingCallPayload[]>(answer) : null
+					method == LspMethodNames.CallHierarchyIncomingCalls ? TestPayloads.Deserialize<CallHierarchyIncomingCallPayload[]>(answer) : null
 				);
 			}
 		);
@@ -292,7 +292,7 @@ public sealed class HierarchyProviderTests
 		(SynchronizerTestHost host, RecordingDocumentRequestPipeline pipeline, HierarchyProvider provider) = Create(client =>
 			client.SendRequestHandler = (method, _, _) =>
 				Task.FromResult<object?>(
-					method == LspMethodNames.OutgoingCalls ? TestPayloads.Deserialize<CallHierarchyOutgoingCallPayload[]>(answer) : null
+					method == LspMethodNames.CallHierarchyOutgoingCalls ? TestPayloads.Deserialize<CallHierarchyOutgoingCallPayload[]>(answer) : null
 				)
 		);
 
@@ -329,10 +329,10 @@ public sealed class HierarchyProviderTests
 			IReadOnlyList<HierarchyItem>? supertypes = await provider.GetSupertypesAsync(item, TestContext.CancellationToken).ConfigureAwait(false);
 			IReadOnlyList<HierarchyItem>? subtypes = await provider.GetSubtypesAsync(item, TestContext.CancellationToken).ConfigureAwait(false);
 
-			Assert.AreSequenceEqual([LspMethodNames.Supertypes, LspMethodNames.Subtypes], methods);
+			Assert.AreSequenceEqual([LspMethodNames.TypeHierarchySupertypes, LspMethodNames.TypeHierarchySubtypes], methods);
 
-			Assert.AreEqual(LspMethodNames.Supertypes, Assert.ContainsSingle(supertypes!).Name);
-			Assert.AreEqual(LspMethodNames.Subtypes, Assert.ContainsSingle(subtypes!).Name);
+			Assert.AreEqual(LspMethodNames.TypeHierarchySupertypes, Assert.ContainsSingle(supertypes!).Name);
+			Assert.AreEqual(LspMethodNames.TypeHierarchySubtypes, Assert.ContainsSingle(subtypes!).Name);
 		}
 	}
 

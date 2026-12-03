@@ -14,9 +14,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Navigation;
 internal static class PointerNavigationSeam
 {
 	/// <include file="../../../../../shared/docs/PointerNavigationSeam.xml" path="doc/members/member[@name='SubscribePress']/*"/>
-	internal static IDisposable SubscribePress(TextArea textArea, Func<Point, ModifierKeys, bool> pressed, Func<ModifierKeys>? heldModifiers)
+	internal static IDisposable SubscribePress(TextArea textArea, Func<Point, ModifierKeys, bool> pressed, Func<ModifierKeys>? getHeldModifiers)
 	{
-		Func<ModifierKeys> readModifiers = heldModifiers ?? (static () => Keyboard.Modifiers);
+		Func<ModifierKeys> readModifiers = getHeldModifiers ?? (static () => Keyboard.Modifiers);
 
 		void PressedHandler(object sender, MouseButtonEventArgs e)
 		{

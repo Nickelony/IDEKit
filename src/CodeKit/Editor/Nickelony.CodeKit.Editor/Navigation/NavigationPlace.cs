@@ -13,16 +13,16 @@ internal sealed class NavigationPlace
 	private int _selectionStart;
 	private int _selectionEnd;
 
-	private int? _preferredLine;
+	private int? _preferredLineNumber;
 
-	private NavigationPlace(DocumentUri documentUri, int caretOffset, int selectionStart, int selectionEnd, int? preferredLine)
+	private NavigationPlace(DocumentUri documentUri, int caretOffset, int selectionStart, int selectionEnd, int? preferredLineNumber)
 	{
 		DocumentUri = documentUri;
 		CaretOffset = caretOffset;
 
 		_selectionStart = selectionStart;
 		_selectionEnd = selectionEnd;
-		_preferredLine = preferredLine;
+		_preferredLineNumber = preferredLineNumber;
 	}
 
 	/// <summary>The document the place is in, which a rename or a move replaces.</summary>
@@ -45,17 +45,17 @@ internal sealed class NavigationPlace
 			caretOffset: Math.Max(0, location.CaretOffset),
 			selectionStart: location.Selection.Offset,
 			selectionEnd: location.Selection.EndOffset,
-			preferredLine: location.PreferredDocumentLine
+			preferredLineNumber: location.PreferredLineNumber
 		);
 	}
 
 	internal NavigationPlace Clone() =>
-		new(DocumentUri, CaretOffset, selectionStart: _selectionStart, selectionEnd: _selectionEnd, preferredLine: _preferredLine);
+		new(DocumentUri, CaretOffset, selectionStart: _selectionStart, selectionEnd: _selectionEnd, preferredLineNumber: _preferredLineNumber);
 
 	/// <summary>
 	/// Reads the place as a location; the scroll line survives only while no change has moved the place.
 	/// </summary>
-	internal NavigationLocation ToLocation() => new(DocumentUri, CaretOffset, Selection, PreferredDocumentLine: _preferredLine);
+	internal NavigationLocation ToLocation() => new(DocumentUri, CaretOffset, Selection, PreferredLineNumber: _preferredLineNumber);
 
 	/// <summary>Moves the place through one change of the text of its document.</summary>
 	internal void Map(TextChange change)
@@ -65,7 +65,7 @@ internal sealed class NavigationPlace
 		int selectionEnd = MapOffset(_selectionEnd, change);
 
 		if (caretOffset != CaretOffset || selectionStart != _selectionStart || selectionEnd != _selectionEnd)
-			_preferredLine = null;
+			_preferredLineNumber = null;
 
 		CaretOffset = caretOffset;
 

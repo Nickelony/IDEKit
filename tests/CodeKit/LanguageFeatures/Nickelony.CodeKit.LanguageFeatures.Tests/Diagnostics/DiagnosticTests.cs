@@ -77,16 +77,16 @@ public sealed class DiagnosticTests
 	{
 		var empty = new Diagnostic(severity: DiagnosticSeverity.Error, message: "empty", range: TextRange.FromBounds(7, 7));
 
-		Assert.IsTrue(s_diagnostic.Range.Intersects(new TextRange(5, 0)), "A caret at the start of the diagnostic reaches it.");
-		Assert.IsTrue(s_diagnostic.Range.Intersects(new TextRange(7, 0)), "A caret inside the diagnostic reaches it.");
-		Assert.IsTrue(s_diagnostic.Range.Intersects(new TextRange(10, 0)), "A caret at the end of the diagnostic reaches it.");
-		Assert.IsTrue(s_diagnostic.Range.Intersects(TextRange.FromBounds(10, 12)), "A range that starts where the diagnostic ends reaches it.");
-		Assert.IsTrue(s_diagnostic.Range.Intersects(TextRange.FromBounds(3, 5)), "A range that ends where the diagnostic starts reaches it.");
-		Assert.IsFalse(s_diagnostic.Range.Intersects(new TextRange(4, 0)), "A caret before the diagnostic does not reach it.");
-		Assert.IsFalse(s_diagnostic.Range.Intersects(new TextRange(11, 0)), "A caret after the diagnostic does not reach it.");
-		Assert.IsTrue(empty.Range.Intersects(TextRange.FromBounds(5, 10)));
-		Assert.IsTrue(empty.Range.Intersects(TextRange.FromBounds(7, 9)), "An empty diagnostic at the start boundary of the query matches.");
-		Assert.IsFalse(empty.Range.Intersects(TextRange.FromBounds(8, 10)));
+		Assert.IsTrue(s_diagnostic.Range.IntersectsWith(new TextRange(5, 0)), "A caret at the start of the diagnostic reaches it.");
+		Assert.IsTrue(s_diagnostic.Range.IntersectsWith(new TextRange(7, 0)), "A caret inside the diagnostic reaches it.");
+		Assert.IsTrue(s_diagnostic.Range.IntersectsWith(new TextRange(10, 0)), "A caret at the end of the diagnostic reaches it.");
+		Assert.IsTrue(s_diagnostic.Range.IntersectsWith(TextRange.FromBounds(10, 12)), "A range that starts where the diagnostic ends reaches it.");
+		Assert.IsTrue(s_diagnostic.Range.IntersectsWith(TextRange.FromBounds(3, 5)), "A range that ends where the diagnostic starts reaches it.");
+		Assert.IsFalse(s_diagnostic.Range.IntersectsWith(new TextRange(4, 0)), "A caret before the diagnostic does not reach it.");
+		Assert.IsFalse(s_diagnostic.Range.IntersectsWith(new TextRange(11, 0)), "A caret after the diagnostic does not reach it.");
+		Assert.IsTrue(empty.Range.IntersectsWith(TextRange.FromBounds(5, 10)));
+		Assert.IsTrue(empty.Range.IntersectsWith(TextRange.FromBounds(7, 9)), "An empty diagnostic at the start boundary of the query matches.");
+		Assert.IsFalse(empty.Range.IntersectsWith(TextRange.FromBounds(8, 10)));
 	}
 
 	[TestMethod]

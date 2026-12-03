@@ -34,7 +34,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 
 		var updates = new List<int>();
 
-		provider.DiagnosticsUpdated += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);
+		provider.DiagnosticsChanged += (_, eventArgs) => updates.Add(eventArgs.Diagnostics.Count);
 
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(
@@ -68,7 +68,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => updateCount++;
+		provider.DiagnosticsChanged += (_, _) => updateCount++;
 
 		client.SendRequestHandler = static (method, parameters, _) =>
 		{
@@ -125,7 +125,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		int reportIndex = 0;
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => Interlocked.Increment(ref updateCount);
+		provider.DiagnosticsChanged += (_, _) => Interlocked.Increment(ref updateCount);
 
 		client.SendRequestHandler = (method, _, _) =>
 		{
@@ -178,7 +178,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => Interlocked.Increment(ref updateCount);
+		provider.DiagnosticsChanged += (_, _) => Interlocked.Increment(ref updateCount);
 
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(string.Equals(method, DocumentDiagnosticMethod, StringComparison.Ordinal) ? CreateFullReport("r1") : null);
@@ -222,7 +222,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 		int updateCount = 0;
 
-		provider.DiagnosticsUpdated += (_, _) => updateCount++;
+		provider.DiagnosticsChanged += (_, _) => updateCount++;
 
 		client.SendRequestHandler = static (method, _, _) =>
 			Task.FromResult<object?>(

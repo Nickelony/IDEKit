@@ -220,7 +220,7 @@ public sealed class LanguageServerFeatureProviderRenameTests
 
 		RenameFile rename = Assert.IsInstanceOfType<RenameFile>(workspaceEdit.Changes[1]);
 
-		Assert.AreEqual(TestDocumentUris.Of(renamedPath).ToString(), rename.NewUri.ToString());
+		Assert.AreEqual(TestDocumentUris.Of(renamedPath).ToString(), rename.NewDocumentUri.ToString());
 		Assert.IsTrue(rename.Overwrite);
 	}
 

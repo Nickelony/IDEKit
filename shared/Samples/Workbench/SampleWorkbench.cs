@@ -5,7 +5,7 @@ using Nickelony.CodeKit.Documents.Views.FileOperations;
 using Nickelony.CodeKit.Documents.Views.History;
 using Nickelony.CodeKit.Editor.Bookmarks;
 using Nickelony.Toolkit.DragAndDrop;
-using Nickelony.Toolkit.Operations;
+using Nickelony.Toolkit.OperationTracking;
 using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.Undo;
 #if AVALONIA
@@ -61,7 +61,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		EditApplier = editApplier;
 
-		_projectDiagnostics = new SampleProjectDiagnostics(root: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
+		_projectDiagnostics = new SampleProjectDiagnostics(rootFolderPath: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
 
 		Servers = new SampleServerSet(
 			files,
@@ -77,7 +77,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Tabs = new SampleTabs(
 			panes,
-			root: files.Root,
+			rootFolderPath: files.Root,
 			settings,
 			logger,
 			bookmarkStore: bookmarks,
@@ -106,7 +106,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
 			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
 			trash: new SampleExplorerTrash(documents),
-			history: documents.Undo.Tracker.CreateHistory(SampleExplorer.HistoryKey),
+			history: documents.Undo.UndoTracker.CreateHistory(SampleExplorer.HistoryKey),
 			hub: DragHub,
 			dispatcher,
 			reportFault: exception => StatusBar.Report($"Failed: {exception.Message}")
@@ -114,16 +114,16 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Assets = new SampleAssetBins(DragHub, StatusBar.Report, reportFault: exception => StatusBar.Report($"Failed: {exception.Message}"));
 		DragLists = new SampleDragListSet();
-		Entries = new SampleEntries(root: files.Root, Explorer, Tabs, StatusBar);
+		Entries = new SampleEntries(rootFolderPath: files.Root, Explorer, Tabs, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Drafts = new SampleDrafts(draftsFolderPath: files.DraftsFolderPath, documents, Tabs, StatusBar, dispatcher);
 		Autosave = new SampleAutosave(documents, settings, StatusBar, dispatcher);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
-		OutputLinks = new SampleOutputLinks(root: files.Root, Tabs, StatusBar);
+		OutputLinks = new SampleOutputLinks(rootFolderPath: files.Root, Tabs, StatusBar);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
-		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, root: files.Root, dispatcher);
+		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, rootFolderPath: files.Root, dispatcher);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 		Tasks = new SampleTasks(files, Tabs, Panels, OutputLog, StatusBar, dispatcher);
 
@@ -163,7 +163,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		documents.StatusChanged += (_, e) => StatusBar.Report(e.Message);
 
 		// The gesture of an editor and the menu of the explorer start a run that no command reports, so the tracker tells what became of it.
-		documents.Undo.Tracker.RunCompleted += (_, e) => StatusBar.Report(DescribeUndoRun(e));
+		documents.Undo.UndoTracker.RunCompleted += (_, e) => StatusBar.Report(DescribeUndoRun(e));
 
 		documents.FilesChanged += (_, _) =>
 		{
@@ -365,7 +365,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 			// The project check has no analysis until the folder is reported once.
 			workbench._projectDiagnostics.HandleProjectChanged();
 
-			if (options.StartsAgentBridge)
+			if (options.StartAgentBridge)
 				workbench.AgentBridge.Start(workbench.Commands.Runner);
 
 			return workbench;

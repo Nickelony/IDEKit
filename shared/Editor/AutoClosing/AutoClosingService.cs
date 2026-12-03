@@ -106,7 +106,7 @@ public sealed class AutoClosingService
 			new AutoClosingRequest(snapshot, caretOffset, inputText, options)
 			{
 				IsTrackedClosingText = _tracking.GetResolverCallback(document),
-				ScopeAtOffset = BindScope(options, snapshot),
+				GetScopeAt = BindScope(options, snapshot),
 			},
 
 			out action
@@ -137,7 +137,7 @@ public sealed class AutoClosingService
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorUsageGuide.md#programmatic-edits-and-the-edit-target-contract">usage guide</see>
 	/// describes the insert, wrap, and skip behavior.
 	/// </remarks>
-	public AppliedAutoClosing ApplyTextEntering(
+	public AppliedAutoClosing HandleTextEntering(
 		TextEditor editor,
 		TextInputEventArgs e,
 		AutoClosingOptions options,
@@ -174,7 +174,7 @@ public sealed class AutoClosingService
 				{
 					IsWrappingSelection = wrappingSelection,
 					IsTrackedClosingText = _tracking.GetResolverCallback(document),
-					ScopeAtOffset = BindScope(options, snapshot),
+					GetScopeAt = BindScope(options, snapshot),
 				},
 
 				out AutoClosingAction action

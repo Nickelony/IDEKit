@@ -33,8 +33,8 @@ public sealed partial class ColorPicker : TemplatedControl
 		validate: IsAtLeastOne
 	);
 
-	/// <summary>Identifies the <see cref="HasAlpha"/> styled property.</summary>
-	public static readonly StyledProperty<bool> HasAlphaProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(HasAlpha), true);
+	/// <summary>Identifies the <see cref="IsAlphaEnabled"/> styled property.</summary>
+	public static readonly StyledProperty<bool> IsAlphaEnabledProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(IsAlphaEnabled), true);
 
 	/// <summary>Identifies the <see cref="IsExpanded"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<ColorPicker, bool>(
@@ -68,10 +68,10 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// </summary>
 	public static readonly AttachedProperty<bool> IsInvalidProperty = AvaloniaProperty.RegisterAttached<ColorPicker, TextBox, bool>("IsInvalid");
 
-	/// <summary>Identifies the <see cref="Recent"/> direct property.</summary>
-	public static readonly DirectProperty<ColorPicker, ColorPalette> RecentProperty = AvaloniaProperty.RegisterDirect<ColorPicker, ColorPalette>(
-		nameof(Recent),
-		picker => picker.Recent
+	/// <summary>Identifies the <see cref="RecentColors"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, ColorPalette> RecentColorsProperty = AvaloniaProperty.RegisterDirect<ColorPicker, ColorPalette>(
+		nameof(RecentColors),
+		picker => picker.RecentColors
 	);
 
 	/// <summary>Identifies the <see cref="LiveColor"/> direct property.</summary>
@@ -86,10 +86,10 @@ public sealed partial class ColorPicker : TemplatedControl
 		picker => picker.HasIntensity
 	);
 
-	/// <summary>Identifies the <see cref="HasRecent"/> direct property.</summary>
-	public static readonly DirectProperty<ColorPicker, bool> HasRecentProperty = AvaloniaProperty.RegisterDirect<ColorPicker, bool>(
-		nameof(HasRecent),
-		picker => picker.HasRecent
+	/// <summary>Identifies the <see cref="HasRecentColors"/> direct property.</summary>
+	public static readonly DirectProperty<ColorPicker, bool> HasRecentColorsProperty = AvaloniaProperty.RegisterDirect<ColorPicker, bool>(
+		nameof(HasRecentColors),
+		picker => picker.HasRecentColors
 	);
 
 	private ArgbColor _liveColor = ArgbColor.Black;
@@ -103,11 +103,11 @@ public sealed partial class ColorPicker : TemplatedControl
 		IntensityProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleColorChanged());
 		MaxIntensityProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleMaxIntensityChanged());
 
-		HasAlphaProperty.Changed.AddClassHandler<ColorPicker>(
+		IsAlphaEnabledProperty.Changed.AddClassHandler<ColorPicker>(
 			(picker, _) =>
 			{
-				picker.PseudoClasses.Set(":has-alpha", picker.HasAlpha);
-				picker.HandleHasAlphaChanged();
+				picker.PseudoClasses.Set(":has-alpha", picker.IsAlphaEnabled);
+				picker.HandleIsAlphaEnabledChanged();
 			}
 		);
 
@@ -118,11 +118,11 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>Creates a picker that holds opaque black and has no palettes.</summary>
 	public ColorPicker()
 	{
-		Recent = new ColorPalette("Recent", []);
+		RecentColors = new ColorPalette("Recent", []);
 
 		PseudoClasses.Set(":has-alpha", true);
 
-		AddHandler(ColorSwatchGrid.SwatchInvokedEvent, (_, e) => HandleSwatchInvoked(e));
+		AddHandler(ColorSwatchGrid.SwatchActionRequestedEvent, (_, e) => HandleSwatchActionRequested(e));
 
 		AddHandler(
 			KeyDownEvent,
@@ -176,10 +176,10 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// Without it the picker keeps the alpha opaque, formats the hex text as <c>#RRGGBB</c>, and the default template
 	/// hides the alpha parts.
 	/// </remarks>
-	public bool HasAlpha
+	public bool IsAlphaEnabled
 	{
-		get => GetValue(HasAlphaProperty);
-		set => SetValue(HasAlphaProperty, value);
+		get => GetValue(IsAlphaEnabledProperty);
+		set => SetValue(IsAlphaEnabledProperty, value);
 	}
 
 	/// <summary>
@@ -221,13 +221,13 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// The recent colors, newest first, which each commit updates; a host fills it from its settings and saves
 	/// it from its change event.
 	/// </summary>
-	public ColorPalette Recent { get; }
+	public ColorPalette RecentColors { get; }
 
 	/// <summary>Whether <see cref="MaxIntensity"/> is above <c>1</c>, so the intensity parts show.</summary>
 	public bool HasIntensity => _hasIntensity;
 
-	/// <summary>Whether <see cref="Recent"/> holds a color, so its swatches show.</summary>
-	public bool HasRecent => _hasRecent;
+	/// <summary>Whether <see cref="RecentColors"/> holds a color, so its swatches show.</summary>
+	public bool HasRecentColors => _hasRecent;
 
 	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
 	/// <param name="element">The field whose text is checked.</param>
@@ -273,9 +273,9 @@ public sealed partial class ColorPicker : TemplatedControl
 		PseudoClasses.Set(":has-intensity", value);
 	}
 
-	private void SetHasRecent(bool value)
+	private void SetHasRecentColors(bool value)
 	{
-		SetAndRaise(HasRecentProperty, ref _hasRecent, value);
+		SetAndRaise(HasRecentColorsProperty, ref _hasRecent, value);
 		PseudoClasses.Set(":has-recent", value);
 	}
 }

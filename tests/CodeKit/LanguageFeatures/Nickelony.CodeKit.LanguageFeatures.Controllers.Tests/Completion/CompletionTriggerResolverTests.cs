@@ -8,36 +8,36 @@ public sealed class CompletionTriggerResolverTests
 	private static readonly IReadOnlyList<string> s_dot = ["."];
 
 	[TestMethod]
-	[DataRow('a', CompletionScopes.Code, CompletionScopes.Code, true, (int)CompletionTriggerMode.Scheduled)]
-	[DataRow('a', CompletionScopes.Comment, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
-	[DataRow('a', CompletionScopes.StringLiteral, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
-	[DataRow('a', CompletionScopes.None, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
-	[DataRow('a', CompletionScopes.Comment, CompletionScopes.Code | CompletionScopes.Comment, true, (int)CompletionTriggerMode.Scheduled)]
+	[DataRow('a', CompletionScopeKinds.Code, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.Scheduled)]
+	[DataRow('a', CompletionScopeKinds.Comment, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('a', CompletionScopeKinds.StringLiteral, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('a', CompletionScopeKinds.None, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('a', CompletionScopeKinds.Comment, CompletionScopeKinds.Code | CompletionScopeKinds.Comment, true, (int)CompletionTriggerMode.Scheduled)]
 	[DataRow(
 		'a',
-		CompletionScopes.StringLiteral,
-		CompletionScopes.Code | CompletionScopes.StringLiteral,
+		CompletionScopeKinds.StringLiteral,
+		CompletionScopeKinds.Code | CompletionScopeKinds.StringLiteral,
 		false,
 		(int)CompletionTriggerMode.Scheduled
 	)]
-	[DataRow('a', CompletionScopes.Code, CompletionScopes.None, true, (int)CompletionTriggerMode.None)]
-	[DataRow('.', CompletionScopes.Code, CompletionScopes.Code, true, (int)CompletionTriggerMode.Immediate)]
-	[DataRow('.', CompletionScopes.Comment, CompletionScopes.Code, true, (int)CompletionTriggerMode.Immediate)]
-	[DataRow('.', CompletionScopes.StringLiteral, CompletionScopes.Code, true, (int)CompletionTriggerMode.Immediate)]
-	[DataRow('.', CompletionScopes.None, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
-	[DataRow('a', CompletionScopes.None, CompletionScopes.None, true, (int)CompletionTriggerMode.None)]
-	[DataRow('.', CompletionScopes.Code, CompletionScopes.Code, false, (int)CompletionTriggerMode.Immediate)]
-	[DataRow('.', CompletionScopes.Comment, CompletionScopes.Code, false, (int)CompletionTriggerMode.None)]
-	[DataRow('.', CompletionScopes.StringLiteral, CompletionScopes.Code, false, (int)CompletionTriggerMode.None)]
-	[DataRow('.', CompletionScopes.Comment, CompletionScopes.Code | CompletionScopes.Comment, false, (int)CompletionTriggerMode.Immediate)]
-	[DataRow('.', CompletionScopes.Code, CompletionScopes.None, false, (int)CompletionTriggerMode.None)]
-	[DataRow('.', CompletionScopes.Code, CompletionScopes.None, true, (int)CompletionTriggerMode.Immediate)]
-	[DataRow(' ', CompletionScopes.Code, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
-	[DataRow('7', CompletionScopes.Code, CompletionScopes.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('a', CompletionScopeKinds.Code, CompletionScopeKinds.None, true, (int)CompletionTriggerMode.None)]
+	[DataRow('.', CompletionScopeKinds.Code, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.Immediate)]
+	[DataRow('.', CompletionScopeKinds.Comment, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.Immediate)]
+	[DataRow('.', CompletionScopeKinds.StringLiteral, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.Immediate)]
+	[DataRow('.', CompletionScopeKinds.None, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('a', CompletionScopeKinds.None, CompletionScopeKinds.None, true, (int)CompletionTriggerMode.None)]
+	[DataRow('.', CompletionScopeKinds.Code, CompletionScopeKinds.Code, false, (int)CompletionTriggerMode.Immediate)]
+	[DataRow('.', CompletionScopeKinds.Comment, CompletionScopeKinds.Code, false, (int)CompletionTriggerMode.None)]
+	[DataRow('.', CompletionScopeKinds.StringLiteral, CompletionScopeKinds.Code, false, (int)CompletionTriggerMode.None)]
+	[DataRow('.', CompletionScopeKinds.Comment, CompletionScopeKinds.Code | CompletionScopeKinds.Comment, false, (int)CompletionTriggerMode.Immediate)]
+	[DataRow('.', CompletionScopeKinds.Code, CompletionScopeKinds.None, false, (int)CompletionTriggerMode.None)]
+	[DataRow('.', CompletionScopeKinds.Code, CompletionScopeKinds.None, true, (int)CompletionTriggerMode.Immediate)]
+	[DataRow(' ', CompletionScopeKinds.Code, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
+	[DataRow('7', CompletionScopeKinds.Code, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.None)]
 	public void Resolve_ByScopeAndPolicy(
 		char typed,
-		CompletionScopes scope,
-		CompletionScopes wordScopes,
+		CompletionScopeKinds scope,
+		CompletionScopeKinds wordScopes,
 		bool triggerCharactersInEveryScope,
 		int expected
 	)
@@ -45,17 +45,17 @@ public sealed class CompletionTriggerResolverTests
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with
 		{
 			WordScopes = wordScopes,
-			TriggerCharactersInEveryScope = triggerCharactersInEveryScope,
+			AllowTriggerCharactersInEveryScope = triggerCharactersInEveryScope,
 		};
 
 		Assert.AreEqual((CompletionTriggerMode)expected, CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters: s_dot, policy));
 	}
 
 	[TestMethod]
-	[DataRow('a', CompletionScopes.Code)]
-	[DataRow('.', CompletionScopes.Code)]
-	[DataRow('.', CompletionScopes.Comment)]
-	public void Resolve_UnderTheManualPolicy_OpensNothing(char typed, CompletionScopes scope)
+	[DataRow('a', CompletionScopeKinds.Code)]
+	[DataRow('.', CompletionScopeKinds.Code)]
+	[DataRow('.', CompletionScopeKinds.Comment)]
+	public void Resolve_UnderTheManualPolicy_OpensNothing(char typed, CompletionScopeKinds scope)
 	{
 		Assert.AreEqual(
 			CompletionTriggerMode.None,
@@ -71,12 +71,12 @@ public sealed class CompletionTriggerResolverTests
 
 			CompletionTriggerResolver.Resolve(
 				typed: '7',
-				scope: CompletionScopes.Code,
+				scope: CompletionScopeKinds.Code,
 				triggerCharacters: s_dot,
 
 				policy: CompletionTriggerPolicy.Default with
 				{
-					WordStart = char.IsDigit,
+					IsWordStart = char.IsDigit,
 				}
 			)
 		);
@@ -90,7 +90,7 @@ public sealed class CompletionTriggerResolverTests
 
 			CompletionTriggerResolver.Resolve(
 				typed: 'a',
-				scope: CompletionScopes.Code,
+				scope: CompletionScopeKinds.Code,
 				triggerCharacters: ["a"],
 				policy: CompletionTriggerPolicy.Default
 			)
@@ -105,7 +105,7 @@ public sealed class CompletionTriggerResolverTests
 
 			CompletionTriggerResolver.Resolve(
 				typed: '-',
-				scope: CompletionScopes.Code,
+				scope: CompletionScopeKinds.Code,
 				triggerCharacters: ["->"],
 				policy: CompletionTriggerPolicy.Default
 			)
@@ -120,17 +120,17 @@ public sealed class CompletionTriggerResolverTests
 
 		Assert.AreEqual(
 			CompletionTriggerMode.Immediate,
-			CompletionTriggerResolver.Resolve(typed: '.', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+			CompletionTriggerResolver.Resolve(typed: '.', scope: CompletionScopeKinds.Code, triggerCharacters: announced, policy)
 		);
 
 		Assert.AreEqual(
 			CompletionTriggerMode.None,
-			CompletionTriggerResolver.Resolve(typed: ' ', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+			CompletionTriggerResolver.Resolve(typed: ' ', scope: CompletionScopeKinds.Code, triggerCharacters: announced, policy)
 		);
 
 		Assert.AreEqual(
 			CompletionTriggerMode.None,
-			CompletionTriggerResolver.Resolve(typed: '(', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+			CompletionTriggerResolver.Resolve(typed: '(', scope: CompletionScopeKinds.Code, triggerCharacters: announced, policy)
 		);
 	}
 
@@ -146,7 +146,7 @@ public sealed class CompletionTriggerResolverTests
 
 				CompletionTriggerResolver.Resolve(
 					typed,
-					scope: CompletionScopes.Code,
+					scope: CompletionScopeKinds.Code,
 					triggerCharacters: announced,
 					policy: CompletionTriggerPolicy.Default
 				)
@@ -162,7 +162,7 @@ public sealed class CompletionTriggerResolverTests
 
 		Assert.AreEqual(
 			CompletionTriggerMode.Scheduled,
-			CompletionTriggerResolver.Resolve(typed: '_', scope: CompletionScopes.Code, triggerCharacters: announced, policy)
+			CompletionTriggerResolver.Resolve(typed: '_', scope: CompletionScopeKinds.Code, triggerCharacters: announced, policy)
 		);
 	}
 }

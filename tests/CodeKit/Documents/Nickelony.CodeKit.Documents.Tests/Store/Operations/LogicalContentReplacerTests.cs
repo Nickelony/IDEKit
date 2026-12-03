@@ -34,7 +34,7 @@ public sealed class LogicalContentReplacerTests
 
 		DocumentMutationResult result = host.Replacer.Replace(ReplaceOf(document, document.Content));
 
-		Assert.AreEqual(DocumentMutationOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Unchanged, result.Outcome);
 		Assert.AreEqual(0, document.Version);
 	}
 
@@ -62,7 +62,7 @@ public sealed class LogicalContentReplacerTests
 
 		DocumentMutationResult result = host.Replacer.Replace(request);
 
-		Assert.AreEqual(DocumentMutationOutcome.StaleDocument, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.StaleVersion, result.Outcome);
 	}
 
 	[TestMethod]
@@ -89,7 +89,7 @@ public sealed class LogicalContentReplacerTests
 
 		Assert.AreEqual(DocumentMutationOutcome.Changed, result.Outcome);
 		Assert.AreEqual("content", document.Content);
-		Assert.AreEqual(document.Version, document.PersistedVersion);
+		Assert.AreEqual(document.Version, document.SavedVersion);
 		Assert.IsFalse(document.IsDirty);
 	}
 
@@ -101,7 +101,7 @@ public sealed class LogicalContentReplacerTests
 
 		DocumentMutationResult result = host.Replacer.Discard(new DocumentDiscardRequest(StoreCollaboratorsTestHost.IdentityOf(document)));
 
-		Assert.AreEqual(DocumentMutationOutcome.NoChange, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.Unchanged, result.Outcome);
 	}
 
 	[TestMethod]

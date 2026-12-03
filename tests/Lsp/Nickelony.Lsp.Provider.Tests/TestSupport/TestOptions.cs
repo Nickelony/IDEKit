@@ -9,12 +9,12 @@ internal static class TestOptions
 	internal static LanguageServerFeatureProviderOptions CaseSensitive { get; } =
 		LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseSensitive },
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
 	internal static LanguageServerFeatureProviderOptions CaseInsensitive { get; } =
 		LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy { FileDefault = LocalPathComparisonPolicy.CaseInsensitive },
+			IdentityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 }

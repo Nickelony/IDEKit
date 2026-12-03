@@ -15,7 +15,7 @@ public sealed record FileOperationPlan(string Label, IReadOnlyList<FileOperation
 	public FileOperationIssue? Issue { get; init; }
 
 	/// <summary>The paths that the operation brings into existence, which a file tree selects and reveals.</summary>
-	public IReadOnlyList<string> ResultPaths { get; init; } = [];
+	public IReadOnlyList<string> CreatedPaths { get; init; } = [];
 
 	/// <summary>Whether the steps can be undone; a delete and a replacing move or copy cannot.</summary>
 	public bool IsReversible { get; init; } = true;

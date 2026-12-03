@@ -215,7 +215,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		Assert.IsLessThan(RoslynCompletionTestHelpers.OverrideCaret, edit.InsertRange.Offset);
 
 		// The caret lands after the statement of the body.
-		int caret = edit.InsertRange.Offset + (edit.CaretOffset ?? throw new InvalidOperationException("The edit names no caret."));
+		int caret = edit.InsertRange.Offset + (edit.CaretOffsetInNewText ?? throw new InvalidOperationException("The edit names no caret."));
 
 		Assert.AreEqual("return base.Describe();", completed.Substring(caret - "return base.Describe();".Length, "return base.Describe();".Length));
 	}

@@ -10,7 +10,7 @@ internal abstract record WorkspaceEditAction
 }
 
 // A document whose text the edit replaced. WasCommitted says the apply wrote the document to its file, so the undo writes it again.
-internal sealed record TextChangeAction(string FilePath, string BeforeContent, string AfterContent, TextFileFormat? BeforeFormat, bool WasCommitted)
+internal sealed record TextChangeAction(string FilePath, string BeforeContent, string AfterContent, TextFileFormat? BeforeFormat, bool WasSaved)
 	: WorkspaceEditAction;
 
 internal sealed record FileCreationAction(string FilePath) : WorkspaceEditAction;

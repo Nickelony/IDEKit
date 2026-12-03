@@ -11,16 +11,16 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 
 		Assert.AreEqual(TimeSpan.FromSeconds(10), options.RequestTimeout);
 		Assert.AreEqual(2, options.RequestTimeoutRestartThreshold);
-		Assert.AreEqual(3, options.HardStartupFailureThreshold);
+		Assert.AreEqual(3, options.MaxConsecutiveStartupFailures);
 		Assert.AreEqual(16, options.MaxTrackedIdleDocuments);
 		Assert.AreEqual(TimeSpan.FromMilliseconds(150), options.RefreshDebounceDelay);
-		Assert.AreEqual(new DocumentIdentityPolicy(), options.DocumentIdentity);
+		Assert.AreEqual(new DocumentIdentityPolicy(), options.IdentityPolicy);
 		Assert.AreEqual(FileUriAuthorityPolicy.LocalOnly, options.FileUriAuthority);
 		Assert.AreSame(LanguageServerOutputOptions.Default, options.ServerOutput);
 		Assert.AreSame(HangReportOptions.Default, options.HangReport);
 		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
 		Assert.IsNull(options.Locale);
-		Assert.IsNull(options.HostApplication);
+		Assert.IsNull(options.ClientInfo);
 	}
 
 	[TestMethod]
@@ -31,7 +31,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreSame(FileWatcherOptions.Default, options.FileWatching);
 		Assert.AreEqual(TimeSpan.FromSeconds(5), options.MissingRootRetryInterval);
 		Assert.AreEqual(1, options.InitialDocumentVersion);
-		Assert.IsNull(options.WorkspaceFolderName);
+		Assert.IsNull(options.GetWorkspaceFolderName);
 		Assert.IsFalse(options.ApplyResourceOperations);
 		Assert.IsFalse(options.ConfirmAnnotatedEdits);
 	}
@@ -62,7 +62,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 
 	[TestMethod]
 	public void DocumentIdentity_Null_ThrowsArgumentNullException() =>
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { DocumentIdentity = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { IdentityPolicy = null! });
 
 	[TestMethod]
 	public void ServerOutput_Null_ThrowsArgumentNullException() =>
@@ -122,12 +122,12 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(0, new LanguageServerFeatureProviderOptions { RequestTimeoutRestartThreshold = 0 }.RequestTimeoutRestartThreshold);
 
 	[TestMethod]
-	public void HardStartupFailureThreshold_BelowOne_ThrowsArgumentOutOfRangeException() =>
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 0 });
+	public void MaxConsecutiveStartupFailures_BelowOne_ThrowsArgumentOutOfRangeException() =>
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 0 });
 
 	[TestMethod]
-	public void HardStartupFailureThreshold_One_IsAccepted() =>
-		Assert.AreEqual(1, new LanguageServerFeatureProviderOptions { HardStartupFailureThreshold = 1 }.HardStartupFailureThreshold);
+	public void MaxConsecutiveStartupFailures_One_IsAccepted() =>
+		Assert.AreEqual(1, new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = 1 }.MaxConsecutiveStartupFailures);
 
 	[TestMethod]
 	public void MaxTrackedIdleDocuments_Negative_ThrowsArgumentOutOfRangeException() =>
@@ -179,9 +179,9 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 	[TestMethod]
 	public void With_AValidValue_KeepsTheOtherValues()
 	{
-		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with { HardStartupFailureThreshold = 5 };
+		LanguageServerFeatureProviderOptions options = LanguageServerFeatureProviderOptions.Default with { MaxConsecutiveStartupFailures = 5 };
 
-		Assert.AreEqual(5, options.HardStartupFailureThreshold);
+		Assert.AreEqual(5, options.MaxConsecutiveStartupFailures);
 		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.RequestTimeout, options.RequestTimeout);
 		Assert.AreEqual(LanguageServerFeatureProviderOptions.Default.MaxTrackedIdleDocuments, options.MaxTrackedIdleDocuments);
 	}

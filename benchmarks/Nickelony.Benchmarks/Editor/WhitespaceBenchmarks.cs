@@ -48,10 +48,10 @@ public class WhitespaceBenchmarks
 	public string ResizeIndentation() => WhitespaceOperations.ResizeIndentation(_spaceIndented, TabSize, 2);
 
 	[Benchmark]
-	public int PlanToSpaces() => IndentationPlanner.PlanToSpaces(_tabSnapshot, TabSize).Count;
+	public int PlanToSpaces() => IndentationConversionPlanner.PlanToSpaces(_tabSnapshot, TabSize).Count;
 
 	[Benchmark]
-	public int PlanToTabs() => IndentationPlanner.PlanToTabs(_spaceSnapshot, TabSize).Count;
+	public int PlanToTabs() => IndentationConversionPlanner.PlanToTabs(_spaceSnapshot, TabSize).Count;
 
 	[Benchmark]
 	public string TrimTrailingWhitespace() => TrimTrailingWhitespaceFormatter.Instance.FormatDocument(_spaceIndented);

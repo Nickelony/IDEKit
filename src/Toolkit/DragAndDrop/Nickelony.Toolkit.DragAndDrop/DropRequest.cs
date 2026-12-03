@@ -36,7 +36,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	public int InsertIndex { get; init; } = -1;
 
 	/// <summary>Whether the items come from the control that they are dropped on.</summary>
-	public bool IsSameTarget { get; init; }
+	public bool IsFromTarget { get; init; }
 
 	/// <summary>
 	/// Builds the request of a move by an offset, as if the user dropped the items beside the neighbor
@@ -44,7 +44,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	/// </summary>
 	/// <param name="list">The list that holds the items.</param>
 	/// <param name="items">The items to move.</param>
-	/// <param name="offset">How many places to move them: negative toward the start, positive toward the end.</param>
+	/// <param name="delta">How many places to move them: negative toward the start, positive toward the end.</param>
 	/// <param name="sourceKind">The kind of the items, for the session of the request.</param>
 	/// <param name="itemIndexes">
 	/// The index of each of <paramref name="items"/> in <paramref name="list"/>, or <see langword="null"/> to look
@@ -64,7 +64,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 	public static DropRequest? CreateMove(
 		IList list,
 		IReadOnlyList<object> items,
-		int offset,
+		int delta,
 		string sourceKind = "items",
 		IReadOnlyList<int>? itemIndexes = null
 	)
@@ -75,11 +75,11 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 
 		int[] indexes = ListDropKernel.GetIndexes(list, items, itemIndexes);
 
-		if (indexes.Length == 0 || indexes.Length != items.Count || offset == 0)
+		if (indexes.Length == 0 || indexes.Length != items.Count || delta == 0)
 			return null;
 
-		int neighbor = Math.Clamp(offset < 0 ? indexes[0] + offset : indexes[^1] + offset, 0, list.Count - 1);
-		bool before = offset < 0;
+		int neighbor = Math.Clamp(delta < 0 ? indexes[0] + delta : indexes[^1] + delta, 0, list.Count - 1);
+		bool before = delta < 0;
 
 		DragSession session = new(
 			sourceId: Guid.NewGuid(),
@@ -92,11 +92,11 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 			filePaths: [],
 			origin: list,
 			completed: null,
-			sourceIndexes: itemIndexes is null ? null : [.. itemIndexes]
+			originIndexes: itemIndexes is null ? null : [.. itemIndexes]
 		);
 
 		return new DropRequest(
-			Payload: new DragPayload(session, foreign: null, files: [], text: null),
+			Payload: new DragPayload(session, foreign: null, filePaths: [], text: null),
 			Position: new DropPosition(neighbor, before ? DropPlacementKind.Before : DropPlacementKind.After, Level: 0),
 			Modifiers: InputModifiers.None,
 			AllowedEffects: TransferEffects.Move
@@ -105,7 +105,7 @@ public sealed record DropRequest(DragPayload Payload, DropPosition Position, Inp
 			TargetItem = list[neighbor],
 			TargetList = list,
 			InsertIndex = before ? neighbor : neighbor + 1,
-			IsSameTarget = true,
+			IsFromTarget = true,
 		};
 	}
 

@@ -86,7 +86,7 @@ public sealed partial class ChatTranscriptView
 
 	internal const string MessagesHostPartName = "PART_MessagesHost";
 
-	private static readonly MarkdownRenderOptions s_defaultRenderOptions = new()
+	private static readonly MarkdownRenderOptions s_defaultMarkdownOptions = new()
 	{
 		AllowScrolling = false,
 		AllowContentInteraction = true,
@@ -106,7 +106,7 @@ public sealed partial class ChatTranscriptView
 
 	private ChatTranscript? _transcript;
 	private MarkdownRenderTheme _theme = MarkdownRenderTheme.Default;
-	private MarkdownRenderOptions _renderOptions = s_defaultRenderOptions;
+	private MarkdownRenderOptions _markdownOptions = s_defaultMarkdownOptions;
 	private ChatCodeBlockHooks _codeBlockHooks = new();
 	private ChatTranscriptLabels _labels = ChatTranscriptLabels.Default;
 
@@ -211,12 +211,12 @@ public sealed partial class ChatTranscriptView
 	/// be selected.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned options are <see langword="null"/>.</exception>
-	public MarkdownRenderOptions RenderOptions
+	public MarkdownRenderOptions MarkdownOptions
 	{
-		get => _renderOptions;
+		get => _markdownOptions;
 		set
 		{
-			_renderOptions = value ?? throw new ArgumentNullException(nameof(value));
+			_markdownOptions = value ?? throw new ArgumentNullException(nameof(value));
 			RebuildElements();
 		}
 	}

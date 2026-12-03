@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// <param name="DescriptorText">
 /// The text under <see cref="DragHub.DescriptorFormatName"/>, or <see langword="null"/>.
 /// </param>
-/// <param name="Files">The paths of the files in the data.</param>
+/// <param name="FilePaths">The paths of the files in the data.</param>
 /// <param name="Text">The plain text in the data, or <see langword="null"/>.</param>
 /// <param name="X">The horizontal position relative to the target.</param>
 /// <param name="Y">The vertical position relative to the target.</param>
@@ -22,7 +22,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// </remarks>
 public readonly record struct DropInput(
 	string? DescriptorText,
-	IReadOnlyList<string> Files,
+	IReadOnlyList<string> FilePaths,
 	string? Text,
 	double X,
 	double Y,

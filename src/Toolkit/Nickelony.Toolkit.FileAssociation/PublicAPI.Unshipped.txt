@@ -21,25 +21,25 @@ Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.get -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.IconPath.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.get -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationRequest.Identifier.init -> void
-Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.get -> string!
-Nickelony.Toolkit.FileAssociation.FileAssociationRequest.OpenWith.init -> void
-Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplacesUserChoice.get -> bool
-Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplacesUserChoice.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ExecutablePath.get -> string!
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ExecutablePath.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplaceUserChoice.get -> bool
+Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplaceUserChoice.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.<Clone>$() -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
-Nickelony.Toolkit.FileAssociation.FileAssociationResult.Deconstruct(out Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, out string? Detail) -> void
-Nickelony.Toolkit.FileAssociation.FileAssociationResult.Detail.get -> string?
-Nickelony.Toolkit.FileAssociation.FileAssociationResult.Detail.init -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Deconstruct(out Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, out string? Message) -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Message.get -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Message.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Equals(Nickelony.Toolkit.FileAssociation.FileAssociationResult? other) -> bool
-Nickelony.Toolkit.FileAssociation.FileAssociationResult.FileAssociationResult(Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, string? Detail = null) -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.FileAssociationResult(Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, string? Message = null) -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.IsInEffect.get -> bool
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.get -> Nickelony.Toolkit.FileAssociation.FileAssociationOutcome
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Outcome.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationService
 Nickelony.Toolkit.FileAssociation.FileAssociationService.CanApplyAtRunTime.get -> bool
-Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension, string! openWith, string? identifier = null) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
+Nickelony.Toolkit.FileAssociation.FileAssociationService.Clear(string! extension, string! executablePath, string? identifier = null) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
 Nickelony.Toolkit.FileAssociation.FileAssociationService.FileAssociationService() -> void
-Nickelony.Toolkit.FileAssociation.FileAssociationService.GetAssociatedExecutable(string! extension) -> string?
+Nickelony.Toolkit.FileAssociation.FileAssociationService.GetAssociatedExecutablePath(string! extension) -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationService.IsAssociatedWith(string! extension, string! executablePath) -> bool
 Nickelony.Toolkit.FileAssociation.FileAssociationService.Set(Nickelony.Toolkit.FileAssociation.FileAssociationRequest! request) -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
 Nickelony.Toolkit.FileAssociation.InfoPlistDocumentTypeBuilder

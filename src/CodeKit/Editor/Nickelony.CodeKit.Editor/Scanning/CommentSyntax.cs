@@ -20,38 +20,38 @@ public readonly record struct CommentSyntax
 	/// The block-comment delimiters and nesting rule, or <see langword="null"/> when the language
 	/// has no block comments.
 	/// </summary>
-	public BlockCommentSyntax? BlockComments { get; }
+	public BlockCommentSyntax? BlockComment { get; }
 
 	/// <summary>
 	/// The string-literal styles recognized while scanning, so a delimiter inside string content is not treated
 	/// as a comment start.
 	/// </summary>
-	public StringLiteralStyles StringStyle { get; }
+	public StringLiteralStyles StringLiteralStyles { get; }
 
 	/// <exception cref="ArgumentException">
-	/// <paramref name="blockComments"/> is an uninitialized pair whose delimiters are <see langword="null"/>
+	/// <paramref name="blockComment"/> is an uninitialized pair whose delimiters are <see langword="null"/>
 	/// (for example the result of <c>default(BlockCommentSyntax)</c>).
 	/// </exception>
 	/// <remarks>
 	/// A blank or <see langword="null"/> line delimiter disables line-comment awareness. A non-blank delimiter
 	/// is used exactly as supplied, so its surrounding whitespace is significant (for example <c>"REM "</c>).
-	/// Block comments are enabled exactly when <paramref name="blockComments"/> carries a pair,
+	/// Block comments are enabled exactly when <paramref name="blockComment"/> carries a pair,
 	/// which validates that both delimiters are present and non-blank.
 	/// </remarks>
-	public CommentSyntax(string? lineCommentDelimiter, BlockCommentSyntax? blockComments, StringLiteralStyles stringStyle)
+	public CommentSyntax(string? lineCommentDelimiter, BlockCommentSyntax? blockComment, StringLiteralStyles stringLiteralStyles)
 	{
-		if (blockComments is { Open: null } or { Close: null })
+		if (blockComment is { Open: null } or { Close: null })
 		{
 			throw new ArgumentException(
 				"The block-comment syntax must carry an opener and a closer; pass null for a language without block comments.",
-				nameof(blockComments)
+				nameof(blockComment)
 			);
 		}
 
 		// An empty or whitespace-only line delimiter disables line-comment awareness, so a stray
 		// whitespace delimiter cannot make every whitespace character a comment opener.
 		LineCommentDelimiter = string.IsNullOrWhiteSpace(lineCommentDelimiter) ? null : lineCommentDelimiter;
-		BlockComments = blockComments;
-		StringStyle = stringStyle;
+		BlockComment = blockComment;
+		StringLiteralStyles = stringLiteralStyles;
 	}
 }

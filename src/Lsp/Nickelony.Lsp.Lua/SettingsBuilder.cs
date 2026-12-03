@@ -51,7 +51,7 @@ internal static class SettingsBuilder
 
 				["hint"] = new JsonObject { ["enable"] = options.EnableInlayHints },
 				["codeLens"] = new JsonObject { ["enable"] = options.EnableCodeLenses },
-				["diagnostics"] = new JsonObject { ["disable"] = CopyNonBlankEntries(options.DisabledDiagnostics) },
+				["diagnostics"] = new JsonObject { ["disable"] = CopyNonBlankEntries(options.DisabledDiagnosticCodes) },
 			},
 		};
 	}

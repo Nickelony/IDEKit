@@ -90,8 +90,8 @@ public sealed class EditorContextDocument : IEditorContextDocument, IDisposable
 			text,
 			CaretOffset: caret,
 			Selection: new TextRange(selectionStart, selectionLength),
-			FirstVisibleLine: visible?.First,
-			LastVisibleLine: visible?.Last
+			FirstVisibleLineIndex: visible?.First,
+			LastVisibleLineIndex: visible?.Last
 		);
 	}
 

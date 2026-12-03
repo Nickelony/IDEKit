@@ -55,26 +55,26 @@ internal static class CompletionPopupPlacement
 	/// <summary>Chooses the top-left corner of a popup against an anchor, inside a work area.</summary>
 	/// <param name="anchor">The line that holds the start of the replaced text.</param>
 	/// <param name="popupSize">The size of the popup.</param>
-	/// <param name="workArea">The work area of the monitor that holds the anchor.</param>
+	/// <param name="workingArea">The work area of the monitor that holds the anchor.</param>
 	/// <returns>
 	/// The corner below the anchor with its left edge on the anchor,
-	/// or above it when it does not fit below; shifted left past the right edge of <paramref name="workArea"/>,
+	/// or above it when it does not fit below; shifted left past the right edge of <paramref name="workingArea"/>,
 	/// and no further left or higher than the work area itself.
 	/// </returns>
 	/// <remarks>
 	/// The anchor, the popup size and the work area use one coordinate space. A popup that fits
 	/// neither below nor above sits above, pinned to the top of the work area.
 	/// </remarks>
-	internal static Point Place(Rect anchor, Size popupSize, Rect workArea)
+	internal static Point Place(Rect anchor, Size popupSize, Rect workingArea)
 	{
 		double left = anchor.Left;
 
-		if (left + popupSize.Width > workArea.Right)
-			left = workArea.Right - popupSize.Width;
+		if (left + popupSize.Width > workingArea.Right)
+			left = workingArea.Right - popupSize.Width;
 
-		left = Math.Max(left, workArea.Left);
+		left = Math.Max(left, workingArea.Left);
 
-		double top = anchor.Bottom + popupSize.Height <= workArea.Bottom ? anchor.Bottom : Math.Max(anchor.Top - popupSize.Height, workArea.Top);
+		double top = anchor.Bottom + popupSize.Height <= workingArea.Bottom ? anchor.Bottom : Math.Max(anchor.Top - popupSize.Height, workingArea.Top);
 
 		return new Point(left, top);
 	}

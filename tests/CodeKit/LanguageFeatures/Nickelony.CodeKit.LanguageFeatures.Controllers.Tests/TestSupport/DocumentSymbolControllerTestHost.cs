@@ -42,7 +42,7 @@ internal sealed class DocumentSymbolControllerTestHost : IDisposable
 
 			options: DocumentSymbolControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.Zero,
+				DebounceDelay = TimeSpan.Zero,
 			}
 		);
 

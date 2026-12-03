@@ -173,7 +173,7 @@ public sealed class CompletionPresenterSessionEndTests
 		var hosted = CreateHostedEditorController(
 			options: s_fastOptions with
 			{
-				RequestDebounceDelay = TimeSpan.FromHours(1.0),
+				DebounceDelay = TimeSpan.FromHours(1.0),
 			},
 
 			text: MemberAccess,

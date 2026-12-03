@@ -41,7 +41,7 @@ using Nickelony.Toolkit.TreeList;
 using Nickelony.Toolkit.TreeList.Files;
 using Nickelony.Toolkit.TreeList.Wpf;
 using Nickelony.Toolkit.Windowing;
-using Nickelony.Toolkit.Windowing.Operations;
+using Nickelony.Toolkit.Windowing.OperationTracking;
 using Nickelony.Toolkit.Windowing.Wpf;
 
 namespace Nickelony.Samples.Wpf;
@@ -134,10 +134,10 @@ internal sealed class SampleWindow : Window
 
 			hooks: new EditorAvalonDockPresenterHooks
 			{
-				TitleOf = TitleOf,
-				ContentOf = CreateTabContent,
-				IsDirtyOf = IsDirty,
-				ContextMenuOf = CreateTabMenu,
+				GetTitle = GetTitle,
+				GetContent = CreateTabContent,
+				IsDirty = IsDirty,
+				GetContextMenu = CreateTabMenu,
 				AttachWindow = AttachKeyBindings,
 			}
 		);
@@ -172,8 +172,8 @@ internal sealed class SampleWindow : Window
 		Workbench.Persister.DecideSaveAsync = DecideSaveAsync;
 		Workbench.Persister.DecideSaveAllAsync = DecideSaveAllAsync;
 		Workbench.Persister.ChooseSavePathAsync = ChooseSavePathAsync;
-		Workbench.FindAndReplace.ConfirmReplaceInFiles = ConfirmReplaceInFilesAsync;
-		Workbench.EditApplier.ConfirmAnnotatedEdit = ConfirmAnnotatedEditAsync;
+		Workbench.FindAndReplace.ConfirmReplaceInFilesAsync = ConfirmReplaceInFilesAsync;
+		Workbench.EditApplier.ConfirmAnnotatedEditAsync = ConfirmAnnotatedEditAsync;
 		Workbench.AgentBridge.ApproveAsync = ApproveAgentRunAsync;
 
 		Subscribe();
@@ -394,8 +394,8 @@ internal sealed class SampleWindow : Window
 		Workbench.Explorer.Controller.DeleteRequested += HandleExplorerDeleteRequested;
 		Workbench.Explorer.Controller.ClipboardRequested += HandleExplorerClipboardRequested;
 
-		Workbench.Explorer.ConflictResolver.Decide = DecideConflictsAsync;
-		Workbench.Explorer.MoveQuestion = AskMoveAsync;
+		Workbench.Explorer.ConflictResolver.DecideAsync = DecideConflictsAsync;
+		Workbench.Explorer.ConfirmMoveAsync = AskMoveAsync;
 
 		// A click on a file opens it in the preview tab, and the double click that may follow opens it to stay through the activation of the row.
 		ExplorerView.PreviewMouseLeftButtonUp += (_, e) =>
@@ -841,14 +841,14 @@ internal sealed class SampleWindow : Window
 			{
 				TextArea textArea = pane.Editor.TextArea;
 
-				if (!(textArea.TryGetTextOffsetFromPoint(e.GetPosition(textArea), out int offset) && textArea.Selection.Contains(offset)))
-					_ = pane.Editor.TryMoveCaretToMousePosition();
+				if (!(textArea.TryGetOffsetOverText(e.GetPosition(textArea), out int offset) && textArea.Selection.Contains(offset)))
+					_ = pane.Editor.TryMoveCaretToPointerPosition();
 			};
 
 			pane.Editor.PreviewMouseDown += (_, e) =>
 			{
 				if (e.ChangedButton == MouseButton.Middle)
-					_ = pane.Editor.TryMoveCaretToMousePosition();
+					_ = pane.Editor.TryMoveCaretToPointerPosition();
 			};
 
 			pane.Editor.TextArea.Caret.PositionChanged += (_, _) => ShowCaret();
@@ -875,7 +875,7 @@ internal sealed class SampleWindow : Window
 		return CommandSurfaceEmitter.CreateContextMenu(Workbench.Commands.Surface, () => Workbench.Commands.TabContextMenu);
 	}
 
-	private static string TitleOf(EditorTab editorTab)
+	private static string GetTitle(EditorTab editorTab)
 	{
 		return editorTab.Tag switch
 		{
@@ -940,7 +940,7 @@ internal sealed class SampleWindow : Window
 
 	// The explorer is a tree list over the tree of the workbench, so it keeps the folders the user opened and its selection through every change.
 	private TreeListView CreateTreeList(ITreeListController controller, ITreeListDragCoordinator coordinator, Func<string?, string?> glyphs) =>
-		new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}")) { IconGlyphs = glyphs };
+		new(controller, coordinator, exception => Workbench.StatusBar.Report($"Failed: {exception.Message}")) { GetIconGlyph = glyphs };
 
 	private static string? ExplorerGlyph(string? iconKey) => iconKey is null ? null : (iconKey == "folder" ? "\U0001F4C1" : "\U0001F4C4");
 
@@ -1281,7 +1281,7 @@ internal sealed class SampleWindow : Window
 	{
 		string first = Path.GetFileName(conflicts[0].DestinationPath);
 
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 
 			message: conflicts.Count == 1
@@ -1293,7 +1293,7 @@ internal sealed class SampleWindow : Window
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button2,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Labels = MessageBoxLabels.Default with { Yes = "_Replace", No = "_Keep both" },
 			}
@@ -1310,7 +1310,7 @@ internal sealed class SampleWindow : Window
 	// A drag that moves entries asks first. The second button moves and stops the question for the rest of the session.
 	private async Task<bool> AskMoveAsync(FileMoveRequest request)
 	{
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 			message: SampleExplorer.DescribeMove(request),
 			caption: "Move",
@@ -1318,14 +1318,14 @@ internal sealed class SampleWindow : Window
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Labels = MessageBoxLabels.Default with { Yes = "_Move", No = "Move, _do not ask again" },
 			}
 		);
 
 		if (answer == MessageBoxOutcome.No)
-			Workbench.Explorer.AsksBeforeMove = false;
+			Workbench.Explorer.AskBeforeMove = false;
 
 		return answer is MessageBoxOutcome.Yes or MessageBoxOutcome.No;
 	}
@@ -1498,7 +1498,7 @@ internal sealed class SampleWindow : Window
 
 	private MenuItem CreateMenuItem(SampleCommand command)
 	{
-		var item = new MenuItem { Header = command.Caption, InputGestureText = Workbench.Commands.KeyBindings.GetDisplayText(command.Id) };
+		var item = new MenuItem { Header = command.Caption, InputGestureText = Workbench.Commands.KeyBindings.GetShortcutText(command.Id) };
 		item.Click += (_, _) => Workbench.Commands.RunCommand(command.Id);
 		_menuItems.Add((command, item));
 
@@ -1509,7 +1509,7 @@ internal sealed class SampleWindow : Window
 	{
 		// The shortcut is the display text of the key bindings, so a rebinding shows in the menu at once.
 		foreach ((SampleCommand command, MenuItem item) in _menuItems)
-			item.InputGestureText = Workbench.Commands.KeyBindings.GetDisplayText(command.Id);
+			item.InputGestureText = Workbench.Commands.KeyBindings.GetShortcutText(command.Id);
 	}
 
 	// The explorer, the outline and the lists are panels of the dock, and the dock draws the splitters that let each part take the room it needs.
@@ -1614,7 +1614,7 @@ internal sealed class SampleWindow : Window
 
 	private async Task<bool> ConfirmReplaceInFilesAsync(int fileCount, int matchCount)
 	{
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 			message: $"Replace {matchCount} match(es) in {fileCount} file(s)? A file with an open tab keeps the change unsaved and can be undone, and any other file is saved.",
 			caption: "Replace in files",
@@ -1636,7 +1636,7 @@ internal sealed class SampleWindow : Window
 			)
 		);
 
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 			message: $"The language server asks you to confirm these changes:{Environment.NewLine}{changes}",
 			caption: "Confirm the changes",
@@ -1655,9 +1655,9 @@ internal sealed class SampleWindow : Window
 
 	private async Task<SampleSaveDecision> AskToSaveAsync(string question, string saveCaption)
 	{
-		MessageBoxWindowOptions defaults = MessageBoxWindow.DefaultOptions;
+		MessageBoxPresentationOptions defaults = MessageBoxPresenter.DefaultOptions;
 
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 			message: question,
 			caption: "Unsaved changes",
@@ -1815,16 +1815,16 @@ internal sealed class SampleWindow : Window
 
 			case SampleDialogKind.DeleteEntry when path is not null:
 				if (
-					await MessageBoxWindow.ShowAsync(
+					await MessageBoxPresenter.ShowAsync(
 						owner: this,
 						message: $"Move {Path.GetFileName(path)} to the trash?",
 						caption: "Delete",
 						buttons: MessageBoxButtons.OKCancel,
 						icon: MessageBoxIcon.Warning,
 
-						options: MessageBoxWindow.DefaultOptions with
+						options: MessageBoxPresenter.DefaultOptions with
 						{
-							Labels = MessageBoxWindow.DefaultOptions.Labels with { OK = "_Delete" },
+							Labels = MessageBoxPresenter.DefaultOptions.Labels with { OK = "_Delete" },
 						}
 					) == MessageBoxOutcome.OK
 				)
@@ -1863,7 +1863,7 @@ internal sealed class SampleWindow : Window
 	// The hook of the call narrows the wrap width of this one box, which shows how a call reaches the content of a box.
 	private async Task ShowSampleMessageBoxAsync(ModalPresentationMode presentation)
 	{
-		MessageBoxOutcome answer = await MessageBoxWindow.ShowAsync(
+		MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
 			owner: this,
 			message: $"Save the changes to Sample.cs? This box shows as {(presentation == ModalPresentationMode.Overlay ? "an overlay in the window" : "a window")}.",
 			caption: "Unsaved changes",
@@ -1871,7 +1871,7 @@ internal sealed class SampleWindow : Window
 			icon: MessageBoxIcon.Question,
 			defaultButton: MessageBoxDefaultButton.Button1,
 
-			options: MessageBoxWindowOptions.Default with
+			options: MessageBoxPresentationOptions.Default with
 			{
 				Modal = ModalOptions.Default with { Presentation = presentation },
 				ConfigureContent = (MessageBoxContent content) => content.MaxTextWidth = 420,

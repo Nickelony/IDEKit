@@ -224,7 +224,7 @@ public sealed class MessageBoxContentTests
 		content.Message = "Other text";
 		content.MinButtonWidth = 120;
 		content.ButtonSpacing = 3;
-		content.IconImage = MessageBoxWindowTestHelpers.CreateImage();
+		content.IconImage = MessageBoxPresenterTestHelpers.CreateImage();
 
 		Assert.AreSequenceEqual(
 			parts,
@@ -328,7 +328,7 @@ public sealed class MessageBoxContentTests
 	[TestMethod]
 	public void AnIconImage_ShowsInPlaceOfTheGlyph_EvenWithoutAnIcon()
 	{
-		IconSource image = MessageBoxWindowTestHelpers.CreateImage();
+		IconSource image = MessageBoxPresenterTestHelpers.CreateImage();
 		var content = new MessageBoxContent { Icon = MessageBoxIcon.None, IconImage = image };
 
 		using IDisposable scope = TestHost.Realize(content);
@@ -378,8 +378,8 @@ public sealed class MessageBoxContentTests
 
 		using IDisposable scope = TestHost.Realize(content);
 
-		MessageBoxWindowTestHelpers.Click(content.Buttons[1]);
-		MessageBoxWindowTestHelpers.Click(content.Buttons[0]);
+		MessageBoxPresenterTestHelpers.Click(content.Buttons[1]);
+		MessageBoxPresenterTestHelpers.Click(content.Buttons[0]);
 
 		Assert.AreSequenceEqual([SaveKind.Discard], answers);
 	}

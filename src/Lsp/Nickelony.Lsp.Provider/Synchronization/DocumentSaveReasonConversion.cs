@@ -7,16 +7,16 @@ namespace Nickelony.Lsp.Provider;
 internal static class DocumentSaveReasonConversion
 {
 	/// <summary>Maps a save kind onto the protocol's reason.</summary>
-	/// <param name="kind">The save kind of the host.</param>
+	/// <param name="reason">The save kind of the host.</param>
 	/// <returns>
 	/// The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a kind this mapping does not know.
 	/// </returns>
-	internal static TextDocumentSaveReason ToProtocol(DocumentSaveKind kind)
+	internal static TextDocumentSaveReason ToProtocol(DocumentSaveReason reason)
 	{
-		return kind switch
+		return reason switch
 		{
-			DocumentSaveKind.AfterDelay => TextDocumentSaveReason.AfterDelay,
-			DocumentSaveKind.FocusOut => TextDocumentSaveReason.FocusOut,
+			DocumentSaveReason.AfterDelay => TextDocumentSaveReason.AfterDelay,
+			DocumentSaveReason.FocusOut => TextDocumentSaveReason.FocusOut,
 			_ => TextDocumentSaveReason.Manual,
 		};
 	}

@@ -82,7 +82,7 @@ public sealed class DockedPanelTests
 					Title = "Explorer",
 					Content = new TextBlock(),
 					Side = DockedPanelSide.Left,
-					Size = 0.2,
+					Share = 0.2,
 				}
 			);
 
@@ -93,7 +93,7 @@ public sealed class DockedPanelTests
 					Title = "Lists",
 					Content = new TextBlock(),
 					Side = DockedPanelSide.Bottom,
-					Size = 0.25,
+					Share = 0.25,
 				}
 			);
 
@@ -102,7 +102,7 @@ public sealed class DockedPanelTests
 				{
 					Id = "explorer",
 					Side = DockedPanelSide.Right,
-					Size = 0.3,
+					Share = 0.3,
 					IsVisible = true,
 				},
 
@@ -110,7 +110,7 @@ public sealed class DockedPanelTests
 				{
 					Id = "lists",
 					Side = DockedPanelSide.Bottom,
-					Size = 0.4,
+					Share = 0.4,
 					IsVisible = false,
 				},
 
@@ -118,7 +118,7 @@ public sealed class DockedPanelTests
 				{
 					Id = "missing",
 					Side = DockedPanelSide.Left,
-					Size = 0.1,
+					Share = 0.1,
 					IsVisible = true,
 				},
 			]);
@@ -127,7 +127,7 @@ public sealed class DockedPanelTests
 
 			Assert.HasCount(2, saved);
 			Assert.AreEqual(DockedPanelSide.Right, saved.Single(static state => state.Id == "explorer").Side);
-			Assert.AreEqual(0.3, saved.Single(static state => state.Id == "explorer").Size, 0.001);
+			Assert.AreEqual(0.3, saved.Single(static state => state.Id == "explorer").Share, 0.001);
 			Assert.IsFalse(saved.Single(static state => state.Id == "lists").IsVisible);
 			Assert.IsFalse(scene.Presenter.IsPanelVisible("lists"));
 		});
@@ -243,7 +243,7 @@ public sealed class DockedPanelTests
 					Title = "Wide",
 					Content = new TextBlock(),
 					Side = DockedPanelSide.Left,
-					Size = 5,
+					Share = 5,
 				}
 			);
 
@@ -267,7 +267,7 @@ public sealed class DockedPanelTests
 					Title = "Unmeasured",
 					Content = new TextBlock(),
 					Side = DockedPanelSide.Left,
-					Size = double.NaN,
+					Share = double.NaN,
 				}
 			);
 

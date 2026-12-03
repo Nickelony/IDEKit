@@ -61,7 +61,7 @@ public sealed partial class WordCompletionProviderTests
 
 		Assert.AreSequenceEqual(
 			["if", "x", "then", "call"],
-			await LabelsAsync("if x then call\n", options: new WordCompletionOptions { MinimumWordLength = 1 }),
+			await LabelsAsync("if x then call\n", options: new WordCompletionOptions { MinWordCharacters = 1 }),
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);
 	}
@@ -80,7 +80,7 @@ public sealed partial class WordCompletionProviderTests
 	[TestMethod]
 	public async Task TheWordsOfTheOtherDocuments_FollowTheWordsOfTheDocument()
 	{
-		var options = new WordCompletionOptions { OtherDocuments = () => ["shared_name other_name\n", "last_name\n"] };
+		var options = new WordCompletionOptions { GetOtherDocumentTexts = () => ["shared_name other_name\n", "last_name\n"] };
 
 		string[] labels = await LabelsAsync("own_name shared_name\n", options: options);
 
@@ -91,7 +91,7 @@ public sealed partial class WordCompletionProviderTests
 	[TestMethod]
 	public async Task AWordOfAnotherDocument_SaysSoInItsDetail()
 	{
-		var provider = new WordCompletionProvider(new WordCompletionOptions { OtherDocuments = () => ["elsewhere\n"] });
+		var provider = new WordCompletionProvider(new WordCompletionOptions { GetOtherDocumentTexts = () => ["elsewhere\n"] });
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(new CompletionRequest(TestDocumentUris.NonFile, "inside\n", 7));
 
 		Assert.AreEqual("in this document", items.Single(item => item.Label == "inside").Detail);
@@ -160,9 +160,9 @@ public sealed partial class WordCompletionProviderTests
 	[TestMethod]
 	public void TheOptions_CheckTheirBounds()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new WordCompletionOptions { MinimumWordLength = 0 });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new WordCompletionOptions { MinWordCharacters = 0 });
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new WordCompletionOptions { MaxItems = 0 });
-		Assert.AreEqual(3, WordCompletionOptions.Default.MinimumWordLength);
+		Assert.AreEqual(3, WordCompletionOptions.Default.MinWordCharacters);
 		Assert.AreEqual(2000, WordCompletionOptions.Default.MaxItems);
 	}
 
@@ -181,7 +181,7 @@ public sealed partial class WordCompletionProviderTests
 
 		var options = new WordCompletionOptions
 		{
-			OtherDocuments = () =>
+			GetOtherDocumentTexts = () =>
 			{
 				otherDocumentsThread = Environment.CurrentManagedThreadId;
 				return ["elsewhere_word"];
@@ -215,7 +215,7 @@ public sealed partial class WordCompletionProviderTests
 		int callingThread = -1;
 
 		var list = new ThreadRecordingList(["elsewhere_word"]);
-		var provider = new WordCompletionProvider(new WordCompletionOptions { OtherDocuments = () => list });
+		var provider = new WordCompletionProvider(new WordCompletionOptions { GetOtherDocumentTexts = () => list });
 		var request = new CompletionRequest(TestDocumentUris.NonFile, "snapshot_word\n", 14);
 
 		// A host may return a live list over documents that only the calling thread may read.

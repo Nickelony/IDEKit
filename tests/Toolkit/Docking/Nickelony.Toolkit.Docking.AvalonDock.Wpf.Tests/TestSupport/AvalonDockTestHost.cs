@@ -47,9 +47,9 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 
 			hooks: new EditorAvalonDockPresenterHooks
 			{
-				TitleOf = static tab => (string)tab.Tag!,
+				GetTitle = static tab => (string)tab.Tag!,
 
-				ContentOf = tab =>
+				GetContent = tab =>
 				{
 					Created.Add(tab);
 
@@ -63,10 +63,10 @@ internal sealed class AvalonDockTestHost : IAsyncDisposable
 					};
 				},
 
-				IsDirtyOf = tab => Dirty.Contains(tab),
-				FocusTargetOf = tab => FocusTargets.GetValueOrDefault(tab),
+				IsDirty = tab => Dirty.Contains(tab),
+				GetFocusTarget = tab => FocusTargets.GetValueOrDefault(tab),
 
-				ContextMenuOf = tab =>
+				GetContextMenu = tab =>
 				{
 					MenuTabs.Add(tab);
 

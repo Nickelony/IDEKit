@@ -12,7 +12,7 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// <para>
 /// The session never holds the result text. A caller shows <see cref="InitialText"/> in an editor,
 /// applies the <see cref="DiffEdit"/> that <see cref="Resolve"/> returns to that editor, and reports every other change
-/// of the editor to <see cref="ApplyChange"/>, so the session keeps each conflict's region in step with the text.
+/// of the editor to <see cref="HandleTextChanged"/>, so the session keeps each conflict's region in step with the text.
 /// </para>
 /// <para>
 /// A change that touches a conflict makes the session compare the conflict's text with each rendering it knows:
@@ -132,8 +132,8 @@ public sealed class MergeSession
 
 		return decision.Kind switch
 		{
-			MergeDecisionKind.Ours => MergeConflictState.Current,
-			MergeDecisionKind.Theirs => MergeConflictState.Incoming,
+			MergeDecisionKind.Current => MergeConflictState.Current,
+			MergeDecisionKind.Incoming => MergeConflictState.Incoming,
 			MergeDecisionKind.Both => MergeConflictState.Both,
 			_ => Join(decision.EditedLines) == Join(Result.Segments[segmentIndex].BaseLines) ? MergeConflictState.Ignored : MergeConflictState.Edited,
 		};
@@ -221,7 +221,7 @@ public sealed class MergeSession
 	/// <param name="resolution">The lines to write.</param>
 	/// <returns>
 	/// The edit to apply to the result text. The session counts it as applied, so the caller must not report
-	/// it to <see cref="ApplyChange"/>.
+	/// it to <see cref="HandleTextChanged"/>.
 	/// </returns>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="segmentIndex"/> is no conflict of the merge,
@@ -233,8 +233,8 @@ public sealed class MergeSession
 
 		MergeDecision decision = resolution switch
 		{
-			MergeResolution.AcceptCurrent => MergeDecision.Ours,
-			MergeResolution.AcceptIncoming => MergeDecision.Theirs,
+			MergeResolution.AcceptCurrent => MergeDecision.Current,
+			MergeResolution.AcceptIncoming => MergeDecision.Incoming,
 			MergeResolution.AcceptBoth => MergeDecision.Both,
 			MergeResolution.Ignore => MergeDecision.Edit(Result.Segments[segmentIndex].BaseLines),
 			_ => throw new ArgumentOutOfRangeException(nameof(resolution), resolution, "The resolution is not defined."),
@@ -301,7 +301,7 @@ public sealed class MergeSession
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public bool ApplyChange(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
+	public bool HandleTextChanged(int offset, int removedLength, int insertedLength, Func<TextRange, string> readText)
 	{
 		ArgumentNullException.ThrowIfNull(readText);
 
@@ -373,8 +373,8 @@ public sealed class MergeSession
 		return side switch
 		{
 			MergeSide.Base => segment.BaseLines,
-			MergeSide.Current => segment.OurLines,
-			_ => segment.TheirLines,
+			MergeSide.Current => segment.CurrentLines,
+			_ => segment.IncomingLines,
 		};
 	}
 
@@ -463,7 +463,7 @@ public sealed class MergeSession
 
 		foreach (
 			MergeDecision candidate in (MergeDecision[])
-				[MergeDecision.Ours, MergeDecision.Theirs, MergeDecision.Both, MergeDecision.Edit(segment.BaseLines)]
+				[MergeDecision.Current, MergeDecision.Incoming, MergeDecision.Both, MergeDecision.Edit(segment.BaseLines)]
 		)
 		{
 			if (Render(segmentIndex, candidate) != text)

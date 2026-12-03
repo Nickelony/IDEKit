@@ -62,7 +62,7 @@ public sealed class ColorSquareTests
 
 		Assert.AreEqual(
 			ArgbColor.FromRgb(0x37, 0x94, 0xFF),
-			ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorSquareBorderBrushActive)
+			ColorPickerTestHelpers.DarkValueOf(ColorPickerResourceKeys.ColorSquareBorderBrushFocused)
 		);
 	}
 

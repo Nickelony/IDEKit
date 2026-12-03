@@ -47,7 +47,7 @@ internal static class WorkspaceEditPlanner
 		IDocumentReader documents,
 		IReadOnlyDictionary<DocumentUri, WorkspaceEditPlanIssue>? preparationIssues = null,
 		IReadOnlyDictionary<DocumentUri, long>? publishedVersions = null,
-		bool checksDocumentVersions = true
+		bool checkDocumentVersions = true
 	)
 	{
 		List<DocumentReplacementTarget> targets = [];
@@ -56,7 +56,7 @@ internal static class WorkspaceEditPlanner
 		foreach (
 			(DocumentUri documentUri, List<TextEdit> textEdits, List<long> statedVersions) in GroupByDocument(
 				edit,
-				documents.Options.DocumentIdentity.Comparer
+				documents.Options.IdentityPolicy.Comparer
 			)
 		)
 		{
@@ -81,7 +81,7 @@ internal static class WorkspaceEditPlanner
 				continue;
 			}
 
-			if (checksDocumentVersions && statedVersions.Exists(statedVersion => statedVersion != snapshot.Version))
+			if (checkDocumentVersions && statedVersions.Exists(statedVersion => statedVersion != snapshot.Version))
 			{
 				issues.Add(new WorkspaceEditPlanIssue(documentUri, WorkspaceEditPlanIssueKind.DocumentChanged));
 				continue;

@@ -92,7 +92,7 @@ public static class CommandSurfaceEmitter
 	/// </param>
 	/// <param name="createContent">
 	/// Creates the content of the button of a command from the command, whose <see cref="SurfaceCommand.CommandId"/>,
-	/// <see cref="SurfaceCommand.IconId"/> and <see cref="SurfaceCommand.Placement"/> tell it apart, or <see langword="null"/> to
+	/// <see cref="SurfaceCommand.IconKey"/> and <see cref="SurfaceCommand.Placement"/> tell it apart, or <see langword="null"/> to
 	/// leave every button to <paramref name="createIcon"/>.
 	/// </param>
 	/// <returns>
@@ -245,7 +245,7 @@ public static class CommandSurfaceEmitter
 	{
 		var item = new MenuItem { Command = command.Command };
 
-		if (command.IconId is { } iconId && createIcon?.Invoke(iconId) is { } icon)
+		if (command.IconKey is { } iconId && createIcon?.Invoke(iconId) is { } icon)
 			item.Icon = icon;
 
 #if AVALONIA
@@ -281,7 +281,7 @@ public static class CommandSurfaceEmitter
 			// An item inside a menu that is not displayed does not follow the CanExecuteChanged of its command, so the state is written too.
 			item.IsEnabled = command.IsEnabled;
 
-			ToolTip.SetTip(item, command.IsEnabled ? null : command.DisabledReason);
+			ToolTip.SetTip(item, command.IsEnabled ? null : command.UnavailableReason);
 		}
 
 		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
@@ -298,7 +298,7 @@ public static class CommandSurfaceEmitter
 
 			// An item inside a menu that is not displayed does not follow the CanExecuteChanged of its command, so the state is written too.
 			item.IsEnabled = command.IsEnabled;
-			item.ToolTip = command.IsEnabled ? null : command.DisabledReason;
+			item.ToolTip = command.IsEnabled ? null : command.UnavailableReason;
 		}
 
 		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
@@ -334,7 +334,7 @@ public static class CommandSurfaceEmitter
 #endif
 		}
 
-		object content = createContent?.Invoke(command) ?? (command.IconId is { } iconId ? createIcon?.Invoke(iconId) : null) ?? command.Title;
+		object content = createContent?.Invoke(command) ?? (command.IconKey is { } iconId ? createIcon?.Invoke(iconId) : null) ?? command.Title;
 
 		if (command.IsCheckable)
 		{

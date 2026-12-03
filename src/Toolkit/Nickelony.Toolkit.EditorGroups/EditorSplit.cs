@@ -20,7 +20,7 @@ public sealed class EditorSplit : EditorLayoutNode
 	{
 		Orientation = orientation;
 		Children = new ReadOnlyCollection<EditorLayoutNode>(ChildList);
-		Sizes = new ReadOnlyCollection<double>(SizeList);
+		Shares = new ReadOnlyCollection<double>(ShareList);
 	}
 
 	/// <summary>Whether the children are columns or rows.</summary>
@@ -32,9 +32,9 @@ public sealed class EditorSplit : EditorLayoutNode
 	/// <summary>
 	/// The share of the split that each child takes, in the order of <see cref="Children"/>, which sum to 1.
 	/// </summary>
-	public IReadOnlyList<double> Sizes { get; }
+	public IReadOnlyList<double> Shares { get; }
 
 	internal List<EditorLayoutNode> ChildList { get; } = [];
 
-	internal List<double> SizeList { get; } = [];
+	internal List<double> ShareList { get; } = [];
 }

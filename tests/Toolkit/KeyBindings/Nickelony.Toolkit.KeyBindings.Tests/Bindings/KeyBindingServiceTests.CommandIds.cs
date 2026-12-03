@@ -91,7 +91,7 @@ public sealed partial class KeyBindingServiceTests
 		KeyChord[] proposal = [new KeyStroke(KeyCode.F5, KeyModifiers.None)];
 
 		Assert.IsEmpty(service.GetBindings(commandId));
-		Assert.AreEqual("unbound", service.GetDisplayText(commandId, "unbound"));
+		Assert.AreEqual("unbound", service.GetShortcutText(commandId, "unbound"));
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Validate(commandId, proposal));
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, await service.ApplyAsync(commandId, proposal));
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, await service.ResetAsync(commandId));
@@ -104,7 +104,7 @@ public sealed partial class KeyBindingServiceTests
 		KeyChord[] proposal = [new KeyStroke(KeyCode.F5, KeyModifiers.None)];
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.GetBindings(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => service.GetDisplayText(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => service.GetShortcutText(null!));
 		Assert.ThrowsExactly<ArgumentNullException>(() => service.Validate(null!, proposal));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.ApplyAsync(null!, proposal));
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => service.ResetAsync(null!));

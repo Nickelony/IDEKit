@@ -15,7 +15,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private int _requestTimeoutRestartThreshold = 2;
 	private TimeSpan _willSaveWaitUntilTimeout = TimeSpan.FromMilliseconds(1500);
 
-	private int _hardStartupFailureThreshold = 3;
+	private int _maxConsecutiveStartupFailures = 3;
 	private int _maxServerRestarts = 3;
 
 	private TimeSpan _serverRestartWindow = TimeSpan.FromMinutes(5);
@@ -25,7 +25,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
 	private HangReportOptions _hangReport = HangReportOptions.Default;
-	private DocumentIdentityPolicy _documentIdentity = new();
+	private DocumentIdentityPolicy _identityPolicy = new();
 	private ServerTraceMode _trace;
 	private FileWatcherOptions _fileWatching = FileWatcherOptions.Default;
 	private TimeSpan _missingRootRetryInterval = TimeSpan.FromSeconds(5);
@@ -140,15 +140,15 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// clears the count or the provider is recreated. A failed restart replay (a start that succeeds but cannot reopen
 	/// its tracked documents) also counts as a failed startup attempt.
 	/// </remarks>
-	public int HardStartupFailureThreshold
+	public int MaxConsecutiveStartupFailures
 	{
-		get => _hardStartupFailureThreshold;
+		get => _maxConsecutiveStartupFailures;
 		init
 		{
 			if (value < 1)
 				throw new ArgumentOutOfRangeException(nameof(value), value, "The hard startup-failure threshold must be at least one.");
 
-			_hardStartupFailureThreshold = value;
+			_maxConsecutiveStartupFailures = value;
 		}
 	}
 
@@ -167,7 +167,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// <see cref="HardStartupFailureThreshold"/> counts consecutive start failures, so a server that starts
+	/// <see cref="MaxConsecutiveStartupFailures"/> counts consecutive start failures, so a server that starts
 	/// and then crashes never reaches it.
 	/// </description>
 	/// </item>
@@ -294,9 +294,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.Volumes"/>,
+	/// A host with a case-sensitive volume declares it in <see cref="DocumentIdentityPolicy.VolumePathComparisons"/>,
 	/// or sets
-	/// <see cref="DocumentIdentityPolicy.FileDefault"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>,
+	/// <see cref="DocumentIdentityPolicy.DefaultPathComparison"/> to <see cref="LocalPathComparisonPolicy.CaseSensitive"/>,
 	/// and two paths that differ only by case stay two documents there.
 	/// </description>
 	/// </item>
@@ -317,10 +317,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </item>
 	/// </list>
 	/// </remarks>
-	public DocumentIdentityPolicy DocumentIdentity
+	public DocumentIdentityPolicy IdentityPolicy
 	{
-		get => _documentIdentity;
-		init => _documentIdentity = value ?? throw new ArgumentNullException(nameof(DocumentIdentity));
+		get => _identityPolicy;
+		init => _identityPolicy = value ?? throw new ArgumentNullException(nameof(IdentityPolicy));
 	}
 
 	/// <summary>
@@ -384,7 +384,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	public string? Locale { get; init; }
 
 	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
-	public HostApplication? HostApplication { get; init; }
+	public ClientInfo? ClientInfo { get; init; }
 
 	/// <summary>
 	/// The trace level the language server starts with; defaults to <see cref="ServerTraceMode.Off"/>.
@@ -493,7 +493,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <description>
 	/// A rename edit and a code action then carry
 	/// the operations as <see cref="ResourceOperation"/> steps in <see cref="WorkspaceEdit.Changes"/>, and an edit
-	/// the server asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEdit"/> reaches
+	/// the server asks for through <see cref="LanguageServerFeatureProviderHooks.ApplyWorkspaceEditAsync"/> reaches
 	/// the hook with them. A file URI of another machine is dropped as <see cref="FileUriAuthority"/> decides.
 	/// </description>
 	/// </item>
@@ -574,7 +574,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// and when a root is added, and a name that is blank counts as the path's last segment. A server may use the name
 	/// in its own messages, and the roots keep their paths whatever the names are.
 	/// </remarks>
-	public Func<string, string>? WorkspaceFolderName { get; init; }
+	public Func<string, string>? GetWorkspaceFolderName { get; init; }
 
 	/// <summary>The version the provider gives a document it first mirrors to the server; defaults to 1.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is below 1.</exception>
@@ -600,5 +600,5 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// The document identity of <paramref name="options"/>, or of <see cref="Default"/>
 	/// when it is <see langword="null"/>.
 	/// </returns>
-	internal static DocumentIdentityPolicy DocumentIdentityOf(LanguageServerFeatureProviderOptions? options) => (options ?? Default).DocumentIdentity;
+	internal static DocumentIdentityPolicy GetIdentityPolicy(LanguageServerFeatureProviderOptions? options) => (options ?? Default).IdentityPolicy;
 }

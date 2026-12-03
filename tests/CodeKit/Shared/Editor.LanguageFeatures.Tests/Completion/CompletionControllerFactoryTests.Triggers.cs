@@ -82,10 +82,10 @@ public sealed partial class CompletionControllerFactoryTests
 		) hosted = CreateHostedEditorController(
 			controllerHooks: new CompletionControllerHooks
 			{
-				ScopeAt = offset =>
+				GetScopeAt = offset =>
 				{
 					scopeOffsets.Add(offset);
-					return CompletionScopes.Comment;
+					return CompletionScopeKinds.Comment;
 				},
 			},
 
@@ -115,10 +115,10 @@ public sealed partial class CompletionControllerFactoryTests
 	}
 
 	[TestMethod]
-	[DataRow(CompletionScopes.Code)]
-	[DataRow(CompletionScopes.Comment)]
-	[DataRow(CompletionScopes.StringLiteral)]
-	public void TypedTriggerCharacter_RequestsAtOnceInEveryScope(CompletionScopes scope)
+	[DataRow(CompletionScopeKinds.Code)]
+	[DataRow(CompletionScopeKinds.Comment)]
+	[DataRow(CompletionScopeKinds.StringLiteral)]
+	public void TypedTriggerCharacter_RequestsAtOnceInEveryScope(CompletionScopeKinds scope)
 	{
 		var provider = new ScriptedCompletionProvider { TriggerCharacters = ["."] };
 
@@ -129,11 +129,11 @@ public sealed partial class CompletionControllerFactoryTests
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
-			controllerHooks: new CompletionControllerHooks { ScopeAt = _ => scope },
+			controllerHooks: new CompletionControllerHooks { GetScopeAt = _ => scope },
 
 			options: s_fastOptions with
 			{
-				RequestDebounceDelay = TimeSpan.FromMinutes(10.0),
+				DebounceDelay = TimeSpan.FromMinutes(10.0),
 			},
 
 			text: "string",
@@ -175,7 +175,7 @@ public sealed partial class CompletionControllerFactoryTests
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
 			text: "print",
-			configureEditor: editor => editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses),
+			configureEditor: editor => editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses),
 			provider: provider
 		);
 
@@ -212,7 +212,7 @@ public sealed partial class CompletionControllerFactoryTests
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
 			text: "print",
-			configureEditor: editor => editor.TextArea.TextEntering += (_, e) => autoClosing.ApplyTextEntering(editor, e, s_parentheses),
+			configureEditor: editor => editor.TextArea.TextEntering += (_, e) => autoClosing.HandleTextEntering(editor, e, s_parentheses),
 			provider: provider
 		);
 
@@ -299,7 +299,7 @@ public sealed partial class CompletionControllerFactoryTests
 			HostWindow HostWindow,
 			CompletionPresenter Completion
 		) hosted = CreateHostedEditorController(
-			controllerHooks: new CompletionControllerHooks { ScopeAt = static _ => throw new InvalidOperationException("The scope hook failed.") },
+			controllerHooks: new CompletionControllerHooks { GetScopeAt = static _ => throw new InvalidOperationException("The scope hook failed.") },
 			logger: logger,
 			text: string.Empty,
 			provider: provider

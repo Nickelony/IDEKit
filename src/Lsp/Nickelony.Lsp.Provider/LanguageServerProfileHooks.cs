@@ -113,7 +113,7 @@ public sealed class LanguageServerProfileHooks
 	/// that opts in.
 	/// </para>
 	/// </remarks>
-	public Func<ClientCodeCommand, IReadOnlyList<ClientCodeAction>?>? ClientCodeActionsFactory { get; init; }
+	public Func<ClientCodeActionCommand, IReadOnlyList<ClientCodeAction>?>? ClientCodeActionsFactory { get; init; }
 
 	/// <summary>
 	/// Builds the edit that the provider commits in place of a completion item's own edit, from the item's command;

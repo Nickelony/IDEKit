@@ -34,11 +34,11 @@ public static class CompositeFormatValidation
 	/// string, an index past the count, and a format specifier that an integer rejects, so a numeric specifier such as
 	/// <c>{0:N0}</c> passes and a date specifier such as <c>{0:t}</c> is refused. A call site that formats a floating-point
 	/// number, a date or another kind of value passes a sample of that kind to
-	/// <see cref="RequireWithSamples(string, string, object?[])"/> instead. A <see cref="char"/>, <see cref="byte"/>,
+	/// <see cref="ValidateWithSamples(string, string, object?[])"/> instead. A <see cref="char"/>, <see cref="byte"/>,
 	/// <see cref="sbyte"/>, <see cref="short"/> or <see cref="ushort"/> is never taken as the count: the call does not
 	/// compile, because it is a sample far more often than a count, so cast it to <see cref="int"/> for a count.
 	/// </remarks>
-	public static string Require(string value, string parameterName, int argumentCount)
+	public static string Validate(string value, string parameterName, int argumentCount)
 	{
 		ArgumentNullException.ThrowIfNull(value);
 		ArgumentNullException.ThrowIfNull(parameterName);
@@ -49,7 +49,7 @@ public static class CompositeFormatValidation
 
 		Array.Fill(samples, 0L);
 
-		return RequireWithSamples(value, parameterName, samples);
+		return ValidateWithSamples(value, parameterName, samples);
 	}
 
 	/// <summary>Refuses a <see cref="char"/> as the count at compile time.</summary>
@@ -60,7 +60,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(SingleSampleMessage, error: true)]
-	public static string Require(string value, string parameterName, char argumentCount)
+	public static string Validate(string value, string parameterName, char argumentCount)
 		=> throw new NotSupportedException(SingleSampleMessage);
 
 	/// <summary>Refuses a <see cref="byte"/> as the count at compile time.</summary>
@@ -71,7 +71,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(SingleSampleMessage, error: true)]
-	public static string Require(string value, string parameterName, byte argumentCount)
+	public static string Validate(string value, string parameterName, byte argumentCount)
 		=> throw new NotSupportedException(SingleSampleMessage);
 
 	/// <summary>Refuses a <see cref="sbyte"/> as the count at compile time.</summary>
@@ -82,7 +82,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(SingleSampleMessage, error: true)]
-	public static string Require(string value, string parameterName, sbyte argumentCount)
+	public static string Validate(string value, string parameterName, sbyte argumentCount)
 		=> throw new NotSupportedException(SingleSampleMessage);
 
 	/// <summary>Refuses a <see cref="short"/> as the count at compile time.</summary>
@@ -93,7 +93,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(SingleSampleMessage, error: true)]
-	public static string Require(string value, string parameterName, short argumentCount)
+	public static string Validate(string value, string parameterName, short argumentCount)
 		=> throw new NotSupportedException(SingleSampleMessage);
 
 	/// <summary>Refuses a <see cref="ushort"/> as the count at compile time.</summary>
@@ -104,7 +104,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(SingleSampleMessage, error: true)]
-	public static string Require(string value, string parameterName, ushort argumentCount)
+	public static string Validate(string value, string parameterName, ushort argumentCount)
 		=> throw new NotSupportedException(SingleSampleMessage);
 
 	/// <summary>Returns the text when it is a composite format string that the call site can fill with the samples.</summary>
@@ -127,7 +127,7 @@ public static class CompositeFormatValidation
 	/// sample: <c>{0:X}</c> passes for an integer and is refused for a floating-point number, and <c>{0:t}</c> passes for a
 	/// date. A sample that is a string or a character accepts any specifier, as formatting does.
 	/// </remarks>
-	public static string RequireWithSamples(string value, string parameterName, params object?[] samples)
+	public static string ValidateWithSamples(string value, string parameterName, params object?[] samples)
 	{
 		ArgumentNullException.ThrowIfNull(value);
 		ArgumentNullException.ThrowIfNull(parameterName);
@@ -168,9 +168,9 @@ public static class CompositeFormatValidation
 	/// the form.
 	/// </exception>
 	/// <remarks>
-	/// Each form is checked as <see cref="Require(string, string, int)"/> checks a single text.
+	/// Each form is checked as <see cref="Validate(string, string, int)"/> checks a single text.
 	/// </remarks>
-	public static PluralText RequirePlural(PluralText value, string parameterName, int argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, int argumentCount)
 	{
 		ArgumentNullException.ThrowIfNull(value);
 		ArgumentNullException.ThrowIfNull(parameterName);
@@ -181,7 +181,7 @@ public static class CompositeFormatValidation
 		{
 			try
 			{
-				_ = Require(text, parameterName, argumentCount);
+				_ = Validate(text, parameterName, argumentCount);
 			}
 			catch (ArgumentException exception)
 			{
@@ -204,7 +204,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(PluralCountMessage, error: true)]
-	public static PluralText RequirePlural(PluralText value, string parameterName, char argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, char argumentCount)
 		=> throw new NotSupportedException(PluralCountMessage);
 
 	/// <summary>Refuses a <see cref="byte"/> as the count of arguments at compile time.</summary>
@@ -215,7 +215,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(PluralCountMessage, error: true)]
-	public static PluralText RequirePlural(PluralText value, string parameterName, byte argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, byte argumentCount)
 		=> throw new NotSupportedException(PluralCountMessage);
 
 	/// <summary>Refuses a <see cref="sbyte"/> as the count of arguments at compile time.</summary>
@@ -226,7 +226,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(PluralCountMessage, error: true)]
-	public static PluralText RequirePlural(PluralText value, string parameterName, sbyte argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, sbyte argumentCount)
 		=> throw new NotSupportedException(PluralCountMessage);
 
 	/// <summary>Refuses a <see cref="short"/> as the count of arguments at compile time.</summary>
@@ -237,7 +237,7 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(PluralCountMessage, error: true)]
-	public static PluralText RequirePlural(PluralText value, string parameterName, short argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, short argumentCount)
 		=> throw new NotSupportedException(PluralCountMessage);
 
 	/// <summary>Refuses a <see cref="ushort"/> as the count of arguments at compile time.</summary>
@@ -248,6 +248,6 @@ public static class CompositeFormatValidation
 	/// <exception cref="NotSupportedException">Always, for a caller that calls it by reflection.</exception>
 	[EditorBrowsable(EditorBrowsableState.Never)]
 	[Obsolete(PluralCountMessage, error: true)]
-	public static PluralText RequirePlural(PluralText value, string parameterName, ushort argumentCount)
+	public static PluralText ValidatePlural(PluralText value, string parameterName, ushort argumentCount)
 		=> throw new NotSupportedException(PluralCountMessage);
 }

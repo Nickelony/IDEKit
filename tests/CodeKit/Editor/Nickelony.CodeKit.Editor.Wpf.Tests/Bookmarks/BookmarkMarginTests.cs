@@ -50,7 +50,7 @@ public sealed class BookmarkMarginTests : BookmarkMarginTestsBase
 	{
 		// Reading the sample geometry runs BookmarkMargin's static registration (the metadata override), so
 		// the metadata read below does not depend on another test having created an instance first.
-		Geometry sampleGeometry = BookmarkMargin.SampleIconGeometry;
+		Geometry sampleGeometry = BookmarkMargin.DefaultIconGeometry;
 
 		var metadata = (FrameworkPropertyMetadata)BookmarkMargin.IconGeometryProperty.GetMetadata(typeof(BookmarkMargin));
 		var defaultValue = (Geometry)metadata.DefaultValue;

@@ -64,7 +64,7 @@ internal sealed class SampleExplorer : IDisposable
 		Action<Exception> reportFault
 	)
 	{
-		RootPath = rootPath;
+		RootFolderPath = rootPath;
 
 		_dispatcher = dispatcher;
 		_reportFault = reportFault;
@@ -86,7 +86,7 @@ internal sealed class SampleExplorer : IDisposable
 
 		Source.FileWatchFailed += HandleFileWatchFailed;
 
-		var policy = new FileTreePolicy(Service, Source) { ConfirmMove = ConfirmMoveIfAskedAsync };
+		var policy = new FileTreePolicy(Service, Source) { ConfirmMoveAsync = ConfirmMoveIfAskedAsync };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,
@@ -112,7 +112,7 @@ internal sealed class SampleExplorer : IDisposable
 		);
 	}
 
-	internal string RootPath { get; }
+	internal string RootFolderPath { get; }
 
 	/// <summary>Settles the name conflicts of a move or a copy; the window gives it the question to ask.</summary>
 	internal SampleConflictResolver ConflictResolver { get; } = new();
@@ -121,7 +121,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// Asks the user whether a drag may move entries; the window gives it the dialog, and the move goes ahead
 	/// while no window answers.
 	/// </summary>
-	internal Func<FileMoveRequest, Task<bool>>? MoveQuestion { get; set; }
+	internal Func<FileMoveRequest, Task<bool>>? ConfirmMoveAsync { get; set; }
 
 	/// <summary>
 	/// Whether a drag that moves entries asks first; the window turns it off when the user chooses
@@ -130,7 +130,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <remarks>
 	/// The choice lasts for the session. A host that keeps it in its settings sets this when it starts.
 	/// </remarks>
-	internal bool AsksBeforeMove { get; set; } = true;
+	internal bool AskBeforeMove { get; set; } = true;
 
 	/// <summary>
 	/// Cuts, copies and pastes the entries through the clipboard of the system,
@@ -175,11 +175,11 @@ internal sealed class SampleExplorer : IDisposable
 			IReadOnlyList<TreeListRowSnapshot<FileTreeItem, string>> selected = Controller.GetSelectedRows();
 
 			if (selected.Count == 0)
-				return RootPath;
+				return RootFolderPath;
 
 			TreeListRowSnapshot<FileTreeItem, string> last = selected[^1];
 
-			return last.Item.IsDirectory ? last.Key : Path.GetDirectoryName(last.Key) ?? RootPath;
+			return last.Item.IsDirectory ? last.Key : Path.GetDirectoryName(last.Key) ?? RootFolderPath;
 		}
 	}
 
@@ -222,7 +222,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// A path outside, such as a definition in a library of a language server, is not.
 	/// </remarks>
 	internal bool Contains(string path) =>
-		path.StartsWith(RootPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+		path.StartsWith(RootFolderPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>
 	/// Opens the folders above a file and selects its row, as the explorer of an editor reveals the active file.
@@ -291,7 +291,7 @@ internal sealed class SampleExplorer : IDisposable
 	internal async Task<string> RedoAsync() => Describe("Redo", await Service.History.RedoAsync());
 
 	private Task<bool> ConfirmMoveIfAskedAsync(FileMoveRequest request, CancellationToken cancellationToken) =>
-		AsksBeforeMove && MoveQuestion is { } ask ? ask(request) : Task.FromResult(true);
+		AskBeforeMove && ConfirmMoveAsync is { } ask ? ask(request) : Task.FromResult(true);
 
 	private async Task RunRevealAsync()
 	{

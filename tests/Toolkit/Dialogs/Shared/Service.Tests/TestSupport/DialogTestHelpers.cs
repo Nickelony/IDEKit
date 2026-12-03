@@ -234,6 +234,6 @@ internal static class DialogTestHelpers
 
 	private sealed class FixedOwnerResolver(Window owner) : IDialogOwnerResolver<DialogOwner>
 	{
-		public DialogOwner? Find(INotifyPropertyChanged viewModel) => owner;
+		public DialogOwner? Resolve(INotifyPropertyChanged viewModel) => owner;
 	}
 }

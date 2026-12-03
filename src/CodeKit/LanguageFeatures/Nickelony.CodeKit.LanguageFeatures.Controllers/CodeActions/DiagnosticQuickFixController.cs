@@ -46,8 +46,8 @@ public sealed class DiagnosticQuickFixController : IDisposable
 	/// <param name="editor">The editor whose text the diagnostics address.</param>
 	/// <param name="provider">The provider that supplies the code actions for a request.</param>
 	/// <param name="documentUri">The URI of the edited document, which every request carries.</param>
-	/// <param name="executeActionAsync">
-	/// Applies the edit of the invoked action, as <see cref="CodeActionControllerHooks.ExecuteActionAsync"/> does.
+	/// <param name="applyEditAsync">
+	/// Applies the edit of the invoked action, as <see cref="CodeActionControllerHooks.ApplyEditAsync"/> does.
 	/// </param>
 	/// <param name="dispatcher">The dispatcher of the editor's thread.</param>
 	/// <param name="logger">An optional logger for request failures.</param>
@@ -55,7 +55,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 		CodeEditor editor,
 		ICodeActionProvider provider,
 		DocumentUri documentUri,
-		Func<CodeAction, CancellationToken, Task> executeActionAsync,
+		Func<CodeAction, CancellationToken, Task> applyEditAsync,
 		IUiDispatcher dispatcher,
 		ILogger? logger
 	)
@@ -69,7 +69,7 @@ public sealed class DiagnosticQuickFixController : IDisposable
 			Controller = new CodeActionController(
 				contextSource: _source,
 				provider,
-				hooks: new CodeActionControllerHooks(BuildRequest, executeActionAsync),
+				hooks: new CodeActionControllerHooks(BuildRequest, applyEditAsync),
 				dispatcher,
 				logger: logger
 			);

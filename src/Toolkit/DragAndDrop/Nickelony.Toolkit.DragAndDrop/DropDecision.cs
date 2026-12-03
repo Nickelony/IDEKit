@@ -6,11 +6,11 @@ namespace Nickelony.Toolkit.DragAndDrop;
 /// </summary>
 public sealed record DropDecision
 {
-	private DropDecision(TransferEffects effect, string? reason, Func<CancellationToken, Task<DropDecision>>? resolver = null)
+	private DropDecision(TransferEffects effect, string? reason, Func<CancellationToken, Task<DropDecision>>? resolveAsync = null)
 	{
 		Effect = effect;
 		Reason = reason;
-		Resolver = resolver;
+		Resolver = resolveAsync;
 	}
 
 	/// <summary>Whether the drop is accepted.</summary>
@@ -32,7 +32,7 @@ public sealed record DropDecision
 	public string? Hint { get; init; }
 
 	/// <summary>Whether hovering the target for a moment should expand it, so the user can drop deeper.</summary>
-	public bool ExpandsTarget { get; init; }
+	public bool ExpandTarget { get; init; }
 
 	/// <summary>Creates the decision of an accepted drop.</summary>
 	/// <param name="effect">The one effect the drop has.</param>
@@ -54,20 +54,20 @@ public sealed record DropDecision
 	/// <summary>
 	/// Creates the decision of a policy that needs time to answer, such as one that reads a file before it accepts.
 	/// </summary>
-	/// <param name="resolve">
+	/// <param name="resolveAsync">
 	/// Produces the final answer, which is never pending. The target calls it once for the position
 	/// under the pointer, passes a token that is canceled when the pointer leaves the position, and shows the answer
 	/// only while the pointer is there.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="resolve"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException"><paramref name="resolveAsync"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A pending decision refuses the drop and shows <see cref="Hint"/>, which a <c>with</c> expression sets.
 	/// The system learns the effect at the first pointer move after the answer arrived, and a drop
 	/// before then is refused.
 	/// </remarks>
-	public static DropDecision Defer(Func<CancellationToken, Task<DropDecision>> resolve)
+	public static DropDecision Defer(Func<CancellationToken, Task<DropDecision>> resolveAsync)
 	{
-		ArgumentNullException.ThrowIfNull(resolve);
-		return new DropDecision(TransferEffects.None, reason: null, resolve);
+		ArgumentNullException.ThrowIfNull(resolveAsync);
+		return new DropDecision(TransferEffects.None, reason: null, resolveAsync);
 	}
 }

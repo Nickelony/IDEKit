@@ -33,7 +33,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Indentation;
 /// <item>
 /// <description>
 /// <see cref="IndentLines"/> applies the indentation alone, and both methods leave a line alone when the policy
-/// answers <see cref="EnterActionKind.Keep"/>.
+/// answers <see cref="EnterActionKind.LeaveUnchanged"/>.
 /// </description>
 /// </item>
 /// <item>
@@ -100,14 +100,14 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// The line was deleted or belongs to another document; the line is resolved
-	/// through <see cref="TextDocumentExtensions.GetLiveLine(TextDocument, DocumentLine)"/> first.
+	/// through <see cref="TextDocumentExtensions.ValidateLine(TextDocument, DocumentLine)"/> first.
 	/// </exception>
 	public void IndentLine(TextDocument document, DocumentLine line)
 	{
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(line);
 
-		IndentLine(document, line: document.GetLiveLine(line), indentationUnit: GetIndentationUnit(), isLineBreak: true);
+		IndentLine(document, line: document.ValidateLine(line), indentationUnit: GetIndentationUnit(), isLineBreak: true);
 	}
 
 	/// <inheritdoc/>
@@ -169,7 +169,7 @@ public sealed class PolicyIndentationStrategy : IIndentationStrategy
 
 		EnterAction action = _policy.GetEnterAction(in request);
 
-		if (action.Kind == EnterActionKind.Keep)
+		if (action.Kind == EnterActionKind.LeaveUnchanged)
 			return;
 
 		string previousIndentation = LineTextOperations.GetLeadingWhitespace(previousLineText);

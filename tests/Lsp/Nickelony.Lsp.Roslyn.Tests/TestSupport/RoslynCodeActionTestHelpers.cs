@@ -51,7 +51,7 @@ internal static class RoslynCodeActionTestHelpers
 		{
 			foreach (TextEdit textEdit in documentEdit.TextEdits.OrderByDescending(candidate => candidate.Range.Start))
 			{
-				Assert.IsTrue(lineMap.TryGetOffsets(textEdit.Range, out TextRange offsets));
+				Assert.IsTrue(lineMap.TryGetOffsetRange(textEdit.Range, out TextRange offsets));
 				result = result.Remove(offsets.Offset, offsets.Length).Insert(offsets.Offset, textEdit.NewText);
 			}
 		}

@@ -48,7 +48,7 @@ public sealed partial class CompletionControllerTests
 	{
 		using var host = new CompletionControllerTestHost
 		{
-			Options = CompletionControllerOptions.Default with { RequestDebounceDelay = TimeSpan.FromMinutes(10.0) },
+			Options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.FromMinutes(10.0) },
 		};
 
 		using CompletionController controller = host.CreateController();

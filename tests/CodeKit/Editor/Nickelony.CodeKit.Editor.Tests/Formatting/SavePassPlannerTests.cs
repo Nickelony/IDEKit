@@ -18,7 +18,7 @@ public sealed class SavePassPlannerTests
 	private static string Run(string text, SavePassOptions options, int[]? carets = null, LineTerminatorStyle? fallback = null)
 	{
 		var snapshot = new StringTextSnapshot(text);
-		var request = new SavePassRequest(snapshot, options) { CaretOffsets = carets, FallbackTerminator = fallback };
+		var request = new SavePassRequest(snapshot, options) { CaretOffsets = carets, FallbackLineTerminator = fallback };
 
 		return TextEditKernel.Prepare(snapshot, SavePassPlanner.Plan(request)).Edits.ApplyTo(text);
 	}
@@ -33,16 +33,16 @@ public sealed class SavePassPlannerTests
 
 	[TestMethod]
 	public void Plan_ALiteralLine_KeepsItsTrailingWhitespaceAndTheOthersAreTrimmed() =>
-		Assert.AreEqual("a\nb  \nc\n", Run("a  \nb  \nc  ", s_everything with { LineTerminator = null, LiteralLines = new HashSet<int> { 2 } }));
+		Assert.AreEqual("a\nb  \nc\n", Run("a  \nb  \nc  ", s_everything with { LineTerminator = null, LiteralLineNumbers = new HashSet<int> { 2 } }));
 
 	[TestMethod]
 	public void Plan_ALiteralLine_StillTakesTheTerminatorOfTheOptionsAndTheFinalNewline() =>
-		Assert.AreEqual("a\r\nb  \r\nc  \r\n", Run("a  \nb  \nc  ", s_everything with { LiteralLines = new HashSet<int> { 2, 3 } }));
+		Assert.AreEqual("a\r\nb  \r\nc  \r\n", Run("a  \nb  \nc  ", s_everything with { LiteralLineNumbers = new HashSet<int> { 2, 3 } }));
 
 	[TestMethod]
 	public void Plan_ExtraCaretLines_KeepTheirWhitespaceBesideTheCaretsOfTheRequest()
 	{
-		SavePassOptions options = s_everything with { LineTerminator = null, ExtraCaretLines = new HashSet<int> { 2 } };
+		SavePassOptions options = s_everything with { LineTerminator = null, ExtraCaretLineNumbers = new HashSet<int> { 2 } };
 
 		// The caret of the request sits at the end of line 3, and another view has its caret on line 2.
 		Assert.AreEqual("a\nb  \nc  \nd\n", Run("a  \nb  \nc  \nd  ", options, carets: [9]));
@@ -54,8 +54,8 @@ public sealed class SavePassPlannerTests
 		SavePassOptions options = s_everything with
 		{
 			LineTerminator = null,
-			LiteralLines = new HashSet<int> { 0, -1, 99 },
-			ExtraCaretLines = new HashSet<int> { 100 },
+			LiteralLineNumbers = new HashSet<int> { 0, -1, 99 },
+			ExtraCaretLineNumbers = new HashSet<int> { 100 },
 		};
 
 		Assert.AreEqual("a\nb\n", Run("a  \nb  ", options));

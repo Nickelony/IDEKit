@@ -195,7 +195,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(view);
 
 		return _operations.RunAsync(() =>
-			OpenAndReleaseUnattachedAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken), cancellationToken)
+			OpenAndCloseUnattachedAsync(view, () => _store.OpenAsync(filePath, options, cancellationToken), cancellationToken)
 		);
 	}
 
@@ -212,7 +212,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		ArgumentNullException.ThrowIfNull(view);
 
 		return _operations.RunAsync(() =>
-			OpenAndReleaseUnattachedAsync(
+			OpenAndCloseUnattachedAsync(
 				view,
 
 				() =>
@@ -284,7 +284,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 
 	// Opens a document and attaches the view to it. The document that this call opened stays tracked only when a view shows it, or when a
 	// caller without a view opened it meanwhile, because no one else holds it to release it.
-	private async Task<DocumentViewCoordinatorOpenResult> OpenAndReleaseUnattachedAsync(
+	private async Task<DocumentViewCoordinatorOpenResult> OpenAndCloseUnattachedAsync(
 		IDocumentView view,
 		Func<Task<DocumentOpenResult>> openAsync,
 		CancellationToken cancellationToken
@@ -412,8 +412,8 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorDocumentResult<DocumentReleaseResult>> ReleaseAsync(
-		DocumentReleaseRequest request,
+	public Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> CloseAsync(
+		DocumentCloseRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -422,13 +422,13 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	/// <inheritdoc/>
-	public Task<DocumentViewCoordinatorDocumentResult<DocumentCommitResult>> CommitAsync(
-		DocumentCommitRequest request,
+	public Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(
+		DocumentSaveRequest request,
 		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return _recover.CommitAsync(request, cancellationToken);
+		return _recover.SaveAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>

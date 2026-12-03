@@ -12,7 +12,7 @@ public sealed class DiagnosticsControllerTests
 {
 	private static readonly DocumentUri DocumentUri = TestDocumentUris.Of("diagnostics-test.lua");
 
-	private static readonly TimeSpan s_settleDelay = TimeSpan.FromMilliseconds(300.0);
+	private static readonly TimeSpan s_debounceDelay = TimeSpan.FromMilliseconds(300.0);
 
 	private static readonly Diagnostic s_pulled = new(DiagnosticSeverity.Error, "pulled", new TextRange(0, 2));
 	private static readonly Diagnostic s_pushed = new(DiagnosticSeverity.Warning, "pushed", new TextRange(3, 2));
@@ -52,7 +52,7 @@ public sealed class DiagnosticsControllerTests
 
 		Assert.HasCount(1, host.Provider.Requests);
 
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 
 		Assert.HasCount(2, host.Provider.Requests);
 		Assert.AreEqual("one twoxxxxx", host.Provider.Requests[1].Request.DocumentText);
@@ -118,7 +118,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.AreSequenceEqual([s_pushed], [.. controller.Current]);
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1 && controller.Current[0] == s_pulled);
 	}
 
@@ -206,7 +206,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.AreEqual(7L, controller.CurrentVersion);
 
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => controller.Current.Count == 1 && controller.Current[0] == s_pulled);
 
 		Assert.IsNull(controller.CurrentVersion);
@@ -335,7 +335,7 @@ public sealed class DiagnosticsControllerTests
 
 		host.Source.Raise(DocumentUri, [s_pushed]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 
 		Assert.HasCount(1, host.Provider.Requests);
 		Assert.HasCount(shownCount, host.Shown);
@@ -362,7 +362,7 @@ public sealed class DiagnosticsControllerTests
 
 		host.Source.Raise(DocumentUri, [s_pushed]);
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay + s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay + s_debounceDelay);
 
 		Assert.HasCount(1, host.Provider.Requests);
 		Assert.IsEmpty(controller.Current);
@@ -401,7 +401,7 @@ public sealed class DiagnosticsControllerTests
 
 		host.Provider.Failure = new InvalidOperationException("The analyzer failed.");
 		controller.HandleTextChanged();
-		host.Dispatcher.Advance(s_settleDelay);
+		host.Dispatcher.Advance(s_debounceDelay);
 		host.Dispatcher.PumpUntil(() => host.Logger.Entries.Any(entry => entry.EventId.Id == 1050));
 
 		Assert.AreSequenceEqual([s_pulled], [.. controller.Current]);
@@ -528,7 +528,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new DiagnosticsController(
 				documentUri: TestDocumentUris.Of(" "),
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: null,
 				source,
 				hooks,
@@ -537,25 +537,25 @@ public sealed class DiagnosticsControllerTests
 		);
 
 		Assert.ThrowsExactly<ArgumentException>(() =>
-			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source: null, hooks, dispatcher)
+			new DiagnosticsController(DocumentUri, identityPolicy: new DocumentIdentityPolicy(), provider: null, source: null, hooks, dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DiagnosticsController(DocumentUri, identity: null!, provider: null, source, hooks, dispatcher)
+			new DiagnosticsController(DocumentUri, identityPolicy: null!, provider: null, source, hooks, dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks: null!, dispatcher)
+			new DiagnosticsController(DocumentUri, identityPolicy: new DocumentIdentityPolicy(), provider: null, source, hooks: null!, dispatcher)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher: null!)
+			new DiagnosticsController(DocumentUri, identityPolicy: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher: null!)
 		);
 
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
 				DocumentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = null!, ShowDiagnostics = static _ => { } },
@@ -566,7 +566,7 @@ public sealed class DiagnosticsControllerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() =>
 			new DiagnosticsController(
 				DocumentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: null,
 				source,
 				hooks: new DiagnosticsControllerHooks { GetText = static () => "", ShowDiagnostics = null! },
@@ -580,7 +580,7 @@ public sealed class DiagnosticsControllerTests
 		{
 			try
 			{
-				new DiagnosticsController(DocumentUri, identity: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher).Dispose();
+				new DiagnosticsController(DocumentUri, identityPolicy: new DocumentIdentityPolicy(), provider: null, source, hooks, dispatcher).Dispose();
 			}
 			catch (Exception exception)
 			{
@@ -597,12 +597,12 @@ public sealed class DiagnosticsControllerTests
 	[TestMethod]
 	public void Options_DefaultSettleDelayAndValidation()
 	{
-		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DiagnosticsControllerOptions.Default.SettleDelay);
+		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DiagnosticsControllerOptions.Default.DebounceDelay);
 
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			DiagnosticsControllerOptions.Default with
 			{
-				SettleDelay = TimeSpan.FromMilliseconds(-1.0),
+				DebounceDelay = TimeSpan.FromMilliseconds(-1.0),
 			}
 		);
 	}
@@ -653,13 +653,13 @@ public sealed class DiagnosticsControllerTests
 
 	private sealed class RecordingDiagnosticsSource : IDiagnosticsSource
 	{
-		public event EventHandler<DiagnosticsUpdatedEventArgs>? DiagnosticsUpdated;
+		public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
 		internal Dictionary<DocumentUri, IReadOnlyList<Diagnostic>> Current { get; } = [];
 
 		internal Dictionary<DocumentUri, long> Versions { get; } = [];
 
-		internal int HandlerCount => DiagnosticsUpdated?.GetInvocationList().Length ?? 0;
+		internal int HandlerCount => DiagnosticsChanged?.GetInvocationList().Length ?? 0;
 
 		public DiagnosticsSnapshot GetDiagnostics(DocumentUri documentUri)
 		{
@@ -670,7 +670,7 @@ public sealed class DiagnosticsControllerTests
 		}
 
 		internal void Raise(DocumentUri documentUri, IReadOnlyList<Diagnostic> diagnostics, long? version = null) =>
-			DiagnosticsUpdated?.Invoke(this, new DiagnosticsUpdatedEventArgs(documentUri, diagnostics, version));
+			DiagnosticsChanged?.Invoke(this, new DiagnosticsChangedEventArgs(documentUri, diagnostics, version));
 	}
 
 	/// <summary>
@@ -719,7 +719,7 @@ public sealed class DiagnosticsControllerTests
 
 			return new DiagnosticsController(
 				DocumentUri,
-				identity: new DocumentIdentityPolicy(),
+				identityPolicy: new DocumentIdentityPolicy(),
 				provider: withProvider ? Provider : null,
 				source: withSource ? Source : null,
 				hooks,
@@ -727,7 +727,7 @@ public sealed class DiagnosticsControllerTests
 
 				options: DiagnosticsControllerOptions.Default with
 				{
-					SettleDelay = s_settleDelay,
+					DebounceDelay = s_debounceDelay,
 				},
 
 				Logger
@@ -741,7 +741,7 @@ public sealed class DiagnosticsControllerTests
 
 			Provider.Hold = true;
 			controller.HandleTextChanged();
-			Dispatcher.Advance(s_settleDelay);
+			Dispatcher.Advance(s_debounceDelay);
 
 			Assert.HasCount(requestCount + 1, Provider.Requests);
 

@@ -35,7 +35,7 @@ internal sealed class ProviderComposition
 		Disposal = new ProviderLifetime(logger);
 		Events = new ProviderEvents(owner, Disposal, logger);
 		Scheduler = new DocumentOperationScheduler(options);
-		Documents = new MirroredDocumentTracker(options.DocumentIdentity, profile.ServerLineTerminators, options.InitialDocumentVersion);
+		Documents = new MirroredDocumentTracker(options.IdentityPolicy, profile.ServerLineTerminators, options.InitialDocumentVersion);
 
 		Context = new ProviderContext(
 			client,
@@ -68,7 +68,7 @@ internal sealed class ProviderComposition
 				ServerDisplayName: profile.ServerDisplayName,
 				TransientStartupFailureMessage: profile.TransientStartupFailureMessage,
 				PersistentStartupFailureMessage: profile.PersistentStartupFailureMessage,
-				MissingClientFailureMessage: profile.MissingClientFailureMessage,
+				ClientUnavailableFailureMessage: profile.ClientUnavailableFailureMessage,
 				options,
 				logger
 			)
@@ -149,7 +149,7 @@ internal sealed class ProviderComposition
 			Renamed: documentUri =>
 			{
 				foreach (IServerPayloadRefresher source in announceOrder)
-					source.RaiseUpdatedForRename(documentUri);
+					source.RaiseChangedForRename(documentUri);
 
 				testHooks.DocumentRenamedObserver?.Invoke(documentUri);
 			},
@@ -158,7 +158,7 @@ internal sealed class ProviderComposition
 		);
 
 		var pendingCloses = new PendingCloseTracker(options);
-		var notificationSender = new DocumentNotificationSender(Context, languageId: profile.GetLanguageId);
+		var notificationSender = new DocumentNotificationSender(Context, getLanguageId: profile.GetLanguageId);
 
 		Closer = new DocumentCloser(Context, Scheduler, pendingCloses, notificationSender, signals);
 
@@ -240,13 +240,13 @@ internal sealed class ProviderComposition
 			isConfigurationPath: ConfigurationPathRule.Create(
 				profile.ConfigurationFileNames,
 				profile.Hooks.IsConfigurationPath,
-				options.DocumentIdentity.FileDefault
+				options.IdentityPolicy.DefaultPathComparison
 			),
 
 			providerDisplayName,
 			logger,
-			workspaceFolders: () => client?.WorkspaceFolders ?? new WorkspaceFoldersSnapshot(Version: 0, [], []),
-			documentIdentity: options.DocumentIdentity
+			getWorkspaceFolders: () => client?.WorkspaceFolders ?? new WorkspaceFoldersSnapshot(Version: 0, [], []),
+			identityPolicy: options.IdentityPolicy
 		);
 
 		WorkspaceChanges = new WorkspaceChangeDispatcher(

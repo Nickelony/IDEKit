@@ -169,5 +169,5 @@ public abstract partial class LineStatusIconMarginBase : LineStatusMarginBase
 	/// <summary>
 	/// Rejects <see langword="null"/> so XAML and <c>SetValue</c> assignments cannot crash the render pass.
 	/// </summary>
-	private static bool ValidateIconGeometry(object value) => RejectNullValue(value);
+	private static bool ValidateIconGeometry(object value) => ValidateNotNull(value);
 }

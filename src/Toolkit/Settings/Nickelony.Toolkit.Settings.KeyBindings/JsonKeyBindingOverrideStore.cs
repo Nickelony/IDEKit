@@ -26,13 +26,13 @@ namespace Nickelony.Toolkit.Settings.KeyBindings;
 /// </remarks>
 public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 {
-	private readonly JsonDocumentStore<KeyBindingOverrides> _store;
+	private readonly JsonSettingsStore<KeyBindingOverrides> _store;
 	private volatile bool _hostRejected;
 
 	/// <summary>Creates an adapter over a store of the override document.</summary>
 	/// <param name="store">The store that reads and replaces the file.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="store"/> is <see langword="null"/>.</exception>
-	public JsonKeyBindingOverrideStore(JsonDocumentStore<KeyBindingOverrides> store)
+	public JsonKeyBindingOverrideStore(JsonSettingsStore<KeyBindingOverrides> store)
 	{
 		ArgumentNullException.ThrowIfNull(store);
 		_store = store;
@@ -45,7 +45,7 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <param name="filePath">The path of the overrides file. A missing file means no overrides.</param>
 	/// <exception cref="ArgumentException"><paramref name="filePath"/> is blank or names no local file.</exception>
 	/// <remarks>
-	/// A host that trims or compiles ahead of time builds the <see cref="JsonDocumentStore{T}"/>
+	/// A host that trims or compiles ahead of time builds the <see cref="JsonSettingsStore{T}"/>
 	/// over its own metadata instead.
 	/// </remarks>
 	public static JsonKeyBindingOverrideStore Create(string filePath)
@@ -56,7 +56,7 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 		var typeInfo = (JsonTypeInfo<KeyBindingOverrides>)options.GetTypeInfo(typeof(KeyBindingOverrides));
 
 		return new JsonKeyBindingOverrideStore(
-			new JsonDocumentStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides())
+			new JsonSettingsStore<KeyBindingOverrides>(filePath, typeInfo, static () => new KeyBindingOverrides())
 		);
 	}
 
@@ -81,11 +81,11 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 		if (_hostRejected)
 			return new KeyBindingOverrides();
 
-		JsonDocumentLoadResult<KeyBindingOverrides> load = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
+		JsonSettingsLoadResult<KeyBindingOverrides> load = await _store.LoadAsync(cancellationToken).ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		if (load.Outcome is JsonDocumentLoadOutcome.Rejected)
+		if (load.Outcome is JsonSettingsLoadOutcome.Rejected)
 			throw new InvalidDataException(load.RejectionReason, load.Exception);
 
 		return load.Value;
@@ -95,10 +95,10 @@ public sealed class JsonKeyBindingOverrideStore : IKeyBindingOverrideStore
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	public async Task<bool> SaveAsync(KeyBindingOverrides snapshot, CancellationToken cancellationToken)
 	{
-		JsonDocumentSaveResult save = await _store.SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
+		JsonSettingsSaveResult save = await _store.SaveAsync(snapshot, cancellationToken).ConfigureAwait(false);
 
 		cancellationToken.ThrowIfCancellationRequested();
 
-		return save.Outcome is JsonDocumentSaveOutcome.Saved or JsonDocumentSaveOutcome.Merged;
+		return save.Outcome is JsonSettingsSaveOutcome.Saved or JsonSettingsSaveOutcome.Merged;
 	}
 }

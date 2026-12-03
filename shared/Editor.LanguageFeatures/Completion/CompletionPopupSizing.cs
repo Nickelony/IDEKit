@@ -20,13 +20,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// The width comes from <see cref="CompletionSeam.MeasureRequiredWidth"/>, which lays the items
 /// out under the template, the font and the chrome of the popup itself. A list shows only the rows that are visible,
 /// and laying out every item of a long list costs a template instance each. The measurement therefore covers
-/// the <see cref="MaxMeasuredItemCount"/> items with the longest display text, because a label and a detail
+/// the <see cref="MaxMeasuredItems"/> items with the longest display text, because a label and a detail
 /// that are longer are almost always wider. A short list is measured whole.
 /// </remarks>
 internal static class CompletionPopupSizing
 {
 	/// <summary>The largest number of items that one measurement lays out.</summary>
-	internal const int MaxMeasuredItemCount = 32;
+	internal const int MaxMeasuredItems = 32;
 
 	/// <summary>
 	/// Selects the items whose display text is longest, so the measurement covers the items that are most likely
@@ -34,10 +34,10 @@ internal static class CompletionPopupSizing
 	/// </summary>
 	/// <param name="items">The items of the popup.</param>
 	/// <param name="getDisplayInfo">An optional callback that supplies the display text and detail of an item.</param>
-	/// <param name="maxCount">The largest number of items to select.</param>
+	/// <param name="maxItems">The largest number of items to select.</param>
 	/// <returns>
 	/// <paramref name="items"/> itself when it holds
-	/// at most <paramref name="maxCount"/> items; otherwise, the items with the longest display text,
+	/// at most <paramref name="maxItems"/> items; otherwise, the items with the longest display text,
 	/// in the order of <paramref name="items"/>, where an earlier item wins a tie.
 	/// </returns>
 	/// <remarks>
@@ -49,19 +49,19 @@ internal static class CompletionPopupSizing
 	internal static ICompletionData[] SelectWidestItems(
 		ICompletionData[] items,
 		Func<ICompletionData, (string Text, string? Detail)>? getDisplayInfo,
-		int maxCount = MaxMeasuredItemCount
+		int maxItems = MaxMeasuredItems
 	)
 	{
-		if (items.Length <= maxCount)
+		if (items.Length <= maxItems)
 			return items;
 
-		var widest = new List<(int Length, int Index)>(maxCount + 1);
+		var widest = new List<(int Length, int Index)>(maxItems + 1);
 
 		for (int index = 0; index < items.Length; index++)
 		{
 			int length = GetDisplayLength(items[index], getDisplayInfo);
 
-			if (widest.Count == maxCount && length <= widest[^1].Length)
+			if (widest.Count == maxItems && length <= widest[^1].Length)
 				continue;
 
 			int position = widest.Count;
@@ -71,8 +71,8 @@ internal static class CompletionPopupSizing
 
 			widest.Insert(position, (length, index));
 
-			if (widest.Count > maxCount)
-				widest.RemoveAt(maxCount);
+			if (widest.Count > maxItems)
+				widest.RemoveAt(maxItems);
 		}
 
 		widest.Sort(static (left, right) => left.Index.CompareTo(right.Index));

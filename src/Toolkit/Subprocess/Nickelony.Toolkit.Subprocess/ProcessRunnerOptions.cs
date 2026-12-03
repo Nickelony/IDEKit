@@ -21,7 +21,7 @@ namespace Nickelony.Toolkit.Subprocess;
 public sealed record ProcessRunnerOptions
 {
 	private readonly TimeSpan _stopGracePeriod = TimeSpan.FromSeconds(2);
-	private readonly TimeSpan _terminationConfirmationGracePeriod = TimeSpan.FromSeconds(5);
+	private readonly TimeSpan _killConfirmationGracePeriod = TimeSpan.FromSeconds(5);
 	private readonly TimeSpan _outputDrainGracePeriod = TimeSpan.FromSeconds(5);
 
 	/// <summary>
@@ -59,10 +59,10 @@ public sealed record ProcessRunnerOptions
 	/// Zero confirms only an exit that is already observable, so a timeout or cancellation reports no exit code
 	/// unless the process exited on its own.
 	/// </remarks>
-	public TimeSpan TerminationConfirmationGracePeriod
+	public TimeSpan KillConfirmationGracePeriod
 	{
-		get => _terminationConfirmationGracePeriod;
-		init => _terminationConfirmationGracePeriod = ValidateGracePeriod(value, nameof(TerminationConfirmationGracePeriod));
+		get => _killConfirmationGracePeriod;
+		init => _killConfirmationGracePeriod = ValidateGracePeriod(value, nameof(KillConfirmationGracePeriod));
 	}
 
 	/// <summary>The time to wait for the redirected pipes to close after the exit was observed.</summary>
@@ -136,7 +136,7 @@ public sealed record ProcessRunnerOptions
 	/// whose termination the run could not confirm.
 	/// </para>
 	/// </remarks>
-	public bool EndDescendantsWithRun { get; init; }
+	public bool KillDescendantsWithRun { get; init; }
 
 	/// <summary>
 	/// The options with every member at its default; a host overrides only the members it needs

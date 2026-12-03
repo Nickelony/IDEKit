@@ -63,19 +63,19 @@ public sealed class LocalFileTreeFileSystem : IFileTreeFileSystem
 	public bool DirectoryExists(string path) => Directory.Exists(path);
 
 	/// <inheritdoc/>
-	public string GetPathOnDisk(string folderPath, string name) => LocalPathResolver.Uncached.ResolveEntry(folderPath, name);
+	public string GetPathOnDisk(string folderPath, string name) => LocalPathCasingResolver.Uncached.ResolveEntry(folderPath, name);
 
 	/// <inheritdoc/>
-	public string? ReadText(string filePath)
+	public string? ReadText(string path)
 	{
-		ArgumentNullException.ThrowIfNull(filePath);
+		ArgumentNullException.ThrowIfNull(path);
 
-		if (!File.Exists(filePath))
+		if (!File.Exists(path))
 			return null;
 
 		try
 		{
-			return File.ReadAllText(filePath);
+			return File.ReadAllText(path);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{

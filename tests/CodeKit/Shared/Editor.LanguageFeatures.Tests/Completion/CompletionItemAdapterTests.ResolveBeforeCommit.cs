@@ -264,7 +264,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print")
 			{
-				ResolveCallback = _ =>
+				ResolveCallbackAsync = _ =>
 				{
 					asked++;
 					return Task.FromResult(Resolved("print()"));
@@ -359,7 +359,7 @@ public sealed partial class CompletionItemAdapterTests
 
 	// The edit of the whole line "    ov" from offset 3, answered when its keyword ended at the given offset.
 	private static CompletionTextEdit WholeLine(int afterTheKeyword) =>
-		new(TextRange.FromBounds(3, afterTheKeyword), newText: Method) { CaretOffset = 22 };
+		new(TextRange.FromBounds(3, afterTheKeyword), newText: Method) { CaretOffsetInNewText = 22 };
 
 	// The item as listed: the word "pr" stays "print" until the resolve supplies the whole change.
 	private static CompletionItem ListedWithResolve(Task<CompletionItem> resolution) => ListedWithResolve(() => resolution);
@@ -370,7 +370,7 @@ public sealed partial class CompletionItemAdapterTests
 		{
 			InsertText = "print",
 			ResolveBeforeCommit = true,
-			ResolveCallback = _ => resolve(),
+			ResolveCallbackAsync = _ => resolve(),
 		};
 	}
 

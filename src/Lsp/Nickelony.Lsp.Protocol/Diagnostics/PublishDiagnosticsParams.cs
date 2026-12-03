@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Protocol;
 /// it was received on. Malformed entries are dropped individually with a warning.
 /// </para>
 /// <para>
-/// A payload the converter could not read as a well-formed notification is flagged through <see cref="IsDegraded"/>.
+/// A payload the converter could not read as a well-formed notification is flagged through <see cref="IsMalformed"/>.
 /// The client drops degraded notifications at the RPC target, so a malformed payload can never surface as an empty
 /// diagnostics list that consumers would apply as "clear".
 /// </para>
@@ -35,7 +35,7 @@ public sealed record PublishDiagnosticsParams(
 	/// payloads instead of raising <c>ILanguageServerClient.DiagnosticsPublished</c>, so the flag is observable mainly
 	/// when a host deserializes the payload itself.
 	/// </remarks>
-	public bool IsDegraded { get; init; }
+	public bool IsMalformed { get; init; }
 
 	/// <summary>
 	/// Creates a detached diagnostics snapshot so queued subscribers do not share the same sequence instance.

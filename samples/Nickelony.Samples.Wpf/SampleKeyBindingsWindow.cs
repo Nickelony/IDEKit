@@ -138,7 +138,7 @@ internal sealed class SampleKeyBindingsWindow : Window
 	private string DescribeShortcut(string commandId)
 	{
 		SampleKeyBindings keys = _workbench.Commands.KeyBindings;
-		return keys.IsBoundByPosition(commandId) ? $"{keys.GetDisplayText(commandId)} (key position)" : keys.GetDisplayText(commandId);
+		return keys.IsBoundByPosition(commandId) ? $"{keys.GetShortcutText(commandId)} (key position)" : keys.GetShortcutText(commandId);
 	}
 
 	private void ShowRecorded()

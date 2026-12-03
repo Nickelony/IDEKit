@@ -306,7 +306,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		Assert.IsFalse(HasUndefinedGlobal(provider, usingPath), "A change alone must not make LuaLS diagnose the other documents.");
 
 		File.WriteAllText(definingPath, redefiningContent);
-		provider.SaveDocument(TestDocumentUris.Of(definingPath));
+		provider.MarkDocumentSaved(TestDocumentUris.Of(definingPath));
 
 		await TestPolling.WaitForAsync(
 			action: () => Task.FromResult(HasUndefinedGlobal(provider, usingPath)),
@@ -468,8 +468,8 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			ParameterInformation parameter = signature.Parameters[i];
 
 			Assert.StartsWith(parameterNames[i], parameter.Label, StringComparison.Ordinal);
-			Assert.IsNotNull(parameter.Range);
-			Assert.AreEqual(parameter.Label, parameter.Range.Value.GetText(signature.Label));
+			Assert.IsNotNull(parameter.LabelRange);
+			Assert.AreEqual(parameter.Label, parameter.LabelRange.Value.GetText(signature.Label));
 		}
 	}
 

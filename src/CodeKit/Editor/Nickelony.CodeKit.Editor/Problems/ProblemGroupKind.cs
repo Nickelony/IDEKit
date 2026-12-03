@@ -10,5 +10,5 @@ public enum ProblemGroupKind
 	Project,
 
 	/// <summary>The document.</summary>
-	File,
+	Document,
 }

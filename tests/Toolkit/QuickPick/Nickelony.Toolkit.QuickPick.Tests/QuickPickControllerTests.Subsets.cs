@@ -180,7 +180,7 @@ public sealed partial class QuickPickControllerTests
 		using var host = QuickPickTestHost.ForModes(new QuickPickMode(ProviderOf(string.Empty, "util.lua")), new QuickPickMode(symbols, prefix: "!"));
 
 		host.Open("?");
-		host.Controller.MoveActive(1);
+		host.Controller.MoveActiveRow(1);
 
 		Assert.IsTrue(host.Accept());
 		Assert.AreEqual("!", host.Controller.State.Text);

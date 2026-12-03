@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.QuickPick;
 /// <para>
 /// The controller presents nothing itself. A presenter or a host
 /// window reads <see cref="State"/> when <see cref="Changed"/> is raised,
-/// and calls <see cref="SetText"/>, <see cref="MoveActive"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/>,
+/// and calls <see cref="SetText"/>, <see cref="MoveActiveRow"/>, <see cref="SetActiveRow"/>, <see cref="AcceptAsync"/>,
 /// and <see cref="Dismiss"/> for the user's input. The controller belongs
 /// to the thread that created it, its dispatcher thread. That thread starts the queries, calls the providers,
 /// and publishes the state, and a query's continuation returns to it through the synchronization context.
@@ -182,7 +182,7 @@ public sealed class QuickPickController : IDisposable
 		_reportFault = reportFault;
 		_resolver = new QuickPickModeResolver(modes, _options, ReportFault);
 		_dispatcher = CreateDispatcher(timeProvider);
-		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentCount, ReportFault);
+		_recents = new QuickPickRecentTracker(recentStore, _options.MaxRecentItems, ReportFault);
 		_preview = new QuickPickPreviewer(ReportFault);
 		_queryDebouncer = new DispatcherDebouncer(_options.QueryDebounceDelay, _dispatcher);
 		_busyDebouncer = new DispatcherDebouncer(_options.BusyDelay, _dispatcher);
@@ -297,7 +297,7 @@ public sealed class QuickPickController : IDisposable
 	/// <see langword="true"/> when a different row became active; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
-	public bool MoveActive(int delta, bool wrap = true)
+	public bool MoveActiveRow(int delta, bool wrap = true)
 	{
 		if (_lifetime.IsDisposed)
 			return false;
@@ -348,7 +348,7 @@ public sealed class QuickPickController : IDisposable
 	/// Accepts the active item: it waits for the answer to the typed text, closes the session, and calls the provider.
 	/// </summary>
 	/// <param name="opensToSide">
-	/// The value of <see cref="QuickPickAcceptRequest.OpensToSide"/> that the provider reads, which asks it to open
+	/// The value of <see cref="QuickPickAcceptRequest.OpenToSide"/> that the provider reads, which asks it to open
 	/// the item beside the current view.
 	/// </param>
 	/// <returns>
@@ -460,7 +460,7 @@ public sealed class QuickPickController : IDisposable
 	private void ReportFault(Exception exception) => _reportFault?.Invoke(exception);
 
 	// A member of a provider that describes the mode can throw, and the controller then uses the fallback instead of failing the session.
-	private T Read<T>(Func<T> read, T fallback) => CallbackContainment.Invoke(read, fallback, ReportFault);
+	private T Read<T>(Func<T> read, T fallback) => CallbackContainment.RunOrDefault(read, fallback, ReportFault);
 
 	private void SelectMode(string text)
 	{
@@ -714,7 +714,7 @@ public sealed class QuickPickController : IDisposable
 				items,
 				query: filterText,
 				recentKeys,
-				maxItemCount: _options.MaxItemCount,
+				maxItemCount: _options.MaxItems,
 				createMatcher: _options.CreateMatcher,
 				cancellationToken
 			);
@@ -833,7 +833,7 @@ public sealed class QuickPickController : IDisposable
 				return false;
 
 			provider = _mode;
-			request = new QuickPickAcceptRequest(active, _query) { OpensToSide = opensToSide };
+			request = new QuickPickAcceptRequest(active, _query) { OpenToSide = opensToSide };
 
 			if (ReferenceEquals(provider, _resolver.Help))
 			{

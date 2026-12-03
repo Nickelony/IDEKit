@@ -407,8 +407,8 @@ public sealed class SolutionViewSpikeTests
 		{
 			foreach (FileOperationStep step in e.Steps)
 			{
-				if (step is { Kind: FileOperationKind.Move, SourcePath: { } source })
-					RaiseMoved(source, step.FilePath);
+				if (step is { Kind: FileOperationStepKind.Move, SourcePath: { } source })
+					RaiseMoved(source, step.TargetPath);
 			}
 
 			foreach (FileTreeSource project in _projects.Values.ToArray())
@@ -478,7 +478,7 @@ public sealed class SolutionViewSpikeTests
 		public IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items) =>
 			[.. items.OfType<SolutionItem>().Select(item => item.File?.FilePath).OfType<string>()];
 
-		public void HandleDragCompleted(DragSession session, TransferResult result) { }
+		public void OnDragCompleted(DragSession session, TransferResult result) { }
 
 		public DropDecision Decide(DropRequest request)
 		{

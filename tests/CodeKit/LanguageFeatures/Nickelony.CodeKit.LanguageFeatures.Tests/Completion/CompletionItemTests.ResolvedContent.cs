@@ -60,20 +60,20 @@ public sealed partial class CompletionItemTests
 	public void WithResolvedContent_ResolvedPriorityAndPreselect_KeepCurrentValues()
 	{
 		// Priority and preselect state are identity fields: a resolved item never overrides them.
-		var item = new CompletionItem("label") { Priority = 5.0, IsPreselected = true };
+		var item = new CompletionItem("label") { Priority = 5.0, Preselect = true };
 
 		var resolvedContent = new CompletionItem("label")
 		{
 			Detail = "resolved detail",
 			Priority = 9.0,
-			IsPreselected = false,
+			Preselect = false,
 		};
 
 		CompletionItem merged = item.WithResolvedContent(resolvedContent);
 
 		Assert.AreEqual("resolved detail", merged.Detail);
 		Assert.AreEqual(5.0, merged.Priority);
-		Assert.IsTrue(merged.IsPreselected);
+		Assert.IsTrue(merged.Preselect);
 	}
 
 	[TestMethod]
@@ -100,7 +100,7 @@ public sealed partial class CompletionItemTests
 	{
 		var resolvedContent = new CompletionItem("label") { SortText = "0001" };
 		var withoutSortText = new CompletionItem("label");
-		var withSortText = new CompletionItem("label") { SortText = "0002", IsPreselected = true };
+		var withSortText = new CompletionItem("label") { SortText = "0002", Preselect = true };
 
 		CompletionItem adopted = withoutSortText.WithResolvedContent(resolvedContent);
 		CompletionItem kept = withSortText.WithResolvedContent(resolvedContent);
@@ -109,7 +109,7 @@ public sealed partial class CompletionItemTests
 		Assert.AreEqual("0002", kept.SortText);
 
 		// Preselect state always comes from the original item; the resolved item cannot change it.
-		Assert.IsTrue(kept.IsPreselected);
+		Assert.IsTrue(kept.Preselect);
 	}
 
 	[TestMethod]

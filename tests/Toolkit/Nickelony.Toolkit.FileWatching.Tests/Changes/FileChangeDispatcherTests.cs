@@ -156,7 +156,7 @@ public sealed class FileChangeDispatcherTests
 
 		Assert.AreSequenceEqual(
 			[new FileChange(s_otherPath, FileChangeKind.Created), new FileChange(s_path, FileChangeKind.Changed)],
-			[.. batch.Entries]
+			[.. batch.Changes]
 		);
 	}
 
@@ -177,7 +177,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreSequenceEqual([new FileChange(folder, FileChangeKind.Deleted), new FileChange(folder, FileChangeKind.Created)], [.. batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(folder, FileChangeKind.Deleted), new FileChange(folder, FileChangeKind.Created)], [.. batch.Changes]);
 	}
 
 	[TestMethod]
@@ -197,7 +197,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreSequenceEqual([new FileChange(file, FileChangeKind.Changed)], [.. batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(file, FileChangeKind.Changed)], [.. batch.Changes]);
 	}
 
 	[TestMethod]
@@ -214,7 +214,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreSequenceEqual([new FileChange(s_path, FileChangeKind.Deleted), new FileChange(upper, FileChangeKind.Created)], [.. batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(s_path, FileChangeKind.Deleted), new FileChange(upper, FileChangeKind.Created)], [.. batch.Changes]);
 	}
 
 	[TestMethod]
@@ -261,7 +261,7 @@ public sealed class FileChangeDispatcherTests
 
 		// The retry delivers the same change that failed.
 		Assert.AreEqual(2, fixture.DispatchCount);
-		Assert.AreEqual(fixture.Batches[0].Entries[0], fixture.Batches[1].Entries[0]);
+		Assert.AreEqual(fixture.Batches[0].Changes[0], fixture.Batches[1].Changes[0]);
 		Assert.IsTrue(fixture.Debouncer.IsEmpty);
 		Assert.IsEmpty(fixture.Exhausted);
 	}
@@ -605,7 +605,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch first = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(first.Entries));
+		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(first.Changes));
 		Assert.IsFalse(fixture.Debouncer.IsEmpty);
 
 		// The locked file is still locked at the next pass, so nothing is delivered.
@@ -617,7 +617,7 @@ public sealed class FileChangeDispatcherTests
 		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
 
 		Assert.AreEqual(2, fixture.DispatchCount);
-		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Entries));
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Changes));
 		Assert.IsTrue(fixture.Debouncer.IsEmpty);
 		Assert.IsEmpty(fixture.Exhausted);
 	}
@@ -639,7 +639,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.IsEmpty(batch.Entries);
+		Assert.IsEmpty(batch.Changes);
 		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.LockedChanges));
 		Assert.IsTrue(fixture.Debouncer.IsEmpty);
 	}
@@ -677,7 +677,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Deleted), Assert.ContainsSingle(batch.Entries));
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Deleted), Assert.ContainsSingle(batch.Changes));
 		Assert.IsEmpty(batch.LockedChanges);
 	}
 
@@ -697,14 +697,14 @@ public sealed class FileChangeDispatcherTests
 		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
 
 		Assert.AreEqual(2, fixture.DispatchCount);
-		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Entries));
+		Assert.AreEqual(new FileChange(s_otherPath, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[1].Changes));
 		Assert.IsFalse(fixture.Debouncer.IsEmpty);
 
 		fixture.LockedPaths.Clear();
 		fixture.Time.Advance(s_retryBase + TimeSpan.FromMilliseconds(1));
 
 		Assert.AreEqual(3, fixture.DispatchCount);
-		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[2].Entries));
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(fixture.Batches[2].Changes));
 	}
 
 	[TestMethod]
@@ -719,7 +719,7 @@ public sealed class FileChangeDispatcherTests
 
 		FileChangeBatch batch = Assert.ContainsSingle(fixture.Batches);
 
-		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.Entries));
+		Assert.AreEqual(new FileChange(s_path, FileChangeKind.Changed), Assert.ContainsSingle(batch.Changes));
 		Assert.IsEmpty(batch.LockedChanges);
 	}
 }

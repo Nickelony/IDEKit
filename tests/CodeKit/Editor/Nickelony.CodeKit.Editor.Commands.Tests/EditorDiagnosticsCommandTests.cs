@@ -22,7 +22,7 @@ public sealed class EditorDiagnosticsCommandTests
 	private static readonly DocumentUri s_closed = TestDocumentUris.Of(s_closedPath);
 	private static readonly DocumentUri s_other = TestDocumentUris.Of(s_otherPath);
 
-	private static DiagnosticContext Problem(
+	private static ContextDiagnostic Problem(
 		int line,
 		int character,
 		int endCharacter,
@@ -89,7 +89,7 @@ public sealed class EditorDiagnosticsCommandTests
 
 		JsonElement answer = EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDiagnostics", new { path = s_closedPath }));
 
-		Assert.IsTrue(TestPaths.Identity.Comparer.Equals(s_closed, asked!));
+		Assert.IsTrue(TestPaths.IdentityPolicy.Comparer.Equals(s_closed, asked!));
 		Assert.AreEqual(s_closedPath, answer.GetProperty("path").GetString());
 		Assert.IsFalse(answer.GetProperty("isOpen").GetBoolean());
 		Assert.AreEqual(JsonValueKind.Null, answer.GetProperty("version").ValueKind);
@@ -138,7 +138,7 @@ public sealed class EditorDiagnosticsCommandTests
 
 		EditorCommandTestHost.ValueOf(await host.RunAsync("editor.getDiagnostics"));
 
-		Assert.IsTrue(TestPaths.Identity.Comparer.Equals(s_open, asked!));
+		Assert.IsTrue(TestPaths.IdentityPolicy.Comparer.Equals(s_open, asked!));
 	}
 
 	[TestMethod]
@@ -158,7 +158,7 @@ public sealed class EditorDiagnosticsCommandTests
 	[TestMethod]
 	public async Task GetDiagnostics_SortsByPositionAndCutsToMaxCountWhileTotalStaysTheFullCount()
 	{
-		DiagnosticContext[] unsorted =
+		ContextDiagnostic[] unsorted =
 		[
 			Problem(line: 3, character: 0, endCharacter: 1, message: "c"),
 			Problem(line: 0, character: 5, endCharacter: 6, message: "b"),
@@ -217,7 +217,7 @@ public sealed class EditorDiagnosticsCommandTests
 		int asked = 0;
 
 		using var host = new EditorCommandTestHost(
-			new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] },
+			new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] },
 
 			readDiagnostics: (uri, _) =>
 			{
@@ -307,7 +307,7 @@ public sealed class EditorDiagnosticsCommandTests
 		];
 
 		using var host = new EditorCommandTestHost(
-			new EditorCommandOptions { WorkspaceRoots = [TestPaths.Root] },
+			new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] },
 			readWorkspaceDiagnostics: _ => Task.FromResult<IReadOnlyList<DocumentDiagnostics>>(all)
 		);
 

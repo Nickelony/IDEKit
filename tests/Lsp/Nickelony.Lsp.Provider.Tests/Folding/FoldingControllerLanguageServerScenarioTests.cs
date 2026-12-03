@@ -36,7 +36,7 @@ public sealed class FoldingControllerLanguageServerScenarioTests
 		await scenario.StartAsync();
 
 		scenario.Client.FoldingRangeHandler = static (_, _) =>
-			Task.FromException<JsonElement>(new LanguageServerRequestRejectedException(-32603, "The server failed.", innerException: null));
+			Task.FromException<JsonElement>(new LanguageServerResponseErrorException(-32603, "The server failed.", innerException: null));
 
 		scenario.AskAgain();
 

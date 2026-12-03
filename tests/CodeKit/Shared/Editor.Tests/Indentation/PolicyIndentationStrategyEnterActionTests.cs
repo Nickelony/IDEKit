@@ -167,7 +167,7 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 	[TestMethod]
 	public void IndentLine_Keep_LeavesTheTextOfTheNewLineAsItIs()
 	{
-		PolicyIndentationStrategy strategy = CreateStrategy(new EnterAction { Kind = EnterActionKind.Keep, AppendText = " * " });
+		PolicyIndentationStrategy strategy = CreateStrategy(new EnterAction { Kind = EnterActionKind.LeaveUnchanged, AppendText = " * " });
 		var document = new TextDocument("  [[\r\n\t rest");
 
 		strategy.IndentLine(document, document.GetLineByNumber(2));
@@ -178,7 +178,7 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 	[TestMethod]
 	public void IndentLines_Keep_LeavesTheLinesAsTheyAre()
 	{
-		PolicyIndentationStrategy strategy = CreateStrategy(EnterAction.Keep);
+		PolicyIndentationStrategy strategy = CreateStrategy(EnterAction.LeaveUnchanged);
 		var document = new TextDocument("a\r\n  [[\r\n\t  text\r\n   ]]\r\nb");
 
 		strategy.IndentLines(document, 1, 5);
@@ -204,6 +204,6 @@ public sealed class PolicyIndentationStrategyEnterActionTests
 	private sealed class KeepLineContainingPolicy(string marker) : IIndentationPolicy
 	{
 		public EnterAction GetEnterAction(in IndentationRequest request) =>
-			request.CurrentLineText.Contains(marker, StringComparison.Ordinal) ? EnterAction.Keep : EnterAction.None;
+			request.CurrentLineText.Contains(marker, StringComparison.Ordinal) ? EnterAction.LeaveUnchanged : EnterAction.None;
 	}
 }

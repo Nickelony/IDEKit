@@ -92,7 +92,7 @@ public sealed class BreadcrumbBarTests
 
 		var bar = new BreadcrumbBar();
 
-		bar.ShowPath([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(function, [function]), new DocumentSymbolPathSegment(inner, [inner])]);
 
 		return bar;
 	}
@@ -128,11 +128,11 @@ public sealed class BreadcrumbBarTests
 		BreadcrumbBar bar = CreateBarWithTwoSegments();
 
 		using (TestHost.Realize(bar))
-			Assert.AreSame(bar.Segments, FindPart(bar, BreadcrumbBar.SegmentsHostPartName).Content);
+			Assert.AreSame(bar.SegmentsPanel, FindPart(bar, BreadcrumbBar.SegmentsHostPartName).Content);
 	}
 
 	[TestMethod]
-	public void ShowPath_AgainAndAgain_NeverAppliesTheTemplateAgain()
+	public void SetSegments_AgainAndAgain_NeverAppliesTheTemplateAgain()
 	{
 		BreadcrumbBar bar = CreateBarWithTwoSegments();
 
@@ -140,8 +140,8 @@ public sealed class BreadcrumbBarTests
 		{
 			DocumentSymbol symbol = new("g", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-			bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]);
-			bar.ShowPath([]);
+			bar.SetSegments([new DocumentSymbolPathSegment(symbol, [symbol])]);
+			bar.SetSegments([]);
 
 			Assert.AreEqual(1, bar.TemplateApplyCount);
 		}
@@ -157,11 +157,11 @@ public sealed class BreadcrumbBarTests
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
-			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+			Button[] segments = [.. bar.SegmentsPanel.Children.OfType<Button>()];
 
 			Assert.HasCount(2, segments);
 			Assert.IsTrue(segments.All(segment => ReferenceEquals(foreground, segment.Foreground)));
-			Assert.AreSame(foreground, bar.Segments.Children.OfType<ShapePath>().Single().Stroke);
+			Assert.AreSame(foreground, bar.SegmentsPanel.Children.OfType<ShapePath>().Single().Stroke);
 		}
 	}
 
@@ -185,9 +185,9 @@ public sealed class BreadcrumbBarTests
 
 		Assert.AreEqual(expected, ColorOf(bar.Foreground));
 
-		TextBlock[] texts = [.. bar.Segments.Children.OfType<TextBlock>()];
-		ShapePath[] separators = [.. bar.Segments.Children.OfType<ShapePath>()];
-		Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+		TextBlock[] texts = [.. bar.SegmentsPanel.Children.OfType<TextBlock>()];
+		ShapePath[] separators = [.. bar.SegmentsPanel.Children.OfType<ShapePath>()];
+		Button[] segments = [.. bar.SegmentsPanel.Children.OfType<Button>()];
 
 		// The file name, and a separator before each of the two segments.
 		Assert.HasCount(1, texts);
@@ -243,7 +243,7 @@ public sealed class BreadcrumbBarTests
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
-			Button[] segments = [.. bar.Segments.Children.OfType<Button>()];
+			Button[] segments = [.. bar.SegmentsPanel.Children.OfType<Button>()];
 
 			Assert.HasCount(2, segments);
 
@@ -270,16 +270,16 @@ public sealed class BreadcrumbBarTests
 
 		var bar = new BreadcrumbBar { IconFactory = symbol => symbol == iconed ? new Border { Width = 16, Height = 16 } : null };
 
-		bar.ShowPath([new DocumentSymbolPathSegment(iconed, [iconed]), new DocumentSymbolPathSegment(plain, [plain])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(iconed, [iconed]), new DocumentSymbolPathSegment(plain, [plain])]);
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
-			Button segment = bar.Segments.Children.OfType<Button>().Last();
+			Button segment = bar.SegmentsPanel.Children.OfType<Button>().Last();
 
 			Assert.AreEqual("plain", segment.Content);
 
 			// A segment is as high as the room that the bar gives it, whatever its content is, and it centers its name.
-			Assert.AreEqual(HeightOf(bar.Segments.Children.OfType<Button>().First()), HeightOf(segment), 0.01);
+			Assert.AreEqual(HeightOf(bar.SegmentsPanel.Children.OfType<Button>().First()), HeightOf(segment), 0.01);
 			Assert.IsLessThan(1.0, Math.Abs(VerticalCenterOfTheName(segment) - (HeightOf(segment) / 2.0)));
 		}
 	}
@@ -308,7 +308,7 @@ public sealed class BreadcrumbBarTests
 							IconFactory = hasIcons ? _ => new Border { Width = 16, Height = 48 } : null,
 						};
 
-						bar.ShowPath(hasPath ? path : []);
+						bar.SetSegments(hasPath ? path : []);
 
 						using (TestHost.ShowInHostWindow(bar))
 						{
@@ -335,7 +335,7 @@ public sealed class BreadcrumbBarTests
 
 		using (TestHost.ShowInHostWindow(bar))
 		{
-			ShapePath separator = bar.Segments.Children.OfType<ShapePath>().Single();
+			ShapePath separator = bar.SegmentsPanel.Children.OfType<ShapePath>().Single();
 
 			Assert.IsNotNull(separator.Data, "The chevron is a geometry of the theme.");
 			Assert.AreSame(foreground, separator.Stroke);
@@ -360,7 +360,7 @@ public sealed class BreadcrumbBarTests
 		{
 			Assert.AreEqual(bar.Padding.Left, bar.Padding.Right);
 
-			foreach (Button segment in bar.Segments.Children.OfType<Button>())
+			foreach (Button segment in bar.SegmentsPanel.Children.OfType<Button>())
 			{
 				Assert.AreEqual(segment.Padding.Left, segment.Padding.Right);
 				Assert.IsGreaterThanOrEqualTo(3.0, segment.Padding.Left, "A segment keeps its name off the edge of the highlight.");
@@ -425,7 +425,7 @@ public sealed class BreadcrumbBarTests
 		// The bar builds its segments again while it is collapsed, so no template was applied to show them.
 		DocumentSymbol symbol = new("g", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
-		bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]);
+		bar.SetSegments([new DocumentSymbolPathSegment(symbol, [symbol])]);
 		Assert.AreEqual(0, bar.TemplateApplyCount);
 
 #if AVALONIA
@@ -438,10 +438,10 @@ public sealed class BreadcrumbBarTests
 
 		Assert.AreEqual(ColorOf(foreground), ColorOf(bar.Foreground));
 
-		Button segment = bar.Segments.Children.OfType<Button>().Single();
+		Button segment = bar.SegmentsPanel.Children.OfType<Button>().Single();
 
 		Assert.AreEqual(ColorOf(foreground), ColorOf(segment.Foreground));
-		Assert.AreEqual(ColorOf(foreground), ColorOf(bar.Segments.Children.OfType<TextBlock>().First().Foreground));
+		Assert.AreEqual(ColorOf(foreground), ColorOf(bar.SegmentsPanel.Children.OfType<TextBlock>().First().Foreground));
 	}
 
 	[TestMethod]
@@ -449,11 +449,11 @@ public sealed class BreadcrumbBarTests
 	{
 		BreadcrumbBar bar = CreateBarWithTwoSegments();
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(bar);
-		Control firstSegment = bar.Segments.Children.OfType<Button>().First();
+		Control firstSegment = bar.SegmentsPanel.Children.OfType<Button>().First();
 
 		SwitchToDark(hostWindow);
 
-		Assert.AreSame(firstSegment, bar.Segments.Children.OfType<Button>().First());
+		Assert.AreSame(firstSegment, bar.SegmentsPanel.Children.OfType<Button>().First());
 		Assert.AreEqual(Color.FromRgb(0x1E, 0x1E, 0x1E), ColorOf(bar.Background));
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(bar.Foreground));
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(((Button)firstSegment).Foreground));
@@ -496,7 +496,7 @@ public sealed class BreadcrumbBarTests
 
 				options: DocumentSymbolControllerOptions.Default with
 				{
-					SettleDelay = TimeSpan.FromMilliseconds(1.0),
+					DebounceDelay = TimeSpan.FromMilliseconds(1.0),
 				}
 			);
 
@@ -507,7 +507,7 @@ public sealed class BreadcrumbBarTests
 			editor.TextArea.Caret.Offset = 17;
 			panel.UpdateLayout();
 
-			Assert.HasCount(2, bar.Path);
+			Assert.HasCount(2, bar.Segments);
 
 			(double height, double top) = Measure(bar, editor, panel);
 
@@ -516,7 +516,7 @@ public sealed class BreadcrumbBarTests
 			editor.TextArea.Caret.Offset = 27;
 			panel.UpdateLayout();
 
-			Assert.IsEmpty(bar.Path);
+			Assert.IsEmpty(bar.Segments);
 
 			(double emptyHeight, double emptyTop) = Measure(bar, editor, panel);
 
@@ -543,7 +543,7 @@ public sealed class BreadcrumbBarTests
 		{
 			using (TestHost.ShowInHostWindow(empty))
 			{
-				Assert.IsEmpty(empty.Path);
+				Assert.IsEmpty(empty.Segments);
 				Assert.AreEqual(Height(withPath), Height(empty), 0.01);
 			}
 		}
@@ -556,20 +556,20 @@ public sealed class BreadcrumbBarTests
 
 		bar.FileName = "main.lua";
 
-		Assert.AreEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
-		Assert.HasCount(2, bar.Segments.Children.OfType<Button>());
-		Assert.HasCount(1, bar.Segments.Children.OfType<TextBlock>(), "The label.");
-		Assert.HasCount(2, bar.Segments.Children.OfType<ShapePath>(), "The two separators.");
+		Assert.AreEqual("main.lua", ((TextBlock)bar.SegmentsPanel.Children[0]).Text);
+		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<Button>());
+		Assert.HasCount(1, bar.SegmentsPanel.Children.OfType<TextBlock>(), "The label.");
+		Assert.HasCount(2, bar.SegmentsPanel.Children.OfType<ShapePath>(), "The two separators.");
 
-		bar.ShowPath([]);
+		bar.SetSegments([]);
 
-		Assert.HasCount(1, bar.Segments.Children);
-		Assert.AreEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
+		Assert.HasCount(1, bar.SegmentsPanel.Children);
+		Assert.AreEqual("main.lua", ((TextBlock)bar.SegmentsPanel.Children[0]).Text);
 
 		bar.FileName = string.Empty;
 
-		Assert.HasCount(1, bar.Segments.Children, "An empty name leaves the invisible row of an empty bar.");
-		Assert.AreNotEqual("main.lua", ((TextBlock)bar.Segments.Children[0]).Text);
+		Assert.HasCount(1, bar.SegmentsPanel.Children, "An empty name leaves the invisible row of an empty bar.");
+		Assert.AreNotEqual("main.lua", ((TextBlock)bar.SegmentsPanel.Children[0]).Text);
 	}
 
 	[TestMethod]
@@ -602,13 +602,13 @@ public sealed class BreadcrumbBarTests
 	}
 
 	[TestMethod]
-	public void IconFactory_ThatThrows_LeavesShowPathToTheCaller()
+	public void IconFactory_ThatThrows_LeavesSetSegmentsToTheCaller()
 	{
 		DocumentSymbol symbol = new("first", DocumentSymbolKind.Function, TextRange.FromBounds(0, 5));
 
 		var bar = new BreadcrumbBar { IconFactory = _ => throw new InvalidOperationException("No icon.") };
 
-		Assert.ThrowsExactly<InvalidOperationException>(() => bar.ShowPath([new DocumentSymbolPathSegment(symbol, [symbol])]));
+		Assert.ThrowsExactly<InvalidOperationException>(() => bar.SetSegments([new DocumentSymbolPathSegment(symbol, [symbol])]));
 	}
 
 	[TestMethod]
@@ -620,10 +620,10 @@ public sealed class BreadcrumbBarTests
 
 		var bar = new BreadcrumbBar();
 
-		bar.ShowPath([segment]);
+		bar.SetSegments([segment]);
 
-		Assert.AreEqual("first", bar.Segments.Children.OfType<Button>().Single().Content, "Without a factory a segment shows its name.");
-		Assert.AreEqual("first", AutomationProperties.GetName(bar.Segments.Children.OfType<Button>().Single()));
+		Assert.AreEqual("first", bar.SegmentsPanel.Children.OfType<Button>().Single().Content, "Without a factory a segment shows its name.");
+		Assert.AreEqual("first", AutomationProperties.GetName(bar.SegmentsPanel.Children.OfType<Button>().Single()));
 
 		var created = new List<DocumentSymbol>();
 
@@ -634,7 +634,7 @@ public sealed class BreadcrumbBarTests
 			return symbol.Name == "first" ? new Border() : null;
 		};
 
-		Button segmentButton = bar.Segments.Children.OfType<Button>().Single();
+		Button segmentButton = bar.SegmentsPanel.Children.OfType<Button>().Single();
 		var content = (StackPanel)segmentButton.Content!;
 
 		Assert.AreEqual("first", AutomationProperties.GetName(segmentButton), "A segment with an icon keeps the name of its symbol for assistive technology.");
@@ -653,7 +653,7 @@ public sealed class BreadcrumbBarTests
 
 		bar.IconFactory = null;
 
-		Assert.AreEqual("first", bar.Segments.Children.OfType<Button>().Single().Content);
+		Assert.AreEqual("first", bar.SegmentsPanel.Children.OfType<Button>().Single().Content);
 	}
 
 	[TestMethod]

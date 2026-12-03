@@ -139,7 +139,7 @@ public sealed partial class CompletionItemTests
 	[TestMethod]
 	public async Task ResolveCallback_Initialized_AttachesResolver()
 	{
-		var item = new CompletionItem("label") { ResolveCallback = _ => Task.FromResult(new CompletionItem("resolved")) };
+		var item = new CompletionItem("label") { ResolveCallbackAsync = _ => Task.FromResult(new CompletionItem("resolved")) };
 
 		Assert.IsTrue(item.CanResolve);
 
@@ -166,7 +166,7 @@ public sealed partial class CompletionItemTests
 
 		CompletionItem resolvedItem = item.WithResolveCallback(static _ => Task.FromResult(new CompletionItem("resolved")));
 
-		AssertItemsHaveSamePayload(item, resolvedItem, nameof(CompletionItem.ResolveCallback));
-		Assert.IsNotNull(resolvedItem.ResolveCallback);
+		AssertItemsHaveSamePayload(item, resolvedItem, nameof(CompletionItem.ResolveCallbackAsync));
+		Assert.IsNotNull(resolvedItem.ResolveCallbackAsync);
 	}
 }

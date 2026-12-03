@@ -45,7 +45,7 @@ public sealed class DockingLayoutStore
 				_layouts.Add(layout with { Name = name });
 		}
 
-		Default = state.Default is { Editors: not null, Panels: not null } fallback ? fallback : null;
+		DefaultLayout = state.DefaultLayout is { Editors: not null, Panels: not null } fallback ? fallback : null;
 		ActiveName = state.ActiveName is { } active && IndexOf(active.Trim()) is >= 0 and var index ? _layouts[index].Name : null;
 	}
 
@@ -58,7 +58,7 @@ public sealed class DockingLayoutStore
 	/// <summary>
 	/// What the host last saved for the default layout, or <see langword="null"/> when it saved none.
 	/// </summary>
-	public DockingNamedLayout? Default { get; private set; }
+	public DockingNamedLayout? DefaultLayout { get; private set; }
 
 	/// <summary>
 	/// The name of the layout that is in force, or <see langword="null"/> while the default layout is.
@@ -142,7 +142,7 @@ public sealed class DockingLayoutStore
 		if (ActiveName is { } active && IndexOf(active) is >= 0 and var index)
 			_layouts[index] = _layouts[index] with { Editors = editors, Panels = panels };
 		else
-			Default = new DockingNamedLayout { Editors = editors, Panels = panels };
+			DefaultLayout = new DockingNamedLayout { Editors = editors, Panels = panels };
 
 		RaiseChanged();
 	}
@@ -162,7 +162,7 @@ public sealed class DockingLayoutStore
 		if (name is null)
 		{
 			ActiveName = null;
-			layout = Default;
+			layout = DefaultLayout;
 
 			RaiseChanged();
 
@@ -220,7 +220,7 @@ public sealed class DockingLayoutStore
 		return new DockingLayoutStoreState
 		{
 			Layouts = [.. _layouts],
-			Default = Default,
+			DefaultLayout = DefaultLayout,
 			ActiveName = ActiveName,
 		};
 	}

@@ -132,7 +132,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void MenuItemClick_InvokesTheExecuteHookWithTheItem()
+	public void MenuItemClick_InvokesTheApplyEditHookWithTheItem()
 	{
 		object payload = new();
 
@@ -152,8 +152,8 @@ public sealed class CodeActionPresenterTests
 
 		menuItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-		Assert.HasCount(1, host.Executed);
-		Assert.AreSame(payload, host.Executed[0].Data);
+		Assert.HasCount(1, host.Applied);
+		Assert.AreSame(payload, host.Applied[0].Data);
 	}
 
 	[TestMethod]
@@ -197,15 +197,15 @@ public sealed class CodeActionPresenterTests
 		root.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 		group.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-		Assert.IsEmpty(host.Executed);
+		Assert.IsEmpty(host.Applied);
 
 		leaf.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
-		Assert.AreSame(payload, Assert.ContainsSingle(host.Executed).Data);
+		Assert.AreSame(payload, Assert.ContainsSingle(host.Applied).Data);
 	}
 
 	[TestMethod]
-	public void MenuItemClick_ThrowingExecuteHook_IsContainedAndLogged()
+	public void MenuItemClick_ThrowingApplyEditHook_IsContainedAndLogged()
 	{
 		var logger = new RecordingLogger();
 
@@ -228,7 +228,7 @@ public sealed class CodeActionPresenterTests
 
 		DispatcherTestHelpers.PumpUntil(() => logger.Entries.Count > 0);
 
-		Assert.HasCount(1, host.Executed);
+		Assert.HasCount(1, host.Applied);
 		Assert.AreEqual(1031, logger.Entries[^1].EventId.Id);
 	}
 
@@ -430,7 +430,7 @@ public sealed class CodeActionPresenterTests
 			baselineAnchor = new Point(baselineMenu.HorizontalOffset, baselineMenu.VerticalOffset);
 		}
 
-		CodeActionMenuOptions menuOptions = CodeActionMenuOptions.Default with { AnchorXOffset = 12.0, CaretAnchorYOffset = 7.0 };
+		CodeActionMenuOptions menuOptions = CodeActionMenuOptions.Default with { AnchorHorizontalOffset = 12.0, CaretAnchorVerticalOffset = 7.0 };
 
 		using CodeActionPresenter presenter = host.CreatePresenter(controller, menuOptions);
 
@@ -560,7 +560,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu());
@@ -590,7 +590,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu());
@@ -601,9 +601,9 @@ public sealed class CodeActionPresenterTests
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 
 		((MenuItem)host.Menus[^1].Items[0]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-		DispatcherTestHelpers.PumpUntil(() => host.Executed.Count == 1);
+		DispatcherTestHelpers.PumpUntil(() => host.Applied.Count == 1);
 
-		Assert.AreSame(replacement, host.Executed[0]);
+		Assert.AreSame(replacement, host.Applied[0]);
 	}
 
 	[TestMethod]
@@ -619,7 +619,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		TestWindowActivation.Activate(host.HostWindow);
 		host.Editor.TextArea.Focus();
@@ -662,7 +662,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		TestWindowActivation.Activate(host.HostWindow);
 
@@ -702,7 +702,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		TestWindowActivation.Activate(host.HostWindow);
 
@@ -736,7 +736,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu());
@@ -766,7 +766,7 @@ public sealed class CodeActionPresenterTests
 		};
 
 		using CodeActionController controller = host.CreateController();
-		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshesOpenMenu = true });
+		using CodeActionPresenter presenter = host.CreatePresenter(controller, CodeActionMenuOptions.Default with { RefreshOpenMenu = true });
 
 		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
 		Assert.IsTrue(presenter.TryOpenMenu());

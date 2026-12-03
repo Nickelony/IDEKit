@@ -16,11 +16,11 @@ internal class StoreTestHost
 	private static readonly string s_documentsRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "store-test-host"));
 
 	internal StoreTestHost(LocalPathComparisonPolicy? pathComparison = null)
-		: this(new DocumentIdentityPolicy { FileDefault = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
+		: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
 	internal StoreTestHost(DocumentIdentityPolicy identity)
 	{
-		Options = new DocumentStoreOptions { DocumentIdentity = identity };
+		Options = new DocumentStoreOptions { IdentityPolicy = identity };
 		Tracker = new DocumentTracker(SyncRoot, Options);
 		Gate = new StopGate<OperationLease>(SyncRoot);
 		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate, owner: this);

@@ -26,9 +26,9 @@ namespace Nickelony.Lsp.Roslyn;
 /// </remarks>
 internal static class ClientCodeActionBuilder
 {
-	internal const string NestedCommand = "roslyn.client.nestedCodeAction";
+	internal const string NestedCommandName = "roslyn.client.nestedCodeAction";
 
-	internal const string FixAllCommand = "roslyn.client.fixAllCodeAction";
+	internal const string FixAllCommandName = "roslyn.client.fixAllCodeAction";
 
 	internal const string FixAllResolveMethod = "codeAction/resolveFixAll";
 
@@ -38,7 +38,7 @@ internal static class ClientCodeActionBuilder
 	/// The entry to offer, or <see langword="null"/> when the command is neither of the two or its argument
 	/// is not what the server sends.
 	/// </returns>
-	internal static IReadOnlyList<ClientCodeAction>? Build(ClientCodeCommand command)
+	internal static IReadOnlyList<ClientCodeAction>? Build(ClientCodeActionCommand command)
 	{
 		if (command.Arguments.Count == 0 || command.Arguments[0].ValueKind != JsonValueKind.Object)
 			return null;
@@ -47,8 +47,8 @@ internal static class ClientCodeActionBuilder
 
 		ClientCodeAction? entry = command.Name switch
 		{
-			NestedCommand => BuildNested(command.Title, command.Kind, data),
-			FixAllCommand => BuildFixAll(command.Title, command.Kind, data),
+			NestedCommandName => BuildNested(command.Title, command.Kind, data),
+			FixAllCommandName => BuildFixAll(command.Title, command.Kind, data),
 			_ => null,
 		};
 
@@ -79,7 +79,7 @@ internal static class ClientCodeActionBuilder
 			// A fix-all action of the menu carries its command, and its data is the argument of that command.
 			ClientCodeAction? entry =
 				Get(action, "command") is { ValueKind: JsonValueKind.Object } command
-				&& GetString(command, "command") == FixAllCommand
+				&& GetString(command, "command") == FixAllCommandName
 				&& Get(command, "arguments") is { ValueKind: JsonValueKind.Array } arguments
 				&& arguments.GetArrayLength() > 0
 				&& arguments[0].ValueKind == JsonValueKind.Object

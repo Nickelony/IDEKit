@@ -116,17 +116,17 @@ public sealed class CompletionPresenterHooks
 	/// <see langword="null"/> for an item makes the mapping fail with <see cref="System.InvalidOperationException"/>
 	/// instead of dropping the item, so a host should only map shapes it can actually present.
 	/// </remarks>
-	public Func<CompletionItem, ICompletionData>? CompletionItemFactory { get; init; }
+	public Func<CompletionItem, ICompletionData>? CompletionDataFactory { get; init; }
 
 	/// <summary>
 	/// The hooks the presenter passes to each default <see cref="CompletionItemAdapter"/>,
 	/// or <see langword="null"/> for adapters without hooks.
 	/// </summary>
 	/// <remarks>
-	/// The hooks apply only while <see cref="CompletionItemFactory"/> is unset; a host factory that wraps its items
+	/// The hooks apply only while <see cref="CompletionDataFactory"/> is unset; a host factory that wraps its items
 	/// in the adapter passes them to the adapter's constructor itself.
 	/// </remarks>
-	public CompletionItemAdapterHooks? ItemAdapter { get; init; }
+	public CompletionItemAdapterHooks? ItemAdapterHooks { get; init; }
 
 	/// <summary>The hook that resolves the selected item's description asynchronously.</summary>
 	/// <remarks>

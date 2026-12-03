@@ -75,7 +75,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowDocument = (parameters, _) =>
+				ShowDocumentAsync = (parameters, _) =>
 				{
 					received.Add(parameters);
 					return Task.FromResult(true);
@@ -108,7 +108,7 @@ public sealed class ClientRpcTargetHooksTests
 	public async Task ShowDocument_WhenTheHookThrows_LogsItAndAnswersAFailure()
 	{
 		using var fixture = new TestHost(
-			new LanguageServerClientHooks { ShowDocument = static (_, _) => throw new InvalidOperationException("Host failure.") }
+			new LanguageServerClientHooks { ShowDocumentAsync = static (_, _) => throw new InvalidOperationException("Host failure.") }
 		);
 
 		ShowDocumentResponse result = await fixture.Target.ShowDocumentAsync(
@@ -128,7 +128,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowDocument = (_, _) =>
+				ShowDocumentAsync = (_, _) =>
 				{
 					calls++;
 					return Task.FromResult(true);
@@ -302,7 +302,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowMessageRequest = (parameters, _) =>
+				ShowMessageRequestAsync = (parameters, _) =>
 				{
 					received = parameters;
 					return Task.FromResult<MessageActionItemPayload?>(parameters.Actions![1]);
@@ -330,7 +330,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowMessageRequest = (_, _) => Task.FromResult<MessageActionItemPayload?>(new MessageActionItemPayload(title)),
+				ShowMessageRequestAsync = (_, _) => Task.FromResult<MessageActionItemPayload?>(new MessageActionItemPayload(title)),
 			}
 		);
 
@@ -353,7 +353,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowMessageRequest = (_, _) => Task.FromResult<MessageActionItemPayload?>(new MessageActionItemPayload("Yes")),
+				ShowMessageRequestAsync = (_, _) => Task.FromResult<MessageActionItemPayload?>(new MessageActionItemPayload("Yes")),
 			}
 		);
 
@@ -380,7 +380,7 @@ public sealed class ClientRpcTargetHooksTests
 	public async Task ShowMessageRequestAsync_WhenTheHookThrows_AnswersNull()
 	{
 		using var fixture = new TestHost(
-			new LanguageServerClientHooks { ShowMessageRequest = (_, _) => throw new InvalidOperationException("hook fault") }
+			new LanguageServerClientHooks { ShowMessageRequestAsync = (_, _) => throw new InvalidOperationException("hook fault") }
 		);
 
 		MessageActionItemPayload? answer = await fixture.Target.ShowMessageRequestAsync(
@@ -407,7 +407,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowMessageRequest = async (_, token) =>
+				ShowMessageRequestAsync = async (_, token) =>
 				{
 					reachedHook.SetResult(true);
 					await Task.Delay(Timeout.InfiniteTimeSpan, token);
@@ -436,7 +436,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowMessageRequest = async (_, token) =>
+				ShowMessageRequestAsync = async (_, token) =>
 				{
 					reachedHook.SetResult(true);
 					await Task.Delay(Timeout.InfiniteTimeSpan, token);
@@ -465,7 +465,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ShowDocument = async (_, token) =>
+				ShowDocumentAsync = async (_, token) =>
 				{
 					reachedHook.SetResult(true);
 					await Task.Delay(Timeout.InfiniteTimeSpan, token);
@@ -495,7 +495,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = async (_, token) =>
+				ApplyWorkspaceEditAsync = async (_, token) =>
 				{
 					if (Interlocked.Increment(ref calls) > 1)
 						return new ApplyWorkspaceEditResponse(Applied: true);
@@ -621,7 +621,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = (parameters, _) =>
+				ApplyWorkspaceEditAsync = (parameters, _) =>
 				{
 					received = parameters;
 					return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
@@ -655,7 +655,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = (_, _) => throw new InvalidOperationException(@"view is busy at C:\Users\someone\secret.lua"),
+				ApplyWorkspaceEditAsync = (_, _) => throw new InvalidOperationException(@"view is busy at C:\Users\someone\secret.lua"),
 			}
 		);
 
@@ -682,7 +682,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = (_, _) =>
+				ApplyWorkspaceEditAsync = (_, _) =>
 				{
 					calls++;
 					return Task.FromResult(new ApplyWorkspaceEditResponse(Applied: true));
@@ -709,7 +709,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = async (_, _) =>
+				ApplyWorkspaceEditAsync = async (_, _) =>
 				{
 					if (Interlocked.Increment(ref calls) == 1)
 					{
@@ -775,7 +775,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = async (parameters, _) =>
+				ApplyWorkspaceEditAsync = async (parameters, _) =>
 				{
 					int now = Interlocked.Increment(ref running);
 
@@ -833,7 +833,7 @@ public sealed class ClientRpcTargetHooksTests
 		using var fixture = new TestHost(
 			new LanguageServerClientHooks
 			{
-				ApplyWorkspaceEdit = async (_, _) =>
+				ApplyWorkspaceEditAsync = async (_, _) =>
 				{
 					if (Interlocked.Increment(ref calls) == 1)
 					{

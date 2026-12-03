@@ -84,11 +84,11 @@ internal static class MirroringTestExtensions
 
 	internal static void Cancel(this DiagnosticsSource source, string filePath) => source.Cancel(DocumentUri.FromLocalPath(filePath));
 
-	internal static void RaiseUpdatedForRename(this DiagnosticsSource source, string filePath) =>
-		source.RaiseUpdatedForRename(DocumentUri.FromLocalPath(filePath));
+	internal static void RaiseChangedForRename(this DiagnosticsSource source, string filePath) =>
+		source.RaiseChangedForRename(DocumentUri.FromLocalPath(filePath));
 
-	internal static void RaiseUpdatedForRename(this SemanticTokensSource source, string filePath) =>
-		source.RaiseUpdatedForRename(DocumentUri.FromLocalPath(filePath));
+	internal static void RaiseChangedForRename(this SemanticTokensSource source, string filePath) =>
+		source.RaiseChangedForRename(DocumentUri.FromLocalPath(filePath));
 
 	internal static void Cancel(this PerDocumentRequestCoordinator coordinator, string filePath) =>
 		coordinator.Cancel(DocumentUri.FromLocalPath(filePath));

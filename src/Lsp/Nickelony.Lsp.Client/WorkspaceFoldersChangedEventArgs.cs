@@ -10,28 +10,28 @@ public sealed class WorkspaceFoldersChangedEventArgs : EventArgs
 {
 	/// <param name="previous">The folders before the change.</param>
 	/// <param name="snapshot">The folders after the change.</param>
-	/// <param name="addedPaths">The normalized paths of the folders that joined.</param>
-	/// <param name="removedPaths">The normalized paths of the folders that left.</param>
+	/// <param name="addedRootFolderPaths">The normalized paths of the folders that joined.</param>
+	/// <param name="removedRootFolderPaths">The normalized paths of the folders that left.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="previous"/>, <paramref name="snapshot"/>,
-	/// <paramref name="addedPaths"/> or <paramref name="removedPaths"/> is <see langword="null"/>.
+	/// <paramref name="addedRootFolderPaths"/> or <paramref name="removedRootFolderPaths"/> is <see langword="null"/>.
 	/// </exception>
 	public WorkspaceFoldersChangedEventArgs(
 		WorkspaceFoldersSnapshot previous,
 		WorkspaceFoldersSnapshot snapshot,
-		IReadOnlyList<string> addedPaths,
-		IReadOnlyList<string> removedPaths
+		IReadOnlyList<string> addedRootFolderPaths,
+		IReadOnlyList<string> removedRootFolderPaths
 	)
 	{
 		ArgumentNullException.ThrowIfNull(previous);
 		ArgumentNullException.ThrowIfNull(snapshot);
-		ArgumentNullException.ThrowIfNull(addedPaths);
-		ArgumentNullException.ThrowIfNull(removedPaths);
+		ArgumentNullException.ThrowIfNull(addedRootFolderPaths);
+		ArgumentNullException.ThrowIfNull(removedRootFolderPaths);
 
 		Previous = previous;
 		Snapshot = snapshot;
-		AddedPaths = addedPaths;
-		RemovedPaths = removedPaths;
+		AddedRootFolderPaths = addedRootFolderPaths;
+		RemovedRootFolderPaths = removedRootFolderPaths;
 	}
 
 	/// <summary>The folders before the change.</summary>
@@ -41,8 +41,8 @@ public sealed class WorkspaceFoldersChangedEventArgs : EventArgs
 	public WorkspaceFoldersSnapshot Snapshot { get; }
 
 	/// <summary>The normalized paths of the folders that joined.</summary>
-	public IReadOnlyList<string> AddedPaths { get; }
+	public IReadOnlyList<string> AddedRootFolderPaths { get; }
 
 	/// <summary>The normalized paths of the folders that left.</summary>
-	public IReadOnlyList<string> RemovedPaths { get; }
+	public IReadOnlyList<string> RemovedRootFolderPaths { get; }
 }

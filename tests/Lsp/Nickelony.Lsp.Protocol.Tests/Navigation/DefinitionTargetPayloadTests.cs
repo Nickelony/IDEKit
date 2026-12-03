@@ -35,7 +35,7 @@ public sealed class DefinitionTargetPayloadTests
 		(string uri, RangePayload targetRange, RangePayload? selectionRange, RangePayload? originSelectionRange) = new DefinitionTargetPayload(
 			Uri: "file:///a.lua",
 			TargetRange: s_range,
-			SelectionRange: selection,
+			TargetSelectionRange: selection,
 			OriginSelectionRange: origin
 		);
 
@@ -50,7 +50,7 @@ public sealed class DefinitionTargetPayloadTests
 	{
 		var target = new DefinitionTargetPayload("file:///a.lua", s_range);
 
-		Assert.IsNull(target.SelectionRange);
+		Assert.IsNull(target.TargetSelectionRange);
 		Assert.IsNull(target.OriginSelectionRange);
 	}
 }

@@ -18,20 +18,20 @@ public sealed class LanguageServerFeatureProviderVolumeRenameTests
 	private static LanguageServerFeatureProviderOptions SensitiveVolumeBelowInsensitiveDefault { get; } =
 		LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy
+			IdentityPolicy = new DocumentIdentityPolicy
 			{
-				FileDefault = LocalPathComparisonPolicy.CaseInsensitive,
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [s_sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
+				DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [s_sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
 			},
 		};
 
 	private static LanguageServerFeatureProviderOptions InsensitiveVolumeBelowSensitiveDefault { get; } =
 		LanguageServerFeatureProviderOptions.Default with
 		{
-			DocumentIdentity = new DocumentIdentityPolicy
+			IdentityPolicy = new DocumentIdentityPolicy
 			{
-				FileDefault = LocalPathComparisonPolicy.CaseSensitive,
-				Volumes = new Dictionary<string, LocalPathComparisonPolicy> { [s_insensitiveVolume] = LocalPathComparisonPolicy.CaseInsensitive },
+				DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
+				VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [s_insensitiveVolume] = LocalPathComparisonPolicy.CaseInsensitive },
 			},
 		};
 

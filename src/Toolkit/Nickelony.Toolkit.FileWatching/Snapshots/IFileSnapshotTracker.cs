@@ -48,7 +48,7 @@ public interface IFileSnapshotTracker
 	/// <param name="previousSnapshot">The baseline snapshot captured before watcher disruption.</param>
 	/// <param name="currentSnapshot">The replacement snapshot captured after watcher recovery.</param>
 	/// <returns>The sorted change batch needed to reconcile the snapshots.</returns>
-	FileChangeBatch BuildDeltaBatch(
+	FileChangeBatch CompareSnapshots(
 		IReadOnlyDictionary<string, FileSnapshotEntry> previousSnapshot,
 		IReadOnlyDictionary<string, FileSnapshotEntry> currentSnapshot
 	);

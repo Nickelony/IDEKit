@@ -27,7 +27,7 @@ public sealed class FileTreeIndexTests
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
 			readDirectory: read ?? Read,
-			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting,
 			cancellationToken: CancellationToken.None
 		);
@@ -203,7 +203,7 @@ public sealed class FileTreeIndexTests
 		FileTreeIndex index = new(
 			rootFolderPath: empty.Root,
 			readDirectory: folder => folder == empty.Root ? null : [],
-			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: CancellationToken.None
 		);
@@ -313,7 +313,7 @@ public sealed class FileTreeIndexTests
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
 			readDirectory: ReadAndWait,
-			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: CancellationToken.None
 		);
@@ -342,7 +342,7 @@ public sealed class FileTreeIndexTests
 		FileTreeIndex index = new(
 			rootFolderPath: _tree.Root,
 			readDirectory: Read,
-			comparison: LocalPathComparisonPolicy.CaseInsensitive,
+			pathComparison: LocalPathComparisonPolicy.CaseInsensitive,
 			nesting: null,
 			cancellationToken: canceled.Token
 		);

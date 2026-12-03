@@ -342,7 +342,7 @@ public sealed class ClientRpcTargetTests
 	}
 
 	[TestMethod]
-	public async Task PublishDiagnostics_DegradedPayload_IsDroppedWithAWarningSoItCannotClearStoredDiagnostics()
+	public async Task PublishDiagnostics_MalformedPayload_IsDroppedWithAWarningSoItCannotClearStoredDiagnostics()
 	{
 		using var fixture = new TestHost(LogLevel.Warning);
 		int received = 0;
@@ -350,7 +350,7 @@ public sealed class ClientRpcTargetTests
 		fixture.Host.Subscribers.AddDiagnosticsSubscriber((_, _) => Interlocked.Increment(ref received));
 		fixture.Host.Router.EnsureServerMessageAndDiagnosticsLoopsRunning();
 
-		fixture.Target.PublishDiagnostics(new PublishDiagnosticsParams("untitled:First", 1, []) { IsDegraded = true });
+		fixture.Target.PublishDiagnostics(new PublishDiagnosticsParams("untitled:First", 1, []) { IsMalformed = true });
 
 		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken).ConfigureAwait(false);
 

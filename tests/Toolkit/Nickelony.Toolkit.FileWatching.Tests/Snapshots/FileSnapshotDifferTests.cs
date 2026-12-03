@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.FileWatching.Tests;
 [TestClass]
 public sealed class FileSnapshotDifferTests
 {
-	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteUtcTicks: 1, Length: 1, ContentFingerprint: 1);
+	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteTimeUtcTicks: 1, Length: 1, ContentFingerprint: 1);
 
 	[TestMethod]
 	public void Build_ReportsCreatedChangedAndDeletedPaths()
@@ -22,12 +22,12 @@ public sealed class FileSnapshotDifferTests
 
 		var current = new Dictionary<string, FileSnapshotEntry>
 		{
-			[changed] = s_entry with { LastWriteUtcTicks = 2 },
+			[changed] = s_entry with { LastWriteTimeUtcTicks = 2 },
 			[created] = s_entry,
 			[unchanged] = s_entry,
 		};
 
-		FileChangeBatch batch = FileSnapshotDiffer.Build(
+		FileChangeBatch batch = FileSnapshotDiffer.Compare(
 			previousSnapshot: previous,
 			currentSnapshot: current,
 			pathComparison: TestPaths.PathComparison,
@@ -41,7 +41,7 @@ public sealed class FileSnapshotDifferTests
 				new FileChange(deleted, FileChangeKind.Deleted),
 			],
 
-			[.. batch.Entries]
+			[.. batch.Changes]
 		);
 	}
 
@@ -52,7 +52,7 @@ public sealed class FileSnapshotDifferTests
 
 		var previous = new Dictionary<string, FileSnapshotEntry> { [skipped] = s_entry };
 
-		FileChangeBatch batch = FileSnapshotDiffer.Build(
+		FileChangeBatch batch = FileSnapshotDiffer.Compare(
 			previousSnapshot: previous,
 			currentSnapshot: new Dictionary<string, FileSnapshotEntry>(),
 			pathComparison: TestPaths.PathComparison,
@@ -73,7 +73,7 @@ public sealed class FileSnapshotDifferTests
 		var previous = new Dictionary<string, FileSnapshotEntry> { [kept] = s_entry, [gone] = s_entry };
 		var current = new Dictionary<string, FileSnapshotEntry> { [kept] = s_entry };
 
-		_ = FileSnapshotDiffer.Build(
+		_ = FileSnapshotDiffer.Compare(
 			previousSnapshot: previous,
 			currentSnapshot: current,
 			pathComparison: TestPaths.PathComparison,
@@ -97,7 +97,7 @@ public sealed class FileSnapshotDifferTests
 
 		var current = new Dictionary<string, FileSnapshotEntry> { [TestPaths.Script("B.ext")] = s_entry, [TestPaths.Script("a.ext")] = s_entry };
 
-		FileChangeBatch batch = FileSnapshotDiffer.Build(
+		FileChangeBatch batch = FileSnapshotDiffer.Compare(
 			previousSnapshot: new Dictionary<string, FileSnapshotEntry>(),
 			currentSnapshot: current,
 			pathComparison,
@@ -105,8 +105,8 @@ public sealed class FileSnapshotDifferTests
 		);
 
 		Assert.AreEqual(2, batch.Count);
-		Assert.AreEqual(TestPaths.Script(expectedFirstName), batch.Entries[0].FilePath);
-		Assert.AreEqual(TestPaths.Script(expectedSecondName), batch.Entries[1].FilePath);
+		Assert.AreEqual(TestPaths.Script(expectedFirstName), batch.Changes[0].FilePath);
+		Assert.AreEqual(TestPaths.Script(expectedSecondName), batch.Changes[1].FilePath);
 	}
 
 	[TestMethod]
@@ -114,13 +114,13 @@ public sealed class FileSnapshotDifferTests
 	{
 		string path = TestPaths.Script("fingerprint.ext");
 
-		FileChangeBatch batch = FileSnapshotDiffer.Build(
+		FileChangeBatch batch = FileSnapshotDiffer.Compare(
 			previousSnapshot: new Dictionary<string, FileSnapshotEntry> { [path] = s_entry },
 			currentSnapshot: new Dictionary<string, FileSnapshotEntry> { [path] = s_entry with { ContentFingerprint = 2 } },
 			pathComparison: TestPaths.PathComparison,
 			isPathMissing: static _ => true
 		);
 
-		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. batch.Entries]);
+		Assert.AreSequenceEqual([new FileChange(path, FileChangeKind.Changed)], [.. batch.Changes]);
 	}
 }

@@ -65,7 +65,7 @@ internal sealed class FileOperationRunner
 
 		foreach (FileOperationStep step in completed)
 		{
-			AddParent(folders, step.FilePath);
+			AddParent(folders, step.TargetPath);
 
 			if (step.SourcePath is not null)
 				AddParent(folders, step.SourcePath);
@@ -74,7 +74,7 @@ internal sealed class FileOperationRunner
 		return new FileOperationResult(outcome, completed, [.. folders])
 		{
 			Message = message,
-			ResultPaths = outcome == FileOperationOutcome.Completed ? plan.ResultPaths : [],
+			CreatedPaths = outcome == FileOperationOutcome.Completed ? plan.CreatedPaths : [],
 		};
 	}
 
@@ -130,7 +130,7 @@ internal sealed class FileOperationRunner
 			}
 			catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException)
 			{
-				await NotifyFailedAsync(step, exception, _participants.Count).ConfigureAwait(false);
+				await NotifyRollbackAsync(step, exception, _participants.Count).ConfigureAwait(false);
 
 				return Finish(
 					plan,
@@ -170,7 +170,7 @@ internal sealed class FileOperationRunner
 
 				if (refusal is not null)
 				{
-					await NotifyFailedAsync(step, new IOException(refusal), accepted).ConfigureAwait(false);
+					await NotifyRollbackAsync(step, new IOException(refusal), accepted).ConfigureAwait(false);
 					return new Preparation(refusal, Canceled: false);
 				}
 
@@ -179,12 +179,12 @@ internal sealed class FileOperationRunner
 		}
 		catch (OperationCanceledException exception) when (cancellationToken.IsCancellationRequested)
 		{
-			await NotifyFailedAsync(step, exception, accepted).ConfigureAwait(false);
+			await NotifyRollbackAsync(step, exception, accepted).ConfigureAwait(false);
 			return new Preparation(Refusal: null, Canceled: true);
 		}
 		catch (Exception exception)
 		{
-			await NotifyFailedAsync(step, exception, accepted).ConfigureAwait(false);
+			await NotifyRollbackAsync(step, exception, accepted).ConfigureAwait(false);
 			return new Preparation(exception.Message, Canceled: false);
 		}
 
@@ -212,13 +212,13 @@ internal sealed class FileOperationRunner
 	}
 
 	// The rollback of a participant must not fail the others or replace the failure that is being reported, so its own failure ends here.
-	private async Task NotifyFailedAsync(FileOperationStep step, Exception failure, int participantCount)
+	private async Task NotifyRollbackAsync(FileOperationStep step, Exception failure, int participantCount)
 	{
 		foreach (IFileOperationParticipant participant in _participants.Take(participantCount))
 		{
 			try
 			{
-				await participant.FailedAsync(step, failure, CancellationToken.None).ConfigureAwait(false);
+				await participant.RollbackAsync(step, failure, CancellationToken.None).ConfigureAwait(false);
 			}
 			catch (Exception)
 			{
@@ -232,31 +232,31 @@ internal sealed class FileOperationRunner
 	{
 		switch (step.Kind)
 		{
-			case FileOperationKind.CreateFolder:
-				_fileSystem.CreateDirectory(step.FilePath);
+			case FileOperationStepKind.CreateFolder:
+				_fileSystem.CreateDirectory(step.TargetPath);
 				break;
 
-			case FileOperationKind.CreateFile:
-				_fileSystem.CreateFile(step.FilePath);
+			case FileOperationStepKind.CreateFile:
+				_fileSystem.CreateFile(step.TargetPath);
 				break;
 
-			case FileOperationKind.Move:
-				_fileSystem.Move(step.SourcePath ?? throw new InvalidOperationException("A move names its source."), step.FilePath, step.Overwrite);
+			case FileOperationStepKind.Move:
+				_fileSystem.Move(step.SourcePath ?? throw new InvalidOperationException("A move names its source."), step.TargetPath, step.Overwrite);
 				break;
 
-			case FileOperationKind.Copy:
-				_fileSystem.Copy(step.SourcePath ?? throw new InvalidOperationException("A copy names its source."), step.FilePath, step.Overwrite);
+			case FileOperationStepKind.Copy:
+				_fileSystem.Copy(step.SourcePath ?? throw new InvalidOperationException("A copy names its source."), step.TargetPath, step.Overwrite);
 				break;
 
-			case FileOperationKind.Restore:
-				GetTrash().Restore(step.TrashToken ?? throw new InvalidOperationException("A restore names its token."), step.FilePath);
+			case FileOperationStepKind.Restore:
+				GetTrash().Restore(step.TrashToken ?? throw new InvalidOperationException("A restore names its token."), step.TargetPath);
 				break;
 
 			default:
 				if (step.ToTrash)
-					return step with { TrashToken = GetTrash().MoveToTrash(step.FilePath) };
+					return step with { TrashToken = GetTrash().MoveToTrash(step.TargetPath) };
 
-				_fileSystem.Delete(step.FilePath, step.OnlyIfEmpty);
+				_fileSystem.Delete(step.TargetPath, step.OnlyIfEmpty);
 				break;
 		}
 
