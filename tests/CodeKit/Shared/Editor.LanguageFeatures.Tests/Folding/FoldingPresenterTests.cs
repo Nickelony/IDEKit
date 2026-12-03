@@ -36,12 +36,12 @@ public sealed class FoldingPresenterTests
 	private static FoldingManager? ManagerOf(TextEditor editor) => editor.TextArea.GetService(typeof(FoldingManager)) as FoldingManager;
 
 	[TestMethod]
-	public void ShowFolds_CreatesOneSectionPerFold_WithTheCollapsedTextAsItsTitle()
+	public void SetFolds_CreatesOneSectionPerFold_WithTheCollapsedTextAsItsTitle()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
 		using var presenter = new FoldingPresenter(editor.TextArea, configureMargin: null);
 
-		presenter.ShowFolds([
+		presenter.SetFolds([
 			new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null),
 			new FoldPlan(TextRange.FromBounds(5, 9), FoldingRangeKind.Comment, CollapsedText: "..."),
 		]);
@@ -77,12 +77,12 @@ public sealed class FoldingPresenterTests
 	}
 
 	[TestMethod]
-	public void ShowFolds_AFoldThatReachesPastTheEndOfTheDocument_IsSkipped()
+	public void SetFolds_AFoldThatReachesPastTheEndOfTheDocument_IsSkipped()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
 		using var presenter = new FoldingPresenter(editor.TextArea, configureMargin: null);
 
-		presenter.ShowFolds([
+		presenter.SetFolds([
 			new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null),
 			new FoldPlan(TextRange.FromBounds(5, 40), FoldingRangeKind.None, CollapsedText: null),
 		]);
@@ -91,17 +91,17 @@ public sealed class FoldingPresenterTests
 	}
 
 	[TestMethod]
-	public void ShowFolds_ASecondSetWithTheSameStart_KeepsTheStateOfTheSection()
+	public void SetFolds_ASecondSetWithTheSameStart_KeepsTheStateOfTheSection()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
 		using var presenter = new FoldingPresenter(editor.TextArea, configureMargin: null);
 
-		presenter.ShowFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
+		presenter.SetFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
 
 		FoldingSection first = Assert.ContainsSingle(ManagerOf(editor)!.AllFoldings);
 		first.IsFolded = true;
 
-		presenter.ShowFolds([new FoldPlan(TextRange.FromBounds(1, 7), FoldingRangeKind.None, CollapsedText: "more")]);
+		presenter.SetFolds([new FoldPlan(TextRange.FromBounds(1, 7), FoldingRangeKind.None, CollapsedText: "more")]);
 
 		FoldingSection second = Assert.ContainsSingle(ManagerOf(editor)!.AllFoldings);
 
@@ -112,17 +112,17 @@ public sealed class FoldingPresenterTests
 	}
 
 	[TestMethod]
-	public void Dispose_UninstallsTheManager_IsIdempotent_AndMakesShowFoldsDoNothing()
+	public void Dispose_UninstallsTheManager_IsIdempotent_AndMakesSetFoldsDoNothing()
 	{
 		TextEditor editor = TestHost.CreateEditor(Text);
 		var presenter = new FoldingPresenter(editor.TextArea, configureMargin: null);
 
-		presenter.ShowFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
+		presenter.SetFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
 
 		presenter.Dispose();
 		presenter.Dispose();
 
-		presenter.ShowFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
+		presenter.SetFolds([new FoldPlan(TextRange.FromBounds(1, 3), FoldingRangeKind.None, CollapsedText: null)]);
 
 		Assert.IsNull(ManagerOf(editor));
 	}

@@ -35,16 +35,16 @@ public static partial class ModalPresenter
 		ArgumentNullException.ThrowIfNull(content);
 		ArgumentNullException.ThrowIfNull(session);
 
-		ModalOptions shown = options ?? ModalOptions.Default;
+		ModalOptions resolvedOptions = options ?? ModalOptions.Default;
 
-		if (shown.Presentation == ModalPresentationMode.Overlay)
+		if (resolvedOptions.Presentation == ModalPresentationMode.Overlay)
 			throw new InvalidOperationException("An overlay returns at once; Show blocks on a modal window.");
 
-		if (!shown.IsModal)
+		if (!resolvedOptions.IsModal)
 			throw new InvalidOperationException("A window that is not modal returns before the answer; Show waits for a modal window.");
 
 		if (!session.IsEnded)
-			_ = PresentAsync(owner, content, caption, session, shown, blocks: true);
+			_ = PresentAsync(owner, content, caption, session, resolvedOptions, blocks: true);
 
 		return session.Completion.GetAwaiter().GetResult();
 	}

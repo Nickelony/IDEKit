@@ -377,7 +377,7 @@ public sealed partial class TreeListView : IDisposable
 		for (int index = 0; index < rows.Count; index++)
 		{
 			TreeListRow row = rows[index];
-			TreeListRowElement element = GetVisual(index, canvas);
+			TreeListRowElement element = GetOrCreateVisual(index, canvas);
 			object? icon = null;
 
 			// A row that keeps its place keeps its icon, and a row that moved to another place takes the icon that the other place showed.
@@ -578,7 +578,7 @@ public sealed partial class TreeListView : IDisposable
 
 	private void SetNoMatches(bool hasNoMatches) => HasNoMatches = hasNoMatches;
 
-	private TreeListRowElement GetVisual(int slot, Canvas canvas)
+	private TreeListRowElement GetOrCreateVisual(int slot, Canvas canvas)
 	{
 		while (_visuals.Count <= slot)
 		{

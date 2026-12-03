@@ -135,7 +135,7 @@ public static class NativeMenuEmitter
 			if (command.IconKey is { } iconKey)
 				item.Icon = _hooks.CreateIcon?.Invoke(iconKey);
 
-			void Show()
+			void SetItemState()
 			{
 				item.Header = GetNativeText(command.Title);
 				item.IsEnabled = command.IsEnabled;
@@ -144,9 +144,9 @@ public static class NativeMenuEmitter
 				item.Gesture = _hooks.GetGesture?.Invoke(command.CommandId);
 			}
 
-			Show();
+			SetItemState();
 
-			EventHandler handler = (_, _) => Show();
+			EventHandler handler = (_, _) => SetItemState();
 			command.Changed += handler;
 			_releases.Add(() => command.Changed -= handler);
 

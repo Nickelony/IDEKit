@@ -280,7 +280,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 	/// </remarks>
 	public void Dispose()
 	{
-		if (!BeginDispose())
+		if (!TryBeginDispose())
 			return;
 
 		CancelLifetimeToken();
@@ -450,7 +450,7 @@ public sealed class FileWatcher : IFileWatcher, IAsyncDisposable
 
 	/// <summary>Marks the watcher disposed once, serialized against the failure notification.</summary>
 	/// <returns><see langword="true"/> when this call started disposal; otherwise, <see langword="false"/>.</returns>
-	private bool BeginDispose()
+	private bool TryBeginDispose()
 	{
 		// Setting the disposed flag under the notification lock guarantees that once disposal returned, no owner
 		// failure callback is still running or can start afterwards.

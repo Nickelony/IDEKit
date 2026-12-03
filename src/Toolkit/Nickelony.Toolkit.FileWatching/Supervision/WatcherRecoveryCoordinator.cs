@@ -236,7 +236,7 @@ internal sealed class WatcherRecoveryCoordinator
 
 		if (start is not null)
 		{
-			bool replacementStarted = _start.Launch(out replacementWatcher, out FileWatcherStartResult startResult);
+			bool replacementStarted = _start.TryLaunch(out replacementWatcher, out FileWatcherStartResult startResult);
 			StartSettlement settlement = _start.Settle(start, watcherStarted: replacementStarted, watcher: replacementWatcher, opensBaseline: false);
 
 			if (settlement.Installed)

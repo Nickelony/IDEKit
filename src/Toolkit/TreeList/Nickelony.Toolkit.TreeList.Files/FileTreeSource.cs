@@ -254,7 +254,7 @@ public sealed class FileTreeSource
 	{
 		ArgumentNullException.ThrowIfNull(query);
 
-		FileTreeIndex index = GetIndex();
+		FileTreeIndex index = GetOrCreateIndex();
 
 		try
 		{
@@ -287,7 +287,7 @@ public sealed class FileTreeSource
 		return matches;
 	}
 
-	private FileTreeIndex GetIndex()
+	private FileTreeIndex GetOrCreateIndex()
 	{
 		lock (_syncRoot)
 		{

@@ -346,7 +346,7 @@ internal sealed partial class ChatMessageElement
 
 		if (markdown.IsComplete && markdown.HasDefinitions)
 		{
-			ShowWholeMessage();
+			SetWholeMessage();
 			return;
 		}
 
@@ -360,7 +360,7 @@ internal sealed partial class ChatMessageElement
 			&& markdown.OpenBlockLength >= _openCodeLength
 		)
 		{
-			ShowOpenCode(markdown.GetOpenBlockText(_openCodeLength));
+			AppendOpenCode(markdown.GetOpenBlockText(_openCodeLength));
 			return;
 		}
 
@@ -392,7 +392,7 @@ internal sealed partial class ChatMessageElement
 
 	// A footnote and a reference link resolve only inside one document, and the blocks of a streamed message render one by one, so the
 	// message renders again as a whole when it is complete. The code blocks of the message then lose the actions of the transcript.
-	private void ShowWholeMessage()
+	private void SetWholeMessage()
 	{
 		if (_wholeRendered)
 			return;
@@ -456,7 +456,7 @@ internal sealed partial class ChatMessageElement
 			MarkdownColorKind.Foreground
 		);
 
-		ShowOpenCode(block.Text);
+		AppendOpenCode(block.Text);
 
 		return resources.Apply(
 			new Border
@@ -472,7 +472,7 @@ internal sealed partial class ChatMessageElement
 	}
 
 	// Adds text to the end of the open code block. The last run takes it while the run is short, and a run of its own holds what does not fit.
-	private void ShowOpenCode(string text)
+	private void AppendOpenCode(string text)
 	{
 		if (_openCode is null || text.Length == 0)
 			return;
@@ -627,5 +627,5 @@ internal sealed partial class ChatMessageElement
 		return button;
 	}
 
-	private static string Truncate(string text, int length) => text.Length <= length ? text : string.Concat(text.AsSpan(0, length), "...");
+	private static string Truncate(string text, int maxCharacters) => text.Length <= maxCharacters ? text : string.Concat(text.AsSpan(0, maxCharacters), "...");
 }

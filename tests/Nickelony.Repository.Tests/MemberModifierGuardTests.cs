@@ -143,7 +143,7 @@ public sealed class MemberModifierGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileWatching/Supervision/WatcherStartCoordinator.cs: WatcherStartCoordinator.Launch",
+			"src/Toolkit/Nickelony.Toolkit.FileWatching/Supervision/WatcherStartCoordinator.cs: WatcherStartCoordinator.TryLaunch",
 			"The guard checks the result of a host-supplied factory, and the enclosing catch classifies the exception."
 		),
 

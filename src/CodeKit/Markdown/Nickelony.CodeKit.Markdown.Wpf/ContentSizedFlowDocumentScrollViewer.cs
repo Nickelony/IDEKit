@@ -72,12 +72,12 @@ internal sealed class ContentSizedFlowDocumentScrollViewer : FlowDocumentScrollV
 
 	private double GetNarrowestTableWidth()
 	{
-		int widestRow = Document is null ? 0 : GetWidestTableRow(Document);
+		int widestRow = Document is null ? 0 : GetWidestTableRowCellCount(Document);
 		return widestRow * MinTableColumnWidth;
 	}
 
 	// The cell count of the widest row among the tables of the document, which sit among its blocks, list items and sections.
-	private static int GetWidestTableRow(DependencyObject parent)
+	private static int GetWidestTableRowCellCount(DependencyObject parent)
 	{
 		int widest = 0;
 
@@ -91,7 +91,7 @@ internal sealed class ContentSizedFlowDocumentScrollViewer : FlowDocumentScrollV
 				),
 
 				Paragraph => widest,
-				DependencyObject nested => Math.Max(widest, GetWidestTableRow(nested)),
+				DependencyObject nested => Math.Max(widest, GetWidestTableRowCellCount(nested)),
 				_ => widest,
 			};
 		}

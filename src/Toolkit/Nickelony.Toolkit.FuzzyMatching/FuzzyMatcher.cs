@@ -48,7 +48,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 
 	// The working storage of one score lives on the stack up to these sizes and comes from the shared pool beyond them.
 	private const int MaxStackInts = 1024;
-	private const int MaxStackChars = 256;
+	private const int MaxStackCharacters = 256;
 
 	// A candidate whose score matrix would hold more cells than this does not match, so a pathological text cannot exhaust memory.
 	private const long MaxCells = 1 << 22;
@@ -491,7 +491,7 @@ public sealed class FuzzyMatcher : IFuzzyMatcher
 		int length = labelStart + label.Length;
 
 		char[]? rented = null;
-		Span<char> text = length <= MaxStackChars ? stackalloc char[length] : (rented = ArrayPool<char>.Shared.Rent(length)).AsSpan(0, length);
+		Span<char> text = length <= MaxStackCharacters ? stackalloc char[length] : (rented = ArrayPool<char>.Shared.Rent(length)).AsSpan(0, length);
 
 		try
 		{

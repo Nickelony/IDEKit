@@ -298,7 +298,7 @@ public sealed partial class DiffPanel
 		_revertMargin.SetHunks(Result.Hunks);
 
 		if (Layout == DiffLayoutMode.Inline)
-			ShowInlineDocument();
+			SetInlineDocument();
 
 		DiffUpdated?.Invoke(this, new DiffUpdatedEventArgs(Result));
 	}
@@ -435,10 +435,10 @@ public sealed partial class DiffPanel
 	private void HandleLayoutChanged()
 	{
 		if (Layout == DiffLayoutMode.Inline)
-			ShowInlineDocument();
+			SetInlineDocument();
 	}
 
-	private void ShowInlineDocument()
+	private void SetInlineDocument()
 	{
 		InlineDiffDocument document = InlineDiffDocumentBuilder.Build(Result);
 

@@ -32,7 +32,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// </remarks>
 public sealed class ColorPickerPopup : IDisposable
 {
-	private readonly PlacementTarget _target;
+	private readonly PlacementTarget _placementTarget;
 	private object? _focusBeforeOpen;
 
 	private bool _isEnding;
@@ -49,7 +49,7 @@ public sealed class ColorPickerPopup : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(placementTarget);
 
-		_target = placementTarget;
+		_placementTarget = placementTarget;
 
 		Picker = picker ?? new ColorPicker();
 		Popup = ColorPickerSeam.CreatePopup(placementTarget, Picker);
@@ -91,7 +91,7 @@ public sealed class ColorPickerPopup : IDisposable
 			return;
 
 		_isEnding = false;
-		_focusBeforeOpen = ColorPickerSeam.GetFocusedElement(_target);
+		_focusBeforeOpen = ColorPickerSeam.GetFocusedElement(_placementTarget);
 
 		Picker.IsInPopup = true;
 
@@ -165,7 +165,7 @@ public sealed class ColorPickerPopup : IDisposable
 			Picker.Commit();
 		}
 
-		ColorPickerSeam.RestoreFocus(_focusBeforeOpen, _target);
+		ColorPickerSeam.RestoreFocus(_focusBeforeOpen, _placementTarget);
 		_focusBeforeOpen = null;
 
 		Closed?.Invoke(this, EventArgs.Empty);

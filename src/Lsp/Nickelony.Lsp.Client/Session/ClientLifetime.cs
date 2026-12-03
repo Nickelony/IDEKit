@@ -6,7 +6,7 @@ namespace Nickelony.Lsp.Client;
 /// <summary>Owns the disposed state, the cancellation token and the completion of one client's disposal.</summary>
 /// <remarks>
 /// <para>
-/// The first <see cref="BeginDisposeAsync"/> caller claims disposal and runs the teardown. Every later caller receives
+/// The first <see cref="EnsureDisposedAsync"/> caller claims disposal and runs the teardown. Every later caller receives
 /// the completion of that teardown, so a completed dispose call means disposal finished. Claiming and completing
 /// are one step, so no caller can mark the client disposed and leave a later caller waiting.
 /// </para>
@@ -68,7 +68,7 @@ internal sealed class ClientLifetime
 	/// </summary>
 	/// <param name="teardownAsync">The teardown to run once.</param>
 	/// <returns>A task that completes when disposal finishes.</returns>
-	internal Task BeginDisposeAsync(Func<Task> teardownAsync)
+	internal Task EnsureDisposedAsync(Func<Task> teardownAsync)
 	{
 		if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
 			return _completion.Task;

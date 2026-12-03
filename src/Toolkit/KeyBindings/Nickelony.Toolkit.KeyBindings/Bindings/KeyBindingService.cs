@@ -236,7 +236,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 
 		_contexts = catalog.Descriptors.Select(descriptor => descriptor.Context).OfType<string>().ToFrozenSet(StringComparer.Ordinal);
 
-		KeyBindingOverrides current = ReadFormerIds(initialOverrides);
+		KeyBindingOverrides current = ToCurrentIds(initialOverrides);
 
 		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(current, logDiagnostics: true);
 
@@ -655,7 +655,7 @@ public sealed partial class KeyBindingService : IKeyBindingService
 		if (!KeyBindingOverrides.IsReadableVersion(loaded.Version))
 			return false;
 
-		KeyBindingOverrides read = ReadFormerIds(loaded);
+		KeyBindingOverrides read = ToCurrentIds(loaded);
 
 		KeyBindingMapBuilder.MapBuildResult buildResult = _mapBuilder.Build(read, logDiagnostics: true);
 
@@ -682,9 +682,9 @@ public sealed partial class KeyBindingService : IKeyBindingService
 	}
 
 	/// <summary>
-	/// Reads the entries a user saved under a former id of a command as the entries of its current id.
+	/// Maps the entries a user saved under a former id of a command to the entries of its current id.
 	/// </summary>
-	private KeyBindingOverrides ReadFormerIds(KeyBindingOverrides overrides) =>
+	private KeyBindingOverrides ToCurrentIds(KeyBindingOverrides overrides) =>
 		_catalog.HasFormerCommandIds ? overrides.CloneWithCurrentIds(_catalog) : overrides;
 
 	/// <summary>

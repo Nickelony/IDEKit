@@ -115,9 +115,9 @@ public sealed partial class ModalOverlay : Control
 	private void HandleKeyDown(object sender, KeyEventArgs e)
 	{
 		Key key = e.Key == Key.System ? e.SystemKey : e.Key;
-		bool isChord = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != ModifierKeys.None;
+		bool isShortcut = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt | ModifierKeys.Windows)) != ModifierKeys.None;
 
-		if (!LetsThrough(key, isChord))
+		if (!LetsThrough(key, isShortcut))
 			e.Handled = true;
 	}
 

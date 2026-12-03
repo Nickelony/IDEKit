@@ -183,7 +183,7 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 		double halfGap = LineGapOf(textView) / 2.0;
 		Canvas canvas = CreateBlock(block, halfGap);
 
-		return new BlockElement(canvas, stacksAbove: !block.Below, textBaseline: textView.DefaultBaseline - halfGap);
+		return new BlockElement(canvas, stacksAbove: !block.IsBelow, textBaseline: textView.DefaultBaseline - halfGap);
 	}
 
 	// The block is as tall as its rows and the line it belongs to, and it sits on that line's baseline, so the rows fill the space above the text,
@@ -208,10 +208,10 @@ internal sealed class ReviewBlockGenerator : VisualLineElementGenerator
 			UseLayoutRounding = false,
 		};
 
-		Canvas.SetTop(rows, (block.Below ? lineHeight : 0.0) - halfGap);
+		Canvas.SetTop(rows, (block.IsBelow ? lineHeight : 0.0) - halfGap);
 		canvas.Children.Add(rows);
 
-		TextBlock.SetBaselineOffset(canvas, (block.Below ? textView.DefaultBaseline : (lineHeight * rowCount) + textView.DefaultBaseline) - halfGap);
+		TextBlock.SetBaselineOffset(canvas, (block.IsBelow ? textView.DefaultBaseline : (lineHeight * rowCount) + textView.DefaultBaseline) - halfGap);
 
 		return canvas;
 	}

@@ -175,7 +175,7 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 		foreach (DocumentUri ended in _workspaceDiagnostics.RemoveEndedSessions(ConnectionGeneration))
 			_events.RaiseWorkspaceDiagnosticsChanged(ended, []);
 
-		_workspaceRunner.StartIfNeeded();
+		_workspaceRunner.EnsureStarted();
 	}
 
 	private long ConnectionGeneration => _context.Client?.ConnectionGeneration ?? 0;

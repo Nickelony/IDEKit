@@ -68,7 +68,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 			await getDiagnosticsAsync(uri, cancellationToken).ConfigureAwait(true)
 			?? throw new CommandUnavailableException($"{EditorPathResolver.PathOf(uri)} has no diagnostics to read.");
 
-		return Describe(diagnostics, arguments.MaxCount);
+		return ToReading(diagnostics, arguments.MaxCount);
 	}
 
 	private async Task<WorkspaceDiagnosticsReading> ReadWorkspaceAsync(
@@ -98,7 +98,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 			if (budget == 0)
 				break;
 
-			DocumentDiagnosticsReading reading = Describe(document, budget);
+			DocumentDiagnosticsReading reading = ToReading(document, budget);
 
 			files.Add(reading);
 			budget -= reading.Diagnostics.Count;
@@ -112,7 +112,7 @@ internal sealed class DiagnosticsCommandFactory(EditorPathResolver paths, Editor
 		);
 	}
 
-	private static DocumentDiagnosticsReading Describe(DocumentDiagnostics document, int maxCount)
+	private static DocumentDiagnosticsReading ToReading(DocumentDiagnostics document, int maxCount)
 	{
 		ContextDiagnostic[] ordered =
 		[

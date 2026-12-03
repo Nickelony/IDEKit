@@ -45,7 +45,7 @@ public sealed class ProtocolSenderTests
 		using var link = new FakeServerLink();
 
 		host.MakeReady(link.Session);
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		await Assert
 			.ThrowsExactlyAsync<ObjectDisposedException>(() =>
@@ -255,7 +255,7 @@ public sealed class ProtocolSenderTests
 		using var link = new FakeServerLink();
 
 		link.AnswerRequestsWith("answer");
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		string result = await host
 			.Sender.SendRequestCoreAsync<string>(

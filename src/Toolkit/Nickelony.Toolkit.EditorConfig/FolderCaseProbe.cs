@@ -36,24 +36,24 @@ internal static class FolderCaseProbe
 	}
 
 	// A system that cannot be asked, such as one before the flag existed, leaves the answer to the names in the folder.
-	internal static bool ProbeSpellings(string directory, string fileName)
+	internal static bool ProbeSpellings(string folderPath, string fileName)
 	{
 		// A name that starts with a dot is hidden on Unix, and a file can be hidden on Windows, and the entries are counted whatever their attributes.
 		var options = new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive, AttributesToSkip = 0 };
 
-		if (Directory.EnumerateFileSystemEntries(directory, fileName, options).Skip(1).Any())
+		if (Directory.EnumerateFileSystemEntries(folderPath, fileName, options).Skip(1).Any())
 			return false;
 
-		return File.Exists(Path.Combine(directory, fileName.ToUpperInvariant()));
+		return File.Exists(Path.Combine(folderPath, fileName.ToUpperInvariant()));
 	}
 
 	[SupportedOSPlatform("windows")]
-	internal static bool? ReadFlag(string directory)
+	internal static bool? ReadFlag(string folderPath)
 	{
 		try
 		{
 			using SafeFileHandle handle = CreateFileW(
-				name: ToExtendedPath(directory),
+				name: ToExtendedPath(folderPath),
 				access: ReadAttributes,
 				share: FileShare.ReadWrite | FileShare.Delete,
 				security: 0,
@@ -74,9 +74,9 @@ internal static class FolderCaseProbe
 	}
 
 	// A path that names a device or has the prefix already is left as it is. The prefix lets the call take a path of 260 characters or more, which a process without the long path setting is refused otherwise.
-	internal static string ToExtendedPath(string directory)
+	internal static string ToExtendedPath(string folderPath)
 	{
-		string path = Path.GetFullPath(directory);
+		string path = Path.GetFullPath(folderPath);
 
 		if (path.StartsWith(@"\\?\", StringComparison.Ordinal) || path.StartsWith(@"\\.\", StringComparison.Ordinal))
 			return path;

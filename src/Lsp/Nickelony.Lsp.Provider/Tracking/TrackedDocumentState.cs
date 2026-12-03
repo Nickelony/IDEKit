@@ -178,7 +178,7 @@ internal sealed class TrackedDocumentState
 	/// <typeparam name="TCache">The cache type of the slot.</typeparam>
 	/// <param name="slot">The slot that names the feature's cache.</param>
 	/// <returns>The cache of the slot.</returns>
-	internal TCache GetPayloadCache<TCache>(PayloadSlot<TCache> slot)
+	internal TCache GetOrCreatePayloadCache<TCache>(PayloadSlot<TCache> slot)
 		where TCache : class, IPayloadCache, new()
 	{
 		if (_payloadCaches.TryGetValue(slot, out IPayloadCache? existing))

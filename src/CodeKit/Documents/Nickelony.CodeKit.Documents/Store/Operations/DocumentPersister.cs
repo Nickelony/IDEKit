@@ -176,7 +176,7 @@ internal sealed class DocumentPersister
 
 		return replacement.Outcome switch
 		{
-			FileWriteOutcome.ExternalFileConflict => ReportExternalConflict(request, document, replacement.ObservedOnDiskStamp),
+			FileWriteOutcome.ExternalFileConflict => CreateExternalConflictResult(request, document, replacement.ObservedOnDiskStamp),
 
 			FileWriteOutcome.Canceled => CreateSaveResult(
 				request,
@@ -377,7 +377,7 @@ internal sealed class DocumentPersister
 
 	// The tracked stamp stays the one the content was read from, so the next save, the draft base and a reload of
 	// the dirty document all still see the conflict; the result carries the observed stamp for the caller.
-	private DocumentSaveResult ReportExternalConflict(DocumentSaveRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
+	private DocumentSaveResult CreateExternalConflictResult(DocumentSaveRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
 	{
 		lock (_syncRoot)
 		{

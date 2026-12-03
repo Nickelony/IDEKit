@@ -14,7 +14,7 @@ public sealed partial class DialogService
 	{
 		options ??= OpenFilePickerOptions.Default;
 
-		IStorageProvider storage = FindStorage(owner);
+		IStorageProvider storage = GetStorage(owner);
 
 		IReadOnlyList<IStorageFile> files = await storage
 			.OpenFilePickerAsync(CreateOpenOptions(options, await FindFolderAsync(storage, options.InitialFolderPath).ConfigureAwait(true)))
@@ -29,7 +29,7 @@ public sealed partial class DialogService
 	{
 		options ??= SaveFilePickerOptions.Default;
 
-		IStorageProvider storage = FindStorage(owner);
+		IStorageProvider storage = GetStorage(owner);
 
 		IStorageFile? file = await storage
 			.SaveFilePickerAsync(CreateSaveOptions(options, await FindFolderAsync(storage, options.InitialFolderPath).ConfigureAwait(true)))
@@ -44,7 +44,7 @@ public sealed partial class DialogService
 	{
 		options ??= FolderPickerOptions.Default;
 
-		IStorageProvider storage = FindStorage(owner);
+		IStorageProvider storage = GetStorage(owner);
 
 		IReadOnlyList<IStorageFolder> folders = await storage
 			.OpenFolderPickerAsync(CreateFolderOptions(options, await FindFolderAsync(storage, options.InitialFolderPath).ConfigureAwait(true)))
@@ -113,7 +113,7 @@ public sealed partial class DialogService
 	private static async Task<IStorageFolder?> FindFolderAsync(IStorageProvider storage, string? folderPath) =>
 		string.IsNullOrEmpty(folderPath) ? null : await storage.TryGetFolderFromPathAsync(folderPath).ConfigureAwait(true);
 
-	private IStorageProvider FindStorage(INotifyPropertyChanged? owner)
+	private IStorageProvider GetStorage(INotifyPropertyChanged? owner)
 	{
 		TopLevel? topLevel = ResolveOwner(owner) ?? FindActiveTopLevel();
 

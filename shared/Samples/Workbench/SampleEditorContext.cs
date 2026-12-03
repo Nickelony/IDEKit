@@ -351,7 +351,7 @@ internal sealed class SampleEditorContext : IDisposable
 			return Task.FromResult<DocumentDiagnostics?>(null);
 
 		if (_tabs.Panes.Find(path) is { } pane)
-			return Task.FromResult<DocumentDiagnostics?>(DescribeOpen(pane));
+			return Task.FromResult<DocumentDiagnostics?>(CaptureOpen(pane));
 
 		// A file that does not exist has no diagnostics to read, and an empty answer would call it clean.
 		if (!File.Exists(path))
@@ -362,7 +362,7 @@ internal sealed class SampleEditorContext : IDisposable
 			.. _servers.WorkspaceDiagnostics.Where(file => SampleDocuments.PathComparer.Equals(file.Path, path)).SelectMany(file => file.Diagnostics),
 		];
 
-		return Task.FromResult<DocumentDiagnostics?>(DescribeClosed(uri, held));
+		return Task.FromResult<DocumentDiagnostics?>(CaptureClosed(uri, held));
 	}
 
 	private Task<IReadOnlyList<DocumentDiagnostics>> GetWorkspaceDiagnosticsAsync(CancellationToken cancellationToken)
@@ -370,15 +370,15 @@ internal sealed class SampleEditorContext : IDisposable
 		List<DocumentDiagnostics> all = [];
 
 		foreach (SamplePane pane in _tabs.Panes.DistinctBy(pane => pane.FilePath, SampleDocuments.PathComparer))
-			all.Add(DescribeOpen(pane));
+			all.Add(CaptureOpen(pane));
 
 		foreach ((string path, IReadOnlyList<WorkspaceDiagnostic> diagnostics) in _servers.WorkspaceDiagnostics)
-			all.Add(DescribeClosed(SampleDocuments.UriOf(path), diagnostics));
+			all.Add(CaptureClosed(SampleDocuments.UriOf(path), diagnostics));
 
 		return Task.FromResult<IReadOnlyList<DocumentDiagnostics>>(all);
 	}
 
-	private DocumentDiagnostics DescribeOpen(SamplePane pane)
+	private DocumentDiagnostics CaptureOpen(SamplePane pane)
 	{
 		DocumentUri uri = SampleDocuments.UriOf(pane.FilePath);
 		long? version = _stamps.TryGetValue(uri, out long stamp) ? stamp : null;
@@ -391,7 +391,7 @@ internal sealed class SampleEditorContext : IDisposable
 		);
 	}
 
-	private static DocumentDiagnostics DescribeClosed(DocumentUri uri, IReadOnlyList<WorkspaceDiagnostic> held)
+	private static DocumentDiagnostics CaptureClosed(DocumentUri uri, IReadOnlyList<WorkspaceDiagnostic> held)
 	{
 		ContextDiagnostic[] diagnostics =
 		[

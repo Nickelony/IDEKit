@@ -60,7 +60,7 @@ public sealed class TreeViewBehaviorTests
 		host.EndDrag(TransferEffects.Move);
 
 		Assert.AreEqual("a,b,c,a1,d", DragAndDropTreeTestHost.Names(host.Roots));
-		Assert.AreEqual("a2", DragAndDropTreeTestHost.Names(host.Find("a").Children));
+		Assert.AreEqual("a2", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children));
 	}
 
 	[TestMethod]
@@ -77,7 +77,7 @@ public sealed class TreeViewBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual("a1,c,a2", DragAndDropTreeTestHost.Names(host.Find("a").Children));
+		Assert.AreEqual("a1,c,a2", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children));
 		Assert.AreEqual("a,b,d", DragAndDropTreeTestHost.Names(host.Roots));
 	}
 
@@ -97,7 +97,7 @@ public sealed class TreeViewBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual("c", DragAndDropTreeTestHost.Names(host.Find("d").Children));
+		Assert.AreEqual("c", DragAndDropTreeTestHost.Names(host.NodeOf("d").Children));
 		Assert.AreEqual("a,b,d", DragAndDropTreeTestHost.Names(host.Roots));
 	}
 
@@ -116,7 +116,7 @@ public sealed class TreeViewBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual("c,a1,a2", DragAndDropTreeTestHost.Names(host.Find("a").Children));
+		Assert.AreEqual("c,a1,a2", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children));
 	}
 
 	[TestMethod]
@@ -190,7 +190,7 @@ public sealed class TreeViewBehaviorTests
 		host.EndDrag(TransferEffects.Move);
 
 		Assert.AreEqual("a1", DragAndDropTreeTestHost.Names(host.ListItems));
-		Assert.AreEqual("a2", DragAndDropTreeTestHost.Names(host.Find("a").Children));
+		Assert.AreEqual("a2", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children));
 
 		// The item that the list holds goes back into a group of the tree.
 		(double x, double y) = host.ListPoint(0);
@@ -208,7 +208,7 @@ public sealed class TreeViewBehaviorTests
 		DispatcherTestHelpers.PumpUntilIdle();
 		host.EndDrag(TransferEffects.Move);
 
-		Assert.AreEqual("a1", DragAndDropTreeTestHost.Names(host.Find("d").Children));
+		Assert.AreEqual("a1", DragAndDropTreeTestHost.Names(host.NodeOf("d").Children));
 		Assert.IsEmpty(host.ListItems!);
 	}
 
@@ -217,20 +217,20 @@ public sealed class TreeViewBehaviorTests
 	{
 		using DragAndDropTreeTestHost host = new();
 
-		ItemsControlSeam.SelectRowOnly(host.Tree, host.RowOf("a2").Container, host.Find("a2"));
+		ItemsControlSeam.SelectRowOnly(host.Tree, host.RowOf("a2").Container, host.NodeOf("a2"));
 
 		Assert.IsTrue(host.TreeAttacher.HandleKey(-1));
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual("a2,a1", DragAndDropTreeTestHost.Names(host.Find("a").Children));
+		Assert.AreEqual("a2,a1", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children));
 		Assert.AreEqual("a,b,c,d", DragAndDropTreeTestHost.Names(host.Roots));
 
 		Assert.IsTrue(host.TreeAttacher.HandleKey(-1));
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		Assert.AreEqual("a2,a1", DragAndDropTreeTestHost.Names(host.Find("a").Children), "The first child has no place to go within its parent.");
+		Assert.AreEqual("a2,a1", DragAndDropTreeTestHost.Names(host.NodeOf("a").Children), "The first child has no place to go within its parent.");
 	}
 
 	private static bool IsShown(DropHighlight highlight) =>

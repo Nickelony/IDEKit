@@ -18,7 +18,7 @@ internal static class PeImageOperations
 
 	private const int DebugEntryLength = 28;
 
-	internal static bool IsAlignment(int alignment, int max) => alignment >= 0 && alignment <= max && (alignment & (alignment - 1)) == 0;
+	internal static bool IsAlignment(int alignment, int maxAlignment) => alignment >= 0 && alignment <= maxAlignment && (alignment & (alignment - 1)) == 0;
 
 	/// <exception cref="InvalidDataException">The aligned value passes the 2 GiB that an image holds.</exception>
 	internal static int Align(int value, int alignment)

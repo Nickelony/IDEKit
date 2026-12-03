@@ -65,7 +65,7 @@ public static class ThreeWayMerger
 		return new MergeResult(
 			segments,
 			decisions: FrozenDictionary<int, MergeDecision>.Empty,
-			lineTerminator: FindLineTerminator(baseArray, currentArray, incomingArray),
+			lineTerminator: GetLineTerminator(baseArray, currentArray, incomingArray),
 			hitTimeout: currentDiff.HitTimeout || incomingDiff.HitTimeout
 		);
 	}
@@ -203,7 +203,7 @@ public static class ThreeWayMerger
 	}
 
 	// The terminator the markers of an undecided conflict use: the first one any side has, or LF.
-	private static string FindLineTerminator(string[] baseLines, string[] currentLines, string[] incomingLines)
+	private static string GetLineTerminator(string[] baseLines, string[] currentLines, string[] incomingLines)
 	{
 		foreach (string[] lines in (string[][])[baseLines, currentLines, incomingLines])
 		{

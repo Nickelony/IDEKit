@@ -23,7 +23,7 @@ public static class WordMatcher
 	private const int MaxWordStartQueryCharacters = 512;
 
 	// A query and a text up to this length are lowercased into stack buffers, so a miss allocates nothing.
-	private const int StackBufferLength = 256;
+	private const int MaxStackCharacters = 256;
 
 	/// <summary>
 	/// Matches a query against a text in the first form that holds, and reports the matched characters.
@@ -61,10 +61,10 @@ public static class WordMatcher
 		try
 		{
 			Span<char> queryBuffer =
-				query.Length <= StackBufferLength ? stackalloc char[query.Length] : (rentedQuery = ArrayPool<char>.Shared.Rent(query.Length));
+				query.Length <= MaxStackCharacters ? stackalloc char[query.Length] : (rentedQuery = ArrayPool<char>.Shared.Rent(query.Length));
 
 			Span<char> textBuffer =
-				text.Length <= StackBufferLength ? stackalloc char[text.Length] : (rentedText = ArrayPool<char>.Shared.Rent(text.Length));
+				text.Length <= MaxStackCharacters ? stackalloc char[text.Length] : (rentedText = ArrayPool<char>.Shared.Rent(text.Length));
 
 			ReadOnlySpan<char> lowerQuery = queryBuffer[..query.AsSpan().ToLowerInvariant(queryBuffer)];
 			ReadOnlySpan<char> lowerText = textBuffer[..text.AsSpan().ToLowerInvariant(textBuffer)];

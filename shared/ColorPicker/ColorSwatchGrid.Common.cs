@@ -45,7 +45,7 @@ public sealed partial class ColorSwatchGrid
 	private ColorSwatchModel[] _models = [];
 	private bool _hasFocus;
 
-	private CheckerboardSource GetCheckerboard()
+	private CheckerboardSource GetOrCreateCheckerboard()
 	{
 		if (_checkerboard is null)
 		{
@@ -60,7 +60,7 @@ public sealed partial class ColorSwatchGrid
 	private void HandleCheckerboardChanged(object? sender, EventArgs e)
 	{
 		foreach (ColorSwatchModel model in _models)
-			model.Repaint(GetCheckerboard());
+			model.Repaint(GetOrCreateCheckerboard());
 	}
 
 	/// <summary>
@@ -140,7 +140,7 @@ public sealed partial class ColorSwatchGrid
 	{
 		IReadOnlyList<ArgbColor?> slots = _observedPalette?.Slots ?? [];
 
-		_models = [.. slots.Select((color, index) => new ColorSwatchModel(index, color, GetCheckerboard()))];
+		_models = [.. slots.Select((color, index) => new ColorSwatchModel(index, color, GetOrCreateCheckerboard()))];
 		CursorIndex = _models.Length == 0 ? 0 : Math.Clamp(CursorIndex, 0, _models.Length - 1);
 
 		UpdateStates();

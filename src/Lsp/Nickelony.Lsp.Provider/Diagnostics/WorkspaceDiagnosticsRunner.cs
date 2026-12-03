@@ -95,7 +95,7 @@ internal sealed class WorkspaceDiagnosticsRunner
 	}
 
 	/// <summary>Starts a pull when the server supports it and none runs on the current connection.</summary>
-	internal void StartIfNeeded()
+	internal void EnsureStarted()
 	{
 		if (!CanPull(out ILanguageServerClient? client))
 			return;

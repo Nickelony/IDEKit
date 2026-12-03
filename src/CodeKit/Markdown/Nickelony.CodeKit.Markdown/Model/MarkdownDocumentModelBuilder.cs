@@ -317,7 +317,7 @@ public static class MarkdownDocumentModelBuilder
 			// An image whose alt text is empty would otherwise render as nothing at all; the image target is
 			// shown as a muted italic placeholder so the image stays visible in the flow.
 			return inlines.Count == 0
-				? new MarkdownSpan([new MarkdownImagePlaceholder(CreateImagePlaceholderText(linkInline, context))])
+				? new MarkdownSpan([new MarkdownImagePlaceholder(GetImagePlaceholderText(linkInline, context))])
 				: new MarkdownSpan(inlines);
 		}
 
@@ -338,7 +338,7 @@ public static class MarkdownDocumentModelBuilder
 	private static Uri? ResolveOpenableUri(string? url, MarkdownBuildContext context) =>
 		Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && context.SupportedSchemes.Contains(uri.Scheme) ? uri : null;
 
-	private static string CreateImagePlaceholderText(LinkInline image, MarkdownBuildContext context) =>
+	private static string GetImagePlaceholderText(LinkInline image, MarkdownBuildContext context) =>
 		string.IsNullOrWhiteSpace(image.Url) ? context.ImagePlaceholderText : image.Url!;
 
 	// Content past the depth cap keeps its words and loses its structure. Both walks are iterative, because the depth that needs the cap

@@ -119,7 +119,7 @@ internal sealed class FoldingPresenter : IDisposable
 	/// <remarks>
 	/// A fold that reaches past the end of the document is skipped. A call after <see cref="Dispose"/> does nothing.
 	/// </remarks>
-	internal void ShowFolds(IReadOnlyList<FoldPlan> folds)
+	internal void SetFolds(IReadOnlyList<FoldPlan> folds)
 	{
 		if (_manager is not { } manager)
 			return;

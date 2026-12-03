@@ -79,7 +79,7 @@ public sealed class StartupCoordinatorTests
 		RecordingLanguageServerTransport transport = CreateTransportWithoutConnection();
 		ClientCollaboratorTestHost host = CreateHost(transport);
 
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		await Assert
 			.ThrowsExactlyAsync<ObjectDisposedException>(() => host.Startup.EnsureStartedAsync(TestContext.CancellationToken))
@@ -151,7 +151,7 @@ public sealed class StartupCoordinatorTests
 
 		await connectReached.Task.WaitAsync(TestPolling.DefaultTimeout, TestContext.CancellationToken).ConfigureAwait(false);
 
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 		host.Lifetime.Cancel();
 
 		LanguageServerStartupResult result = await startTask
@@ -434,7 +434,7 @@ public sealed class StartupCoordinatorTests
 			{
 				SessionActivated = cancellationToken =>
 				{
-					_ = host!.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+					_ = host!.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 					throw new IOException("The connection was closed by the disposal.");
 				},
 			}

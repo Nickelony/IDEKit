@@ -1483,9 +1483,26 @@ renamed or moved public member joins the break list of 10.4.
   checks that rather than looking for work. It runs the full funnel of 10.8 at full size, with the same effort
   levels: the scanners, the judges, the blind second reviewer, the recall check, the verify step, the merger, the
   anti-churn check and the lanes. The owner values the shape of the API at least as much as its names (owner's
-  word of 2026-11-30). It uses the same
-  bar; a finding that
-  would only rename is sent back to the 10.8 list instead. Every break joins the 10.4 break list.
+  word of 2026-11-30). It uses the same bar; a finding that would only rename is sent back to the 10.8 list
+  instead. Every break joins the 10.4 break list.
+  Amended 2026-12-03 with the lessons of 10.8 (agreed 2026-12-02): the irreversibility filter comes first, then
+  visibility, then the checks against CONVENTIONS.md; usability probes use real consumer code; every finding meets a
+  concrete bar with the call site before and after; the delegation rule is agreed before the run; each stage has a
+  stop rule but the accepted candidates have no cap; and tooling comes before judging. Names are frozen after 10.8
+  except for members that 10.9 creates or reshapes. A newcomer cold read runs before the scanners: Haiku readers get
+  one package's public surface each (signatures and XML summaries, no bodies), once blind and once with
+  CONVENTIONS.md, plus one read of the guides and samples, and write what they expect each member to do, what they
+  would guess wrong and which names they cannot tell apart. The scanners do their own pass first and then check the
+  cold-read list for their slice as a second step; only what they confirm enters the funnel. A Haiku shape sweep
+  takes the mechanical checks (for example the cancellation token last and defaulted, `Async` on exactly the
+  methods that return a task, nullable annotations that match the docs, overload chains that end in the full form,
+  no public mutable collections, the event handler shape) and sends its evidence-backed items straight to the Opus
+  funnel, so the Sonnet scanners keep their count but drop those checks and spend their time on judgment. Which
+  checks move is measured first: a pilot runs Haiku and Sonnet with the full checklist on three or four slices of
+  different kinds, and a check moves to Haiku when Haiku finds about 80% or more of what Sonnet found there and the
+  funnel confirmed. Haiku runs literal sweeps, Sonnet scanners judge the shape and Opus reviews. The pass keeps its
+  full size; the weekly usage is no constraint (owner's word of 2026-12-03), and the fixes may land on a later day
+  than the finds.
 - [ ] **10.10 new (owner decision of 2026-11-30)** A catalog of the packages, for people and agents, after 10.9 so
   that it reads settled names. One page per repository, grouped by domain (files and paths, commands and keys,
   controls, state and settings, processes, imaging and so on), with a row per package: what it is, use it when,

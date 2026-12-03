@@ -328,7 +328,7 @@ internal sealed class DiagnosticsPullCoordinator
 		if (report.IsUnchanged)
 		{
 			if (IsCurrentDocumentSnapshot(document))
-				GetSources(document.DocumentUri).StoreResultId(identifier, report.ResultId);
+				GetOrCreateSources(document.DocumentUri).StoreResultId(identifier, report.ResultId);
 
 			return;
 		}
@@ -346,7 +346,7 @@ internal sealed class DiagnosticsPullCoordinator
 		}
 
 		// The sources of a document apply one at a time, so each stored payload holds every source's last report.
-		DocumentPullState sources = GetSources(document.DocumentUri);
+		DocumentPullState sources = GetOrCreateSources(document.DocumentUri);
 		IReadOnlyList<Diagnostic>? diagnostics;
 		long applied;
 
@@ -383,7 +383,7 @@ internal sealed class DiagnosticsPullCoordinator
 	// A result id names a report of the session that issued it, so the state of an earlier session is never read.
 
 	// A server that numbers its ids from the start in every session would otherwise answer "unchanged" for a report it never made, and a source that the new session no longer registers would keep its last items in every merged report.
-	private DocumentPullState GetSources(DocumentUri documentUri)
+	private DocumentPullState GetOrCreateSources(DocumentUri documentUri)
 	{
 		long generation = _context.Client?.ConnectionGeneration ?? 0;
 
@@ -424,7 +424,7 @@ internal sealed class DiagnosticsPullCoordinator
 	/// </remarks>
 	private void RetainSources(MirroredDocumentSnapshot document, IReadOnlyList<string?> identifiers)
 	{
-		DocumentPullState sources = GetSources(document.DocumentUri);
+		DocumentPullState sources = GetOrCreateSources(document.DocumentUri);
 
 		IReadOnlyList<Diagnostic>? diagnostics;
 		long applied;

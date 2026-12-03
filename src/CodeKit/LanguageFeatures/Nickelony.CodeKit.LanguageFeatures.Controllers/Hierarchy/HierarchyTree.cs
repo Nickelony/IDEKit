@@ -195,12 +195,12 @@ public sealed class HierarchyTree
 
 	private async Task<bool> LoadAsync(HierarchyNode node, CancellationToken cancellationToken)
 	{
-		if (node.PendingLoad is { } pending)
-			return await pending.ConfigureAwait(true);
+		if (node.InFlightLoad is { } inFlight)
+			return await inFlight.ConfigureAwait(true);
 
 		var source = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		node.PendingLoad = source.Task;
+		node.InFlightLoad = source.Task;
 		Changed?.Invoke(this, EventArgs.Empty);
 
 		bool loaded = false;
@@ -221,7 +221,7 @@ public sealed class HierarchyTree
 		}
 		finally
 		{
-			node.PendingLoad = null;
+			node.InFlightLoad = null;
 			source.SetResult(loaded);
 
 			// A load that ends without children, because the provider answered nothing or the request was canceled or failed, still ends the

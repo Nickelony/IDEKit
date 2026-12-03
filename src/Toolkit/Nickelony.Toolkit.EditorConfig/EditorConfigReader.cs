@@ -95,12 +95,12 @@ public static class EditorConfigReader
 	{
 		List<(string Folder, EditorConfigFile File)> files = [];
 
-		for (string? directory = Path.GetDirectoryName(fullPath); directory is not null; directory = Path.GetDirectoryName(directory))
+		for (string? folderPath = Path.GetDirectoryName(fullPath); folderPath is not null; folderPath = Path.GetDirectoryName(folderPath))
 		{
-			if (!TryParse(directory, out EditorConfigFile? file))
+			if (!TryParse(folderPath, out EditorConfigFile? file))
 				continue;
 
-			files.Add((directory, file));
+			files.Add((folderPath, file));
 
 			if (file.IsRoot)
 				break;
@@ -109,18 +109,18 @@ public static class EditorConfigReader
 		return files;
 	}
 
-	private static bool TryParse(string directory, [NotNullWhen(true)] out EditorConfigFile? file)
+	private static bool TryParse(string folderPath, [NotNullWhen(true)] out EditorConfigFile? file)
 	{
 		file = null;
 
 		try
 		{
-			string path = Path.Combine(directory, FileName);
+			string path = Path.Combine(folderPath, FileName);
 
 			if (!File.Exists(path))
 				return false;
 
-			bool ignoreCase = FolderCaseProbe.IgnoresCase(directory, FileName);
+			bool ignoreCase = FolderCaseProbe.IgnoresCase(folderPath, FileName);
 
 			file = EditorConfigFile.Parse(File.ReadLines(path), ignoreCase);
 			return true;

@@ -46,12 +46,12 @@ public sealed partial class ModalOverlay
 	/// and move the focus do.
 	/// </summary>
 	/// <param name="key">The key that was pressed.</param>
-	/// <param name="isChord">
+	/// <param name="isShortcut">
 	/// Whether Control, Alt or the Windows key is down, which makes the key a shortcut and no text.
 	/// </param>
-	private static bool LetsThrough(Key key, bool isChord)
+	private static bool LetsThrough(Key key, bool isShortcut)
 	{
-		if (isChord)
+		if (isShortcut)
 			return false;
 
 		return key

@@ -33,7 +33,7 @@ public sealed class ClientLifetimeTests
 
 		lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce);
 
-		await lifetime.BeginDisposeAsync(static () => Task.CompletedTask).ConfigureAwait(false);
+		await lifetime.EnsureDisposedAsync(static () => Task.CompletedTask).ConfigureAwait(false);
 
 		ObjectDisposedException disposed = Assert.ThrowsExactly<ObjectDisposedException>(() =>
 			lifetime.ThrowIfDisposed(DisposedAccessPolicy.Enforce)
@@ -45,14 +45,14 @@ public sealed class ClientLifetimeTests
 	}
 
 	[TestMethod]
-	public async Task BeginDisposeAsync_FirstCaller_MarksDisposedBeforeTheTeardownRunsAndRunsItOnce()
+	public async Task EnsureDisposedAsync_FirstCaller_MarksDisposedBeforeTheTeardownRunsAndRunsItOnce()
 	{
 		ClientLifetime lifetime = Create();
 		int runs = 0;
 		bool disposedDuringTeardown = false;
 
 		await lifetime
-			.BeginDisposeAsync(() =>
+			.EnsureDisposedAsync(() =>
 			{
 				runs++;
 				disposedDuringTeardown = lifetime.IsDisposed;
@@ -67,19 +67,19 @@ public sealed class ClientLifetimeTests
 	}
 
 	[TestMethod]
-	public async Task BeginDisposeAsync_LaterCaller_WaitsForTheTeardownTheFirstCallerStartedAndDoesNotRunItAgain()
+	public async Task EnsureDisposedAsync_LaterCaller_WaitsForTheTeardownTheFirstCallerStartedAndDoesNotRunItAgain()
 	{
 		ClientLifetime lifetime = Create();
 		var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		int runs = 0;
 
-		Task first = lifetime.BeginDisposeAsync(async () =>
+		Task first = lifetime.EnsureDisposedAsync(async () =>
 		{
 			runs++;
 			await release.Task.ConfigureAwait(false);
 		});
 
-		Task second = lifetime.BeginDisposeAsync(() =>
+		Task second = lifetime.EnsureDisposedAsync(() =>
 		{
 			runs++;
 			return Task.CompletedTask;
@@ -96,12 +96,12 @@ public sealed class ClientLifetimeTests
 	}
 
 	[TestMethod]
-	public async Task BeginDisposeAsync_TeardownThrows_FaultsTheFirstCallerAndStillCompletesLaterCallers()
+	public async Task EnsureDisposedAsync_TeardownThrows_FaultsTheFirstCallerAndStillCompletesLaterCallers()
 	{
 		ClientLifetime lifetime = Create();
 
-		Task first = lifetime.BeginDisposeAsync(static () => throw new InvalidOperationException("Simulated teardown failure."));
-		Task second = lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		Task first = lifetime.EnsureDisposedAsync(static () => throw new InvalidOperationException("Simulated teardown failure."));
+		Task second = lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => first).ConfigureAwait(false);
 		await second.WaitAsync(TestPolling.DefaultTimeout).ConfigureAwait(false);

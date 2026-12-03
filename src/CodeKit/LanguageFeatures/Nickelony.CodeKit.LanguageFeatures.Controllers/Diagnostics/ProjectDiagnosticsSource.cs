@@ -257,10 +257,10 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 			return;
 		}
 
-		BeginAnalysis();
+		StartAnalysisRun();
 	}
 
-	private void BeginAnalysis()
+	private void StartAnalysisRun()
 	{
 		// The run supersedes the outstanding one and takes its generation on the turn that calls the hook, before the host reads any text, so
 		// a change reported from here on makes this run stale.
@@ -278,7 +278,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 			return;
 
 		_isStartPending = false;
-		BeginAnalysis();
+		StartAnalysisRun();
 	}
 
 	private async Task RunAnalysisAsync(int generation)

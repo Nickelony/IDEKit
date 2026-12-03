@@ -77,7 +77,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		int budget = arguments.MaxCount;
 		int total = CountSymbols(symbols);
 
-		return new DocumentSymbolsReading(path, total, Truncated: total > arguments.MaxCount, Symbols: Describe(symbols, lines, ref budget));
+		return new DocumentSymbolsReading(path, total, Truncated: total > arguments.MaxCount, Symbols: ToReadings(symbols, lines, ref budget));
 	}
 
 	private async Task<WorkspaceSymbolsReading> SearchAsync(
@@ -113,7 +113,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		List<WorkspaceSymbolReading> readings = [];
 
 		foreach (WorkspaceSymbolEntry entry in inside.Take(arguments.MaxCount))
-			readings.Add(Describe(await ResolveAsync(entry, cancellationToken).ConfigureAwait(true)));
+			readings.Add(ToReading(await ResolveAsync(entry, cancellationToken).ConfigureAwait(true)));
 
 		return new WorkspaceSymbolsReading(
 			Query: arguments.Query,
@@ -175,7 +175,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 		}
 	}
 
-	private static WorkspaceSymbolReading Describe(WorkspaceSymbol symbol)
+	private static WorkspaceSymbolReading ToReading(WorkspaceSymbol symbol)
 	{
 		return new WorkspaceSymbolReading(
 			Name: symbol.Name,
@@ -198,7 +198,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 	}
 
 	// The budget counts a symbol before its children, so a cut keeps the outline from the top down.
-	private static List<SymbolReading> Describe(IReadOnlyList<DocumentSymbol> symbols, TextLineMap lines, ref int budget)
+	private static List<SymbolReading> ToReadings(IReadOnlyList<DocumentSymbol> symbols, TextLineMap lines, ref int budget)
 	{
 		List<SymbolReading> readings = [];
 
@@ -216,7 +216,7 @@ internal sealed class SymbolCommandFactory(EditorPathResolver paths, EditorComma
 					Detail: symbol.Detail,
 					Range: PositionsOf(symbol.Range, lines),
 					SelectionRange: PositionsOf(symbol.SelectionRange, lines),
-					Children: Describe(symbol.Children, lines, ref budget)
+					Children: ToReadings(symbol.Children, lines, ref budget)
 				)
 			);
 		}

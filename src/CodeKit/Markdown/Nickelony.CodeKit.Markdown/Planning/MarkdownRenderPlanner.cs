@@ -88,13 +88,13 @@ public static class MarkdownRenderPlanner
 		if (options.WideContent != MarkdownWideContentMode.ScrollHorizontally || double.IsInfinity(theme.MaxWidth))
 			return 0.0;
 
-		double widest = GetWidestTable(plans, leadingWidth: 0.0);
+		double widest = GetWidestTableWidth(plans, leadingWidth: 0.0);
 
 		return widest > theme.MaxWidth ? widest : 0.0;
 	}
 
 	// The width a table needs plus the horizontal room that the quotes and lists around it take.
-	private static double GetWidestTable(IReadOnlyList<MarkdownBlockPlan> plans, double leadingWidth)
+	private static double GetWidestTableWidth(IReadOnlyList<MarkdownBlockPlan> plans, double leadingWidth)
 	{
 		double widest = 0.0;
 
@@ -107,7 +107,7 @@ public static class MarkdownRenderPlanner
 					+ table.Margin.Right
 					+ (table.ColumnCount * MarkdownLayout.MinTableColumnWidth),
 
-				MarkdownQuotePlan quote => GetWidestTable(
+				MarkdownQuotePlan quote => GetWidestTableWidth(
 					quote.Blocks,
 
 					leadingWidth
@@ -120,7 +120,7 @@ public static class MarkdownRenderPlanner
 				),
 
 				MarkdownListPlan list => list
-					.Items.Select(item => GetWidestTable(item.Blocks, leadingWidth + list.Margin.Left + list.Margin.Right + list.MarkerGap))
+					.Items.Select(item => GetWidestTableWidth(item.Blocks, leadingWidth + list.Margin.Left + list.Margin.Right + list.MarkerGap))
 					.DefaultIfEmpty(0.0)
 					.Max(),
 

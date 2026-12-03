@@ -507,7 +507,7 @@ internal sealed class MirroredDocumentTracker
 	)
 		where TCache : class, IPayloadCache, new()
 	{
-		return WithTrackedDocument(documentUri, state => read(state.GetPayloadCache(slot)), fallbackValue);
+		return WithTrackedDocument(documentUri, state => read(state.GetOrCreatePayloadCache(slot)), fallbackValue);
 	}
 
 	/// <summary>
@@ -555,7 +555,7 @@ internal sealed class MirroredDocumentTracker
 	)
 		where TCache : class, IPayloadCache, new()
 	{
-		return WithTrackedDocument(documentUri, state => accepts(state) && store(state.GetPayloadCache(slot)), fallbackValue: false);
+		return WithTrackedDocument(documentUri, state => accepts(state) && store(state.GetOrCreatePayloadCache(slot)), fallbackValue: false);
 	}
 
 	/// <summary>

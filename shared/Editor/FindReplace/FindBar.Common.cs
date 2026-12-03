@@ -457,12 +457,12 @@ public partial class FindBar
 			SummaryPart.Text = SummaryText;
 
 		SetSummaryToolTip(_summaryToolTip);
-		DescribeParts();
+		SetPartDescriptions();
 
 		if (_replaceToggle is not null)
 			_replaceToggle.IsChecked = IsReplaceVisible;
 
-		ShowScopeItems();
+		SetScopeBoxItems();
 		UpdateStates();
 
 		SubscribeText(FindBoxPart, HandleQueryEdited);
@@ -523,7 +523,7 @@ public partial class FindBar
 	}
 
 	// The tooltips name the keys that the bar handles, so they belong to the behavior and not to the template.
-	private void DescribeParts()
+	private void SetPartDescriptions()
 	{
 		if (_parts is not { } parts)
 			return;
@@ -561,10 +561,10 @@ public partial class FindBar
 		}
 
 		if (FindBoxPart is not null)
-			ApplyPlaceholder(FindBoxPart, labels.FindBoxPlaceholder);
+			SetPlaceholderText(FindBoxPart, labels.FindBoxPlaceholder);
 
 		if (ReplaceBoxPart is not null)
-			ApplyPlaceholder(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
+			SetPlaceholderText(ReplaceBoxPart, labels.ReplaceBoxPlaceholder);
 
 	}
 
@@ -641,7 +641,7 @@ public partial class FindBar
 	{
 		Controller.Labels = Labels;
 
-		DescribeParts();
+		SetPartDescriptions();
 		UpdateSummary();
 		RefreshScopeItems(force: true);
 	}
@@ -668,7 +668,7 @@ public partial class FindBar
 
 	// The counter is a live region, and it announces a result of the query only: an empty query at each open and the question mark of a search that
 	// runs say nothing a user needs. Avalonia announces from the change of the text, so the live setting of the new state is set before the text.
-	private void ShowSummary(string text, bool isProblem, string? toolTip, bool announce)
+	private void SetSummary(string text, bool isProblem, string? toolTip, bool announce)
 	{
 		SummaryText = text;
 		_summaryToolTip = toolTip;
@@ -1408,19 +1408,19 @@ public partial class FindBar
 
 		if (!force && options.SequenceEqual(_scopeItems))
 		{
-			ShowScopeItems(resetItems: false);
+			SetScopeBoxItems(resetItems: false);
 
 			return;
 		}
 
 		_scopeItems = options;
 
-		ShowScopeItems(resetItems: true);
+		SetScopeBoxItems(resetItems: true);
 
 		ScopeItemsChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private void ShowScopeItems(bool resetItems = true)
+	private void SetScopeBoxItems(bool resetItems = true)
 	{
 		if (_scopeBox is null)
 			return;
@@ -1621,7 +1621,7 @@ public partial class FindBar
 		if (Controller.IsSearching)
 		{
 			// The text of the find widget is a question mark while the position is unknown, and the tooltip says why.
-			ShowSummary(Labels.UnknownPosition, isProblem: false, Labels.SearchingTooltip, announce: false);
+			SetSummary(Labels.UnknownPosition, isProblem: false, Labels.SearchingTooltip, announce: false);
 			return;
 		}
 
@@ -1634,7 +1634,7 @@ public partial class FindBar
 				_ => Labels.InvalidPattern,
 			};
 
-			ShowSummary(summary, isProblem: true, Controller.FailureMessage, announce: true);
+			SetSummary(summary, isProblem: true, Controller.FailureMessage, announce: true);
 			return;
 		}
 
@@ -1643,7 +1643,7 @@ public partial class FindBar
 		if (count == 0)
 		{
 			// An empty query has no result either, and only a query that found nothing is a problem.
-			ShowSummary(Labels.NoResults, isProblem: Controller.Query.Text.Length > 0, null, announce: Controller.Query.Text.Length > 0);
+			SetSummary(Labels.NoResults, isProblem: Controller.Query.Text.Length > 0, null, announce: Controller.Query.Text.Length > 0);
 			return;
 		}
 
@@ -1652,7 +1652,7 @@ public partial class FindBar
 		string current = Controller.CurrentIndex < 0 ? Labels.UnknownPosition : (Controller.CurrentIndex + 1).ToString(CultureInfo.InvariantCulture);
 
 		// A position that is not known yet is not announced, and the position that follows it is.
-		ShowSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null, announce: Controller.CurrentIndex >= 0);
+		SetSummary(string.Format(CultureInfo.CurrentCulture, Labels.MatchPositionFormat, current, total), isProblem: false, null, announce: Controller.CurrentIndex >= 0);
 	}
 
 	private bool HandleKey(Key key, bool control, bool shift, bool alt, KeySourceKind source)

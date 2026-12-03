@@ -251,7 +251,7 @@ public static class TextEditKernel
 			kind,
 			editIndex,
 			relatedEditIndex: conflicting.EditIndex,
-			message: TextEditConflictMessages.GetIssueMessage(kind)
+			message: TextEditConflictText.GetIssueMessage(kind)
 		);
 	}
 
@@ -278,7 +278,7 @@ public static class TextEditKernel
 					kind: conflict.Kind,
 					editIndex: conflict.EditIndex,
 					relatedEditIndex: conflict.RelatedEditIndex,
-					message: TextEditConflictMessages.GetIssueMessage(conflict.Kind)
+					message: TextEditConflictText.GetIssueMessage(conflict.Kind)
 				)
 			);
 		}

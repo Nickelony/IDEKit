@@ -69,7 +69,7 @@ public sealed class DragHubTests
 		DragSession session = CreateSession();
 
 		_ = hub.TryBegin(session);
-		string text = DragHub.DescribeSession(session).ToText();
+		string text = DragHub.CreateDescriptor(session).ToText();
 
 		DragPayload payload = hub.ReadPayload(text, ["C:\\x"], "text");
 
@@ -85,7 +85,7 @@ public sealed class DragHubTests
 	public void ReadPayload_OfAnUnknownSession_IsExternalButKeepsTheDescriptor()
 	{
 		DragHub hub = new();
-		string text = DragHub.DescribeSession(CreateSession("wad")).ToText();
+		string text = DragHub.CreateDescriptor(CreateSession("wad")).ToText();
 
 		DragPayload payload = hub.ReadPayload(text, [], null);
 
@@ -102,7 +102,7 @@ public sealed class DragHubTests
 		DragSession session = CreateSession();
 
 		_ = hub.TryBegin(session);
-		string text = (DragHub.DescribeSession(session) with { ProcessId = Environment.ProcessId + 1 }).ToText();
+		string text = (DragHub.CreateDescriptor(session) with { ProcessId = Environment.ProcessId + 1 }).ToText();
 
 		DragPayload payload = hub.ReadPayload(text, [], null);
 
@@ -129,7 +129,7 @@ public sealed class DragHubTests
 		DragSession session = CreateSession();
 
 		_ = hub.TryBegin(session);
-		DragPayload payload = hub.ReadPayload(DragHub.DescribeSession(session).ToText(), [], null);
+		DragPayload payload = hub.ReadPayload(DragHub.CreateDescriptor(session).ToText(), [], null);
 
 		Assert.IsTrue(payload.TryGetItems(out IReadOnlyList<string> strings));
 		Assert.AreSequenceEqual(["a", "b"], [.. strings]);

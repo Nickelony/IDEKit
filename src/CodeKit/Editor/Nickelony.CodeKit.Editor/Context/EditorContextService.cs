@@ -120,10 +120,10 @@ public sealed class EditorContextService : IDisposable
 			TextLineMap? lines = view is null ? null : TextLineMap.Build(view.Text);
 
 			if (isActive && view is not null && lines is not null)
-				active = DescribeActive(document, view, lines);
+				active = CaptureActive(document, view, lines);
 
 			if (_options.IncludeOpenDocuments)
-				open.Add(DescribeOpen(document, isActive, wantsDiagnostics ? lines : null));
+				open.Add(CaptureOpen(document, isActive, wantsDiagnostics ? lines : null));
 		}
 
 		return new EditorContextSnapshot(active, open);
@@ -148,7 +148,7 @@ public sealed class EditorContextService : IDisposable
 		_debouncer.Dispose();
 	}
 
-	private ActiveEditorContext DescribeActive(IEditorContextDocument document, EditorViewSnapshot view, TextLineMap lines)
+	private ActiveEditorContext CaptureActive(IEditorContextDocument document, EditorViewSnapshot view, TextLineMap lines)
 	{
 		int length = lines.TextLength;
 		int caret = Math.Clamp(view.CaretOffset, 0, length);
@@ -186,7 +186,7 @@ public sealed class EditorContextService : IDisposable
 		);
 	}
 
-	private OpenDocumentContext DescribeOpen(IEditorContextDocument document, bool isActive, TextLineMap? lines)
+	private OpenDocumentContext CaptureOpen(IEditorContextDocument document, bool isActive, TextLineMap? lines)
 	{
 		IReadOnlyList<ContextDiagnostic> diagnostics = [];
 		int count = 0;

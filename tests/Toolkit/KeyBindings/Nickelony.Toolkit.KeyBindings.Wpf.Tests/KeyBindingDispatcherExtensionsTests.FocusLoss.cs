@@ -12,46 +12,46 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_FocusLeavesTheScope_DiscardsThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+		Assert.IsTrue(host.Dispatcher.HasPendingChord);
 
-		rig.Outside.Focus();
+		host.Outside.Focus();
 
-		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+		Assert.IsFalse(host.Dispatcher.HasPendingChord);
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_FocusMovesWithinTheScope_KeepsThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		rig.AlsoInside.Focus();
+		host.AlsoInside.Focus();
 
-		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+		Assert.IsTrue(host.Dispatcher.HasPendingChord);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, rig.Dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.F, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Dispatched, host.Dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.F, Key.LeftCtrl), null));
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_FocusMovesIntoAContextMenuOfTheScope_KeepsThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
 		var item = new MenuItem { Header = "Item" };
-		var menu = new ContextMenu { Items = { item }, PlacementTarget = rig.Inside };
+		var menu = new ContextMenu { Items = { item }, PlacementTarget = host.Inside };
 
 		menu.IsOpen = true;
 
-		WpfToolkitTestHost.PumpDispatcher(rig.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
+		WpfToolkitTestHost.PumpDispatcher(host.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
 
 		try
 		{
 			Assert.IsTrue(item.Focus());
 			Assert.AreSame(item, Keyboard.FocusedElement);
-			Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			Assert.IsTrue(host.Dispatcher.HasPendingChord);
 		}
 		finally
 		{
@@ -63,95 +63,95 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_DiscardsThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		TestWindowActivation.Deactivate(rig.Window);
+		TestWindowActivation.Deactivate(host.Window);
 
-		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+		Assert.IsFalse(host.Dispatcher.HasPendingChord);
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_ScopeIsUnloaded_DiscardsThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		((StackPanel)rig.Window.Content).Children.Remove(rig.Scope);
-		WpfToolkitTestHost.PumpDispatcher(rig.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
+		((StackPanel)host.Window.Content).Children.Remove(host.Scope);
+		WpfToolkitTestHost.PumpDispatcher(host.Window.Dispatcher, System.Windows.Threading.DispatcherPriority.Background);
 
-		Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+		Assert.IsFalse(host.Dispatcher.HasPendingChord);
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_AfterTheDisposal_LeavesThePendingChord()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		rig.Subscription.Dispose();
-		rig.Outside.Focus();
-		TestWindowActivation.Deactivate(rig.Window);
+		host.Subscription.Dispose();
+		host.Outside.Focus();
+		TestWindowActivation.Deactivate(host.Window);
 
-		Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+		Assert.IsTrue(host.Dispatcher.HasPendingChord);
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_OnAChain_DiscardsThePendingChordOfTheDispatcherThatHoldsIt()
 	{
-		using var rig = new ChordRig(asChain: true);
+		using var host = new ChordTestHost(asChain: true);
 
-		Assert.IsTrue(rig.Chain!.HasPendingChord);
+		Assert.IsTrue(host.Chain!.HasPendingChord);
 
-		rig.Outside.Focus();
+		host.Outside.Focus();
 
-		Assert.IsFalse(rig.Chain.HasPendingChord);
+		Assert.IsFalse(host.Chain.HasPendingChord);
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_FocusLeavesTheScope_ForgetsTheConsumedPressSoItsRepeatReachesTheControl()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, host.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
 
-		rig.Outside.Focus();
+		host.Outside.Focus();
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, host.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_WindowIsDeactivated_ForgetsTheConsumedPress()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		TestWindowActivation.Deactivate(rig.Window);
+		TestWindowActivation.Deactivate(host.Window);
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, host.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_FocusMovesWithinTheScope_StillConsumesTheRepeatOfThePress()
 	{
-		using var rig = new ChordRig();
+		using var host = new ChordTestHost();
 
-		rig.AlsoInside.Focus();
+		host.AlsoInside.Focus();
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, rig.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.Pending, host.Dispatcher.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
 	}
 
 	[TestMethod]
 	[TestCategory(TestCategories.InteractiveWindow)]
 	public void CancelPendingChordOnFocusLoss_OnAChain_ForgetsTheConsumedPressOfTheChain()
 	{
-		using var rig = new ChordRig(asChain: true);
+		using var host = new ChordTestHost(asChain: true);
 
-		rig.Outside.Focus();
+		host.Outside.Focus();
 
-		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, rig.Chain!.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
+		Assert.AreEqual(KeyStrokeDispatchOutcome.NotHandled, host.Chain!.HandleKeyDown(CreateRepeat(Key.K, Key.LeftCtrl), null));
 	}
 
 	[TestMethod]
@@ -172,9 +172,9 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 		return args;
 	}
 
-	private sealed class ChordRig : IDisposable
+	private sealed class ChordTestHost : IDisposable
 	{
-		internal ChordRig(bool asChain = false)
+		internal ChordTestHost(bool asChain = false)
 		{
 			Inside = new TextBox();
 			AlsoInside = new TextBox();

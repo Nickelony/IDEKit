@@ -102,7 +102,7 @@ public static class WindowExtensions
 	{
 		ArgumentNullException.ThrowIfNull(window);
 
-		NormalBounds remembered = GetNormalBounds(window);
+		NormalBounds remembered = GetOrCreateNormalBounds(window);
 
 		if (window.WindowState is not WindowState.Normal && remembered.Value is { } normal)
 			return normal;
@@ -170,7 +170,7 @@ public static class WindowExtensions
 		window.Width = Math.Max(0, (plan.Bounds.Width / scaling) - frame.Width);
 		window.Height = Math.Max(0, (plan.Bounds.Height / scaling) - frame.Height);
 
-		GetNormalBounds(window).Value = plan.Bounds;
+		GetOrCreateNormalBounds(window).Value = plan.Bounds;
 
 		return plan;
 	}
@@ -213,7 +213,7 @@ public static class WindowExtensions
 		return true;
 	}
 
-	private static NormalBounds GetNormalBounds(Window window) => s_normalBounds.GetValue(window, static created => new NormalBounds(created));
+	private static NormalBounds GetOrCreateNormalBounds(Window window) => s_normalBounds.GetValue(window, static created => new NormalBounds(created));
 
 	private static WindowBounds Measure(Window window)
 	{

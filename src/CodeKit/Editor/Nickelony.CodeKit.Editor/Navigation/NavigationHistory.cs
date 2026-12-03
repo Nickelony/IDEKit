@@ -532,7 +532,7 @@ public sealed class NavigationHistory
 
 	private void RaiseAvailabilityChanged()
 	{
-		var now = new AvailabilitySnapshot(Back: CanGoBack, Forward: CanGoForward, PreviousEdit: CanGoToPreviousEdit, NextEdit: CanGoToNextEdit);
+		var now = new AvailabilitySnapshot(CanGoBack: CanGoBack, CanGoForward: CanGoForward, CanGoToPreviousEdit: CanGoToPreviousEdit, CanGoToNextEdit: CanGoToNextEdit);
 
 		if (now == _published)
 			return;
@@ -542,5 +542,5 @@ public sealed class NavigationHistory
 		AvailabilityChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	private readonly record struct AvailabilitySnapshot(bool Back, bool Forward, bool PreviousEdit, bool NextEdit);
+	private readonly record struct AvailabilitySnapshot(bool CanGoBack, bool CanGoForward, bool CanGoToPreviousEdit, bool CanGoToNextEdit);
 }

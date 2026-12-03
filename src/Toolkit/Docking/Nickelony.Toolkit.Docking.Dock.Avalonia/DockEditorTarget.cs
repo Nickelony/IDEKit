@@ -97,7 +97,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		foreach (EditorTab tab in tabs)
 		{
 			if (map.KeyOf(tab) is Document document)
-				ShowState(document, tab);
+				SetState(document, tab);
 		}
 	}
 
@@ -271,7 +271,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 			if (tab.Key is null)
 				map.Bind(editorTab, document);
 
-			ShowState(document, editorTab);
+			SetState(document, editorTab);
 
 			documents.Add(document);
 		}
@@ -311,7 +311,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 		);
 	}
 
-	private void ShowState(Document document, EditorTab tab)
+	private void SetState(Document document, EditorTab tab)
 	{
 		document.Title = hooks.GetTitle(tab);
 		document.IsModified = hooks.IsDirty?.Invoke(tab) ?? false;

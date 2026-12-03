@@ -21,7 +21,7 @@ internal static class LocalDeleter
 		{
 			File.Delete(path);
 		}
-		catch (UnauthorizedAccessException) when (ClearReadOnly(path))
+		catch (UnauthorizedAccessException) when (TryClearReadOnly(path))
 		{
 			File.Delete(path);
 		}
@@ -75,13 +75,13 @@ internal static class LocalDeleter
 		{
 			Directory.Delete(path, recursive: false);
 		}
-		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && ClearReadOnly(path))
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException && TryClearReadOnly(path))
 		{
 			Directory.Delete(path, recursive: false);
 		}
 	}
 
-	private static bool ClearReadOnly(string path)
+	private static bool TryClearReadOnly(string path)
 	{
 		try
 		{
@@ -104,7 +104,7 @@ internal static class LocalDeleter
 	// another program holds.
 	private static void PrepareRetry(string folderPath)
 	{
-		_ = ClearReadOnly(folderPath);
+		_ = TryClearReadOnly(folderPath);
 
 		try
 		{
@@ -115,7 +115,7 @@ internal static class LocalDeleter
 				else if (entry is DirectoryInfo)
 					PrepareRetry(entry.FullName);
 				else
-					_ = ClearReadOnly(entry.FullName);
+					_ = TryClearReadOnly(entry.FullName);
 			}
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)

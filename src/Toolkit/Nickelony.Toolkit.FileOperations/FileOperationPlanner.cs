@@ -444,17 +444,17 @@ public sealed class FileOperationPlanner
 	}
 
 	// A rename that only changes the case of a name on a case-insensitive file system leaves the name taken, so it goes through a temporary name.
-	private static void AddRename(List<FileOperationStep> steps, string folder, string path, string destination, bool viaTemporaryName)
+	private static void AddRename(List<FileOperationStep> steps, string folder, string source, string destination, bool viaTemporaryName)
 	{
 		if (!viaTemporaryName)
 		{
-			steps.Add(new FileOperationStep(FileOperationStepKind.Move, destination) { SourcePath = path });
+			steps.Add(new FileOperationStep(FileOperationStepKind.Move, destination) { SourcePath = source });
 			return;
 		}
 
 		string temporary = Combine(folder, $".{Guid.NewGuid():N}.rename");
 
-		steps.Add(new FileOperationStep(FileOperationStepKind.Move, temporary) { SourcePath = path });
+		steps.Add(new FileOperationStep(FileOperationStepKind.Move, temporary) { SourcePath = source });
 		steps.Add(new FileOperationStep(FileOperationStepKind.Move, destination) { SourcePath = temporary });
 	}
 
@@ -495,7 +495,7 @@ public sealed class FileOperationPlanner
 			}
 
 			_ = taken.Add(renamed);
-			AddRename(steps, folder, path: Combine(folder, nestedName), destination: Combine(folder, renamed), viaTemporaryName: isSameFile);
+			AddRename(steps, folder, source: Combine(folder, nestedName), destination: Combine(folder, renamed), viaTemporaryName: isSameFile);
 		}
 
 		return warning;

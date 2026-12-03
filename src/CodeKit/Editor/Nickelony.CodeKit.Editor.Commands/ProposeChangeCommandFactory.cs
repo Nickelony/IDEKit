@@ -86,7 +86,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 			await notices.ConfigureAwait(true);
 		}
 
-		return await DescribeAsync(decisions, cancellationToken).ConfigureAwait(true);
+		return await ToReadingAsync(decisions, cancellationToken).ConfigureAwait(true);
 	}
 
 	private async Task ReportWaitAsync(CommandContext context, int documentCount, CancellationToken cancellationToken)
@@ -110,7 +110,7 @@ internal sealed class ProposeChangeCommandFactory(EditorPathResolver paths, Edit
 		}
 	}
 
-	private async Task<ProposedChangeReading> DescribeAsync(IReadOnlyList<DocumentReviewDecision> decisions, CancellationToken cancellationToken)
+	private async Task<ProposedChangeReading> ToReadingAsync(IReadOnlyList<DocumentReviewDecision> decisions, CancellationToken cancellationToken)
 	{
 		List<ReviewedDocumentReading> reviewed = [];
 

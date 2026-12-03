@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// A preparation issue describes the edit that was rejected, while an <see cref="ArgumentException"/> names the input
 /// contract that the batch violates.
 /// </remarks>
-internal static class TextEditConflictMessages
+internal static class TextEditConflictText
 {
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a conflict kind.</exception>
 	internal static string GetIssueMessage(TextEditPreparationIssueKind kind)

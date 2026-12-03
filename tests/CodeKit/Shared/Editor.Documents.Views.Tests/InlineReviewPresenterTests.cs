@@ -91,10 +91,10 @@ public sealed class InlineReviewPresenterTests
 		IReadOnlyList<ReviewBlock> blocks = host.Blocks.Blocks;
 
 		Assert.HasCount(2, blocks);
-		Assert.AreEqual(new ReviewBlock(LineIndex: 0, Below: false, Lines: ["one\n"], Kind: DiffHighlightKind.Removed).LineIndex, blocks[0].LineIndex);
+		Assert.AreEqual(new ReviewBlock(LineIndex: 0, IsBelow: false, Lines: ["one\n"], Kind: DiffHighlightKind.Removed).LineIndex, blocks[0].LineIndex);
 		Assert.AreEqual("one\n", Assert.ContainsSingle(blocks[0].Lines));
 		Assert.AreEqual("eight\n", Assert.ContainsSingle(blocks[1].Lines));
-		Assert.IsTrue(blocks.All(block => !block.Below && block.Kind == DiffHighlightKind.Removed));
+		Assert.IsTrue(blocks.All(block => !block.IsBelow && block.Kind == DiffHighlightKind.Removed));
 
 		Assert.HasCount(2, host.Editor.TextArea.LeftMargins.OfType<DiffHunkMargin>());
 	}
@@ -119,7 +119,7 @@ public sealed class InlineReviewPresenterTests
 		Assert.AreEqual("ONE\n", Assert.ContainsSingle(blocks[0].Lines));
 		Assert.AreEqual(DiffHighlightKind.Added, blocks[0].Kind);
 		Assert.AreEqual(8, blocks[1].LineIndex);
-		Assert.IsFalse(blocks[1].Below, "The trailing empty line of the editor is a line to stand above.");
+		Assert.IsFalse(blocks[1].IsBelow, "The trailing empty line of the editor is a line to stand above.");
 	}
 
 	[TestMethod]

@@ -121,7 +121,7 @@ public static class FoldingControllerFactory
 			presenter.Dispose();
 		}
 
-		var hooks = new FoldingControllerHooks(GetText: () => textArea.Document?.Text ?? string.Empty, presenter.ShowFolds, Detach);
+		var hooks = new FoldingControllerHooks(GetText: () => textArea.Document?.Text ?? string.Empty, presenter.SetFolds, Detach);
 
 		textArea.DocumentChanged += HandleDocumentChanged;
 		Attach(textArea.Document);

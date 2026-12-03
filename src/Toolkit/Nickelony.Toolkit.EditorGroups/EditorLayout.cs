@@ -1623,7 +1623,7 @@ public sealed class EditorLayout
 		{
 			text.Append(area.Id).Append(area.IsFloating ? 'F' : 'M').Append(area.Bounds).Append(area.IsMaximized).Append('=');
 
-			Describe(text, area.Root);
+			AppendNode(text, area.Root);
 
 			text.Append(';');
 		}
@@ -1652,7 +1652,7 @@ public sealed class EditorLayout
 		return text.Append("|active=").Append(ActiveGroup.Id).ToString();
 	}
 
-	private static void Describe(StringBuilder text, EditorLayoutNode node)
+	private static void AppendNode(StringBuilder text, EditorLayoutNode node)
 	{
 		if (node is not EditorSplit split)
 		{
@@ -1664,7 +1664,7 @@ public sealed class EditorLayout
 
 		for (int i = 0; i < split.ChildList.Count; i++)
 		{
-			Describe(text, split.ChildList[i]);
+			AppendNode(text, split.ChildList[i]);
 			text.Append(':').Append(split.ShareList[i].ToString("0.000000000", CultureInfo.InvariantCulture)).Append(',');
 		}
 

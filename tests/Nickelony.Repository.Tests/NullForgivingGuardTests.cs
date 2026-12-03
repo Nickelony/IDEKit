@@ -85,7 +85,7 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Model/MarkdownDocumentModelBuilder.cs: MarkdownDocumentModelBuilder.CreateImagePlaceholderText: image.Url!",
+			"src/CodeKit/Markdown/Nickelony.CodeKit.Markdown/Model/MarkdownDocumentModelBuilder.cs: MarkdownDocumentModelBuilder.GetImagePlaceholderText: image.Url!",
 			"The other arm of the conditional rejects a null or blank Url."
 		),
 

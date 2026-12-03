@@ -46,7 +46,7 @@ public static partial class CommandMcpAgentSnippetFactory
 		options ??= CommandMcpAgentSnippetOptions.Default;
 
 		string name = server.Name;
-		string executablePath = options.ExecutablePath ?? FindRunningExecutable();
+		string executablePath = options.ExecutablePath ?? GetRunningExecutablePath();
 
 		IReadOnlyList<string> arguments = options.RelayArguments;
 		CommandMcpShellKind shell = options.Shell ?? (OperatingSystem.IsWindows() ? CommandMcpShellKind.PowerShell : CommandMcpShellKind.Posix);
@@ -103,7 +103,7 @@ public static partial class CommandMcpAgentSnippetFactory
 	}
 
 	// The executable of the process, or the application host beside the program when it runs through dotnet, which an agent cannot start by itself.
-	private static string FindRunningExecutable()
+	private static string GetRunningExecutablePath()
 	{
 		string? path = Environment.ProcessPath;
 
@@ -162,7 +162,7 @@ public static partial class CommandMcpAgentSnippetFactory
 	[GeneratedRegex("^[A-Za-z0-9_./:=@%+,-]+$")]
 	private static partial Regex SafeWord();
 
-	private static string WriteJson(string container, string name, string executable, IReadOnlyList<string> arguments, bool includeType)
+	private static string WriteJson(string container, string name, string executablePath, IReadOnlyList<string> arguments, bool includeType)
 	{
 		return Write(writer =>
 		{
@@ -173,7 +173,7 @@ public static partial class CommandMcpAgentSnippetFactory
 			if (includeType)
 				writer.WriteString("type", "stdio");
 
-			writer.WriteString("command", executable);
+			writer.WriteString("command", executablePath);
 			writer.WriteStartArray("args");
 
 			foreach (string argument in arguments)
@@ -188,7 +188,7 @@ public static partial class CommandMcpAgentSnippetFactory
 	}
 
 	// OpenCode lists the executable and its arguments as one array, and keeps its servers under the servers object of mcp.
-	private static string WriteOpenCode(string name, string executable, IReadOnlyList<string> arguments)
+	private static string WriteOpenCode(string name, string executablePath, IReadOnlyList<string> arguments)
 	{
 		return Write(writer =>
 		{
@@ -201,7 +201,7 @@ public static partial class CommandMcpAgentSnippetFactory
 
 			writer.WriteString("type", "local");
 			writer.WriteStartArray("command");
-			writer.WriteStringValue(executable);
+			writer.WriteStringValue(executablePath);
 
 			foreach (string argument in arguments)
 				writer.WriteStringValue(argument);
@@ -225,10 +225,10 @@ public static partial class CommandMcpAgentSnippetFactory
 		return Encoding.UTF8.GetString(stream.ToArray()).ReplaceLineEndings("\n");
 	}
 
-	private static string WriteToml(string name, string executable, IReadOnlyList<string> arguments)
+	private static string WriteToml(string name, string executablePath, IReadOnlyList<string> arguments)
 	{
 		string key = BareKey().IsMatch(name) ? name : TomlString(name);
-		return $"[mcp_servers.{key}]\ncommand = {TomlString(executable)}\nargs = [{string.Join(", ", arguments.Select(TomlString))}]";
+		return $"[mcp_servers.{key}]\ncommand = {TomlString(executablePath)}\nargs = [{string.Join(", ", arguments.Select(TomlString))}]";
 	}
 
 	[GeneratedRegex("^[A-Za-z0-9_-]+$")]

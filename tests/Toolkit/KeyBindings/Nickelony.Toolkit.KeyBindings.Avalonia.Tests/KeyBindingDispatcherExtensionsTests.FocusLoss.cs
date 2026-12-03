@@ -14,13 +14,13 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			Assert.IsTrue(host.Dispatcher.HasPendingChord);
 
-			rig.Outside.Focus();
+			host.Outside.Focus();
 
-			Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+			Assert.IsFalse(host.Dispatcher.HasPendingChord);
 		});
 	}
 
@@ -29,15 +29,15 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			rig.AlsoInside.Focus();
+			host.AlsoInside.Focus();
 
-			Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			Assert.IsTrue(host.Dispatcher.HasPendingChord);
 
 			Assert.AreEqual(
 				KeyStrokeDispatchOutcome.Dispatched,
-				rig.Dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.F, AvaloniaKeyModifiers.Control), null)
+				host.Dispatcher.HandleKeyDown(TestKeyEvents.CreateKeyDown(Key.F, AvaloniaKeyModifiers.Control), null)
 			);
 		});
 	}
@@ -47,20 +47,20 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
 			var item = new MenuItem { Header = "Item" };
 			var menu = new ContextMenu { Items = { item } };
 
-			menu.Open(rig.Inside);
+			menu.Open(host.Inside);
 			Dispatcher.UIThread.RunJobs();
 
 			try
 			{
 				item.Focus();
 
-				Assert.AreSame(item, TopLevel.GetTopLevel(rig.Window)?.FocusManager?.GetFocusedElement());
-				Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+				Assert.AreSame(item, TopLevel.GetTopLevel(host.Window)?.FocusManager?.GetFocusedElement());
+				Assert.IsTrue(host.Dispatcher.HasPendingChord);
 			}
 			finally
 			{
@@ -74,20 +74,20 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
 			var content = new TextBox();
 			var flyout = new Flyout { Content = content };
 
-			flyout.ShowAt(rig.Inside);
+			flyout.ShowAt(host.Inside);
 			Dispatcher.UIThread.RunJobs();
 
 			try
 			{
 				content.Focus();
 
-				Assert.AreSame(content, TopLevel.GetTopLevel(rig.Window)?.FocusManager?.GetFocusedElement());
-				Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+				Assert.AreSame(content, TopLevel.GetTopLevel(host.Window)?.FocusManager?.GetFocusedElement());
+				Assert.IsTrue(host.Dispatcher.HasPendingChord);
 			}
 			finally
 			{
@@ -101,18 +101,18 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
 			var item = new MenuItem { Header = "Item" };
 			var menu = new ContextMenu { Items = { item } };
 
-			menu.Open(rig.Outside);
+			menu.Open(host.Outside);
 			Dispatcher.UIThread.RunJobs();
 
 			try
 			{
 				item.Focus();
-				Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+				Assert.IsFalse(host.Dispatcher.HasPendingChord);
 			}
 			finally
 			{
@@ -126,11 +126,11 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			TestWindows.Deactivate(rig.Window);
+			TestWindows.Deactivate(host.Window);
 
-			Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+			Assert.IsFalse(host.Dispatcher.HasPendingChord);
 		});
 	}
 
@@ -139,12 +139,12 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			((StackPanel)rig.Window.Content!).Children.Remove(rig.Scope);
+			((StackPanel)host.Window.Content!).Children.Remove(host.Scope);
 			Dispatcher.UIThread.RunJobs();
 
-			Assert.IsFalse(rig.Dispatcher.HasPendingChord);
+			Assert.IsFalse(host.Dispatcher.HasPendingChord);
 		});
 	}
 
@@ -153,13 +153,13 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			rig.Subscription.Dispose();
-			rig.Outside.Focus();
-			TestWindows.Deactivate(rig.Window);
+			host.Subscription.Dispose();
+			host.Outside.Focus();
+			TestWindows.Deactivate(host.Window);
 
-			Assert.IsTrue(rig.Dispatcher.HasPendingChord);
+			Assert.IsTrue(host.Dispatcher.HasPendingChord);
 		});
 	}
 
@@ -168,13 +168,13 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig(asChain: true);
+			using var host = new ChordTestHost(asChain: true);
 
-			Assert.IsTrue(rig.Chain!.HasPendingChord);
+			Assert.IsTrue(host.Chain!.HasPendingChord);
 
-			rig.Outside.Focus();
+			host.Outside.Focus();
 
-			Assert.IsFalse(rig.Chain.HasPendingChord);
+			Assert.IsFalse(host.Chain.HasPendingChord);
 		});
 	}
 
@@ -183,16 +183,16 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	{
 		AvaloniaToolkitTestHost.Run(() =>
 		{
-			using var rig = new ChordRig();
+			using var host = new ChordTestHost();
 
-			Assert.ThrowsExactly<ArgumentNullException>(() => rig.Dispatcher.CancelPendingChordOnFocusLoss(null!));
-			Assert.ThrowsExactly<ArgumentNullException>(() => ((IKeyBindingDispatcher)null!).CancelPendingChordOnFocusLoss(rig.Scope));
+			Assert.ThrowsExactly<ArgumentNullException>(() => host.Dispatcher.CancelPendingChordOnFocusLoss(null!));
+			Assert.ThrowsExactly<ArgumentNullException>(() => ((IKeyBindingDispatcher)null!).CancelPendingChordOnFocusLoss(host.Scope));
 		});
 	}
 
-	private sealed class ChordRig : IDisposable
+	private sealed class ChordTestHost : IDisposable
 	{
-		internal ChordRig(bool asChain = false)
+		internal ChordTestHost(bool asChain = false)
 		{
 			Inside = new TextBox();
 			AlsoInside = new TextBox();

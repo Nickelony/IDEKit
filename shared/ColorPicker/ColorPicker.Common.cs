@@ -537,13 +537,13 @@ public sealed partial class ColorPicker
 	private void RefreshPreview()
 	{
 		if (CurrentPart is not null)
-			CurrentPart.Background = GetCheckerboard().Paint(LiveColor);
+			CurrentPart.Background = GetOrCreateCheckerboard().Paint(LiveColor);
 
 		if (OpeningPart is not null)
-			OpeningPart.Background = GetCheckerboard().Paint(Color);
+			OpeningPart.Background = GetOrCreateCheckerboard().Paint(Color);
 	}
 
-	private CheckerboardSource GetCheckerboard()
+	private CheckerboardSource GetOrCreateCheckerboard()
 	{
 		if (_checkerboard is null)
 		{

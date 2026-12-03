@@ -64,7 +64,7 @@ public sealed class MergeResult
 	{
 		ArgumentNullException.ThrowIfNull(decision);
 
-		ThrowUnlessConflict(segmentIndex);
+		ValidateConflict(segmentIndex);
 
 		var decisions = Decisions.ToDictionary(pair => pair.Key, pair => pair.Value);
 		decisions[segmentIndex] = decision;
@@ -79,7 +79,7 @@ public sealed class MergeResult
 	/// </exception>
 	public MergeResult Undecide(int segmentIndex)
 	{
-		ThrowUnlessConflict(segmentIndex);
+		ValidateConflict(segmentIndex);
 
 		if (!Decisions.ContainsKey(segmentIndex))
 			return this;
@@ -145,7 +145,7 @@ public sealed class MergeResult
 		return builder.ToString();
 	}
 
-	private void ThrowUnlessConflict(int segmentIndex)
+	private void ValidateConflict(int segmentIndex)
 	{
 		if (segmentIndex < 0 || segmentIndex >= Segments.Count || !Segments[segmentIndex].IsConflict)
 			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a conflict.");

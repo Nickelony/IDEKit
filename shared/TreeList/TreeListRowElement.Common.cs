@@ -246,7 +246,7 @@ public sealed partial class TreeListRowElement
 
 	// The layout holds the size that the list resolved, so the triangle is on the font that its place is sized for. A layout without
 	// one leaves the triangle on the font that it inherits from the row, or the one that a template gives it.
-	private void ShowExpanderFontSize(TextBlock expander)
+	private void ApplyExpanderFontSize(TextBlock expander)
 	{
 		if (_layout.ExpanderFontSize is { } size)
 		{
@@ -274,14 +274,14 @@ public sealed partial class TreeListRowElement
 			ExpanderPart.Width = _layout.ExpanderWidth;
 			ExpanderPart.Text = row.IsExpandable ? (row.IsExpanded ? s_expandedGlyph : s_collapsedGlyph) : string.Empty;
 
-			ShowExpanderFontSize(ExpanderPart);
+			ApplyExpanderFontSize(ExpanderPart);
 		}
 
 		if (IconPart is not null)
 			IconPart.Content = _iconContent;
 
 		if (LabelPart is not null)
-			ShowLabel(this, LabelPart, row);
+			SetLabel(this, LabelPart, row);
 
 		if (BadgePart is not null)
 		{
@@ -292,7 +292,7 @@ public sealed partial class TreeListRowElement
 		}
 	}
 
-	private static void ShowLabel(TreeListRowElement owner, StackPanel label, TreeListRow row)
+	private static void SetLabel(TreeListRowElement owner, StackPanel label, TreeListRow row)
 	{
 		IReadOnlyList<string> segments = row.Descriptor.Segments.Count > 1 ? row.Descriptor.Segments : [row.Descriptor.Label];
 		int needed = (segments.Count * 2) - 1;

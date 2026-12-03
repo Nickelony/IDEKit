@@ -141,7 +141,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public ItemBounds? FindItemAt(double x, double y)
 	{
-		LoadRows();
+		EnsureRows();
 
 		foreach (TreeRow row in _rows)
 		{
@@ -155,7 +155,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public ItemPlacement Locate(double x, double y)
 	{
-		LoadRows();
+		EnsureRows();
 
 		IList? root = List;
 
@@ -187,7 +187,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public ItemBounds? GetBounds(int index)
 	{
-		LoadRows();
+		EnsureRows();
 
 		if (index < 0 || index >= _rows.Count)
 			return null;
@@ -204,7 +204,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public ItemBounds? GetHighlightBounds(int index, int count)
 	{
-		LoadRows();
+		EnsureRows();
 
 		if (index < 0 || index >= _rows.Count)
 			return null;
@@ -238,7 +238,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		element.UpdateLayout();
 		Invalidate();
 
-		LoadRows();
+		EnsureRows();
 
 		foreach (TreeRow row in _rows)
 		{
@@ -252,7 +252,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 	/// <inheritdoc/>
 	public IReadOnlyList<object> GetSelectedItems()
 	{
-		LoadRows();
+		EnsureRows();
 
 		IReadOnlyList<object> selected = ItemsControlSeam.GetSelectedTreeItems(element);
 
@@ -288,7 +288,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		element.UpdateLayout();
 		Invalidate();
 
-		LoadRows();
+		EnsureRows();
 
 		ItemsControlSeam.SelectRows(element, [.. _rows.Where(row => items.Any(item => Equals(item, row.Item)))]);
 	}
@@ -305,7 +305,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		return ancestors;
 	}
 
-	private void LoadRows()
+	private void EnsureRows()
 	{
 		if (_isLoaded)
 			return;

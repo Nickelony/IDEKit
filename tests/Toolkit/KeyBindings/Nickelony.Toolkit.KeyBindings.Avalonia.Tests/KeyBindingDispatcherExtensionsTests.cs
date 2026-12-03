@@ -243,13 +243,13 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
-			using var rig = new RaisedKeyRig(dispatcher);
+			using var host = new RaisedKeyTestHost(dispatcher);
 
 			// The platform raises AltGr+S as Control and Alt with the letter of the layout; the handler sees the event the window routes.
-			rig.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: "ś");
+			host.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: "ś");
 
 			Assert.IsEmpty(ran);
-			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.NotHandled], rig.Outcomes);
+			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.NotHandled], host.Outcomes);
 		});
 	}
 
@@ -260,12 +260,12 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 		AvaloniaToolkitTestHost.Run(() =>
 		{
 			(KeyBindingDispatcher dispatcher, List<string> ran, List<string> _) = CreateDispatcher(CreateCtrlAltService("S"));
-			using var rig = new RaisedKeyRig(dispatcher);
+			using var host = new RaisedKeyTestHost(dispatcher);
 
-			rig.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: null);
+			host.Press(key: Key.S, modifiers: RawInputModifiers.Control | RawInputModifiers.Alt, physicalKey: PhysicalKey.S, keySymbol: null);
 
 			Assert.AreSequenceEqual([TestCommand.Save], ran);
-			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.Dispatched], rig.Outcomes);
+			Assert.AreSequenceEqual([KeyStrokeDispatchOutcome.Dispatched], host.Outcomes);
 		});
 	}
 
@@ -311,11 +311,11 @@ public sealed partial class KeyBindingDispatcherExtensionsTests
 	/// <summary>
 	/// A shown window whose key-down event reaches the dispatcher the way the sample window routes it.
 	/// </summary>
-	private sealed class RaisedKeyRig : IDisposable
+	private sealed class RaisedKeyTestHost : IDisposable
 	{
 		private readonly Window _window = new() { Content = new TextBox() };
 
-		internal RaisedKeyRig(KeyBindingDispatcher dispatcher)
+		internal RaisedKeyTestHost(KeyBindingDispatcher dispatcher)
 		{
 			_window.AddHandler(InputElement.KeyDownEvent, (_, e) => Outcomes.Add(dispatcher.HandleKeyDown(e, null)), RoutingStrategies.Tunnel);
 			_window.Show();

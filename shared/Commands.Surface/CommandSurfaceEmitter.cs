@@ -170,7 +170,7 @@ public static class CommandSurfaceEmitter
 		var menu = new ContextMenu();
 		var session = new ContextMenuSession(menu, surface, getEntries, createIcon);
 
-		menu.Opening += (_, e) => e.Cancel = !session.Begin();
+		menu.Opening += (_, e) => e.Cancel = !session.TryBegin();
 		menu.Closed += (_, _) => session.End();
 #else
 		var menu = new EmittedContextMenu();
@@ -270,7 +270,7 @@ public static class CommandSurfaceEmitter
 		if (command.IsCheckable)
 			item.ToggleType = MenuItemToggleType.CheckBox;
 
-		void Show()
+		void SetItemState()
 		{
 			title.Text = command.HeaderText;
 			AutomationProperties.SetName(item, command.Title);
@@ -285,12 +285,12 @@ public static class CommandSurfaceEmitter
 		}
 
 		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
-		item.Click += (_, _) => Dispatcher.UIThread.Post(Show);
+		item.Click += (_, _) => Dispatcher.UIThread.Post(SetItemState);
 #else
 		// A checkable item has a toggle state for automation, which an item that no command checks has none of.
 		item.IsCheckable = command.IsCheckable;
 
-		void Show()
+		void SetItemState()
 		{
 			item.Header = command.HeaderText;
 			item.InputGestureText = command.ShortcutText;
@@ -303,11 +303,11 @@ public static class CommandSurfaceEmitter
 
 		// A click toggles a checkable item by itself, so the state of the command is written back once the click is done.
 		if (command.IsCheckable)
-			item.Click += (_, _) => item.Dispatcher.BeginInvoke(Show, DispatcherPriority.Background);
+			item.Click += (_, _) => item.Dispatcher.BeginInvoke(SetItemState, DispatcherPriority.Background);
 #endif // AVALONIA
 
-		Show();
-		subscription.Watch(command, (_, _) => Show());
+		SetItemState();
+		subscription.Watch(command, (_, _) => SetItemState());
 
 		return item;
 	}
@@ -340,20 +340,20 @@ public static class CommandSurfaceEmitter
 		{
 			var toggle = new ToggleButton { Command = command.Command, Content = content };
 
-			void ShowToggle()
+			void SetToggleState()
 			{
 				SetTip(toggle, command);
 				toggle.IsChecked = command.IsChecked;
 			}
 
-			ShowToggle();
-			subscription.Watch(command, (_, _) => ShowToggle());
+			SetToggleState();
+			subscription.Watch(command, (_, _) => SetToggleState());
 
 			// A toggle button flips itself on a click, so the state of the command is written back once the click is done.
 #if AVALONIA
-			toggle.Click += (_, _) => Dispatcher.UIThread.Post(ShowToggle);
+			toggle.Click += (_, _) => Dispatcher.UIThread.Post(SetToggleState);
 #else
-			toggle.Click += (_, _) => toggle.Dispatcher.BeginInvoke(ShowToggle, DispatcherPriority.Background);
+			toggle.Click += (_, _) => toggle.Dispatcher.BeginInvoke(SetToggleState, DispatcherPriority.Background);
 #endif
 
 			return toggle;
@@ -392,7 +392,7 @@ public static class CommandSurfaceEmitter
 		private SurfaceSubscription? _subscription;
 
 		// Fills the menu and tells whether it has anything to show.
-		internal bool Begin()
+		internal bool TryBegin()
 		{
 			End();
 
@@ -452,7 +452,7 @@ public static class CommandSurfaceEmitter
 		{
 			bool isOpening = e.Property == IsOpenProperty && e.NewValue is true;
 
-			if (isOpening && Session is { } session && !session.Begin())
+			if (isOpening && Session is { } session && !session.TryBegin())
 			{
 				// An empty menu stays closed; the property is set back once this change has run.
 				Dispatcher.BeginInvoke(() => IsOpen = false, DispatcherPriority.Send);

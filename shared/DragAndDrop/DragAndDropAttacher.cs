@@ -270,7 +270,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		_layout.Invalidate();
 
-		if (!TryBuildRequest(input, out DropTargetRequest request) || GetTarget() is not { } target)
+		if (!TryBuildRequest(input, out DropTargetRequest request) || EnsureTarget() is not { } target)
 			return TransferEffects.None;
 
 		_tick ??= DragAndDropSeam.StartTimer(s_frameInterval, HandleTick);
@@ -306,7 +306,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		StopTick();
 		_layout.Invalidate();
 
-		if (!TryBuildRequest(input, out DropTargetRequest request) || GetTarget() is not { } target)
+		if (!TryBuildRequest(input, out DropTargetRequest request) || EnsureTarget() is not { } target)
 		{
 			EndHover();
 			return TransferEffects.None;
@@ -471,7 +471,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 			items = [ItemsControlSeam.GetDataContext(_element) ?? _element];
 		}
 
-		if (items.Count == 0 || GetSource() is not { } source)
+		if (items.Count == 0 || EnsureSource() is not { } source)
 			return;
 
 		SystemDragRequest? request = source.StartDrag(
@@ -656,7 +656,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 	private IDropPolicy GetDropPolicy() => DragAndDropBehavior.GetDropPolicy(_element) ?? _defaultDrop;
 
 	// A coordinator holds its hub or its policy, so a change of either builds a new one for the next drag.
-	private DragSourceCoordinator? GetSource()
+	private DragSourceCoordinator? EnsureSource()
 	{
 		IDragSourcePolicy? policy = DragAndDropBehavior.GetSourcePolicy(_element) ?? (_layout.IsItemsControl ? _defaultSource : null);
 		DragHub hub = GetHub();
@@ -678,7 +678,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 		return _source;
 	}
 
-	private DropTargetCoordinator? GetTarget()
+	private DropTargetCoordinator? EnsureTarget()
 	{
 		if (!DragAndDropBehavior.GetIsDropTarget(_element))
 			return null;

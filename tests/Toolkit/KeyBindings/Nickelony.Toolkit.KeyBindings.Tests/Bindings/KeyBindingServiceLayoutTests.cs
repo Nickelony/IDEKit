@@ -321,7 +321,7 @@ public sealed class KeyBindingServiceLayoutTests
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
 		var keyboard = new FakeKeyboard(TestKeyLayouts.Qwerty);
 		var logger = new RecordingLogger();
-		var formatter = new FailingAfterTheFirstBuildFormatter();
+		var formatter = new ThrowingAfterTheFirstBuildFormatter();
 
 		KeyBindingService service = await KeyBindingService.CreateAsync(
 			catalog,
@@ -391,7 +391,7 @@ public sealed class KeyBindingServiceLayoutTests
 	/// A formatter that renders the first build and throws on every later one, as a host formatter that fails
 	/// on a state it cannot read does.
 	/// </summary>
-	private sealed class FailingAfterTheFirstBuildFormatter : IKeyDisplayTextFormatter
+	private sealed class ThrowingAfterTheFirstBuildFormatter : IKeyDisplayTextFormatter
 	{
 		private int _builds;
 

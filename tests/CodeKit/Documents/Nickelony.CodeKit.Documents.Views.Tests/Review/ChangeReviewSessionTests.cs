@@ -982,7 +982,7 @@ public sealed class ChangeReviewSessionTests
 
 		ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
 
-		var blocker = new BlockingView("blocker");
+		var blocker = new GatedView("blocker");
 		await host.Coordinator.AttachViewAsync(TestDocumentUris.Of(host.First), blocker);
 
 		Task<ChangeReviewResult> running = session.RefreshAsync(TestContext.CancellationToken);
@@ -1240,7 +1240,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	// A view that holds back the publication of its edits until the test releases it, so an action stays in flight.
-	private sealed class BlockingView(string viewId) : FakeDocumentView(viewId), IDocumentPublishingView
+	private sealed class GatedView(string viewId) : FakeDocumentView(viewId), IDocumentPublishingView
 	{
 		public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

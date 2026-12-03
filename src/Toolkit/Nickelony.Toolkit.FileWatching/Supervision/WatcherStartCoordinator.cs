@@ -67,7 +67,7 @@ internal sealed class WatcherStartCoordinator
 			await startInProgress.WaitAsync(cancellationToken).ConfigureAwait(false);
 		}
 
-		bool watcherStarted = Launch(out IFileWatcher? watcher, out FileWatcherStartResult startResult);
+		bool watcherStarted = TryLaunch(out IFileWatcher? watcher, out FileWatcherStartResult startResult);
 		StartSettlement settlement = Settle(start, watcherStarted, watcher, opensBaseline: true);
 
 		if (!settlement.Installed || watcher is null)
@@ -103,7 +103,7 @@ internal sealed class WatcherStartCoordinator
 	/// Receives the watcher start result, carrying the outcome and any startup exception.
 	/// </param>
 	/// <returns><see langword="true"/> when the watcher started; otherwise, <see langword="false"/>.</returns>
-	internal bool Launch(out IFileWatcher? watcher, out FileWatcherStartResult startResult)
+	internal bool TryLaunch(out IFileWatcher? watcher, out FileWatcherStartResult startResult)
 	{
 		watcher = null;
 

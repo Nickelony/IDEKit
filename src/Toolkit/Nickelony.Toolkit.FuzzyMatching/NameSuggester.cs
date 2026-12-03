@@ -20,7 +20,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 public static class NameSuggester
 {
 	// A name this far from the input is a different word, however long the input is.
-	private const int DefaultCeiling = 3;
+	private const int MaxDefaultDistance = 3;
 
 	// One more edit is allowed for every this many characters of the input.
 	private const int CharactersPerEdit = 4;
@@ -36,7 +36,7 @@ public static class NameSuggester
 	public static int GetDefaultMaxDistance(int inputLength)
 	{
 		ArgumentOutOfRangeException.ThrowIfNegative(inputLength);
-		return Math.Max(0, Math.Min(Math.Min(inputLength / CharactersPerEdit + 1, DefaultCeiling), inputLength - 1));
+		return Math.Max(0, Math.Min(Math.Min(inputLength / CharactersPerEdit + 1, MaxDefaultDistance), inputLength - 1));
 	}
 
 	/// <summary>Finds the one known name that is nearest to the typed name, when no other name is as near.</summary>

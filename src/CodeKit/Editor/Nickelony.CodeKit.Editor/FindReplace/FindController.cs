@@ -481,7 +481,7 @@ public sealed class FindController
 			bool movesOffThread = _dispatcher is not null && _matchBudget < _matchTimeout;
 			TimeSpan limit = movesOffThread ? _matchBudget : _matchTimeout;
 
-			SearchOutcome outcome = Search(
+			SearchResult result = Search(
 				text: _text,
 				scope: _scopeRange,
 				query: _query,
@@ -491,7 +491,7 @@ public sealed class FindController
 				cancellationToken: CancellationToken.None
 			);
 
-			if (outcome.IsOverBudget && _dispatcher is { } dispatcher)
+			if (result.IsOverBudget && _dispatcher is { } dispatcher)
 			{
 				StartBackgroundSearch(dispatcher, currentOffset);
 				Changed?.Invoke(this, EventArgs.Empty);
@@ -499,7 +499,7 @@ public sealed class FindController
 				return;
 			}
 
-			Apply(outcome);
+			Apply(result);
 		}
 
 		RestoreCurrent(currentOffset);
@@ -526,11 +526,11 @@ public sealed class FindController
 
 		_ = Task.Run(() =>
 		{
-			SearchOutcome outcome;
+			SearchResult result;
 
 			try
 			{
-				outcome = Search(text, scope, query, attemptTimeout: cap, budget: cap, expiresSoftly: false, cancellationToken: token);
+				result = Search(text, scope, query, attemptTimeout: cap, budget: cap, expiresSoftly: false, cancellationToken: token);
 			}
 			catch (OperationCanceledException)
 			{
@@ -539,7 +539,7 @@ public sealed class FindController
 
 			try
 			{
-				dispatcher.Post(() => CompleteBackgroundSearch(generation, currentOffset, outcome));
+				dispatcher.Post(() => CompleteBackgroundSearch(generation, currentOffset, result));
 			}
 			catch (OperationCanceledException)
 			{
@@ -552,7 +552,7 @@ public sealed class FindController
 		});
 	}
 
-	private void CompleteBackgroundSearch(int generation, int currentOffset, SearchOutcome outcome)
+	private void CompleteBackgroundSearch(int generation, int currentOffset, SearchResult result)
 	{
 		// A change of the query, the scope or the text ended this search, and the search that replaced it reports for itself.
 		if (generation != _generation)
@@ -562,7 +562,7 @@ public sealed class FindController
 		_background = null;
 		IsSearching = false;
 
-		Apply(outcome);
+		Apply(result);
 		RestoreCurrent(currentOffset);
 
 		Changed?.Invoke(this, EventArgs.Empty);
@@ -578,19 +578,19 @@ public sealed class FindController
 		IsSearching = false;
 	}
 
-	private void Apply(SearchOutcome outcome)
+	private void Apply(SearchResult result)
 	{
-		if (outcome.FailureKind != FindFailureKind.None)
+		if (result.FailureKind != FindFailureKind.None)
 		{
-			FailureKind = outcome.FailureKind;
-			_patternFailureMessage = outcome.PatternFailureMessage;
+			FailureKind = result.FailureKind;
+			_patternFailureMessage = result.PatternFailureMessage;
 
 			return;
 		}
 
-		_matches.AddRange(outcome.Matches);
+		_matches.AddRange(result.Matches);
 
-		HasMoreMatches = outcome.HasMoreMatches;
+		HasMoreMatches = result.HasMoreMatches;
 	}
 
 	private void RestoreCurrent(int currentOffset)
@@ -607,7 +607,7 @@ public sealed class FindController
 	// Lists the matches inside the scope, up to the limit. A search that runs past the budget, or whose match attempt runs past the timeout, either
 	// reports IsOverBudget, which lets the caller continue elsewhere, or fails as TimedOut. The method reads no state of the controller, so it runs
 	// on any thread.
-	private static SearchOutcome Search(
+	private static SearchResult Search(
 		string text,
 		TextRange? scope,
 		FindQuery query,
@@ -640,14 +640,14 @@ public sealed class FindController
 		}
 		catch (RegexMatchTimeoutException)
 		{
-			return expiresSoftly ? SearchOutcome.OverBudget : SearchOutcome.Failed(FindFailureKind.TimedOut, patternMessage: null);
+			return expiresSoftly ? SearchResult.OverBudget : SearchResult.Failed(FindFailureKind.TimedOut, patternMessage: null);
 		}
 		catch (ArgumentException exception)
 		{
-			return SearchOutcome.Failed(FindFailureKind.InvalidPattern, exception.Message);
+			return SearchResult.Failed(FindFailureKind.InvalidPattern, exception.Message);
 		}
 
-		return new SearchOutcome(matches, HasMoreMatches: hasMore, FailureKind: FindFailureKind.None, PatternFailureMessage: null, IsOverBudget: false);
+		return new SearchResult(matches, HasMoreMatches: hasMore, FailureKind: FindFailureKind.None, PatternFailureMessage: null, IsOverBudget: false);
 	}
 
 	// Calls the visitor for each match inside the scope in text order, and stops when it answers false. Answers whether the limit ended the walk
@@ -694,7 +694,7 @@ public sealed class FindController
 		return false;
 	}
 
-	private readonly record struct SearchOutcome(
+	private readonly record struct SearchResult(
 		List<TextRange> Matches,
 		bool HasMoreMatches,
 		FindFailureKind FailureKind,
@@ -702,10 +702,10 @@ public sealed class FindController
 		bool IsOverBudget
 	)
 	{
-		internal static SearchOutcome OverBudget =>
+		internal static SearchResult OverBudget =>
 			new(Matches: [], HasMoreMatches: false, FailureKind: FindFailureKind.None, PatternFailureMessage: null, IsOverBudget: true);
 
-		internal static SearchOutcome Failed(FindFailureKind kind, string? patternMessage) =>
+		internal static SearchResult Failed(FindFailureKind kind, string? patternMessage) =>
 			new(Matches: [], HasMoreMatches: false, FailureKind: kind, PatternFailureMessage: patternMessage, IsOverBudget: false);
 	}
 

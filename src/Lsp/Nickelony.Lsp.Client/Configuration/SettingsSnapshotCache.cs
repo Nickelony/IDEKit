@@ -63,9 +63,9 @@ internal sealed class SettingsSnapshotCache
 
 	/// <summary>The serialized settings element of the snapshot, which the first read captures from the host.</summary>
 	/// <exception cref="ArgumentNullException">The host's settings factory returned <see langword="null"/>.</exception>
-	internal JsonElement Current => GetCachedSettingsSnapshot().SettingsElement;
+	internal JsonElement Current => GetOrCreateSnapshot().SettingsElement;
 
-	private CachedSettingsSnapshot GetCachedSettingsSnapshot()
+	private CachedSettingsSnapshot GetOrCreateSnapshot()
 	{
 		// The provider is invoked under the lock so two concurrent configuration requests cannot run it at once
 		// and then race to store their results, discarding the loser's snapshot after its provider call had

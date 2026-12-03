@@ -31,7 +31,7 @@ internal sealed class ColorSwatchGridAutomationPeer : ControlAutomationPeer, ISe
 	bool ISelectionProvider.IsSelectionRequired => false;
 
 	/// <inheritdoc/>
-	IReadOnlyList<AutomationPeer> ISelectionProvider.GetSelection() => [.. _grid.Models.Where(model => model.IsSelected).Select(GetItem)];
+	IReadOnlyList<AutomationPeer> ISelectionProvider.GetSelection() => [.. _grid.Models.Where(model => model.IsSelected).Select(GetOrCreateItem)];
 
 	/// <inheritdoc/>
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
@@ -43,9 +43,9 @@ internal sealed class ColorSwatchGridAutomationPeer : ControlAutomationPeer, ISe
 	protected override string? GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _grid.Labels.SwatchGridName;
 
 	/// <inheritdoc/>
-	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [.. _grid.Models.Select(GetItem)];
+	protected override IReadOnlyList<AutomationPeer> GetOrCreateChildrenCore() => [.. _grid.Models.Select(GetOrCreateItem)];
 
-	internal ColorSwatchAutomationPeer GetItem(ColorSwatchModel model)
+	internal ColorSwatchAutomationPeer GetOrCreateItem(ColorSwatchModel model)
 	{
 		if (!_items.TryGetValue(model, out ColorSwatchAutomationPeer? peer))
 		{

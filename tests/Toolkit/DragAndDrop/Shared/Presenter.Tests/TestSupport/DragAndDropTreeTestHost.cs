@@ -112,7 +112,7 @@ internal sealed class DragAndDropTreeTestHost : IDisposable
 	/// <summary>Gets the names of the nodes of a list, in order.</summary>
 	internal static string Names(IEnumerable<FakeNode>? nodes) => string.Join(",", (nodes ?? []).Select(node => node.Name));
 
-	internal FakeNode Find(string name) => FindIn(Roots, name) ?? throw new InvalidOperationException($"No node named {name}.");
+	internal FakeNode NodeOf(string name) => FindIn(Roots, name) ?? throw new InvalidOperationException($"No node named {name}.");
 
 	/// <summary>Expands the node with the name, so the tree shows its children.</summary>
 	internal void Expand(string name)

@@ -19,7 +19,7 @@ namespace Nickelony.Toolkit.FileSearch;
 /// </remarks>
 public static class FileSearchOperations
 {
-	private const int PreviewLength = 200;
+	private const int MaxPreviewCharacters = 200;
 	private const int PreviewContext = 40;
 
 	/// <summary>
@@ -231,10 +231,10 @@ public static class FileSearchOperations
 		int start = 0;
 		int window = lineText.Length;
 
-		if (lineText.Length > PreviewLength)
+		if (lineText.Length > MaxPreviewCharacters)
 		{
-			start = Math.Max(0, Math.Min(character - PreviewContext, lineText.Length - PreviewLength));
-			window = PreviewLength;
+			start = Math.Max(0, Math.Min(character - PreviewContext, lineText.Length - MaxPreviewCharacters));
+			window = MaxPreviewCharacters;
 		}
 
 		// White space before the match only moves it to the right in a list of results.

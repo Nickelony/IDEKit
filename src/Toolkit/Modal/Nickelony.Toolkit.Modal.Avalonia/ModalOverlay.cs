@@ -91,9 +91,9 @@ public sealed partial class ModalOverlay : TemplatedControl
 	// The focused element has used a key it understands by the time the key bubbles up to here, so the overlay keeps the rest from the owner.
 	private void HandleKeyDown(object? sender, KeyEventArgs e)
 	{
-		bool isChord = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) != KeyModifiers.None;
+		bool isShortcut = (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Meta)) != KeyModifiers.None;
 
-		if (!LetsThrough(e.Key, isChord))
+		if (!LetsThrough(e.Key, isShortcut))
 			e.Handled = true;
 	}
 

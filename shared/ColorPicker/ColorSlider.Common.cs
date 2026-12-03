@@ -153,10 +153,10 @@ public sealed partial class ColorSlider
 		(double width, double height) = ColorPickerSeam.GetSize(TrackPart);
 
 		TrackPart.Background =
-			Channel == ColorChannel.Alpha && width > 0.0 && height > 0.0 ? GetCheckerboard().PaintOver(gradient, width, height) : gradient;
+			Channel == ColorChannel.Alpha && width > 0.0 && height > 0.0 ? GetOrCreateCheckerboard().PaintOver(gradient, width, height) : gradient;
 	}
 
-	private CheckerboardSource GetCheckerboard()
+	private CheckerboardSource GetOrCreateCheckerboard()
 	{
 		if (_checkerboard is null)
 		{

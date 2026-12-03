@@ -82,7 +82,7 @@ public sealed partial class ColorThemeReader
 			}
 
 			HashSet<string> chain = new(s_pathComparer) { fullPath };
-			ThemeDocument document = Load(file: new ThemeFile(utf8, fullPath), baseDirectory: Path.GetDirectoryName(fullPath), chain, depth: 0);
+			ThemeDocument document = ReadDocument(file: new ThemeFile(utf8, fullPath), baseDirectory: Path.GetDirectoryName(fullPath), chain, depth: 0);
 
 			return Complete(document, hostKind: kind, fallbackName: Path.GetFileNameWithoutExtension(fullPath), description: fullPath);
 		}
@@ -109,7 +109,7 @@ public sealed partial class ColorThemeReader
 
 		try
 		{
-			ThemeDocument document = Load(
+			ThemeDocument document = ReadDocument(
 				file: new ThemeFile(Encoding.UTF8.GetBytes(json), FilePath: null),
 				baseDirectory: baseDirectory,
 				chain: new HashSet<string>(s_pathComparer),
@@ -132,7 +132,7 @@ public sealed partial class ColorThemeReader
 		return bytes is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes;
 	}
 
-	private ThemeDocument Load(ThemeFile file, string? baseDirectory, HashSet<string> chain, int depth)
+	private ThemeDocument ReadDocument(ThemeFile file, string? baseDirectory, HashSet<string> chain, int depth)
 	{
 		ThemeJsonNode root = ThemeJsonParser.Parse(file.Utf8, file.FilePath);
 
@@ -169,7 +169,7 @@ public sealed partial class ColorThemeReader
 			throw file.Fail(include.Offset, $"The included file '{include.Text}' cannot be read: {exception.Message}");
 		}
 
-		ThemeDocument included = Load(
+		ThemeDocument included = ReadDocument(
 			file: new ThemeFile(utf8, includedPath),
 			baseDirectory: Path.GetDirectoryName(includedPath),
 			chain,

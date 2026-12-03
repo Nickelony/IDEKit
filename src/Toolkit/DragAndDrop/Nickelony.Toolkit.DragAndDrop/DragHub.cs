@@ -52,7 +52,7 @@ public sealed class DragHub
 
 	/// <summary>Returns the descriptor that the data of a session's drag carries.</summary>
 	/// <param name="session">The session.</param>
-	internal static DragDescriptor DescribeSession(DragSession session)
+	internal static DragDescriptor CreateDescriptor(DragSession session)
 	{
 		return new(
 			SessionId: session.Id,

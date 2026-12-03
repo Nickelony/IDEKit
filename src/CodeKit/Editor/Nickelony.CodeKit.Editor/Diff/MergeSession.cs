@@ -86,7 +86,7 @@ public sealed class MergeSession
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="side"/> is not a defined value.</exception>
 	public string GetSideText(MergeSide side)
 	{
-		ThrowUnlessDefined(side);
+		ValidateSide(side);
 		return _sideTexts[(int)side];
 	}
 
@@ -96,8 +96,8 @@ public sealed class MergeSession
 	/// <exception cref="ArgumentOutOfRangeException">An argument is out of range.</exception>
 	public TextRange GetSideRange(int segmentIndex, MergeSide side)
 	{
-		ThrowUnlessSegment(segmentIndex);
-		ThrowUnlessDefined(side);
+		ValidateSegment(segmentIndex);
+		ValidateSide(side);
 
 		int[] starts = _sideStarts[(int)side];
 		return new TextRange(starts[segmentIndex], starts[segmentIndex + 1] - starts[segmentIndex]);
@@ -110,7 +110,7 @@ public sealed class MergeSession
 	/// </exception>
 	public TextRange GetResultRange(int segmentIndex)
 	{
-		ThrowUnlessSegment(segmentIndex);
+		ValidateSegment(segmentIndex);
 		return new TextRange(_bounds[segmentIndex], _bounds[segmentIndex + 1] - _bounds[segmentIndex]);
 	}
 
@@ -125,7 +125,7 @@ public sealed class MergeSession
 	/// </exception>
 	public MergeConflictState GetState(int segmentIndex)
 	{
-		ThrowUnlessConflict(segmentIndex);
+		ValidateConflict(segmentIndex);
 
 		if (!Result.Decisions.TryGetValue(segmentIndex, out MergeDecision? decision))
 			return MergeConflictState.Unresolved;
@@ -229,7 +229,7 @@ public sealed class MergeSession
 	/// </exception>
 	public DiffEdit Resolve(int segmentIndex, MergeResolution resolution)
 	{
-		ThrowUnlessConflict(segmentIndex);
+		ValidateConflict(segmentIndex);
 
 		MergeDecision decision = resolution switch
 		{
@@ -253,7 +253,7 @@ public sealed class MergeSession
 	/// </exception>
 	public DiffEdit Reopen(int segmentIndex)
 	{
-		ThrowUnlessConflict(segmentIndex);
+		ValidateConflict(segmentIndex);
 		return Replace(segmentIndex, Result.Undecide(segmentIndex));
 	}
 
@@ -412,7 +412,7 @@ public sealed class MergeSession
 		return false;
 	}
 
-	private static void ThrowUnlessDefined(MergeSide side)
+	private static void ValidateSide(MergeSide side)
 	{
 		if (side is < MergeSide.Base or > MergeSide.Incoming)
 			throw new ArgumentOutOfRangeException(nameof(side), side, "The side is not defined.");
@@ -539,13 +539,13 @@ public sealed class MergeSession
 		return HasConflictMarker(inserted) ? 0 : insertedLength;
 	}
 
-	private void ThrowUnlessSegment(int segmentIndex)
+	private void ValidateSegment(int segmentIndex)
 	{
 		if (segmentIndex < 0 || segmentIndex >= Result.Segments.Count)
 			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a segment of the merge.");
 	}
 
-	private void ThrowUnlessConflict(int segmentIndex)
+	private void ValidateConflict(int segmentIndex)
 	{
 		if (segmentIndex < 0 || segmentIndex >= Result.Segments.Count || !Result.Segments[segmentIndex].IsConflict)
 			throw new ArgumentOutOfRangeException(nameof(segmentIndex), segmentIndex, "The index names a conflict of the merge.");

@@ -30,7 +30,7 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<TextDocumentSyncCapability>
 {
-	private readonly record struct TextDocumentSyncCapabilityObject(
+	private readonly record struct TextDocumentSyncOptionsPayload(
 		[property: JsonPropertyName("change")] JsonElement Change,
 		[property: JsonPropertyName("openClose")] JsonElement OpenClose,
 		[property: JsonPropertyName("save")] JsonElement Save,
@@ -117,7 +117,7 @@ internal sealed class TextDocumentSyncCapabilityJsonConverter : JsonConverter<Te
 
 	private static TextDocumentSyncCapability ReadObject(ref Utf8JsonReader reader, JsonSerializerOptions options)
 	{
-		TextDocumentSyncCapabilityObject payload = JsonSerializer.Deserialize<TextDocumentSyncCapabilityObject>(ref reader, options);
+		TextDocumentSyncOptionsPayload payload = JsonSerializer.Deserialize<TextDocumentSyncOptionsPayload>(ref reader, options);
 
 		TextDocumentSyncKind kind =
 			payload.Change.ValueKind == JsonValueKind.Number && payload.Change.TryGetInt32(out int rawSyncKind)

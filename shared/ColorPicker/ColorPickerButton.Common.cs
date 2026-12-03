@@ -140,10 +140,10 @@ public sealed partial class ColorPickerButton
 	private void UpdateSwatch()
 	{
 		if (SwatchPart is not null)
-			SwatchPart.Background = GetCheckerboard().Paint(Color);
+			SwatchPart.Background = GetOrCreateCheckerboard().Paint(Color);
 	}
 
-	private CheckerboardSource GetCheckerboard()
+	private CheckerboardSource GetOrCreateCheckerboard()
 	{
 		if (_checkerboard is null)
 		{

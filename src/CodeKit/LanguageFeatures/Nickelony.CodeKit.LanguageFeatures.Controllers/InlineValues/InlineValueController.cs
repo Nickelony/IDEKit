@@ -78,7 +78,7 @@ public sealed partial class InlineValueController : IDisposable
 	private (TextRange Range, int TextVersion)? _covered;
 
 	// The lines and the text of the request in flight, which a viewport change inside those lines leaves running.
-	private (TextRange Range, int TextVersion)? _pending;
+	private (TextRange Range, int TextVersion)? _inFlight;
 
 	/// <param name="documentUri">
 	/// The document
@@ -272,7 +272,7 @@ public sealed partial class InlineValueController : IDisposable
 				return;
 
 			_covered = null;
-			_pending = null;
+			_inFlight = null;
 
 			_ = RequestAsync();
 		});
@@ -304,12 +304,12 @@ public sealed partial class InlineValueController : IDisposable
 		}
 
 		// The request in flight asks about these lines of this text, so a second one would cancel it and ask the same again.
-		if (IsPending(range))
+		if (IsRequestInFlight(range))
 			return;
 
 		int generation = Supersede();
 
-		_pending = (range, textVersion);
+		_inFlight = (range, textVersion);
 
 		bool failureReported = false;
 
@@ -365,7 +365,7 @@ public sealed partial class InlineValueController : IDisposable
 		{
 			// A request that a newer one superseded leaves the record of the newer one alone.
 			if (_lifetime.IsCurrent(generation))
-				_pending = null;
+				_inFlight = null;
 		}
 	}
 
@@ -449,7 +449,7 @@ public sealed partial class InlineValueController : IDisposable
 	// Cancels the request in flight and makes its answer stale, and returns the generation of the request that follows.
 	private int Supersede()
 	{
-		_pending = null;
+		_inFlight = null;
 		_lifetime.CancelAndInvalidate();
 
 		return _lifetime.AdvanceGeneration();
@@ -464,12 +464,12 @@ public sealed partial class InlineValueController : IDisposable
 			&& range.EndOffset <= covered.Range.EndOffset;
 	}
 
-	private bool IsPending(TextRange range)
+	private bool IsRequestInFlight(TextRange range)
 	{
-		return _pending is { } pending
-			&& pending.TextVersion == _textVersion
-			&& pending.Range.Offset <= range.Offset
-			&& range.EndOffset <= pending.Range.EndOffset;
+		return _inFlight is { } inFlight
+			&& inFlight.TextVersion == _textVersion
+			&& inFlight.Range.Offset <= range.Offset
+			&& range.EndOffset <= inFlight.Range.EndOffset;
 	}
 
 	private void ShowNothing()

@@ -111,7 +111,7 @@ public sealed class ConnectionSessionSupervisorTests
 
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 		host.MakeReady(session);
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		host.Supervisor.HandleJsonRpcDisconnected(
 			session,
@@ -227,7 +227,7 @@ public sealed class ConnectionSessionSupervisorTests
 
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 		host.MakeReady(session);
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		host.Supervisor.HandleServerOutputLimit(session, new ServerOutputLimitException("A line passed its bound."));
 
@@ -282,7 +282,7 @@ public sealed class ConnectionSessionSupervisorTests
 
 		ConnectionSession session = ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(generation: 1, process: null);
 		host.MakeReady(session);
-		_ = host.Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+		_ = host.Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		host.Supervisor.HandleProcessExited(session);
 

@@ -41,7 +41,7 @@ internal sealed class ColorSwatchGridAutomationPeer : FrameworkElementAutomation
 	{
 		return
 		[
-			.. _grid.Models.Where(model => model.IsSelected).Select(model => ProviderFromPeer(GetItem(model))).OfType<IRawElementProviderSimple>(),
+			.. _grid.Models.Where(model => model.IsSelected).Select(model => ProviderFromPeer(GetOrCreateItem(model))).OfType<IRawElementProviderSimple>(),
 		];
 	}
 
@@ -55,9 +55,9 @@ internal sealed class ColorSwatchGridAutomationPeer : FrameworkElementAutomation
 	protected override string GetNameCore() => base.GetNameCore() is { Length: > 0 } name ? name : _grid.Labels.SwatchGridName;
 
 	/// <inheritdoc/>
-	protected override List<AutomationPeer> GetChildrenCore() => [.. _grid.Models.Select(GetItem)];
+	protected override List<AutomationPeer> GetChildrenCore() => [.. _grid.Models.Select(GetOrCreateItem)];
 
-	internal ColorSwatchAutomationPeer GetItem(ColorSwatchModel model)
+	internal ColorSwatchAutomationPeer GetOrCreateItem(ColorSwatchModel model)
 	{
 		if (!_items.TryGetValue(model, out ColorSwatchAutomationPeer? peer))
 		{

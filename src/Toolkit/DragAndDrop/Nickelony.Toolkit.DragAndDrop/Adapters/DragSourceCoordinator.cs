@@ -134,7 +134,7 @@ public sealed class DragSourceCoordinator
 
 		return new SystemDragRequest(
 			session,
-			DescriptorText: DragHub.DescribeSession(session).ToText(),
+			DescriptorText: DragHub.CreateDescriptor(session).ToText(),
 			FilePaths: files,
 			AllowedEffects: allowed,
 			label

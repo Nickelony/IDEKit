@@ -146,7 +146,7 @@ public sealed class BackgroundTaskObserverTests
 		ClientLifetime lifetime = CreateLifetime(logger);
 
 		if (isDisposed)
-			_ = lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+			_ = lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 		if (lifetimeCanceled)
 			lifetime.Cancel();

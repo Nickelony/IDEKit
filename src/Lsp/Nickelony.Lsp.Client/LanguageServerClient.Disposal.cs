@@ -12,7 +12,7 @@ public sealed partial class LanguageServerClient
 	/// or block on <see cref="DisposeAsync"/>, from a <see cref="ILanguageServerClient.ConnectionUnavailable"/> handler
 	/// or another client callback; see the interface remarks for the shared disposal and delivery contracts.
 	/// </remarks>
-	public void Dispose() => Composition.Lifetime.BeginDisposeAsync(Composition.Teardown.RunAsync).GetAwaiter().GetResult();
+	public void Dispose() => Composition.Lifetime.EnsureDisposedAsync(Composition.Teardown.RunAsync).GetAwaiter().GetResult();
 
 	/// <summary>
 	/// Stops the language-server process, faults or cancels pending requests, and releases connection
@@ -22,5 +22,5 @@ public sealed partial class LanguageServerClient
 	/// A task that completes when disposal finishes. Only the first caller performs teardown; a later caller waits
 	/// for the teardown the first caller started, so awaiting this task always means disposal completed.
 	/// </returns>
-	public async ValueTask DisposeAsync() => await Composition.Lifetime.BeginDisposeAsync(Composition.Teardown.RunAsync).ConfigureAwait(false);
+	public async ValueTask DisposeAsync() => await Composition.Lifetime.EnsureDisposedAsync(Composition.Teardown.RunAsync).ConfigureAwait(false);
 }

@@ -225,7 +225,7 @@ public sealed class HoverPresenter : IDisposable
 
 		// The request starts after the popup showed, so the hover never waits for the host.
 		if (isShown && panel is not null && diagnostic is not null && _quickFixHooks is { } hooks)
-			_ = FindQuickFixesAsync(hooks, diagnostic, panel);
+			_ = AddQuickFixLinkAsync(hooks, diagnostic, panel);
 	}
 
 	/// <summary>Closes the popup; a call while it is closed does nothing.</summary>
@@ -247,7 +247,7 @@ public sealed class HoverPresenter : IDisposable
 	}
 
 	// The row joins the popup when the host answers that the diagnostic has quick fixes and the popup still shows the content that asked.
-	private async Task FindQuickFixesAsync(HoverQuickFixHooks hooks, Diagnostic diagnostic, PopupContent panel)
+	private async Task AddQuickFixLinkAsync(HoverQuickFixHooks hooks, Diagnostic diagnostic, PopupContent panel)
 	{
 		var request = new CancellationTokenSource();
 

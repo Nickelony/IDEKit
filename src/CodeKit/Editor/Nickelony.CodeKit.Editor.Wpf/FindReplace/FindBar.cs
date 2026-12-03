@@ -341,7 +341,7 @@ public partial class FindBar : Control
 	private static bool HasFocusWithin(Control part) => part.IsKeyboardFocusWithin;
 
 	// The placeholder is also the help text of the box, which is how assistive technology reads the text of an empty box.
-	private static void ApplyPlaceholder(TextBox box, string text)
+	private static void SetPlaceholderText(TextBox box, string text)
 	{
 		SetPlaceholder(box, text);
 		AutomationProperties.SetHelpText(box, text);

@@ -50,7 +50,7 @@ public sealed class HierarchyNode
 	public bool IsExpanded { get; internal set; }
 
 	/// <summary>Whether the tree is waiting for the answer that lists the children.</summary>
-	public bool IsLoading => PendingLoad is not null;
+	public bool IsLoading => InFlightLoad is not null;
 
-	internal Task<bool>? PendingLoad { get; set; }
+	internal Task<bool>? InFlightLoad { get; set; }
 }

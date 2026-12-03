@@ -116,13 +116,13 @@ public sealed class ClientTeardownTests
 		// whole budget, and the stage after it then gets that sliver of budget instead of finding none. The stage warns after its wait ended,
 		// so the logger holds that warning back until the budget has passed, measured from a point inside the stage: the stopwatch of the
 		// teardown started before it, so it reads at least as much. The queued cleanup then finds the budget used up.
-		var holdingLogger = new HoldingLogger(
+		var gatedLogger = new GatedLogger(
 			logger,
 			stage: "'active session disposal'",
 			release: () => Stopwatch.GetElapsedTime(Volatile.Read(ref disposalStarted)) >= budget
 		);
 
-		var host = new ClientCollaboratorTestHost(holdingLogger, disposeWaitTimeout: budget);
+		var host = new ClientCollaboratorTestHost(gatedLogger, disposeWaitTimeout: budget);
 		var releaseConnection = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var releaseCleanup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -242,7 +242,7 @@ public sealed class ClientTeardownTests
 	/// <summary>
 	/// Forwards to a logger, and holds the caller of a warning that names a stage until a condition holds.
 	/// </summary>
-	private sealed class HoldingLogger(ILogger inner, string stage, Func<bool> release) : ILogger
+	private sealed class GatedLogger(ILogger inner, string stage, Func<bool> release) : ILogger
 	{
 		public IDisposable? BeginScope<TState>(TState state)
 			where TState : notnull

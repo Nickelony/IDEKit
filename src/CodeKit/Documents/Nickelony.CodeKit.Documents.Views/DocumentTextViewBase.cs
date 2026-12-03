@@ -603,7 +603,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 				string merged = merge.GetText();
 
 				if (!string.Equals(merged, typed, StringComparison.Ordinal))
-					ShowText(merged);
+					SetText(merged);
 			}
 			catch (Exception exception)
 			{
@@ -641,7 +641,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			.GetText();
 
 		if (!string.Equals(resolved, typed, StringComparison.Ordinal))
-			ShowText(resolved);
+			SetText(resolved);
 
 		SetConflict(null);
 		RaiseDirtyChanged();
@@ -680,13 +680,13 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		};
 	}
 
-	// Shows the snapshot text, then records the snapshot, so a replacement that throws leaves the view on the snapshot it had. The view still
+	// Sets the snapshot text, then records the snapshot, so a replacement that throws leaves the view on the snapshot it had. The view still
 	// records it when the editor shows the snapshot text anyway, because that text is no pending edit. Returns the exception of a failed replacement.
 	private Exception? Adopt(DocumentSnapshot snapshot)
 	{
 		try
 		{
-			ShowText(snapshot.Content);
+			SetText(snapshot.Content);
 		}
 		catch (Exception exception)
 		{
@@ -706,7 +706,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	}
 
 	// Replaces the editor text while the view ignores the change notifications the replacement raises.
-	private void ShowText(string text)
+	private void SetText(string text)
 	{
 		_isReplacing = true;
 

@@ -86,7 +86,7 @@ internal sealed class SessionTeardownTestHost
 	internal ClientLifetime Lifetime { get; }
 
 	/// <summary>Makes the collaborators report that the owning client started disposal.</summary>
-	internal void MarkClientDisposed() => _ = Lifetime.BeginDisposeAsync(static () => Task.CompletedTask);
+	internal void MarkClientDisposed() => _ = Lifetime.EnsureDisposedAsync(static () => Task.CompletedTask);
 
 	/// <summary>
 	/// Creates a session whose JSON-RPC instance writes to <paramref name="serverInputStream"/> and reads

@@ -190,7 +190,7 @@ public sealed class PreparedTextEdits
 		// Only the first conflict is needed: the batch is rejected either way, and collecting the rest
 		// would materialize a quadratic diagnostic list for a pathological overlapping batch.
 		foreach (TextEditConflict conflict in TextEditConflictDetector.FindConflicts(operations, maxConflicts: 1))
-			throw new ArgumentException(TextEditConflictMessages.GetExceptionMessage(conflict.Kind), nameof(operations));
+			throw new ArgumentException(TextEditConflictText.GetExceptionMessage(conflict.Kind), nameof(operations));
 	}
 
 	private static int MapOffsetCore(int offset, IReadOnlyList<TextEditOperation> operations, ref int operationIndex, ref int cumulativeDelta)

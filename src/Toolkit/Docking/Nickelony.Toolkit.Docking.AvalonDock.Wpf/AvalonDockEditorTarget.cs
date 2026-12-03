@@ -117,7 +117,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		foreach (EditorTab tab in tabs)
 		{
 			if (map.KeyOf(tab) is LayoutDocument document)
-				ShowState(document, tab);
+				SetState(document, tab);
 		}
 	}
 
@@ -381,7 +381,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 			if (tab.Key is null)
 				map.Bind(editorTab, document);
 
-			ShowState(document, editorTab);
+			SetState(document, editorTab);
 
 			documents.Add(document);
 		}
@@ -444,7 +444,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 		);
 	}
 
-	private void ShowState(LayoutDocument document, EditorTab tab)
+	private void SetState(LayoutDocument document, EditorTab tab)
 	{
 		document.Title = hooks.GetTitle(tab);
 		DocumentTabHeader.Set(document, isPinned: tab.IsPinned, isPreview: tab.IsPreview, isDirty: hooks.IsDirty?.Invoke(tab) ?? false);
@@ -482,7 +482,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 				continue;
 			}
 
-			CreateWindow(floating, map);
+			OpenWindow(floating, map);
 		}
 	}
 
@@ -511,7 +511,7 @@ internal sealed class AvalonDockEditorTarget(DockingManager manager, EditorAvalo
 	// Makes the window from the area's first document, shaped to the area's arrangement. The library makes the control only for a document
 	// leaving a pane, so the document is staged first. The presenter shows the window itself, because LayoutContent.Float queues the show, so a window
 	// that the next change closes in the same turn is never shown after it closed.
-	private void CreateWindow(DockingAreaSnapshot floating, DockingMap map)
+	private void OpenWindow(DockingAreaSnapshot floating, DockingMap map)
 	{
 		LayoutDocument? seed = FirstDocument(floating.Root);
 
