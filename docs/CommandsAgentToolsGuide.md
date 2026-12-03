@@ -107,7 +107,7 @@ var hooks = new EditorCommandHooks
 {
     OpenDocumentAsync = ShowDocumentAsync,
     ReadTextAsync = ReadTextAsync,
-    GetDiagnosticsAsync = ReadDiagnosticsAsync,
+    GetDiagnosticsAsync = GetDiagnosticsAsync,
     ReviewChangeAsync = ShowReviewAsync,
 };
 

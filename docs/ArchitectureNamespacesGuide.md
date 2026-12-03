@@ -334,7 +334,7 @@ nothing:
   takes localization alone.
 - The JSON file of an application's settings, with its defaults, its normalize step, its atomic save and the
   rule that a file which cannot be read is never overwritten, is in `Nickelony.Toolkit.Settings`
-  (`JsonDocumentStore<T>`), over `AtomicFiles`.
+  (`JsonSettingsStore<T>`), over `AtomicFiles`.
 - The stores that keep the key-binding overrides and the quick-pick recent items in such a file are the
   packages `Nickelony.Toolkit.Settings.KeyBindings` and `Nickelony.Toolkit.Settings.QuickPick`, because
   `KeyBindings` and `QuickPick` reference no settings package and a host takes the store only when it keeps

@@ -134,7 +134,7 @@ public sealed class EditorProposeChangeCommandTests
 			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
 		);
 
-		Task<CommandRunResult> running = host.RunWithProgressAsync(
+		Task<CommandRunResult> running = host.RunAsync(
 			$"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "beta") } })}",
 			progress
 		);
@@ -170,7 +170,7 @@ public sealed class EditorProposeChangeCommandTests
 			new { edits = new[] { Edit(s_firstPath, "alpha", "beta"), Edit(s_secondPath, "alpha", "beta") } }
 		);
 
-		Task<CommandRunResult> running = host.RunWithProgressAsync($"editor.proposeChange {edits}", progress);
+		Task<CommandRunResult> running = host.RunAsync($"editor.proposeChange {edits}", progress);
 
 		await TestPolling.UntilAsync(() => progress.Count >= 1, TimeSpan.FromSeconds(10));
 
@@ -191,7 +191,7 @@ public sealed class EditorProposeChangeCommandTests
 			reviewNoticeInterval: TimeSpan.FromMilliseconds(20)
 		);
 
-		CommandRunResult result = await host.RunWithProgressAsync(
+		CommandRunResult result = await host.RunAsync(
 			$"editor.proposeChange {System.Text.Json.JsonSerializer.Serialize(new { edits = new[] { Edit(s_firstPath, "alpha", "alpha") } })}",
 			progress
 		);

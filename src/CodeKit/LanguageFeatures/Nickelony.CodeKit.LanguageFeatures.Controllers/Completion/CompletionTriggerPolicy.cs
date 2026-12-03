@@ -56,7 +56,7 @@ public sealed record CompletionTriggerPolicy
 					: throw new ArgumentOutOfRangeException(
 						nameof(WordScopes),
 						value,
-						"The value holds a flag that CompletionScopes does not define."
+						"The value holds a flag that CompletionScopeKinds does not define."
 					);
 	}
 

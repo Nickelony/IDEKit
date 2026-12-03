@@ -75,7 +75,7 @@ public static class DocumentLinkControllerFactory
 	/// <remarks>
 	/// <para>
 	/// A click that holds the modifiers over a link opens it and is not passed on to the editor.
-	/// The definition navigation of <c>AttachPointerNavigation</c> leaves that click to the link whichever
+	/// The definition navigation of <c>AttachGoToDefinitionOnClick</c> leaves that click to the link whichever
 	/// of the two attached first, so a Ctrl+click on a link opens the link and a Ctrl+click elsewhere navigates.
 	/// </para>
 	/// <para>

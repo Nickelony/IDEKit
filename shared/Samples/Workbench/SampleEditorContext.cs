@@ -123,11 +123,11 @@ internal sealed class SampleEditorContext : IDisposable
 		var hooks = new EditorCommandHooks
 		{
 			OpenDocumentAsync = OpenDocumentAsync,
-			RunCommandAsync = RunEditorCommandAsync,
+			RunCommandAsync = RunCommandAsync,
 			ReadTextAsync = ReadTextAsync,
 			GetDocumentVersionAsync = GetDocumentVersionAsync,
-			GetDiagnosticsAsync = ReadDiagnosticsAsync,
-			GetWorkspaceDiagnosticsAsync = ReadWorkspaceDiagnosticsAsync,
+			GetDiagnosticsAsync = GetDiagnosticsAsync,
+			GetWorkspaceDiagnosticsAsync = GetWorkspaceDiagnosticsAsync,
 			GetDocumentSymbolProvider = GetDocumentSymbolProvider,
 			GetWorkspaceSymbolProviders = () => _servers.WorkspaceSymbolProviders,
 			ReviewChangeAsync = _reviews.ReviewChangeAsync,
@@ -180,7 +180,7 @@ internal sealed class SampleEditorContext : IDisposable
 		}
 	}
 
-	private async Task<bool> RunEditorCommandAsync(string id, CancellationToken cancellationToken)
+	private async Task<bool> RunCommandAsync(string id, CancellationToken cancellationToken)
 	{
 		CommandRunner runner = Runner ?? throw new CommandUnavailableException("The commands are not ready yet.");
 
@@ -345,7 +345,7 @@ internal sealed class SampleEditorContext : IDisposable
 		return _documents.GetVersion(path);
 	}
 
-	private Task<DocumentDiagnostics?> ReadDiagnosticsAsync(DocumentUri uri, CancellationToken cancellationToken)
+	private Task<DocumentDiagnostics?> GetDiagnosticsAsync(DocumentUri uri, CancellationToken cancellationToken)
 	{
 		if (SampleDocuments.DocumentIdOf(uri) is not { } path)
 			return Task.FromResult<DocumentDiagnostics?>(null);
@@ -365,7 +365,7 @@ internal sealed class SampleEditorContext : IDisposable
 		return Task.FromResult<DocumentDiagnostics?>(DescribeClosed(uri, held));
 	}
 
-	private Task<IReadOnlyList<DocumentDiagnostics>> ReadWorkspaceDiagnosticsAsync(CancellationToken cancellationToken)
+	private Task<IReadOnlyList<DocumentDiagnostics>> GetWorkspaceDiagnosticsAsync(CancellationToken cancellationToken)
 	{
 		List<DocumentDiagnostics> all = [];
 

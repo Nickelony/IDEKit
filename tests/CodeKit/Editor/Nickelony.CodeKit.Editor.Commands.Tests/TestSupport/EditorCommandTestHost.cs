@@ -98,7 +98,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 	}
 
 	/// <summary>Runs a command with the text form of its request and hands its reports to a listener.</summary>
-	internal Task<CommandRunResult> RunWithProgressAsync(string requestText, IProgress<CommandProgress> progress)
+	internal Task<CommandRunResult> RunAsync(string requestText, IProgress<CommandProgress> progress)
 	{
 		Assert.IsTrue(CommandRunRequest.TryParse(requestText, out CommandRunRequest? request, out string? error), error);
 		return Runner.RunAsync(request, progress, CancellationToken.None);
