@@ -38,7 +38,7 @@ public sealed class MessageBoxPresenterSoundTests
 	}
 
 	[TestMethod]
-	public void PlaysSound_False_SilencesTheOverrideToo()
+	public void PlaySound_False_SilencesTheOverrideToo()
 	{
 		MessageBoxPresentationOptions options = MessageBoxPresentationOptions.Default with { PlaySound = false, SoundOverride = SystemSounds.Beep };
 		Assert.IsNull(MessageBoxPresenter.ChooseSound(MessageBoxIcon.Error, options));

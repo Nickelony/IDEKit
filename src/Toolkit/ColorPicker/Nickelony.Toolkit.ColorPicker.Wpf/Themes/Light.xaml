@@ -6,13 +6,13 @@
 >
 	<!-- ColorSquare -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrush}" Color="#A0A0A0" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushFocused}" Color="#0078D4" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush}" Color="#000000" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush}" Color="#FFFFFF" />
 
 	<!-- ColorSlider -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrush}" Color="#A0A0A0" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrushActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrushFocused}" Color="#0078D4" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBorderBrush}" Color="#1E1E1E" />
 
@@ -41,6 +41,6 @@
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrush}" Color="#A0A0A0" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushHover}" Color="#606060" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushPressed}" Color="#0078D4" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}" Color="#0078D4" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushFocused}" Color="#0078D4" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushDisabled}" Color="#C8C8C8" />
 </ResourceDictionary>

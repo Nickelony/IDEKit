@@ -191,7 +191,7 @@ internal static class MarkdownFlowDocumentEmitter
 		CodeBlockHighlightingInstaller? customHighlightingInstaller
 	)
 	{
-		// The list flows its own markers from the ordered flag and the start index. Its default padding indents the content far past the marker,
+		// The list flows its own markers from the ordered flag and the start number. Its default padding indents the content far past the marker,
 		// so the content starts after the widest marker text and the plan's gap, as a drawn marker column does.
 		var list = new List
 		{

@@ -269,7 +269,7 @@ public sealed class QuickPickRankerParityTests
 			items,
 			query,
 			recentKeys: [],
-			maxItemCount: 100_000
+			maxItems: 100_000
 		);
 
 		return

@@ -17,7 +17,7 @@ namespace Nickelony.Toolkit.Windowing;
 /// </remarks>
 public sealed class WindowCloseGate
 {
-	private readonly WindowCloseGateHooks _options;
+	private readonly WindowCloseGateHooks _hooks;
 
 	private bool _isBusy;
 	private bool _isStopped;
@@ -28,7 +28,7 @@ public sealed class WindowCloseGate
 	public WindowCloseGate(WindowCloseGateHooks hooks)
 	{
 		ArgumentNullException.ThrowIfNull(hooks);
-		_options = hooks;
+		_hooks = hooks;
 	}
 
 	/// <summary>Whether the stop ran, so the window closes without asking again.</summary>
@@ -56,7 +56,7 @@ public sealed class WindowCloseGate
 
 		// The system does not wait for an asynchronous stop, and a question would hold up the logoff. With nothing unsaved the
 		// window closes at once.
-		if (reason == WindowCloseReason.SessionEnding && _options.IsDirty is { } isDirty && !isDirty())
+		if (reason == WindowCloseReason.SessionEnding && _hooks.IsDirty is { } isDirty && !isDirty())
 		{
 			_isStopped = true;
 
@@ -85,11 +85,11 @@ public sealed class WindowCloseGate
 
 		try
 		{
-			agreed = await _options.ConfirmAsync().ConfigureAwait(true);
+			agreed = await _hooks.ConfirmAsync().ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{
-			_options.ReportFault?.Invoke(exception);
+			_hooks.ReportFault?.Invoke(exception);
 		}
 		finally
 		{
@@ -106,19 +106,19 @@ public sealed class WindowCloseGate
 	{
 		try
 		{
-			if (_options.StopAsync is { } stop)
+			if (_hooks.StopAsync is { } stop)
 				await stop().ConfigureAwait(true);
 		}
 		catch (Exception exception)
 		{
-			_options.ReportFault?.Invoke(exception);
+			_hooks.ReportFault?.Invoke(exception);
 		}
 
 		_isStopped = true;
 	}
 
 	/// <summary>Closes the window after <see cref="StopAsync"/> ran; the gate lets that close through.</summary>
-	public void Finish() => _options.Close();
+	public void Finish() => _hooks.Close();
 
 	private async Task CloseAsync()
 	{
@@ -129,6 +129,6 @@ public sealed class WindowCloseGate
 
 		// The awaits above can all complete synchronously, which leaves this code inside the first close, and a close that starts there
 		// is undone by the cancellation of the first. The window closes once the first close has returned.
-		_options.Post(Finish);
+		_hooks.Post(Finish);
 	}
 }

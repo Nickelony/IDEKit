@@ -80,7 +80,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	private readonly HashSet<LayoutDocumentPane> _tracked = [];
 
 	private LayoutRoot _root;
-	private IDisposable? _gestureHold;
+	private IDisposable? _gestureDeferral;
 	private bool _isDisposed;
 
 	/// <param name="layout">The layout that owns the editor area.</param>
@@ -287,7 +287,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		foreach (Action detach in _windowCleanups.Values.ToArray())
 			detach();
 
-		_gestureHold?.Dispose();
+		_gestureDeferral?.Dispose();
 		_synchronizer.Dispose();
 	}
 
@@ -439,14 +439,14 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	internal void PrepareTabMenu(DependencyObject source)
 	{
-		if (_hooks.GetContextMenu is not { } menuOf || TabOfHeader(source) is not { } tab)
+		if (_hooks.GetContextMenu is not { } getContextMenu || TabOfHeader(source) is not { } tab)
 			return;
 
-		if (menuOf(tab) is { } menu)
+		if (getContextMenu(tab) is { } menu)
 			Root.DocumentContextMenu = menu;
 	}
 
-	// A release of the left button ends a splitter drag, whose sizes the library keeps without any event.
+	// A release of the left button ends a splitter drag, whose shares the library keeps without any event.
 	private void HandleMouseUp(object sender, MouseButtonEventArgs e) => Request();
 
 	// The restore of a layout replaces the root, so the events of the old one stop and the new one is followed.
@@ -474,9 +474,9 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			return;
 
 		// A reconcile that arrives during a gesture waits for it, because the library is half done and the move loop of a window pumps the dispatcher.
-		if (IsGestureActive() && _gestureHold is null)
+		if (IsGestureActive() && _gestureDeferral is null)
 		{
-			_gestureHold = _synchronizer.DeferReconcile();
+			_gestureDeferral = _synchronizer.DeferReconcile();
 			_gesturePoll.Start();
 		}
 
@@ -491,8 +491,8 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 			return;
 
 		_gesturePoll.Stop();
-		_gestureHold?.Dispose();
-		_gestureHold = null;
+		_gestureDeferral?.Dispose();
+		_gestureDeferral = null;
 	}
 
 	private void HandleDocumentClosing(object? sender, DocumentClosingEventArgs e)
@@ -561,7 +561,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		{
 			if (host.IsDragging)
 			{
-				_gestureHold ??= _synchronizer.DeferReconcile();
+				_gestureDeferral ??= _synchronizer.DeferReconcile();
 				_gesturePoll.Start();
 			}
 			else

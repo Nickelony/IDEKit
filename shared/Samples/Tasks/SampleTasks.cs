@@ -173,7 +173,7 @@ internal sealed partial class SampleTasks : IAsyncDisposable
 
 			Context = new TaskContext
 			{
-				WorkspaceFolderPath = _files.Root,
+				WorkspaceFolderPath = _files.RootFolderPath,
 				FilePath = _tabs.ActivePane is { IsUntitled: false } pane && File.Exists(pane.FilePath) ? pane.FilePath : null,
 			},
 

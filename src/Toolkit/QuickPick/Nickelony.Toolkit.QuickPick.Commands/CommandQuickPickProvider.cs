@@ -141,7 +141,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 		string? shortcut = _hooks.GetShortcutText?.Invoke(descriptor);
 
-		// A check that throws leaves the command enabled, so accepting it runs it and the run reports the fault of the check through Ran.
+		// A check that throws leaves the command enabled, so accepting it runs it and the run reports the fault of the check through CommandRunCompleted.
 		string? unavailable = _runner.GetUnavailableReason(descriptor.Id);
 
 		return new QuickPickItem(descriptor.Id, title)

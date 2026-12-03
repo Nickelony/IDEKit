@@ -38,7 +38,7 @@
 			<Trigger Property="IsKeyboardFocused" Value="True">
 				<Setter
 					Property="BorderBrush"
-					Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}}"
+					Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushFocused}}"
 				/>
 			</Trigger>
 			<Trigger Property="IsPressed" Value="True">

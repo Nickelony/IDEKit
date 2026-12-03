@@ -9,7 +9,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <para>
 /// A server computes the tokens of a large document slowly, so a host that colors
 /// only what is visible asks for that range first and lets the refresh of the whole document follow. The tokens arrive
-/// through the same <c>SemanticTokensUpdated</c> event and the same cache as the tokens of the whole document,
+/// through the same <c>SemanticTokensChanged</c> event and the same cache as the tokens of the whole document,
 /// stamped with the version of the document they were computed for.
 /// </para>
 /// <para>

@@ -96,7 +96,7 @@ public sealed class WorkspaceEditApplier
 	}
 
 	// The apply joins the undo group of the calling flow, or opens its own, so the recorders of the views and the entry of the other files land in
-	// one step, and the group commits whatever happened, because the changes that were made are made.
+	// one step, and the group saves whatever happened, because the changes that were made are made.
 	private async Task<WorkspaceEditApplyResult> ApplyRecordedAsync(
 		WorkspaceEdit edit,
 		DocumentHistoryTracker histories,
@@ -259,12 +259,12 @@ public sealed class WorkspaceEditApplier
 				viewSynchronization[documentUri] = synchronization;
 		}
 
-		Dictionary<DocumentUri, DocumentSaveResult> failedCommits = new(options.IdentityPolicy.Comparer);
+		Dictionary<DocumentUri, DocumentSaveResult> failedSaves = new(options.IdentityPolicy.Comparer);
 
 		foreach (WorkspaceEditApplyResult text in texts)
 		{
 			foreach ((DocumentUri documentUri, DocumentSaveResult failed) in text.FailedSaves)
-				failedCommits[documentUri] = failed;
+				failedSaves[documentUri] = failed;
 		}
 
 		return new WorkspaceEditApplyResult(plan, CombineReplacements(texts, plan.Succeeded, options), viewSynchronization)
@@ -272,7 +272,7 @@ public sealed class WorkspaceEditApplier
 			OpenedDocuments = [.. texts.SelectMany(static text => text.OpenedDocuments).Distinct(options.IdentityPolicy.Comparer)],
 			SavedDocuments = [.. texts.SelectMany(static text => text.SavedDocuments)],
 			NotSavedDocuments = [.. texts.SelectMany(static text => text.NotSavedDocuments)],
-			FailedSaves = failedCommits,
+			FailedSaves = failedSaves,
 			ResourceOperations = operations,
 		};
 	}
@@ -430,10 +430,10 @@ public sealed class WorkspaceEditApplier
 			: applied;
 	}
 
-	// Each changed document that no view shows is committed on its own, and a failed commit is reported without touching the
+	// Each changed document that no view shows is saved on its own, and a failed save is reported without touching the
 	// others. The replacement already reached the store, and a document that a view shows is left for the user who sees it to
-	// save. Only a completed replacement is committed, so a file never holds half of an edit, and the other changed documents
-	// are reported as uncommitted.
+	// save. Only a completed replacement is saved, so a file never holds half of an edit, and the other changed documents
+	// are reported as not saved.
 	private async Task<WorkspaceEditApplyResult> SaveUnattachedDocumentsAsync(
 		WorkspaceEditApplyResult applied,
 		DocumentReplacementResult replacement,
@@ -441,10 +441,10 @@ public sealed class WorkspaceEditApplier
 		CancellationToken cancellationToken
 	)
 	{
-		bool commits = replacement.Outcome == DocumentReplacementOutcome.Applied && !cancellationToken.IsCancellationRequested;
+		bool saves = replacement.Outcome == DocumentReplacementOutcome.Applied && !cancellationToken.IsCancellationRequested;
 
-		List<DocumentSnapshot> committed = [];
-		List<DocumentSnapshot> uncommitted = [];
+		List<DocumentSnapshot> saved = [];
+		List<DocumentSnapshot> notSaved = [];
 
 		Dictionary<DocumentUri, DocumentSaveResult> failed = new(documents.Options.IdentityPolicy.Comparer);
 
@@ -453,9 +453,9 @@ public sealed class WorkspaceEditApplier
 			if (_coordinator.GetAttachedViews(changed).Count > 0 || !documents.TryGetSnapshot(changed, out DocumentSnapshot? current))
 				continue;
 
-			if (!commits)
+			if (!saves)
 			{
-				uncommitted.Add(current);
+				notSaved.Add(current);
 				continue;
 			}
 
@@ -464,15 +464,15 @@ public sealed class WorkspaceEditApplier
 				.ConfigureAwait(false);
 
 			if (result.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
-				committed.Add(written);
+				saved.Add(written);
 			else if (result.StoreResult is { } rejected)
 				failed[changed] = rejected;
 		}
 
 		return applied with
 		{
-			SavedDocuments = committed,
-			NotSavedDocuments = uncommitted,
+			SavedDocuments = saved,
+			NotSavedDocuments = notSaved,
 			FailedSaves = failed,
 		};
 	}

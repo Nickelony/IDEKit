@@ -212,7 +212,7 @@ public sealed class CodeActionPresenterTests
 		using var host = new CodeActionPresenterTestHost
 		{
 			RequestCodeActionsAsync = static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
-			ExecuteActionAsync = static _ => throw new InvalidOperationException("Execute failed."),
+			ApplyEditAsync = static _ => throw new InvalidOperationException("Execute failed."),
 		};
 
 		using CodeActionController controller = host.CreateController(logger: logger);
@@ -552,7 +552,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_ReplacesTheItemsOfTheOpenMenuInPlace()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_ReplacesTheItemsOfTheOpenMenuInPlace()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -582,7 +582,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_RunsTheNewActionWhenItsItemIsClicked()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_RunsTheNewActionWhenItsItemIsClicked()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -607,7 +607,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_MovesNoKeyboardFocusToTheEditorAndKeepsItInTheMenu()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_MovesNoKeyboardFocusToTheEditorAndKeepsItInTheMenu()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -649,7 +649,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_KeepsTheHighlightedActionByItsTitle()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_KeepsTheHighlightedActionByItsTitle()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -690,7 +690,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_FocusesTheFirstItemWhenItsTitleIsGone()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -727,7 +727,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ReplacedActionsWithRefreshesOpenMenu_KeepsTheItemsThatTheMenuHookAdded()
+	public void RequestAsync_ReplacedActionsWithRefreshOpenMenu_KeepsTheItemsThatTheMenuHookAdded()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{
@@ -758,7 +758,7 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_EmptyResultWithRefreshesOpenMenu_StillClosesTheOpenMenu()
+	public void RequestAsync_EmptyResultWithRefreshOpenMenu_StillClosesTheOpenMenu()
 	{
 		using var host = new CodeActionPresenterTestHost
 		{

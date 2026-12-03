@@ -6,8 +6,8 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>Maps the save reason of a host onto the protocol's save reason.</summary>
 internal static class DocumentSaveReasonConversion
 {
-	/// <summary>Maps a save kind onto the protocol's reason.</summary>
-	/// <param name="reason">The save kind of the host.</param>
+	/// <summary>Maps a save reason onto the protocol's reason.</summary>
+	/// <param name="reason">The save reason of the host.</param>
 	/// <returns>
 	/// The protocol reason, which is <see cref="TextDocumentSaveReason.Manual"/> for a kind this mapping does not know.
 	/// </returns>

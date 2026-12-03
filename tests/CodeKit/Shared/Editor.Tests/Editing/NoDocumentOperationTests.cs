@@ -90,7 +90,7 @@ public sealed class NoDocumentOperationTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_EditorWithoutDocument_ThrowsInvalidOperationException()
+	public void ReplaceText_EditorWithoutDocument_ThrowsInvalidOperationException()
 	{
 		var editor = CreateEditorWithoutDocument();
 
@@ -126,7 +126,7 @@ public sealed class NoDocumentOperationTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_EditorWithoutDocument_ReturnsNoneResult()
+	public void HandleTextEntering_EditorWithoutDocument_ReturnsNoneResult()
 	{
 		var editor = CreateEditorWithoutDocument();
 		var service = new AutoClosingService();

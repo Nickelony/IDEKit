@@ -88,7 +88,7 @@ public sealed class EditorCommandFactoryTests
 		Assert.AreEqual(10, active.GetProperty("selectionLength").GetInt32());
 		Assert.AreEqual("ha\r\nbeta\r\n", active.GetProperty("selectedText").GetString());
 		Assert.AreEqual(2, active.GetProperty("selection").GetProperty("end").GetProperty("line").GetInt32());
-		Assert.AreEqual(0, active.GetProperty("firstVisibleLine").GetInt32());
+		Assert.AreEqual(0, active.GetProperty("firstVisibleLineIndex").GetInt32());
 
 		JsonElement open = value.GetProperty("openDocuments");
 
@@ -402,8 +402,8 @@ public sealed class EditorCommandFactoryTests
 		var caseSensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 		var caseInsensitive = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
-		using var sensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identity: caseSensitive);
-		using var insensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identity: caseInsensitive);
+		using var sensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identityPolicy: caseSensitive);
+		using var insensitive = new EditorCommandTestHost(new EditorCommandOptions { WorkspaceRootFolderPaths = [TestPaths.Root] }, identityPolicy: caseInsensitive);
 
 		insensitive.AddEditor(TestDocumentUris.Of(respelled), 5);
 
@@ -549,7 +549,7 @@ public sealed class EditorCommandFactoryTests
 	[DataRow("c", DisplayName = "A one-letter scheme is the drive of a Windows path")]
 	[DataRow("1scheme")]
 	[DataRow("a:b")]
-	public void DocumentSchemes_AnEntryThatIsNoScheme_Throws(string entry)
+	public void AdditionalDocumentSchemes_AnEntryThatIsNoScheme_Throws(string entry)
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => new EditorCommandOptions { AdditionalDocumentSchemes = ["git", entry] });
 		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorCommandOptions { AdditionalDocumentSchemes = null! });
@@ -557,7 +557,7 @@ public sealed class EditorCommandFactoryTests
 	}
 
 	[TestMethod]
-	public void DocumentSchemes_AreLowercasedAndDeduplicated_AndDefaultToUntitled()
+	public void AdditionalDocumentSchemes_AreLowercasedAndDeduplicated_AndDefaultToUntitled()
 	{
 		Assert.AreSequenceEqual(["untitled"], [.. EditorCommandOptions.Default.AdditionalDocumentSchemes]);
 		Assert.AreSequenceEqual(["git", "jar"], [.. new EditorCommandOptions { AdditionalDocumentSchemes = ["GIT", "git", "Jar"] }.AdditionalDocumentSchemes]);

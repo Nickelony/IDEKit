@@ -58,7 +58,7 @@ public sealed class SampleEditorCommandTests
 				JsonElement active = answer.GetProperty("active");
 
 				Assert.AreEqual(pane.FilePath, active.GetProperty("path").GetString());
-				Assert.AreEqual("lua", active.GetProperty("language").GetString());
+				Assert.AreEqual("lua", active.GetProperty("languageId").GetString());
 				Assert.AreEqual("beta", active.GetProperty("selectedText").GetString());
 				Assert.AreEqual(1, active.GetProperty("selection").GetProperty("start").GetProperty("line").GetInt32());
 				Assert.IsTrue(active.GetProperty("isDirty").GetBoolean());
@@ -121,7 +121,7 @@ public sealed class SampleEditorCommandTests
 
 			async workbench =>
 			{
-				string outside = Path.Combine(Path.GetDirectoryName(workbench.Files.Root)!, "outside.lua");
+				string outside = Path.Combine(Path.GetDirectoryName(workbench.Files.RootFolderPath)!, "outside.lua");
 
 				await File.WriteAllTextAsync(outside, "return 1\n");
 
@@ -236,7 +236,7 @@ public sealed class SampleEditorCommandTests
 
 			async workbench =>
 			{
-				string path = Path.Combine(workbench.Files.Root, "other.txt");
+				string path = Path.Combine(workbench.Files.RootFolderPath, "other.txt");
 
 				await File.WriteAllTextAsync(path, "one\ntwo\n");
 
@@ -259,7 +259,7 @@ public sealed class SampleEditorCommandTests
 
 			async workbench =>
 			{
-				string outside = Path.Combine(Path.GetDirectoryName(workbench.Files.Root)!, "outside.txt");
+				string outside = Path.Combine(Path.GetDirectoryName(workbench.Files.RootFolderPath)!, "outside.txt");
 
 				CommandRunResult outsideResult = await RunAsync(workbench, "editor.openDocument", Json(new { path = outside }));
 
@@ -269,7 +269,7 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult missing = await RunAsync(
 					workbench,
 					"editor.openDocument",
-					Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") })
+					Json(new { path = Path.Combine(workbench.Files.RootFolderPath, "missing.txt") })
 				);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
@@ -682,7 +682,7 @@ public sealed class SampleEditorCommandTests
 
 			async workbench =>
 			{
-				string path = Path.Combine(workbench.Files.Root, "closed.txt");
+				string path = Path.Combine(workbench.Files.RootFolderPath, "closed.txt");
 
 				await File.WriteAllTextAsync(path, "one  \ntwo\n");
 
@@ -697,7 +697,7 @@ public sealed class SampleEditorCommandTests
 				CommandRunResult missing = await RunAsync(
 					workbench,
 					"editor.getDiagnostics",
-					Json(new { path = Path.Combine(workbench.Files.Root, "missing.txt") })
+					Json(new { path = Path.Combine(workbench.Files.RootFolderPath, "missing.txt") })
 				);
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, missing.Outcome);
@@ -782,7 +782,7 @@ public sealed class SampleEditorCommandTests
 
 			async workbench =>
 			{
-				string path = Path.Combine(workbench.Files.Root, "closed.lua");
+				string path = Path.Combine(workbench.Files.RootFolderPath, "closed.lua");
 
 				await File.WriteAllTextAsync(path, "function late() end\n");
 

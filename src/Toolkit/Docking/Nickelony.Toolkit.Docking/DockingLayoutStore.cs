@@ -45,7 +45,7 @@ public sealed class DockingLayoutStore
 				_layouts.Add(layout with { Name = name });
 		}
 
-		DefaultLayout = state.DefaultLayout is { Editors: not null, Panels: not null } fallback ? fallback : null;
+		DefaultLayout = (state.Default ?? state.DefaultLayout) is { Editors: not null, Panels: not null } fallback ? fallback : null;
 		ActiveName = state.ActiveName is { } active && IndexOf(active.Trim()) is >= 0 and var index ? _layouts[index].Name : null;
 	}
 

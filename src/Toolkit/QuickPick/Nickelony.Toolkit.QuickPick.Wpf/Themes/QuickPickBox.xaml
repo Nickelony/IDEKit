@@ -19,7 +19,7 @@
 				<DockPanel
 					x:Name="Row"
 					Margin="6,2,6,2"
-					MinHeight="{Binding Path=(local:QuickPickBox.RowHeight), RelativeSource={RelativeSource Self}}"
+					MinHeight="{Binding Path=(local:QuickPickBox.MinRowHeight), RelativeSource={RelativeSource Self}}"
 				>
 					<Image
 						x:Name="Icon"

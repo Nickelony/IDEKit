@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class LocalDocumentFileSystemTests
 {
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationIsAFileLink_WritesTheTargetAndKeepsTheLink()
+	public async Task LocalDocumentFileSystem_WriteAsync_DestinationIsAFileLink_WritesTheTargetAndKeepsTheLink()
 	{
 		using var temp = new TemporaryFolder();
 

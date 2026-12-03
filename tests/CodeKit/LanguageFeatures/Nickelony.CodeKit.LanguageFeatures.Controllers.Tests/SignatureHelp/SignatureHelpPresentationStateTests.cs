@@ -23,7 +23,7 @@ public sealed class SignatureHelpPresentationStateTests
 	[DataRow(true, false, false)]
 	[DataRow(false, true, false)]
 	[DataRow(false, false, true)]
-	public void IsPresentationVisibleOrRequestScheduled_CoversVisibilityRequestAndSchedule(
+	public void IsPresentationVisibleOrRequestPending_CoversVisibilityRequestAndSchedule(
 		bool isVisible,
 		bool isRequestInFlight,
 		bool isRequestScheduled
@@ -37,7 +37,7 @@ public sealed class SignatureHelpPresentationStateTests
 	}
 
 	[TestMethod]
-	public void IsPresentationVisibleOrRequestScheduled_WithOnlySignatureHelp_IsFalse()
+	public void IsPresentationVisibleOrRequestPending_WithOnlySignatureHelp_IsFalse()
 	{
 		// The payload alone is not part of the union: it counts only while the popup is flagged as
 		// visible, a request is in flight, or a request is scheduled.

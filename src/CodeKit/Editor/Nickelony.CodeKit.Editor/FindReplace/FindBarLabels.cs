@@ -37,7 +37,7 @@ public sealed record FindBarLabels
 	private string _replaceTooltip = "Replace Next";
 	private string _replaceAllName = "Replace All";
 	private string _replaceAllTooltip = "Replace All";
-	private string _searching = "Searching...";
+	private string _searchingTooltip = "Searching...";
 	private string _tooSlow = "Too slow";
 	private string _tooLarge = "Too large";
 	private string _invalidPattern = "Invalid pattern";
@@ -340,8 +340,8 @@ public sealed record FindBarLabels
 	/// <remarks>The counter itself shows <see cref="UnknownPosition"/> meanwhile.</remarks>
 	public string SearchingTooltip
 	{
-		get => _searching;
-		init => _searching = value ?? throw new ArgumentNullException(nameof(SearchingTooltip));
+		get => _searchingTooltip;
+		init => _searchingTooltip = value ?? throw new ArgumentNullException(nameof(SearchingTooltip));
 	}
 
 	/// <summary>The counter text of a search that ran past its time cap; defaults to <c>Too slow</c>.</summary>

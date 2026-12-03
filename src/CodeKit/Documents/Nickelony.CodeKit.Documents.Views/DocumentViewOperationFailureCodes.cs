@@ -63,7 +63,7 @@ public static class DocumentViewOperationFailureCodes
 	/// </summary>
 	public const string ViewHoldsPendingEdits = "ViewHoldsPendingEdits";
 
-	/// <summary>A view could not enter or release the delete lease of a delete or folder move.</summary>
+	/// <summary>A view could not acquire or release the delete lease of a delete or folder move.</summary>
 	public const string DeleteLeaseFailed = "DeleteLeaseFailed";
 
 	/// <summary>

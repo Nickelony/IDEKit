@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The controller reads the editor through the delegate it was given and shows decisions through an <see cref="ICompletionPresenter"/>,
+/// The controller reads the editor through the delegate it was given and shows directives through an <see cref="ICompletionPresenter"/>,
 /// so it names no engine type. A binding supplies the engine through a per-engine factory, which also forwards
 /// the typed characters and the document replacement of its editor to <see cref="HandleCharacterTyped"/> and <see cref="HandleDocumentReplaced"/>.
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -41,7 +41,7 @@ public sealed partial class CompletionController : IDisposable
 	private readonly ILogger _logger;
 	private readonly CompletionRequestGate _gate;
 
-	// The snapshot the newest request was made against. The gate applies the decision of the newest request only, so the decision it hands to
+	// The snapshot the newest request was made against. The gate applies the directive of the newest request only, so the directive it hands to
 	// ApplyRequestedDirective belongs to this snapshot.
 	private ITextSnapshot? _requestSnapshot;
 
@@ -68,7 +68,7 @@ public sealed partial class CompletionController : IDisposable
 	/// its characters open completion when typed.
 	/// </param>
 	/// <param name="presenter">
-	/// The presenter that shows the decisions.
+	/// The presenter that shows the directives.
 	/// The controller never disposes it: the caller keeps it, and disposes it after the controller.
 	/// </param>
 	/// <param name="dispatcher">
@@ -77,7 +77,7 @@ public sealed partial class CompletionController : IDisposable
 	/// <param name="hooks">The optional host hooks, or <see langword="null"/> when the host needs none.</param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="kernel">
-	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default
+	/// The kernel that turns the provider's items into a directive, or <see langword="null"/> for one with the default
 	/// word locator and filter.
 	/// </param>
 	/// <param name="logger">An optional logger for request and trigger failures.</param>
@@ -172,13 +172,13 @@ public sealed partial class CompletionController : IDisposable
 
 	/// <summary>Cancels the in-flight request's token, if any, so a cooperative provider can stop early.</summary>
 	/// <remarks>
-	/// The canceled request's decision is discarded because its token is canceled;
-	/// use <see cref="InvalidateRequests"/> to discard outstanding decisions without canceling the provider.
+	/// The canceled request's directive is discarded because its token is canceled;
+	/// use <see cref="InvalidateRequests"/> to discard outstanding directives without canceling the provider.
 	/// After disposal the call does nothing.
 	/// </remarks>
 	public void CancelInFlightRequest() => _gate.CancelInFlightRequest();
 
-	/// <summary>Marks outstanding requests as stale so their decisions are discarded when they complete.</summary>
+	/// <summary>Marks outstanding requests as stale so their directives are discarded when they complete.</summary>
 	/// <remarks>
 	/// The in-flight provider call is not canceled;
 	/// use <see cref="CancelInFlightRequest"/> for that. After disposal the call does nothing.
@@ -325,7 +325,7 @@ public sealed partial class CompletionController : IDisposable
 	/// <summary>Stops completion scheduling and cancels the request in flight.</summary>
 	/// <remarks>
 	/// Disposal is synchronous: the debounce timers stop, the scheduled-request flag clears, an in-flight request
-	/// token is canceled and its decision is discarded. It does not touch the presenter, which the caller
+	/// token is canceled and its directive is discarded. It does not touch the presenter, which the caller
 	/// keeps and disposes itself. After disposal, <see cref="RequestAsync"/> yields <see langword="false"/>
 	/// and the other members start no work.
 	/// </remarks>
@@ -375,7 +375,7 @@ public sealed partial class CompletionController : IDisposable
 	// An answer can arrive after the user typed on, so it is moved onto the word at the caret now, or discarded when the caret left that word.
 	private bool ApplyRequestedDirective(CompletionSessionDirective directive)
 	{
-		// An answer without items closes the popup as a decision, not as a dismissal, because a dismissal ends the completion session and would
+		// An answer without items closes the popup as a directive, not as a dismissal, because a dismissal ends the completion session and would
 		// cancel a request that newer typing scheduled. It closes only while a popup is shown.
 		if (directive == CompletionSessionDirective.None && _options.CloseOnEmptyAnswer)
 		{

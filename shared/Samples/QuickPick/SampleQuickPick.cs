@@ -104,7 +104,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 		ILogger logger
 	)
 	{
-		string root = LocalPath.Normalize(files.Root);
+		string root = LocalPath.Normalize(files.RootFolderPath);
 
 		_tabs = tabs;
 		_tabs.TabsChanged += HandleTabsChanged;
@@ -131,7 +131,7 @@ internal sealed partial class SampleQuickPick : IDisposable
 
 		// The palette lists the catalog of the runner that the keys and the menus use, dims a command whose descriptor names a reason, and runs the
 		// accepted command through the same runner. It closes when it accepts, so SampleCommands reports a command that fails or cannot run through the
-		// Ran event of the runner.
+		// CommandRunCompleted event of the runner.
 		_commands = new CommandQuickPickProvider(
 			runner,
 			new CommandQuickPickHooks { GetShortcutText = descriptor => keyBindings.GetShortcutText(descriptor.Id) }

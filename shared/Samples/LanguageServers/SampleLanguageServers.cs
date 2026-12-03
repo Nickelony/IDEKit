@@ -37,7 +37,7 @@ internal static class SampleLanguageServers
 		return Observe(
 			new LanguageServerFeatureProvider(
 				profile: LuaLanguageServerProfileFactory.Create(new LuaLanguageServerOptions { EnableInlayHints = true, EnableCodeLenses = true }),
-				workspaceRootFolderPaths: [files.Root],
+				workspaceRootFolderPaths: [files.RootFolderPath],
 				serverExecutablePath: executablePath,
 				hooks,
 
@@ -85,7 +85,7 @@ internal static class SampleLanguageServers
 		return Observe(
 			new LanguageServerFeatureProvider(
 				profile,
-				workspaceRootFolderPaths: [files.Root],
+				workspaceRootFolderPaths: [files.RootFolderPath],
 				serverExecutablePath: executablePath,
 				hooks,
 

@@ -99,11 +99,11 @@ internal sealed class SampleDocumentPersister
 
 		pane.Session.Editing.ApplySavePass(SampleSavePass.CreateOptions(pane.FilePath, pane.Session.Kind, _tabs.Settings));
 
-		DocumentSaveResult? committed = await _documents.SaveAsync(pane.FilePath, format);
+		DocumentSaveResult? saved = await _documents.SaveAsync(pane.FilePath, format);
 
-		if (committed is not { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
+		if (saved is not { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
 		{
-			string reason = Describe(committed?.Outcome, committed?.Failure);
+			string reason = Describe(saved?.Outcome, saved?.Failure);
 
 			_statusBar.NotifyFormatChanged();
 

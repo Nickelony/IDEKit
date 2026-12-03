@@ -39,6 +39,8 @@ Nickelony.Toolkit.Docking.DockingLayoutStoreState.ActiveName.get -> string?
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.ActiveName.init -> void
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.DefaultLayout.get -> Nickelony.Toolkit.Docking.DockingNamedLayout?
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.DefaultLayout.init -> void
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Default.get -> Nickelony.Toolkit.Docking.DockingNamedLayout?
+Nickelony.Toolkit.Docking.DockingLayoutStoreState.Default.init -> void
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.DockingLayoutStoreState() -> void
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.Equals(Nickelony.Toolkit.Docking.DockingLayoutStoreState? other) -> bool
 Nickelony.Toolkit.Docking.DockingLayoutStoreState.Layouts.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.DockingNamedLayout!>!

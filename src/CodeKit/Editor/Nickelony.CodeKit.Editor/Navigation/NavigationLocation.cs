@@ -40,7 +40,7 @@ public readonly record struct NavigationLocation(DocumentUri? DocumentUri, int C
 
 	/// <summary>
 	/// Determines whether this location represents the same logical position as <paramref name="other"/>,
-	/// ignoring the preferred document line.
+	/// ignoring the preferred line number.
 	/// </summary>
 	/// <param name="other">The location to compare with.</param>
 	/// <param name="identityPolicy">Decides whether two document URIs name one document.</param>

@@ -19,8 +19,8 @@ public sealed class FolderOperationRunnerTests
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
 			: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
-		internal TestHost(DocumentIdentityPolicy identity)
-			: base(identity)
+		internal TestHost(DocumentIdentityPolicy identityPolicy)
+			: base(identityPolicy)
 		{
 			Lifetime = new StoreLifetime();
 			Hooks = new DocumentStoreTestHooks();
@@ -204,18 +204,18 @@ public sealed class FolderOperationRunnerTests
 	[TestMethod]
 	public async Task RenameAsync_HandsTheIdentityPolicyOfTheStoreToTheFileSystem()
 	{
-		var identity = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
-		var fixture = new TestHost(identity);
+		var identityPolicy = new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
+		var fixture = new TestHost(identityPolicy);
 
 		fixture.Add("src", "a.txt");
 
 		await RenameAsync(fixture, "src", "dest").ConfigureAwait(false);
 
-		Assert.AreSame(identity, Assert.ContainsSingle(fixture.FileSystem.MoveDirectoryIdentities));
+		Assert.AreSame(identityPolicy, Assert.ContainsSingle(fixture.FileSystem.MoveDirectoryIdentities));
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_ToTheSameNormalizedFolder_ReportsNoChangeWithTheCurrentSnapshotsAndTouchesNothing()
+	public async Task RenameAsync_ToTheSameNormalizedFolder_ReportsUnchangedWithTheCurrentSnapshotsAndTouchesNothing()
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.Add("src", "a.txt");
@@ -293,7 +293,7 @@ public sealed class FolderOperationRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_WhenADocumentOutsideTheMovingSetIsTrackedUnderTheDestination_ReportsDestinationInUse()
+	public async Task RenameAsync_WhenADocumentOutsideTheMovingSetIsTrackedUnderTheDestination_ReportsDestinationTracked()
 	{
 		var fixture = new TestHost();
 
@@ -686,7 +686,7 @@ public sealed class FolderOperationRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_WhenTwoDocumentsWouldTakeOneIdentityInTheVolumeOfTheDestination_ReportsDestinationInUse()
+	public async Task RenameAsync_WhenTwoDocumentsWouldTakeOneIdentityInTheVolumeOfTheDestination_ReportsDestinationTracked()
 	{
 		var fixture = new TestHost(InsensitiveVolumeBelowSensitiveDefault());
 

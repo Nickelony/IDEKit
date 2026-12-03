@@ -408,8 +408,8 @@ internal sealed class ViewTracker
 	/// <param name="view">The view instance.</param>
 	/// <param name="snapshot">The document snapshot to compare against.</param>
 	/// <remarks>
-	/// A commit moves only the persisted version, so a view at the current
-	/// logical version is behind when its persisted version differs, and the refresh hands it the clean snapshot.
+	/// A save moves only the saved version, so a view at the current
+	/// logical version is behind when its saved version differs, and the refresh hands it the clean snapshot.
 	/// A snapshot of an older logical version never counts, so a late refresh cannot move a view backwards.
 	/// </remarks>
 	internal bool IsBehind(IDocumentView view, DocumentSnapshot snapshot)
@@ -551,7 +551,7 @@ internal sealed class ViewTracker
 	}
 
 	/// <summary>
-	/// Removes every registration and returns them, so the stop can release the views, and queues the close
+	/// Removes every registration and returns them, so the stop can close the views, and queues the close
 	/// of every attached document.
 	/// </summary>
 	/// <remarks>
@@ -610,12 +610,12 @@ internal sealed class ViewTracker
 	/// A snapshot the store returned, or <see langword="null"/> when the operation returned none.
 	/// </param>
 	/// <param name="forcedWrite">
-	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution
+	/// Whether the operation wrote the file even though the saved version did not move, as a conflict resolution
 	/// in favor of the logical text does.
 	/// </param>
 	/// <remarks>
-	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence,
-	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
+	/// A save that wrote moves the saved version past the one the tracker holds, or brings a file into existence,
+	/// whereas a save of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
 	/// or whose snapshot is older than the tracked one, queues no save either, because the file then holds a text
 	/// other than the one the document carries.
 	/// </remarks>

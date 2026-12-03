@@ -34,14 +34,14 @@ internal static class DockingArrangementTree
 
 		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> kept = [];
-		List<double> sizes = [];
+		List<double> keptShares = [];
 
 		for (int i = 0; i < children.Count; i++)
 		{
 			if (Without(children[i], removed) is { } child)
 			{
 				kept.Add(child);
-				sizes.Add(shares[i]);
+				keptShares.Add(shares[i]);
 			}
 		}
 
@@ -49,7 +49,7 @@ internal static class DockingArrangementTree
 		{
 			0 => null,
 			1 => kept[0],
-			_ => node with { Children = kept, Shares = sizes },
+			_ => node with { Children = kept, Shares = keptShares },
 		};
 	}
 
@@ -140,7 +140,7 @@ internal static class DockingArrangementTree
 
 		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> next = [];
-		List<double> sizes = [];
+		List<double> nextShares = [];
 
 		for (int i = 0; i < children.Count; i++)
 		{
@@ -149,19 +149,19 @@ internal static class DockingArrangementTree
 			if (child.GroupId == neighbor.GroupId && node.Orientation == neighbor.Orientation)
 			{
 				next.AddRange(neighbor.IsAfter ? [child, leaf] : [leaf, child]);
-				sizes.AddRange([shares[i] / 2, shares[i] / 2]);
+				nextShares.AddRange([shares[i] / 2, shares[i] / 2]);
 			}
 			else
 			{
 				next.Add(Insert(child, neighbor, leaf));
-				sizes.Add(shares[i]);
+				nextShares.Add(shares[i]);
 			}
 		}
 
 		return node with
 		{
 			Children = next,
-			Shares = sizes,
+			Shares = nextShares,
 		};
 	}
 

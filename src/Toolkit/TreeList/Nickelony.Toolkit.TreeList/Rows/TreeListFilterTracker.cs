@@ -22,8 +22,8 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	where TKey : notnull
 {
 	private TreeListFilterMatcher? _matcher;
-	private (bool HadFocus, TKey? Focus) _focusBefore;
-	private ValueTuple<TKey>? _focusOfFilter;
+	private (bool HadCurrent, TKey? Current) _currentBefore;
+	private ValueTuple<TKey>? _currentOfFilter;
 	private FilteredRowList<TItem, TKey>? _kept;
 	private CancellationTokenSource? _search;
 
@@ -70,8 +70,8 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	{
 		if (_kept is null && text.Length > 0)
 		{
-			_focusBefore = (selection.HasFocus, selection.Focus);
-			_focusOfFilter = null;
+			_currentBefore = (selection.HasCurrent, selection.Current);
+			_currentOfFilter = null;
 		}
 
 		Text = text;
@@ -88,21 +88,21 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 
 	/// <summary>Notes that the filter moved the focus to a row, so closing the filter can give it back.</summary>
 	/// <param name="key">The key of the row.</param>
-	internal void NoteFocusMoved(TKey key) => _focusOfFilter = ValueTuple.Create(key);
+	internal void NoteCurrentMoved(TKey key) => _currentOfFilter = ValueTuple.Create(key);
 
 	/// <summary>Closes the filter box and shows every row again.</summary>
 	internal void Close()
 	{
 		// A focus that the filter moved to its first match goes back to the row it left, or goes away when there was none, unless the user moved it since.
-		if (_focusOfFilter is { Item1: var auto } && selection.IsFocus(auto))
+		if (_currentOfFilter is { Item1: var auto } && selection.IsCurrent(auto))
 		{
-			if (_focusBefore is { HadFocus: true, Focus: { } before })
-				selection.SetFocus(before);
+			if (_currentBefore is { HadCurrent: true, Current: { } before })
+				selection.SetCurrent(before);
 			else
-				selection.ClearFocus();
+				selection.ClearCurrent();
 		}
 
-		_focusOfFilter = null;
+		_currentOfFilter = null;
 		Text = null;
 
 		_kept = null;
@@ -224,7 +224,7 @@ internal sealed class TreeListFilterTracker<TItem, TKey>(
 	// A focus that the user moved to a row inside a folder that is collapsed in the tree stays in view, so the filter does not take the place away.
 	private void RevealFocus()
 	{
-		if (!selection.HasFocus || selection.Focus is not { } focus || nodes.FindNode(focus) is not { } node || nodes.Tree.IndexOf(node) >= 0)
+		if (!selection.HasCurrent || selection.Current is not { } current || nodes.FindNode(current) is not { } node || nodes.Tree.IndexOf(node) >= 0)
 			return;
 
 		Stack<RowNode<TItem, TKey>> ancestors = new();

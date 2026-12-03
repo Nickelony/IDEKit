@@ -61,7 +61,7 @@ public sealed class DocumentRelocatorTests
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_ToTheDocumentsOwnId_ReportsNoChangeWithoutTakingTheGate()
+	public async Task RenameAsync_ToTheDocumentsOwnId_ReportsUnchangedWithoutTakingTheGate()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("same.txt"), s_stampA);
@@ -79,7 +79,7 @@ public sealed class DocumentRelocatorTests
 	}
 
 	[TestMethod]
-	public async Task RenameAsync_ToATrackedDestination_ReportsDestinationInUse()
+	public async Task RenameAsync_ToATrackedDestination_ReportsDestinationTracked()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument(PathOf("a.txt"), s_stampA);

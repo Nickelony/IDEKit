@@ -17,7 +17,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 2),
+			replacementRange: new TextRange(7, 2),
 			insertText: "rep",
 			primaryEdit: edit,
 			isOverstrikeMode: false,
@@ -37,7 +37,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 2),
+			replacementRange: new TextRange(7, 2),
 			insertText: "rep",
 			primaryEdit: edit,
 			isOverstrikeMode: true,
@@ -58,7 +58,7 @@ public sealed partial class CompletionCommitPlannerTests
 		// The word runs on past the caret, as a whole-word segment does, and the text after the caret stays.
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 3),
+			replacementRange: new TextRange(7, 3),
 			insertText: "rev",
 			primaryEdit: edit,
 			isOverstrikeMode: false,
@@ -79,7 +79,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(0, 6),
+			replacementRange: new TextRange(0, 6),
 			insertText: "foo",
 			primaryEdit: edit,
 			isOverstrikeMode: false,
@@ -99,7 +99,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(0, 6),
+			replacementRange: new TextRange(0, 6),
 			insertText: "foo",
 			primaryEdit: edit,
 			isOverstrikeMode: true,
@@ -119,7 +119,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 2),
+			replacementRange: new TextRange(7, 2),
 			insertText: "rep",
 			primaryEdit: edit,
 			isOverstrikeMode: false,
@@ -139,7 +139,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 2),
+			replacementRange: new TextRange(7, 2),
 			insertText: "rep",
 			primaryEdit: edit,
 			isOverstrikeMode: true,
@@ -157,13 +157,13 @@ public sealed partial class CompletionCommitPlannerTests
 
 		var edit = new CompletionTextEdit(new TextRange(7, 0));
 
-		CompletionCommitPlan plan = Plan(text, completionSegment: new TextRange(7, 2), insertText: "rep", primaryEdit: edit, isOverstrikeMode: false);
+		CompletionCommitPlan plan = Plan(text, replacementRange: new TextRange(7, 2), insertText: "rep", primaryEdit: edit, isOverstrikeMode: false);
 
 		Assert.AreEqual(new TextRange(7, 0), plan.Operations[0].Range);
 	}
 
 	[TestMethod]
-	public void Plan_CompletionSegmentStartsAfterTheItemRange_IsNotUsedToExtendIt()
+	public void Plan_ReplacementRangeStartsAfterTheItemRange_IsNotUsedToExtendIt()
 	{
 		const string text = "ab cd";
 
@@ -171,7 +171,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(3, 2),
+			replacementRange: new TextRange(3, 2),
 			insertText: "x",
 			primaryEdit: edit,
 			isOverstrikeMode: false,
@@ -191,7 +191,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = Plan(
 			text,
-			completionSegment: new TextRange(7, 5),
+			replacementRange: new TextRange(7, 5),
 			insertText: "rep",
 			primaryEdit: edit,
 			isOverstrikeMode: false,

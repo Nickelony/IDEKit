@@ -10,7 +10,7 @@ namespace Nickelony.Lsp.Roslyn.Tests;
 public sealed class ClientCompletionEditBuilderTests
 {
 	private const string DocumentUri = "file:///C:/Work/Probe.cs";
-	private const string ComplexEditCommand = "roslyn.client.completionComplexEdit";
+	private const string ComplexEditCommandName = "roslyn.client.completionComplexEdit";
 
 	[TestMethod]
 	public void Build_OverrideCompletion_ReadsTheEditAndTheCaretOfTheServer()
@@ -41,7 +41,7 @@ public sealed class ClientCompletionEditBuilderTests
 	public void Build_SnippetText_IsMarkedAsASnippet()
 	{
 		ClientCompletionEdit? edit = Build(
-			ComplexEditCommand,
+			ComplexEditCommandName,
 			"""{ "uri": "u" }""",
 			"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x$0" }""",
 			"true",
@@ -69,20 +69,20 @@ public sealed class ClientCompletionEditBuilderTests
 	[TestMethod]
 	public void Build_WithoutTheEdit_ReturnsNull()
 	{
-		Assert.IsNull(Build(ComplexEditCommand));
-		Assert.IsNull(Build(ComplexEditCommand, """{ "uri": "u" }"""));
+		Assert.IsNull(Build(ComplexEditCommandName));
+		Assert.IsNull(Build(ComplexEditCommandName, """{ "uri": "u" }"""));
 	}
 
 	[TestMethod]
 	public void Build_EditWithoutARange_ReturnsNull() =>
-		Assert.IsNull(Build(ComplexEditCommand, """{ "uri": "u" }""", """{ "newText": "x" }""", "false", "-1"));
+		Assert.IsNull(Build(ComplexEditCommandName, """{ "uri": "u" }""", """{ "newText": "x" }""", "false", "-1"));
 
 	[TestMethod]
 	public void Build_EditWithoutText_ReturnsNull()
 	{
 		Assert.IsNull(
 			Build(
-				ComplexEditCommand,
+				ComplexEditCommandName,
 				"""{ "uri": "u" }""",
 				"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } } }""",
 				"false",
@@ -93,13 +93,13 @@ public sealed class ClientCompletionEditBuilderTests
 
 	[TestMethod]
 	public void Build_EditOfAnotherShape_ReturnsNull() =>
-		Assert.IsNull(Build(ComplexEditCommand, """{ "uri": "u" }""", """[ "not", "an", "edit" ]""", "false", "-1"));
+		Assert.IsNull(Build(ComplexEditCommandName, """{ "uri": "u" }""", """[ "not", "an", "edit" ]""", "false", "-1"));
 
 	[TestMethod]
 	public void Build_CaretThatIsNotANumber_LeavesTheCaretAfterTheText()
 	{
 		ClientCompletionEdit? edit = Build(
-			ComplexEditCommand,
+			ComplexEditCommandName,
 			"""{ "uri": "u" }""",
 			"""{ "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 1 } }, "newText": "x" }""",
 			"false",

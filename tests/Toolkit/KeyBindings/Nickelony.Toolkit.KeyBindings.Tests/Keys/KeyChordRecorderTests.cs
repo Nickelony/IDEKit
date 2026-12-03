@@ -142,7 +142,7 @@ public sealed class KeyChordRecorderTests
 	}
 
 	[TestMethod]
-	public void RecordsPlainTab_ByDefault_IsOff() => Assert.IsFalse(new KeyChordRecorder().RecordPlainTab);
+	public void RecordPlainTab_ByDefault_IsOff() => Assert.IsFalse(new KeyChordRecorder().RecordPlainTab);
 
 	[TestMethod]
 	public void Record_APositionKindAndPlainTab_PassesOnBecauseTabHasNoPlace()

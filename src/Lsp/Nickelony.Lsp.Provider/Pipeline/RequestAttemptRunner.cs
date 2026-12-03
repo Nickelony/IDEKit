@@ -19,13 +19,13 @@ internal sealed class RequestAttemptRunner
 	internal const int RequestCancelledErrorCode = -32800;
 
 	private readonly TimeSpan _requestTimeout;
-	private readonly string _workspaceRootsDisplayText;
+	private readonly string _workspaceRootFolderPathsDisplayText;
 	private readonly ProviderLifetime _disposal;
 	private readonly RequestTimeoutCounter _timeouts;
 	private readonly ILogger _logger;
 	private readonly TimeProvider _timeProvider;
 
-	/// <param name="workspaceRootsDisplayText">
+	/// <param name="workspaceRootFolderPathsDisplayText">
 	/// The comma-joined normalized workspace root paths used in log text.
 	/// </param>
 	/// <param name="requestTimeout">The time one attempt may wait for the server.</param>
@@ -34,7 +34,7 @@ internal sealed class RequestAttemptRunner
 	/// <param name="logger">The logger instance.</param>
 	/// <param name="timeProvider">The clock that drives the timeout of each attempt.</param>
 	internal RequestAttemptRunner(
-		string workspaceRootsDisplayText,
+		string workspaceRootFolderPathsDisplayText,
 		TimeSpan requestTimeout,
 		ProviderLifetime disposal,
 		RequestTimeoutCounter timeouts,
@@ -43,7 +43,7 @@ internal sealed class RequestAttemptRunner
 	)
 	{
 		_timeProvider = timeProvider;
-		_workspaceRootsDisplayText = workspaceRootsDisplayText;
+		_workspaceRootFolderPathsDisplayText = workspaceRootFolderPathsDisplayText;
 		_requestTimeout = requestTimeout;
 		_disposal = disposal;
 		_timeouts = timeouts;
@@ -113,7 +113,7 @@ internal sealed class RequestAttemptRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' was canceled by an unowned cancellation source (neither the caller token nor the provider timeout) on the {AttemptKind} for generation {Generation}; returning the fallback value without counting a timeout or forcing a restart.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				isRetry ? "retry attempt" : "primary attempt",
 				connectionGeneration
 			);
@@ -146,7 +146,7 @@ internal sealed class RequestAttemptRunner
 				_logger.LogDebug(
 					"The language server request '{Method}' for workspace '{Workspace}' crossed a second connection restart boundary on generation {Generation}; returning the fallback value.",
 					method,
-					_workspaceRootsDisplayText,
+					_workspaceRootFolderPathsDisplayText,
 					connectionGeneration
 				);
 
@@ -156,7 +156,7 @@ internal sealed class RequestAttemptRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' crossed a connection restart boundary on generation {Generation}; retrying once.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				connectionGeneration
 			);
 
@@ -194,7 +194,7 @@ internal sealed class RequestAttemptRunner
 				exception,
 				"The language server request '{Method}' for workspace '{Workspace}' returned a response payload that could not be processed on generation {Generation}; returning the fallback value.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				connectionGeneration
 			);
 
@@ -226,7 +226,7 @@ internal sealed class RequestAttemptRunner
 				exception,
 				"The language server request '{Method}' for workspace '{Workspace}' failed again after connection generation {Generation} became unavailable; returning the fallback value.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				connectionGeneration
 			);
 
@@ -237,7 +237,7 @@ internal sealed class RequestAttemptRunner
 			exception,
 			"The language server request '{Method}' for workspace '{Workspace}' failed after connection generation {Generation} became unavailable; retrying once.",
 			method,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			connectionGeneration
 		);
 
@@ -257,7 +257,7 @@ internal sealed class RequestAttemptRunner
 			exception,
 			"The language server request '{Method}' for workspace '{Workspace}' lost connection generation {Generation} before it was answered; it is not sent again because the server may already have acted on it, so it reports the fallback value.",
 			method,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			connectionGeneration
 		);
 
@@ -279,7 +279,7 @@ internal sealed class RequestAttemptRunner
 				exception,
 				"The language server request '{Method}' for workspace '{Workspace}' is not implemented by the connected server (JSON-RPC error {ErrorCode}) on generation {Generation}; returning the fallback value.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				exception.ErrorCode,
 				connectionGeneration
 			);
@@ -293,7 +293,7 @@ internal sealed class RequestAttemptRunner
 				exception,
 				"The language server dropped the request '{Method}' for workspace '{Workspace}' with JSON-RPC error {ErrorCode} on generation {Generation}; returning the fallback value.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				exception.ErrorCode,
 				connectionGeneration
 			);
@@ -305,7 +305,7 @@ internal sealed class RequestAttemptRunner
 			exception,
 			"The language server request '{Method}' for workspace '{Workspace}' was rejected with JSON-RPC error {ErrorCode} on generation {Generation}; returning the fallback value.",
 			method,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			exception.ErrorCode,
 			connectionGeneration
 		);
@@ -344,7 +344,7 @@ internal sealed class RequestAttemptRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s on generation {Generation} but adds nothing to the {Count} consecutive timeouts, because it waited during a timeout already counted or its generation is replaced.",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				_requestTimeout.TotalSeconds,
 				connectionGeneration,
 				timeoutCount
@@ -376,7 +376,7 @@ internal sealed class RequestAttemptRunner
 				_logger.LogWarning(
 					"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s {Count} consecutive times on connection generation {Generation} (threshold {Threshold}); marking that connection unhealthy so the next request restarts it.",
 					method,
-					_workspaceRootsDisplayText,
+					_workspaceRootFolderPathsDisplayText,
 					_requestTimeout.TotalSeconds,
 					timeoutCount,
 					connectionGeneration,
@@ -388,7 +388,7 @@ internal sealed class RequestAttemptRunner
 				_logger.LogDebug(
 					"The language server request '{Method}' for workspace '{Workspace}' timed out on superseded connection generation {Generation}; leaving the active connection unchanged.",
 					method,
-					_workspaceRootsDisplayText,
+					_workspaceRootFolderPathsDisplayText,
 					connectionGeneration
 				);
 			}
@@ -401,7 +401,7 @@ internal sealed class RequestAttemptRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s (consecutive {Count}/{Threshold}, generation {Generation}).",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				_requestTimeout.TotalSeconds,
 				timeoutCount,
 				restartThreshold,
@@ -413,7 +413,7 @@ internal sealed class RequestAttemptRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' timed out after {Timeout}s (timeout-driven restarts disabled, generation {Generation}).",
 				method,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				_requestTimeout.TotalSeconds,
 				connectionGeneration
 			);

@@ -31,7 +31,7 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 			return new PublishDiagnosticsParams(null, null, null) { IsMalformed = true };
 		}
 
-		bool isDegraded = false;
+		bool isMalformed = false;
 		string? uri = null;
 
 		if (JsonElementReader.TryGetProperty(root, "uri", out JsonElement uriElement))
@@ -45,7 +45,7 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 		if (string.IsNullOrWhiteSpace(uri))
 		{
 			// The protocol marks 'uri' as required; a notification without a usable URI cannot be routed.
-			isDegraded = true;
+			isMalformed = true;
 		}
 
 		int? version = null;
@@ -59,8 +59,8 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 			else if (versionElement.ValueKind != JsonValueKind.Null)
 			{
 				// The version is optional staleness information, not payload data: a malformed value is
-				// ignored like an absent one so the valid diagnostics are still delivered. Degraded stays
-				// reserved for payloads that cannot replace the document's diagnostics (see IsDegraded).
+				// ignored like an absent one so the valid diagnostics are still delivered. Malformed stays
+				// reserved for payloads that cannot replace the document's diagnostics (see IsMalformed).
 				Logger.LogWarning("Ignoring malformed publish-diagnostics 'version' property with JSON kind {Kind}.", versionElement.ValueKind);
 			}
 		}
@@ -80,17 +80,17 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 					diagnosticsElement.ValueKind
 				);
 
-				isDegraded = true;
+				isMalformed = true;
 			}
 		}
 		else
 		{
 			// The protocol marks 'diagnostics' as required; a notification without it cannot replace the
-			// document's diagnostics and is therefore degraded rather than delivered as "no diagnostics".
-			isDegraded = true;
+			// document's diagnostics and is therefore malformed rather than delivered as "no diagnostics".
+			isMalformed = true;
 		}
 
-		return new(uri, version, diagnostics) { IsMalformed = isDegraded };
+		return new(uri, version, diagnostics) { IsMalformed = isMalformed };
 	}
 
 	/// <inheritdoc/>
@@ -100,7 +100,7 @@ internal sealed class PublishDiagnosticsParamsJsonConverter : TolerantPayloadJso
 
 		// An absent required member is omitted rather than written as an explicit JSON null. The protocol marks
 		// 'uri' as a required string and 'diagnostics' as a required array, so null is not a valid value for either,
-		// and the reader treats a missing, null, or malformed member as degraded alike.
+		// and the reader treats a missing, null, or unreadable member as malformed alike.
 		if (value.Uri is not null)
 			writer.WriteString("uri", value.Uri);
 

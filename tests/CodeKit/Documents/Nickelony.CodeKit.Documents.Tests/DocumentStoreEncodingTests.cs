@@ -118,7 +118,7 @@ public sealed class DocumentStoreEncodingTests
 	}
 
 	[TestMethod]
-	public async Task Commit_WritesTheEncodingTheDocumentRecordedByteForByte()
+	public async Task Save_WritesTheEncodingTheDocumentRecordedByteForByte()
 	{
 		(TextEncoding Encoding, byte[] Initial, string Replacement, byte[] Expected)[] cases =
 		[
@@ -151,7 +151,7 @@ public sealed class DocumentStoreEncodingTests
 	}
 
 	[TestMethod]
-	public async Task Commit_CharacterThatTheRecordedEncodingCannotRepresent_FailsTheSaveAndLeavesTheFile()
+	public async Task Save_CharacterThatTheRecordedEncodingCannotRepresent_FailsTheSaveAndLeavesTheFile()
 	{
 		(TextEncoding Encoding, byte[] Initial, string Unencodable)[] cases =
 		[
@@ -425,7 +425,7 @@ public sealed class DocumentStoreEncodingTests
 	}
 
 	[TestMethod]
-	public async Task Commit_OfAnotherEncodingThanTheOneDecoded_MakesItTheEncodingTheFileReadsBackWith()
+	public async Task Save_OfAnotherEncodingThanTheOneDecoded_MakesItTheEncodingTheFileReadsBackWith()
 	{
 		TextEncoding[][] candidateLists =
 		[
@@ -515,7 +515,7 @@ public sealed class DocumentStoreEncodingTests
 	}
 
 	[TestMethod]
-	public async Task Commit_OfTheEncodingTheDocumentDecodedWith_KeepsTheCandidates()
+	public async Task Save_OfTheEncodingTheDocumentDecodedWith_KeepsTheCandidates()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("strings.txt");
@@ -639,7 +639,7 @@ public sealed class DocumentStoreEncodingTests
 	}
 
 	[TestMethod]
-	public async Task Commit_InAnEncodingTheProcessCannotResolve_FailsWithEncodingUnavailableAndLeavesTheFile()
+	public async Task Save_InAnEncodingTheProcessCannotResolve_FailsWithEncodingUnavailableAndLeavesTheFile()
 	{
 		using var temp = new TemporaryFolder();
 

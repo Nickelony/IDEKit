@@ -12,7 +12,7 @@ internal static class ViewIdReader
 	/// </returns>
 	/// <remarks>
 	/// A view that cannot report a usable id is reported with the documented marker plus a per-instance discriminator,
-	/// and the remaining views are still released. The discriminator keeps two such views from collapsing
+	/// and the remaining views are still closed. The discriminator keeps two such views from collapsing
 	/// into one issue when the issue list is normalized by view id.
 	/// </remarks>
 	internal static string Read(IDocumentView view)

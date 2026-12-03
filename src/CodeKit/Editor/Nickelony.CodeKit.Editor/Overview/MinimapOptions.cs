@@ -13,7 +13,7 @@ public sealed record MinimapOptions
 {
 	private int _lineHeight = 2;
 	private int _maxColumns = 120;
-	private int _maxColoredLineCount = 50_000;
+	private int _maxColoredLines = 50_000;
 
 	/// <summary>The options a minimap uses when a host sets none.</summary>
 	public static MinimapOptions Default { get; } = new();
@@ -48,11 +48,11 @@ public sealed record MinimapOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is negative.</exception>
 	public int MaxColoredLines
 	{
-		get => _maxColoredLineCount;
+		get => _maxColoredLines;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegative(value);
-			_maxColoredLineCount = value;
+			_maxColoredLines = value;
 		}
 	}
 

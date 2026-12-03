@@ -253,7 +253,7 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_TheMaxFileCountOfTheOptions_BoundsTheList()
+	public async Task GetItemsAsync_TheMaxFilesOfTheOptions_BoundsTheList()
 	{
 		using var host = new FileListTestHost();
 
@@ -471,7 +471,7 @@ public sealed class FileQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_OpensToSide_PassesTheFlagToTheHostCallbackAndKeepsThePosition()
+	public async Task AcceptAsync_OpenToSide_PassesTheFlagToTheHostCallbackAndKeepsThePosition()
 	{
 		using var host = new FileListTestHost();
 

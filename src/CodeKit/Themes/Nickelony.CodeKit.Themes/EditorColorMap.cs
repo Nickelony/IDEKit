@@ -103,9 +103,9 @@ internal static class EditorColorMap
 		Composed(key: "ChangeMarkerMarginMarkerBrush", sources: "editorGutter.modifiedBackground", dark: "#3794FF", light: "#1E90FF"),
 		Composed(key: "FoldingChevronMarginBrush", sources: "editorGutter.foldingControlForeground", dark: "#B4A0A0A0", light: "#B4808080"),
 		Overlay(key: "DiffPanelAddedLineBrush", sources: "diffEditor.insertedLineBackground", dark: "#402EA043", light: "#302EA043"),
-		Overlay(key: "DiffPanelAddedWordBrush", sources: "diffEditor.insertedTextBackground", dark: "#802EA043", light: "#702EA043"),
+		Overlay(key: "DiffPanelAddedInlineBrush", sources: "diffEditor.insertedTextBackground", dark: "#802EA043", light: "#702EA043"),
 		Overlay(key: "DiffPanelRemovedLineBrush", sources: "diffEditor.removedLineBackground", dark: "#40F85149", light: "#30F85149"),
-		Overlay(key: "DiffPanelRemovedWordBrush", sources: "diffEditor.removedTextBackground", dark: "#80F85149", light: "#70F85149"),
+		Overlay(key: "DiffPanelRemovedInlineBrush", sources: "diffEditor.removedTextBackground", dark: "#80F85149", light: "#70F85149"),
 	];
 
 	private static readonly ColorMapEntry[] s_entriesBesideTheEditor =
@@ -130,7 +130,7 @@ internal static class EditorColorMap
 		Composed(key: "CompletionPresenterTooltipForeground", sources: "editorSuggestWidget.foreground", dark: "#D4D4D4", light: "#1E1E1E"),
 		Composed(key: "CompletionPresenterTooltipBorderBrush", sources: "editorSuggestWidget.border", dark: "#555555", light: "#A0A0A0"),
 		Composed(key: "CompletionPresenterTooltipLinkForeground", sources: "textLink.foreground", dark: "#4DA3FF", light: "#0066CC"),
-		Composed(key: "CompletionPresenterTooltipDividerBrush", sources: "textBlockQuote.border", dark: "#454545", light: "#D9D9D9"),
+		Composed(key: "CompletionPresenterTooltipMarkdownBorderBrush", sources: "textBlockQuote.border", dark: "#454545", light: "#D9D9D9"),
 		Composed(key: "CompletionPresenterTooltipCodeBackground", sources: "textCodeBlock.background", dark: "#2D2D30", light: "#F0F0F0"),
 		Composed(key: "CompletionPresenterTooltipMutedForeground", sources: "descriptionForeground", dark: "#9D9D9D", light: "#737373"),
 
@@ -220,7 +220,7 @@ internal static class EditorColorMap
 				"CompletionPresenterTooltipForeground",
 				"CompletionPresenterTooltipBorderBrush",
 				"CompletionPresenterTooltipLinkForeground",
-				"CompletionPresenterTooltipDividerBrush",
+				"CompletionPresenterTooltipMarkdownBorderBrush",
 				"CompletionPresenterTooltipCodeBackground",
 				"CompletionPresenterTooltipMutedForeground",
 			],

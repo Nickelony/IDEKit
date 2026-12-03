@@ -290,7 +290,7 @@ public sealed class LinuxFileAssociationPlatformTests
 		Assert.AreEqual(@"a\\b\nInjected=1\r\t", LinuxFileAssociationPlatform.EscapeValue("a\\b\nInjected=1\r\t"));
 
 	[TestMethod]
-	public void GetAssociatedExecutable_WhenTheTypeAndTheDefaultAreKnown_ReadsTheExecKey()
+	public void GetAssociatedExecutablePath_WhenTheTypeAndTheDefaultAreKnown_ReadsTheExecKey()
 	{
 		_ = Platform().Set(FileAssociationTestHelpers.Request());
 		_runner.Answer($"xdg-mime query default {MimeType}", 0, $"{DesktopId}\n");
@@ -303,7 +303,7 @@ public sealed class LinuxFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_FromASystemDirectory_ReadsTheExecKey()
+	public void GetAssociatedExecutablePath_FromASystemDirectory_ReadsTheExecKey()
 	{
 		string system = Path.Combine(_dataHome, "system");
 		_ = Directory.CreateDirectory(Path.Combine(system, "applications"));
@@ -320,14 +320,14 @@ public sealed class LinuxFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_WhenNoDefaultIsRegistered_ReturnsNull()
+	public void GetAssociatedExecutablePath_WhenNoDefaultIsRegistered_ReturnsNull()
 	{
 		_runner.AnswerAny("xdg-mime query filetype ", 0, "image/x-demo\n");
 		Assert.IsNull(Platform().GetAssociatedExecutablePath(".demo"));
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_WhenXdgMimeIsMissing_ReturnsNull()
+	public void GetAssociatedExecutablePath_WhenXdgMimeIsMissing_ReturnsNull()
 	{
 		_runner.MissingAny("xdg-mime query filetype ");
 		Assert.IsNull(Platform().GetAssociatedExecutablePath(".demo"));

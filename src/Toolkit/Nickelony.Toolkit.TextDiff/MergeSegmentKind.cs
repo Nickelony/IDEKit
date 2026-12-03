@@ -6,10 +6,10 @@ public enum MergeSegmentKind
 	/// <summary>Neither side changed the lines.</summary>
 	Unchanged = 0,
 
-	/// <summary>Only our side changed the lines.</summary>
+	/// <summary>Only the current side changed the lines.</summary>
 	ChangedByCurrent = 1,
 
-	/// <summary>Only their side changed the lines.</summary>
+	/// <summary>Only the incoming side changed the lines.</summary>
 	ChangedByIncoming = 2,
 
 	/// <summary>Both sides changed the lines to the same text.</summary>

@@ -71,7 +71,7 @@ public sealed class KeyChordTests
 	}
 
 	[TestMethod]
-	public void MaxStrokeCount_IsEight() => Assert.AreEqual(8, KeyChord.MaxStrokes);
+	public void MaxStrokes_IsEight() => Assert.AreEqual(8, KeyChord.MaxStrokes);
 
 	[TestMethod]
 	public void Constructor_ExactlyTheCap_BuildsTheChord()

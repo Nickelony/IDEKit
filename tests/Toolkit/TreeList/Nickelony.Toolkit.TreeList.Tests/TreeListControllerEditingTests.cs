@@ -110,7 +110,7 @@ public sealed class TreeListControllerEditingTests
 	}
 
 	[TestMethod]
-	public async Task CommitEditAsync_ThatTheHostAccepts_EndsTheEditAndSelectsTheResultKey()
+	public async Task CommitEditAsync_ThatTheHostAccepts_EndsTheEditAndSelectsTheKey()
 	{
 		using TreeListTestHost host = CreateHost();
 

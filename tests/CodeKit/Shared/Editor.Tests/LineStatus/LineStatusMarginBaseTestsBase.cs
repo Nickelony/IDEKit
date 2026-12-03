@@ -274,7 +274,7 @@ public abstract class LineStatusMarginBaseTestsBase
 	}
 
 	[TestMethod]
-	public void RejectNullValue_RejectsOnlyNull()
+	public void ValidateNotNull_RejectsOnlyNull()
 	{
 		Assert.IsFalse(ExposedMargin.RejectNull(null));
 		Assert.IsTrue(ExposedMargin.RejectNull(new object()));

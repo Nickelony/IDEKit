@@ -186,7 +186,7 @@ public partial class KeyBindingServiceTests
 
 	/// <summary>
 	/// Pins the documented failure precedence: when one call breaks more than one rule at once, the outcome is
-	/// the highest-precedence failure (UnknownCommand, HostReserved, HostManaged, DuplicateInCommand, PrefixConflict,
+	/// the highest-precedence failure (UnknownCommand, HostReservedCommand, HostManagedCommand, DuplicateInCommand, PrefixConflict,
 	/// then Conflict).
 	/// </summary>
 	[TestMethod]
@@ -203,7 +203,7 @@ public partial class KeyBindingServiceTests
 		// UnknownCommand outranks a repeated chord.
 		Assert.AreEqual(KeyBindingOutcome.UnknownCommand, service.Validate(TestCommand.None, [free, free]));
 
-		// HostReserved outranks a repeated chord.
+		// HostReservedCommand outranks a repeated chord.
 		Assert.AreEqual(KeyBindingOutcome.HostReservedCommand, service.Validate(TestCommand.Exit, [free, free]));
 
 		// HostManaged outranks a repeated chord and a conflict with another command.

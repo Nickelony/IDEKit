@@ -52,7 +52,7 @@
 		Color="{x:Static SystemColors.HotTrackColor}"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipDividerBrush}"
+		x:Key="{x:Static local:LanguageFeaturesResourceKeys.CompletionPresenterTooltipMarkdownBorderBrush}"
 		Color="{x:Static SystemColors.InfoTextColor}"
 	/>
 	<SolidColorBrush

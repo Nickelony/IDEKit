@@ -6,7 +6,7 @@ public sealed class FileSnapshotDifferTests
 	private static readonly FileSnapshotEntry s_entry = new(IsDirectory: false, LastWriteTimeUtcTicks: 1, Length: 1, ContentFingerprint: 1);
 
 	[TestMethod]
-	public void Build_ReportsCreatedChangedAndDeletedPaths()
+	public void Compare_ReportsCreatedChangedAndDeletedPaths()
 	{
 		string changed = TestPaths.Script("changed.ext");
 		string created = TestPaths.Script("created.ext");
@@ -46,7 +46,7 @@ public sealed class FileSnapshotDifferTests
 	}
 
 	[TestMethod]
-	public void Build_ForAPathTheCurrentSnapshotLacksButTheProbeDoesNotCallMissing_ReportsNothing()
+	public void Compare_ForAPathTheCurrentSnapshotLacksButTheProbeDoesNotCallMissing_ReportsNothing()
 	{
 		string skipped = TestPaths.Script("skipped.ext");
 
@@ -63,7 +63,7 @@ public sealed class FileSnapshotDifferTests
 	}
 
 	[TestMethod]
-	public void Build_AsksTheProbeOnlyForPathsThatDisappeared()
+	public void Compare_AsksTheProbeOnlyForPathsThatDisappeared()
 	{
 		string kept = TestPaths.Script("kept.ext");
 		string gone = TestPaths.Script("gone.ext");
@@ -91,7 +91,7 @@ public sealed class FileSnapshotDifferTests
 	[TestMethod]
 	[DataRow(false, "B.ext", "a.ext")]
 	[DataRow(true, "a.ext", "B.ext")]
-	public void Build_OrdersTheChangesByThePathComparison(bool ignoreCase, string expectedFirstName, string expectedSecondName)
+	public void Compare_OrdersTheChangesByThePathComparison(bool ignoreCase, string expectedFirstName, string expectedSecondName)
 	{
 		LocalPathComparisonPolicy pathComparison = ignoreCase ? LocalPathComparisonPolicy.CaseInsensitive : LocalPathComparisonPolicy.CaseSensitive;
 
@@ -110,7 +110,7 @@ public sealed class FileSnapshotDifferTests
 	}
 
 	[TestMethod]
-	public void Build_ReportsAnEntryThatDiffersOnlyByContentFingerprintAsChanged()
+	public void Compare_ReportsAnEntryThatDiffersOnlyByContentFingerprintAsChanged()
 	{
 		string path = TestPaths.Script("fingerprint.ext");
 

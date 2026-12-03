@@ -39,7 +39,7 @@ internal sealed class FileListTracker : IDisposable
 {
 	private readonly string[] _rootFolderPaths;
 	private readonly PathGlobFilter _filter;
-	private readonly int _maxFileCount;
+	private readonly int _maxFiles;
 	private readonly FileEnumerator _enumerate;
 	private readonly IFileTreeFileSystem _fileSystem;
 	private readonly bool _honorsGitIgnore;
@@ -69,7 +69,7 @@ internal sealed class FileListTracker : IDisposable
 
 	/// <param name="rootFolderPaths">The root folders, as absolute paths.</param>
 	/// <param name="filter">Decides which files and folders stay out of the list.</param>
-	/// <param name="maxFileCount">The largest number of files the list holds.</param>
+	/// <param name="maxFiles">The largest number of files the list holds.</param>
 	/// <param name="createWatcher">Creates the watcher of a root.</param>
 	/// <param name="enumerate">Enumerates the files below a folder.</param>
 	/// <param name="fileSystem">Answers what is at a path, which decides what a report of the watcher changes.</param>
@@ -89,7 +89,7 @@ internal sealed class FileListTracker : IDisposable
 	internal FileListTracker(
 		IReadOnlyList<string> rootFolderPaths,
 		PathGlobFilter filter,
-		int maxFileCount,
+		int maxFiles,
 		FileWatcherFactory createWatcher,
 		FileEnumerator enumerate,
 		IFileTreeFileSystem fileSystem,
@@ -105,7 +105,7 @@ internal sealed class FileListTracker : IDisposable
 
 		_rootFolderPaths = [.. LocalPath.NormalizeRoots(rootFolderPaths, new DocumentIdentityPolicy { DefaultPathComparison = pathComparison })];
 		_filter = filter;
-		_maxFileCount = maxFileCount;
+		_maxFiles = maxFiles;
 		_enumerate = enumerate;
 		_fileSystem = fileSystem;
 		_honorsGitIgnore = honorsGitIgnore;
@@ -277,7 +277,7 @@ internal sealed class FileListTracker : IDisposable
 			try
 			{
 				// The roots take the bound in order, so an earlier root can leave none of it for a later one.
-				for (int index = 0; index < _rootFolderPaths.Length && items.Count < _maxFileCount; index++)
+				for (int index = 0; index < _rootFolderPaths.Length && items.Count < _maxFiles; index++)
 					WalkRoot(index, items, folders);
 			}
 			catch (OperationCanceledException)
@@ -372,23 +372,23 @@ internal sealed class FileListTracker : IDisposable
 	private GitIgnoreFilter? GitIgnoreOf(GitIgnoreFilter?[] gitIgnores, int index) =>
 		_honorsGitIgnore ? gitIgnores[index] ??= CreateGitIgnore(_rootFolderPaths[index]) : null;
 
-	private GitIgnoreFilter? CreateGitIgnore(string root) => _honorsGitIgnore ? new GitIgnoreFilter(root, _fileSystem, PathComparison) : null;
+	private GitIgnoreFilter? CreateGitIgnore(string rootFolderPath) => _honorsGitIgnore ? new GitIgnoreFilter(rootFolderPath, _fileSystem, PathComparison) : null;
 
 	private void WalkRoot(int index, Dictionary<string, QuickPickItem> items, HashSet<string> folders)
 	{
-		string root = _rootFolderPaths[index];
+		string rootFolderPath = _rootFolderPaths[index];
 
 		string? lastFolder = null;
 		string? lastDescription = null;
 
 		try
 		{
-			foreach (string path in _enumerate(root, root, _filter, CreateGitIgnore(root), _entryFilter, _lifetimeToken))
+			foreach (string path in _enumerate(rootFolderPath, rootFolderPath, _filter, CreateGitIgnore(rootFolderPath), _entryFilter, _lifetimeToken))
 			{
-				if (items.Count >= _maxFileCount)
+				if (items.Count >= _maxFiles)
 					return;
 
-				string folder = Path.GetDirectoryName(path) ?? root;
+				string folder = Path.GetDirectoryName(path) ?? rootFolderPath;
 
 				// The files of one folder come out together, so they share one description.
 				if (!string.Equals(folder, lastFolder, StringComparison.Ordinal))
@@ -398,7 +398,7 @@ internal sealed class FileListTracker : IDisposable
 				}
 
 				if (items.TryAdd(path, CreateItem(path, lastDescription)))
-					AddFolders(folders, root, folder);
+					AddFolders(folders, rootFolderPath, folder);
 			}
 		}
 		catch (Exception exception) when (exception is not OperationCanceledException)
@@ -421,13 +421,13 @@ internal sealed class FileListTracker : IDisposable
 					if (_isDisposed)
 						return;
 
-					string root = _rootFolderPaths[index];
-					string[] keys = [.. _items.Keys.Where(key => LocalPath.IsFolderOrDescendant(key, root, PathComparison))];
+					string rootFolderPath = _rootFolderPaths[index];
+					string[] keys = [.. _items.Keys.Where(key => LocalPath.IsFolderOrDescendant(key, rootFolderPath, PathComparison))];
 
 					foreach (string key in keys)
 						_items.Remove(key);
 
-					_folders.RemoveWhere(folder => LocalPath.IsFolderOrDescendant(folder, root, PathComparison));
+					_folders.RemoveWhere(folder => LocalPath.IsFolderOrDescendant(folder, rootFolderPath, PathComparison));
 
 					dropped = keys.Length > 0;
 
@@ -566,15 +566,15 @@ internal sealed class FileListTracker : IDisposable
 		if (_entryFilter is not { } filter)
 			return true;
 
-		string root = _rootFolderPaths[index];
+		string rootFolderPath = _rootFolderPaths[index];
 		Stack<string> folders = new();
 
-		for (string? folder = Path.GetDirectoryName(path); folder is { } && IsBelow(root, folder); folder = Path.GetDirectoryName(folder))
+		for (string? folder = Path.GetDirectoryName(path); folder is { } && IsBelow(rootFolderPath, folder); folder = Path.GetDirectoryName(folder))
 			folders.Push(folder);
 
 		while (folders.TryPop(out string? above))
 		{
-			if (!IsFolderShown(filter, folder: above, root, shownFolders))
+			if (!IsFolderShown(filter, folder: above, rootFolderPath, shownFolders))
 				return false;
 		}
 
@@ -583,7 +583,7 @@ internal sealed class FileListTracker : IDisposable
 		return filter.GetVisibility(entry, relativePath) == FileTreeEntryVisibility.Shown;
 	}
 
-	private bool IsFolderShown(FileTreeEntryFilter filter, string folder, string root, Dictionary<string, bool> shownFolders)
+	private bool IsFolderShown(FileTreeEntryFilter filter, string folder, string rootFolderPath, Dictionary<string, bool> shownFolders)
 	{
 		if (shownFolders.TryGetValue(folder, out bool isShown))
 			return isShown;
@@ -603,7 +603,7 @@ internal sealed class FileListTracker : IDisposable
 		if (
 			!LocalPath.TryGetRelativePathWithSlashes(
 				normalizedPath: folder,
-				normalizedFolder: root,
+				normalizedFolder: rootFolderPath,
 				pathComparison: PathComparison,
 				out string relativePath
 			)
@@ -670,7 +670,7 @@ internal sealed class FileListTracker : IDisposable
 
 				_items.Remove(path);
 			}
-			else if (_items.Count >= _maxFileCount)
+			else if (_items.Count >= _maxFiles)
 			{
 				return false;
 			}
@@ -720,11 +720,11 @@ internal sealed class FileListTracker : IDisposable
 	}
 
 	// Records the folder and the ones above it, up to the root, so a deleted folder is known as one.
-	private static void AddFolders(HashSet<string> folders, string root, string folder)
+	private static void AddFolders(HashSet<string> folders, string rootFolderPath, string folder)
 	{
 		string? current = folder;
 
-		while (current is { } && current.Length > root.Length && folders.Add(current))
+		while (current is { } && current.Length > rootFolderPath.Length && folders.Add(current))
 			current = Path.GetDirectoryName(current);
 	}
 

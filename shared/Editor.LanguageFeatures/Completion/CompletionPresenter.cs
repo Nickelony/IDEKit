@@ -43,7 +43,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <para>
 /// The presenter is the popup half of completion. The engine-free <see cref="CompletionController"/> owns the requests,
 /// and <see cref="CompletionControllerFactory.Create"/> joins the two over one text area. The controller hands
-/// each decision to <see cref="ApplyDirective"/>, and the presenter cancels the scheduled request when its popup
+/// each directive to <see cref="ApplyDirective"/>, and the presenter cancels the scheduled request when its popup
 /// closes. The presenter delegates the popup lifecycle to a <see cref="CompletionPopupPresenter"/>, which shows
 /// at most one popup and replaces it when a new one is opened, and the tooltip pipeline to an internal presenter.
 /// <include file="../../docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -179,7 +179,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </summary>
 	/// <remarks>
 	/// This presenter owns the popup lifecycle: popups are created, configured, sized, and shown only by this presenter
-	/// through <see cref="OpenOrRefresh"/> (or its decision-applying callers), so the popup presenter's reported popup
+	/// through <see cref="OpenOrRefresh"/> (or its directive-applying callers), so the popup presenter's reported popup
 	/// and the presentation state of the controller always describe the same popup. Use <see cref="Dismiss"/> to close
 	/// the popup and the tooltip, or <c>PopupPresenter.Close()</c> to close the shown popup; closing a shown
 	/// popup by either route raises <see cref="CompletionPopupPresenter.PopupClosed"/>, and this presenter then cancels
@@ -208,8 +208,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// <remarks>
 	/// Dismissing cancels the request that typing scheduled but does not invalidate in-flight requests:
 	/// a completion result that was already requested can still reopen a popup when the controller applies
-	/// its decision afterwards, whereas a popup that closes by itself invalidates them. The closes that the presenter
-	/// performs while it applies a decision, such as the replacement of a popup, cancel nothing. A host that treats
+	/// its directive afterwards, whereas a popup that closes by itself invalidates them. The closes that the presenter
+	/// performs while it applies a directive, such as the replacement of a popup, cancel nothing. A host that treats
 	/// the dismissal as the end of the completion session calls <see cref="CompletionController.InvalidateRequests"/>
 	/// (or <see cref="CompletionController.CancelInFlightRequest"/> when the provider should stop early)
 	/// together with this method.
@@ -236,7 +236,7 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			completionPopup.IsTooltipOpen = false;
 
 			// This close belongs to the presenter's own pipeline, such as the replacement of a popup by an answer, which the controller applies
-			// as the newest decision, so it must not end the session the way a close by the user does.
+			// as the newest directive, so it must not end the session the way a close by the user does.
 			_isDismissing = true;
 
 			try
@@ -492,16 +492,16 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	}
 
 	/// <summary>
-	/// Applies a completion session decision: a requested close runs first, and a decision that requests items opens
+	/// Applies a completion session directive: a requested close runs first, and a directive that requests items opens
 	/// or refreshes a popup for its replacement range.
 	/// </summary>
-	/// <param name="directive">The decision to apply.</param>
+	/// <param name="directive">The directive to apply.</param>
 	/// <returns>
 	/// <see langword="true"/> when a completion popup was opened or refreshed; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the presenter's dispatcher thread, or the item factory returned <see langword="null"/>
-	/// for one of the decision's items.
+	/// for one of the directive's items.
 	/// </exception>
 	/// <remarks>
 	/// <para>
@@ -514,13 +514,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </para>
 	/// <para>
 	/// An empty
-	/// item list and a <see cref="CompletionSessionDirective.NoMatches"/> decision return <see langword="false"/>
+	/// item list and a <see cref="CompletionSessionDirective.NoMatches"/> directive return <see langword="false"/>
 	/// and leave the popup as it is, except that <see cref="CompletionSessionDirective.NoMatches"/> closes
 	/// a popup whose list the presenter does not filter (<see cref="CompletionPresentationOptions.FilterList"/>).
-	/// The method applies the decision as the newest session state without re-checking request freshness,
+	/// The method applies the directive as the newest session state without re-checking request freshness,
 	/// so a host that calls it directly instead of through <see cref="CompletionController.RequestAsync"/>
-	/// must discard a superseded or canceled decision itself. The rest of the decision rules are in the
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#completion-requests-and-decisions">completion popup page</see>.
+	/// must discard a superseded or canceled directive itself. The rest of the directive rules are in the
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorLanguageFeaturesCompletionPopupGuide.md#completion-requests-and-directives">completion popup page</see>.
 	/// </para>
 	/// </remarks>
 	public bool ApplyDirective(CompletionSessionDirective directive)
@@ -535,11 +535,11 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		if (directive.ShouldClose || (directive.AllItemsFilteredOut && !_filterList))
 			DismissCore();
 
-		// A decision without items requests no session, and an empty list would not open a popup.
+		// A directive without items requests no session, and an empty list would not open a popup.
 		if (directive.Items is not { Count: > 0 } decisionItems)
 			return false;
 
-		// The shared decision type ties the replacement range to the items, so the range is present
+		// The shared directive type ties the replacement range to the items, so the range is present
 		// whenever items are.
 		if (directive.ReplacementRange is not TextRange replacementRange)
 			return false;

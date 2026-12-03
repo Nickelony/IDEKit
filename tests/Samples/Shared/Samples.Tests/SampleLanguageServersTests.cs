@@ -182,7 +182,7 @@ public sealed class SampleLanguageServersTests
 	}
 
 	[TestMethod]
-	public void LuaServerArchive_DefaultExtractionRoot_SitsInTheApplicationDataFolderOfTheUser()
+	public void LuaServerArchive_DefaultExtractionFolderPath_SitsInTheApplicationDataFolderOfTheUser()
 	{
 		string applicationData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
@@ -205,18 +205,18 @@ public sealed class SampleLanguageServersTests
 			writer.Write("not a real server");
 		}
 
-		string extractionRoot = Path.Combine(directory.Path, "extracted");
-		string executable = LuaServerArchive.Resolve(archive, extractionRoot);
+		string extractionFolderPath = Path.Combine(directory.Path, "extracted");
+		string executable = LuaServerArchive.Resolve(archive, extractionFolderPath);
 
-		Assert.AreEqual(Path.Combine(extractionRoot, "bin", executableName), executable);
+		Assert.AreEqual(Path.Combine(extractionFolderPath, "bin", executableName), executable);
 
 		// An unchanged archive is not extracted again, so a file the server wrote beside it survives.
-		string marker = Path.Combine(extractionRoot, "marker.txt");
+		string marker = Path.Combine(extractionFolderPath, "marker.txt");
 		File.WriteAllText(marker, "kept");
-		LuaServerArchive.Resolve(archive, extractionRoot);
+		LuaServerArchive.Resolve(archive, extractionFolderPath);
 		Assert.IsTrue(File.Exists(marker));
 
-		Assert.AreEqual("server.exe", LuaServerArchive.Resolve("server.exe", extractionRoot));
+		Assert.AreEqual("server.exe", LuaServerArchive.Resolve("server.exe", extractionFolderPath));
 	}
 
 	[TestMethod]
@@ -227,20 +227,20 @@ public sealed class SampleLanguageServersTests
 		string archive = Path.Combine(directory.Path, "LuaLS.zip");
 		WriteServerArchive(archive);
 
-		string extractionRoot = Path.Combine(directory.Path, "extracted");
-		LuaServerArchive.Resolve(archive, extractionRoot);
+		string extractionFolderPath = Path.Combine(directory.Path, "extracted");
+		LuaServerArchive.Resolve(archive, extractionFolderPath);
 
-		string marker = Path.Combine(extractionRoot, "marker.txt");
+		string marker = Path.Combine(extractionFolderPath, "marker.txt");
 		File.WriteAllText(marker, "kept");
 
 		// A cleanup of the temporary directory removes files while the stamp stays.
-		Directory.Delete(Path.Combine(extractionRoot, "script"), recursive: true);
+		Directory.Delete(Path.Combine(extractionFolderPath, "script"), recursive: true);
 
-		LuaServerArchive.Resolve(archive, extractionRoot);
+		LuaServerArchive.Resolve(archive, extractionFolderPath);
 
 		Assert.AreEqual(
 			"return 'signature'",
-			File.ReadAllText(Path.Combine(path1: extractionRoot, path2: "script", path3: "core", path4: "signature.lua"))
+			File.ReadAllText(Path.Combine(path1: extractionFolderPath, path2: "script", path3: "core", path4: "signature.lua"))
 		);
 
 		Assert.IsTrue(File.Exists(marker));
@@ -254,13 +254,13 @@ public sealed class SampleLanguageServersTests
 		string archive = Path.Combine(directory.Path, "LuaLS.zip");
 		WriteServerArchive(archive);
 
-		string extractionRoot = Path.Combine(directory.Path, "extracted");
-		LuaServerArchive.Resolve(archive, extractionRoot);
+		string extractionFolderPath = Path.Combine(directory.Path, "extracted");
+		LuaServerArchive.Resolve(archive, extractionFolderPath);
 
-		string signature = Path.Combine(path1: extractionRoot, path2: "script", path3: "core", path4: "signature.lua");
+		string signature = Path.Combine(path1: extractionFolderPath, path2: "script", path3: "core", path4: "signature.lua");
 		File.WriteAllText(signature, "cut");
 
-		LuaServerArchive.Resolve(archive, extractionRoot);
+		LuaServerArchive.Resolve(archive, extractionFolderPath);
 
 		Assert.AreEqual("return 'signature'", File.ReadAllText(signature));
 	}

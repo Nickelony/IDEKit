@@ -215,7 +215,7 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	}
 
 	/// <summary>
-	/// Runs an action: the provider resolves it when it has no edit, the host's execute
+	/// Runs an action: the provider resolves it when it has no edit, the host's apply-edit
 	/// hook applies it, and the provider then runs its command.
 	/// </summary>
 	/// <param name="action">

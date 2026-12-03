@@ -20,7 +20,7 @@ public sealed class EnumValueStabilityTests
 	[DataRow(FileOperationStepKind.Copy, 3)]
 	[DataRow(FileOperationStepKind.Delete, 4)]
 	[DataRow(FileOperationStepKind.Restore, 5)]
-	public void FileOperationKind_Member_KeepsItsValue(FileOperationStepKind member, int value) => Assert.AreEqual(value, (int)member);
+	public void FileOperationStepKind_Member_KeepsItsValue(FileOperationStepKind member, int value) => Assert.AreEqual(value, (int)member);
 
 	[TestMethod]
 	[DataRow(FileConflictPolicy.KeepBoth, 0)]

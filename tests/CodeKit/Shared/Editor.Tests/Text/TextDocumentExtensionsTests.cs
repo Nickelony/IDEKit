@@ -46,7 +46,7 @@ public sealed class TextDocumentExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetLiveLine_SameDocument_ReturnsTheSameInstance()
+	public void ValidateLine_SameDocument_ReturnsTheSameInstance()
 	{
 		var document = new TextDocument("one\r\ntwo");
 
@@ -56,7 +56,7 @@ public sealed class TextDocumentExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetLiveLine_DeletedLine_ThrowsArgumentException()
+	public void ValidateLine_DeletedLine_ThrowsArgumentException()
 	{
 		var document = new TextDocument("one\r\ntwo");
 
@@ -70,7 +70,7 @@ public sealed class TextDocumentExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetLiveLine_LineFromAnotherDocument_ThrowsArgumentException()
+	public void ValidateLine_LineFromAnotherDocument_ThrowsArgumentException()
 	{
 		var document = new TextDocument("one\r\ntwo");
 		var otherDocument = new TextDocument("one\r\ntwo");
@@ -83,7 +83,7 @@ public sealed class TextDocumentExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetLiveLine_NullDocument_ThrowsArgumentNullException()
+	public void ValidateLine_NullDocument_ThrowsArgumentNullException()
 	{
 		var document = new TextDocument("one");
 		TextDocument? nullDocument = null;
@@ -92,7 +92,7 @@ public sealed class TextDocumentExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetLiveLine_NullLine_ThrowsArgumentNullException()
+	public void ValidateLine_NullLine_ThrowsArgumentNullException()
 	{
 		var document = new TextDocument("one");
 		Assert.ThrowsExactly<ArgumentNullException>(() => document.ValidateLine(null!));

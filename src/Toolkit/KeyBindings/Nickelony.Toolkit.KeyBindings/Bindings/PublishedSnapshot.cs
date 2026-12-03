@@ -260,17 +260,17 @@ internal sealed class PublishedSnapshot
 	/// </remarks>
 	internal PublishedSnapshot WithShortcutText(IKeyDisplayTextFormatter formatter, KeyLayout layout)
 	{
-		var displayTextByCommand = new Dictionary<string, string>(BindingsByCommand.Count, StringComparer.Ordinal);
+		var shortcutTextByCommand = new Dictionary<string, string>(BindingsByCommand.Count, StringComparer.Ordinal);
 
 		foreach (KeyValuePair<string, IReadOnlyList<KeyChord>> entry in BindingsByCommand)
 		{
 			if (entry.Value.Count > 0)
-				displayTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding, layout)));
+				shortcutTextByCommand[entry.Key] = string.Join(" / ", entry.Value.Select(binding => formatter.GetDisplayText(binding, layout)));
 		}
 
 		return new PublishedSnapshot(BindingsByCommand, CommandsByChord, CommandsByChordPrefix, ShadowedCommandsByChordPrefix, ContextScopedChords)
 		{
-			DisplayTextByCommand = displayTextByCommand.ToFrozenDictionary(StringComparer.Ordinal),
+			DisplayTextByCommand = shortcutTextByCommand.ToFrozenDictionary(StringComparer.Ordinal),
 		};
 	}
 }

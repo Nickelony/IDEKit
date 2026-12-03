@@ -36,7 +36,7 @@ public sealed class ModifierDoubleTapDetector
 	public ModifierDoubleTapDetector(TimeSpan? maxTapInterval = null, TimeProvider? timeProvider = null)
 	{
 		if (maxTapInterval is { } given && given <= TimeSpan.Zero)
-			throw new ArgumentOutOfRangeException(nameof(maxTapInterval), given, "The window must be longer than zero.");
+			throw new ArgumentOutOfRangeException(nameof(maxTapInterval), given, "The tap interval must be longer than zero.");
 
 		MaxTapInterval = maxTapInterval ?? DefaultMaxTapInterval;
 		_timeProvider = timeProvider ?? TimeProvider.System;

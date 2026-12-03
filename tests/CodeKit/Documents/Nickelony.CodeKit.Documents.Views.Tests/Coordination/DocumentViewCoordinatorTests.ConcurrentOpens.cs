@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Documents.Views.Tests;
 public sealed partial class DocumentViewCoordinatorTests
 {
 	[TestMethod]
-	public async Task OpenWithView_ADocumentTheLoadingCallerReleasedBeforeTheViewRegistered_IsLoadedAgainAndAttached()
+	public async Task OpenWithView_ADocumentTheLoadingCallerClosedBeforeTheViewRegistered_IsLoadedAgainAndAttached()
 	{
 		CoordinatorTestHost? fixture = null;
 
@@ -135,7 +135,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithView_AViewThatRefusesADocumentNoOneElseOpened_StillReleasesIt()
+	public async Task OpenWithView_AViewThatRefusesADocumentNoOneElseOpened_StillClosesIt()
 	{
 		await using var fixture = new CoordinatorTestHost();
 

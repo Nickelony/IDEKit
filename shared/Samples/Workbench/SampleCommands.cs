@@ -551,7 +551,7 @@ internal sealed partial class SampleCommands : IDisposable
 
 				async (arguments, _, _) =>
 				{
-					string path = Path.GetFullPath(arguments.Path, _files.Root);
+					string path = Path.GetFullPath(arguments.Path, _files.RootFolderPath);
 
 					if (!File.Exists(path))
 						throw new CommandUnavailableException($"{Path.GetFileName(path)} does not exist.");
@@ -1891,7 +1891,7 @@ internal sealed partial class SampleCommands : IDisposable
 					id: SampleCommandIds.Run,
 					caption: "_Run command",
 					menu: "_Run",
-					run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.Root),
+					run: () => _outputLog.RunAsync(_tabs.Settings.RunCommand, _files.RootFolderPath),
 					runsAnywhere: true
 				),
 

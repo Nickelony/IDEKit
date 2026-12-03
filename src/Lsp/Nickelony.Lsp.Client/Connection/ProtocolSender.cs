@@ -339,7 +339,7 @@ internal sealed class ProtocolSender
 			innerException,
 			"Language server request '{Method}' for workspace '{Workspace}' was rejected with error code {ErrorCode} on connection generation {Generation}.",
 			method,
-			_roots.DisplayText,
+			_roots.WorkspaceRootFolderPathsDisplayText,
 			errorCode,
 			session.ConnectionGeneration
 		);
@@ -365,7 +365,7 @@ internal sealed class ProtocolSender
 				operationKind,
 				method,
 				connectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			return;
@@ -377,7 +377,7 @@ internal sealed class ProtocolSender
 			operationKind,
 			method,
 			connectionGeneration,
-			_roots.DisplayText
+			_roots.WorkspaceRootFolderPathsDisplayText
 		);
 	}
 
@@ -401,7 +401,7 @@ internal sealed class ProtocolSender
 				operationKind,
 				method,
 				connectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			return;
@@ -413,7 +413,7 @@ internal sealed class ProtocolSender
 			operationKind,
 			method,
 			connectionGeneration,
-			_roots.DisplayText
+			_roots.WorkspaceRootFolderPathsDisplayText
 		);
 	}
 

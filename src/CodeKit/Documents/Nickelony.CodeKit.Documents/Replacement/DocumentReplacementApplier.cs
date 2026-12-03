@@ -174,14 +174,14 @@ public sealed class DocumentReplacementApplier
 		int preparedOperationCount,
 		DocumentReplacementTargetOutcome outcome,
 		DocumentOperationFailure? failure,
-		long? actualVersion
+		long? observedVersion
 	)
 	{
 		return new()
 		{
 			DocumentUri = target.Identity.DocumentUri,
 			ExpectedVersion = target.Identity.Version,
-			ObservedVersion = actualVersion,
+			ObservedVersion = observedVersion,
 			PreparedOperationCount = preparedOperationCount,
 			Outcome = outcome,
 			Failure = failure,
@@ -220,7 +220,7 @@ public sealed class DocumentReplacementApplier
 					preparedOperationCount: GetPreparedReplacementCount(targets[index]),
 					outcome: DocumentReplacementTargetOutcome.NotApplied,
 					failure: null,
-					actualVersion: null
+					observedVersion: null
 				)
 			);
 		}
@@ -389,7 +389,7 @@ public sealed class DocumentReplacementApplier
 						preparedOperationCount: 0,
 						outcome: DocumentReplacementTargetOutcome.Applied,
 						failure: null,
-						actualVersion: noOpVersion
+						observedVersion: noOpVersion
 					)
 				);
 
@@ -413,7 +413,7 @@ public sealed class DocumentReplacementApplier
 						preparedOperationCount: GetPreparedReplacementCount(target),
 						outcome: DocumentReplacementTargetOutcome.NotApplied,
 						failure: rejectedFailure,
-						actualVersion: null
+						observedVersion: null
 					)
 				);
 
@@ -513,7 +513,7 @@ public sealed class DocumentReplacementApplier
 				UnknownDocumentUris.Add(target.Identity.DocumentUri);
 
 			TargetResults.Add(
-				CreateResult(target, preparedOperationCount: GetPreparedReplacementCount(target), outcome, failure, actualVersion: null)
+				CreateResult(target, preparedOperationCount: GetPreparedReplacementCount(target), outcome, failure, observedVersion: null)
 			);
 
 			return TargetStep.Failed(failure);
@@ -534,7 +534,7 @@ public sealed class DocumentReplacementApplier
 			// the version the request was built with.
 			_observedVersions[target.Identity.DocumentUri] = result.Snapshot?.Version ?? result.RequestedIdentity.Version;
 
-			// Only a confirmed replacement produces a change record. A NoChange result means the store
+			// Only a confirmed replacement produces a change record. An Unchanged result means the store
 			// already held the requested content (for example after another writer applied it), so the
 			// applier did not transform the document and recording BeforeContent -> AfterContent would
 			// misreport the change to host undo tracking.
@@ -561,7 +561,7 @@ public sealed class DocumentReplacementApplier
 					preparedOperationCount: GetPreparedReplacementCount(target),
 					outcome: DocumentReplacementTargetOutcome.Applied,
 					failure: null,
-					actualVersion: result.Snapshot?.Version ?? result.RequestedIdentity.Version
+					observedVersion: result.Snapshot?.Version ?? result.RequestedIdentity.Version
 				)
 			);
 

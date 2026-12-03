@@ -33,7 +33,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowDocument_HandsTheDocumentTheFlagsAndTheSelectionToTheHost()
+	public async Task ShowDocumentAsync_HandsTheDocumentTheFlagsAndTheSelectionToTheHost()
 	{
 		ShowDocumentRequest? received = null;
 		string uri = DocumentUri.FromLocalPath(TestPaths.Script("a.cs")).ToString();
@@ -62,7 +62,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowDocument_ForAServerThatCountsLinesDifferently_HandsTheSelectionInTheLinesOfTheHost()
+	public async Task ShowDocumentAsync_ForAServerThatCountsLinesDifferently_HandsTheSelectionInTheLinesOfTheHost()
 	{
 		ShowDocumentRequest? received = null;
 
@@ -93,7 +93,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowDocument_ForADocumentTheProviderHoldsNoTextOf_HandsTheSelectionAsTheServerSentIt()
+	public async Task ShowDocumentAsync_ForADocumentTheProviderHoldsNoTextOf_HandsTheSelectionAsTheServerSentIt()
 	{
 		ShowDocumentRequest? received = null;
 		string uri = DocumentUri.FromLocalPath(TestPaths.Script("a.cs")).ToString();
@@ -119,7 +119,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowDocument_ForAnAddressThatIsNoDocument_PassesTheRawUriAndNoDocument()
+	public async Task ShowDocumentAsync_ForAnAddressThatIsNoDocument_PassesTheRawUriAndNoDocument()
 	{
 		ShowDocumentRequest? received = null;
 
@@ -146,7 +146,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowDocument_WithoutAUri_AnswersNotShownWithoutReachingTheHost()
+	public async Task ShowDocumentAsync_WithoutAUri_AnswersNotShownWithoutReachingTheHost()
 	{
 		int calls = 0;
 
@@ -176,7 +176,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public void ServerMessages_PassesTheHostHandlersThrough()
+	public void ServerMessageHandlers_PassesTheHostHandlersThrough()
 	{
 		var handlers = new Dictionary<string, Func<System.Text.Json.JsonElement, CancellationToken, Task<System.Text.Json.JsonElement?>>>
 		{
@@ -231,7 +231,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowMessageRequest_HandsTheMessageWithItsActionsToTheHostAndAnswersTheChosenOne()
+	public async Task ShowMessageRequestAsync_HandsTheMessageWithItsActionsToTheHostAndAnswersTheChosenOne()
 	{
 		WindowMessage? received = null;
 
@@ -257,7 +257,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ShowMessageRequest_AnswersNullWhenTheHostChoosesNothing()
+	public async Task ShowMessageRequestAsync_AnswersNullWhenTheHostChoosesNothing()
 	{
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks { ShowMessageRequestAsync = static (_, _) => Task.FromResult<string?>(null) }
@@ -315,7 +315,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEdit_HandsTheEditToTheHostAsASharedModelAndAnswersItsOutcome()
+	public async Task ApplyWorkspaceEditAsync_HandsTheEditToTheHostAsASharedModelAndAnswersItsOutcome()
 	{
 		string path = TestPaths.Script("a.test");
 		WorkspaceEdit? received = null;
@@ -359,7 +359,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEdit_WithAFileOperation_ReachesTheHostOnlyWhenTheHostAppliesResourceOperations()
+	public async Task ApplyWorkspaceEditAsync_WithAFileOperation_ReachesTheHostOnlyWhenTheHostAppliesResourceOperations()
 	{
 		string created = Path.Combine(Path.GetTempPath(), "hooks-created.lua");
 		string moved = Path.Combine(Path.GetTempPath(), "hooks-moved.lua");
@@ -424,7 +424,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEdit_ForADocumentThatIsNoFile_ReachesTheHostOnlyWhileTheProviderTracksIt()
+	public async Task ApplyWorkspaceEditAsync_ForADocumentThatIsNoFile_ReachesTheHostOnlyWhileTheProviderTracksIt()
 	{
 		var received = new List<WorkspaceEdit>();
 		bool tracked = false;
@@ -471,7 +471,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEdit_WhenTheHostDoesNotApplyTheEdit_AnswersNotApplied()
+	public async Task ApplyWorkspaceEditAsync_WhenTheHostDoesNotApplyTheEdit_AnswersNotApplied()
 	{
 		LanguageServerClientHooks hooks = Create(
 			new LanguageServerFeatureProviderHooks { ApplyWorkspaceEditAsync = static (_, _) => Task.FromResult(false) }
@@ -502,7 +502,7 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
-	public async Task ApplyWorkspaceEdit_ForAnEditTheSharedModelCannotRepresent_AnswersNotAppliedWithoutCallingTheHost()
+	public async Task ApplyWorkspaceEditAsync_ForAnEditTheSharedModelCannotRepresent_AnswersNotAppliedWithoutCallingTheHost()
 	{
 		int calls = 0;
 

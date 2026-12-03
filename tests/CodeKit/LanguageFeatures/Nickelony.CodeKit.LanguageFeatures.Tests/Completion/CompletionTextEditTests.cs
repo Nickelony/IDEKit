@@ -21,7 +21,7 @@ public sealed class CompletionTextEditTests
 	}
 
 	[TestMethod]
-	public void ReplacementRange_FallsBackToInsertRange()
+	public void EffectiveReplaceRange_FallsBackToInsertRange()
 	{
 		var edit = new CompletionTextEdit(new TextRange(2, 4));
 
@@ -30,7 +30,7 @@ public sealed class CompletionTextEditTests
 	}
 
 	[TestMethod]
-	public void ReplacementRange_PrefersExplicitReplaceRange()
+	public void EffectiveReplaceRange_PrefersExplicitReplaceRange()
 	{
 		var edit = new CompletionTextEdit(new TextRange(2, 4), new TextRange(2, 10));
 

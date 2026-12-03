@@ -8,11 +8,11 @@ public sealed class LocalPathComparisonPolicyTests
 	[TestMethod]
 	public void ForCurrentPlatform_MatchesOperatingSystemAssumption()
 	{
-		LocalPathComparisonPolicy comparison = LocalPathComparisonPolicy.ForCurrentPlatform;
+		LocalPathComparisonPolicy pathComparison = LocalPathComparisonPolicy.ForCurrentPlatform;
 
 		bool expectedIgnoreCase = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
 
-		Assert.AreEqual(expectedIgnoreCase, comparison.IgnoreCase);
+		Assert.AreEqual(expectedIgnoreCase, pathComparison.IgnoreCase);
 	}
 
 	[TestMethod]
@@ -38,21 +38,21 @@ public sealed class LocalPathComparisonPolicyTests
 	[TestMethod]
 	public void CaseInsensitive_UsesOrdinalIgnoreCaseProjections()
 	{
-		LocalPathComparisonPolicy comparison = LocalPathComparisonPolicy.CaseInsensitive;
+		LocalPathComparisonPolicy pathComparison = LocalPathComparisonPolicy.CaseInsensitive;
 
-		Assert.IsTrue(comparison.IgnoreCase);
-		Assert.AreEqual(StringComparison.OrdinalIgnoreCase, comparison.Comparison);
-		Assert.AreSame(StringComparer.OrdinalIgnoreCase, comparison.Comparer);
+		Assert.IsTrue(pathComparison.IgnoreCase);
+		Assert.AreEqual(StringComparison.OrdinalIgnoreCase, pathComparison.Comparison);
+		Assert.AreSame(StringComparer.OrdinalIgnoreCase, pathComparison.Comparer);
 	}
 
 	[TestMethod]
 	public void CaseSensitive_UsesOrdinalProjections()
 	{
-		LocalPathComparisonPolicy comparison = LocalPathComparisonPolicy.CaseSensitive;
+		LocalPathComparisonPolicy pathComparison = LocalPathComparisonPolicy.CaseSensitive;
 
-		Assert.IsFalse(comparison.IgnoreCase);
-		Assert.AreEqual(StringComparison.Ordinal, comparison.Comparison);
-		Assert.AreSame(StringComparer.Ordinal, comparison.Comparer);
+		Assert.IsFalse(pathComparison.IgnoreCase);
+		Assert.AreEqual(StringComparison.Ordinal, pathComparison.Comparison);
+		Assert.AreSame(StringComparer.Ordinal, pathComparison.Comparer);
 	}
 
 	[TestMethod]

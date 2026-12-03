@@ -98,7 +98,7 @@ public sealed class EnumHostScenarioTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_AnEnumHost_ReadsTheShortcutByTheIdOfTheCommand()
+	public void GetShortcutText_AnEnumHost_ReadsTheShortcutByTheIdOfTheCommand()
 	{
 		KeyBindingService service = KeyBindingTestHelpers.CreateService(catalog: CreateCatalog());
 		Assert.AreEqual("Control+S", service.GetShortcutText(EditorCommandIds.IdOf(EditorCommand.Save)));

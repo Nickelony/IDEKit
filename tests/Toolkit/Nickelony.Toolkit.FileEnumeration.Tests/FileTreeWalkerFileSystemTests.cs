@@ -16,7 +16,7 @@ public sealed class FileTreeWalkerFileSystemTests
 
 	private static string[] Walk(IFileTreeFileSystem tree, bool honorsGitIgnore, FileTreeEntryFilter? entryFilter, params string[] excludeGlobs)
 	{
-		LocalPathComparisonPolicy comparison = LocalPathComparisonPolicy.CaseSensitive;
+		LocalPathComparisonPolicy pathComparison = LocalPathComparisonPolicy.CaseSensitive;
 
 		return
 		[
@@ -24,9 +24,9 @@ public sealed class FileTreeWalkerFileSystemTests
 				.EnumerateFiles(
 					folderPath: s_root,
 					rootFolderPath: s_root,
-					pathFilter: new PathGlobFilter(excludeGlobs, comparison),
+					pathFilter: new PathGlobFilter(excludeGlobs, pathComparison),
 					fileSystem: tree,
-					gitIgnore: honorsGitIgnore ? new GitIgnoreFilter(s_root, tree, comparison) : null,
+					gitIgnore: honorsGitIgnore ? new GitIgnoreFilter(s_root, tree, pathComparison) : null,
 					entryFilter,
 					cancellationToken: CancellationToken.None
 				)
@@ -36,7 +36,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_ATreeInMemory_ListsItsFilesAndLeavesOutALink()
+	public void EnumerateFiles_ATreeInMemory_ListsItsFilesAndLeavesOutALink()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -49,7 +49,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithAnEntryFilter_LeavesOutWhatItHidesAndNeverEntersAHiddenFolder()
+	public void EnumerateFiles_WithAnEntryFilter_LeavesOutWhatItHidesAndNeverEntersAHiddenFolder()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -74,7 +74,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithAnEntryFilter_ReadsTheAttributesOfTheListing()
+	public void EnumerateFiles_WithAnEntryFilter_ReadsTheAttributesOfTheListing()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -96,7 +96,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithAnEntryFilter_LeavesOutDimmedEntriesAndEverythingBelowADimmedFolder()
+	public void EnumerateFiles_WithAnEntryFilter_LeavesOutDimmedEntriesAndEverythingBelowADimmedFolder()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -113,7 +113,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithAnEntryFilter_JudgesAnEntryAfterTheGlobsAndTheIgnoreRules()
+	public void EnumerateFiles_WithAnEntryFilter_JudgesAnEntryAfterTheGlobsAndTheIgnoreRules()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -138,7 +138,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithGitIgnore_LeavesOutWhatTheFilesNameAndNeverReadsAnIgnoredFolder()
+	public void EnumerateFiles_WithGitIgnore_LeavesOutWhatTheFilesNameAndNeverReadsAnIgnoredFolder()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -156,7 +156,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_WithoutGitIgnore_ListsTheIgnoredFilesToo()
+	public void EnumerateFiles_WithoutGitIgnore_ListsTheIgnoredFilesToo()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -167,7 +167,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_TheGlobsAndTheGitIgnore_BothExclude()
+	public void EnumerateFiles_TheGlobsAndTheGitIgnore_BothExclude()
 	{
 		var tree = new FakeFileTree(s_root);
 
@@ -180,7 +180,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_AFolderThatThrowsWhileItIsRead_ContributesNoFiles()
+	public void EnumerateFiles_AFolderThatThrowsWhileItIsRead_ContributesNoFiles()
 	{
 		var tree = new FailingTree(s_root);
 
@@ -192,7 +192,7 @@ public sealed class FileTreeWalkerFileSystemTests
 	}
 
 	[TestMethod]
-	public void List_ANullFileSystem_ThrowsBeforeTheEnumerationStarts()
+	public void EnumerateFiles_ANullFileSystem_ThrowsBeforeTheEnumerationStarts()
 	{
 		var filter = new PathGlobFilter([], LocalPathComparisonPolicy.CaseSensitive);
 

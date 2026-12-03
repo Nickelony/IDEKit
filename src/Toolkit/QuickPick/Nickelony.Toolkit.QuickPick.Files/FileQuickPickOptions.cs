@@ -15,7 +15,7 @@ namespace Nickelony.Toolkit.QuickPick.Files;
 public sealed record FileQuickPickOptions
 {
 	private IReadOnlyList<string> _excludeGlobs = [];
-	private readonly int _maxFileCount = 50_000;
+	private readonly int _maxFiles = 50_000;
 
 	private string _name = "Files";
 	private string _placeholder = "Type the name of a file to open";
@@ -117,7 +117,7 @@ public sealed record FileQuickPickOptions
 	/// </para>
 	/// <para>
 	/// The hook runs on the dispatcher thread each time the mode lists, like the callback that lists
-	/// the open documents, and a failure is reported and lists no history.
+	/// the open documents, and a failure is reported and lists no recent paths.
 	/// </para>
 	/// </remarks>
 	public Func<IReadOnlyList<string>>? GetRecentlyOpenedPaths { get; init; }
@@ -153,11 +153,11 @@ public sealed record FileQuickPickOptions
 	/// </remarks>
 	public int MaxFiles
 	{
-		get => _maxFileCount;
+		get => _maxFiles;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
-			_maxFileCount = value;
+			_maxFiles = value;
 		}
 	}
 

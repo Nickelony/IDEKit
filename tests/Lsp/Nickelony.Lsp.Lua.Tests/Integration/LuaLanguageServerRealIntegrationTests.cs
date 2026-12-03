@@ -845,7 +845,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 
 	private sealed class RealLuaLanguageServerTestSession : IDisposable
 	{
-		private readonly string _extractionRoot;
+		private readonly string _extractionFolderPath;
 
 		public RealLuaLanguageServerTestSession()
 		{
@@ -861,16 +861,16 @@ public sealed class LuaLanguageServerRealIntegrationTests
 				);
 			}
 
-			_extractionRoot = Path.Combine(Path.GetTempPath(), "LuaLsExtract_" + Guid.NewGuid().ToString("N"));
+			_extractionFolderPath = Path.Combine(Path.GetTempPath(), "LuaLsExtract_" + Guid.NewGuid().ToString("N"));
 			WorkspaceRoot = Path.Combine(Path.GetTempPath(), "LuaLsWorkspace_" + Guid.NewGuid().ToString("N"));
 
 			try
 			{
-				ZipFile.ExtractToDirectory(archivePath, _extractionRoot);
+				ZipFile.ExtractToDirectory(archivePath, _extractionFolderPath);
 				Directory.CreateDirectory(WorkspaceRoot);
 
 				string executableName = OperatingSystem.IsWindows() ? "lua-language-server.exe" : "lua-language-server";
-				string executablePath = Path.Combine(_extractionRoot, "bin", executableName);
+				string executablePath = Path.Combine(_extractionFolderPath, "bin", executableName);
 
 				if (!File.Exists(executablePath))
 				{
@@ -885,7 +885,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 			{
 				// A constructor that throws never reaches Dispose, so the temp roots are cleaned up here:
 				// a malformed archive or a missing binary cannot leak them.
-				TemporaryFolder.DeleteBestEffort(_extractionRoot);
+				TemporaryFolder.DeleteBestEffort(_extractionFolderPath);
 				TemporaryFolder.DeleteBestEffort(WorkspaceRoot);
 
 				throw;
@@ -898,7 +898,7 @@ public sealed class LuaLanguageServerRealIntegrationTests
 		public void Dispose()
 		{
 			TemporaryFolder.DeleteBestEffort(WorkspaceRoot);
-			TemporaryFolder.DeleteBestEffort(_extractionRoot);
+			TemporaryFolder.DeleteBestEffort(_extractionFolderPath);
 		}
 	}
 

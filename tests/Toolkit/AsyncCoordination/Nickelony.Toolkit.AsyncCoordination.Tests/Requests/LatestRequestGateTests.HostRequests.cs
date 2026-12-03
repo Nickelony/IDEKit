@@ -105,7 +105,7 @@ public sealed partial class LatestRequestGateTests
 	}
 
 	[TestMethod]
-	public void CancelPendingRequest_KeepsTheRequestCurrentAndReportsTheCanceledToken()
+	public void CancelInFlightRequest_KeepsTheRequestCurrentAndReportsTheCanceledToken()
 	{
 		var gate = new LatestRequestGate();
 

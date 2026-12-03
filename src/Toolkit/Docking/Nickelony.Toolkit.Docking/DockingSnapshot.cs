@@ -9,7 +9,7 @@ namespace Nickelony.Toolkit.Docking;
 /// <para>
 /// A snapshot of the library carries the library's objects in the <c>Key</c> members and leaves
 /// the layout members <see langword="null"/>. A snapshot of the layout carries the groups, tabs and areas, and the keys
-/// of the objects the library already has for them, so a target that realizes it creates an object for each element
+/// of the objects the library already has for them, so a target that applies it creates an object for each element
 /// whose key is <see langword="null"/> and binds it in the <see cref="DockingMap"/>.
 /// </para>
 /// </remarks>
@@ -42,7 +42,7 @@ public sealed record DockingSnapshot
 	/// </remarks>
 	public object? LastActivePaneKey { get; init; }
 
-	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs realizing. A library that reports no focused
+	// Compares a snapshot of the layout with a snapshot of the library: when they match, nothing needs applying. A library that reports no focused
 	// pane and no earlier one has no opinion about the active group, and while a panel has the focus the pane that last had it is the active one.
 	internal bool Matches(DockingSnapshot shown)
 	{

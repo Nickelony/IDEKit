@@ -1,7 +1,7 @@
 namespace Nickelony.CodeKit.Editor.Tests;
 
 [TestClass]
-public sealed class IndentationPlannerTests
+public sealed class IndentationConversionPlannerTests
 {
 	private static string Apply(string text, IReadOnlyList<TextIncrementalEdit> edits)
 	{

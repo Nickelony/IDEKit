@@ -15,7 +15,7 @@ public sealed class SignatureHelpControllerOptionsTests
 	}
 
 	[TestMethod]
-	public void RequestDebounceDelay_Negative_Throws()
+	public void DebounceDelay_Negative_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			SignatureHelpControllerOptions.Default with

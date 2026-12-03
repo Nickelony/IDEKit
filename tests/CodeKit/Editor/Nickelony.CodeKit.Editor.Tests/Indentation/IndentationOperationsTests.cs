@@ -7,8 +7,8 @@ public sealed class IndentationOperationsTests
 	[DataRow(false, 4, "\t", DisplayName = "TabMode")]
 	[DataRow(true, 4, "    ", DisplayName = "Spaces")]
 	[DataRow(true, 0, "    ", DisplayName = "FallsBackToFour")]
-	public void CreateIndentationUnit_ReturnsExpectedUnit(bool convertTabsToSpaces, int indentationSize, string expected) =>
-		Assert.AreEqual(expected, IndentationOperations.CreateIndentationUnit(convertTabsToSpaces, indentationSize));
+	public void CreateIndentationUnit_ReturnsExpectedUnit(bool insertSpaces, int indentationSize, string expected) =>
+		Assert.AreEqual(expected, IndentationOperations.CreateIndentationUnit(insertSpaces, indentationSize));
 
 	[TestMethod]
 	[DataRow("", "    ", "", DisplayName = "EmptyIndentation")]

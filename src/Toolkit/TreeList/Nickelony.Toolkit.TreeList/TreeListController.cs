@@ -55,7 +55,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 	private readonly TreeListFilterTracker<TItem, TKey> _filter;
 
-	private int _lastFocusIndex = -1;
+	private int _lastCurrentRowIndex = -1;
 
 	private bool _hasDeferredPress;
 	private InputModifiers _deferredPressModifiers;
@@ -169,7 +169,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	public event EventHandler<DeleteRequestedEventArgs<TKey>>? DeleteRequested;
 
 	/// <summary>
-	/// Raised when the user asks to cut or copy the selected items, or to paste into the focused one.
+	/// Raised when the user asks to cut or copy the selected items, or to paste into the current one.
 	/// </summary>
 	/// <remarks>
 	/// Without a subscriber, the controller leaves the key unused, so the window passes it on.
@@ -211,7 +211,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	{
 		get
 		{
-			if (!_selection.HasFocus || _selection.Focus is not { } focus || _nodes.FindNode(focus) is not { } node)
+			if (!_selection.HasCurrent || _selection.Current is not { } current || _nodes.FindNode(current) is not { } node)
 				return -1;
 
 			return IndexOf(node);
@@ -411,7 +411,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (list.Length > 0)
 		{
-			_selection.SetFocus(list[^1]);
+			_selection.SetCurrent(list[^1]);
 			_selection.SetAnchor(list[^1]);
 		}
 
@@ -498,7 +498,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (waits && _options.SelectionMode == TreeListSelectionMode.Extended && _selection.IsSelected(node.Key) && _selection.Count > 1)
 		{
-			_selection.SetFocus(node.Key);
+			_selection.SetCurrent(node.Key);
 
 			_hasDeferredPress = true;
 			_deferredPressKey = node.Key;
@@ -705,8 +705,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		(TreeListEditOutcome outcome, TreeListEditResult? result) = await _edit.CommitAsync(text, cancellationToken).ConfigureAwait(true);
 
-		if (result is { Outcome: TreeListEditOutcome.Committed, Key: TKey resultKey })
-			SelectKeys([resultKey]);
+		if (result is { Outcome: TreeListEditOutcome.Committed, Key: TKey key })
+			SelectKeys([key]);
 		else
 			Publish();
 
@@ -763,8 +763,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		{
 			TKey first = filtered.GetNode(Math.Max(0, filtered.FirstMatchIndex)).Key;
 
-			_selection.SetFocus(first);
-			_filter.NoteFocusMoved(first);
+			_selection.SetCurrent(first);
+			_filter.NoteCurrentMoved(first);
 		}
 
 		Publish();
@@ -819,7 +819,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 					IsExpandable = IsExpandableInView(node),
 					IsExpanded = IsExpandedInView(node),
 					IsSelected = _selection.IsSelected(node.Key),
-					IsCurrent = _selection.IsFocus(node.Key),
+					IsCurrent = _selection.IsCurrent(node.Key),
 					Decoration = _decorations is { } decorations ? decorations.Resolve(node.Key, descriptor.Decoration) : descriptor.Decoration,
 					MatchRanges = Filter is { } filter ? filter.GetMatchRanges(index) : [],
 				};
@@ -904,7 +904,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && control && !shift))
 		{
-			_selection.SetFocus(key);
+			_selection.SetCurrent(key);
 			return;
 		}
 
@@ -913,7 +913,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (_options.SelectionMode == TreeListSelectionMode.Extended && shift && anchorVisible && _selection.Anchor is { } rangeAnchor)
 		{
 			SelectRange(FindRowIndex(rangeAnchor), index, additive: control);
-			_selection.SetFocus(key);
+			_selection.SetCurrent(key);
 
 			return;
 		}
@@ -924,7 +924,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			_selection.Select(key, additive: false);
 
 		_selection.SetAnchor(key);
-		_selection.SetFocus(key);
+		_selection.SetCurrent(key);
 	}
 
 	private void SelectRange(int fromIndex, int toIndex, bool additive)
@@ -1124,12 +1124,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 				continue;
 
 			_ = _selection.Remove(descendant.Key);
-			focusBelow |= _selection.IsFocus(descendant.Key);
+			focusBelow |= _selection.IsCurrent(descendant.Key);
 		}
 
 		if (focusBelow)
 		{
-			_selection.SetFocus(node.Key);
+			_selection.SetCurrent(node.Key);
 			_selection.SetAnchor(node.Key);
 		}
 
@@ -1273,7 +1273,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		foreach (TKey key in keys)
 		{
 			_ = _selection.Remove(key);
-			focusLost |= _selection.IsFocus(key);
+			focusLost |= _selection.IsCurrent(key);
 
 			if (_selection.IsAnchor(key))
 				_selection.ClearAnchor();
@@ -1282,12 +1282,12 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (!focusLost)
 			return;
 
-		_selection.ClearFocus();
+		_selection.ClearCurrent();
 
 		if (RowCount == 0)
 			return;
 
-		int index = Math.Clamp(_lastFocusIndex, 0, RowCount - 1);
+		int index = Math.Clamp(_lastCurrentRowIndex, 0, RowCount - 1);
 
 		for (int offset = 0; offset < RowCount; offset++)
 		{
@@ -1295,7 +1295,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 			{
 				if (ItemNodeAt(candidate) is { } node)
 				{
-					_selection.SetFocus(node.Key);
+					_selection.SetCurrent(node.Key);
 					return;
 				}
 			}
@@ -1374,7 +1374,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_edit?.CancelIfRowGone();
 
 		Version++;
-		_lastFocusIndex = CurrentRowIndex;
+		_lastCurrentRowIndex = CurrentRowIndex;
 
 		StateChanged?.Invoke(this, EventArgs.Empty);
 	}

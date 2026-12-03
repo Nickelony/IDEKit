@@ -7,7 +7,7 @@ using Nickelony.Toolkit.QuickPick;
 namespace Nickelony.Toolkit.QuickPick.Files.Tests;
 
 /// <summary>
-/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the history of the host,
+/// Covers the options of the files mode that bring a host in: the <c>.gitignore</c> files, the recently opened paths of the host,
 /// the logger of the watchers and the file system with its watcher.
 /// </summary>
 [TestClass]

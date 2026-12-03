@@ -27,7 +27,7 @@ internal sealed class ProviderLifecycleCoordinator
 	private readonly LanguageServerFeatureProviderOptions _options;
 	private readonly LanguageServerFeatureProviderTestHooks _testHooks;
 
-	private readonly string _workspaceRootsDisplayText;
+	private readonly string _workspaceRootFolderPathsDisplayText;
 
 	private readonly string _providerDisplayName;
 	private readonly RequestTimeoutCounter _timeouts;
@@ -69,7 +69,7 @@ internal sealed class ProviderLifecycleCoordinator
 		_documents = context.Provider.Documents;
 		_options = context.Provider.Options;
 		_testHooks = context.TestHooks;
-		_workspaceRootsDisplayText = context.WorkspaceRootsDisplayText;
+		_workspaceRootFolderPathsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_providerDisplayName = context.Provider.ProviderDisplayName;
 		_timeouts = context.Timeouts;
 		_logger = context.Provider.Logger;
@@ -280,7 +280,7 @@ internal sealed class ProviderLifecycleCoordinator
 				exception,
 				"The {DisplayName} language server restart for workspace '{Workspace}' ended with an exception.",
 				_providerDisplayName,
-				_workspaceRootsDisplayText
+				_workspaceRootFolderPathsDisplayText
 			);
 		}
 
@@ -764,7 +764,7 @@ internal sealed class ProviderLifecycleCoordinator
 				_logger.LogInformation(
 					"{DisplayName} language server connection dropped for workspace '{Workspace}'; restarting and reopening {DocumentCount} tracked document(s).",
 					_providerDisplayName,
-					_workspaceRootsDisplayText,
+					_workspaceRootFolderPathsDisplayText,
 					documentsToReopen.Count
 				);
 			}
@@ -780,7 +780,7 @@ internal sealed class ProviderLifecycleCoordinator
 			_logger.LogInformation(
 				"{DisplayName} language server connection for workspace '{Workspace}' is ready while {DocumentCount} tracked document(s) still need reopening; resuming the replay.",
 				_providerDisplayName,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				documentsToReopen.Count
 			);
 		}
@@ -833,7 +833,7 @@ internal sealed class ProviderLifecycleCoordinator
 		_logger.LogInformation(
 			"{DisplayName} language server connection for workspace '{Workspace}' was replaced while resuming a tracked-document replay; reopening {DocumentCount} tracked document(s) on the new session.",
 			_providerDisplayName,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			completeDocuments.Count
 		);
 
@@ -877,7 +877,7 @@ internal sealed class ProviderLifecycleCoordinator
 			"Failed to replay {DocumentCount} tracked document(s) after {DisplayName} language server restart for workspace '{Workspace}'; the remaining documents are retried on the next start.",
 			unfinishedDocuments.Count,
 			_providerDisplayName,
-			_workspaceRootsDisplayText
+			_workspaceRootFolderPathsDisplayText
 		);
 
 		return false;
@@ -891,7 +891,7 @@ internal sealed class ProviderLifecycleCoordinator
 	/// The completion fails when the client does not hold that generation or the generation
 	/// was reported unavailable, so a session lost or replaced during the replay fails the start. A completed start
 	/// resets the timeout tracking for its generation before it restores workspace watching. A failed start,
-	/// including one whose replay left documents, counts toward the hard-failure threshold.
+	/// including one whose replay left documents, counts toward <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>.
 	/// </remarks>
 	private async Task<bool> SettleStartAsync(
 		bool startupSucceeded,
@@ -970,7 +970,7 @@ internal sealed class ProviderLifecycleCoordinator
 				exception,
 				"Ending the last {DisplayName} language server session for workspace '{Workspace}' failed after the restart limit was reached.",
 				_providerDisplayName,
-				_workspaceRootsDisplayText
+				_workspaceRootFolderPathsDisplayText
 			);
 		}
 	}

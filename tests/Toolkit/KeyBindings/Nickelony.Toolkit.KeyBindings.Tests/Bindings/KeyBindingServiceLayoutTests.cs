@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
 /// Covers the key binding service under a keyboard layout: the conflict rule that pairs a stroke by position
-/// with the stroke by character of its key, the read-only collision query, the display text, and the rebuild
+/// with the stroke by character of its key, the read-only collision query, the shortcut text, and the rebuild
 /// that a layout change causes.
 /// </summary>
 [TestClass]
@@ -271,7 +271,7 @@ public sealed class KeyBindingServiceLayoutTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_ABindingByPosition_ShowsTheKeyThatTheLayoutGivesThePlace()
+	public void GetShortcutText_ABindingByPosition_ShowsTheKeyThatTheLayoutGivesThePlace()
 	{
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
 
@@ -281,7 +281,7 @@ public sealed class KeyBindingServiceLayoutTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_APlaceThatTheLayoutDoesNotKnow_ShowsTheCanonicalText()
+	public void GetShortcutText_APlaceThatTheLayoutDoesNotKnow_ShowsTheCanonicalText()
 	{
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W))]);
 		var layout = new KeyLayout(new Dictionary<KeyCode, KeyCode>(), new Dictionary<KeyCode, string>());
@@ -290,7 +290,7 @@ public sealed class KeyBindingServiceLayoutTests
 	}
 
 	[TestMethod]
-	public async Task LayoutChange_BuildsTheDisplayTextAgainAndRaisesBindingsChangedForEveryCommandWithoutTouchingTheBindings()
+	public async Task LayoutChange_BuildsTheShortcutTextAgainAndRaisesBindingsChangedForEveryCommandWithoutTouchingTheBindings()
 	{
 		var catalog = new KeyBindingCatalog([Describe("Undo", Position(KeyCode.W)), Describe("Find", Character(KeyCode.F))]);
 		var keyboard = new FakeKeyboard(TestKeyLayouts.Qwerty);

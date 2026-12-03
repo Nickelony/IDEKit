@@ -118,7 +118,7 @@ internal static class ServerProcessLauncher
 
 		logger.LogDebug(
 			binding.Exception,
-			"The child-process lifetime guard did not bind the language-server process ({FailureReason}); the language server will rely on graceful shutdown.",
+			"The child-process lifetime guard did not bind the language-server process ({Message}); the language server will rely on graceful shutdown.",
 			binding.Message
 		);
 	}

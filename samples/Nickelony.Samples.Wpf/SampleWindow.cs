@@ -206,7 +206,7 @@ internal sealed class SampleWindow : Window
 
 		Workbench.Explorer.UseClipboard(new TreeListFileClipboard(ExplorerView));
 		ExplorerView.ContextMenu = CreateExplorerMenu();
-		_ = ExpandAsync(Path.Combine(workbench.Files.Root, "lib"));
+		_ = ExpandAsync(Path.Combine(workbench.Files.RootFolderPath, "lib"));
 		SyncTabs();
 		SelectActiveTab();
 		ApplyThemeMode();
@@ -1682,7 +1682,7 @@ internal sealed class SampleWindow : Window
 	// A document without a file is saved in the open folder, and a file keeps its folder; the name is the one the tab shows.
 	private Task<string?> ChooseSavePathAsync(SamplePane pane)
 	{
-		string folder = pane.IsUntitled ? Workbench.Files.Root : Path.GetDirectoryName(pane.FilePath) ?? Workbench.Files.Root;
+		string folder = pane.IsUntitled ? Workbench.Files.RootFolderPath : Path.GetDirectoryName(pane.FilePath) ?? Workbench.Files.RootFolderPath;
 
 		string? name = new SampleInputWindow(
 			title: "Save as",

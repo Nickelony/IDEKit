@@ -280,7 +280,7 @@ public sealed class StreamedMarkdownTests
 	[DataRow(2)]
 	[DataRow(3)]
 	[DataRow(7)]
-	public void ReadOpenBlock_AtEveryChunk_AgreesWithTheCopyOfTheBlock_AndAnOpenCodeBlockOnlyGrows(int chunkSize)
+	public void GetOpenBlockText_AtEveryChunk_AgreesWithTheCopyOfTheBlock_AndAnOpenCodeBlockOnlyGrows(int chunkSize)
 	{
 		const string Text = "intro\n\n  ```csharp\n  var x = 1;\n\n\n    var y = 2;\n   \n  ```\n\n```\r\nline\r\n\r\n   \r\nend";
 
@@ -315,7 +315,7 @@ public sealed class StreamedMarkdownTests
 	}
 
 	[TestMethod]
-	public void ReadOpenBlock_FromTheLengthOfAnEarlierRead_ReturnsWhatAnOpenCodeBlockGainedSince()
+	public void GetOpenBlockText_FromTheLengthOfAnEarlierRead_ReturnsWhatAnOpenCodeBlockGainedSince()
 	{
 		var markdown = new StreamedMarkdown();
 

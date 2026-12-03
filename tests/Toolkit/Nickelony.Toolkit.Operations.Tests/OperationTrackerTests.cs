@@ -150,7 +150,7 @@ public sealed class OperationTrackerTests
 	}
 
 	[TestMethod]
-	public void Changed_WithoutADispatcher_RaisesInOrderOnTheReportingThread_AndASubscriberThatThrowsIsReported()
+	public void OperationChanged_WithoutADispatcher_RaisesInOrderOnTheReportingThread_AndASubscriberThatThrowsIsReported()
 	{
 		List<Exception> faults = [];
 

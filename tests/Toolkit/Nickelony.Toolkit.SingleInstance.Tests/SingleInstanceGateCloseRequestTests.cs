@@ -24,7 +24,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAGateThatAgrees_RunsItsExitAfterTheAnswerAndReleasesTheName()
+	public async Task CloseAsync_OfAGateThatAgrees_RunsItsExitAfterTheAnswerAndReleasesTheName()
 	{
 		string name = NewName();
 		SingleInstanceGate? gate = null;
@@ -57,7 +57,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_PassesTheReasonToTheHandler()
+	public async Task CloseAsync_PassesTheReasonToTheHandler()
 	{
 		string name = NewName();
 		string? seen = null;
@@ -85,7 +85,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_CutsAReasonPastTheBoundToTheBound()
+	public async Task CloseAsync_CutsAReasonPastTheBoundToTheBound()
 	{
 		string name = NewName();
 		string? seen = null;
@@ -111,7 +111,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAHandlerThatThrows_IsRefusedWithTheMessageAndTheFaultIsReported()
+	public async Task CloseAsync_OfAHandlerThatThrows_IsRefusedWithTheMessageAndTheFaultIsReported()
 	{
 		string name = NewName();
 		List<Exception> faults = [];
@@ -138,7 +138,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_WithADispatcher_RunsTheHandlerAndTheExitOnTheDispatcher()
+	public async Task CloseAsync_WithADispatcher_RunsTheHandlerAndTheExitOnTheDispatcher()
 	{
 		string name = NewName();
 
@@ -242,7 +242,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfSeveralNames_AnswersEachInTheOrderOfTheRequest()
+	public async Task CloseAsync_OfSeveralNames_AnswersEachInTheOrderOfTheRequest()
 	{
 		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(
 			new SingleInstanceCloseRequest { AppNames = [NewName(), NewName(), NewName()] },
@@ -254,7 +254,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledForEveryName()
+	public async Task CloseAsync_WithATokenCanceledBeforeTheCall_ReportsCanceledForEveryName()
 	{
 		using var canceled = new CancellationTokenSource();
 		await canceled.CancelAsync();
@@ -266,7 +266,7 @@ public sealed class SingleInstanceGateCloseRequestTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_WithoutANameOrWithABadOne_Throws()
+	public async Task CloseAsync_WithoutANameOrWithABadOne_Throws()
 	{
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => SingleInstanceCloser.CloseAsync(null!, Token));
 

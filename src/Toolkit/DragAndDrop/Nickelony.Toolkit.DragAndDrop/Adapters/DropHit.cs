@@ -16,7 +16,7 @@ namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 /// or -1 when the adapter does not measure it.
 /// </param>
 /// <remarks>
-/// A hit is built for every pointer event, so it is a value type that the calculator takes by <see langword="in"/>.
+/// A hit is built for every pointer event, so it is a value type that the resolver takes by <see langword="in"/>.
 /// A reorderable target uses the level to drop after the last child of a nested container, beside the container.
 /// </remarks>
 public readonly record struct DropHit(int ItemIndex, double Fraction, double Offset, int SegmentIndex, int PointerLevel = -1)

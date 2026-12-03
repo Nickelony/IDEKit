@@ -67,8 +67,8 @@ internal sealed class LockedFileGate
 	{
 		long now = _timeProvider.GetTimestamp();
 
-		IReadOnlyList<FileChange> entries = drained.Changes;
-		Dictionary<string, int> lastDeletions = FindLastDeletions(entries);
+		IReadOnlyList<FileChange> changes = drained.Changes;
+		Dictionary<string, int> lastDeletions = FindLastDeletions(changes);
 
 		var outcomes = new Dictionary<string, LockedFileOutcome>(_pathComparison.Comparer);
 
@@ -76,9 +76,9 @@ internal sealed class LockedFileGate
 		var held = new List<FileChange>();
 		var expired = new List<FileChange>();
 
-		for (int i = 0; i < entries.Count; i++)
+		for (int i = 0; i < changes.Count; i++)
 		{
-			FileChange change = entries[i];
+			FileChange change = changes[i];
 
 			if (change.Kind == FileChangeKind.Deleted)
 			{
@@ -90,7 +90,7 @@ internal sealed class LockedFileGate
 				continue;
 			}
 
-			// A path that appears twice in one batch is probed once, so both entries reach the same list.
+			// A path that appears twice in one batch is probed once, so both changes reach the same list.
 			if (!outcomes.TryGetValue(change.FilePath, out LockedFileOutcome outcome))
 			{
 				outcome = Judge(change.FilePath, now);
@@ -113,14 +113,14 @@ internal sealed class LockedFileGate
 		return (new FileChangeBatch(ready, expired), new FileChangeBatch(held));
 	}
 
-	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> entries)
+	private Dictionary<string, int> FindLastDeletions(IReadOnlyList<FileChange> changes)
 	{
 		var lastDeletions = new Dictionary<string, int>(_pathComparison.Comparer);
 
-		for (int i = 0; i < entries.Count; i++)
+		for (int i = 0; i < changes.Count; i++)
 		{
-			if (entries[i].Kind == FileChangeKind.Deleted)
-				lastDeletions[entries[i].FilePath] = i;
+			if (changes[i].Kind == FileChangeKind.Deleted)
+				lastDeletions[changes[i].FilePath] = i;
 		}
 
 		return lastDeletions;

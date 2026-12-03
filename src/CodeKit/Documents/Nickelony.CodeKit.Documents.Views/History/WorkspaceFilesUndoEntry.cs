@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// are as they were before the edit and runs the changes in the order they were made.
 /// </para>
 /// <para>
-/// The entry reads and changes files through the store, and it releases the documents its run opened when it left
+/// The entry reads and changes files through the store, and it closes the documents its run opened when it left
 /// them clean and shown by no view, so no result carries a list of opened documents. A failure after the first
 /// change sets a barrier, because the files are then in no state that an entry describes, and a cancellation counts
 /// only before the first change for the same reason.
@@ -71,7 +71,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 		finally
 		{
-			await ReleaseAsync(opened).ConfigureAwait(false);
+			await CloseOpenedAsync(opened).ConfigureAwait(false);
 		}
 	}
 
@@ -88,7 +88,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 		finally
 		{
-			await ReleaseAsync(opened).ConfigureAwait(false);
+			await CloseOpenedAsync(opened).ConfigureAwait(false);
 		}
 	}
 
@@ -145,7 +145,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 		finally
 		{
-			await ReleaseAsync(opened).ConfigureAwait(false);
+			await CloseOpenedAsync(opened).ConfigureAwait(false);
 		}
 	}
 
@@ -200,7 +200,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		}
 		finally
 		{
-			await ReleaseAsync(opened).ConfigureAwait(false);
+			await CloseOpenedAsync(opened).ConfigureAwait(false);
 		}
 	}
 
@@ -355,19 +355,19 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		_textWritten?.Invoke(written.DocumentUri, written.Content);
 
 		return save && _coordinator.GetAttachedViews(written.DocumentUri).Count == 0
-			? await CommitAsync(written, cancellationToken).ConfigureAwait(false)
+			? await SaveAsync(written, cancellationToken).ConfigureAwait(false)
 			: null;
 	}
 
-	private async Task<DocumentOperationFailure?> CommitAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
+	private async Task<DocumentOperationFailure?> SaveAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
 			.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved }
+		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved }
 			? null
-			: committed.StoreResult?.Failure ?? Failure($"'{snapshot.DisplayName}' changed its text but could not write it.");
+			: saved.StoreResult?.Failure ?? Failure($"'{snapshot.DisplayName}' changed its text but could not write it.");
 	}
 
 	private async Task<DocumentOperationFailure?> CreateFileAsync(
@@ -386,7 +386,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 		if (created.StoreResult is { Outcome: DocumentOpenOutcome.Opened })
 			opened.Add(snapshot.DocumentUri);
 
-		// A new document starts empty and clean, so the replacement makes its text a change that the commit writes.
+		// A new document starts empty and clean, so the replacement makes its text a change that the save writes.
 		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await _coordinator
 			.ReplaceAsync(new DocumentReplaceRequest(snapshot.Identity, content, format ?? snapshot.FileFormat), cancellationToken)
 			.ConfigureAwait(false);
@@ -396,7 +396,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 
 		_textWritten?.Invoke(written.DocumentUri, written.Content);
 
-		return await CommitAsync(written, cancellationToken).ConfigureAwait(false);
+		return await SaveAsync(written, cancellationToken).ConfigureAwait(false);
 	}
 
 	private async Task<DocumentOperationFailure?> DeleteFileAsync(string path, List<DocumentUri> opened, CancellationToken cancellationToken)
@@ -474,7 +474,7 @@ internal sealed class WorkspaceFilesUndoEntry : IUndoEntry
 	}
 
 	// Stops tracking a document that the run opened to read and left clean, so the store does not keep the text of a file that no view shows.
-	private async Task ReleaseAsync(List<DocumentUri> opened)
+	private async Task CloseOpenedAsync(List<DocumentUri> opened)
 	{
 		foreach (DocumentUri documentUri in opened)
 		{

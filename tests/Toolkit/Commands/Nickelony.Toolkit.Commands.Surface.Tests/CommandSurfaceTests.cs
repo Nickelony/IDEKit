@@ -170,7 +170,7 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
-	public void StateChanged_ForAnotherCommand_LeavesTheItemAlone()
+	public void CommandStateChanged_ForAnotherCommand_LeavesTheItemAlone()
 	{
 		string? reason = null;
 

@@ -91,7 +91,7 @@ public static class DocumentViewReloadHooksFactory
 	private static async Task<DocumentReloadResult> ReloadAsync(
 		IDocumentViewCoordinator coordinator,
 		IUiDispatcher dispatcher,
-		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloaded,
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync,
 		string filePath,
 		CancellationToken cancellationToken
 	)
@@ -118,7 +118,7 @@ public static class DocumentViewReloadHooksFactory
 			return new DocumentReloadResult(DocumentReloadOutcome.OperationInProgress, snapshot.Identity, reload.BlockedSnapshot);
 
 		if (
-			reportReloaded is not null
+			reportReloadedAsync is not null
 			&& result is { Outcome: DocumentReloadOutcome.Reloaded, Snapshot: { } reloaded }
 			&& !string.Equals(snapshot.Content, reloaded.Content, StringComparison.Ordinal)
 		)
@@ -130,7 +130,7 @@ public static class DocumentViewReloadHooksFactory
 					{
 						try
 						{
-							await reportReloaded(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
+							await reportReloadedAsync(snapshot, reloaded, cancellationToken).ConfigureAwait(false);
 						}
 						catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
 						{

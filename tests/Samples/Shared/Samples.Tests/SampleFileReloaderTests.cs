@@ -57,7 +57,7 @@ public sealed class SampleFileReloaderTests
 			var texts = new List<string>();
 
 			await using var documents = new SampleDocuments(
-				trashRoot: $"{directory.Path}.Trash",
+				trashFolderPath: $"{directory.Path}.Trash",
 				dispatcher,
 				runOnUiThread: action => dispatcher.Post(action),
 				watcherFactory: CreateWatcher
@@ -100,7 +100,7 @@ public sealed class SampleFileReloaderTests
 			int changes = 0;
 
 			await using var documents = new SampleDocuments(
-				trashRoot: $"{directory.Path}.Trash",
+				trashFolderPath: $"{directory.Path}.Trash",
 				dispatcher,
 				runOnUiThread: action => dispatcher.Post(action),
 				ignoredFolderPath: LocalPath.Normalize(ignoredFolder)
@@ -134,7 +134,7 @@ public sealed class SampleFileReloaderTests
 			var dispatcher = UiDispatcher.FromCurrent();
 
 			await using var documents = new SampleDocuments(
-				trashRoot: $"{directory.Path}.Trash",
+				trashFolderPath: $"{directory.Path}.Trash",
 				dispatcher,
 				runOnUiThread: action => dispatcher.Post(action),
 				logger: logger

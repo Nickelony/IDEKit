@@ -83,10 +83,10 @@ internal sealed class FileDeleter
 		if (isRetry && !FileStampReader.ShapeDiffers(path, expectedStamp))
 			return null;
 
-		FileStamp actualStamp = await FileStampReader.CaptureAsync(path, cancellationToken).ConfigureAwait(false);
+		FileStamp observedStamp = await FileStampReader.CaptureAsync(path, cancellationToken).ConfigureAwait(false);
 
-		if (actualStamp != expectedStamp)
-			return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actualStamp);
+		if (observedStamp != expectedStamp)
+			return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, observedStamp);
 
 		return null;
 	}

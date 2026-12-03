@@ -135,7 +135,7 @@ public sealed record JsonSettingsStoreOptions
 			string[] names = [.. value];
 
 			if (Array.IndexOf(names, null) >= 0)
-				throw new ArgumentNullException(nameof(SetValuedProperties), "A set property name is null.");
+				throw new ArgumentNullException(nameof(SetValuedProperties), "A set-valued property name is null.");
 
 			_setValuedProperties = names;
 		}

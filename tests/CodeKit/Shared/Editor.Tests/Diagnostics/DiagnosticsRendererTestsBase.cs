@@ -331,7 +331,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ClearSegments_AfterApply_DrawsNothingAndFindsNothing()
+	public void ClearSpans_AfterApply_DrawsNothingAndFindsNothing()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 40)), FontSize = 12.0 };
 
@@ -425,7 +425,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_OnAViewWithoutDocument_HoldsNothing()
+	public void SetSpans_OnAViewWithoutDocument_HoldsNothing()
 	{
 		// An unhosted text view has no document, so there is nothing to anchor the segments to.
 		var textView = new TextView();
@@ -436,7 +436,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_NullList_ThrowsArgumentNullException()
+	public void SetSpans_NullList_ThrowsArgumentNullException()
 	{
 		DiagnosticsRenderer renderer = CreateRenderer();
 
@@ -565,7 +565,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_InsertionBeforeASegment_MovesItsUnderlineAndItsLookup()
+	public void SetSpans_InsertionBeforeASegment_MovesItsUnderlineAndItsLookup()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -598,7 +598,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_DeletionInsideASegment_ShrinksItsUnderline()
+	public void SetSpans_DeletionInsideASegment_ShrinksItsUnderline()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call errorous here"), FontSize = 12.0 };
 
@@ -622,7 +622,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_DeletionOverTheWholeSegment_RemovesItsUnderlineUntilTheNextApply()
+	public void SetSpans_DeletionOverTheWholeSegment_RemovesItsUnderlineUntilTheNextApply()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -646,7 +646,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_PositionUnderADeletion_KeepsItsUnderline()
+	public void SetSpans_PositionUnderADeletion_KeepsItsUnderline()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -663,7 +663,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_ThenADocumentReplacement_DrawsNothingUntilTheNextApply()
+	public void SetSpans_ThenADocumentReplacement_DrawsNothingUntilTheNextApply()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -686,7 +686,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void TryFindSegmentAt_OverlappingSegments_AnswersTheFirstInAppliedOrder()
+	public void TryFindSpanAt_OverlappingSegments_AnswersTheFirstInAppliedOrder()
 	{
 		var editor = new TextEditor { Document = new TextDocument(new string('x', 20)), FontSize = 12.0 };
 
@@ -709,7 +709,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_InsertionAtASegmentsStart_MovesItWithoutGrowingIt()
+	public void SetSpans_InsertionAtASegmentsStart_MovesItWithoutGrowingIt()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -728,7 +728,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_InsertionAtASegmentsEnd_LeavesItAsItWas()
+	public void SetSpans_InsertionAtASegmentsEnd_LeavesItAsItWas()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -746,7 +746,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_DeletionSpanningTwoSegments_ShrinksBoth()
+	public void SetSpans_DeletionSpanningTwoSegments_ShrinksBoth()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -768,7 +768,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void ApplySegments_UndoOfAnInsertion_MovesTheSegmentBack()
+	public void SetSpans_UndoOfAnInsertion_MovesTheSegmentBack()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -787,7 +787,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void TryGetSegmentRange_AfterTheTextIsDeleted_OrOutsideTheList_AnswersNothing()
+	public void TryGetSpanRange_AfterTheTextIsDeleted_OrOutsideTheList_AnswersNothing()
 	{
 		var editor = new TextEditor { Document = new TextDocument("call error here"), FontSize = 12.0 };
 
@@ -809,7 +809,7 @@ public abstract partial class DiagnosticsRendererTestsBase
 	}
 
 	[TestMethod]
-	public void TryFindSegmentAt_APositionAtTheDocumentEnd_IsFoundAtTheLastCharacter()
+	public void TryFindSpanAt_APositionAtTheDocumentEnd_IsFoundAtTheLastCharacter()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abc"), FontSize = 12.0 };
 

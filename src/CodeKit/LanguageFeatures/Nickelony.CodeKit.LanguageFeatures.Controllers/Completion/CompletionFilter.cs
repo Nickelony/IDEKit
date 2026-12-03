@@ -87,7 +87,7 @@ public static class CompletionFilter
 	/// An item matches when <see cref="FuzzyMatcher"/> scores
 	/// its <see cref="CompletionItem.FilterText"/> for the word, so the characters of the word appear in the filter
 	/// text in order, with other characters between them, and case does not matter. Pass it to the session
-	/// kernel in place of <see cref="FilterByWord"/>, and set <c>FiltersList</c> of the presentation options
+	/// kernel in place of <see cref="FilterByWord"/>, and set <c>FilterList</c> of the presentation options
 	/// to <see langword="false"/> in an editor binding, because the engine's list would hide the items that hold
 	/// the word only as a subsequence.
 	/// </remarks>

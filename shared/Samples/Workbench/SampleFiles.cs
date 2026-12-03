@@ -233,21 +233,21 @@ internal sealed class SampleFiles
 	/// </param>
 	internal SampleFiles(string rootFolderPath, bool writeStarterFiles = true)
 	{
-		Root = Path.GetFullPath(rootFolderPath);
-		LuaPath = Path.Combine(Root, LuaFileName);
-		SettingsPath = Path.Combine(Root, SettingsFileName);
-		ReadmePath = Path.Combine(Root, ReadmeFileName);
-		CSharpPath = Path.Combine(Root, CSharpFileName);
-		VisualBasicPath = Path.Combine(Root, VisualBasicFileName);
-		KeyBindingsPath = Path.Combine(Root, KeyBindingsFileName);
-		QuickPickRecentsPath = Path.Combine(Root, QuickPickRecentsFileName);
-		State = WorkspaceStateStore.CreateInWorkspace(Root, StateFolderName, SampleDocuments.PathComparison);
+		RootFolderPath = Path.GetFullPath(rootFolderPath);
+		LuaPath = Path.Combine(RootFolderPath, LuaFileName);
+		SettingsPath = Path.Combine(RootFolderPath, SettingsFileName);
+		ReadmePath = Path.Combine(RootFolderPath, ReadmeFileName);
+		CSharpPath = Path.Combine(RootFolderPath, CSharpFileName);
+		VisualBasicPath = Path.Combine(RootFolderPath, VisualBasicFileName);
+		KeyBindingsPath = Path.Combine(RootFolderPath, KeyBindingsFileName);
+		QuickPickRecentsPath = Path.Combine(RootFolderPath, QuickPickRecentsFileName);
+		State = WorkspaceStateStore.CreateInWorkspace(RootFolderPath, StateFolderName, SampleDocuments.PathComparison);
 
 		// The drafts are unsaved typing of the user, so they live in the application data of the user and apart for each folder, not in the folder.
 		DraftsFolderPath = Path.Combine(
 			WorkspaceStateStore
 				.CreateInUserData(
-					Root,
+					RootFolderPath,
 					userDataFolderPath: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nickelony.Samples"),
 					SampleDocuments.PathComparison
 				)
@@ -256,28 +256,28 @@ internal sealed class SampleFiles
 			"drafts"
 		);
 
-		Directory.CreateDirectory(Root);
+		Directory.CreateDirectory(RootFolderPath);
 
 		if (!writeStarterFiles)
 			return;
 
-		Directory.CreateDirectory(Path.Combine(Root, "lib"));
-		Directory.CreateDirectory(Path.Combine(Root, "merge"));
+		Directory.CreateDirectory(Path.Combine(RootFolderPath, "lib"));
+		Directory.CreateDirectory(Path.Combine(RootFolderPath, "merge"));
 
 		WriteWhenMissing(LuaPath, LuaTemplate);
-		WriteWhenMissing(Path.Combine(Root, "lib", "util.lua"), UtilTemplate);
+		WriteWhenMissing(Path.Combine(RootFolderPath, "lib", "util.lua"), UtilTemplate);
 		WriteWhenMissing(SettingsPath, SettingsTemplate);
 		WriteWhenMissing(ReadmePath, ReadmeTemplate);
 		WriteWhenMissing(CSharpPath, CSharpTemplate);
-		WriteWhenMissing(Path.Combine(Root, CSharpProjectFileName), CSharpProjectTemplate());
+		WriteWhenMissing(Path.Combine(RootFolderPath, CSharpProjectFileName), CSharpProjectTemplate());
 		WriteWhenMissing(VisualBasicPath, VisualBasicTemplate);
-		WriteWhenMissing(Path.Combine(Root, CharacterMarksFileName), CharacterMarksTemplate);
-		WriteWhenMissing(Path.Combine(Root, "merge", "base.txt"), MergeBaseTemplate);
-		WriteWhenMissing(Path.Combine(Root, "merge", "current.txt"), MergeCurrentTemplate);
-		WriteWhenMissing(Path.Combine(Root, "merge", "incoming.txt"), MergeIncomingTemplate);
+		WriteWhenMissing(Path.Combine(RootFolderPath, CharacterMarksFileName), CharacterMarksTemplate);
+		WriteWhenMissing(Path.Combine(RootFolderPath, "merge", "base.txt"), MergeBaseTemplate);
+		WriteWhenMissing(Path.Combine(RootFolderPath, "merge", "current.txt"), MergeCurrentTemplate);
+		WriteWhenMissing(Path.Combine(RootFolderPath, "merge", "incoming.txt"), MergeIncomingTemplate);
 	}
 
-	internal string Root { get; }
+	internal string RootFolderPath { get; }
 
 	/// <summary>
 	/// What the explorer and the file list show of the folder, which the "show all files" command switches.

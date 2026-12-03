@@ -15,7 +15,7 @@ public static class ImageDecoderOperations
 {
 	/// <summary>Gives the fewest bytes from the start of a file that every listed decoder needs to decide.</summary>
 	/// <param name="decoders">The decoders a host supports.</param>
-	/// <returns>The largest <see cref="IImageDecoder.MinHeaderLength"/> of the list, or 0 for an empty list.</returns>
+	/// <returns>The largest <see cref="IImageDecoder.MinHeaderBytes"/> of the list, or 0 for an empty list.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="decoders"/> is <see langword="null"/>.</exception>
 	public static int GetMinHeaderBytes(IReadOnlyList<IImageDecoder> decoders)
 	{
@@ -24,7 +24,7 @@ public static class ImageDecoderOperations
 		int length = 0;
 
 		foreach (IImageDecoder decoder in decoders)
-			length = Math.Max(length, decoder.MinHeaderLength);
+			length = Math.Max(length, decoder.MinHeaderBytes);
 
 		return length;
 	}
@@ -34,7 +34,7 @@ public static class ImageDecoderOperations
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns>
 	/// The decoder, or <see langword="null"/> when no decoder recognizes the data. A decoder whose
-	/// <see cref="IImageDecoder.MinHeaderLength"/> exceeds the data is skipped.
+	/// <see cref="IImageDecoder.MinHeaderBytes"/> exceeds the data is skipped.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="decoders"/> is <see langword="null"/>.</exception>
 	public static IImageDecoder? Find(IReadOnlyList<IImageDecoder> decoders, ReadOnlySpan<byte> data)
@@ -43,7 +43,7 @@ public static class ImageDecoderOperations
 
 		foreach (IImageDecoder decoder in decoders)
 		{
-			if (data.Length >= decoder.MinHeaderLength && decoder.CanDecode(data))
+			if (data.Length >= decoder.MinHeaderBytes && decoder.CanDecode(data))
 				return decoder;
 		}
 

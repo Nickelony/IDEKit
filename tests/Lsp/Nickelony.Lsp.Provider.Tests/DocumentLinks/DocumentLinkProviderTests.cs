@@ -79,7 +79,7 @@ public sealed class DocumentLinkProviderTests
 			Assert.IsNotNull(request.SupportsRequest);
 
 			using var supported = new FakeLanguageServerClient { SupportsDocumentLinks = true };
-			using var unsupported = new FakeLanguageServerClient { SupportsSelectionRange = true };
+			using var unsupported = new FakeLanguageServerClient { SupportsSelectionRanges = true };
 
 			Assert.IsTrue(request.SupportsRequest(supported));
 			Assert.IsFalse(request.SupportsRequest(unsupported));

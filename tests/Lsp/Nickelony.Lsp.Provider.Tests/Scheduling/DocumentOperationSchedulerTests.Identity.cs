@@ -4,17 +4,17 @@ public sealed partial class DocumentOperationSchedulerTests
 {
 	private static readonly TimeSpan s_identityTimeout = TestPolling.DefaultTimeout;
 
-	private static DocumentOperationScheduler CreateSchedulerFor(DocumentIdentityPolicy identity) =>
-		new(LanguageServerFeatureProviderOptions.Default with { IdentityPolicy = identity });
+	private static DocumentOperationScheduler CreateSchedulerFor(DocumentIdentityPolicy identityPolicy) =>
+		new(LanguageServerFeatureProviderOptions.Default with { IdentityPolicy = identityPolicy });
 
-	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
+	private static DocumentIdentityPolicy CaseInsensitiveIdentityPolicy { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
-	private static DocumentIdentityPolicy CaseSensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
+	private static DocumentIdentityPolicy CaseSensitiveIdentityPolicy { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive };
 
 	[TestMethod]
 	public async Task EnqueuePerDocumentAsync_ForTwoSpellingsThatTheIdentityCallsEqual_TakesOneLane()
 	{
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentity);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentityPolicy);
 
 		var lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
 		var upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
@@ -60,7 +60,7 @@ public sealed partial class DocumentOperationSchedulerTests
 	[TestMethod]
 	public async Task EnqueuePerDocumentAsync_ForTwoSpellingsThatTheIdentityKeepsApart_TakesTwoLanes()
 	{
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentity);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentityPolicy);
 
 		var lower = DocumentUri.FromLocalPath(TestPaths.Script("lane.ext"));
 		var upper = DocumentUri.FromLocalPath(TestPaths.Script("LANE.EXT"));
@@ -103,13 +103,13 @@ public sealed partial class DocumentOperationSchedulerTests
 	{
 		string volumeRoot = Path.Combine(TestPaths.Root, "Insensitive");
 
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volumeRoot] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identityPolicy);
 
 		await AssertSharesALaneAsync(
 			scheduler,
@@ -165,8 +165,8 @@ public sealed partial class DocumentOperationSchedulerTests
 		string sensitiveVolume = Path.Combine(TestPaths.Root, "Sensitive");
 		string insensitiveVolume = Path.Combine(TestPaths.Root, "Insensitive");
 
-		DocumentIdentityPolicy identity = MixedVolumes(sensitiveVolume, insensitiveVolume);
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+		DocumentIdentityPolicy identityPolicy = MixedVolumes(sensitiveVolume, insensitiveVolume);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identityPolicy);
 
 		DocumentUri[] spellings =
 		[
@@ -194,16 +194,16 @@ public sealed partial class DocumentOperationSchedulerTests
 
 				DocumentUri[] claimed = reservation.Documents;
 
-				if (identity.Comparer.Equals(left, right))
+				if (identityPolicy.Comparer.Equals(left, right))
 				{
 					Assert.HasCount(1, claimed, "Two spellings of one document claim one lane.");
 					continue;
 				}
 
 				Assert.HasCount(2, claimed);
-				Assert.IsLessThan(0, identity.Comparer.Compare(claimed[0], claimed[1]), "The claimed documents follow the order of the comparer.");
-				Assert.IsTrue(identity.Comparer.Equals(claimed[0], reversed.Documents[0]));
-				Assert.IsTrue(identity.Comparer.Equals(claimed[1], reversed.Documents[1]));
+				Assert.IsLessThan(0, identityPolicy.Comparer.Compare(claimed[0], claimed[1]), "The claimed documents follow the order of the comparer.");
+				Assert.IsTrue(identityPolicy.Comparer.Equals(claimed[0], reversed.Documents[0]));
+				Assert.IsTrue(identityPolicy.Comparer.Equals(claimed[1], reversed.Documents[1]));
 			}
 		}
 
@@ -217,8 +217,8 @@ public sealed partial class DocumentOperationSchedulerTests
 		string sensitiveVolume = Path.Combine(TestPaths.Root, "Sensitive");
 		string insensitiveVolume = Path.Combine(TestPaths.Root, "Insensitive");
 
-		DocumentIdentityPolicy identity = MixedVolumes(sensitiveVolume, insensitiveVolume);
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+		DocumentIdentityPolicy identityPolicy = MixedVolumes(sensitiveVolume, insensitiveVolume);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identityPolicy);
 
 		// The insensitive volume holds one document in two spellings, and the sensitive volume holds two documents.
 		DocumentUri[] insensitive =
@@ -233,7 +233,7 @@ public sealed partial class DocumentOperationSchedulerTests
 			DocumentUri.FromLocalPath(Path.Combine(sensitiveVolume, "RENAME.EXT")),
 		];
 
-		var laneOf = new Dictionary<DocumentUri, int>(identity.Comparer);
+		var laneOf = new Dictionary<DocumentUri, int>(identityPolicy.Comparer);
 
 		foreach (DocumentUri uri in insensitive.Concat(sensitive))
 			laneOf.TryAdd(uri, laneOf.Count);
@@ -301,7 +301,7 @@ public sealed partial class DocumentOperationSchedulerTests
 	[TestMethod]
 	public void ReserveCall_ForARenameInBothDirections_ClaimsTheDocumentsInOneOrder()
 	{
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentity);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseSensitiveIdentityPolicy);
 
 		var first = DocumentUri.FromLocalPath(TestPaths.Script("first.ext"));
 		var second = DocumentUri.FromLocalPath(TestPaths.Script("second.ext"));
@@ -319,8 +319,8 @@ public sealed partial class DocumentOperationSchedulerTests
 	[TestMethod]
 	public void ReserveCall_ForSpellingsInAnyOrder_SortsThemByTheComparerThatKeysTheLanes()
 	{
-		DocumentIdentityPolicy identity = CaseInsensitiveIdentity;
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(identity);
+		DocumentIdentityPolicy identityPolicy = CaseInsensitiveIdentityPolicy;
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(identityPolicy);
 
 		DocumentUri[] spellings =
 		[
@@ -344,21 +344,21 @@ public sealed partial class DocumentOperationSchedulerTests
 
 				DocumentUri[] claimed = reservation.Documents;
 
-				if (identity.Comparer.Equals(left, right))
+				if (identityPolicy.Comparer.Equals(left, right))
 				{
 					Assert.HasCount(1, claimed, "Two spellings of one document claim one lane.");
 					continue;
 				}
 
 				Assert.HasCount(2, claimed);
-				Assert.IsLessThan(0, identity.Comparer.Compare(claimed[0], claimed[1]), "The claimed documents follow the order of the comparer.");
+				Assert.IsLessThan(0, identityPolicy.Comparer.Compare(claimed[0], claimed[1]), "The claimed documents follow the order of the comparer.");
 
 				// The same pair in the other direction claims the same two documents in the same order.
 				CallOrderTracker.CallReservation reversed = scheduler.ReserveCall(right, left);
 				reservations.Add(reversed);
 
-				Assert.IsTrue(identity.Comparer.Equals(claimed[0], reversed.Documents[0]));
-				Assert.IsTrue(identity.Comparer.Equals(claimed[1], reversed.Documents[1]));
+				Assert.IsTrue(identityPolicy.Comparer.Equals(claimed[0], reversed.Documents[0]));
+				Assert.IsTrue(identityPolicy.Comparer.Equals(claimed[1], reversed.Documents[1]));
 			}
 		}
 
@@ -369,7 +369,7 @@ public sealed partial class DocumentOperationSchedulerTests
 	[TestMethod]
 	public async Task EnqueueExclusivePerDocumentAsync_ForRenamesInBothDirections_NeverDeadlocksOrOverlapsOnADocument()
 	{
-		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentity);
+		DocumentOperationScheduler scheduler = CreateSchedulerFor(CaseInsensitiveIdentityPolicy);
 
 		// Each document has two spellings that the identity calls equal.
 		DocumentUri[] first =

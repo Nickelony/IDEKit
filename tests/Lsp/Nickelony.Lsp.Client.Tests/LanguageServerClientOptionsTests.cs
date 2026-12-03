@@ -111,7 +111,7 @@ public sealed class LanguageServerClientOptionsTests
 	}
 
 	[TestMethod]
-	public void DocumentIdentity_RejectsNull()
+	public void IdentityPolicy_RejectsNull()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			LanguageServerClientOptions.Default with
@@ -120,7 +120,7 @@ public sealed class LanguageServerClientOptionsTests
 			}
 		);
 
-		Assert.AreEqual("DocumentIdentity", exception.ParamName);
+		Assert.AreEqual("IdentityPolicy", exception.ParamName);
 	}
 
 	[TestMethod]

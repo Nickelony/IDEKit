@@ -30,14 +30,14 @@ namespace Nickelony.Toolkit.UserPipes;
 /// </remarks>
 public static class UserPipeOperations
 {
-	private const int NameLengthBound = 24;
+	private const int NameCharacterBound = 24;
 	private const int InstanceBound = 8;
 
 	/// <summary>
 	/// The longest name or prefix, which keeps the socket path of the pipe under the limit of macOS,
 	/// where the temporary folder is long.
 	/// </summary>
-	public static int MaxNameCharacters => NameLengthBound;
+	public static int MaxNameCharacters => NameCharacterBound;
 
 	/// <summary>The most server instances of one pipe that exist at once.</summary>
 	public static int MaxInstances => InstanceBound;

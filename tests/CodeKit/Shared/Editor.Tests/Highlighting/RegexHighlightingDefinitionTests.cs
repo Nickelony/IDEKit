@@ -34,8 +34,8 @@ public sealed partial class RegexHighlightingDefinitionTests
 	{
 		private readonly Func<IEnumerable<RegexHighlightingRule>> _buildRules;
 
-		public TestDefinition(string name, Func<IEnumerable<RegexHighlightingRule>> buildRules, Func<int>? cacheVersion = null)
-			: base(name, new RegexHighlightingDefinitionHooks { GetCacheVersion = cacheVersion })
+		public TestDefinition(string name, Func<IEnumerable<RegexHighlightingRule>> buildRules, Func<int>? getCacheVersion = null)
+			: base(name, new RegexHighlightingDefinitionHooks { GetCacheVersion = getCacheVersion })
 		{
 			_buildRules = buildRules;
 		}
@@ -95,7 +95,7 @@ public sealed partial class RegexHighlightingDefinitionTests
 	{
 		int version = 1;
 
-		var definition = new TestDefinition("Test Rules", () => [Rule("x")], cacheVersion: () => version);
+		var definition = new TestDefinition("Test Rules", () => [Rule("x")], getCacheVersion: () => version);
 
 		HighlightingRuleSet first = definition.MainRuleSet;
 
@@ -115,7 +115,7 @@ public sealed partial class RegexHighlightingDefinitionTests
 		int version = 1;
 		int changedCalls = 0;
 
-		var definition = new TestDefinition("Test Rules", () => [Rule("x")], cacheVersion: () => version);
+		var definition = new TestDefinition("Test Rules", () => [Rule("x")], getCacheVersion: () => version);
 
 		object? sender = null;
 

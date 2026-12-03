@@ -71,7 +71,7 @@ Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.OpenToSide.init -> void
 Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.Query.get -> string!
 Nickelony.Toolkit.QuickPick.QuickPickAcceptRequest.QuickPickAcceptRequest(Nickelony.Toolkit.QuickPick.QuickPickItem! item, string! query) -> void
 Nickelony.Toolkit.QuickPick.QuickPickController
-Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync(bool opensToSide = false) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Toolkit.QuickPick.QuickPickController.AcceptAsync(bool openToSide = false) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Toolkit.QuickPick.QuickPickController.Changed -> System.EventHandler?
 Nickelony.Toolkit.QuickPick.QuickPickController.Dismiss() -> void
 Nickelony.Toolkit.QuickPick.QuickPickController.Dispose() -> void

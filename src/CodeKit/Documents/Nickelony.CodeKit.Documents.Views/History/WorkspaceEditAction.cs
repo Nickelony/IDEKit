@@ -9,7 +9,7 @@ internal abstract record WorkspaceEditAction
 	private protected WorkspaceEditAction() { }
 }
 
-// A document whose text the edit replaced. WasCommitted says the apply wrote the document to its file, so the undo writes it again.
+// A document whose text the edit replaced. WasSaved says the apply wrote the document to its file, so the undo writes it again.
 internal sealed record TextChangeAction(string FilePath, string BeforeContent, string AfterContent, TextFileFormat? BeforeFormat, bool WasSaved)
 	: WorkspaceEditAction;
 

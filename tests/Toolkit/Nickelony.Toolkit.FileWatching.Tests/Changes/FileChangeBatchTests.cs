@@ -6,7 +6,7 @@ public sealed class FileChangeBatchTests
 	private static FileChange Change(string fileName, FileChangeKind kind) => new(TestPaths.Script(fileName), kind);
 
 	[TestMethod]
-	public void Constructor_WithEntriesOnly_HasNoLockedChanges()
+	public void Constructor_WithChangesOnly_HasNoLockedChanges()
 	{
 		var batch = new FileChangeBatch([Change("a.test", FileChangeKind.Created)]);
 
@@ -15,7 +15,7 @@ public sealed class FileChangeBatchTests
 	}
 
 	[TestMethod]
-	public void Constructor_WithLockedChanges_KeepsThemApartFromTheEntries()
+	public void Constructor_WithLockedChanges_KeepsThemApartFromTheChanges()
 	{
 		var batch = new FileChangeBatch([Change("a.test", FileChangeKind.Created)], [Change("b.test", FileChangeKind.Changed)]);
 
@@ -27,12 +27,12 @@ public sealed class FileChangeBatchTests
 	[TestMethod]
 	public void Constructor_CopiesTheSequencesItIsGiven()
 	{
-		List<FileChange> entries = [Change("a.test", FileChangeKind.Created)];
+		List<FileChange> changes = [Change("a.test", FileChangeKind.Created)];
 		List<FileChange> lockedChanges = [Change("b.test", FileChangeKind.Changed)];
 
-		var batch = new FileChangeBatch(entries, lockedChanges);
+		var batch = new FileChangeBatch(changes, lockedChanges);
 
-		entries.Clear();
+		changes.Clear();
 		lockedChanges.Clear();
 
 		Assert.ContainsSingle(batch.Changes);

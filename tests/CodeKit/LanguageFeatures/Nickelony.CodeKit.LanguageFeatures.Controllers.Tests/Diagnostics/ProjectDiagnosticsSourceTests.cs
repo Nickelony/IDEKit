@@ -25,7 +25,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	private static readonly Diagnostic s_secondChanged = Error("second error, reworded", 5);
 
 	[TestMethod]
-	public void HandleProjectChanged_AfterTheSettleDelay_RunsOneAnalysis_AndRaisesOncePerDocumentWithDiagnostics()
+	public void HandleProjectChanged_AfterTheDebounceDelay_RunsOneAnalysis_AndRaisesOncePerDocumentWithDiagnostics()
 	{
 		using var host = new Host();
 		using ProjectDiagnosticsSource source = host.Create();
@@ -474,7 +474,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	{
 		using var host = new Host();
 
-		using ProjectDiagnosticsSource source = host.Create(identity: CaseInsensitive);
+		using ProjectDiagnosticsSource source = host.Create(identityPolicy: CaseInsensitive);
 
 		// The result keys differ in spelling, so the two spellings are two entries of the dictionary that name one document.
 		var answer = new Dictionary<DocumentUri, IReadOnlyList<Diagnostic>>
@@ -625,8 +625,8 @@ public sealed class ProjectDiagnosticsSourceTests
 	{
 		using var host = new Host();
 
-		using ProjectDiagnosticsSource caseSensitive = host.Create(identity: CaseSensitive);
-		using ProjectDiagnosticsSource ignoringCase = host.Create(identity: CaseInsensitive);
+		using ProjectDiagnosticsSource caseSensitive = host.Create(identityPolicy: CaseSensitive);
+		using ProjectDiagnosticsSource ignoringCase = host.Create(identityPolicy: CaseInsensitive);
 
 		DocumentUri first = PathUri("first.script");
 
@@ -743,7 +743,7 @@ public sealed class ProjectDiagnosticsSourceTests
 		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 1);
 		host.Settle();
 
-		// The host returns no text for the document an editor shows, and the editor takes its set from DiagnosticsUpdated.
+		// The host returns no text for the document an editor shows, and the editor takes its set from DiagnosticsChanged.
 		Assert.AreSequenceEqual([s_firstId], [.. source.GetWorkspaceDiagnostics().Keys]);
 		Assert.AreSequenceEqual([s_firstId], [.. host.WorkspaceUpdates.Select(update => update.DocumentUri)]);
 		Assert.AreSequenceEqual([openId], [.. host.Updates.Select(update => update.DocumentUri).Where(uri => uri.Equals(openId))]);
@@ -782,7 +782,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	public void WorkspaceDiagnosticsChanged_AVanishedDocument_RaisesTheEmptySetUnderTheListedKey()
 	{
 		using var host = new Host();
-		using ProjectDiagnosticsSource source = host.Create(identity: CaseInsensitive, readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
+		using ProjectDiagnosticsSource source = host.Create(identityPolicy: CaseInsensitive, readTextAsync: Host.ReadTexts(s_firstId, TwoLineText, s_secondId, TwoLineText));
 
 		host.RunAnalysis(source, Result((s_firstId, [s_firstError]), (s_secondId, [s_secondError])), expectedUpdates: 2);
 		host.Dispatcher.PumpUntil(() => host.WorkspaceUpdates.Count == 2);
@@ -967,7 +967,7 @@ public sealed class ProjectDiagnosticsSourceTests
 	}
 
 	[TestMethod]
-	public void Options_DefaultSettleDelayAndValidation()
+	public void Options_DefaultDebounceDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), ProjectDiagnosticsSourceOptions.Default.DebounceDelay);
 
@@ -1195,13 +1195,13 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		internal ProjectDiagnosticsSource Create(
 			ProjectDiagnosticsSourceOptions? options = null,
-			DocumentIdentityPolicy? identity = null,
+			DocumentIdentityPolicy? identityPolicy = null,
 			Func<DocumentUri, CancellationToken, Task<string?>>? readTextAsync = null
 		)
 		{
 			var source = new ProjectDiagnosticsSource(
 				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync, readTextAsync),
-				identityPolicy: identity ?? new DocumentIdentityPolicy(),
+				identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(),
 				Dispatcher,
 
 				options: (options ?? ProjectDiagnosticsSourceOptions.Default) with

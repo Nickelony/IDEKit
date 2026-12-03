@@ -134,10 +134,10 @@ public sealed class Localizer : INotifyPropertyChanged
 		{
 			var state = new LanguageState(languageTag, present);
 
-			foreach (string language in present)
+			foreach (string presentTag in present)
 			{
 				foreach (string file in _options.PreloadedFiles)
-					state.GetTable(language, file, ReadTable);
+					state.GetTable(presentTag, file, ReadTable);
 			}
 
 			_state = state;
@@ -338,9 +338,9 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		bool anyFile = false;
 
-		foreach (string language in state.Chain)
+		foreach (string languageTag in state.Chain)
 		{
-			IReadOnlyDictionary<string, string>? table = state.GetTable(language, file, ReadTable);
+			IReadOnlyDictionary<string, string>? table = state.GetTable(languageTag, file, ReadTable);
 
 			if (table is null)
 				continue;
@@ -381,7 +381,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	[SuppressMessage(
 		"Design",
 		"CA1031:Do not catch general exception types",
-		Justification = "A file that cannot be read is reported as a broken file, and a lookup never throws."
+		Justification = "A file that cannot be read is reported as an invalid file, and a lookup never throws."
 	)]
 	private IReadOnlyDictionary<string, string>? ReadTable(string languageTag, string file)
 	{
@@ -439,14 +439,14 @@ public sealed class Localizer : INotifyPropertyChanged
 
 		FormsSource? partial = null;
 
-		foreach (string language in state.Chain)
+		foreach (string languageTag in state.Chain)
 		{
-			IReadOnlyDictionary<string, string>? table = state.GetTable(language, file, ReadTable);
+			IReadOnlyDictionary<string, string>? table = state.GetTable(languageTag, file, ReadTable);
 
 			if (table is null)
 				continue;
 
-			var source = new FormsSource(language, table, inner);
+			var source = new FormsSource(languageTag, table, inner);
 
 			if (source.GetOther() is not null)
 			{
@@ -485,26 +485,26 @@ public sealed class Localizer : INotifyPropertyChanged
 		bool isLoadedFamily =
 			source is not null && loaded is not null && PluralRules.PrimaryLanguage(source.LanguageTag) == PluralRules.PrimaryLanguage(loaded);
 
-		string pluralLanguage = (isLoadedFamily ? loaded : source?.LanguageTag) ?? loaded ?? _options.FallbackLanguageTag ?? "en";
+		string pluralLanguageTag = (isLoadedFamily ? loaded : source?.LanguageTag) ?? loaded ?? _options.FallbackLanguageTag ?? "en";
 
-		if (!PluralRules.HasRule(pluralLanguage))
+		if (!PluralRules.HasRule(pluralLanguageTag))
 		{
 			Report(
 				new LocalizationIssue(
 					LocalizationIssueKind.MissingPluralRule,
-					$"The language '{pluralLanguage}' has no plural rule, so its counts take the English rule.",
-					LanguageTag: pluralLanguage
+					$"The language '{pluralLanguageTag}' has no plural rule, so its counts take the English rule.",
+					LanguageTag: pluralLanguageTag
 				)
 			);
 		}
 
-		return pluralLanguage;
+		return pluralLanguageTag;
 	}
 
 	private string Fill(string key, string pattern, IReadOnlyList<object?> positional, IReadOnlyDictionary<string, object?>? named)
 	{
-		string? language = LanguageTag;
-		CultureInfo culture = CultureOf(language);
+		string? languageTag = LanguageTag;
+		CultureInfo culture = CultureOf(languageTag);
 
 		return PlaceholderFormatter.Format(
 			pattern,
@@ -513,7 +513,7 @@ public sealed class Localizer : INotifyPropertyChanged
 			culture,
 
 			reportIssue: message =>
-				Report(new LocalizationIssue(Kind: LocalizationIssueKind.InvalidPlaceholder, Message: $"{message} (key '{key}')", key, language))
+				Report(new LocalizationIssue(Kind: LocalizationIssueKind.InvalidPlaceholder, Message: $"{message} (key '{key}')", key, languageTag))
 		);
 	}
 
@@ -580,7 +580,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>The loaded language with the tables its lookups have read.</summary>
 	private sealed class LanguageState
 	{
-		private readonly ConcurrentDictionary<(string Language, string File), IReadOnlyDictionary<string, string>?> _tables = new();
+		private readonly ConcurrentDictionary<(string LanguageTag, string File), IReadOnlyDictionary<string, string>?> _tables = new();
 
 		internal LanguageState(string tag, IReadOnlyList<string> chain)
 		{
@@ -599,7 +599,7 @@ public sealed class Localizer : INotifyPropertyChanged
 			Func<string, string, IReadOnlyDictionary<string, string>?> read
 		)
 		{
-			return _tables.GetOrAdd((languageTag, file), static (key, reader) => reader(key.Language, key.File), read);
+			return _tables.GetOrAdd((languageTag, file), static (key, reader) => reader(key.LanguageTag, key.File), read);
 		}
 
 		internal HashSet<string> GetOwnKeys()
@@ -608,9 +608,9 @@ public sealed class Localizer : INotifyPropertyChanged
 			string own = Tag.Replace('_', '-');
 			var keys = new HashSet<string>(StringComparer.Ordinal);
 
-			foreach (((string language, string file), IReadOnlyDictionary<string, string>? table) in _tables)
+			foreach (((string languageTag, string file), IReadOnlyDictionary<string, string>? table) in _tables)
 			{
-				if (table is null || !string.Equals(language, own, StringComparison.OrdinalIgnoreCase))
+				if (table is null || !string.Equals(languageTag, own, StringComparison.OrdinalIgnoreCase))
 					continue;
 
 				foreach (string inner in table.Keys)

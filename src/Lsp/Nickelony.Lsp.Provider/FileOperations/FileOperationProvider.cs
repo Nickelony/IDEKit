@@ -59,7 +59,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 
 			FileOperationKind.Rename => ServerRequest.Create(
 				LspMethodNames.WillRenameFiles,
-				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewUriOf(file)))]),
+				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewDocumentUriOf(file)))]),
 				LanguageServerClientExtensions.RequestWillRenameFilesAsync
 			),
 
@@ -120,7 +120,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 
 			FileOperationKind.Rename => (
 				LspMethodNames.DidRenameFiles,
-				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewUriOf(file)))])
+				new RenameFilesParams([.. selected.Select(static file => new FileRenamePayload(file.DocumentUri.ToString(), NewDocumentUriOf(file)))])
 			),
 
 			_ => (
@@ -168,7 +168,7 @@ internal sealed class FileOperationProvider(ProviderContext context, RequestRunn
 		);
 	}
 
-	private static string NewUriOf(FileOperationDescriptor file) =>
+	private static string NewDocumentUriOf(FileOperationDescriptor file) =>
 		file.NewDocumentUri?.ToString() ?? throw new InvalidOperationException("A rename names the new URI of each file, which the validation checked.");
 
 	private static void Validate(FileOperationKind kind, IReadOnlyList<FileOperationDescriptor> files)

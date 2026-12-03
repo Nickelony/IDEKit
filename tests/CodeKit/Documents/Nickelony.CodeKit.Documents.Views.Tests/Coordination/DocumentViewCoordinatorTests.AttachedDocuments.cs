@@ -65,7 +65,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_AReplacementWithTheSameTextOrACommit_RaisesNothing()
+	public async Task AttachedDocumentChanged_AReplacementWithTheSameTextOrASave_RaisesNothing()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -88,7 +88,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ACommitOfEditedText_RaisesTheSaveAfterTheContentChange()
+	public async Task AttachedDocumentChanged_ASaveOfEditedText_RaisesTheSaveAfterTheContentChange()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
@@ -97,7 +97,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		fixture.Coordinator.AttachedDocumentChanged += (_, change) => raised.Add(change);
 
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await CommitAsync(fixture, edited);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await SaveAsync(fixture, edited);
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.StoreResult?.Outcome);
 		Assert.AreSequenceEqual([AttachedDocumentChangeKind.ContentChanged, AttachedDocumentChangeKind.Saved], raised.Select(change => change.Kind));
@@ -111,20 +111,20 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ACommitOfACleanDocument_RaisesNoSave()
+	public async Task AttachedDocumentChanged_ASaveOfACleanDocument_RaisesNoSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
-		await CommitAsync(fixture, opened);
+		await SaveAsync(fixture, opened);
 
 		Assert.IsEmpty(changes);
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ASecondCommitOfTheSameText_RaisesNoSecondSave()
+	public async Task AttachedDocumentChanged_ASecondSaveOfTheSameText_RaisesNoSecondSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -132,15 +132,15 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> first = await CommitAsync(fixture, edited);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> first = await SaveAsync(fixture, edited);
 
-		await CommitAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The commit returned no snapshot."));
+		await SaveAsync(fixture, first.StoreResult?.Snapshot ?? throw new AssertFailedException("The commit returned no snapshot."));
 
 		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ACommitRefusedForAnExternalChange_RaisesNoSave()
+	public async Task AttachedDocumentChanged_ASaveRefusedForAnExternalChange_RaisesNoSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -150,7 +150,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		File.WriteAllText(fixture.DocumentPath, "external");
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await CommitAsync(fixture, edited);
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await SaveAsync(fixture, edited);
 
 		Assert.AreEqual(DocumentSaveOutcome.ExternalFileConflict, committed.StoreResult?.Outcome);
 		Assert.IsEmpty(changes);
@@ -211,7 +211,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task AttachedDocumentChanged_ACommitOfTwoViewsDocument_RaisesOneSave()
+	public async Task AttachedDocumentChanged_ASaveOfTwoViewsDocument_RaisesOneSave()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot opened = await fixture.OpenViewAsync();
@@ -220,7 +220,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		List<string> changes = RecordChanges(fixture.Coordinator);
 
 		DocumentSnapshot edited = await ReplaceAsync(fixture, opened, "edited");
-		await CommitAsync(fixture, edited);
+		await SaveAsync(fixture, edited);
 
 		Assert.AreSequenceEqual(["ContentChanged document.txt: edited", "Saved document.txt"], changes);
 	}
@@ -511,7 +511,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		return snapshot;
 	}
 
-	private static Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> CommitAsync(
+	private static Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(
 		CoordinatorTestHost fixture,
 		DocumentSnapshot current
 	)

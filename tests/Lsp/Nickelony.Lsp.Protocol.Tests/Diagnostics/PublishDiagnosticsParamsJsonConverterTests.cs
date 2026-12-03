@@ -300,7 +300,7 @@ public sealed class PublishDiagnosticsParamsJsonConverterTests
 		);
 
 		// The version is optional staleness information: a malformed value is ignored like an absent one
-		// instead of dropping the valid diagnostics with a degraded payload.
+		// instead of dropping the valid diagnostics with a malformed payload.
 		Assert.IsFalse(parameters.IsMalformed);
 		Assert.IsNull(parameters.Version);
 		Assert.IsNotNull(parameters.Diagnostics);

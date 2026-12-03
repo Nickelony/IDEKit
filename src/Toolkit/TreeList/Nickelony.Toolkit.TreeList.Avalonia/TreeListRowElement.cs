@@ -68,7 +68,7 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		private set => SetValue(IsSelectionActiveProperty, value);
 	}
 
-	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>
+	/// <summary>Whether the row is the current one of the list, which the keyboard acts on; the list sets it.</summary>
 	public bool IsCurrent
 	{
 		get => GetValue(IsCurrentProperty);

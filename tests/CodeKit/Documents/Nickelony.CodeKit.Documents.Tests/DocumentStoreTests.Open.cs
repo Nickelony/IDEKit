@@ -445,7 +445,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task MissingFile_UsesNewFileFormatAndCommitCreatesEmptyFile()
+	public async Task MissingFile_UsesNewFileFormatAndSaveCreatesEmptyFile()
 	{
 		using var temp = new TemporaryFolder();
 

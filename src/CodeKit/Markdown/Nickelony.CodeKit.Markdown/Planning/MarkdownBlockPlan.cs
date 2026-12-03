@@ -34,7 +34,7 @@ public sealed record MarkdownParagraphPlan(MarkdownThickness Margin, IReadOnlyLi
 
 /// <summary>A heading: inline content scaled by its level.</summary>
 /// <param name="Margin">The margin around the heading.</param>
-/// <param name="FontSize">The heading font size, capped at the theme's font-size upper bound.</param>
+/// <param name="FontSize">The heading font size, capped at the theme's maximum font size.</param>
 /// <param name="IsBold">Whether the heading text is bold.</param>
 /// <param name="Inlines">The heading's inline content.</param>
 public sealed record MarkdownHeadingPlan(MarkdownThickness Margin, double FontSize, bool IsBold, IReadOnlyList<MarkdownInlinePlan> Inlines)

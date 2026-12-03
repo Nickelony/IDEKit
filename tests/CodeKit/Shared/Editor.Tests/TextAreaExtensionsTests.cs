@@ -125,7 +125,7 @@ public sealed class TextAreaExtensionsTests
 	}
 
 	[TestMethod]
-	public void TryGetTextOffsetFromPoint_OverTheText_MapsToTheOffsetUnderThePoint()
+	public void TryGetOffsetOverText_OverTheText_MapsToTheOffsetUnderThePoint()
 	{
 		TextEditor editor = TestHost.CreateEditor("first line\r\nsecond");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
@@ -139,7 +139,7 @@ public sealed class TextAreaExtensionsTests
 	}
 
 	[TestMethod]
-	public void TryGetTextOffsetFromPoint_PastTheEndOfALine_ReturnsFalse()
+	public void TryGetOffsetOverText_PastTheEndOfALine_ReturnsFalse()
 	{
 		TextEditor editor = TestHost.CreateEditor("first line\r\nsecond");
 		using HostWindow hostWindow = TestHost.ShowInHostWindow(editor);
@@ -150,7 +150,7 @@ public sealed class TextAreaExtensionsTests
 	}
 
 	[TestMethod]
-	public void TryGetTextOffsetFromPoint_OverALeftMargin_ReturnsFalse()
+	public void TryGetOffsetOverText_OverALeftMargin_ReturnsFalse()
 	{
 		TextEditor editor = TestHost.CreateEditor("first line\r\nsecond");
 		editor.ShowLineNumbers = true;

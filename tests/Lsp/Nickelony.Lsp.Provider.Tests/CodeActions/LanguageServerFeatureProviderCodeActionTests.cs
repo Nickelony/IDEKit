@@ -169,7 +169,7 @@ public sealed class LanguageServerFeatureProviderCodeActionTests
 	}
 
 	[TestMethod]
-	public async Task GetCodeActionsAsync_DiagnosticContextMapsSeveritySourceAndNumericCode()
+	public async Task GetCodeActionsAsync_ContextDiagnosticMapsSeveritySourceAndNumericCode()
 	{
 		string workspaceRoot = TestPaths.Root;
 		string filePath = TestPaths.Script("test.test");

@@ -163,7 +163,7 @@ internal static class DocumentOutcomeConversion
 		return begin.Outcome switch
 		{
 			OperationBeginOutcome.DocumentNotFound => factory(documentNotFound, null),
-			OperationBeginOutcome.StaleDocumentInstance => factory(staleInstance, begin.FailureSnapshot),
+			OperationBeginOutcome.StaleInstance => factory(staleInstance, begin.FailureSnapshot),
 			OperationBeginOutcome.StaleVersion => factory(staleVersion, begin.FailureSnapshot),
 			_ => factory(operationInProgress, begin.FailureSnapshot),
 		};

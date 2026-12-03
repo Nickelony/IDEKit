@@ -60,7 +60,7 @@ public static class IdentifierOperations
 		if (clampedOffset == 0)
 			return string.Empty;
 
-		// Share the boundary walk with FindTokenSpan(EndingAtOffset) so both primitives always
+		// Share the boundary walk with FindTokenRange(EndingAtOffset) so both primitives always
 		// resolve the same word rule and clamp out-of-range offsets the same way.
 		var source = new IdentifierBoundaryWalker.StringSource(text);
 		int start = IdentifierBoundaryWalker.FindPrecedingRunStart(source, clampedOffset, policy.PartCharacterPredicate);

@@ -9,7 +9,7 @@ using AvaloniaTextDecorations = Avalonia.Media.TextDecorations;
 
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
-/// <summary>The inline element a rendered hyperlink is shown as.</summary>
+/// <summary>The inline element a rendered link is shown as.</summary>
 /// <remarks>
 /// The toolkit has no inline hyperlink, so a link is an <c>InlineUIContainer</c> hosting this text block.
 /// It opens through the renderer's opener chain on a pointer press, the Enter or Space key, or an invoke

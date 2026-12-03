@@ -28,9 +28,9 @@ internal sealed class SampleMergeWindow : Window
 	/// <param name="title">The title of the window.</param>
 	/// <param name="baseFile">The file of the common ancestor.</param>
 	/// <param name="currentFile">
-	/// The file of the current side, which a text merge calls ours; the merged copy is written beside it.
+	/// The file of the current side; the merged copy is written beside it.
 	/// </param>
-	/// <param name="incomingFile">The file of the incoming side, which a text merge calls theirs.</param>
+	/// <param name="incomingFile">The file of the incoming side.</param>
 	internal SampleMergeWindow(string title, string baseFile, string currentFile, string incomingFile)
 	{
 		Title = title;

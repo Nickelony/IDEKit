@@ -279,7 +279,7 @@ public sealed class CommandRunner
 		}
 		catch (Exception)
 		{
-			// The run asks the check again and reports its fault through Ran, where the host reads every failure.
+			// The run asks the check again and reports its fault through CommandRunCompleted, where the host reads every failure.
 			return null;
 		}
 	}
@@ -317,7 +317,7 @@ public sealed class CommandRunner
 		CancellationTokenSource? linked = null;
 		string? singleRunId = null;
 
-		// The single-run claim ends with the run, before Ran is raised, so a subscriber of Ran can start the command again.
+		// The single-run claim ends with the run, before CommandRunCompleted is raised, so a subscriber of it can start the command again.
 		void ReleaseSingleRun()
 		{
 			if (Interlocked.Exchange(ref singleRunId, null) is { } held)
@@ -384,7 +384,7 @@ public sealed class CommandRunner
 				{
 					ReleaseSingleRun();
 					EndOperation(operation, result);
-					RaiseRan(request, result);
+					RaiseCommandRunCompleted(request, result);
 				},
 
 				progress: CommandRunProgress.Create(operation, progress),
@@ -401,14 +401,14 @@ public sealed class CommandRunner
 					await dispatcher
 						.InvokeAsync(() =>
 						{
-							RaiseStarted(request, startedOperation);
+							RaiseCommandRunStarted(request, startedOperation);
 							started.Start();
 						})
 						.ConfigureAwait(false);
 				}
 				else
 				{
-					RaiseStarted(request, startedOperation);
+					RaiseCommandRunStarted(request, startedOperation);
 					run.Start();
 				}
 			}
@@ -472,7 +472,7 @@ public sealed class CommandRunner
 	}
 
 	// Each subscriber is contained on its own, so one that throws neither changes the run nor hides it from the next subscriber.
-	private void RaiseStarted(CommandRunRequest request, OperationHandle? operation)
+	private void RaiseCommandRunStarted(CommandRunRequest request, OperationHandle? operation)
 	{
 		if (CommandRunStarted is not { } subscribers)
 			return;
@@ -491,7 +491,7 @@ public sealed class CommandRunner
 	{
 		if (!viaDispatcher || _options.Dispatcher is not { } dispatcher)
 		{
-			RaiseRan(request, result);
+			RaiseCommandRunCompleted(request, result);
 			return result;
 		}
 
@@ -503,21 +503,21 @@ public sealed class CommandRunner
 				.InvokeAsync(() =>
 				{
 					raised = true;
-					RaiseRan(request, result);
+					RaiseCommandRunCompleted(request, result);
 				})
 				.ConfigureAwait(false);
 		}
 		catch (Exception) when (!raised)
 		{
 			// A dispatcher that refuses the visit leaves the event to the thread that finished the run.
-			RaiseRan(request, result);
+			RaiseCommandRunCompleted(request, result);
 		}
 
 		return result;
 	}
 
 	// Each subscriber is contained on its own, so one that throws neither changes the result nor hides the run from the next subscriber.
-	private void RaiseRan(CommandRunRequest request, CommandRunResult result)
+	private void RaiseCommandRunCompleted(CommandRunRequest request, CommandRunResult result)
 	{
 		if (CommandRunCompleted is not { } subscribers)
 			return;

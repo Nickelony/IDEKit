@@ -69,13 +69,13 @@ internal sealed class CompletionControllerTestHost : IDisposable
 	/// <summary>
 	/// Holds the scope hook the controller is created with, or <see langword="null"/> to treat every offset as code.
 	/// </summary>
-	internal Func<int, CompletionScopeKinds>? ScopeAt { get; set; }
+	internal Func<int, CompletionScopeKinds>? GetScopeAt { get; set; }
 
 	/// <summary>
 	/// Holds the context-version provider the controller is created with, or <see langword="null"/> for a version
 	/// that never changes.
 	/// </summary>
-	internal Func<int>? ContextVersionProvider { get; set; }
+	internal Func<int>? GetContextVersion { get; set; }
 
 	/// <summary>
 	/// Holds the options the controller is created with; the default only shortens the debounce delay.
@@ -92,7 +92,7 @@ internal sealed class CompletionControllerTestHost : IDisposable
 			Provider,
 			Presenter,
 			Dispatcher,
-			hooks: new CompletionControllerHooks { GetScopeAt = ScopeAt, GetContextVersion = ContextVersionProvider },
+			hooks: new CompletionControllerHooks { GetScopeAt = GetScopeAt, GetContextVersion = GetContextVersion },
 			Options,
 			kernel: null,
 			Logger

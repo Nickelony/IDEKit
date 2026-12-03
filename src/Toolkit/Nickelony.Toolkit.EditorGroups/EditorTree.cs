@@ -56,7 +56,7 @@ internal static class EditorTree
 		if (node.Children is not { } children || node.Orientation is not { } orientation)
 			throw new InvalidOperationException("The arrangement was not checked.");
 
-		IReadOnlyList<double> shares = node.Shares is { } sizes ? Normalize(sizes) : [.. children.Select(_ => 1.0 / children.Count)];
+		IReadOnlyList<double> shares = node.ReadShares() is { } nodeShares ? Normalize(nodeShares) : [.. children.Select(_ => 1.0 / children.Count)];
 		var split = new EditorSplit(orientation);
 
 		for (int i = 0; i < children.Count; i++)
@@ -97,7 +97,7 @@ internal static class EditorTree
 			parent.ChildList[parent.ChildList.IndexOf(old)] = replacement;
 	}
 
-	// Puts a node beside a group on the side the kind names. The group splits its share with the node when its parent has the orientation,
+	// Puts a node beside a group on the side the direction names. The group splits its share with the node when its parent has the orientation,
 	// and otherwise a new split of two takes the group's place.
 	internal static void InsertBeside(EditorArea area, EditorGroup target, EditorLayoutNode node, EditorSplitDirection direction)
 	{
@@ -190,10 +190,10 @@ internal static class EditorTree
 		child.Parent = null;
 	}
 
-	internal static IReadOnlyList<double> Normalize(IReadOnlyList<double> sizes)
+	internal static IReadOnlyList<double> Normalize(IReadOnlyList<double> shares)
 	{
-		double sum = sizes.Sum();
-		return [.. sizes.Select(size => size / sum)];
+		double sum = shares.Sum();
+		return [.. shares.Select(share => share / sum)];
 	}
 
 	internal static bool AreSameShares(IReadOnlyList<double> left, IReadOnlyList<double> right)

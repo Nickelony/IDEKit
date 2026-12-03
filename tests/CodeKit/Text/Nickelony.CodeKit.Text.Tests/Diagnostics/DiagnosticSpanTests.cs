@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Text.Tests;
 /// apply when they render a segment.
 /// </summary>
 [TestClass]
-public sealed class DiagnosticSegmentTests
+public sealed class DiagnosticSpanTests
 {
 	[TestMethod]
 	public void DefaultSegment_CarriesZeroOffsetsAndNoneSeverity()

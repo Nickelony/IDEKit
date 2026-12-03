@@ -9,33 +9,33 @@ namespace Nickelony.Toolkit.Localization.Testing;
 /// </summary>
 internal sealed class FakeLocalizationFileSource : ILocalizationFileSource
 {
-	private readonly Dictionary<(string Language, string File), string> _files = [];
+	private readonly Dictionary<(string LanguageTag, string File), string> _files = [];
 	private readonly HashSet<string> _languages = new(StringComparer.OrdinalIgnoreCase);
-	private readonly HashSet<(string Language, string File)> _unreadable = [];
+	private readonly HashSet<(string LanguageTag, string File)> _unreadable = [];
 
 	public int ReadCount { get; private set; }
 
 	/// <summary>Adds a file, which also adds its language.</summary>
-	public FakeLocalizationFileSource With(string language, string file, string json)
+	public FakeLocalizationFileSource With(string languageTag, string file, string json)
 	{
-		_languages.Add(language);
-		_files[(language.ToUpperInvariant(), file)] = json;
+		_languages.Add(languageTag);
+		_files[(languageTag.ToUpperInvariant(), file)] = json;
 
 		return this;
 	}
 
 	/// <summary>Adds a language that holds no file.</summary>
-	public FakeLocalizationFileSource WithLanguage(string language)
+	public FakeLocalizationFileSource WithLanguage(string languageTag)
 	{
-		_languages.Add(language);
+		_languages.Add(languageTag);
 		return this;
 	}
 
 	/// <summary>Makes a file fail to read, as a locked or vanished file does.</summary>
-	public FakeLocalizationFileSource WithUnreadable(string language, string file)
+	public FakeLocalizationFileSource WithUnreadable(string languageTag, string file)
 	{
-		_languages.Add(language);
-		_unreadable.Add((language.ToUpperInvariant(), file));
+		_languages.Add(languageTag);
+		_unreadable.Add((languageTag.ToUpperInvariant(), file));
 
 		return this;
 	}

@@ -40,7 +40,7 @@ public sealed class SavePassPlannerTests
 		Assert.AreEqual("a\r\nb  \r\nc  \r\n", Run("a  \nb  \nc  ", s_everything with { LiteralLineNumbers = new HashSet<int> { 2, 3 } }));
 
 	[TestMethod]
-	public void Plan_ExtraCaretLines_KeepTheirWhitespaceBesideTheCaretsOfTheRequest()
+	public void Plan_ExtraCaretLineNumbers_KeepTheirWhitespaceBesideTheCaretsOfTheRequest()
 	{
 		SavePassOptions options = s_everything with { LineTerminator = null, ExtraCaretLineNumbers = new HashSet<int> { 2 } };
 

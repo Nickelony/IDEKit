@@ -473,7 +473,7 @@ public sealed class QuickPickPresenterTests
 	}
 
 	[TestMethod]
-	public void RowHeight_AssignedWhileOpen_ChangesTheLeastHeightOfTheRealizedRows()
+	public void MinRowHeight_AssignedWhileOpen_ChangesTheLeastHeightOfTheRealizedRows()
 	{
 		using var host = new QuickPickPresenterTestHost(ProviderOf("alpha", "beta"), box => box.MinRowHeight = 24.0);
 

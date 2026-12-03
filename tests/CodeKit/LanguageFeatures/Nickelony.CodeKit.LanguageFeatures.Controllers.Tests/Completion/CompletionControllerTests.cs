@@ -168,7 +168,7 @@ public sealed partial class CompletionControllerTests
 	{
 		int contextVersion = 1;
 
-		using var host = new CompletionControllerTestHost(text: "sample") { ContextVersionProvider = () => contextVersion };
+		using var host = new CompletionControllerTestHost(text: "sample") { GetContextVersion = () => contextVersion };
 		using CompletionController controller = host.CreateController();
 
 		var answer = new CompletionControllerTestHost.GatedAnswer("sample");
@@ -247,7 +247,7 @@ public sealed partial class CompletionControllerTests
 
 		using var host = new CompletionControllerTestHost
 		{
-			ScopeAt = _ =>
+			GetScopeAt = _ =>
 			{
 				scopeReads++;
 				return CompletionScopeKinds.Code;

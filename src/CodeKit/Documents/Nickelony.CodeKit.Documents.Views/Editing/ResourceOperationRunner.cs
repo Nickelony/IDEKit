@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// <item><description>A folder rename or delete moves every tracked document below it with it.</description></item>
 /// </list>
 /// <para>
-/// A document that the operation opened because the store did not track it is released when the operation ends
+/// A document that the operation opened because the store did not track it is closed when the operation ends
 /// and the document is clean and unviewed, because the file already holds its text. Each operation reports how it ended
 /// and never throws for a refusal; a canceled token ends the operation as a failure with the canceled code.
 /// </para>
@@ -136,8 +136,8 @@ internal sealed class ResourceOperationRunner
 			: Failed(create, opened.Failure ?? new DocumentOperationFailure(opened.Outcome.ToString(), $"'{path}' could not be created."));
 	}
 
-	// The document starts empty and clean, so a commit with nothing to write would leave a new file unwritten; the replace makes the empty text a
-	// change the commit persists, and an existing file is emptied the same way.
+	// The document starts empty and clean, so a save with nothing to write would leave a new file unwritten; the replace makes the empty text a
+	// change the save persists, and an existing file is emptied the same way.
 	private async Task<ResourceOperationResult> WriteEmptyAsync(CreateFile create, DocumentSnapshot snapshot, CancellationToken cancellationToken)
 	{
 		DocumentSnapshot current = snapshot;
@@ -154,18 +154,18 @@ internal sealed class ResourceOperationRunner
 			current = emptied;
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator
 			.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 			.ConfigureAwait(false);
 
-		return committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && committed.StoreResult.Snapshot is { ExistsOnDisk: true }
+		return saved.StoreResult is { Outcome: DocumentSaveOutcome.Saved } && saved.StoreResult.Snapshot is { ExistsOnDisk: true }
 				? new ResourceOperationResult(create, ResourceOperationOutcome.Applied) { Previous = snapshot }
-			: committed.StoreResult is { } rejected
+			: saved.StoreResult is { } rejected
 				? Failed(
 					create,
 					rejected.Failure ?? new DocumentOperationFailure(rejected.Outcome.ToString(), $"'{current.DisplayName}' was not written.")
 				)
-			: Refused(create, committed, "written");
+			: Refused(create, saved, "written");
 	}
 
 	private async Task<ResourceOperationResult> RenameAsync(RenameFile rename, CancellationToken cancellationToken)

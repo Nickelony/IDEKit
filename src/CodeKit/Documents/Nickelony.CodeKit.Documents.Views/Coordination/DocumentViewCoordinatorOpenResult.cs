@@ -123,7 +123,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// <remarks>
 	/// Only <see cref="IDocumentViewCoordinator.OpenWithViewAsync"/> produces this outcome:
 	/// <see cref="IDocumentViewCoordinator.OpenAsync"/> lets an unexpected store exception fault its task,
-	/// and missing options are argument errors that throw instead. A document that this call loaded and that a release,
+	/// and missing options are argument errors that throw instead. A document that this call loaded and that a close,
 	/// a delete or a move removed between the store open and the attach leaves the view unopened and unregistered,
 	/// and a new open of the path loads the document again.
 	/// </remarks>
@@ -135,7 +135,7 @@ public enum DocumentViewCoordinatorOpenOutcome
 	/// </summary>
 	/// <remarks>
 	/// A view whose own open had not completed receives <see cref="IDocumentView.CloseAsync"/> at once, so it closes
-	/// a document it adopts afterwards. A document the call loaded is released again, because no view shows it.
+	/// a document it adopts afterwards. A document the call loaded is closed again, because no view shows it.
 	/// </remarks>
 	Canceled = 11,
 }

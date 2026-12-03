@@ -79,8 +79,8 @@ public sealed class SymbolicLinkResolverTests
 		using var temp = new TemporaryFolder();
 
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
-		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
-		string target = Path.Combine(targetDirectory, "target.txt");
+		string targetFolderPath = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
+		string target = Path.Combine(targetFolderPath, "target.txt");
 
 		File.WriteAllText(target, "content");
 		CreateFileLinkOrSkip(Path.Combine(linkDirectory, "link.txt"), Path.Combine("..", "elsewhere", "target.txt"));

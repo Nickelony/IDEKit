@@ -93,7 +93,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_ToCurrentText_ClearsMarkedLines()
+	public void SetSavedText_ToCurrentText_ClearsMarkedLines()
 	{
 		var document = new TextDocument("alpha\r\nBETA\r\ngamma");
 
@@ -139,7 +139,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_TreatsALeadingByteOrderMarkAsLineContent()
+	public void SetSavedText_TreatsALeadingByteOrderMarkAsLineContent()
 	{
 		const string mark = "\uFEFF";
 
@@ -190,7 +190,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_RaisesChangedEvent()
+	public void SetSavedText_RaisesChangedEvent()
 	{
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -283,7 +283,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_FromBackgroundThread_IsReflectedByNextRead()
+	public void SetSavedText_FromBackgroundThread_IsReflectedByNextRead()
 	{
 		var document = new TextDocument("alpha\r\nbeta\r\ngamma");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -291,7 +291,7 @@ public sealed class UnsavedChangesTrackerTests
 		tracker.SetSavedText("alpha\r\nbeta\r\ngamma");
 		AssertLineNumbers(tracker, []);
 
-		// SetBaseline is documented as callable from any thread; a baseline replaced off the owner
+		// SetSavedText is documented as callable from any thread; a baseline replaced off the owner
 		// thread must be picked up by the next read instead of being served from the cache. The wait
 		// is blocking so every document read stays on the owner thread, as GetMarkedLineNumbers requires.
 		Task.Run(() => tracker.SetSavedText("alpha\r\nBETA\r\ngamma"), TestContext.CancellationToken).GetAwaiter().GetResult();
@@ -300,7 +300,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_ConcurrentWithAResultRead_ConvergesToTheFinalBaseline()
+	public void SetSavedText_ConcurrentWithAResultRead_ConvergesToTheFinalBaseline()
 	{
 		var document = new TextDocument("one\r\ntwo\r\nthree");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -482,7 +482,7 @@ public sealed class UnsavedChangesTrackerTests
 	}
 
 	[TestMethod]
-	public void SetBaseline_FromBackgroundThread_RaisesChangedOnTheCallingThread()
+	public void SetSavedText_FromBackgroundThread_RaisesChangedOnTheCallingThread()
 	{
 		var document = new TextDocument("alpha\r\nbeta");
 		UnsavedChangesTracker tracker = CreateTracker(document);
@@ -492,7 +492,7 @@ public sealed class UnsavedChangesTrackerTests
 
 		int callingThreadId = 0;
 
-		// SetBaseline is documented as callable from any thread and raises Changed on the calling thread,
+		// SetSavedText is documented as callable from any thread and raises Changed on the calling thread,
 		// so the notification must not be marshaled to the owner thread. A dedicated thread pins the
 		// off-thread call, and the wait is blocking so the capture is complete before the assertions run.
 		TestThreads.Run(() =>

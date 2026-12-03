@@ -398,6 +398,7 @@ internal static class RepositoryModel
 		"src/CodeKit/Documents/Nickelony.CodeKit.Documents/FileSystem/Local",
 		"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/TextView",
 		"src/CodeKit/Documents/Nickelony.CodeKit.Documents.Views/Coordination/Collaborators",
+		"src/CodeKit/LanguageFeatures/Nickelony.CodeKit.LanguageFeatures.Controllers/Words",
 	];
 
 	/// <summary>

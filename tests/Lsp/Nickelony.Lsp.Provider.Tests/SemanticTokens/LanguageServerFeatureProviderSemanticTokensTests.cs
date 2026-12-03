@@ -20,22 +20,22 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
-		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var semanticTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
+				semanticTokensChanged.TrySetResult(eventArgs.Tokens);
 		};
 
 		await provider.GetHoverAsync(filePath, content, new TextPosition(0, 0));
 
 		client.RaiseSemanticTokensRefreshRequested();
 
-		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
-		Assert.AreSame(semanticTokensUpdated.Task, completedTask);
+		Task completedTask = await Task.WhenAny(semanticTokensChanged.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
+		Assert.AreSame(semanticTokensChanged.Task, completedTask);
 
-		IReadOnlyList<SemanticToken> semanticTokens = await semanticTokensUpdated.Task.ConfigureAwait(false);
+		IReadOnlyList<SemanticToken> semanticTokens = await semanticTokensChanged.Task.ConfigureAwait(false);
 
 		Assert.HasCount(1, semanticTokens);
 		Assert.AreEqual("variable", semanticTokens[0].Type);
@@ -203,9 +203,9 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		client.BlockNextSemanticTokensFullRequest();
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
-		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var semanticTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		provider.SemanticTokensChanged += (_, eventArgs) => semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
+		provider.SemanticTokensChanged += (_, eventArgs) => semanticTokensChanged.TrySetResult(eventArgs.Tokens);
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/semanticTokens/full", 1, TestPolling.DefaultTimeout).ConfigureAwait(false));
@@ -216,7 +216,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		// The refresh ends once it sees the disposal, and the answer it held is discarded.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.IsFalse(semanticTokensUpdated.Task.IsCompleted);
+		Assert.IsFalse(semanticTokensChanged.Task.IsCompleted);
 	}
 
 	[TestMethod]
@@ -459,7 +459,7 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
 		var tokenUpdates = new List<IReadOnlyList<SemanticToken>>();
-		var initialTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var initialTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
@@ -469,14 +469,14 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 			lock (tokenUpdates)
 				tokenUpdates.Add(eventArgs.Tokens);
 
-			initialTokensUpdated.TrySetResult(eventArgs.Tokens);
+			initialTokensChanged.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), content);
 
-		Task initialCompletedTask = await Task.WhenAny(initialTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
+		Task initialCompletedTask = await Task.WhenAny(initialTokensChanged.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
 
-		Assert.AreSame(initialTokensUpdated.Task, initialCompletedTask);
+		Assert.AreSame(initialTokensChanged.Task, initialCompletedTask);
 		Assert.HasCount(1, provider.GetSemanticTokens(TestDocumentUris.Of(filePath)).Tokens);
 
 		client.ThrowInvalidOperationOnNextRequestMethod = "textDocument/semanticTokens/full";
@@ -560,20 +560,20 @@ public sealed class LanguageServerFeatureProviderSemanticTokensTests
 		client.EnqueueSemanticTokensFullResponse(JsonSerializer.SerializeToElement(new { data = new[] { 0, 6, 5, 0, 1 }, resultId = "tokens-1" }));
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
-		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var semanticTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, filePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
+				semanticTokensChanged.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(filePath), "local value = 1");
 
-		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
-		Assert.AreSame(semanticTokensUpdated.Task, completedTask);
+		Task completedTask = await Task.WhenAny(semanticTokensChanged.Task, Task.Delay(TestPolling.DefaultTimeout)).ConfigureAwait(false);
+		Assert.AreSame(semanticTokensChanged.Task, completedTask);
 
-		IReadOnlyList<SemanticToken> semanticTokens = await semanticTokensUpdated.Task.ConfigureAwait(false);
+		IReadOnlyList<SemanticToken> semanticTokens = await semanticTokensChanged.Task.ConfigureAwait(false);
 
 		Assert.HasCount(1, semanticTokens);
 		Assert.AreEqual("variable", semanticTokens[0].Type);

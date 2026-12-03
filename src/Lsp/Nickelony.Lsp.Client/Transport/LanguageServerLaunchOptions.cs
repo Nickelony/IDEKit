@@ -15,7 +15,7 @@ namespace Nickelony.Lsp.Client;
 /// <code>
 /// var launch = LanguageServerLaunchOptions.Default with
 /// {
-///     ServerArguments = ["--stdio"],
+///     ArgumentList = ["--stdio"],
 ///     EnvironmentVariables = new Dictionary&lt;string, string&gt; { ["LOG_LEVEL"] = "debug" }
 /// };
 /// </code>

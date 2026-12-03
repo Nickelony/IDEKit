@@ -73,7 +73,11 @@ public sealed class SliceGuardTests
 		("Protocol/Json", "The converters and the read and write helpers that the payloads of every feature share."),
 		("Protocol/Ranges", "The position and range payloads that every feature carries are shared wire structures."),
 		("Protocol/Window", "The window message payloads that a server sends to its client belong to no editor feature."),
-		("Protocol/Workspace", "The workspace configuration and watched-file payloads belong to no editor feature."),
+
+		(
+			"Protocol/Workspace",
+			"The workspace requests that a client and a server send, the configuration, the watched files, the file operations and the commands, belong to no editor feature."
+		),
 
 		(
 			"Provider.Abstractions/Failures",

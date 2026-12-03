@@ -120,7 +120,7 @@ internal static class QuickPickSeam
 	/// <summary>Tells whether the held modifiers ask to open the item to the side, which is Ctrl.</summary>
 	/// <param name="modifiers">The modifiers held for the key press or the click.</param>
 	/// <returns><see langword="true"/> when Ctrl is held.</returns>
-	internal static bool OpensToSide(ModifierKeys modifiers) => modifiers.HasFlag(ModifierKeys.Control);
+	internal static bool OpenToSide(ModifierKeys modifiers) => modifiers.HasFlag(ModifierKeys.Control);
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
 	internal static IDisposable SubscribeInput(
@@ -133,7 +133,7 @@ internal static class QuickPickSeam
 	{
 		void KeyHandler(object sender, KeyEventArgs e)
 		{
-			if (keyDown(e.Key, OpensToSide(e.KeyboardDevice.Modifiers)))
+			if (keyDown(e.Key, OpenToSide(e.KeyboardDevice.Modifiers)))
 				e.Handled = true;
 		}
 
@@ -151,7 +151,7 @@ internal static class QuickPickSeam
 			if (RowContainerOf(list, e.OriginalSource) is { } container)
 			{
 				e.Handled = true;
-				rowClicked(list.ItemContainerGenerator.IndexFromContainer(container), OpensToSide(Keyboard.Modifiers));
+				rowClicked(list.ItemContainerGenerator.IndexFromContainer(container), OpenToSide(Keyboard.Modifiers));
 			}
 		}
 

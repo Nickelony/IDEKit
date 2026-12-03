@@ -113,7 +113,7 @@ internal sealed class DockedPanelLayout
 				_entries[index] = _entries[index] with
 				{
 					Side = state.Side,
-					Share = ClampShare(state.Share, _entries[index].Share),
+					Share = ClampShare(state.ReadShare(), _entries[index].Share),
 					IsVisible = state.IsVisible,
 				};
 

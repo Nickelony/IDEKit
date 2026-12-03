@@ -6,7 +6,7 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Computes shared completion-session decisions from a provider, a document snapshot, and the word being typed
+/// Computes shared completion-session directives from a provider, a document snapshot, and the word being typed
 /// at the caret.
 /// </summary>
 /// <remarks>
@@ -37,7 +37,7 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with the word
+	/// Computes a completion session directive by asking the provider for the snapshot's completion items, with the word
 	/// and replacement range that the configured <see cref="CompletionWordLocator"/> finds at the caret.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
@@ -50,10 +50,10 @@ public sealed class CompletionSessionKernel
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
 	/// <returns>
-	/// One of the following decisions:
+	/// One of the following directives:
 	/// <list type="bullet">
 	/// <item>
-	/// <description>An opening decision that carries the filtered items and the replacement range.</description>
+	/// <description>An opening directive that carries the filtered items and the replacement range.</description>
 	/// </item>
 	/// <item>
 	/// <description>
@@ -121,7 +121,7 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Computes a completion session decision by asking the provider for the snapshot's completion items, with a word
+	/// Computes a completion session directive by asking the provider for the snapshot's completion items, with a word
 	/// and replacement range the caller supplies in place of the configured <see cref="CompletionWordLocator"/>.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
@@ -137,7 +137,7 @@ public sealed class CompletionSessionKernel
 	/// does not specify one; the request carries <see cref="CompletionContext.Invoked"/> in that case.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the provider request.</param>
-	/// <returns>The decision, as <see cref="GetDirectiveAsync"/> returns it.</returns>
+	/// <returns>The directive, as <see cref="GetDirectiveAsync"/> returns it.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/>, <paramref name="provider"/> or <paramref name="snapshot"/>
 	/// is <see langword="null"/>.
@@ -178,19 +178,19 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Moves a decision that was computed for an earlier snapshot onto the word at the caret now, when the caret
+	/// Moves a directive that was computed for an earlier snapshot onto the word at the caret now, when the caret
 	/// has only moved on within that word since the request.
 	/// </summary>
-	/// <param name="directive">The decision, computed against <paramref name="requestSnapshot"/>.</param>
-	/// <param name="requestSnapshot">The snapshot the decision was computed against.</param>
+	/// <param name="directive">The directive, computed against <paramref name="requestSnapshot"/>.</param>
+	/// <param name="requestSnapshot">The snapshot the directive was computed against.</param>
 	/// <param name="snapshot">The snapshot of the document now.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
 	/// <param name="retargeted">
-	/// The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.
+	/// The directive to apply when the method returns <see langword="true"/>; otherwise, the default value.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the decision still describes the word
-	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the decision.
+	/// <see langword="true"/> when the directive still describes the word
+	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the directive.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
@@ -204,22 +204,22 @@ public sealed class CompletionSessionKernel
 	/// </exception>
 	/// <remarks>
 	/// <para>
-	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The decision stays
-	/// valid when that word starts where the decision's replacement range starts, ends no earlier
+	/// The configured <see cref="CompletionWordLocator"/> finds the word at the caret now. The directive stays
+	/// valid when that word starts where the directive's replacement range starts, ends no earlier
 	/// than the range does, begins with the text the range held in the request snapshot, and follows the text
 	/// that stood before the range on its line in the request snapshot.
 	/// </para>
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// The returned decision replaces the grown word and carries the items filtered again by the configured filter.
+	/// The returned directive replaces the grown word and carries the items filtered again by the configured filter.
 	/// A list therefore opens filtered by the text typed since the request, without a new request, because a filter
 	/// over a longer word only narrows the items.
 	/// </description>
 	/// </item>
 	/// <item>
 	/// <description>
-	/// When no item matches the grown word, the returned decision
+	/// When no item matches the grown word, the returned directive
 	/// is <see cref="CompletionSessionDirective.NoMatches"/>.
 	/// </description>
 	/// </item>
@@ -231,7 +231,7 @@ public sealed class CompletionSessionKernel
 	/// </item>
 	/// </list>
 	/// <para>
-	/// A decision without a replacement range carries nothing to move and is returned unchanged.
+	/// A directive without a replacement range carries nothing to move and is returned unchanged.
 	/// </para>
 	/// </remarks>
 	public bool TryRetarget(
@@ -267,20 +267,20 @@ public sealed class CompletionSessionKernel
 	}
 
 	/// <summary>
-	/// Moves a decision that was computed for an earlier snapshot onto an explicit word span, when the caret
+	/// Moves a directive that was computed for an earlier snapshot onto an explicit word span, when the caret
 	/// has only moved on within that word since the request.
 	/// </summary>
-	/// <param name="directive">The decision, computed against <paramref name="requestSnapshot"/>.</param>
-	/// <param name="requestSnapshot">The snapshot the decision was computed against.</param>
+	/// <param name="directive">The directive, computed against <paramref name="requestSnapshot"/>.</param>
+	/// <param name="requestSnapshot">The snapshot the directive was computed against.</param>
 	/// <param name="snapshot">The snapshot of the document now.</param>
 	/// <param name="caretOffset">The zero-based caret offset within <paramref name="snapshot"/>.</param>
 	/// <param name="currentWord">The word at the caret now, which replaces the configured word locator.</param>
 	/// <param name="retargeted">
-	/// The decision to apply when the method returns <see langword="true"/>; otherwise, the default value.
+	/// The directive to apply when the method returns <see langword="true"/>; otherwise, the default value.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the decision still describes the word
-	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the decision.
+	/// <see langword="true"/> when the directive still describes the word
+	/// at the caret; otherwise, <see langword="false"/>, and the caller discards the directive.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="requestSnapshot"/> or <paramref name="snapshot"/> is <see langword="null"/>.
@@ -297,7 +297,7 @@ public sealed class CompletionSessionKernel
 	/// </exception>
 	/// <remarks>
 	/// The span
-	/// is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the decision is tested as
+	/// is validated like the explicit span of <see cref="GetDirectiveForWordSpanAsync"/>, and the directive is tested as
 	/// <see cref="TryRetarget(CompletionSessionDirective, ITextSnapshot, ITextSnapshot, int, out CompletionSessionDirective)"/>
 	/// tests it.
 	/// </remarks>
@@ -343,7 +343,7 @@ public sealed class CompletionSessionKernel
 	{
 		retargeted = directive;
 
-		// A decision with a replacement range carries items by its state invariant, so the second test never fails.
+		// A directive with a replacement range carries items by its state invariant, so the second test never fails.
 		if (directive.ReplacementRange is not { } range || directive.Items is not { } directiveItems)
 			return true;
 
@@ -444,7 +444,7 @@ public sealed class CompletionSessionKernel
 
 		IReadOnlyList<CompletionItem> items = await provider.GetCompletionItemsAsync(request, cancellationToken).ConfigureAwait(false);
 
-		// A provider that ignores the token still must not turn a canceled request into a decision.
+		// A provider that ignores the token still must not turn a canceled request into a directive.
 		cancellationToken.ThrowIfCancellationRequested();
 
 		return CreateDirective(items, word);
@@ -504,7 +504,7 @@ public sealed class CompletionSessionKernel
 
 		IReadOnlyList<CompletionItem> filtered = FilterItems(items, wordSpan.Word);
 
-		// The filtered list is freshly owned per call (or transferred by the filter), so the decision
+		// The filtered list is freshly owned per call (or transferred by the filter), so the directive
 		// adopts it directly instead of copying it again through Open. An empty provider result and a
 		// word that filtered every candidate out are reported separately so a host can dismiss a
 		// session that narrowed to nothing while leaving one with no candidates unchanged.

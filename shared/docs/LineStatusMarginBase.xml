@@ -32,7 +32,7 @@
 			<summary>Identifies the <see cref="MarginWidth" /> property.</summary>
 		</member>
 
-		<member name="RejectNullValue">
+		<member name="ValidateNotNull">
 			<summary>Rejects <see langword="null" /> and accepts every other value.</summary>
 			<param name="value">The value being assigned.</param>
 			<returns><see langword="true" /> when the value is not <see langword="null" />.</returns>

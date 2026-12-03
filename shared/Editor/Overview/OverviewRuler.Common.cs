@@ -405,12 +405,12 @@ public partial class OverviewRuler
 
 	/// <summary>Replaces the diagnostics the right lane marks.</summary>
 	/// <param name="spans">
-	/// The diagnostic segments of the document as it is now, the list the host also gives a diagnostics renderer.
+	/// The diagnostic spans of the document as it is now, the list the host also gives a diagnostics renderer.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The ruler copies the list and reads the lines of the segments from the document when it draws, so a host applies
-	/// the segments again after the text changed enough to move them.
+	/// The ruler copies the list and reads the lines of the spans from the document when it draws, so a host applies
+	/// the spans again after the text changed enough to move them.
 	/// </remarks>
 	public void SetDiagnostics(IReadOnlyList<DiagnosticSpan> spans)
 	{
@@ -830,10 +830,10 @@ public partial class OverviewRuler
 			[DiagnosticSeverity.Hint] = [],
 		};
 
-		foreach (DiagnosticSpan segment in _diagnostics)
+		foreach (DiagnosticSpan span in _diagnostics)
 		{
-			if (lines.TryGetValue(segment.Severity, out List<int>? severityLines))
-				severityLines.Add(document.GetLineByOffset(Math.Min(segment.Range.Offset, document.TextLength)).LineNumber);
+			if (lines.TryGetValue(span.Severity, out List<int>? severityLines))
+				severityLines.Add(document.GetLineByOffset(Math.Min(span.Range.Offset, document.TextLength)).LineNumber);
 		}
 
 		_diagnosticLines = lines;

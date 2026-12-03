@@ -325,7 +325,7 @@ public sealed partial class EditorLayoutTests
 			}
 		);
 
-		// g3 has no state and no tab, so it leaves, and the sizes of the rest scale to one.
+		// g3 has no state and no tab, so it leaves, and the shares of the rest scale to one.
 		EditorSplit root = Assert.IsInstanceOfType<EditorSplit>(layout.MainArea.Root);
 
 		Assert.HasCount(2, root.Children);

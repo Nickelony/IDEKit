@@ -78,23 +78,6 @@ public sealed record CodeActionPayload
 	public CodeActionDisabledPayload? Disabled { get; init; }
 }
 
-/// <summary>
-/// Represents the command of a code action: the identifier to execute plus its optional title and arguments.
-/// </summary>
-/// <param name="Title">The command title, or <see langword="null"/> when the server omitted it.</param>
-/// <param name="Command">The command identifier to execute.</param>
-/// <param name="Arguments">
-/// The command arguments in wire order, or <see langword="null"/> when the server sent none.
-/// </param>
-public readonly record struct CommandPayload(
-	[property: JsonPropertyName("title")] [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Title,
-	[property: JsonPropertyName("command")] string? Command,
-
-	[property: JsonPropertyName("arguments")]
-	[property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-		IReadOnlyList<JsonElement>? Arguments
-);
-
 /// <summary>Marks a code action as disabled together with the reason the server supplied.</summary>
 /// <param name="Reason">The user-facing reason the action is disabled.</param>
 public readonly record struct CodeActionDisabledPayload([property: JsonPropertyName("reason")] string? Reason);

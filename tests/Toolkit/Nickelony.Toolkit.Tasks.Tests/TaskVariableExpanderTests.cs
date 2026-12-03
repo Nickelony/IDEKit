@@ -189,12 +189,12 @@ public sealed class TaskVariableExpanderTests
 	public void Expand_ANullContext_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => TaskVariableExpander.Expand("text", null!));
 
 	[TestMethod]
-	public void Values_TheDictionaryOfTheCaller_IsCopied()
+	public void Variables_TheDictionaryOfTheCaller_IsCopied()
 	{
-		Dictionary<string, string> values = new() { ["a"] = "1" };
-		TaskContext context = new() { Variables = values };
+		Dictionary<string, string> variables = new() { ["a"] = "1" };
+		TaskContext context = new() { Variables = variables };
 
-		values["a"] = "2";
+		variables["a"] = "2";
 
 		Assert.AreEqual("1", TaskVariableExpander.Expand("${a}", context).Text);
 	}

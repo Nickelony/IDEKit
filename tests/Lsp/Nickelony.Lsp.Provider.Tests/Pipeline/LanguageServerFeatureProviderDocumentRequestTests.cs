@@ -114,7 +114,7 @@ public sealed class LanguageServerFeatureProviderDocumentRequestTests
 		Assert.IsNull(await provider.SendDocumentRequestAsync(request, TestContext.CancellationToken));
 		Assert.IsEmpty(client.GetSentMethodNames());
 
-		client.ExecuteCommands = [Method];
+		client.ExecuteCommandNames = [Method];
 		client.CustomRequestHandlers[Method] = (_, _) => Task.FromResult(JsonSerializer.SerializeToElement(new { lines = 1, line = 0 }));
 
 		Assert.IsNotNull(await provider.SendDocumentRequestAsync(request, TestContext.CancellationToken));

@@ -19,7 +19,7 @@ public sealed class DocumentPersisterTests
 		new(StoreCollaboratorsTestHost.IdentityOf(document), expected);
 
 	[TestMethod]
-	public async Task CommitAsync_ForADirtyDocument_WritesTheContentAndInstallsTheBaseline()
+	public async Task SaveAsync_ForADirtyDocument_WritesTheContentAndInstallsTheBaseline()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
@@ -39,7 +39,7 @@ public sealed class DocumentPersisterTests
 	}
 
 	[TestMethod]
-	public async Task CommitAsync_ForACleanDocumentWhoseFileExists_WritesNothing()
+	public async Task SaveAsync_ForACleanDocumentWhoseFileExists_WritesNothing()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
@@ -53,7 +53,7 @@ public sealed class DocumentPersisterTests
 	}
 
 	[TestMethod]
-	public async Task CommitAsync_ForACleanDocument_ReportsAConflictWhenTheExpectedStampDiffers()
+	public async Task SaveAsync_ForACleanDocument_ReportsAConflictWhenTheExpectedStampDiffers()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
@@ -68,7 +68,7 @@ public sealed class DocumentPersisterTests
 	}
 
 	[TestMethod]
-	public async Task CommitAsync_WithForceWrite_WritesACleanDocument()
+	public async Task SaveAsync_WithForceWrite_WritesACleanDocument()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);
@@ -84,7 +84,7 @@ public sealed class DocumentPersisterTests
 	}
 
 	[TestMethod]
-	public async Task CommitAsync_WhenTheWriteThrows_ReportsWriteFailedAndReleasesTheGate()
+	public async Task SaveAsync_WhenTheWriteThrows_ReportsWriteFailedAndReleasesTheGate()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc", s_stampA);

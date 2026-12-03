@@ -120,7 +120,7 @@ public sealed partial class TreeListView : IDisposable
 	private bool _isUpdatingScrollBar;
 	private bool _isDisposed;
 
-	private int _lastFocusIndex = -1;
+	private int _lastCurrentRowIndex = -1;
 	private object? _lastFocusKey;
 
 	private int _lastBoundRowCount = -1;
@@ -433,11 +433,11 @@ public sealed partial class TreeListView : IDisposable
 
 		_maxOffset = Math.Max(0.0, (Controller.RowCount * rowHeight) - height);
 
-		if (focus != _lastFocusIndex)
+		if (focus != _lastCurrentRowIndex)
 		{
 			object? focusKey = focus >= 0 && Controller.GetRows(focus, 1) is [{ } focusRow] ? focusRow.Key : null;
 
-			// A focused row whose index changed because rows came or went above it is the same row, so the view stays where it is.
+			// A current row whose index changed because rows came or went above it is the same row, so the view stays where it is.
 			bool isSameRow = focusKey is not null && Equals(focusKey, _lastFocusKey);
 
 			if (focus >= 0 && !isSameRow && !_isDragging && height > 0.0)
@@ -446,7 +446,7 @@ public sealed partial class TreeListView : IDisposable
 			_lastFocusKey = focusKey;
 		}
 
-		_lastFocusIndex = focus;
+		_lastCurrentRowIndex = focus;
 		ScrollOffset = Math.Clamp(ScrollOffset, 0.0, _maxOffset);
 
 		if (VerticalScrollPart is not null)

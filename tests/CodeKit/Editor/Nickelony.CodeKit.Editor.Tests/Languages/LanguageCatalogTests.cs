@@ -71,8 +71,9 @@ public sealed partial class LanguageCatalogTests
 	[TestMethod]
 	public void TheIdentifier_IsFoundWithoutRegardToCase()
 	{
-		Assert.AreSame(s_lua, s_catalog.TryGetLanguage("LUA"));
-		Assert.IsNull(s_catalog.TryGetLanguage("basic"));
+		Assert.IsTrue(s_catalog.TryGetLanguage("LUA", out LanguageDefinition? lua));
+		Assert.AreSame(s_lua, lua);
+		Assert.IsFalse(s_catalog.TryGetLanguage("basic", out _));
 	}
 
 	[TestMethod]
@@ -86,7 +87,7 @@ public sealed partial class LanguageCatalogTests
 
 		Assert.IsEmpty(catalog.Languages);
 		Assert.IsNull(catalog.FindByPath("a.lua", "#!lua"));
-		Assert.IsNull(catalog.TryGetLanguage("lua"));
+		Assert.IsFalse(catalog.TryGetLanguage("lua", out _));
 	}
 
 	[TestMethod]
@@ -95,7 +96,7 @@ public sealed partial class LanguageCatalogTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new LanguageCatalog(null!));
 		Assert.ThrowsExactly<ArgumentException>(() => new LanguageCatalog([null!]));
 		Assert.ThrowsExactly<ArgumentNullException>(() => s_catalog.FindByPath(null!));
-		Assert.ThrowsExactly<ArgumentNullException>(() => s_catalog.TryGetLanguage(null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => s_catalog.TryGetLanguage(null!, out _));
 	}
 
 	[TestMethod]

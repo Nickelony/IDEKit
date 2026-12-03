@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// </summary>
 /// <remarks>
 /// The first call marks the coordinator stopping and captures the active operations
-/// under the coordinator's lock, and the stop task it records is the one every later call observes. A view is released
+/// under the coordinator's lock, and the stop task it records is the one every later call observes. A view is closed
 /// through the dispatcher, so an empty registration set never invokes it. The registrations are drained under the lock
 /// before any view is closed, and new operations are refused by then, so a view whose close completes later is closed
 /// with nothing left to attach to it or to call it; the stop completes after every close completed.
@@ -109,7 +109,7 @@ internal sealed class CoordinatorTeardown
 			lock (_syncRoot)
 				registeredViews = _views.Drain();
 
-			// Views are released through the dispatcher; an empty registration set never
+			// Views are closed through the dispatcher; an empty registration set never
 			// invokes it, so teardown does not depend on a dispatcher with nothing to run.
 			if (registeredViews.Length > 0)
 			{
@@ -158,7 +158,7 @@ internal sealed class CoordinatorTeardown
 		}
 		catch (Exception)
 		{
-			// The other views are released all the same.
+			// The other views are closed all the same.
 		}
 	}
 

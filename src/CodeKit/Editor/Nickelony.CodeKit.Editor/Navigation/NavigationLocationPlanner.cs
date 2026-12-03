@@ -52,9 +52,9 @@ public static class NavigationLocationPlanner
 		selectionEnd = selectionStart + selectionLength;
 
 		int safeCaretOffset = Math.Max(selectionStart, Math.Min(caretOffset, selectionEnd));
-		int? scrollLine = location.PreferredLineNumber is int preferredLine ? Math.Max(1, Math.Min(preferredLine, lineCount)) : null;
+		int? scrollLineNumber = location.PreferredLineNumber is int preferredLineNumber ? Math.Max(1, Math.Min(preferredLineNumber, lineCount)) : null;
 
-		return new NavigationLocationPlan(new TextRange(selectionStart, selectionLength), safeCaretOffset, scrollLine);
+		return new NavigationLocationPlan(new TextRange(selectionStart, selectionLength), safeCaretOffset, scrollLineNumber);
 	}
 
 	private static int SnapOutOfCrLfInterior<TSource>(TSource text, int offset)

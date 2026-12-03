@@ -14,8 +14,8 @@ public sealed class IconThemeWriterTests
 
 	private static IconImageSet Source(params int[] sizes) => new(sizes.Select(size => IconImage.FromPng(IcnsTestHelpers.Pattern(size, 3))));
 
-	private static string IconPath(string root, int size, string name = "tomb-editor", string theme = "hicolor", string context = "apps") =>
-		Path.Combine(root, "share", "icons", theme, $"{size}x{size}", context, $"{name}.png");
+	private static string IconPath(string prefixFolderPath, int size, string name = "tomb-editor", string theme = "hicolor", string context = "apps") =>
+		Path.Combine(prefixFolderPath, "share", "icons", theme, $"{size}x{size}", context, $"{name}.png");
 
 	[TestMethod]
 	public async Task WriteAsync_ASource1024PixelsWide_WritesAPngForEveryDefaultSizeAtTheRightPath()
@@ -128,8 +128,8 @@ public sealed class IconThemeWriterTests
 		);
 
 		Assert.AreEqual(IconTargetOutcome.Written, result.Outcome);
-		Assert.IsTrue(File.Exists(IconPath(root: directory.Path, size: 48, name: "application-x-prj2", theme: "mytheme", context: "mimetypes")));
-		Assert.IsTrue(File.Exists(IconPath(root: directory.Path, size: 96, name: "application-x-prj2", theme: "mytheme", context: "mimetypes")));
+		Assert.IsTrue(File.Exists(IconPath(prefixFolderPath: directory.Path, size: 48, name: "application-x-prj2", theme: "mytheme", context: "mimetypes")));
+		Assert.IsTrue(File.Exists(IconPath(prefixFolderPath: directory.Path, size: 96, name: "application-x-prj2", theme: "mytheme", context: "mimetypes")));
 		Assert.HasCount(2, result.WrittenPaths);
 	}
 
@@ -199,17 +199,17 @@ public sealed class IconThemeWriterTests
 	public async Task WriteAsync_ARootThatDoesNotExistYet_IsCreated()
 	{
 		using var directory = new TemporaryFolder("icons-theme-");
-		string root = Path.Combine(directory.Path, "staging", "usr");
+		string prefixFolderPath = Path.Combine(directory.Path, "staging", "usr");
 
 		await IconThemeWriter.WriteAsync(
-			prefixFolderPath: root,
+			prefixFolderPath: prefixFolderPath,
 			iconName: "app",
 			source: Source(64),
 			options: new IconThemeOptions { Sizes = [16] },
 			cancellationToken: TestContext.CancellationToken
 		);
 
-		Assert.IsTrue(File.Exists(IconPath(root, 16, "app")));
+		Assert.IsTrue(File.Exists(IconPath(prefixFolderPath, 16, "app")));
 	}
 
 	[TestMethod]

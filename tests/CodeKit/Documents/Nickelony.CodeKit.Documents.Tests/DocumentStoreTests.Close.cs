@@ -5,25 +5,25 @@ namespace Nickelony.CodeKit.Documents.Tests;
 
 public sealed partial class DocumentStoreTests
 {
-	private static DocumentCloseRequest ReleaseOf(DocumentSnapshot snapshot) => new(snapshot.Identity);
+	private static DocumentCloseRequest CloseOf(DocumentSnapshot snapshot) => new(snapshot.Identity);
 
 	private async Task<DocumentSnapshot> OpenSnapshotAsync(DocumentStore store, string path) =>
 		(await store.OpenAsync(path, s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 	[TestMethod]
-	public async Task Release_OfAnOpenedDocument_StopsTrackingItAndALaterOpenReadsTheFileAgain()
+	public async Task Close_OfAnOpenedDocument_StopsTrackingItAndALaterOpenReadsTheFileAgain()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
 
-		DocumentCloseResult released = store.Close(ReleaseOf(opened));
+		DocumentCloseResult closed = store.Close(CloseOf(opened));
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, released.Outcome);
-		Assert.AreEqual(opened.Identity, released.RequestedIdentity);
-		Assert.AreEqual(opened.DocumentKey, released.Snapshot!.DocumentKey);
-		Assert.AreEqual("disk", released.Snapshot.Content);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
+		Assert.AreEqual(opened.Identity, closed.RequestedIdentity);
+		Assert.AreEqual(opened.DocumentKey, closed.Snapshot!.DocumentKey);
+		Assert.AreEqual("disk", closed.Snapshot.Content);
 		Assert.IsFalse(store.TryGetSnapshot(opened.DocumentUri, out _));
 		Assert.IsEmpty(store.GetSnapshots());
 
@@ -35,18 +35,18 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Release_ThenARequestWithTheReleasedIdentity_ReportsDocumentNotFound()
+	public async Task Close_ThenARequestWithTheClosedIdentity_ReportsDocumentNotFound()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
 
-		store.Close(ReleaseOf(opened));
+		store.Close(CloseOf(opened));
 
 		DocumentMutationResult replaced = store.Replace(new DocumentReplaceRequest(opened.Identity, "late", opened.FileFormat));
 		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(opened), TestContext.CancellationToken);
-		DocumentCloseResult again = store.Close(ReleaseOf(opened));
+		DocumentCloseResult again = store.Close(CloseOf(opened));
 
 		Assert.AreEqual(DocumentMutationOutcome.DocumentNotFound, replaced.Outcome);
 		Assert.AreEqual(DocumentSaveOutcome.DocumentNotFound, committed.Outcome);
@@ -55,17 +55,17 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Release_WithTheIdentityOfAnEarlierInstance_ReportsStaleDocumentInstanceAndKeepsTheNewOne()
+	public async Task Close_WithTheIdentityOfAnEarlierInstance_ReportsStaleInstanceAndKeepsTheNewOne()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot first = await OpenSnapshotAsync(store, TestPath("script.lua"));
 
-		store.Close(ReleaseOf(first));
+		store.Close(CloseOf(first));
 
 		DocumentSnapshot second = await OpenSnapshotAsync(store, TestPath("script.lua"));
-		DocumentCloseResult stale = store.Close(ReleaseOf(first));
+		DocumentCloseResult stale = store.Close(CloseOf(first));
 
 		Assert.AreEqual(DocumentCloseOutcome.StaleInstance, stale.Outcome);
 		Assert.AreEqual(second.DocumentKey, stale.Snapshot!.DocumentKey);
@@ -73,7 +73,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Release_OfADocumentWithUnsavedChanges_ReportsUnsavedChangesUntilTheCommit()
+	public async Task Close_OfADocumentWithUnsavedChanges_ReportsUnsavedChangesUntilTheSave()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -81,7 +81,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot opened = await OpenSnapshotAsync(store, TestPath("script.lua"));
 		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
 
-		DocumentCloseResult refused = store.Close(ReleaseOf(edited));
+		DocumentCloseResult refused = store.Close(CloseOf(edited));
 
 		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.Outcome);
 		Assert.AreEqual("logical", refused.Snapshot!.Content);
@@ -89,15 +89,15 @@ public sealed partial class DocumentStoreTests
 		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
 
 		DocumentSaveResult committed = await store.SaveAsync(CreateCommitRequest(edited), TestContext.CancellationToken);
-		DocumentCloseResult released = store.Close(ReleaseOf(committed.Snapshot!));
+		DocumentCloseResult closed = store.Close(CloseOf(committed.Snapshot!));
 
 		Assert.AreEqual(DocumentSaveOutcome.Saved, committed.Outcome);
-		Assert.AreEqual(DocumentCloseOutcome.Closed, released.Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
 		Assert.IsFalse(store.TryGetSnapshot(edited.DocumentUri, out _));
 	}
 
 	[TestMethod]
-	public async Task Release_AfterTheChangesWereDiscarded_ReleasesTheDocument()
+	public async Task Close_AfterTheChangesWereDiscarded_ClosesTheDocument()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -106,14 +106,14 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot edited = store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat)).Snapshot!;
 		DocumentSnapshot discarded = store.Discard(new DocumentDiscardRequest(edited.Identity)).Snapshot!;
 
-		DocumentCloseResult released = store.Close(ReleaseOf(discarded));
+		DocumentCloseResult closed = store.Close(CloseOf(discarded));
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, released.Outcome);
-		Assert.AreEqual("disk", released.Snapshot!.Content);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
+		Assert.AreEqual("disk", closed.Snapshot!.Content);
 	}
 
 	[TestMethod]
-	public async Task Release_AfterAReplacementAdvancedTheVersion_ReportsStaleDocument()
+	public async Task Close_AfterAReplacementAdvancedTheVersion_ReportsStaleVersion()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -122,7 +122,7 @@ public sealed partial class DocumentStoreTests
 
 		store.Replace(new DocumentReplaceRequest(opened.Identity, "logical", opened.FileFormat));
 
-		DocumentCloseResult stale = store.Close(ReleaseOf(opened));
+		DocumentCloseResult stale = store.Close(CloseOf(opened));
 
 		Assert.AreEqual(DocumentCloseOutcome.StaleVersion, stale.Outcome);
 		Assert.AreEqual("logical", stale.Snapshot!.Content);
@@ -131,7 +131,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileACommitIsInFlight_ReportsOperationInProgressAndKeepsTheDocument()
+	public async Task Close_WhileASaveIsInFlight_ReportsOperationInProgressAndKeepsTheDocument()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -147,7 +147,7 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		DocumentCloseResult held = store.Close(ReleaseOf(edited));
+		DocumentCloseResult held = store.Close(CloseOf(edited));
 
 		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, held.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(edited.DocumentUri, out _));
@@ -161,12 +161,12 @@ public sealed partial class DocumentStoreTests
 
 		DocumentSaveResult committed = await commit;
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(committed.Snapshot!)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(committed.Snapshot!)).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileASaveAsIsInFlight_ReportsOperationInProgressAndKeepsTheDocument()
+	public async Task Close_WhileASaveAsIsInFlight_ReportsOperationInProgressAndKeepsTheDocument()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -186,7 +186,7 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Replacements.WhenReachedAsync(1);
 
-		DocumentCloseResult held = store.Close(ReleaseOf(opened));
+		DocumentCloseResult held = store.Close(CloseOf(opened));
 
 		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, held.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(opened.DocumentUri, out _));
@@ -201,12 +201,12 @@ public sealed partial class DocumentStoreTests
 		DocumentSaveAsResult saved = await saveAs;
 
 		Assert.AreEqual(DocumentSaveAsOutcome.SavedAs, saved.Outcome);
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(saved.Snapshot!)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(saved.Snapshot!)).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileADeleteIsInFlight_ReportsOperationInProgressAndTheDeleteRemovesTheDocument()
+	public async Task Close_WhileADeleteIsInFlight_ReportsOperationInProgressAndTheDeleteRemovesTheDocument()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -224,17 +224,17 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Deletes.WhenReachedAsync(1);
 
-		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(ReleaseOf(opened)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(CloseOf(opened)).Outcome);
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
 		Assert.AreEqual(DocumentDeleteOutcome.Deleted, (await delete).Outcome);
-		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, store.Close(ReleaseOf(opened)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, store.Close(CloseOf(opened)).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileAFolderDeleteCoversTheDocument_ReportsOperationInProgressAndKeepsTheOthers()
+	public async Task Close_WhileAFolderDeleteCoversTheDocument_ReportsOperationInProgressAndKeepsTheOthers()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingDelete = new TaskCompletionSource<FileDeleteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -253,9 +253,9 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.DirectoryDeletes.WhenReachedAsync(1);
 
-		// The directory operation holds the gate of every document it covers, and a document outside it is released as usual.
-		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(ReleaseOf(inside)).Outcome);
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(outside)).Outcome);
+		// The directory operation holds the gate of every document it covers, and a document outside it is closed as usual.
+		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(CloseOf(inside)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(outside)).Outcome);
 
 		pendingDelete.SetResult(new FileDeleteResult(FileDeleteOutcome.Deleted));
 
@@ -265,7 +265,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileAFolderRenameCoversTheDocument_ReportsOperationInProgress()
+	public async Task Close_WhileAFolderRenameCoversTheDocument_ReportsOperationInProgress()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		var pendingMove = new TaskCompletionSource<FileMoveResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -283,26 +283,26 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.MoveDirectories.WhenReachedAsync(1);
 
-		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(ReleaseOf(inside)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.OperationInProgress, store.Close(CloseOf(inside)).Outcome);
 
 		pendingMove.SetResult(new FileMoveResult(FileMoveOutcome.Moved));
 
 		DocumentFolderRenameResult renamed = await rename;
 
 		Assert.AreEqual(DocumentFolderRenameOutcome.Renamed, renamed.Outcome);
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(renamed.Snapshots[0])).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(renamed.Snapshots[0])).Outcome);
 	}
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Release_WhileTheOpenOfThePathIsLoading_ReportsDocumentNotFoundAndTheOpenCompletes()
+	public async Task Close_WhileTheOpenOfThePathIsLoading_ReportsDocumentNotFoundAndTheOpenCompletes()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
 
 		DocumentSnapshot first = await OpenSnapshotAsync(store, TestPath("script.lua"));
 
-		store.Close(ReleaseOf(first));
+		store.Close(CloseOf(first));
 
 		var pendingRead = new TaskCompletionSource<FileReadResult>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -312,8 +312,8 @@ public sealed partial class DocumentStoreTests
 
 		await fileSystem.Reads.WhenReachedAsync(2);
 
-		// The path is not tracked while its load is in flight, so the release of the earlier instance finds nothing to stop tracking.
-		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, store.Close(ReleaseOf(first)).Outcome);
+		// The path is not tracked while its load is in flight, so the close of the earlier instance finds nothing to stop tracking.
+		Assert.AreEqual(DocumentCloseOutcome.DocumentNotFound, store.Close(CloseOf(first)).Outcome);
 
 		pendingRead.SetResult(FileReadResult.FromContent("late", s_defaultFormat, first.OnDiskStamp));
 
@@ -333,9 +333,9 @@ public sealed partial class DocumentStoreTests
 		await OpenSnapshotAsync(store, TestPath("b", "two.lua"));
 		await OpenSnapshotAsync(store, TestPath("a", "one.lua"));
 
-		DocumentSnapshot released = await OpenSnapshotAsync(store, TestPath("c", "three.lua"));
+		DocumentSnapshot closed = await OpenSnapshotAsync(store, TestPath("c", "three.lua"));
 
-		store.Close(ReleaseOf(released));
+		store.Close(CloseOf(closed));
 
 		Assert.AreSequenceEqual(
 			[TestPath("a", "one.lua"), TestPath("b", "two.lua")],

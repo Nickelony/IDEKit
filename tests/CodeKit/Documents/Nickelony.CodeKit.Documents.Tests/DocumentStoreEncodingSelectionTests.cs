@@ -285,7 +285,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Commit_AfterTheSelectorChoseWindows1252_WritesACharacterTypedLaterInThatCodePage()
+	public async Task Save_AfterTheSelectorChoseWindows1252_WritesACharacterTypedLaterInThatCodePage()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");
@@ -304,7 +304,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Reload_AfterACommitOfACharacterTypedInTheChosenCodePageAndAnExternalAppend_ReadsBackWhatTheStoreWrote()
+	public async Task Reload_AfterASaveOfACharacterTypedInTheChosenCodePageAndAnExternalAppend_ReadsBackWhatTheStoreWrote()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");
@@ -331,7 +331,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task ResolveExternalConflict_UseDiskAfterACommitOfACharacterTypedInTheChosenCodePage_ReadsBackWhatTheStoreWrote()
+	public async Task ResolveExternalConflict_UseDiskAfterASaveOfACharacterTypedInTheChosenCodePage_ReadsBackWhatTheStoreWrote()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");
@@ -362,7 +362,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Open_AfterTheDocumentWasReleased_FailsWhenTheCandidatesLeaveOutTheCodePageTheSelectorChose()
+	public async Task Open_AfterTheDocumentWasClosed_FailsWhenTheCandidatesLeaveOutTheCodePageTheSelectorChose()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");
@@ -380,7 +380,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Open_AfterTheDocumentWasReleased_ReadsTheCodePageOfTheSelectorWhenTheCandidatesNameIt()
+	public async Task Open_AfterTheDocumentWasClosed_ReadsTheCodePageOfTheSelectorWhenTheCandidatesNameIt()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");
@@ -579,7 +579,7 @@ public sealed class DocumentStoreEncodingSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Commit_InAnotherEncodingThanTheDocumentDecodedWith_EndsTheUseOfTheSelectorForLaterReloads()
+	public async Task Save_InAnotherEncodingThanTheDocumentDecodedWith_EndsTheUseOfTheSelectorForLaterReloads()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("script.txt");

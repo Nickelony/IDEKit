@@ -5,8 +5,8 @@ namespace Nickelony.Toolkit.Docking.Tests;
 
 /// <summary>
 /// A docking library of the test: a main window and floating windows of panes of documents, edited by gestures
-/// that do what the real libraries do when a person drags a tab, and realized from a snapshot the way an adapter
-/// realizes it.
+/// that do what the real libraries do when a person drags a tab, and that take a snapshot the way an adapter
+/// applies it.
 /// </summary>
 /// <remarks>
 /// A gesture edits the model and raises <see cref="Changed"/>, which a test connects to the synchronizer.
@@ -42,13 +42,13 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	public Pane? LastFocused { get; private set; }
 
 	/// <summary>The number of times that <see cref="Apply"/> ran.</summary>
-	public int RealizeCount { get; private set; }
+	public int ApplyCount { get; private set; }
 
 	/// <summary>
 	/// The gestures that <see cref="Apply"/> runs raise <see cref="Changed"/> too, as the events of a real
 	/// library do.
 	/// </summary>
-	public bool RaisesChangedWhileRealizing { get; set; }
+	public bool RaisesChangedWhileApplying { get; set; }
 
 	/// <summary>
 	/// A pane that loses its last document stays in its window, as a document dock of Dock
@@ -57,22 +57,22 @@ internal sealed class FakeDockingTarget : IDockingTarget
 	public bool KeepsEmptyPanes { get; set; }
 
 	/// <summary>Makes <see cref="Capture"/> throw, as a library does that cannot be read.</summary>
-	public bool FailsToDescribe { get; set; }
+	public bool FailsToCapture { get; set; }
 
 	/// <summary>
 	/// Makes <see cref="Apply"/> throw before it changes the library, as a hook of the host does that fails.
 	/// </summary>
-	public bool FailsToRealize { get; set; }
+	public bool FailsToApply { get; set; }
 
 	public DockingSnapshot Capture()
 	{
-		if (FailsToDescribe)
+		if (FailsToCapture)
 			throw new InvalidOperationException("The library cannot be read.");
 
 		return new DockingSnapshot
 		{
-			Main = DescribeWindow(Main),
-			Floating = [.. _floating.Select(DescribeWindow)],
+			Main = CaptureWindow(Main),
+			Floating = [.. _floating.Select(CaptureWindow)],
 			ActivePaneKey = Focused,
 			LastActivePaneKey = LastFocused,
 		};
@@ -80,10 +80,10 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 	public void Apply(DockingSnapshot wanted, DockingMap map)
 	{
-		if (FailsToRealize)
+		if (FailsToApply)
 			throw new InvalidOperationException("The library cannot be changed.");
 
-		RealizeCount++;
+		ApplyCount++;
 
 		Dictionary<object, Document> documents = new(ReferenceEqualityComparer.Instance);
 
@@ -113,7 +113,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 		Focused = (wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey) as Pane;
 
-		if (RaisesChangedWhileRealizing)
+		if (RaisesChangedWhileApplying)
 			Changed?.Invoke();
 	}
 
@@ -286,18 +286,18 @@ internal sealed class FakeDockingTarget : IDockingTarget
 
 	private Window[] Windows() => [Main, .. _floating];
 
-	private DockingAreaSnapshot DescribeWindow(Window window)
+	private DockingAreaSnapshot CaptureWindow(Window window)
 	{
 		return new DockingAreaSnapshot
 		{
 			Key = window.IsMain ? null : window,
-			Root = DescribeNode(window.Root),
+			Root = CaptureNode(window.Root),
 			Bounds = window.Bounds,
 			IsMaximized = window.IsMaximized,
 		};
 	}
 
-	private static DockingNodeSnapshot DescribeNode(FakeNode? node)
+	private static DockingNodeSnapshot CaptureNode(FakeNode? node)
 	{
 		return node switch
 		{
@@ -314,7 +314,7 @@ internal sealed class FakeDockingTarget : IDockingTarget
 			Split split => new DockingNodeSnapshot
 			{
 				Orientation = split.Orientation,
-				Children = [.. split.Children.Select(DescribeNode)],
+				Children = [.. split.Children.Select(CaptureNode)],
 				Shares = [.. split.Shares],
 			},
 

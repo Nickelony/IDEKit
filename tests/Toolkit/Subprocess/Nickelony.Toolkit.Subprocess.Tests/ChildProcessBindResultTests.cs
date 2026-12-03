@@ -28,7 +28,7 @@ public sealed class ChildProcessBindResultTests
 	}
 
 	[TestMethod]
-	public void AFailedResult_KeepsItsReasonAndItsException()
+	public void AFailedResult_KeepsItsMessageAndItsException()
 	{
 		var cause = new InvalidOperationException("refused");
 

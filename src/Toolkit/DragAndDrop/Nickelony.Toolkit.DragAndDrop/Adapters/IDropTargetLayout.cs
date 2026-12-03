@@ -34,7 +34,7 @@ public interface IDropTargetLayout
 	/// <param name="draggedKeys">The keys of the dragged items.</param>
 	bool IsInsideDragged(object key, IReadOnlyList<object> draggedKeys);
 
-	/// <summary>Returns what the zone calculator needs to know of an item.</summary>
+	/// <summary>Returns what the zone resolver needs to know of an item.</summary>
 	/// <param name="index">The index of the item.</param>
 	/// <param name="includeEndingAncestors">
 	/// Whether to fill <see cref="DropItemDescriptor.EndingAncestors"/>, which only a pointer left of the item

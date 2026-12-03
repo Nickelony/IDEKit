@@ -129,7 +129,7 @@ public sealed class PngCodec : IImageCodec
 	}
 
 	/// <inheritdoc/>
-	int IImageDecoder.MinHeaderLength => MinHeaderBytes;
+	int IImageDecoder.MinHeaderBytes => MinHeaderBytes;
 
 	/// <inheritdoc/>
 	bool IImageDecoder.CanDecode(ReadOnlySpan<byte> data) => CanDecode(data);

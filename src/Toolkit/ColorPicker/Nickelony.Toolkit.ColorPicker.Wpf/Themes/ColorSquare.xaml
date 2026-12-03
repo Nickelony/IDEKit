@@ -65,7 +65,7 @@
 
 		<Style.Triggers>
 			<Trigger Property="IsKeyboardFocused" Value="True">
-				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushActive}}" />
+				<Setter Property="BorderBrush" Value="{DynamicResource {x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushFocused}}" />
 			</Trigger>
 		</Style.Triggers>
 	</Style>

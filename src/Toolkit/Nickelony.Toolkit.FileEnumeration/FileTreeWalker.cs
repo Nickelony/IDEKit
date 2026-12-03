@@ -38,7 +38,7 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// </remarks>
 public static class FileTreeWalker
 {
-	/// <summary>Lists the files below a folder of the local disk.</summary>
+	/// <summary>Enumerates the files below a folder of the local disk.</summary>
 	/// <param name="folderPath">The folder to list.</param>
 	/// <param name="rootFolderPath">The root folder that the filter measures paths from.</param>
 	/// <param name="pathFilter">Decides which files and folders stay out of the list.</param>
@@ -53,7 +53,7 @@ public static class FileTreeWalker
 		EnumerateFiles(folderPath, rootFolderPath, pathFilter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 
 	/// <summary>
-	/// Lists the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files
+	/// Enumerates the files below a folder of a file system, leaving out what the globs, the <c>.gitignore</c> files
 	/// and the entry filter exclude.
 	/// </summary>
 	/// <param name="folderPath">The folder to list.</param>

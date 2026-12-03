@@ -17,17 +17,17 @@ public sealed class LineEditPlannerTests
 	/// <param name="marked">The text with its caret or selection marked.</param>
 	/// <param name="kind">The command to plan.</param>
 	/// <param name="folds">The collapsed fold ranges, in offsets of the unmarked text.</param>
-	private static string Run(string marked, LineEditKind kind, params TextRange[] folds) => Run(marked, kind, fallbackTerminator: null, folds);
+	private static string Run(string marked, LineEditKind kind, params TextRange[] folds) => Run(marked, kind, fallbackLineTerminator: null, folds);
 
-	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle fallbackTerminator) =>
-		Run(marked, kind, (LineTerminatorStyle?)fallbackTerminator);
+	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle fallbackLineTerminator) =>
+		Run(marked, kind, (LineTerminatorStyle?)fallbackLineTerminator);
 
-	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle? fallbackTerminator, params TextRange[] folds)
+	private static string Run(string marked, LineEditKind kind, LineTerminatorStyle? fallbackLineTerminator, params TextRange[] folds)
 	{
 		(string text, EditorSelection selection) = Parse(marked);
 
 		var snapshot = new StringTextSnapshot(text);
-		var request = new LineEditRequest(snapshot, selection, kind) { FoldedRanges = folds, FallbackLineTerminator = fallbackTerminator };
+		var request = new LineEditRequest(snapshot, selection, kind) { FoldedRanges = folds, FallbackLineTerminator = fallbackLineTerminator };
 
 		if (!LineEditPlanner.TryPlan(request, out LineEditPlan plan))
 			return Unchanged;
@@ -89,7 +89,7 @@ public sealed class LineEditPlannerTests
 	[DataRow(LineTerminatorStyle.Lf, "\n")]
 	[DataRow(LineTerminatorStyle.CrLf, "\r\n")]
 	[DataRow(LineTerminatorStyle.Cr, "\r")]
-	public void DuplicateDown_OfATextWithoutATerminator_TakesTheFallbackTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
+	public void DuplicateDown_OfATextWithoutATerminator_TakesTheFallbackLineTerminatorOfTheRequest(LineTerminatorStyle fallback, string expected) =>
 		Assert.AreEqual($"a{expected}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
 
 	[TestMethod]
@@ -99,7 +99,7 @@ public sealed class LineEditPlannerTests
 		Assert.AreEqual($"a{Environment.NewLine}a|", Run("a|", LineEditKind.DuplicateLinesDown, fallback));
 
 	[TestMethod]
-	public void DuplicateDown_OfATextWithATerminator_IgnoresTheFallbackTerminator() =>
+	public void DuplicateDown_OfATextWithATerminator_IgnoresTheFallbackLineTerminator() =>
 		Assert.AreEqual("a\r\na|\r\nb", Run("a|\r\nb", LineEditKind.DuplicateLinesDown, LineTerminatorStyle.Lf));
 
 	[TestMethod]

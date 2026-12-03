@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>
-/// The selected keys, the anchor of a range and the focused key; it knows no rows, so the controller turns a range
+/// The selected keys, the anchor of a range and the current key; it knows no rows, so the controller turns a range
 /// of rows into keys.
 /// </summary>
 internal sealed class TreeListSelectionTracker<TKey>
@@ -22,11 +22,11 @@ internal sealed class TreeListSelectionTracker<TKey>
 
 	internal bool HasAnchor { get; private set; }
 
-	internal bool HasFocus { get; private set; }
+	internal bool HasCurrent { get; private set; }
 
 	internal TKey? Anchor { get; private set; }
 
-	internal TKey? Focus { get; private set; }
+	internal TKey? Current { get; private set; }
 
 	internal bool IsSelected(TKey key) => _selected.Contains(key);
 
@@ -62,16 +62,16 @@ internal sealed class TreeListSelectionTracker<TKey>
 		HasAnchor = true;
 	}
 
-	internal void SetFocus(TKey key)
+	internal void SetCurrent(TKey key)
 	{
-		Focus = key;
-		HasFocus = true;
+		Current = key;
+		HasCurrent = true;
 	}
 
-	internal void ClearFocus()
+	internal void ClearCurrent()
 	{
-		Focus = default;
-		HasFocus = false;
+		Current = default;
+		HasCurrent = false;
 	}
 
 	internal void ClearAnchor()
@@ -80,7 +80,7 @@ internal sealed class TreeListSelectionTracker<TKey>
 		HasAnchor = false;
 	}
 
-	internal bool IsFocus(TKey key) => HasFocus && Focus is { } focus && _comparer.Equals(focus, key);
+	internal bool IsCurrent(TKey key) => HasCurrent && Current is { } current && _comparer.Equals(current, key);
 
 	internal bool IsAnchor(TKey key) => HasAnchor && Anchor is { } anchor && _comparer.Equals(anchor, key);
 
@@ -98,7 +98,7 @@ internal sealed class TreeListSelectionTracker<TKey>
 		if (HasAnchor && Anchor is { } anchor)
 			SetAnchor(map(anchor));
 
-		if (HasFocus && Focus is { } focus)
-			SetFocus(map(focus));
+		if (HasCurrent && Current is { } current)
+			SetCurrent(map(current));
 	}
 }

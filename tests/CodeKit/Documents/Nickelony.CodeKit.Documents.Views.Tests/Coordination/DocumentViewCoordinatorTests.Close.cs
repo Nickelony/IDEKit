@@ -19,7 +19,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_OfADocumentWithoutAView_StopsTrackingItAndRaisesNoChange()
+	public async Task CloseAsync_OfADocumentWithoutAView_StopsTrackingItAndRaisesNoChange()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		List<string> changes = RecordChanges(fixture.Coordinator);
@@ -39,7 +39,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_WhileAViewIsAttached_IsBlockedNamingTheViewAndKeepsTheDocument()
+	public async Task CloseAsync_WhileAViewIsAttached_IsBlockedNamingTheViewAndKeepsTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		var secondView = new FakeCoordinatorView(fixture, "second-view");
@@ -63,7 +63,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_AfterTheLastViewDetached_ReleasesTheDocument()
+	public async Task CloseAsync_AfterTheLastViewDetached_ClosesTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -81,7 +81,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_OfAnUnattachedDocumentWithUnsavedChanges_ReportsUnsavedChangesUntilTheHostCommits()
+	public async Task CloseAsync_OfAnUnattachedDocumentWithUnsavedChanges_ReportsUnsavedChangesUntilTheHostSaves()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -118,7 +118,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_WithTheIdentityOfAnEarlierInstance_ReportsTheStoreOutcomeEvenWhileAViewIsAttachedToTheNewOne()
+	public async Task CloseAsync_WithTheIdentityOfAnEarlierInstance_ReportsTheStoreOutcomeEvenWhileAViewIsAttachedToTheNewOne()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -139,7 +139,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_WithACanceledToken_ReportsCanceledAndKeepsTheDocument()
+	public async Task CloseAsync_WithACanceledToken_ReportsCanceledAndKeepsTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -160,7 +160,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_ReachesTheStoreAsAnActiveOperationFromTheDispatchedAction()
+	public async Task CloseAsync_ReachesTheStoreAsAnActiveOperationFromTheDispatchedAction()
 	{
 		RecordingDocumentStore? recording = null;
 
@@ -195,7 +195,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_AfterAStop_ThrowsObjectDisposed()
+	public async Task CloseAsync_AfterAStop_ThrowsObjectDisposed()
 	{
 		await using var fixture = new CoordinatorTestHost();
 

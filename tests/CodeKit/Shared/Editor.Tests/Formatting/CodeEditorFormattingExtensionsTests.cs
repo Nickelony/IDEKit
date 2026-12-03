@@ -15,7 +15,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 [STATestClass]
-public sealed class CodeEditorSavePassExtensionsTests
+public sealed class CodeEditorFormattingExtensionsTests
 {
 	private static readonly SavePassOptions s_everything = new()
 	{

@@ -20,8 +20,8 @@ public sealed class RoslynClientCommandReaderTests
 			Element(new { line = 2, character = 16 })
 		);
 
-		Assert.IsTrue(RoslynClientCommandReader.TryReadPeekReferences(command, out string? documentUri, out TextPosition position));
-		Assert.AreEqual("file:///C:/work/Probe.cs", documentUri);
+		Assert.IsTrue(RoslynClientCommandReader.TryReadPeekReferences(command, out string? uri, out TextPosition position));
+		Assert.AreEqual("file:///C:/work/Probe.cs", uri);
 		Assert.AreEqual(new TextPosition(2, 16), position);
 	}
 
@@ -34,8 +34,8 @@ public sealed class RoslynClientCommandReaderTests
 			Element(new { line = 2, character = 16 })
 		);
 
-		Assert.IsFalse(RoslynClientCommandReader.TryReadPeekReferences(command, out string? documentUri, out TextPosition position));
-		Assert.IsNull(documentUri);
+		Assert.IsFalse(RoslynClientCommandReader.TryReadPeekReferences(command, out string? uri, out TextPosition position));
+		Assert.IsNull(uri);
 		Assert.AreEqual(default, position);
 	}
 

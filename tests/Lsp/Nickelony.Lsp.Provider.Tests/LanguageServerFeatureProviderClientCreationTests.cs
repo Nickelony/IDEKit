@@ -34,7 +34,7 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 		Assert.IsFalse(provider.IsAvailable);
 		Assert.AreEqual(LanguageServerFeatureProviderState.Failed, provider.State);
-		Assert.AreEqual(TestProviders.MissingClientFailureMessage, Assert.ContainsSingle(failures).Failure.Message);
+		Assert.AreEqual(TestProviders.ClientUnavailableFailureMessage, Assert.ContainsSingle(failures).Failure.Message);
 	}
 
 	[TestMethod]
@@ -217,9 +217,9 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 	}
 
 	[TestMethod]
-	public void Constructor_HandsTheDocumentIdentityOfTheProviderOptionsToTheClient()
+	public void Constructor_HandsTheIdentityPolicyOfTheProviderOptionsToTheClient()
 	{
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
 
@@ -236,15 +236,15 @@ public sealed class LanguageServerFeatureProviderClientCreationTests
 
 			options: LanguageServerFeatureProviderOptions.Default with
 			{
-				IdentityPolicy = identity,
+				IdentityPolicy = identityPolicy,
 			}
 		);
 
-		Assert.AreSame(identity, RequireSpecification(provider).Options.IdentityPolicy);
+		Assert.AreSame(identityPolicy, RequireSpecification(provider).Options.IdentityPolicy);
 	}
 
 	[TestMethod]
-	public void Constructor_WithoutProviderOptions_HandsThePlatformDocumentIdentityToTheClient()
+	public void Constructor_WithoutProviderOptions_HandsThePlatformIdentityPolicyToTheClient()
 	{
 		using LanguageServerFeatureProvider provider = CreateProvider(TestProviders.Profile);
 		Assert.AreSame(LanguageServerFeatureProviderOptions.Default.IdentityPolicy, RequireSpecification(provider).Options.IdentityPolicy);

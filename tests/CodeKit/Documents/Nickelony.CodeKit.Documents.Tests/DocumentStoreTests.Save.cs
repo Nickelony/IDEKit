@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
-	public async Task Commit_DocumentNotFoundAndStaleInstance_ReportTheirOutcomes()
+	public async Task Save_DocumentNotFoundAndStaleInstance_ReportTheirOutcomes()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -37,7 +37,7 @@ public sealed partial class DocumentStoreTests
 	[TestMethod]
 	[DataRow(FileWriteOutcome.Canceled, DocumentSaveOutcome.Canceled, DisplayName = "Canceled")]
 	[DataRow(FileWriteOutcome.DestinationExists, DocumentSaveOutcome.WriteFailed, DisplayName = "DestinationExists")]
-	public async Task Commit_ReplacementOutcomes_MapToCommitOutcomes(FileWriteOutcome replacementOutcome, DocumentSaveOutcome expectedOutcome)
+	public async Task Save_ReplacementOutcomes_MapToSaveOutcomes(FileWriteOutcome replacementOutcome, DocumentSaveOutcome expectedOutcome)
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat) { ReplacementOutcome = replacementOutcome };
 		await using var store = new DocumentStore(fileSystem);
@@ -61,7 +61,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_EditDuringWrite_KeepsLaterLogicalEditDirtyWithoutRetry()
+	public async Task Save_EditDuringWrite_KeepsLaterLogicalEditDirtyWithoutRetry()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -105,7 +105,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_ReplacementStateUnknown_CanBeRecoveredByNextExplicitSave()
+	public async Task Save_ReplacementStateUnknown_CanBeRecoveredByNextExplicitSave()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat)
 		{
@@ -146,7 +146,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_Cancellation_LeavesLogicalDocumentDirty()
+	public async Task Save_Cancellation_LeavesLogicalDocumentDirty()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -178,7 +178,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_PreCanceledCleanDocument_ReportsCanceledWithoutWriting()
+	public async Task Save_PreCanceledCleanDocument_ReportsCanceledWithoutWriting()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -199,7 +199,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_ReplacementWithoutObservedStamp_RecapturesTheStamp()
+	public async Task Save_ReplacementWithoutObservedStamp_RecapturesTheStamp()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -229,7 +229,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_ReplacementWithoutObservedStampAndFailedRecapture_ReportsStateUnknown()
+	public async Task Save_ReplacementWithoutObservedStampAndFailedRecapture_ReportsStateUnknown()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -260,7 +260,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_UnencodableContent_ReportsInvalidEncoding()
+	public async Task Save_UnencodableContent_ReportsInvalidEncoding()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -292,7 +292,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_RootDocument_WritesInTheRootDirectory()
+	public async Task Save_RootDocument_WritesInTheRootDirectory()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -320,7 +320,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task CleanExistingCommit_IsNoOpWithoutCapturingOrWriting()
+	public async Task CleanExistingSave_IsNoOpWithoutCapturingOrWriting()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -339,7 +339,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task CleanExistingCommit_WithMismatchedExpectedStamp_ReportsExternalFileConflict()
+	public async Task CleanExistingSave_WithMismatchedExpectedStamp_ReportsExternalFileConflict()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -362,7 +362,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task StaleCommit_IsRejectedWithoutFilesystemWork()
+	public async Task StaleSave_IsRejectedWithoutFilesystemWork()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -586,7 +586,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task EditDuringCommit_InstallsCapturedBaselineAndLeavesLaterEditDirty()
+	public async Task EditDuringSave_InstallsCapturedBaselineAndLeavesLaterEditDirty()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
@@ -625,7 +625,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task DiscardAndSecondCommit_ReturnOperationInProgressWithoutSecondIo()
+	public async Task DiscardAndSecondSave_ReturnOperationInProgressWithoutSecondIo()
 	{
 		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat)
 		{
@@ -667,7 +667,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task QuickStart_OpenNewDocumentAndCommit_CreatesTheFile()
+	public async Task QuickStart_OpenNewDocumentAndSave_CreatesTheFile()
 	{
 		// Mirrors the package README quick start: the destination directory is created first because
 		// the commit writes a temporary file next to the target before replacing it.
@@ -741,7 +741,7 @@ public sealed partial class DocumentStoreTests
 		}
 
 		public override async Task<FileWriteResult> WriteAsync(
-			string destinationPath,
+			string path,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
 			CancellationToken cancellationToken

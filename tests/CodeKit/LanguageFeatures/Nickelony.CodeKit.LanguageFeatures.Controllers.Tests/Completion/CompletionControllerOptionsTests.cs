@@ -32,7 +32,7 @@ public sealed class CompletionControllerOptionsTests
 	}
 
 	[TestMethod]
-	public void RequestDebounceDelay_Negative_Throws()
+	public void DebounceDelay_Negative_Throws()
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CompletionControllerOptions.Default with
@@ -41,11 +41,11 @@ public sealed class CompletionControllerOptionsTests
 			}
 		);
 
-		Assert.AreEqual("RequestDebounceDelay", exception.ParamName);
+		Assert.AreEqual("DebounceDelay", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void RequestDebounceDelay_Zero_IsAccepted()
+	public void DebounceDelay_Zero_IsAccepted()
 	{
 		CompletionControllerOptions options = CompletionControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 		Assert.AreEqual(TimeSpan.Zero, options.DebounceDelay);

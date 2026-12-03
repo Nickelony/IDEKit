@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class PublishedSnapshotTests
 {
 	[TestMethod]
-	public void WithDisplayText_ReturnsACopyThatSharesTheMapsAndLeavesTheSourceWithoutText()
+	public void WithShortcutText_ReturnsACopyThatSharesTheMapsAndLeavesTheSourceWithoutText()
 	{
 		PublishedSnapshot source = BuildMaps();
 
@@ -24,7 +24,7 @@ public sealed class PublishedSnapshotTests
 	}
 
 	[TestMethod]
-	public void WithDisplayText_JoinsTheBindingsOfACommandAndSkipsACommandWithoutADispatchingBinding()
+	public void WithShortcutText_JoinsTheBindingsOfACommandAndSkipsACommandWithoutADispatchingBinding()
 	{
 		PublishedSnapshot source = BuildMaps();
 		IKeyDisplayTextFormatter formatter = KeyDisplayTextFormatter.Default;

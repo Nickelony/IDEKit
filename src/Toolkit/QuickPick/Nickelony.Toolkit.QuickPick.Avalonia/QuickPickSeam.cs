@@ -103,7 +103,7 @@ internal static class QuickPickSeam
 	/// <param name="modifiers">The modifiers held for the key press or the click.</param>
 	/// <param name="isMacOS">Whether the host runs on macOS.</param>
 	/// <returns><see langword="true"/> when the modifier of the system is held.</returns>
-	internal static bool OpensToSide(KeyModifiers modifiers, bool isMacOS) => modifiers.HasFlag(isMacOS ? KeyModifiers.Meta : KeyModifiers.Control);
+	internal static bool OpenToSide(KeyModifiers modifiers, bool isMacOS) => modifiers.HasFlag(isMacOS ? KeyModifiers.Meta : KeyModifiers.Control);
 
 	/// <include file="../../../../shared/docs/QuickPickSeam.xml" path="doc/members/member[@name='SubscribeInput']/*"/>
 	internal static IDisposable SubscribeInput(
@@ -116,7 +116,7 @@ internal static class QuickPickSeam
 	{
 		void KeyHandler(object? sender, KeyEventArgs e)
 		{
-			if (keyDown(e.Key, OpensToSide(e.KeyModifiers, OperatingSystem.IsMacOS())))
+			if (keyDown(e.Key, OpenToSide(e.KeyModifiers, OperatingSystem.IsMacOS())))
 				e.Handled = true;
 		}
 
@@ -134,7 +134,7 @@ internal static class QuickPickSeam
 			if (e.InitialPressMouseButton == MouseButton.Left && RowContainerOf(e.Source) is { } container)
 			{
 				e.Handled = true;
-				rowClicked(list.IndexFromContainer(container), OpensToSide(e.KeyModifiers, OperatingSystem.IsMacOS()));
+				rowClicked(list.IndexFromContainer(container), OpenToSide(e.KeyModifiers, OperatingSystem.IsMacOS()));
 			}
 		}
 

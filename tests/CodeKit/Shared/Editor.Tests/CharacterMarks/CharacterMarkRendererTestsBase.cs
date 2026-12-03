@@ -162,7 +162,7 @@ public abstract class CharacterMarkRendererTestsBase
 	}
 
 	[TestMethod]
-	public void MaxTextLength_Negative_Throws()
+	public void MaxTextCharacters_Negative_Throws()
 	{
 		(TextEditor _, HostWindow window, CharacterMarkRenderer renderer) = CreateHosted(MarkedText);
 

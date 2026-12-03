@@ -277,10 +277,10 @@ public sealed class FileOperationPlanner
 		foreach (string source in GetRoots(sourcePaths))
 		{
 			string name = Path.GetFileName(source);
-			bool isDirectory = _fileSystem.DirectoryExists(source);
+			bool isFolder = _fileSystem.DirectoryExists(source);
 
 			if (
-				isDirectory
+				isFolder
 				&& LocalPath.IsFolderOrDescendant(LocalPath.Normalize(destinationFolderPath), LocalPath.Normalize(source), NamePolicy.PathComparison)
 			)
 			{
@@ -294,7 +294,7 @@ public sealed class FileOperationPlanner
 
 			string destinationName = name;
 			bool overwrite = false;
-			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isDirectory) : FindEntry(destinationFolderPath, name);
+			FileTreeEntry? existing = sameFolder ? new FileTreeEntry(source, name, isFolder) : FindEntry(destinationFolderPath, name);
 
 			if (existing is { } entry)
 			{
@@ -313,7 +313,7 @@ public sealed class FileOperationPlanner
 				if (policy == FileConflictPolicy.Cancel)
 					return Refuse(verb, _messages.OperationCanceled);
 
-				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isDirectory)
+				if (policy == FileConflictPolicy.Overwrite && entry.IsDirectory != isFolder)
 					return Refuse(verb, FileOperationMessages.Format(_messages.CannotReplaceOtherKindFormat, name));
 
 				if (policy == FileConflictPolicy.Overwrite)
@@ -329,7 +329,7 @@ public sealed class FileOperationPlanner
 						candidate =>
 							FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
 
-						isDirectory,
+						isFolder,
 						_messages
 					);
 				}
@@ -342,7 +342,7 @@ public sealed class FileOperationPlanner
 					candidate =>
 						FindEntry(destinationFolderPath, candidate) is not null || planned.Contains(Combine(destinationFolderPath, candidate)),
 
-					isDirectory,
+					isFolder,
 					_messages
 				);
 			}

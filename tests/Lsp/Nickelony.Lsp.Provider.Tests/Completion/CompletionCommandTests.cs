@@ -33,7 +33,7 @@ public sealed class CompletionCommandTests
 	[TestMethod]
 	public void Parse_CommandThatTheServerExecutes_BecomesTheCommandOfTheItem()
 	{
-		using SynchronizerTestHost host = CreateHost(client => client.ExecuteCommands = [ServerCommand]);
+		using SynchronizerTestHost host = CreateHost(client => client.ExecuteCommandNames = [ServerCommand]);
 
 		CompletionItem item = ParseOne(host, ItemWithCommand(ServerCommand, "first", 2), factory: null);
 
@@ -48,7 +48,7 @@ public sealed class CompletionCommandTests
 	[TestMethod]
 	public void Parse_CommandThatTheServerExecutes_NeverGoesToTheProfile()
 	{
-		using SynchronizerTestHost host = CreateHost(client => client.ExecuteCommands = [ServerCommand]);
+		using SynchronizerTestHost host = CreateHost(client => client.ExecuteCommandNames = [ServerCommand]);
 
 		int asked = 0;
 
@@ -197,7 +197,7 @@ public sealed class CompletionCommandTests
 	{
 		using SynchronizerTestHost host = CreateHost(client =>
 		{
-			client.ExecuteCommands = [ServerCommand];
+			client.ExecuteCommandNames = [ServerCommand];
 			client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(ItemWithCommand(ServerCommand, "first"));
 		});
 

@@ -10,12 +10,12 @@ public sealed class LuaLanguageServerOptionsTests
 	[TestMethod]
 	public void OptionLists_TakeOwnedSnapshots()
 	{
-		var disabledDiagnostics = new List<string> { "unused-local" };
+		var disabledDiagnosticCodes = new List<string> { "unused-local" };
 		var additionalFolders = new List<string> { Path.Combine(TestPaths.Root, "Libraries", "Extra") };
 
-		var options = new LuaLanguageServerOptions { DisabledDiagnosticCodes = disabledDiagnostics, AdditionalLibraryFolders = additionalFolders };
+		var options = new LuaLanguageServerOptions { DisabledDiagnosticCodes = disabledDiagnosticCodes, AdditionalLibraryFolders = additionalFolders };
 
-		disabledDiagnostics.Add("another");
+		disabledDiagnosticCodes.Add("another");
 		additionalFolders.Clear();
 
 		Assert.HasCount(1, options.DisabledDiagnosticCodes);

@@ -45,8 +45,8 @@ public sealed class StickyScrollPlannerTests
 	[DataRow(4, new[] { "A" }, DisplayName = "TheClosingLineOfAnInnerScopeIsCoveredByTheOuterHeader")]
 	[DataRow(5, new[] { "A" }, DisplayName = "TheOuterScopeOutlastsTheInnerOne")]
 	[DataRow(6, new string[0], DisplayName = "TheLineAfterAScopeLeavesIt")]
-	public void Plan_FirstVisibleLineIndex_PinsTheScopesAroundIt(int firstVisibleLine, string[] expected) =>
-		Assert.AreSequenceEqual(expected, Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLine, maxLines: 5)));
+	public void Plan_FirstVisibleLineIndex_PinsTheScopesAroundIt(int firstVisibleLineIndex, string[] expected) =>
+		Assert.AreSequenceEqual(expected, Names(StickyScrollPlanner.Plan(Snapshot(), firstVisibleLineIndex, maxLines: 5)));
 
 	[TestMethod]
 	public void Plan_ScopeHeaderUnderThePinnedOnes_IsPinnedToo()
@@ -109,7 +109,7 @@ public sealed class StickyScrollPlannerTests
 	}
 
 	[TestMethod]
-	public void Plan_FirstVisibleLinePastTheText_IsClamped() =>
+	public void Plan_FirstVisibleLineIndexPastTheText_IsClamped() =>
 		Assert.IsEmpty(StickyScrollPlanner.Plan(DocumentSymbolSnapshot.Empty, firstVisibleLineIndex: 99, maxLines: 5));
 
 	[TestMethod]

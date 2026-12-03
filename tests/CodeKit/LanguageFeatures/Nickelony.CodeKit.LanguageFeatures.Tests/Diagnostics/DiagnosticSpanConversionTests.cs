@@ -9,7 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 /// into its diagnostic renderer.
 /// </summary>
 [TestClass]
-public sealed class DiagnosticSegmentConversionTests
+public sealed class DiagnosticSpanConversionTests
 {
 	[TestMethod]
 	public void Project_MapsOffsetsAndSeverityInOrder()

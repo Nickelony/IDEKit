@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 namespace Nickelony.Toolkit.Dialogs.Avalonia;
 
 /// <summary>
-/// Finds the window or top level that shows a view model by searching the visual tree of each window of the application for
+/// Resolves the window or top level that shows a view model by searching the visual tree of each window of the application for
 /// an element whose data context is the view model.
 /// </summary>
 /// <remarks>
@@ -22,13 +22,13 @@ namespace Nickelony.Toolkit.Dialogs.Avalonia;
 /// </remarks>
 public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 {
-	private readonly Func<IEnumerable<TopLevel>> _topLevels;
+	private readonly Func<IEnumerable<TopLevel>> _getTopLevels;
 
 	/// <summary>Creates a resolver that searches the windows or the top level of the application.</summary>
 	public DialogOwnerResolver()
 		: this(TopLevels) { }
 
-	internal DialogOwnerResolver(Func<IEnumerable<TopLevel>> getTopLevels) => _topLevels = getTopLevels;
+	internal DialogOwnerResolver(Func<IEnumerable<TopLevel>> getTopLevels) => _getTopLevels = getTopLevels;
 
 	/// <inheritdoc/>
 	/// <exception cref="ArgumentNullException"><paramref name="viewModel"/> is <see langword="null"/>.</exception>
@@ -36,11 +36,11 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<TopLevel>
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 
-		return Find(_topLevels(), viewModel);
+		return Resolve(_getTopLevels(), viewModel);
 	}
 
-	/// <summary>Finds the first of the top levels that holds the view model as the data context of one of its elements.</summary>
-	internal static TopLevel? Find(IEnumerable<TopLevel> topLevels, INotifyPropertyChanged viewModel) =>
+	/// <summary>Resolves the first of the top levels that holds the view model as the data context of one of its elements.</summary>
+	internal static TopLevel? Resolve(IEnumerable<TopLevel> topLevels, INotifyPropertyChanged viewModel) =>
 		topLevels.FirstOrDefault(topLevel => Holds(topLevel, viewModel));
 
 	private static IEnumerable<TopLevel> TopLevels()

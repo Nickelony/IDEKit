@@ -11,7 +11,7 @@ public sealed partial class LanguageServerClientTests
 	private const string CustomMethod = "razor/provideDynamicFileInfo";
 
 	[TestMethod]
-	public async Task ServerMessages_RequestOfARegisteredMethod_ReachesTheHandlerAndItsAnswerReachesTheServer()
+	public async Task ServerMessageHandlers_RequestOfARegisteredMethod_ReachesTheHandlerAndItsAnswerReachesTheServer()
 	{
 		JsonElement? received = null;
 
@@ -41,7 +41,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_NotificationOfARegisteredMethod_ReachesTheHandlerAndSendsNoAnswer()
+	public async Task ServerMessageHandlers_NotificationOfARegisteredMethod_ReachesTheHandlerAndSendsNoAnswer()
 	{
 		var seen = new TaskCompletionSource<JsonElement>(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -73,7 +73,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_RequestOfAMethodWithoutAHandler_AnswersMethodNotFound()
+	public async Task ServerMessageHandlers_RequestOfAMethodWithoutAHandler_AnswersMethodNotFound()
 	{
 		var hooks = new LanguageServerClientHooks
 		{
@@ -93,7 +93,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_RequestWithoutAHandlerAndWithoutAnyHook_AnswersMethodNotFound()
+	public async Task ServerMessageHandlers_RequestWithoutAHandlerAndWithoutAnyHook_AnswersMethodNotFound()
 	{
 		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
 
@@ -105,7 +105,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_ParametersOfEveryShape_ReachTheHandlerAsRawJson()
+	public async Task ServerMessageHandlers_ParametersOfEveryShape_ReachTheHandlerAsRawJson()
 	{
 		var shapes = new List<string>();
 
@@ -139,7 +139,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_HandlerThatThrows_AnswersInternalErrorWithoutTheExceptionText()
+	public async Task ServerMessageHandlers_HandlerThatThrows_AnswersInternalErrorWithoutTheExceptionText()
 	{
 		using var logger = new RecordingLogger(LogLevel.Debug);
 
@@ -170,7 +170,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_RequestFromAConnectionThatNoLongerAcceptsServerMessages_IsDroppedAndAnsweredWithNull()
+	public async Task ServerMessageHandlers_RequestFromAConnectionThatNoLongerAcceptsServerMessages_IsDroppedAndAnsweredWithNull()
 	{
 		int calls = 0;
 		bool accepting = true;
@@ -202,7 +202,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task ServerMessages_HandlerThatWaitsWhenItsSessionStops_IsCanceled()
+	public async Task ServerMessageHandlers_HandlerThatWaitsWhenItsSessionStops_IsCanceled()
 	{
 		var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		var canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -241,7 +241,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ServerMessages_NamesTheClientAnswersItself_AreRejected()
+	public void ServerMessageHandlers_NamesTheClientAnswersItself_AreRejected()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
@@ -253,7 +253,7 @@ public sealed partial class LanguageServerClientTests
 			}
 		);
 
-		Assert.AreEqual("ServerMessages", exception.ParamName);
+		Assert.AreEqual("ServerMessageHandlers", exception.ParamName);
 		Assert.Contains("workspace/applyEdit", exception.Message);
 	}
 
@@ -261,7 +261,7 @@ public sealed partial class LanguageServerClientTests
 	[DataRow("")]
 	[DataRow("   ")]
 	[DataRow("rpc.on")]
-	public void ServerMessages_UnusableMethodName_IsRejected(string method)
+	public void ServerMessageHandlers_UnusableMethodName_IsRejected(string method)
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
@@ -275,7 +275,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ServerMessages_NullHandler_IsRejected()
+	public void ServerMessageHandlers_NullHandler_IsRejected()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() =>
 			new LanguageServerClientHooks
@@ -286,7 +286,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ServerMessages_Assigned_IsCopied()
+	public void ServerMessageHandlers_Assigned_IsCopied()
 	{
 		var handlers = new Dictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>
 		{
@@ -301,7 +301,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public void ServerMessages_ReservedNames_AreTheMethodsTheRpcTargetDeclares()
+	public void ServerMessageHandlers_ReservedNames_AreTheMethodsTheRpcTargetDeclares()
 	{
 		string[] declared =
 		[

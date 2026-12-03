@@ -202,7 +202,7 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
-	public void RoutedPress_OpensOnLeftClickDisabled_LeavesThePressUnhandledByTheMargin()
+	public void RoutedPress_OpenOnLeftClickDisabled_LeavesThePressUnhandledByTheMargin()
 	{
 		using var hosted = new HostedMargin();
 
@@ -235,7 +235,7 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
-	public void OpensOnLeftClick_Disabled_ReportsTheClickUnhandledAndKeepsTheHostDrivenOpenWorking()
+	public void OpenOnLeftClick_Disabled_ReportsTheClickUnhandledAndKeepsTheHostDrivenOpenWorking()
 	{
 		using var hosted = new HostedMargin();
 
@@ -301,7 +301,7 @@ public sealed class CodeActionMarginTests
 	}
 
 	[TestMethod]
-	public void IndicatorPressed_OpensOnLeftClickDisabled_StillReportsThePressAndOpensNoMenu()
+	public void IndicatorPressed_OpenOnLeftClickDisabled_StillReportsThePressAndOpensNoMenu()
 	{
 		using var hosted = new HostedMargin();
 

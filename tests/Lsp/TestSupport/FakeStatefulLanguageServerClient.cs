@@ -177,7 +177,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 	public bool SupportsWorkspaceSymbolResolve { get; set; }
 	public bool SupportsCodeActions { get; set; } = true;
 	public bool SupportsCodeActionResolve { get; set; }
-	public IReadOnlyList<string> ExecuteCommands { get; set; } = [];
+	public IReadOnlyList<string> ExecuteCommandNames { get; set; } = [];
 	public bool SupportsReferences { get; set; } = true;
 	public bool SupportsRename { get; set; } = true;
 	public bool SupportsPrepareRename { get; set; }
@@ -214,7 +214,7 @@ internal sealed class FakeStatefulLanguageServerClient : ILanguageServerClient
 				SupportsWorkspaceSymbolResolve = SupportsWorkspaceSymbolResolve,
 				SupportsCodeActions = SupportsCodeActions,
 				SupportsCodeActionResolve = SupportsCodeActionResolve,
-				ExecuteCommandNames = ExecuteCommands,
+				ExecuteCommandNames = ExecuteCommandNames,
 				SupportsReferences = SupportsReferences,
 				SupportsRename = SupportsRename,
 				SupportsPrepareRename = SupportsPrepareRename,

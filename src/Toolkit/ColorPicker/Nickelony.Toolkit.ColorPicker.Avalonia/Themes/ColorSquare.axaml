@@ -11,21 +11,21 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#A0A0A0" />
-			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushFocused" Color="#0078D4" />
 			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
 			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#555555" />
-			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushFocused" Color="#3794FF" />
 			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
 			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="ColorSquareBorderBrush" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="ColorSquareBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorSquareBorderBrushFocused" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="ColorSquareThumbOuterBorderBrush" Color="#000000" />
 			<SolidColorBrush x:Key="ColorSquareThumbInnerBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
@@ -79,7 +79,7 @@
 		</Setter>
 
 		<Style Selector="^:focus">
-			<Setter Property="BorderBrush" Value="{DynamicResource ColorSquareBorderBrushActive}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorSquareBorderBrushFocused}" />
 		</Style>
 
 		<Style Selector="^:dragging /template/ Border#PART_Thumb">

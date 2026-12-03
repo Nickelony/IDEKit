@@ -4,15 +4,15 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.Markdown;
 
 /// <summary>
-/// Runs the Markdown emitters' shared hyperlink-activation chain: the configured opener callbacks in order,
+/// Runs the Markdown emitters' shared link-activation chain: the configured opener callbacks in order,
 /// the failure report, and the handled result.
 /// </summary>
 public static partial class MarkdownLinkActivator
 {
-	[LoggerMessage(EventId = 2001, EventName = "HyperlinkOpenFailed", Level = LogLevel.Warning, Message = "Opening hyperlink '{Uri}' failed.")]
+	[LoggerMessage(EventId = 2001, EventName = "LinkOpenFailed", Level = LogLevel.Warning, Message = "Opening link '{Uri}' failed.")]
 	private static partial void LogLinkOpenFailed(ILogger logger, string uri, Exception? exception);
 
-	/// <summary>Runs the opener chain for an openable hyperlink target.</summary>
+	/// <summary>Runs the opener chain for an openable link target.</summary>
 	/// <returns>
 	/// <see langword="true"/> when a callback handled the activation; otherwise, <see langword="false"/>.
 	/// </returns>
@@ -31,7 +31,7 @@ public static partial class MarkdownLinkActivator
 		// A callback result other than true counts as not handled, so the chain falls through to the
 		// next callback exactly as it would without the handler. When no callback handles the
 		// activation, the activation is ignored: the renderer never opens a link on its own.
-		if (options.OpenLink is { } openHyperlink && TryInvokeOpener(openHyperlink, uri, options))
+		if (options.OpenLink is { } openLink && TryInvokeOpener(openLink, uri, options))
 			return true;
 
 		return options.OpenExternalUri is { } openExternalUri && TryInvokeOpener(openExternalUri, uri, options);

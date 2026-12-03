@@ -41,7 +41,7 @@ internal sealed class WorkspaceEditRecorder(
 		if (result.Replacement is not { } replacement)
 			return;
 
-		HashSet<DocumentUri> committed = new(result.SavedDocuments.Select(static snapshot => snapshot.DocumentUri), _comparer);
+		HashSet<DocumentUri> saved = new(result.SavedDocuments.Select(static snapshot => snapshot.DocumentUri), _comparer);
 
 		foreach (DocumentReplacementChange change in replacement.Changes.DocumentChanges)
 		{
@@ -62,7 +62,7 @@ internal sealed class WorkspaceEditRecorder(
 					BeforeContent: change.BeforeContent,
 					AfterContent: change.AfterContent,
 					BeforeFormat: change.BeforeFileFormat,
-					WasSaved: committed.Contains(change.DocumentUri)
+					WasSaved: saved.Contains(change.DocumentUri)
 				)
 			);
 		}

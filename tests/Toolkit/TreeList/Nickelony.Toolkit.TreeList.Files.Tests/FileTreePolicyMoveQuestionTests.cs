@@ -19,10 +19,10 @@ public sealed class FileTreePolicyMoveQuestionTests
 	}
 
 	private static async Task<(FileTreeTestHost Host, DragPayload Payload)> StartDragOfAFileAsync(
-		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMove
+		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMoveAsync
 	)
 	{
-		FileTreeTestHost host = new(confirmMove: confirmMove);
+		FileTreeTestHost host = new(confirmMoveAsync: confirmMoveAsync);
 
 		_ = host.Tree.AddFolder("target");
 		_ = host.Tree.AddFile("a.txt");
@@ -119,7 +119,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task AMoveFromAnotherApplication_IsNotAskedAbout_BecauseThatApplicationDeletesItsFilesOnTheReportedMove()
 	{
-		using FileTreeTestHost host = new(confirmMove: Answer(false));
+		using FileTreeTestHost host = new(confirmMoveAsync: Answer(false));
 		string outside = host.Tree.AddFile("elsewhere/x.txt");
 		_ = host.Tree.AddFolder("target");
 		host.Source.Refresh();
@@ -136,7 +136,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task ATreeWithNoQuestion_MovesWithoutAsking()
 	{
-		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(confirmMove: null);
+		(FileTreeTestHost host, DragPayload payload) = await StartDragOfAFileAsync(confirmMoveAsync: null);
 
 		using (host)
 		{

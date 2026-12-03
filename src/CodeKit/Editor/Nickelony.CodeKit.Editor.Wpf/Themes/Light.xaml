@@ -47,9 +47,9 @@
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelBackground}" Color="#FFFFFF" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelSplitterBackground}" Color="#E5E5E5" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedLineBrush}" Color="#302EA043" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}" Color="#702EA043" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedInlineBrush}" Color="#702EA043" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedLineBrush}" Color="#30F85149" />
-	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedWordBrush}" Color="#70F85149" />
+	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedInlineBrush}" Color="#70F85149" />
 	<SolidColorBrush x:Key="{x:Static local:EditorResourceKeys.DiffPanelActionIconBrush}" Color="#E0808080" />
 
 	<!-- MergePanel -->

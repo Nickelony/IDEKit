@@ -495,7 +495,7 @@ public sealed class ApplicationIconWriterTests
 	[DataRow("ThemeIconName", "bad/name")]
 	[DataRow("ThemeIconName", ".hidden")]
 	[DataRow("BundlePath", " ")]
-	[DataRow("ThemeRootPath", " ")]
+	[DataRow("ThemePrefixFolderPath", " ")]
 	[DataRow("IcnsFilePath", "")]
 	public async Task WriteAsync_AnArgumentOfALaterTargetThatIsInvalid_ThrowsBeforeAnyTargetIsWritten(string property, string value)
 	{
@@ -512,7 +512,7 @@ public sealed class ApplicationIconWriterTests
 		{
 			"ThemeIconName" => request with { ThemeIconName = value },
 			"BundlePath" => request with { BundlePath = value },
-			"ThemeRootPath" => request with { ThemePrefixFolderPath = value },
+			"ThemePrefixFolderPath" => request with { ThemePrefixFolderPath = value },
 			_ => request with { IcnsFilePath = value },
 		};
 

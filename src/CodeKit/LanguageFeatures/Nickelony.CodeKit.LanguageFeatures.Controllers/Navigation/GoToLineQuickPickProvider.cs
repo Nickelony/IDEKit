@@ -38,7 +38,7 @@ public sealed class GoToLineQuickPickProvider : IQuickPickProvider
 	private readonly GoToLineQuickPickOptions _options;
 
 	private CodeEditor? _previewed;
-	private (int Line, int Column) _caretBeforePreview;
+	private (int LineNumber, int ColumnNumber) _caretBeforePreview;
 
 	/// <param name="getTarget">
 	/// Gets the editor to move the caret in, or <see langword="null"/> when no editor is open.

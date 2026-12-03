@@ -31,13 +31,13 @@ public sealed class EditorDocumentView : DocumentTextViewBase
 
 	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
 	/// <param name="editor">The editor the view shows the document in.</param>
-	/// <param name="publishDelay">
+	/// <param name="publishDebounceDelay">
 	/// How long typing pauses before the view publishes the editor text, or <see langword="null"/> to publish
 	/// only when asked.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
-	public EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDelay = null)
-		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), publishDelay)
+	public EditorDocumentView(string viewId, TextEditor editor, TimeSpan? publishDebounceDelay = null)
+		: base(viewId, UiDispatcher.From((editor ?? throw new ArgumentNullException(nameof(editor))).Dispatcher), publishDebounceDelay)
 	{
 		_editor = editor;
 		_editor.TextChanged += HandleEditorTextChanged;

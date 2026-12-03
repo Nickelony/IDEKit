@@ -126,15 +126,15 @@ public sealed class BmpEncodeTests
 	[TestMethod]
 	[DataRow(true)]
 	[DataRow(false)]
-	public void EncodeDib_ThenDecodeDib_ReturnsTheSamePixelsAndTheLength(bool opaque)
+	public void EncodeDib_ThenDecodeDib_ReturnsTheSamePixelsAndTheBytesConsumed(bool opaque)
 	{
 		RasterImage image = Random(9, 5, opaque);
 
 		byte[] dib = BmpCodec.EncodeDib(image);
 
-		RasterImage decoded = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = 45 }, out int length).GetImage();
+		RasterImage decoded = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = 45 }, out int bytesConsumed).GetImage();
 
-		Assert.AreEqual(dib.Length, length);
+		Assert.AreEqual(dib.Length, bytesConsumed);
 		Assert.AreSequenceEqual(image.Pixels.ToArray(), decoded.Pixels.ToArray());
 	}
 

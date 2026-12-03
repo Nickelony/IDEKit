@@ -45,7 +45,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithView_ReleaseBetweenTheStoreOpenAndTheRegistration_LoadsTheDocumentAgainAndAttaches()
+	public async Task OpenWithView_CloseBetweenTheStoreOpenAndTheRegistration_LoadsTheDocumentAgainAndAttaches()
 	{
 		var dispatcher = new ParkingDispatcher();
 		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
@@ -86,7 +86,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_RegistrationBeforeTheCheck_IsBlockedByTheNewView()
+	public async Task CloseAsync_RegistrationBeforeTheCheck_IsBlockedByTheNewView()
 	{
 		var dispatcher = new ParkingDispatcher();
 		await using var fixture = new CoordinatorTestHost(customDispatch: dispatcher.Dispatch);
@@ -96,7 +96,7 @@ public sealed partial class DocumentViewCoordinatorTests
 		// The release is requested and its dispatched check waits, so the attach registers first.
 		dispatcher.ParkAfter(0);
 
-		Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> releasing = fixture.Coordinator.CloseAsync(
+		Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> closing = fixture.Coordinator.CloseAsync(
 			new DocumentCloseRequest(tracked.Identity)
 		);
 
@@ -112,7 +112,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			dispatcher.ReleaseParked();
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await releasing;
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> blocked = await closing;
 
 		Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
 		Assert.IsNull(blocked.StoreResult);

@@ -19,9 +19,9 @@ public sealed class ThreeWayMergerTests
 		DisplayName = "A duplicated line keeps the other change on the line it changed"
 	)]
 	[DataRow("", "x", "", "x", DisplayName = "A change on one side only")]
-	public void Merge_ChangesThatShareNoLine_MergeWithoutAConflict(string baseText, string ourText, string theirText, string expected)
+	public void Merge_ChangesThatShareNoLine_MergeWithoutAConflict(string baseText, string currentText, string incomingText, string expected)
 	{
-		MergeResult result = ThreeWayMerger.Merge(baseText, ourText, theirText);
+		MergeResult result = ThreeWayMerger.Merge(baseText, currentText, incomingText);
 
 		Assert.IsFalse(result.HasConflicts);
 		Assert.IsTrue(result.IsResolved);
@@ -34,9 +34,9 @@ public sealed class ThreeWayMergerTests
 	[DataRow("base\n", "base\nA\n", "base\nB\n", DisplayName = "Two insertions at one point")]
 	[DataRow("abab", "ababab", "XYab", DisplayName = "Repeated text on one line")]
 	[DataRow("", "x", "y", DisplayName = "Two insertions into an empty text")]
-	public void Merge_ChangesThatDifferOnALine_ReportAConflict(string baseText, string ourText, string theirText)
+	public void Merge_ChangesThatDifferOnALine_ReportAConflict(string baseText, string currentText, string incomingText)
 	{
-		MergeResult result = ThreeWayMerger.Merge(baseText, ourText, theirText);
+		MergeResult result = ThreeWayMerger.Merge(baseText, currentText, incomingText);
 
 		Assert.IsTrue(result.HasConflicts);
 		Assert.IsFalse(result.IsResolved);
@@ -45,11 +45,11 @@ public sealed class ThreeWayMergerTests
 	[TestMethod]
 	[DataRow(true, "V1\n2\nV3\n4\nS5\n")]
 	[DataRow(false, "V1\n2\nS3\n4\nS5\n")]
-	public void DecideAll_TakesOneSideOfTheConflictingRegion_AndKeepsTheOtherHunksOfBothSides(bool takesOurs, string expected)
+	public void DecideAll_TakesOneSideOfTheConflictingRegion_AndKeepsTheOtherHunksOfBothSides(bool takesCurrent, string expected)
 	{
 		MergeResult result = ThreeWayMerger.Merge("1\n2\n3\n4\n5\n", "V1\n2\nV3\n4\n5\n", "1\n2\nS3\n4\nS5\n");
 
-		string resolved = result.DecideAll(takesOurs ? MergeDecision.Current : MergeDecision.Incoming).GetText();
+		string resolved = result.DecideAll(takesCurrent ? MergeDecision.Current : MergeDecision.Incoming).GetText();
 
 		Assert.AreEqual(expected, resolved);
 	}
@@ -107,12 +107,12 @@ public sealed class ThreeWayMergerTests
 	[TestMethod]
 	public void GetText_ASideThatEndsWithTheEmptyLineAfterAFinalTerminator_AddsNoBlankLine()
 	{
-		MergeResult theirsLast = ThreeWayMerger.Merge("a\nb", "a\nB", "a\nb\n");
-		MergeResult oursLast = ThreeWayMerger.Merge("a\nb", "a\nb\n", "a\nB");
+		MergeResult incomingLast = ThreeWayMerger.Merge("a\nb", "a\nB", "a\nb\n");
+		MergeResult currentLast = ThreeWayMerger.Merge("a\nb", "a\nb\n", "a\nB");
 
-		Assert.AreEqual("a\n<<<<<<< ours\nB\n=======\nb\n>>>>>>> theirs\n", theirsLast.GetText());
-		Assert.AreEqual("a\n<<<<<<< ours\nb\n=======\nB\n>>>>>>> theirs\n", oursLast.GetText());
-		Assert.AreEqual("a\nB\nb\n", theirsLast.DecideAll(MergeDecision.Both).GetText());
+		Assert.AreEqual("a\n<<<<<<< ours\nB\n=======\nb\n>>>>>>> theirs\n", incomingLast.GetText());
+		Assert.AreEqual("a\n<<<<<<< ours\nb\n=======\nB\n>>>>>>> theirs\n", currentLast.GetText());
+		Assert.AreEqual("a\nB\nb\n", incomingLast.DecideAll(MergeDecision.Both).GetText());
 	}
 
 	[TestMethod]
@@ -224,17 +224,17 @@ public sealed class ThreeWayMergerTests
 		for (int iteration = 0; iteration < 500; iteration++)
 		{
 			string[] baseLines = [.. Enumerable.Range(0, random.Next(0, 12)).Select(index => $"line {index}\n")];
-			string[] ours = Edit(baseLines, random, "ours");
-			string[] theirs = Edit(baseLines, random, "theirs");
+			string[] current = Edit(baseLines, random, "ours");
+			string[] incoming = Edit(baseLines, random, "theirs");
 
-			MergeResult result = ThreeWayMerger.Merge(baseLines, ours, theirs);
+			MergeResult result = ThreeWayMerger.Merge(baseLines, current, incoming);
 
 			// A side that did not change the base leaves the other side as the whole result.
-			if (ours.SequenceEqual(baseLines))
-				Assert.AreEqual(string.Concat(theirs), result.GetText());
+			if (current.SequenceEqual(baseLines))
+				Assert.AreEqual(string.Concat(incoming), result.GetText());
 
-			if (theirs.SequenceEqual(baseLines))
-				Assert.AreEqual(string.Concat(ours), result.GetText());
+			if (incoming.SequenceEqual(baseLines))
+				Assert.AreEqual(string.Concat(current), result.GetText());
 
 			if (!result.HasConflicts)
 			{

@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// <item>
 /// <description>
 /// The class listens to the coordinator. A history follows the rename of its document, and it marks its saved point
-/// when the document is committed, saved as, reloaded from disk or discarded.
+/// when the document is saved, saved as, reloaded from disk or discarded.
 /// </description>
 /// </item>
 /// <item>
@@ -225,8 +225,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// The entry checks that the text of the document
 	/// is what the change left and answers blocked otherwise, and it restores no caret. A host uses it for a document
 	/// that no editor engine records, and the recorder of an editor degrades its entries to it when the editor closes.
-	/// A document that the store does not track, such as a closed file that the host released, is opened from its file,
-	/// written and committed, and released again, as the entry of a workspace edit does for the files
+	/// A document that the store does not track, such as a closed file that the host closed, is opened from its file,
+	/// written and saved, and closed again, as the entry of a workspace edit does for the files
 	/// that no view shows.
 	/// </remarks>
 	public IUndoEntry CreateTextEntry(DocumentUri documentUri, string description, string beforeText, string afterText)
@@ -336,14 +336,14 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// <summary>The histories of the documents that lie at or below a folder.</summary>
 	internal IReadOnlyList<UndoHistory> GetHistoriesUnder(string folderPath)
 	{
-		LocalPathComparisonPolicy comparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
+		LocalPathComparisonPolicy pathComparison = _coordinator.Documents.Options.IdentityPolicy.DefaultPathComparison;
 
 		lock (_syncRoot)
 		{
 			return
 			[
 				.. _known.Where(history =>
-					history.Key is DocumentUri { LocalPath: { } path } && LocalPath.IsFolderOrDescendant(path, folderPath, comparison)
+					history.Key is DocumentUri { LocalPath: { } path } && LocalPath.IsFolderOrDescendant(path, folderPath, pathComparison)
 				),
 			];
 		}
@@ -355,13 +355,13 @@ public sealed class DocumentHistoryTracker : IDisposable
 	/// Creates the entry that undoes and redoes a text change of a document that the store does not track,
 	/// through its file.
 	/// </summary>
-	internal IUndoEntry CreateFileTextEntry(string filePath, string description, string textBefore, string textAfter)
+	internal IUndoEntry CreateFileTextEntry(string filePath, string description, string beforeText, string afterText)
 	{
 		return new WorkspaceFilesUndoEntry(
 			coordinator: _coordinator,
 			openOptions: _openOptions,
 			description,
-			actions: [new TextChangeAction(filePath, BeforeContent: textBefore, AfterContent: textAfter, BeforeFormat: null, WasSaved: true)],
+			actions: [new TextChangeAction(filePath, BeforeContent: beforeText, AfterContent: afterText, BeforeFormat: null, WasSaved: true)],
 			textWritten: NoteText
 		);
 	}
@@ -429,8 +429,8 @@ public sealed class DocumentHistoryTracker : IDisposable
 
 				break;
 
-			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldUri:
-				FollowRename(oldUri, documentUri);
+			case AttachedDocumentChangeKind.Renamed when e.OldDocumentUri is { } oldDocumentUri:
+				FollowRename(oldDocumentUri, documentUri);
 				FollowStore(documentUri, e.Snapshot);
 				break;
 

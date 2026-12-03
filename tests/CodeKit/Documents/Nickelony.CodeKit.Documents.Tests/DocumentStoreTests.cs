@@ -457,7 +457,7 @@ public sealed partial class DocumentStoreTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{
@@ -467,7 +467,7 @@ public sealed partial class DocumentStoreTests
 		public virtual Task<FileMoveResult> MoveDirectoryAsync(
 			string sourcePath,
 			string destinationPath,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{
@@ -595,7 +595,7 @@ public sealed partial class DocumentStoreTests
 		}
 
 		public override Task<FileWriteResult> WriteAsync(
-			string destinationPath,
+			string path,
 			ReadOnlyMemory<byte> content,
 			FileStamp expectedStamp,
 			CancellationToken cancellationToken
@@ -603,7 +603,7 @@ public sealed partial class DocumentStoreTests
 		{
 			Replacements.Advance();
 
-			LastWriteDestination = destinationPath;
+			LastWriteDestination = path;
 			LastReplacementExpectedStamp = expectedStamp;
 
 			cancellationToken.ThrowIfCancellationRequested();
@@ -689,7 +689,7 @@ public sealed partial class DocumentStoreTests
 			string sourcePath,
 			string destinationPath,
 			FileStamp expectedSourceStamp,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{
@@ -709,7 +709,7 @@ public sealed partial class DocumentStoreTests
 		public override Task<FileMoveResult> MoveDirectoryAsync(
 			string sourcePath,
 			string destinationPath,
-			DocumentIdentityPolicy identity,
+			DocumentIdentityPolicy identityPolicy,
 			CancellationToken cancellationToken
 		)
 		{

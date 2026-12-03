@@ -189,7 +189,7 @@ internal sealed class SampleFindAndReplace
 		string replacement = arguments.ReplacementText ?? ReplaceText;
 		FileSearchQuery query = CreateQuery(search, arguments.Include, arguments.Exclude);
 
-		FileSearchHandle handle = FileSearchOperations.StartSearch(_files.Root, query, CreateOptions());
+		FileSearchHandle handle = FileSearchOperations.StartSearch(_files.RootFolderPath, query, CreateOptions());
 		List<FileSearchFileMatch> found = [];
 
 		await foreach (FileSearchFileMatch file in handle.Files)
@@ -253,7 +253,7 @@ internal sealed class SampleFindAndReplace
 
 		// A file that was opened only to plan keeps no tracking when nothing changed it.
 		foreach (FileSearchFileMatch file in files)
-			await _documents.ReleaseAsync(file.FilePath);
+			await _documents.CloseAsync(file.FilePath);
 
 		int replacements = documentEdits.Sum(documentEdit => documentEdit.TextEdits.Count);
 
@@ -326,7 +326,7 @@ internal sealed class SampleFindAndReplace
 		try
 		{
 			FileSearchHandle handle = FileSearchOperations.StartSearch(
-				rootFolderPath: _files.Root,
+				rootFolderPath: _files.RootFolderPath,
 				query,
 				options: CreateOptions(),
 				cancellationToken: cancellation.Token

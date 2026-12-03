@@ -84,7 +84,7 @@ public sealed partial class CompletionRequestGateTests
 	{
 		int contextVersion = 1;
 
-		using var host = new CompletionRequestGateTestHost { ContextVersionProvider = () => contextVersion };
+		using var host = new CompletionRequestGateTestHost { GetContextVersion = () => contextVersion };
 		using CompletionRequestGate gate = host.CreateGate();
 
 		var provider = new CompletionRequestGateTestHost.GatedDecision();
@@ -104,7 +104,7 @@ public sealed partial class CompletionRequestGateTests
 	[TestMethod]
 	public void RequestAsync_ContextVersionUnchanged_AppliesTheDecision()
 	{
-		using var host = new CompletionRequestGateTestHost { ContextVersionProvider = static () => 7 };
+		using var host = new CompletionRequestGateTestHost { GetContextVersion = static () => 7 };
 		using CompletionRequestGate gate = host.CreateGate();
 
 		var provider = new CompletionRequestGateTestHost.GatedDecision();
@@ -119,13 +119,13 @@ public sealed partial class CompletionRequestGateTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ContextVersionProviderThrowsWhenTheDecisionArrives_IsContainedAndLogged()
+	public void RequestAsync_GetContextVersionThrowsWhenTheDecisionArrives_IsContainedAndLogged()
 	{
 		int calls = 0;
 
 		using var host = new CompletionRequestGateTestHost
 		{
-			ContextVersionProvider = () => ++calls == 1 ? 1 : throw new InvalidOperationException("Version failed."),
+			GetContextVersion = () => ++calls == 1 ? 1 : throw new InvalidOperationException("Version failed."),
 		};
 
 		using CompletionRequestGate gate = host.CreateGate();
@@ -145,13 +145,13 @@ public sealed partial class CompletionRequestGateTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_ThrowingContextVersionProvider_IsContainedAndLoggedAndStartsNoRequest()
+	public void RequestAsync_ThrowingGetContextVersion_IsContainedAndLoggedAndStartsNoRequest()
 	{
 		bool providerCalled = false;
 
 		using var host = new CompletionRequestGateTestHost
 		{
-			ContextVersionProvider = static () => throw new InvalidOperationException("Version failed."),
+			GetContextVersion = static () => throw new InvalidOperationException("Version failed."),
 		};
 
 		using CompletionRequestGate gate = host.CreateGate();

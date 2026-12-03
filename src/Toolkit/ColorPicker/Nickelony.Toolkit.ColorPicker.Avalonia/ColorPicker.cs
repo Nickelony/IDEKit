@@ -95,7 +95,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	private ArgbColor _liveColor = ArgbColor.Black;
 
 	private bool _hasIntensity;
-	private bool _hasRecent;
+	private bool _hasRecentColors;
 
 	static ColorPicker()
 	{
@@ -106,7 +106,7 @@ public sealed partial class ColorPicker : TemplatedControl
 		IsAlphaEnabledProperty.Changed.AddClassHandler<ColorPicker>(
 			(picker, _) =>
 			{
-				picker.PseudoClasses.Set(":has-alpha", picker.IsAlphaEnabled);
+				picker.PseudoClasses.Set(":alpha-enabled", picker.IsAlphaEnabled);
 				picker.HandleIsAlphaEnabledChanged();
 			}
 		);
@@ -120,7 +120,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	{
 		RecentColors = new ColorPalette("Recent", []);
 
-		PseudoClasses.Set(":has-alpha", true);
+		PseudoClasses.Set(":alpha-enabled", true);
 
 		AddHandler(ColorSwatchGrid.SwatchActionRequestedEvent, (_, e) => HandleSwatchActionRequested(e));
 
@@ -227,7 +227,7 @@ public sealed partial class ColorPicker : TemplatedControl
 	public bool HasIntensity => _hasIntensity;
 
 	/// <summary>Whether <see cref="RecentColors"/> holds a color, so its swatches show.</summary>
-	public bool HasRecentColors => _hasRecent;
+	public bool HasRecentColors => _hasRecentColors;
 
 	/// <summary>Returns whether the text of a field is no value of its channel.</summary>
 	/// <param name="element">The field whose text is checked.</param>
@@ -275,7 +275,7 @@ public sealed partial class ColorPicker : TemplatedControl
 
 	private void SetHasRecentColors(bool value)
 	{
-		SetAndRaise(HasRecentColorsProperty, ref _hasRecent, value);
-		PseudoClasses.Set(":has-recent", value);
+		SetAndRaise(HasRecentColorsProperty, ref _hasRecentColors, value);
+		PseudoClasses.Set(":has-recent-colors", value);
 	}
 }

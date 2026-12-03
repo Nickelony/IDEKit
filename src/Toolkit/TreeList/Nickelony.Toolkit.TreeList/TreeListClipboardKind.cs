@@ -10,7 +10,7 @@ public enum TreeListClipboardKind
 	Copy = 1,
 
 	/// <summary>
-	/// Brings what the clipboard holds into the focused item, or into the tree itself when no row is focused.
+	/// Brings what the clipboard holds into the current item, or into the tree itself when no row is current.
 	/// </summary>
 	Paste = 2,
 }

@@ -11,8 +11,8 @@ namespace Nickelony.CodeKit.Documents.Tests;
 /// </summary>
 internal class StoreCollaboratorsTestHost : StoreTestHost
 {
-	internal StoreCollaboratorsTestHost(DocumentIdentityPolicy? identity = null)
-		: base(identity ?? new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive })
+	internal StoreCollaboratorsTestHost(DocumentIdentityPolicy? identityPolicy = null)
+		: base(identityPolicy ?? new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive })
 	{
 		Lifetime = new StoreLifetime();
 		Hooks = new DocumentStoreTestHooks();
@@ -25,7 +25,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 		Relocator = new DocumentRelocator(SyncRoot, Tracker, OperationGate, Runner, FileSystem, identityPolicy: Options.IdentityPolicy, Io);
 		Deleter = new DocumentDeleter(SyncRoot, Tracker, OperationGate, Runner, FileSystem);
 		Replacer = new LogicalContentReplacer(SyncRoot, Tracker, OperationGate);
-		Releaser = new DocumentCloser(SyncRoot, Tracker, OperationGate);
+		Closer = new DocumentCloser(SyncRoot, Tracker, OperationGate);
 		Reader = new DocumentSnapshotReader(SyncRoot, Tracker, OperationGate, Options);
 		Teardown = new StoreTeardown(SyncRoot, Tracker, stopGate: Gate, Lifetime);
 	}
@@ -54,7 +54,7 @@ internal class StoreCollaboratorsTestHost : StoreTestHost
 
 	internal LogicalContentReplacer Replacer { get; }
 
-	internal DocumentCloser Releaser { get; }
+	internal DocumentCloser Closer { get; }
 
 	internal DocumentSnapshotReader Reader { get; }
 

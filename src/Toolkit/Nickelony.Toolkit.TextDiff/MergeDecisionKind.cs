@@ -9,7 +9,7 @@ public enum MergeDecisionKind
 	/// <summary>Their lines.</summary>
 	Incoming = 1,
 
-	/// <summary>Our lines, then their lines.</summary>
+	/// <summary>The current lines, then the incoming lines.</summary>
 	Both = 2,
 
 	/// <summary>The lines that the user wrote in place of both sides.</summary>

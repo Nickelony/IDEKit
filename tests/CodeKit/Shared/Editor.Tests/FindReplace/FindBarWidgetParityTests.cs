@@ -232,7 +232,7 @@ public sealed class FindBarWidgetParityTests
 	}
 
 	[TestMethod]
-	public void Counter_HasTheMinimumWidthOfTheCounterOfTheFindWidget()
+	public void Counter_HasTheMinWidthOfTheCounterOfTheFindWidget()
 	{
 		(FindBar bar, _, HostWindow window) = Show(showReplace: false);
 

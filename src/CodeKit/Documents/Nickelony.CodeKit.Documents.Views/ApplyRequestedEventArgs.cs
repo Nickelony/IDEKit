@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 
 /// <summary>Provides the replacement requested by a view.</summary>
 /// <remarks>
-/// The coordinator applies <see cref="Request"/> as a logical mutation; committing it to disk is a separate operation.
+/// The coordinator applies <see cref="Request"/> as a logical mutation; saving it to disk is a separate operation.
 /// </remarks>
 public sealed class ApplyRequestedEventArgs : EventArgs
 {

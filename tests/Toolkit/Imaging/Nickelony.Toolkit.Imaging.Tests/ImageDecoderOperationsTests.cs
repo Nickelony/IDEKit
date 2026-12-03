@@ -112,7 +112,7 @@ public sealed class ImageDecoderOperationsTests
 	}
 
 	[TestMethod]
-	public void GetMinHeaderLength_SeveralDecoders_ReturnsTheLargest() =>
+	public void GetMinHeaderBytes_SeveralDecoders_ReturnsTheLargest() =>
 		Assert.AreEqual(
 			18,
 			ImageDecoderOperations.GetMinHeaderBytes(
@@ -121,7 +121,7 @@ public sealed class ImageDecoderOperationsTests
 		);
 
 	[TestMethod]
-	public void GetMinHeaderLength_AnEmptyList_ReturnsZero() => Assert.AreEqual(0, ImageDecoderOperations.GetMinHeaderBytes([]));
+	public void GetMinHeaderBytes_AnEmptyList_ReturnsZero() => Assert.AreEqual(0, ImageDecoderOperations.GetMinHeaderBytes([]));
 
 	[TestMethod]
 	public void Members_ANullList_ThrowArgumentNull()

@@ -60,7 +60,7 @@ public static class CodeEditorDefinitionExtensions
 		CodeEditor editor,
 		DocumentUri documentUri,
 		Func<ITextSnapshot, CancellationToken, Task<DefinitionNavigationTarget?>> resolveAsync,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -77,7 +77,7 @@ public static class CodeEditorDefinitionExtensions
 
 		DefinitionNavigationTarget? target = await resolveAsync(snapshot, cancellationToken).ConfigureAwait(true);
 
-		return await ApplyTargetAsync(editor, documentUri, version, target, tryNavigateCrossFileDefinitionAsync, cancellationToken)
+		return await ApplyTargetAsync(editor, documentUri, version, target, tryNavigateToOtherDocumentAsync, cancellationToken)
 			.ConfigureAwait(true);
 	}
 
@@ -137,7 +137,7 @@ public static class CodeEditorDefinitionExtensions
 
 				resolveAsync: (snapshot, token) =>
 					DefinitionResolver.ResolveAtOffsetAsync(
-						definitionResolverAsync: (request, resolverToken) =>
+						getDefinitionAsync: (request, resolverToken) =>
 							editor.Dispatcher.Invoke(() => provider.GetDefinitionAsync(request, resolverToken)),
 
 						documentUri,
@@ -347,7 +347,7 @@ public static class CodeEditorDefinitionExtensions
 		DocumentUri documentUri,
 		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> resolverAsync,
 		int offset,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -357,14 +357,14 @@ public static class CodeEditorDefinitionExtensions
 
 				resolveAsync: (snapshot, token) =>
 					DefinitionResolver.ResolveAtOffsetAsync(
-						definitionResolverAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => resolverAsync(request, resolverToken)),
+						getDefinitionAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => resolverAsync(request, resolverToken)),
 						documentUri,
 						snapshot,
 						offset,
 						cancellationToken: token
 					),
 
-				tryNavigateCrossFileDefinitionAsync,
+				tryNavigateToOtherDocumentAsync,
 				cancellationToken
 			)
 			.ConfigureAwait(true);
@@ -432,10 +432,10 @@ public static class CodeEditorDefinitionExtensions
 
 				resolveAsync: (snapshot, token) =>
 					HoverDefinitionResolver.ResolveAsync(
-						definitionResolverAsync: (request, resolverToken) =>
+						getDefinitionAsync: (request, resolverToken) =>
 							editor.Dispatcher.Invoke(() => getDefinitionAsync(request, resolverToken)),
 
-						hoverResolverAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => getHoverAsync(request, resolverToken)),
+						getHoverAsync: (request, resolverToken) => editor.Dispatcher.Invoke(() => getHoverAsync(request, resolverToken)),
 						documentUri,
 						snapshot,
 						offset,
@@ -509,7 +509,7 @@ public static class CodeEditorDefinitionExtensions
 					string.IsNullOrWhiteSpace(symbolName)
 						? Task.FromResult<DefinitionNavigationTarget?>(null)
 						: DefinitionResolver.ResolveFromSymbolAsync(
-							definitionResolverAsync: (request, resolverToken) =>
+							getDefinitionAsync: (request, resolverToken) =>
 								editor.Dispatcher.Invoke(() => getDefinitionAsync(request, resolverToken)),
 
 							documentUri,
@@ -533,7 +533,7 @@ public static class CodeEditorDefinitionExtensions
 		DocumentUri documentUri,
 		long version,
 		DefinitionNavigationTarget? target,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateCrossFileDefinitionAsync,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync,
 		CancellationToken cancellationToken
 	)
 	{
@@ -545,7 +545,7 @@ public static class CodeEditorDefinitionExtensions
 
 		if (target.NavigationStart is not { } start)
 		{
-			if (tryNavigateCrossFileDefinitionAsync is null)
+			if (tryNavigateToOtherDocumentAsync is null)
 				return false;
 
 			// The host callback is invoked on the editor's thread through a non-blocking hop, so a busy dispatcher cannot deadlock this
@@ -566,7 +566,7 @@ public static class CodeEditorDefinitionExtensions
 							return;
 
 						jump = editor.BeginJump(documentUri);
-						navigation = tryNavigateCrossFileDefinitionAsync(target.Location, cancellationToken);
+						navigation = tryNavigateToOtherDocumentAsync(target.Location, cancellationToken);
 					})
 					.ConfigureAwait(true);
 

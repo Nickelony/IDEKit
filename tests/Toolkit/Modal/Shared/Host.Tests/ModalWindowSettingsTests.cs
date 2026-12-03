@@ -59,7 +59,7 @@ public sealed class ModalWindowSettingsTests
 	}
 
 	[TestMethod]
-	public void TheWindowStyleOverrideKey_WinsOverTheWindowStyleKey()
+	public void TheWindowStyleKey_WinsOverTheModalWindowStyle()
 	{
 #if AVALONIA
 		ModalWindow window = Open(ModalOptions.Default with { WindowStyleClasses = "custom wide" }, prepare: null);
@@ -81,7 +81,7 @@ public sealed class ModalWindowSettingsTests
 		ModalWindow window = Open(
 			ModalOptions.Default with
 			{
-				WindowStyleClasses = "custom",
+				WindowStyleKey = "custom",
 			},
 
 			prepare: created =>

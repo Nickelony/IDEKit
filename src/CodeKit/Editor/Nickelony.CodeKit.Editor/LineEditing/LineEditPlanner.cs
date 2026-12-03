@@ -80,7 +80,7 @@ public static class LineEditPlanner
 			snapshot,
 			selection: request.Selection,
 			foldedRanges: request.FoldedRanges,
-			fallbackTerminator: request.FallbackLineTerminator
+			fallbackLineTerminator: request.FallbackLineTerminator
 		)
 		{
 			IndentationPolicy = request.IndentationPolicy,
@@ -89,12 +89,12 @@ public static class LineEditPlanner
 
 		LineEditPlan? planned = request.Kind switch
 		{
-			LineEditKind.DuplicateLinesUp => context.DuplicateUp(),
-			LineEditKind.DuplicateLinesDown => context.DuplicateDown(),
-			LineEditKind.MoveLinesUp => context.MoveUp(),
-			LineEditKind.MoveLinesDown => context.MoveDown(),
-			LineEditKind.JoinLines => context.Join(),
-			LineEditKind.DeleteLines => context.Delete(),
+			LineEditKind.DuplicateLinesUp => context.DuplicateLinesUp(),
+			LineEditKind.DuplicateLinesDown => context.DuplicateLinesDown(),
+			LineEditKind.MoveLinesUp => context.MoveLinesUp(),
+			LineEditKind.MoveLinesDown => context.MoveLinesDown(),
+			LineEditKind.JoinLines => context.JoinLines(),
+			LineEditKind.DeleteLines => context.DeleteLines(),
 			LineEditKind.InsertLineBelow => context.InsertLineBelow(),
 			LineEditKind.InsertLineAbove => context.InsertLineAbove(),
 			LineEditKind.DeleteToLineEnd => context.DeleteToLineEnd(),
@@ -110,8 +110,8 @@ public static class LineEditPlanner
 			or LineEditKind.ConvertToSnakeCase
 			or LineEditKind.ConvertToKebabCase => context.ConvertCase(request.Kind),
 
-			LineEditKind.TransposeCharacters => context.SwapCharacters(),
-			LineEditKind.TransposeWords => context.SwapWords(),
+			LineEditKind.TransposeCharacters => context.TransposeCharacters(),
+			LineEditKind.TransposeWords => context.TransposeWords(),
 			_ => throw new ArgumentOutOfRangeException(nameof(request), request.Kind, "The line command has no plan."),
 		};
 
@@ -126,7 +126,7 @@ public static class LineEditPlanner
 	{
 		private readonly ITextSnapshot _snapshot;
 		private readonly EditorSelection _selection;
-		private readonly LineTerminatorStyle? _fallbackTerminator;
+		private readonly LineTerminatorStyle? _fallbackLineTerminator;
 		private readonly List<(int First, int Last)> _folds;
 
 		private readonly int _firstLine;
@@ -140,7 +140,7 @@ public static class LineEditPlanner
 			ITextSnapshot snapshot,
 			EditorSelection selection,
 			IReadOnlyList<TextRange>? foldedRanges,
-			LineTerminatorStyle? fallbackTerminator
+			LineTerminatorStyle? fallbackLineTerminator
 		)
 		{
 			_snapshot = snapshot;
@@ -155,7 +155,7 @@ public static class LineEditPlanner
 
 			_selection = new EditorSelection(caret, TextRange.FromBounds(start, end));
 			_folds = MapFolds(snapshot, foldedRanges);
-			_fallbackTerminator = fallbackTerminator;
+			_fallbackLineTerminator = fallbackLineTerminator;
 
 			int firstLine = snapshot.GetLineByOffset(start).LineNumber;
 			ITextLine endLine = snapshot.GetLineByOffset(end);
@@ -168,19 +168,19 @@ public static class LineEditPlanner
 			(_firstLine, _lastLine) = ExpandOverFolds(firstLine, lastLine);
 		}
 
-		internal LineEditPlan? DuplicateUp()
+		internal LineEditPlan? DuplicateLinesUp()
 		{
 			string copy = BlockText() + TerminatorAtOrBefore(_lastLine);
 			return new LineEditPlan([Insert(LineStart(_firstLine), copy)], _selection);
 		}
 
-		internal LineEditPlan? DuplicateDown()
+		internal LineEditPlan? DuplicateLinesDown()
 		{
 			string copy = TerminatorAtOrBefore(_lastLine) + BlockText();
 			return new LineEditPlan([Insert(LineEnd(_lastLine), copy)], Shift(_selection, copy.Length));
 		}
 
-		internal LineEditPlan? MoveUp()
+		internal LineEditPlan? MoveLinesUp()
 		{
 			if (_firstLine == 1)
 				return null;
@@ -217,7 +217,7 @@ public static class LineEditPlanner
 			);
 		}
 
-		internal LineEditPlan? MoveDown()
+		internal LineEditPlan? MoveLinesDown()
 		{
 			if (_lastLine >= _snapshot.LineCount)
 				return null;
@@ -275,7 +275,7 @@ public static class LineEditPlanner
 			return new LineEditPlan(mixedEdits, ShiftWithin(_selection, steppedLines.Length + steppedTerminatorLength, mixedEdits));
 		}
 
-		internal LineEditPlan? Join()
+		internal LineEditPlan? JoinLines()
 		{
 			int lastLine = _lastLine;
 
@@ -318,7 +318,7 @@ public static class LineEditPlanner
 			return new LineEditPlan(edits, new EditorSelection(caret, new TextRange(caret, 0)));
 		}
 
-		internal LineEditPlan? Delete()
+		internal LineEditPlan? DeleteLines()
 		{
 			int textLength = _snapshot.TextLength;
 
@@ -421,9 +421,9 @@ public static class LineEditPlanner
 
 		internal LineEditPlan? ConvertCase(LineEditKind kind) => CaseConversionPlanner.Plan(_snapshot, _selection, kind);
 
-		internal LineEditPlan? SwapCharacters() => TranspositionPlanner.TransposeCharacters(_snapshot, _selection.CaretOffset);
+		internal LineEditPlan? TransposeCharacters() => TranspositionPlanner.TransposeCharacters(_snapshot, _selection.CaretOffset);
 
-		internal LineEditPlan? SwapWords() => TranspositionPlanner.TransposeWords(_snapshot, _selection.CaretOffset);
+		internal LineEditPlan? TransposeWords() => TranspositionPlanner.TransposeWords(_snapshot, _selection.CaretOffset);
 
 		// A unit is a line, or the lines of a collapsed fold, so a command that orders lines moves a fold whole.
 		private List<(int First, int Last)> FindUnits()
@@ -448,7 +448,7 @@ public static class LineEditPlanner
 		}
 
 		// The indentation of a line that starts below or above a block: the policy answers as for a line that a line break creates after the
-		// previous line, and without a policy or after a Keep the line takes the indentation of the line it starts beside.
+		// previous line, and without a policy or after a LeaveUnchanged the line takes the indentation of the line it starts beside.
 		private string IndentationOfNewLine(int previousNumber, int besideNumber, bool appendsText)
 		{
 			string besideIndentation = LineTextOperations.GetLeadingWhitespace(TextOfLine(besideNumber));
@@ -605,7 +605,7 @@ public static class LineEditPlanner
 					return _snapshot.GetText(end, length);
 			}
 
-			return LineTerminatorOperations.GetText(_fallbackTerminator ?? LineTerminatorStyle.None) ?? Environment.NewLine;
+			return LineTerminatorOperations.GetText(_fallbackLineTerminator ?? LineTerminatorStyle.None) ?? Environment.NewLine;
 		}
 	}
 }

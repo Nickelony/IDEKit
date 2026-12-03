@@ -51,7 +51,7 @@ public sealed class TextFileCodecTests
 	}
 
 	[TestMethod]
-	public void TextFileCodec_LooksBinary_RejectsNullCandidates() =>
+	public void TextFileCodec_LooksBinary_RejectsNullNoBomEncodings() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.LooksBinary([0x00], null!));
 
 	[TestMethod]
@@ -214,7 +214,7 @@ public sealed class TextFileCodecTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.Encode(null!, TextEncoding.Utf8, false));
 
 	[TestMethod]
-	public void TextFileCodec_Decode_ValidatesTheCandidatesEvenWhenAByteOrderMarkDecides()
+	public void TextFileCodec_Decode_ValidatesTheNoBomEncodingsEvenWhenAByteOrderMarkDecides()
 	{
 		byte[] utf8WithMark = [0xEF, 0xBB, 0xBF, 0x41];
 
@@ -273,7 +273,7 @@ public sealed class TextFileCodecTests
 	{
 		byte[] ascii = "plain"u8.ToArray();
 
-		// Bytes that both candidates accept belong to the first one listed.
+		// Bytes that both encodings accept belong to the first one listed.
 		TextFileCodec.Decode(
 			bytes: ascii,
 			noBomEncodings: [Windows1250, TextEncoding.Utf8],
@@ -464,7 +464,7 @@ public sealed class TextFileCodecTests
 	public void TextFileCodec_Decode_ReportsTheEncodingAndTheMarkOfEachKindOfFile()
 	{
 		// The same candidate list reads all four files: the marks decide three of them, and the code page decodes the one without a mark.
-		TextEncoding[] candidates = [TextEncoding.Utf8, TextEncoding.Windows1252];
+		TextEncoding[] noBomEncodings = [TextEncoding.Utf8, TextEncoding.Windows1252];
 
 		byte[] ansi = [0x63, 0x61, 0x66, 0xE9, 0x0D, 0x0A];
 		byte[] utf8 = TextFileCodec.Encode("one\r\ntwo", TextEncoding.Utf8, true);
@@ -473,7 +473,7 @@ public sealed class TextFileCodecTests
 
 		Assert.AreEqual(
 			"caf\xE9\r\n",
-			TextFileCodec.Decode(bytes: ansi, noBomEncodings: candidates, encoding: out TextEncoding ansiEncoding, hasBom: out bool ansiHasBom)
+			TextFileCodec.Decode(bytes: ansi, noBomEncodings: noBomEncodings, encoding: out TextEncoding ansiEncoding, hasBom: out bool ansiHasBom)
 		);
 
 		Assert.AreEqual(TextEncoding.Windows1252, ansiEncoding);
@@ -481,7 +481,7 @@ public sealed class TextFileCodecTests
 
 		Assert.AreEqual(
 			"one\r\ntwo",
-			TextFileCodec.Decode(bytes: utf8, noBomEncodings: candidates, encoding: out TextEncoding utf8Encoding, hasBom: out bool utf8HasBom)
+			TextFileCodec.Decode(bytes: utf8, noBomEncodings: noBomEncodings, encoding: out TextEncoding utf8Encoding, hasBom: out bool utf8HasBom)
 		);
 
 		Assert.AreEqual(TextEncoding.Utf8, utf8Encoding);
@@ -492,7 +492,7 @@ public sealed class TextFileCodecTests
 
 			TextFileCodec.Decode(
 				bytes: utf16LittleEndian,
-				noBomEncodings: candidates,
+				noBomEncodings: noBomEncodings,
 				encoding: out TextEncoding littleEndianEncoding,
 				hasBom: out bool littleEndianHasBom
 			)
@@ -506,7 +506,7 @@ public sealed class TextFileCodecTests
 
 			TextFileCodec.Decode(
 				bytes: utf16BigEndian,
-				noBomEncodings: candidates,
+				noBomEncodings: noBomEncodings,
 				encoding: out TextEncoding bigEndianEncoding,
 				hasBom: out bool bigEndianHasBom
 			)
@@ -548,32 +548,32 @@ public sealed class TextFileCodecTests
 
 	[TestMethod]
 	public void TextFileCodec_ValidateNoBomEncodings_AcceptsADistinctList() =>
-		TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, ShiftJis], "candidates");
+		TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, ShiftJis], "noBomEncodings");
 
 	[TestMethod]
 	public void TextFileCodec_ValidateNoBomEncodings_RejectsANullEmptyOrRepeatingListAndNamesTheArgument()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateNoBomEncodings(null!, "candidates"));
+		Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateNoBomEncodings(null!, "noBomEncodings"));
 
-		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings([], "candidates"));
+		ArgumentException empty = Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings([], "noBomEncodings"));
 
 		ArgumentException repeated = Assert.ThrowsExactly<ArgumentException>(() =>
-			TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, TextEncoding.Utf8], "candidates")
+			TextFileCodec.ValidateNoBomEncodings([TextEncoding.Utf8, Windows1250, TextEncoding.Utf8], "noBomEncodings")
 		);
 
-		Assert.AreEqual("candidates", empty.ParamName);
-		Assert.AreEqual("candidates", repeated.ParamName);
+		Assert.AreEqual("noBomEncodings", empty.ParamName);
+		Assert.AreEqual("noBomEncodings", repeated.ParamName);
 		Assert.Contains("UTF-8", repeated.Message);
 	}
 
 	[TestMethod]
 	public void TextFileCodec_ValidateNoBomEncodings_WithoutAName_ReportsTheTextOfTheArgument()
 	{
-		IReadOnlyList<TextEncoding> noCandidates = [];
+		IReadOnlyList<TextEncoding> noEncodings = [];
 		IReadOnlyList<TextEncoding> repeating = [TextEncoding.Utf8, TextEncoding.Utf8];
 		IReadOnlyList<TextEncoding> missing = null!;
 
-		Assert.AreEqual("noCandidates", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings(noCandidates)).ParamName);
+		Assert.AreEqual("noEncodings", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings(noEncodings)).ParamName);
 		Assert.AreEqual("repeating", Assert.ThrowsExactly<ArgumentException>(() => TextFileCodec.ValidateNoBomEncodings(repeating)).ParamName);
 		Assert.AreEqual("missing", Assert.ThrowsExactly<ArgumentNullException>(() => TextFileCodec.ValidateNoBomEncodings(missing)).ParamName);
 	}

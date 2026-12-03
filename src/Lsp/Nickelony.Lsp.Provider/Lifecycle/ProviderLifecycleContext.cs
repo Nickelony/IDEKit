@@ -15,7 +15,7 @@ internal sealed record ProviderLifecycleContext(
 	ProviderEvents Events,
 	StartupFailureReporter FailureReporter,
 	LanguageServerFeatureProviderTestHooks TestHooks,
-	string WorkspaceRootsDisplayText,
+	string WorkspaceRootFolderPathsDisplayText,
 	RequestTimeoutCounter Timeouts,
 	TimeProvider? TimeProvider = null
 );

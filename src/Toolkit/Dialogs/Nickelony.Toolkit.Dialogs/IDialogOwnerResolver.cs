@@ -12,7 +12,7 @@ namespace Nickelony.Toolkit.Dialogs;
 public interface IDialogOwnerResolver<TOwner>
 	where TOwner : class
 {
-	/// <summary>Finds the window that shows the view of a view model.</summary>
+	/// <summary>Resolves the window that shows the view of a view model.</summary>
 	/// <param name="viewModel">The view model that opens a dialog.</param>
 	/// <returns>The window, or <see langword="null"/> when no window shows the view model, so the service uses the active window.</returns>
 	TOwner? Resolve(INotifyPropertyChanged viewModel);

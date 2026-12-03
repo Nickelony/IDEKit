@@ -18,11 +18,11 @@ public sealed class CommandMcpServerExtraToolTests
 
 	private static CommandMcpToolDescriptor Tool(
 		string name,
-		Func<CommandMcpToolContext, CancellationToken, Task<CommandMcpToolResult>> callAsync,
+		Func<CommandMcpToolContext, CancellationToken, Task<CommandMcpToolResult>> handlerAsync,
 		bool isReadOnly = false
 	)
 	{
-		return new(name, description: "An extra tool of the host.", inputSchema: s_objectSchema, callAsync) { IsReadOnly = isReadOnly };
+		return new(name, description: "An extra tool of the host.", inputSchema: s_objectSchema, handlerAsync) { IsReadOnly = isReadOnly };
 	}
 
 	[TestMethod]
@@ -56,7 +56,7 @@ public sealed class CommandMcpServerExtraToolTests
 	}
 
 	[TestMethod]
-	public async Task CallTool_AnExtraToolThatRunsTwoCommands_ReturnsTheSecondAnswerAndEachRunRaisesRan()
+	public async Task CallTool_AnExtraToolThatRunsTwoCommands_ReturnsTheSecondAnswerAndEachRunRaisesCommandRunCompleted()
 	{
 		var options = new CommandMcpServerOptions
 		{

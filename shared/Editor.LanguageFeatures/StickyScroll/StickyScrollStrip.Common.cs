@@ -74,7 +74,7 @@ public sealed partial class StickyScrollStrip
 	private FontFamily? _editorFontFamily;
 	private double _editorFontSize = 12.0;
 
-	/// <summary>Raised on the strip's thread after the user clicked a row.</summary>
+	/// <summary>Raised on the strip's thread after the user activated a row.</summary>
 	public event EventHandler<HeaderActivatedEventArgs>? HeaderActivated;
 
 	/// <summary>The height of a row; assign the line height of the text view.</summary>

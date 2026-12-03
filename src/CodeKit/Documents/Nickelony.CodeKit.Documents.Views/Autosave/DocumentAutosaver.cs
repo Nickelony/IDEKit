@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Autosave;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A save has the views publish their pending edits and then commits each document
+/// A save has the views publish their pending edits and then saves each document
 /// that has a file, as a user's save does, so a document whose file changed on disk since it was read is not written
 /// and stays in <see cref="DocumentAutosaveResult.NotSaved"/>. A host closes only after <see cref="SaveAllAsync"/>
 /// returns an empty list there. The autosaver never resolves a conflict, saves an untitled document or asks a question.
@@ -203,11 +203,11 @@ public sealed class DocumentAutosaver : IDisposable
 				continue;
 			}
 
-			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator
+			DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saveResult = await _coordinator
 				.SaveAsync(new DocumentSaveRequest(current.Identity, current.OnDiskStamp), cancellationToken)
 				.ConfigureAwait(false);
 
-			if (committed.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
+			if (saveResult.StoreResult is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written })
 				saved.Add(written);
 			else
 				notSaved.Add(snapshot.DocumentUri);

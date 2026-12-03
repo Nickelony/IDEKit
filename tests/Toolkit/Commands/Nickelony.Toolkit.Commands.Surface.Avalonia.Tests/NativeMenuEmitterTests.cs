@@ -79,7 +79,7 @@ public sealed class NativeMenuEmitterTests
 	}
 
 	[TestMethod]
-	public void Attach_AnItemFollowsTheAvailabilityAndTheDisabledReasonOfItsCommand()
+	public void Attach_AnItemFollowsTheAvailabilityAndTheUnavailableReasonOfItsCommand()
 	{
 		string? reason = null;
 

@@ -71,9 +71,9 @@ public sealed partial class DocumentStoreTests
 			[first.DocumentUri.ToString(), second.DocumentUri.ToString(), third.DocumentUri.ToString()]
 		);
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(ReleaseOf(second)).Outcome);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, store.Close(CloseOf(second)).Outcome);
 
-		// The released number is free again, and the numbers the other documents hold stay taken.
+		// The closed number is free again, and the numbers the other documents hold stay taken.
 		DocumentSnapshot reused = CreateUntitledSnapshot(store);
 		DocumentSnapshot next = CreateUntitledSnapshot(store);
 
@@ -164,23 +164,23 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_Release_StopsTrackingAClean_AndKeepsADirtyDocument()
+	public async Task Untitled_Close_StopsTrackingAClean_AndKeepsADirtyDocument()
 	{
 		await using var store = new DocumentStore(new FakeFileSystem("unused", s_defaultFormat));
 
 		DocumentSnapshot created = CreateUntitledSnapshot(store, "initial");
 		DocumentMutationResult edited = store.Replace(new DocumentReplaceRequest(created.Identity, "changed", created.FileFormat));
 
-		DocumentCloseResult refused = store.Close(ReleaseOf(edited.Snapshot!));
+		DocumentCloseResult refused = store.Close(CloseOf(edited.Snapshot!));
 
 		Assert.AreEqual(DocumentCloseOutcome.UnsavedChanges, refused.Outcome);
 		Assert.IsTrue(store.TryGetSnapshot(created.DocumentUri, out _));
 
 		DocumentMutationResult discarded = store.Discard(new DocumentDiscardRequest(edited.Snapshot!.Identity));
-		DocumentCloseResult released = store.Close(ReleaseOf(discarded.Snapshot!));
+		DocumentCloseResult closed = store.Close(CloseOf(discarded.Snapshot!));
 
-		Assert.AreEqual(DocumentCloseOutcome.Closed, released.Outcome);
-		Assert.AreEqual("initial", released.Snapshot!.Content);
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.Outcome);
+		Assert.AreEqual("initial", closed.Snapshot!.Content);
 		Assert.IsFalse(store.TryGetSnapshot(created.DocumentUri, out _));
 	}
 
@@ -337,7 +337,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_SaveAs_ThenTheDocumentIsAFileDocument_ThatCommitsReloadsAndFreesItsUntitledNumber()
+	public async Task Untitled_SaveAs_ThenTheDocumentIsAFileDocument_ThatSavesReloadsAndFreesItsUntitledNumber()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("saved.lua");
@@ -395,7 +395,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_SaveAs_OntoThePathAnotherTrackedDocumentHolds_ReportsDestinationInUse()
+	public async Task Untitled_SaveAs_OntoThePathAnotherTrackedDocumentHolds_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("disk", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);

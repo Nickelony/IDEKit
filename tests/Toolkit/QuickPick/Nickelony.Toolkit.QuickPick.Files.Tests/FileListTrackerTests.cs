@@ -591,7 +591,7 @@ public sealed class FileListTrackerTests
 		for (int index = 0; index < 6; index++)
 			host.Write($"f{index}.txt");
 
-		FileListTracker tracker = host.CreateTracker(maxFileCount: 3);
+		FileListTracker tracker = host.CreateTracker(maxFiles: 3);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 
@@ -629,7 +629,7 @@ public sealed class FileListTrackerTests
 			File.WriteAllText(Path.Combine(second.Path, $"b{index}.txt"), "text");
 		}
 
-		FileListTracker tracker = host.CreateTracker([host.Root, second.Path], maxFileCount: 4);
+		FileListTracker tracker = host.CreateTracker([host.Root, second.Path], maxFiles: 4);
 
 		await tracker.EnsureStartedAsync(CancellationToken.None);
 

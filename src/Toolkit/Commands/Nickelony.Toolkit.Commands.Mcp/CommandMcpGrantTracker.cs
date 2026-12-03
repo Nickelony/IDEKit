@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Commands.Mcp;
 
 /// <summary>
-/// The allow-once allowances that one tool request holds between its question and its run, so a tool that asks
+/// The allow-once allowances that one tool call holds between its question and its run, so a tool that asks
 /// before it runs is not asked twice.
 /// </summary>
 /// <remarks>

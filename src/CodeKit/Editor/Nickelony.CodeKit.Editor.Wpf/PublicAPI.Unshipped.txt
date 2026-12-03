@@ -139,7 +139,7 @@ Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.MainRuleSe
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Name.get -> string!
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.NamedHighlightingColors.get -> System.Collections.Generic.IEnumerable<ICSharpCode.AvalonEdit.Highlighting.HighlightingColor!>!
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Properties.get -> System.Collections.Generic.IDictionary<string!, string!>!
-Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? options = null) -> void
+Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RegexHighlightingDefinition(string! name, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? hooks = null) -> void
 Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.RuleSetChanged -> System.EventHandler?
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer
 Nickelony.CodeKit.Editor.Wpf.Indentation.IndentationGuideRenderer.ActivePen.get -> System.Windows.Media.Pen!
@@ -255,7 +255,7 @@ static Nickelony.CodeKit.Editor.Wpf.Bookmarks.BookmarkMargin.DefaultIconGeometry
 static Nickelony.CodeKit.Editor.Wpf.Editing.DocumentChangeConversion.ToTextChanges(ICSharpCode.AvalonEdit.Document.TextChangeEventArgs! change) -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Text.Editing.TextChange>!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerDeprecatedStrikeBrush.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.DiagnosticTagColorizerUnnecessaryOpacity.get -> System.Windows.ComponentResourceKey!
-static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! buildRules, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? buildSpans = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? options = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
+static Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition.Create(string! name, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingRule!>!>! buildRules, System.Func<System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingSpan!>!>? buildSpans = null, Nickelony.CodeKit.Editor.Highlighting.RegexHighlightingDefinitionHooks? hooks = null) -> Nickelony.CodeKit.Editor.Wpf.Highlighting.RegexHighlightingDefinition!
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.DesignFontSize.get -> double
 static Nickelony.CodeKit.Editor.Wpf.LineStatus.LineStatusMarginBase.ValidateNotNull(object? value) -> bool
 static Nickelony.CodeKit.Editor.Wpf.Media.ArgbColorExtensions.ToBrush(this Nickelony.Toolkit.ColorSpaces.ArgbColor color) -> System.Windows.Media.SolidColorBrush!

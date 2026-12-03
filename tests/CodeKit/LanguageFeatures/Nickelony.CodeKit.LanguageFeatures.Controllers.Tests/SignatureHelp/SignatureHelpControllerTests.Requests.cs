@@ -578,8 +578,8 @@ public sealed partial class SignatureHelpControllerTests
 		[
 			("Dismiss", controller.Dismiss),
 			("RequestAsync", () => _ = controller.RequestAsync(5, cancellationToken: TestContext.CancellationToken)),
-			("SelectNextSignature", () => _ = controller.ShowNextSignature()),
-			("SelectPreviousSignature", () => _ = controller.ShowPreviousSignature()),
+			("ShowNextSignature", () => _ = controller.ShowNextSignature()),
+			("ShowPreviousSignature", () => _ = controller.ShowPreviousSignature()),
 		];
 
 		foreach ((string name, Action call) in calls)

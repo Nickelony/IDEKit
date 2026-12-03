@@ -5,7 +5,7 @@ namespace Nickelony.Lsp.Provider;
 /// list disables workspace watching for all roots.
 /// </summary>
 /// <remarks>
-/// The <c>WorkspaceRootsDisplayText</c> member is the comma-joined normalized root paths used in log text,
+/// The <c>WorkspaceRootFolderPathsDisplayText</c> member is the comma-joined normalized root paths used in log text,
 /// or the folderless marker when there are none. The <c>TimeProvider</c> member is the clock of the retry that starts
 /// the watcher of a missing root again.
 /// </remarks>

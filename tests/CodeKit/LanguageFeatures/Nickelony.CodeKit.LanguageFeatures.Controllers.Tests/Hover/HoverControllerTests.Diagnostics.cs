@@ -134,7 +134,7 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_ContextVersionProviderThrowing_IsContainedAndShowsNothing()
+	public async Task RequestAsync_GetContextVersionThrowing_IsContainedAndShowsNothing()
 	{
 		int contextVersionCalls = 0;
 
@@ -142,7 +142,7 @@ public sealed partial class HoverControllerTests
 		{
 			BuildDecision = _ => CreateState(canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
 
-			ContextVersionProvider = () =>
+			GetContextVersion = () =>
 			{
 				contextVersionCalls++;
 
@@ -228,7 +228,7 @@ public sealed partial class HoverControllerTests
 		using var host = new HoverTestHost
 		{
 			BuildDecision = _ => CreateState(canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
-			ContextVersionProvider = () => contextVersion,
+			GetContextVersion = () => contextVersion,
 			RequestHoverAsync = (_, _) => completion.Task,
 		};
 
@@ -426,7 +426,7 @@ public sealed partial class HoverControllerTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_ContextVersionProviderThrowingOperationCanceled_EndsSilently()
+	public async Task RequestAsync_GetContextVersionThrowingOperationCanceled_EndsSilently()
 	{
 		int contextVersionCalls = 0;
 
@@ -434,7 +434,7 @@ public sealed partial class HoverControllerTests
 		{
 			BuildDecision = _ => CreateState(canShowDiagnosticFallback: true, diagnosticInfo: CreateDiagnostic()),
 
-			ContextVersionProvider = () =>
+			GetContextVersion = () =>
 			{
 				contextVersionCalls++;
 

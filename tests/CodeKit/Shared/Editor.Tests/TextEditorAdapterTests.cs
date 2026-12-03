@@ -84,7 +84,7 @@ public sealed class TextEditorAdapterTests
 	}
 
 	[TestMethod]
-	public void CreateSnapshot_ThenAnEdit_KeepsTheTextOfTheMoment()
+	public void CaptureSnapshot_ThenAnEdit_KeepsTheTextOfTheMoment()
 	{
 		TextEditor control = TestHost.CreateEditor("before");
 		CodeEditor editor = control.GetCodeEditor();
@@ -98,7 +98,7 @@ public sealed class TextEditorAdapterTests
 	}
 
 	[TestMethod]
-	public void CreateSnapshot_WithoutADocument_Throws() =>
+	public void CaptureSnapshot_WithoutADocument_Throws() =>
 		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetCodeEditor().CaptureSnapshot());
 
 	[TestMethod]

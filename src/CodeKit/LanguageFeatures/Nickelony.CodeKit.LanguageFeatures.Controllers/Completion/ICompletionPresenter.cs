@@ -1,7 +1,7 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Shows the decisions of a <see cref="CompletionController"/> in an editor's completion popup and reports
+/// Shows the directives of a <see cref="CompletionController"/> in an editor's completion popup and reports
 /// what the popup shows.
 /// </summary>
 /// <remarks>
@@ -28,8 +28,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </item>
 /// <item>
 /// <description>
-/// A close that the presenter performs while it applies a decision, such as the replacement of a popup
-/// by a newer answer, does not call it, because that decision is the newest state of the session. For the same reason,
+/// A close that the presenter performs while it applies a directive, such as the replacement of a popup
+/// by a newer answer, does not call it, because that directive is the newest state of the session. For the same reason,
 /// that close does not cancel a request that newer typing scheduled; only a close by the user or the host does.
 /// </description>
 /// </item>
@@ -47,16 +47,16 @@ public interface ICompletionPresenter
 	CompletionTooltipContent? TooltipContent { get; }
 
 	/// <summary>
-	/// Shows a decision that the controller accepted: a requested close is performed first, and a decision with items
+	/// Shows a directive that the controller accepted: a requested close is performed first, and a directive with items
 	/// opens or refreshes the list.
 	/// </summary>
-	/// <param name="directive">The decision to show.</param>
+	/// <param name="directive">The directive to show.</param>
 	/// <returns>
 	/// <see langword="true"/> when a list was opened or refreshed; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// The controller calls it for the decision of the newest request after it moved the decision
-	/// onto the word at the caret, and it does not call it for a decision that a newer request, a cancellation,
+	/// The controller calls it for the directive of the newest request after it moved the directive
+	/// onto the word at the caret, and it does not call it for a directive that a newer request, a cancellation,
 	/// an invalidation or a host context change made stale. A failure the presenter throws is contained and logged
 	/// by the controller's request pipeline.
 	/// </remarks>

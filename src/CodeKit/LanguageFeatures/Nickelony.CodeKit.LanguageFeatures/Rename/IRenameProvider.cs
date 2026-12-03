@@ -6,7 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 /// <remarks>
 /// Implementations must be safe to call from any thread and must not touch UI state.
 /// Implementations reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call
-/// observes the supplied cancellation token. A host that wants the user to see the changes before they apply passes
+/// observes the supplied cancellation token. A host that wants the user to see the edits before they apply passes
 /// the edit to <see cref="RenamePreviewBuilder"/>.
 /// </remarks>
 public interface IRenameProvider
@@ -53,7 +53,7 @@ public interface IRenameProvider
 	/// <remarks>
 	/// A provider returns
 	/// a file operation as a <see cref="ResourceOperation"/> step of <see cref="WorkspaceEdit.Changes"/> only to a host
-	/// that opted in. The preview of <see cref="RenamePreviewBuilder"/> lists the text changes alone, so a host
+	/// that opted in. The preview of <see cref="RenamePreviewBuilder"/> lists the text edits alone, so a host
 	/// that shows the file operations reads them from the edit.
 	/// </remarks>
 	Task<WorkspaceEdit?> GetRenameEditsAsync(RenameRequest request, CancellationToken cancellationToken = default);

@@ -21,7 +21,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 public sealed partial class CompletionItemAdapterTests
 {
 	[TestMethod]
-	public void Complete_PlainTextItem_ReplacesTheCompletionSegment()
+	public void Complete_PlainTextItem_ReplacesTheReplacementSegment()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 		var data = new CompletionItemAdapter(new CompletionItem("print") { InsertText = "print" });

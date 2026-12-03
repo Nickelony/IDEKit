@@ -7,19 +7,19 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <typeparam name="TResult">The result type of the coordinator operation.</typeparam>
 internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 {
-	/// <summary>The views whose delete lease the operation enters.</summary>
+	/// <summary>The views whose delete lease the operation acquires.</summary>
 	internal required IEnumerable<IDocumentView> Views { get; init; }
 
 	/// <summary>
 	/// Starts the checks of the views whose state may block the operation and adds each blocking view to the list.
 	/// </summary>
 	/// <remarks>
-	/// The checks run in the dispatched action that enters the leases, after they are entered.
+	/// The checks run in the dispatched action that acquires the leases, after they are acquired.
 	/// <see langword="null"/> for an operation that no view state blocks.
 	/// </remarks>
 	internal Action<ViewSection, List<DocumentViewSynchronizationIssue>>? CollectBlockingIssues { get; init; }
 
-	/// <summary>Runs the store operation once every lease is entered.</summary>
+	/// <summary>Runs the store operation once every lease is acquired.</summary>
 	internal required Func<Task<TStoreResult>> ExecuteStoreAsync { get; init; }
 
 	/// <summary>Reports whether the store operation took effect, so the views are updated, not only released.</summary>
@@ -44,7 +44,7 @@ internal sealed class LeasedOperationDescriptor<TStoreResult, TResult>
 	internal required Func<TStoreResult, IReadOnlyList<DocumentViewSynchronizationIssue>, TResult> CreateResult { get; init; }
 }
 
-/// <summary>Selects when a leased operation releases the leases it entered after an applied store operation.</summary>
+/// <summary>Selects when a leased operation releases the leases it acquired after an applied store operation.</summary>
 internal enum DeleteLeaseReleaseMode
 {
 	/// <summary>

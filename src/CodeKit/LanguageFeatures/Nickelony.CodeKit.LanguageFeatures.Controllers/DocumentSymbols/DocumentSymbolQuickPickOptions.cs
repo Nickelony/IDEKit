@@ -43,7 +43,7 @@ public sealed record DocumentSymbolQuickPickOptions
 		[DocumentSymbolKind.TypeParameter] = "type parameters",
 	};
 
-	private Func<DocumentSymbolKind, string?> _groupLabel = DefaultGroupLabel;
+	private Func<DocumentSymbolKind, string?> _getGroupLabel = DefaultGroupLabel;
 
 	private string _name = "Go to symbol in editor";
 	private string _groupedName = "Go to symbol in editor by category";
@@ -85,8 +85,8 @@ public sealed record DocumentSymbolQuickPickOptions
 	/// </remarks>
 	public Func<DocumentSymbolKind, string?> GetGroupLabel
 	{
-		get => _groupLabel;
-		init => _groupLabel = value ?? throw new ArgumentNullException(nameof(GetGroupLabel));
+		get => _getGroupLabel;
+		init => _getGroupLabel = value ?? throw new ArgumentNullException(nameof(GetGroupLabel));
 	}
 
 	/// <summary>

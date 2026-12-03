@@ -411,10 +411,10 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsNotNull(requestParameter);
 		Assert.Contains("BuildRequest", requestParameter);
 
-		string? executeParameter = Reject(new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: null!)).ParamName;
+		string? applyEditParameter = Reject(new CodeActionControllerHooks(BuildRequest: static _ => null, ApplyEditAsync: null!)).ParamName;
 
-		Assert.IsNotNull(executeParameter);
-		Assert.Contains("ExecuteActionAsync", executeParameter);
+		Assert.IsNotNull(applyEditParameter);
+		Assert.Contains("ApplyEditAsync", applyEditParameter);
 
 		Assert.IsNotNull(Reject(default).ParamName);
 	}

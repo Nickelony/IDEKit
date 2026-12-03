@@ -53,7 +53,7 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
-			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/Localizer.cs: Localizer.Default",
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/Localizer.cs: Localizer.Current",
 			"The instance that the markup extension of an XAML file reads, which a host sets once before the XAML loads because the extension cannot take a constructor argument."
 		),
 
@@ -63,12 +63,12 @@ public sealed class TestSeamGuardTests
 		),
 
 		(
-			"shared/MessageBox/MessageBoxWindow.Common.cs: MessageBoxWindow.DefaultOptions",
+			"shared/MessageBox/MessageBoxPresenter.Common.cs: MessageBoxPresenter.DefaultOptions",
 			"The look a host sets once at startup for every message box, which a box reads once when it is created."
 		),
 
 		(
-			"shared/MessageBox/MessageBoxWindow.Common.cs: MessageBoxWindow.s_defaultOptions",
+			"shared/MessageBox/MessageBoxPresenter.Common.cs: MessageBoxPresenter.s_defaultOptions",
 			"The backing field of DefaultOptions, which holds the host's default and is read and written through volatile accesses."
 		),
 

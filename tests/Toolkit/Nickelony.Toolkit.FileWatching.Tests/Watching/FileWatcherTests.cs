@@ -137,7 +137,7 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
-	public void Start_FileSystemWatcherFactoryThrows_ReturnsStartupFailedAndException()
+	public void Start_FileSystemWatcherFactoryThrows_ReturnsFailedAndException()
 	{
 		using var folder = new TemporaryFolder("FileWatcherFactoryThrow_");
 		string rootFolder = folder.Path;
@@ -157,7 +157,7 @@ public sealed class FileWatcherTests
 	}
 
 	[TestMethod]
-	public void Start_FileSystemWatcherFactoryReturnsNull_ReturnsStartupFailedAndDisposesWatcher()
+	public void Start_FileSystemWatcherFactoryReturnsNull_ReturnsFailedAndDisposesWatcher()
 	{
 		using var folder = new TemporaryFolder("FileWatcherFactoryNull_");
 		string rootFolder = folder.Path;

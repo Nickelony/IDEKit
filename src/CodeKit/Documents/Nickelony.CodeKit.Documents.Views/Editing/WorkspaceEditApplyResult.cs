@@ -54,34 +54,34 @@ public sealed record WorkspaceEditApplyResult(
 	/// </summary>
 	/// <remarks>
 	/// The apply leaves these tracked,
-	/// a canceled or partial apply included, so a host that wants the store to forget what the apply loaded releases
+	/// a canceled or partial apply included, so a host that wants the store to forget what the apply loaded closes
 	/// the ones it saved or discarded through <see cref="IDocumentViewCoordinator.CloseAsync"/>. A document the store
 	/// tracked before the apply is never listed, so it stays tracked for whatever else holds it. A file operation opens
-	/// the documents it needs as well, but it releases them once its file is written or moved, so it lists none.
+	/// the documents it needs as well, but it closes them once its file is written or moved, so it lists none.
 	/// </remarks>
 	public IReadOnlyList<DocumentUri> OpenedDocuments { get; init; } = [];
 
 	/// <summary>
-	/// The documents that <see cref="WorkspaceEditApplierOptions.SaveUnattachedDocuments"/> committed, in the order
-	/// of their replacement, each as the snapshot the commit left; empty when the option is off or no document
-	/// was committed.
+	/// The documents that <see cref="WorkspaceEditApplierOptions.SaveUnattachedDocuments"/> saved, in the order
+	/// of their replacement, each as the snapshot the save left; empty when the option is off or no document
+	/// was saved.
 	/// </summary>
 	/// <remarks>
 	/// These are the changed
 	/// documents that no view showed and that a completed replacement left, unlike <see cref="Replacement"/>,
-	/// which lists every document the apply changed. A committed document is clean, so the host
-	/// releases it through <see cref="IDocumentViewCoordinator.CloseAsync"/> with the identity in its snapshot
+	/// which lists every document the apply changed. A saved document is clean, so the host
+	/// closes it through <see cref="IDocumentViewCoordinator.CloseAsync"/> with the identity in its snapshot
 	/// when <see cref="OpenedDocuments"/> names it.
 	/// </remarks>
 	public IReadOnlyList<DocumentSnapshot> SavedDocuments { get; init; } = [];
 
 	/// <summary>
-	/// The changed documents that no view showed and that the apply left unsaved without trying a commit.
+	/// The changed documents that no view showed and that the apply left unsaved without trying a save.
 	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// They stay unsaved because the replacement did not complete or the token was canceled first. The list is empty
-	/// when the option is off or every such document was committed or failed its commit.
+	/// when the option is off or every such document was saved or failed its save.
 	/// </para>
 	/// <para>
 	/// Each is the snapshot of the document with its replacement, so the host
@@ -92,12 +92,12 @@ public sealed record WorkspaceEditApplyResult(
 	public IReadOnlyList<DocumentSnapshot> NotSavedDocuments { get; init; } = [];
 
 	/// <summary>
-	/// The commits that did not write their file, keyed by document URI; empty when the option
-	/// is off or every commit succeeded.
+	/// The saves that did not write their file, keyed by document URI; empty when the option
+	/// is off or every save succeeded.
 	/// </summary>
 	/// <remarks>
-	/// A failed commit leaves its replacement in the store, so the document stays changed and unsaved,
-	/// and it does not undo the replacement or the commit of any other document.
+	/// A failed save leaves its replacement in the store, so the document stays changed and unsaved,
+	/// and it does not undo the replacement or the save of any other document.
 	/// </remarks>
 	public IReadOnlyDictionary<DocumentUri, DocumentSaveResult> FailedSaves { get; init; } = new Dictionary<DocumentUri, DocumentSaveResult>();
 }

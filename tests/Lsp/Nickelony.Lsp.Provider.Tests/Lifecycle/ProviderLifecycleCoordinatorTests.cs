@@ -16,10 +16,10 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 
 		internal TestHost(
 			FakeLanguageServerClient? client = null,
-			int hardStartupFailureThreshold = 3,
+			int maxConsecutiveStartupFailures = 3,
 			bool hasClient = true,
 			string? startupFailureMessage = "start failed",
-			string? missingClientFailureMessage = "no client"
+			string? clientUnavailableFailureMessage = "no client"
 		)
 		{
 			Client = hasClient ? client ?? new FakeLanguageServerClient { IsReady = false } : null;
@@ -36,7 +36,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 					_startupFailures.Add(eventArguments.Failure);
 			};
 
-			var options = new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = hardStartupFailureThreshold };
+			var options = new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = maxConsecutiveStartupFailures };
 
 			var failureReporter = new StartupFailureReporter(
 				new StartupFailureReporterContext(
@@ -47,7 +47,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: DescribePersistence(startupFailureMessage, isPersistent: false),
 					PersistentStartupFailureMessage: DescribePersistence(startupFailureMessage, isPersistent: true),
-					missingClientFailureMessage,
+					clientUnavailableFailureMessage,
 					options,
 					Logger
 				)
@@ -60,7 +60,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 					Events,
 					failureReporter,
 					TestHooks,
-					WorkspaceRootsDisplayText: "workspace",
+					WorkspaceRootFolderPathsDisplayText: "workspace",
 					Timeouts
 				)
 			);
@@ -482,7 +482,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	[TestMethod]
 	public async Task TryCommitWhileUnavailable_AfterThePersistentFailureLatch_SkipsTheCommit()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 1);
 
 		fixture.RequiredClient.StartResult = false;
 
@@ -515,7 +515,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_RepeatedFailures_ReachThePersistentFailureLatch()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 2);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 2);
 
 		fixture.RequiredClient.StartResult = false;
 
@@ -934,7 +934,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_EntersTheFailedStateAndRaisesOnce()
+	public void ReportClientUnavailableFailure_EntersTheFailedStateAndRaisesOnce()
 	{
 		using var fixture = new TestHost(hasClient: false);
 
@@ -949,7 +949,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_WithAClient_DoesNothing()
+	public void ReportClientUnavailableFailure_WithAClient_DoesNothing()
 	{
 		using var fixture = new TestHost();
 
@@ -960,9 +960,9 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_WhenTheMessageIsBlank_RaisesNothing()
+	public void ReportClientUnavailableFailure_WhenTheMessageIsBlank_RaisesNothing()
 	{
-		using var fixture = new TestHost(hasClient: false, missingClientFailureMessage: " ");
+		using var fixture = new TestHost(hasClient: false, clientUnavailableFailureMessage: " ");
 
 		fixture.Coordinator.ReportClientUnavailableFailure();
 

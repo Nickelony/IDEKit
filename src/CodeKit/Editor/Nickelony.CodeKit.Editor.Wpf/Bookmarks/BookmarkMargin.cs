@@ -15,7 +15,7 @@ public partial class BookmarkMargin : LineStatusIconMarginBase
 		);
 	}
 
-	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconGeometry']/*"/>
+	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='DefaultIconGeometry']/*"/>
 	public static Geometry DefaultIconGeometry { get; } = CreateIconGeometry();
 
 	private static StreamGeometry CreateIconGeometry()

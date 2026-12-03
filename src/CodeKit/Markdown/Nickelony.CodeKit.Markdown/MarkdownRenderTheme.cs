@@ -43,7 +43,7 @@ namespace Nickelony.CodeKit.Markdown;
 /// </remarks>
 public sealed record MarkdownRenderTheme
 {
-	/// <summary>The inclusive upper bound of every font size, which is the largest size that WPF accepts.</summary>
+	/// <summary>The inclusive maximum of every font size, which is the largest size that WPF accepts.</summary>
 	/// <remarks>
 	/// The bindings share the bound, so one theme stays valid on either engine. A larger assigned font
 	/// size is rejected, and a larger computed heading size is capped.
@@ -140,7 +140,7 @@ public sealed record MarkdownRenderTheme
 	public ArgbColor? SurfaceBackground { get; init; }
 
 	/// <summary>
-	/// The neutral foreground color used for hyperlinks; defaults to <see langword="null"/>, which refers to the link
+	/// The neutral foreground color used for links; defaults to <see langword="null"/>, which refers to the link
 	/// key of the Markdown theme.
 	/// </summary>
 	public ArgbColor? LinkForeground { get; init; }
@@ -272,7 +272,7 @@ public sealed record MarkdownRenderTheme
 	/// <remarks>
 	/// The assigned collection is copied on assignment. When the collection is empty, headings use the body font size.
 	/// The last available multiplier is reused for deeper heading levels, and the computed size is capped
-	/// at the theme's font-size upper bound (the largest size WPF accepts), so an extreme multiplier cannot fail
+	/// at the theme's maximum font size (the largest size WPF accepts), so an extreme multiplier cannot fail
 	/// the rendering.
 	/// </remarks>
 	public IReadOnlyList<double> HeadingFontSizeScales

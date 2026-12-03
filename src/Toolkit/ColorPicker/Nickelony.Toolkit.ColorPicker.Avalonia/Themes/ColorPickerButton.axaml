@@ -14,7 +14,7 @@
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#606060" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#0078D4" />
-			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushFocused" Color="#0078D4" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#C8C8C8" />
 		</ResourceDictionary>
 
@@ -23,7 +23,7 @@
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#9D9D9D" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#3794FF" />
-			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushFocused" Color="#3794FF" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#3C3C3C" />
 		</ResourceDictionary>
 
@@ -32,7 +32,7 @@
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushHover" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushPressed" Color="#1AEBFF" />
-			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushFocused" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="ColorPickerButtonBorderBrushDisabled" Color="#A0A0A0" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>
@@ -64,7 +64,7 @@
 		</Style>
 
 		<Style Selector="^:focus-visible">
-			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushActive}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorPickerButtonBorderBrushFocused}" />
 		</Style>
 
 		<Style Selector="^:pressed">

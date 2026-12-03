@@ -69,10 +69,10 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	/// <summary>The requests the controller passed to the provider, in order.</summary>
 	internal List<CodeActionRequest> Requests { get; } = [];
 
-	/// <summary>The actions the controller passed to the execute hook, in order.</summary>
+	/// <summary>The actions the controller passed to the apply-edit hook, in order.</summary>
 	internal List<CodeAction> Applied { get; } = [];
 
-	/// <summary>The managed thread ids that ran the execute hook, in order.</summary>
+	/// <summary>The managed thread ids that ran the apply-edit hook, in order.</summary>
 	internal List<int> ApplyThreadIds { get; } = [];
 
 	/// <summary>The menus the presenter created, in order.</summary>
@@ -88,8 +88,8 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 	internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> RequestCodeActionsAsync { get; set; } =
 		static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
 
-	/// <summary>Holds the execute hook, which defaults to an immediately completing no-op.</summary>
-	internal Func<CodeAction, Task> ExecuteActionAsync { get; set; } = static _ => Task.CompletedTask;
+	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing no-op.</summary>
+	internal Func<CodeAction, Task> ApplyEditAsync { get; set; } = static _ => Task.CompletedTask;
 
 	/// <summary>Holds the optional additional menu configuration applied after the recorded one.</summary>
 	internal Action<ContextMenu>? ConfigureMenu { get; set; }
@@ -149,7 +149,7 @@ internal sealed class CodeActionPresenterTestHost : IDisposable, ICodeActionProv
 					Applied.Add(item);
 					ApplyThreadIds.Add(Environment.CurrentManagedThreadId);
 
-					return ExecuteActionAsync(item);
+					return ApplyEditAsync(item);
 				}
 			),
 

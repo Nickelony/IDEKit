@@ -115,7 +115,7 @@ public static class IndentationOperations
 			_ => throw new ArgumentOutOfRangeException(
 				nameof(kind),
 				kind,
-				"The enter action kind is not defined, or Keep, which has no indentation relative to the line above."
+				"The enter action kind is not defined, or LeaveUnchanged, which has no indentation relative to the line above."
 			),
 		};
 	}

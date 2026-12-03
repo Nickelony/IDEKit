@@ -71,7 +71,7 @@ public sealed class DocumentStorePermissionTests
 	}
 
 	[TestMethod]
-	public async Task Commit_FolderTheUserMayNotCreateFilesIn_ReportsAccessDeniedAndLeavesTheFile()
+	public async Task Save_FolderTheUserMayNotCreateFilesIn_ReportsAccessDeniedAndLeavesTheFile()
 	{
 		using var temp = new TemporaryFolder();
 		string filePath = Path.Combine(temp.Path, "script.lua");

@@ -20,7 +20,7 @@ internal static class EditorGroupPlacementPlanner
 		{
 			List<EditorTab> tabs = [];
 
-			foreach (EditorTabState saved in group.Tabs ?? [])
+			foreach (EditorTabState saved in (group.Tabs ?? []).Select(static tab => tab.FoldLegacy()))
 			{
 				if (!DocumentUri.TryParse(saved.DocumentUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri))
 					continue;

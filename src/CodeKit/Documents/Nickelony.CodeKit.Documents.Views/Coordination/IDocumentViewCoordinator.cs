@@ -116,7 +116,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A document that a release, a delete or a move removed from the store before the view attached refuses
+	/// A document that a close, a delete or a move removed from the store before the view attached refuses
 	/// the attach as <see cref="DocumentViewCoordinatorOpenOutcome.OpenFailed"/>, and the view stays unregistered.
 	/// The exception is a store that had answered <see cref="DocumentOpenOutcome.AlreadyOpen"/>: the call then opens
 	/// the path once more and attaches the view to that document.
@@ -130,7 +130,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A call that loaded the document and ends without an attached view releases it again, so no outcome
+	/// A call that loaded the document and ends without an attached view closes it again, so no outcome
 	/// other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves a document tracked
 	/// that this call loaded.
 	/// </description>
@@ -159,7 +159,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <param name="view">The view to attach to the new document.</param>
 	/// <param name="cancellationToken">A token that can cancel the creation and attachment.</param>
 	/// <returns>
-	/// The open outcome; a view that refused the document carries the snapshot of the document the call released,
+	/// The open outcome; a view that refused the document carries the snapshot of the document the call closed,
 	/// and the attachment failure.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
@@ -170,9 +170,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// The view is checked before the document exists, so a view that is registered, in use,
 	/// or unavailable creates nothing, with the outcomes of <see cref="OpenWithViewAsync"/>.
 	/// A call that ends without the view
-	/// attached releases the document it created, whether the view refused it, failed to open it, or was attached
+	/// attached closes the document it created, whether the view refused it, failed to open it, or was attached
 	/// by a concurrent call, so no outcome other than <see cref="DocumentViewCoordinatorOpenOutcome.Opened"/> leaves
-	/// a document tracked that no view shows. The commit, reload, rename and delete of the document, and the resolution
+	/// a document tracked that no view shows. The save, reload, rename and delete of the document, and the resolution
 	/// of an external conflict, report their <c>NotOnDisk</c> outcome, and a <see cref="SaveAsAsync"/> gives it a file
 	/// and raises <see cref="AttachedDocumentChangeKind.Renamed"/>.
 	/// </remarks>
@@ -337,7 +337,7 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Attached views are leased before the move and acknowledge their new identities afterward;
-	/// their state does not block the move, but a view that cannot enter its delete lease does. A view that attached
+	/// their state does not block the move, but a view that cannot acquire its delete lease does. A view that attached
 	/// while the move was in flight is acknowledged as well, matched to its moved document by its document key.
 	/// </remarks>
 	Task<DocumentViewCoordinatorFolderResult<DocumentFolderRenameResult>> RenameFolderAsync(
@@ -361,38 +361,38 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	);
 
 	/// <summary>Stops tracking a document that no view is attached to and that has no unsaved changes.</summary>
-	/// <param name="request">The release request.</param>
-	/// <param name="cancellationToken">A token that can cancel the release before it reaches the store.</param>
+	/// <param name="request">The close request.</param>
+	/// <param name="cancellationToken">A token that can cancel the close before it reaches the store.</param>
 	/// <returns>
-	/// The release outcome with the view-synchronization result and the snapshot,
+	/// The close outcome with the view-synchronization result and the snapshot,
 	/// which is <see cref="DocumentCloseOutcome.Canceled"/> when <paramref name="cancellationToken"/> was canceled
-	/// before the release reached the store; or a blocked result that names the attached views.
+	/// before the close reached the store; or a blocked result that names the attached views.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
-	/// Any attached view blocks the release,
+	/// Any attached view blocks the close,
 	/// whatever its state, because the view shows the document, so the host detaches or closes the views first. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#releasing-documents">document views lifecycle guide</see>
-	/// describes the release.
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#closing-documents">document views lifecycle guide</see>
+	/// describes the close.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> CloseAsync(
 		DocumentCloseRequest request,
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>Commits a tracked document to disk and refreshes attached views.</summary>
-	/// <param name="request">The commit request.</param>
-	/// <param name="cancellationToken">A token that can cancel the commit.</param>
-	/// <returns>The commit outcome with the view-synchronization result and the current snapshot.</returns>
+	/// <summary>Saves a tracked document to disk and refreshes attached views.</summary>
+	/// <param name="request">The save request.</param>
+	/// <param name="cancellationToken">A token that can cancel the save.</param>
+	/// <returns>The save outcome with the view-synchronization result and the current snapshot.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Views with pending edits or conflicts block
-	/// the commit and report <see cref="DocumentViewSynchronizationOutcome.Blocked"/>. A view whose only outstanding
-	/// state is a prior synchronization failure does not block the commit: the coordinator performs the commit,
+	/// the save and report <see cref="DocumentViewSynchronizationOutcome.Blocked"/>. A view whose only outstanding
+	/// state is a prior synchronization failure does not block the save: the coordinator performs the save,
 	/// retries the view synchronization, and reports <see cref="DocumentViewSynchronizationOutcome.Unsynchronized"/>
-	/// when that retry fails again. A commit that writes the file of an attached document
+	/// when that retry fails again. A save that writes the file of an attached document
 	/// raises <see cref="AttachedDocumentChangeKind.Saved"/>.
 	/// </remarks>
 	Task<DocumentViewCoordinatorDocumentResult<DocumentSaveResult>> SaveAsync(

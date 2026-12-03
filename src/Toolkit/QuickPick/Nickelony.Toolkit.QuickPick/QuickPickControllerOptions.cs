@@ -18,8 +18,8 @@ public sealed record QuickPickControllerOptions
 	private readonly TimeSpan _queryDebounceDelay = TimeSpan.FromMilliseconds(50.0);
 	private readonly TimeSpan _busyDelay = TimeSpan.FromMilliseconds(150.0);
 
-	private readonly int _maxItemCount = 1000;
-	private readonly int _maxRecentCount = 50;
+	private readonly int _maxItems = 1000;
+	private readonly int _maxRecentItems = 50;
 
 	private readonly string _helpModeName = "Modes";
 	private readonly string _helpModePlaceholder = "Select a mode";
@@ -69,11 +69,11 @@ public sealed record QuickPickControllerOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public int MaxItems
 	{
-		get => _maxItemCount;
+		get => _maxItems;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
-			_maxItemCount = value;
+			_maxItems = value;
 		}
 	}
 
@@ -81,11 +81,11 @@ public sealed record QuickPickControllerOptions
 	/// <exception cref="ArgumentOutOfRangeException">The assigned value is not positive.</exception>
 	public int MaxRecentItems
 	{
-		get => _maxRecentCount;
+		get => _maxRecentItems;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
-			_maxRecentCount = value;
+			_maxRecentItems = value;
 		}
 	}
 

@@ -12,7 +12,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	private static DocumentIdentityPolicy CaseInsensitiveIdentity { get; } = new() { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive };
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_MissingDestinationDirectory_ReportsFailed()
+	public async Task LocalDocumentFileSystem_WriteAsync_MissingDestinationDirectory_ReportsFailed()
 	{
 		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
@@ -233,7 +233,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_ReportsConflictWhenExpectedMissingButDestinationExists()
+	public async Task LocalDocumentFileSystem_WriteAsync_ReportsConflictWhenExpectedMissingButDestinationExists()
 	{
 		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
@@ -258,7 +258,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_StaleStampRejectsBeforeStaging()
+	public async Task LocalDocumentFileSystem_WriteAsync_StaleStampRejectsBeforeStaging()
 	{
 		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
@@ -283,7 +283,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_DestinationVanishedBeforeReplace_ReportsExternalFileConflict()
+	public async Task LocalDocumentFileSystem_WriteAsync_DestinationVanishedBeforeReplace_ReportsExternalFileConflict()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -330,7 +330,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_ReportsConflictWhenDestinationAppearsDuringMove()
+	public async Task LocalDocumentFileSystem_WriteAsync_ReportsConflictWhenDestinationAppearsDuringMove()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -418,7 +418,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_DirectoryDestination_ReportsDestinationExists()
+	public async Task LocalDocumentFileSystem_WriteAsync_DirectoryDestination_ReportsDestinationExists()
 	{
 		using var temp = new TemporaryFolder();
 		string directory = temp.Path;
@@ -548,7 +548,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_LeavesNoStagedFileBehind()
+	public async Task LocalDocumentFileSystem_WriteAsync_LeavesNoStagedFileBehind()
 	{
 		using var temp = new TemporaryFolder();
 		var fileSystem = new LocalDocumentFileSystem();
@@ -621,7 +621,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_UnchangedDestinationAfterFailure_ReportsFailed()
+	public async Task LocalDocumentFileSystem_WriteAsync_UnchangedDestinationAfterFailure_ReportsFailed()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -661,7 +661,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_IntendedBytesOnDiskAfterFailure_ReportsReplaced()
+	public async Task LocalDocumentFileSystem_WriteAsync_IntendedBytesOnDiskAfterFailure_ReportsReplaced()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -704,7 +704,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_UnrelatedDestinationAfterFailure_ReportsStateUnknown()
+	public async Task LocalDocumentFileSystem_WriteAsync_UnrelatedDestinationAfterFailure_ReportsStateUnknown()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -1094,7 +1094,7 @@ public sealed partial class LocalDocumentFileSystemTests
 	}
 
 	[TestMethod]
-	public async Task LocalDocumentFileSystem_WriteFileAsync_UnauthorizedAccess_ReportsAccessDenied()
+	public async Task LocalDocumentFileSystem_WriteAsync_UnauthorizedAccess_ReportsAccessDenied()
 	{
 		using var temp = new TemporaryFolder();
 

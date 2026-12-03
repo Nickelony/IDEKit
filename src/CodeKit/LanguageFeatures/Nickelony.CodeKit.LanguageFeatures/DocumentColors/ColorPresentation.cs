@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 /// </remarks>
 public sealed class ColorPresentation
 {
-	private readonly IReadOnlyList<TextIncrementalEdit> _additionalEdits = [];
+	private readonly IReadOnlyList<TextIncrementalEdit> _additionalTextEdits = [];
 
 	/// <param name="label">The text the user reads in a list of presentations.</param>
 	/// <param name="textEdit">The edit that writes the color, which replaces the text that stood for it.</param>
@@ -35,11 +35,11 @@ public sealed class ColorPresentation
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public IReadOnlyList<TextIncrementalEdit> AdditionalTextEdits
 	{
-		get => _additionalEdits;
+		get => _additionalTextEdits;
 		init =>
-			_additionalEdits = CollectionSnapshots.Capture(
+			_additionalTextEdits = CollectionSnapshots.Capture(
 				value ?? throw new ArgumentNullException(nameof(value)),
-				"additional edits",
+				"additional text edits",
 				nameof(AdditionalTextEdits)
 			);
 	}

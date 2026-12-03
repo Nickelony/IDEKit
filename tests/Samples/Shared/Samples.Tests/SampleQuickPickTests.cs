@@ -482,7 +482,7 @@ public sealed class SampleQuickPickTests
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_OpensToSide_ShowsTheFileInANewGroupToTheRight_AndAgainInTheViewThatGroupHolds()
+	public async Task AcceptAsync_OpenToSide_ShowsTheFileInANewGroupToTheRight_AndAgainInTheViewThatGroupHolds()
 	{
 		using var directory = new TemporaryFolder("sample-");
 
@@ -495,7 +495,7 @@ public sealed class SampleQuickPickTests
 
 				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
 
-				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(opensToSide: true));
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(openToSide: true));
 
 				SamplePane[] views = [.. workbench.Tabs.Panes.Where(pane => pane.Title.StartsWith("util.lua", StringComparison.Ordinal))];
 
@@ -512,7 +512,7 @@ public sealed class SampleQuickPickTests
 
 				await WaitUntilAsync(() => workbench.Commands.QuickPick.Controller.State.ActiveItem?.Label == "util.lua");
 
-				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(opensToSide: true));
+				Assert.IsTrue(await workbench.Commands.QuickPick.Controller.AcceptAsync(openToSide: true));
 				Assert.HasCount(2, workbench.Tabs.Panes.Where(pane => pane.Title.StartsWith("util.lua", StringComparison.Ordinal)).ToList());
 				Assert.HasCount(2, workbench.Tabs.Layout.Groups);
 				Assert.AreSame(views.Single(view => view.Instance == 2), workbench.Tabs.ActivePane);

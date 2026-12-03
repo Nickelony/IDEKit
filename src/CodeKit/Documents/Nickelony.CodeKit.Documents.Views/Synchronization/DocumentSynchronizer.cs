@@ -11,7 +11,7 @@ namespace Nickelony.CodeKit.Documents.Views.Synchronization;
 /// <remarks>
 /// <para>
 /// A document opens on the target when its first view attaches, updates on each change of its text,
-/// renames when its URI changes, saves when a commit writes its text to the file, and closes when its last view
+/// renames when its URI changes, saves when a document save writes its text to the file, and closes when its last view
 /// detaches or a delete or a stop closes it. The target therefore holds one copy however many views show the document.
 /// A rename from an included URI to an excluded one closes the document, and the reverse opens it. Each open,
 /// update and rename passes the store version of the text, so an edit the target answers with names the version

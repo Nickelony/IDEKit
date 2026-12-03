@@ -26,7 +26,7 @@ internal sealed class GatedDocumentFileSystem(LocalDocumentFileSystem inner) : D
 	public void ReleaseDelete() => _deleteRelease.TrySetResult();
 
 	public override async Task<FileWriteResult> WriteAsync(
-		string destinationPath,
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
@@ -35,7 +35,7 @@ internal sealed class GatedDocumentFileSystem(LocalDocumentFileSystem inner) : D
 		_writeEntered.TrySetResult();
 		await _writeRelease.Task.ConfigureAwait(false);
 
-		return await Inner.WriteAsync(destinationPath, content, expectedStamp, cancellationToken).ConfigureAwait(false);
+		return await Inner.WriteAsync(path, content, expectedStamp, cancellationToken).ConfigureAwait(false);
 	}
 
 	public override async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken)

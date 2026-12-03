@@ -98,7 +98,7 @@ public sealed class FileTreeSourceEntryFilterTests
 	}
 
 	[TestMethod]
-	public async Task AChangeOfTheFilter_KeepsTheExpandStateTheSelectionAndTheFocusOfTheRowsThatStay()
+	public async Task AChangeOfTheFilter_KeepsTheExpandStateTheSelectionAndTheCurrentRowOfTheRowsThatStay()
 	{
 		bool showsAll = false;
 

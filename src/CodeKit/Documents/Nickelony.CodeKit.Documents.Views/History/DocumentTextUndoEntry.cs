@@ -14,16 +14,16 @@ namespace Nickelony.CodeKit.Documents.Views.History;
 /// </para>
 /// <para>
 /// A document that the store does not track and that has a file goes through the file,
-/// as the entry of a workspace edit does: the entry opens the file, checks its text, writes and commits the change,
-/// and releases the document again. A document with no file answers obsolete.
+/// as the entry of a workspace edit does: the entry opens the file, checks its text, writes and saves the change,
+/// and closes the document again. A document with no file answers obsolete.
 /// </para>
 /// </remarks>
 internal sealed class DocumentTextUndoEntry(
 	DocumentHistoryTracker histories,
 	DocumentUri documentUri,
 	string description,
-	string textBefore,
-	string textAfter
+	string beforeText,
+	string afterText
 ) : IUndoEntry
 {
 	private IUndoEntry? _fileEntry;
@@ -35,23 +35,23 @@ internal sealed class DocumentTextUndoEntry(
 	public async ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken)
 	{
 		return await CheckFileAsync(redo: false, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(expected: textAfter, cancellationToken).ConfigureAwait(false);
+			?? await CheckAsync(expected: afterText, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
 	public async ValueTask<UndoReadiness> CheckRedoAsync(CancellationToken cancellationToken)
 	{
 		return await CheckFileAsync(redo: true, cancellationToken).ConfigureAwait(false)
-			?? await CheckAsync(expected: textBefore, cancellationToken).ConfigureAwait(false);
+			?? await CheckAsync(expected: beforeText, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc/>
 	public ValueTask UndoAsync(CancellationToken cancellationToken) =>
-		FindFileEntry() is { } file ? file.UndoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, textBefore, cancellationToken);
+		FindFileEntry() is { } file ? file.UndoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, beforeText, cancellationToken);
 
 	/// <inheritdoc/>
 	public ValueTask RedoAsync(CancellationToken cancellationToken) =>
-		FindFileEntry() is { } file ? file.RedoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, textAfter, cancellationToken);
+		FindFileEntry() is { } file ? file.RedoAsync(cancellationToken) : histories.ReplaceTextAsync(documentUri, afterText, cancellationToken);
 
 	/// <summary>
 	/// Finds the entry that changes the file of the document, or <see langword="null"/> while the store tracks
@@ -60,7 +60,7 @@ internal sealed class DocumentTextUndoEntry(
 	private IUndoEntry? FindFileEntry()
 	{
 		return documentUri.LocalPath is { } path && !histories.IsTracked(documentUri)
-			? _fileEntry ??= histories.CreateFileTextEntry(filePath: path, Description, textBefore, textAfter)
+			? _fileEntry ??= histories.CreateFileTextEntry(filePath: path, Description, beforeText, afterText)
 			: null;
 	}
 

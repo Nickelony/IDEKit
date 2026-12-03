@@ -147,7 +147,7 @@ public sealed class MergePanelThemeTests
 	}
 
 	[TestMethod]
-	public void LoadingAndResolving_NeverApplyTheTemplateAgain()
+	public void SettingAMergeAndResolving_NeverApplyTheTemplateAgain()
 	{
 		var panel = new MergePanel();
 

@@ -298,7 +298,7 @@ public sealed class ChangeReviewSessionTests
 	public async Task ReviewedDocumentChanged_IsRaisedForAnOutsideChange_AndNotForAnAcceptance()
 	{
 		await using var host = new ReviewHost();
-		TextView view = await host.AttachAsync(host.First, "first", publishDelay: TimeSpan.Zero);
+		TextView view = await host.AttachAsync(host.First, "first", publishDebounceDelay: TimeSpan.Zero);
 
 		using ChangeReviewSession session = await host.StartAsync(TestContext.CancellationToken, first: true, second: false);
 
@@ -318,7 +318,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task AcceptHunkAsync_AHunkThatIsNotPending_IsAnUnknownHunk()
+	public async Task AcceptHunkAsync_AHunkThatIsNotPending_ReportsHunkNotFound()
 	{
 		await using var host = new ReviewHost();
 		await host.AttachAsync(host.First, "first");
@@ -402,7 +402,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task StartAppliedAsync_DiffsTheTextBeforeAgainstTheTextTheDocumentHoldsNow()
+	public async Task StartAppliedAsync_DiffsTheBeforeTextAgainstTheTextTheDocumentHoldsNow()
 	{
 		await using var host = new ReviewHost();
 
@@ -541,7 +541,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
-	public async Task RejectAllAsync_OnAnAppliedChange_RestoresTheTextBeforeInOneReplacement()
+	public async Task RejectAllAsync_OnAnAppliedChange_RestoresTheBeforeTextInOneReplacement()
 	{
 		await using var host = new ReviewHost();
 		TextView view = await host.AttachAsync(host.First, "first");
@@ -1145,9 +1145,9 @@ public sealed class ChangeReviewSessionTests
 
 		internal DocumentViewCoordinator Coordinator { get; }
 
-		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDelay = null)
+		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDebounceDelay = null)
 		{
-			var view = new TextView(viewId, publishDelay);
+			var view = new TextView(viewId, publishDebounceDelay);
 			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
@@ -1254,7 +1254,7 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	// An editor view over a string that counts the replacements the coordinator makes, one for each undo step an editor would record.
-	private sealed class TextView(string viewId, TimeSpan? publishDelay) : DocumentTextViewBase(viewId, ReviewHost.Dispatcher, publishDelay)
+	private sealed class TextView(string viewId, TimeSpan? publishDebounceDelay) : DocumentTextViewBase(viewId, ReviewHost.Dispatcher, publishDebounceDelay)
 	{
 		public string Text { get; private set; } = string.Empty;
 

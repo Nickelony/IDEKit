@@ -19,7 +19,7 @@ public sealed class ProcessRunnerOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { StopGracePeriod = TimeSpan.FromDays(30) });
 
 	[TestMethod]
-	public void TerminationConfirmationGracePeriod_Default_IsFiveSeconds() =>
+	public void KillConfirmationGracePeriod_Default_IsFiveSeconds() =>
 		Assert.AreEqual(TimeSpan.FromSeconds(5), new ProcessRunnerOptions().KillConfirmationGracePeriod);
 
 	[TestMethod]
@@ -27,7 +27,7 @@ public sealed class ProcessRunnerOptionsTests
 		Assert.AreEqual(TimeSpan.FromSeconds(5), new ProcessRunnerOptions().OutputDrainGracePeriod);
 
 	[TestMethod]
-	public void TerminationConfirmationGracePeriod_NegativeValue_IsRejected() =>
+	public void KillConfirmationGracePeriod_NegativeValue_IsRejected() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { KillConfirmationGracePeriod = TimeSpan.FromMilliseconds(-1) });
 
 	[TestMethod]
@@ -35,7 +35,7 @@ public sealed class ProcessRunnerOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { OutputDrainGracePeriod = TimeSpan.FromMilliseconds(-1) });
 
 	[TestMethod]
-	public void TerminationConfirmationGracePeriod_Int32MillisecondsMaximum_IsAccepted()
+	public void KillConfirmationGracePeriod_Int32MillisecondsMaximum_IsAccepted()
 	{
 		var options = new ProcessRunnerOptions { KillConfirmationGracePeriod = TimeSpan.FromMilliseconds(int.MaxValue) };
 		Assert.AreEqual(TimeSpan.FromMilliseconds(int.MaxValue), options.KillConfirmationGracePeriod);
@@ -49,7 +49,7 @@ public sealed class ProcessRunnerOptionsTests
 	}
 
 	[TestMethod]
-	public void TerminationConfirmationGracePeriod_ExceedingInt32Milliseconds_IsRejected() =>
+	public void KillConfirmationGracePeriod_ExceedingInt32Milliseconds_IsRejected() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ProcessRunnerOptions { KillConfirmationGracePeriod = TimeSpan.FromDays(30) });
 
 	[TestMethod]

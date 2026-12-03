@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </summary>
 /// <remarks>
 /// The creation is one step under the store lock and reaches no file system, so two creations never take the same name,
-/// and the name of a document that was saved elsewhere or released is free again.
+/// and the name of a document that was saved elsewhere or closed is free again.
 /// </remarks>
 internal sealed class UntitledDocumentCreator
 {
@@ -31,7 +31,7 @@ internal sealed class UntitledDocumentCreator
 	}
 
 	/// <summary>Tracks a new untitled document.</summary>
-	/// <param name="initialText">The text the document starts with, which is also its persisted baseline.</param>
+	/// <param name="initialText">The text the document starts with, which is also its saved text.</param>
 	/// <param name="options">
 	/// The format the document starts with, and the candidates that a later reload of its file decodes with.
 	/// </param>

@@ -54,7 +54,7 @@ public sealed class LocalizeExtension : MarkupExtension
 	public override object ProvideValue(IServiceProvider serviceProvider)
 	{
 		Localizer localizer =
-			Source ?? Localizer.Current ?? throw new InvalidOperationException("Set Localizer.Default before the XAML that uses Localize loads.");
+			Source ?? Localizer.Current ?? throw new InvalidOperationException("Set Localizer.Current before the XAML that uses Localize loads.");
 
 		var binding = new Binding($"[{ResolveKey(localizer, serviceProvider)}]") { Mode = BindingMode.OneWay, Source = localizer };
 

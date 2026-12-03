@@ -33,7 +33,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf;
 /// <para>
 /// The states are properties: WPF templates trigger on <see cref="IsExpanded"/>, <see cref="IsAlphaEnabled"/>,
 /// <see cref="HasIntensity"/> and <see cref="HasRecentColors"/>, and Avalonia themes select
-/// the pseudo-classes <c>:expanded</c>, <c>:has-alpha</c>, <c>:has-intensity</c> and <c>:has-recent</c>.
+/// the pseudo-classes <c>:expanded</c>, <c>:alpha-enabled</c>, <c>:has-intensity</c> and <c>:has-recent-colors</c>.
 /// </para>
 /// <para>
 /// A part changes <see cref="LiveColor"/>

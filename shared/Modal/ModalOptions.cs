@@ -158,16 +158,26 @@ public sealed record ModalOptions
 	public bool ShowTitleBarIcon { get; init; }
 #endif // AVALONIA
 
+#if AVALONIA
+	/// <summary>
+	/// The space-separated style classes to add to the window, beside the class that <see cref="ModalResourceKeys"/> names,
+	/// which applies to the window presentation only; defaults to <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// An Avalonia window adds each name as a style class beside the class <c>ModalWindowStyleClass</c>.
+	/// </remarks>
+	public string? WindowStyleClasses { get; init; }
+#else
 	/// <summary>
 	/// The key of a style for the window in place of the window style that <see cref="ModalResourceKeys"/> names,
 	/// which applies to the window presentation only; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
 	/// A WPF window looks the key up as a resource instead of <c>ModalWindowStyle</c>, because an implicit style
-	/// of a host for <c>Window</c> never reaches a derived type. An Avalonia window adds each space-separated name
-	/// as a style class beside the class <c>ModalWindowStyleClass</c>.
+	/// of a host for <c>Window</c> never reaches a derived type.
 	/// </remarks>
-	public string? WindowStyleClasses { get; init; }
+	public string? WindowStyleKey { get; init; }
+#endif // AVALONIA
 
 #if !AVALONIA
 	/// <summary>

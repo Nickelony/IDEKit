@@ -251,7 +251,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Commit_BlockedByPendingEditsReportsBlockedViewWithoutSaving()
+	public async Task Save_BlockedByPendingEditsReportsBlockedViewWithoutSaving()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -306,7 +306,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Commit_WhenTheStoreRejectsTheCommit_StillReportsAPreviouslyUnsynchronizedView()
+	public async Task Save_WhenTheStoreRejectsTheSave_StillReportsAPreviouslyUnsynchronizedView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -348,7 +348,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Commit_FailedViewRefreshReportsUnsynchronizedViewAndRecoversOnRetry()
+	public async Task Save_FailedViewRefreshReportsUnsynchronizedViewAndRecoversOnRetry()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
@@ -385,7 +385,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Commit_RetriesSynchronizationForUnsynchronizedViewAtCurrentVersion()
+	public async Task Save_RetriesSynchronizationForUnsynchronizedViewAtCurrentVersion()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		DocumentSnapshot snapshot = await fixture.OpenViewAsync();
@@ -505,7 +505,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ResolveExternalConflict_UseLogicalCommitsAndKeepsViewSynchronized()
+	public async Task ResolveExternalConflict_UseLogicalSavesAndKeepsViewSynchronized()
 	{
 		await using var fixture = new CoordinatorTestHost();
 

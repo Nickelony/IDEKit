@@ -93,8 +93,8 @@
 						>
 							<Grid
 								Name="PART_IconHost"
-								Width="{TemplateBinding MaxIconWidth}"
-								Height="{TemplateBinding MaxIconHeight}"
+								Width="{TemplateBinding IconWidth}"
+								Height="{TemplateBinding IconHeight}"
 								HorizontalAlignment="{TemplateBinding HorizontalIconAlignment}"
 								VerticalAlignment="{TemplateBinding VerticalIconAlignment}"
 							>

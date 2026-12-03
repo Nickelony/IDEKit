@@ -22,26 +22,26 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = true, SemanticTokenTypes = ["variable"] };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
-		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var semanticTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var semanticTokensUpdatedForNewPath = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(
+		var semanticTokensChangedForNewPath = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(
 			TaskCreationOptions.RunContinuationsAsynchronously
 		);
 
 		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
-				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
+				semanticTokensChanged.TrySetResult(eventArgs.Tokens);
 			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
-				semanticTokensUpdatedForNewPath.TrySetResult(eventArgs.Tokens);
+				semanticTokensChangedForNewPath.TrySetResult(eventArgs.Tokens);
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
 
-		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
+		Task completedTask = await Task.WhenAny(semanticTokensChanged.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
 
-		Assert.AreSame(semanticTokensUpdated.Task, completedTask);
+		Assert.AreSame(semanticTokensChanged.Task, completedTask);
 
 		client.PublishDiagnostics(
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
@@ -58,14 +58,14 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		// The rename renames the cached tokens to the new path and announces them for that path without
 		// waiting for the fresh server response.
 		Task newPathCompletedTask = await Task.WhenAny(
-				semanticTokensUpdatedForNewPath.Task,
+				semanticTokensChangedForNewPath.Task,
 				Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreSame(semanticTokensUpdatedForNewPath.Task, newPathCompletedTask);
+		Assert.AreSame(semanticTokensChangedForNewPath.Task, newPathCompletedTask);
 
-		IReadOnlyList<SemanticToken> renamedTokens = await semanticTokensUpdatedForNewPath.Task.ConfigureAwait(false);
+		IReadOnlyList<SemanticToken> renamedTokens = await semanticTokensChangedForNewPath.Task.ConfigureAwait(false);
 
 		Assert.HasCount(1, renamedTokens);
 		Assert.AreEqual(6, renamedTokens[0].Range.Offset);
@@ -93,31 +93,31 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		var semanticTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
-		var clearedTokensUpdated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-		var refreshedTokensUpdated = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var semanticTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var clearedTokensChanged = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var refreshedTokensChanged = new TaskCompletionSource<IReadOnlyList<SemanticToken>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
 		provider.SemanticTokensChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, oldFilePath))
 			{
-				semanticTokensUpdated.TrySetResult(eventArgs.Tokens);
+				semanticTokensChanged.TrySetResult(eventArgs.Tokens);
 			}
 			else if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
 			{
 				if (eventArgs.Tokens.Count == 0)
-					clearedTokensUpdated.TrySetResult(true);
+					clearedTokensChanged.TrySetResult(true);
 				else
-					refreshedTokensUpdated.TrySetResult(eventArgs.Tokens);
+					refreshedTokensChanged.TrySetResult(eventArgs.Tokens);
 			}
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), "local value = 1");
 
-		Task completedTask = await Task.WhenAny(semanticTokensUpdated.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
+		Task completedTask = await Task.WhenAny(semanticTokensChanged.Task, Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken))
 			.ConfigureAwait(false);
 
-		Assert.AreSame(semanticTokensUpdated.Task, completedTask);
+		Assert.AreSame(semanticTokensChanged.Task, completedTask);
 
 		client.PublishDiagnostics(
 			CreateDiagnostics(filePath: oldFilePath, version: 1, startCharacter: 6, endCharacter: 11, message: "Current warning.")
@@ -133,22 +133,22 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 
 		// The content-changing rename first clears the cached tokens for the new path and announces the empty set.
 		Task clearedCompletedTask = await Task.WhenAny(
-				clearedTokensUpdated.Task,
+				clearedTokensChanged.Task,
 				Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreSame(clearedTokensUpdated.Task, clearedCompletedTask);
+		Assert.AreSame(clearedTokensChanged.Task, clearedCompletedTask);
 
 		// Because the content changed, the rename behaves like an ordinary open and refreshes the new path, which
 		// then announces the freshly fetched tokens; the old path reports nothing.
 		Task refreshedCompletedTask = await Task.WhenAny(
-				refreshedTokensUpdated.Task,
+				refreshedTokensChanged.Task,
 				Task.Delay(TestPolling.DefaultTimeout, TestContext.CancellationToken)
 			)
 			.ConfigureAwait(false);
 
-		Assert.AreSame(refreshedTokensUpdated.Task, refreshedCompletedTask);
+		Assert.AreSame(refreshedTokensChanged.Task, refreshedCompletedTask);
 
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(oldFilePath)).Diagnostics);
 		Assert.IsEmpty(provider.GetSemanticTokens(TestDocumentUris.Of(oldFilePath)).Tokens);
@@ -266,12 +266,12 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		using var client = new FakeStatefulLanguageServerClient { SupportsSemanticTokensFull = false };
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
-		int renamedDiagnosticsUpdatedCount = 0;
+		int renamedDiagnosticsChangedCount = 0;
 
 		provider.DiagnosticsChanged += (_, eventArgs) =>
 		{
 			if (LocalPathComparisonPolicy.ForCurrentPlatform.Comparer.Equals(eventArgs.DocumentUri.LocalPath, newFilePath))
-				renamedDiagnosticsUpdatedCount++;
+				renamedDiagnosticsChangedCount++;
 		};
 
 		provider.OpenDocument(TestDocumentUris.Of(oldFilePath), content);
@@ -296,7 +296,7 @@ public sealed class LanguageServerFeatureProviderDocumentRenameTests
 		// The released open is the last observed background task, so no callback can arrive once the provider has settled.
 		await provider.WaitForBackgroundTasksAsync().ConfigureAwait(false);
 
-		Assert.AreEqual(0, renamedDiagnosticsUpdatedCount);
+		Assert.AreEqual(0, renamedDiagnosticsChangedCount);
 	}
 
 	public required TestContext TestContext { get; set; }

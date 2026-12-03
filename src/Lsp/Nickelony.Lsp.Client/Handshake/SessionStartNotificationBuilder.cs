@@ -71,7 +71,7 @@ internal sealed class SessionStartNotificationBuilder
 			_logger.LogWarning(
 				exception,
 				"The session-start notifications factory failed for workspace '{Workspace}'; the session starts without its notifications.",
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			return [];

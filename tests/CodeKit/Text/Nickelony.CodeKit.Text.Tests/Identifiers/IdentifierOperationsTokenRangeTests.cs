@@ -21,7 +21,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	);
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_KeyAtLineStart()
+	public void FindTokenRange_DelimiterPolicy_KeyAtLineStart()
 	{
 		var snapshot = new StringTextSnapshot("Legend= 42");
 
@@ -31,7 +31,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_FirstArgument_IncludesLeadingWhitespace()
+	public void FindTokenRange_DelimiterPolicy_FirstArgument_IncludesLeadingWhitespace()
 	{
 		var snapshot = new StringTextSnapshot("Legend= 42");
 
@@ -43,7 +43,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_SecondArgument_IncludesLeadingWhitespace()
+	public void FindTokenRange_DelimiterPolicy_SecondArgument_IncludesLeadingWhitespace()
 	{
 		var snapshot = new StringTextSnapshot("Customize= CUST_BAR, 5");
 
@@ -53,7 +53,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_ConstantValue()
+	public void FindTokenRange_DelimiterPolicy_ConstantValue()
 	{
 		var snapshot = new StringTextSnapshot("Customize= CUST_BAR, 5");
 
@@ -63,7 +63,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_HexValueIncludesDollarSign()
+	public void FindTokenRange_DelimiterPolicy_HexValueIncludesDollarSign()
 	{
 		var snapshot = new StringTextSnapshot("Legend= $1A2F");
 
@@ -75,7 +75,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_SemicolonIsForwardDelimiter()
+	public void FindTokenRange_DelimiterPolicy_SemicolonIsForwardDelimiter()
 	{
 		var snapshot = new StringTextSnapshot("Legend= \"hello;world\"");
 
@@ -87,7 +87,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_WhitespaceOnlySpansWhitespace()
+	public void FindTokenRange_DelimiterPolicy_WhitespaceOnlySpansWhitespace()
 	{
 		var snapshot = new StringTextSnapshot("   ");
 
@@ -97,7 +97,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_DelimiterPolicy_DoesNotCrossLineBoundary()
+	public void FindTokenRange_DelimiterPolicy_DoesNotCrossLineBoundary()
 	{
 		var snapshot = new StringTextSnapshot("Line1\nLegend= 42");
 
@@ -107,7 +107,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_InsideIdentifier()
+	public void FindTokenRange_Default_InsideIdentifier()
 	{
 		var snapshot = new StringTextSnapshot("local targetValue = 1");
 
@@ -117,7 +117,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_StepsBackToWordBeforeBoundary()
+	public void FindTokenRange_Default_StepsBackToWordBeforeBoundary()
 	{
 		var snapshot = new StringTextSnapshot("player.");
 
@@ -127,7 +127,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_MiddleBoundaryPrefersWordBeforeDot()
+	public void FindTokenRange_Default_MiddleBoundaryPrefersWordBeforeDot()
 	{
 		var snapshot = new StringTextSnapshot("player.a");
 
@@ -137,7 +137,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_CaretAtEndOfIdentifier()
+	public void FindTokenRange_Default_CaretAtEndOfIdentifier()
 	{
 		var snapshot = new StringTextSnapshot("return targetValue");
 
@@ -147,7 +147,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_OffsetPastEndClampsToLastWord()
+	public void FindTokenRange_Default_OffsetPastEndClampsToLastWord()
 	{
 		var snapshot = new StringTextSnapshot("return targetValue");
 
@@ -157,7 +157,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_KeyValueSectionName()
+	public void FindTokenRange_Default_KeyValueSectionName()
 	{
 		var snapshot = new StringTextSnapshot("LEVEL: Foo");
 
@@ -167,7 +167,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_KeyValueValueName()
+	public void FindTokenRange_Default_KeyValueValueName()
 	{
 		var snapshot = new StringTextSnapshot("LEVEL: Foo");
 
@@ -177,7 +177,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_LeadingWhitespaceReturnsNull()
+	public void FindTokenRange_Default_LeadingWhitespaceReturnsNull()
 	{
 		var snapshot = new StringTextSnapshot("   foo");
 
@@ -187,7 +187,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_EmptyDocumentReturnsNull()
+	public void FindTokenRange_Default_EmptyDocumentReturnsNull()
 	{
 		var snapshot = new StringTextSnapshot(string.Empty);
 
@@ -197,7 +197,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_Default_SingleWord()
+	public void FindTokenRange_Default_SingleWord()
 	{
 		var snapshot = new StringTextSnapshot("abc");
 
@@ -207,7 +207,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_WordBeingTypedEndsAtCaret()
+	public void FindTokenRange_StructuralDelimiterPolicy_WordBeingTypedEndsAtCaret()
 	{
 		var snapshot = new StringTextSnapshot("alpha beta");
 
@@ -222,7 +222,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_WordAfterSpaceAtEnd()
+	public void FindTokenRange_StructuralDelimiterPolicy_WordAfterSpaceAtEnd()
 	{
 		var snapshot = new StringTextSnapshot("alpha beta");
 
@@ -237,7 +237,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_AtDocumentStartReturnsNull()
+	public void FindTokenRange_StructuralDelimiterPolicy_AtDocumentStartReturnsNull()
 	{
 		var snapshot = new StringTextSnapshot("alpha beta");
 
@@ -252,7 +252,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_FreshQuoteReturnsQuoteOnly()
+	public void FindTokenRange_StructuralDelimiterPolicy_FreshQuoteReturnsQuoteOnly()
 	{
 		var snapshot = new StringTextSnapshot("{\"");
 
@@ -267,7 +267,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_QuoteIncludedInsideWord()
+	public void FindTokenRange_StructuralDelimiterPolicy_QuoteIncludedInsideWord()
 	{
 		var snapshot = new StringTextSnapshot("{\"abc");
 
@@ -282,7 +282,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_StructuralDelimiterPolicy_StringValueIncludingQuote()
+	public void FindTokenRange_StructuralDelimiterPolicy_StringValueIncludingQuote()
 	{
 		var snapshot = new StringTextSnapshot("{\"key\": \"va");
 
@@ -297,7 +297,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_ContinuationCharacterInsideToken_ResolvesContainingToken()
+	public void FindTokenRange_ContinuationCharacterInsideToken_ResolvesContainingToken()
 	{
 		var snapshot = new StringTextSnapshot("ab1");
 
@@ -307,7 +307,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_OffsetAfterContinuationCharacter_ResolvesContainingToken()
+	public void FindTokenRange_OffsetAfterContinuationCharacter_ResolvesContainingToken()
 	{
 		var snapshot = new StringTextSnapshot(" ab1");
 
@@ -317,7 +317,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_LeadingContinuationCharacter_ResolvesContainingToken()
+	public void FindTokenRange_LeadingContinuationCharacter_ResolvesContainingToken()
 	{
 		var snapshot = new StringTextSnapshot("1ab");
 
@@ -327,7 +327,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_ProbeAfterContinuationCharacter_PrefersPrecedingToken()
+	public void FindTokenRange_ProbeAfterContinuationCharacter_PrefersPrecedingToken()
 	{
 		var snapshot = new StringTextSnapshot("ab1 2");
 
@@ -337,7 +337,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_ProbeOnSeparatorWithoutStartCharacter_ReturnsNull()
+	public void FindTokenRange_ProbeOnSeparatorWithoutStartCharacter_ReturnsNull()
 	{
 		var snapshot = new StringTextSnapshot("1ab 2");
 
@@ -347,7 +347,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_EndingAtOffset_ContinuationCharacterAtOffset_ResolvesFullToken()
+	public void FindTokenRange_EndingAtOffset_ContinuationCharacterAtOffset_ResolvesFullToken()
 	{
 		// The caret-adjacent character cannot start a token, but it is a continuation character.
 		var snapshot = new StringTextSnapshot("value = ab1");
@@ -363,7 +363,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_EndingAtOffset_AllContinuationCharacters_ResolvesFullToken()
+	public void FindTokenRange_EndingAtOffset_AllContinuationCharacters_ResolvesFullToken()
 	{
 		var snapshot = new StringTextSnapshot("42");
 
@@ -378,7 +378,7 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_EndingAtOffset_OffsetAfterWhitespace_ReturnsNull()
+	public void FindTokenRange_EndingAtOffset_OffsetAfterWhitespace_ReturnsNull()
 	{
 		// The word being typed must be adjacent to the caret.
 		var snapshot = new StringTextSnapshot("ab1 ");
@@ -394,10 +394,10 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_ProbeInsideAToken_ResolvesTheWholeRun() => Assert.AreEqual(new TextRange(4, 3), FindAtOffset("one two", 5));
+	public void FindTokenRange_AtOffset_ProbeInsideAToken_ResolvesTheWholeRun() => Assert.AreEqual(new TextRange(4, 3), FindAtOffset("one two", 5));
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_ProbeOnASeparator_ReportsNoTokenWhereContainingPrefersThePrecedingOne()
+	public void FindTokenRange_AtOffset_ProbeOnASeparator_ReportsNoTokenWhereContainingPrefersThePrecedingOne()
 	{
 		var snapshot = new StringTextSnapshot("one two");
 
@@ -406,24 +406,24 @@ public sealed class IdentifierOperationsTokenRangeTests
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_OffsetAtTheEnd_ProbesTheLastCharacter() => Assert.AreEqual(new TextRange(4, 3), FindAtOffset("one two", 7));
+	public void FindTokenRange_AtOffset_OffsetAtTheEnd_ProbesTheLastCharacter() => Assert.AreEqual(new TextRange(4, 3), FindAtOffset("one two", 7));
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_OffsetAtTheEndAfterASeparator_ReportsNoToken() => Assert.IsNull(FindAtOffset("one two ", 8));
+	public void FindTokenRange_AtOffset_OffsetAtTheEndAfterASeparator_ReportsNoToken() => Assert.IsNull(FindAtOffset("one two ", 8));
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_RunThatStartsWithAContinuationCharacter_ResolvesTheWholeRun() =>
+	public void FindTokenRange_AtOffset_RunThatStartsWithAContinuationCharacter_ResolvesTheWholeRun() =>
 		Assert.AreEqual(new TextRange(0, 6), FindAtOffset("123abc", 0, s_continuationPolicy));
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_OffsetOutsideTheText_ClampsIntoIt()
+	public void FindTokenRange_AtOffset_OffsetOutsideTheText_ClampsIntoIt()
 	{
 		Assert.AreEqual(new TextRange(0, 5), FindAtOffset("alpha beta", -10));
 		Assert.AreEqual(new TextRange(6, 4), FindAtOffset("alpha beta", 1000));
 	}
 
 	[TestMethod]
-	public void FindTokenSpan_AtOffset_EmptyText_ReportsNoToken() => Assert.IsNull(FindAtOffset(string.Empty, 0));
+	public void FindTokenRange_AtOffset_EmptyText_ReportsNoToken() => Assert.IsNull(FindAtOffset(string.Empty, 0));
 
 	private static TextRange? FindAtOffset(string text, int offset, IdentifierCharacterPolicy? policy = null)
 	{

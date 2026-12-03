@@ -16,12 +16,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 
 #endif // AVALONIA
 
-/// <summary>Provides the line numbers of document lines inserted or modified relative to a recorded baseline.</summary>
+/// <summary>Provides the line numbers of document lines inserted or modified relative to the saved text.</summary>
 /// <remarks>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// Until <see cref="SetSavedText"/> sets a baseline, the baseline is empty, so every line is reported as changed.
+/// Until <see cref="SetSavedText"/> sets the saved text, the saved text is empty, so every line is reported as changed.
 /// </description>
 /// </item>
 /// <item>
@@ -48,7 +48,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.LineStatus;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="Follow"/> sets the baseline from the saved text of a source instead of by hand.
+/// <see cref="Follow"/> sets the saved text from a source instead of by hand.
 /// </description>
 /// </item>
 /// <item>
@@ -74,7 +74,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 
 	private readonly Func<TextDocument?> _getDocument;
 
-	private string[] _baselineLines = [];
+	private string[] _savedLines = [];
 
 	private long _revision;
 
@@ -106,7 +106,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 	internal int MarkedLinesComputationCount { get; private set; }
 
 	/// <summary>
-	/// Raised after <see cref="SetSavedText"/> replaces the comparison baseline, and after a document
+	/// Raised after <see cref="SetSavedText"/> replaces the saved text, and after a document
 	/// change once the first <see cref="GetMarkedLineNumbers"/> call attaches the tracker to the document,
 	/// because either can change the marked lines.
 	/// </summary>
@@ -132,7 +132,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		_getDocument = getDocument;
 	}
 
-	/// <summary>Replaces the comparison baseline with <paramref name="text"/>.</summary>
+	/// <summary>Replaces the saved text with <paramref name="text"/>.</summary>
 	/// <param name="text">The content to compare with the current document.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The instance has been disposed.</exception>
@@ -144,27 +144,27 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		ArgumentNullException.ThrowIfNull(text);
 		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-		// The baseline write precedes the revision bump, so a reader that captures the new revision is guaranteed to observe
-		// the new baseline. The revision guard invalidates the cached marked lines. The cache is owner-thread-only, so this
+		// The saved text write precedes the revision bump, so a reader that captures the new revision is guaranteed to observe
+		// the new saved text. The revision guard invalidates the cached marked lines. The cache is owner-thread-only, so this
 		// method, which may run on any thread, must not touch it. A reader that misses the revision bump recomputes from the
-		// new baseline.
-		_baselineLines = TextLineSplitter.Split(text);
+		// new saved text.
+		_savedLines = TextLineSplitter.Split(text);
 		Interlocked.Increment(ref _revision);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
 	/// <summary>
-	/// Makes the saved text of a source the baseline, now and each time the source reports a new saved text.
+	/// Follows the saved text of a source, now and each time the source reports a new saved text.
 	/// </summary>
 	/// <param name="source">
-	/// The source whose saved text the baseline follows, such as a document view that follows the store.
+	/// The source whose saved text the tracker follows, such as a document view that follows the store.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="source"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The tracker is disposed.</exception>
 	/// <remarks>
 	/// The tracker follows one source: a call replaces the source it followed before. A source with no saved
-	/// text leaves the baseline as it is, and <see cref="SetSavedText"/> still sets one by hand. The baseline changes
+	/// text leaves the saved text as it is, and <see cref="SetSavedText"/> still sets one by hand. The saved text changes
 	/// on the thread that raises the source's event, so a source that raises it off the thread of the document makes
 	/// <see cref="Changed"/> fire there.
 	/// </remarks>
@@ -182,11 +182,11 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		ApplySavedText(source);
 	}
 
-	/// <summary>Returns the current document line numbers inserted or modified relative to the baseline.</summary>
+	/// <summary>Returns the current document line numbers inserted or modified relative to the saved text.</summary>
 	/// <remarks>
 	/// Only lines present in the current document are returned, so deletion-only changes produce no marked line
-	/// and an empty baseline marks every line; the numbers are one-based, ascending, and refer to the current document.
-	/// A result is reused while the document, its version, and the baseline revision are unchanged.
+	/// and an empty saved text marks every line; the numbers are one-based, ascending, and refer to the current document.
+	/// A result is reused while the document, its version, and the saved text revision are unchanged.
 	/// A provider that returns <see langword="null"/> or a disposed tracker yields an empty list, because this read
 	/// runs in a margin's render pass and must not throw.
 	/// </remarks>
@@ -202,7 +202,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		if (document is null)
 			return s_emptyLineNumbers;
 
-		// The revision is captured before the cache decides, and stored with the result, so a baseline
+		// The revision is captured before the cache decides, and stored with the result, so a saved text
 		// replaced from another thread while the value is computed cannot be served from the cache.
 		return _markedLinesCache.GetOrCreate(document, CollectMarkedLineNumbers, Volatile.Read(ref _revision));
 	}
@@ -259,7 +259,7 @@ public sealed class UnsavedChangesTracker : ILineStatusSource, IChangeNotificati
 		var changedLineNumbers = new List<int>();
 
 		// The diff covers the whole document on purpose: its line alignment is what the differential tests pin. A deletion marks no line.
-		foreach (DiffHunk hunk in LineDiffer.Compare(_baselineLines, documentLines, s_lineOnlyOptions).Hunks)
+		foreach (DiffHunk hunk in LineDiffer.Compare(_savedLines, documentLines, s_lineOnlyOptions).Hunks)
 		{
 			for (int index = hunk.Modified.Start; index < hunk.Modified.End; index++)
 			{

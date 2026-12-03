@@ -170,13 +170,13 @@ public sealed partial class SemanticTokensColorizerTests
 			// The mutators verify the UI-thread affinity their remarks document; a call from any other thread
 			// must be rejected, because only the UI thread owns the text view. A dedicated thread runs genuinely
 			// off the editor thread.
-			Exception? applyTokensFailure = TestThreads.CaptureFailure(() =>
+			Exception? setTokensFailure = TestThreads.CaptureFailure(() =>
 				colorizer.SetTokens([new SemanticToken(new TextRange(0, 5), SemanticTokenTypes.Variable)])
 			);
 
 			Exception? clearFailure = TestThreads.CaptureFailure(() => colorizer.ClearTokens());
 
-			Assert.IsInstanceOfType<InvalidOperationException>(applyTokensFailure);
+			Assert.IsInstanceOfType<InvalidOperationException>(setTokensFailure);
 			Assert.IsInstanceOfType<InvalidOperationException>(clearFailure);
 		}
 	}

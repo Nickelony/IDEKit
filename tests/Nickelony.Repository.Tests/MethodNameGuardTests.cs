@@ -83,6 +83,16 @@ public sealed class MethodNameGuardTests
 		(
 			"shared/MessageBox/MessageBoxContent.Common.cs: MessageBoxContent.OnAccepting",
 			"The method implements the OnAccepting hook that IModalContent declares, as an explicit interface member, and the modal host invokes before Enter clicks the default button."
+		),
+
+		(
+			"src/Toolkit/DragAndDrop/Nickelony.Toolkit.DragAndDrop/ListDragSourcePolicy.cs: ListDragSourcePolicy.OnDragCompleted",
+			"The method implements the OnDragCompleted hook that IDragSourcePolicy declares and the drag source coordinator invokes when a drag ends."
+		),
+
+		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/FileTreePolicy.cs: FileTreePolicy.OnDragCompleted",
+			"The method implements the OnDragCompleted hook that IDragSourcePolicy declares and the drag source coordinator invokes when a drag ends."
 		)
 	);
 

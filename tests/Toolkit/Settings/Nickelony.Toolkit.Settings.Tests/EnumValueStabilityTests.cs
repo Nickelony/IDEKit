@@ -12,10 +12,10 @@ public sealed class EnumValueStabilityTests
 	[DataRow(JsonSettingsLoadOutcome.Missing, 2)]
 	[DataRow(JsonSettingsLoadOutcome.Rejected, 3)]
 	[DataRow(JsonSettingsLoadOutcome.Canceled, 4)]
-	public void JsonDocumentLoadOutcome_Member_KeepsItsValue(JsonSettingsLoadOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
+	public void JsonSettingsLoadOutcome_Member_KeepsItsValue(JsonSettingsLoadOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void JsonDocumentLoadOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<JsonSettingsLoadOutcome>());
+	public void JsonSettingsLoadOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(5, Enum.GetValues<JsonSettingsLoadOutcome>());
 
 	[TestMethod]
 	[DataRow(JsonSettingsSaveOutcome.Unknown, 0)]
@@ -25,24 +25,24 @@ public sealed class EnumValueStabilityTests
 	[DataRow(JsonSettingsSaveOutcome.Failed, 4)]
 	[DataRow(JsonSettingsSaveOutcome.Conflict, 5)]
 	[DataRow(JsonSettingsSaveOutcome.Merged, 6)]
-	public void JsonDocumentSaveOutcome_Member_KeepsItsValue(JsonSettingsSaveOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
+	public void JsonSettingsSaveOutcome_Member_KeepsItsValue(JsonSettingsSaveOutcome outcome, int value) => Assert.AreEqual(value, (int)outcome);
 
 	[TestMethod]
-	public void JsonDocumentSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(7, Enum.GetValues<JsonSettingsSaveOutcome>());
+	public void JsonSettingsSaveOutcome_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(7, Enum.GetValues<JsonSettingsSaveOutcome>());
 
 	[TestMethod]
 	[DataRow(JsonSettingsMismatchPolicy.Reject, 0)]
 	[DataRow(JsonSettingsMismatchPolicy.UseDefault, 1)]
-	public void JsonDocumentMismatchPolicy_Member_KeepsItsValue(JsonSettingsMismatchPolicy policy, int value) => Assert.AreEqual(value, (int)policy);
+	public void JsonSettingsMismatchPolicy_Member_KeepsItsValue(JsonSettingsMismatchPolicy policy, int value) => Assert.AreEqual(value, (int)policy);
 
 	[TestMethod]
-	public void JsonDocumentMismatchPolicy_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(2, Enum.GetValues<JsonSettingsMismatchPolicy>());
+	public void JsonSettingsMismatchPolicy_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(2, Enum.GetValues<JsonSettingsMismatchPolicy>());
 
 	[TestMethod]
 	[DataRow(JsonSettingsConflictPolicy.Refuse, 0)]
 	[DataRow(JsonSettingsConflictPolicy.Merge, 1)]
-	public void JsonDocumentConflictPolicy_Member_KeepsItsValue(JsonSettingsConflictPolicy policy, int value) => Assert.AreEqual(value, (int)policy);
+	public void JsonSettingsConflictPolicy_Member_KeepsItsValue(JsonSettingsConflictPolicy policy, int value) => Assert.AreEqual(value, (int)policy);
 
 	[TestMethod]
-	public void JsonDocumentConflictPolicy_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(2, Enum.GetValues<JsonSettingsConflictPolicy>());
+	public void JsonSettingsConflictPolicy_HasNoMemberBeyondThePinnedOnes() => Assert.HasCount(2, Enum.GetValues<JsonSettingsConflictPolicy>());
 }

@@ -21,7 +21,7 @@ internal sealed class RecordingCommandRunCompletedLog
 
 	/// <summary>Waits until the log holds at least <paramref name="count"/> entries.</summary>
 	public Task WaitForAsync(int count) =>
-		TestPolling.UntilAsync(() => Entries.Count >= count, TestPolling.DefaultTimeout, $"The runner raised fewer than {count} Ran events.");
+		TestPolling.UntilAsync(() => Entries.Count >= count, TestPolling.DefaultTimeout, $"The runner raised fewer than {count} CommandRunCompleted events.");
 
 	private void Record(object? sender, CommandRunCompletedEventArgs e)
 	{

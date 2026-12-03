@@ -9,7 +9,7 @@ public enum CodeActionRunOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The execute hook ran, and so did the action's command when it has one.</summary>
+	/// <summary>The apply-edit hook ran, and so did the action's command when it has one.</summary>
 	Completed = 1,
 
 	/// <summary>
@@ -24,7 +24,7 @@ public enum CodeActionRunOutcome
 	/// <summary>The first execution of the same action was still running, so this call did nothing.</summary>
 	AlreadyRunning = 4,
 
-	/// <summary>The execute hook failed, so the command did not run.</summary>
+	/// <summary>The apply-edit hook failed, so the command did not run.</summary>
 	HookFailed = 5,
 
 	/// <summary>The edit was applied, but the provider did not run the action's command or failed to.</summary>

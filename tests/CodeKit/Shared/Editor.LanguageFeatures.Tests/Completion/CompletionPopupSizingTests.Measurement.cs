@@ -88,7 +88,7 @@ public sealed partial class CompletionPopupSizingTests
 	}
 
 	[TestMethod]
-	public void Apply_ItemsNarrowerThanTheMinimumWidth_UsesTheMinimumWidth()
+	public void Apply_ItemsNarrowerThanTheMinWidth_UsesTheMinWidth()
 	{
 		(TextArea textArea, HostWindow hostWindow) = CreateHostedTextArea();
 

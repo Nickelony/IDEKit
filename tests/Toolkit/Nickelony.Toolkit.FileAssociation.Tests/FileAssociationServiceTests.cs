@@ -140,7 +140,7 @@ public sealed class FileAssociationServiceTests
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_AnInvalidExtension_Throws() =>
+	public void GetAssociatedExecutablePath_AnInvalidExtension_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => Windows(new FakeFileClassStore()).GetAssociatedExecutablePath(".a b"));
 
 	[TestMethod]

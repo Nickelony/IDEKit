@@ -56,7 +56,7 @@ public sealed class CompletionPopupOptionsTests
 	public void Validate_DefaultOptions_Passes() => CompletionPopupOptions.Default.Validate("options");
 
 	[TestMethod]
-	public void Validate_MaximumWidthBelowTheMinimumWidth_ThrowsTheNamedParameter()
+	public void Validate_MaximumWidthBelowTheMinWidth_ThrowsTheNamedParameter()
 	{
 		CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 900, MaxWidth = 899 };
 
@@ -66,7 +66,7 @@ public sealed class CompletionPopupOptionsTests
 	}
 
 	[TestMethod]
-	public void Validate_MaximumWidthEqualToTheMinimumWidth_Passes()
+	public void Validate_MaximumWidthEqualToTheMinWidth_Passes()
 	{
 		CompletionPopupOptions options = CompletionPopupOptions.Default with { MinWidth = 400, MaxWidth = 400 };
 		options.Validate("options");

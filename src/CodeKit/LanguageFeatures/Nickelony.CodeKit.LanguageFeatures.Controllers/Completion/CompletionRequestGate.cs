@@ -6,40 +6,40 @@ using Nickelony.Toolkit.AsyncCoordination.Threading;
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 
 /// <summary>
-/// Admits completion requests as the newest one, debounces the scheduled request, and applies a decision
+/// Admits completion requests as the newest one, debounces the scheduled request, and applies a directive
 /// only while its request is still current.
 /// </summary>
 /// <remarks>
 /// <para>
 /// A <see cref="CompletionController"/> owns one gate and forwards its request
-/// members to it. The gate presents nothing: it hands an accepted decision to the delegate it was given, and it reports
+/// members to it. The gate presents nothing: it hands an accepted directive to the delegate it was given, and it reports
 /// the scheduled-request flag through a callback.
 /// </para>
 /// <list type="bullet">
 /// <item><description>A new request cancels the token of the request in flight.</description></item>
 /// <item>
 /// <description>
-/// A decision is applied only while no newer request, cancellation, invalidation, disposal, or host context change made
+/// A directive is applied only while no newer request, cancellation, invalidation, disposal, or host context change made
 /// it stale.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// The gate runs the scheduled callback and applies decisions on the thread of its dispatcher,
+/// The gate runs the scheduled callback and applies directives on the thread of its dispatcher,
 /// so use it from that thread.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// A provider continuation can resume on a thread-pool thread when the thread that started the request
-/// has no synchronization context that posts to the dispatcher. So every decision is applied through the dispatcher,
+/// has no synchronization context that posts to the dispatcher. So every directive is applied through the dispatcher,
 /// even when the continuation already runs there.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
 /// The dispatched step compares a generation that every new request, cancellation, and invalidation advances,
-/// so a decision that one of them made stale is never applied, whichever thread the continuation ran on.
+/// so a directive that one of them made stale is never applied, whichever thread the continuation ran on.
 /// </description>
 /// </item>
 /// </list>
@@ -62,7 +62,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// The dispatcher whose thread the gate runs the debounce timer, the scheduled callback, and the apply step on.
 	/// </param>
 	/// <param name="applyDirective">
-	/// Applies an accepted decision and reports whether it opened or refreshed a popup. The gate calls
+	/// Applies an accepted directive and reports whether it opened or refreshed a popup. The gate calls
 	/// it on the dispatcher's thread.
 	/// </param>
 	/// <param name="scheduledRequestAsync">
@@ -70,8 +70,8 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	/// It receives a token that disposal cancels.
 	/// </param>
 	/// <param name="getContextVersion">
-	/// The provider of a host context version, or <see langword="null"/> when the host version never changes.
-	/// A decision is discarded when the version changed since its request started.
+	/// The function that gets the host context version, or <see langword="null"/> when the host version never changes.
+	/// A directive is discarded when the version changed since its request started.
 	/// </param>
 	/// <param name="setRequestScheduled">
 	/// The callback that reports the scheduled-request flag, or <see langword="null"/> when nobody observes it.
@@ -139,7 +139,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 
 	/// <summary>Cancels the token of the request in flight, if any, so a cooperative provider can stop early.</summary>
 	/// <remarks>
-	/// The canceled request's decision is discarded because its token is canceled. After disposal the call
+	/// The canceled request's directive is discarded because its token is canceled. After disposal the call
 	/// does nothing.
 	/// </remarks>
 	internal void CancelInFlightRequest()
@@ -149,7 +149,7 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	}
 
 	/// <summary>
-	/// Marks outstanding requests as stale so their decisions are discarded when they complete,
+	/// Marks outstanding requests as stale so their directives are discarded when they complete,
 	/// without canceling the provider.
 	/// </summary>
 	internal void InvalidateRequests()
@@ -159,12 +159,12 @@ internal sealed partial class CompletionRequestGate : IDisposable
 	}
 
 	/// <summary>
-	/// Runs a request as the newest one: the callback computes the decision, and the gate
+	/// Runs a request as the newest one: the callback computes the directive, and the gate
 	/// rejects a superseded, canceled, or stale result and applies an accepted one.
 	/// </summary>
-	/// <param name="requestAsync">The callback that computes the decision for this request.</param>
+	/// <param name="requestAsync">The callback that computes the directive for this request.</param>
 	/// <returns>
-	/// A task whose result is <see langword="true"/> when the decision was applied and the apply
+	/// A task whose result is <see langword="true"/> when the directive was applied and the apply
 	/// delegate reported a popup; <see langword="false"/> when the request was superseded, canceled, failed,
 	/// or produced no popup.
 	/// </returns>
@@ -189,26 +189,26 @@ internal sealed partial class CompletionRequestGate : IDisposable
 		try
 		{
 			// The version is captured before the request starts, so a host state change while the provider runs is detected when the
-			// decision is about to apply. The provider is host code, so a failure of it is contained like a provider failure.
+			// directive is about to apply. The provider is host code, so a failure of it is contained like a provider failure.
 			int contextVersion = _getContextVersion?.Invoke() ?? 0;
 			int generation = _lifetime.AdvanceGeneration();
 
 			// The lifetime admits the request as the newest one and cancels the superseded token. The apply step runs after the await,
-			// which can resume on a thread-pool thread, so it is marshaled to the dispatcher explicitly. The checks and the decision then
+			// which can resume on a thread-pool thread, so it is marshaled to the dispatcher explicitly. The checks and the directive then
 			// share one step, so a cancellation or a host change cannot land between them.
 			Task<RequestOutcome> request = _lifetime.RunAsync(
 				state: requestAsync,
 				computeAsync: static (callback, cancellationToken) => callback(cancellationToken),
 
-				apply: decision =>
+				apply: directive =>
 					decisionApplied = _dispatcher.Invoke(() =>
-						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDirective(decision)
+						_lifetime.IsCurrent(generation) && IsContextVersionCurrent(contextVersion) && _applyDirective(directive)
 					)
 			);
 
 			RequestOutcome outcome = await request.ConfigureAwait(true);
 
-			// The run completes only after the decision was applied, so the recorded result carries whether the applied decision produced a popup.
+			// The run completes only after the directive was applied, so the recorded result carries whether the applied directive produced a popup.
 			return outcome == RequestOutcome.Completed && decisionApplied;
 		}
 		catch (OperationCanceledException)

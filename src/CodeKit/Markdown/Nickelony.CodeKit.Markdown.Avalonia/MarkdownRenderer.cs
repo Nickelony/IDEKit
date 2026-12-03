@@ -35,7 +35,7 @@ public static class MarkdownRenderer
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContent.Remarks.Sizing']/*"/>
 	/// </para>
 	/// <para>
-	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Remarks.Hyperlinks']/*"/>
+	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Remarks.Links']/*"/>
 	/// </para>
 	/// </remarks>
 	public static Control CreateContent(

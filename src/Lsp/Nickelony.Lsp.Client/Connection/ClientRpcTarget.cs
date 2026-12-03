@@ -353,7 +353,7 @@ internal sealed class ClientRpcTarget
 	/// <remarks>
 	/// A <see langword="null"/> payload is a defensive guard, because the tolerant message handler drops
 	/// a frame whose <c>params</c> is neither an array nor an object before dispatch. A <see langword="null"/> payload
-	/// and a degraded payload (see <see cref="PublishDiagnosticsParams.IsMalformed"/>) are dropped with a log
+	/// and a malformed payload (see <see cref="PublishDiagnosticsParams.IsMalformed"/>) are dropped with a log
 	/// instead of being queued, because consumers treat an empty diagnostics list as "clear this document"
 	/// and a malformed payload must not clear the diagnostics already stored for the document.
 	/// </remarks>

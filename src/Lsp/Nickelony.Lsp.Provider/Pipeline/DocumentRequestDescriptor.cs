@@ -29,7 +29,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 	/// The zero-based caret offset into the document text for a position-scoped request,
 	/// or <see langword="null"/> for a document-scoped request. An offset outside the document is clamped to it.
 	/// </param>
-	/// <param name="unsupportedValue">
+	/// <param name="getUnsupportedValue">
 	/// Creates the result for a connected server that does not support the request, or <see langword="null"/> to return
 	/// <paramref name="fallbackValue"/> then.
 	/// </param>
@@ -39,7 +39,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		TResult fallbackValue,
 		Func<ILanguageServerClient, bool>? supportsRequest = null,
 		int? offset = null,
-		Func<ILanguageServerClient, TResult>? unsupportedValue = null
+		Func<ILanguageServerClient, TResult>? getUnsupportedValue = null
 	)
 	{
 		BuildRequest = buildRequest;
@@ -47,7 +47,7 @@ internal sealed class DocumentRequestDescriptor<TResponse, TResult>
 		FallbackValue = fallbackValue;
 		SupportsRequest = supportsRequest;
 		Offset = offset;
-		GetUnsupportedValue = unsupportedValue;
+		GetUnsupportedValue = getUnsupportedValue;
 	}
 
 	/// <summary>

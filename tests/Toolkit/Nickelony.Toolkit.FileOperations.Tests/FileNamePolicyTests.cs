@@ -133,7 +133,7 @@ public sealed class FileNamePolicyTests
 	}
 
 	[TestMethod]
-	public void Comparison_IsCaseSensitiveOnlyOnLinux()
+	public void PathComparison_IsCaseSensitiveOnlyOnLinux()
 	{
 		Assert.IsTrue(FileNamePolicy.Windows.PathComparison.IgnoreCase);
 		Assert.IsFalse(FileNamePolicy.Linux.PathComparison.IgnoreCase);

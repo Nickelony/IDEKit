@@ -23,7 +23,7 @@ internal sealed class DeleteLeaseCounter(Func<bool> getReadOnly, Action<bool> se
 	private bool _savedReadOnly;
 	private bool _isRestorePending;
 
-	/// <summary>Enters one lease, saving and setting the read-only value on the first entry.</summary>
+	/// <summary>Acquires one lease, saving and setting the read-only value on the first entry.</summary>
 	internal DocumentViewDeleteLeaseResult Enter()
 	{
 		if (_depth == 0 && !_isRestorePending)

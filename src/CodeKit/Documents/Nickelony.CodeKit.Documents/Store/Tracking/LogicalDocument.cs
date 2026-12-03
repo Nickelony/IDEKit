@@ -7,14 +7,14 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Holds the logical content and persistence state of an open document.</summary>
 /// <remarks>
 /// <para>
-/// The identity, the content, the version pair, the persisted baseline, the on-disk stamp and the no-BOM
+/// The identity, the content, the version pair, the saved text, the on-disk stamp and the no-BOM
 /// encoding candidates change only through the transitions of this type. Each transition requires the store lock
 /// and throws <see cref="InvalidOperationException"/> without it, changes all its fields in one call so that no reader
 /// under the lock sees a half-applied change, and leaves <see cref="SavedVersion"/> at most <see cref="Version"/>.
 /// </para>
 /// <para>
 /// <see cref="Version"/> counts the changes of the logical content and identity.
-/// <see cref="SavedVersion"/> is the version of the content that the persisted baseline holds, so a commit
+/// <see cref="SavedVersion"/> is the version of the content that the saved text holds, so a save
 /// that wrote an earlier version leaves it behind <see cref="Version"/>.
 /// </para>
 /// </remarks>
@@ -108,7 +108,7 @@ internal sealed class LogicalDocument
 	}
 
 	/// <summary>
-	/// Restores the persisted content and format as the logical ones and moves the version on; the persisted version
+	/// Restores the saved content and format as the logical ones and moves the version on; the saved version
 	/// follows it.
 	/// </summary>
 	/// <remarks>
@@ -127,7 +127,7 @@ internal sealed class LogicalDocument
 	}
 
 	/// <summary>
-	/// Installs the disk content as both the logical content and the baseline, so the document is clean
+	/// Installs the disk content as both the logical content and the saved text, so the document is clean
 	/// at the new version.
 	/// </summary>
 	/// <param name="content">The decoded content of the file.</param>
@@ -152,7 +152,7 @@ internal sealed class LogicalDocument
 	}
 
 	/// <summary>
-	/// Installs the content that a commit or a save-as wrote as the persisted baseline; the logical content
+	/// Installs the content that a save or a save-as wrote as the saved text; the logical content
 	/// and the version stay.
 	/// </summary>
 	/// <param name="content">The written content.</param>

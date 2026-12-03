@@ -74,7 +74,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_APairThatStaysOutOfComments_InsertsNothingInsideOne()
+	public void HandleTextEntering_APairThatStaysOutOfComments_InsertsNothingInsideOne()
 	{
 		var syntax = new CommentSyntax("//", null, StringLiteralStyles.DoubleQuoted);
 
@@ -119,7 +119,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_InsertAction_InsertsTheWholePairAndHandlesTheEvent()
+	public void HandleTextEntering_InsertAction_InsertsTheWholePairAndHandlesTheEvent()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -136,7 +136,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_InsertAction_IsOneUndoUnit()
+	public void HandleTextEntering_InsertAction_IsOneUndoUnit()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -154,7 +154,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_WrapIsOneUndoUnit()
+	public void HandleTextEntering_WithSelection_WrapIsOneUndoUnit()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcd") };
 
@@ -174,7 +174,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_SkipAction_AdvancesCaretPastExistingClosingText()
+	public void HandleTextEntering_SkipAction_AdvancesCaretPastExistingClosingText()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a)b"), CaretOffset = 1 };
 
@@ -191,7 +191,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_NoAction_LeavesDocumentUnchanged()
+	public void HandleTextEntering_NoAction_LeavesDocumentUnchanged()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 1 };
 
@@ -205,7 +205,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_SkipMultiCharacterClosingText_AdvancesPastTheWholeClosingText()
+	public void HandleTextEntering_SkipMultiCharacterClosingText_AdvancesPastTheWholeClosingText()
 	{
 		var editor = new TextEditor { Document = new TextDocument("{},"), CaretOffset = 1 };
 
@@ -226,7 +226,7 @@ public sealed class AutoClosingServiceTests
 	[DataRow("(", ")", "a(bc)d", DisplayName = "Parenthesis")]
 	[DataRow("\"", "\"", "a\"bc\"d", DisplayName = "DoubleQuote")]
 	[DataRow("'", "'", "a'bc'd", DisplayName = "SingleQuote")]
-	public void ApplyTextEntering_WithSelection_OpeningToken_WrapsSelection(string input, string closingText, string expectedText)
+	public void HandleTextEntering_WithSelection_OpeningToken_WrapsSelection(string input, string closingText, string expectedText)
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcd") };
 
@@ -247,7 +247,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_WrapPreservesLineBreaks()
+	public void HandleTextEntering_WithSelection_WrapPreservesLineBreaks()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a\r\nb") };
 
@@ -265,7 +265,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_MultiCharacterClosingText_WrapsWithTheWholeClosingText()
+	public void HandleTextEntering_WithSelection_MultiCharacterClosingText_WrapsWithTheWholeClosingText()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab") };
 
@@ -286,7 +286,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_WrapDisabledPair_LeavesInputToNormalHandling()
+	public void HandleTextEntering_WithSelection_WrapDisabledPair_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcd") };
 
@@ -306,7 +306,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_ClosingParenthesis_DoesNotSkipOrHandle()
+	public void HandleTextEntering_WithSelection_ClosingParenthesis_DoesNotSkipOrHandle()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a)b") };
 
@@ -326,7 +326,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelectionInsideReadOnlySection_LeavesInputToNormalHandling()
+	public void HandleTextEntering_WithSelectionInsideReadOnlySection_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcd") };
 
@@ -350,7 +350,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelectionPartiallyReadOnly_LeavesInputToNormalHandling()
+	public void HandleTextEntering_WithSelectionPartiallyReadOnly_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcd") };
 
@@ -373,7 +373,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithEditableSelectionOutsideReadOnlySection_WrapsSelection()
+	public void HandleTextEntering_WithEditableSelectionOutsideReadOnlySection_WrapsSelection()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcdef") };
 
@@ -543,7 +543,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_PreHandledEvent_VetoesWithoutTouchingTheDocument()
+	public void HandleTextEntering_PreHandledEvent_VetoesWithoutTouchingTheDocument()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -559,7 +559,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_ReadOnlySectionAtCaret_LeavesInputToNormalHandling()
+	public void HandleTextEntering_ReadOnlySectionAtCaret_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abc"), CaretOffset = 2 };
 
@@ -579,7 +579,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithWhitespaceOnlySelection_LeavesInputToNormalHandling()
+	public void HandleTextEntering_WithWhitespaceOnlySelection_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a b") };
 
@@ -598,7 +598,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelectionEqualToTypedQuote_LeavesInputToNormalHandling()
+	public void HandleTextEntering_WithSelectionEqualToTypedQuote_LeavesInputToNormalHandling()
 	{
 		var editor = new TextEditor { Document = new TextDocument("x\"y") };
 
@@ -625,7 +625,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_ClosingTextAfterDidWrapSelection_SkipsTheTrackedClosingText()
+	public void HandleTextEntering_ClosingTextAfterDidWrapSelection_SkipsTheTrackedClosingText()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab") };
 
@@ -738,7 +738,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithEditTarget_AppliesThePairThroughTheTarget()
+	public void HandleTextEntering_WithEditTarget_AppliesThePairThroughTheTarget()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -765,7 +765,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithFakeEditTarget_IsOneUndoUnit()
+	public void HandleTextEntering_WithFakeEditTarget_IsOneUndoUnit()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -786,7 +786,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithSelection_WithFakeEditTarget_WrapsThroughTheTarget()
+	public void HandleTextEntering_WithSelection_WithFakeEditTarget_WrapsThroughTheTarget()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab") };
 
@@ -813,7 +813,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_WithEditTarget_SkipAction_DoesNotApplyThroughTheTarget()
+	public void HandleTextEntering_WithEditTarget_SkipAction_DoesNotApplyThroughTheTarget()
 	{
 		var editor = new TextEditor { Document = new TextDocument("a)b"), CaretOffset = 1 };
 
@@ -863,7 +863,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_TypedInsideTrackedPair_ThenClosing_SkipsExistingClosingText()
+	public void HandleTextEntering_TypedInsideTrackedPair_ThenClosing_SkipsExistingClosingText()
 	{
 		var editor = new TextEditor { Document = new TextDocument(), CaretOffset = 0 };
 
@@ -923,7 +923,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_TypedAndUndoneInsideTrackedPair_StillSkips()
+	public void HandleTextEntering_TypedAndUndoneInsideTrackedPair_StillSkips()
 	{
 		var editor = new TextEditor { Document = new TextDocument("ab"), CaretOffset = 2 };
 
@@ -1046,7 +1046,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_SuccessiveWraps_OfferEachSelectionToTheReadOnlySectionProvider()
+	public void HandleTextEntering_SuccessiveWraps_OfferEachSelectionToTheReadOnlySectionProvider()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcdefgh") };
 		var provider = new RecordingReadOnlySectionProvider();
@@ -1068,7 +1068,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_ProviderThatRefusesAPartOfTheSelection_LeavesInputToNormalHandlingEachTime()
+	public void HandleTextEntering_ProviderThatRefusesAPartOfTheSelection_LeavesInputToNormalHandlingEachTime()
 	{
 		var editor = new TextEditor { Document = new TextDocument("abcdef") };
 		var provider = new RecordingReadOnlySectionProvider { DeletableLength = 1 };
@@ -1093,7 +1093,7 @@ public sealed class AutoClosingServiceTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_ProviderThatTriggersAnotherProbe_StillSeesItsOwnRangeAfterwards()
+	public void HandleTextEntering_ProviderThatTriggersAnotherProbe_StillSeesItsOwnRangeAfterwards()
 	{
 		var inner = new TextEditor { Document = new TextDocument("wxyz") };
 		var outer = new TextEditor { Document = new TextDocument("abcdef") };

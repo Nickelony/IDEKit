@@ -10,7 +10,7 @@
 			  The handler that receives the press position in the text area's coordinate space and the modifier keys
 			  the press holds, and returns whether it takes the press, which then counts as handled.
 			</param>
-			<param name="heldModifiers">
+			<param name="getHeldModifiers">
 			  Reads the held modifier keys in place of the input, or <see langword="null" /> to read
 			  them from the input.
 			</param>

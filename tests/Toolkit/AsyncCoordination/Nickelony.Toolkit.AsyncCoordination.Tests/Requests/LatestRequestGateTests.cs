@@ -116,7 +116,7 @@ public sealed partial class LatestRequestGateTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task RunAsync_CancelPendingRequest_SignalsCancellationAndDiscardsResult()
+	public async Task RunAsync_CancelInFlightRequest_SignalsCancellationAndDiscardsResult()
 	{
 		var gate = new LatestRequestGate();
 		var start = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);

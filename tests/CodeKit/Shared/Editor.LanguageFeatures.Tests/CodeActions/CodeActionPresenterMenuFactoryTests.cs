@@ -117,7 +117,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_NewSetWithRefreshesOpenMenu_ShowsItInTheOpenReplacementMenuWithoutClosingIt()
+	public void RequestAsync_NewSetWithRefreshOpenMenu_ShowsItInTheOpenReplacementMenuWithoutClosingIt()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
 		using CodeActionController controller = host.CreateController();
@@ -150,7 +150,7 @@ public sealed class CodeActionPresenterMenuFactoryTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_NewSetWithRefreshesOpenMenu_ClosesAReplacementMenuThatCannotRefresh()
+	public void RequestAsync_NewSetWithRefreshOpenMenu_ClosesAReplacementMenuThatCannotRefresh()
 	{
 		using CodeActionPresenterTestHost host = CreateHost();
 		using CodeActionController controller = host.CreateController();

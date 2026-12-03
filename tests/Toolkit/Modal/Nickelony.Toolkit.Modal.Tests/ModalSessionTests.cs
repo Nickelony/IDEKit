@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.Modal.Tests;
 public sealed class ModalSessionTests
 {
 	[TestMethod]
-	public void ANewSession_HasNotEnded_AndItsResultIsPending()
+	public void ANewSession_HasNotEnded_AndItsCompletionIsPending()
 	{
 		var session = new ModalSession<int>(dismissedResult: -1);
 
@@ -80,10 +80,10 @@ public sealed class ModalSessionTests
 	}
 
 	[TestMethod]
-	public void Ended_IsRaisedOnce_AfterTheResultIsSet()
+	public void Ended_IsRaisedOnce_AfterTheCompletionIsSet()
 	{
 		var session = new ModalSession<int>(dismissedResult: 0);
-		var raised = new List<(object? Sender, bool ResultWasSet, ModalOutcome Outcome)>();
+		var raised = new List<(object? Sender, bool CompletionWasSet, ModalOutcome Outcome)>();
 
 		session.Ended += (sender, _) => raised.Add((sender, session.Completion.IsCompleted, session.Outcome));
 
@@ -94,7 +94,7 @@ public sealed class ModalSessionTests
 
 		Assert.HasCount(1, raised);
 		Assert.AreSame(session, raised[0].Sender);
-		Assert.IsTrue(raised[0].ResultWasSet);
+		Assert.IsTrue(raised[0].CompletionWasSet);
 		Assert.AreEqual(ModalOutcome.Completed, raised[0].Outcome);
 	}
 

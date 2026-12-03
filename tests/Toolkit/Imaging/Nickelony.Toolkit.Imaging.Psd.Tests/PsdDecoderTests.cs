@@ -548,7 +548,7 @@ public sealed class PsdDecoderTests
 	public void Decode_BytesThatAreNoPsd_AreUnrecognized() => Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PsdDecoder.Decode(new byte[100]).Outcome);
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheSignatureAndTheVersion() => Assert.AreEqual(6, PsdDecoder.MinHeaderBytes);
+	public void MinHeaderBytes_IsTheSignatureAndTheVersion() => Assert.AreEqual(6, PsdDecoder.MinHeaderBytes);
 
 	[TestMethod]
 	[DataRow(1)]
@@ -576,7 +576,7 @@ public sealed class PsdDecoderTests
 		IImageDecoder decoder = PsdDecoder.Instance;
 		byte[] file = PsdTestHelpers.Build(Width, Height, 3, 8, 3, Rgb);
 
-		Assert.AreEqual(PsdDecoder.MinHeaderBytes, decoder.MinHeaderLength);
+		Assert.AreEqual(PsdDecoder.MinHeaderBytes, decoder.MinHeaderBytes);
 		Assert.IsTrue(decoder.CanDecode(file));
 		Assert.AreEqual(Width, decoder.Decode(file, ImageDecodeOptions.Default).GetImage().Width);
 	}

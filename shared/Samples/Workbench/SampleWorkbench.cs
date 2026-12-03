@@ -53,7 +53,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		OutputLog = outputLog;
 		Logger = logger;
 
-		Panels = new SamplePanels(files.Root);
+		Panels = new SamplePanels(files.RootFolderPath);
 
 		var panes = new SamplePaneSet();
 		var bookmarks = new BookmarkWorkspaceStore(files.State);
@@ -61,7 +61,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		EditApplier = editApplier;
 
-		_projectDiagnostics = new SampleProjectDiagnostics(rootFolderPath: files.Root, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
+		_projectDiagnostics = new SampleProjectDiagnostics(rootFolderPath: files.RootFolderPath, captureEditorTexts: panes.CaptureEditorTexts, dispatcher, logger);
 
 		Servers = new SampleServerSet(
 			files,
@@ -77,7 +77,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Tabs = new SampleTabs(
 			panes,
-			rootFolderPath: files.Root,
+			rootFolderPath: files.RootFolderPath,
 			settings,
 			logger,
 			bookmarkStore: bookmarks,
@@ -101,7 +101,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		var explorerHooks = new SampleExplorerHooks(dispatcher, Tabs, documents, bookmarks, StatusBar);
 
 		Explorer = new SampleExplorer(
-			rootPath: files.Root,
+			rootFolderPath: files.RootFolderPath,
 			visibility: files.Visibility,
 			fileSystem: new DocumentWritableFileTreeFileSystem(documents.Coordinator),
 			participants: [new DocumentFileOperationParticipant(documents.Coordinator, explorerHooks.Hooks)],
@@ -114,16 +114,16 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 
 		Assets = new SampleAssetBins(DragHub, StatusBar.Report, reportFault: exception => StatusBar.Report($"Failed: {exception.Message}"));
 		DragLists = new SampleDragListSet();
-		Entries = new SampleEntries(rootFolderPath: files.Root, Explorer, Tabs, StatusBar);
+		Entries = new SampleEntries(rootFolderPath: files.RootFolderPath, Explorer, Tabs, StatusBar);
 		FindAndReplace = new SampleFindAndReplace(files, documents, Tabs, Panels, StatusBar, edits, Queries);
 		TabsPersister = new SampleTabsPersister(files, Tabs, StatusBar);
 		Drafts = new SampleDrafts(draftsFolderPath: files.DraftsFolderPath, documents, Tabs, StatusBar, dispatcher);
 		Autosave = new SampleAutosave(documents, settings, StatusBar, dispatcher);
 		Navigation = new SampleNavigation(Tabs, documents, Panels, StatusBar, Queries);
-		OutputLinks = new SampleOutputLinks(rootFolderPath: files.Root, Tabs, StatusBar);
+		OutputLinks = new SampleOutputLinks(rootFolderPath: files.RootFolderPath, Tabs, StatusBar);
 		Reviews = new SampleReviews(Tabs, documents, StatusBar);
 		Chat = new SampleChat(Tabs, Reviews, StatusBar);
-		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, rootFolderPath: files.Root, dispatcher);
+		EditorContext = new SampleEditorContext(Tabs, documents, Servers, Reviews, rootFolderPath: files.RootFolderPath, dispatcher);
 		AgentBridge = new SampleAgentBridge(logger, StatusBar);
 		Tasks = new SampleTasks(files, Tabs, Panels, OutputLog, StatusBar, dispatcher);
 
@@ -322,7 +322,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		logger = new SampleOutputLogger(logger, outputLog, dispatcher);
 
 		var documents = new SampleDocuments(
-			trashRoot: TrashRootOf(files),
+			trashFolderPath: TrashFolderPathOf(files),
 			dispatcher,
 			runOnUiThread: action => dispatcher.Post(action),
 			ignoredFolderPath: files.State.StateFolderPath,
@@ -345,7 +345,7 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		try
 		{
 			await workbench.Servers.StartAsync(options);
-			await documents.Reloader.WatchFolderAsync(files.Root);
+			await documents.Reloader.WatchFolderAsync(files.RootFolderPath);
 
 			// A folder that remembers its tabs gets them back. Any other folder opens the script and the settings when it has them, and the
 			// script is the active one.
@@ -433,6 +433,6 @@ internal sealed class SampleWorkbench : IAsyncDisposable
 		};
 	}
 
-	private static string TrashRootOf(SampleFiles files) =>
-		Path.Combine(Path.GetDirectoryName(files.Root) ?? files.Root, $"{Path.GetFileName(files.Root)}.Trash");
+	private static string TrashFolderPathOf(SampleFiles files) =>
+		Path.Combine(Path.GetDirectoryName(files.RootFolderPath) ?? files.RootFolderPath, $"{Path.GetFileName(files.RootFolderPath)}.Trash");
 }

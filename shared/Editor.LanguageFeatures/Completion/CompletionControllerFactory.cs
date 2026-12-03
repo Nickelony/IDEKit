@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 #endif // AVALONIA
 
 /// <summary>
-/// Creates a <see cref="CompletionController"/> that serves a text area and shows its decisions
+/// Creates a <see cref="CompletionController"/> that serves a text area and shows its directives
 /// through a <see cref="CompletionPresenter"/>.
 /// </summary>
 /// <remarks>
@@ -35,7 +35,7 @@ public static class CompletionControllerFactory
 {
 	/// <summary>
 	/// Creates a controller that reads <paramref name="textArea"/>,
-	/// shows its decisions through <paramref name="presenter"/>, and runs on the dispatcher of the text area.
+	/// shows its directives through <paramref name="presenter"/>, and runs on the dispatcher of the text area.
 	/// </summary>
 	/// <param name="textArea">
 	/// The text area the controller serves, which <paramref name="presenter"/> was created for.
@@ -52,7 +52,7 @@ public static class CompletionControllerFactory
 	/// The provider that answers the requests; when it implements <see cref="ICompletionTriggerCharacters"/>,
 	/// its characters open completion when typed.
 	/// </param>
-	/// <param name="presenter">The presenter that shows the decisions, created for <paramref name="textArea"/>.</param>
+	/// <param name="presenter">The presenter that shows the directives, created for <paramref name="textArea"/>.</param>
 	/// <param name="hooks">
 	/// The optional host hooks, or <see langword="null"/> when the host needs none: the scope at the caret
 	/// and the host context version. The hooks that restyle the popup and build the tooltip go
@@ -60,7 +60,7 @@ public static class CompletionControllerFactory
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="kernel">
-	/// The kernel that turns the provider's items into a decision, or <see langword="null"/> for one with the default
+	/// The kernel that turns the provider's items into a directive, or <see langword="null"/> for one with the default
 	/// word locator and filter.
 	/// </param>
 	/// <param name="logger">An optional logger for request and trigger failures.</param>

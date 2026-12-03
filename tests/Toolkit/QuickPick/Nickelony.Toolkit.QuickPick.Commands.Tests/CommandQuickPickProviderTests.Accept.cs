@@ -26,7 +26,7 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_ACommandThatFails_CompletesTheTaskAndReportsThroughRan()
+	public async Task AcceptAsync_ACommandThatFails_CompletesTheTaskAndReportsThroughCommandRunCompleted()
 	{
 		var catalog = new CommandCatalog([TestCommands.WithHandler("file.save", (_, _) => throw new InvalidOperationException("The disk is full."))]);
 		var runner = new CommandRunner(catalog);
@@ -45,7 +45,7 @@ public sealed partial class CommandQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task AcceptAsync_ACommandThatIsUnavailable_ReportsItsReasonThroughRan()
+	public async Task AcceptAsync_ACommandThatIsUnavailable_ReportsItsReasonThroughCommandRunCompleted()
 	{
 		var catalog = new CommandCatalog([
 			TestCommands.WithHandler("edit.format", (_, _) => throw new CommandUnavailableException("No document is open.")),

@@ -8,11 +8,11 @@ using static Nickelony.CodeKit.LanguageFeatures.Wpf.Tests.CompletionPopupTestHel
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
-/// Covers where the completion popup lands on the screen: below its line, above it near the bottom of the work area,
+/// Covers where the completion popup lands on the screen: below its line, above it near the bottom of the working area,
 /// and left of the right edge.
 /// </summary>
 /// <remarks>
-/// The tests move the host window against the work area of its monitor, so they run on a desktop. Sizes and positions
+/// The tests move the host window against the working area of its monitor, so they run on a desktop. Sizes and positions
 /// are device pixels, the unit in which the placement callback of the toolkit works.
 /// </remarks>
 [STATestClass]
@@ -23,7 +23,7 @@ public sealed class CompletionPopupScreenTests
 	private static readonly Size s_popupSize = new(300.0, 200.0);
 
 	[TestMethod]
-	public void Placement_LineNearTheTopOfTheWorkArea_SitsBelowTheLine()
+	public void Placement_LineNearTheTopOfTheWorkingArea_SitsBelowTheLine()
 	{
 		using ShownPopup shown = Show();
 
@@ -36,7 +36,7 @@ public sealed class CompletionPopupScreenTests
 	}
 
 	[TestMethod]
-	public void Placement_LineNearTheBottomOfTheWorkArea_SitsAboveTheLine()
+	public void Placement_LineNearTheBottomOfTheWorkingArea_SitsAboveTheLine()
 	{
 		using ShownPopup shown = Show();
 
@@ -53,19 +53,19 @@ public sealed class CompletionPopupScreenTests
 	}
 
 	[TestMethod]
-	public void Placement_LineNearTheRightEdgeOfTheWorkArea_ShiftsThePopupLeftOfTheEdge()
+	public void Placement_LineNearTheRightEdgeOfTheWorkingArea_ShiftsThePopupLeftOfTheEdge()
 	{
 		using ShownPopup shown = Show();
 
-		(Rect workArea, Rect anchorOnScreen) = MoveLine(shown, fromTop: 20.0, fromRight: 50.0);
+		(Rect workingArea, Rect anchorOnScreen) = MoveLine(shown, fromTop: 20.0, fromRight: 50.0);
 
 		CustomPopupPlacement placement = Place(shown, anchorOnScreen);
 
-		Assert.AreEqual(workArea.Right - s_popupSize.Width, anchorOnScreen.Left + placement.Point.X, 0.5);
+		Assert.AreEqual(workingArea.Right - s_popupSize.Width, anchorOnScreen.Left + placement.Point.X, 0.5);
 	}
 
 	[TestMethod]
-	public void Show_LineNearTheBottomOfTheWorkArea_ThePopupOnTheScreenEndsAboveTheLine()
+	public void Show_LineNearTheBottomOfTheWorkingArea_ThePopupOnTheScreenEndsAboveTheLine()
 	{
 		using ShownPopup shown = Show();
 
@@ -73,14 +73,14 @@ public sealed class CompletionPopupScreenTests
 		Rect lineOnScreen = GetLineOnScreen(shown);
 		DispatcherTestHelpers.PumpUntil(() => GetFrameOnScreen(shown.Popup).Top >= lineOnScreen.Bottom - 1.0);
 
-		(Rect workArea, Rect anchorOnScreen) = MoveLine(shown, fromBottom: 10.0);
+		(Rect workingArea, Rect anchorOnScreen) = MoveLine(shown, fromBottom: 10.0);
 
-		// The move of the window makes the popup place itself again, now against the bottom of the work area.
+		// The move of the window makes the popup place itself again, now against the bottom of the working area.
 		Rect popupOnScreen = default;
 		DispatcherTestHelpers.PumpUntil(() => (popupOnScreen = GetFrameOnScreen(shown.Popup)).Bottom <= anchorOnScreen.Top + 1.0);
 
-		Assert.IsGreaterThanOrEqualTo(workArea.Top, popupOnScreen.Top);
-		Assert.IsLessThanOrEqualTo(workArea.Bottom, popupOnScreen.Bottom);
+		Assert.IsGreaterThanOrEqualTo(workingArea.Top, popupOnScreen.Top);
+		Assert.IsLessThanOrEqualTo(workingArea.Bottom, popupOnScreen.Bottom);
 	}
 
 	private static CustomPopupPlacement Place(ShownPopup shown, Rect anchorOnScreen)
@@ -92,8 +92,8 @@ public sealed class CompletionPopupScreenTests
 		return placements[0];
 	}
 
-	// Moves the host window so that the line of the popup is the given number of device pixels from an edge of the work area of its monitor.
-	private static (Rect WorkArea, Rect AnchorOnScreen) MoveLine(
+	// Moves the host window so that the line of the popup is the given number of device pixels from an edge of the working area of its monitor.
+	private static (Rect WorkingArea, Rect AnchorOnScreen) MoveLine(
 		ShownPopup shown,
 		double? fromTop = null,
 		double? fromBottom = null,
@@ -111,26 +111,26 @@ public sealed class CompletionPopupScreenTests
 		var anchorSize = new Size(anchorInView.Width / toDipX, anchorInView.Height / toDipY);
 
 		Point anchorCorner = textView.PointToScreen(anchorInView.TopLeft);
-		Rect workArea = MonitorInterop.GetWorkingArea(anchorCorner);
+		Rect workingArea = MonitorInterop.GetWorkingArea(anchorCorner);
 
 		double moveX = 0.0;
 		double moveY = 0.0;
 
 		if (fromTop is { } top)
-			moveY = workArea.Top + top - anchorCorner.Y;
+			moveY = workingArea.Top + top - anchorCorner.Y;
 
 		if (fromBottom is { } bottom)
-			moveY = workArea.Bottom - bottom - anchorSize.Height - anchorCorner.Y;
+			moveY = workingArea.Bottom - bottom - anchorSize.Height - anchorCorner.Y;
 
 		if (fromRight is { } right)
-			moveX = workArea.Right - right - anchorCorner.X;
+			moveX = workingArea.Right - right - anchorCorner.X;
 
 		shown.HostWindow.Top += moveY * toDipY;
 		shown.HostWindow.Left += moveX * toDipX;
 
 		DispatcherTestHelpers.PumpUntilIdle();
 
-		return (workArea, new Rect(textView.PointToScreen(anchorInView.TopLeft), anchorSize));
+		return (workingArea, new Rect(textView.PointToScreen(anchorInView.TopLeft), anchorSize));
 	}
 
 	private static Rect GetLineOnScreen(ShownPopup shown)

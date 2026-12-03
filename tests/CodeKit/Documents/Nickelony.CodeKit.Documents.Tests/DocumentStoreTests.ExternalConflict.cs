@@ -43,7 +43,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task ResolveExternalConflict_UseLogical_OverwritesCurrentDiskAndCommitsBaseline()
+	public async Task ResolveExternalConflict_UseLogical_OverwritesCurrentDiskAndSavesBaseline()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);

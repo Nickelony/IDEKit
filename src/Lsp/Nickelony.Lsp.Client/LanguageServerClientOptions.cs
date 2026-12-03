@@ -379,7 +379,7 @@ public sealed record LanguageServerClientOptions
 	/// The client rejects a duplicate workspace root and coalesces
 	/// the diagnostics payloads of a document under this value, so a host with a case-sensitive volume declares
 	/// it in <see cref="DocumentIdentityPolicy.VolumePathComparisons"/> and two paths that differ only by case on it stay two.
-	/// A provider that creates its client hands it the <c>DocumentIdentity</c> of its own options. A host that builds
+	/// A provider that creates its client hands it the <c>IdentityPolicy</c> of its own options. A host that builds
 	/// the client itself gives the client and the provider the same policy instance, so the two agree on which paths
 	/// are one document.
 	/// </remarks>

@@ -222,7 +222,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 	public async Task Trigger_WithSeveralDiagnosticSources_PullsEachByItsIdentifierAndThreadsItsOwnResultId()
 	{
 		using var fixture = new TestHost();
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		var received = new ConcurrentQueue<DocumentDiagnosticParams>();
 
@@ -253,7 +253,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 	public async Task Trigger_WhenOneSourceIsRejected_PullsOnlyThatSourceAgain()
 	{
 		using var fixture = new TestHost();
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		var received = new ConcurrentQueue<string?>();
 		int projectAttempts = 0;
@@ -345,12 +345,12 @@ public sealed class DiagnosticsPullCoordinatorTests
 		var stored = new List<PublishDiagnosticsParams>();
 		using var fixture = new TestHost(stored: stored.Add);
 
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
 
-		fixture.Client.DiagnosticIdentifiers = ["document"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document"];
 
 		fixture.Client.SendRequestHandler = static (_, _, _) =>
 			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
@@ -371,11 +371,11 @@ public sealed class DiagnosticsPullCoordinatorTests
 		var stored = new List<PublishDiagnosticsParams>();
 		using var fixture = new TestHost(stored: stored.Add);
 
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
 
-		fixture.Client.DiagnosticIdentifiers = ["document"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document"];
 
 		fixture.Client.SendRequestHandler = static (_, _, _) =>
 			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
@@ -393,7 +393,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 		var stored = new List<PublishDiagnosticsParams>();
 		using var fixture = new TestHost(stored: stored.Add);
 
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
@@ -412,12 +412,12 @@ public sealed class DiagnosticsPullCoordinatorTests
 		var stored = new List<PublishDiagnosticsParams>();
 		using var fixture = new TestHost(stored: stored.Add);
 
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
 
-		fixture.Client.DiagnosticIdentifiers = ["document"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document"];
 		fixture.Client.SendRequestHandler = (_, _, _) => Task.FromResult<object?>(FullReport("a2", Diagnostic("document again")));
 
 		fixture.Coordinator.Trigger(fixture.Document);
@@ -433,12 +433,12 @@ public sealed class DiagnosticsPullCoordinatorTests
 		var stored = new List<PublishDiagnosticsParams>();
 		using var fixture = new TestHost(stored: stored.Add);
 
-		fixture.Client.DiagnosticIdentifiers = ["document", "project"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document", "project"];
 
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("a", Diagnostic("from document")), "document");
 		fixture.Coordinator.ApplyReportCore(fixture.Document, FullReport("b", Diagnostic("from project")), "project");
 
-		fixture.Client.DiagnosticIdentifiers = ["document"];
+		fixture.Client.PullDiagnosticIdentifiers = ["document"];
 
 		fixture.Client.SendRequestHandler = static (_, _, _) =>
 			Task.FromResult<object?>(new DocumentDiagnosticReportPayload(DocumentDiagnosticReportPayload.UnchangedKind, "a", null));
@@ -462,7 +462,7 @@ public sealed class DiagnosticsPullCoordinatorTests
 	public async Task Trigger_WithASourceThatStatesNoIdentifier_SendsNoIdentifier()
 	{
 		using var fixture = new TestHost();
-		fixture.Client.DiagnosticIdentifiers = [null];
+		fixture.Client.PullDiagnosticIdentifiers = [null];
 
 		JsonElement parameters = await fixture.PullAsync(expectedRequestCount: 1);
 

@@ -12,7 +12,7 @@ internal static class TestProviders
 	/// The exact message the test profile reports for a missing client. The embedded unique token lets a test prove
 	/// the reported failure carries this profile's own message instead of a framework string that happens to match.
 	/// </summary>
-	internal static string MissingClientFailureMessage { get; } =
+	internal static string ClientUnavailableFailureMessage { get; } =
 		"The test language server executable is unavailable (" + Guid.NewGuid().ToString("N") + ").";
 
 	/// <summary>The language-specific watch pattern of the test language.</summary>
@@ -53,7 +53,7 @@ internal static class TestProviders
 
 			TransientStartupFailureMessage = "The test language server failed to start.",
 			PersistentStartupFailureMessage = "The test language server failed to start repeatedly.",
-			ClientUnavailableFailureMessage = MissingClientFailureMessage,
+			ClientUnavailableFailureMessage = ClientUnavailableFailureMessage,
 		};
 	}
 

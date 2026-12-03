@@ -68,8 +68,8 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		int diagnosticsUpdatedCount = 0;
-		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdatedCount++;
+		int diagnosticsChangedCount = 0;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsChangedCount++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -87,19 +87,19 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 1, startCharacter: 6, endCharacter: 12, message: "Stale warning."));
 
-		Assert.AreEqual(0, diagnosticsUpdatedCount);
+		Assert.AreEqual(0, diagnosticsChangedCount);
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 3, startCharacter: 6, endCharacter: 12, message: "Future warning."));
 
-		Assert.AreEqual(0, diagnosticsUpdatedCount);
+		Assert.AreEqual(0, diagnosticsChangedCount);
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics);
 
 		client.PublishDiagnostics(CreateDiagnostics(filePath, version: 2, startCharacter: 6, endCharacter: 12, message: "Current warning."));
 
 		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;
 
-		Assert.AreEqual(1, diagnosticsUpdatedCount);
+		Assert.AreEqual(1, diagnosticsChangedCount);
 		Assert.HasCount(1, diagnostics);
 		Assert.AreEqual(6, diagnostics[0].Range.Offset);
 		Assert.AreEqual(12, diagnostics[0].Range.EndOffset);
@@ -211,9 +211,9 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 		using var client = new FakeStatefulLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		int diagnosticsUpdatedCount = 0;
+		int diagnosticsChangedCount = 0;
 
-		provider.DiagnosticsChanged += (_, _) => diagnosticsUpdatedCount++;
+		provider.DiagnosticsChanged += (_, _) => diagnosticsChangedCount++;
 
 		await provider.GetHoverAsync(
 			filePath,
@@ -226,7 +226,7 @@ public sealed class LanguageServerFeatureProviderDiagnosticsEventTests
 
 		IReadOnlyList<Diagnostic> diagnostics = provider.GetDiagnostics(TestDocumentUris.Of(filePath)).Diagnostics;
 
-		Assert.AreEqual(1, diagnosticsUpdatedCount);
+		Assert.AreEqual(1, diagnosticsChangedCount);
 		Assert.HasCount(1, diagnostics);
 		Assert.AreEqual(DiagnosticSeverity.Warning, diagnostics[0].Severity);
 		Assert.AreEqual(6, diagnostics[0].Range.Offset);

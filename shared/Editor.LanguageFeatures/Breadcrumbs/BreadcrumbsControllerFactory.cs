@@ -29,7 +29,7 @@ public static class BreadcrumbsControllerFactory
 	/// to <paramref name="bar"/>.
 	/// </summary>
 	/// <param name="editor">
-	/// The editor whose caret the path follows and which a picked symbol moves the caret of.
+	/// The editor whose caret the path follows and which an activated symbol moves the caret of.
 	/// </param>
 	/// <param name="symbols">
 	/// The controller that keeps the symbols of the document of the editor; the caller keeps it and disposes it.
@@ -41,7 +41,7 @@ public static class BreadcrumbsControllerFactory
 	/// <paramref name="editor"/>, <paramref name="symbols"/> or <paramref name="bar"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A picked symbol selects its name and focuses the editor, so the user types on where the symbol is.
+	/// An activated symbol selects its name and focuses the editor, so the user types on where the symbol is.
 	/// </remarks>
 	public static BreadcrumbsController Create(CodeEditor editor, DocumentSymbolController symbols, BreadcrumbBar bar, ILogger? logger = null)
 	{
@@ -53,7 +53,7 @@ public static class BreadcrumbsControllerFactory
 
 		void HandleCaretMoved(object? sender, EventArgs e) => controller?.HandleCaretMoved(editor.CaretOffset);
 
-		void HandleSymbolPicked(object? sender, SymbolActivatedEventArgs e) => controller?.Pick(e.Symbol);
+		void HandleSymbolActivated(object? sender, SymbolActivatedEventArgs e) => controller?.Pick(e.Symbol);
 
 		void MoveCaretTo(TextRange range)
 		{
@@ -66,11 +66,11 @@ public static class BreadcrumbsControllerFactory
 		void Detach()
 		{
 			editor.CaretMoved -= HandleCaretMoved;
-			bar.SymbolActivated -= HandleSymbolPicked;
+			bar.SymbolActivated -= HandleSymbolActivated;
 		}
 
 		editor.CaretMoved += HandleCaretMoved;
-		bar.SymbolActivated += HandleSymbolPicked;
+		bar.SymbolActivated += HandleSymbolActivated;
 
 		try
 		{

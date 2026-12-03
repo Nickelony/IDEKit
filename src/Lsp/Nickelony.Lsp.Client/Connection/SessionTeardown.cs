@@ -120,7 +120,7 @@ internal sealed class SessionTeardown
 					_logger.LogWarning(
 						"Terminating unresponsive language server connection generation {Generation} in workspace '{Workspace}' without the graceful shutdown sequence.",
 						session.ConnectionGeneration,
-						_roots.DisplayText
+						_roots.WorkspaceRootFolderPathsDisplayText
 					);
 
 					_standardErrorReader.LogRecentContext(session, "Unresponsive server termination");
@@ -132,7 +132,7 @@ internal sealed class SessionTeardown
 					_logger.LogInformation(
 						"Attempting graceful shutdown for language server connection generation {Generation} in workspace '{Workspace}'.",
 						session.ConnectionGeneration,
-						_roots.DisplayText
+						_roots.WorkspaceRootFolderPathsDisplayText
 					);
 
 					await SendShutdownAsync(session).ConfigureAwait(false);
@@ -149,7 +149,7 @@ internal sealed class SessionTeardown
 						_logger.LogWarning(
 							"Language server connection generation {Generation} in workspace '{Workspace}' did not exit after graceful shutdown; forcing process termination.",
 							session.ConnectionGeneration,
-							_roots.DisplayText
+							_roots.WorkspaceRootFolderPathsDisplayText
 						);
 
 						_standardErrorReader.LogRecentContext(session, "Forced process termination");
@@ -165,7 +165,7 @@ internal sealed class SessionTeardown
 					_logger.LogInformation(
 						"Terminating language server connection generation {Generation} in workspace '{Workspace}' because disposal reached the session before its JSON-RPC instance was attached.",
 						session.ConnectionGeneration,
-						_roots.DisplayText
+						_roots.WorkspaceRootFolderPathsDisplayText
 					);
 
 					_standardErrorReader.LogRecentContext(session, "Forced process termination");
@@ -227,7 +227,7 @@ internal sealed class SessionTeardown
 				exception,
 				"A cancellation callback of a host hook threw while language server connection generation {Generation} in workspace '{Workspace}' ended.",
 				session.ConnectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			)
 		);
 	}
@@ -300,7 +300,7 @@ internal sealed class SessionTeardown
 			_logger.LogWarning(
 				"The outbound messages of language server connection generation {Generation} in workspace '{Workspace}' did not drain to its input stream within the {TimeoutMs} ms shutdown budget during teardown; releasing the connection.",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				(int)_shutdownRequestTimeout.TotalMilliseconds
 			);
 
@@ -362,7 +362,7 @@ internal sealed class SessionTeardown
 			_logger.LogWarning(
 				"Language server connection generation {Generation} in workspace '{Workspace}' did not answer the responsiveness probe '{Method}' within {TimeoutMs} ms.",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				probe.Method,
 				(int)probe.Timeout.TotalMilliseconds
 			);
@@ -417,7 +417,7 @@ internal sealed class SessionTeardown
 				exception,
 				"Sending the language server shutdown request during disposal failed for connection generation {Generation} in workspace '{Workspace}'; continuing teardown.",
 				session.ConnectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			_standardErrorReader.LogRecentContext(session, "Shutdown failure");
@@ -438,7 +438,7 @@ internal sealed class SessionTeardown
 		_logger.LogWarning(
 			"Language server connection generation {Generation} in workspace '{Workspace}' did not acknowledge shutdown within {TimeoutMs} ms; continuing teardown.",
 			session.ConnectionGeneration,
-			_roots.DisplayText,
+			_roots.WorkspaceRootFolderPathsDisplayText,
 			(int)_shutdownRequestTimeout.TotalMilliseconds
 		);
 
@@ -472,7 +472,7 @@ internal sealed class SessionTeardown
 				"The language server exit notification did not complete within {TimeoutMs} ms during teardown for connection generation {Generation} in workspace '{Workspace}'; continuing teardown and relying on process termination.",
 				(int)_shutdownRequestTimeout.TotalMilliseconds,
 				session.ConnectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			_standardErrorReader.LogRecentContext(session, "Exit notification timeout");

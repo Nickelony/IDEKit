@@ -28,8 +28,8 @@ Nickelony.Toolkit.Modal.Wpf.ModalOptions.Topmost.get -> bool
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.Topmost.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStartupLocation.get -> System.Windows.WindowStartupLocation
 Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStartupLocation.init -> void
-Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleClasses.get -> string?
-Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleClasses.init -> void
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleKey.get -> string?
+Nickelony.Toolkit.Modal.Wpf.ModalOptions.WindowStyleKey.init -> void
 Nickelony.Toolkit.Modal.Wpf.ModalOverlay
 Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Caption.get -> string?
 Nickelony.Toolkit.Modal.Wpf.ModalOverlay.Caption.set -> void

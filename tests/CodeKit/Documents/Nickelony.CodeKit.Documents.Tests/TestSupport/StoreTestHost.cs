@@ -18,9 +18,9 @@ internal class StoreTestHost
 	internal StoreTestHost(LocalPathComparisonPolicy? pathComparison = null)
 		: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
-	internal StoreTestHost(DocumentIdentityPolicy identity)
+	internal StoreTestHost(DocumentIdentityPolicy identityPolicy)
 	{
-		Options = new DocumentStoreOptions { IdentityPolicy = identity };
+		Options = new DocumentStoreOptions { IdentityPolicy = identityPolicy };
 		Tracker = new DocumentTracker(SyncRoot, Options);
 		Gate = new StopGate<OperationLease>(SyncRoot);
 		OperationGate = new OperationGate(SyncRoot, Tracker, stopGate: Gate, owner: this);

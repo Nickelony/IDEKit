@@ -30,9 +30,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="SetSpans"/> anchors each tagged segment to the document the view shows, so the edits made
+/// <see cref="SetSpans"/> anchors each tagged span to the document the view shows, so the edits made
 /// after it move it until the next <see cref="SetSpans"/> replaces the set. A document replaced in the view draws
-/// nothing until then, and text that several segments tag the same way fades once.
+/// nothing until then, and text that several spans tag the same way fades once.
 /// </description>
 /// </item>
 /// <item>
@@ -70,7 +70,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// </item>
 /// <item>
 /// <description>
-/// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the segments.
+/// <c>DiagnosticsControllerFactory</c> adds the colorizer to the view it underlines and sets the spans.
 /// </description>
 /// </item>
 /// </list>
@@ -95,12 +95,12 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 	private double _fadedOpacity = double.NaN;
 	private ConditionalWeakTable<Brush, Brush> _fadedBrushes = [];
 
-	// The document the segments are anchored to; a null document anchors nothing.
+	// The document the spans are anchored to; a null document anchors nothing.
 	private TextDocument? _document;
 	private TextSegmentCollection<TagSegment>? _segments;
 
 	/// <param name="textView">
-	/// The text view that is redrawn when the segments change, and whose resources the colorizer reads.
+	/// The text view that is redrawn when the spans change, and whose resources the colorizer reads.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DiagnosticTagColorizer(TextView textView)
@@ -121,9 +121,9 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 		_strikeSource.Changed += (_, _) => _textView.Redraw();
 	}
 
-	/// <summary>Replaces the tagged text with the tagged segments of a set and redraws the view.</summary>
+	/// <summary>Replaces the tagged text with the tagged spans of a set and redraws the view.</summary>
 	/// <param name="spans">
-	/// The segments of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes
+	/// The spans of the diagnostics; the colorizer keeps the ones that carry a tag, and an empty list changes
 	/// no text.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
@@ -142,16 +142,16 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 		if (document is not null)
 		{
-			foreach (DiagnosticSpan segment in spans)
+			foreach (DiagnosticSpan span in spans)
 			{
-				if (segment.Tags == DiagnosticTags.None)
+				if (span.Tags == DiagnosticTags.None)
 					continue;
 
-				int startOffset = Math.Min(segment.Range.Offset, document.TextLength);
-				int endOffset = Math.Min(segment.Range.EndOffset, document.TextLength);
+				int startOffset = Math.Min(span.Range.Offset, document.TextLength);
+				int endOffset = Math.Min(span.Range.EndOffset, document.TextLength);
 
 				anchored ??= new TextSegmentCollection<TagSegment>(document);
-				anchored.Add(new TagSegment(segment.Tags) { StartOffset = startOffset, EndOffset = endOffset });
+				anchored.Add(new TagSegment(span.Tags) { StartOffset = startOffset, EndOffset = endOffset });
 			}
 		}
 
@@ -209,7 +209,7 @@ public sealed class DiagnosticTagColorizer : DocumentColorizingTransformer
 
 		_boundaries.Sort();
 
-		// The boundaries cut the line into runs that no segment starts or ends inside, and each run takes the tags of every segment that covers it,
+		// The boundaries cut the line into runs that no span starts or ends inside, and each run takes the tags of every span that covers it,
 		// so two diagnostics on one range fade the text once instead of twice.
 		double opacity = ResolveUnnecessaryOpacity();
 		TextDecorationCollection? strike = null;

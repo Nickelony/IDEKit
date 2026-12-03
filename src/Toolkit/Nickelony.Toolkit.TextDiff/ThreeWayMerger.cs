@@ -37,8 +37,8 @@ public static class ThreeWayMerger
 
 	/// <summary>Merges the lines of two texts that both derive from a base text.</summary>
 	/// <param name="baseLines">The lines of the common ancestor, with their terminators.</param>
-	/// <param name="currentLines">The lines of our edit.</param>
-	/// <param name="incomingLines">The lines of their edit.</param>
+	/// <param name="currentLines">The lines of the current edit.</param>
+	/// <param name="incomingLines">The lines of the incoming edit.</param>
 	/// <returns>The merge, with every conflict still undecided.</returns>
 	/// <exception cref="ArgumentNullException">A list, or a line in a list, is <see langword="null"/>.</exception>
 	public static MergeResult Merge(IReadOnlyList<string> baseLines, IReadOnlyList<string> currentLines, IReadOnlyList<string> incomingLines)
@@ -47,26 +47,26 @@ public static class ThreeWayMerger
 		ArgumentNullException.ThrowIfNull(currentLines);
 		ArgumentNullException.ThrowIfNull(incomingLines);
 
-		DiffResult ours = LineDiffer.Compare(baseLines, currentLines, s_options);
-		DiffResult theirs = LineDiffer.Compare(baseLines, incomingLines, s_options);
+		DiffResult currentDiff = LineDiffer.Compare(baseLines, currentLines, s_options);
+		DiffResult incomingDiff = LineDiffer.Compare(baseLines, incomingLines, s_options);
 
 		string[] baseArray = [.. baseLines];
-		string[] ourArray = [.. currentLines];
-		string[] theirArray = [.. incomingLines];
+		string[] currentArray = [.. currentLines];
+		string[] incomingArray = [.. incomingLines];
 
 		IReadOnlyList<MergeSegment> segments = BuildSegments(
 			baseLines: baseArray,
-			currentLines: ourArray,
-			incomingLines: theirArray,
-			currentHunks: ours.Hunks,
-			incomingHunks: theirs.Hunks
+			currentLines: currentArray,
+			incomingLines: incomingArray,
+			currentHunks: currentDiff.Hunks,
+			incomingHunks: incomingDiff.Hunks
 		);
 
 		return new MergeResult(
 			segments,
 			decisions: FrozenDictionary<int, MergeDecision>.Empty,
-			lineTerminator: FindLineTerminator(baseArray, ourArray, theirArray),
-			hitTimeout: ours.HitTimeout || theirs.HitTimeout
+			lineTerminator: FindLineTerminator(baseArray, currentArray, incomingArray),
+			hitTimeout: currentDiff.HitTimeout || incomingDiff.HitTimeout
 		);
 	}
 
@@ -83,20 +83,20 @@ public static class ThreeWayMerger
 		var segments = new List<MergeSegment>();
 
 		int baseIndex = 0;
-		int our = 0;
-		int their = 0;
+		int currentIndex = 0;
+		int incomingIndex = 0;
 
-		while (our < currentHunks.Count || their < incomingHunks.Count)
+		while (currentIndex < currentHunks.Count || incomingIndex < incomingHunks.Count)
 		{
-			int firstOur = our;
-			int firstTheir = their;
+			int firstCurrent = currentIndex;
+			int firstIncoming = incomingIndex;
 
 			DiffHunk first;
 
-			if (their >= incomingHunks.Count || (our < currentHunks.Count && Precedes(currentHunks[our], incomingHunks[their])))
-				first = currentHunks[our++];
+			if (incomingIndex >= incomingHunks.Count || (currentIndex < currentHunks.Count && Precedes(currentHunks[currentIndex], incomingHunks[incomingIndex])))
+				first = currentHunks[currentIndex++];
 			else
-				first = incomingHunks[their++];
+				first = incomingHunks[incomingIndex++];
 
 			int regionStart = first.Original.Start;
 			int regionEnd = first.Original.End;
@@ -105,17 +105,17 @@ public static class ThreeWayMerger
 			{
 				grew = false;
 
-				if (our < currentHunks.Count && Overlaps(regionStart, regionEnd, currentHunks[our]))
+				if (currentIndex < currentHunks.Count && Overlaps(regionStart, regionEnd, currentHunks[currentIndex]))
 				{
-					regionEnd = Math.Max(regionEnd, currentHunks[our].Original.End);
-					our++;
+					regionEnd = Math.Max(regionEnd, currentHunks[currentIndex].Original.End);
+					currentIndex++;
 					grew = true;
 				}
 
-				if (their < incomingHunks.Count && Overlaps(regionStart, regionEnd, incomingHunks[their]))
+				if (incomingIndex < incomingHunks.Count && Overlaps(regionStart, regionEnd, incomingHunks[incomingIndex]))
 				{
-					regionEnd = Math.Max(regionEnd, incomingHunks[their].Original.End);
-					their++;
+					regionEnd = Math.Max(regionEnd, incomingHunks[incomingIndex].Original.End);
+					incomingIndex++;
 					grew = true;
 				}
 			}
@@ -124,21 +124,21 @@ public static class ThreeWayMerger
 				segments.Add(Unchanged(index: segments.Count, baseLines, start: baseIndex, end: regionStart));
 
 			string[] regionBase = baseLines[regionStart..regionEnd];
-			string[] ourSide = Apply(baseLines, regionStart, regionEnd, sideLines: currentLines, hunks: currentHunks, from: firstOur, to: our);
-			string[] theirSide = Apply(baseLines, regionStart, regionEnd, sideLines: incomingLines, hunks: incomingHunks, from: firstTheir, to: their);
+			string[] currentSide = Apply(baseLines, regionStart, regionEnd, sideLines: currentLines, hunks: currentHunks, from: firstCurrent, to: currentIndex);
+			string[] incomingSide = Apply(baseLines, regionStart, regionEnd, sideLines: incomingLines, hunks: incomingHunks, from: firstIncoming, to: incomingIndex);
 
 			MergeSegmentKind kind;
 
-			if (their == firstTheir)
+			if (incomingIndex == firstIncoming)
 				kind = MergeSegmentKind.ChangedByCurrent;
-			else if (our == firstOur)
+			else if (currentIndex == firstCurrent)
 				kind = MergeSegmentKind.ChangedByIncoming;
-			else if (ourSide.AsSpan().SequenceEqual(theirSide))
+			else if (currentSide.AsSpan().SequenceEqual(incomingSide))
 				kind = MergeSegmentKind.ChangedByBoth;
 			else
 				kind = MergeSegmentKind.Conflict;
 
-			segments.Add(new MergeSegment(Index: segments.Count, kind, BaseLines: regionBase, CurrentLines: ourSide, IncomingLines: theirSide));
+			segments.Add(new MergeSegment(Index: segments.Count, kind, BaseLines: regionBase, CurrentLines: currentSide, IncomingLines: incomingSide));
 
 			baseIndex = regionEnd;
 		}

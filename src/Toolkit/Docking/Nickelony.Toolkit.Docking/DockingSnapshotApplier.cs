@@ -266,14 +266,14 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 
 		IReadOnlyList<double> shares = DockingNodeSnapshot.NormalizeShares(node.Shares, children.Count);
 		List<EditorArrangementNode> kept = [];
-		List<double> sizes = [];
+		List<double> keptShares = [];
 
 		for (int i = 0; i < children.Count; i++)
 		{
 			if (ToNode(children[i], placed, live) is { } child)
 			{
 				kept.Add(child);
-				sizes.Add(shares[i]);
+				keptShares.Add(shares[i]);
 			}
 		}
 
@@ -286,7 +286,7 @@ internal sealed class DockingSnapshotApplier(EditorLayout layout, DockingMap map
 			{
 				Orientation = orientation,
 				Children = kept,
-				Shares = sizes,
+				Shares = keptShares,
 			},
 		};
 	}

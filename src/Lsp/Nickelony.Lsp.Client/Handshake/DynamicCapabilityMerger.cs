@@ -38,7 +38,7 @@ internal sealed class DynamicCapabilityMerger
 		ServerCapabilities effective = server;
 
 		var watchers = new List<FileSystemWatcherPayload>();
-		var diagnosticIdentifiers = new List<string?>();
+		var pullDiagnosticIdentifiers = new List<string?>();
 
 		// The registrations of one method, in the order of the first one, so the overlay of that method reads all of them.
 		var overlays = new Dictionary<string, (HonoredDynamicCapability Honored, List<DynamicCapabilityDescriptor> Registrations)>(
@@ -49,7 +49,7 @@ internal sealed class DynamicCapabilityMerger
 		JsonObject? staticCapabilities = null;
 
 		if (server.DiagnosticProvider is { IsSupported: true } staticDiagnostics)
-			diagnosticIdentifiers.Add(staticDiagnostics.Identifier);
+			pullDiagnosticIdentifiers.Add(staticDiagnostics.Identifier);
 
 		foreach (DynamicCapabilityDescriptor registration in registrations)
 		{
@@ -63,7 +63,7 @@ internal sealed class DynamicCapabilityMerger
 					break;
 
 				case LspMethodNames.DocumentDiagnostic:
-					AddDiagnosticSource(ref effective, diagnosticIdentifiers, registration);
+					AddDiagnosticSource(ref effective, pullDiagnosticIdentifiers, registration);
 					break;
 
 				default:
@@ -89,7 +89,7 @@ internal sealed class DynamicCapabilityMerger
 		return NegotiatedServerCapabilitiesConversion.Read(effective) with
 		{
 			FileWatchers = watchers,
-			PullDiagnosticIdentifiers = diagnosticIdentifiers,
+			PullDiagnosticIdentifiers = pullDiagnosticIdentifiers,
 		};
 	}
 

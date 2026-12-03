@@ -23,7 +23,7 @@ namespace Nickelony.Samples;
 internal sealed class SampleEditorSession : IDisposable
 {
 	private readonly Func<WorkspaceEdit, Task> _applyEditAsync;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _navigateToDocumentAsync;
+	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 	private readonly Func<DocumentUri, CancellationToken, Task<bool>>? _openLinkAsync;
 	private readonly Action<string>? _runCommand;
 	private readonly SampleCharacterMarks _characterMarks;
@@ -49,7 +49,7 @@ internal sealed class SampleEditorSession : IDisposable
 	/// <param name="features">The language features that answer the editor's requests.</param>
 	/// <param name="hoverDelay">How long the pointer rests over a name before its hover shows.</param>
 	/// <param name="applyEditAsync">Applies a code action's edit to every document it names.</param>
-	/// <param name="navigateToDocumentAsync">
+	/// <param name="tryNavigateToOtherDocumentAsync">
 	/// Shows a definition in another document, or <see langword="null"/> to report such a definition as not navigated.
 	/// </param>
 	/// <param name="logger">
@@ -67,7 +67,7 @@ internal sealed class SampleEditorSession : IDisposable
 		SampleLanguageFeatures features,
 		TimeSpan hoverDelay,
 		Func<WorkspaceEdit, Task> applyEditAsync,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		ILogger? logger = null,
 		Func<DocumentUri, CancellationToken, Task<bool>>? openLinkAsync = null,
 		Action<string>? runCommand = null
@@ -82,7 +82,7 @@ internal sealed class SampleEditorSession : IDisposable
 		DocumentId = documentId;
 
 		_applyEditAsync = applyEditAsync;
-		_navigateToDocumentAsync = navigateToDocumentAsync;
+		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 		_openLinkAsync = openLinkAsync;
 		_runCommand = runCommand;
 		_logger = logger;
@@ -324,7 +324,7 @@ internal sealed class SampleEditorSession : IDisposable
 			theme: _theme,
 			hoverDelay: _hoverDelay,
 			applyEditAsync: _applyEditAsync,
-			tryNavigateToOtherDocumentAsync: _navigateToDocumentAsync,
+			tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync,
 			logger: _logger,
 			openLinkAsync: _openLinkAsync,
 			runCommand: _runCommand

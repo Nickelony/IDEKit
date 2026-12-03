@@ -7,7 +7,7 @@ public sealed partial class DocumentStoreTests
 {
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Dispose_WhileCommitWaitsForReplacement_CompletesWithCanceled()
+	public async Task Dispose_WhileSaveWaitsForReplacement_CompletesWithCanceled()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);

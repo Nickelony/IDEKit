@@ -226,7 +226,7 @@ public sealed class VocabularyGuardTests
 			),
 
 			.. Nouns(
-				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap.",
+				"The Win32 structures that the shell lookup of a file icon fills or passes, named for the Windows structure: the file information of the shell, the icon information and the header of a bitmap. It also names the client information that the initialize request of the language server protocol carries.",
 				"Info"
 			),
 

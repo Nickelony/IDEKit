@@ -6,14 +6,8 @@ namespace Nickelony.Toolkit.Commands.Surface.Avalonia;
 /// <summary>
 /// Carries the choices of <see cref="NativeMenuEmitter"/>: the key gesture and the icon of a command.
 /// </summary>
-/// <remarks>
-/// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression.
-/// </remarks>
 public sealed record NativeMenuHooks
 {
-	/// <summary>The options with the default of every option.</summary>
-	public static NativeMenuHooks Default { get; } = new();
-
 	/// <summary>
 	/// Returns the key gesture a native item shows for a command from its id,
 	/// or <see langword="null"/> to show none; the default shows none.

@@ -107,7 +107,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 		{
 			session.MarkServerUnresponsive();
 
-			// The restart that follows ends the session long before the wait bound of the report can pass, so the requests that wait are reported now.
+			// The restart that follows ends the session long before the wait threshold of the report can pass, so the requests that wait are reported now.
 			session.WireTraffic?.ReportWaitingRequests("the session was marked unresponsive");
 		}
 

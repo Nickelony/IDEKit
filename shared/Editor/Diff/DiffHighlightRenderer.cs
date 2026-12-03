@@ -30,7 +30,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diff;
 /// The renderer draws in <see cref="KnownLayer.Background"/>, so the text and the selection cover it. The host adds
 /// the renderer to the background renderers of the text view, and assigns <see cref="Highlights"/>
 /// when the diff changes. The four fills are the keys of <see cref="EditorResourceKeys"/> that start
-/// with <c>DiffPanel</c> and end in <c>LineBrush</c> or <c>WordBrush</c>, which the text view resolves, so a switch
+/// with <c>DiffPanel</c> and end in <c>LineBrush</c> or <c>InlineBrush</c>, which the text view resolves, so a switch
 /// of the theme variant redraws the view.
 /// </remarks>
 public sealed class DiffHighlightRenderer : IBackgroundRenderer

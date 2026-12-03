@@ -110,7 +110,7 @@ internal sealed class CoordinatorTestHost : IAsyncDisposable
 		return result.Snapshot!;
 	}
 
-	// Discard acknowledges the views of a clean document, which returns NoChange without
+	// Discard acknowledges the views of a clean document, which returns Unchanged without
 	// touching the file. The failing refresh records the view as unsynchronized.
 	public async Task MarkViewUnsynchronizedAsync(DocumentSnapshot snapshot)
 	{

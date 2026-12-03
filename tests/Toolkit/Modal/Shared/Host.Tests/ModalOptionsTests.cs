@@ -25,7 +25,13 @@ public sealed class ModalOptionsTests
 		Assert.AreEqual(WindowStartupLocation.CenterOwner, options.WindowStartupLocation);
 		Assert.IsFalse(options.ShowInTaskbar);
 		Assert.IsFalse(options.Topmost);
+
+#if AVALONIA
 		Assert.IsNull(options.WindowStyleClasses);
+#else
+		Assert.IsNull(options.WindowStyleKey);
+#endif // AVALONIA
+
 		Assert.IsFalse(options.CanResize);
 		Assert.AreEqual(0.0, options.MinWidth);
 		Assert.AreEqual(0.0, options.MinHeight);

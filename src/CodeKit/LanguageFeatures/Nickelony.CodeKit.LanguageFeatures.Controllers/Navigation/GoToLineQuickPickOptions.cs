@@ -1,10 +1,12 @@
+using Nickelony.Toolkit.Localization;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 
-/// <summary>Carries the texts of the go to line mode.</summary>
+/// <summary>Carries the texts and formats of the go to line mode.</summary>
 /// <remarks>
 /// Start from <see cref="Default"/> and override only the options needed with a <c>with</c> expression;
-/// each option validates itself when assigned. A text that holds numbers is a composite format string, and the numbers
-/// are formatted with the current culture.
+/// each option validates itself when assigned. A format is a composite format string that the mode fills with numbers,
+/// and the numbers are formatted with the current culture.
 /// </remarks>
 public sealed record GoToLineQuickPickOptions
 {
@@ -48,10 +50,11 @@ public sealed record GoToLineQuickPickOptions
 	}
 
 	/// <summary>
-	/// The text of the dimmed row that tells the position of the caret and the range of lines while the typed text
+	/// The format of the dimmed row that tells the position of the caret and the range of lines while the typed text
 	/// is no position.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The assigned value is no composite format string that three arguments fill.</exception>
 	/// <remarks>
 	/// The default is "Current line: {0}, column: {1}. Type a line number between 1 and {2}
 	/// to go to it.", where <c>{0}</c> is the line of the caret, <c>{1}</c> its column and <c>{2}</c> the number
@@ -60,27 +63,29 @@ public sealed record GoToLineQuickPickOptions
 	public string HintFormat
 	{
 		get => _hintFormat;
-		init => _hintFormat = value ?? throw new ArgumentNullException(nameof(HintFormat));
+		init => _hintFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(HintFormat)), nameof(HintFormat), 3);
 	}
 
 	/// <summary>
-	/// The text of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.
+	/// The format of the row that names a line; the default is "Go to line {0}", where <c>{0}</c> is the line.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The assigned value is no composite format string that one argument fills.</exception>
 	public string LineFormat
 	{
 		get => _lineFormat;
-		init => _lineFormat = value ?? throw new ArgumentNullException(nameof(LineFormat));
+		init => _lineFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(LineFormat)), nameof(LineFormat), 1);
 	}
 
 	/// <summary>
-	/// The text of the row that names a line and a column; the default is "Go to line {0}, column {1}",
+	/// The format of the row that names a line and a column; the default is "Go to line {0}, column {1}",
 	/// where <c>{0}</c> is the line and <c>{1}</c> the column.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">The assigned value is no composite format string that two arguments fills.</exception>
 	public string LineColumnFormat
 	{
 		get => _lineColumnFormat;
-		init => _lineColumnFormat = value ?? throw new ArgumentNullException(nameof(LineColumnFormat));
+		init => _lineColumnFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(LineColumnFormat)), nameof(LineColumnFormat), 2);
 	}
 }

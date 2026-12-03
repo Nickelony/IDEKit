@@ -29,7 +29,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				string scriptBefore = script.Editor.Text;
 				string moduleBefore = module.Editor.Text;
@@ -76,7 +76,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
 
@@ -113,7 +113,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				string scriptBefore = script.Editor.Text;
 
@@ -151,7 +151,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				string scriptRenamed;
 
@@ -193,7 +193,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
 
@@ -225,7 +225,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				CommandRunner runner = workbench.Commands.Runner;
 
@@ -266,7 +266,7 @@ public sealed class SampleWorkspaceEditUndoTests
 			async workbench =>
 			{
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				string scriptBefore = script.Editor.Text;
 

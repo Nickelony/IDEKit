@@ -57,7 +57,7 @@ internal sealed class SampleTabs : IDisposable
 	private readonly SampleThemeColors _themeColors = new();
 
 	// The untitled documents that a closed tab carried away, which the next close awaits so a command answers once the name is free again.
-	private readonly List<Task> _releases = [];
+	private readonly List<Task> _closes = [];
 
 	// The recorders are kept beside the panes, because a pane is a record whose value would change with a member that is set after the pane exists.
 	private readonly Dictionary<SamplePane, EditorUndoRecorder> _recorders = [];
@@ -271,7 +271,7 @@ internal sealed class SampleTabs : IDisposable
 	/// <summary>Creates an untitled document and shows it in a new tab, which becomes the active one.</summary>
 	/// <remarks>
 	/// The document has no file until a save as gives it one, and its tab closes with the document:
-	/// the persister releases it.
+	/// the persister closes it.
 	/// </remarks>
 	internal async Task<SamplePane> NewUntitledAsync()
 	{
@@ -286,7 +286,7 @@ internal sealed class SampleTabs : IDisposable
 		catch
 		{
 			DisposePane(pane);
-			await _documents.ReleaseAsync(documentId);
+			await _documents.CloseAsync(documentId);
 
 			throw;
 		}
@@ -664,7 +664,7 @@ internal sealed class SampleTabs : IDisposable
 			other.Session.Editing.FollowIndentation(pane.Session.Editing);
 	}
 
-	// A command that acts on the editor says why it cannot run when no tab is open, and Ran carries that reason to the status line.
+	// A command that acts on the editor says why it cannot run when no tab is open, and CommandRunCompleted carries that reason to the status line.
 	internal SamplePane RequirePane() => ActivePane ?? throw new CommandUnavailableException(NoDocumentReason);
 
 	internal string? FindNoDocumentReason() => ActivePane is null ? NoDocumentReason : null;
@@ -776,14 +776,14 @@ internal sealed class SampleTabs : IDisposable
 	}
 
 	/// <summary>
-	/// Awaits the release of the untitled documents that the last close carried away, so a command answers
+	/// Awaits the close of the untitled documents that the last close carried away, so a command answers
 	/// once their names are free.
 	/// </summary>
 	internal async Task AwaitClosesAsync()
 	{
-		Task[] pending = [.. _releases];
+		Task[] pending = [.. _closes];
 
-		_releases.Clear();
+		_closes.Clear();
 
 		await Task.WhenAll(pending);
 	}
@@ -949,7 +949,7 @@ internal sealed class SampleTabs : IDisposable
 		return preview;
 	}
 
-	// The tab of the layout is gone, so the view that it held goes with it, and an untitled document that no tab shows is released.
+	// The tab of the layout is gone, so the view that it held goes with it, and an untitled document that no tab shows is closed.
 	private void HandleTabClosed(object? sender, TabClosedEventArgs e)
 	{
 		switch (e.Tab.Tag)
@@ -962,7 +962,7 @@ internal sealed class SampleTabs : IDisposable
 				if (pane.IsUntitled && e.IsLastTabOfDocument)
 				{
 					History.Forget(SampleDocuments.UriOf(pane.FilePath));
-					_releases.Add(_documents.ReleaseAsync(pane.FilePath));
+					_closes.Add(_documents.CloseAsync(pane.FilePath));
 				}
 
 				break;
@@ -1033,7 +1033,7 @@ internal sealed class SampleTabs : IDisposable
 			features: _servers.FeaturesFor(path),
 			hoverDelay: Settings.HoverDelay,
 			applyEditAsync: _editApplier.ApplyAsync,
-			navigateToDocumentAsync: NavigateToDefinitionAsync,
+			tryNavigateToOtherDocumentAsync: NavigateToDefinitionAsync,
 			logger: _logger,
 			OpenLinkAsync,
 			RunCommand

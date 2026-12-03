@@ -39,7 +39,7 @@ namespace Nickelony.Lsp.Client;
 /// </remarks>
 public sealed class LanguageServerClientHooks
 {
-	private IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? _serverMessages;
+	private IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? _serverMessageHandlers;
 
 	/// <summary>Receives a <c>window/showMessage</c> notification, or <see langword="null"/> to log it.</summary>
 	public Action<WindowMessageParams>? ShowMessage { get; init; }
@@ -152,7 +152,7 @@ public sealed class LanguageServerClientHooks
 	/// </remarks>
 	public IReadOnlyDictionary<string, Func<JsonElement, CancellationToken, Task<JsonElement?>>>? ServerMessageHandlers
 	{
-		get => _serverMessages;
-		init => _serverMessages = value is null ? null : ServerMessageHandlerValidation.Validate(value, nameof(ServerMessageHandlers));
+		get => _serverMessageHandlers;
+		init => _serverMessageHandlers = value is null ? null : ServerMessageHandlerValidation.Validate(value, nameof(ServerMessageHandlers));
 	}
 }

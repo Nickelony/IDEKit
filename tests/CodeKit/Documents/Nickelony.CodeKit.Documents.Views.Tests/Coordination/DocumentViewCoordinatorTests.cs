@@ -32,8 +32,8 @@ public sealed partial class DocumentViewCoordinatorTests
 			("DeleteAsync", () => _ = fixture.Coordinator.DeleteAsync(null!, TestContext.CancellationToken)),
 			("RenameFolderAsync", () => _ = fixture.Coordinator.RenameFolderAsync(null!, TestContext.CancellationToken)),
 			("DeleteFolderAsync", () => _ = fixture.Coordinator.DeleteFolderAsync(null!, TestContext.CancellationToken)),
-			("ReleaseAsync", () => _ = fixture.Coordinator.CloseAsync(null!, TestContext.CancellationToken)),
-			("CommitAsync", () => _ = fixture.Coordinator.SaveAsync(null!, TestContext.CancellationToken)),
+			("CloseAsync", () => _ = fixture.Coordinator.CloseAsync(null!, TestContext.CancellationToken)),
+			("SaveAsync", () => _ = fixture.Coordinator.SaveAsync(null!, TestContext.CancellationToken)),
 			("ReloadAsync", () => _ = fixture.Coordinator.ReloadAsync(null!, TestContext.CancellationToken)),
 			("ResolveExternalConflictAsync", () => _ = fixture.Coordinator.ResolveExternalConflictAsync(null!, TestContext.CancellationToken)),
 		};

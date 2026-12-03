@@ -26,8 +26,8 @@ public sealed record ChangeReviewLabels
 	private string _blockedStatusFormat = "A file has edits that are not published yet, so nothing changed. {0}";
 	private string _failedStatusFormat = "The store refused the change. {0}";
 	private string _documentClosedStatusFormat = "A file was closed, so it left the review. {0}";
-	private string _unknownHunkStatusFormat = "That change was already settled. {0}";
-	private string _failureFormat = "The review failed: {0}";
+	private string _hunkNotFoundStatusFormat = "That change was already settled. {0}";
+	private string _errorStatusFormat = "The review failed: {0}";
 
 	/// <summary>The English texts.</summary>
 	public static ChangeReviewLabels Default { get; } = new();
@@ -229,8 +229,8 @@ public sealed record ChangeReviewLabels
 	/// <remarks><c>{0}</c> is the sentence of the review itself, as for <see cref="RebasedStatusFormat"/>.</remarks>
 	public string HunkNotFoundStatusFormat
 	{
-		get => _unknownHunkStatusFormat;
-		init => _unknownHunkStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(HunkNotFoundStatusFormat)), nameof(HunkNotFoundStatusFormat), 1);
+		get => _hunkNotFoundStatusFormat;
+		init => _hunkNotFoundStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(HunkNotFoundStatusFormat)), nameof(HunkNotFoundStatusFormat), 1);
 	}
 
 	/// <summary>
@@ -243,7 +243,7 @@ public sealed record ChangeReviewLabels
 	/// <remarks><c>{0}</c> is the message of the exception.</remarks>
 	public string ErrorStatusFormat
 	{
-		get => _failureFormat;
-		init => _failureFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ErrorStatusFormat)), nameof(ErrorStatusFormat), 1);
+		get => _errorStatusFormat;
+		init => _errorStatusFormat = CompositeFormatValidation.Validate(value ?? throw new ArgumentNullException(nameof(ErrorStatusFormat)), nameof(ErrorStatusFormat), 1);
 	}
 }

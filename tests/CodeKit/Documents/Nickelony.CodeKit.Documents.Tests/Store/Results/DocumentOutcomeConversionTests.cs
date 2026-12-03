@@ -100,7 +100,7 @@ public sealed class DocumentOutcomeConversionTests
 
 		Assert.AreEqual(
 			("StaleInstance", snapshot),
-			Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocumentInstance, document, snapshot))
+			Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleInstance, document, snapshot))
 		);
 
 		Assert.AreEqual(("Stale", snapshot), Convert(OperationBeginResult.Rejected(OperationBeginOutcome.StaleVersion, document, snapshot)));

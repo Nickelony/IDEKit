@@ -202,6 +202,7 @@ public sealed class DockingLayoutStoreTests
 	[DataRow("""{"Layouts":[{"Name":null,"Panels":"p"}]}""", 0)]
 	[DataRow("""{"Layouts":[{"Name":"one","Editors":null,"Panels":"p"}]}""", 0)]
 	[DataRow("""{"Layouts":[{"Name":"one","Panels":null}]}""", 0)]
+	[DataRow("""{"Layouts":[null,{"Name":"one","Panels":"p"}],"DefaultLayout":{"Editors":null},"ActiveName":"one"}""", 1)]
 	[DataRow("""{"Layouts":[null,{"Name":"one","Panels":"p"}],"Default":{"Editors":null},"ActiveName":"one"}""", 1)]
 	public void AStateWithNullsFromAHandEditedFile_LoadsAndKeepsWhatItCanUse(string json, int expectedCount)
 	{
@@ -212,6 +213,58 @@ public sealed class DockingLayoutStoreTests
 		Assert.HasCount(expectedCount, store.Layouts);
 		Assert.IsNull(store.DefaultLayout);
 		Assert.AreEqual(expectedCount == 1 ? "one" : null, store.ActiveName);
+	}
+
+	[TestMethod]
+	public void AFileSavedUnderTheFormerDefaultKey_RestoresItsDefaultLayout()
+	{
+		string json = JsonSerializer.Serialize(
+			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } }
+		);
+
+		Assert.Contains("\"Default\":", json);
+		Assert.DoesNotContain("\"DefaultLayout\":", json);
+
+		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json)!);
+
+		Assert.AreEqual("former", store.DefaultLayout?.Panels);
+	}
+
+	[TestMethod]
+	public void AFileThatHoldsBothDefaultKeys_RestoresTheFormerOne()
+	{
+		string json = JsonSerializer.Serialize(
+			new DockingLayoutStoreState
+			{
+				DefaultLayout = new DockingNamedLayout { Editors = Editors("a"), Panels = "current" },
+				Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" },
+			}
+		);
+
+		var store = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(json)!);
+
+		Assert.AreEqual("former", store.DefaultLayout?.Panels);
+	}
+
+	[TestMethod]
+	public void ASave_WritesTheDefaultLayoutUnderTheNewKeyAndNeverTheFormerOne()
+	{
+		string former = JsonSerializer.Serialize(
+			new DockingLayoutStoreState { Default = new DockingNamedLayout { Editors = Editors("a"), Panels = "former" } }
+		);
+
+		var restored = new DockingLayoutStore(JsonSerializer.Deserialize<DockingLayoutStoreState>(former)!);
+		var fresh = new DockingLayoutStore();
+
+		fresh.SaveActive(Editors("b"), "fresh");
+
+		foreach (DockingLayoutStore store in new[] { restored, fresh })
+		{
+			string saved = JsonSerializer.Serialize(store.Capture());
+
+			Assert.Contains("\"DefaultLayout\":", saved);
+			Assert.DoesNotContain("\"Default\":", saved);
+		}
 	}
 
 	[TestMethod]

@@ -28,7 +28,7 @@ public sealed record MarkdownLineBreak : MarkdownInline;
 /// <param name="Inlines">The emphasized content.</param>
 public sealed record MarkdownEmphasis(MarkdownEmphasisKind Kind, IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;
 
-/// <summary>A hyperlink whose target may or may not be openable.</summary>
+/// <summary>A link whose target may or may not be openable.</summary>
 /// <param name="OpenableUri">
 /// The absolute target when the renderer may open it (the scheme is allowed
 /// by the options), otherwise <see langword="null"/>. A link with no openable target keeps its link affordances

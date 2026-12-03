@@ -83,7 +83,7 @@ public sealed class CompletionPresenterValidationTests
 	}
 
 	[TestMethod]
-	public void PresentationOptions_NegativeTooltipResolveDelay_ThrowsAtAssignment()
+	public void PresentationOptions_NegativeTooltipResolveDebounceDelay_ThrowsAtAssignment()
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CompletionPresentationOptions.Default with
@@ -92,11 +92,11 @@ public sealed class CompletionPresenterValidationTests
 			}
 		);
 
-		Assert.AreEqual("TooltipResolveDelay", exception.ParamName);
+		Assert.AreEqual("TooltipResolveDebounceDelay", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void PresentationOptions_ZeroTooltipResolveDelay_IsAccepted()
+	public void PresentationOptions_ZeroTooltipResolveDebounceDelay_IsAccepted()
 	{
 		CompletionPresentationOptions options = CompletionPresentationOptions.Default with { TooltipResolveDebounceDelay = TimeSpan.Zero };
 		Assert.AreEqual(TimeSpan.Zero, options.TooltipResolveDebounceDelay);

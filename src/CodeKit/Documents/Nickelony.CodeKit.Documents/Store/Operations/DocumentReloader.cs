@@ -80,7 +80,7 @@ internal sealed class DocumentReloader
 	}
 
 	// Reloads a dirty document by comparing the file's stamp with the tracked one, under the per-document disk gate.
-	// The gate keeps a commit, a move or a delete of the same document from replacing the file while the stamp is read,
+	// The gate keeps a save, a move or a delete of the same document from replacing the file while the stamp is read,
 	// and the registration makes disposal wait for the capture, which the lifetime's cancellation ends.
 	private async Task<DocumentReloadResult> ReloadDirtyAsync(
 		DocumentReloadRequest request,
@@ -178,7 +178,7 @@ internal sealed class DocumentReloader
 	}
 
 	// Reloads a clean document by reading its content under the per-document disk gate and installing
-	// the read as the new persisted baseline.
+	// the read as the new saved text.
 	private async Task<DocumentReloadResult> ReloadCleanAsync(
 		DocumentReloadRequest request,
 		AdmittedOperation operation,
@@ -305,7 +305,7 @@ internal sealed class DocumentReloader
 				return unadopted;
 
 			// A file that is gone leaves nothing to adopt, and an editor may hold the last copy of its text, so the document keeps the text and
-			// only records that the file is missing, which a later commit writes again.
+			// only records that the file is missing, which a later save writes again.
 			if (!file.OnDiskStamp.Exists)
 			{
 				document.ObserveOnDiskStamp(file.OnDiskStamp);

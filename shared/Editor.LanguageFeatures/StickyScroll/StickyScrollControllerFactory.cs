@@ -160,7 +160,7 @@ public static class StickyScrollControllerFactory
 			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
 		}
 
-		void HandleHeaderClicked(object? sender, HeaderActivatedEventArgs e) => controller?.Pick(e.Header);
+		void HandleHeaderActivated(object? sender, HeaderActivatedEventArgs e) => controller?.Pick(e.Header);
 
 		void ShowHeaders(IReadOnlyList<StickyScrollHeader> headers)
 		{
@@ -177,9 +177,9 @@ public static class StickyScrollControllerFactory
 #endif
 		}
 
-		void ScrollToLine(int line)
+		void ScrollToLineIndex(int lineIndex)
 		{
-			SetVerticalOffset(textView.GetVisualTopByDocumentLine(line + 1));
+			SetVerticalOffset(textView.GetVisualTopByDocumentLine(lineIndex + 1));
 
 			// The text view applies the new offset at its next layout, so the headers are read again once that layout ran.
 			dispatcher.Post(() => HandleScrolled(textView, EventArgs.Empty), UiDispatcherPriority.Background);
@@ -247,7 +247,7 @@ public static class StickyScrollControllerFactory
 			textView.VisualLinesChanged -= HandleScrolled;
 			textView.DocumentChanged -= HandleViewDocumentChanged;
 			textArea.Caret.PositionChanged -= HandleCaretPositionChanged;
-			strip.HeaderActivated -= HandleHeaderClicked;
+			strip.HeaderActivated -= HandleHeaderActivated;
 
 			if (editor is not null)
 			{
@@ -278,7 +278,7 @@ public static class StickyScrollControllerFactory
 		textView.VisualLinesChanged += HandleScrolled;
 		textView.DocumentChanged += HandleViewDocumentChanged;
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
-		strip.HeaderActivated += HandleHeaderClicked;
+		strip.HeaderActivated += HandleHeaderActivated;
 
 		if (editor is not null)
 		{
@@ -294,7 +294,7 @@ public static class StickyScrollControllerFactory
 		{
 			controller = new StickyScrollController(
 				symbols,
-				hooks: new StickyScrollControllerHooks(ShowHeaders, ScrollToLine, Detach),
+				hooks: new StickyScrollControllerHooks(ShowHeaders, ScrollToLineIndex, Detach),
 				options,
 				logger
 			);

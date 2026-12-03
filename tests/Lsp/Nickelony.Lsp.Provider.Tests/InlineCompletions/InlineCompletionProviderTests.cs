@@ -37,7 +37,7 @@ public sealed class InlineCompletionProviderTests
 		Assert.AreEqual(2, parameters.GetProperty("position").GetProperty("character").GetInt32());
 		Assert.AreEqual(1, parameters.GetProperty("context").GetProperty("triggerKind").GetInt32());
 
-		using var supported = new FakeLanguageServerClient { SupportsInlineCompletion = true };
+		using var supported = new FakeLanguageServerClient { SupportsInlineCompletions = true };
 		using var unsupported = new FakeLanguageServerClient { SupportsInlayHints = true };
 
 		Assert.IsTrue(request.SupportsRequest!(supported));

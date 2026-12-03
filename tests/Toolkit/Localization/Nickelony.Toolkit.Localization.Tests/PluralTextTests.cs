@@ -176,7 +176,7 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
-	public void Require_FormsThatTheCallSiteCanFill_AreReturnedUnchanged()
+	public void ValidatePlural_FormsThatTheCallSiteCanFill_AreReturnedUnchanged()
 	{
 		PluralText text = new("en", "{1} und {0}") { One = "{0}", Few = "{0:N0} {1}" };
 
@@ -184,7 +184,7 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
-	public void Require_AFormThatIsNoCompositeFormat_IsRefusedAndNamesTheForm()
+	public void ValidatePlural_AFormThatIsNoCompositeFormat_IsRefusedAndNamesTheForm()
 	{
 		ArgumentException refusal = Assert.ThrowsExactly<ArgumentException>(() =>
 			CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0}") { Many = "{0" }, "Items", 1)
@@ -195,7 +195,7 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
-	public void Require_AFormThatNamesAnIndexThePast_IsRefused()
+	public void ValidatePlural_AFormThatNamesAnIndexThePast_IsRefused()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0}") { Zero = "{2}" }, "Items", 2));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidatePlural(new PluralText("de", "{0} {1}"), "Items", 1));
@@ -203,7 +203,7 @@ public sealed class PluralTextTests
 	}
 
 	[TestMethod]
-	public void Require_ANullTextOrNameOrACountBelowOne_IsRefused()
+	public void ValidatePlural_ANullTextOrNameOrACountBelowOne_IsRefused()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.ValidatePlural((PluralText)null!, "Items", 1));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.ValidatePlural(s_polishItems, null!, 1));
@@ -434,12 +434,12 @@ public sealed class PluralTextTests
 	[TestMethod]
 	public void GetPluralText_ANullKey_IsRejected() => Assert.ThrowsExactly<ArgumentNullException>(() => Load("en").GetPluralText(null!));
 
-	private static Localizer Load(string language)
+	private static Localizer Load(string languageTag)
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With("en", "App", EnglishFile).With("pl", "App", PolishFile);
 		var localizer = new Localizer(source);
 
-		Assert.IsTrue(localizer.LoadLanguage(language));
+		Assert.IsTrue(localizer.LoadLanguage(languageTag));
 
 		return localizer;
 	}

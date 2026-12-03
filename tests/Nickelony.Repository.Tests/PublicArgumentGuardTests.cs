@@ -117,7 +117,7 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.Invoke(fallbackValue)",
+			"src/Toolkit/AsyncCoordination/Nickelony.Toolkit.AsyncCoordination/Callbacks/CallbackContainment.cs: CallbackContainment.RunOrDefault(fallbackValue)",
 			"The method returns the fallback as given, so a null fallback is a valid result."
 		),
 
@@ -167,22 +167,22 @@ public sealed class PublicArgumentGuardTests
 		),
 
 		(
-			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Require(value)",
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Validate(value)",
 			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		),
 
 		(
-			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Require(parameterName)",
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.Validate(parameterName)",
 			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		),
 
 		(
-			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.RequirePlural(value)",
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.ValidatePlural(value)",
 			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		),
 
 		(
-			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.RequirePlural(parameterName)",
+			"src/Toolkit/Localization/Nickelony.Toolkit.Localization/CompositeFormatValidation.cs: CompositeFormatValidation.ValidatePlural(parameterName)",
 			"The obsolete error overloads for a count of a smaller kind only throw, and no caller can reach them without a compile error."
 		)
 	);

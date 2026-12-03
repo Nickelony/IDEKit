@@ -422,7 +422,7 @@ public sealed class CommandDescriptor
 
 		CommandDescriptor preset = Build(id, target.Kind, new PresetCommandInvoker(target.Id, target._invoker, arguments));
 
-		return target._getUnavailableReason is { } availability ? preset.WithAvailability(availability) : preset;
+		return target._getUnavailableReason is { } getUnavailableReason ? preset.WithAvailability(getUnavailableReason) : preset;
 	}
 
 	/// <summary>Returns a copy of the descriptor with a title.</summary>

@@ -102,12 +102,12 @@ internal sealed class AttachedDocumentTracker
 	/// </summary>
 	/// <param name="snapshot">A snapshot the store returned.</param>
 	/// <param name="forcedWrite">
-	/// Whether the operation wrote the file even though the persisted version did not move, as a conflict resolution
+	/// Whether the operation wrote the file even though the saved version did not move, as a conflict resolution
 	/// in favor of the logical text does.
 	/// </param>
 	/// <remarks>
-	/// A commit that wrote moves the persisted version past the one the tracker holds, or brings a file into existence,
-	/// whereas a commit of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
+	/// A save that wrote moves the saved version past the one the tracker holds, or brings a file into existence,
+	/// whereas a save of a clean document writes nothing and queues no save. A write that leaves unsaved changes,
 	/// or whose snapshot is older than the tracked one, queues no save either, because the file then holds a text
 	/// other than the one the document carries.
 	/// </remarks>
@@ -123,7 +123,7 @@ internal sealed class AttachedDocumentTracker
 
 		Advance(document, snapshot);
 
-		// A commit moves the persisted version and leaves the version of the text, so the observation above kept the older snapshot.
+		// A save moves the saved version and leaves the version of the text, so the observation above kept the older snapshot.
 		if (!wroteFile || snapshot.IsDirty || snapshot.Version != document.Snapshot.Version)
 			return;
 

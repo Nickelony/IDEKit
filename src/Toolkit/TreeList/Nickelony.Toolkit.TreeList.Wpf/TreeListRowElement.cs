@@ -61,7 +61,7 @@ public sealed partial class TreeListRowElement : Control
 		private set => SetValue(s_isSelectionActiveKey, value);
 	}
 
-	/// <summary>Whether the row is the focused one of the list, which the keyboard acts on; the list sets it.</summary>
+	/// <summary>Whether the row is the current one of the list, which the keyboard acts on; the list sets it.</summary>
 	public bool IsCurrent
 	{
 		get => (bool)GetValue(IsCurrentProperty);
@@ -119,7 +119,7 @@ public sealed partial class TreeListRowElement : Control
 		);
 	}
 
-	// The focused row is the focused element for assistive technology while the list has the keyboard focus.
+	// The current row is the focused element for assistive technology while the list has the keyboard focus.
 	private void NotifyRowChanged(TreeListRow? previous, TreeListRow? row, bool listHasFocus)
 	{
 		bool isFocused = row is { IsCurrent: true } && listHasFocus;

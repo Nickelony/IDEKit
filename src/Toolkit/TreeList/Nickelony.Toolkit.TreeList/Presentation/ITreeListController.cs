@@ -20,7 +20,7 @@ public interface ITreeListController
 	/// <summary>The number of visible rows.</summary>
 	int RowCount { get; }
 
-	/// <summary>The index of the focused row, or -1.</summary>
+	/// <summary>The index of the current row, or -1.</summary>
 	int CurrentRowIndex { get; }
 
 	/// <summary>The number of selected items.</summary>
@@ -109,7 +109,7 @@ public interface ITreeListController
 	/// <returns><see langword="true"/> when a row matched.</returns>
 	bool HandleTextInput(string text);
 
-	/// <summary>Starts the rename of the focused row.</summary>
+	/// <summary>Starts the rename of the current row.</summary>
 	/// <returns><see langword="true"/> when the row can be renamed.</returns>
 	bool BeginRename();
 

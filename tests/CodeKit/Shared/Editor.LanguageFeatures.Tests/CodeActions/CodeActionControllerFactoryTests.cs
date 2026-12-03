@@ -80,7 +80,7 @@ public sealed class CodeActionControllerFactoryTests
 		string? paramName = exception.ParamName;
 
 		Assert.IsNotNull(paramName);
-		Assert.Contains("ExecuteActionAsync", paramName);
+		Assert.Contains("ApplyEditAsync", paramName);
 	}
 
 	[TestMethod]

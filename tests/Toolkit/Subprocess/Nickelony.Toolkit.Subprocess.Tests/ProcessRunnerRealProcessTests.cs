@@ -178,7 +178,7 @@ public sealed class ProcessRunnerRealProcessTests
 
 		Assert.AreEqual(ProcessRunOutcome.TimedOut, result.Outcome);
 
-		// The termination confirmation observes the killed child and reports the failure exit code of the
+		// The kill confirmation observes the killed child and reports the failure exit code of the
 		// forced termination instead of leaving the exit unobserved.
 		Assert.AreNotEqual(0, RequireObservedExitCode(result), "A forcibly terminated process must report a failure exit code.");
 	}

@@ -26,7 +26,7 @@ public static class NativeMenuEmitter
 	/// <param name="menu">The native menu to write into. The call clears its items.</param>
 	/// <param name="surface">The surface whose menus the native menu lists.</param>
 	/// <param name="hooks">
-	/// The gesture and icon choices, or <see langword="null"/> for <see cref="NativeMenuHooks.Default"/>.
+	/// The gesture and icon choices, or <see langword="null"/> for none.
 	/// </param>
 	/// <returns>
 	/// The subscription, which stops the native menu from following the surface when disposed. The items stay
@@ -40,7 +40,7 @@ public static class NativeMenuEmitter
 		ArgumentNullException.ThrowIfNull(menu);
 		ArgumentNullException.ThrowIfNull(surface);
 
-		var subscription = new NativeSubscription(menu, surface, hooks ?? NativeMenuHooks.Default);
+		var subscription = new NativeSubscription(menu, surface, hooks ?? new NativeMenuHooks());
 
 		subscription.Fill();
 
@@ -54,7 +54,7 @@ public static class NativeMenuEmitter
 	{
 		private readonly NativeMenu _menu;
 		private readonly CommandSurface _surface;
-		private readonly NativeMenuHooks _options;
+		private readonly NativeMenuHooks _hooks;
 		private readonly List<Action> _releases = [];
 
 		private bool _isDisposed;
@@ -63,7 +63,7 @@ public static class NativeMenuEmitter
 		{
 			_menu = menu;
 			_surface = surface;
-			_options = hooks;
+			_hooks = hooks;
 
 			_surface.Rebuilt += HandleRebuilt;
 			_menu.NeedsUpdate += HandleNeedsUpdate;
@@ -132,8 +132,8 @@ public static class NativeMenuEmitter
 			if (command.IsCheckable)
 				item.ToggleType = MenuItemToggleType.CheckBox;
 
-			if (command.IconKey is { } iconId)
-				item.Icon = _options.CreateIcon?.Invoke(iconId);
+			if (command.IconKey is { } iconKey)
+				item.Icon = _hooks.CreateIcon?.Invoke(iconKey);
 
 			void Show()
 			{
@@ -141,7 +141,7 @@ public static class NativeMenuEmitter
 				item.IsEnabled = command.IsEnabled;
 				item.IsChecked = command.IsChecked;
 				item.ToolTip = command.IsEnabled ? null : command.UnavailableReason;
-				item.Gesture = _options.GetGesture?.Invoke(command.CommandId);
+				item.Gesture = _hooks.GetGesture?.Invoke(command.CommandId);
 			}
 
 			Show();

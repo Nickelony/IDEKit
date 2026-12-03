@@ -29,7 +29,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </item>
 /// <item>
 /// <description>
-/// Delete operations and folder moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to enter
+/// Delete operations and folder moves ask views that implement <see cref="IDocumentDeleteLeaseView"/> to acquire
 /// and always release a delete lease.
 /// </description>
 /// </item>

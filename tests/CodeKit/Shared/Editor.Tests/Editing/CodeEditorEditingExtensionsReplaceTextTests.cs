@@ -16,7 +16,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 #endif // AVALONIA
 
 /// <summary>
-/// Covers how <c>ReplaceContent</c> keeps the caret, the selection and the anchors of an editor that another view
+/// Covers how <c>ReplaceText</c> keeps the caret, the selection and the anchors of an editor that another view
 /// of the document changed.
 /// </summary>
 [STATestClass]
@@ -36,7 +36,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	[TestMethod]
 	[DataRow(true, DisplayName = "TheConversionTheOtherViewMade")]
 	[DataRow(false, DisplayName = "ItsUndo")]
-	public void ReplaceContent_OfAnIndentationConversion_KeepsTheCaretAndTheAnchorsOnTheirText(bool toTabs)
+	public void ReplaceText_OfAnIndentationConversion_KeepsTheCaretAndTheAnchorsOnTheirText(bool toTabs)
 	{
 		string from = toTabs ? Spaces : Tabs;
 		string to = toTabs ? Tabs : Spaces;
@@ -62,7 +62,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	[TestMethod]
 	[DataRow(true, DisplayName = "TheConversionTheOtherViewMade")]
 	[DataRow(false, DisplayName = "ItsUndo")]
-	public void ReplaceContent_OfAnIndentationConversion_KeepsASelectionOnTheLineOnItsText(bool toTabs)
+	public void ReplaceText_OfAnIndentationConversion_KeepsASelectionOnTheLineOnItsText(bool toTabs)
 	{
 		string from = toTabs ? Spaces : Tabs;
 		TextEditor editor = CreateEditor(from);
@@ -75,7 +75,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAnIndentationConversion_LeavesAnotherSelectionAcrossTheChangedLinesOnItsText()
+	public void ReplaceText_OfAnIndentationConversion_LeavesAnotherSelectionAcrossTheChangedLinesOnItsText()
 	{
 		TextEditor editor = CreateEditor(Spaces);
 
@@ -90,7 +90,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAConversionOfTheTerminators_KeepsTheCaretAndTheSelectionOnTheirText()
+	public void ReplaceText_OfAConversionOfTheTerminators_KeepsTheCaretAndTheSelectionOnTheirText()
 	{
 		const string crlf = "alpha\r\nbeta\r\ngamma\r\ndelta\r\n";
 		TextEditor editor = CreateEditor(crlf);
@@ -104,7 +104,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAnExternalChangeToTwoLines_KeepsTheCaretOnALineBetweenThem()
+	public void ReplaceText_OfAnExternalChangeToTwoLines_KeepsTheCaretOnALineBetweenThem()
 	{
 		const string before = "one\ntwo\nthree\nfour\nfive\nsix\n";
 		const string after = "ONE\ntwo\nthree\nfour\nfive\nSIX\n";
@@ -120,7 +120,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAnInsertedBlockOfLines_KeepsTheCaretOnTheLinesAfterIt()
+	public void ReplaceText_OfAnInsertedBlockOfLines_KeepsTheCaretOnTheLinesAfterIt()
 	{
 		const string before = "a\nb\nc\nd\n";
 		const string after = "a\nb\nx1\nx2\nx3\nc\nd\n";
@@ -136,7 +136,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAChangeInsideOneLine_StillReplacesOneRange()
+	public void ReplaceText_OfAChangeInsideOneLine_StillReplacesOneRange()
 	{
 		TextEditor editor = CreateEditor("one\ntwo\nthree");
 		var entries = new List<(int Offset, int Removed, int Inserted)>();
@@ -150,7 +150,7 @@ public sealed class CodeEditorEditingExtensionsReplaceTextTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_OfAMultiLineChange_IsOneUndoStep()
+	public void ReplaceText_OfAMultiLineChange_IsOneUndoStep()
 	{
 		TextEditor editor = CreateEditor(Spaces);
 

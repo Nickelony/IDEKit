@@ -72,7 +72,7 @@ internal sealed class RenameProvider(IDocumentRequestPipeline pipeline, Provider
 						supportsRequest: static client => client.NegotiatedCapabilities.SupportsPrepareRename,
 						offset: request.SymbolOffset,
 
-						unsupportedValue: client =>
+						getUnsupportedValue: client =>
 							client.NegotiatedCapabilities.SupportsRename ? PrepareWordAt(request) : RenamePreparationResult.Unsupported()
 					),
 

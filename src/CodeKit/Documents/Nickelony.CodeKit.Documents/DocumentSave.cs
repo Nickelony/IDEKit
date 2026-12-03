@@ -15,8 +15,8 @@ public enum DocumentSaveOutcome
 	Unknown = 0,
 
 	/// <summary>
-	/// The captured logical content and format were installed as the persisted baseline; a clean existing document
-	/// commits as a no-op.
+	/// The captured logical content and format were installed as the saved text; a clean existing document
+	/// saves as a no-op.
 	/// </summary>
 	Saved = 1,
 
@@ -49,7 +49,7 @@ public enum DocumentSaveOutcome
 	/// </summary>
 	ReplacementStateUnknown = 8,
 
-	/// <summary>The commit was canceled, so the file was not written.</summary>
+	/// <summary>The save was canceled, so the file was not written.</summary>
 	Canceled = 9,
 
 	/// <summary>
@@ -60,7 +60,7 @@ public enum DocumentSaveOutcome
 }
 
 /// <summary>Contains the outcome of persisting a document.</summary>
-/// <param name="Outcome">The commit outcome.</param>
+/// <param name="Outcome">The save outcome.</param>
 /// <param name="RequestedIdentity">The document instance, URI, and version supplied with the request.</param>
 /// <param name="Snapshot">The current tracked state; <see langword="null"/> when the document was not found.</param>
 /// <param name="ObservedOnDiskStamp">

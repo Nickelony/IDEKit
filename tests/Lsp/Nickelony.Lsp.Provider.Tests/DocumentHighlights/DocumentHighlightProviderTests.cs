@@ -31,7 +31,7 @@ public sealed class DocumentHighlightProviderTests
 		Assert.AreEqual(1, request.Parameters.GetProperty("position").GetProperty("line").GetInt32());
 		Assert.IsNotNull(request.SupportsRequest);
 
-		using var supported = new FakeLanguageServerClient { SupportsDocumentHighlight = true };
+		using var supported = new FakeLanguageServerClient { SupportsDocumentHighlights = true };
 		using var unsupported = new FakeLanguageServerClient { SupportsReferences = true };
 
 		Assert.IsTrue(request.SupportsRequest(supported));

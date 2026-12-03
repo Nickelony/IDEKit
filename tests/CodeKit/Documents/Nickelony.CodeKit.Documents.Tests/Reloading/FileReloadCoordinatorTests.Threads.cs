@@ -12,7 +12,7 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task ReloadDocument_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
+	public async Task ReloadDocumentAsync_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		var hookThreads = new List<Thread>();
 		TaskCompletionSource release = CreateRelease();
@@ -42,7 +42,7 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task DecideReload_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
+	public async Task DecideConflictAsync_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
 		TaskCompletionSource release = CreateRelease();
@@ -76,7 +76,7 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task ResolveConflict_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
+	public async Task ResolveConflictAsync_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
 		TaskCompletionSource release = CreateRelease();
@@ -110,7 +110,7 @@ public sealed partial class FileReloadCoordinatorTests
 	[TestMethod]
 	[DataRow(false)]
 	[DataRow(true)]
-	public async Task ReportReloadFailure_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
+	public async Task ReportReloadFailureAsync_RunsOnTheStartingThread_UntilAHookCompletesAsynchronously(bool earlierHookIsAsynchronous)
 	{
 		Thread? hookThread = null;
 		TaskCompletionSource release = CreateRelease();

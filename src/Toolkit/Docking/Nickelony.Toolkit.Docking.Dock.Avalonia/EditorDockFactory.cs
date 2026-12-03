@@ -5,7 +5,7 @@ using Dock.Model.Core;
 namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 
 /// <summary>
-/// The factory of the dock, which holds the reconcile of the editor layout while the library executes one drop
+/// The factory of the dock, which defers the reconcile of the editor layout while the library executes one drop
 /// and requests it when the drop is done.
 /// </summary>
 /// <remarks>
@@ -19,8 +19,8 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 	/// <summary>The windows whose owner is closing, which close with it and close no tab.</summary>
 	internal HashSet<IDockWindow> OwnerClosing { get; } = [];
 
-	/// <summary>Holds the reconcile until the returned handle is disposed; set once the synchronizer exists.</summary>
-	internal Func<IDisposable>? Hold { get; set; }
+	/// <summary>Defers the reconcile until the returned handle is disposed; set once the synchronizer exists.</summary>
+	internal Func<IDisposable>? DeferReconcile { get; set; }
 
 	/// <summary>Asks for a reconcile once the library finished a drop; set once the synchronizer exists.</summary>
 	internal Action? RequestReconcile { get; set; }
@@ -45,9 +45,9 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 	}
 
 	IDockOperationScope? IDockOperationObserver.BeginDockOperation(IDockable source, IDockable target, DockOperation operation) =>
-		new OperationScope(Hold?.Invoke(), RequestReconcile);
+		new OperationScope(DeferReconcile?.Invoke(), RequestReconcile);
 
-	private sealed class OperationScope(IDisposable? hold, Action? requestReconcile) : IDockOperationScope
+	private sealed class OperationScope(IDisposable? deferral, Action? requestReconcile) : IDockOperationScope
 	{
 		private bool _isDisposed;
 
@@ -60,7 +60,7 @@ internal sealed class EditorDockFactory : Factory, IDockOperationObserver, IDock
 
 			_isDisposed = true;
 
-			hold?.Dispose();
+			deferral?.Dispose();
 
 			requestReconcile?.Invoke();
 		}

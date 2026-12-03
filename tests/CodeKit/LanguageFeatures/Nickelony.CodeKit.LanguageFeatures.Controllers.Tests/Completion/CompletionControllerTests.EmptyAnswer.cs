@@ -34,7 +34,7 @@ public sealed partial class CompletionControllerTests
 	}
 
 	[TestMethod]
-	public void RequestAsync_EmptyAnswerWithClosesOnEmptyAnswerOff_LeavesThePopup()
+	public void RequestAsync_EmptyAnswerWithCloseOnEmptyAnswerOff_LeavesThePopup()
 	{
 		using var host = new CompletionControllerTestHost(text: "sample")
 		{

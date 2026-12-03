@@ -40,7 +40,7 @@ public static partial class TextEditorNavigationExtensions
 	/// <see langword="true"/> when a document position is found and applied; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <remarks>
-	/// <see cref="TryMoveCaretToPointerPosition"/> builds on this member with a resolver
+	/// <see cref="TryMoveCaretToPointerPosition(TextEditor)"/> builds on this member with a resolver
 	/// that reads the mouse state. A test passes a resolver of its own, which supplies the position directly,
 	/// or <see langword="null"/> when the pointer is not over the editor, so the mouse state plays no part.
 	/// </remarks>

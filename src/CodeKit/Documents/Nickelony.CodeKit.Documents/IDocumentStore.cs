@@ -43,7 +43,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 
 	/// <summary>Creates a document that has no file and tracks it under the lowest free untitled name.</summary>
 	/// <param name="initialText">
-	/// The text the document starts with, which is also its persisted baseline, so the document starts clean.
+	/// The text the document starts with, which is also its saved text, so the document starts clean.
 	/// </param>
 	/// <param name="options">
 	/// The new-file format and encoding
@@ -55,7 +55,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// The document is named <c>untitled:Untitled-1</c>, <c>untitled:Untitled-2</c> and so on, and takes the lowest
-	/// number that no tracked document holds, so a document that was saved or released frees
+	/// number that no tracked document holds, so a document that was saved or closed frees
 	/// its number for the next untitled document. A host's state keyed by the <c>untitled</c> URI outlives its document
 	/// unless the host drops it when the document leaves the store, and the <see cref="DocumentKey"/> tells
 	/// two documents of one URI apart. The snapshot carries the name as its <see cref="DocumentSnapshot.DisplayName"/>
@@ -66,10 +66,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// </remarks>
 	DocumentOpenResult CreateUntitled(string initialText = "", DocumentOpenOptions? options = null);
 
-	/// <summary>Conditionally commits a tracked document's captured logical content and format to disk.</summary>
-	/// <param name="request">The commit request.</param>
-	/// <param name="cancellationToken">A token that can cancel the commit.</param>
-	/// <returns>The commit outcome with the current snapshot when the document is still tracked.</returns>
+	/// <summary>Conditionally saves a tracked document's captured logical content and format to disk.</summary>
+	/// <param name="request">The save request.</param>
+	/// <param name="cancellationToken">A token that can cancel the save.</param>
+	/// <returns>The save outcome with the current snapshot when the document is still tracked.</returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
 	/// </exception>
@@ -77,10 +77,10 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// The expected on-disk stamp is the caller's precondition, validated against the conditional
 	/// replacement's own capture of the destination so the file is read once; a request rejected by the document, key,
-	/// or version check returns before any file access. A clean existing document commits as a no-op
+	/// or version check returns before any file access. A clean existing document saves as a no-op
 	/// without touching disk, validating the expected stamp against the tracked stamp instead. A later logical
-	/// edit made while the commit runs stays dirty in the returned snapshot, while the captured version becomes
-	/// the persisted baseline.
+	/// edit made while the save runs stays dirty in the returned snapshot, while the captured version becomes
+	/// the saved text.
 	/// </remarks>
 	Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, CancellationToken cancellationToken = default);
 
@@ -175,12 +175,12 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <remarks>
 	/// The request is accepted only when its identity matches the current snapshot and no delete operation is active;
 	/// a replacement cannot interleave with a delete. A replacement does not take the per-document disk gate,
-	/// so it can interleave with an in-flight commit, reload, rename, or save-as by design: the disk operation
-	/// completes against its captured snapshot, and a later logical edit remains dirty against the installed baseline.
+	/// so it can interleave with an in-flight save, reload, rename, or save-as by design: the disk operation
+	/// completes against its captured snapshot, and a later logical edit remains dirty against the installed saved text.
 	/// </remarks>
 	DocumentMutationResult Replace(DocumentReplaceRequest request);
 
-	/// <summary>Discards unsaved logical content and format changes by restoring the persisted baseline.</summary>
+	/// <summary>Discards unsaved logical content and format changes by restoring the saved text.</summary>
 	/// <returns>
 	/// The mutation outcome; a clean document reports <see cref="DocumentMutationOutcome.Unchanged"/>.
 	/// </returns>
@@ -197,7 +197,7 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 
 	/// <summary>Stops tracking a document that has no unsaved changes, and drops its text from memory.</summary>
 	/// <returns>
-	/// The release outcome; a released document's result carries the snapshot captured before the removal.
+	/// The close outcome; a closed document's result carries the snapshot captured before the removal.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="request"/> is <see langword="null"/>, or it names no document URI.
@@ -205,11 +205,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>
 	/// A document with unsaved changes stays tracked and reports <see cref="DocumentCloseOutcome.UnsavedChanges"/>,
-	/// so the caller commits or discards first. A document that a file operation
+	/// so the caller saves or discards first. A document that a file operation
 	/// holds reports <see cref="DocumentCloseOutcome.OperationInProgress"/>. The store does not know the views
-	/// of a document, so a host that attaches views through a view coordinator releases through the coordinator. The
-	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#release">document store guide</see>
-	/// describes the release and what follows it.
+	/// of a document, so a host that attaches views through a view coordinator closes through the coordinator. The
+	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#close">document store guide</see>
+	/// describes the close and what follows it.
 	/// </remarks>
 	DocumentCloseResult Close(DocumentCloseRequest request);
 

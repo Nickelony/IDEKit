@@ -60,7 +60,7 @@ internal sealed class DocumentRequestPipeline(
 			// server can never answer would send avoidable open/close traffic for idle documents. A null gate
 			// means the request is always attempted; hover, definition, completion and signature help have no gate.
 			if (request.SupportsRequest is { } supportsRequest && !supportsRequest(client))
-				return request.GetUnsupportedValue is { } unsupportedValue ? unsupportedValue(client) : request.FallbackValue;
+				return request.GetUnsupportedValue is { } getUnsupportedValue ? getUnsupportedValue(client) : request.FallbackValue;
 
 			// Keep post-edit refresh owned by UpdateDocument so request-driven synchronization does not
 			// issue an additional refresh for every language-feature request.

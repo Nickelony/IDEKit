@@ -4,8 +4,8 @@ namespace Nickelony.Toolkit.NativeIcons;
 /// <remarks>
 /// <para>
 /// The writer scales the source to each size of <see cref="IconThemeOptions.Sizes"/> and writes
-/// <c>{root}/share/icons/{theme}/{N}x{N}/{context}/{name}.png</c> for each, and <c>scalable/{context}/{name}.svg</c>
-/// when the options carry an SVG. The root is the prefix of a Linux installation, such as a staging folder
+/// <c>{prefix}/share/icons/{theme}/{N}x{N}/{context}/{name}.png</c> for each, and <c>scalable/{context}/{name}.svg</c>
+/// when the options carry an SVG. The prefix is the folder of a Linux installation, such as a staging folder
 /// for an AppImage, a Debian package or a Flatpak, or <c>~/.local</c> for the current user. The writer creates missing
 /// folders and replaces a file already there.
 /// </para>
@@ -70,7 +70,7 @@ public static class IconThemeWriter
 	}
 
 	private static async Task<IconTargetResult> WriteCoreAsync(
-		string rootPath,
+		string prefixFolderPath,
 		string iconName,
 		IconImageSet source,
 		IconThemeOptions options,
@@ -89,7 +89,7 @@ public static class IconThemeWriter
 			);
 		}
 
-		string theme = Path.Combine(path1: rootPath, path2: "share", path3: "icons", path4: options.ThemeName);
+		string theme = Path.Combine(path1: prefixFolderPath, path2: "share", path3: "icons", path4: options.ThemeName);
 		List<string> written = [];
 
 		foreach (IconImage image in (IEnumerable<IconImage>?)sized.Icon ?? [])

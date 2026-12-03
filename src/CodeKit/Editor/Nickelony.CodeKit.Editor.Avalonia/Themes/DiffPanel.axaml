@@ -14,9 +14,9 @@
 			<SolidColorBrush x:Key="DiffPanelBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#E5E5E5" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#302EA043" />
-			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#702EA043" />
+			<SolidColorBrush x:Key="DiffPanelAddedInlineBrush" Color="#702EA043" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#30F85149" />
-			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#70F85149" />
+			<SolidColorBrush x:Key="DiffPanelRemovedInlineBrush" Color="#70F85149" />
 			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#E0808080" />
 		</ResourceDictionary>
 
@@ -24,9 +24,9 @@
 			<SolidColorBrush x:Key="DiffPanelBackground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#3C3C3C" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#402EA043" />
-			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#802EA043" />
+			<SolidColorBrush x:Key="DiffPanelAddedInlineBrush" Color="#802EA043" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#40F85149" />
-			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#80F85149" />
+			<SolidColorBrush x:Key="DiffPanelRemovedInlineBrush" Color="#80F85149" />
 			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#E0A0A0A0" />
 		</ResourceDictionary>
 
@@ -34,9 +34,9 @@
 			<SolidColorBrush x:Key="DiffPanelBackground" Color="#000000" />
 			<SolidColorBrush x:Key="DiffPanelSplitterBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="DiffPanelAddedLineBrush" Color="#591AEBFF" />
-			<SolidColorBrush x:Key="DiffPanelAddedWordBrush" Color="#B31AEBFF" />
+			<SolidColorBrush x:Key="DiffPanelAddedInlineBrush" Color="#B31AEBFF" />
 			<SolidColorBrush x:Key="DiffPanelRemovedLineBrush" Color="#59FFFF00" />
-			<SolidColorBrush x:Key="DiffPanelRemovedWordBrush" Color="#B3FFFF00" />
+			<SolidColorBrush x:Key="DiffPanelRemovedInlineBrush" Color="#B3FFFF00" />
 			<SolidColorBrush x:Key="DiffPanelActionIconBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
 	</ResourceDictionary.ThemeDictionaries>

@@ -12,15 +12,15 @@ internal sealed class ScriptedDocumentFileSystem(LocalDocumentFileSystem inner) 
 	public Action<string>? AfterWrite { get; set; }
 
 	public override async Task<FileWriteResult> WriteAsync(
-		string destinationPath,
+		string path,
 		ReadOnlyMemory<byte> content,
 		FileStamp expectedStamp,
 		CancellationToken cancellationToken = default
 	)
 	{
-		FileWriteResult result = await Inner.WriteAsync(destinationPath, content, expectedStamp, cancellationToken).ConfigureAwait(false);
+		FileWriteResult result = await Inner.WriteAsync(path, content, expectedStamp, cancellationToken).ConfigureAwait(false);
 
-		AfterWrite?.Invoke(destinationPath);
+		AfterWrite?.Invoke(path);
 		return result;
 	}
 }

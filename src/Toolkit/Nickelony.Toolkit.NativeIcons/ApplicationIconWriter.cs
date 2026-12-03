@@ -29,7 +29,7 @@ public static class ApplicationIconWriter
 	/// <paramref name="request"/> or its <c>Source</c> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// The request names no target, a path of the request is blank, or <c>ThemeRootPath</c> has no <c>ThemeIconName</c>
+	/// The request names no target, a path of the request is blank, or <c>ThemePrefixFolderPath</c> has no <c>ThemeIconName</c>
 	/// or one that is no icon name. No target is written in any of these cases.
 	/// </exception>
 	public static async Task<ApplicationIconResult> WriteAsync(ApplicationIconRequest request, CancellationToken cancellationToken = default)
@@ -62,11 +62,11 @@ public static class ApplicationIconWriter
 		if (request.IcnsFilePath is { } icns)
 			targets.Add(token => WriteIcnsAsync(request, icns, token));
 
-		if (request.ThemePrefixFolderPath is { } root && request.ThemeIconName is { } name)
+		if (request.ThemePrefixFolderPath is { } prefixFolderPath && request.ThemeIconName is { } name)
 		{
 			targets.Add(token =>
 				IconThemeWriter.WriteAsync(
-					prefixFolderPath: root,
+					prefixFolderPath: prefixFolderPath,
 					iconName: name,
 					source: request.Source,
 					options: ThemeOptionsOf(request),

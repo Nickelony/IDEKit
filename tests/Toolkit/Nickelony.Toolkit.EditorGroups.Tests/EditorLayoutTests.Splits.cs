@@ -64,7 +64,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void SetSizes_ScalesTheSharesToOne_AndRaisesChangedOnce()
+	public void SetShares_ScalesTheSharesToOne_AndRaisesChangedOnce()
 	{
 		var layout = new EditorLayout();
 
@@ -83,7 +83,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void SetSizes_AChangeUnderAMillionth_ChangesNothingAndRaisesNothing()
+	public void SetShares_AChangeUnderAMillionth_ChangesNothingAndRaisesNothing()
 	{
 		var layout = new EditorLayout();
 
@@ -102,7 +102,7 @@ public sealed partial class EditorLayoutTests
 	}
 
 	[TestMethod]
-	public void SetSizes_AnUnreadableSize_ThrowsAndChangesNothing()
+	public void SetShares_AnUnreadableShare_ThrowsAndChangesNothing()
 	{
 		var layout = new EditorLayout();
 		var other = new EditorLayout();

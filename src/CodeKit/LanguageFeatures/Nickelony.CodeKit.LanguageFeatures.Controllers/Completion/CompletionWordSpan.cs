@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// <summary>Describes the word being typed at a caret offset and the range it occupies.</summary>
 /// <remarks>
 /// An empty word is normalized to the absent state, and the range is stored as supplied;
-/// the kernel validates it against the snapshot, because a decision's replacement range is snapshot-relative.
+/// the kernel validates it against the snapshot, because a directive's replacement range is snapshot-relative.
 /// <see cref="Word"/> filters completion items and <see cref="Range"/> is the document span replaced on commit,
 /// and equality compares the normalized word and the range.
 /// </remarks>

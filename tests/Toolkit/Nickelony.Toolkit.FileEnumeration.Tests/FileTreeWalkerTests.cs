@@ -26,7 +26,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_ANullArgument_ThrowsBeforeTheEnumerationStarts()
+	public void EnumerateFiles_ANullArgument_ThrowsBeforeTheEnumerationStarts()
 	{
 		var filter = new PathGlobFilter([], FolderTestHost.PathComparison);
 
@@ -44,7 +44,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_ReturnsEveryFileBelowTheFolder()
+	public void EnumerateFiles_ReturnsEveryFileBelowTheFolder()
 	{
 		using var host = new FolderTestHost();
 
@@ -54,7 +54,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_IncludesHiddenFiles()
+	public void EnumerateFiles_IncludesHiddenFiles()
 	{
 		using var host = new FolderTestHost();
 		string path = host.Write(".hidden");
@@ -65,7 +65,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_ANameGlob_SkipsTheFolderAndEverythingBelowIt()
+	public void EnumerateFiles_ANameGlob_SkipsTheFolderAndEverythingBelowIt()
 	{
 		using var host = new FolderTestHost();
 
@@ -78,7 +78,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_AFileGlob_SkipsMatchingFilesOnly()
+	public void EnumerateFiles_AFileGlob_SkipsMatchingFilesOnly()
 	{
 		using var host = new FolderTestHost();
 
@@ -91,7 +91,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_APathGlob_SkipsThatFolderOnly()
+	public void EnumerateFiles_APathGlob_SkipsThatFolderOnly()
 	{
 		using var host = new FolderTestHost();
 
@@ -106,7 +106,7 @@ public sealed class FileTreeWalkerTests
 	[DataRow("src/**/obj", "keep.cs|bin/a.dll|obj/d.dll|src/bin/b.dll|src/docs/build/e.html|docs/build/f.html")]
 	[DataRow("**/docs/build", "keep.cs|bin/a.dll|obj/d.dll|src/bin/b.dll|src/obj/c.dll")]
 	[DataRow("bin", "keep.cs|obj/d.dll|src/docs/build/e.html|src/obj/c.dll|docs/build/f.html")]
-	public void List_AGlobWithTheAnyDepthSegment_SkipsTheFoldersItNames(string glob, string expectedList)
+	public void EnumerateFiles_AGlobWithTheAnyDepthSegment_SkipsTheFoldersItNames(string glob, string expectedList)
 	{
 		using var host = new FolderTestHost();
 		string[] files = ["bin/a.dll", "src/bin/b.dll", "src/obj/c.dll", "obj/d.dll", "src/docs/build/e.html", "docs/build/f.html", "keep.cs"];
@@ -120,7 +120,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_AFolderBelowTheRoot_ListsOnlyItsFiles()
+	public void EnumerateFiles_AFolderBelowTheRoot_ListsOnlyItsFiles()
 	{
 		using var host = new FolderTestHost();
 
@@ -141,7 +141,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_AFolderThatDoesNotExist_ListsNothing()
+	public void EnumerateFiles_AFolderThatDoesNotExist_ListsNothing()
 	{
 		using var host = new FolderTestHost();
 
@@ -156,7 +156,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_AFilterThatIgnoresCase_PlacesTheFilesBelowARootSpelledInAnotherCase()
+	public void EnumerateFiles_AFilterThatIgnoresCase_PlacesTheFilesBelowARootSpelledInAnotherCase()
 	{
 		using var host = new FolderTestHost();
 
@@ -176,7 +176,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_AFilterThatKeepsCase_SkipsTheFilesOfAFolderItCannotPlaceBelowTheRootWithoutThrowing()
+	public void EnumerateFiles_AFilterThatKeepsCase_SkipsTheFilesOfAFolderItCannotPlaceBelowTheRootWithoutThrowing()
 	{
 		using var host = new FolderTestHost();
 
@@ -193,7 +193,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_ACanceledToken_Throws()
+	public void EnumerateFiles_ACanceledToken_Throws()
 	{
 		using var host = new FolderTestHost();
 		using var source = new CancellationTokenSource();
@@ -214,7 +214,7 @@ public sealed class FileTreeWalkerTests
 	}
 
 	[TestMethod]
-	public void List_ALinkToAFolder_IsNotEntered()
+	public void EnumerateFiles_ALinkToAFolder_IsNotEntered()
 	{
 		using var host = new FolderTestHost();
 		string target = host.Write("real/a.txt");

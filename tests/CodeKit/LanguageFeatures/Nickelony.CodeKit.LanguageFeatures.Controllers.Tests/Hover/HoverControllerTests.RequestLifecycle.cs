@@ -387,7 +387,7 @@ public sealed partial class HoverControllerTests
 		int contextVersion = 1;
 		var completion = new TaskCompletionSource<HoverInformation?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		using var host = new HoverTestHost { RequestHoverAsync = (_, _) => completion.Task, ContextVersionProvider = () => contextVersion };
+		using var host = new HoverTestHost { RequestHoverAsync = (_, _) => completion.Task, GetContextVersion = () => contextVersion };
 
 		using HoverController controller = host.CreateController();
 

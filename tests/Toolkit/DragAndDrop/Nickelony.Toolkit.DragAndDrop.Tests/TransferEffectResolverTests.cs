@@ -40,7 +40,7 @@ public sealed class TransferEffectResolverTests
 	}
 
 	[TestMethod]
-	public void Resolve_WithTheCopyModifierOfMacOs_UsesAlt()
+	public void Resolve_WithTheCopyModifiersOfMacOs_UsesAlt()
 	{
 		var options = DragOptions.ForPlatform(isMacOS: true);
 

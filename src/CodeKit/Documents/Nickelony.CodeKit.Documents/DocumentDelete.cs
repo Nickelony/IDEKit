@@ -43,7 +43,7 @@ public enum DocumentDeleteOutcome
 	Canceled = 8,
 
 	/// <summary>
-	/// The document has no file, as an untitled document has none, so there is nothing to delete; release it instead.
+	/// The document has no file, as an untitled document has none, so there is nothing to delete; close it instead.
 	/// </summary>
 	NotOnDisk = 9,
 }

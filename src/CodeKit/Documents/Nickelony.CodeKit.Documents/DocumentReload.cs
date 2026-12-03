@@ -25,7 +25,7 @@ public enum DocumentReloadOutcome
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
 	Unknown = 0,
 
-	/// <summary>The logical content and persisted baseline were replaced with the current disk content.</summary>
+	/// <summary>The logical content and saved text were replaced with the current disk content.</summary>
 	Reloaded = 1,
 
 	/// <summary>
@@ -66,7 +66,7 @@ public enum DocumentReloadOutcome
 	/// The file of the clean document is gone, so the reload kept its text and recorded the missing file.
 	/// </summary>
 	/// <remarks>
-	/// A later commit writes the file again. A document with unsaved changes never reports it: such a reload
+	/// A later save writes the file again. A document with unsaved changes never reports it: such a reload
 	/// reports <see cref="ExternalFileConflict"/> or <see cref="Unchanged"/> by the same stamp comparison
 	/// as any other dirty reload.
 	/// </remarks>

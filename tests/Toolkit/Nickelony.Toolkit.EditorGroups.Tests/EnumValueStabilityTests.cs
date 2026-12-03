@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.EditorGroups.Tests;
 public sealed class EnumValueStabilityTests
 {
 	[TestMethod]
-	public void EditorSplitKindValues_AreStable() =>
+	public void EditorSplitDirectionValues_AreStable() =>
 		AssertPinnedValues((EditorSplitDirection.Right, 1), (EditorSplitDirection.Down, 2), (EditorSplitDirection.Left, 3), (EditorSplitDirection.Up, 4));
 
 	[TestMethod]

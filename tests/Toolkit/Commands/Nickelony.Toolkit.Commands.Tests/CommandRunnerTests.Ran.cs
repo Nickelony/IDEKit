@@ -136,7 +136,7 @@ public sealed partial class CommandRunnerTests
 			.. log.Entries.Where(entry => entry.ThreadId != dispatcher.ThreadId).Select(entry => $"{entry.Request} ended {entry.Result.Outcome}"),
 		];
 
-		Assert.IsEmpty(elsewhere, "These runs raised Ran off the dispatcher thread: " + string.Join("; ", elsewhere));
+		Assert.IsEmpty(elsewhere, "These runs raised CommandRunCompleted off the dispatcher thread: " + string.Join("; ", elsewhere));
 	}
 
 	[TestMethod]
@@ -334,7 +334,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void RanEventArgs_NullRequestOrResult_Throws()
+	public void CommandRunCompletedEventArgs_NullRequestOrResult_Throws()
 	{
 		var request = new CommandRunRequest("rooms.rotate");
 		var result = new CommandRunResult(CommandRunOutcome.Completed);

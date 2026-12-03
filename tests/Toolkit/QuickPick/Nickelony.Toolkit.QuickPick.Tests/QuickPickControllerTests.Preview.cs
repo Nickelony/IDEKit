@@ -14,7 +14,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void MoveActive_PreviewsTheNewActiveItem()
+	public void MoveActiveRow_PreviewsTheNewActiveItem()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a", "b", "c");
 		using var host = new QuickPickTestHost(provider);

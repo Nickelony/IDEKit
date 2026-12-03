@@ -28,7 +28,7 @@ public sealed class FileAssociationRequestTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => FileAssociationTestHelpers.Request(extension: null!));
 
 	[TestMethod]
-	public void OpenWith_ARelativePath_Throws() =>
+	public void ExecutablePath_ARelativePath_Throws() =>
 		Assert.ThrowsExactly<ArgumentException>(() => FileAssociationTestHelpers.Request(executable: "tomb.exe"));
 
 	[TestMethod]

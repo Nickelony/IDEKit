@@ -6,7 +6,7 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the operations that recover a document from its file: a commit, a reload and an external-conflict resolution.
+/// Runs the operations that recover a document from its file: a save, a reload and an external-conflict resolution.
 /// </summary>
 /// <remarks>
 /// A view with pending edits or a conflict blocks the operation, because the operation would replace that state.
@@ -34,9 +34,9 @@ internal sealed class RecoverOperationRunner
 	)
 	{
 		// A view whose only outstanding state is a prior synchronization failure does not block the
-		// commit: the commit proceeds (a clean document makes it a no-op) and the post-commit
+		// save: the save proceeds (a clean document makes it a no-op) and the post-save
 		// refresh retries the failed synchronization. Pending edits, conflicts, and a state probe
-		// that throws still block the commit.
+		// that throws still block the save.
 		return RunRecoveryAsync(
 			documentUri: request.Identity.DocumentUri,
 			executeStoreAsync: () => _store.SaveAsync(request, cancellationToken),
@@ -91,7 +91,7 @@ internal sealed class RecoverOperationRunner
 		// The operation did not write the logical text.
 		None,
 
-		// The operation wrote the logical text unless the document was clean, which the persisted version of the snapshot tells.
+		// The operation wrote the logical text unless the document was clean, which the saved version of the snapshot tells.
 		Possible,
 
 		// The operation wrote the logical text.

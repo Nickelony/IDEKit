@@ -109,7 +109,7 @@ public interface IDocumentFileSystem
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// The store never calls it: a commit or a save-as into a missing folder fails with the write failure, so a host
+	/// The store never calls it: a save or a save-as into a missing folder fails with the write failure, so a host
 	/// provisions the folder through this member first when its file system is not the local disk.
 	/// </remarks>
 	Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default);

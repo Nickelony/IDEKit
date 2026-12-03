@@ -37,7 +37,7 @@ public sealed class LineCommentServiceTests
 	private static readonly CommentSyntax s_doubleSlashSyntax = new("//", null, StringLiteralStyles.None);
 
 	[TestMethod]
-	public void TryCreateEdit_DocumentWithoutText_ReturnsFalse()
+	public void TryPlan_DocumentWithoutText_ReturnsFalse()
 	{
 		var document = new TextDocument(string.Empty);
 		var service = new LineCommentService();
@@ -57,7 +57,7 @@ public sealed class LineCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_NoLineCommentDelimiter_ReturnsFalse()
+	public void TryPlan_NoLineCommentDelimiter_ReturnsFalse()
 	{
 		var document = new TextDocument("first");
 		var service = new LineCommentService();
@@ -78,7 +78,7 @@ public sealed class LineCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_CommentTransformation_ReturnsThePlannedEdit()
+	public void TryPlan_CommentTransformation_ReturnsThePlannedEdit()
 	{
 		var document = new TextDocument("first" + "\r\n" + "  second");
 		var service = new LineCommentService();
@@ -100,7 +100,7 @@ public sealed class LineCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_NoOpTransformation_ReturnsAnEditWithIdenticalText()
+	public void TryPlan_NoOpTransformation_ReturnsAnEditWithIdenticalText()
 	{
 		var document = new TextDocument("first");
 		var service = new LineCommentService();
@@ -283,7 +283,7 @@ public sealed class LineCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_WithoutSpaceAfterDelimiter_ReturnsTheBareDelimiterEdit()
+	public void TryPlan_WithoutSpaceAfterDelimiter_ReturnsTheBareDelimiterEdit()
 	{
 		var document = new TextDocument("first" + "\r\n" + "  second");
 		var service = new LineCommentService();

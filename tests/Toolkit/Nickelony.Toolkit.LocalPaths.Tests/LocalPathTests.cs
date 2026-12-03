@@ -5,7 +5,7 @@ public sealed class LocalPathTests
 {
 	private static readonly string s_directory = Path.Combine(Path.GetTempPath(), "LocalPathTests");
 
-	private static DocumentIdentityPolicy IdentityPolicy(LocalPathComparisonPolicy fileDefault) => new() { DefaultPathComparison = fileDefault };
+	private static DocumentIdentityPolicy IdentityPolicy(LocalPathComparisonPolicy defaultPathComparison) => new() { DefaultPathComparison = defaultPathComparison };
 
 	[TestMethod]
 	public void Normalize_FullyQualifiedPath_TrimsTheTrailingSeparatorAndUnifiesSeparators()
@@ -140,9 +140,9 @@ public sealed class LocalPathTests
 		string first = Path.Combine(s_directory, "Second") + Path.DirectorySeparatorChar;
 		string second = Path.Combine(s_directory, "First");
 
-		IReadOnlyList<string> roots = LocalPath.NormalizeRoots([first, second], new DocumentIdentityPolicy());
+		IReadOnlyList<string> rootFolderPaths = LocalPath.NormalizeRoots([first, second], new DocumentIdentityPolicy());
 
-		Assert.AreSequenceEqual([LocalPath.Normalize(first), LocalPath.Normalize(second)], [.. roots]);
+		Assert.AreSequenceEqual([LocalPath.Normalize(first), LocalPath.Normalize(second)], [.. rootFolderPaths]);
 	}
 
 	[TestMethod]
@@ -218,14 +218,14 @@ public sealed class LocalPathTests
 		DocumentIdentityPolicy policy = new();
 
 		IReadOnlyList<string> rootFolders = ["relative/root"];
-		IReadOnlyList<string> missingRoots = null!;
+		IReadOnlyList<string> missingRootFolderPaths = null!;
 
 		ArgumentException invalidEntry = Assert.ThrowsExactly<ArgumentException>(() => LocalPath.NormalizeRoots(rootFolders, policy));
 
-		ArgumentNullException nullList = Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(missingRoots, policy));
+		ArgumentNullException nullList = Assert.ThrowsExactly<ArgumentNullException>(() => LocalPath.NormalizeRoots(missingRootFolderPaths, policy));
 
 		Assert.AreEqual("rootFolders", invalidEntry.ParamName);
-		Assert.AreEqual("missingRoots", nullList.ParamName);
+		Assert.AreEqual("missingRootFolderPaths", nullList.ParamName);
 	}
 
 	[TestMethod]

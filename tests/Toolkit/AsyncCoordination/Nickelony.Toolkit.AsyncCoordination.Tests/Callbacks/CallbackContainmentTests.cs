@@ -69,7 +69,7 @@ public sealed class CallbackContainmentTests
 	}
 
 	[TestMethod]
-	public void Invoke_CompletingCallback_ReturnsItsResultAndReportsNothing()
+	public void RunOrDefault_CompletingCallback_ReturnsItsResultAndReportsNothing()
 	{
 		bool reported = false;
 
@@ -80,7 +80,7 @@ public sealed class CallbackContainmentTests
 	}
 
 	[TestMethod]
-	public void Invoke_ThrowingCallback_ReportsTheFaultAndReturnsTheFallbackValue()
+	public void RunOrDefault_ThrowingCallback_ReportsTheFaultAndReturnsTheFallbackValue()
 	{
 		var failure = new InvalidOperationException("Simulated hook failure.");
 		Exception? reported = null;
@@ -92,7 +92,7 @@ public sealed class CallbackContainmentTests
 	}
 
 	[TestMethod]
-	public void Invoke_WhenReportingTheFaultThrows_PropagatesTheReportingFailure()
+	public void RunOrDefault_WhenReportingTheFaultThrows_PropagatesTheReportingFailure()
 	{
 		var reportingFailure = new InvalidOperationException("reporting failure");
 

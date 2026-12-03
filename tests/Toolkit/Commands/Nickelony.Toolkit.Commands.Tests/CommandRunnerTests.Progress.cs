@@ -19,7 +19,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunWithProgressAsync_WithAProgress_PassesOnEachReportOfTheHandlerInOrder()
+	public async Task RunAsync_WithAProgress_PassesOnEachReportOfTheHandlerInOrder()
 	{
 		var progress = new RecordingCommandProgress();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
@@ -71,7 +71,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunWithProgressAsync_WithATrackerAndAProgress_FeedsBoth()
+	public async Task RunAsync_WithATrackerAndAProgress_FeedsBoth()
 	{
 		var tracker = new OperationTracker();
 		var progress = new RecordingCommandProgress();
@@ -88,7 +88,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunWithProgressAsync_AProgressThatThrows_DoesNotFailTheRun()
+	public async Task RunAsync_AProgressThatThrows_DoesNotFailTheRun()
 	{
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 
@@ -102,7 +102,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void RunWithProgressAsync_ANullProgress_ThrowsArgumentNull()
+	public void RunAsync_ANullProgress_ThrowsArgumentNull()
 	{
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions(), ThreeSteps());
 

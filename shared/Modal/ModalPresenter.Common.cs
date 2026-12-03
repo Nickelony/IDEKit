@@ -177,9 +177,9 @@ public static partial class ModalPresenter
 	}
 
 	// The dialog opens after the call returned, so a failure of the window reaches the caller through the task it holds.
-	private static Task<TResult> FollowAsync<TResult>(Task<TResult> result, TaskCompletionSource<TResult> failure)
+	private static Task<TResult> FollowAsync<TResult>(Task<TResult> completion, TaskCompletionSource<TResult> failure)
 	{
-		_ = result.ContinueWith(task => failure.TrySetResult(task.Result), TaskScheduler.Default);
+		_ = completion.ContinueWith(task => failure.TrySetResult(task.Result), TaskScheduler.Default);
 
 		return failure.Task;
 	}

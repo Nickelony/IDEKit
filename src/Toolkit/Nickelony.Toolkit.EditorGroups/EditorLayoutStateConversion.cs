@@ -44,14 +44,14 @@ internal static class EditorLayoutStateConversion
 
 		IReadOnlyList<EditorArrangementNode> children = node.Children ?? [];
 		List<EditorArrangementNode> keptChildren = [];
-		List<double> keptSizes = [];
+		List<double> keptShares = [];
 
 		for (int i = 0; i < children.Count; i++)
 		{
 			if (Remap(children[i], rename) is { } child)
 			{
 				keptChildren.Add(child);
-				keptSizes.Add(node.Shares is { } sizes ? sizes[i] : 1);
+				keptShares.Add(node.ReadShares() is { } shares ? shares[i] : 1);
 			}
 		}
 
@@ -64,7 +64,7 @@ internal static class EditorLayoutStateConversion
 			{
 				Orientation = node.Orientation,
 				Children = keptChildren,
-				Shares = keptSizes,
+				Shares = keptShares,
 			},
 		};
 	}
@@ -79,7 +79,7 @@ internal static class EditorLayoutStateConversion
 	{
 		List<EditorTab> recent = [];
 
-		foreach (string? text in state.RecentDocumentUris ?? [])
+		foreach (string? text in state.ReadRecentDocumentUris() ?? [])
 		{
 			if (FindTab(tabs, text, documents) is { } tab && !recent.Contains(tab))
 				recent.Add(tab);
@@ -87,7 +87,7 @@ internal static class EditorLayoutStateConversion
 
 		recent.AddRange(tabs.Where(tab => !recent.Contains(tab)));
 
-		EditorTab? active = FindTab(tabs, state.ActiveDocumentUri, documents) ?? recent.FirstOrDefault();
+		EditorTab? active = FindTab(tabs, state.ReadActiveDocumentUri(), documents) ?? recent.FirstOrDefault();
 
 		if (active is not null)
 		{

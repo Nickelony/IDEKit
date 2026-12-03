@@ -19,7 +19,7 @@ public sealed class SampleFilesTests
 		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
-		string project = File.ReadAllText(Path.Combine(files.Root, SampleFiles.CSharpProjectFileName));
+		string project = File.ReadAllText(Path.Combine(files.RootFolderPath, SampleFiles.CSharpProjectFileName));
 
 		Assert.IsTrue(File.Exists(files.CSharpPath));
 		Assert.Contains("<Project Sdk=\"Microsoft.NET.Sdk\">", project);
@@ -32,7 +32,7 @@ public sealed class SampleFilesTests
 		using var directory = new TemporaryFolder("sample-");
 
 		var files = new SampleFiles(directory.Path);
-		string folder = Path.Combine(files.Root, "merge");
+		string folder = Path.Combine(files.RootFolderPath, "merge");
 
 		MergeResult merged = ThreeWayMerger.Merge(
 			File.ReadAllText(Path.Combine(folder, "base.txt")),
@@ -53,7 +53,7 @@ public sealed class SampleFilesTests
 
 		var files = new SampleFiles(directory.Path, writeStarterFiles: false);
 
-		Assert.IsFalse(File.Exists(Path.Combine(files.Root, SampleFiles.CSharpProjectFileName)));
+		Assert.IsFalse(File.Exists(Path.Combine(files.RootFolderPath, SampleFiles.CSharpProjectFileName)));
 	}
 
 	[TestMethod]

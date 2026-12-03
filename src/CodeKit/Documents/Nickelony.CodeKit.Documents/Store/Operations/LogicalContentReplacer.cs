@@ -37,7 +37,7 @@ internal sealed class LogicalContentReplacer
 	internal DocumentMutationResult Replace(DocumentReplaceRequest request)
 	{
 		// The shared codec validation rejects a format that the encoding cannot write, such as a byte-order mark for an encoding that
-		// has none, so a format that cannot be written never reaches the tracked document, where every later commit would fail.
+		// has none, so a format that cannot be written never reaches the tracked document, where every later save would fail.
 		TextFileCodec.ValidateBom(request.FileFormat.Encoding, request.FileFormat.HasBom, "request.FileFormat");
 
 		lock (_syncRoot)

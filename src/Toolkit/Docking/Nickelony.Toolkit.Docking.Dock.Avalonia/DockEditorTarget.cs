@@ -404,7 +404,7 @@ internal sealed class DockEditorTarget(Factory factory, IRootDock root, IDock ar
 
 	// Gives the focus to the active group's document. A panel that took the focus keeps it while the editor area shows the same pane and document,
 	// so a change that moves no focus leaves it there. A dock with no document takes no focus and stands as the last focused pane, so the next
-	// describe agrees with the layout.
+	// capture agrees with the layout.
 	private void Focus(DockingSnapshot wanted, DockingMap map)
 	{
 		object? key = wanted.ActiveGroup is { } group ? map.KeyOf(group) : wanted.ActivePaneKey;

@@ -58,7 +58,7 @@ internal sealed class ClientComposition
 
 		Lifetime = new ClientLifetime(
 			disposeWaitTimeout: options.DisposeWaitTimeout,
-			workspaceDisplayText: workspaceRoots.DisplayText,
+			workspaceDisplayText: workspaceRoots.WorkspaceRootFolderPathsDisplayText,
 			ownerType: owner.GetType(),
 			logger
 		);

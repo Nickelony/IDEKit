@@ -351,7 +351,7 @@ public sealed class LogicalDocumentTests
 			LogicalDocument document = host.Document;
 
 			long version = document.Version;
-			long persistedVersion = document.SavedVersion;
+			long savedVersion = document.SavedVersion;
 
 			bool movesTheVersion = true;
 			string content = $"content {random.Next(3)}";
@@ -382,7 +382,7 @@ public sealed class LogicalDocumentTests
 
 				case 3:
 					movesTheVersion = false;
-					long written = random.NextInt64(persistedVersion, version + 1);
+					long written = random.NextInt64(savedVersion, version + 1);
 					host.Locked(d => d.InstallBaseline(content, fileFormat: format, version: written, onDiskStamp: stamp));
 					Assert.AreEqual(written, document.SavedVersion);
 					break;

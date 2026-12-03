@@ -95,7 +95,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void MoveActive_SkipsSeparatorsAndDisabledItems()
+	public void MoveActiveRow_SkipsSeparatorsAndDisabledItems()
 	{
 		var first = new QuickPickGroup("one", "One");
 		var second = new QuickPickGroup("two", "Two");
@@ -120,7 +120,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void MoveActive_PastTheEnd_WrapsToTheOtherEnd()
+	public void MoveActiveRow_PastTheEnd_WrapsToTheOtherEnd()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a", "b", "c");
 		using var host = new QuickPickTestHost(provider);
@@ -134,7 +134,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void MoveActive_WithoutWrapping_StopsAtTheEnd()
+	public void MoveActiveRow_WithoutWrapping_StopsAtTheEnd()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a", "b", "c");
 		using var host = new QuickPickTestHost(provider);
@@ -149,7 +149,7 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void MoveActive_NothingToMoveTo_ReturnsFalse()
+	public void MoveActiveRow_NothingToMoveTo_ReturnsFalse()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "only");
 		using var host = new QuickPickTestHost(provider);

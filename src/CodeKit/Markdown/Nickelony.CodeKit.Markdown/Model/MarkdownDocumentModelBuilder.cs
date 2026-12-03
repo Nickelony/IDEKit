@@ -138,13 +138,13 @@ public static class MarkdownDocumentModelBuilder
 	{
 		var items = new List<MarkdownListItem>(group.Count);
 
-		int startIndex = 1;
+		int startNumber = 1;
 		bool isLoose = false;
 
 		foreach (Footnote footnote in group.OfType<Footnote>())
 		{
 			if (items.Count == 0)
-				startIndex = Math.Max(1, footnote.Order);
+				startNumber = Math.Max(1, footnote.Order);
 
 			List<MarkdownBlock> footnoteBlocks = BuildChildren(container: footnote, markdown, context, depth: depth + 1);
 
@@ -156,7 +156,7 @@ public static class MarkdownDocumentModelBuilder
 			return;
 
 		blocks.Add(new MarkdownThematicBreak());
-		blocks.Add(new MarkdownList(IsOrdered: true, startIndex, isLoose, items));
+		blocks.Add(new MarkdownList(IsOrdered: true, startNumber, isLoose, items));
 	}
 
 	private static string? GetSourceText(MarkdigBlock block, string markdown)
@@ -186,19 +186,19 @@ public static class MarkdownDocumentModelBuilder
 				items.Add(new MarkdownListItem(BuildChildren(container: listItemBlock, markdown, context, depth: depth + 1)));
 		}
 
-		// The text marker styles reject a start index below one, while CommonMark allows an ordered list to
+		// The text marker styles reject a start number below one, while CommonMark allows an ordered list to
 		// start at zero; such a list renders as a number-one list instead of failing the whole document.
-		int startIndex = 1;
+		int startNumber = 1;
 
 		if (
 			listBlock.IsOrdered
 			&& int.TryParse(s: listBlock.OrderedStart, style: NumberStyles.None, provider: CultureInfo.InvariantCulture, result: out int start)
 		)
 		{
-			startIndex = Math.Max(1, start);
+			startNumber = Math.Max(1, start);
 		}
 
-		return new MarkdownList(IsOrdered: listBlock.IsOrdered, startIndex, IsLoose: listBlock.IsLoose, items);
+		return new MarkdownList(IsOrdered: listBlock.IsOrdered, startNumber, IsLoose: listBlock.IsLoose, items);
 	}
 
 	private static MarkdownTable BuildTable(MarkdigTable tableBlock, string markdown, MarkdownBuildContext context, int depth)

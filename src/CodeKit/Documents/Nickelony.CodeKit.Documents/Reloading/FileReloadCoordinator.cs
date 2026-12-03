@@ -232,19 +232,19 @@ public sealed class FileReloadCoordinator<TDecision>
 		// consumes the answer: asking for a decision that is then discarded would confuse the user.
 		if (
 			result.Outcome == DocumentReloadOutcome.ExternalFileConflict
-			&& _hooks.ResolveConflictAsync is { } resolveConflict
-			&& _hooks.DecideConflictAsync is { } decideReload
+			&& _hooks.ResolveConflictAsync is { } resolveConflictAsync
+			&& _hooks.DecideConflictAsync is { } decideConflictAsync
 		)
 		{
-			TDecision choice = await decideReload(result, cancellationToken).ConfigureAwait(false);
-			DocumentConflictResolutionResult? resolution = await resolveConflict(result, choice, cancellationToken).ConfigureAwait(false);
+			TDecision choice = await decideConflictAsync(result, cancellationToken).ConfigureAwait(false);
+			DocumentConflictResolutionResult? resolution = await resolveConflictAsync(result, choice, cancellationToken).ConfigureAwait(false);
 
 			if (resolution?.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical)
 				return false;
 		}
 
-		if (_hooks.ReportReloadFailureAsync is { } reportReloadFailure)
-			await reportReloadFailure(result, cancellationToken).ConfigureAwait(false);
+		if (_hooks.ReportReloadFailureAsync is { } reportReloadFailureAsync)
+			await reportReloadFailureAsync(result, cancellationToken).ConfigureAwait(false);
 
 		return false;
 	}

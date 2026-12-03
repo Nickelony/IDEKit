@@ -3,7 +3,7 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
-/// <summary>Covers the read surface: resolution, listings, display text, and prefix probes.</summary>
+/// <summary>Covers the read surface: resolution, listings, shortcut text, and prefix probes.</summary>
 public partial class KeyBindingServiceTests
 {
 	[TestMethod]
@@ -112,7 +112,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public async Task GetDisplayText_FormatterStateReachesEveryCommandAtTheNextCommitOnly()
+	public async Task GetShortcutText_FormatterStateReachesEveryCommandAtTheNextCommitOnly()
 	{
 		var formatter = new SuffixFormatter();
 		KeyBindingService service = CreateService(displayTextFormatter: formatter);
@@ -132,7 +132,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_ReturnsExactTexts()
+	public void GetShortcutText_ReturnsExactTexts()
 	{
 		KeyBindingService service = CreateService(CreateOverrides(nameof(TestCommand.Save)));
 
@@ -144,19 +144,19 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_UsesConfiguredFormatter()
+	public void GetShortcutText_UsesConfiguredFormatter()
 	{
 		KeyBindingService service = CreateService(displayTextFormatter: new BracketFormatter());
 		Assert.AreEqual("[F] / [H]", service.GetShortcutText(TestCommand.Find));
 	}
 
 	/// <summary>
-	/// Pins that the precomputed display text is rebuilt by every mutation: a text that only reflected
+	/// Pins that the precomputed shortcut text is rebuilt by every mutation: a text that only reflected
 	/// the construction-time bindings would keep showing the old chord after an <c>Apply</c> and would not return
 	/// to the default after a <c>Reset</c>.
 	/// </summary>
 	[TestMethod]
-	public async Task GetDisplayText_AfterApplyAndReset_TracksTheCurrentBindings()
+	public async Task GetShortcutText_AfterApplyAndReset_TracksTheCurrentBindings()
 	{
 		KeyBindingService service = CreateService();
 
@@ -331,7 +331,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_RendersChordStrokesWithTheFormatter()
+	public void GetShortcutText_RendersChordStrokesWithTheFormatter()
 	{
 		KeyBindingService service = CreateChordService();
 
@@ -396,7 +396,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public void GetDisplayText_EveryBindingShadowed_ReturnsFallback()
+	public void GetShortcutText_EveryBindingShadowed_ReturnsFallback()
 	{
 		// Save's override claims both of Find's defaults, so Find has no dispatching binding left.
 		KeyBindingService service = CreateService(

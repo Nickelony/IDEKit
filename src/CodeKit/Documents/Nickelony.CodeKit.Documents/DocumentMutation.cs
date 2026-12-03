@@ -17,7 +17,7 @@ public sealed record DocumentReplaceRequest(DocumentRequestIdentity Identity, st
 /// <summary>Requests that a document discard its unsaved logical changes.</summary>
 /// <param name="Identity">The document instance, URI, and version expected by the caller.</param>
 /// <remarks>
-/// The document is restored to its last persisted content and format if it is dirty.
+/// The document is restored to its last saved content and format if it is dirty.
 /// </remarks>
 public sealed record DocumentDiscardRequest(DocumentRequestIdentity Identity);
 

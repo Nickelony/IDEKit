@@ -27,7 +27,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void CompletionScopesValues_AreStable()
+	public void CompletionScopeKindsValues_AreStable()
 	{
 		AssertPinnedValues(
 			(CompletionScopeKinds.None, 0),

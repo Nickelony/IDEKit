@@ -6,12 +6,12 @@ public sealed class CommentSyntaxTests
 	[TestMethod]
 	public void Constructor_ExposesTheSuppliedDelimitersAndStyles()
 	{
-		var blockComments = new BlockCommentSyntax("/*", "*/", allowNesting: true);
+		var blockComment = new BlockCommentSyntax("/*", "*/", allowNesting: true);
 
-		var syntax = new CommentSyntax("//", blockComments, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted);
+		var syntax = new CommentSyntax("//", blockComment, StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted);
 
 		Assert.AreEqual("//", syntax.LineCommentDelimiter);
-		Assert.AreEqual(blockComments, syntax.BlockComment);
+		Assert.AreEqual(blockComment, syntax.BlockComment);
 		Assert.AreEqual(StringLiteralStyles.DoubleQuoted | StringLiteralStyles.BacktickQuoted, syntax.StringLiteralStyles);
 	}
 

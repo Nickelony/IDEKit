@@ -17,14 +17,14 @@ public sealed partial class QuickPickControllerTests
 	}
 
 	[TestMethod]
-	public void AcceptAsync_OpensToSide_PassesTheFlagToTheProvider()
+	public void AcceptAsync_OpenToSide_PassesTheFlagToTheProvider()
 	{
 		ScriptedQuickPickProvider provider = ProviderOf("", "a");
 		using var host = new QuickPickTestHost(provider);
 
 		host.Controller.Open();
 
-		Task<bool> accept = host.Controller.AcceptAsync(opensToSide: true);
+		Task<bool> accept = host.Controller.AcceptAsync(openToSide: true);
 		host.Dispatcher.PumpUntil(() => accept.IsCompleted);
 
 		Assert.IsTrue(accept.Result);

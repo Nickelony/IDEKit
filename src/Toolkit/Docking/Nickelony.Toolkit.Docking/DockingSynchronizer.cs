@@ -31,7 +31,7 @@ public sealed class DockingSynchronizer : IDisposable
 	// The layout as the library was last made to show it, which tells a move of the layout from an edit of the library while a reconcile waits.
 	private DockingSnapshot? _synced;
 
-	private int _holds;
+	private int _deferrals;
 
 	private bool _isPosted;
 	private bool _isPending;
@@ -44,7 +44,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// The dispatcher of the thread that owns the layout and the library, on which a requested reconcile runs.
 	/// </param>
 	/// <param name="logger">
-	/// Receives a reconcile or a realize that failed, or <see langword="null"/> to log nothing.
+	/// Receives a reconcile or an apply that failed, or <see langword="null"/> to log nothing.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="layout"/>, <paramref name="target"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
@@ -104,7 +104,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// <summary>Makes the library show the layout, which a change of the layout needs and a start does once.</summary>
 	/// <remarks>
 	/// The call does nothing while a reconcile is pending or running, because that reconcile repairs the library
-	/// after it read it. During a <see cref="DeferReconcile"/> it asks for the reconcile that runs when the last hold ends,
+	/// after it read it. During a <see cref="DeferReconcile"/> it asks for the reconcile that runs when the last deferral ends,
 	/// so a change of the layout reaches the library even when the library raised no event meanwhile. A call that fails
 	/// is logged and asks for a reconcile, which repairs the library on the next turn, so no exception reaches the host
 	/// call that changed the layout.
@@ -114,7 +114,7 @@ public sealed class DockingSynchronizer : IDisposable
 		if (_isApplying || _isDisposed || _isPosted || _isPending)
 			return;
 
-		if (_holds > 0)
+		if (_deferrals > 0)
 		{
 			_isPending = true;
 			return;
@@ -159,7 +159,7 @@ public sealed class DockingSynchronizer : IDisposable
 	/// </summary>
 	/// <remarks>
 	/// Requests that arrive before it runs share it, and a request during a <see cref="DeferReconcile"/> waits
-	/// for the release of the last hold. A request that arrives while the synchronizer applies a change is the library
+	/// for the end of the last deferral. A request that arrives while the synchronizer applies a change is the library
 	/// reporting that change, and is ignored.
 	/// </remarks>
 	public void RequestReconcile()
@@ -167,7 +167,7 @@ public sealed class DockingSynchronizer : IDisposable
 		if (_isApplying || _isDisposed)
 			return;
 
-		if (_holds > 0)
+		if (_deferrals > 0)
 		{
 			_isPending = true;
 			return;
@@ -182,17 +182,17 @@ public sealed class DockingSynchronizer : IDisposable
 	}
 
 	/// <summary>
-	/// Holds every reconcile until the returned handle is disposed, such as while the user drags a window whose move
+	/// Defers every reconcile until the returned handle is disposed, such as while the user drags a window whose move
 	/// loop pumps the dispatcher.
 	/// </summary>
 	/// <returns>
-	/// A handle that releases the hold; the reconcile that was requested meanwhile is requested again when the last
-	/// hold is released.
+	/// A handle that ends the deferral; the reconcile that was requested meanwhile is requested again when the last
+	/// deferral ends.
 	/// </returns>
 	public IDisposable DeferReconcile()
 	{
-		_holds++;
-		return new HoldLease(this);
+		_deferrals++;
+		return new DeferLease(this);
 	}
 
 	/// <summary>Stops following the layout.</summary>
@@ -211,7 +211,7 @@ public sealed class DockingSynchronizer : IDisposable
 	{
 		DockingSnapshot shown = _target.Capture();
 
-		// A library that shows no pane anywhere has not been realized yet, so its state says nothing about the layout. A main area with no pane
+		// A library that shows no pane anywhere has no layout applied yet, so its state says nothing about the layout. A main area with no pane
 		// beside a window that has one is the library moving the only dock of the main area, which is a change to read.
 		if (!ShowsPane(shown))
 		{
@@ -263,7 +263,7 @@ public sealed class DockingSynchronizer : IDisposable
 	{
 		_isPosted = false;
 
-		if (_holds > 0)
+		if (_deferrals > 0)
 		{
 			_isPending = true;
 			return;
@@ -276,16 +276,16 @@ public sealed class DockingSynchronizer : IDisposable
 
 	private void Release()
 	{
-		_holds--;
+		_deferrals--;
 
-		if (_holds == 0 && _isPending)
+		if (_deferrals == 0 && _isPending)
 		{
 			_isPending = false;
 			RequestReconcile();
 		}
 	}
 
-	private sealed class HoldLease(DockingSynchronizer owner) : IDisposable
+	private sealed class DeferLease(DockingSynchronizer owner) : IDisposable
 	{
 		private bool _isReleased;
 

@@ -8,7 +8,7 @@ using Avalonia.Controls.Documents;
 namespace Nickelony.CodeKit.Markdown.Avalonia;
 
 /// <summary>
-/// Exposes a rendered hyperlink to assistive technology as a hyperlink named by its text, which a client invokes
+/// Exposes a rendered link to assistive technology as a hyperlink named by its text, which a client invokes
 /// to open it.
 /// </summary>
 /// <remarks>

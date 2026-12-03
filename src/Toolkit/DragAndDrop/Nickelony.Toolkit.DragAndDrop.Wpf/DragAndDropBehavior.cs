@@ -87,9 +87,9 @@ public static partial class DragAndDropBehavior
 		defaultMetadata: new PropertyMetadata(true)
 	);
 
-	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
+	/// <summary>Identifies the <c>ReorderWithKeys</c> attached property.</summary>
 	public static readonly DependencyProperty ReorderWithKeysProperty = DependencyProperty.RegisterAttached(
-		name: "ReordersWithKeys",
+		name: "ReorderWithKeys",
 		propertyType: typeof(bool),
 		ownerType: typeof(DragAndDropBehavior),
 		defaultMetadata: new PropertyMetadata(true)
@@ -274,7 +274,7 @@ public static partial class DragAndDropBehavior
 		element.SetValue(ShowsPreviewProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReorderWithKeys']/*"/>
 	public static bool GetReorderWithKeys(DependencyObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);

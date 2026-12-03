@@ -146,7 +146,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	}
 
 	/// <inheritdoc/>
-	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The document callback returns <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A toggle adds a bookmark to an unmarked line and clears the bookmark on a marked line. Anchors that resolve
 	/// to the same line, which can happen after edits merge bookmarked lines, are removed by the next toggle
@@ -178,7 +178,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// are clamped.
 	/// </param>
 	/// <returns>
-	/// The next bookmarked line, or <see langword="null"/> when none exist or the document provider
+	/// The next bookmarked line, or <see langword="null"/> when none exist or the document callback
 	/// returns <see langword="null"/>.
 	/// </returns>
 	public DocumentLine? GetNextBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: true);
@@ -192,13 +192,13 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// are clamped.
 	/// </param>
 	/// <returns>
-	/// The previous bookmarked line, or <see langword="null"/> when none exist or the document provider
+	/// The previous bookmarked line, or <see langword="null"/> when none exist or the document callback
 	/// returns <see langword="null"/>.
 	/// </returns>
 	public DocumentLine? GetPreviousBookmarkLine(int offset) => GetAdjacentBookmarkLine(offset, searchForward: false);
 
 	/// <summary>Removes all bookmarks of the document the provider currently returns.</summary>
-	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The document callback returns <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The tracker is bound to that document first, so the clear covers the current document and a subsequent
 	/// save persists an empty set for it, which deletes the persisted bookmarks. Raises <see cref="Changed"/>,
@@ -217,7 +217,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <summary>Replaces the current bookmarks with bookmarks for the supplied one-based line numbers.</summary>
 	/// <param name="lineNumbers">The one-based line numbers to bookmark.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="lineNumbers"/> is <see langword="null"/>.</exception>
-	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The document callback returns <see langword="null"/>.</exception>
 	/// <remarks>
 	/// Line numbers outside the document and duplicate entries are ignored. The document is resolved
 	/// before the bookmarks are replaced, so a provider failure leaves the existing bookmarks intact.
@@ -276,8 +276,8 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 
 	/// <summary>Returns the document currently returned by the provider.</summary>
 	/// <returns>The current document.</returns>
-	/// <exception cref="InvalidOperationException">The document provider returns <see langword="null"/>.</exception>
-	private TextDocument GetCurrentDocument() => _getDocument() ?? throw new InvalidOperationException("The document provider returned null.");
+	/// <exception cref="InvalidOperationException">The document callback returns <see langword="null"/>.</exception>
+	private TextDocument GetCurrentDocument() => _getDocument() ?? throw new InvalidOperationException("The document callback returned null.");
 
 	/// <summary>Saves the tracker's current one-based bookmark line numbers through the supplied store.</summary>
 	/// <param name="store">The store that saves the bookmarks.</param>
@@ -287,7 +287,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The tracker's document provider returns <see langword="null"/>,
+	/// The tracker's document callback returns <see langword="null"/>,
 	/// or <see cref="IsBoundToCurrentDocument"/> is <see langword="false"/>, for example after a document swap
 	/// before bookmarks are restored for the new document. Saving would delete the persisted bookmarks, so the save
 	/// fails instead.
@@ -415,7 +415,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// <paramref name="store"/> or <paramref name="documentUri"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
-	/// The tracker's document provider returns <see langword="null"/> and the load produced a result to restore.
+	/// The tracker's document callback returns <see langword="null"/> and the load produced a result to restore.
 	/// </exception>
 	/// <remarks>
 	/// Existing bookmarks are replaced, line numbers outside the document are ignored, and the tracker's
@@ -439,7 +439,7 @@ public sealed class BookmarkTracker : IBookmarkSource, IBookmarkToggler, IChange
 	/// Refuses to persist when the tracker's bookmarks are not bound to the document the provider currently returns.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">
-	/// The document provider returns <see langword="null"/>, or the bookmarks are not bound to the current document.
+	/// The document callback returns <see langword="null"/>, or the bookmarks are not bound to the current document.
 	/// Restore bookmarks for the current document before saving.
 	/// </exception>
 	private void ThrowIfNotBoundToCurrentDocument()

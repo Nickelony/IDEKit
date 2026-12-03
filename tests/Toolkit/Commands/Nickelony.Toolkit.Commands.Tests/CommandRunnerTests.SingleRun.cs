@@ -179,7 +179,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RunAsync_ASubscriberOfRan_CanStartTheSingleRunCommandAgain()
+	public async Task RunAsync_ASubscriberOfCommandRunCompleted_CanStartTheSingleRunCommandAgain()
 	{
 		CommandRunner runner = CreateRunner(null, TestCommands.Parameterless("level.build", (_, _) => Task.FromResult(1)).WithSingleRun());
 		CommandRunResult? inside = null;
@@ -221,7 +221,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task RaiseStateChanged_IsRaisedWhenASingleRunCommandStartsAndWhenItEnds()
+	public async Task RaiseCommandStateChanged_IsRaisedWhenASingleRunCommandStartsAndWhenItEnds()
 	{
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 

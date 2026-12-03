@@ -135,7 +135,7 @@ public sealed class ProblemTrackerSourceTests
 	}
 
 	[TestMethod]
-	public void RemoveDocument_LeavesTheProblemsOfASourceAlone()
+	public void RemoveDocumentProblems_LeavesTheProblemsOfASourceAlone()
 	{
 		ProblemTracker tracker = SourceTracker();
 

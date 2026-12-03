@@ -55,11 +55,11 @@ public static class SavePassPlanner
 
 		HashSet<int> sparedLines = FindCaretLines(snapshot, request.CaretOffsets);
 
-		if (options.ExtraCaretLineNumbers is { } extraCaretLines)
-			sparedLines.UnionWith(extraCaretLines);
+		if (options.ExtraCaretLineNumbers is { } extraCaretLineNumbers)
+			sparedLines.UnionWith(extraCaretLineNumbers);
 
-		if (options.LiteralLineNumbers is { } literalLines)
-			sparedLines.UnionWith(literalLines);
+		if (options.LiteralLineNumbers is { } literalLineNumbers)
+			sparedLines.UnionWith(literalLineNumbers);
 
 		string? finalTerminator = null;
 

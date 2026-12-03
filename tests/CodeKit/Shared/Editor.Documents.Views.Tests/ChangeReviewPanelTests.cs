@@ -610,7 +610,7 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
-	public void Session_AnAppliedChange_ShowsTheTextBeforeOnTheOriginalSideAndTheDocumentOnTheModifiedSide()
+	public void Session_AnAppliedChange_ShowsTheBeforeTextOnTheOriginalSideAndTheDocumentOnTheModifiedSide()
 	{
 		using var host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
 
@@ -622,7 +622,7 @@ public sealed class ChangeReviewPanelTests
 	}
 
 	[TestMethod]
-	public void RejectAllAsync_OnAnAppliedChange_GivesEveryDocumentItsTextBefore_AndRestoreBringsTheChangeBack()
+	public void RejectAllAsync_OnAnAppliedChange_GivesEveryDocumentItsBeforeText_AndRestoreBringsTheChangeBack()
 	{
 		using var host = ReviewHost.Create(TestContext.CancellationToken, applied: true);
 

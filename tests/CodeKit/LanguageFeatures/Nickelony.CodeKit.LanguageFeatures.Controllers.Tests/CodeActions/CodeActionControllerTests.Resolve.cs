@@ -71,7 +71,7 @@ public sealed partial class CodeActionControllerTests
 		var events = new List<string>();
 		var provider = new ScriptedProvider(host, events);
 
-		host.ExecuteActionAsync = _ =>
+		host.ApplyEditAsync = _ =>
 		{
 			events.Add("apply");
 			return Task.CompletedTask;
@@ -96,7 +96,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ResolvesAnActionWithoutAnEditBeforeTheHookApplies()
+	public void RunAsync_ResolvesAnActionWithoutAnEditBeforeTheHookApplies()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -112,15 +112,15 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
-				Assert.HasCount(1, host.Executed);
-				Assert.AreSame(resolved, host.Executed[0]);
+				Assert.HasCount(1, host.Applied);
+				Assert.AreSame(resolved, host.Applied[0]);
 				Assert.AreEqual("Add using", provider.Resolved[0].Title);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RunsAnActionOfASubmenuLikeAnyOtherPublishedAction()
+	public void RunAsync_RunsAnActionOfASubmenuLikeAnyOtherPublishedAction()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -139,13 +139,13 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, leaf));
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
-				Assert.AreSame(resolved, Assert.ContainsSingle(host.Executed));
+				Assert.AreSame(resolved, Assert.ContainsSingle(host.Applied));
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ForASubmenu_RunsNothingAndReportsNotResolved()
+	public void RunAsync_ForASubmenu_RunsNothingAndReportsNotResolved()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -158,13 +158,13 @@ public sealed partial class CodeActionControllerTests
 				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 				Assert.IsEmpty(provider.Resolved);
 				Assert.IsEmpty(events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ForAChildThatNoPublishedActionHolds_IsStale()
+	public void RunAsync_ForAChildThatNoPublishedActionHolds_IsStale()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -182,7 +182,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ResolvesNothingUntilTheUserChoosesAnAction_AndThenOnlyThatOne()
+	public void RunAsync_ResolvesNothingUntilTheUserChoosesAnAction_AndThenOnlyThatOne()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -211,7 +211,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_DoesNotResolveAnActionThatCarriesAnEdit()
+	public void RunAsync_DoesNotResolveAnActionThatCarriesAnEdit()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -229,7 +229,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RunsTheCommandOnlyAfterTheHookApplied()
+	public void RunAsync_RunsTheCommandOnlyAfterTheHookApplied()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -247,7 +247,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RunsTheCommandOfAnActionWithoutAnEdit()
+	public void RunAsync_RunsTheCommandOfAnActionWithoutAnEdit()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -259,13 +259,13 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["apply", "run"], events);
-				Assert.IsNull(host.Executed[0].Edit);
+				Assert.IsNull(host.Applied[0].Edit);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_DoesNotRunTheCommandWhenTheHookFails()
+	public void RunAsync_DoesNotRunTheCommandWhenTheHookFails()
 	{
 		var logger = new RecordingLogger();
 
@@ -277,7 +277,7 @@ public sealed partial class CodeActionControllerTests
 		{
 			using (controller)
 			{
-				host.ExecuteActionAsync = _ =>
+				host.ApplyEditAsync = _ =>
 				{
 					events.Add("apply");
 					throw new InvalidOperationException("The edit was refused.");
@@ -294,7 +294,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ReportsACommandThatTheProviderDidNotRun()
+	public void RunAsync_ReportsACommandThatTheProviderDidNotRun()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -314,7 +314,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ReportsACommandThatTheProviderFailedToRun()
+	public void RunAsync_ReportsACommandThatTheProviderFailedToRun()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -334,7 +334,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RefusesAnActionWhoseDocumentChangedSinceItWasOffered()
+	public void RunAsync_RefusesAnActionWhoseDocumentChangedSinceItWasOffered()
 	{
 		var logger = new RecordingLogger();
 
@@ -355,14 +355,14 @@ public sealed partial class CodeActionControllerTests
 
 				// Neither the resolution, the hook nor the command ran against the newer text.
 				Assert.IsEmpty(events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 				Assert.AreEqual(1032, logger.Entries[^1].EventId.Id);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RefusesAnEditOnlyActionWhoseDocumentChangedSinceItWasOffered()
+	public void RunAsync_RefusesAnEditOnlyActionWhoseDocumentChangedSinceItWasOffered()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, List<string> events) = CreateResolvingController(logger);
@@ -377,14 +377,14 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Stale, Execute(host, controller, controller.Actions[0]));
 				Assert.IsEmpty(events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 				Assert.AreEqual(1032, logger.Entries[^1].EventId.Id);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ComparesTheEditorWithTheTextOfTheSelectionNotWithTheTextTheHostPutInTheRequest()
+	public void RunAsync_ComparesTheEditorWithTheTextOfTheSelectionNotWithTheTextTheHostPutInTheRequest()
 	{
 		(CodeActionTestHost host, _, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -409,7 +409,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RefusesAnActionThatANewerPublicationReplaced()
+	public void RunAsync_RefusesAnActionThatANewerPublicationReplaced()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -431,7 +431,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RefusesAnActionThatWasNeverPublished()
+	public void RunAsync_RefusesAnActionThatWasNeverPublished()
 	{
 		(CodeActionTestHost host, _, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -446,7 +446,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_WhenTheTextChangesWhileTheProviderResolves_AppliesNothing()
+	public void RunAsync_WhenTheTextChangesWhileTheProviderResolves_AppliesNothing()
 	{
 		var logger = new RecordingLogger();
 
@@ -472,14 +472,14 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Stale, execution.Result);
 				Assert.AreSequenceEqual(["resolve"], events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 				Assert.AreEqual(1032, logger.Entries[^1].EventId.Id);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_WhenTheTextChangesAndTheDebounceRepublishesWhileTheProviderResolves_AppliesNothing()
+	public void RunAsync_WhenTheTextChangesAndTheDebounceRepublishesWhileTheProviderResolves_AppliesNothing()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -513,13 +513,13 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Stale, execution.Result);
 				Assert.AreSequenceEqual(["resolve"], events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_WhenOnlyTheCaretMovesWhileTheProviderResolves_AppliesTheAction()
+	public void RunAsync_WhenOnlyTheCaretMovesWhileTheProviderResolves_AppliesTheAction()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -546,7 +546,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ASecondCallForAnActionThatIsStillRunning_DoesNothing()
+	public void RunAsync_ASecondCallForAnActionThatIsStillRunning_DoesNothing()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -573,13 +573,13 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.Completed, first.Result);
 				Assert.AreSequenceEqual(["resolve", "apply"], events);
-				Assert.HasCount(1, host.Executed);
+				Assert.HasCount(1, host.Applied);
 			}
 		}
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_AfterTheFirstCallEnded_AllowsTheSameActionAgain()
+	public void RunAsync_AfterTheFirstCallEnded_AllowsTheSameActionAgain()
 	{
 		(CodeActionTestHost host, _, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -590,7 +590,7 @@ public sealed partial class CodeActionControllerTests
 				int calls = 0;
 
 				// The first hook call fails, so the guard for the action must clear after a failure and after a success.
-				host.ExecuteActionAsync = _ =>
+				host.ApplyEditAsync = _ =>
 				{
 					events.Add("apply");
 					return ++calls == 1 ? throw new InvalidOperationException("The edit was refused.") : Task.CompletedTask;
@@ -609,7 +609,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_WhenTheResolutionLeavesNeitherAnEditNorACommand_AppliesNothingAndLogsIt()
+	public void RunAsync_WhenTheResolutionLeavesNeitherAnEditNorACommand_AppliesNothingAndLogsIt()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, List<string> events) = CreateResolvingController(logger);
@@ -622,7 +622,7 @@ public sealed partial class CodeActionControllerTests
 
 				Assert.AreEqual(CodeActionRunOutcome.NotResolved, Execute(host, controller, controller.Actions[0]));
 				Assert.AreSequenceEqual(["resolve"], events);
-				Assert.IsEmpty(host.Executed);
+				Assert.IsEmpty(host.Applied);
 				Assert.AreEqual(1033, logger.Entries[^1].EventId.Id);
 				Assert.AreEqual("CodeActionNotResolved", logger.Entries[^1].EventId.Name);
 			}
@@ -630,7 +630,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_WhenTheProviderFailsToResolve_AppliesNothingAndLogsIt()
+	public void RunAsync_WhenTheProviderFailsToResolve_AppliesNothingAndLogsIt()
 	{
 		var logger = new RecordingLogger();
 
@@ -654,7 +654,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RunsTheCommandThatTheResolutionAdded()
+	public void RunAsync_RunsTheCommandThatTheResolutionAdded()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
@@ -673,7 +673,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ForAProviderThatCannotResolveOrRun_HandsTheActionToTheHookAsItIs()
+	public void RunAsync_ForAProviderThatCannotResolveOrRun_HandsTheActionToTheHookAsItIs()
 	{
 		using var host = new CodeActionTestHost();
 		using CodeActionController controller = host.CreateController();
@@ -683,12 +683,12 @@ public sealed partial class CodeActionControllerTests
 		CodeAction action = controller.Actions[0];
 
 		Assert.AreEqual(CodeActionRunOutcome.Completed, Execute(host, controller, action));
-		Assert.HasCount(1, host.Executed);
-		Assert.AreSame(action, host.Executed[0]);
+		Assert.HasCount(1, host.Applied);
+		Assert.AreSame(action, host.Applied[0]);
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_DisposedWhileTheProviderResolves_StopsWithoutLoggingAFailure()
+	public void RunAsync_DisposedWhileTheProviderResolves_StopsWithoutLoggingAFailure()
 	{
 		var logger = new RecordingLogger();
 
@@ -718,13 +718,13 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_DisposedBetweenTheEditAndTheCommand_RunsNoCommand()
+	public void RunAsync_DisposedBetweenTheEditAndTheCommand_RunsNoCommand()
 	{
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, List<string> events) = CreateResolvingController();
 
 		using (host)
 		{
-			host.ExecuteActionAsync = _ =>
+			host.ApplyEditAsync = _ =>
 			{
 				events.Add("apply");
 				controller.Dispose();
@@ -741,7 +741,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ARefusedActionWithAShortTitle_LogsTheTitleWhole()
+	public void RunAsync_ARefusedActionWithAShortTitle_LogsTheTitleWhole()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -762,7 +762,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_AStaleActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
+	public void RunAsync_AStaleActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -788,7 +788,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ATitlePastTheLoggedBoundWhenTheTextChangesWhileTheProviderResolves_LogsTheTitleCut()
+	public void RunAsync_ATitlePastTheLoggedBoundWhenTheTextChangesWhileTheProviderResolves_LogsTheTitleCut()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -821,7 +821,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_AnUnresolvedActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
+	public void RunAsync_AnUnresolvedActionWithATitlePastTheLoggedBound_LogsTheTitleCut()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, _, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -845,7 +845,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ACommandThatDidNotRun_LogsAnOverlongCommandNameAndTitleCutAndAShortOneWhole()
+	public void RunAsync_ACommandThatDidNotRun_LogsAnOverlongCommandNameAndTitleCutAndAShortOneWhole()
 	{
 		var logger = new RecordingLogger();
 		(CodeActionTestHost host, ScriptedProvider provider, CodeActionController controller, _) = CreateResolvingController(logger);
@@ -882,7 +882,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_AfterDisposal_ReportsTheDisposal()
+	public void RunAsync_AfterDisposal_ReportsTheDisposal()
 	{
 		using var host = new CodeActionTestHost();
 		CodeActionController controller = host.CreateController();
@@ -890,6 +890,6 @@ public sealed partial class CodeActionControllerTests
 		controller.Dispose();
 
 		Assert.AreEqual(CodeActionRunOutcome.Canceled, Execute(host, controller, new CodeAction("Fix it", s_edit)));
-		Assert.IsEmpty(host.Executed);
+		Assert.IsEmpty(host.Applied);
 	}
 }

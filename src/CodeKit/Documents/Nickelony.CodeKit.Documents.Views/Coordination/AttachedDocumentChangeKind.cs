@@ -19,10 +19,10 @@ public enum AttachedDocumentChangeKind
 	/// <summary>The last view of the document detached or closed, or a delete or a stop closed it.</summary>
 	Closed,
 
-	/// <summary>A commit or a conflict resolution wrote the text of the document to its file.</summary>
+	/// <summary>A save or a conflict resolution wrote the text of the document to its file.</summary>
 	/// <remarks>
 	/// The snapshot is clean: its text is the text the file holds, and a content change announced that text
-	/// before the save. A commit that wrote nothing, because the document had no unsaved changes, raises no save.
+	/// before the save. A save that wrote nothing, because the document had no unsaved changes, raises no save.
 	/// A save-as raises <see cref="Renamed"/> and no save, so a server learns of its file as a rename.
 	/// </remarks>
 	Saved,

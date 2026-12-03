@@ -73,7 +73,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Commit_ViewThatGainsPendingEditsDuringTheCommitIsReportedUnsynchronized()
+	public async Task Save_ViewThatGainsPendingEditsDuringTheSaveIsReportedUnsynchronized()
 	{
 		var fileSystem = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
 		await using var fixture = new CoordinatorTestHost(fileSystem);

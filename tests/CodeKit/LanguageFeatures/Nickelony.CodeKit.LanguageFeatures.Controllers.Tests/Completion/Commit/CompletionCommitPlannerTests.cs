@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 public sealed partial class CompletionCommitPlannerTests
 {
 	[TestMethod]
-	public void Plan_WithoutAdditionalEdits_ReplacesTheCompletionSegment()
+	public void Plan_WithoutAdditionalEdits_ReplacesTheReplacementRange()
 	{
 		CompletionCommitPlan plan = Plan("pr(", new TextRange(0, 2), "print");
 
@@ -43,7 +43,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		var edit = new CompletionTextEdit(new TextRange(1, 1), replaceRange: new TextRange(1, 3));
 
-		CompletionCommitPlan plan = Plan(text, completionSegment: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: false);
+		CompletionCommitPlan plan = Plan(text, replacementRange: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: false);
 
 		Assert.AreEqual(new TextRange(1, 1), plan.Operations[0].Range);
 		Assert.AreEqual("aXcdef", Apply(text, plan));
@@ -56,7 +56,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		var edit = new CompletionTextEdit(new TextRange(1, 1), replaceRange: new TextRange(1, 3));
 
-		CompletionCommitPlan plan = Plan(text, completionSegment: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: true);
+		CompletionCommitPlan plan = Plan(text, replacementRange: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: true);
 
 		Assert.AreEqual(new TextRange(1, 3), plan.Operations[0].Range);
 		Assert.AreEqual("aXef", Apply(text, plan));
@@ -69,19 +69,19 @@ public sealed partial class CompletionCommitPlannerTests
 
 		var edit = new CompletionTextEdit(new TextRange(1, 1));
 
-		CompletionCommitPlan plan = Plan(text, completionSegment: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: true);
+		CompletionCommitPlan plan = Plan(text, replacementRange: new TextRange(0, 0), insertText: "X", primaryEdit: edit, isOverstrikeMode: true);
 
 		Assert.AreEqual(new TextRange(1, 1), plan.Operations[0].Range);
 	}
 
 	[TestMethod]
-	public void Plan_PrimaryEditBeyondTheSnapshot_FallsBackToTheCompletionSegment()
+	public void Plan_PrimaryEditBeyondTheSnapshot_FallsBackToTheReplacementRange()
 	{
 		const string text = "abcdef";
 
 		var edit = new CompletionTextEdit(new TextRange(40, 2));
 
-		CompletionCommitPlan plan = Plan(text, completionSegment: new TextRange(2, 1), insertText: "X", primaryEdit: edit, isOverstrikeMode: false);
+		CompletionCommitPlan plan = Plan(text, replacementRange: new TextRange(2, 1), insertText: "X", primaryEdit: edit, isOverstrikeMode: false);
 
 		// The edit was produced against a longer document, so the live completion segment decides.
 		Assert.AreEqual(new TextRange(2, 1), plan.Operations[0].Range);
@@ -93,7 +93,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		const string text = "ab";
 
-		CompletionCommitPlan plan = PlanWithCaret(text, completionSegment: new TextRange(2, 0), insertText: "foo()", caretOffsetInInsertText: 4);
+		CompletionCommitPlan plan = PlanWithCaret(text, replacementRange: new TextRange(2, 0), insertText: "foo()", caretOffsetInInsertText: 4);
 
 		Assert.AreEqual(6, plan.CaretOffset);
 		Assert.AreEqual("abfoo(", TextBeforeCaret(text, plan));
@@ -104,7 +104,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		const string text = "ab";
 
-		CompletionCommitPlan plan = PlanWithCaret(text, completionSegment: new TextRange(2, 0), insertText: "x", caretOffsetInInsertText: 40);
+		CompletionCommitPlan plan = PlanWithCaret(text, replacementRange: new TextRange(2, 0), insertText: "x", caretOffsetInInsertText: 40);
 
 		// The offset was derived against an earlier document state; the caret never leaves the committed document.
 		Assert.AreEqual(3, plan.CaretOffset);
@@ -115,7 +115,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		const string text = "abcdef";
 
-		CompletionCommitPlan plan = PlanWithCaret(text, completionSegment: new TextRange(1, 4), insertText: "X", caretOffsetInInsertText: 40);
+		CompletionCommitPlan plan = PlanWithCaret(text, replacementRange: new TextRange(1, 4), insertText: "X", caretOffsetInInsertText: 40);
 
 		// The commit removes four characters and inserts one, so the document ends at offset 3.
 		Assert.AreEqual(3, plan.CaretOffset);
@@ -126,7 +126,7 @@ public sealed partial class CompletionCommitPlannerTests
 	{
 		const string text = "ab";
 
-		CompletionCommitPlan plan = PlanWithCaret(text, completionSegment: new TextRange(0, 0), insertText: "x", caretOffsetInInsertText: -5);
+		CompletionCommitPlan plan = PlanWithCaret(text, replacementRange: new TextRange(0, 0), insertText: "x", caretOffsetInInsertText: -5);
 
 		Assert.AreEqual(0, plan.CaretOffset);
 	}
@@ -138,7 +138,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithCaret(
 			text,
-			completionSegment: new TextRange(2, 0),
+			replacementRange: new TextRange(2, 0),
 			insertText: "x",
 			caretOffsetInInsertText: int.MaxValue
 		);
@@ -156,7 +156,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(5, 1),
+			replacementRange: new TextRange(5, 1),
 			insertText: "bar()",
 			caretOffsetInInsertText: 4,
 			additionalEdits: [import]
@@ -178,7 +178,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(4, 1),
+			replacementRange: new TextRange(4, 1),
 			insertText: "bar()",
 			caretOffsetInInsertText: 4,
 			additionalEdits: [trailing]
@@ -197,7 +197,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(0, 1),
+			replacementRange: new TextRange(0, 1),
 			insertText: "bar()",
 			caretOffsetInInsertText: 4,
 			additionalEdits: [prefix]
@@ -216,7 +216,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(1, 4),
+			replacementRange: new TextRange(1, 4),
 			insertText: "X",
 			caretOffsetInInsertText: null,
 			additionalEdits: [inside]
@@ -236,7 +236,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(2, 2),
+			replacementRange: new TextRange(2, 2),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [touching]
@@ -255,7 +255,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(0, 2),
+			replacementRange: new TextRange(0, 2),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [overlapping]
@@ -274,7 +274,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(2, 0),
+			replacementRange: new TextRange(2, 0),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [enclosing]
@@ -295,7 +295,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(0, 2),
+			replacementRange: new TextRange(0, 2),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [first, second]
@@ -314,7 +314,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(0, 1),
+			replacementRange: new TextRange(0, 1),
 			insertText: "X",
 			caretOffsetInInsertText: null,
 			additionalEdits: [wide]
@@ -333,7 +333,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(2, 0),
+			replacementRange: new TextRange(2, 0),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [replacement]
@@ -353,7 +353,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(2, 0),
+			replacementRange: new TextRange(2, 0),
 			insertText: "print",
 			caretOffsetInInsertText: null,
 			additionalEdits: [insertion]
@@ -372,7 +372,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(2, 0),
+			replacementRange: new TextRange(2, 0),
 			insertText: "print",
 			caretOffsetInInsertText: 5,
 			additionalEdits: [insertion]
@@ -393,7 +393,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(1, 1),
+			replacementRange: new TextRange(1, 1),
 			insertText: "X",
 			caretOffsetInInsertText: null,
 			additionalEdits: [withoutText, valid]
@@ -412,7 +412,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(1, 1),
+			replacementRange: new TextRange(1, 1),
 			insertText: "X",
 			caretOffsetInInsertText: null,
 			additionalEdits: [stale]
@@ -432,7 +432,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(1, 0),
+			replacementRange: new TextRange(1, 0),
 			insertText: "",
 			caretOffsetInInsertText: 2,
 			additionalEdits: [near, far]
@@ -454,7 +454,7 @@ public sealed partial class CompletionCommitPlannerTests
 
 		CompletionCommitPlan plan = PlanWithEdits(
 			text,
-			completionSegment: new TextRange(4, 1),
+			replacementRange: new TextRange(4, 1),
 			insertText: "X",
 			caretOffsetInInsertText: null,
 			additionalEdits: [low, high]
@@ -551,26 +551,26 @@ public sealed partial class CompletionCommitPlannerTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompletionCommitPlanner.ResolvePrimaryRange(request));
 	}
 
-	private static CompletionCommitPlan Plan(string text, TextRange completionSegment, string insertText) =>
-		PlanWithEdits(text, completionSegment, insertText, caretOffsetInInsertText: null, additionalEdits: []);
+	private static CompletionCommitPlan Plan(string text, TextRange replacementRange, string insertText) =>
+		PlanWithEdits(text, replacementRange, insertText, caretOffsetInInsertText: null, additionalEdits: []);
 
-	private static CompletionCommitPlan PlanWithCaret(string text, TextRange completionSegment, string insertText, int caretOffsetInInsertText) =>
-		PlanWithEdits(text, completionSegment, insertText, caretOffsetInInsertText, additionalEdits: []);
+	private static CompletionCommitPlan PlanWithCaret(string text, TextRange replacementRange, string insertText, int caretOffsetInInsertText) =>
+		PlanWithEdits(text, replacementRange, insertText, caretOffsetInInsertText, additionalEdits: []);
 
 	private static CompletionCommitPlan PlanWithEdits(
 		string text,
-		TextRange completionSegment,
+		TextRange replacementRange,
 		string insertText,
 		int? caretOffsetInInsertText,
 		IReadOnlyList<CompletionTextEdit> additionalEdits
 	)
 	{
-		return Plan(text, completionSegment, insertText, primaryEdit: null, isOverstrikeMode: false, caretOffsetInInsertText, additionalEdits);
+		return Plan(text, replacementRange, insertText, primaryEdit: null, isOverstrikeMode: false, caretOffsetInInsertText, additionalEdits);
 	}
 
 	private static CompletionCommitPlan Plan(
 		string text,
-		TextRange completionSegment,
+		TextRange replacementRange,
 		string insertText,
 		CompletionTextEdit? primaryEdit,
 		bool isOverstrikeMode,
@@ -582,7 +582,7 @@ public sealed partial class CompletionCommitPlannerTests
 		return CompletionCommitPlanner.Plan(
 			new CompletionCommitPlanRequest(
 				Snapshot: new StringTextSnapshot(text),
-				completionSegment,
+				replacementRange,
 				insertText,
 				caretOffsetInInsertText,
 				AdditionalTextEdits: additionalEdits ?? [],

@@ -129,7 +129,7 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
-	public void UpdateSelection_MarksTheMatchTheSelectionCoversAndClearsOtherwise()
+	public void HandleSelectionChanged_MarksTheMatchTheSelectionCoversAndClearsOtherwise()
 	{
 		FindController controller = Create("a b a", "a");
 
@@ -575,7 +575,7 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
-	public void MaxReplaceResultLength_IsOneHundredMillionCharacters() => Assert.AreEqual(100_000_000L, FindController.MaxReplaceResultCharacters);
+	public void MaxReplaceResultCharacters_IsOneHundredMillionCharacters() => Assert.AreEqual(100_000_000L, FindController.MaxReplaceResultCharacters);
 
 	// A dispatcher that keeps what is posted to it, so a test decides when the end of a background search arrives.
 	private sealed class QueuedDispatcher : IUiDispatcher

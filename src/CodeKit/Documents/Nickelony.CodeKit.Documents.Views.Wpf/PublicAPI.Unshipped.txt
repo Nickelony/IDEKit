@@ -1,6 +1,6 @@
 #nullable enable
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView
-Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDelay = null) -> void
+Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDebounceDelay = null) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.AcceptAllAsync() -> System.Threading.Tasks.Task!
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.ChangeReviewPanel() -> void

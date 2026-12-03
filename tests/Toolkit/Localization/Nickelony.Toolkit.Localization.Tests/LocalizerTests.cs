@@ -18,11 +18,11 @@ public sealed class LocalizerTests
 
 	private static FakeLocalizationFileSource Source() => new FakeLocalizationFileSource().With("en", "Editor", English);
 
-	private static Localizer LoadedLocalizer(FakeLocalizationFileSource source, string language = "en", LocalizerOptions? options = null)
+	private static Localizer LoadedLocalizer(FakeLocalizationFileSource source, string languageTag = "en", LocalizerOptions? options = null)
 	{
 		var localizer = new Localizer(source, options);
 
-		Assert.IsTrue(localizer.LoadLanguage(language));
+		Assert.IsTrue(localizer.LoadLanguage(languageTag));
 
 		return localizer;
 	}
@@ -182,7 +182,7 @@ public sealed class LocalizerTests
 	}
 
 	[TestMethod]
-	public void Indexer_ABrokenFile_IsReportedOnceAndTheOtherFilesStillResolve()
+	public void Indexer_AnInvalidFile_IsReportedOnceAndTheOtherFilesStillResolve()
 	{
 		FakeLocalizationFileSource source = Source().With("en", "Broken", "{ not json").WithUnreadable("en", "Locked");
 		Localizer localizer = LoadedLocalizer(source);
@@ -288,7 +288,7 @@ public sealed class LocalizerTests
 	public void GetLoadedKeys_ARegionWhoseFilesExistOnlyForItsParent_HoldsNoKeysOfTheParent()
 	{
 		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor pt" } }""");
-		Localizer localizer = LoadedLocalizer(source, language: "pt-BR");
+		Localizer localizer = LoadedLocalizer(source, languageTag: "pt-BR");
 
 		Assert.AreEqual("Editor pt", localizer["Editor.MainWindow.Title"], "The parent still answers the lookup.");
 		Assert.IsEmpty(localizer.GetLoadedKeys());
@@ -298,7 +298,7 @@ public sealed class LocalizerTests
 	public void GetLoadedKeys_ALanguageWithFilesOfItsOwn_HoldsTheirKeys()
 	{
 		FakeLocalizationFileSource source = Source().With("pt", "Editor", """{ "MainWindow": { "Title": "Editor pt" } }""");
-		Localizer localizer = LoadedLocalizer(source, language: "pt");
+		Localizer localizer = LoadedLocalizer(source, languageTag: "pt");
 
 		_ = localizer["Editor.MainWindow.Title"];
 

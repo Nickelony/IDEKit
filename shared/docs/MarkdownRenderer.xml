@@ -17,7 +17,7 @@
 			  and code blocks suppress mouse selection and drag-and-drop. The plain-text fallback
 			  is always passive, never focusable and never selectable, regardless of the interaction options.
 			  <see cref="MarkdownRenderOptions.AllowContentInteraction" /> opts the rendered content into text selection
-			  and keyboard-reachable hyperlinks, and <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> opts
+			  and keyboard-reachable links, and <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" /> opts
 			  code blocks into mouse selection and drag-and-drop.
 			  Use <see cref="MarkdownRenderer.CreateCodeBlockEditor" /> when an embeddable read-only
 			  code editor is needed instead, or <see cref="MarkdownRenderer.CreateContentTree" /> when the rendering
@@ -30,17 +30,17 @@
 			  <item><description>An exception while a block is rendered makes the renderer show the Markdown source of that block as plain text and keep the blocks around it, nested blocks included.</description></item>
 			  <item><description>A parsing exception, or one that no block with a source can absorb, makes the renderer fall back to the whole content as plain text.</description></item>
 			  <item><description>Each exception is reported as a warning through <see cref="MarkdownRenderOptions.Logger" /> when one is configured, and the block failure names the block; without a logger it is not reported.</description></item>
-			  <item><description>A hyperlink-open exception is also reported as a warning and falls through to the next opener, but it does not affect the rendered content.</description></item>
+			  <item><description>A link-open exception is also reported as a warning and falls through to the next opener, but it does not affect the rendered content.</description></item>
 			  <item><description>Neither path absorbs an out-of-memory or cancellation exception, which propagates.</description></item>
 			  <item><description>A code-block language that is left to built-in resolution and finds no highlighting is reported through the logger at debug level when a logger is configured.</description></item>
 			</list>
 		</member>
 
-		<member name="MarkdownRenderer.Remarks.Hyperlinks">
+		<member name="MarkdownRenderer.Remarks.Links">
 			<para>
 			  Only absolute links whose schemes are listed in the effective
-			  options are activatable; see <see cref="MarkdownRenderOptions.OpenHyperlink" /> for the opener callback
-			  chain and the activation contract. A link that cannot be opened keeps the hyperlink color and underline,
+			  options are activatable; see <see cref="MarkdownRenderOptions.OpenLink" /> for the opener callback
+			  chain and the activation contract. A link that cannot be opened keeps the link color and underline,
 			  shows the arrow instead of the hand cursor, and stays out of the keyboard tab order.
 			</para>
 		</member>
@@ -76,7 +76,7 @@
 			<para>
 			  Unlike <see cref="MarkdownRenderer.CreateContent" />,
 			  the result is not wrapped in a viewer, so a host can present the same rendering in its own container
-			  and decide the selection, focus, and sizing behavior itself. Hyperlinks are keyboard-reachable
+			  and decide the selection, focus, and sizing behavior itself. Links are keyboard-reachable
 			  only when <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled,
 			  and embedded code blocks still follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" />,
 			  <see cref="MarkdownRenderOptions.AllowScrolling" />, and

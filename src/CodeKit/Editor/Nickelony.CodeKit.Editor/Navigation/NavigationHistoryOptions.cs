@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Navigation;
 /// </summary>
 public sealed record NavigationHistoryOptions
 {
-	private int _maxPlaceCount = 50;
+	private int _maxPlaces = 50;
 	private int _mergeLineDistance = 10;
 
 	private DocumentIdentityPolicy _identityPolicy = new();
@@ -26,11 +26,11 @@ public sealed record NavigationHistoryOptions
 	/// </remarks>
 	public int MaxPlaces
 	{
-		get => _maxPlaceCount;
+		get => _maxPlaces;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfLessThan(value, 1);
-			_maxPlaceCount = value;
+			_maxPlaces = value;
 		}
 	}
 

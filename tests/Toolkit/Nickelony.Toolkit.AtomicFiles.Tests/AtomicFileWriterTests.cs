@@ -284,9 +284,9 @@ public sealed class AtomicFileWriterTests
 	{
 		using var temp = new TemporaryFolder();
 
-		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
+		string targetFolderPath = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
-		string target = Path.Combine(targetDirectory, "target.txt");
+		string target = Path.Combine(targetFolderPath, "target.txt");
 		string link = Path.Combine(linkDirectory, "link.txt");
 		string staged = string.Empty;
 
@@ -305,7 +305,7 @@ public sealed class AtomicFileWriterTests
 		AtomicWriteResult result = await new AtomicFileWriter(primitives).WriteAsync(link, "replacement"u8.ToArray(), cancellationToken: Token);
 
 		Assert.AreEqual(AtomicWriteOutcome.Written, result.Outcome);
-		Assert.AreEqual(targetDirectory, Path.GetDirectoryName(staged));
+		Assert.AreEqual(targetFolderPath, Path.GetDirectoryName(staged));
 		Assert.AreEqual("replacement", await File.ReadAllTextAsync(target, Token));
 		Assert.IsNotNull(new FileInfo(link).LinkTarget);
 	}
@@ -315,9 +315,9 @@ public sealed class AtomicFileWriterTests
 	{
 		using var temp = new TemporaryFolder();
 
-		string targetDirectory = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
+		string targetFolderPath = Directory.CreateDirectory(temp.GetFilePath("elsewhere")).FullName;
 		string linkDirectory = Directory.CreateDirectory(temp.GetFilePath("here")).FullName;
-		string target = Path.Combine(targetDirectory, "target.txt");
+		string target = Path.Combine(targetFolderPath, "target.txt");
 		string link = Path.Combine(linkDirectory, "link.txt");
 
 		await File.WriteAllTextAsync(target, "original", Token);
@@ -329,7 +329,7 @@ public sealed class AtomicFileWriterTests
 		Assert.AreEqual("replacement", await File.ReadAllTextAsync(target, Token));
 		Assert.AreEqual(Path.Combine("..", "elsewhere", "target.txt"), new FileInfo(link).LinkTarget, "The link keeps its relative target.");
 		Assert.IsEmpty(Directory.GetFiles(linkDirectory, "*.tmp"), "Nothing is staged beside the link.");
-		Assert.IsEmpty(Directory.GetFiles(targetDirectory, "*.tmp"));
+		Assert.IsEmpty(Directory.GetFiles(targetFolderPath, "*.tmp"));
 	}
 
 	[TestMethod]

@@ -32,7 +32,7 @@ public sealed class PngCodecContractTests
 	}
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheLengthOfTheSignature() => Assert.AreEqual(8, PngCodec.MinHeaderBytes);
+	public void MinHeaderBytes_IsTheLengthOfTheSignature() => Assert.AreEqual(8, PngCodec.MinHeaderBytes);
 
 	[TestMethod]
 	public void ReadSize_TheFirst33Bytes_ReturnsTheSizeWithoutTheImageData()
@@ -72,7 +72,7 @@ public sealed class PngCodecContractTests
 		IImageCodec codec = PngCodec.Instance;
 		byte[] png = codec.Encode(new RasterImage(2, 1, new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }));
 
-		Assert.AreEqual(PngCodec.MinHeaderBytes, codec.MinHeaderLength);
+		Assert.AreEqual(PngCodec.MinHeaderBytes, codec.MinHeaderBytes);
 		Assert.IsTrue(codec.CanDecode(png));
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, codec.Decode(png, new ImageDecodeOptions { MaxPixels = 2 }).GetImage().Pixels.ToArray());
 	}

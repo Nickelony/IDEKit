@@ -15,7 +15,7 @@ namespace Nickelony.Lsp.Client;
 /// </item>
 /// <item>
 /// <description>
-/// A request is reported once. After the first entry, a request that waited past the bound
+/// A request is reported once. After the first entry, a request that waited past the threshold
 /// is reported only when the server sent a message since, so a server that stopped answering produces one entry
 /// and not one per request.
 /// </description>
@@ -35,7 +35,7 @@ namespace Nickelony.Lsp.Client;
 /// <code>
 /// var options = LanguageServerClientOptions.Default with
 /// {
-///     HangReport = HangReportOptions.Default with { RequestWaitBound = TimeSpan.FromSeconds(10) }
+///     HangReport = HangReportOptions.Default with { RequestWaitThreshold = TimeSpan.FromSeconds(10) }
 /// };
 /// </code>
 /// </example>

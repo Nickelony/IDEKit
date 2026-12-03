@@ -235,7 +235,7 @@ public sealed class NameSuggesterTests
 	}
 
 	[TestMethod]
-	public void Suggest_MoreNamesThanMaxCount_CutsTheFarthest()
+	public void Suggest_MoreNamesThanMaxSuggestions_CutsTheFarthest()
 	{
 		string[] names = ["abcd", "abce", "abcf", "abcg", "abxx"];
 

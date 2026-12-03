@@ -52,8 +52,8 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public void Edited_IsRaisedByAViewWithAPublishDelay_AndNotByAViewThatPublishesEachChange()
 	{
-		var debounced = new TestTextView(publishDelay: TimeSpan.FromSeconds(1));
-		var immediate = new TestTextView(publishDelay: TimeSpan.Zero);
+		var debounced = new TestTextView(publishDebounceDelay: TimeSpan.FromSeconds(1));
+		var immediate = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 
 		debounced.Open(Snapshot("print(1)"));
 		immediate.Open(Snapshot("print(1)"));
@@ -273,7 +273,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public async Task ZeroPublishDelay_PublishesEachChange()
 	{
 		await using var host = new CoordinatorTestHost();
-		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 
 		DocumentSnapshot opened = (await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view)).Snapshot!;
 
@@ -290,7 +290,7 @@ public sealed partial class DocumentTextViewBaseTests
 	[TestMethod]
 	public void ZeroPublishDelay_DoesNotPublishTheTextThatAnAdoptedSnapshotReplaced()
 	{
-		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 		view.Open(Snapshot("print(1)"));
 
 		int raised = 0;
@@ -307,7 +307,7 @@ public sealed partial class DocumentTextViewBaseTests
 	{
 		var dispatcher = new FakeUiDispatcher();
 		var delay = TimeSpan.FromMilliseconds(300);
-		var view = new TestTextView(dispatcher: dispatcher, publishDelay: delay);
+		var view = new TestTextView(dispatcher: dispatcher, publishDebounceDelay: delay);
 
 		view.Open(Snapshot("print(1)"));
 		List<DocumentReplaceRequest> published = CapturePublications(view);
@@ -328,7 +328,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public void PositivePublishDelay_ADirectPublicationCancelsTheDebouncedOne()
 	{
 		var dispatcher = new FakeUiDispatcher();
-		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromMilliseconds(300));
+		var view = new TestTextView(dispatcher: dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300));
 
 		view.Open(Snapshot("print(1)"));
 		List<DocumentReplaceRequest> published = CapturePublications(view);
@@ -344,7 +344,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public void PositivePublishDelay_ATickWithNothingPending_PublishesNothing()
 	{
 		var dispatcher = new FakeUiDispatcher();
-		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromMilliseconds(300));
+		var view = new TestTextView(dispatcher: dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300));
 
 		view.Open(Snapshot("print(1)"));
 		List<DocumentReplaceRequest> published = CapturePublications(view);
@@ -366,7 +366,7 @@ public sealed partial class DocumentTextViewBaseTests
 	{
 		// The tick stands for a timer that fired before the disposal canceled it, so it still runs.
 		var dispatcher = new FakeUiDispatcher { RunsCanceledCallbacks = true };
-		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromMilliseconds(300));
+		var view = new TestTextView(dispatcher: dispatcher, publishDebounceDelay: TimeSpan.FromMilliseconds(300));
 
 		view.Open(Snapshot("print(1)"));
 		List<DocumentReplaceRequest> published = CapturePublications(view);

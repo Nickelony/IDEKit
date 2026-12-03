@@ -45,7 +45,7 @@ internal sealed class WorkspaceRoots
 	internal IReadOnlyList<WorkspaceFolder> Folders => Snapshot.Folders;
 
 	/// <summary>The roots as one text for log messages.</summary>
-	internal string DisplayText => string.Join(", ", Snapshot.RootFolderPaths);
+	internal string WorkspaceRootFolderPathsDisplayText => string.Join(", ", Snapshot.RootFolderPaths);
 
 	/// <summary>Normalizes the host's root folder paths and derives the workspace folders for them.</summary>
 	/// <param name="workspaceRootFolderPaths">

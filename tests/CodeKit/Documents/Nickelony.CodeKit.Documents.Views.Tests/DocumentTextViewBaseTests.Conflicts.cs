@@ -11,7 +11,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public async Task ReloadingACleanDocumentWhoseFileIsGone_KeepsTheEditorTextAndASaveWritesTheFileAgain()
 	{
 		await using var host = new CoordinatorTestHost();
-		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 
 		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
 

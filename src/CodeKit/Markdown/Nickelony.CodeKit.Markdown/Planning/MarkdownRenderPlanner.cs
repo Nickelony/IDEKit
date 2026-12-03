@@ -184,7 +184,7 @@ public static class MarkdownRenderPlanner
 	}
 
 	// The toolkit rejects a font size above its own limit, so an extreme scale would fail the whole rendering;
-	// capping at the theme's font-size upper bound keeps the document renderable instead.
+	// capping at the theme's maximum font size keeps the document renderable instead.
 	private static double GetHeadingFontSize(MarkdownRenderTheme theme, int level)
 	{
 		return MarkdownLayout.GetHeadingFontSize(

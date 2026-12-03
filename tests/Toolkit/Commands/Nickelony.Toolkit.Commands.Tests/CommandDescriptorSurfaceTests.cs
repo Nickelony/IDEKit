@@ -118,7 +118,7 @@ public sealed class CommandDescriptorSurfaceTests
 	public void WithChecked_ANullCheck_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => Plain().WithChecked(null!));
 
 	[TestMethod]
-	public void GetIsChecked_AskTheCheckEachTime()
+	public void IsChecked_AskTheCheckEachTime()
 	{
 		bool state = false;
 		CommandDescriptor descriptor = Plain().WithChecked(() => state);

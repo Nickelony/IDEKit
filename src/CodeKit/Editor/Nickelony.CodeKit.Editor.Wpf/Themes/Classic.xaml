@@ -88,7 +88,7 @@
 		Opacity="0.45"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedWordBrush}"
+		x:Key="{x:Static local:EditorResourceKeys.DiffPanelAddedInlineBrush}"
 		Color="{x:Static SystemColors.HighlightColor}"
 		Opacity="0.55"
 	/>
@@ -98,7 +98,7 @@
 		Opacity="0.42"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedWordBrush}"
+		x:Key="{x:Static local:EditorResourceKeys.DiffPanelRemovedInlineBrush}"
 		Color="{x:Static SystemColors.WindowTextColor}"
 		Opacity="0.47"
 	/>

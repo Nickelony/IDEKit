@@ -10,7 +10,7 @@ public sealed class DocumentUriComparerContainmentTests
 	private static readonly LocalPathComparisonPolicy s_sensitive = LocalPathComparisonPolicy.CaseSensitive;
 
 	[TestMethod]
-	public void AFolderOutsideEveryVolume_FollowsTheFileDefault()
+	public void AFolderOutsideEveryVolume_FollowsTheDefaultPathComparison()
 	{
 		Assert.IsTrue(Comparer(s_insensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
 		Assert.IsFalse(Comparer(s_sensitive).IsFolderOrDescendant(Join(s_work, "SRC", "A.cs"), Join(s_work, "src")));
@@ -126,11 +126,11 @@ public sealed class DocumentUriComparerContainmentTests
 
 	private static string Join(params string[] segments) => System.IO.Path.Combine(segments);
 
-	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)
+	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy defaultPathComparison, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)
 	{
 		return new DocumentIdentityPolicy
 		{
-			DefaultPathComparison = fileDefault,
+			DefaultPathComparison = defaultPathComparison,
 			VolumePathComparisons = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule),
 		}.Comparer;
 	}

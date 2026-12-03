@@ -224,7 +224,7 @@ public sealed class AtomicFileWriter
 
 			cancellationToken.ThrowIfCancellationRequested();
 
-			if (options.CheckPreconditionAsync is { } precondition && !await precondition(cancellationToken).ConfigureAwait(false))
+			if (options.CheckPreconditionAsync is { } checkPreconditionAsync && !await checkPreconditionAsync(cancellationToken).ConfigureAwait(false))
 				return new AtomicWriteResult(AtomicWriteOutcome.Rejected);
 
 			cancellationToken.ThrowIfCancellationRequested();
@@ -375,16 +375,16 @@ public sealed class AtomicFileWriter
 
 	// Presents the precondition to the retry, which reports a declination as a non-null answer. It runs again only after an attempt that
 	// published nothing, so an I/O error of its own is wrapped to reach the caller as a failed write and not as an unknown publish.
-	private static Func<CancellationToken, Task<object?>>? AsDeclination(Func<CancellationToken, Task<bool>>? precondition)
+	private static Func<CancellationToken, Task<object?>>? AsDeclination(Func<CancellationToken, Task<bool>>? checkPreconditionAsync)
 	{
-		if (precondition is null)
+		if (checkPreconditionAsync is null)
 			return null;
 
 		return async token =>
 		{
 			try
 			{
-				return await precondition(token).ConfigureAwait(false) ? null : s_declined;
+				return await checkPreconditionAsync(token).ConfigureAwait(false) ? null : s_declined;
 			}
 			catch (IOException exception)
 			{
@@ -534,7 +534,7 @@ public sealed class AtomicFileWriter
 	// because the publish restores them with the rest. On Windows the file is created with the access control list of the destination.
 	private static async Task StageAsync(
 		string stagedPath,
-		Func<Stream, CancellationToken, Task> writeContent,
+		Func<Stream, CancellationToken, Task> writeContentAsync,
 		DateTime? lastWriteTimeUtc,
 		UnixFileMode? destinationMode,
 		FileSecurity? destinationSecurity,
@@ -560,7 +560,7 @@ public sealed class AtomicFileWriter
 
 		await using (stream.ConfigureAwait(false))
 		{
-			await writeContent(stream, cancellationToken).ConfigureAwait(false);
+			await writeContentAsync(stream, cancellationToken).ConfigureAwait(false);
 			stream.Flush(flushToDisk: true);
 		}
 

@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.Localization.Tests;
 public sealed class CompositeFormatValidationTests
 {
 	[TestMethod]
-	public void Require_AFormatThatUsesFewerArgumentsThanTheCallSupplies_ReturnsTheTextUnchanged()
+	public void Validate_AFormatThatUsesFewerArgumentsThanTheCallSupplies_ReturnsTheTextUnchanged()
 	{
 		Assert.AreEqual("{0} of {1}", CompositeFormatValidation.Validate("{0} of {1}", "Counter", 2));
 		Assert.AreEqual("{1} only", CompositeFormatValidation.Validate("{1} only", "Counter", 2));
@@ -16,7 +16,7 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void Require_AnIndexAtOrPastTheArgumentCount_ThrowsAnArgumentExceptionNamingTheParameter()
+	public void Validate_AnIndexAtOrPastTheArgumentCount_ThrowsAnArgumentExceptionNamingTheParameter()
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Validate("{1} of {0}", "Counter", 1));
 
@@ -25,36 +25,36 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void Require_AnUnclosedBrace_ThrowsAnArgumentException() =>
+	public void Validate_AnUnclosedBrace_ThrowsAnArgumentException() =>
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Validate("{0", "Counter", 1));
 
 	[TestMethod]
-	public void Require_NoArguments_RefusesEveryPlaceholder()
+	public void Validate_NoArguments_RefusesEveryPlaceholder()
 	{
 		Assert.AreEqual("plain", CompositeFormatValidation.Validate("plain", "Text", 0));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Validate("{0}", "Text", 0));
 	}
 
 	[TestMethod]
-	public void Require_ANegativeCount_Throws() =>
+	public void Validate_ANegativeCount_Throws() =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => CompositeFormatValidation.Validate("{0}", "Text", -1));
 
 	[TestMethod]
-	public void Require_ANullTextOrName_Throws()
+	public void Validate_ANullTextOrName_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Validate(null!, "Text", 1));
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.Validate("{0}", null!, 1));
 	}
 
 	[TestMethod]
-	public void Require_TheCountForm_JudgesASpecifierByAnInteger()
+	public void Validate_TheCountForm_JudgesASpecifierByAnInteger()
 	{
 		Assert.AreEqual("{0:X}", CompositeFormatValidation.Validate("{0:X}", "Counter", 1));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Validate("{0:t}", "Counter", 1));
 	}
 
 	[TestMethod]
-	public void Require_AnIntegerCountAndAnExplicitCastOfACharacter_BindToTheCountForm()
+	public void Validate_AnIntegerCountAndAnExplicitCastOfACharacter_BindToTheCountForm()
 	{
 		Assert.AreEqual("{62}", CompositeFormatValidation.Validate("{62}", "Counter", (int)'?'));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.Validate("{63}", "Counter", (int)'?'));
@@ -68,7 +68,7 @@ public sealed class CompositeFormatValidationTests
 	[DataRow(typeof(sbyte))]
 	[DataRow(typeof(short))]
 	[DataRow(typeof(ushort))]
-	public void Require_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
+	public void Validate_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
 	{
 		MethodInfo? method = typeof(CompositeFormatValidation).GetMethod(nameof(CompositeFormatValidation.Validate), [typeof(string), typeof(string), countType]);
 
@@ -89,7 +89,7 @@ public sealed class CompositeFormatValidationTests
 	[DataRow(typeof(sbyte))]
 	[DataRow(typeof(short))]
 	[DataRow(typeof(ushort))]
-	public void RequirePlural_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
+	public void ValidatePlural_ACountOfASmallerKind_IsAnObsoleteErrorThatEditorsHide(Type countType)
 	{
 		MethodInfo? method = typeof(CompositeFormatValidation).GetMethod(nameof(CompositeFormatValidation.ValidatePlural), [typeof(PluralText), typeof(string), countType]);
 
@@ -104,7 +104,7 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void RequirePlural_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
+	public void ValidatePlural_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
 	{
 		MethodInfo[] countForms = [.. typeof(CompositeFormatValidation)
 			.GetMethods(BindingFlags.Public | BindingFlags.Static)
@@ -115,7 +115,7 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void Require_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
+	public void Validate_TheIntegerCount_IsTheOnlyCountFormWithoutAnObsoleteMarker()
 	{
 		MethodInfo[] countForms = [.. typeof(CompositeFormatValidation)
 			.GetMethods(BindingFlags.Public | BindingFlags.Static)
@@ -126,21 +126,21 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void RequireWithSamples_SamplesOfAFloatingPointNumber_RefuseAnIntegerSpecifierAndAcceptItsOwn()
+	public void ValidateWithSamples_SamplesOfAFloatingPointNumber_RefuseAnIntegerSpecifierAndAcceptItsOwn()
 	{
 		Assert.AreEqual("{0:F2}", CompositeFormatValidation.ValidateWithSamples("{0:F2}", "Ratio", 1.5));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidateWithSamples("{0:X}", "Ratio", 1.5));
 	}
 
 	[TestMethod]
-	public void RequireWithSamples_SamplesOfADate_AcceptADateSpecifier()
+	public void ValidateWithSamples_SamplesOfADate_AcceptADateSpecifier()
 	{
 		Assert.AreEqual("{0:t} {1}", CompositeFormatValidation.ValidateWithSamples("{0:t} {1}", "Moment", new DateTime(2026, 11, 22), "name"));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidateWithSamples("{0:t} {2}", "Moment", new DateTime(2026, 11, 22), "name"));
 	}
 
 	[TestMethod]
-	public void RequireWithSamples_OneSampleOfAKindThatConvertsToAnInteger_IsASampleAndNeverTheCount()
+	public void ValidateWithSamples_OneSampleOfAKindThatConvertsToAnInteger_IsASampleAndNeverTheCount()
 	{
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidateWithSamples("{5}", "Letter", '?'));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidateWithSamples("{150}", "Small", (byte)200));
@@ -151,13 +151,13 @@ public sealed class CompositeFormatValidationTests
 	}
 
 	[TestMethod]
-	public void RequireWithSamples_AnEnumSample_RefusesASpecifierThatAnEnumRejects()
+	public void ValidateWithSamples_AnEnumSample_RefusesASpecifierThatAnEnumRejects()
 	{
 		Assert.AreEqual("{0:G} {0:D}", CompositeFormatValidation.ValidateWithSamples("{0:G} {0:D}", "Day", DayOfWeek.Monday));
 		Assert.ThrowsExactly<ArgumentException>(() => CompositeFormatValidation.ValidateWithSamples("{0:N0}", "Day", DayOfWeek.Monday));
 	}
 
 	[TestMethod]
-	public void RequireWithSamples_ANullSampleArray_Throws() =>
+	public void ValidateWithSamples_ANullSampleArray_Throws() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => CompositeFormatValidation.ValidateWithSamples("{0}", "Text", (object?[])null!));
 }

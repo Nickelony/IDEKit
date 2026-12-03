@@ -105,7 +105,7 @@ internal sealed class OperationGate
 				return OperationBeginResult.NotFound();
 
 			if (document.DocumentKey != identity.DocumentKey)
-				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleDocumentInstance, document, CreateSnapshot(document));
+				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleInstance, document, CreateSnapshot(document));
 
 			if (document.Version != identity.Version)
 				return OperationBeginResult.Rejected(OperationBeginOutcome.StaleVersion, document, CreateSnapshot(document));

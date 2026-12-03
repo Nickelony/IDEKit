@@ -75,9 +75,9 @@ public static partial class DragAndDropBehavior
 		defaultValue: true
 	);
 
-	/// <summary>Identifies the <c>ReordersWithKeys</c> attached property.</summary>
+	/// <summary>Identifies the <c>ReorderWithKeys</c> attached property.</summary>
 	public static readonly AttachedProperty<bool> ReorderWithKeysProperty = AvaloniaProperty.RegisterAttached<Control, bool>(
-		"ReordersWithKeys",
+		"ReorderWithKeys",
 		typeof(DragAndDropBehavior),
 		defaultValue: true
 	);
@@ -263,7 +263,7 @@ public static partial class DragAndDropBehavior
 		element.SetValue(ShowsPreviewProperty, value);
 	}
 
-	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReordersWithKeys']/*"/>
+	/// <include file="../../../../shared/docs/DragAndDropBehavior.xml" path="doc/members/member[@name='DragAndDropBehavior.ReorderWithKeys']/*"/>
 	public static bool GetReorderWithKeys(AvaloniaObject element)
 	{
 		ArgumentNullException.ThrowIfNull(element);

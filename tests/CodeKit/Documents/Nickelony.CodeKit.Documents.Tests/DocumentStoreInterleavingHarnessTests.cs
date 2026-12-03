@@ -57,7 +57,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 			// that broke them.
 			AssertStoreInvariants(store, root);
 
-			if (affected is not null && await CheckPersistedContentIsIndependentlyVisibleAsync(affected, step, seed))
+			if (affected is not null && await CheckSavedContentIsIndependentlyVisibleAsync(affected, step, seed))
 				persisted++;
 		}
 
@@ -188,7 +188,7 @@ public sealed class DocumentStoreInterleavingHarnessTests
 	/// Only a document that reports an on-disk state and no unsaved content makes a claim about the file's bytes,
 	/// so a dirty or not-yet-written document is skipped.
 	/// </remarks>
-	private static async Task<bool> CheckPersistedContentIsIndependentlyVisibleAsync(DocumentSnapshot snapshot, int step, int seed)
+	private static async Task<bool> CheckSavedContentIsIndependentlyVisibleAsync(DocumentSnapshot snapshot, int step, int seed)
 	{
 		if (!snapshot.ExistsOnDisk || snapshot.IsDirty)
 			return false;

@@ -65,7 +65,7 @@ public sealed class EditorDockPresenter : IDisposable
 	private readonly List<Action> _unsubscribe = [];
 	private readonly Dictionary<Window, Action> _windowCleanups = [];
 
-	private IDisposable? _dragHold;
+	private IDisposable? _dragDeferral;
 	private bool _isDisposed;
 
 	/// <param name="layout">The layout that owns the editor area.</param>
@@ -154,7 +154,7 @@ public sealed class EditorDockPresenter : IDisposable
 		_synchronizer = new DockingSynchronizer(layout, target: _target, dispatcher, logger);
 		_coalescer = new DockingCloseCoalescer(closer, dispatcher);
 
-		_factory.Hold = _synchronizer.DeferReconcile;
+		_factory.DeferReconcile = _synchronizer.DeferReconcile;
 		_factory.RequestReconcile = _synchronizer.RequestReconcile;
 
 		Subscribe();
@@ -237,7 +237,7 @@ public sealed class EditorDockPresenter : IDisposable
 		foreach (Action detach in _windowCleanups.Values.ToArray())
 			detach();
 
-		_dragHold?.Dispose();
+		_dragDeferral?.Dispose();
 		_synchronizer.Dispose();
 
 		DockSettings.SelectorEnabled = _wasSelectorEnabled;
@@ -372,12 +372,12 @@ public sealed class EditorDockPresenter : IDisposable
 
 	// A window that the user drags runs the move loop of the window system, which pumps the dispatcher, so the reconcile waits for the drop.
 	private void HandleWindowMoveDragBegin(object? sender, global::Dock.Model.Core.Events.WindowMoveDragBeginEventArgs e) =>
-		_dragHold ??= _synchronizer.DeferReconcile();
+		_dragDeferral ??= _synchronizer.DeferReconcile();
 
 	private void HandleWindowMoveDragEnd(object? sender, global::Dock.Model.Core.Events.WindowMoveDragEndEventArgs e)
 	{
-		_dragHold?.Dispose();
-		_dragHold = null;
+		_dragDeferral?.Dispose();
+		_dragDeferral = null;
 
 		_synchronizer.RequestReconcile();
 	}

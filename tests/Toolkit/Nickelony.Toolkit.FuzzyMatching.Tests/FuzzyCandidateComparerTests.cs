@@ -11,7 +11,7 @@ public sealed class FuzzyCandidateComparerTests
 		return new Entry(label, description, Candidate: new FuzzyCandidate(label, description, match), recency);
 	}
 
-	private static FuzzyCandidateComparer<Entry> ComparerOf(IComparer<Entry>? tiebreak = null) => new(entry => entry.Candidate, tiebreak);
+	private static FuzzyCandidateComparer<Entry> ComparerOf(IComparer<Entry>? tieBreaker = null) => new(entry => entry.Candidate, tieBreaker);
 
 	private static string[] Order(IEnumerable<Entry> entries, IComparer<Entry> comparer) =>
 		[.. entries.OrderBy(entry => entry, comparer).Select(entry => entry.Label)];
@@ -37,20 +37,20 @@ public sealed class FuzzyCandidateComparerTests
 	}
 
 	[TestMethod]
-	public void Compare_TheTiebreak_RunsBetweenTheScoreAndTheOtherRules()
+	public void Compare_TheTieBreaker_RunsBetweenTheScoreAndTheOtherRules()
 	{
 		var matcher = new FuzzyMatcher("doc");
 
 		Entry[] entries = [Match(matcher, "docs", recency: 5), Match(matcher, "docx", recency: 1)];
 		var byRecency = Comparer<Entry>.Create((left, right) => left.Recency.CompareTo(right.Recency));
 
-		// The label that sorts first wins without a tiebreak, and the lower recency wins with one.
+		// The label that sorts first wins without a tie-breaker, and the lower recency wins with one.
 		Assert.AreSequenceEqual(["docs", "docx"], Order(entries, ComparerOf()));
 		Assert.AreSequenceEqual(["docx", "docs"], Order(entries, ComparerOf(byRecency)));
 	}
 
 	[TestMethod]
-	public void Compare_TheTiebreak_NeverOutranksTheKindOrTheScore()
+	public void Compare_TheTieBreaker_NeverOutranksTheKindOrTheScore()
 	{
 		var matcher = new FuzzyMatcher("form");
 

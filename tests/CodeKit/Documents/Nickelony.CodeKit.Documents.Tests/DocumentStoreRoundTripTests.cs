@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Tests;
 public sealed class DocumentStoreRoundTripTests
 {
 	[TestMethod]
-	public async Task Commit_PreservesTheByteOrderMarkOfTheOpenedFile()
+	public async Task Save_PreservesTheByteOrderMarkOfTheOpenedFile()
 	{
 		using var temp = new TemporaryFolder();
 

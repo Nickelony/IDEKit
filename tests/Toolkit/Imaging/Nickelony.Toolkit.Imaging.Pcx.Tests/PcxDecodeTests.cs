@@ -212,7 +212,7 @@ public sealed class PcxDecodeTests
 	public void Decode_BytesThatAreNoPcx_AreUnrecognized() => Assert.AreEqual(ImageDecodeOutcome.Unrecognized, PcxCodec.Decode(new byte[300]).Outcome);
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheFirstFourBytes() => Assert.AreEqual(4, PcxCodec.MinHeaderBytes);
+	public void MinHeaderBytes_IsTheFirstFourBytes() => Assert.AreEqual(4, PcxCodec.MinHeaderBytes);
 
 	[TestMethod]
 	[DataRow(0)]
@@ -248,7 +248,7 @@ public sealed class PcxDecodeTests
 		IImageCodec codec = PcxCodec.Instance;
 		byte[] pcx = codec.Encode(new RasterImage(2, 1, new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }));
 
-		Assert.AreEqual(PcxCodec.MinHeaderBytes, codec.MinHeaderLength);
+		Assert.AreEqual(PcxCodec.MinHeaderBytes, codec.MinHeaderBytes);
 		Assert.IsTrue(codec.CanDecode(pcx));
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, codec.Decode(pcx, new ImageDecodeOptions { MaxPixels = 2 }).GetImage().Pixels.ToArray());
 	}

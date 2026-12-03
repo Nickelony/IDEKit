@@ -125,10 +125,10 @@ public sealed class NavigationLocationPlannerTests
 		Assert.IsNull(Plan("a\nb\nc", caretOffset: 2, new TextRange(2, 0)).ScrollLineNumber);
 
 	[TestMethod]
-	public void Plan_PreferredLineBeyondTheDocument_ClampsToTheLastLine() =>
+	public void Plan_PreferredLineNumberBeyondTheDocument_ClampsToTheLastLine() =>
 		Assert.AreEqual(3, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredLineNumber: 99).ScrollLineNumber);
 
 	[TestMethod]
-	public void Plan_PreferredLineBelowOne_ClampsToTheFirstLine() =>
+	public void Plan_PreferredLineNumberBelowOne_ClampsToTheFirstLine() =>
 		Assert.AreEqual(1, Plan(text: "a\nb\nc", caretOffset: 0, selection: new TextRange(0, 0), preferredLineNumber: -4).ScrollLineNumber);
 }

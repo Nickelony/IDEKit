@@ -260,7 +260,7 @@ public sealed class LanguageConfigurationParserTests
 	[DataRow("""{ "folding": { "offSide": "yes" } }""", DisplayName = "AnOffSideThatIsNoBoolean")]
 	[DataRow("""{ "onEnterRules": [ { "action": { "indent": "none" } } ] }""", DisplayName = "ARuleWithNoBeforeText")]
 	[DataRow("""{ "onEnterRules": [ { "beforeText": "x", "action": { "indent": "sideways" } } ] }""", DisplayName = "ARuleWithAnUnknownAction")]
-	[DataRow("""{ "stringLiterals": ["round"] }""", DisplayName = "AnUnknownStringStyle")]
+	[DataRow("""{ "stringLiterals": ["round"] }""", DisplayName = "AnUnknownStringLiteralStyle")]
 	public void AFileThatBreaksTheFormat_Throws(string json) => Assert.ThrowsExactly<FormatException>(() => LanguageConfigurationParser.Parse(json));
 
 	[TestMethod]

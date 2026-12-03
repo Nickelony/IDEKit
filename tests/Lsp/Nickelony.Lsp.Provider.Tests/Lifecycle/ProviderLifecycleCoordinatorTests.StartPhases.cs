@@ -5,7 +5,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_WhenTheFailureLatchIsSet_RefusesTheCallerBeforeItQueuesOnTheStartupLock()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 1);
 
 		fixture.RequiredClient.StartResult = false;
 
@@ -26,7 +26,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_WhenTheStartItQueuedBehindReachedTheFailureLatch_DoesNotStartAgain()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 1);
 
 		var startGate = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondCallerWaiting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -99,7 +99,7 @@ public sealed partial class ProviderLifecycleCoordinatorTests
 	[TestMethod]
 	public async Task EnsureConnectionStartedAsync_WhenTheLatchIsReachedWhileTheCallerQueues_ReportsTheFailedState()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 1);
 
 		// Another caller's start fails and reaches the latch after this caller decided to start.
 		fixture.TestHooks.StartupLockWaitObserver = () => fixture.StartupState.RegisterStartupFailure();

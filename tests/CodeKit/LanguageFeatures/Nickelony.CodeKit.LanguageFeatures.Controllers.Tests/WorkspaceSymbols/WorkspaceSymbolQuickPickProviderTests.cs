@@ -36,16 +36,16 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 
 	private static WorkspaceSymbolQuickPickProvider ProviderOver(
 		IReadOnlyList<IWorkspaceSymbolProvider> providers,
-		Func<WorkspaceSymbol, CancellationToken, Task>? openAsync = null,
+		Func<WorkspaceSymbol, CancellationToken, Task>? openSymbolAsync = null,
 		WorkspaceSymbolQuickPickOptions? options = null,
 		Action<Exception>? reportFault = null,
-		DocumentIdentityPolicy? identity = null
+		DocumentIdentityPolicy? identityPolicy = null
 	)
 	{
 		return new(
 			getProviders: () => providers,
-			openSymbolAsync: openAsync ?? ((_, _) => Task.CompletedTask),
-			identityPolicy: identity ?? new DocumentIdentityPolicy(),
+			openSymbolAsync: openSymbolAsync ?? ((_, _) => Task.CompletedTask),
+			identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(),
 			options: options ?? WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root] },
 			reportFault
 		);
@@ -289,7 +289,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			ProviderOver(
 				[upper, lower],
 				options: options,
-				identity: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }
+				identityPolicy: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive }
 			),
 
 			"u",
@@ -300,7 +300,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 			ProviderOver(
 				[upper, lower],
 				options: options,
-				identity: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive }
+				identityPolicy: new DocumentIdentityPolicy { DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive }
 			),
 
 			"u",
@@ -314,7 +314,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	[TestMethod]
 	public async Task GetItemsAsync_TheVolumeOfEachDocumentDecidesWhichResultsNameOneDocument()
 	{
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [InRoot("cs")] = LocalPathComparisonPolicy.CaseSensitive },
@@ -333,7 +333,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 		WorkspaceSymbolQuickPickOptions options = WorkspaceSymbolQuickPickOptions.Default with { RootFolderPaths = [s_root] };
 
 		IReadOnlyList<QuickPickItem> items = await ListAsync(
-			ProviderOver([upper, lower], options: options, identity: identity),
+			ProviderOver([upper, lower], options: options, identityPolicy: identityPolicy),
 			"u",
 			TestContext.CancellationToken
 		);
@@ -1081,7 +1081,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public async Task GetItemsAsync_ALoadingWaitOfZero_AsksOnce()
+	public async Task GetItemsAsync_ALoadTimeoutOfZero_AsksOnce()
 	{
 		var loading = new LoadingProvider();
 
@@ -1115,7 +1115,7 @@ public sealed class WorkspaceSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void LoadingWait_RejectsANegativeValue()
+	public void LoadTimeout_RejectsANegativeValue()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			WorkspaceSymbolQuickPickOptions.Default with

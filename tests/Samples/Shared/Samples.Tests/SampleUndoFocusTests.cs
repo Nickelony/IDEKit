@@ -49,8 +49,8 @@ public sealed class SampleUndoFocusTests
 
 			async workbench =>
 			{
-				string original = Path.Combine(workbench.Files.Root, "lib", "util.lua");
-				string renamed = Path.Combine(workbench.Files.Root, "lib", "helpers.lua");
+				string original = Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua");
+				string renamed = Path.Combine(workbench.Files.RootFolderPath, "lib", "helpers.lua");
 
 				await workbench.Entries.RenameEntryAsync(original, "helpers.lua");
 
@@ -102,7 +102,7 @@ public sealed class SampleUndoFocusTests
 			{
 				workbench.Tabs.IsExplorerFocused = true;
 
-				_ = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				_ = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				Assert.AreSame(ExplorerHistory(workbench), workbench.Undo.UndoTracker.ActiveHistory);
 

@@ -276,7 +276,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(beside);
 
 		RequireGroup(beside);
-		RequireKind(direction);
+		RequireDirection(direction);
 		EditorGroup created = NewGroup(beside.Area);
 		EditorTree.InsertBeside(area: beside.Area, target: beside, node: created, direction);
 		var tab = new EditorTab(documentUri, tag, isPinned: false) { IsPreview = isPreview };
@@ -482,7 +482,7 @@ public sealed class EditorLayout
 		ArgumentNullException.ThrowIfNull(tab);
 
 		EditorGroup source = RequireTab(tab);
-		RequireKind(direction);
+		RequireDirection(direction);
 		EditorGroup created = NewGroup(source.Area);
 		EditorTree.InsertBeside(area: source.Area, target: source, node: created, direction);
 		var shown = new EditorTab(documentUri ?? tab.DocumentUri, tag, isPinned: false);
@@ -527,7 +527,7 @@ public sealed class EditorLayout
 		EditorGroup source = RequireTab(tab);
 
 		RequireGroup(beside);
-		RequireKind(direction);
+		RequireDirection(direction);
 
 		if (ReferenceEquals(source, beside) && source.TabList.Count == 1)
 			return source;
@@ -651,7 +651,7 @@ public sealed class EditorLayout
 		RequireGroup(target);
 
 		if (direction is { } side)
-			RequireKind(side);
+			RequireDirection(side);
 
 		if (ReferenceEquals(group, target))
 			return;
@@ -672,7 +672,7 @@ public sealed class EditorLayout
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="split"/> is not part of this layout, <paramref name="shares"/> holds another count
-	/// than the split has children, or a size is not positive and finite.
+	/// than the split has children, or a share is not positive and finite.
 	/// </exception>
 	/// <remarks>
 	/// A change of every share by less than a millionth changes nothing and raises nothing, so a splitter that reports
@@ -687,10 +687,10 @@ public sealed class EditorLayout
 			throw new ArgumentException("The split is not part of this layout.", nameof(split));
 
 		if (shares.Count != split.ChildList.Count)
-			throw new ArgumentException("A split needs one size for each child.", nameof(shares));
+			throw new ArgumentException("A split needs one share for each child.", nameof(shares));
 
-		if (shares.Any(static size => !double.IsFinite(size) || size <= 0))
-			throw new ArgumentException("A size must be positive and finite.", nameof(shares));
+		if (shares.Any(static share => !double.IsFinite(share) || share <= 0))
+			throw new ArgumentException("A share must be positive and finite.", nameof(shares));
 
 		IReadOnlyList<double> normalizedShares = EditorTree.Normalize(shares);
 
@@ -747,7 +747,7 @@ public sealed class EditorLayout
 	/// <item><description>A node is null, is both a group and a split, or is neither.</description></item>
 	/// <item>
 	/// <description>
-	/// A split has fewer than two children, an orientation that no member names, or sizes that do not match
+	/// A split has fewer than two children, an orientation that no member names, or shares that do not match
 	/// its children or are not positive and finite.
 	/// </description>
 	/// </item>
@@ -923,7 +923,7 @@ public sealed class EditorLayout
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The restore repairs what it can: missing sizes become equal shares, and sizes that do not sum to 1 are scaled.
+	/// The restore repairs what it can: missing shares become equal shares, and shares that do not sum to 1 are scaled.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -1054,7 +1054,7 @@ public sealed class EditorLayout
 		Publish();
 	}
 
-	private static void RequireKind(EditorSplitDirection direction)
+	private static void RequireDirection(EditorSplitDirection direction)
 	{
 		if (!Enum.IsDefined(direction))
 			throw new InvalidEnumArgumentException(nameof(direction), (int)direction, typeof(EditorSplitDirection));
@@ -1567,7 +1567,7 @@ public sealed class EditorLayout
 	{
 		List<EditorTab> tabs = [];
 
-		foreach (EditorTabState tabState in state.Tabs ?? [])
+		foreach (EditorTabState tabState in (state.Tabs ?? []).Select(static tab => tab.FoldLegacy()))
 		{
 			if (
 				!DocumentUri.TryParse(tabState.DocumentUri, FileUriAuthorityPolicy.LocalOnly, out DocumentUri? documentUri)

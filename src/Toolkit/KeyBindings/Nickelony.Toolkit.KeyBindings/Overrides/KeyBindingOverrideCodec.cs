@@ -64,9 +64,9 @@ internal sealed partial class KeyBindingOverrideCodec
 		EventId = 4006,
 		EventName = "ChordTooLong",
 		Level = LogLevel.Warning,
-		Message = "Key binding override for '{CommandId}' has a binding of {StrokeCount} strokes, past the limit of {MaxStrokeCount}. Skipping."
+		Message = "Key binding override for '{CommandId}' has a binding of {StrokeCount} strokes, past the limit of {MaxStrokes}. Skipping."
 	)]
-	private static partial void LogChordTooLong(ILogger logger, string commandId, int strokeCount, int maxStrokeCount);
+	private static partial void LogChordTooLong(ILogger logger, string commandId, int strokeCount, int maxStrokes);
 
 	[LoggerMessage(
 		EventId = 4007,
@@ -149,7 +149,7 @@ internal sealed partial class KeyBindingOverrideCodec
 		if (binding.Strokes.Count > KeyChord.MaxStrokes)
 		{
 			if (logDiagnostics)
-				LogChordTooLong(logger: _logger, commandId, strokeCount: binding.Strokes.Count, maxStrokeCount: KeyChord.MaxStrokes);
+				LogChordTooLong(logger: _logger, commandId, strokeCount: binding.Strokes.Count, maxStrokes: KeyChord.MaxStrokes);
 
 			return null;
 		}

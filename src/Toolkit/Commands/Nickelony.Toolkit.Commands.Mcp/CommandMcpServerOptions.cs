@@ -182,7 +182,7 @@ public sealed record CommandMcpServerOptions
 		init
 		{
 			if (value <= TimeSpan.Zero || value > s_maxShutdownTimeout)
-				throw new ArgumentOutOfRangeException(nameof(value), value, "The shutdown grace must be positive and at most one day.");
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The shutdown timeout must be positive and at most one day.");
 
 			_shutdownTimeout = value;
 		}

@@ -121,7 +121,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 			ParentKey = row.ParentRow >= 0 ? row.ParentRow : null,
 		};
 
-		return includeEndingAncestors ? descriptor with { EndingAncestors = GetClosedAncestors(index) } : descriptor;
+		return includeEndingAncestors ? descriptor with { EndingAncestors = GetEndingAncestors(index) } : descriptor;
 	}
 
 	/// <inheritdoc/>
@@ -293,7 +293,7 @@ internal sealed class TreeItemsLayout(Element element) : IItemsLayout
 		ItemsControlSeam.SelectRows(element, [.. _rows.Where(row => items.Any(item => Equals(item, row.Item)))]);
 	}
 
-	private List<(object Key, int Depth)> GetClosedAncestors(int index)
+	private List<(object Key, int Depth)> GetEndingAncestors(int index)
 	{
 		int nextDepth = index + 1 < _rows.Count ? _rows[index + 1].Depth : 0;
 		List<(object Key, int Depth)> ancestors = [];

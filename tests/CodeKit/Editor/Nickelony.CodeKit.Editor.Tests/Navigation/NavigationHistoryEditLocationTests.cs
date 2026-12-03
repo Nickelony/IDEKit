@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 public sealed class NavigationHistoryEditLocationTests
 {
 	[TestMethod]
-	public void LastEdit_GoesToTheLatestEditAwayFromTheCaret()
+	public void PreviousEdit_GoesToTheLatestEditAwayFromTheCaret()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -15,11 +15,11 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(a, 70);
 
-		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToLastEdit(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToPreviousEdit(At(a, 150)));
 	}
 
 	[TestMethod]
-	public void LastEdit_StepsBackThroughOlderEditsAndNextEditStepsForward()
+	public void PreviousEdit_StepsBackThroughOlderEditsAndNextEditStepsForward()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -30,14 +30,14 @@ public sealed class NavigationHistoryEditLocationTests
 
 		NavigationLocation here = At(a, 190);
 
-		NavigationLocation? first = host.GoToLastEdit(here);
-		NavigationLocation? second = host.GoToLastEdit(first!.Value);
-		NavigationLocation? third = host.GoToLastEdit(second!.Value);
+		NavigationLocation? first = host.GoToPreviousEdit(here);
+		NavigationLocation? second = host.GoToPreviousEdit(first!.Value);
+		NavigationLocation? third = host.GoToPreviousEdit(second!.Value);
 
 		Assert.AreEqual(AtOffset(a, (110 * LineWidth) + 1), first);
 		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), second);
 		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), third);
-		Assert.IsNull(host.GoToLastEdit(third!.Value));
+		Assert.IsNull(host.GoToPreviousEdit(third!.Value));
 
 		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToNextEdit(third.Value));
 		Assert.AreEqual(AtOffset(a, (110 * LineWidth) + 1), host.GoToNextEdit(second.Value));
@@ -54,12 +54,12 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 33);
 		host.Edit(a, 37);
 
-		NavigationLocation? latest = host.GoToLastEdit(At(a, 150));
+		NavigationLocation? latest = host.GoToPreviousEdit(At(a, 150));
 
 		Assert.AreEqual(37, latest?.CaretOffset / LineWidth);
 
 		// The three edits are one place, so there is no older one.
-		Assert.IsNull(host.GoToLastEdit(latest!.Value));
+		Assert.IsNull(host.GoToPreviousEdit(latest!.Value));
 	}
 
 	[TestMethod]
@@ -71,9 +71,9 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(a, 40);
 
-		NavigationLocation? latest = host.GoToLastEdit(At(a, 150));
+		NavigationLocation? latest = host.GoToPreviousEdit(At(a, 150));
 
-		Assert.IsNotNull(host.GoToLastEdit(latest!.Value));
+		Assert.IsNotNull(host.GoToPreviousEdit(latest!.Value));
 	}
 
 	[TestMethod]
@@ -85,16 +85,16 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(a, 70);
 
-		NavigationLocation? stepped = host.GoToLastEdit(At(a, 150));
-		host.GoToLastEdit(stepped!.Value);
+		NavigationLocation? stepped = host.GoToPreviousEdit(At(a, 150));
+		host.GoToPreviousEdit(stepped!.Value);
 
 		host.Edit(a, 120);
 
-		Assert.AreEqual(AtOffset(a, (120 * LineWidth) + 1), host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (120 * LineWidth) + 1), host.GoToPreviousEdit(At(a, 190)));
 	}
 
 	[TestMethod]
-	public void LastEdit_PassesOverEditPlacesNearTheCaret()
+	public void PreviousEdit_PassesOverEditPlacesNearTheCaret()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -103,11 +103,11 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 70);
 
 		// The person is at the latest edit, so the step goes to the one before it.
-		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToLastEdit(AtOffset(a, (70 * LineWidth) + 1)));
+		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToPreviousEdit(AtOffset(a, (70 * LineWidth) + 1)));
 	}
 
 	[TestMethod]
-	public void LastEdit_PutsTheCaretPlaceOnTheBackList()
+	public void PreviousEdit_PutsTheCaretPlaceOnTheBackList()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -115,14 +115,14 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.MoveTo(a, 140);
 
-		NavigationLocation? edit = host.GoToLastEdit(At(a, 140));
+		NavigationLocation? edit = host.GoToPreviousEdit(At(a, 140));
 
 		Assert.IsNotNull(edit);
 		Assert.AreEqual(At(a, 140), host.GoBack(edit.Value));
 	}
 
 	[TestMethod]
-	public void LastEdit_DisposedWithoutCompleting_ChangesNothing()
+	public void PreviousEdit_DisposedWithoutCompleting_ChangesNothing()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -135,16 +135,16 @@ public sealed class NavigationHistoryEditLocationTests
 
 		Assert.IsFalse(host.History.CanGoBack);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
-		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToLastEdit(At(a, 150)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1), host.GoToPreviousEdit(At(a, 150)));
 	}
 
 	[TestMethod]
-	public void LastEdit_WithoutAnEdit_BeginsNothing()
+	public void PreviousEdit_WithoutAnEdit_BeginsNothing()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
 
-		Assert.IsNull(host.GoToLastEdit(At(a, 150)));
+		Assert.IsNull(host.GoToPreviousEdit(At(a, 150)));
 		Assert.IsNull(host.GoToNextEdit(At(a, 150)));
 		Assert.IsFalse(host.History.CanGoToPreviousEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
@@ -162,7 +162,7 @@ public sealed class NavigationHistoryEditLocationTests
 		NavigationLocation here = At(a, 250);
 		List<int> lines = [];
 
-		while (host.GoToLastEdit(here) is { } place)
+		while (host.GoToPreviousEdit(here) is { } place)
 		{
 			lines.Add(place.CaretOffset / LineWidth);
 			here = place;
@@ -172,7 +172,7 @@ public sealed class NavigationHistoryEditLocationTests
 	}
 
 	[TestMethod]
-	public void LastEdit_ReturnsToTheTextThatAnEditAboveMoved()
+	public void PreviousEdit_ReturnsToTheTextThatAnEditAboveMoved()
 	{
 		var host = new NavigationHistoryTestHost();
 		DocumentUri a = host.Open("a.lua");
@@ -180,7 +180,7 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 70);
 		host.Insert(a, offset: 0, "inserted\n");
 
-		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1 + 9), host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (70 * LineWidth) + 1 + 9), host.GoToPreviousEdit(At(a, 190)));
 	}
 
 	[TestMethod]
@@ -196,12 +196,12 @@ public sealed class NavigationHistoryEditLocationTests
 		Assert.AreEqual(1, host.AvailabilityChangedCount);
 
 		host.Edit(a, 70);
-		host.GoToLastEdit(At(a, 150));
+		host.GoToPreviousEdit(At(a, 150));
 
 		Assert.IsTrue(host.History.CanGoToPreviousEdit);
 		Assert.IsFalse(host.History.CanGoToNextEdit);
 
-		host.GoToLastEdit(AtOffset(a, (70 * LineWidth) + 1));
+		host.GoToPreviousEdit(AtOffset(a, (70 * LineWidth) + 1));
 
 		Assert.IsFalse(host.History.CanGoToPreviousEdit);
 		Assert.IsTrue(host.History.CanGoToNextEdit);
@@ -218,8 +218,8 @@ public sealed class NavigationHistoryEditLocationTests
 		host.Edit(a, 30);
 		host.Edit(b, 30);
 
-		NavigationLocation? latest = host.GoToLastEdit(At(a, 150));
-		NavigationLocation? older = host.GoToLastEdit(latest!.Value);
+		NavigationLocation? latest = host.GoToPreviousEdit(At(a, 150));
+		NavigationLocation? older = host.GoToPreviousEdit(latest!.Value);
 
 		Assert.AreEqual(b, latest.Value.DocumentUri);
 		Assert.AreEqual(a, older?.DocumentUri);

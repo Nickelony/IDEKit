@@ -913,7 +913,7 @@ public sealed class DocumentSymbolQuickPickProviderTests
 	}
 
 	[TestMethod]
-	public void Options_RejectANullGroupLabelAndANullText()
+	public void Options_RejectANullGetGroupLabelAndANullText()
 	{
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { GetGroupLabel = null! });
 		Assert.ThrowsExactly<ArgumentNullException>(() => DocumentSymbolQuickPickOptions.Default with { Name = null! });

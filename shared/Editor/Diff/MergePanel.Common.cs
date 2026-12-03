@@ -161,11 +161,11 @@ public sealed partial class MergePanel
 		SetMerge(_session.Result);
 	}
 
-	/// <summary>Raised after the result text changed, whether by a load, by an action or by the user.</summary>
+	/// <summary>Raised after the result text changed, whether by setting a merge, by an action or by the user.</summary>
 	public event EventHandler? ResultTextChanged;
 
 	/// <summary>
-	/// Raised after a merge was loaded, or after a conflict changed its state by an action, by an edit or by an undo.
+	/// Raised after a merge was set, or after a conflict changed its state by an action, by an edit or by an undo.
 	/// </summary>
 	public event EventHandler<ResolutionChangedEventArgs>? ResolutionChanged;
 
@@ -206,7 +206,7 @@ public sealed partial class MergePanel
 	public MergeSegment? ConflictAtCaret => FindConflict(ResultEditor.CaretOffset);
 
 	/// <summary>
-	/// The number of times the template was applied, which stays at one while the panel loads merges
+	/// The number of times the template was applied, which stays at one while the panel sets merges
 	/// and resolves conflicts.
 	/// </summary>
 	internal int TemplateApplyCount { get; private set; }
@@ -258,7 +258,7 @@ public sealed partial class MergePanel
 	/// <exception cref="ArgumentNullException"><paramref name="configure"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The documents of the editors stay the same for the life of the panel, so a highlighting that binds to a document
-	/// survives a load.
+	/// survives setting a merge.
 	/// </remarks>
 	public void ConfigureEditors(Action<TextEditor> configure)
 	{
@@ -276,7 +276,7 @@ public sealed partial class MergePanel
 	/// <param name="incomingText">The text of the incoming side, which a text merge calls theirs.</param>
 	/// <exception cref="ArgumentNullException">A text is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Loading clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
+	/// Setting a merge clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
 	/// </remarks>
 	public void SetMerge(string baseText, string currentText, string incomingText) => SetMerge(ThreeWayMerger.Merge(baseText, currentText, incomingText));
 
@@ -284,7 +284,7 @@ public sealed partial class MergePanel
 	/// <param name="result">The merge, such as one a host settled with <see cref="MergeResult.DecideAll"/>.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="result"/> is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// Loading clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
+	/// Setting a merge clears the undo history of every editor and raises <see cref="ResolutionChanged"/>.
 	/// </remarks>
 	public void SetMerge(MergeResult result)
 	{

@@ -11,21 +11,21 @@
 	<ResourceDictionary.ThemeDictionaries>
 		<ResourceDictionary x:Key="Light">
 			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#A0A0A0" />
-			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#0078D4" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushFocused" Color="#0078D4" />
 			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#1E1E1E" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="Dark">
 			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#555555" />
-			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#3794FF" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushFocused" Color="#3794FF" />
 			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#1E1E1E" />
 		</ResourceDictionary>
 
 		<ResourceDictionary x:Key="{x:Static theming:ThemeVariantResolver.HighContrast}">
 			<SolidColorBrush x:Key="ColorSliderBorderBrush" Color="#FFFFFF" />
-			<SolidColorBrush x:Key="ColorSliderBorderBrushActive" Color="#1AEBFF" />
+			<SolidColorBrush x:Key="ColorSliderBorderBrushFocused" Color="#1AEBFF" />
 			<SolidColorBrush x:Key="ColorSliderThumbBackground" Color="#000000" />
 			<SolidColorBrush x:Key="ColorSliderThumbBorderBrush" Color="#FFFFFF" />
 		</ResourceDictionary>
@@ -58,7 +58,7 @@
 		</Setter>
 
 		<Style Selector="^:focus">
-			<Setter Property="BorderBrush" Value="{DynamicResource ColorSliderBorderBrushActive}" />
+			<Setter Property="BorderBrush" Value="{DynamicResource ColorSliderBorderBrushFocused}" />
 		</Style>
 
 		<Style Selector="^:dragging /template/ Border#PART_Thumb">

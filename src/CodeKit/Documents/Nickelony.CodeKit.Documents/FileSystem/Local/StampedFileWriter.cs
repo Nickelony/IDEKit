@@ -189,9 +189,9 @@ internal sealed class StampedFileWriter
 	{
 		if (FileStampReader.ShapeDiffers(destinationPath, expectedStamp))
 		{
-			FileStamp actualStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
+			FileStamp observedStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
 
-			if (EvaluateExpectedStamp(actualStamp, expectedStamp) is { } rejected)
+			if (EvaluateExpectedStamp(observedStamp, expectedStamp) is { } rejected)
 				return rejected;
 		}
 
@@ -226,10 +226,10 @@ internal sealed class StampedFileWriter
 		CancellationToken cancellationToken
 	)
 	{
-		FileStamp actualStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
+		FileStamp observedStamp = await FileStampReader.CaptureAsync(destinationPath, cancellationToken).ConfigureAwait(false);
 
-		return EvaluateExpectedStamp(actualStamp, expectedStamp)
-			?? new FileWriteResult(FileWriteOutcome.ExternalFileConflict, actualStamp);
+		return EvaluateExpectedStamp(observedStamp, expectedStamp)
+			?? new FileWriteResult(FileWriteOutcome.ExternalFileConflict, observedStamp);
 	}
 
 	// The destination path is occupied by a folder where a missing file was expected: the temporary file cannot be moved onto it, and

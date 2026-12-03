@@ -105,7 +105,7 @@ public sealed class BlockCommentServiceTests
 	}
 
 	[TestMethod]
-	public void TryCreatePlan_ReturnsThePlannedEdits()
+	public void TryPlan_ReturnsThePlannedEdits()
 	{
 		var document = new TextDocument("a b c");
 		var service = new BlockCommentService();

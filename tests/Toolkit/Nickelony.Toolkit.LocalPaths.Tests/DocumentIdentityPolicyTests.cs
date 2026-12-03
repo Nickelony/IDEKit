@@ -23,7 +23,7 @@ public sealed class DocumentIdentityPolicyTests
 	}
 
 	[TestMethod]
-	public void FileDefault_DecidesTheCaseOfEveryFileOutsideAVolume()
+	public void DefaultPathComparison_DecidesTheCaseOfEveryFileOutsideAVolume()
 	{
 		DocumentUri lower = Doc("src", "a.cs");
 		DocumentUri upper = Doc("SRC", "A.CS");
@@ -35,7 +35,7 @@ public sealed class DocumentIdentityPolicyTests
 	}
 
 	[TestMethod]
-	public void EveryNonFileScheme_ComparesOrdinallyWhateverTheFileDefaultIs()
+	public void EveryNonFileScheme_ComparesOrdinallyWhateverTheDefaultPathComparisonIs()
 	{
 		DocumentUri first = Parse("untitled:Untitled-1");
 		DocumentUri second = Parse("untitled:untitled-1");
@@ -292,7 +292,7 @@ public sealed class DocumentIdentityPolicyTests
 	[OSCondition(OperatingSystems.Windows)]
 	public void TheLocalPathsGuideExample_NamesOneDocumentForTheServerAndTheHost()
 	{
-		DocumentIdentityPolicy identity = new()
+		DocumentIdentityPolicy identityPolicy = new()
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [@"C:\wsl"] = LocalPathComparisonPolicy.CaseSensitive },
@@ -303,16 +303,16 @@ public sealed class DocumentIdentityPolicyTests
 		var fromHost = DocumentUri.FromLocalPath(@"C:\WSL\Src\A.cs");
 		var unsaved = DocumentUri.Untitled("Untitled-1");
 
-		var titles = new Dictionary<DocumentUri, string>(identity.Comparer) { [unsaved] = "Scratch" };
+		var titles = new Dictionary<DocumentUri, string>(identityPolicy.Comparer) { [unsaved] = "Scratch" };
 
-		Assert.IsTrue(identity.Comparer.Equals(fromServer, fromHost));
-		Assert.IsTrue(identity.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\WSL"), DocumentUri.FromLocalPath(@"c:\wsl")));
-		Assert.IsFalse(identity.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\wsl\Src\A.cs"), DocumentUri.FromLocalPath(@"C:\wsl\src\a.cs")));
+		Assert.IsTrue(identityPolicy.Comparer.Equals(fromServer, fromHost));
+		Assert.IsTrue(identityPolicy.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\WSL"), DocumentUri.FromLocalPath(@"c:\wsl")));
+		Assert.IsFalse(identityPolicy.Comparer.Equals(DocumentUri.FromLocalPath(@"C:\wsl\Src\A.cs"), DocumentUri.FromLocalPath(@"C:\wsl\src\a.cs")));
 		Assert.AreEqual("untitled:Untitled-1", unsaved.ToString());
 		Assert.AreEqual("untitled:My%20file", DocumentUri.Untitled("My file").ToString());
 		Assert.AreEqual("Scratch", titles[DocumentUri.Untitled("Untitled-1")]);
 
-		DocumentUriComparer comparer = identity.Comparer;
+		DocumentUriComparer comparer = identityPolicy.Comparer;
 
 		Assert.IsTrue(comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL"));
 		Assert.IsTrue(comparer.IsFolderOrDescendant(@"C:\wsl\Src\A.cs", @"C:\WSL\Src"));
@@ -328,15 +328,15 @@ public sealed class DocumentIdentityPolicyTests
 	}
 
 	private static DocumentIdentityPolicy Policy(
-		LocalPathComparisonPolicy fileDefault,
+		LocalPathComparisonPolicy defaultPathComparison,
 		params (string Root, LocalPathComparisonPolicy Rule)[] volumes
 	)
 	{
-		return new() { DefaultPathComparison = fileDefault, VolumePathComparisons = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) };
+		return new() { DefaultPathComparison = defaultPathComparison, VolumePathComparisons = volumes.ToDictionary(volume => volume.Root, volume => volume.Rule) };
 	}
 
-	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy fileDefault, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)
+	private static DocumentUriComparer Comparer(LocalPathComparisonPolicy defaultPathComparison, params (string Root, LocalPathComparisonPolicy Rule)[] volumes)
 	{
-		return Policy(fileDefault, volumes).Comparer;
+		return Policy(defaultPathComparison, volumes).Comparer;
 	}
 }

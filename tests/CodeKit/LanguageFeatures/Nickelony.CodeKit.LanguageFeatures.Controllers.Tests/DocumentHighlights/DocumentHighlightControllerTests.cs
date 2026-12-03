@@ -316,7 +316,7 @@ public sealed class DocumentHighlightControllerTests
 	}
 
 	[TestMethod]
-	public void TheSettleDelayOption_RejectsANegativeValue()
+	public void TheDebounceDelayOption_RejectsANegativeValue()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			_ = DocumentHighlightControllerOptions.Default with { DebounceDelay = TimeSpan.FromMilliseconds(-1.0) }

@@ -5,13 +5,13 @@ namespace Nickelony.Toolkit.Tasks;
 /// </summary>
 internal sealed class TaskExpansion
 {
-	private readonly List<string> _unresolvedNames = [];
+	private readonly List<string> _unresolvedVariables = [];
 
 	internal TaskExpansion(TaskContext context) => Context = context;
 
 	internal TaskContext Context { get; }
 
-	internal IReadOnlyList<string> UnresolvedVariables => _unresolvedNames;
+	internal IReadOnlyList<string> UnresolvedVariables => _unresolvedVariables;
 
 	internal string Expand(string text)
 	{
@@ -19,8 +19,8 @@ internal sealed class TaskExpansion
 
 		foreach (string name in expansion.UnresolvedVariables)
 		{
-			if (!_unresolvedNames.Contains(name, StringComparer.Ordinal))
-				_unresolvedNames.Add(name);
+			if (!_unresolvedVariables.Contains(name, StringComparer.Ordinal))
+				_unresolvedVariables.Add(name);
 		}
 
 		return expansion.Text;

@@ -173,12 +173,12 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 			? []
 			: CallbackContainment.RunOrDefault<IReadOnlyList<OpenTabDescriptor>>(_listOpenTabs, [], _reportFault) ?? [];
 
-		// The history of the host belongs to the UI thread as well.
-		IReadOnlyList<string> history = _options.GetRecentlyOpenedPaths is null
+		// The recently opened paths of the host belong to the UI thread as well.
+		IReadOnlyList<string> hostRecentPaths = _options.GetRecentlyOpenedPaths is null
 			? []
 			: CallbackContainment.RunOrDefault<IReadOnlyList<string>>(_options.GetRecentlyOpenedPaths, [], _reportFault) ?? [];
 
-		return GetItemsCoreAsync(recentKeys: request.RecentKeys, recentlyOpenedPaths: history, tabs, cancellationToken);
+		return GetItemsCoreAsync(recentKeys: request.RecentKeys, recentlyOpenedPaths: hostRecentPaths, tabs, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -212,13 +212,13 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		return new FileListTracker(
 			rootFolderPaths,
 			filter: new PathGlobFilter(options.ExcludeGlobs, pathComparison),
-			maxFileCount: options.MaxFiles,
+			maxFiles: options.MaxFiles,
 
 			createWatcher: options.CreateWatcher
 				?? (
-					(root, dispatchAsync, onWatcherFailed) =>
+					(rootFolderPath, dispatchAsync, onWatcherFailed) =>
 						new FileWatcher(
-							rootFolderPath: root,
+							rootFolderPath: rootFolderPath,
 							dispatchAsync,
 							watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 							onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
@@ -227,8 +227,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 						)
 				),
 
-			enumerate: (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
-				FileTreeWalker.EnumerateFiles(folderPath, root, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
+			enumerate: (folderPath, rootFolderPath, filter, gitIgnore, entryFilter, cancellationToken) =>
+				FileTreeWalker.EnumerateFiles(folderPath, rootFolderPath, filter, fileSystem, gitIgnore, entryFilter, cancellationToken),
 
 			fileSystem,
 			honorsGitIgnore: options.HonorGitIgnore,
@@ -288,7 +288,7 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 		return items;
 	}
 
-	// Puts the recently picked files, the history of the host and the open documents first, as their own group, and leaves the other files in the
+	// Puts the recently picked files, the recent paths of the host and the open documents first, as their own group, and leaves the other files in the
 	// order of the list.
 	private IReadOnlyList<QuickPickItem> Arrange(
 		FileListSnapshot snapshot,

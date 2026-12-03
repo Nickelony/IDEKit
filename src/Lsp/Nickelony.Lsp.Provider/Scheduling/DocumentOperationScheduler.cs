@@ -28,12 +28,12 @@ internal sealed class DocumentOperationScheduler
 	/// </param>
 	internal DocumentOperationScheduler(LanguageServerFeatureProviderOptions? options = null)
 	{
-		DocumentIdentityPolicy identity = LanguageServerFeatureProviderOptions.GetIdentityPolicy(options);
+		DocumentIdentityPolicy identityPolicy = LanguageServerFeatureProviderOptions.GetIdentityPolicy(options);
 
-		_comparer = identity.Comparer;
-		_lanes = new OperationLaneTracker(_syncRoot, identity);
-		_latestUpdates = new LatestUpdateTracker(_syncRoot, identity);
-		_callOrder = new CallOrderTracker(_syncRoot, identity);
+		_comparer = identityPolicy.Comparer;
+		_lanes = new OperationLaneTracker(_syncRoot, identityPolicy);
+		_latestUpdates = new LatestUpdateTracker(_syncRoot, identityPolicy);
+		_callOrder = new CallOrderTracker(_syncRoot, identityPolicy);
 	}
 
 	/// <summary>The number of documents that hold a reservation not yet complete.</summary>

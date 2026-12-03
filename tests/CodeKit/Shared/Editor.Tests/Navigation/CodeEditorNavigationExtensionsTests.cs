@@ -42,21 +42,21 @@ public sealed class CodeEditorNavigationExtensionsTests
 	private static CodeEditor CreateEditorWithoutDocument() => new TextEditor { Document = null }.GetCodeEditor();
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetInsideWord_ReturnsWord()
+	public void GetWordAt_OffsetInsideWord_ReturnsWord()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two three");
 		Assert.AreEqual("two", editor.GetCodeEditor().GetWordAt(5));
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetInsideFirstWord_ReturnsFirstWord()
+	public void GetWordAt_OffsetInsideFirstWord_ReturnsFirstWord()
 	{
 		TextEditor editor = TestHost.CreateEditor("one two three");
 		Assert.AreEqual("one", editor.GetCodeEditor().GetWordAt(1));
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_CustomPolicy_UsesTheSuppliedCharacterRules()
+	public void GetWordAt_CustomPolicy_UsesTheSuppliedCharacterRules()
 	{
 		TextEditor editor = TestHost.CreateEditor("a-b");
 
@@ -69,7 +69,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_EmptyDocument_ReturnsNull()
+	public void GetWordAt_EmptyDocument_ReturnsNull()
 	{
 		TextEditor editor = TestHost.CreateEditor("");
 		Assert.IsNull(editor.GetCodeEditor().GetWordAt(0));
@@ -332,7 +332,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_NegativeOffset_ClampsToDocumentStart()
+	public void GetWordAt_NegativeOffset_ClampsToDocumentStart()
 	{
 		TextEditor editor = TestHost.CreateEditor("alpha beta");
 
@@ -342,7 +342,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetBeyondDocument_ClampsToDocumentEnd()
+	public void GetWordAt_OffsetBeyondDocument_ClampsToDocumentEnd()
 	{
 		TextEditor editor = TestHost.CreateEditor("alpha beta");
 
@@ -352,7 +352,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetOnSeparator_ReturnsNull()
+	public void GetWordAt_OffsetOnSeparator_ReturnsNull()
 	{
 		TextEditor editor = TestHost.CreateEditor("foo(bar, baz);");
 
@@ -365,7 +365,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetInLeadingWhitespace_ReturnsNull()
+	public void GetWordAt_OffsetInLeadingWhitespace_ReturnsNull()
 	{
 		TextEditor editor = TestHost.CreateEditor("  alpha");
 
@@ -375,7 +375,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_WordWithDigitsAndUnderscores_ReturnsWholeWord()
+	public void GetWordAt_WordWithDigitsAndUnderscores_ReturnsWholeWord()
 	{
 		TextEditor editor = TestHost.CreateEditor("ident_1 v2");
 
@@ -388,7 +388,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_RunStartingWithADigit_ReturnsTheWholeRun()
+	public void GetWordAt_RunStartingWithADigit_ReturnsTheWholeRun()
 	{
 		TextEditor editor = TestHost.CreateEditor("123abc");
 
@@ -398,7 +398,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_OffsetAtDocumentEndAfterTerminator_ReturnsNull()
+	public void GetWordAt_OffsetAtDocumentEndAfterTerminator_ReturnsNull()
 	{
 		TextEditor editor = TestHost.CreateEditor("abc\n");
 
@@ -589,7 +589,7 @@ public sealed class CodeEditorNavigationExtensionsTests
 	}
 
 	[TestMethod]
-	public void GetWordFromOffset_EditorWithoutDocument_Throws() =>
+	public void GetWordAt_EditorWithoutDocument_Throws() =>
 		Assert.ThrowsExactly<InvalidOperationException>(() => CreateEditorWithoutDocument().GetWordAt(0));
 
 	[TestMethod]

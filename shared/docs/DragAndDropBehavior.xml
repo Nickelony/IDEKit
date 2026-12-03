@@ -120,7 +120,7 @@
 			</returns>
 		</member>
 
-		<member name="DragAndDropBehavior.ReordersWithKeys">
+		<member name="DragAndDropBehavior.ReorderWithKeys">
 			<summary>Returns whether Alt+Up and Alt+Down move the selected items of a list by one place.</summary>
 			<param name="element">The items control whose selected items the keys move.</param>
 			<returns>

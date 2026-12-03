@@ -86,10 +86,10 @@ internal static class DocumentResultFactory
 
 	internal static DocumentConflictResolutionResult CreateConflictResolutionFromSave(
 		DocumentConflictResolutionRequest request,
-		DocumentSaveResult commitResult
+		DocumentSaveResult saveResult
 	)
 	{
-		DocumentConflictResolutionOutcome outcome = commitResult.Outcome switch
+		DocumentConflictResolutionOutcome outcome = saveResult.Outcome switch
 		{
 			DocumentSaveOutcome.Saved => DocumentConflictResolutionOutcome.ResolvedWithLogical,
 			DocumentSaveOutcome.StaleVersion => DocumentConflictResolutionOutcome.StaleVersion,
@@ -107,10 +107,10 @@ internal static class DocumentResultFactory
 		return new DocumentConflictResolutionResult(
 			outcome,
 			Mode: request.Mode,
-			RequestedIdentity: commitResult.RequestedIdentity,
-			Snapshot: commitResult.Snapshot,
-			ObservedOnDiskStamp: commitResult.ObservedOnDiskStamp,
-			Failure: commitResult.Failure
+			RequestedIdentity: saveResult.RequestedIdentity,
+			Snapshot: saveResult.Snapshot,
+			ObservedOnDiskStamp: saveResult.ObservedOnDiskStamp,
+			Failure: saveResult.Failure
 		);
 	}
 
@@ -157,7 +157,7 @@ internal static class DocumentResultFactory
 		return new DocumentDeleteResult(outcome, RequestedIdentity: request.Identity, snapshot, observedOnDiskStamp, failure);
 	}
 
-	internal static DocumentCloseResult CreateReleaseResult(
+	internal static DocumentCloseResult CreateCloseResult(
 		DocumentCloseRequest request,
 		DocumentCloseOutcome outcome,
 		DocumentSnapshot? snapshot

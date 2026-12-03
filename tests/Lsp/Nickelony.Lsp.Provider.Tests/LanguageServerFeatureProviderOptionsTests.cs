@@ -61,7 +61,7 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { Trace = (ServerTraceMode)99 });
 
 	[TestMethod]
-	public void DocumentIdentity_Null_ThrowsArgumentNullException() =>
+	public void IdentityPolicy_Null_ThrowsArgumentNullException() =>
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new LanguageServerFeatureProviderOptions { IdentityPolicy = null! });
 
 	[TestMethod]

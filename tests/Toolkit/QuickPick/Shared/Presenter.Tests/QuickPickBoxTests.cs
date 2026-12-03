@@ -311,7 +311,7 @@ public sealed class QuickPickBoxTests
 	}
 
 	[TestMethod]
-	public void MaxVisibleRowsAndRowHeight_BoundTheHeightOfTheList()
+	public void MaxVisibleRowsAndMinRowHeight_BoundTheHeightOfTheList()
 	{
 		var box = new QuickPickBox { MaxVisibleRows = 3, MinRowHeight = 20.0 };
 

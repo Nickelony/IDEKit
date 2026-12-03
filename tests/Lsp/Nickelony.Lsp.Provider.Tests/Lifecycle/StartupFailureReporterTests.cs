@@ -15,10 +15,10 @@ public sealed class StartupFailureReporterTests
 		private readonly List<StartupFailure> _failures = [];
 
 		internal TestHost(
-			int hardStartupFailureThreshold = 3,
+			int maxConsecutiveStartupFailures = 3,
 			string? transientMessage = "start failed persistent=False",
 			string? persistentMessage = "start failed persistent=True",
-			string? missingClientMessage = "no client"
+			string? clientUnavailableMessage = "no client"
 		)
 		{
 			Events = new ProviderEvents(new object(), Disposal, Logger);
@@ -40,8 +40,8 @@ public sealed class StartupFailureReporterTests
 					ServerDisplayName: "test language server",
 					TransientStartupFailureMessage: transientMessage,
 					PersistentStartupFailureMessage: persistentMessage,
-					ClientUnavailableFailureMessage: missingClientMessage,
-					Options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = hardStartupFailureThreshold },
+					ClientUnavailableFailureMessage: clientUnavailableMessage,
+					Options: new LanguageServerFeatureProviderOptions { MaxConsecutiveStartupFailures = maxConsecutiveStartupFailures },
 					Logger
 				)
 			);
@@ -80,7 +80,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_ForATransientFailure_LogsAWarningNamingTheAttemptAndRaisesTheFailure()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 3);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 3);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
 
@@ -97,7 +97,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_RaisesTheNameOfTheProviderAndTheCountOfConsecutiveFailures()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 2);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 2);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: true);
@@ -109,7 +109,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_WithAnException_RaisesTheFailureWithThatException()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 3);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 3);
 		var exception = new InvalidOperationException("The server did not start.");
 
 		fixture.Reporter.ReportStartupFailure(exception, consecutiveStartupFailures: 1, isPersistentFailure: false);
@@ -122,7 +122,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_ForRepeatedTransientFailures_LogsEachAttemptAndRaisesTheFailureOnce()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 5);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 5);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: false);
@@ -135,7 +135,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_ForAPersistentFailure_LogsAnErrorAndRaisesItOnceBesideTheTransientOne()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 2);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 2);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: false);
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 2, isPersistentFailure: true);
@@ -182,7 +182,7 @@ public sealed class StartupFailureReporterTests
 	[TestMethod]
 	public void ReportStartupFailure_WithAnException_AttachesItToTheLogEntry()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 2);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 2);
 
 		fixture.Reporter.ReportStartupFailure(
 			new InvalidOperationException("the server crashed"),
@@ -237,7 +237,7 @@ public sealed class StartupFailureReporterTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_LogsAnErrorAndRaisesAPersistentFailureOnce()
+	public void ReportClientUnavailableFailure_LogsAnErrorAndRaisesAPersistentFailureOnce()
 	{
 		using var fixture = new TestHost();
 
@@ -257,9 +257,9 @@ public sealed class StartupFailureReporterTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_WhenTheMessageIsBlank_LogsButRaisesNothing()
+	public void ReportClientUnavailableFailure_WhenTheMessageIsBlank_LogsButRaisesNothing()
 	{
-		using var fixture = new TestHost(missingClientMessage: " ");
+		using var fixture = new TestHost(clientUnavailableMessage: " ");
 
 		fixture.Reporter.ReportClientUnavailableFailure();
 
@@ -268,9 +268,9 @@ public sealed class StartupFailureReporterTests
 	}
 
 	[TestMethod]
-	public void ReportMissingClientFailure_AfterAPersistentStartupFailure_ReportsNothingMore()
+	public void ReportClientUnavailableFailure_AfterAPersistentStartupFailure_ReportsNothingMore()
 	{
-		using var fixture = new TestHost(hardStartupFailureThreshold: 1);
+		using var fixture = new TestHost(maxConsecutiveStartupFailures: 1);
 
 		fixture.Reporter.ReportStartupFailure(exception: null, consecutiveStartupFailures: 1, isPersistentFailure: true);
 		fixture.Reporter.ReportClientUnavailableFailure();

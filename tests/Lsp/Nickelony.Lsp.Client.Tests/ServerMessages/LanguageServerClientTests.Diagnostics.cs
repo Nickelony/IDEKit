@@ -71,12 +71,12 @@ public sealed partial class LanguageServerClientTests
 
 		client.DiagnosticsPublished += (_, _) => Interlocked.Increment(ref publishedCount);
 
-		// A degraded payload is what the converter produces for a malformed notification; the RPC
+		// A malformed payload is what the converter produces for a malformed notification; the RPC
 		// target must drop it so it can never surface as "clear diagnostics for this document".
-		var degradedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsMalformed = true };
+		var malformedPayload = new PublishDiagnosticsParams(TestUris.FileUri("test.ext"), null, null) { IsMalformed = true };
 
 		ClientRpcTarget rpcTarget = CreateRpcTarget(client, scripted.Generation);
-		rpcTarget.PublishDiagnostics(degradedPayload);
+		rpcTarget.PublishDiagnostics(malformedPayload);
 
 		// The drop is synchronous, so nothing was queued; a payload that was queued is delivered before the router drains.
 		await TestPolling

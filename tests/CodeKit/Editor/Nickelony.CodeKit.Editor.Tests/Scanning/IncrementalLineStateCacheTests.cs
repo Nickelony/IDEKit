@@ -59,7 +59,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_EditOnFirstLine_RecomputesFollowingState()
+	public void HandleTextChanged_EditOnFirstLine_RecomputesFollowingState()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\nb"), CountBrackets);
 		Assert.AreEqual(1, cache.GetLineStartState(2));
@@ -70,7 +70,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_WithComputedChange_RecomputesTheAffectedState()
+	public void HandleTextChanged_WithComputedChange_RecomputesTheAffectedState()
 	{
 		// Piping the calculator's output into the cache keeps the two APIs in lockstep: the change's
 		// start offset is the first changed offset the cache documents.
@@ -88,7 +88,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_EditOnMiddleLine_PreservesPrefixAndRecomputesRemainder()
+	public void HandleTextChanged_EditOnMiddleLine_PreservesPrefixAndRecomputesRemainder()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("a\n[b\nc\nd]"), CountBrackets);
 
@@ -104,7 +104,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_EditOnLastLine_PreservesTheAffectedLineStartState()
+	public void HandleTextChanged_EditOnLastLine_PreservesTheAffectedLineStartState()
 	{
 		var snapshot = new StringTextSnapshot("a\nb\n[c\nd\ne");
 		var cache = new IncrementalLineStateCache<int>(snapshot, CountingTransition);
@@ -121,7 +121,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_MultilineReplacement_RecomputesFromFirstAffectedLine()
+	public void HandleTextChanged_MultilineReplacement_RecomputesFromFirstAffectedLine()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("a\n[b\nc\nd]\ne"), CountBrackets);
 
@@ -137,7 +137,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_EditOnLaterLine_DoesNotRecomputeUnchangedPrefix()
+	public void HandleTextChanged_EditOnLaterLine_DoesNotRecomputeUnchangedPrefix()
 	{
 		var snapshot = new StringTextSnapshot("a\n[b\nc\nd]");
 		var cache = new IncrementalLineStateCache<int>(snapshot, CountingTransition);
@@ -203,7 +203,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_LineMerge_RecomputesStatesFromTheMergedLine()
+	public void HandleTextChanged_LineMerge_RecomputesStatesFromTheMergedLine()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("a\n[b\nc"), CountingTransition);
 
@@ -221,14 +221,14 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_NegativeFirstChangedOffset_Throws()
+	public void HandleTextChanged_NegativeFirstChangedOffset_Throws()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\n[b"), CountBrackets);
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => cache.HandleTextChanged(new StringTextSnapshot("[a\n[b"), -1));
 	}
 
 	[TestMethod]
-	public void ApplyEdit_FirstChangedOffsetBeyondTheNewTextLength_Throws()
+	public void HandleTextChanged_FirstChangedOffsetBeyondTheNewTextLength_Throws()
 	{
 		var snapshot = new StringTextSnapshot("[a\n[b");
 		var cache = new IncrementalLineStateCache<int>(snapshot, CountBrackets);
@@ -240,7 +240,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_FirstChangedOffsetAtTheTextEnd_PreservesStates()
+	public void HandleTextChanged_FirstChangedOffsetAtTheTextEnd_PreservesStates()
 	{
 		var snapshot = new StringTextSnapshot("[a\n[b");
 		var cache = new IncrementalLineStateCache<int>(snapshot, CountingTransition);
@@ -257,7 +257,7 @@ public sealed class IncrementalLineStateCacheTests
 	}
 
 	[TestMethod]
-	public void ApplyEdit_BeforeFirstRead_UsesTheNewSnapshot()
+	public void HandleTextChanged_BeforeFirstRead_UsesTheNewSnapshot()
 	{
 		var cache = new IncrementalLineStateCache<int>(new StringTextSnapshot("[a\nb"), CountBrackets);
 

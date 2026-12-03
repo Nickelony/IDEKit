@@ -531,13 +531,13 @@ public sealed partial class MirroredDocumentTrackerTests
 	{
 		string sensitiveVolume = TestPaths.Script("cs");
 
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [sensitiveVolume] = LocalPathComparisonPolicy.CaseSensitive },
 		};
 
-		var tracker = new MirroredDocumentTracker(identity);
+		var tracker = new MirroredDocumentTracker(identityPolicy);
 
 		string insensitiveOld = LocalPath.Normalize(TestPaths.Script("Case.ext"));
 		string insensitiveNew = LocalPath.Normalize(TestPaths.Script("CASE.ext"));
@@ -565,13 +565,13 @@ public sealed partial class MirroredDocumentTrackerTests
 	{
 		string volume = TestPaths.Script("ci");
 
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseSensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [volume] = LocalPathComparisonPolicy.CaseInsensitive },
 		};
 
-		var tracker = new MirroredDocumentTracker(identity);
+		var tracker = new MirroredDocumentTracker(identityPolicy);
 
 		string insideSource = LocalPath.Normalize(Path.Combine(volume, "source.ext"));
 		string insideOccupant = LocalPath.Normalize(Path.Combine(volume, "Target.ext"));

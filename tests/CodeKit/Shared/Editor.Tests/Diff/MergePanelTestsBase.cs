@@ -37,7 +37,7 @@ public abstract class MergePanelTestsBase
 	}
 
 	[TestMethod]
-	public void Load_ShowsTheThreeTextsAndTheMergeWithTheMarkersOfEveryOpenConflict()
+	public void SetMerge_ShowsTheThreeTextsAndTheMergeWithTheMarkersOfEveryOpenConflict()
 	{
 		var panel = new MergePanel();
 		ResolutionChangedEventArgs? raised = null;
@@ -268,7 +268,7 @@ public abstract class MergePanelTestsBase
 	}
 
 	[TestMethod]
-	public void Load_AMergeThatHoldsDecisions_ShowsThem()
+	public void SetMerge_AMergeThatHoldsDecisions_ShowsThem()
 	{
 		var panel = new MergePanel();
 
@@ -280,7 +280,7 @@ public abstract class MergePanelTestsBase
 	}
 
 	[TestMethod]
-	public void Load_ASecondMerge_ReplacesTheFirst_AndClearsTheUndoHistory()
+	public void SetMerge_ASecondMerge_ReplacesTheFirst_AndClearsTheUndoHistory()
 	{
 		MergePanel panel = CreatePanel();
 

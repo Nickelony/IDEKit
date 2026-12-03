@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// <summary>Holds the open, version and replacement choices of a <see cref="WorkspaceEditApplier"/>.</summary>
 public sealed record WorkspaceEditApplierOptions
 {
-	private readonly DocumentReplacementApplierOptions _replacement = DocumentReplacementApplierOptions.Default;
+	private readonly DocumentReplacementApplierOptions _replacementOptions = DocumentReplacementApplierOptions.Default;
 
 	private string _undoDescription = "Workspace edit";
 	private long _maxKeptContentBytes = 1024 * 1024;
@@ -45,22 +45,22 @@ public sealed record WorkspaceEditApplierOptions
 	public DocumentOpenOptions? OpenOptions { get; init; }
 
 	/// <summary>
-	/// Whether the apply commits each document that no view shows and that the replacement changed, so the change
+	/// Whether the apply saves each document that no view shows and that the replacement changed, so the change
 	/// reaches the file; <see langword="false"/> by default.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// When the apply does not commit such a document, it stays changed in the store and unsaved.
+	/// When the apply does not save such a document, it stays changed in the store and unsaved.
 	/// </para>
 	/// <para>
-	/// The apply commits only after a replacement that completed, so a partial or canceled replacement never writes
+	/// The apply saves only after a replacement that completed, so a partial or canceled replacement never writes
 	/// half an edit: the result lists those documents as <see cref="WorkspaceEditApplyResult.NotSavedDocuments"/>
 	/// for the host to save or discard. A document that a view shows keeps its change unsaved, because the user
 	/// who sees it decides whether to save.
 	/// </para>
 	/// <para>
-	/// The result names the documents that were committed and the commits that failed. A committed document is clean,
-	/// so the host releases it through <see cref="Coordination.IDocumentViewCoordinator.CloseAsync"/>
+	/// The result names the documents that were saved and the saves that failed. A saved document is clean,
+	/// so the host closes it through <see cref="Coordination.IDocumentViewCoordinator.CloseAsync"/>
 	/// when <see cref="WorkspaceEditApplyResult.OpenedDocuments"/> names it.
 	/// </para>
 	/// </remarks>
@@ -140,11 +140,11 @@ public sealed record WorkspaceEditApplierOptions
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public DocumentReplacementApplierOptions ReplacementOptions
 	{
-		get => _replacement;
+		get => _replacementOptions;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_replacement = value;
+			_replacementOptions = value;
 		}
 	}
 }

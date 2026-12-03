@@ -7,7 +7,7 @@ public sealed class TgaCodecContractTests
 	private static byte[] OnePixelTga() => TgaCodec.Encode(new RasterImage(1, 1, new byte[] { 9, 8, 7, 255 }));
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheHeader() => Assert.AreEqual(18, TgaCodec.MinHeaderBytes);
+	public void MinHeaderBytes_IsTheHeader() => Assert.AreEqual(18, TgaCodec.MinHeaderBytes);
 
 	[TestMethod]
 	public void CanDecode_ADataShorterThanTheHeader_ReturnsFalse() => Assert.IsFalse(TgaCodec.CanDecode(OnePixelTga().AsSpan(0, 17)));
@@ -82,7 +82,7 @@ public sealed class TgaCodecContractTests
 		IImageCodec codec = TgaCodec.Instance;
 		byte[] tga = codec.Encode(new RasterImage(2, 1, new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }));
 
-		Assert.AreEqual(TgaCodec.MinHeaderBytes, codec.MinHeaderLength);
+		Assert.AreEqual(TgaCodec.MinHeaderBytes, codec.MinHeaderBytes);
 		Assert.IsTrue(codec.CanDecode(tga));
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, codec.Decode(tga, new ImageDecodeOptions { MaxPixels = 2 }).GetImage().Pixels.ToArray());
 	}

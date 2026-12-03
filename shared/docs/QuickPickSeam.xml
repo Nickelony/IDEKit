@@ -3,9 +3,9 @@
 	<members>
 		<member name="CreatePopup">
 			<summary>
-			  Creates the popup that holds the box, placed at the top center of <paramref name="host" />.
+			  Creates the popup that holds the box, placed at the top center of <paramref name="placementTarget" />.
 			</summary>
-			<param name="host">The element the popup is placed against.</param>
+			<param name="placementTarget">The element the popup is placed against.</param>
 			<param name="box">The box that the popup shows; the popup's child.</param>
 			<returns>The popup, closed.</returns>
 		</member>

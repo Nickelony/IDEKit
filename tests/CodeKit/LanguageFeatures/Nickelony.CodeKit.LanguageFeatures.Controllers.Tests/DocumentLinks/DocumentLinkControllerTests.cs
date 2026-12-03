@@ -411,7 +411,7 @@ public sealed class DocumentLinkControllerTests
 	}
 
 	[TestMethod]
-	public void Options_DefaultSettleDelayAndValidation()
+	public void Options_DefaultDebounceDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(500.0), DocumentLinkControllerOptions.Default.DebounceDelay);
 

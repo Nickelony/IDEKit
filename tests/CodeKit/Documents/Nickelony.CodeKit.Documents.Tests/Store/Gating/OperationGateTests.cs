@@ -70,7 +70,7 @@ public sealed class OperationGateTests
 	}
 
 	[TestMethod]
-	public void Begin_ForAnotherInstanceAtTheId_ReportsStaleDocumentInstanceWithTheFailureSnapshot()
+	public void Begin_ForAnotherInstanceAtTheId_ReportsStaleInstanceWithTheFailureSnapshot()
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();
@@ -78,13 +78,13 @@ public sealed class OperationGateTests
 
 		OperationBeginResult begin = fixture.OperationGate.Begin(other, captureSnapshot: false);
 
-		Assert.AreEqual(OperationBeginOutcome.StaleDocumentInstance, begin.Outcome);
+		Assert.AreEqual(OperationBeginOutcome.StaleInstance, begin.Outcome);
 		Assert.AreEqual(document.DocumentKey, begin.FailureSnapshot?.DocumentKey);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}
 
 	[TestMethod]
-	public void Begin_ForAnOutdatedVersion_ReportsStaleDocumentWithTheCurrentSnapshot()
+	public void Begin_ForAnOutdatedVersion_ReportsStaleVersionWithTheCurrentSnapshot()
 	{
 		var fixture = new TestHost();
 		LogicalDocument document = fixture.AddDocument();

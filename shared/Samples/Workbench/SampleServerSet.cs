@@ -313,7 +313,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	/// </remarks>
 	internal Task<bool> ShowServerDocumentAsync(ShowDocumentRequest request)
 	{
-		if (request.IsExternal || request.DocumentUri?.LocalPath is not { } path || !IsAtOrUnder(path, _files.Root))
+		if (request.IsExternal || request.DocumentUri?.LocalPath is not { } path || !IsAtOrUnder(path, _files.RootFolderPath))
 			return Task.FromResult(false);
 
 		var shown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -485,7 +485,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	{
 		try
 		{
-			if (edit.DocumentEdits.Any(documentEdit => documentEdit.DocumentUri.LocalPath is not { } editPath || !IsAtOrUnder(editPath, _files.Root)))
+			if (edit.DocumentEdits.Any(documentEdit => documentEdit.DocumentUri.LocalPath is not { } editPath || !IsAtOrUnder(editPath, _files.RootFolderPath)))
 				throw new InvalidOperationException("it names a file outside the sample folder");
 
 			await _editApplier.ApplyAsync(edit);

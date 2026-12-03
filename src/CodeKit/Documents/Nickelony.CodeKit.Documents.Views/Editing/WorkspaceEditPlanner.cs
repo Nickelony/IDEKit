@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// A language server addresses a document
 /// by line and character, and the store replaces whole content against a document version. The planner converts
 /// each document's edits against the snapshot the store holds now, and it records that snapshot's identity,
-/// so applying a target after the document changed reports a stale document instead of overwriting the newer text.
+/// so applying a target after the document changed reports a stale version instead of overwriting the newer text.
 /// <see cref="WorkspaceEditApplier"/> is its one caller, so the views publish before every plan.
 /// </para>
 /// <list type="bullet">
@@ -40,7 +40,7 @@ internal static class WorkspaceEditPlanner
 	// Plans the replacements that apply a language-server edit to the documents the store tracks. A document with an issue
 	// that the applier found while it opened and published the documents keeps that issue instead of a plan. A tracked
 	// document whose version moved past the one its publication left is DocumentChanged, because the edit would address text
-	// the language server did not see. With checksDocumentVersions, an edit that states the version of its document is
+	// the language server did not see. With checkDocumentVersions, an edit that states the version of its document is
 	// DocumentChanged too, unless the document still has that version.
 	internal static WorkspaceEditPlan Plan(
 		WorkspaceEdit edit,

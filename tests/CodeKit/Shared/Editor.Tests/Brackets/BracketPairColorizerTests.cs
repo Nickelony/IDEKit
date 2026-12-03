@@ -293,7 +293,7 @@ public sealed class BracketPairColorizerTests
 	}
 
 	[TestMethod]
-	public void MaxTextLength_DefaultsToAValueThatKeepsEachKeystrokeCheap()
+	public void MaxTextCharacters_DefaultsToAValueThatKeepsEachKeystrokeCheap()
 	{
 		(TextEditor _, BracketPairColorizer colorizer, HostWindow window) = CreateHosted(string.Empty);
 
@@ -337,7 +337,7 @@ public sealed class BracketPairColorizerTests
 	}
 
 	[TestMethod]
-	public void MaxTextLength_StopsTheColoringOfALongerDocument()
+	public void MaxTextCharacters_StopsTheColoringOfALongerDocument()
 	{
 		(TextEditor editor, BracketPairColorizer colorizer, HostWindow window) = CreateHosted("(a)");
 

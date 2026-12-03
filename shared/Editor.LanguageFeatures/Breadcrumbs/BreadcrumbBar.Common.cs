@@ -89,7 +89,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Breadcrumbs;
 /// <item>
 /// <description>
 /// The segments do not take keyboard focus, but the list of a segment, a context menu, does while it is open.
-/// A host that wants the editor focused after a pick moves the focus when it handles <see cref="SymbolActivated"/>,
+/// A host that wants the editor focused after an activation moves the focus when it handles <see cref="SymbolActivated"/>,
 /// as <see cref="BreadcrumbsControllerFactory"/> does.
 /// </description>
 /// </item>
@@ -110,7 +110,7 @@ public sealed partial class BreadcrumbBar
 	private const double SeparatorHeight = 16.0;
 	private const double SeparatorStrokeThickness = 1.2;
 
-	private readonly StackPanel _segments = new() { Orientation = Orientation.Horizontal };
+	private readonly StackPanel _segmentsPanel = new() { Orientation = Orientation.Horizontal };
 
 	private ContentPresenter? _segmentsHost;
 
@@ -121,7 +121,7 @@ public sealed partial class BreadcrumbBar
 	/// <summary>Creates a bar that shows an empty row.</summary>
 	public BreadcrumbBar() => BuildSegments();
 
-	/// <summary>Raised on the bar's thread after the user picked a symbol from the list of a segment.</summary>
+	/// <summary>Raised on the bar's thread after the user activated a symbol from the list of a segment.</summary>
 	public event EventHandler<SymbolActivatedEventArgs>? SymbolActivated;
 
 	/// <summary>
@@ -195,7 +195,7 @@ public sealed partial class BreadcrumbBar
 	/// <summary>
 	/// The panel that holds the segments and the separators, which the template shows in its host part.
 	/// </summary>
-	internal Panel SegmentsPanel => _segments;
+	internal Panel SegmentsPanel => _segmentsPanel;
 
 	/// <summary>Replaces the segments on show.</summary>
 	/// <param name="segments">
@@ -223,28 +223,28 @@ public sealed partial class BreadcrumbBar
 		_segmentsHost = segmentsHost;
 
 		if (segmentsHost is not null)
-			segmentsHost.Content = _segments;
+			segmentsHost.Content = _segmentsPanel;
 	}
 
 	private void BuildSegments()
 	{
-		_segments.Children.Clear();
+		_segmentsPanel.Children.Clear();
 
 		bool hasFileName = _fileName.Length > 0;
 
 		// A caret outside every symbol has no path, and a bar that shrank to its padding would move the text view under it, so a bar with nothing
 		// to show keeps one invisible segment that gives the row the height of a row of segments.
 		if (hasFileName)
-			_segments.Children.Add(CreateLabel(_fileName));
+			_segmentsPanel.Children.Add(CreateLabel(_fileName));
 		else if (Segments.Count == 0)
-			_segments.Children.Add(CreateGap());
+			_segmentsPanel.Children.Add(CreateGap());
 
 		for (int i = 0; i < Segments.Count; i++)
 		{
 			if (i > 0 || hasFileName)
-				_segments.Children.Add(CreateSeparator());
+				_segmentsPanel.Children.Add(CreateSeparator());
 
-			_segments.Children.Add(CreateSegment(Segments[i]));
+			_segmentsPanel.Children.Add(CreateSegment(Segments[i]));
 		}
 	}
 

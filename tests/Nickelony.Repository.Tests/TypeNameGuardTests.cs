@@ -369,6 +369,7 @@ public sealed class TypeNameGuardTests
 		("ChatRole", "Names the property the value sets: who wrote a message."),
 		("ChatToolCallState", "A State word of the table: where one tool call stands, from the approval of the person to its result."),
 		("AbortReason", "Names the property the value sets: why an operation stopped."),
+		("DocumentSaveReason", "Names the property the value sets: why a host saves a document."),
 		("Claim", "Names the property the value sets: whether a view or its id is already registered."),
 
 		(
@@ -387,6 +388,8 @@ public sealed class TypeNameGuardTests
 
 		("EditorTabCloseDecision", "A Decision word of the table: the host's answer to the question whether a tab with unsaved text may close."),
 
+		("EditorSplitDirection", "Names the property the value sets: which side of a group a new group of a split goes to."),
+
 		(
 			"EditorSplitOrientation",
 			"Names the property the value sets: whether the children of a split stand side by side or one above the other, as the Orientation enums of WPF and Avalonia do."
@@ -395,6 +398,7 @@ public sealed class TypeNameGuardTests
 		("FileChangeType", "The LSP names this enumeration, and the model keeps the specification name."),
 		("FileTreeEntryVisibility", "Names the property the value sets: whether a tree or a file list shows, dims or hides one entry."),
 		("InsertTextFormat", "The LSP names this enumeration, and the model keeps the specification name."),
+		("HierarchyDirection", "Names the property the value sets: which side of an item a hierarchy lists below it."),
 
 		(
 			"MergeConflictState",

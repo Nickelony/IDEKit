@@ -134,7 +134,7 @@ public sealed partial class CompletionPresenterPopupTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_FiltersListDisabled_KeepsTheSubsequenceMatchTheKernelKept()
+	public void OpenOrRefresh_FilterListDisabled_KeepsTheSubsequenceMatchTheKernelKept()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
 			CompletionPopupOptions.Default with
@@ -149,7 +149,7 @@ public sealed partial class CompletionPresenterPopupTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_FiltersListDisabled_SelectsTheFirstItemWhenTheEngineMatchesNone()
+	public void OpenOrRefresh_FilterListDisabled_SelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
 			CompletionPopupOptions.Default with
@@ -189,7 +189,7 @@ public sealed partial class CompletionPresenterPopupTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_FiltersListDisabled_AnInPlaceRefreshSelectsTheFirstItemWhenTheEngineMatchesNone()
+	public void OpenOrRefresh_FilterListDisabled_AnInPlaceRefreshSelectsTheFirstItemWhenTheEngineMatchesNone()
 	{
 		CompletionPresentationOptions presentation = CompletionTestHelpers.CreatePresentation(
 			CompletionPopupOptions.Default with
@@ -231,7 +231,7 @@ public sealed partial class CompletionPresenterPopupTests
 	}
 
 	[TestMethod]
-	public void OpenOrRefresh_FiltersListEnabled_TheEngineSelectsTheItemItKept()
+	public void OpenOrRefresh_FilterListEnabled_TheEngineSelectsTheItemItKept()
 	{
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
 			CompletionTestHelpers.CreateHostedController();

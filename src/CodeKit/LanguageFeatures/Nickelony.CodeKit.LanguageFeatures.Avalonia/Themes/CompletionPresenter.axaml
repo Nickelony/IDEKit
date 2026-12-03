@@ -17,7 +17,7 @@
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#1E1E1E" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#A0A0A0" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipLinkForeground" Color="#0066CC" />
-			<SolidColorBrush x:Key="CompletionPresenterTooltipDividerBrush" Color="#D9D9D9" />
+			<SolidColorBrush x:Key="CompletionPresenterTooltipMarkdownBorderBrush" Color="#D9D9D9" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipCodeBackground" Color="#F0F0F0" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipMutedForeground" Color="#737373" />
 		</ResourceDictionary>
@@ -30,7 +30,7 @@
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#D4D4D4" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#555555" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipLinkForeground" Color="#4DA3FF" />
-			<SolidColorBrush x:Key="CompletionPresenterTooltipDividerBrush" Color="#454545" />
+			<SolidColorBrush x:Key="CompletionPresenterTooltipMarkdownBorderBrush" Color="#454545" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipCodeBackground" Color="#2D2D30" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipMutedForeground" Color="#9D9D9D" />
 		</ResourceDictionary>
@@ -43,7 +43,7 @@
 			<SolidColorBrush x:Key="CompletionPresenterTooltipForeground" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipLinkForeground" Color="#FFFF00" />
-			<SolidColorBrush x:Key="CompletionPresenterTooltipDividerBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="CompletionPresenterTooltipMarkdownBorderBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipCodeBackground" Color="#000000" />
 			<SolidColorBrush x:Key="CompletionPresenterTooltipMutedForeground" Color="#CCCCCC" />
 		</ResourceDictionary>

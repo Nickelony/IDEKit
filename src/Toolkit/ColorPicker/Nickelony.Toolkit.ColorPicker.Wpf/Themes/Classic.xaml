@@ -9,7 +9,7 @@
 >
 	<!-- ColorSquare -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushActive}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareBorderBrushFocused}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbOuterBorderBrush}" Color="{x:Static SystemColors.WindowColor}" />
 	<SolidColorBrush
 		x:Key="{x:Static local:ColorPickerResourceKeys.ColorSquareThumbInnerBorderBrush}"
@@ -18,7 +18,7 @@
 
 	<!-- ColorSlider -->
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrush}" Color="{x:Static SystemColors.WindowFrameColor}" />
-	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrushActive}" Color="{x:Static SystemColors.HighlightColor}" />
+	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderBorderBrushFocused}" Color="{x:Static SystemColors.HighlightColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBackground}" Color="{x:Static SystemColors.ControlColor}" />
 	<SolidColorBrush x:Key="{x:Static local:ColorPickerResourceKeys.ColorSliderThumbBorderBrush}" Color="{x:Static SystemColors.WindowTextColor}" />
 
@@ -78,7 +78,7 @@
 		Color="{x:Static SystemColors.HighlightColor}"
 	/>
 	<SolidColorBrush
-		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushActive}"
+		x:Key="{x:Static local:ColorPickerResourceKeys.ColorPickerButtonBorderBrushFocused}"
 		Color="{x:Static SystemColors.HighlightColor}"
 	/>
 	<SolidColorBrush

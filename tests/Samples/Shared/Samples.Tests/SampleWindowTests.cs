@@ -375,7 +375,7 @@ public sealed class SampleWindowTests
 				string? output = null;
 				window.Workbench.OutputLog.OutputChanged += (_, e) => output = e.Output;
 
-				await window.Workbench.OutputLog.RunAsync(window.Workbench.Tabs.Settings.RunCommand, window.Workbench.Files.Root);
+				await window.Workbench.OutputLog.RunAsync(window.Workbench.Tabs.Settings.RunCommand, window.Workbench.Files.RootFolderPath);
 
 				Assert.IsNotNull(output);
 				Assert.Contains("Exit code 0", output);

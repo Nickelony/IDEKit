@@ -37,7 +37,7 @@ public sealed class DockEditorTargetTests
 	}
 
 	[TestMethod]
-	public void TheDocumentOfATabThatClosed_IsDroppedAtTheNextRealize()
+	public void TheDocumentOfATabThatClosed_IsDroppedAtTheNextApply()
 	{
 		var factory = new EditorDockFactory();
 		var area = new ProportionalDock { Id = "area", VisibleDockables = factory.CreateList<IDockable>() };

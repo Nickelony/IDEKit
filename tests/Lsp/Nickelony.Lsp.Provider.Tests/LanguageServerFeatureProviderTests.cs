@@ -530,7 +530,7 @@ public sealed class LanguageServerFeatureProviderTests
 
 		// The hook's own unique payload must reach the failure: an exact match proves propagation of the hook
 		// result, not a coincidence where a framework string happens to contain the same substring.
-		Assert.AreEqual(TestProviders.MissingClientFailureMessage, failures[0].Message);
+		Assert.AreEqual(TestProviders.ClientUnavailableFailureMessage, failures[0].Message);
 
 		// A missing client never tracks a document, so no diagnostics are attributed to the requested path.
 		Assert.IsEmpty(provider.GetDiagnostics(TestDocumentUris.Of(s_filePath)).Diagnostics);
@@ -843,11 +843,11 @@ public sealed class LanguageServerFeatureProviderTests
 		{
 			IsReady = false,
 			SupportsReferences = true,
-			SupportsDocumentHighlight = true,
-			SupportsSelectionRange = true,
+			SupportsDocumentHighlights = true,
+			SupportsSelectionRanges = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
-			SupportsInlineCompletion = true,
+			SupportsInlineCompletions = true,
 			SupportsCodeLenses = true,
 			SupportsDocumentColors = true,
 			SupportsLinkedEditing = true,
@@ -883,11 +883,11 @@ public sealed class LanguageServerFeatureProviderTests
 		{
 			IsReady = false,
 			SupportsReferences = true,
-			SupportsDocumentHighlight = true,
-			SupportsSelectionRange = true,
+			SupportsDocumentHighlights = true,
+			SupportsSelectionRanges = true,
 			SupportsDocumentLinks = true,
 			SupportsInlayHints = true,
-			SupportsInlineCompletion = true,
+			SupportsInlineCompletions = true,
 			SupportsCodeLenses = true,
 			SupportsDocumentColors = true,
 			SupportsLinkedEditing = true,

@@ -132,7 +132,7 @@ public sealed class DefinitionResolverTests
 		DefinitionLocation location = LocationAt(2, 8, DocumentUri.FromLocalPath(path));
 
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
 			documentUri: DocumentUri.FromLocalPath(path),
 			snapshot: CreateSnapshot(),
 			offset: 0,
@@ -149,7 +149,7 @@ public sealed class DefinitionResolverTests
 		DefinitionRequest? definitionRequest = null;
 
 		await DefinitionResolver.ResolveFromSymbolAsync(
-			definitionResolverAsync: (request, _) =>
+			getDefinitionAsync: (request, _) =>
 			{
 				definitionRequest = request;
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
@@ -179,7 +179,7 @@ public sealed class DefinitionResolverTests
 
 		Assert.IsNull(
 			await DefinitionResolver.ResolveFromSymbolAsync(
-				definitionResolverAsync: Resolver,
+				getDefinitionAsync: Resolver,
 				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				symbolName: null,
@@ -189,7 +189,7 @@ public sealed class DefinitionResolverTests
 
 		Assert.IsNull(
 			await DefinitionResolver.ResolveFromSymbolAsync(
-				definitionResolverAsync: Resolver,
+				getDefinitionAsync: Resolver,
 				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				symbolName: "   ",
@@ -206,7 +206,7 @@ public sealed class DefinitionResolverTests
 		DefinitionLocation location = LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"));
 
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveFromSymbolAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
 			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			symbolName: "source",
@@ -227,7 +227,7 @@ public sealed class DefinitionResolverTests
 		int offset = DocumentText.IndexOf("bravo", StringComparison.Ordinal) + "bravo".Length;
 
 		await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (request, _) =>
+			getDefinitionAsync: (request, _) =>
 			{
 				definitionRequest = request;
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
@@ -250,7 +250,7 @@ public sealed class DefinitionResolverTests
 	{
 		// A language server names the document of every location, the requesting one included.
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8, ScriptUri)),
+			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(3, 8, ScriptUri)),
 			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
@@ -265,7 +265,7 @@ public sealed class DefinitionResolverTests
 	public async Task ResolveAtOffsetAsync_ALocationInAnotherDocument_ReturnsATargetWithoutAnInDocumentStart()
 	{
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"))),
+			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1, documentUri: TestDocumentUris.Of("other.txt"))),
 			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
@@ -357,7 +357,7 @@ public sealed class DefinitionResolverTests
 		bool resolverCalled = false;
 
 		DefinitionNavigationTarget? target = await DefinitionResolver.ResolveAtOffsetAsync(
-			definitionResolverAsync: (_, _) =>
+			getDefinitionAsync: (_, _) =>
 			{
 				resolverCalled = true;
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
@@ -383,7 +383,7 @@ public sealed class DefinitionResolverTests
 	private Task<DefinitionNavigationTarget?> ResolveAsync(DocumentUri requested, DefinitionLocation location)
 	{
 		return DefinitionResolver.ResolveFromSymbolAsync(
-			definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
+			getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(location),
 			documentUri: requested,
 			snapshot: CreateSnapshot(),
 			symbolName: "bravo",
@@ -400,7 +400,7 @@ public sealed class DefinitionResolverTests
 	{
 		return DefinitionResolver
 			.ResolveFromSymbolAsync(
-				definitionResolverAsync: definitionProvider.GetDefinitionAsync,
+				getDefinitionAsync: definitionProvider.GetDefinitionAsync,
 				documentUri: ScriptUri,
 				snapshot,
 				symbolName,

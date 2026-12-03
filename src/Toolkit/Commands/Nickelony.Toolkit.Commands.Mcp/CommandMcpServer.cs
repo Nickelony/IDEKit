@@ -187,7 +187,7 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// </summary>
 	/// <remarks>
 	/// A session counts as running until its pipe is closed, its <see cref="AgentDisconnected"/> handler returned
-	/// and it logged its last line, so when this method returns within the grace, no session runs, none can start
+	/// and it logged its last line, so when this method returns within the timeout, no session runs, none can start
 	/// and nothing is logged afterwards. A command whose handler ignores its token keeps running after the wait,
 	/// and the bridge does not reach it. Disposing again does nothing.
 	/// </remarks>

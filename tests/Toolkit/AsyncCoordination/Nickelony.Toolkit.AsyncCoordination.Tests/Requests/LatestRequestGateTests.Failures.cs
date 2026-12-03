@@ -44,7 +44,7 @@ public sealed partial class LatestRequestGateTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task CancelPendingRequest_ThrowingCallbackOnTheRun_DoesNotEscapeTheCancelCall()
+	public async Task CancelInFlightRequest_ThrowingCallbackOnTheRun_DoesNotEscapeTheCancelCall()
 	{
 		var gate = new LatestRequestGate();
 		var computeStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

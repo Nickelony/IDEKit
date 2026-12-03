@@ -27,7 +27,7 @@ internal sealed class SampleFileVisibility
 		".txt",
 	};
 
-	private bool _showsAllFiles;
+	private bool _showAllFiles;
 
 	internal SampleFileVisibility() => Filter = new FileTreeEntryFilter((entry, _) => Judge(entry));
 
@@ -37,13 +37,13 @@ internal sealed class SampleFileVisibility
 	/// <summary>Whether the entries that the sample does not own show dimmed instead of staying out.</summary>
 	internal bool ShowAllFiles
 	{
-		get => Volatile.Read(ref _showsAllFiles);
+		get => Volatile.Read(ref _showAllFiles);
 		set
 		{
 			if (value == ShowAllFiles)
 				return;
 
-			Volatile.Write(ref _showsAllFiles, value);
+			Volatile.Write(ref _showAllFiles, value);
 			Filter.Invalidate();
 		}
 	}

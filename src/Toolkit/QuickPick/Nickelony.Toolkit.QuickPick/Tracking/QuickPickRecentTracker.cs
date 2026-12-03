@@ -16,7 +16,7 @@ internal sealed class QuickPickRecentTracker : IDisposable
 {
 	private readonly Dictionary<string, List<string>> _keysByPrefix = new(StringComparer.Ordinal);
 	private readonly IQuickPickRecentStore? _store;
-	private readonly int _capacity;
+	private readonly int _maxItems;
 	private readonly Action<Exception> _reportFault;
 	private readonly CancellationTokenSource _loadCancellation = new();
 	private readonly CancellationToken _loadToken;
@@ -33,7 +33,7 @@ internal sealed class QuickPickRecentTracker : IDisposable
 	internal QuickPickRecentTracker(IQuickPickRecentStore? store, int maxItems, Action<Exception> reportFault)
 	{
 		_store = store;
-		_capacity = maxItems;
+		_maxItems = maxItems;
 		_reportFault = reportFault;
 		_loadToken = _loadCancellation.Token;
 
@@ -65,8 +65,8 @@ internal sealed class QuickPickRecentTracker : IDisposable
 		keys.Remove(key);
 		keys.Insert(0, key);
 
-		if (keys.Count > _capacity)
-			keys.RemoveRange(_capacity, keys.Count - _capacity);
+		if (keys.Count > _maxItems)
+			keys.RemoveRange(_maxItems, keys.Count - _maxItems);
 
 		if (_store is null)
 			return;
@@ -152,7 +152,7 @@ internal sealed class QuickPickRecentTracker : IDisposable
 
 			// A hand-edited document can repeat a key or hold more than the capacity, so the tracker restores its own rules.
 			IEnumerable<string> recorded = _keysByPrefix.TryGetValue(prefix, out List<string>? current) ? current : [];
-			List<string> adopted = [.. recorded.Concat(keys.Where(key => key is not null)).Distinct(StringComparer.Ordinal).Take(_capacity)];
+			List<string> adopted = [.. recorded.Concat(keys.Where(key => key is not null)).Distinct(StringComparer.Ordinal).Take(_maxItems)];
 
 			if (adopted.Count > 0)
 				_keysByPrefix[prefix] = adopted;

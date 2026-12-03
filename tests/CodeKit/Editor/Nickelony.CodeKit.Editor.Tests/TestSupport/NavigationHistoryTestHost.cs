@@ -111,7 +111,7 @@ internal sealed class NavigationHistoryTestHost
 
 	internal NavigationLocation? GoForward(NavigationLocation here) => Complete(History.BeginForward(here));
 
-	internal NavigationLocation? GoToLastEdit(NavigationLocation here) => Complete(History.BeginPreviousEdit(here, Snapshot(here.DocumentUri!)));
+	internal NavigationLocation? GoToPreviousEdit(NavigationLocation here) => Complete(History.BeginPreviousEdit(here, Snapshot(here.DocumentUri!)));
 
 	internal NavigationLocation? GoToNextEdit(NavigationLocation here) => Complete(History.BeginNextEdit(here, Snapshot(here.DocumentUri!)));
 

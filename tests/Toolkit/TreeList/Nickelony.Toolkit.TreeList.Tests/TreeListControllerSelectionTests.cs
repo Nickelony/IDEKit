@@ -21,7 +21,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void SelectRow_Plain_SelectsOnlyThatRowAndFocusesIt()
+	public void SelectRow_Plain_SelectsOnlyThatRowAndMakesItCurrent()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -117,7 +117,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void SelectRow_WithoutSelection_OnlyMovesTheFocus()
+	public void SelectRow_WithoutSelection_OnlyMovesTheCurrentRow()
 	{
 		using TreeListTestHost host = CreateHost(TreeListSelectionMode.None);
 
@@ -270,7 +270,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public async Task Collapse_DropsTheSelectionBelowAndMovesTheFocusToTheCollapsedItem()
+	public async Task Collapse_DropsTheSelectionBelowAndMovesTheCurrentRowToTheCollapsedItem()
 	{
 		using TreeListTestHost host = CreateHost();
 		await host.Controller.ExpandAsync("src");
@@ -295,7 +295,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void AFocusedItemThatVanishes_MovesTheFocusToTheRowThatTookItsPlace()
+	public void ACurrentItemThatVanishes_MovesTheCurrentRowToTheRowThatTookItsPlace()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(2, InputModifiers.None);
@@ -309,7 +309,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void AFocusedLastItemThatVanishes_MovesTheFocusToTheNewLastRow()
+	public void ACurrentLastItemThatVanishes_MovesTheCurrentRowToTheNewLastRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(3, InputModifiers.None);

@@ -12,19 +12,19 @@ namespace Nickelony.Samples;
 /// to a recycle bin does.
 /// </summary>
 /// <param name="inner">The file system that reads, writes and moves.</param>
-/// <param name="trashRoot">The folder that receives one subfolder per deletion.</param>
+/// <param name="trashFolderPath">The folder that receives one subfolder per deletion.</param>
 /// <remarks>
 /// The trash lives beside the sample folder, so the explorer and the language servers never see it. A file that changed
 /// since the store read it is not moved, which the stamp check of the inner file system reports as a conflict.
 /// The place of each item stays known until <see cref="TryTakeTrashedPath"/> takes it, so the explorer can put
 /// the item back.
 /// </remarks>
-internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string trashRoot) : DocumentFileSystemDecorator(inner)
+internal sealed class TrashDocumentFileSystem(IDocumentFileSystem inner, string trashFolderPath) : DocumentFileSystemDecorator(inner)
 {
 	private readonly ConcurrentDictionary<string, string> _trashed = new(SampleDocuments.PathComparer);
 
 	/// <summary>The folder that receives the deleted files and folders.</summary>
-	internal string TrashFolderPath { get; } = trashRoot;
+	internal string TrashFolderPath { get; } = trashFolderPath;
 
 	/// <summary>Takes the place in the trash of the item that a delete moved from a path.</summary>
 	/// <param name="path">The path the item was deleted from.</param>

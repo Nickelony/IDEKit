@@ -286,7 +286,7 @@ public sealed class DiagnosticAnchorResolverTests
 	[TestMethod]
 	public void TryResolveOffsetRange_RepresentableRange_AgreesWithLineMapConversion()
 	{
-		// The resolver's representable path is TextLineMap.TryGetOffsets; its fallbacks run only when
+		// The resolver's representable path is TextLineMap.TryGetOffsetRange; its fallbacks run only when
 		// that conversion fails or yields a zero-length range.
 		var lineMap = TextLineMap.Build("hello\nworld");
 		var range = new TextPositionRange(new TextPosition(0, 1), new TextPosition(1, 3));
@@ -353,7 +353,7 @@ public sealed class DiagnosticAnchorResolverTests
 	public void TryResolveOffsetRange_NonWordProbe_DivergesFromContainingTokenLookup()
 	{
 		// Deliberate probe-policy divergence: the resolver searches forward for the nearest word,
-		// while FindTokenSpan(Containing) reports no token when the probe lies outside a token and
+		// while FindTokenRange(Touching) reports no token when the probe lies outside a token and
 		// no valid preceding token exists.
 		var lineMap = TextLineMap.Build(" bar");
 		var snapshot = new StringTextSnapshot(" bar");

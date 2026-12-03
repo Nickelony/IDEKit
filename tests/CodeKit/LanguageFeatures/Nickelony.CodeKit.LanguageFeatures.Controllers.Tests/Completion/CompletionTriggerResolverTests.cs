@@ -38,14 +38,14 @@ public sealed class CompletionTriggerResolverTests
 		char typed,
 		CompletionScopeKinds scope,
 		CompletionScopeKinds wordScopes,
-		bool triggerCharactersInEveryScope,
+		bool allowTriggerCharactersInEveryScope,
 		int expected
 	)
 	{
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with
 		{
 			WordScopes = wordScopes,
-			AllowTriggerCharactersInEveryScope = triggerCharactersInEveryScope,
+			AllowTriggerCharactersInEveryScope = allowTriggerCharactersInEveryScope,
 		};
 
 		Assert.AreEqual((CompletionTriggerMode)expected, CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters: s_dot, policy));
@@ -64,7 +64,7 @@ public sealed class CompletionTriggerResolverTests
 	}
 
 	[TestMethod]
-	public void Resolve_AHostWordStart_DecidesWhichCharactersSchedule()
+	public void Resolve_AHostIsWordStart_DecidesWhichCharactersSchedule()
 	{
 		Assert.AreEqual(
 			CompletionTriggerMode.Scheduled,

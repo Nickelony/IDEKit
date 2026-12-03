@@ -74,7 +74,7 @@ internal sealed class HoverTestHost : IDisposable, IHoverProvider
 	/// <summary>
 	/// Holds the optional context-version provider, or <see langword="null"/> when the host version never changes.
 	/// </summary>
-	public Func<int>? ContextVersionProvider { get; set; }
+	public Func<int>? GetContextVersion { get; set; }
 
 	/// <summary>
 	/// The display decisions the controller reported, in order, including hide requests (<see langword="null"/> content
@@ -127,7 +127,7 @@ internal sealed class HoverTestHost : IDisposable, IHoverProvider
 			BuildDecision = offset => BuildDecision(offset),
 			BuildRequest = offset => BuildRequest(offset),
 			ResolveRequestOffset = ResolveRequestOffset is null ? null : offset => ResolveRequestOffset(offset),
-			GetContextVersion = ContextVersionProvider,
+			GetContextVersion = GetContextVersion,
 
 			ShowHover = (hoverInfo, diagnosticInfo, offset) =>
 			{

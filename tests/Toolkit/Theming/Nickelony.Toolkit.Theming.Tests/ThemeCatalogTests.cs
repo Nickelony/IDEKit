@@ -80,7 +80,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_ResolvesByName()
+	public void GetThemeOrDefault_ResolvesByName()
 	{
 		TestTheme alpha = Theme("Alpha");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
@@ -89,7 +89,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_ResolvesByAlias()
+	public void GetThemeOrDefault_ResolvesByAlias()
 	{
 		TestTheme alpha = Theme("Alpha", "Al");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
@@ -98,7 +98,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_IsCaseInsensitive()
+	public void GetThemeOrDefault_IsCaseInsensitive()
 	{
 		TestTheme alpha = Theme("Alpha", "Al");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([alpha, Theme("Beta")], "Beta");
@@ -108,7 +108,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_TrimsSurroundingWhitespace()
+	public void GetThemeOrDefault_TrimsSurroundingWhitespace()
 	{
 		TestTheme alpha = Theme("Alpha", "Al");
 		TestTheme beta = Theme("Beta");
@@ -125,7 +125,7 @@ public sealed class ThemeCatalogTests
 
 	[TestMethod]
 	[DoNotParallelize]
-	public void GetTheme_UnderTurkishCulture_KeepsOrdinalCaseInsensitiveMatching()
+	public void GetThemeOrDefault_UnderTurkishCulture_KeepsOrdinalCaseInsensitiveMatching()
 	{
 		// Ordinal comparison is culture-independent, so 'il' still resolves 'IL' under tr-TR, where
 		// culture-aware casing maps 'I' and 'i' to different letters.
@@ -152,7 +152,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_UnknownName_ReturnsDefault()
+	public void GetThemeOrDefault_UnknownName_ReturnsDefault()
 	{
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");
@@ -161,7 +161,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_WhitespaceOrEmptyName_ReturnsDefault()
+	public void GetThemeOrDefault_WhitespaceOrEmptyName_ReturnsDefault()
 	{
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");
@@ -171,7 +171,7 @@ public sealed class ThemeCatalogTests
 	}
 
 	[TestMethod]
-	public void GetTheme_NullName_ReturnsDefault()
+	public void GetThemeOrDefault_NullName_ReturnsDefault()
 	{
 		TestTheme beta = Theme("Beta");
 		ThemeCatalog<TestTheme> catalog = CreateCatalog([Theme("Alpha"), beta], "Beta");

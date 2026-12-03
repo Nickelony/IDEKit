@@ -109,7 +109,7 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	/// <summary>The diagnostic span as a <see cref="TextRange"/>.</summary>
 	/// <remarks>
 	/// A host finds the diagnostics
-	/// near a range with <see cref="TextRange.IntersectsWith(TextRange)"/>: <c>diagnostic.Range.Intersects(range)</c>.
+	/// near a range with <see cref="TextRange.IntersectsWith(TextRange)"/>: <c>diagnostic.Range.IntersectsWith(range)</c>.
 	/// </remarks>
 	public TextRange Range { get; }
 

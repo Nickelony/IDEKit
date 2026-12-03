@@ -19,7 +19,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.Tests;
 public sealed class TextEditorNavigationExtensionsPointerTests
 {
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_MouseNotOverEditor_ReturnsFalse()
+	public void TryMoveCaretToPointerPosition_PointerNotOverEditor_ReturnsFalse()
 	{
 		TextEditor editor = TestHost.CreateEditor("abc");
 

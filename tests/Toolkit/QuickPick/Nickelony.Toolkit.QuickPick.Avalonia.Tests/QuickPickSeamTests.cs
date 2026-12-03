@@ -11,14 +11,14 @@ public sealed class QuickPickSeamTests
 	[DataRow(KeyModifiers.Control | KeyModifiers.Shift, true)]
 	[DataRow(KeyModifiers.None, false)]
 	[DataRow(KeyModifiers.Meta, false)]
-	public void OpensToSide_OnWindowsAndLinux_ReadsControl(KeyModifiers modifiers, bool expected) =>
-		Assert.AreEqual(expected, QuickPickSeam.OpensToSide(modifiers, isMacOS: false));
+	public void OpenToSide_OnWindowsAndLinux_ReadsControl(KeyModifiers modifiers, bool expected) =>
+		Assert.AreEqual(expected, QuickPickSeam.OpenToSide(modifiers, isMacOS: false));
 
 	[TestMethod]
 	[DataRow(KeyModifiers.Meta, true)]
 	[DataRow(KeyModifiers.Meta | KeyModifiers.Shift, true)]
 	[DataRow(KeyModifiers.None, false)]
 	[DataRow(KeyModifiers.Control, false)]
-	public void OpensToSide_OnMacOS_ReadsCommand(KeyModifiers modifiers, bool expected) =>
-		Assert.AreEqual(expected, QuickPickSeam.OpensToSide(modifiers, isMacOS: true));
+	public void OpenToSide_OnMacOS_ReadsCommand(KeyModifiers modifiers, bool expected) =>
+		Assert.AreEqual(expected, QuickPickSeam.OpenToSide(modifiers, isMacOS: true));
 }

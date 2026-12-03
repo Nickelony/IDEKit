@@ -20,7 +20,7 @@ public sealed class BmpCodecContractTests
 		Assert.IsFalse(BmpCodec.CanDecode(OnePixelBmp().AsSpan(0, BmpCodec.MinHeaderBytes - 1)));
 
 	[TestMethod]
-	public void MinHeaderLength_IsTheFileHeaderAndTheSizeOfTheBitmapHeader() => Assert.AreEqual(14 + 4, BmpCodec.MinHeaderBytes);
+	public void MinHeaderBytes_IsTheFileHeaderAndTheSizeOfTheBitmapHeader() => Assert.AreEqual(14 + 4, BmpCodec.MinHeaderBytes);
 
 	[TestMethod]
 	public void CanDecode_AnEmptyData_ReturnsFalse() => Assert.IsFalse(BmpCodec.CanDecode([]));
@@ -66,7 +66,7 @@ public sealed class BmpCodecContractTests
 		IImageCodec codec = BmpCodec.Instance;
 		byte[] bmp = codec.Encode(new RasterImage(2, 1, new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }));
 
-		Assert.AreEqual(BmpCodec.MinHeaderBytes, codec.MinHeaderLength);
+		Assert.AreEqual(BmpCodec.MinHeaderBytes, codec.MinHeaderBytes);
 		Assert.IsTrue(codec.CanDecode(bmp));
 		Assert.AreSequenceEqual(new byte[] { 1, 2, 3, 255, 4, 5, 6, 255 }, codec.Decode(bmp, new ImageDecodeOptions { MaxPixels = 2 }).GetImage().Pixels.ToArray());
 	}

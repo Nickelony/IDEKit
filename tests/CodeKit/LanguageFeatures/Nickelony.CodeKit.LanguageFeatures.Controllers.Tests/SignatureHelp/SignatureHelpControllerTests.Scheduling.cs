@@ -306,7 +306,7 @@ public sealed partial class SignatureHelpControllerTests
 	}
 
 	[TestMethod]
-	public void Options_NegativeRequestDebounceDelay_IsRejectedAtAssignment()
+	public void Options_NegativeDebounceDelay_IsRejectedAtAssignment()
 	{
 		ArgumentOutOfRangeException exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			SignatureHelpControllerOptions.Default with
@@ -315,7 +315,7 @@ public sealed partial class SignatureHelpControllerTests
 			}
 		);
 
-		Assert.AreEqual("RequestDebounceDelay", exception.ParamName);
+		Assert.AreEqual("DebounceDelay", exception.ParamName);
 	}
 
 	[TestMethod]

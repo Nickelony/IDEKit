@@ -38,7 +38,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void Refresh_ToASnapshotWithANewPersistedVersion_ReportsTheNewSavedText()
+	public void Refresh_ToASnapshotWithANewSavedVersion_ReportsTheNewSavedText()
 	{
 		var view = new TestTextView();
 		view.Open(Snapshot("print(1)"));
@@ -66,7 +66,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void Refresh_ToACleanSnapshotOfTheSamePersistedVersion_RaisesNothing()
+	public void Refresh_ToACleanSnapshotOfTheSameSavedVersion_RaisesNothing()
 	{
 		var view = new TestTextView();
 		DocumentSnapshot opened = Snapshot("print(1)", version: 3);
@@ -98,7 +98,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void Open_OfAnotherDocumentAfterAClose_ReportsItsOwnSavedTextEvenWithTheSamePersistedVersion()
+	public void Open_OfAnotherDocumentAfterAClose_ReportsItsOwnSavedTextEvenWithTheSameSavedVersion()
 	{
 		var view = new TestTextView();
 		view.Open(Snapshot("first document", key: new DocumentKey(Guid.NewGuid())));

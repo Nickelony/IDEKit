@@ -84,7 +84,7 @@ public enum DocumentConflictResolutionOutcome
 /// </param>
 /// <param name="Failure">Explains a failed operation, when one occurred.</param>
 /// <remarks>
-/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> commits the logical snapshot;
+/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> saves the logical snapshot;
 /// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> replaces it with freshly read disk content.
 /// A later logical edit can leave the returned snapshot dirty even when the resolution succeeded.
 /// </remarks>

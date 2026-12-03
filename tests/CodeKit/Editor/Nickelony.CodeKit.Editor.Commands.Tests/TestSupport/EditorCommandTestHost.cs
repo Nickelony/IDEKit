@@ -28,7 +28,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Func<ChangeReviewRequest, CancellationToken, Task<IReadOnlyList<DocumentReviewDecision>>>? reviewChange = null,
 		TimeSpan? reviewNoticeInterval = null,
 		Func<DocumentUri, CancellationToken, Task<long?>>? getDocumentVersion = null,
-		DocumentIdentityPolicy? identity = null
+		DocumentIdentityPolicy? identityPolicy = null
 	)
 	{
 		_context = new EditorContextService(_dispatcher, diagnostics);
@@ -62,7 +62,7 @@ internal sealed class EditorCommandTestHost : IDisposable
 		Descriptors = EditorCommandFactory.CreateCommands(
 			context: _context,
 			hooks,
-			identityPolicy: identity ?? new DocumentIdentityPolicy(),
+			identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(),
 			options,
 			reviewNoticeInterval: reviewNoticeInterval ?? EditorCommandFactory.DefaultReviewNoticeInterval
 		);

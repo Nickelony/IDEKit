@@ -30,7 +30,7 @@ public sealed class OptionsShapeGuardTests
 		"options records without a Default",
 
 		(
-			"src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGateOptions.cs: WindowCloseGateOptions",
+			"src/Toolkit/Windowing/Nickelony.Toolkit.Windowing/WindowCloseGateHooks.cs: WindowCloseGateHooks",
 			"Its three required members are the delegates of one window, so there is no value that fits every consumer."
 		)
 	);

@@ -6,7 +6,7 @@ using System.Windows.Media.Media3D;
 namespace Nickelony.Toolkit.Dialogs.Wpf;
 
 /// <summary>
-/// Finds the window that shows a view model by searching the visual tree of each window of the application for an element whose
+/// Resolves the window that shows a view model by searching the visual tree of each window of the application for an element whose
 /// data context is the view model.
 /// </summary>
 /// <remarks>
@@ -35,11 +35,11 @@ public sealed class DialogOwnerResolver : IDialogOwnerResolver<Window>
 	{
 		ArgumentNullException.ThrowIfNull(viewModel);
 
-		return Find(_windows(), viewModel);
+		return Resolve(_windows(), viewModel);
 	}
 
-	/// <summary>Finds the first of the windows that holds the view model as the data context of one of its elements.</summary>
-	internal static Window? Find(IEnumerable<Window> windows, INotifyPropertyChanged viewModel) =>
+	/// <summary>Resolves the first of the windows that holds the view model as the data context of one of its elements.</summary>
+	internal static Window? Resolve(IEnumerable<Window> windows, INotifyPropertyChanged viewModel) =>
 		windows.FirstOrDefault(window => Holds(window, viewModel));
 
 	private static IEnumerable<Window> ApplicationWindows() => Application.Current is { } application ? application.Windows.Cast<Window>() : [];

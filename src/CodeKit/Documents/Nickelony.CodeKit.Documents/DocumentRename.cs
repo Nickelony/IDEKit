@@ -14,7 +14,7 @@ namespace Nickelony.CodeKit.Documents;
 /// <remarks>
 /// The expected source stamp protects the move from an external change to the source file. A request whose expected
 /// stamp is missing retargets the document identity without a file-system move, and keeps the missing stamp,
-/// so a later commit creates the file at the new path. In that case, the source is re-checked before the retarget:
+/// so a later save creates the file at the new path. In that case, the source is re-checked before the retarget:
 /// a file or folder that appeared reports <see cref="DocumentRenameOutcome.ExternalFileConflict"/>,
 /// and an existing destination reports <see cref="DocumentRenameOutcome.DestinationExists"/>,
 /// even with <paramref name="Overwrite"/>.

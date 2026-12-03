@@ -516,7 +516,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void FollowCaret_OutsideTheSnippet_EndsTheSession()
+	public void HandleCaretMoved_OutsideTheSnippet_EndsTheSession()
 	{
 		SnippetSession session = Open("f(${1:a})", "xx", out _);
 
@@ -526,7 +526,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void FollowCaret_AtTheEdgesOfTheSnippet_KeepsTheSession()
+	public void HandleCaretMoved_AtTheEdgesOfTheSnippet_KeepsTheSession()
 	{
 		SnippetSession session = Open("f(${1:a})", "xx", out _);
 
@@ -537,7 +537,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void FollowCaret_InsideAnotherTabstop_MakesItCurrent()
+	public void HandleCaretMoved_InsideAnotherTabstop_MakesItCurrent()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b})", "", out _);
 
@@ -549,7 +549,7 @@ public sealed class SnippetSessionTests
 	}
 
 	[TestMethod]
-	public void FollowCaret_InTheTextBetweenTabstops_KeepsTheCurrentOne()
+	public void HandleCaretMoved_InTheTextBetweenTabstops_KeepsTheCurrentOne()
 	{
 		SnippetSession session = Open("f(${1:a}, ${2:b})", "", out _);
 

@@ -372,7 +372,7 @@ public sealed class WorkspaceEditApplierTests
 	{
 		await using var host = new TestHost();
 
-		TextView first = await host.AttachAsync(host.First, "first", publishDelay: TimeSpan.Zero);
+		TextView first = await host.AttachAsync(host.First, "first", publishDebounceDelay: TimeSpan.Zero);
 		TextView typing = await host.AttachAsync(host.Second, "typing");
 		TextView peer = await host.AttachAsync(host.Second, "peer");
 
@@ -678,7 +678,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_TheDocumentsItOpenedAndChanged_AreReleasedOnceTheHostCommitsThem()
+	public async Task ApplyAsync_TheDocumentsItOpenedAndChanged_AreClosedOnceTheHostSavesThem()
 	{
 		await using var host = new TestHost();
 		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
@@ -721,7 +721,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_AFailedPlanAfterTheOpens_LeavesCleanDocumentsTheHostReleases()
+	public async Task ApplyAsync_AFailedPlanAfterTheOpens_LeavesCleanDocumentsTheHostCloses()
 	{
 		await using var host = new TestHost();
 		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
@@ -755,7 +755,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ADocumentAViewShows_IsNotReleasedBeforeTheViewDetaches()
+	public async Task ApplyAsync_ADocumentAViewShows_IsNotClosedBeforeTheViewDetaches()
 	{
 		await using var host = new TestHost();
 		TextView view = await host.AttachAsync(host.First, "shown");
@@ -860,7 +860,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_CommittingUnattachedDocuments_WritesOnlyTheChangedDocumentsThatNoViewShows()
+	public async Task ApplyAsync_SavingUnattachedDocuments_WritesOnlyTheChangedDocumentsThatNoViewShows()
 	{
 		await using var host = new TestHost();
 		TextView shown = await host.AttachAsync(host.First, "shown");
@@ -888,7 +888,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ByDefault_CommitsNothingAndListsNoCommittedDocument()
+	public async Task ApplyAsync_ByDefault_SavesNothingAndListsNoSavedDocument()
 	{
 		await using var host = new TestHost();
 		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
@@ -902,7 +902,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ACommitThatFails_IsReportedWithoutUndoingTheOtherReplacements()
+	public async Task ApplyAsync_ASaveThatFails_IsReportedWithoutUndoingTheOtherReplacements()
 	{
 		await using var host = new TestHost();
 
@@ -937,7 +937,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_APartiallyAppliedEdit_CommitsNoDocument()
+	public async Task ApplyAsync_APartiallyAppliedEdit_SavesNoDocument()
 	{
 		await using var host = new TestHost();
 
@@ -975,7 +975,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ATokenCanceledAfterTheLastReplacement_ReportsTheChangedDocumentsAsUncommitted()
+	public async Task ApplyAsync_ATokenCanceledAfterTheLastReplacement_ReportsTheChangedDocumentsAsNotSaved()
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -999,7 +999,7 @@ public sealed class WorkspaceEditApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_ATokenCanceledDuringTheCommits_ReportsTheRemainingDocumentsAsFailedCommitsAndKeepsTheCommitted()
+	public async Task ApplyAsync_ATokenCanceledDuringTheSaves_ReportsTheRemainingDocumentsAsFailedSavesAndKeepsTheSaved()
 	{
 		await using var host = new TestHost();
 		using var cancellation = new CancellationTokenSource();
@@ -1109,9 +1109,9 @@ public sealed class WorkspaceEditApplierTests
 				: Task.CompletedTask;
 		}
 
-		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDelay = null)
+		internal async Task<TextView> AttachAsync(string path, string viewId, TimeSpan? publishDebounceDelay = null)
 		{
-			var view = new TextView(viewId, publishDelay);
+			var view = new TextView(viewId, publishDebounceDelay);
 			DocumentViewCoordinatorOpenResult opened = await Coordinator.OpenWithViewAsync(path, s_openOptions, view);
 
 			Assert.AreEqual(DocumentViewCoordinatorOpenOutcome.Opened, opened.Outcome);
@@ -1178,7 +1178,7 @@ public sealed class WorkspaceEditApplierTests
 
 	// An editor view over a string; OnReplaced runs after each replacement the coordinator makes, inside the coordinator's operation. Without a
 	// publish delay it publishes only when the coordinator asks; with TimeSpan.Zero it publishes each change at once.
-	private sealed class TextView(string viewId, TimeSpan? publishDelay = null) : DocumentTextViewBase(viewId, TestHost.Dispatcher, publishDelay)
+	private sealed class TextView(string viewId, TimeSpan? publishDebounceDelay = null) : DocumentTextViewBase(viewId, TestHost.Dispatcher, publishDebounceDelay)
 	{
 		public string Text { get; private set; } = string.Empty;
 

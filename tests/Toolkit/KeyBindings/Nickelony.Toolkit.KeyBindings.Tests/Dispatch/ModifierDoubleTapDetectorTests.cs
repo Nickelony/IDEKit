@@ -9,10 +9,10 @@ public sealed class ModifierDoubleTapDetectorTests
 {
 	private static readonly KeyStroke s_doubleShift = new(KeyCode.ShiftDoubleTap, KeyModifiers.None);
 
-	private static (ModifierDoubleTapDetector Detector, FakeTimeProvider Clock) Create(TimeSpan? window = null)
+	private static (ModifierDoubleTapDetector Detector, FakeTimeProvider Clock) Create(TimeSpan? maxTapInterval = null)
 	{
 		var clock = new FakeTimeProvider();
-		return (new ModifierDoubleTapDetector(window, clock), clock);
+		return (new ModifierDoubleTapDetector(maxTapInterval, clock), clock);
 	}
 
 	private static KeyStroke? Tap(ModifierDoubleTapDetector detector, KeyModifiers modifier)
@@ -48,7 +48,7 @@ public sealed class ModifierDoubleTapDetectorTests
 	}
 
 	[TestMethod]
-	public void ATapAfterTheWindow_IsTheFirstTapOfANewPair()
+	public void ATapAfterTheMaxTapInterval_IsTheFirstTapOfANewPair()
 	{
 		(ModifierDoubleTapDetector detector, FakeTimeProvider clock) = Create(TimeSpan.FromMilliseconds(300));
 
@@ -63,7 +63,7 @@ public sealed class ModifierDoubleTapDetectorTests
 	}
 
 	[TestMethod]
-	public void ATapExactlyAtTheEndOfTheWindow_StillCounts()
+	public void ATapExactlyAtTheEndOfTheMaxTapInterval_StillCounts()
 	{
 		(ModifierDoubleTapDetector detector, FakeTimeProvider clock) = Create(TimeSpan.FromMilliseconds(300));
 
@@ -187,7 +187,7 @@ public sealed class ModifierDoubleTapDetectorTests
 	}
 
 	[TestMethod]
-	public void TheConstructor_RefusesAWindowThatIsNotLongerThanZero()
+	public void TheConstructor_RefusesAMaxTapIntervalThatIsNotLongerThanZero()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ModifierDoubleTapDetector(TimeSpan.Zero));
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new ModifierDoubleTapDetector(TimeSpan.FromMilliseconds(-1)));

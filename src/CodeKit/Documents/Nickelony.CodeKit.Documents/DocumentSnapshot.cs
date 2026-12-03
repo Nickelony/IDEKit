@@ -5,7 +5,7 @@ using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents;
 
-/// <summary>Captures the authoritative logical and persisted state of a document.</summary>
+/// <summary>Captures the authoritative logical and saved state of a document.</summary>
 /// <param name="DocumentKey">The stable identity of the document instance.</param>
 /// <param name="DocumentUri">
 /// The URI that identifies the document: the <c>file</c> URI built from its normalized path, or the <c>untitled</c> URI
@@ -18,18 +18,18 @@ namespace Nickelony.CodeKit.Documents;
 /// </param>
 /// <param name="Version">The logical document version.</param>
 /// <param name="SavedVersion">
-/// The logical version whose content and format the persisted baseline represents.
+/// The logical version whose content and format the saved text represents.
 /// </param>
 /// <param name="IsDirty">
-/// Whether the document has unsaved changes: its logical content or format differs from the persisted baseline.
+/// Whether the document has unsaved changes: its logical content or format differs from the saved text.
 /// </param>
 /// <param name="Text">The logical document content.</param>
 /// <param name="FileFormat">The format associated with the current logical content.</param>
 /// <param name="OnDiskStamp">The last observed on-disk stamp of the document's file.</param>
 /// <remarks>
-/// <see cref="SavedVersion"/> is the baseline the persisted file represents, not a write counter and not tied
+/// <see cref="SavedVersion"/> is the version the saved file represents, not a write counter and not tied
 /// to the path; it can trail <see cref="Version"/>. <see cref="IsDirty"/> is the authority for unsaved changes,
-/// computed from the current content and format rather than the versions, so an edit that restores the baseline content
+/// computed from the current content and format rather than the versions, so an edit that restores the saved content
 /// leaves the document clean while the versions differ.
 /// </remarks>
 public sealed record DocumentSnapshot(

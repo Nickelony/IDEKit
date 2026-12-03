@@ -69,7 +69,7 @@ public static class TreeListResourceKeys
 	public static ResourceKey TreeListRowElementForegroundDimmed { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementForegroundDimmed));
 
-	/// <summary>The outline of a row that is not the focused one.</summary>
+	/// <summary>The outline of a row that is not the current one.</summary>
 	public static ResourceKey TreeListRowElementBorderBrush { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrush));
 
 	/// <summary>The thickness of the outline of a row, as a <c>Thickness</c>.</summary>
@@ -106,7 +106,7 @@ public static class TreeListResourceKeys
 	public static ResourceKey TreeListRowElementForegroundSelected { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementForegroundSelected));
 
-	/// <summary>The outline of the focused row while the list has the keyboard focus.</summary>
+	/// <summary>The outline of the current row while the list has the keyboard focus.</summary>
 	public static ResourceKey TreeListRowElementBorderBrushCurrent { get; } =
 		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBorderBrushCurrent));
 

@@ -179,7 +179,7 @@ public sealed class DiagnosticQuickFixControllerTests
 		CodeActionRunOutcome outcome = host.Run(controller.Controller.RunAsync(new CodeAction("Remove it", kind: "quickfix")));
 
 		Assert.AreEqual(CodeActionRunOutcome.Stale, outcome);
-		Assert.IsEmpty(host.Executed);
+		Assert.IsEmpty(host.Applied);
 		Assert.IsFalse(controller.Controller.HasActions);
 	}
 
@@ -194,7 +194,7 @@ public sealed class DiagnosticQuickFixControllerTests
 		CodeActionRunOutcome outcome = host.Run(controller.Controller.RunAsync(controller.Controller.Actions[0]));
 
 		Assert.AreEqual(CodeActionRunOutcome.Completed, outcome);
-		Assert.AreEqual("Remove it", host.Executed.Single().Title);
+		Assert.AreEqual("Remove it", host.Applied.Single().Title);
 	}
 
 	[TestMethod]
@@ -248,7 +248,7 @@ public sealed class DiagnosticQuickFixControllerTests
 
 		internal List<CodeActionRequest> Requests { get; } = [];
 
-		internal List<CodeAction> Executed { get; } = [];
+		internal List<CodeAction> Applied { get; } = [];
 
 		internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> Answer { get; set; } =
 			static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
@@ -268,7 +268,7 @@ public sealed class DiagnosticQuickFixControllerTests
 
 				applyEditAsync: (action, _) =>
 				{
-					Executed.Add(action);
+					Applied.Add(action);
 					return Task.CompletedTask;
 				},
 

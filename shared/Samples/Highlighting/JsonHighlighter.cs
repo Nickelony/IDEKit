@@ -33,7 +33,7 @@ internal sealed class JsonHighlighter : ISampleHighlighter
 		_definition = RegexHighlightingDefinition.Create(
 			"Json",
 			BuildRules,
-			options: new RegexHighlightingDefinitionHooks { GetCacheVersion = () => _themeVersion }
+			hooks: new RegexHighlightingDefinitionHooks { GetCacheVersion = () => _themeVersion }
 		);
 
 		// The definition rebuilds lazily and the editor does not observe a rebuild, and the event arrives on the thread that triggered it.

@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Text.Json.Serialization;
+
 namespace Nickelony.Toolkit.EditorGroups;
 
 /// <summary>The tabs of one group in an <see cref="EditorLayoutState"/>.</summary>
@@ -22,4 +25,28 @@ public sealed record EditorGroupState
 	/// or <see langword="null"/> for strip order.
 	/// </summary>
 	public IReadOnlyList<string>? RecentDocumentUris { get; init; }
+
+	/// <summary>
+	/// The former name of <see cref="ActiveDocumentUri"/>, which a layout file saved before the rename still holds;
+	/// <see cref="EditorLayout.Restore"/> reads it whenever it is present.
+	/// A save never writes it.
+	/// </summary>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string? ActiveDocument { get; init; }
+
+	/// <summary>
+	/// The former name of <see cref="RecentDocumentUris"/>, which a layout file saved before the rename still holds;
+	/// <see cref="EditorLayout.Restore"/> reads it whenever it is present.
+	/// A save never writes it.
+	/// </summary>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public IReadOnlyList<string>? RecentDocuments { get; init; }
+
+	// What a restore reads: the one that a file saved under the former name holds, or else the document that the group showed.
+	internal string? ReadActiveDocumentUri() => ActiveDocument ?? ActiveDocumentUri;
+
+	// What a restore reads: the ones that a file saved under the former name holds, or else the documents by recent use.
+	internal IReadOnlyList<string>? ReadRecentDocumentUris() => RecentDocuments ?? RecentDocumentUris;
 }

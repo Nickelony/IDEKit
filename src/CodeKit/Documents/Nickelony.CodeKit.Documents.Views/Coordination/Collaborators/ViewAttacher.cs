@@ -10,7 +10,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 /// <para>
 /// The registration check, the check that the store still tracks the opened document instance, the view's open
 /// and the registration run in one dispatched action, so a dispatcher that serializes its actions cannot interleave
-/// a concurrent open of the same view instance, or a release of the document, between them. A document that the store
+/// a concurrent open of the same view instance, or a close of the document, between them. A document that the store
 /// stopped tracking refuses the attach before the view opens.
 /// </para>
 /// <para>
@@ -190,7 +190,7 @@ internal sealed class ViewAttacher
 			StrongBox<bool> untracked = new();
 			DocumentViewCoordinatorOpenResult attached = await AttachAsync(view, openResult, untracked, cancellationToken).ConfigureAwait(false);
 
-			// A document the store reported as open can be released before the view registers, by the caller that loaded it when its own
+			// A document the store reported as open can be closed before the view registers, by the caller that loaded it when its own
 			// view refused it. One more store open then decides whether the document is still there, and loads it again when it is not.
 			if (!untracked.Value || openResult.Outcome != DocumentOpenOutcome.AlreadyOpen)
 				return attached;
@@ -437,7 +437,7 @@ internal sealed class ViewAttacher
 
 							claimed = true;
 
-							// A release, a delete or a move that ran after the store open removed the instance, and a release is a dispatched action
+							// A close, a delete or a move that ran after the store open removed the instance, and a close is a dispatched action
 							// too, so it either ran before this check or finds the registration below and is blocked. The view is not opened for a
 							// document that is gone.
 							if (FindNewestSnapshot(snapshot) is not { } attached)
@@ -523,7 +523,7 @@ internal sealed class ViewAttacher
 	// A replacement that reached the store after the open returned found the document without this view to refresh, so the view opens on the
 	// snapshot the store holds when the registration action runs. A dispatched replacement runs its store call and its refresh in one action, so
 	// none can fall between this read and the registration. Returns null when the store no longer tracks the opened instance at its id, because a
-	// release, delete, move or reopen at the path ran after the open.
+	// close, delete, move or reopen at the path ran after the open.
 	private DocumentSnapshot? FindNewestSnapshot(DocumentSnapshot opened)
 	{
 		if (!_documents.TryGetSnapshot(opened.DocumentUri, out DocumentSnapshot? current) || current.DocumentKey != opened.DocumentKey)

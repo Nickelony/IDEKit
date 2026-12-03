@@ -16,7 +16,7 @@ public sealed class InlineCompletionControllerTests
 	private static InlineCompletionItem Item(string insertText, TextRange? range = null) => new(insertText, range);
 
 	[TestMethod]
-	public void AnEdit_AsksOnceAfterTheSettleDelay_WithTheCaretAndTheAutomaticKind()
+	public void AnEdit_AsksOnceAfterTheDebounceDelay_WithTheCaretAndTheAutomaticKind()
 	{
 		using var host = new Host { Text = "fo", Caret = 2 };
 		using InlineCompletionController controller = host.Create();
@@ -608,7 +608,7 @@ public sealed class InlineCompletionControllerTests
 	}
 
 	[TestMethod]
-	public void SettleDelay_RejectsANegativeValue()
+	public void DebounceDelay_RejectsANegativeValue()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			InlineCompletionControllerOptions.Default with

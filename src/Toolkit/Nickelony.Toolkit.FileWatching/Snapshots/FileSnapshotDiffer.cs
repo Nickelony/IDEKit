@@ -3,7 +3,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// <summary>Computes the file changes that reconcile two snapshots.</summary>
 public static class FileSnapshotDiffer
 {
-	/// <summary>Builds a normalized delta batch between two snapshots.</summary>
+	/// <summary>Compares two snapshots and returns the normalized batch of their differences.</summary>
 	/// <param name="previousSnapshot">The baseline snapshot captured before watcher disruption.</param>
 	/// <param name="currentSnapshot">The replacement snapshot captured after watcher recovery.</param>
 	/// <param name="pathComparison">The comparison that orders the changes of the batch by path.</param>

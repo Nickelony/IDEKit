@@ -4,14 +4,14 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Enters and releases the delete lease that protects attached views from a file delete, a folder move,
+/// Acquires and releases the delete lease that protects attached views from a file delete, a folder move,
 /// or a folder delete.
 /// </summary>
 /// <param name="viewTracker">The tracker that records a release failure as unsynchronized view state.</param>
 /// <param name="dispatch">The delegate that runs actions where view access is legal.</param>
 /// <remarks>
 /// <para>
-/// Every lease call reaches a view through the dispatcher. The entered leases
+/// Every lease call reaches a view through the dispatcher. The acquired leases
 /// are latched on live views and the caller owns them: every exit path that skips the explicit release releases
 /// them from a <see cref="DeleteLeaseSet"/>, or the views stay leased for every later synchronization.
 /// </para>
@@ -89,11 +89,11 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	}
 
 	/// <summary>
-	/// Enters the delete lease on every view, then checks the state of the views, and returns the views that rejected,
+	/// Acquires the delete lease on every view, then checks the state of the views, and returns the views that rejected,
 	/// threw or block, with the failure each reported.
 	/// </summary>
 	/// <param name="views">The views to lease.</param>
-	/// <param name="enteredLeases">Receives the leases that were entered.</param>
+	/// <param name="enteredLeases">Receives the leases that were acquired.</param>
 	/// <param name="collectBlockingIssues">
 	/// Starts the checks of the state of the views and adds the views whose state blocks the operation
 	/// to the list it receives, or <see langword="null"/> for an operation that no view state blocks.
@@ -103,7 +103,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	/// so typing that the dispatcher runs between two actions cannot land between the entries and the check,
 	/// and a lease that makes an editor read-only already holds when the check reads it. A view with a dispatcher
 	/// of its own answers the check in a later action, and the lease keeps it from changing until then. When any view
-	/// fails or blocks, the leases that were already entered are rolled back and the rollback's release failures join
+	/// fails or blocks, the leases that were already acquired are rolled back and the rollback's release failures join
 	/// the returned issues.
 	/// </remarks>
 	internal async Task<List<DocumentViewSynchronizationIssue>> EnterAsync(
@@ -155,7 +155,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		return issues;
 	}
 
-	/// <summary>Releases the entered leases through the dispatcher after a failed or abandoned operation.</summary>
+	/// <summary>Releases the acquired leases through the dispatcher after a failed or abandoned operation.</summary>
 	/// <param name="enteredLeases">The leases to release.</param>
 	/// <param name="failedViewIssues">Receives an issue for each lease whose release failed.</param>
 	/// <remarks>
@@ -216,7 +216,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	/// </summary>
 	/// <param name="views">The leases still held.</param>
 	/// <remarks>
-	/// The entered leases were latched on live views, so leaving them set would block every later synchronization.
+	/// The acquired leases were latched on live views, so leaving them set would block every later synchronization.
 	/// A failure here cannot be reported through a result the caller never receives, so it is recorded
 	/// as unsynchronized view state instead.
 	/// </remarks>
@@ -288,8 +288,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		}
 	}
 
-	// Enters the delete lease on each view. Populates enteredLeases with the views that entered successfully and failedLeaseIssues with the
-	// views that rejected or threw, each with the failure it reported; the caller rolls the entered leases back when any view failed. Runs inside
+	// Acquires the delete lease on each view. Populates enteredLeases with the views that acquired successfully and failedLeaseIssues with the
+	// views that rejected or threw, each with the failure it reported; the caller rolls the acquired leases back when any view failed. Runs inside
 	// a dispatched action.
 	private static void Enter(
 		ViewSection section,

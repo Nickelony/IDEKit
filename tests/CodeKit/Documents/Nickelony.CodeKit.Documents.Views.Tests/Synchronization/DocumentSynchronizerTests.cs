@@ -194,55 +194,55 @@ public sealed class DocumentSynchronizerTests
 	}
 
 	[TestMethod]
-	public async Task ACommitOfEditedText_UpdatesTheTargetThenSavesIt()
+	public async Task ASaveOfEditedText_UpdatesTheTargetThenSavesIt()
 	{
 		await using var host = new TestHost();
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		await host.AttachAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "edited");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
 	}
 
 	[TestMethod]
-	public async Task ACommitOfACleanDocument_SavesNothing()
+	public async Task ASaveOfACleanDocument_SavesNothing()
 	{
 		await using var host = new TestHost();
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		await host.AttachAsync("a.lua");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text"], host.Target.Calls);
 	}
 
 	[TestMethod]
-	public async Task ASecondCommitOfTheSameText_SavesOnce()
+	public async Task ASecondSaveOfTheSameText_SavesOnce()
 	{
 		await using var host = new TestHost();
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		await host.AttachAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "edited");
-		await host.CommitAsync("a.lua");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
+		await host.SaveAsync("a.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
 	}
 
 	[TestMethod]
-	public async Task EachCommitAfterAnEdit_SavesTheNewText()
+	public async Task EachSaveAfterAnEdit_SavesTheNewText()
 	{
 		await using var host = new TestHost();
 		using DocumentSynchronizer synchronizer = host.Synchronize();
 
 		await host.AttachAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "first");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "second");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: first", "save a.lua", "update a.lua: second", "save a.lua"], host.Target.Calls);
 	}
@@ -255,7 +255,7 @@ public sealed class DocumentSynchronizerTests
 
 		await host.AttachAsync("notes.txt");
 		await host.ReplaceAsync("notes.txt", "edited");
-		await host.CommitAsync("notes.txt");
+		await host.SaveAsync("notes.txt");
 
 		Assert.IsEmpty(host.Target.Calls);
 	}
@@ -269,7 +269,7 @@ public sealed class DocumentSynchronizerTests
 		await host.AttachAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "edited");
 		await host.RenameAsync("a.lua", "b.lua");
-		await host.CommitAsync("b.lua");
+		await host.SaveAsync("b.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "rename a.lua to b.lua: edited", "save b.lua"], host.Target.Calls);
 	}
@@ -284,7 +284,7 @@ public sealed class DocumentSynchronizerTests
 
 		await host.AttachAsync("a.lua");
 		await host.ReplaceAsync("a.lua", "edited");
-		await host.CommitAsync("a.lua");
+		await host.SaveAsync("a.lua");
 
 		Assert.AreSequenceEqual(["open a.lua: text", "update a.lua: edited", "save a.lua"], host.Target.Calls);
 	}
@@ -501,7 +501,7 @@ public sealed class DocumentSynchronizerTests
 			Assert.AreEqual(DocumentMutationOutcome.Changed, replaced.StoreResult.Outcome);
 		}
 
-		internal async Task CommitAsync(string name)
+		internal async Task SaveAsync(string name)
 		{
 			DocumentSnapshot snapshot = Snapshot(name);
 

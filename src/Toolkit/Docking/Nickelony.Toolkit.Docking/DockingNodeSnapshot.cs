@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.Docking;
 public sealed record DockingNodeSnapshot
 {
 	// Two shares that differ by less than this are one share, because a library reports the proportions of what it laid out.
-	private const double SizeTolerance = 1e-3;
+	private const double ShareTolerance = 1e-3;
 
 	/// <summary>The pane that a pane node shows.</summary>
 	public DockingPaneSnapshot? Pane { get; init; }
@@ -65,17 +65,17 @@ public sealed record DockingNodeSnapshot
 		IReadOnlyList<double> mine = NormalizeShares(Shares, children.Count);
 		IReadOnlyList<double> theirs = NormalizeShares(shown.Shares, children.Count);
 
-		return !mine.Where((share, index) => Math.Abs(share - theirs[index]) >= SizeTolerance).Any();
+		return !mine.Where((share, index) => Math.Abs(share - theirs[index]) >= ShareTolerance).Any();
 	}
 
-	// Scales the sizes to sum to 1, and gives every child an equal share when they cannot be read.
-	internal static IReadOnlyList<double> NormalizeShares(IReadOnlyList<double>? sizes, int count)
+	// Scales the shares to sum to 1, and gives every child an equal share when they cannot be read.
+	internal static IReadOnlyList<double> NormalizeShares(IReadOnlyList<double>? shares, int count)
 	{
-		if (sizes is null || sizes.Count != count || sizes.Any(static size => !double.IsFinite(size) || size <= 0))
+		if (shares is null || shares.Count != count || shares.Any(static share => !double.IsFinite(share) || share <= 0))
 			return [.. Enumerable.Repeat(1.0 / count, count)];
 
-		double sum = sizes.Sum();
+		double sum = shares.Sum();
 
-		return [.. sizes.Select(size => size / sum)];
+		return [.. shares.Select(share => share / sum)];
 	}
 }

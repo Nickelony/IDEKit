@@ -822,7 +822,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		// The provider constructor validates the roots only after the client factory has run, so normalize them here
 		// first: an invalid root list must fail before a client exists. An empty list is valid and models a
 		// folderless provider, matching a folderless client session.
-		IReadOnlyList<string> normalizedRoots = LocalPath.NormalizeRoots(
+		IReadOnlyList<string> normalizedRootFolderPaths = LocalPath.NormalizeRoots(
 			workspaceRootFolderPaths,
 			LanguageServerFeatureProviderOptions.GetIdentityPolicy(providerOptions)
 		);
@@ -854,7 +854,7 @@ public sealed partial class LanguageServerFeatureProvider : ILanguageServerFeatu
 		);
 
 		var client = new LanguageServerClient(
-			workspaceRootFolderPaths: normalizedRoots,
+			workspaceRootFolderPaths: normalizedRootFolderPaths,
 			transport: new StdioLanguageServerTransport(serverExecutablePath, specification.Launch),
 			hooks: clientHooks,
 			options: specification.Options,

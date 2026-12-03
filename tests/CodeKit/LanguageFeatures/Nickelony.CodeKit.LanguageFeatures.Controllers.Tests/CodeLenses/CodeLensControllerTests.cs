@@ -181,7 +181,7 @@ public sealed class CodeLensControllerTests
 	}
 
 	[TestMethod]
-	public void HandleViewportChanged_ResolvesTheLensesThatScrolledIntoView_AfterTheSettleDelay_AndNoLensTwice()
+	public void HandleViewportChanged_ResolvesTheLensesThatScrolledIntoView_AfterTheDebounceDelay_AndNoLensTwice()
 	{
 		using var host = new Host();
 

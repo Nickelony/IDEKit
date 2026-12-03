@@ -93,7 +93,7 @@ internal sealed class ConnectionSessionSupervisor
 				_logger.LogDebug(
 					"Language server process for connection generation {Generation} in workspace '{Workspace}' exited with code {ExitCode} while its connection session was not the active one (it never became active or was already detached).",
 					session.ConnectionGeneration,
-					_roots.DisplayText,
+					_roots.WorkspaceRootFolderPathsDisplayText,
 					exitCode.Value
 				);
 			}
@@ -111,7 +111,7 @@ internal sealed class ConnectionSessionSupervisor
 			_logger.LogWarning(
 				"Language server process for connection generation {Generation} in workspace '{Workspace}' exited unexpectedly{ExitCodeSuffix}; the host will recreate the session on the next startup attempt.",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				exitCode is not null ? $" with code {exitCode.Value}" : string.Empty
 			);
 
@@ -169,7 +169,7 @@ internal sealed class ConnectionSessionSupervisor
 			_logger.LogDebug(
 				"The JSON-RPC instance of language server connection generation {Generation} for workspace '{Workspace}' disconnected during client disposal: {Description}",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				eventArgs.Description
 			);
 
@@ -183,7 +183,7 @@ internal sealed class ConnectionSessionSupervisor
 			_logger.LogInformation(
 				"The JSON-RPC instance of language server connection generation {Generation} for workspace '{Workspace}' disconnected during expected local shutdown: {Description}",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				eventArgs.Description
 			);
 
@@ -207,7 +207,7 @@ internal sealed class ConnectionSessionSupervisor
 				exception,
 				"The JSON-RPC instance of language server connection generation {Generation} for workspace '{Workspace}' disconnected unexpectedly (reason={Reason}); the host will recreate the session on the next startup attempt: {Description}",
 				session.ConnectionGeneration,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				eventArgs.Reason,
 				eventArgs.Description
 			);
@@ -220,7 +220,7 @@ internal sealed class ConnectionSessionSupervisor
 		_logger.LogWarning(
 			"The JSON-RPC instance of language server connection generation {Generation} for workspace '{Workspace}' disconnected unexpectedly (reason={Reason}); the host will recreate the session on the next startup attempt: {Description}",
 			session.ConnectionGeneration,
-			_roots.DisplayText,
+			_roots.WorkspaceRootFolderPathsDisplayText,
 			eventArgs.Reason,
 			eventArgs.Description
 		);
@@ -239,7 +239,7 @@ internal sealed class ConnectionSessionSupervisor
 			exception,
 			"Language server connection generation {Generation} for workspace '{Workspace}' ended: {Failure} The host will recreate the session on the next startup attempt.",
 			session.ConnectionGeneration,
-			_roots.DisplayText,
+			_roots.WorkspaceRootFolderPathsDisplayText,
 			exception.Message
 		);
 

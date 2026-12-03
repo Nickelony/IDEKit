@@ -29,9 +29,9 @@ public sealed class ClipboardRequestedEventArgs<TKey> : EventArgs
 	/// is selected too.
 	/// </description>
 	/// </item>
-	/// <item><description>For a cut or a copy with nothing selected, the key of the focused item.</description></item>
+	/// <item><description>For a cut or a copy with nothing selected, the key of the current item.</description></item>
 	/// <item>
-	/// <description>For a paste, the key of the focused item, or an empty list when no row is focused.</description>
+	/// <description>For a paste, the key of the current item, or an empty list when no row is current.</description>
 	/// </item>
 	/// </list>
 	/// </remarks>

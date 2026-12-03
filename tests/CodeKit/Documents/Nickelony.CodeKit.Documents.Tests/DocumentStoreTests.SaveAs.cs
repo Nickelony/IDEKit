@@ -341,7 +341,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task SaveAs_TrackedDestinationCollision_ReportsDestinationInUse()
+	public async Task SaveAs_TrackedDestinationCollision_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);

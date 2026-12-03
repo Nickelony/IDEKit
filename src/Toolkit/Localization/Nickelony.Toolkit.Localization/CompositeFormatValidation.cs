@@ -10,7 +10,7 @@ namespace Nickelony.Toolkit.Localization;
 public static class CompositeFormatValidation
 {
 	private const string SingleSampleMessage =
-		"A single character or small integer is a sample, not a count: call RequireWithSamples to pass it as a sample, or cast it to int for a count.";
+		"A single character or small integer is a sample, not a count: call ValidateWithSamples to pass it as a sample, or cast it to int for a count.";
 
 	private const string PluralCountMessage = "A single character or small integer is no count of arguments: cast it to int.";
 

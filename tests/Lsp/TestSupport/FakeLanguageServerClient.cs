@@ -214,9 +214,9 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsReferences { get; set; }
 
-	public bool SupportsDocumentHighlight { get; set; }
+	public bool SupportsDocumentHighlights { get; set; }
 
-	public bool SupportsSelectionRange { get; set; }
+	public bool SupportsSelectionRanges { get; set; }
 
 	public bool SupportsDocumentLinks { get; set; }
 
@@ -226,7 +226,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 
 	public bool SupportsInlayHintResolve { get; set; }
 
-	public bool SupportsInlineCompletion { get; set; }
+	public bool SupportsInlineCompletions { get; set; }
 
 	public bool SupportsCodeLenses { get; set; }
 
@@ -286,13 +286,13 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// The diagnostic sources <see cref="NegotiatedCapabilities"/> reports; empty reports none, as a server
 	/// with one unnamed source does.
 	/// </summary>
-	public IReadOnlyList<string?> DiagnosticIdentifiers { get; set; } = [];
+	public IReadOnlyList<string?> PullDiagnosticIdentifiers { get; set; } = [];
 
 	/// <summary>The file operations <see cref="NegotiatedCapabilities"/> reports as wanted by the server.</summary>
 	public NegotiatedFileOperationCapabilities FileOperations { get; set; } = NegotiatedFileOperationCapabilities.None;
 
 	/// <summary>The commands <see cref="NegotiatedCapabilities"/> reports as executed by the server.</summary>
-	public IReadOnlyList<string> ExecuteCommands { get; set; } = [];
+	public IReadOnlyList<string> ExecuteCommandNames { get; set; } = [];
 
 	/// <summary>The file watchers <see cref="NegotiatedCapabilities"/> reports as registered by the server.</summary>
 	public IReadOnlyList<FileSystemWatcherPayload> FileWatchers { get; set; } = [];
@@ -316,15 +316,15 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsWorkspaceSymbolResolve = SupportsWorkspaceSymbolResolve,
 			SupportsCodeActions = SupportsCodeActions,
 			SupportsCodeActionResolve = SupportsCodeActionResolve,
-			ExecuteCommandNames = ExecuteCommands,
+			ExecuteCommandNames = ExecuteCommandNames,
 			SupportsReferences = SupportsReferences,
-			SupportsDocumentHighlights = SupportsDocumentHighlight,
-			SupportsSelectionRanges = SupportsSelectionRange,
+			SupportsDocumentHighlights = SupportsDocumentHighlights,
+			SupportsSelectionRanges = SupportsSelectionRanges,
 			SupportsDocumentLinks = SupportsDocumentLinks,
 			SupportsDocumentLinkResolve = SupportsDocumentLinkResolve,
 			SupportsInlayHints = SupportsInlayHints,
 			SupportsInlayHintResolve = SupportsInlayHintResolve,
-			SupportsInlineCompletions = SupportsInlineCompletion,
+			SupportsInlineCompletions = SupportsInlineCompletions,
 			SupportsCodeLenses = SupportsCodeLenses,
 			SupportsDocumentColors = SupportsDocumentColors,
 			SupportsLinkedEditing = SupportsLinkedEditing,
@@ -349,7 +349,7 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 			SupportsSemanticTokensDelta = SupportsSemanticTokensDelta,
 			SupportsSemanticTokensRange = SupportsSemanticTokensRange,
 			SupportsPullDiagnostics = SupportsPullDiagnostics,
-			PullDiagnosticIdentifiers = DiagnosticIdentifiers,
+			PullDiagnosticIdentifiers = PullDiagnosticIdentifiers,
 			FileWatchers = FileWatchers,
 			FileOperations = FileOperations,
 		};
@@ -604,13 +604,13 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 		SupportsCodeActions = false;
 		SupportsCodeActionResolve = false;
 		SupportsReferences = false;
-		SupportsDocumentHighlight = false;
-		SupportsSelectionRange = false;
+		SupportsDocumentHighlights = false;
+		SupportsSelectionRanges = false;
 		SupportsDocumentLinks = false;
 		SupportsDocumentLinkResolve = false;
 		SupportsInlayHints = false;
 		SupportsInlayHintResolve = false;
-		SupportsInlineCompletion = false;
+		SupportsInlineCompletions = false;
 		SupportsCodeLenses = false;
 		SupportsDocumentColors = false;
 		SupportsLinkedEditing = false;

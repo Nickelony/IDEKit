@@ -61,7 +61,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 				SupportsRequest: request.SupportsRequest,
 				SerializeParameters: () => CaptureParameters(built),
 				FallbackValue: request.FallbackValue,
-				UnsupportedValue: request.GetUnsupportedValue is { } unsupportedValue ? client => unsupportedValue(client) : null
+				GetUnsupportedValue: request.GetUnsupportedValue is { } unsupportedValue ? client => unsupportedValue(client) : null
 			)
 		);
 
@@ -106,7 +106,7 @@ internal sealed class RecordingDocumentRequestPipeline : IDocumentRequestPipelin
 		Func<ILanguageServerClient, bool>? SupportsRequest,
 		Func<JsonElement> SerializeParameters,
 		object? FallbackValue,
-		Func<ILanguageServerClient, object?>? UnsupportedValue = null
+		Func<ILanguageServerClient, object?>? GetUnsupportedValue = null
 	)
 	{
 		/// <summary>The serialized request parameters.</summary>

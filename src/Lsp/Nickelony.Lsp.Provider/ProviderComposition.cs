@@ -55,7 +55,7 @@ internal sealed class ProviderComposition
 
 		// Log text uses a folderless label so the workspace-root display string stays non-empty for the logger and the request
 		// runner.
-		string workspaceRootsDisplayText = workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
+		string workspaceRootFolderPathsDisplayText = workspaceRootFolderPaths.Count == 0 ? "<folderless>" : string.Join(", ", workspaceRootFolderPaths);
 
 		var startupState = new StartupState(client, Disposal);
 
@@ -63,7 +63,7 @@ internal sealed class ProviderComposition
 			new StartupFailureReporterContext(
 				startupState,
 				Events,
-				workspaceRootsDisplayText,
+				workspaceRootFolderPathsDisplayText,
 				providerDisplayName,
 				ServerDisplayName: profile.ServerDisplayName,
 				TransientStartupFailureMessage: profile.TransientStartupFailureMessage,
@@ -83,7 +83,7 @@ internal sealed class ProviderComposition
 				Events,
 				failureReporter,
 				testHooks,
-				workspaceRootsDisplayText,
+				workspaceRootFolderPathsDisplayText,
 				timeouts,
 				timeProvider
 			)
@@ -92,7 +92,7 @@ internal sealed class ProviderComposition
 		// The provider validates the option values before it composes, so the runner itself does not re-validate them.
 		RequestRunner = new RequestRunner(
 			new RequestRunnerContext(
-				workspaceRootsDisplayText,
+				workspaceRootFolderPathsDisplayText,
 				client,
 				options,
 				Disposal,
@@ -252,7 +252,7 @@ internal sealed class ProviderComposition
 		WorkspaceChanges = new WorkspaceChangeDispatcher(
 			new WorkspaceChangeDispatcherContext(
 				workspaceRootFolderPaths,
-				workspaceRootsDisplayText,
+				workspaceRootFolderPathsDisplayText,
 				providerDisplayName,
 				watchSpecifications,
 				FileWatcherFactory: workspaceFactory.CreateFileWatcher,

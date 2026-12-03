@@ -207,7 +207,7 @@ public sealed class CodeLensControllerFactoryTests
 	}
 
 	[TestMethod]
-	public void TheLensesOfTheShownLines_AreResolvedWhenTheAnswerArrives_NotAfterAnotherSettleDelay()
+	public void TheLensesOfTheShownLines_AreResolvedWhenTheAnswerArrives_NotAfterAnotherDebounceDelay()
 	{
 		string source = string.Join("\n", Enumerable.Range(0, 200).Select(index => $"local function f{index}() end"));
 		(TextEditor editor, HostWindow window) = TestHost.ShowHostedEditor(source, null);
@@ -218,7 +218,7 @@ public sealed class CodeLensControllerFactoryTests
 				.. Enumerable.Range(0, 200).Select(index => new CodeLens(new TextRange(editor.Document.GetLineByNumber(index + 1).Offset, 0))),
 			]);
 
-			var settleDelay = TimeSpan.FromSeconds(3.0);
+			var debounceDelay = TimeSpan.FromSeconds(3.0);
 
 			using CodeLensController controller = CodeLensControllerFactory.Create(
 				textArea: editor.TextArea,
@@ -230,7 +230,7 @@ public sealed class CodeLensControllerFactoryTests
 
 				options: CodeLensControllerOptions.Default with
 				{
-					DebounceDelay = settleDelay,
+					DebounceDelay = debounceDelay,
 				},
 
 				logger: null
@@ -242,7 +242,7 @@ public sealed class CodeLensControllerFactoryTests
 			Assert.IsNotNull(provider.FirstAnswerAt);
 
 			Assert.IsLessThan(
-				settleDelay / 2,
+				debounceDelay / 2,
 				provider.FirstResolveAt!.Value - provider.FirstAnswerAt.Value,
 				"The offsets of the answer are current, so the resolve calls of the lines on show do not wait for the settle delay again."
 			);

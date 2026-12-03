@@ -55,7 +55,7 @@ public sealed record MarkdownQuote(IReadOnlyList<MarkdownBlock> Blocks) : Markdo
 
 /// <summary>An ordered or bulleted list.</summary>
 /// <remarks>
-/// <c>StartIndex</c> is the first number of an ordered list and always <c>1</c> for a bulleted list; a CommonMark list
+/// <c>StartNumber</c> is the first number of an ordered list and always <c>1</c> for a bulleted list; a CommonMark list
 /// that starts at zero is reported as <c>1</c> because the text marker styles reject a lower start. A loose list
 /// has items separated by blank lines, and a tight list suppresses the block spacing that separates its items.
 /// </remarks>

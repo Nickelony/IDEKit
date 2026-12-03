@@ -15,7 +15,7 @@ public sealed class PluralRulesTests
 {
 	private const string Powers = "100, 1000, 10000, 100000, 1000000";
 
-	private static readonly (string Language, string Form, string Examples)[] s_examples =
+	private static readonly (string LanguageTag, string Form, string Examples)[] s_examples =
 	[
 		("ja", "other", "0~15, " + Powers),
 		("en", "one", "1"),
@@ -187,14 +187,14 @@ public sealed class PluralRulesTests
 	{
 		var failures = new List<string>();
 
-		foreach ((string language, string form, string examples) in s_examples)
+		foreach ((string languageTag, string form, string examples) in s_examples)
 		{
 			foreach (long count in Expand(examples))
 			{
-				string selected = PluralRules.Select(language, count);
+				string selected = PluralRules.Select(languageTag, count);
 
 				if (selected != form)
-					failures.Add($"{language} {count}: expected {form}, got {selected}");
+					failures.Add($"{languageTag} {count}: expected {form}, got {selected}");
 			}
 		}
 
@@ -210,15 +210,15 @@ public sealed class PluralRulesTests
 		{
 			string pinned = family[0];
 
-			foreach (string language in family.Skip(1))
+			foreach (string languageTag in family.Skip(1))
 			{
-				if (!PluralRules.HasRule(language))
-					failures.Add($"{language} has no rule");
+				if (!PluralRules.HasRule(languageTag))
+					failures.Add($"{languageTag} has no rule");
 
 				foreach (long count in s_probeCounts)
 				{
-					if (PluralRules.Select(language, count) != PluralRules.Select(pinned, count))
-						failures.Add($"{language} and {pinned} differ at {count}");
+					if (PluralRules.Select(languageTag, count) != PluralRules.Select(pinned, count))
+						failures.Add($"{languageTag} and {pinned} differ at {count}");
 				}
 			}
 		}
@@ -241,8 +241,8 @@ public sealed class PluralRulesTests
 	[DataRow("pt-BR", 0, "one")]
 	[DataRow("pt_PT", 0, "other")]
 	[DataRow("pt-Latn-PT", 0, "other")]
-	public void Select_ALanguageTheEnglishRuleGotWrong_FollowsItsOwnCldrRule(string language, int count, string expected) =>
-		Assert.AreEqual(expected, PluralRules.Select(language, count));
+	public void Select_ALanguageTheEnglishRuleGotWrong_FollowsItsOwnCldrRule(string languageTag, int count, string expected) =>
+		Assert.AreEqual(expected, PluralRules.Select(languageTag, count));
 
 	[TestMethod]
 	public void Select_NegativeCount_SelectsByItsMagnitude()

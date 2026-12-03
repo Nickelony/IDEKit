@@ -29,8 +29,8 @@ public sealed class SelectionRangeProviderTests
 		Assert.AreEqual(15, Assert.ContainsSingle(request.Parameters.GetProperty("positions").EnumerateArray()).GetProperty("character").GetInt32());
 		Assert.IsNotNull(request.SupportsRequest);
 
-		using var supported = new FakeLanguageServerClient { SupportsSelectionRange = true };
-		using var unsupported = new FakeLanguageServerClient { SupportsDocumentHighlight = true };
+		using var supported = new FakeLanguageServerClient { SupportsSelectionRanges = true };
+		using var unsupported = new FakeLanguageServerClient { SupportsDocumentHighlights = true };
 
 		Assert.IsTrue(request.SupportsRequest(supported));
 		Assert.IsFalse(request.SupportsRequest(unsupported));

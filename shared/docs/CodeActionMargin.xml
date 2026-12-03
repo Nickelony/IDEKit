@@ -44,7 +44,7 @@
 			    <item>
 			      <description>
 			        The left-press gesture is the library default and can be turned off with
-			        <see cref="OpensOnLeftClick" />.
+			        <see cref="OpenOnLeftClick" />.
 			      </description>
 			    </item>
 			  </list>
@@ -56,7 +56,7 @@
 			<remarks>
 			  <para>
 			    The margin raises the event before it decides whether to open the menu, so a host that sets
-			    <see cref="OpensOnLeftClick" /> to <see langword="false" /> reads the pressed line, position and anchor
+			    <see cref="OpenOnLeftClick" /> to <see langword="false" /> reads the pressed line, position and anchor
 			    here and shows its own popup from <see cref="CodeActionController.Actions" />. A press on a line
 			    without the indicator raises nothing.
 			  </para>
@@ -68,11 +68,11 @@
 			</remarks>
 		</member>
 
-		<member name="OpensOnLeftClickProperty">
-			<summary>Identifies the <see cref="OpensOnLeftClick" /> property.</summary>
+		<member name="OpenOnLeftClickProperty">
+			<summary>Identifies the <see cref="OpenOnLeftClick" /> property.</summary>
 		</member>
 
-		<member name="OpensOnLeftClick">
+		<member name="OpenOnLeftClick">
 			<summary>
 			  Whether a left-button press on the indicator's line opens the actions menu,
 			  <see langword="true" /> by default.

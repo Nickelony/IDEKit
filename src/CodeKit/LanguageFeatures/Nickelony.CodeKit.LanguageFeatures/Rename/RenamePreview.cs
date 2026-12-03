@@ -28,15 +28,15 @@ public sealed record RenamePreview
 	/// <summary>The documents the rename changes, in the order of the edit.</summary>
 	public IReadOnlyList<RenamePreviewDocument> Documents { get; }
 
-	/// <summary>The number of changes over all documents.</summary>
+	/// <summary>The number of edits over all documents.</summary>
 	public int EditCount { get; }
 }
 
-/// <summary>Lists the changes a rename makes to one document.</summary>
+/// <summary>Lists the edits a rename makes to one document.</summary>
 public sealed record RenamePreviewDocument
 {
 	/// <param name="documentUri">The URI of the document.</param>
-	/// <param name="edits">The changes, ordered by position.</param>
+	/// <param name="edits">The edits, ordered by position.</param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="documentUri"/> or <paramref name="edits"/> is <see langword="null"/>.
 	/// </exception>
@@ -49,13 +49,13 @@ public sealed record RenamePreviewDocument
 		ArgumentNullException.ThrowIfNull(edits);
 
 		DocumentUri = documentUri;
-		Edits = CollectionSnapshots.Capture(edits, "changes", nameof(edits));
+		Edits = CollectionSnapshots.Capture(edits, "edits", nameof(edits));
 	}
 
 	/// <summary>The URI of the document.</summary>
 	public DocumentUri DocumentUri { get; }
 
-	/// <summary>The changes, ordered by position.</summary>
+	/// <summary>The edits, ordered by position.</summary>
 	public IReadOnlyList<RenamePreviewEdit> Edits { get; }
 }
 

@@ -34,7 +34,7 @@ public static class MarkdownRenderer
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContent.Remarks.Sizing']/*"/>
 	/// </para>
 	/// <para>
-	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Remarks.Hyperlinks']/*"/> The
+	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Remarks.Links']/*"/> The
 	/// ambient navigation request is suppressed so an enclosing <see cref="System.Windows.Navigation.NavigationService"/> cannot activate the link
 	/// a second time.
 	/// </para>

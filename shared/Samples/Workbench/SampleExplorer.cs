@@ -39,7 +39,7 @@ internal sealed class SampleExplorer : IDisposable
 	private string? _pendingReveal;
 	private Action<int>? _pendingRevealed;
 
-	/// <param name="rootPath">The folder the tree shows.</param>
+	/// <param name="rootFolderPath">The folder the tree shows.</param>
 	/// <param name="visibility">Decides which entries of the folder show, dim or stay out.</param>
 	/// <param name="fileSystem">The disk the tree reads and the operations change.</param>
 	/// <param name="participants">Follow each step of an operation in the rest of the workbench.</param>
@@ -53,7 +53,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// </param>
 	/// <param name="reportFault">Receives the fault of a callback that the tree contains.</param>
 	internal SampleExplorer(
-		string rootPath,
+		string rootFolderPath,
 		SampleFileVisibility visibility,
 		IWritableFileTreeFileSystem fileSystem,
 		IReadOnlyList<IFileOperationParticipant> participants,
@@ -64,12 +64,12 @@ internal sealed class SampleExplorer : IDisposable
 		Action<Exception> reportFault
 	)
 	{
-		RootFolderPath = rootPath;
+		RootFolderPath = rootFolderPath;
 
 		_dispatcher = dispatcher;
 		_reportFault = reportFault;
 
-		Source = new FileTreeSource(rootPath, fileSystem, new FileTreeSourceOptions { EntryFilter = visibility.Filter, Nesting = s_nesting });
+		Source = new FileTreeSource(rootFolderPath, fileSystem, new FileTreeSourceOptions { EntryFilter = visibility.Filter, Nesting = s_nesting });
 
 		// The sample folder may be copied to another system, so a name has to be valid on all of them.
 		Service = new FileOperationService(

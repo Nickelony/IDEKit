@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.EditorGroups.Tests;
 public sealed partial class EditorLayoutTests
 {
 	[TestMethod]
-	public void Arrange_ThreeColumnsAsRowsWithSizes_KeepsTheGroupsAndTheirTabs()
+	public void Arrange_ThreeColumnsAsRowsWithShares_KeepsTheGroupsAndTheirTabs()
 	{
 		var layout = new EditorLayout();
 
@@ -385,23 +385,23 @@ public sealed partial class EditorLayoutTests
 
 	private static EditorArrangementNode Leaf(string id) => new() { GroupId = id };
 
-	private static EditorArrangementNode Columns(IReadOnlyList<EditorArrangementNode> children, IReadOnlyList<double>? sizes = null)
+	private static EditorArrangementNode Columns(IReadOnlyList<EditorArrangementNode> children, IReadOnlyList<double>? shares = null)
 	{
 		return new()
 		{
 			Orientation = EditorSplitOrientation.Columns,
 			Children = children,
-			Shares = sizes,
+			Shares = shares,
 		};
 	}
 
-	private static EditorArrangementNode Rows(IReadOnlyList<EditorArrangementNode> children, IReadOnlyList<double>? sizes = null)
+	private static EditorArrangementNode Rows(IReadOnlyList<EditorArrangementNode> children, IReadOnlyList<double>? shares = null)
 	{
 		return new()
 		{
 			Orientation = EditorSplitOrientation.Rows,
 			Children = children,
-			Shares = sizes,
+			Shares = shares,
 		};
 	}
 

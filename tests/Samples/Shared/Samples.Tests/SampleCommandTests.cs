@@ -494,7 +494,7 @@ public sealed class SampleCommandTests
 				List<CommandRunCompletedEventArgs> ran = Record(workbench);
 
 				SamplePane script = workbench.LuaPane();
-				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.Root, "lib", "util.lua"));
+				SamplePane module = await workbench.Tabs.OpenAsync(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"));
 
 				module.Editor.CaretOffset = module.Editor.Text.IndexOf("function util.shout", StringComparison.Ordinal) + "function util.sh".Length;
 
@@ -519,7 +519,7 @@ public sealed class SampleCommandTests
 			async workbench =>
 			{
 				List<CommandRunCompletedEventArgs> ran = Record(workbench);
-				string util = Path.Combine(workbench.Files.Root, "lib", "util.lua");
+				string util = Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua");
 
 				await workbench.Commands.OpenFromExplorerAsync(util);
 
@@ -590,7 +590,7 @@ public sealed class SampleCommandTests
 
 				workbench.StatusBar.StatusChanged += (_, e) => messages.Add(e.Message);
 
-				await workbench.Commands.OpenFromExplorerAsync(Path.Combine(workbench.Files.Root, "missing.lua"));
+				await workbench.Commands.OpenFromExplorerAsync(Path.Combine(workbench.Files.RootFolderPath, "missing.lua"));
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, ran.Single().Result.Outcome);
 				Assert.AreEqual("missing.lua does not exist.", ran.Single().Result.Message);

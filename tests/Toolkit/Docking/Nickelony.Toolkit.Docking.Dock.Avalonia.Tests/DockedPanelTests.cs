@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Avalonia.Controls;
 using Dock.Model.Avalonia.Controls;
 using Dock.Model.Core;
@@ -130,6 +132,53 @@ public sealed class DockedPanelTests
 			Assert.AreEqual(0.3, saved.Single(static state => state.Id == "explorer").Share, 0.001);
 			Assert.IsFalse(saved.Single(static state => state.Id == "lists").IsVisible);
 			Assert.IsFalse(scene.Presenter.IsPanelVisible("lists"));
+		});
+	}
+
+	[TestMethod]
+	[DataRow(false)]
+	[DataRow(true)]
+	public async Task RestorePanels_AStateSavedUnderTheFormerSizeKey_TakesItsValueAsTheShare(bool alsoHoldsShare)
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(
+				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
+			);
+
+			JsonNode file = JsonSerializer.SerializeToNode(new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Share = 0.3, Size = 0.4 })!;
+
+			if (!alsoHoldsShare)
+				_ = file.AsObject().Remove("Share");
+
+			Assert.IsNotNull(file["Size"]);
+
+			// A file that holds both keys is read by the former one, as the file of a version before the rename holds only that.
+			scene.Presenter.RestorePanels([JsonSerializer.Deserialize<DockedPanelState>(file.ToJsonString())!]);
+
+			Assert.AreEqual(0.4, scene.Presenter.CapturePanels().Single(static state => state.Id == "explorer").Share, 0.001);
+		});
+	}
+
+	[TestMethod]
+	public async Task CapturePanels_NeverWritesTheFormerSizeKey_EvenAfterARestoreOfAFileThatHeldIt()
+	{
+		await HeadlessTestHelpers.RunAsync(async () =>
+		{
+			await using var scene = new DockTestHost();
+
+			scene.Presenter.AddPanel(
+				new DockedPanel { Id = "explorer", Title = "Explorer", Content = new TextBlock(), Side = DockedPanelSide.Left, Share = 0.2 }
+			);
+
+			scene.Presenter.RestorePanels([new DockedPanelState { Id = "explorer", Side = DockedPanelSide.Left, Size = 0.4 }]);
+
+			string saved = JsonSerializer.Serialize(scene.Presenter.CapturePanels());
+
+			Assert.Contains("\"Share\":", saved);
+			Assert.DoesNotContain("\"Size\":", saved);
 		});
 	}
 

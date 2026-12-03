@@ -92,7 +92,7 @@ internal sealed class ViewSynchronizer
 	}
 
 	// A view blocks a store operation when it is marked unsynchronized, has pending edits or a conflict, or throws while
-	// reporting that state. The recovery operations (commit, reload and conflict resolution) ignore the unsynchronized state,
+	// reporting that state. The recovery operations (save, reload and conflict resolution) ignore the unsynchronized state,
 	// so a view whose only problem is a prior synchronization failure is retried instead of blocking them. A view with its own
 	// dispatcher answers in a later action of the section, so the issues are complete once the steps ordered after this call
 	// (Then) run. The issues are not normalized, and callers normalize them when they compose a result. A recorded failure and
@@ -317,7 +317,7 @@ internal sealed class ViewSynchronizer
 	}
 
 	// Collects the views that are not in sync with the document's current state when an operation did not
-	// reach its post-operation refresh, so a failed commit, reload, or conflict resolution still reports the
+	// reach its post-operation refresh, so a failed save, reload, or conflict resolution still reports the
 	// views it left unsynchronized instead of claiming a clean result. Runs through the dispatcher.
 	internal async Task<IReadOnlyList<DocumentViewSynchronizationIssue>> CollectUnsynchronizedIssuesAsync(DocumentUri documentUri)
 	{

@@ -70,7 +70,7 @@ public sealed class LanguageServerFeatureProviderCodeActionResolveTests
 		var client = new FakeStatefulLanguageServerClient
 		{
 			SupportsCodeActionResolve = supportsResolve,
-			ExecuteCommands = commands ?? [],
+			ExecuteCommandNames = commands ?? [],
 			CodeActionResponse = JsonSerializer.SerializeToElement(serverActions),
 		};
 

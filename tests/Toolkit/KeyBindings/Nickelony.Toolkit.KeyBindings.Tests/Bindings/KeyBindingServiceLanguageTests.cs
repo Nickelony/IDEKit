@@ -5,7 +5,7 @@ using static Nickelony.Toolkit.KeyBindings.Testing.KeyBindingTestHelpers;
 namespace Nickelony.Toolkit.KeyBindings.Tests;
 
 /// <summary>
-/// Covers a change of the language of the display text: the shortcut text follows the formatter, and the saved
+/// Covers a change of the language of the key names: the shortcut text follows the formatter, and the saved
 /// overrides stay in the canonical names.
 /// </summary>
 [TestClass]

@@ -41,7 +41,7 @@ public sealed record MarkdownCodeSpanPlan(
 /// </remarks>
 public sealed record MarkdownCodeTextPlan(string Text) : MarkdownInlinePlan;
 
-/// <summary>A hyperlink, which keeps its link affordances whether or not its target can be opened.</summary>
+/// <summary>A link, which keeps its link affordances whether or not its target can be opened.</summary>
 /// <param name="OpenableUri">
 /// The absolute target the renderer may open, or <see langword="null"/> when the link is not activatable.
 /// </param>

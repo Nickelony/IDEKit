@@ -74,13 +74,13 @@ public sealed class FindHistory
 	{
 		ArgumentNullException.ThrowIfNull(items);
 
-		List<string> loaded = [.. items.Where(static item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.Ordinal).Take(MaxItems)];
+		List<string> restored = [.. items.Where(static item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.Ordinal).Take(MaxItems)];
 
-		if (loaded.SequenceEqual(_items, StringComparer.Ordinal))
+		if (restored.SequenceEqual(_items, StringComparer.Ordinal))
 			return;
 
 		_items.Clear();
-		_items.AddRange(loaded);
+		_items.AddRange(restored);
 
 		Changed?.Invoke(this, EventArgs.Empty);
 	}

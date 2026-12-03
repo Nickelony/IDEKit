@@ -347,7 +347,7 @@ public sealed class QuickPickController : IDisposable
 	/// <summary>
 	/// Accepts the active item: it waits for the answer to the typed text, closes the session, and calls the provider.
 	/// </summary>
-	/// <param name="opensToSide">
+	/// <param name="openToSide">
 	/// The value of <see cref="QuickPickAcceptRequest.OpenToSide"/> that the provider reads, which asks it to open
 	/// the item beside the current view.
 	/// </param>
@@ -366,14 +366,14 @@ public sealed class QuickPickController : IDisposable
 	/// keeps the session open, and reports <see langword="true"/>. The task does not fault: a failure of the provider
 	/// is reported.
 	/// </remarks>
-	public Task<bool> AcceptAsync(bool opensToSide = false)
+	public Task<bool> AcceptAsync(bool openToSide = false)
 	{
 		if (_lifetime.IsDisposed)
 			return Task.FromResult(false);
 
 		_dispatcher.VerifyAccess();
 
-		return AcceptCoreAsync(opensToSide);
+		return AcceptCoreAsync(openToSide);
 	}
 
 	/// <summary>Ends the session without accepting, and cancels the preview.</summary>
@@ -714,7 +714,7 @@ public sealed class QuickPickController : IDisposable
 				items,
 				query: filterText,
 				recentKeys,
-				maxItemCount: _options.MaxItems,
+				maxItems: _options.MaxItems,
 				createMatcher: _options.CreateMatcher,
 				cancellationToken
 			);
@@ -812,7 +812,7 @@ public sealed class QuickPickController : IDisposable
 
 	private bool IsSessionOpen(int session) => !_lifetime.IsDisposed && _isOpen && _session == session;
 
-	private async Task<bool> AcceptCoreAsync(bool opensToSide)
+	private async Task<bool> AcceptCoreAsync(bool openToSide)
 	{
 		if (!_isOpen || _acceptingSession == _session)
 			return false;
@@ -833,7 +833,7 @@ public sealed class QuickPickController : IDisposable
 				return false;
 
 			provider = _mode;
-			request = new QuickPickAcceptRequest(active, _query) { OpenToSide = opensToSide };
+			request = new QuickPickAcceptRequest(active, _query) { OpenToSide = openToSide };
 
 			if (ReferenceEquals(provider, _resolver.Help))
 			{

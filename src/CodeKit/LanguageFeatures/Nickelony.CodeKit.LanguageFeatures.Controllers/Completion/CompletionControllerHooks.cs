@@ -24,12 +24,12 @@ public sealed class CompletionControllerHooks
 	/// </remarks>
 	public Func<int, CompletionScopeKinds>? GetScopeAt { get; init; }
 
-	/// <summary>The optional provider of a host context version that guards asynchronous completion work.</summary>
+	/// <summary>Gets the host context version that guards asynchronous completion work.</summary>
 	/// <remarks>
 	/// The controller captures the version when <see cref="CompletionController.RequestAsync"/> starts and discards
-	/// the completed decision when the version changed while the request was in flight. The provider must be cheap
+	/// the completed directive when the version changed while the request was in flight. The function must be cheap
 	/// to call and return a value that changes when pending work admitted for an earlier host state must be abandoned,
-	/// for example a document session, load, or replacement generation counter.
+	/// for example a document session or load counter.
 	/// </remarks>
 	public Func<int>? GetContextVersion { get; init; }
 }

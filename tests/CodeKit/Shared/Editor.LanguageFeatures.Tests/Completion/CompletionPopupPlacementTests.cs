@@ -14,13 +14,13 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 
 /// <summary>
 /// Covers where the completion popup sits against its line: the anchor, the visibility of the line, and, in WPF,
-/// the flip and shift against a work area.
+/// the flip and shift against a working area.
 /// </summary>
 [TestClass]
 public sealed class CompletionPopupPlacementTests
 {
 #if !AVALONIA
-	private static readonly Rect s_workArea = Area(left: 0.0, top: 0.0, width: 1000.0, height: 800.0);
+	private static readonly Rect s_workingArea = Area(left: 0.0, top: 0.0, width: 1000.0, height: 800.0);
 #endif // !AVALONIA
 	private static readonly Rect s_visibleArea = Area(left: 0.0, top: 100.0, width: 400.0, height: 300.0);
 
@@ -73,21 +73,21 @@ public sealed class CompletionPopupPlacementTests
 	[TestMethod]
 	public void Place_FitsBelow_SitsBelowTheLineOnItsLeftEdge()
 	{
-		Point corner = Place(Line(left: 100.0, top: 200.0), s_popupSize, s_workArea);
+		Point corner = Place(Line(left: 100.0, top: 200.0), s_popupSize, s_workingArea);
 		Assert.AreEqual(new Point(100.0, 216.0), corner);
 	}
 
 	[TestMethod]
 	public void Place_FillsTheSpaceBelowExactly_StaysBelow()
 	{
-		Point corner = Place(Line(left: 100.0, top: 584.0), s_popupSize, s_workArea);
+		Point corner = Place(Line(left: 100.0, top: 584.0), s_popupSize, s_workingArea);
 		Assert.AreEqual(new Point(100.0, 600.0), corner);
 	}
 
 	[TestMethod]
 	public void Place_DoesNotFitBelow_SitsAboveTheLine()
 	{
-		Point corner = Place(Line(left: 100.0, top: 700.0), s_popupSize, s_workArea);
+		Point corner = Place(Line(left: 100.0, top: 700.0), s_popupSize, s_workingArea);
 
 		// The bottom of the popup meets the top of the line, so the line stays visible.
 		Assert.AreEqual(new Point(100.0, 500.0), corner);
@@ -96,33 +96,33 @@ public sealed class CompletionPopupPlacementTests
 	[TestMethod]
 	public void Place_FitsNeitherBelowNorAbove_SitsAboveAndPinsToTheTopOfTheWorkingArea()
 	{
-		Point corner = Place(Line(left: 100.0, top: 150.0), new Size(300.0, 700.0), s_workArea);
+		Point corner = Place(Line(left: 100.0, top: 150.0), new Size(300.0, 700.0), s_workingArea);
 		Assert.AreEqual(new Point(100.0, 0.0), corner);
 	}
 
 	[TestMethod]
 	public void Place_PassesTheRightEdge_ShiftsLeftToTheEdge()
 	{
-		Point corner = Place(Line(left: 900.0, top: 200.0), s_popupSize, s_workArea);
+		Point corner = Place(Line(left: 900.0, top: 200.0), s_popupSize, s_workingArea);
 		Assert.AreEqual(new Point(700.0, 216.0), corner);
 	}
 
 	[TestMethod]
 	public void Place_WiderThanTheWorkingArea_PinsToTheLeftEdge()
 	{
-		Point corner = Place(Line(left: 100.0, top: 200.0), new Size(1200.0, 200.0), s_workArea);
+		Point corner = Place(Line(left: 100.0, top: 200.0), new Size(1200.0, 200.0), s_workingArea);
 		Assert.AreEqual(0.0, corner.X);
 	}
 
 	[TestMethod]
 	public void Place_AnchorLeftOfTheWorkingArea_PinsToTheLeftEdge()
 	{
-		Point corner = Place(Line(left: -50.0, top: 200.0), s_popupSize, s_workArea);
+		Point corner = Place(Line(left: -50.0, top: 200.0), s_popupSize, s_workingArea);
 		Assert.AreEqual(0.0, corner.X);
 	}
 
 	[TestMethod]
-	public void Place_WorkAreaOfASecondMonitorLeftOfTheOrigin_UsesItsOwnEdges()
+	public void Place_WorkingAreaOfASecondMonitorLeftOfTheOrigin_UsesItsOwnEdges()
 	{
 		Rect secondMonitor = Area(left: -1920.0, top: -200.0, width: 1920.0, height: 1040.0);
 		var size = new Size(400.0, 300.0);
@@ -139,7 +139,7 @@ public sealed class CompletionPopupPlacementTests
 		CompletionPopupPlacement.IsInView(lineTop: new Point(5.0, top), lineBottom: new Point(5.0, bottom), visibleArea: s_visibleArea);
 
 #if !AVALONIA
-	private static Point Place(Rect anchor, Size popupSize, Rect workArea) => CompletionPopupPlacement.Place(anchor, popupSize, workArea);
+	private static Point Place(Rect anchor, Size popupSize, Rect workingArea) => CompletionPopupPlacement.Place(anchor, popupSize, workingArea);
 #endif // !AVALONIA
 
 #if !AVALONIA

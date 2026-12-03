@@ -19,7 +19,7 @@ internal static class DefinitionResolver
 	/// <summary>
 	/// Resolves the definition of the supplied symbol name through an asynchronous definition resolver.
 	/// </summary>
-	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
+	/// <param name="getDefinitionAsync">The callback that resolves definition locations asynchronously.</param>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot that provides the provider's document context.</param>
 	/// <param name="symbolName">
@@ -39,7 +39,7 @@ internal static class DefinitionResolver
 	/// The request carries no symbol offset, because the caller names the symbol without a position in the document.
 	/// </remarks>
 	internal static async Task<DefinitionNavigationTarget?> ResolveFromSymbolAsync(
-		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
+		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> getDefinitionAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		string? symbolName,
@@ -52,7 +52,7 @@ internal static class DefinitionResolver
 		if (string.IsNullOrWhiteSpace(symbolName))
 			return null;
 
-		DefinitionLocation? location = await definitionResolverAsync(
+		DefinitionLocation? location = await getDefinitionAsync(
 				new DefinitionRequest(documentUri, documentText: GetSnapshotText(snapshot), symbolName, discriminator),
 				cancellationToken
 			)
@@ -64,7 +64,7 @@ internal static class DefinitionResolver
 	/// <summary>
 	/// Resolves the definition of the symbol at an offset through an asynchronous definition resolver.
 	/// </summary>
-	/// <param name="definitionResolverAsync">
+	/// <param name="getDefinitionAsync">
 	/// The callback that resolves definition locations asynchronously,
 	/// typically <see cref="IDefinitionProvider.GetDefinitionAsync"/>.
 	/// </param>
@@ -87,7 +87,7 @@ internal static class DefinitionResolver
 	/// where no identifier is there.
 	/// </remarks>
 	internal static async Task<DefinitionNavigationTarget?> ResolveAtOffsetAsync(
-		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
+		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> getDefinitionAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
@@ -99,7 +99,7 @@ internal static class DefinitionResolver
 		if (!IsOffsetInSnapshot(snapshot, offset))
 			return null;
 
-		DefinitionLocation? location = await definitionResolverAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
+		DefinitionLocation? location = await getDefinitionAsync(CreateOffsetRequest(documentUri, snapshot, offset), cancellationToken)
 			.ConfigureAwait(false);
 
 		return CreateTarget(snapshot, location, requestDocumentUri: documentUri);

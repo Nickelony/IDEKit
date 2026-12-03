@@ -51,7 +51,7 @@ public enum DocumentOpenOutcome
 /// The candidate list and the new-file format are validated where they are set, by an object
 /// initializer or a <see langword="with"/> expression. An empty or duplicated candidate list, or a new-file format
 /// that asks for a byte-order mark its encoding has none of, is an argument error rather than a failure at the first
-/// open or commit. Options are not re-applied when the path is already tracked.
+/// open or save. Options are not re-applied when the path is already tracked.
 /// </remarks>
 public sealed record DocumentOpenOptions
 {
@@ -108,7 +108,7 @@ public sealed record DocumentOpenOptions
 	/// resolution that adopts the disk call it again with the bytes they read, so a file that another program
 	/// rewrites in another encoding decodes with the candidates that suit it. Those reads also accept
 	/// the no-BOM encoding that the document last decoded or wrote, after the other candidates, so the store reads
-	/// back what it wrote. A reload that names an encoding, and a commit or a save-as that persists another encoding
+	/// back what it wrote. A reload that names an encoding, and a save or a save-as that persists another encoding
 	/// without a byte-order mark, make that encoding the only candidate and end its use.
 	/// </para>
 	/// <para>

@@ -1,6 +1,6 @@
 namespace Nickelony.Toolkit.DragAndDrop.Adapters;
 
-/// <summary>What the zone calculator and the coordinator need to know of the item under the pointer.</summary>
+/// <summary>What the zone resolver and the coordinator need to know of the item under the pointer.</summary>
 /// <param name="Key">The key of the item.</param>
 /// <param name="Depth">The number of ancestors.</param>
 /// <param name="IsContainer">Whether the item can hold items.</param>

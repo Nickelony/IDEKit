@@ -27,7 +27,7 @@ public sealed class AutoClosingColumnSelectionTests
 	private readonly AutoClosingService _service = new();
 
 	[TestMethod]
-	public void ApplyTextEntering_OverAColumnSelection_WrapsEachPartAndKeepsTheColumnsSelected()
+	public void HandleTextEntering_OverAColumnSelection_WrapsEachPartAndKeepsTheColumnsSelected()
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
@@ -41,7 +41,7 @@ public sealed class AutoClosingColumnSelectionTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_OverAColumnSelectionTwice_NestsTheWrapsAroundTheSameColumns()
+	public void HandleTextEntering_OverAColumnSelectionTwice_NestsTheWrapsAroundTheSameColumns()
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
@@ -52,7 +52,7 @@ public sealed class AutoClosingColumnSelectionTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_OverAColumnSelection_IsOneUndoStep()
+	public void HandleTextEntering_OverAColumnSelection_IsOneUndoStep()
 	{
 		TextEditor editor = CreateEditor("abcd\nefgh", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 
@@ -64,7 +64,7 @@ public sealed class AutoClosingColumnSelectionTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_OverAColumnSelectionWithAShortLine_WrapsOnlyThePartsThatHoldText()
+	public void HandleTextEntering_OverAColumnSelectionWithAShortLine_WrapsOnlyThePartsThatHoldText()
 	{
 		TextEditor editor = CreateEditor("abcd\ne\nghij", new TextViewPosition(1, 2), new TextViewPosition(3, 4));
 
@@ -75,7 +75,7 @@ public sealed class AutoClosingColumnSelectionTests
 	}
 
 	[TestMethod]
-	public void ApplyTextEntering_OverAWhitespaceOnlyColumnSelection_LeavesTheEditToTheEditor()
+	public void HandleTextEntering_OverAWhitespaceOnlyColumnSelection_LeavesTheEditToTheEditor()
 	{
 		TextEditor editor = CreateEditor("a  d\ne  h", new TextViewPosition(1, 2), new TextViewPosition(2, 4));
 

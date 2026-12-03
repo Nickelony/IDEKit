@@ -144,7 +144,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The text is that of the last snapshot the view synchronized to that had no unsaved changes,
 	/// because the store's snapshot holds the current text of the document. A view opened on a document
 	/// with unsaved changes has no saved text until a snapshot without them arrives, such as the one of the next save.
-	/// <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer persisted version,
+	/// <see cref="SavedTextChanged"/> follows the first such snapshot and each one with a newer saved version,
 	/// which a save, a reload from disk and a rename produce, and it follows <see cref="CloseAsync"/>,
 	/// which clears the text.
 	/// </remarks>
@@ -469,7 +469,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease entered
+	/// The release of the last entry restores <see cref="IsReadOnly"/>, also after a close, so a lease acquired
 	/// before the close does not leave the editor read-only. A release counts down even when the restore throws,
 	/// and the next release of the last entry or <see cref="CloseAsync"/> retries the restore. A disposed view reports
 	/// a failure.
@@ -511,7 +511,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </param>
 	/// <remarks>
 	/// Replace only the runs of lines and the characters that differ,
-	/// as <c>ReplaceContent</c> of an editor binding does, so the caret, the selection and the scroll
+	/// as <c>ReplaceText</c> of an editor binding does, so the caret, the selection and the scroll
 	/// position outside them stay. The view ignores a <see cref="HandleTextChanged"/> call that the replacement raises.
 	/// When it throws, the view keeps the snapshot it had unless the editor shows the new text anyway, so other editor
 	/// text counts as pending edits.
@@ -729,7 +729,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		FollowSavedText(snapshot);
 	}
 
-	// A snapshot without unsaved changes holds the text of the file, and a new persisted version means the file was written or read again.
+	// A snapshot without unsaved changes holds the text of the file, and a new saved version means the file was written or read again.
 	private void FollowSavedText(DocumentSnapshot snapshot)
 	{
 		if (
@@ -749,7 +749,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		SavedTextChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	// The saved text belongs to the document the view closes, so another document starts with none, whatever its persisted version.
+	// The saved text belongs to the document the view closes, so another document starts with none, whatever its saved version.
 	private void ForgetSavedText()
 	{
 		if (SavedText is null)

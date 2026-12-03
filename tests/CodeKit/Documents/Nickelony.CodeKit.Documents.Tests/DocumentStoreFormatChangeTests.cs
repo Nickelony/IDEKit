@@ -33,7 +33,7 @@ public sealed class DocumentStoreFormatChangeTests
 		(await store.OpenAsync(path, options ?? s_options, TestContext.CancellationToken)).Snapshot!;
 
 	[TestMethod]
-	public async Task Commit_AfterAReplacementWithNewTerminatorsAndTheirStyle_WritesTheNewTerminators()
+	public async Task Save_AfterAReplacementWithNewTerminatorsAndTheirStyle_WritesTheNewTerminators()
 	{
 		using var temp = new TemporaryFolder();
 		string path = temp.GetFilePath("lines.txt");
@@ -129,7 +129,7 @@ public sealed class DocumentStoreFormatChangeTests
 	}
 
 	[TestMethod]
-	public async Task Commit_AfterAReplacementWithOnlyAnotherEncoding_WritesTheSameTextInThatEncoding()
+	public async Task Save_AfterAReplacementWithOnlyAnotherEncoding_WritesTheSameTextInThatEncoding()
 	{
 		(TextFileFormat Format, byte[] Expected, string Label)[] cases =
 		[
@@ -174,7 +174,7 @@ public sealed class DocumentStoreFormatChangeTests
 	}
 
 	[TestMethod]
-	public async Task Commit_AfterAReplacementWithAnEncodingThatCannotHoldTheText_FailsAndKeepsTheFile_AndDiscardRestoresTheEncoding()
+	public async Task Save_AfterAReplacementWithAnEncodingThatCannotHoldTheText_FailsAndKeepsTheFile_AndDiscardRestoresTheEncoding()
 	{
 		using var temp = new TemporaryFolder();
 

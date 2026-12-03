@@ -23,7 +23,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <item>
 /// <description>
 /// Every hook is optional. Without hooks, the presenter still opens popups, tracks presentation state,
-/// maps decision items through the default completion data adapter, and shows the descriptions
+/// maps directive items through the default completion data adapter, and shows the descriptions
 /// that the editor provides. The popup and tooltip stay unconfigured, and the tooltip renders no Markdown.
 /// </description>
 /// </item>
@@ -36,7 +36,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 /// <item>
 /// <description>
 /// Host hooks should not throw. The standard request pipeline contains and logs a failure of a callback
-/// or hook that it calls while a request runs or its decision is committed, so the failure cannot escape a timer
+/// or hook that it calls while a request runs or its directive is committed, so the failure cannot escape a timer
 /// or dispatcher callback.
 /// </description>
 /// </item>
@@ -110,9 +110,9 @@ public sealed class CompletionPresenterHooks
 	/// default <see cref="CompletionItemAdapter"/>.
 	/// </summary>
 	/// <remarks>
-	/// The factory is the single mapping point for decision items: it applies wherever the presenter
+	/// The factory is the single mapping point for directive items: it applies wherever the presenter
 	/// maps shared items to completion data, in <see cref="CompletionPresenter.ApplyDirective"/>,
-	/// which also shows the decision of <see cref="CompletionController.RequestAsync"/>. A factory that returns
+	/// which also shows the directive of <see cref="CompletionController.RequestAsync"/>. A factory that returns
 	/// <see langword="null"/> for an item makes the mapping fail with <see cref="System.InvalidOperationException"/>
 	/// instead of dropping the item, so a host should only map shapes it can actually present.
 	/// </remarks>

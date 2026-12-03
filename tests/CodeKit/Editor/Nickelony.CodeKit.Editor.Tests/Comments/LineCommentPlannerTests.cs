@@ -12,7 +12,7 @@ public sealed class LineCommentPlannerTests
 	private static readonly CommentSyntax s_doubleSlashSyntax = new("//", null, StringLiteralStyles.None);
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnUncommentedSelection_CommentsEachLine()
+	public void TryPlan_ToggleOnUncommentedSelection_CommentsEachLine()
 	{
 		const string text = "first\r\n  second";
 
@@ -27,7 +27,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnCommentedSelection_UncommentsEachLine()
+	public void TryPlan_ToggleOnCommentedSelection_UncommentsEachLine()
 	{
 		const string text = "//first\r\n  //second";
 
@@ -42,7 +42,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_PreservesWhitespaceOnlyLines()
+	public void TryPlan_Comment_PreservesWhitespaceOnlyLines()
 	{
 		const string text = "first\r\n   \r\nthird";
 
@@ -57,7 +57,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Uncomment_LeavesLinesWithoutPrefixUntouched()
+	public void TryPlan_Uncomment_LeavesLinesWithoutPrefixUntouched()
 	{
 		const string text = "//first\r\nsecond";
 
@@ -72,7 +72,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_NoLineCommentDelimiter_ReturnsFalse()
+	public void TryPlan_NoLineCommentDelimiter_ReturnsFalse()
 	{
 		var snapshot = new StringTextSnapshot("first");
 		var syntaxWithoutLineComments = new CommentSyntax(null, null, StringLiteralStyles.None);
@@ -94,7 +94,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_EmptyDocument_ReturnsFalse()
+	public void TryPlan_EmptyDocument_ReturnsFalse()
 	{
 		var snapshot = new StringTextSnapshot(string.Empty);
 
@@ -115,7 +115,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_EditDescribesReplaceableRange()
+	public void TryPlan_EditDescribesReplaceableRange()
 	{
 		const string text = "first\r\nsecond";
 		var snapshot = new StringTextSnapshot(text);
@@ -142,7 +142,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_PreservesLfOnlyLineEndings()
+	public void TryPlan_Comment_PreservesLfOnlyLineEndings()
 	{
 		const string text = "one\ntwo\nthree";
 
@@ -157,7 +157,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_PreservesMixedLineEndings()
+	public void TryPlan_Comment_PreservesMixedLineEndings()
 	{
 		const string text = "one\r\ntwo\nthree";
 		var snapshot = new StringTextSnapshot(text);
@@ -181,7 +181,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_DoesNotAddTrailingLineTerminatorToUnterminatedLastLine()
+	public void TryPlan_Comment_DoesNotAddTrailingLineTerminatorToUnterminatedLastLine()
 	{
 		const string text = "one\r\ntwo";
 		var snapshot = new StringTextSnapshot(text);
@@ -206,7 +206,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_TerminatedLastLine_KeepsTrailingLineTerminator()
+	public void TryPlan_Comment_TerminatedLastLine_KeepsTrailingLineTerminator()
 	{
 		const string text = "one\r\ntwo\r\n";
 
@@ -221,7 +221,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_EditSelectionExcludesFinalDelimiter_WhenLastLineIsTerminated()
+	public void TryPlan_EditSelectionExcludesFinalDelimiter_WhenLastLineIsTerminated()
 	{
 		const string text = "head\r\nfirst\r\nsecond\r\ntail";
 
@@ -249,7 +249,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_OutOfRangeSelection_IsClampedToTheDocument()
+	public void TryPlan_OutOfRangeSelection_IsClampedToTheDocument()
 	{
 		const string text = "first\r\nsecond";
 		var snapshot = new StringTextSnapshot(text);
@@ -277,7 +277,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_SelectionEndingAtLineStart_DoesNotCommentThatLine()
+	public void TryPlan_SelectionEndingAtLineStart_DoesNotCommentThatLine()
 	{
 		const string text = "one\r\ntwo\r\nthree";
 		var snapshot = new StringTextSnapshot(text);
@@ -303,7 +303,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_SelectionEndingOnTheLfOfACrLfPair_StaysOnThePrecedingLine()
+	public void TryPlan_SelectionEndingOnTheLfOfACrLfPair_StaysOnThePrecedingLine()
 	{
 		const string text = "one\r\ntwo\r\nthree";
 		var snapshot = new StringTextSnapshot(text);
@@ -329,7 +329,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_CollapsedSelectionAtLineStart_CommentsThatLine()
+	public void TryPlan_CollapsedSelectionAtLineStart_CommentsThatLine()
 	{
 		const string text = "one\r\ntwo\r\nthree";
 		var snapshot = new StringTextSnapshot(text);
@@ -352,7 +352,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_SelectionStartingMidLine_ExpandsToWholeLines()
+	public void TryPlan_SelectionStartingMidLine_ExpandsToWholeLines()
 	{
 		const string text = "one\r\ntwo\r\nthree";
 
@@ -374,7 +374,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnMixedCommentedAndUncommentedLines_CommentsEveryLine()
+	public void TryPlan_ToggleOnMixedCommentedAndUncommentedLines_CommentsEveryLine()
 	{
 		const string text = "//first\r\nsecond\r\n//third";
 
@@ -390,7 +390,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnBlankAndCommentedLines_Uncomments()
+	public void TryPlan_ToggleOnBlankAndCommentedLines_Uncomments()
 	{
 		const string text = "//first\r\n\r\n  \r\n//second";
 
@@ -406,7 +406,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnWhitespaceOnlySelection_ProducesNoChange()
+	public void TryPlan_ToggleOnWhitespaceOnlySelection_ProducesNoChange()
 	{
 		const string text = "   \r\n\t";
 
@@ -422,7 +422,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Comment_PreservesTabIndentation()
+	public void TryPlan_Comment_PreservesTabIndentation()
 	{
 		const string text = "\tfirst";
 
@@ -437,7 +437,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_Uncomment_RemovesOnlyTheFirstDelimiter()
+	public void TryPlan_Uncomment_RemovesOnlyTheFirstDelimiter()
 	{
 		const string text = "////first";
 
@@ -452,7 +452,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_DifferentSyntaxes_UsesTheCallersSyntax()
+	public void TryPlan_DifferentSyntaxes_UsesTheCallersSyntax()
 	{
 		// The planner is stateless; switching the syntax argument must still apply the delimiter
 		// supplied by the caller.
@@ -480,7 +480,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnLineWithUnusualWhitespaceBeforeDelimiter_CommentsInsteadOfDeadEnding()
+	public void TryPlan_ToggleOnLineWithUnusualWhitespaceBeforeDelimiter_CommentsInsteadOfDeadEnding()
 	{
 		// A non-breaking space is content, not indentation, so the line does not start with the
 		// delimiter under the transform's rule; the toggle comments instead of dead-ending, and
@@ -507,7 +507,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnTabIndentedComment_Uncomments()
+	public void TryPlan_ToggleOnTabIndentedComment_Uncomments()
 	{
 		const string text = " \t// x";
 
@@ -522,7 +522,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_ToggleOnFormFeedPrefixedLine_CommentsInsteadOfDeadEnding()
+	public void TryPlan_ToggleOnFormFeedPrefixedLine_CommentsInsteadOfDeadEnding()
 	{
 		const string text = "\f// x";
 
@@ -537,7 +537,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_WhitespaceOnlyDelimiter_ReturnsFalse()
+	public void TryPlan_WhitespaceOnlyDelimiter_ReturnsFalse()
 	{
 		// The syntax constructor normalizes a whitespace-only delimiter to null, so the planner
 		// declines instead of treating every space as a comment opener.
@@ -560,7 +560,7 @@ public sealed class LineCommentPlannerTests
 	}
 
 	[TestMethod]
-	public void TryCreateEdit_WithoutInsertedSpace_InsertsAndRemovesTheBareDelimiter()
+	public void TryPlan_WithoutInsertedSpace_InsertsAndRemovesTheBareDelimiter()
 	{
 		var syntax = new CommentSyntax("//", null, StringLiteralStyles.None);
 		var snapshot = new StringTextSnapshot("value");

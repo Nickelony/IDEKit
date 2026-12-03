@@ -4,7 +4,7 @@ Nickelony.Toolkit.Imaging.IImageCodec.Encode(Nickelony.Toolkit.Imaging.RasterIma
 Nickelony.Toolkit.Imaging.IImageDecoder
 Nickelony.Toolkit.Imaging.IImageDecoder.CanDecode(System.ReadOnlySpan<byte> data) -> bool
 Nickelony.Toolkit.Imaging.IImageDecoder.Decode(System.ReadOnlySpan<byte> data, Nickelony.Toolkit.Imaging.ImageDecodeOptions! options) -> Nickelony.Toolkit.Imaging.ImageDecodeResult!
-Nickelony.Toolkit.Imaging.IImageDecoder.MinHeaderLength.get -> int
+Nickelony.Toolkit.Imaging.IImageDecoder.MinHeaderBytes.get -> int
 Nickelony.Toolkit.Imaging.ImageDecodeOptions
 Nickelony.Toolkit.Imaging.ImageDecodeOptions.<Clone>$() -> Nickelony.Toolkit.Imaging.ImageDecodeOptions!
 Nickelony.Toolkit.Imaging.ImageDecodeOptions.Equals(Nickelony.Toolkit.Imaging.ImageDecodeOptions? other) -> bool

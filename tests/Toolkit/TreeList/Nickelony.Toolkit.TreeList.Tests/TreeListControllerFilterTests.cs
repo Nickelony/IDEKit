@@ -217,7 +217,7 @@ public sealed class TreeListControllerFilterTests
 	}
 
 	[TestMethod]
-	public void TheFocus_MovesToTheFirstMatch_WhenTheFilterHidesIt_WithoutChangingTheSelection()
+	public void TheCurrentRow_MovesToTheFirstMatch_WhenTheFilterHidesIt_WithoutChangingTheSelection()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -235,7 +235,7 @@ public sealed class TreeListControllerFilterTests
 	}
 
 	[TestMethod]
-	public void TheFocus_StaysWhereTheUserMovedItInTheFilter_AndItsFoldersOpenWhenTheFilterClears()
+	public void TheCurrentRow_StaysWhereTheUserMovedItInTheFilter_AndItsFoldersOpenWhenTheFilterClears()
 	{
 		using TreeListTestHost host = CreateHost();
 

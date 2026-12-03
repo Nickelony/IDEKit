@@ -42,6 +42,8 @@ Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.get -> Nickelon
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Orientation.init -> void
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Shares.get -> System.Collections.Generic.IReadOnlyList<double>?
 Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Shares.init -> void
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.get -> System.Collections.Generic.IReadOnlyList<double>?
+Nickelony.Toolkit.EditorGroups.EditorArrangementNode.Sizes.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroup
 Nickelony.Toolkit.EditorGroups.EditorGroup.ActiveTab.get -> Nickelony.Toolkit.EditorGroups.EditorTab?
 Nickelony.Toolkit.EditorGroups.EditorGroup.Area.get -> Nickelony.Toolkit.EditorGroups.EditorArea!
@@ -52,12 +54,16 @@ Nickelony.Toolkit.EditorGroups.EditorGroup.RecentTabs.get -> System.Collections.
 Nickelony.Toolkit.EditorGroups.EditorGroup.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTab!>!
 Nickelony.Toolkit.EditorGroups.EditorGroupState
 Nickelony.Toolkit.EditorGroups.EditorGroupState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorGroupState!
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocument.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocumentUri.get -> string?
 Nickelony.Toolkit.EditorGroups.EditorGroupState.ActiveDocumentUri.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.EditorGroupState() -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Equals(Nickelony.Toolkit.EditorGroups.EditorGroupState? other) -> bool
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.get -> string!
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Id.init -> void
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.get -> System.Collections.Generic.IReadOnlyList<string!>?
+Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocuments.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocumentUris.get -> System.Collections.Generic.IReadOnlyList<string!>?
 Nickelony.Toolkit.EditorGroups.EditorGroupState.RecentDocumentUris.init -> void
 Nickelony.Toolkit.EditorGroups.EditorGroupState.Tabs.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.EditorGroups.EditorTabState!>!
@@ -166,6 +172,8 @@ Nickelony.Toolkit.EditorGroups.EditorTabRestoreDecision.Tag.get -> object?
 Nickelony.Toolkit.EditorGroups.EditorTabRestorer
 Nickelony.Toolkit.EditorGroups.EditorTabState
 Nickelony.Toolkit.EditorGroups.EditorTabState.<Clone>$() -> Nickelony.Toolkit.EditorGroups.EditorTabState!
+Nickelony.Toolkit.EditorGroups.EditorTabState.Document.get -> string?
+Nickelony.Toolkit.EditorGroups.EditorTabState.Document.init -> void
 Nickelony.Toolkit.EditorGroups.EditorTabState.DocumentUri.get -> string!
 Nickelony.Toolkit.EditorGroups.EditorTabState.DocumentUri.init -> void
 Nickelony.Toolkit.EditorGroups.EditorTabState.EditorTabState() -> void

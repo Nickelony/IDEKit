@@ -127,7 +127,7 @@ public sealed class WindowsFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void Set_ARegistryThatRefusesTheWrite_ReportsFailedWithTheReason()
+	public void Set_ARegistryThatRefusesTheWrite_ReportsFailedWithTheMessage()
 	{
 		_registry.WriteFailure = new UnauthorizedAccessException("Access to the registry key is denied.");
 
@@ -228,14 +228,14 @@ public sealed class WindowsFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_AfterASet_ReturnsTheExecutable()
+	public void GetAssociatedExecutablePath_AfterASet_ReturnsTheExecutable()
 	{
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
 		Assert.AreEqual(FileAssociationTestHelpers.Executable, Platform.GetAssociatedExecutablePath(".prj2"));
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_WhenTheUserChoseAProgram_FollowsTheChoice()
+	public void GetAssociatedExecutablePath_WhenTheUserChoseAProgram_FollowsTheChoice()
 	{
 		_registry.SetValue(@"Applications\notepad.exe\shell\open\command", string.Empty, "\"C:\\Windows\\notepad.exe\" %1");
 		_ = Platform.Set(FileAssociationTestHelpers.Request());
@@ -245,10 +245,10 @@ public sealed class WindowsFileAssociationPlatformTests
 	}
 
 	[TestMethod]
-	public void GetAssociatedExecutable_NothingAssociated_ReturnsNull() => Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));
+	public void GetAssociatedExecutablePath_NothingAssociated_ReturnsNull() => Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));
 
 	[TestMethod]
-	public void GetAssociatedExecutable_AnIdentifierWithoutACommand_ReturnsNull()
+	public void GetAssociatedExecutablePath_AnIdentifierWithoutACommand_ReturnsNull()
 	{
 		_registry.SetValue(".prj2", string.Empty, "Orphan");
 		Assert.IsNull(Platform.GetAssociatedExecutablePath(".prj2"));

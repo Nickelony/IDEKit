@@ -37,7 +37,7 @@ public sealed record TreeListRow(int Index, object? Key, TreeListRowKind Kind, i
 	/// <summary>Whether the row is selected.</summary>
 	public bool IsSelected { get; init; }
 
-	/// <summary>Whether the row holds the focus.</summary>
+	/// <summary>Whether the row is the current row, which the keyboard acts on.</summary>
 	public bool IsCurrent { get; init; }
 
 	/// <summary>The decoration that the row shows, or <see langword="null"/> for none.</summary>

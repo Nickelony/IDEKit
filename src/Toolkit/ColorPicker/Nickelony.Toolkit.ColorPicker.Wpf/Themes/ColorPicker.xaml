@@ -112,12 +112,12 @@
 								<local:ColorSquare
 									x:Name="PART_Square"
 									Height="140"
-									AutomationProperties.Name="{Binding Labels.Square, RelativeSource={RelativeSource TemplatedParent}}"
+									AutomationProperties.Name="{Binding Labels.SquareName, RelativeSource={RelativeSource TemplatedParent}}"
 								/>
 								<local:ColorSlider
 									x:Name="PART_HueSlider"
 									Margin="0,8,0,0"
-									AutomationProperties.Name="{Binding Labels.Hue, RelativeSource={RelativeSource TemplatedParent}}"
+									AutomationProperties.Name="{Binding Labels.HueName, RelativeSource={RelativeSource TemplatedParent}}"
 									Channel="Hue"
 								/>
 								<local:ColorSlider
@@ -214,13 +214,13 @@
 							<StackPanel x:Name="RecentGroup" Margin="0,8,0,0" Visibility="Collapsed">
 								<TextBlock
 									Style="{StaticResource Caption}"
-									Text="{Binding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
+									Text="{Binding Labels.RecentColors, RelativeSource={RelativeSource TemplatedParent}}"
 								/>
 								<local:ColorSwatchGrid
 									x:Name="PART_Recent"
-									AutomationProperties.Name="{Binding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
+									AutomationProperties.Name="{Binding Labels.RecentColors, RelativeSource={RelativeSource TemplatedParent}}"
 									Labels="{Binding Labels, RelativeSource={RelativeSource TemplatedParent}}"
-									Palette="{Binding Recent, RelativeSource={RelativeSource TemplatedParent}}"
+									Palette="{Binding RecentColors, RelativeSource={RelativeSource TemplatedParent}}"
 									SelectedColor="{Binding LiveColor, RelativeSource={RelativeSource TemplatedParent}}"
 								/>
 							</StackPanel>
@@ -261,14 +261,14 @@
 						<Trigger Property="IsExpanded" Value="True">
 							<Setter TargetName="Details" Property="Visibility" Value="Visible" />
 						</Trigger>
-						<Trigger Property="HasAlpha" Value="True">
+						<Trigger Property="IsAlphaEnabled" Value="True">
 							<Setter TargetName="PART_AlphaSlider" Property="Visibility" Value="Visible" />
 							<Setter TargetName="AlphaFieldGroup" Property="Visibility" Value="Visible" />
 						</Trigger>
 						<Trigger Property="HasIntensity" Value="True">
 							<Setter TargetName="IntensityRow" Property="Visibility" Value="Visible" />
 						</Trigger>
-						<Trigger Property="HasRecent" Value="True">
+						<Trigger Property="HasRecentColors" Value="True">
 							<Setter TargetName="RecentGroup" Property="Visibility" Value="Visible" />
 						</Trigger>
 					</ControlTemplate.Triggers>

@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>
-/// A host's answer for one conflict of a three-way merge: take our lines, their lines, both, or lines the user wrote.
+/// A host's answer for one conflict of a three-way merge: take the current lines, the incoming lines, both, or lines the user wrote.
 /// </summary>
 public sealed record MergeDecision
 {
@@ -11,13 +11,13 @@ public sealed record MergeDecision
 		EditedLines = editedLines;
 	}
 
-	/// <summary>Takes our lines.</summary>
+	/// <summary>Takes the current lines.</summary>
 	public static MergeDecision Current { get; } = new(MergeDecisionKind.Current, []);
 
-	/// <summary>Takes their lines.</summary>
+	/// <summary>Takes the incoming lines.</summary>
 	public static MergeDecision Incoming { get; } = new(MergeDecisionKind.Incoming, []);
 
-	/// <summary>Takes our lines, then their lines.</summary>
+	/// <summary>Takes the current lines, then the incoming lines.</summary>
 	public static MergeDecision Both { get; } = new(MergeDecisionKind.Both, []);
 
 	/// <summary>Which lines the decision takes.</summary>

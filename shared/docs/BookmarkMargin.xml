@@ -19,7 +19,7 @@
 			</remarks>
 		</member>
 
-		<member name="SampleIconGeometry">
+		<member name="DefaultIconGeometry">
 			<summary>The bookmark-flag geometry the margin installs as its default icon geometry.</summary>
 		</member>
 
@@ -37,7 +37,7 @@
 			  Requests a bookmark toggle for the document line at the supplied offset and reports whether the request
 			  was handled.
 			</summary>
-			<param name="documentOffset">The zero-based offset of the start of the clicked line.</param>
+			<param name="offset">The zero-based offset of the start of the clicked line.</param>
 			<returns>
 			  <see langword="true" /> when the toggle was performed; otherwise, <see langword="false" />.
 			</returns>

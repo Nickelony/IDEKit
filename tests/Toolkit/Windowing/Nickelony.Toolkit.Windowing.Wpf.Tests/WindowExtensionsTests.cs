@@ -212,7 +212,7 @@ public sealed class WindowExtensionsTests
 	}
 
 	[TestMethod]
-	public void CenterOnCursorScreen_KeepsTheWindowInsideTheWorkAreaUnderTheCursor()
+	public void CenterOnCursorScreen_KeepsTheWindowInsideTheWorkingAreaUnderTheCursor()
 	{
 		RunOnWindow(window =>
 		{

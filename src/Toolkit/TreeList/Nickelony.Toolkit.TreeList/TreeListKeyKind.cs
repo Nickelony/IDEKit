@@ -21,25 +21,25 @@ public enum TreeListKeyKind
 	/// <summary>End: the last row.</summary>
 	End = 5,
 
-	/// <summary>The left arrow: collapses the focused row, otherwise moves to its parent.</summary>
+	/// <summary>The left arrow: collapses the current row, otherwise moves to its parent.</summary>
 	Left = 6,
 
-	/// <summary>The right arrow: expands the focused row, otherwise moves to its first child.</summary>
+	/// <summary>The right arrow: expands the current row, otherwise moves to its first child.</summary>
 	Right = 7,
 
-	/// <summary>Space: with Control, toggles the selection of the focused row.</summary>
+	/// <summary>Space: with Control, toggles the selection of the current row.</summary>
 	Space = 8,
 
 	/// <summary>Enter: activates the selected rows.</summary>
 	Enter = 9,
 
-	/// <summary>F2: begins the rename of the focused row.</summary>
+	/// <summary>F2: begins the rename of the current row.</summary>
 	Rename = 10,
 
 	/// <summary>Delete: asks the host to delete the selected rows.</summary>
 	Delete = 11,
 
-	/// <summary>The multiply key: expands the focused row and everything below it.</summary>
+	/// <summary>The multiply key: expands the current row and everything below it.</summary>
 	ExpandSubtree = 12,
 
 	/// <summary>Control+A: selects every visible row.</summary>
@@ -54,7 +54,7 @@ public enum TreeListKeyKind
 	/// <summary>Control+C: asks the host to copy the selected rows.</summary>
 	Copy = 16,
 
-	/// <summary>Control+V: asks the host to paste into the focused row.</summary>
+	/// <summary>Control+V: asks the host to paste into the current row.</summary>
 	Paste = 17,
 
 	/// <summary>Control+F: opens the filter box.</summary>

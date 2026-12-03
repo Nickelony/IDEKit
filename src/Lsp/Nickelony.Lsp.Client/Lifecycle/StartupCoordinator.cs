@@ -196,7 +196,7 @@ internal sealed class StartupCoordinator
 			_logger.LogInformation(
 				"Activated language server connection generation {Generation} for workspace '{Workspace}'; completing initialization handshake.",
 				session.ConnectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			if (_testHooks.SessionActivated is not null)
@@ -225,7 +225,7 @@ internal sealed class StartupCoordinator
 				"Language server connection generation {Generation} did not complete initialization within {TimeoutMs} ms for workspace '{Workspace}'; tearing down the session and leaving the client not ready.",
 				startedSession?.ConnectionGeneration ?? 0,
 				(int)_options.InitializeRequestTimeout.TotalMilliseconds,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			_standardErrorReader.LogRecentContext(startedSession, "Initialization timeout");
@@ -255,7 +255,7 @@ internal sealed class StartupCoordinator
 				exception,
 				"Failed to start the language server (transport={Transport}, workspace='{Workspace}', generation={Generation}, stage='{Stage}').",
 				_transport,
-				_roots.DisplayText,
+				_roots.WorkspaceRootFolderPathsDisplayText,
 				startedSession?.ConnectionGeneration ?? 0,
 				sessionActivated ? "initialization" : "startup"
 			);

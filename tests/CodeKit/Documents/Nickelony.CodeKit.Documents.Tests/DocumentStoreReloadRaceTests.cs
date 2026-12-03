@@ -22,7 +22,7 @@ public sealed class DocumentStoreReloadRaceTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Reload_DirtyDocumentWhileItsCommitIsBetweenTheWriteAndTheMove_ReportsOperationInProgressAndLeavesTheCommitAlone()
+	public async Task Reload_DirtyDocumentWhileItsSaveIsBetweenTheWriteAndTheMove_ReportsOperationInProgressAndLeavesTheSaveAlone()
 	{
 		using var temp = new TemporaryFolder("reload-race-");
 		string path = Path.Combine(temp.Path, "doc.txt");

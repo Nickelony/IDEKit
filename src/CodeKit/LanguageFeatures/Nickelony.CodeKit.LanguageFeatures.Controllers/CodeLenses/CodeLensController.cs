@@ -68,7 +68,7 @@ public sealed partial class CodeLensController : IDisposable
 	private readonly Func<CodeActionCommand, CancellationToken, Task<bool>> _tryRunAsync;
 	private readonly Action? _detach;
 	private readonly ILogger _logger;
-	private readonly int _resolveParallelism;
+	private readonly int _maxConcurrentResolves;
 
 	private readonly DispatcherDebouncer _debouncer;
 	private readonly DispatcherDebouncer _viewportDebouncer;
@@ -141,7 +141,7 @@ public sealed partial class CodeLensController : IDisposable
 		_tryRunAsync = hooks.TryRunAsync;
 		_detach = hooks.Detach;
 		_logger = logger ?? NullLogger.Instance;
-		_resolveParallelism = resolvedOptions.MaxConcurrentResolves;
+		_maxConcurrentResolves = resolvedOptions.MaxConcurrentResolves;
 		_debouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 		_viewportDebouncer = new DispatcherDebouncer(resolvedOptions.DebounceDelay, dispatcher);
 
@@ -419,7 +419,7 @@ public sealed partial class CodeLensController : IDisposable
 				}
 			}
 
-			workersToStart = Math.Min(_resolveParallelism - list.Workers, list.Pending.Count - list.Workers);
+			workersToStart = Math.Min(_maxConcurrentResolves - list.Workers, list.Pending.Count - list.Workers);
 			list.Workers += Math.Max(workersToStart, 0);
 		}
 

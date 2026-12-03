@@ -11,7 +11,7 @@ public sealed record LuaScriptToolOptions
 	private const int DefaultMaxJsonBytes = 1024 * 1024;
 
 	private TimeSpan _timeout = TimeSpan.FromSeconds(30.0);
-	private int _maxCommandCount = 1000;
+	private int _maxCommands = 1000;
 	private long _maxMemoryBytes = DefaultMaxMemoryBytes;
 	private int _maxJsonBytes = DefaultMaxJsonBytes;
 
@@ -44,11 +44,11 @@ public sealed record LuaScriptToolOptions
 	/// </remarks>
 	public int MaxCommands
 	{
-		get => _maxCommandCount;
+		get => _maxCommands;
 		init
 		{
 			ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value);
-			_maxCommandCount = value;
+			_maxCommands = value;
 		}
 	}
 

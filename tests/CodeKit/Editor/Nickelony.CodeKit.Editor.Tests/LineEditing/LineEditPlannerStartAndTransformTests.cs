@@ -76,7 +76,7 @@ public sealed class LineEditPlannerStartAndTransformTests
 		Assert.AreEqual("a\r\n|\r\nb", Run("a|\r\nb", LineEditKind.InsertLineBelow));
 
 	[TestMethod]
-	public void InsertLineBelow_OfTheLastLineWithoutATerminator_TakesTheFallbackTerminator() =>
+	public void InsertLineBelow_OfTheLastLineWithoutATerminator_TakesTheFallbackLineTerminator() =>
 		Assert.AreEqual("a\r\n|", Run("a|", LineEditKind.InsertLineBelow, fallback: LineTerminatorStyle.CrLf));
 
 	[TestMethod]

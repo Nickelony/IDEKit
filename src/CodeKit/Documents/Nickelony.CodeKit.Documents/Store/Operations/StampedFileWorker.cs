@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents;
 /// </para>
 /// <para>
 /// An open and a reload classify
-/// a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A commit and a save-as
+/// a failed read by one rule, <see cref="DocumentOperationFailureCodes.ClassifyReadFailure"/>. A save and a save-as
 /// classify a failed write by <see cref="DocumentOperationFailureCodes.ClassifyWriteFailure"/>, and a folder operation
 /// classifies its failure by <see cref="DocumentOperationFailureCodes.ClassifyFolderOperationFailure"/>.
 /// </para>
@@ -268,7 +268,7 @@ internal sealed class StampedFileWorker
 		);
 	}
 
-	// A replacement may report no stamp, because IDocumentFileSystem.WriteFileAsync documents it as optional. Re-capture it so
+	// A replacement may report no stamp, because IDocumentFileSystem.WriteAsync documents it as optional. Re-capture it so
 	// the next write does not conflict with the store's own replacement, and treat a failed re-capture as an unknown state, with
 	// the failure carried so that the state can be diagnosed.
 	private async Task<(FileStamp? Stamp, DocumentOperationFailure? StampFailure)> ResolveReplacementStampAsync(

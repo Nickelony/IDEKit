@@ -11,7 +11,7 @@ public partial class BookmarkMargin : LineStatusIconMarginBase
 
 	static BookmarkMargin() => IconGeometryProperty.OverrideDefaultValue<BookmarkMargin>(s_defaultIconGeometry);
 
-	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='SampleIconGeometry']/*"/>
+	/// <include file="../../../../../shared/docs/BookmarkMargin.xml" path="doc/members/member[@name='DefaultIconGeometry']/*"/>
 	/// <remarks>
 	/// Avalonia cannot freeze a geometry, so the member returns a copy and the shared default cannot be mutated
 	/// in place.

@@ -383,10 +383,10 @@ internal sealed class FileSnapshotWalker
 
 			var fileInfo = new FileInfo(normalizedPath);
 
-			long statLastWriteUtcTicks = fileInfo.LastWriteTimeUtc.Ticks;
+			long statLastWriteTimeUtcTicks = fileInfo.LastWriteTimeUtc.Ticks;
 			long statLength = fileInfo.Length;
 
-			if (statLastWriteUtcTicks == lastWriteTimeUtcTicks && statLength == length)
+			if (statLastWriteTimeUtcTicks == lastWriteTimeUtcTicks && statLength == length)
 				return new FileSnapshotEntry(IsDirectory: false, lastWriteTimeUtcTicks, length, ContentFingerprint: heldFingerprint);
 		}
 

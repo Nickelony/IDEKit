@@ -245,7 +245,7 @@ public static class CommandSurfaceEmitter
 	{
 		var item = new MenuItem { Command = command.Command };
 
-		if (command.IconKey is { } iconId && createIcon?.Invoke(iconId) is { } icon)
+		if (command.IconKey is { } iconKey && createIcon?.Invoke(iconKey) is { } icon)
 			item.Icon = icon;
 
 #if AVALONIA
@@ -334,7 +334,7 @@ public static class CommandSurfaceEmitter
 #endif
 		}
 
-		object content = createContent?.Invoke(command) ?? (command.IconKey is { } iconId ? createIcon?.Invoke(iconId) : null) ?? command.Title;
+		object content = createContent?.Invoke(command) ?? (command.IconKey is { } iconKey ? createIcon?.Invoke(iconKey) : null) ?? command.Title;
 
 		if (command.IsCheckable)
 		{

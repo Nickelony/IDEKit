@@ -13,7 +13,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <remarks>
 /// <para>
 /// A host renders the Markdown into its hover popup and lets the link scheme <see cref="RelatedInformationScheme"/>
-/// reach its hyperlink callback, which reads the link with <see cref="TryGetRelatedInformation"/>
+/// reach its link callback, which reads the link with <see cref="TryGetRelatedInformation"/>
 /// and navigates with <see cref="CodeEditorDiagnosticExtensions"/>. A code link is an ordinary absolute link,
 /// so the host opens it as it opens any other link of the content.
 /// </para>
@@ -86,7 +86,7 @@ public static class DiagnosticHoverOperations
 
 	/// <summary>Reads the related place that a link of <see cref="BuildMarkdown"/> stands for.</summary>
 	/// <param name="diagnostic">The diagnostic whose Markdown holds the link.</param>
-	/// <param name="link">The link that the host's hyperlink callback received.</param>
+	/// <param name="link">The link that the host's link callback received.</param>
 	/// <param name="relatedInformation">Receives the related place.</param>
 	/// <returns>
 	/// <see langword="true"/> when the link uses <see cref="RelatedInformationScheme"/> and names a place

@@ -249,7 +249,7 @@ public sealed class DocumentStore : IDocumentStore
 		_operationGate.EnsureNotStopping();
 		ArgumentNullException.ThrowIfNull(request.Identity.DocumentUri);
 
-		return _closer.Release(request);
+		return _closer.Close(request);
 	}
 
 	/// <inheritdoc/>

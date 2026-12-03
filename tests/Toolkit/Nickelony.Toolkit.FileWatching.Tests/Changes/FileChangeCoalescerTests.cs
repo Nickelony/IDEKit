@@ -151,7 +151,7 @@ public sealed class FileChangeCoalescerTests
 	}
 
 	[TestMethod]
-	public void DrainBatch_ClearsBufferedEntries()
+	public void DrainBatch_ClearsBufferedChanges()
 	{
 		var coalescer = new FileChangeCoalescer();
 
@@ -167,7 +167,7 @@ public sealed class FileChangeCoalescerTests
 	}
 
 	[TestMethod]
-	public void DrainBatch_EntriesAreExposedAsReadOnlyView()
+	public void DrainBatch_ChangesAreExposedAsReadOnlyView()
 	{
 		var coalescer = new FileChangeCoalescer();
 		coalescer.Add(TestPaths.Script("first.ext"), FileChangeKind.Changed);

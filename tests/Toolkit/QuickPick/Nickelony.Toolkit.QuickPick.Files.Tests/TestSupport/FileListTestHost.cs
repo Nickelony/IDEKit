@@ -79,14 +79,14 @@ internal sealed class FileListTestHost : IDisposable
 	public FileListTracker CreateTracker(
 		IReadOnlyList<string>? roots = null,
 		IReadOnlyList<string>? excludeGlobs = null,
-		int maxFileCount = 50_000,
+		int maxFiles = 50_000,
 		QuickPickGroup? fileGroup = null
 	)
 	{
 		var tracker = new FileListTracker(
 			rootFolderPaths: roots ?? [Root],
 			filter: new PathGlobFilter(excludeGlobs ?? [], PathComparison),
-			maxFileCount,
+			maxFiles,
 			createWatcher: Watchers.Factory,
 
 			enumerate: (folderPath, root, filter, gitIgnore, entryFilter, cancellationToken) =>
@@ -110,17 +110,17 @@ internal sealed class FileListTestHost : IDisposable
 	/// <param name="openFileAsync">Opens a file; defaults to doing nothing.</param>
 	/// <param name="listOpenTabs">Lists the open documents, or <see langword="null"/> for none.</param>
 	/// <param name="excludeGlobs">The globs of the options, unless <paramref name="options"/> is given.</param>
-	/// <param name="maxFileCount">The bound of the options, unless <paramref name="options"/> is given.</param>
+	/// <param name="maxFiles">The bound of the options, unless <paramref name="options"/> is given.</param>
 	/// <param name="options">The options, whose globs and bound the tracker takes.</param>
 	public FileQuickPickProvider CreateProvider(
 		Func<FileOpenRequest, CancellationToken, Task>? openFileAsync = null,
 		Func<IReadOnlyList<OpenTabDescriptor>>? listOpenTabs = null,
 		IReadOnlyList<string>? excludeGlobs = null,
-		int maxFileCount = 50_000,
+		int maxFiles = 50_000,
 		FileQuickPickOptions? options = null
 	)
 	{
-		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFiles = maxFileCount };
+		options ??= new FileQuickPickOptions { ExcludeGlobs = excludeGlobs ?? [], MaxFiles = maxFiles };
 
 		HonorsGitIgnore = options.HonorGitIgnore;
 		EntryFilter = options.EntryFilter;
@@ -128,7 +128,7 @@ internal sealed class FileListTestHost : IDisposable
 		return new(
 			tracker: CreateTracker(
 				excludeGlobs: options.ExcludeGlobs,
-				maxFileCount: options.MaxFiles,
+				maxFiles: options.MaxFiles,
 				fileGroup: new QuickPickGroup("files", options.FileGroupLabel, order: 1)
 			),
 

@@ -149,7 +149,7 @@ public sealed class DocumentHistoryTrackerTests
 	}
 
 	[TestMethod]
-	public async Task ACommit_MarksTheSavedPointOfTheHistory()
+	public async Task ASave_MarksTheSavedPointOfTheHistory()
 	{
 		await using var host = new CoordinatorTestHost();
 		using var histories = new DocumentHistoryTracker(host.Coordinator);

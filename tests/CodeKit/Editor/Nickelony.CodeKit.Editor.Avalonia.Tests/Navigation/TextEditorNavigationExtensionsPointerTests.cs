@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.Editor.Avalonia.Tests;
 public sealed class TextEditorNavigationExtensionsPointerTests
 {
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_PointerOverText_MovesTheCaretAndCollapsesTheSelection()
+	public void TryMoveCaretToPointerPosition_PointerOverText_MovesTheCaretAndCollapsesTheSelection()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
@@ -33,7 +33,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_PointerMidLine_PlacesTheCaretAtThePointerColumn()
+	public void TryMoveCaretToPointerPosition_PointerMidLine_PlacesTheCaretAtThePointerColumn()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
@@ -51,7 +51,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_PointerPastTheLastLine_ReturnsFalseAndLeavesTheCaret()
+	public void TryMoveCaretToPointerPosition_PointerPastTheLastLine_ReturnsFalseAndLeavesTheCaret()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
@@ -64,7 +64,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_PointerOverAMargin_ReturnsFalseAndLeavesTheCaret()
+	public void TryMoveCaretToPointerPosition_PointerOverAMargin_ReturnsFalseAndLeavesTheCaret()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
@@ -77,7 +77,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_PointerOutsideTheEditor_ReturnsFalseAndLeavesTheCaret()
+	public void TryMoveCaretToPointerPosition_PointerOutsideTheEditor_ReturnsFalseAndLeavesTheCaret()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 
@@ -88,7 +88,7 @@ public sealed class TextEditorNavigationExtensionsPointerTests
 	}
 
 	[TestMethod]
-	public void TryMoveCaretToMousePosition_NullArguments_Throw()
+	public void TryMoveCaretToPointerPosition_NullArguments_Throw()
 	{
 		using HostWindow hostWindow = ShowEditor(out TextEditor editor);
 

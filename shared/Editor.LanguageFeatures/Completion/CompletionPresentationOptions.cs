@@ -33,7 +33,7 @@ public sealed record CompletionPresentationOptions
 	private readonly CompletionPopupOptions _popupOptions = CompletionPopupOptions.Default;
 
 	private readonly TimeSpan _commitResolveTimeout = TimeSpan.FromMilliseconds(250.0);
-	private readonly TimeSpan _tooltipResolveDelay = TimeSpan.FromMilliseconds(120.0);
+	private readonly TimeSpan _tooltipResolveDebounceDelay = TimeSpan.FromMilliseconds(120.0);
 
 	private readonly double _tooltipHorizontalOffset = 10.0;
 
@@ -83,8 +83,8 @@ public sealed record CompletionPresentationOptions
 	/// </remarks>
 	public TimeSpan TooltipResolveDebounceDelay
 	{
-		get => _tooltipResolveDelay;
-		init => _tooltipResolveDelay = NumericValidation.ValidateNonNegative(value, nameof(TooltipResolveDebounceDelay));
+		get => _tooltipResolveDebounceDelay;
+		init => _tooltipResolveDebounceDelay = NumericValidation.ValidateNonNegative(value, nameof(TooltipResolveDebounceDelay));
 	}
 
 	/// <summary>

@@ -266,7 +266,7 @@ internal sealed class CommandMcpToolSet(
 		// An allow-once answer covers the run that the question was for, so a tool that asks and then runs is asked once for that call.
 		var grants = new CommandMcpGrantTracker();
 
-		var toolRequest = new CommandMcpToolContext(
+		var toolContext = new CommandMcpToolContext(
 			arguments: argumentsObject,
 			listCommands: () => [.. runner.Catalog.Descriptors.Where(IsOffered)],
 
@@ -295,7 +295,7 @@ internal sealed class CommandMcpToolSet(
 				EnsureApprovedAsync(id, commandArguments, approvals, clientName, progress, grants, cancellationToken: token)
 		);
 
-		CommandMcpToolResult answer = await tool.HandlerAsync(toolRequest, cancellationToken).ConfigureAwait(false);
+		CommandMcpToolResult answer = await tool.HandlerAsync(toolContext, cancellationToken).ConfigureAwait(false);
 
 		if (answer.IsError)
 			return new CallToolResult { IsError = true, Content = [new TextContentBlock { Text = answer.Text }] };
@@ -583,7 +583,7 @@ internal sealed class CommandMcpToolSet(
 		var request = new CommandRunRequest(descriptor.Id, commandArguments);
 
 		// The user is asked before the turn of the actions, so a question nobody answers holds no other agent's action back.
-		// A run that the user allowed once, through the question of the same tool request, needs no second question.
+		// A run that the user allowed once, through the question of the same tool call, needs no second question.
 		if (
 			approvals.IsEnabled
 			&& !allowedOnce

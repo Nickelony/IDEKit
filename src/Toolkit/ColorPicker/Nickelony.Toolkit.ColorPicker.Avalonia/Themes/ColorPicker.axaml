@@ -128,12 +128,12 @@
 							<local:ColorSquare
 								Name="PART_Square"
 								Height="140"
-								AutomationProperties.Name="{ReflectionBinding Labels.Square, RelativeSource={RelativeSource TemplatedParent}}"
+								AutomationProperties.Name="{ReflectionBinding Labels.SquareName, RelativeSource={RelativeSource TemplatedParent}}"
 							/>
 							<local:ColorSlider
 								Name="PART_HueSlider"
 								Margin="0,8,0,0"
-								AutomationProperties.Name="{ReflectionBinding Labels.Hue, RelativeSource={RelativeSource TemplatedParent}}"
+								AutomationProperties.Name="{ReflectionBinding Labels.HueName, RelativeSource={RelativeSource TemplatedParent}}"
 								Channel="Hue"
 							/>
 							<local:ColorSlider
@@ -220,12 +220,12 @@
 						</StackPanel>
 
 						<StackPanel Name="RecentGroup" Margin="0,8,0,0" IsVisible="False">
-							<TextBlock Classes="caption" Text="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}" />
+							<TextBlock Classes="caption" Text="{ReflectionBinding Labels.RecentColors, RelativeSource={RelativeSource TemplatedParent}}" />
 							<local:ColorSwatchGrid
 								Name="PART_Recent"
-								AutomationProperties.Name="{ReflectionBinding Labels.Recent, RelativeSource={RelativeSource TemplatedParent}}"
+								AutomationProperties.Name="{ReflectionBinding Labels.RecentColors, RelativeSource={RelativeSource TemplatedParent}}"
 								Labels="{TemplateBinding Labels}"
-								Palette="{TemplateBinding Recent}"
+								Palette="{TemplateBinding RecentColors}"
 								SelectedColor="{TemplateBinding LiveColor}"
 							/>
 						</StackPanel>
@@ -271,11 +271,11 @@
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
-		<Style Selector="^:has-alpha /template/ local|ColorSlider#PART_AlphaSlider">
+		<Style Selector="^:alpha-enabled /template/ local|ColorSlider#PART_AlphaSlider">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
-		<Style Selector="^:has-alpha /template/ StackPanel#AlphaFieldGroup">
+		<Style Selector="^:alpha-enabled /template/ StackPanel#AlphaFieldGroup">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
@@ -283,7 +283,7 @@
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 
-		<Style Selector="^:has-recent /template/ StackPanel#RecentGroup">
+		<Style Selector="^:has-recent-colors /template/ StackPanel#RecentGroup">
 			<Setter Property="IsVisible" Value="True" />
 		</Style>
 	</ControlTheme>

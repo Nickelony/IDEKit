@@ -81,10 +81,10 @@ internal static class PluralRules
 	{
 		var rules = new Dictionary<string, Func<ulong, string>>(StringComparer.Ordinal);
 
-		void Family(Func<ulong, string> rule, string languages)
+		void Family(Func<ulong, string> rule, string languageTags)
 		{
-			foreach (string language in languages.Split(' '))
-				rules.Add(language, rule);
+			foreach (string languageTag in languageTags.Split(' '))
+				rules.Add(languageTag, rule);
 		}
 
 		Family(None, "bm bo dz hnj id ig ii in ja jbo jv jw kde kea km ko lkt lo ms my nqo sah ses sg th to vi wo yo yue zh");

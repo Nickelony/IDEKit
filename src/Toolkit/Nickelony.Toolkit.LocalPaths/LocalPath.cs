@@ -115,28 +115,28 @@ public static class LocalPath
 
 		string paramName = rootFolderPathsExpression ?? nameof(rootFolderPaths);
 
-		string[] normalizedRootPaths = new string[rootFolderPaths.Count];
-		var seenRootPaths = new HashSet<DocumentUri>(identityPolicy.Comparer);
+		string[] normalizedRootFolderPaths = new string[rootFolderPaths.Count];
+		var seenRootFolderPaths = new HashSet<DocumentUri>(identityPolicy.Comparer);
 
 		for (int i = 0; i < rootFolderPaths.Count; i++)
 		{
-			string rootPath = rootFolderPaths[i];
+			string rootFolderPath = rootFolderPaths[i];
 
-			if (string.IsNullOrWhiteSpace(rootPath))
+			if (string.IsNullOrWhiteSpace(rootFolderPath))
 				throw new ArgumentException("Root folder paths must not be null, empty, or whitespace-only.", paramName);
 
-			if (!Path.IsPathFullyQualified(rootPath))
-				throw new ArgumentException($"The root folder path '{rootPath}' must be fully qualified.", paramName);
+			if (!Path.IsPathFullyQualified(rootFolderPath))
+				throw new ArgumentException($"The root folder path '{rootFolderPath}' must be fully qualified.", paramName);
 
-			string normalizedRootPath = Normalize(rootPath, paramName);
+			string normalizedRootFolderPath = Normalize(rootFolderPath, paramName);
 
-			if (!seenRootPaths.Add(DocumentUri.FromLocalPath(normalizedRootPath)))
-				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedRootPath}'.", paramName);
+			if (!seenRootFolderPaths.Add(DocumentUri.FromLocalPath(normalizedRootFolderPath)))
+				throw new ArgumentException($"The root folder list contains the duplicate path '{normalizedRootFolderPath}'.", paramName);
 
-			normalizedRootPaths[i] = normalizedRootPath;
+			normalizedRootFolderPaths[i] = normalizedRootFolderPath;
 		}
 
-		return normalizedRootPaths;
+		return normalizedRootFolderPaths;
 	}
 
 	/// <summary>Determines whether a normalized path is a folder itself or lies beneath it.</summary>
@@ -434,12 +434,12 @@ public static class LocalPath
 		ArgumentNullException.ThrowIfNull(normalizedRootFolderPaths);
 		ArgumentNullException.ThrowIfNull(normalizedFolder);
 
-		foreach (string root in normalizedRootFolderPaths)
+		foreach (string rootFolderPath in normalizedRootFolderPaths)
 		{
-			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRootFolderPaths));
+			ArgumentNullException.ThrowIfNull(rootFolderPath, nameof(normalizedRootFolderPaths));
 
-			if (TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: root, pathComparison, relativePath: out string below))
-				return DescribeBelow(normalizedRootFolderPaths, root, below);
+			if (TryGetRelativePathWithSlashes(normalizedPath: normalizedFolder, normalizedFolder: rootFolderPath, pathComparison, relativePath: out string below))
+				return DescribeBelow(normalizedRootFolderPaths, rootFolderPath, below);
 		}
 
 		return normalizedFolder;
@@ -467,16 +467,16 @@ public static class LocalPath
 		ArgumentNullException.ThrowIfNull(normalizedFolder);
 		ArgumentNullException.ThrowIfNull(comparer);
 
-		foreach (string root in normalizedRootFolderPaths)
+		foreach (string rootFolderPath in normalizedRootFolderPaths)
 		{
-			ArgumentNullException.ThrowIfNull(root, nameof(normalizedRootFolderPaths));
+			ArgumentNullException.ThrowIfNull(rootFolderPath, nameof(normalizedRootFolderPaths));
 
-			if (comparer.TryGetRelativePath(normalizedPath: normalizedFolder, normalizedFolder: root, relativePath: out string below))
+			if (comparer.TryGetRelativePath(normalizedPath: normalizedFolder, normalizedFolder: rootFolderPath, relativePath: out string below))
 			{
 				if (Path.DirectorySeparatorChar != '/')
 					below = below.Replace(Path.DirectorySeparatorChar, '/');
 
-				return DescribeBelow(normalizedRootFolderPaths, root, below);
+				return DescribeBelow(normalizedRootFolderPaths, rootFolderPath, below);
 			}
 		}
 

@@ -150,10 +150,10 @@ public static class DiagnosticsControllerFactory
 
 			ShowDiagnostics = diagnostics =>
 			{
-				IReadOnlyList<DiagnosticSpan> segments = DiagnosticSpanConversion.ToSpans(diagnostics);
+				IReadOnlyList<DiagnosticSpan> spans = DiagnosticSpanConversion.ToSpans(diagnostics);
 
-				renderer.SetSpans(segments);
-				tagColorizer.SetSpans(segments);
+				renderer.SetSpans(spans);
+				tagColorizer.SetSpans(spans);
 			},
 
 			FindShownIndexAt = offset => renderer.TryFindSpanAt(offset, out int index) ? index : null,

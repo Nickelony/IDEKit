@@ -39,7 +39,7 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// </item>
 /// <item>
 /// <description>
-/// The bar is hidden until <see cref="Open"/> shows it, and it lives as long as its editor: it subscribes to the editor
+/// The bar is hidden until <see cref="Open(bool)"/> shows it, and it lives as long as its editor: it subscribes to the editor
 /// and adds a <see cref="FindMatchRenderer"/> to its text view.
 /// </description>
 /// </item>
@@ -195,7 +195,7 @@ public partial class FindBar
 
 	private PartSet? _parts;
 
-	private FindHistory _searchHistory = new();
+	private FindHistory _findHistory = new();
 	private FindHistory _replaceHistory = new();
 	private readonly HistoryChangeForwarder _historyForwarder;
 	private bool _isHostCallRunning;
@@ -248,7 +248,7 @@ public partial class FindBar
 		ShowBar(false);
 
 		_historyForwarder = new HistoryChangeForwarder(this);
-		_searchHistory.Changed += _historyForwarder.Handle;
+		_findHistory.Changed += _historyForwarder.Handle;
 		_replaceHistory.Changed += _historyForwarder.Handle;
 
 		Controller.Changed += (_, _) => HandleControllerChanged();
@@ -268,7 +268,7 @@ public partial class FindBar
 	/// </summary>
 	/// <remarks>
 	/// A host that routes those strokes itself, for example through a key binding
-	/// service that lets the user rebind them, sets this to <see langword="false"/> and calls <see cref="Open"/>,
+	/// service that lets the user rebind them, sets this to <see langword="false"/> and calls <see cref="Open(bool)"/>,
 	/// <see cref="FindNextAsync"/> and <see cref="FindPreviousAsync"/>, which go on in another document as F3 does when the
 	/// scope spans documents. Esc still closes the open bar.
 	/// </remarks>
@@ -299,11 +299,11 @@ public partial class FindBar
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	public FindHistory FindHistory
 	{
-		get => _searchHistory;
+		get => _findHistory;
 		set
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			ChangeHistory(ref _searchHistory, value);
+			ChangeHistory(ref _findHistory, value);
 		}
 	}
 
@@ -1083,7 +1083,7 @@ public partial class FindBar
 		return Step(forward);
 	}
 
-	private void RecordSearch() => _ = _searchHistory.Add(FindText);
+	private void RecordSearch() => _ = _findHistory.Add(FindText);
 
 	private void RecordReplace() => _ = _replaceHistory.Add(ReplaceInput);
 

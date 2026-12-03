@@ -36,9 +36,9 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// <see cref="SetSpans"/> anchors each segment to the document the view shows,
+/// <see cref="SetSpans"/> anchors each span to the document the view shows,
 /// so an underline follows the edits made after it until the next <see cref="SetSpans"/> replaces the set.
-/// An insertion before a segment moves it, and a deletion over it shrinks it, or removes its underline
+/// An insertion before a span moves it, and a deletion over it shrinks it, or removes its underline
 /// when the deletion covers it whole.
 /// </description>
 /// </item>
@@ -119,7 +119,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	private readonly UnderlineFigureBuilder _figureBuilder = new();
 
 	// The geometry of the last build, one batched geometry per severity (null when no rectangle of the severity was visible), and the
-	// key of the view and segments state it was built for. A pass whose key matches draws these without collecting rectangles.
+	// key of the view and spans state it was built for. A pass whose key matches draws these without collecting rectangles.
 	private UnderlineCacheKey? _geometryKey;
 
 	private StreamGeometry? _errorGeometry;
@@ -127,7 +127,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	private StreamGeometry? _informationGeometry;
 	private StreamGeometry? _hintGeometry;
 
-	// Advances whenever the applied set changes or is cleared, so the segment set and its severities are a component of the key.
+	// Advances whenever the applied set changes or is cleared, so the span set and its severities are a component of the key.
 	private int _segmentGeneration;
 
 	private readonly TextView _textView;
@@ -138,7 +138,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	// The layer the host assigned, or null while the renderer is on its default.
 	private KnownLayer? _layer;
 
-	// The applied segments, anchored to the document they were applied to; null stands for no applied set.
+	// The applied spans, anchored to the document they were applied to; null stands for no applied set.
 	private TextSegmentCollection<UnderlineSegment>? _segments;
 	private UnderlineSegment[] _segmentsByIndex = [];
 	private TextDocument? _segmentsDocument;
@@ -235,7 +235,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <param name="textView">
-	/// The text view whose document the segments anchor to, and whose layer the renderer redraws when they change.
+	/// The text view whose document the spans anchor to, and whose layer the renderer redraws when they change.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="textView"/> is <see langword="null"/>.</exception>
 	public DiagnosticsRenderer(TextView textView)
@@ -300,7 +300,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// <summary>Whether <see cref="AttachAboveSelection"/> drew the underlines in the layer above the selection and nothing has removed it.</summary>
 	public bool IsAboveSelection => _overlay is not null;
 
-	/// <summary>The number of times the underline geometry was built from the visible segments.</summary>
+	/// <summary>The number of times the underline geometry was built from the visible spans.</summary>
 	internal int GeometryBuildCount { get; private set; }
 
 	/// <summary>
@@ -357,11 +357,11 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// Replaces the underlined segments with a new set, anchored to the document
+	/// Replaces the underlined spans with a new set, anchored to the document
 	/// the view shows now, and redraws the layer.
 	/// </summary>
 	/// <param name="spans">
-	/// The segments to underline; the renderer copies them, and an empty list underlines nothing.
+	/// The spans to underline; the renderer copies them, and an empty list underlines nothing.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="spans"/> is <see langword="null"/>.</exception>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
@@ -370,7 +370,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// after the clamp marks a position, which underlines one character and survives every edit, while a range
 	/// that a deletion empties underlines nothing, so replacing the whole text empties every span. The offsets are read
 	/// against the document as it is when the call runs, so a set computed for older text underlines at its offsets
-	/// in the current text until the next set. A view without a document holds no segments.
+	/// in the current text until the next set. A view without a document holds no spans.
 	/// </remarks>
 	public void SetSpans(IReadOnlyList<DiagnosticSpan> spans)
 	{
@@ -397,12 +397,12 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 
 		for (int index = 0; index < spans.Count; index++)
 		{
-			DiagnosticSpan segment = spans[index];
+			DiagnosticSpan span = spans[index];
 
-			int startOffset = Math.Min(segment.Range.Offset, textLength);
-			int endOffset = Math.Min(segment.Range.EndOffset, textLength);
+			int startOffset = Math.Min(span.Range.Offset, textLength);
+			int endOffset = Math.Min(span.Range.EndOffset, textLength);
 
-			byIndex[index] = new UnderlineSegment(index, segment.Severity, marksPosition: endOffset == startOffset)
+			byIndex[index] = new UnderlineSegment(index, span.Severity, marksPosition: endOffset == startOffset)
 			{
 				StartOffset = startOffset,
 				EndOffset = endOffset,
@@ -418,7 +418,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		Invalidate();
 	}
 
-	/// <summary>Removes every underlined segment and redraws the layer.</summary>
+	/// <summary>Removes every underlined span and redraws the layer.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	public void ClearSpans()
 	{
@@ -442,13 +442,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		Invalidate();
 	}
 
-	/// <summary>Returns where an applied segment sits in the document as it is now.</summary>
-	/// <param name="index">The position of the segment in the list that <see cref="SetSpans"/> took.</param>
+	/// <summary>Returns where an applied span sits in the document as it is now.</summary>
+	/// <param name="index">The position of the span in the list that <see cref="SetSpans"/> took.</param>
 	/// <param name="range">
-	/// Receives the anchored range of the segment; an empty range at its offset for a position.
+	/// Receives the anchored range of the span; an empty range at its offset for a position.
 	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the segment still has text to underline, or marks a position;
+	/// <see langword="true"/> when the span still has text to underline, or marks a position;
 	/// <see langword="false"/> when a deletion removed its text, the index is outside the applied list, or the view
 	/// shows another document.
 	/// </returns>
@@ -471,18 +471,18 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		return true;
 	}
 
-	/// <summary>Finds the applied segment that covers an offset of the document as it is now.</summary>
+	/// <summary>Finds the applied span that covers an offset of the document as it is now.</summary>
 	/// <param name="offset">The zero-based offset in the current document.</param>
 	/// <param name="index">
-	/// Receives the position of the segment in the list that <see cref="SetSpans"/> took,
-	/// or <c>-1</c> when no segment covers the offset.
+	/// Receives the position of the span in the list that <see cref="SetSpans"/> took,
+	/// or <c>-1</c> when no span covers the offset.
 	/// </param>
-	/// <returns><see langword="true"/> when a segment covers the offset; otherwise, <see langword="false"/>.</returns>
+	/// <returns><see langword="true"/> when a span covers the offset; otherwise, <see langword="false"/>.</returns>
 	/// <exception cref="InvalidOperationException">The caller is not on the thread that owns the text view.</exception>
 	/// <remarks>
-	/// A segment covers the offsets from its anchored start up to its anchored end,
+	/// A span covers the offsets from its anchored start up to its anchored end,
 	/// and a position covers its own offset, as <c>Diagnostic.ContainsOffset</c> reads a range; a position at the end
-	/// of the document also covers the last character, where it is painted. Where several segments cover the offset,
+	/// of the document also covers the last character, where it is painted. Where several spans cover the offset,
 	/// the first one in the applied list answers.
 	/// </remarks>
 	public bool TryFindSpanAt(int offset, out int index)
@@ -525,7 +525,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	/// column of a row, as one over a line break does, paints nothing on that row. Error, Warning, and Information draw
 	/// a zig-zag underline, Hint draws a straight one, and None draws nothing; a host that needs different
 	/// underline shapes adds its own <see cref="IBackgroundRenderer"/>. A pass reuses the previous underline geometry
-	/// until the view lays out again or scrolls, the document changes, or the applied segments change; a pen assigned
+	/// until the view lays out again or scrolls, the document changes, or the applied spans change; a pen assigned
 	/// between passes applies to the next pass.
 	/// </remarks>
 	public void Draw(TextView textView, DrawingContext drawingContext)
@@ -538,7 +538,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			DrawUnderlines(textView, drawingContext);
 	}
 
-	// Draws the underlines of the applied segments that the view shows.
+	// Draws the underlines of the applied spans that the view shows.
 	private void DrawUnderlines(TextView textView, DrawingContext drawingContext)
 	{
 		// The renderer runs inside a render pass; a view that has not completed a layout pass
@@ -551,7 +551,7 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 			return;
 
 		// The visual-line list is captured once, right after the validity check, and shared by every
-		// visibility test below instead of being re-read through the view per segment.
+		// visibility test below instead of being re-read through the view per span.
 		ReadOnlyCollection<VisualLine> visualLines = textView.VisualLines;
 
 		// A valid visual-line state can still be empty (for example before layout completed), and the
@@ -562,8 +562,8 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		TextDocument document = textView.Document;
 		Vector scrollOffset = textView.ScrollOffset;
 
-		// Invariant: the rectangles that the view reports for the applied segments are a function of exactly these inputs, so a geometry
-		// built for a key that matches is the geometry this pass would build. A document change moves the anchored segments, and a new
+		// Invariant: the rectangles that the view reports for the applied spans are a function of exactly these inputs, so a geometry
+		// built for a key that matches is the geometry this pass would build. A document change moves the anchored spans, and a new
 		// applied set advances the generation.
 
 		// The view replaces its visual-line collection whenever it lays out again (text, font, wrapping, size, and flow changes all do),
@@ -591,13 +591,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 	}
 
 	/// <summary>
-	/// Collects the visible rectangles of the applied segments per severity and builds one batched geometry
+	/// Collects the visible rectangles of the applied spans per severity and builds one batched geometry
 	/// for each severity.
 	/// </summary>
 	/// <param name="textView">The text view the rectangles are measured in.</param>
 	/// <param name="document">The document the view shows.</param>
 	/// <param name="visualLines">The visual lines of the view, which bound the visible offset range.</param>
-	/// <param name="segments">The applied segments of the document.</param>
+	/// <param name="segments">The applied spans of the document.</param>
 	private void RebuildGeometries(
 		TextView textView,
 		TextDocument document,
@@ -609,13 +609,13 @@ public sealed class DiagnosticsRenderer : IBackgroundRenderer
 		int visibleEndOffset = visualLines[^1].LastDocumentLine.EndOffset;
 
 		// Rectangles are collected per severity so each pen strokes one geometry per severity
-		// instead of one geometry per segment; the fields are cleared instead of reallocated.
+		// instead of one geometry per span; the fields are cleared instead of reallocated.
 		_errorRects.Clear();
 		_warningRects.Clear();
 		_informationRects.Clear();
 		_hintRects.Clear();
 
-		// The collection answers the segments that touch the visible range, so the segments of the lines off screen cost nothing.
+		// The collection answers the spans that touch the visible range, so the spans of the lines off screen cost nothing.
 		foreach (UnderlineSegment segment in segments.FindOverlappingSegments(visibleStartOffset, visibleEndOffset - visibleStartOffset))
 		{
 			List<Rect>? rects = segment.Severity switch

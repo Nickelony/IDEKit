@@ -2,7 +2,7 @@ using Nickelony.CodeKit.Documents.Failures;
 
 namespace Nickelony.CodeKit.Documents.Views;
 
-/// <summary>Contains the outcome of entering or releasing a view delete lease.</summary>
+/// <summary>Contains the outcome of acquiring or releasing a view delete lease.</summary>
 /// <param name="Outcome">The lease outcome.</param>
 /// <param name="Failure">Explains a failed lease operation, when one occurred.</param>
 /// <remarks>
@@ -16,7 +16,7 @@ public enum DocumentViewDeleteLeaseOutcome
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>
 	Unknown = 0,
 
-	/// <summary>The view entered the lease.</summary>
+	/// <summary>The view acquired the lease.</summary>
 	Acquired = 1,
 
 	/// <summary>The view released the lease, or held none to release.</summary>

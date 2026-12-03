@@ -14,7 +14,7 @@ namespace Nickelony.Lsp.Provider;
 internal sealed class RequestRunner
 {
 	private readonly ILanguageServerClient? _client;
-	private readonly string _workspaceRootsDisplayText;
+	private readonly string _workspaceRootFolderPathsDisplayText;
 	private readonly ILogger _logger;
 	private readonly ProviderLifetime _disposal;
 	private readonly Func<CancellationToken, Task<bool>> _ensureConnectionStartedAsync;
@@ -24,13 +24,13 @@ internal sealed class RequestRunner
 	/// <param name="context">The collaborators and values the runner is built from.</param>
 	internal RequestRunner(RequestRunnerContext context)
 	{
-		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
+		_workspaceRootFolderPathsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_client = context.Client;
 		_disposal = context.Disposal;
 		_ensureConnectionStartedAsync = context.EnsureConnectionStartedAsync;
 
 		_attempts = new RequestAttemptRunner(
-			workspaceRootsDisplayText: context.WorkspaceRootFolderPathsDisplayText,
+			workspaceRootFolderPathsDisplayText: context.WorkspaceRootFolderPathsDisplayText,
 			requestTimeout: context.Options.RequestTimeout,
 			disposal: context.Disposal,
 			timeouts: context.Timeouts,
@@ -165,7 +165,7 @@ internal sealed class RequestRunner
 			_logger.LogDebug(
 				"The language server request '{Method}' for workspace '{Workspace}' was synchronized on connection generation {SynchronizedGeneration}, which generation {Generation} replaced before the send; retrying once on the new connection.",
 				request.Label,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				synchronized,
 				connectionGeneration
 			);
@@ -206,7 +206,7 @@ internal sealed class RequestRunner
 			_logger.LogDebug(
 				"Preparing the connection for the retry of '{Method}' for workspace '{Workspace}' was canceled by an unowned cancellation source; returning the fallback value.",
 				request.Label,
-				_workspaceRootsDisplayText
+				_workspaceRootFolderPathsDisplayText
 			);
 
 			return new(RequestAttemptOutcome.Fallback, default);
@@ -217,7 +217,7 @@ internal sealed class RequestRunner
 				exception,
 				"The language server request '{Method}' for workspace '{Workspace}' could not prepare a ready connection for the retry attempt; returning the fallback value.",
 				request.Label,
-				_workspaceRootsDisplayText
+				_workspaceRootFolderPathsDisplayText
 			);
 
 			return new(RequestAttemptOutcome.Fallback, default);

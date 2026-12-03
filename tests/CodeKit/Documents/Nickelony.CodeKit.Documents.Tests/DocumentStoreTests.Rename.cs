@@ -91,7 +91,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_TrackedDestinationCollision_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDestinationCollision_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -114,7 +114,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_TrackedDocumentAtTheDestinationFolder_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDocumentAtTheDestinationFolder_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -139,7 +139,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_TrackedDocumentBelowTheDestinationSubtree_ReportsDestinationInUse()
+	public async Task RenameFolder_TrackedDocumentBelowTheDestinationSubtree_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -273,7 +273,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_ExactSameSpelling_ReportsNoChange()
+	public async Task RenameFolder_ExactSameSpelling_ReportsUnchanged()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -281,7 +281,7 @@ public sealed partial class DocumentStoreTests
 		DocumentSnapshot first = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
 
 		// A destination that normalizes to the source directory is a no-op: the directory already is
-		// where the caller wants it, so the result mirrors the file rename NoChange outcome instead of
+		// where the caller wants it, so the result mirrors the file rename Unchanged outcome instead of
 		// reporting InvalidPath.
 		DocumentFolderRenameResult result = await store.RenameFolderAsync(
 			new DocumentFolderRenameRequest(TestPath("folder"), TestPath("folder")),
@@ -296,7 +296,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_EquivalentSpelling_ReportsNoChangeWithoutReachingTheFileSystem()
+	public async Task RenameFolder_EquivalentSpelling_ReportsUnchangedWithoutReachingTheFileSystem()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -346,7 +346,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Rename_EquivalentSpelling_ReturnsNoChangeWithoutMoving()
+	public async Task Rename_EquivalentSpelling_ReturnsUnchangedWithoutMoving()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -582,7 +582,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_EquivalentSpellingWithFullPaths_ReportsNoChange()
+	public async Task RenameFolder_EquivalentSpellingWithFullPaths_ReportsUnchanged()
 	{
 		using var temp = new TemporaryFolder();
 
@@ -611,7 +611,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Rename_TrackedDestinationCollision_ReportsDestinationInUse()
+	public async Task Rename_TrackedDestinationCollision_ReportsDestinationTracked()
 	{
 		var fileSystem = new FakeFileSystem("retained", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);

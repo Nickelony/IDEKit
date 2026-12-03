@@ -98,13 +98,13 @@ public sealed class HoverDefinitionResolverTests
 		DefinitionRequest? definitionRequest = null;
 
 		DefinitionNavigationTarget? target = await HoverDefinitionResolver.ResolveAsync(
-			definitionResolverAsync: (request, _) =>
+			getDefinitionAsync: (request, _) =>
 			{
 				definitionRequest = request;
 				return Task.FromResult<DefinitionLocation?>(LocationAt(3, 8));
 			},
 
-			hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "charlie" }),
+			getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "charlie" }),
 			documentUri: ScriptUri,
 			snapshot: CreateSnapshot(),
 			offset: 0,
@@ -125,13 +125,13 @@ public sealed class HoverDefinitionResolverTests
 		DefinitionRequest? definitionRequest = null;
 
 		await HoverDefinitionResolver.ResolveAsync(
-			definitionResolverAsync: (request, _) =>
+			getDefinitionAsync: (request, _) =>
 			{
 				definitionRequest = request;
 				return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 			},
 
-			hoverResolverAsync: (request, _) =>
+			getHoverAsync: (request, _) =>
 			{
 				hoverRequest = request;
 				return Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "bravo" });
@@ -160,13 +160,13 @@ public sealed class HoverDefinitionResolverTests
 		// The offset is outside the snapshot, so neither resolver runs.
 		Assert.IsNull(
 			await HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: (_, _) =>
+				getDefinitionAsync: (_, _) =>
 				{
 					definitionResolverCalled = true;
 					return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 				},
 
-				hoverResolverAsync: (_, _) =>
+				getHoverAsync: (_, _) =>
 				{
 					hoverResolverCalled = true;
 					return Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" });
@@ -187,13 +187,13 @@ public sealed class HoverDefinitionResolverTests
 		// A hover result without a symbol still stops before the definition resolver.
 		Assert.IsNull(
 			await HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: (_, _) =>
+				getDefinitionAsync: (_, _) =>
 				{
 					definitionResolverCalled = true;
 					return Task.FromResult<DefinitionLocation?>(LocationAt(1));
 				},
 
-				hoverResolverAsync: (_, _) =>
+				getHoverAsync: (_, _) =>
 				{
 					hoverResolverCalled = true;
 					return Task.FromResult<HoverInformation?>(new HoverInformation("hover"));
@@ -218,8 +218,8 @@ public sealed class HoverDefinitionResolverTests
 
 		await Assert.ThrowsExactlyAsync<OperationCanceledException>(() =>
 			HoverDefinitionResolver.ResolveAsync(
-				definitionResolverAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
-				hoverResolverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" }),
+				getDefinitionAsync: (_, _) => Task.FromResult<DefinitionLocation?>(LocationAt(1)),
+				getHoverAsync: (_, _) => Task.FromResult<HoverInformation?>(new HoverInformation("hover") { SymbolName = "alpha" }),
 				documentUri: ScriptUri,
 				snapshot: CreateSnapshot(),
 				offset: 0,
@@ -237,8 +237,8 @@ public sealed class HoverDefinitionResolverTests
 	{
 		return HoverDefinitionResolver
 			.ResolveAsync(
-				definitionResolverAsync: definitionProvider.GetDefinitionAsync,
-				hoverResolverAsync: hoverProvider.GetHoverAsync,
+				getDefinitionAsync: definitionProvider.GetDefinitionAsync,
+				getHoverAsync: hoverProvider.GetHoverAsync,
 				documentUri: ScriptUri,
 				snapshot,
 				offset

@@ -75,7 +75,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task CanRun_ACheckThatThrows_IsTrueSoTheRunReportsTheFaultThroughRan()
+	public async Task CanRun_ACheckThatThrows_IsTrueSoTheRunReportsTheFaultThroughCommandRunCompleted()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => throw new InvalidOperationException("The selection is gone.")));
 		var log = new RecordingCommandRunCompletedLog(runner);
@@ -255,7 +255,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public async Task Start_AnUnavailableCommand_ReportsTheReasonThroughRan()
+	public async Task Start_AnUnavailableCommand_ReportsTheReasonThroughCommandRunCompleted()
 	{
 		CommandRunner runner = CreateRunner(null, Margin(() => "Open a document first."));
 		var log = new RecordingCommandRunCompletedLog(runner);

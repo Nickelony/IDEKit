@@ -25,6 +25,8 @@ Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Side.get -> Nickelony.T
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Side.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Share.get -> double
 Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Share.init -> void
+Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Size.get -> double?
+Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState.Size.init -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.AddPanel(Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanel! panel) -> void
 Nickelony.Toolkit.Docking.Dock.Avalonia.EditorDockPresenter.CapturePanels() -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.Docking.Dock.Avalonia.DockedPanelState!>!

@@ -27,7 +27,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfTwoExecutablesThatAgree_ClosesBothAndLetsTheHostProceed()
+	public async Task CloseAsync_OfTwoExecutablesThatAgree_ClosesBothAndLetsTheHostProceed()
 	{
 		string editor = FakeApplicationProcess.NewAppName();
 		string ide = FakeApplicationProcess.NewAppName();
@@ -49,7 +49,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_WhenOneExecutableKeepsUnsavedWork_RefusesTheApplyAndNamesTheDocument()
+	public async Task CloseAsync_WhenOneExecutableKeepsUnsavedWork_RefusesTheApplyAndNamesTheDocument()
 	{
 		string editor = FakeApplicationProcess.NewAppName();
 		string ide = FakeApplicationProcess.NewAppName();
@@ -77,7 +77,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_PassesTheReasonOfTheRequestToTheApplication()
+	public async Task CloseAsync_PassesTheReasonOfTheRequestToTheApplication()
 	{
 		string editor = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess editorProcess = await FakeApplicationProcess.StartAsync(editor, Token, "--unsaved", "a.prj2");
@@ -88,7 +88,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAnApplicationThatIsNotRunning_ReportsNotRunningAndLetsTheHostProceed()
+	public async Task CloseAsync_OfAnApplicationThatIsNotRunning_ReportsNotRunningAndLetsTheHostProceed()
 	{
 		SingleInstanceCloseResult result = await SingleInstanceCloser.CloseAsync(Request(FakeApplicationProcess.NewAppName()), Token);
 
@@ -97,7 +97,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAnApplicationThatListensForNoRequest_ReportsUnreachable()
+	public async Task CloseAsync_OfAnApplicationThatListensForNoRequest_ReportsUnreachable()
 	{
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--no-handler");
@@ -113,7 +113,7 @@ public sealed class SingleInstanceCloserTests
 	[Timeout(60_000, CooperativeCancellation = true)]
 	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
-	public async Task RequestAsync_WhenAProcessOfLowIntegrityServesTheClosePipe_FailsAndNeverWritesTheRequest()
+	public async Task CloseAsync_WhenAProcessOfLowIntegrityServesTheClosePipe_FailsAndNeverWritesTheRequest()
 	{
 		string name = FakeApplicationProcess.NewAppName();
 
@@ -142,7 +142,7 @@ public sealed class SingleInstanceCloserTests
 	[Timeout(120_000, CooperativeCancellation = true)]
 	[OSCondition(OperatingSystems.Windows)]
 	[SupportedOSPlatform("windows")]
-	public async Task RequestAsync_WhenTheServerOfTheClosePipeHangsUpAtOnce_FailsInsteadOfFaulting_EverySingleTime()
+	public async Task CloseAsync_WhenTheServerOfTheClosePipeHangsUpAtOnce_FailsInsteadOfFaulting_EverySingleTime()
 	{
 		// The label of the pipe cannot be read once the server hung up, or the pipe is gone while the closer still connects, and which of the
 		// two happens is a matter of timing, so the closer asks several times.
@@ -176,7 +176,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAnApplicationThatAgreesAndStaysOpen_ReportsStillRunning()
+	public async Task CloseAsync_OfAnApplicationThatAgreesAndStaysOpen_ReportsStillRunning()
 	{
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--stay");
@@ -195,7 +195,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_OfAnApplicationThatNeverAnswers_ReportsUnanswered()
+	public async Task CloseAsync_OfAnApplicationThatNeverAnswers_ReportsUnanswered()
 	{
 		string name = FakeApplicationProcess.NewAppName();
 		using FakeApplicationProcess process = await FakeApplicationProcess.StartAsync(name, Token, "--hang");
@@ -214,7 +214,7 @@ public sealed class SingleInstanceCloserTests
 	}
 
 	[TestMethod]
-	public async Task RequestAsync_WithATokenCanceledWhileTheUserDecides_ReportsCanceled()
+	public async Task CloseAsync_WithATokenCanceledWhileTheUserDecides_ReportsCanceled()
 	{
 		string name = FakeApplicationProcess.NewAppName();
 

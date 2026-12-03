@@ -12,7 +12,7 @@ public interface IDockingTarget
 {
 	/// <summary>Reads what the library shows now.</summary>
 	/// <returns>
-	/// The panes with the strip order of their documents, the splits with their sizes, the windows with their bounds,
+	/// The panes with the strip order of their documents, the splits with their shares, the windows with their bounds,
 	/// and the focused pane.
 	/// </returns>
 	/// <remarks>

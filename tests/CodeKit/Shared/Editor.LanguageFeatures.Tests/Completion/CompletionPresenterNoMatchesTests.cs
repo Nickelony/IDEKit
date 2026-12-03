@@ -36,7 +36,7 @@ public sealed class CompletionPresenterNoMatchesTests
 	[TestMethod]
 	public void ApplyDirective_NoMatchesWhileTheListIsNotFiltered_ClosesThePopup()
 	{
-		using var session = OpenPopup(filtersList: false);
+		using var session = OpenPopup(filterList: false);
 
 		Assert.IsFalse(session.Hosted.Completion.ApplyDirective(CompletionSessionDirective.NoMatches));
 
@@ -47,7 +47,7 @@ public sealed class CompletionPresenterNoMatchesTests
 	[TestMethod]
 	public void ApplyDirective_NoMatchesWhileTheListIsFiltered_LeavesThePopupToTheEngine()
 	{
-		using var session = OpenPopup(filtersList: true);
+		using var session = OpenPopup(filterList: true);
 
 		Assert.IsFalse(session.Hosted.Completion.ApplyDirective(CompletionSessionDirective.NoMatches));
 
@@ -57,7 +57,7 @@ public sealed class CompletionPresenterNoMatchesTests
 	[TestMethod]
 	public void RequestAsync_WordThatMatchesNothingWhileTheListIsNotFiltered_ClosesThePopup()
 	{
-		using var session = OpenPopup(filtersList: false);
+		using var session = OpenPopup(filterList: false);
 
 		session.Hosted.Editor.TextArea.PerformTextInput("z");
 
@@ -69,7 +69,7 @@ public sealed class CompletionPresenterNoMatchesTests
 		Assert.IsNull(session.Hosted.Presenter.ActivePopup);
 	}
 
-	private static Session OpenPopup(bool filtersList)
+	private static Session OpenPopup(bool filterList)
 	{
 		var provider = ScriptedCompletionProvider.Answering("byte", "rep", "find");
 
@@ -85,7 +85,7 @@ public sealed class CompletionPresenterNoMatchesTests
 
 			presentation: CreatePresentation() with
 			{
-				FilterList = filtersList,
+				FilterList = filterList,
 			},
 
 			provider: provider

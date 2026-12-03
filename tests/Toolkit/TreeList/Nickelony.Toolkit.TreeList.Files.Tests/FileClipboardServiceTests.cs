@@ -153,7 +153,7 @@ public sealed class FileClipboardServiceTests
 	}
 
 	[TestMethod]
-	public async Task PasteAsync_WithNoFocusedItem_GoesToTheRootFolder()
+	public async Task PasteAsync_WithNoCurrentItem_GoesToTheRootFolder()
 	{
 		using FileTreeTestHost host = new();
 
@@ -293,7 +293,7 @@ public sealed class FileClipboardServiceTests
 		int questions = 0;
 
 		using FileTreeTestHost host = new(
-			confirmMove: (_, _) =>
+			confirmMoveAsync: (_, _) =>
 			{
 				questions++;
 				return Task.FromResult(false);

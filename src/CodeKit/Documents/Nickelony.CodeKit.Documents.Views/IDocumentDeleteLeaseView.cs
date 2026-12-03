@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// The coordinator enters the lease on every attached view that implements this interface before a file delete,
+/// The coordinator acquires the lease on every attached view that implements this interface before a file delete,
 /// a folder move or a folder delete, and it releases the lease afterwards.
 /// </description>
 /// </item>
@@ -17,7 +17,7 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </item>
 /// <item>
 /// <description>
-/// The leases of concurrent operations nest: a folder delete and a file delete inside it can each enter the lease
+/// The leases of concurrent operations nest: a folder delete and a file delete inside it can each acquire the lease
 /// of one view, so a view counts its entries and lifts its barrier only when the last one is released.
 /// </description>
 /// </item>
@@ -32,13 +32,13 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </remarks>
 public interface IDocumentDeleteLeaseView : IDocumentView
 {
-	/// <summary>Enters the view's delete lease for an in-flight file delete, folder delete, or folder move.</summary>
+	/// <summary>Acquires the view's delete lease for an in-flight file delete, folder delete, or folder move.</summary>
 	/// <param name="cancellationToken">
 	/// A token that can cancel the entry, which the coordinator cancels when it stops.
 	/// </param>
 	/// <returns>
 	/// <see cref="DocumentViewDeleteLeaseOutcome.Acquired"/>, or <see cref="DocumentViewDeleteLeaseOutcome.Failed"/>
-	/// from a view that cannot enter the lease.
+	/// from a view that cannot acquire the lease.
 	/// </returns>
 	ValueTask<DocumentViewDeleteLeaseResult> AcquireDeleteLeaseAsync(CancellationToken cancellationToken = default);
 

@@ -20,7 +20,7 @@ public sealed class WorkspaceRootsTests
 		Assert.HasCount(2, roots.Folders);
 		Assert.AreEqual(new WorkspaceFolder(FileUriConversion.FromPath(primary), "Workspace"), roots.Folders[0]);
 		Assert.AreEqual(new WorkspaceFolder(FileUriConversion.FromPath(secondary), "Secondary"), roots.Folders[1]);
-		Assert.AreEqual(primary + ", " + secondary, roots.DisplayText);
+		Assert.AreEqual(primary + ", " + secondary, roots.WorkspaceRootFolderPathsDisplayText);
 	}
 
 	[TestMethod]
@@ -145,7 +145,7 @@ public sealed class WorkspaceRootsTests
 
 		Assert.IsEmpty(roots.Paths);
 		Assert.IsEmpty(roots.Folders);
-		Assert.AreEqual(string.Empty, roots.DisplayText);
+		Assert.AreEqual(string.Empty, roots.WorkspaceRootFolderPathsDisplayText);
 	}
 
 	[TestMethod]

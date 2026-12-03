@@ -30,7 +30,7 @@ public sealed class LuaScriptToolTests
 	}
 
 	[TestMethod]
-	public async Task RunScript_TwoCommands_ReturnTheAnswerOfTheSecondAndEachRaisesRan()
+	public async Task RunScript_TwoCommands_ReturnTheAnswerOfTheSecondAndEachRaisesCommandRunCompleted()
 	{
 		(CallToolResult result, List<CommandRunCompletedEventArgs> ran) = await RunAsync(
 			"""

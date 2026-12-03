@@ -23,11 +23,11 @@ internal static class ProblemFileLocator
 		{
 			ProblemFileLocationMode.Absolute => Normalize(AsFullPath(name)),
 			ProblemFileLocationMode.Relative => Normalize(AsFullPath(name) ?? JoinToRoot(name, baseDirectory)),
-			_ => FindEither(name, baseDirectory),
+			_ => FindAutoDetect(name, baseDirectory),
 		};
 	}
 
-	private static string? FindEither(string name, string? baseDirectory)
+	private static string? FindAutoDetect(string name, string? baseDirectory)
 	{
 		string? asFullPath = Normalize(AsFullPath(name));
 		string? underRoot = Normalize(JoinToRoot(name, baseDirectory));

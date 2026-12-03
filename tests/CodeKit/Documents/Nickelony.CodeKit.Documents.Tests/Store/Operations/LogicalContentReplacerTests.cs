@@ -27,7 +27,7 @@ public sealed class LogicalContentReplacerTests
 	}
 
 	[TestMethod]
-	public void Replace_WithTheSameContentAndFormat_ReportsNoChange()
+	public void Replace_WithTheSameContentAndFormat_ReportsUnchanged()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
@@ -51,7 +51,7 @@ public sealed class LogicalContentReplacerTests
 	}
 
 	[TestMethod]
-	public void Replace_AgainstAnOutdatedVersion_ReportsStaleDocument()
+	public void Replace_AgainstAnOutdatedVersion_ReportsStaleVersion()
 	{
 		var host = new StoreCollaboratorsTestHost();
 
@@ -79,7 +79,7 @@ public sealed class LogicalContentReplacerTests
 	}
 
 	[TestMethod]
-	public void Discard_OfADirtyDocument_RestoresThePersistedContentAsTheNewBaseline()
+	public void Discard_OfADirtyDocument_RestoresTheSavedContentAsTheNewBaseline()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");
@@ -94,7 +94,7 @@ public sealed class LogicalContentReplacerTests
 	}
 
 	[TestMethod]
-	public void Discard_OfACleanDocument_ReportsNoChange()
+	public void Discard_OfACleanDocument_ReportsUnchanged()
 	{
 		var host = new StoreCollaboratorsTestHost();
 		LogicalDocument document = host.AddDocument("doc");

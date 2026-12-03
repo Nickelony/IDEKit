@@ -24,17 +24,17 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void AChangeOfTheLayoutThatTheLibraryAlreadyShows_RealizesNothing()
+	public void AChangeOfTheLayoutThatTheLibraryAlreadyShows_AppliesNothing()
 	{
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Layout.SetTag(a, "a");
 		scene.Layout.Activate(a);
 
-		Assert.AreEqual(realized, scene.Target.RealizeCount);
+		Assert.AreEqual(applied, scene.Target.ApplyCount);
 	}
 
 	[TestMethod]
@@ -271,38 +271,38 @@ public sealed class DockingSynchronizerTests
 
 		_ = scene.Target.AllPanes().Single().Documents.Remove(scene.DocumentOf(b));
 
-		scene.Target.FailsToDescribe = true;
+		scene.Target.FailsToCapture = true;
 		scene.Synchronizer.RequestReconcile();
 
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Settle();
 
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Error));
-		Assert.AreEqual(realized + 1, scene.Target.RealizeCount);
+		Assert.AreEqual(applied + 1, scene.Target.ApplyCount);
 		Assert.AreEqual("[a *b]", scene.Target.Show(), "The library shows the tab it lost.");
 		Assert.IsTrue(a.IsOpen);
 		Assert.IsTrue(b.IsOpen);
 	}
 
 	[TestMethod]
-	public void ARealizeThatFailsOnAChangeOfTheLayout_IsLoggedAndTheNextTurnRepairsTheLibrary()
+	public void AnApplyThatFailsOnAChangeOfTheLayout_IsLoggedAndTheNextTurnRepairsTheLibrary()
 	{
 		using var logger = new RecordingLogger();
 		using var scene = new DockingTestHost(logger);
 
 		_ = scene.Open("a");
 
-		scene.Target.FailsToRealize = true;
+		scene.Target.FailsToApply = true;
 
 		EditorTab b = scene.Open("b");
 
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Error));
 		Assert.IsTrue(b.IsOpen);
-		Assert.AreEqual(1, scene.Dispatcher.QueuedCount, "The failed realize asks for a reconcile.");
+		Assert.AreEqual(1, scene.Dispatcher.QueuedCount, "The failed apply asks for a reconcile.");
 		Assert.HasCount(1, scene.Target.AllPanes().Single().Documents);
 
-		scene.Target.FailsToRealize = false;
+		scene.Target.FailsToApply = false;
 		scene.Settle();
 
 		Assert.IsTrue(b.IsOpen);
@@ -448,7 +448,7 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void TheFocusMovingToAPanel_RealizesNothingAndKeepsTheActiveGroup()
+	public void TheFocusMovingToAPanel_AppliesNothingAndKeepsTheActiveGroup()
 	{
 		using var scene = new DockingTestHost();
 
@@ -457,14 +457,14 @@ public sealed class DockingSynchronizerTests
 
 		scene.Settle();
 
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Target.FocusPanel();
 		scene.Settle();
 		scene.Target.FocusPanel();
 		scene.Settle();
 
-		Assert.AreEqual(realized, scene.Target.RealizeCount, "The editor area is not rebuilt because a panel has the focus.");
+		Assert.AreEqual(applied, scene.Target.ApplyCount, "The editor area is not rebuilt because a panel has the focus.");
 		Assert.AreSame(b.Group, scene.Layout.ActiveGroup);
 		Assert.AreSame(b, scene.Layout.ActiveTab);
 	}
@@ -484,11 +484,11 @@ public sealed class DockingSynchronizerTests
 
 		Assert.IsNull(scene.Target.Focused);
 
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Layout.Activate(a);
 
-		Assert.AreEqual(realized + 1, scene.Target.RealizeCount, "The change of the active group reaches the library.");
+		Assert.AreEqual(applied + 1, scene.Target.ApplyCount, "The change of the active group reaches the library.");
 		Assert.AreSame(scene.PaneOf(a.Group!), scene.Target.Focused);
 		Assert.AreSame(a.Group, scene.Layout.ActiveGroup);
 		Assert.IsTrue(b.IsOpen);
@@ -507,7 +507,7 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void ActivatingTheTabOfTheGroupThatLastHadTheFocus_WhileAPanelHasTheFocus_RealizesNothing()
+	public void ActivatingTheTabOfTheGroupThatLastHadTheFocus_WhileAPanelHasTheFocus_AppliesNothing()
 	{
 		using var scene = new DockingTestHost();
 
@@ -519,11 +519,11 @@ public sealed class DockingSynchronizerTests
 		scene.Target.FocusPanel();
 		scene.Settle();
 
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Layout.Activate(b);
 
-		Assert.AreEqual(realized, scene.Target.RealizeCount);
+		Assert.AreEqual(applied, scene.Target.ApplyCount);
 		Assert.IsNull(scene.Target.Focused, "The panel keeps the focus.");
 	}
 
@@ -565,14 +565,14 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void AHold_DelaysTheReconcileUntilItIsReleased()
+	public void DeferReconcile_DelaysTheReconcileUntilItIsReleased()
 	{
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
 		EditorTab b = scene.Open("b");
 
-		IDisposable hold = scene.Synchronizer.DeferReconcile();
+		IDisposable deferral = scene.Synchronizer.DeferReconcile();
 
 		scene.Target.DropOnEdge(scene.DocumentOf(b), scene.PaneOf(a.Group!), EditorSplitDirection.Down);
 
@@ -582,8 +582,8 @@ public sealed class DockingSynchronizerTests
 
 		Assert.HasCount(1, scene.Layout.Groups);
 
-		hold.Dispose();
-		hold.Dispose();
+		deferral.Dispose();
+		deferral.Dispose();
 
 		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
 
@@ -612,11 +612,11 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void TheEditsThatARealizeMakes_AreNotReadAsProposals()
+	public void TheEditsThatAnApplyMakes_AreNotReadAsProposals()
 	{
 		using var scene = new DockingTestHost();
 
-		scene.Target.RaisesChangedWhileRealizing = true;
+		scene.Target.RaisesChangedWhileApplying = true;
 
 		scene.Open("a");
 		scene.Open("b");
@@ -912,20 +912,20 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void AChangeOfTheLayoutDuringAHold_ReachesTheLibraryWhenTheHoldEnds()
+	public void AChangeOfTheLayoutDuringADeferral_ReachesTheLibraryWhenTheDeferralEnds()
 	{
 		using var scene = new DockingTestHost();
 
 		EditorTab a = scene.Open("a");
 
-		IDisposable hold = scene.Synchronizer.DeferReconcile();
+		IDisposable deferral = scene.Synchronizer.DeferReconcile();
 
 		_ = scene.Layout.Split(tab: a, direction: EditorSplitDirection.Right, tag: "b", documentUri: DockingTestHost.Uri("b"));
 
 		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
-		Assert.AreEqual("[*a]", scene.Target.Show(), "A hold keeps the library as it is.");
+		Assert.AreEqual("[*a]", scene.Target.Show(), "A deferral keeps the library as it is.");
 
-		hold.Dispose();
+		deferral.Dispose();
 
 		Assert.AreEqual(1, scene.Dispatcher.QueuedCount);
 
@@ -935,7 +935,7 @@ public sealed class DockingSynchronizerTests
 	}
 
 	[TestMethod]
-	public void ALibraryThatShowsNothing_IsRealizedFromTheLayoutAndNeverReadAsAnEmptyLayout()
+	public void ALibraryThatShowsNothing_IsAppliedFromTheLayoutAndNeverReadAsAnEmptyLayout()
 	{
 		var layout = new EditorLayout();
 
@@ -983,7 +983,7 @@ public sealed class DockingSynchronizerTests
 
 		scene.Open("a");
 
-		int realized = scene.Target.RealizeCount;
+		int applied = scene.Target.ApplyCount;
 
 		scene.Dispose();
 		scene.Open("b");
@@ -991,7 +991,7 @@ public sealed class DockingSynchronizerTests
 		scene.Synchronizer.Reconcile();
 		scene.Synchronizer.ApplyLayout();
 
-		Assert.AreEqual(realized, scene.Target.RealizeCount);
+		Assert.AreEqual(applied, scene.Target.ApplyCount);
 		Assert.AreEqual(0, scene.Dispatcher.QueuedCount);
 	}
 

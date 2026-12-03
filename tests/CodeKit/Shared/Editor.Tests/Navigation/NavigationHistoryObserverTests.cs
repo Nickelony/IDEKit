@@ -247,7 +247,7 @@ public sealed class NavigationHistoryObserverTests
 	}
 
 	[TestMethod]
-	public void CreateLocation_ReadsTheCaretAndTheSelection()
+	public void CaptureLocation_ReadsTheCaretAndTheSelection()
 	{
 		var session = new Session();
 
@@ -262,7 +262,7 @@ public sealed class NavigationHistoryObserverTests
 	}
 
 	[TestMethod]
-	public void CreateLocation_WithoutASelection_IsACaret()
+	public void CaptureLocation_WithoutASelection_IsACaret()
 	{
 		var session = new Session();
 

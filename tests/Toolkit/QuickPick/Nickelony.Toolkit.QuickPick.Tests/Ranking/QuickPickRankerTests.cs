@@ -14,7 +14,7 @@ public sealed class QuickPickRankerTests
 		string query,
 		IReadOnlyList<QuickPickItem> items,
 		IReadOnlyList<string>? recentKeys = null,
-		int maxItemCount = 100
+		int maxItems = 100
 	)
 	{
 		return QuickPickRanker.Rank(
@@ -23,7 +23,7 @@ public sealed class QuickPickRankerTests
 			items,
 			query,
 			recentKeys: recentKeys ?? [],
-			maxItemCount
+			maxItems
 		);
 	}
 
@@ -199,7 +199,7 @@ public sealed class QuickPickRankerTests
 
 		QuickPickItem[] items = [.. Enumerable.Range(0, 10).Select(index => new QuickPickItem($"i{index}", $"i{index}") { Group = group })];
 
-		IReadOnlyList<QuickPickRow> rows = Rank(provider, query: "", items, maxItemCount: 3);
+		IReadOnlyList<QuickPickRow> rows = Rank(provider, query: "", items, maxItems: 3);
 
 		Assert.AreSequenceEqual(["--Group (3)--", "i0", "i1", "i2"], Texts(rows));
 	}
@@ -234,8 +234,8 @@ public sealed class QuickPickRankerTests
 		var provider = new ScriptedQuickPickProvider { FilterMode = filterMode };
 		QuickPickItem[] items = ManyFilePaths(3000);
 
-		string[] full = Texts(Rank(provider, query, items, maxItemCount: 100_000));
-		string[] capped = Texts(Rank(provider, query, items, maxItemCount: 40));
+		string[] full = Texts(Rank(provider, query, items, maxItems: 100_000));
+		string[] capped = Texts(Rank(provider, query, items, maxItems: 40));
 
 		Assert.IsGreaterThan(40, full.Length);
 		Assert.AreSequenceEqual([.. full.Take(40)], capped);
@@ -250,11 +250,11 @@ public sealed class QuickPickRankerTests
 
 		QuickPickItem[] items = ManyFilePaths(3000, groups: [second, first, null]);
 
-		string[] full = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: 100_000));
+		string[] full = ItemTexts(Rank(provider, query: "ser", items, maxItems: 100_000));
 
 		foreach (int bound in new[] { 7, 40, 1500 })
 		{
-			string[] capped = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: bound));
+			string[] capped = ItemTexts(Rank(provider, query: "ser", items, maxItems: bound));
 			Assert.AreSequenceEqual([.. full.Take(bound)], capped, $"The bound is {bound}.");
 		}
 	}
@@ -268,8 +268,8 @@ public sealed class QuickPickRankerTests
 
 		QuickPickItem[] items = ManyFilePaths(200, groups: [second, first, null]);
 
-		string[] unbounded = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: int.MaxValue));
-		string[] large = ItemTexts(Rank(provider, query: "ser", items, maxItemCount: 100_000));
+		string[] unbounded = ItemTexts(Rank(provider, query: "ser", items, maxItems: int.MaxValue));
+		string[] large = ItemTexts(Rank(provider, query: "ser", items, maxItems: 100_000));
 
 		Assert.IsNotEmpty(unbounded);
 		Assert.AreSequenceEqual(large, unbounded);
@@ -522,7 +522,7 @@ public sealed class QuickPickRankerTests
 				items: Items("a", "b"),
 				query: "a",
 				recentKeys: [],
-				maxItemCount: 100,
+				maxItems: 100,
 				cancellationToken: cancellation.Token
 			)
 		);

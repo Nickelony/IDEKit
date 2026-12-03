@@ -45,14 +45,14 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 			}
 
 			// The choice of the user overrides every registration, so the association takes effect only once the choice goes.
-			bool replacesChoice = choiceNamesOther && request.ReplaceUserChoice;
+			bool replaceChoice = choiceNamesOther && request.ReplaceUserChoice;
 
-			if (replacesChoice)
+			if (replaceChoice)
 				registry.DeleteUserChoice(request.Extension);
 
 			registry.NotifyAssociationChanged();
 
-			return choiceNamesOther && !replacesChoice
+			return choiceNamesOther && !replaceChoice
 				? new FileAssociationResult(FileAssociationOutcome.OverriddenByUserChoice, choice)
 				: new FileAssociationResult(FileAssociationOutcome.Applied);
 		}

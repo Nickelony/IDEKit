@@ -84,7 +84,7 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Load_ReplacesTheTextsInTheOrderGivenAndKeepsTheCapacity()
+	public void Restore_ReplacesTheTextsInTheOrderGivenAndKeepsTheCapacity()
 	{
 		var history = new FindHistory(maxItems: 3);
 
@@ -95,7 +95,7 @@ public sealed class FindHistoryTests
 	}
 
 	[TestMethod]
-	public void Load_TheSameTexts_RaisesNothing()
+	public void Restore_TheSameTexts_RaisesNothing()
 	{
 		var history = new FindHistory();
 		int raised = 0;

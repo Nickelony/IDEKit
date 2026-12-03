@@ -146,7 +146,7 @@ public sealed record LanguageServerFeatureProviderOptions
 		init
 		{
 			if (value < 1)
-				throw new ArgumentOutOfRangeException(nameof(value), value, "The hard startup-failure threshold must be at least one.");
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The maximum number of consecutive startup failures must be at least one.");
 
 			_maxConsecutiveStartupFailures = value;
 		}
@@ -302,7 +302,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// The workspace watchers, change buffers and snapshots compare paths under <c>FileDefault</c> alone,
+	/// The workspace watchers, change buffers and snapshots compare paths under <c>DefaultPathComparison</c> alone,
 	/// and so does the file name of <see cref="LanguageServerProfile.ConfigurationFileNames"/>.
 	/// The language-package conventions that compare file extensions in code follow the platform instead.
 	/// </description>
@@ -311,7 +311,7 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <description>
 	/// The provider hands this instance to the client it creates from a server executable path,
 	/// which compares its workspace roots and coalesces its diagnostics under it. A client that the host
-	/// built itself takes its own <c>LanguageServerClientOptions.DocumentIdentity</c>, which the host sets
+	/// built itself takes its own <c>LanguageServerClientOptions.IdentityPolicy</c>, which the host sets
 	/// to the same instance.
 	/// </description>
 	/// </item>

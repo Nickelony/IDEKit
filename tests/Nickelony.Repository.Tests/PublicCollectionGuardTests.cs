@@ -58,7 +58,7 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.NativeIcons/IconFileCodec.cs: IconFileCodec.Encode",
+			"src/Toolkit/Nickelony.Toolkit.NativeIcons/IcoCodec.cs: IcoCodec.Encode",
 			"The method hands the caller the bytes of a new file in an array that the caller owns."
 		),
 
@@ -143,7 +143,7 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.FileEnumeration/FileTreeWalker.cs: FileTreeWalker.List",
+			"src/Toolkit/Nickelony.Toolkit.FileEnumeration/FileTreeWalker.cs: FileTreeWalker.EnumerateFiles",
 			"The walk streams the files of a tree one folder at a time, which a list would only delay until the whole tree was read."
 		),
 

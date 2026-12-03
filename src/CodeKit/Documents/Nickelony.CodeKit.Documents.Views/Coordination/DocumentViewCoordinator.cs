@@ -171,7 +171,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			{
 				DocumentOpenResult opened = await _store.OpenAsync(filePath, options, cancellationToken).ConfigureAwait(false);
 
-				// A call that is loading this document for a view must not release it now, because this caller holds it.
+				// A call that is loading this document for a view must not close it now, because this caller holds it.
 				if (opened is { Outcome: DocumentOpenOutcome.AlreadyOpen, Snapshot: { } snapshot })
 					_reopens.NoteReopened(snapshot.DocumentKey);
 
@@ -283,7 +283,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	}
 
 	// Opens a document and attaches the view to it. The document that this call opened stays tracked only when a view shows it, or when a
-	// caller without a view opened it meanwhile, because no one else holds it to release it.
+	// caller without a view opened it meanwhile, because no one else holds it to close it.
 	private async Task<DocumentViewCoordinatorOpenResult> OpenAndCloseUnattachedAsync(
 		IDocumentView view,
 		Func<Task<DocumentOpenResult>> openAsync,
@@ -293,7 +293,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		DocumentSnapshot? opened = null;
 		DocumentViewCoordinatorOpenResult result;
 
-		// The tracker watches until the release has decided, because a caller without a view can open the document until then.
+		// The tracker watches until the close has decided, because a caller without a view can open the document until then.
 		int position = _reopens.Watch();
 
 		try
@@ -321,13 +321,13 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 			catch
 			{
 				if (opened is not null)
-					await ReleaseUnattachedAsync(opened, position).ConfigureAwait(false);
+					await CloseUnattachedAsync(opened, position).ConfigureAwait(false);
 
 				throw;
 			}
 
 			if (result.Outcome != DocumentViewCoordinatorOpenOutcome.Opened && opened is not null)
-				await ReleaseUnattachedAsync(opened, position).ConfigureAwait(false);
+				await CloseUnattachedAsync(opened, position).ConfigureAwait(false);
 
 			return result;
 		}
@@ -337,9 +337,9 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 		}
 	}
 
-	// Releases a document this call loaded when no view shows it and no caller without a view opened it since.
-	private Task ReleaseUnattachedAsync(DocumentSnapshot loaded, int position) =>
-		_destroy.ReleaseUnattachedAsync(loaded, isHeldElsewhere: () => _reopens.HasReopened(loaded.DocumentKey, position));
+	// Closes a document this call loaded when no view shows it and no caller without a view opened it since.
+	private Task CloseUnattachedAsync(DocumentSnapshot loaded, int position) =>
+		_destroy.CloseUnattachedAsync(loaded, isHeldElsewhere: () => _reopens.HasReopened(loaded.DocumentKey, position));
 
 	/// <inheritdoc/>
 	public Task<DocumentViewCoordinatorUnblockedResult<DocumentMutationResult>> DiscardAsync(
@@ -418,7 +418,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	)
 	{
 		ArgumentNullException.ThrowIfNull(request);
-		return _destroy.ReleaseAsync(request, cancellationToken);
+		return _destroy.CloseAsync(request, cancellationToken);
 	}
 
 	/// <inheritdoc/>
@@ -464,7 +464,7 @@ public sealed class DocumentViewCoordinator : IDocumentViewCoordinator
 	/// <inheritdoc/>
 	public Task StopAsync() => _teardown.StopAsync();
 
-	/// <summary>Stops the coordinator and releases all registered views.</summary>
+	/// <summary>Stops the coordinator and closes all registered views.</summary>
 	/// <returns>A task that completes when the coordinator has stopped.</returns>
 	/// <remarks>
 	/// Disposal delegates to <see cref="StopAsync"/>: new operations are rejected, active operations are awaited,

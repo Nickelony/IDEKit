@@ -48,7 +48,7 @@
 		<ControlTheme.Resources>
 			<DataTemplate x:Key="ItemRow" x:DataType="local:QuickPickRowModel">
 				<Border Classes="row-hover" Classes.disabled="{Binding IsDisabled}">
-				<DockPanel Margin="6,2" MinHeight="{Binding $parent[local:QuickPickBox].RowHeight}" Classes.disabled="{Binding IsDisabled}">
+				<DockPanel Margin="6,2" MinHeight="{Binding $parent[local:QuickPickBox].MinRowHeight}" Classes.disabled="{Binding IsDisabled}">
 					<Image
 						Width="16"
 						Height="16"

@@ -273,7 +273,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public async Task Commit_ThroughTheCoordinator_ClearsTheDirtyStateOfEveryCurrentView()
+	public async Task Save_ThroughTheCoordinator_ClearsTheDirtyStateOfEveryCurrentView()
 	{
 		await using var host = new CoordinatorTestHost();
 
@@ -369,7 +369,7 @@ public sealed partial class DocumentTextViewBaseTests
 	public void Dispose_StopsTheDebouncedPublication_AndTheCoordinatorCallsLeaveTheEditorAlone()
 	{
 		var dispatcher = new FakeUiDispatcher();
-		var view = new TestTextView(dispatcher: dispatcher, publishDelay: TimeSpan.FromSeconds(1));
+		var view = new TestTextView(dispatcher: dispatcher, publishDebounceDelay: TimeSpan.FromSeconds(1));
 
 		DocumentSnapshot opened = Snapshot("print(1)");
 		view.Open(opened);
@@ -412,13 +412,13 @@ public sealed partial class DocumentTextViewBaseTests
 	public void Constructor_RejectsANegativePublishDelay()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new TestTextView(dispatcher: new FakeUiDispatcher(), publishDelay: TimeSpan.FromMilliseconds(-1))
+			new TestTextView(dispatcher: new FakeUiDispatcher(), publishDebounceDelay: TimeSpan.FromMilliseconds(-1))
 		);
 	}
 
 	// An editor double: its text, its read-only flag, and the failures a test asks its host members for.
-	private sealed class TestTextView(string viewId = "text-view", IUiDispatcher? dispatcher = null, TimeSpan? publishDelay = null)
-		: DocumentTextViewBase(viewId, dispatcher ?? new FakeUiDispatcher(), publishDelay)
+	private sealed class TestTextView(string viewId = "text-view", IUiDispatcher? dispatcher = null, TimeSpan? publishDebounceDelay = null)
+		: DocumentTextViewBase(viewId, dispatcher ?? new FakeUiDispatcher(), publishDebounceDelay)
 	{
 		private int _readOnlyWriteAttempts;
 

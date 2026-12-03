@@ -63,7 +63,7 @@ public abstract partial class LineStatusMarginBase
 			SetNotifyingSource(notifyingSource);
 	}
 
-	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='RejectNullValue']/*"/>
+	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='ValidateNotNull']/*"/>
 	protected static bool ValidateNotNull(object? value) => value is not null;
 
 	/// <include file="../../docs/LineStatusMarginBase.xml" path="doc/members/member[@name='GetFontScale']/*"/>

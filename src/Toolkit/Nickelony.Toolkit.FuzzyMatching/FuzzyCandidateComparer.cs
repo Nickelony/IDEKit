@@ -4,7 +4,7 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// <typeparam name="T">The type of the items to order.</typeparam>
 /// <remarks>
 /// <para>
-/// A better kind orders first, then a higher score, then the tiebreak
+/// A better kind orders first, then a higher score, then the tie-breaker
 /// of the host. After those, the first of these rules that tells two candidates apart decides:
 /// </para>
 /// <list type="bullet">
@@ -31,13 +31,13 @@ namespace Nickelony.Toolkit.FuzzyMatching;
 /// Two candidates that no rule tells apart compare equal, so a stable sort keeps the order of the host.
 /// </para>
 /// <para>
-/// The comparer holds only its two arguments, so it is thread-safe when the select function and the tiebreak are.
+/// The comparer holds only its two arguments, so it is thread-safe when the selector and the tie-breaker are.
 /// </para>
 /// </remarks>
 public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 {
-	private readonly Func<T, FuzzyCandidate> _select;
-	private readonly IComparer<T>? _tiebreak;
+	private readonly Func<T, FuzzyCandidate> _selector;
+	private readonly IComparer<T>? _tieBreaker;
 
 	/// <summary>
 	/// Creates a comparer that orders items by the candidate that <paramref name="selector"/> reads from each one.
@@ -52,8 +52,8 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 	{
 		ArgumentNullException.ThrowIfNull(selector);
 
-		_select = selector;
-		_tiebreak = tieBreaker;
+		_selector = selector;
+		_tieBreaker = tieBreaker;
 	}
 
 	/// <inheritdoc/>
@@ -62,8 +62,8 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 		if (left is null || right is null)
 			return (left is null ? 0 : 1) - (right is null ? 0 : 1);
 
-		FuzzyCandidate first = _select(left);
-		FuzzyCandidate second = _select(right);
+		FuzzyCandidate first = _selector(left);
+		FuzzyCandidate second = _selector(right);
 
 		if (first.Kind != second.Kind)
 			return second.Kind.CompareTo(first.Kind);
@@ -71,9 +71,9 @@ public sealed class FuzzyCandidateComparer<T> : IComparer<T>
 		if (first.Score != second.Score)
 			return second.Score.CompareTo(first.Score);
 
-		int byTiebreak = _tiebreak?.Compare(left, right) ?? 0;
+		int byTieBreaker = _tieBreaker?.Compare(left, right) ?? 0;
 
-		return byTiebreak != 0 ? byTiebreak : CompareByRule(first, second);
+		return byTieBreaker != 0 ? byTieBreaker : CompareByRule(first, second);
 	}
 
 	private static int CompareByRule(FuzzyCandidate left, FuzzyCandidate right)

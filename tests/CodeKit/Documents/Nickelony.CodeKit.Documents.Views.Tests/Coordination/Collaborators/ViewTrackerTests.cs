@@ -394,7 +394,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void IsBehind_AtTheCurrentLogicalVersion_ComparesThePersistedVersion_ButNeverCountsAnOlderLogicalVersion()
+	public void IsBehind_AtTheCurrentLogicalVersion_ComparesTheSavedVersion_ButNeverCountsAnOlderLogicalVersion()
 	{
 		var fixture = new TestHost();
 		var view = new FakeDocumentView("a");
@@ -575,7 +575,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_AWriteThatMovesThePersistedVersion_QueuesASave()
+	public void ObserveWrite_AWriteThatMovesTheSavedVersion_QueuesASave()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot dirty = TestSnapshots.Create("doc", "one", version: 2) with { SavedVersion = 1, IsDirty = true };
@@ -590,7 +590,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_ASnapshotThatMovedTheTextAndThePersistedVersion_QueuesTheContentChangeThenTheSave()
+	public void ObserveWrite_ASnapshotThatMovedTheTextAndTheSavedVersion_QueuesTheContentChangeThenTheSave()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot opened = TestSnapshots.Create("doc", "one", version: 1);
@@ -607,7 +607,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_ASnapshotWhosePersistedVersionDidNotMove_QueuesNothing()
+	public void ObserveWrite_ASnapshotWhoseSavedVersionDidNotMove_QueuesNothing()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot clean = TestSnapshots.Create("doc", "one", version: 2);
@@ -621,7 +621,7 @@ public sealed class ViewTrackerTests
 	}
 
 	[TestMethod]
-	public void ObserveWrite_AForcedWriteThatLeftThePersistedVersionAlone_QueuesASave()
+	public void ObserveWrite_AForcedWriteThatLeftTheSavedVersionAlone_QueuesASave()
 	{
 		var fixture = new TestHost();
 		DocumentSnapshot clean = TestSnapshots.Create("doc", "one", version: 2);

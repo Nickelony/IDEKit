@@ -121,7 +121,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			),
 
 			(
-				"ReleaseAsync",
+				"CloseAsync",
 
 				async (host, snapshot) =>
 					(await host.Coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity), canceled)).StoreResult?.Outcome
@@ -129,7 +129,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			),
 
 			(
-				"CommitAsync",
+				"SaveAsync",
 
 				async (host, snapshot) =>
 					(await host.Coordinator.SaveAsync(new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp), canceled))

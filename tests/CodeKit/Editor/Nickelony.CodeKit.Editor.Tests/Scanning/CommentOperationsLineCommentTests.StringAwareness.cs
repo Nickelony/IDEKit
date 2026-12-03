@@ -7,11 +7,11 @@ public sealed partial class CommentOperationsLineCommentTests
 	[TestMethod]
 	[DataRow("\"a\\\\\" // c", StringLiteralStyles.DoubleQuoted | StringLiteralStyles.TripleDoubleQuoted, DisplayName = "DoubleQuoted")]
 	[DataRow("`a\\\\` // c", StringLiteralStyles.BacktickQuoted, DisplayName = "BacktickQuoted")]
-	public void FindCommentStart_EscapedBackslashBeforeClosingQuote_FindsTheComment(string text, StringLiteralStyles stringStyle)
+	public void FindCommentStart_EscapedBackslashBeforeClosingQuote_FindsTheComment(string text, StringLiteralStyles stringLiteralStyles)
 	{
 		// '\\' is an escaped backslash, so the closing quote still ends the string and the delimiter
 		// after it starts a real comment.
-		var syntax = new CommentSyntax("//", null, stringStyle);
+		var syntax = new CommentSyntax("//", null, stringLiteralStyles);
 		Assert.AreEqual(5, FindCommentStart(text, syntax));
 	}
 

@@ -18,7 +18,7 @@ internal static class EditorArrangementValidation
 	/// <item><description>A node is null, is both a group and a split, or is neither.</description></item>
 	/// <item>
 	/// <description>
-	/// A split has fewer than two children, an orientation that no member names, or sizes that do not match
+	/// A split has fewer than two children, an orientation that no member names, or shares that do not match
 	/// its children or are not positive and finite.
 	/// </description>
 	/// </item>
@@ -58,7 +58,7 @@ internal static class EditorArrangementValidation
 	}
 
 	internal static bool IsGroup(EditorArrangementNode node) =>
-		node.GroupId is not null && node.Orientation is null && node.Children is null && node.Shares is null;
+		node.GroupId is not null && node.Orientation is null && node.Children is null && node.ReadShares() is null;
 
 	private static void ValidateNode(EditorArrangementNode? node, HashSet<string> seen, List<string> groupIds)
 	{
@@ -85,13 +85,13 @@ internal static class EditorArrangementValidation
 		if (children.Count < 2)
 			throw Unreadable("A split holds at least two children.");
 
-		if (node.Shares is { } sizes)
+		if (node.ReadShares() is { } shares)
 		{
-			if (sizes.Count != children.Count)
-				throw Unreadable("A split needs one size for each child.");
+			if (shares.Count != children.Count)
+				throw Unreadable("A split needs one share for each child.");
 
-			if (sizes.Any(static size => !double.IsFinite(size) || size <= 0))
-				throw Unreadable("A size must be positive and finite.");
+			if (shares.Any(static share => !double.IsFinite(share) || share <= 0))
+				throw Unreadable("A share must be positive and finite.");
 		}
 
 		foreach (EditorArrangementNode? child in children)

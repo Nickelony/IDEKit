@@ -97,7 +97,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_EditsOnlyTheChangedSpan_AndKeepsACaretAfterItOnItsText()
+	public void ReplaceText_EditsOnlyTheChangedSpan_AndKeepsACaretAfterItOnItsText()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo\r\nthree");
 		editor.Document.UndoStack.ClearAll();
@@ -114,7 +114,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_WithATargetThatHoldsOtherText_Throws()
+	public void ReplaceText_WithATargetThatHoldsOtherText_Throws()
 	{
 		TextEditor editor = TestHost.CreateEditor("one");
 		var target = new FakeEditTarget(editor);
@@ -150,7 +150,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_IdenticalContent_LeavesUndoStackUntouched()
+	public void ReplaceText_IdenticalContent_LeavesUndoStackUntouched()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 
@@ -192,7 +192,7 @@ public sealed class CodeEditorEditingExtensionsLineTests
 	}
 
 	[TestMethod]
-	public void ReplaceContent_WithFakeEditTarget_AppliesOperationAndPublishesEditorDocument()
+	public void ReplaceText_WithFakeEditTarget_AppliesOperationAndPublishesEditorDocument()
 	{
 		TextEditor editor = TestHost.CreateEditor("one\r\ntwo");
 		int originalLength = editor.Document.TextLength;

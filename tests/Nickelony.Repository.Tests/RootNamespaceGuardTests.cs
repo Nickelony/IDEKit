@@ -69,7 +69,7 @@ public sealed class RootNamespaceGuardTests
 		),
 
 		(
-			"Nickelony.CodeKit.Markdown.MarkdownHyperlinkActivator",
+			"Nickelony.CodeKit.Markdown.MarkdownLinkActivator",
 			"The host-facing surface: the options, theme, pipeline and seams that a host composes, while the content model and the render plan sit in their own namespaces."
 		),
 

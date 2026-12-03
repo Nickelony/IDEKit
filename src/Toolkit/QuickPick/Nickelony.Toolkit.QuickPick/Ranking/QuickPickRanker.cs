@@ -35,7 +35,7 @@ internal static class QuickPickRanker
 	/// <param name="items">The items the provider returned; a <see langword="null"/> entry is skipped.</param>
 	/// <param name="query">The text typed after the prefix of the provider.</param>
 	/// <param name="recentKeys">The keys of the recently accepted items of the provider, the latest first.</param>
-	/// <param name="maxItemCount">The largest number of items to list.</param>
+	/// <param name="maxItems">The largest number of items to list.</param>
 	/// <param name="createMatcher">
 	/// Creates the matcher of a query for the scored modes, or <see langword="null"/> for a <see cref="FuzzyMatcher"/>.
 	/// </param>
@@ -50,7 +50,7 @@ internal static class QuickPickRanker
 		IReadOnlyList<QuickPickItem> items,
 		string query,
 		IReadOnlyList<string> recentKeys,
-		int maxItemCount,
+		int maxItems,
 		Func<string, FuzzyMatchMode, IFuzzyMatcher>? createMatcher = null,
 		CancellationToken cancellationToken = default
 	)
@@ -70,7 +70,7 @@ internal static class QuickPickRanker
 				items,
 				query,
 				recentRanks,
-				maxItemCount,
+				maxItems,
 				createMatcher,
 				cancellationToken,
 				out matcher,
@@ -81,7 +81,7 @@ internal static class QuickPickRanker
 		if (recentGroup is not null && listsRecentFirst)
 			AssignRecentGroup(candidates, recentGroup);
 
-		return BuildRows(GroupByOrder(candidates, maxItemCount), maxItemCount, matcher);
+		return BuildRows(GroupByOrder(candidates, maxItems), maxItems, matcher);
 	}
 
 	private static Dictionary<string, int> RankRecentKeys(IReadOnlyList<string> recentKeys)
@@ -246,7 +246,7 @@ internal static class QuickPickRanker
 		IReadOnlyList<QuickPickItem> items,
 		string query,
 		Dictionary<string, int> recentRanks,
-		int maxItemCount,
+		int maxItems,
 		Func<string, FuzzyMatchMode, IFuzzyMatcher>? createMatcher,
 		CancellationToken cancellationToken,
 		out IFuzzyMatcher matcher,
@@ -272,7 +272,7 @@ internal static class QuickPickRanker
 		}
 
 		bool keepsAll = filterMode == QuickPickFilterMode.RankOnly;
-		var best = new BestOfEachGroup(maxItemCount);
+		var best = new BestOfEachGroup(maxItems);
 
 		for (int index = 0; index < items.Count; index++)
 		{
@@ -324,7 +324,7 @@ internal static class QuickPickRanker
 	}
 
 	// Groups are listed by their order and then by the position of their first item; the items that belong to no group form one run of order 0.
-	private static List<List<Candidate>> GroupByOrder(List<Candidate> candidates, int maxItemCount)
+	private static List<List<Candidate>> GroupByOrder(List<Candidate> candidates, int maxItems)
 	{
 		List<(int Order, List<Candidate> Run)> runs = [];
 		Dictionary<string, List<Candidate>> byGroupId = new(StringComparer.Ordinal);
@@ -355,8 +355,8 @@ internal static class QuickPickRanker
 				run = ungrouped;
 			}
 
-			// The candidates arrive in list order, so the first maxItemCount of a run are the only ones its rows can show.
-			if (run.Count < maxItemCount)
+			// The candidates arrive in list order, so the first maxItems of a run are the only ones its rows can show.
+			if (run.Count < maxItems)
 				run.Add(candidate);
 		}
 
@@ -377,10 +377,10 @@ internal static class QuickPickRanker
 	}
 
 	// Only the rows that reach the list get their highlight ranges, because the matcher builds them with an allocation for each row.
-	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItemCount, IFuzzyMatcher? matcher)
+	private static List<QuickPickRow> BuildRows(List<List<Candidate>> groups, int maxItems, IFuzzyMatcher? matcher)
 	{
 		List<QuickPickRow> rows = [];
-		int remaining = maxItemCount;
+		int remaining = maxItems;
 
 		foreach (List<Candidate> run in groups)
 		{
@@ -400,9 +400,9 @@ internal static class QuickPickRanker
 		return rows;
 	}
 
-	// Keeps the best maxItemCount candidates of each group as they arrive. The list takes rows group by group and caps the total, so a
+	// Keeps the best maxItems candidates of each group as they arrive. The list takes rows group by group and caps the total, so a
 	// candidate beyond its group's cap never reaches a row, and the best candidate of every group stays, which fixes the group order.
-	// The memory is bounded by maxItemCount times the groups, whatever the number of items.
+	// The memory is bounded by maxItems times the groups, whatever the number of items.
 	private sealed class BestOfEachGroup(int maxItems)
 	{
 		private readonly Dictionary<string, List<Candidate>> _heapsByGroupId = new(StringComparer.Ordinal);

@@ -362,7 +362,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			)
 		);
 
-		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Entered leases must be released when the store call throws.");
+		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Acquired leases must be released when the store call throws.");
 		Assert.IsTrue(File.Exists(fixture.DocumentPath));
 	}
 
@@ -538,7 +538,7 @@ public sealed partial class DocumentViewCoordinatorTests
 			fixture.Coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(fixture.FolderPath), TestContext.CancellationToken)
 		);
 
-		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Entered leases must be released when the store call throws.");
+		Assert.AreEqual(1, fixture.View.DeleteLeaseReleaseCount, "Acquired leases must be released when the store call throws.");
 		Assert.IsTrue(Directory.Exists(fixture.FolderPath));
 	}
 

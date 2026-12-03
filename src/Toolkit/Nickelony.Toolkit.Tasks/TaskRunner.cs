@@ -66,10 +66,10 @@ public sealed class TaskRunner
 
 		var environment = task.EnvironmentVariables.ToDictionary(pair => pair.Key, pair => expansion.Expand(pair.Value));
 
-		(ProblemMatcher Matcher, string? RootPath)[] matchers =
+		(ProblemMatcher Matcher, string? BaseDirectory)[] matchers =
 		[
 			.. task.Matchers.Select(matcher =>
-				(matcher.BaseDirectory is { } root ? matcher with { BaseDirectory = expansion.Expand(root) } : matcher, workingDirectory)
+				(matcher.BaseDirectory is { } baseDirectory ? matcher with { BaseDirectory = expansion.Expand(baseDirectory) } : matcher, workingDirectory)
 			),
 		];
 

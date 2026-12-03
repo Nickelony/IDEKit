@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Documents;
 internal enum OperationBeginOutcome
 {
 	DocumentNotFound,
-	StaleDocumentInstance,
+	StaleInstance,
 	StaleVersion,
 	OperationInProgress,
 }

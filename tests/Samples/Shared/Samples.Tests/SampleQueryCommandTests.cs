@@ -123,7 +123,7 @@ public sealed class SampleQueryCommandTests
 
 			async workbench =>
 			{
-				string closed = Path.Combine(workbench.Files.Root, "lib", "util.lua");
+				string closed = Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua");
 				CommandRunResult result = await ReadAsync(workbench, SampleCommandIds.ReadDocument, $$"""{"path":{{JsonText(closed)}}}""");
 
 				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome);

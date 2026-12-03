@@ -1539,7 +1539,7 @@ virtual Nickelony.CodeKit.Editor.Output.OutputLinkTarget.PrintMembers(System.Tex
 ~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.Equals(object obj) -> bool
 ~override Nickelony.CodeKit.Editor.Problems.ProblemCounts.ToString() -> string
 Nickelony.CodeKit.Editor.Languages.LanguageCatalog
-Nickelony.CodeKit.Editor.Languages.LanguageCatalog.TryGetLanguage(string! id) -> Nickelony.CodeKit.Editor.Languages.LanguageDefinition?
+Nickelony.CodeKit.Editor.Languages.LanguageCatalog.TryGetLanguage(string! id, out Nickelony.CodeKit.Editor.Languages.LanguageDefinition? language) -> bool
 Nickelony.CodeKit.Editor.Languages.LanguageCatalog.FindByPath(string! path, string? firstLine = null) -> Nickelony.CodeKit.Editor.Languages.LanguageDefinition?
 Nickelony.CodeKit.Editor.Languages.LanguageCatalog.LanguageCatalog(System.Collections.Generic.IEnumerable<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>! languages) -> void
 Nickelony.CodeKit.Editor.Languages.LanguageCatalog.Languages.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.Editor.Languages.LanguageDefinition!>!

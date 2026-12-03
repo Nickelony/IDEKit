@@ -75,13 +75,13 @@ public sealed record MarkdownRenderOptions
 
 	/// <summary>
 	/// Whether rendered content allows interaction: text selection in the rendered viewer and keyboard focus
-	/// on openable hyperlinks; defaults to <see langword="false"/>.
+	/// on openable links; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
 	/// When <see langword="false"/>, the rendered content is passive, matching tooltip semantics:
-	/// the viewer does not allow text selection, hyperlinks are not keyboard-reachable, and inline code
+	/// the viewer does not allow text selection, links are not keyboard-reachable, and inline code
 	/// is a bordered chip. When <see langword="true"/>, hosts presenting content in a document-style surface can let
-	/// users select text and reach openable hyperlinks with the keyboard, and inline code is text of its paragraph
+	/// users select text and reach openable links with the keyboard, and inline code is text of its paragraph
 	/// in the code font on the code background, so select-all and copy include it. Rendered content is never editable,
 	/// and code-block interaction stays governed by <see cref="AllowCodeBlockSelection"/>. A link whose scheme
 	/// is not allowed stays unfocusable, so interaction-enabled content adds no dead keyboard stops.
@@ -103,12 +103,12 @@ public sealed record MarkdownRenderOptions
 	public bool AllowCodeBlockSelection { get; init; }
 
 	/// <summary>
-	/// Whether a hyperlink is underlined, whether or not its target can be opened; defaults to <see langword="true"/>.
+	/// Whether a link is underlined, whether or not its target can be opened; defaults to <see langword="true"/>.
 	/// </summary>
 	public bool UnderlineLinks { get; init; } = true;
 
 	/// <summary>
-	/// Whether the pointer shows the hand cursor over a hyperlink whose target can be opened;
+	/// Whether the pointer shows the hand cursor over a link whose target can be opened;
 	/// defaults to <see langword="true"/>.
 	/// </summary>
 	/// <remarks>
@@ -117,7 +117,7 @@ public sealed record MarkdownRenderOptions
 	public bool UseHandCursorOverLinks { get; init; } = true;
 
 	/// <summary>
-	/// Whether an openable hyperlink is a keyboard stop, or <see langword="null"/> (the default)
+	/// Whether an openable link is a keyboard stop, or <see langword="null"/> (the default)
 	/// to follow <see cref="AllowContentInteraction"/>.
 	/// </summary>
 	/// <remarks>
@@ -154,7 +154,7 @@ public sealed record MarkdownRenderOptions
 		}
 	}
 
-	/// <summary>The URI schemes that may be opened from hyperlinks; defaults to HTTP and HTTPS.</summary>
+	/// <summary>The URI schemes that may be opened from links; defaults to HTTP and HTTPS.</summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The assigned set is copied and frozen on assignment and always compared case-insensitively,
@@ -195,10 +195,10 @@ public sealed record MarkdownRenderOptions
 		}
 	}
 
-	/// <summary>The callback that opens a supported hyperlink; defaults to <see langword="null"/>.</summary>
+	/// <summary>The callback that opens a supported link; defaults to <see langword="null"/>.</summary>
 	/// <remarks>
 	/// The callback runs on the UI
-	/// thread when a hyperlink whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
+	/// thread when a link whose scheme is listed in <see cref="SupportedLinkSchemes"/> is activated.
 	/// Return <see langword="true"/> when the link was handled. A <see langword="false"/> result or an exception
 	/// counts as not handled and falls through to <see cref="OpenExternalUri"/>, except an out-of-memory
 	/// or cancellation exception, which propagates. When neither callback handles the activation, the click is ignored;
@@ -209,7 +209,7 @@ public sealed record MarkdownRenderOptions
 	public Func<Uri, bool>? OpenLink { get; init; }
 
 	/// <summary>
-	/// The callback that opens a supported hyperlink which <see cref="OpenLink"/> did not handle,
+	/// The callback that opens a supported link which <see cref="OpenLink"/> did not handle,
 	/// including the case where <see cref="OpenLink"/> is not configured; defaults to <see langword="null"/>.
 	/// </summary>
 	/// <remarks>
@@ -222,7 +222,7 @@ public sealed record MarkdownRenderOptions
 	/// An optional logger for rendering diagnostics; defaults to <see langword="null"/>, which does not log.
 	/// </summary>
 	/// <remarks>
-	/// When set, rendering failures, hyperlink-open failures, and a code-block language that is left to built-in
+	/// When set, rendering failures, link-open failures, and a code-block language that is left to built-in
 	/// resolution and finds no highlighting are reported through it; the binding that reports an event declares its id
 	/// on a <c>LoggerMessage</c> attribute. Without a logger, failures are not reported.
 	/// </remarks>

@@ -15,7 +15,7 @@ internal sealed class FakeImageDecoder(byte signature, int minHeaderLength = 1, 
 	/// <summary>The options of the last <see cref="Decode"/> call.</summary>
 	internal ImageDecodeOptions? LastOptions { get; private set; }
 
-	public int MinHeaderLength => minHeaderLength;
+	public int MinHeaderBytes => minHeaderLength;
 
 	public bool CanDecode(ReadOnlySpan<byte> data)
 	{

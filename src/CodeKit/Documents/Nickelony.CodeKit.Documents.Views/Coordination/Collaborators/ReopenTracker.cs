@@ -4,12 +4,12 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
 /// Records the documents that a caller without a view opened while another call was still loading, so that call
-/// does not release a document someone else holds now.
+/// does not close a document someone else holds now.
 /// </summary>
 /// <remarks>
 /// A call that loads a document for a view
-/// releases the document when no view shows it, because no one else holds it. A caller that opened the same file
-/// without a view between the load and the release holds it too, and the release would leave that caller's
+/// closes the document when no view shows it, because no one else holds it. A caller that opened the same file
+/// without a view between the load and the close holds it too, and the close would leave that caller's
 /// identity without a document. The tracker keeps the keys of those opens only while a call is watching, so it holds
 /// nothing at rest.
 /// </remarks>

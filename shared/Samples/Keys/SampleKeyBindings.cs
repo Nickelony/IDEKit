@@ -358,8 +358,17 @@ internal sealed class SampleKeyBindings
 			Descriptor(SampleCommandIds.ConvertToCamelCase),
 			Descriptor(SampleCommandIds.ConvertToSnakeCase),
 			Descriptor(SampleCommandIds.ConvertToKebabCase),
-			Descriptor(SampleCommandIds.TransposeCharacters),
-			Descriptor(SampleCommandIds.TransposeWords),
+
+			new KeyBindingDescriptor(SampleCommandIds.TransposeCharacters, KeyBindingRemappingPolicy.Remappable)
+			{
+				FormerCommandIds = [SampleCommandIds.FormerTransposeCharacters],
+			},
+
+			new KeyBindingDescriptor(SampleCommandIds.TransposeWords, KeyBindingRemappingPolicy.Remappable)
+			{
+				FormerCommandIds = [SampleCommandIds.FormerTransposeWords],
+			},
+
 			Descriptor(SampleCommandIds.TogglePasteReindent),
 			Descriptor(SampleCommandIds.Format, primary.Stroke(KeyCode.F, KeyModifiers.Shift)),
 			Descriptor(SampleCommandIds.FormatSelection, new KeyChord(primary.Stroke(KeyCode.K), primary.Stroke(KeyCode.F))),

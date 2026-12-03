@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Identifiers;
 
-namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Words;
+namespace Nickelony.CodeKit.LanguageFeatures.Controllers;
 
 /// <summary>
 /// Finds the words of a text, by the pattern that a host supplies or by the characters of an identifier.

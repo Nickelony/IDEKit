@@ -104,7 +104,7 @@ public sealed class RenameProviderTests
 		RecordingDocumentRequestPipeline.RecordedRequest request = pipeline.SingleRequest;
 
 		Assert.IsNotNull(request.SupportsRequest);
-		Assert.IsNotNull(request.UnsupportedValue);
+		Assert.IsNotNull(request.GetUnsupportedValue);
 
 		using var prepares = new FakeLanguageServerClient { SupportsRename = true, SupportsPrepareRename = true };
 		using var renamesOnly = new FakeLanguageServerClient { SupportsRename = true, SupportsPrepareRename = false };
@@ -114,13 +114,13 @@ public sealed class RenameProviderTests
 		Assert.IsFalse(request.SupportsRequest(renamesOnly));
 
 		// The server cannot vet the position, so the provider offers the identifier, as the specification's default behavior does.
-		var word = (RenamePreparationResult)request.UnsupportedValue(renamesOnly)!;
+		var word = (RenamePreparationResult)request.GetUnsupportedValue(renamesOnly)!;
 
 		Assert.AreEqual(RenamePreparationOutcome.Renameable, word.Outcome);
 		Assert.AreEqual("a", word.Preparation?.Placeholder);
 		Assert.AreEqual(new TextPositionRange(new TextPosition(1, 6), new TextPosition(1, 7)), word.Preparation?.Range);
 
-		Assert.AreEqual(RenamePreparationResult.Unsupported(), request.UnsupportedValue(neither));
+		Assert.AreEqual(RenamePreparationResult.Unsupported(), request.GetUnsupportedValue(neither));
 	}
 
 	[TestMethod]

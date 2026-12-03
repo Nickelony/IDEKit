@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.LineStatus;
 /// </summary>
 /// <remarks>
 /// A change of the source requests an invalidation only while the margin is connected
-/// to a text view, and a connection stamp discards an invalidation that was queued for an earlier connection.
+/// to a text view, and a connection generation discards an invalidation that was queued for an earlier connection.
 /// The editor bindings share the gate across engines: a margin keeps its text-view wiring, measuring and painting,
 /// and supplies the engine-specific parts as delegates.
 /// </remarks>
@@ -22,7 +22,7 @@ public sealed class LineStatusInvalidationGate
 
 	private IChangeNotificationSource? _source;
 
-	private int _textViewConnectionVersion;
+	private int _textViewConnectionGeneration;
 	private int _invalidationQueued;
 
 	/// <param name="isConnected">A predicate that reports whether the margin is connected to a text view.</param>
@@ -68,9 +68,9 @@ public sealed class LineStatusInvalidationGate
 	}
 
 	/// <summary>
-	/// Advances the connection stamp so a queued invalidation for the previous connection is discarded.
+	/// Advances the connection generation so a queued invalidation for the previous connection is discarded.
 	/// </summary>
-	public void AdvanceConnectionGeneration() => Interlocked.Increment(ref _textViewConnectionVersion);
+	public void AdvanceConnectionGeneration() => Interlocked.Increment(ref _textViewConnectionGeneration);
 
 	/// <summary>Aligns the source subscription with the margin's connection state.</summary>
 	/// <param name="connected">Whether the margin is connected to a text view.</param>
@@ -85,7 +85,7 @@ public sealed class LineStatusInvalidationGate
 		if (Interlocked.Exchange(ref _invalidationQueued, 1) != 0)
 			return;
 
-		int connectionVersion = Volatile.Read(ref _textViewConnectionVersion);
+		int connectionGeneration = Volatile.Read(ref _textViewConnectionGeneration);
 
 		try
 		{
@@ -93,7 +93,7 @@ public sealed class LineStatusInvalidationGate
 			{
 				Volatile.Write(ref _invalidationQueued, 0);
 
-				if (connectionVersion == Volatile.Read(ref _textViewConnectionVersion) && _isConnected())
+				if (connectionGeneration == Volatile.Read(ref _textViewConnectionGeneration) && _isConnected())
 					_invalidate();
 			});
 		}

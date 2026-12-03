@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Text.Json.Serialization;
+
 namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 
 /// <summary>
@@ -10,6 +13,8 @@ namespace Nickelony.Toolkit.Docking.Dock.Avalonia;
 /// </remarks>
 public sealed record DockedPanelState
 {
+	internal const double DefaultShare = 0.2;
+
 	/// <summary>The <see cref="DockedPanel.Id"/> of the panel.</summary>
 	public string Id { get; init; } = string.Empty;
 
@@ -17,8 +22,20 @@ public sealed record DockedPanelState
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>The share of the dock that the panel takes.</summary>
-	public double Share { get; init; } = 0.2;
+	public double Share { get; init; } = DefaultShare;
+
+	/// <summary>
+	/// The former name of <see cref="Share"/>, which a layout file saved before the rename still holds;
+	/// <see cref="EditorDockPresenter.RestorePanels"/> reads it whenever it is present.
+	/// A save never writes it.
+	/// </summary>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public double? Size { get; init; }
 
 	/// <summary>Whether the panel is shown.</summary>
 	public bool IsVisible { get; init; } = true;
+
+	// What a restore reads: the share that a file saved under the former name holds, or else the share.
+	internal double ReadShare() => Size is { } legacy ? legacy : Share;
 }

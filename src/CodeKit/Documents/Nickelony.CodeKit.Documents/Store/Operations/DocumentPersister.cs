@@ -29,13 +29,13 @@ internal sealed class DocumentPersister
 	}
 
 	/// <summary>Writes a document's logical content to its file.</summary>
-	/// <param name="request">The commit request.</param>
+	/// <param name="request">The save request.</param>
 	/// <param name="forceWrite">
 	/// Whether to write even when the document is clean and its file exists, as a conflict resolved in favor
 	/// of the logical content does.
 	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the commit.</param>
-	/// <returns>The outcome and the snapshot of the document after the commit.</returns>
+	/// <param name="cancellationToken">A token that can cancel the save.</param>
+	/// <returns>The outcome and the snapshot of the document after the save.</returns>
 	/// <exception cref="ObjectDisposedException">The store began stopping.</exception>
 	internal Task<DocumentSaveResult> SaveAsync(DocumentSaveRequest request, bool forceWrite, CancellationToken cancellationToken)
 	{
@@ -144,7 +144,7 @@ internal sealed class DocumentPersister
 		DocumentSnapshot capturedSnapshot = operation.CapturedSnapshot;
 
 		// The conditional replacement validates the caller's expected stamp against its own capture,
-		// so an accepted commit that writes reads and hashes the file once. A clean tracked document
+		// so an accepted save that writes reads and hashes the file once. A clean tracked document
 		// whose file exists is a no-op, validated against the tracked stamp rather than a fresh capture.
 		if (!forceWrite && !capturedSnapshot.IsDirty && capturedSnapshot.ExistsOnDisk)
 			return ResolveCleanSaveNoOp(request, document, capturedSnapshot);
@@ -201,8 +201,8 @@ internal sealed class DocumentPersister
 		};
 	}
 
-	// Handles a clean, on-disk commit that has nothing to write: the caller's expectation is validated
-	// against the tracked stamp instead of a fresh capture, and a match commits without re-reading the
+	// Handles a clean, on-disk save that has nothing to write: the caller's expectation is validated
+	// against the tracked stamp instead of a fresh capture, and a match saves without re-reading the
 	// file.
 	private DocumentSaveResult ResolveCleanSaveNoOp(DocumentSaveRequest request, LogicalDocument document, DocumentSnapshot capturedSnapshot)
 	{
@@ -220,21 +220,21 @@ internal sealed class DocumentPersister
 			return CreateSaveResult(request, DocumentSaveOutcome.Saved, CreateSnapshot(document));
 	}
 
-	// Resolves a conflict in favor of the logical content by committing it over the disk state,
+	// Resolves a conflict in favor of the logical content by saving it over the disk state,
 	// forcing the write past the clean-document no-op path.
 	private async Task<DocumentConflictResolutionResult> ResolveWithLogicalAsync(
 		DocumentConflictResolutionRequest request,
 		CancellationToken cancellationToken
 	)
 	{
-		DocumentSaveResult commitResult = await SaveAsync(
+		DocumentSaveResult saveResult = await SaveAsync(
 				new DocumentSaveRequest(request.Identity, request.ObservedOnDiskStamp),
 				forceWrite: true,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return CreateConflictResolutionFromSave(request, commitResult);
+		return CreateConflictResolutionFromSave(request, saveResult);
 	}
 
 	private async Task<DocumentConflictResolutionResult> AdoptDiskAsync(
@@ -375,7 +375,7 @@ internal sealed class DocumentPersister
 		}
 	}
 
-	// The tracked stamp stays the one the content was read from, so the next commit, the draft base and a reload of
+	// The tracked stamp stays the one the content was read from, so the next save, the draft base and a reload of
 	// the dirty document all still see the conflict; the result carries the observed stamp for the caller.
 	private DocumentSaveResult ReportExternalConflict(DocumentSaveRequest request, LogicalDocument document, FileStamp? observedOnDiskStamp)
 	{

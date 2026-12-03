@@ -49,7 +49,7 @@ public enum DocumentViewSynchronizationIssueKind
 	/// </summary>
 	Conflict = 3,
 
-	/// <summary>The view is attached to a document that a release would stop tracking.</summary>
+	/// <summary>The view is attached to a document that a close would stop tracking.</summary>
 	Attached = 4,
 }
 

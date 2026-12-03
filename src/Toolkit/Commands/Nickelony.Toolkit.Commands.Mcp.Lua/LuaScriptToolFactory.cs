@@ -66,17 +66,17 @@ public static class LuaScriptToolFactory
 			name: ToolName,
 			Description,
 			inputSchema: schema.RootElement,
-			handlerAsync: (request, cancellationToken) => RunAsync(request, bounds, cancellationToken)
+			handlerAsync: (toolContext, cancellationToken) => RunAsync(toolContext, bounds, cancellationToken)
 		);
 	}
 
 	private static async Task<CommandMcpToolResult> RunAsync(
-		CommandMcpToolContext request,
+		CommandMcpToolContext toolContext,
 		LuaScriptToolOptions options,
 		CancellationToken cancellationToken
 	)
 	{
-		if (!request.Arguments.TryGetProperty("script", out JsonElement script) || script.ValueKind != JsonValueKind.String)
+		if (!toolContext.Arguments.TryGetProperty("script", out JsonElement script) || script.ValueKind != JsonValueKind.String)
 			return Error("InvalidArguments", "'script' is required and must be a string.");
 
 		using var run = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -87,7 +87,7 @@ public static class LuaScriptToolFactory
 
 		try
 		{
-			watcher = Open(state, request, options, run, timer);
+			watcher = Open(state, toolContext, options, run, timer);
 
 			LuaValue[] results = await state.DoStringAsync(script.GetString() ?? string.Empty, "script", run.Token).ConfigureAwait(false);
 
@@ -117,7 +117,7 @@ public static class LuaScriptToolFactory
 	// string of any size are replaced, and the watcher ends a script that outgrows the memory bound.
 	private static LuaMemoryWatcher Open(
 		LuaState state,
-		CommandMcpToolContext request,
+		CommandMcpToolContext toolContext,
 		LuaScriptToolOptions options,
 		CancellationTokenSource run,
 		LuaScriptTimer timer
@@ -140,7 +140,7 @@ public static class LuaScriptToolFactory
 		var commands = new LuaTable();
 		int calls = 0;
 
-		foreach (CommandDescriptor descriptor in request.GetCommands())
+		foreach (CommandDescriptor descriptor in toolContext.GetCommands())
 		{
 			string id = descriptor.Id;
 
@@ -176,7 +176,7 @@ public static class LuaScriptToolFactory
 
 						try
 						{
-							refusal = await request.EnsureApprovedAsync(id, arguments, linked.Token).ConfigureAwait(false);
+							refusal = await toolContext.EnsureApprovedAsync(id, arguments, linked.Token).ConfigureAwait(false);
 						}
 						finally
 						{
@@ -186,7 +186,7 @@ public static class LuaScriptToolFactory
 						if (refusal is not null)
 							throw Raise(context.State, refusal.Text);
 
-						CommandMcpToolResult result = await request.RunCommandAsync(id, arguments, linked.Token).ConfigureAwait(false);
+						CommandMcpToolResult result = await toolContext.RunCommandAsync(id, arguments, linked.Token).ConfigureAwait(false);
 
 						if (result.IsError)
 							throw Raise(context.State, result.Text);

@@ -21,12 +21,12 @@ public sealed class LocalizerPluralTests
 		}
 		""";
 
-	private static Localizer Load(string language)
+	private static Localizer Load(string languageTag)
 	{
 		FakeLocalizationFileSource source = new FakeLocalizationFileSource().With("en", "App", English).With("pl", "App", Polish);
 		var localizer = new Localizer(source);
 
-		Assert.IsTrue(localizer.LoadLanguage(language));
+		Assert.IsTrue(localizer.LoadLanguage(languageTag));
 
 		return localizer;
 	}
@@ -72,8 +72,8 @@ public sealed class LocalizerPluralTests
 	[DataRow("ar", 15, "many")]
 	[DataRow("ar", 100, "other")]
 	[DataRow("xx", 1, "one")]
-	public void PluralRules_Select_FollowsTheCldrRuleOfTheLanguage(string language, int count, string expected) =>
-		Assert.AreEqual(expected, PluralRules.Select(language, count));
+	public void PluralRules_Select_FollowsTheCldrRuleOfTheLanguage(string languageTag, int count, string expected) =>
+		Assert.AreEqual(expected, PluralRules.Select(languageTag, count));
 
 	[TestMethod]
 	public void GetPlural_ALanguageWithNoPluralRule_ReportsItOnceAndTakesTheEnglishRule()
@@ -211,7 +211,7 @@ public sealed class LocalizerPluralTests
 	}
 
 	[TestMethod]
-	public void Format_ABadPlaceholder_DoesNotThrowKeepsTheTextAndReportsIt()
+	public void Format_AnInvalidPlaceholder_DoesNotThrowKeepsTheTextAndReportsIt()
 	{
 		Localizer localizer = Load("en");
 		var issues = new List<LocalizationIssue>();

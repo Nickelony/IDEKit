@@ -28,7 +28,7 @@ public sealed class DialogOwnerResolverTests
 
 			window.DataContext = viewModel;
 
-			Assert.AreSame(window, DialogOwnerResolver.Find([window], viewModel));
+			Assert.AreSame(window, DialogOwnerResolver.Resolve([window], viewModel));
 		}
 		finally
 		{
@@ -51,7 +51,7 @@ public sealed class DialogOwnerResolverTests
 
 			DialogTestHelpers.Pump(second);
 
-			Assert.AreSame(second, DialogOwnerResolver.Find([first, second], viewModel));
+			Assert.AreSame(second, DialogOwnerResolver.Resolve([first, second], viewModel));
 		}
 		finally
 		{
@@ -69,8 +69,8 @@ public sealed class DialogOwnerResolverTests
 		{
 			window.DataContext = new TestDialogViewModel();
 
-			Assert.IsNull(DialogOwnerResolver.Find([window], new TestDialogViewModel()));
-			Assert.IsNull(DialogOwnerResolver.Find([], new TestDialogViewModel()));
+			Assert.IsNull(DialogOwnerResolver.Resolve([window], new TestDialogViewModel()));
+			Assert.IsNull(DialogOwnerResolver.Resolve([], new TestDialogViewModel()));
 		}
 		finally
 		{
@@ -79,7 +79,7 @@ public sealed class DialogOwnerResolverTests
 	}
 
 	[TestMethod]
-	public void TheDialogOfAViewModel_ShowsInTheWindowThatHoldsItsOwner_AndItsOwnViewModelFindsThatWindowToo()
+	public void TheDialogOfAViewModel_ShowsInTheWindowThatHoldsItsOwner_AndItsOwnViewModelResolvesThatWindowToo()
 	{
 		Window owner = DialogTestHelpers.ShowOwner();
 
@@ -110,7 +110,7 @@ public sealed class DialogOwnerResolverTests
 	}
 
 	[TestMethod]
-	public void AServiceWithNoResolver_UsesTheResolverOfTheApplication_WhichFindsNoWindowWhereTheApplicationHasNone()
+	public void AServiceWithNoResolver_UsesTheResolverOfTheApplication_WhichResolvesNoWindowWhereTheApplicationHasNone()
 	{
 		Window window = DialogTestHelpers.ShowOwner();
 

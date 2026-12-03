@@ -30,7 +30,7 @@ public sealed class CompletionTriggerPolicyTests
 	[DataRow('7', false)]
 	[DataRow('.', false)]
 	[DataRow(' ', false)]
-	public void Default_WordStart_IsALetterOrAnUnderscore(char character, bool startsAWord) =>
+	public void Default_IsWordStart_IsALetterOrAnUnderscore(char character, bool startsAWord) =>
 		Assert.AreEqual(startsAWord, CompletionTriggerPolicy.Default.IsWordStart(character));
 
 	[TestMethod]
@@ -56,7 +56,7 @@ public sealed class CompletionTriggerPolicyTests
 	}
 
 	[TestMethod]
-	public void WordStart_Null_Throws()
+	public void IsWordStart_Null_Throws()
 	{
 		ArgumentNullException exception = Assert.ThrowsExactly<ArgumentNullException>(() =>
 			CompletionTriggerPolicy.Default with
@@ -65,11 +65,11 @@ public sealed class CompletionTriggerPolicyTests
 			}
 		);
 
-		Assert.AreEqual("WordStart", exception.ParamName);
+		Assert.AreEqual("IsWordStart", exception.ParamName);
 	}
 
 	[TestMethod]
-	public void WordStart_AHostPredicate_ReplacesTheDefault()
+	public void IsWordStart_AHostPredicate_ReplacesTheDefault()
 	{
 		Func<char, bool> digits = char.IsDigit;
 

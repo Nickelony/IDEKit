@@ -18,7 +18,7 @@ public sealed record LuaLanguageServerOptions
 	private string _runtimeVersion = "Lua 5.4";
 
 	private IReadOnlyList<string> _additionalLibraryFolders = [];
-	private IReadOnlyList<string> _disabledDiagnostics = [];
+	private IReadOnlyList<string> _disabledDiagnosticCodes = [];
 
 	/// <summary>The shared default options instance.</summary>
 	/// <remarks>
@@ -56,11 +56,11 @@ public sealed record LuaLanguageServerOptions
 	/// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
 	public IReadOnlyList<string> DisabledDiagnosticCodes
 	{
-		get => _disabledDiagnostics;
+		get => _disabledDiagnosticCodes;
 		init
 		{
 			ArgumentNullException.ThrowIfNull(value);
-			_disabledDiagnostics = [.. value];
+			_disabledDiagnosticCodes = [.. value];
 		}
 	}
 

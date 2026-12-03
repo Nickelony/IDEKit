@@ -56,17 +56,17 @@ public sealed class EditorDockFactoryTests
 	}
 
 	[TestMethod]
-	public void BeginDockOperation_HoldsTheReconcile_AndRequestsOneWhenTheScopeEnds()
+	public void BeginDockOperation_DefersTheReconcile_AndRequestsOneWhenTheScopeEnds()
 	{
 		var factory = new EditorDockFactory();
 
-		int held = 0;
+		int deferred = 0;
 		int released = 0;
 		int requested = 0;
 
-		factory.Hold = () =>
+		factory.DeferReconcile = () =>
 		{
-			held++;
+			deferred++;
 			return new Release(() => released++);
 		};
 
@@ -77,7 +77,7 @@ public sealed class EditorDockFactoryTests
 		)
 		{
 			Assert.IsNotNull(scope);
-			Assert.AreEqual(1, held);
+			Assert.AreEqual(1, deferred);
 			Assert.AreEqual(0, requested);
 		}
 

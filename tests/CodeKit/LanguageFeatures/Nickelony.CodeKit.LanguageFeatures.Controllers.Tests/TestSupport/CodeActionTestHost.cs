@@ -58,10 +58,10 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	/// <summary>The cancellation tokens the controller passed to the provider, in order.</summary>
 	internal List<CancellationToken> RequestTokens { get; } = [];
 
-	/// <summary>The actions the controller passed to the execute hook, in order.</summary>
-	internal List<CodeAction> Executed { get; } = [];
+	/// <summary>The actions the controller passed to the apply-edit hook, in order.</summary>
+	internal List<CodeAction> Applied { get; } = [];
 
-	/// <summary>The tokens the controller passed to the execute hook, in order.</summary>
+	/// <summary>The tokens the controller passed to the apply-edit hook, in order.</summary>
 	internal List<CancellationToken> ExecuteTokens { get; } = [];
 
 	/// <summary>
@@ -75,8 +75,8 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 	internal Func<CodeActionRequest, CancellationToken, Task<IReadOnlyList<CodeAction>>> RequestCodeActionsAsync { get; set; } =
 		static (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([]);
 
-	/// <summary>Holds the execute hook, which defaults to an immediately completing no-op.</summary>
-	internal Func<CodeAction, Task> ExecuteActionAsync { get; set; } = static _ => Task.CompletedTask;
+	/// <summary>Holds the apply-edit hook, which defaults to an immediately completing no-op.</summary>
+	internal Func<CodeAction, Task> ApplyEditAsync { get; set; } = static _ => Task.CompletedTask;
 
 	/// <summary>Creates a code-action item for tests.</summary>
 	/// <param name="title">The action title.</param>
@@ -130,10 +130,10 @@ internal sealed class CodeActionTestHost : IDisposable, ICodeActionProvider
 
 			ApplyEditAsync: (item, token) =>
 			{
-				Executed.Add(item);
+				Applied.Add(item);
 				ExecuteTokens.Add(token);
 
-				return ExecuteActionAsync(item);
+				return ApplyEditAsync(item);
 			}
 		);
 	}

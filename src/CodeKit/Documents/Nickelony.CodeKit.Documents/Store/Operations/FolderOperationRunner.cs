@@ -72,7 +72,7 @@ internal sealed class FolderOperationRunner
 	internal async Task<DocumentFolderRenameResult> RenameAsync(DocumentFolderRenameRequest request, CancellationToken cancellationToken)
 	{
 		// Only a path that cannot be normalized is invalid. A destination that normalizes to the source folder is a no-op that
-		// reports NoChange, compared on the normalized paths, so equivalent spellings (a trailing separator or a "." segment)
+		// reports Unchanged, compared on the normalized paths, so equivalent spellings (a trailing separator or a "." segment)
 		// are covered. A case-only difference is a real rename, which the file system completes on a case-insensitive target
 		// through an intermediate rename.
 		if (
@@ -84,7 +84,7 @@ internal sealed class FolderOperationRunner
 		}
 
 		// A destination that normalizes to the source folder is already at the requested location.
-		// The result mirrors the file rename NoChange outcome and carries the current snapshots; it
+		// The result mirrors the file rename Unchanged outcome and carries the current snapshots; it
 		// needs no folder reservation because nothing moves.
 		lock (_syncRoot)
 		{

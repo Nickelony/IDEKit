@@ -114,7 +114,7 @@ public sealed class LockedFileGateTests
 	}
 
 	[TestMethod]
-	public void Split_ForTheSamePathTwice_ProbesItOnceAndTreatsBothEntriesAlike()
+	public void Split_ForTheSamePathTwice_ProbesItOnceAndTreatsBothChangesAlike()
 	{
 		int probes = 0;
 

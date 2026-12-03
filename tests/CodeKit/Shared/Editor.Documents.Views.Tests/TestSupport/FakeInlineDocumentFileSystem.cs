@@ -35,11 +35,11 @@ internal sealed class FakeInlineDocumentFileSystem(IDocumentFileSystem inner) : 
 		string sourcePath,
 		string destinationPath,
 		FileStamp expectedSourceStamp,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
-		return Complete(inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identity, cancellationToken));
+		return Complete(inner.MoveAsync(sourcePath, destinationPath, expectedSourceStamp, identityPolicy, cancellationToken));
 	}
 
 	public Task<FileDirectoryCreationResult> CreateDirectoryAsync(string path, CancellationToken cancellationToken = default) =>
@@ -48,11 +48,11 @@ internal sealed class FakeInlineDocumentFileSystem(IDocumentFileSystem inner) : 
 	public Task<FileMoveResult> MoveDirectoryAsync(
 		string sourcePath,
 		string destinationPath,
-		DocumentIdentityPolicy identity,
+		DocumentIdentityPolicy identityPolicy,
 		CancellationToken cancellationToken = default
 	)
 	{
-		return Complete(inner.MoveDirectoryAsync(sourcePath, destinationPath, identity, cancellationToken));
+		return Complete(inner.MoveDirectoryAsync(sourcePath, destinationPath, identityPolicy, cancellationToken));
 	}
 
 	public Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default) =>

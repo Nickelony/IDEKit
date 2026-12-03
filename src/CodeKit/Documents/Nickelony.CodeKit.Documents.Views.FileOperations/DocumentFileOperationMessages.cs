@@ -17,7 +17,7 @@ public sealed record DocumentFileOperationMessages
 {
 	private string _moveFailedFormat = "\"{0}\" was not moved: {1}.";
 	private string _moveReplacesDocumentFormat = "\"{0}\" was not moved: a document shows \"{1}\" or an item below it, which the move would replace.";
-	private string _moveLeaseFormat = "\"{0}\" was not moved: a view below it could not enter its lease for the move.";
+	private string _moveLeaseFormat = "\"{0}\" was not moved: a view below it could not acquire its lease for the move.";
 	private string _deleteFailedFormat = "\"{0}\" was not deleted: {1}.";
 	private string _deleteUnpublishedFormat = "\"{0}\" was not deleted: a view of it holds edits that it has not published.";
 	private string _deleteFolderUnpublishedFormat = "\"{0}\" was not deleted: a view below it holds edits that it has not published.";
@@ -67,8 +67,8 @@ public sealed record DocumentFileOperationMessages
 	}
 
 	/// <summary>
-	/// The composite format of the failure of a move of a folder whose views could not all enter their lease; defaults to
-	/// <c>"{0}" was not moved: a view below it could not enter its lease for the move.</c>.
+	/// The composite format of the failure of a move of a folder whose views could not all acquire their lease; defaults to
+	/// <c>"{0}" was not moved: a view below it could not acquire its lease for the move.</c>.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException">

@@ -40,7 +40,7 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"shared/Editor/Text/DocumentLineStateCache.cs: DocumentLineStateCache.GetLineStartState: default!",
+			"shared/Editor/Text/TextDocumentLineStateCache.cs: TextDocumentLineStateCache.GetLineStartState: default!",
 			"TState is unconstrained, and a disposed cache or a line at or below 1 reports the documented default state."
 		),
 
@@ -120,12 +120,12 @@ public sealed class NullForgivingGuardTests
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipe.cs: UserPipe.CreateWindowsServer: identity.Owner!",
+			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipeOperations.cs: UserPipeOperations.CreateWindowsServer: identity.Owner!",
 			"The identity of the current process always has an owner security identifier."
 		),
 
 		(
-			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipe.cs: UserPipe.CreateWindowsServer: identity.User!",
+			"src/Toolkit/Nickelony.Toolkit.UserPipes/UserPipeOperations.cs: UserPipeOperations.CreateWindowsServer: identity.User!",
 			"The identity of the current process always has a user security identifier."
 		),
 

@@ -135,7 +135,7 @@ public sealed class SampleTaskTests
 
 				SampleLocation tooLong = Assert.ContainsSingle(rows.Where(row => row.Text.Contains("over the limit", StringComparison.Ordinal)));
 
-				Assert.AreEqual(Path.Combine(workbench.Files.Root, "lib", "util.lua"), tooLong.DocumentId);
+				Assert.AreEqual(Path.Combine(workbench.Files.RootFolderPath, "lib", "util.lua"), tooLong.DocumentId);
 				Assert.StartsWith("Warning  lib/util.lua:1:101  ", tooLong.Text);
 			}
 		);
@@ -191,7 +191,7 @@ public sealed class SampleTaskTests
 
 			async workbench =>
 			{
-				string extra = Path.Combine(workbench.Files.Root, "extra.lua");
+				string extra = Path.Combine(workbench.Files.RootFolderPath, "extra.lua");
 				await File.WriteAllTextAsync(extra, "-- FIXME: first pass\n");
 
 				Assert.IsTrue(workbench.Commands.Runner.CanRun(SampleCommandIds.TaskWatch));

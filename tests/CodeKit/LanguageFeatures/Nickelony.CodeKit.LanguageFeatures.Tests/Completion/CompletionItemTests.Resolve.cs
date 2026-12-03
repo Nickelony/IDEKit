@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 public sealed partial class CompletionItemTests
 {
 	[TestMethod]
-	public void ResolveCallback_NotInitialized_CannotResolve()
+	public void ResolveCallbackAsync_NotInitialized_CannotResolve()
 	{
 		var item = new CompletionItem("label");
 		Assert.IsFalse(item.CanResolve);
@@ -137,7 +137,7 @@ public sealed partial class CompletionItemTests
 	}
 
 	[TestMethod]
-	public async Task ResolveCallback_Initialized_AttachesResolver()
+	public async Task ResolveCallbackAsync_Initialized_AttachesResolver()
 	{
 		var item = new CompletionItem("label") { ResolveCallbackAsync = _ => Task.FromResult(new CompletionItem("resolved")) };
 

@@ -44,11 +44,11 @@ public sealed class FileQuickPickOptionsTests
 	[DataRow(0)]
 	[DataRow(-1)]
 	[DataRow(int.MinValue)]
-	public void MaxFileCount_ZeroOrNegative_Throws(int value) =>
+	public void MaxFiles_ZeroOrNegative_Throws(int value) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new FileQuickPickOptions { MaxFiles = value });
 
 	[TestMethod]
-	public void MaxFileCount_APositiveValue_IsKept()
+	public void MaxFiles_APositiveValue_IsKept()
 	{
 		Assert.AreEqual(1, new FileQuickPickOptions { MaxFiles = 1 }.MaxFiles);
 		Assert.AreEqual(int.MaxValue, new FileQuickPickOptions { MaxFiles = int.MaxValue }.MaxFiles);

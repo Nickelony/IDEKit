@@ -248,7 +248,7 @@ internal sealed class DocumentRelocator
 	{
 		// A rename whose expected source stamp is missing retargets the document identity without a
 		// file-system move: there are no bytes to move, and the destination keeps the missing stamp
-		// so a later commit creates the file at the new path like any not-yet-written document.
+		// so a later save creates the file at the new path like any not-yet-written document.
 		if (!request.ExpectedOnDiskStamp.Exists)
 			return await RenameMissingSourceAsync(request, document, destinationUri, cancellationToken).ConfigureAwait(false);
 

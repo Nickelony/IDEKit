@@ -19,13 +19,13 @@ public interface IImageDecoder
 	/// A host that reads only the start of a file to find its format reads at least this many bytes, and
 	/// <see cref="ImageDecoderOperations.GetMinHeaderBytes"/> gives the most that a list of decoders needs.
 	/// </remarks>
-	int MinHeaderLength { get; }
+	int MinHeaderBytes { get; }
 
 	/// <summary>Tests whether the data holds a file of this format, from its first bytes alone.</summary>
 	/// <param name="data">The start of a file or its complete content.</param>
 	/// <returns>
 	/// <see langword="true"/> when the data looks like this format; <see langword="false"/> when it does not or
-	/// holds fewer than <see cref="MinHeaderLength"/> bytes. A <see langword="true"/> promises no successful
+	/// holds fewer than <see cref="MinHeaderBytes"/> bytes. A <see langword="true"/> promises no successful
 	/// <see cref="Decode"/>, because the test reads the header and not the image.
 	/// </returns>
 	bool CanDecode(ReadOnlySpan<byte> data);

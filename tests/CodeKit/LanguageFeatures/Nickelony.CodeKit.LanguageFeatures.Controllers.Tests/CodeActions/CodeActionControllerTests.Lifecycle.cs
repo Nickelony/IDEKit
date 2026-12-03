@@ -157,7 +157,7 @@ public sealed partial class CodeActionControllerTests
 
 		Assert.IsFalse(controller.HasActions);
 		Assert.IsEmpty(controller.Actions);
-		Assert.IsEmpty(host.Executed);
+		Assert.IsEmpty(host.Applied);
 	}
 
 	[TestMethod]
@@ -207,7 +207,7 @@ public sealed partial class CodeActionControllerTests
 		Assert.IsNotNull(execute);
 		Assert.IsInstanceOfType<InvalidOperationException>(request.Exception?.InnerException);
 		Assert.IsInstanceOfType<InvalidOperationException>(execute.Exception?.InnerException);
-		Assert.IsEmpty(host.Executed);
+		Assert.IsEmpty(host.Applied);
 	}
 
 	[TestMethod]
@@ -449,7 +449,7 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_RunsTheHookWithTheActionAndTheLifetimeToken()
+	public void RunAsync_RunsTheHookWithTheActionAndTheLifetimeToken()
 	{
 		using var host = new CodeActionTestHost();
 
@@ -461,19 +461,19 @@ public sealed partial class CodeActionControllerTests
 		Publish(host, controller, item);
 		host.RunToCompletion(controller.RunAsync(item));
 
-		Assert.HasCount(1, host.Executed);
-		Assert.AreSame(item, host.Executed[0]);
-		Assert.AreSame(payload, host.Executed[0].Data);
+		Assert.HasCount(1, host.Applied);
+		Assert.AreSame(item, host.Applied[0]);
+		Assert.AreSame(payload, host.Applied[0].Data);
 		Assert.IsFalse(host.ExecuteTokens[0].IsCancellationRequested);
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_TokenIsCanceledByDisposal()
+	public void RunAsync_TokenIsCanceledByDisposal()
 	{
 		using var host = new CodeActionTestHost();
 		var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		host.ExecuteActionAsync = _ => gate.Task;
+		host.ApplyEditAsync = _ => gate.Task;
 
 		CodeActionController controller = host.CreateController();
 		CodeAction item = CodeActionTestHost.CreateItem("Fix it");
@@ -492,11 +492,11 @@ public sealed partial class CodeActionControllerTests
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_ThrowingHook_IsContainedAndLogged()
+	public void RunAsync_ThrowingHook_IsContainedAndLogged()
 	{
 		var logger = new RecordingLogger();
 
-		using var host = new CodeActionTestHost { ExecuteActionAsync = static _ => throw new InvalidOperationException("Execute failed.") };
+		using var host = new CodeActionTestHost { ApplyEditAsync = static _ => throw new InvalidOperationException("Execute failed.") };
 
 		using CodeActionController controller = host.CreateController(logger: logger);
 		CodeAction item = CodeActionTestHost.CreateItem("Fix it");
@@ -504,13 +504,13 @@ public sealed partial class CodeActionControllerTests
 		Publish(host, controller, item);
 		host.RunToCompletion(controller.RunAsync(item));
 
-		Assert.HasCount(1, host.Executed);
+		Assert.HasCount(1, host.Applied);
 		Assert.HasCount(1, logger.Entries);
 		Assert.AreEqual(1031, logger.Entries[0].EventId.Id);
 	}
 
 	[TestMethod]
-	public void ExecuteActionAsync_NullAction_FaultsTheReturnedTask()
+	public void RunAsync_NullAction_FaultsTheReturnedTask()
 	{
 		using var host = new CodeActionTestHost();
 		using CodeActionController controller = host.CreateController();

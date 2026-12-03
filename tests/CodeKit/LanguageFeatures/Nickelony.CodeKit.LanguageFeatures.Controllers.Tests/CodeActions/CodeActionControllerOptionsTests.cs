@@ -12,7 +12,7 @@ public sealed class CodeActionControllerOptionsTests
 		Assert.AreEqual(TimeSpan.FromMilliseconds(250.0), CodeActionControllerOptions.Default.DebounceDelay);
 
 	[TestMethod]
-	public void RequestDebounceDelay_Negative_Throws()
+	public void DebounceDelay_Negative_Throws()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
 			CodeActionControllerOptions.Default with
@@ -23,7 +23,7 @@ public sealed class CodeActionControllerOptionsTests
 	}
 
 	[TestMethod]
-	public void RequestDebounceDelay_Zero_IsAccepted()
+	public void DebounceDelay_Zero_IsAccepted()
 	{
 		CodeActionControllerOptions options = CodeActionControllerOptions.Default with { DebounceDelay = TimeSpan.Zero };
 		Assert.AreEqual(TimeSpan.Zero, options.DebounceDelay);

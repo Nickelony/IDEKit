@@ -125,7 +125,7 @@ public sealed class ProcessRunnerTests
 	public void Run_TimeoutExceeded_WaitsForTheExitBeforeReportingIt()
 	{
 		// The exit completes only after the kill delay, so reading the exit code proves that the runner awaited
-		// the termination confirmation within the grace period instead of assuming the exit.
+		// the kill confirmation within the grace period instead of assuming the exit.
 		var handle = new FakeProcessHandle
 		{
 			ExitsImmediately = false,
@@ -455,7 +455,7 @@ public sealed class ProcessRunnerTests
 	}
 
 	[TestMethod]
-	public void Run_TerminationOverrideOfTheRequest_ReplacesTheTerminationPeriodOfTheRunner()
+	public void Run_KillConfirmationOverrideOfTheRequest_ReplacesTheKillConfirmationPeriodOfTheRunner()
 	{
 		var handle = new FakeProcessHandle { ExitsImmediately = false, CompletesExitOnKill = false };
 

@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.Commands.Tests;
 public sealed partial class CommandRunnerTests
 {
 	[TestMethod]
-	public void RaiseStateChanged_WithoutADispatcher_RaisesOnTheThreadOfTheCaller()
+	public void RaiseCommandStateChanged_WithoutADispatcher_RaisesOnTheThreadOfTheCaller()
 	{
 		CommandRunner runner = CreateRunner(options: null);
 		List<(string? CommandId, int ThreadId)> raised = [];
@@ -22,7 +22,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void RaiseStateChanged_FromAnotherThread_RaisesOnTheDispatcherThread()
+	public void RaiseCommandStateChanged_FromAnotherThread_RaisesOnTheDispatcherThread()
 	{
 		using var dispatcher = new FakeThreadDispatcher();
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });
@@ -42,7 +42,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void RaiseStateChanged_ASubscriberThatThrows_ReachesTheFaultReporterAndSkipsNoOtherSubscriber()
+	public void RaiseCommandStateChanged_ASubscriberThatThrows_ReachesTheFaultReporterAndSkipsNoOtherSubscriber()
 	{
 		List<Exception> faults = [];
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { ReportFault = faults.Add });
@@ -58,7 +58,7 @@ public sealed partial class CommandRunnerTests
 	}
 
 	[TestMethod]
-	public void RaiseStateChanged_WithADispatcherThatRefuses_DoesNotThrow()
+	public void RaiseCommandStateChanged_WithADispatcherThatRefuses_DoesNotThrow()
 	{
 		using var dispatcher = new FakeThreadDispatcher { RefusesWork = true };
 		CommandRunner runner = CreateRunner(new CommandRunnerOptions { Dispatcher = dispatcher });

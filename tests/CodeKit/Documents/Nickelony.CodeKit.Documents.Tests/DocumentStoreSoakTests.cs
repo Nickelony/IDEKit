@@ -219,8 +219,8 @@ public sealed class DocumentStoreSoakTests
 							Count("Delete", deleted.Outcome);
 							break;
 
-						case 8 when AnyTracked() is { } toRelease:
-							Count("Release", store.Close(new DocumentCloseRequest(toRelease.Identity)).Outcome);
+						case 8 when AnyTracked() is { } toClose:
+							Count("Close", store.Close(new DocumentCloseRequest(toClose.Identity)).Outcome);
 							break;
 
 						case 9:

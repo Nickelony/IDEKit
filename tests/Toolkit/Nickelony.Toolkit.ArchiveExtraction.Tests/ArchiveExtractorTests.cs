@@ -289,7 +289,7 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
-	public void ConfinedPath_Resolve_OfASiblingThatSharesTheNamePrefix_IsOutside()
+	public void ConfinedPathResolver_Resolve_OfASiblingThatSharesTheNamePrefix_IsOutside()
 	{
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
@@ -302,7 +302,7 @@ public sealed class ArchiveExtractorTests
 	[DataRow("file.txt:stream")]
 	[DataRow("C:rel.txt")]
 	[DataRow("C:/abs.txt")]
-	public void ConfinedPath_Resolve_OfAColonOrADrivePathOnWindows_Throws(string name)
+	public void ConfinedPathResolver_Resolve_OfAColonOrADrivePathOnWindows_Throws(string name)
 	{
 		using var temp = new TemporaryFolder();
 
@@ -311,7 +311,7 @@ public sealed class ArchiveExtractorTests
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Linux | OperatingSystems.OSX)]
-	public void ConfinedPath_Resolve_OfAColonInANameOffWindows_StaysInsideTheFolder()
+	public void ConfinedPathResolver_Resolve_OfAColonInANameOffWindows_StaysInsideTheFolder()
 	{
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");
@@ -323,7 +323,7 @@ public sealed class ArchiveExtractorTests
 	}
 
 	[TestMethod]
-	public void ConfinedPath_Resolve_OfANestedPath_ReturnsTheFullPathBelowTheFolder()
+	public void ConfinedPathResolver_Resolve_OfANestedPath_ReturnsTheFullPathBelowTheFolder()
 	{
 		using var temp = new TemporaryFolder();
 		string target = temp.GetFilePath("out");

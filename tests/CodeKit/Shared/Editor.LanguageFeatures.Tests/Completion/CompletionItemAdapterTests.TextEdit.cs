@@ -95,7 +95,7 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_ItemWithStaleEditRange_FallsBackToTheCompletionSegment()
+	public void Complete_ItemWithStaleEditRange_FallsBackToTheReplacementSegment()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 
@@ -141,7 +141,7 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Complete_ItemRangeReachesTheCompletionSegmentEnd_ReplacesOnlyTheItemRange()
+	public void Complete_ItemRangeReachesTheReplacementSegmentEnd_ReplacesOnlyTheItemRange()
 	{
 		TextEditor editor = CompletionTestHelpers.CreateEditor("string.re + tail");
 		editor.TextArea.Caret.Offset = 9;

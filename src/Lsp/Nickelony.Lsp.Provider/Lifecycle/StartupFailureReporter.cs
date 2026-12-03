@@ -19,14 +19,14 @@ internal sealed class StartupFailureReporter
 	private readonly StartupState _startupState;
 	private readonly ProviderEvents _events;
 
-	private readonly string _workspaceRootsDisplayText;
+	private readonly string _workspaceRootFolderPathsDisplayText;
 
 	private readonly string _providerDisplayName;
 	private readonly string _serverDisplayName;
 
 	private readonly string? _transientStartupFailureMessage;
 	private readonly string? _persistentStartupFailureMessage;
-	private readonly string? _missingClientFailureMessage;
+	private readonly string? _clientUnavailableFailureMessage;
 
 	private readonly LanguageServerFeatureProviderOptions _options;
 	private readonly ILogger _logger;
@@ -36,12 +36,12 @@ internal sealed class StartupFailureReporter
 	{
 		_startupState = context.StartupState;
 		_events = context.Events;
-		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
+		_workspaceRootFolderPathsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_providerDisplayName = context.ProviderDisplayName;
 		_serverDisplayName = context.ServerDisplayName;
 		_transientStartupFailureMessage = context.TransientStartupFailureMessage;
 		_persistentStartupFailureMessage = context.PersistentStartupFailureMessage;
-		_missingClientFailureMessage = context.ClientUnavailableFailureMessage;
+		_clientUnavailableFailureMessage = context.ClientUnavailableFailureMessage;
 		_options = context.Options;
 		_logger = context.Logger;
 	}
@@ -66,7 +66,7 @@ internal sealed class StartupFailureReporter
 				"{DisplayName} language server failed to start {Count} times consecutively for workspace '{Workspace}'; language features are now disabled until RestartServerAsync starts the server again or the provider is recreated.",
 				_providerDisplayName,
 				consecutiveStartupFailures,
-				_workspaceRootsDisplayText
+				_workspaceRootFolderPathsDisplayText
 			);
 		}
 		else
@@ -75,7 +75,7 @@ internal sealed class StartupFailureReporter
 				exception,
 				"Failed to start the {DisplayName} language server for workspace '{Workspace}' (attempt {Attempt}/{Threshold}).",
 				_providerDisplayName,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				consecutiveStartupFailures,
 				_options.MaxConsecutiveStartupFailures
 			);
@@ -119,7 +119,7 @@ internal sealed class StartupFailureReporter
 		_logger.LogError(
 			"{DisplayName} language server for workspace '{Workspace}' restarted {Count} times within {Window}{Cause}; the limit of {Limit} restarts is reached, so language features are disabled until the server is restarted with RestartServerAsync.",
 			_providerDisplayName,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			restartsInWindow,
 			_options.ServerRestartWindow,
 			cause,
@@ -156,13 +156,13 @@ internal sealed class StartupFailureReporter
 		_logger.LogError(
 			"{DisplayName} language server is unavailable for workspace '{Workspace}'; language features are disabled until the provider is recreated.",
 			_providerDisplayName,
-			_workspaceRootsDisplayText
+			_workspaceRootFolderPathsDisplayText
 		);
 
-		if (!string.IsNullOrWhiteSpace(_missingClientFailureMessage))
+		if (!string.IsNullOrWhiteSpace(_clientUnavailableFailureMessage))
 		{
 			_events.RaiseStartupFailed(
-				new StartupFailure(ProviderFailureCodes.ClientUnavailable, _missingClientFailureMessage, isPersistent: true)
+				new StartupFailure(ProviderFailureCodes.ClientUnavailable, _clientUnavailableFailureMessage, isPersistent: true)
 				{
 					ServerDisplayName = _serverDisplayName,
 					LanguageDisplayName = _providerDisplayName,

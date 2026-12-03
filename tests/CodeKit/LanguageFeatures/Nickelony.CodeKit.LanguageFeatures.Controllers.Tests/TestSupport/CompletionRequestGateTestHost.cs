@@ -59,7 +59,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 	/// Holds the context-version provider the gate is created with, or <see langword="null"/> for a host whose version
 	/// never changes.
 	/// </summary>
-	internal Func<int>? ContextVersionProvider { get; set; }
+	internal Func<int>? GetContextVersion { get; set; }
 
 	/// <summary>Creates a decision that opens a popup with one item, the shape most tests apply.</summary>
 	/// <param name="label">The label of the item.</param>
@@ -85,7 +85,7 @@ internal sealed class CompletionRequestGateTestHost : IDisposable
 			},
 
 			ScheduledRequestAsync,
-			ContextVersionProvider,
+			GetContextVersion,
 			setRequestScheduled: ScheduledFlags.Add,
 
 			options: CompletionControllerOptions.Default with

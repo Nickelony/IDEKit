@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.KeyBindings.Tests;
 public sealed class KeyBindingOverrideValidationTests
 {
 	[TestMethod]
-	public void ThrowIfMalformed_WellFormedOverrides_Passes()
+	public void Validate_WellFormedOverrides_Passes()
 	{
 		var overrides = new KeyBindingOverrides();
 
@@ -18,7 +18,7 @@ public sealed class KeyBindingOverrideValidationTests
 	}
 
 	[TestMethod]
-	public void ThrowIfMalformed_UnsetMember_ThrowsNamingTheParameter()
+	public void Validate_UnsetMember_ThrowsNamingTheParameter()
 	{
 		foreach (KeyBindingOverrides malformed in CreateMalformedOverrides())
 		{

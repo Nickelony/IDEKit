@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.Editor.Tests;
 public sealed class MergeSessionTests
 {
 	private const string Base = "a\nb\nc\nd\ne\n";
-	private const string Ours = "a\nX\nc\nY\ne\n";
-	private const string Theirs = "a\nP\nc\nQ\ne\n";
+	private const string Current = "a\nX\nc\nY\ne\n";
+	private const string Incoming = "a\nP\nc\nQ\ne\n";
 
 	private const string FirstMarkers = "<<<<<<< ours\nX\n=======\nP\n>>>>>>> theirs\n";
 	private const string SecondMarkers = "<<<<<<< ours\nY\n=======\nQ\n>>>>>>> theirs\n";
@@ -49,7 +49,7 @@ public sealed class MergeSessionTests
 		}
 	}
 
-	private static MergeSession CreateSession() => new(ThreeWayMerger.Merge(Base, Ours, Theirs));
+	private static MergeSession CreateSession() => new(ThreeWayMerger.Merge(Base, Current, Incoming));
 
 	[TestMethod]
 	public void Constructor_ShowsTheMergeWithTheMarkersOfEveryOpenConflict_AndTheTextOfEachSide()
@@ -58,8 +58,8 @@ public sealed class MergeSessionTests
 
 		Assert.AreEqual("a\n" + FirstMarkers + "c\n" + SecondMarkers + "e\n", session.InitialText);
 		Assert.AreEqual(Base, session.GetSideText(MergeSide.Base));
-		Assert.AreEqual(Ours, session.GetSideText(MergeSide.Current));
-		Assert.AreEqual(Theirs, session.GetSideText(MergeSide.Incoming));
+		Assert.AreEqual(Current, session.GetSideText(MergeSide.Current));
+		Assert.AreEqual(Incoming, session.GetSideText(MergeSide.Incoming));
 		Assert.AreEqual(2, session.UnresolvedCount);
 		Assert.IsFalse(session.IsResolved);
 	}
@@ -133,7 +133,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_TypingInsideAnOpenConflict_MakesItEdited_AndKeepsTheOtherConflictsAlone()
+	public void HandleTextChanged_TypingInsideAnOpenConflict_MakesItEdited_AndKeepsTheOtherConflictsAlone()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -156,7 +156,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_FurtherTypingInAnEditedConflict_ChangesNoState_AndKeepsTheEditedLines()
+	public void HandleTextChanged_FurtherTypingInAnEditedConflict_ChangesNoState_AndKeepsTheEditedLines()
 	{
 		var document = new FakeDocument(CreateSession());
 		int first = document.Session.Result.Conflicts[0].Index;
@@ -171,7 +171,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnEditedConflictThatMatchesAnActionAgain_TakesTheStateOfThatAction()
+	public void HandleTextChanged_AnEditedConflictThatMatchesAnActionAgain_TakesTheStateOfThatAction()
 	{
 		var document = new FakeDocument(CreateSession());
 		int first = document.Session.Result.Conflicts[0].Index;
@@ -189,7 +189,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfAnAction_ReopensTheConflict()
+	public void HandleTextChanged_AnUndoOfAnAction_ReopensTheConflict()
 	{
 		var document = new FakeDocument(CreateSession());
 		int first = document.Session.Result.Conflicts[0].Index;
@@ -204,7 +204,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfTheRemovalOfAConflict_BringsItBackInPlace()
+	public void HandleTextChanged_AnUndoOfTheRemovalOfAConflict_BringsItBackInPlace()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -225,7 +225,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfTheRemovalOfAConflictThatHadTypedText_BringsItBackInPlace()
+	public void HandleTextChanged_AnUndoOfTheRemovalOfAConflictThatHadTypedText_BringsItBackInPlace()
 	{
 		var document = new FakeDocument(CreateSession());
 		int first = document.Session.Result.Conflicts[0].Index;
@@ -246,7 +246,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfAnActionThatLeftNoLines_ReopensTheConflict_AndTypingAtThatPointBelongsToTheNextRegion()
+	public void HandleTextChanged_AnUndoOfAnActionThatLeftNoLines_ReopensTheConflict_AndTypingAtThatPointBelongsToTheNextRegion()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nc\n", "a\nB\nc\n")));
 		int conflict = document.Session.Result.Conflicts[0].Index;
@@ -270,7 +270,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnEditOutsideEveryConflict_MovesTheRegionsAndSettlesNothing()
+	public void HandleTextChanged_AnEditOutsideEveryConflict_MovesTheRegionsAndSettlesNothing()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -286,7 +286,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_ALineTypedAtTheFirstColumnOfAnOpenConflict_BelongsToTheRegionBefore_AndSurvivesAResolve()
+	public void HandleTextChanged_ALineTypedAtTheFirstColumnOfAnOpenConflict_BelongsToTheRegionBefore_AndSurvivesAResolve()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -305,7 +305,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnEnterAtTheFirstColumnOfAResolvedConflict_BelongsToTheRegionBefore_AndKeepsItsState()
+	public void HandleTextChanged_AnEnterAtTheFirstColumnOfAResolvedConflict_BelongsToTheRegionBefore_AndKeepsItsState()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -321,7 +321,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AMarkerLineThatAnUndoBringsBackAtTheFirstColumnOfAConflict_StaysInTheConflict()
+	public void HandleTextChanged_AMarkerLineThatAnUndoBringsBackAtTheFirstColumnOfAConflict_StaysInTheConflict()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -336,7 +336,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfTheDeletionOfTheFirstLineOfAResolvedConflict_RestoresItInsideTheConflict()
+	public void HandleTextChanged_AnUndoOfTheDeletionOfTheFirstLineOfAResolvedConflict_RestoresItInsideTheConflict()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nX1\nX2\nc\n", "a\nP\nc\n")));
 		int conflict = document.Session.Result.Conflicts[0].Index;
@@ -360,7 +360,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_ALineTypedAtTheStartOfAConflictThatIsTheFirstRegion_StaysOutOfTheConflict()
+	public void HandleTextChanged_ALineTypedAtTheStartOfAConflictThatIsTheFirstRegion_StaysOutOfTheConflict()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("b\nc\n", "X\nc\n", "P\nc\n")));
 		int conflict = document.Session.Result.Conflicts[0].Index;
@@ -385,7 +385,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_ADeletionFromTheTextAheadOfTheFirstRegionIntoItsConflict_EditsTheConflictOnly()
+	public void HandleTextChanged_ADeletionFromTheTextAheadOfTheFirstRegionIntoItsConflict_EditsTheConflictOnly()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("b\nc\n", "X\nc\n", "P\nc\n")));
 		int conflict = document.Session.Result.Conflicts[0].Index;
@@ -399,7 +399,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AnUndoOfADeletionFromTheLineBeforeIntoTheMarkerLineOfAConflict_KeepsThatLineOutOfTheConflict()
+	public void HandleTextChanged_AnUndoOfADeletionFromTheLineBeforeIntoTheMarkerLineOfAConflict_KeepsThatLineOutOfTheConflict()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb\nc\n", "a\nX\nc\n", "a\nP\nc\n")));
 
@@ -422,7 +422,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_ADeletionAcrossTwoConflicts_EditsBoth()
+	public void HandleTextChanged_ADeletionAcrossTwoConflicts_EditsBoth()
 	{
 		var document = new FakeDocument(CreateSession());
 
@@ -440,7 +440,7 @@ public sealed class MergeSessionTests
 	}
 
 	[TestMethod]
-	public void ApplyChange_AppendingAtTheEndOfTheText_BelongsToTheLastRegion()
+	public void HandleTextChanged_AppendingAtTheEndOfTheText_BelongsToTheLastRegion()
 	{
 		var document = new FakeDocument(new MergeSession(ThreeWayMerger.Merge("a\nb", "a\nours", "a\ntheirs")));
 		int conflict = document.Session.Result.Conflicts[0].Index;
@@ -520,10 +520,10 @@ public sealed class MergeSessionTests
 	[TestMethod]
 	public void Constructor_AMergeWithDecisions_ShowsThem()
 	{
-		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs).DecideAll(MergeDecision.Incoming);
+		MergeResult merged = ThreeWayMerger.Merge(Base, Current, Incoming).DecideAll(MergeDecision.Incoming);
 		var session = new MergeSession(merged);
 
-		Assert.AreEqual(Theirs, session.InitialText);
+		Assert.AreEqual(Incoming, session.InitialText);
 		Assert.IsTrue(session.IsResolved);
 		Assert.IsTrue(session.GetConflictRegions().All(region => region.State == MergeConflictState.Incoming));
 	}
@@ -552,7 +552,7 @@ public sealed class MergeSessionTests
 	[TestMethod]
 	public void ResolutionChangedEventArgs_ReportTheCountOfOpenConflicts()
 	{
-		MergeResult merged = ThreeWayMerger.Merge(Base, Ours, Theirs);
+		MergeResult merged = ThreeWayMerger.Merge(Base, Current, Incoming);
 
 		var open = new ResolutionChangedEventArgs(merged);
 		var settled = new ResolutionChangedEventArgs(merged.DecideAll(MergeDecision.Current));

@@ -34,7 +34,7 @@ public sealed class MarkdownLinkActivatorTests
 
 		string message = logger.Entries.Single().Message;
 
-		Assert.StartsWith("Opening hyperlink 'https://example.com/aaaa", message);
+		Assert.StartsWith("Opening link 'https://example.com/aaaa", message);
 		Assert.Contains($"[cut: {target.Length} characters]", message);
 		Assert.IsLessThan(TextTruncator.MaxLoggedCharacters + 200, message.Length);
 	}

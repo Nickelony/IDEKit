@@ -55,7 +55,7 @@ public sealed class NavigationLocationTests
 	[TestMethod]
 	public void IsEquivalentTo_ComparesCaretAndSelection()
 	{
-		DocumentIdentityPolicy identity = s_caseSensitive;
+		DocumentIdentityPolicy identityPolicy = s_caseSensitive;
 
 		var location = new NavigationLocation(
 			DocumentUri: TestDocumentUris.Of("a.lua"),
@@ -73,7 +73,7 @@ public sealed class NavigationLocationTests
 					PreferredLineNumber: null
 				),
 
-				identity
+				identityPolicy
 			)
 		);
 
@@ -86,7 +86,7 @@ public sealed class NavigationLocationTests
 					PreferredLineNumber: null
 				),
 
-				identity
+				identityPolicy
 			)
 		);
 
@@ -99,7 +99,7 @@ public sealed class NavigationLocationTests
 					PreferredLineNumber: null
 				),
 
-				identity
+				identityPolicy
 			)
 		);
 
@@ -112,7 +112,7 @@ public sealed class NavigationLocationTests
 					PreferredLineNumber: 42
 				),
 
-				identity
+				identityPolicy
 			)
 		);
 	}

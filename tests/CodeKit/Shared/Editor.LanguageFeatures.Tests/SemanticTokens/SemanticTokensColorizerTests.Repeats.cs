@@ -188,7 +188,7 @@ public sealed partial class SemanticTokensColorizerTests
 
 			colorizer.SetTokens(tokens);
 
-			// Mutating the caller's list after ApplyTokens must not affect the colorizer.
+			// Mutating the caller's list after SetTokens must not affect the colorizer.
 			tokens.Clear();
 
 			Assert.AreEqual(Brushes.Red, GetFirstElementProperties(editor).ForegroundBrush);

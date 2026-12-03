@@ -59,7 +59,7 @@ internal static class InstanceLockFolder
 	}
 
 	/// <summary>Tells whether a process holds the lock of a name, without taking it or creating its file.</summary>
-	/// <param name="pipeName">The name from <c>UserPipe.PipeName</c> with the prefix of the gate.</param>
+	/// <param name="pipeName">The name from <c>UserPipeOperations.PipeName</c> with the prefix of the gate.</param>
 	/// <returns><see langword="true"/> while a process of the user owns the name.</returns>
 	/// <exception cref="UnauthorizedAccessException">The user has no folder for the lock file.</exception>
 	/// <remarks>

@@ -20,7 +20,7 @@ public sealed class RequestAttemptRunnerTests
 	)
 	{
 		return new(
-			workspaceRootsDisplayText: TestPaths.Root,
+			workspaceRootFolderPathsDisplayText: TestPaths.Root,
 			requestTimeout: requestTimeout ?? TimeSpan.FromSeconds(30),
 			disposal: disposal ?? new ProviderLifetime(),
 			timeouts: timeouts ?? new RequestTimeoutCounter(restartThreshold: 2),

@@ -471,7 +471,7 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
-	public async Task DisposeAsync_WithAShortGrace_ReturnsWhileAHandlerThatIgnoresItsTokenStillRunsAndLogsTheWarning()
+	public async Task DisposeAsync_WithAShortTimeout_ReturnsWhileAHandlerThatIgnoresItsTokenStillRunsAndLogsTheWarning()
 	{
 		var commands = new RecordingMcpCommands();
 		using var logger = new RecordingLogger();
@@ -498,7 +498,7 @@ public sealed class CommandMcpServerLifetimeTests
 
 		try
 		{
-			Assert.IsLessThan(TimeSpan.FromSeconds(4), stopwatch.Elapsed, "The grace of 200 ms, not the default of five seconds, bounds the wait.");
+			Assert.IsLessThan(TimeSpan.FromSeconds(4), stopwatch.Elapsed, "The timeout of 200 ms, not the default of five seconds, bounds the wait.");
 			Assert.IsFalse(commands.BlockRelease.IsSet, "The handler still runs.");
 
 			Assert.IsTrue(
@@ -517,22 +517,22 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
-	public void Options_ShutdownGrace_DefaultsToFiveSeconds() =>
+	public void Options_ShutdownTimeout_DefaultsToFiveSeconds() =>
 		Assert.AreEqual(TimeSpan.FromSeconds(5), new CommandMcpServerOptions().ShutdownTimeout);
 
 	[TestMethod]
 	[DataRow(0)]
 	[DataRow(-1)]
 	[DataRow(100_000)]
-	public void Options_ShutdownGraceOutsideItsRange_Throws(int seconds) =>
+	public void Options_ShutdownTimeoutOutsideItsRange_Throws(int seconds) =>
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromSeconds(seconds) });
 
 	[TestMethod]
-	public void Options_ShutdownGraceOfOneDay_IsAccepted() =>
+	public void Options_ShutdownTimeoutOfOneDay_IsAccepted() =>
 		Assert.AreEqual(TimeSpan.FromDays(1), new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromDays(1) }.ShutdownTimeout);
 
 	[TestMethod]
-	public async Task DisposeAsync_AHandlerThatHonorsItsToken_FinishesWithinALongGraceWithoutAWarning()
+	public async Task DisposeAsync_AHandlerThatHonorsItsToken_FinishesWithinALongTimeoutWithoutAWarning()
 	{
 		var commands = new RecordingMcpCommands();
 		using var logger = new RecordingLogger();

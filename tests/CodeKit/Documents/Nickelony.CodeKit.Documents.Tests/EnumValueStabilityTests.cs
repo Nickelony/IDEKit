@@ -263,7 +263,7 @@ public sealed class EnumValueStabilityTests
 	}
 
 	[TestMethod]
-	public void FileReplacementOutcomeValues_AreStable()
+	public void FileWriteOutcomeValues_AreStable()
 	{
 		AssertPinnedValues(
 			(FileWriteOutcome.Unknown, 0),

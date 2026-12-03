@@ -49,7 +49,7 @@ public sealed record OpenEditorsQuickPickOptions
 	}
 
 	/// <summary>
-	/// The workspace roots, as normalized paths, below which the mode shows the folder of a document.
+	/// The workspace root folders, as normalized paths, below which the mode shows the folder of a document.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">
 	/// The assigned list, or an entry of it, is <see langword="null"/>.
@@ -66,8 +66,8 @@ public sealed record OpenEditorsQuickPickOptions
 		{
 			ArgumentNullException.ThrowIfNull(value);
 
-			foreach (string root in value)
-				ArgumentNullException.ThrowIfNull(root, nameof(RootFolderPaths));
+			foreach (string rootFolderPath in value)
+				ArgumentNullException.ThrowIfNull(rootFolderPath, nameof(RootFolderPaths));
 
 			_rootFolderPaths = [.. value];
 		}

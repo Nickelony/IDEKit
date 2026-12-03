@@ -28,7 +28,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 	private readonly ILineStatusSource _source;
 	private readonly CodeActionPresenter _presenter;
 
-	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpensOnLeftClickProperty']/*"/>
+	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpenOnLeftClickProperty']/*"/>
 	public static readonly DependencyProperty OpenOnLeftClickProperty = DependencyProperty.Register(
 		name: nameof(OpenOnLeftClick),
 		propertyType: typeof(bool),
@@ -36,7 +36,7 @@ public sealed class CodeActionMargin : LineStatusIconMarginBase
 		typeMetadata: new FrameworkPropertyMetadata(true)
 	);
 
-	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpensOnLeftClick']/*"/>
+	/// <include file="../../../../../shared/docs/CodeActionMargin.xml" path="doc/members/member[@name='OpenOnLeftClick']/*"/>
 	public bool OpenOnLeftClick
 	{
 		get => (bool)GetValue(OpenOnLeftClickProperty);

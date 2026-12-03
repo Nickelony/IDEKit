@@ -21,7 +21,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 	private readonly ILogger _logger;
 
 	private readonly string _providerDisplayName;
-	private readonly string _workspaceRootsDisplayText;
+	private readonly string _workspaceRootFolderPathsDisplayText;
 
 	private readonly ILanguageServerClient? _client;
 
@@ -53,7 +53,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 		_pathComparer = context.Options.IdentityPolicy.Comparer;
 
 		_providerDisplayName = context.ProviderDisplayName;
-		_workspaceRootsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
+		_workspaceRootFolderPathsDisplayText = context.WorkspaceRootFolderPathsDisplayText;
 		_sender = context.Sender;
 		_client = context.Owner.Client;
 		_disposal = context.Owner.Disposal;
@@ -271,7 +271,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 				"Dropped {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' after an unexpected forwarding failure. First path: '{FirstPath}'.",
 				failure.BatchCount,
 				_providerDisplayName,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				firstPath
 			);
 		}
@@ -282,7 +282,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 				"Failed to forward {BatchCount} {DisplayName} workspace change(s) for '{Workspace}' starting at '{FirstPath}'; the batch was buffered for replay.",
 				failure.BatchCount,
 				_providerDisplayName,
-				_workspaceRootsDisplayText,
+				_workspaceRootFolderPathsDisplayText,
 				firstPath
 			);
 		}
@@ -310,7 +310,7 @@ internal sealed class WorkspaceChangeDispatcher : IDisposable, IWorkspaceWatchRe
 			"Collapsed {Count} buffered {DisplayName} workspace change(s) for '{Workspace}' into a rescan of their roots; {DroppedCount} outside every root were dropped.",
 			changes.Count,
 			_providerDisplayName,
-			_workspaceRootsDisplayText,
+			_workspaceRootFolderPathsDisplayText,
 			droppedCount
 		);
 	}

@@ -273,7 +273,7 @@ public sealed class GoToDefinitionClickSessionTests
 				textArea: editor.TextArea,
 				provider,
 				clickedOffset: () => s_bravoOffset,
-				navigateToDocumentAsync: NavigateToDocument
+				tryNavigateToOtherDocumentAsync: NavigateToDocument
 			);
 
 			Press(editor.TextArea, PointerModifiers.Control);
@@ -458,7 +458,7 @@ public sealed class GoToDefinitionClickSessionTests
 		TextArea textArea,
 		IDefinitionProvider provider,
 		Func<int?> clickedOffset,
-		Func<DefinitionLocation, CancellationToken, Task<bool>>? navigateToDocumentAsync = null,
+		Func<DefinitionLocation, CancellationToken, Task<bool>>? tryNavigateToOtherDocumentAsync = null,
 		PointerModifiers modifiers = PointerModifiers.Control
 	)
 	{
@@ -467,7 +467,7 @@ public sealed class GoToDefinitionClickSessionTests
 			textArea,
 			DocumentUri,
 			provider,
-			tryNavigateToOtherDocumentAsync: navigateToDocumentAsync,
+			tryNavigateToOtherDocumentAsync: tryNavigateToOtherDocumentAsync,
 			modifiers,
 			getOffsetOverText: _ => clickedOffset(),
 #if AVALONIA

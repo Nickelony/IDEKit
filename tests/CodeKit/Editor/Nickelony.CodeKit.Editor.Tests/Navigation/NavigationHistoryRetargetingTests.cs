@@ -42,7 +42,7 @@ public sealed class NavigationHistoryRetargetingTests
 		host.Edit(a, 30);
 		host.Rename(a, renamed);
 
-		Assert.AreEqual(renamed, host.GoToLastEdit(AtOffset(renamed, 150 * LineWidth))?.DocumentUri);
+		Assert.AreEqual(renamed, host.GoToPreviousEdit(AtOffset(renamed, 150 * LineWidth))?.DocumentUri);
 	}
 
 	[TestMethod]
@@ -190,8 +190,8 @@ public sealed class NavigationHistoryRetargetingTests
 		host.History.HandleDocumentDeleted(b);
 
 		Assert.IsFalse(host.History.CanGoForward);
-		Assert.AreEqual(a, host.GoToLastEdit(At(a, 150))?.DocumentUri);
-		Assert.IsNull(host.GoToLastEdit(At(a, 150)));
+		Assert.AreEqual(a, host.GoToPreviousEdit(At(a, 150))?.DocumentUri);
+		Assert.IsNull(host.GoToPreviousEdit(At(a, 150)));
 	}
 
 	[TestMethod]
@@ -206,12 +206,12 @@ public sealed class NavigationHistoryRetargetingTests
 		host.Edit(b, 30);
 		host.Edit(a, 90);
 
-		host.GoToLastEdit(At(a, 190));
+		host.GoToPreviousEdit(At(a, 190));
 		host.History.HandleDocumentDeleted(b);
 
 		// The step stood on the newest edit; the older place of a is the only one left below it.
-		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToLastEdit(At(a, 190)));
-		Assert.IsNull(host.GoToLastEdit(At(a, 190)));
+		Assert.AreEqual(AtOffset(a, (30 * LineWidth) + 1), host.GoToPreviousEdit(At(a, 190)));
+		Assert.IsNull(host.GoToPreviousEdit(At(a, 190)));
 		Assert.IsTrue(host.History.CanGoToNextEdit);
 	}
 

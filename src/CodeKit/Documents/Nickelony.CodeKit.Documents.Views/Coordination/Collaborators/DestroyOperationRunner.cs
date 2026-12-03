@@ -7,15 +7,15 @@ using static Nickelony.CodeKit.Documents.Views.Coordination.ViewSynchronizer;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// Runs the operations that destroy the document behind a view: a host replacement, a release,
+/// Runs the operations that destroy the document behind a view: a host replacement, a close,
 /// a delete and a folder delete.
 /// </summary>
 /// <remarks>
 /// Each operation reads the state of the attached views first and reports <c>Blocked</c> when a view holds
 /// pending edits or a conflict, or its state probe throws, because the operation would overwrite or remove that text.
-/// A delete also blocks on an unsynchronized failure, and a release blocks on any attached view, because the store
+/// A delete also blocks on an unsynchronized failure, and a close blocks on any attached view, because the store
 /// would stop tracking the document the view shows. The check runs in the dispatched action that holds the store call
-/// (a replacement or a release) or enters the delete leases (a delete), so typing on the views' own thread cannot land
+/// (a replacement or a close) or acquires the delete leases (a delete), so typing on the views' own thread cannot land
 /// between the check and the step it protects.
 /// </remarks>
 internal sealed class DestroyOperationRunner
@@ -139,13 +139,13 @@ internal sealed class DestroyOperationRunner
 		);
 	}
 
-	internal Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> ReleaseAsync(
+	internal Task<DocumentViewCoordinatorDocumentResult<DocumentCloseResult>> CloseAsync(
 		DocumentCloseRequest request,
 		CancellationToken cancellationToken
 	)
 	{
-		// Any view of the document instance blocks the release, whatever its state, because the view shows the document. The check and the store
-		// release run in one dispatched action, so a registration, which is a dispatched action too, cannot land between them.
+		// Any view of the document instance blocks the close, whatever its state, because the view shows the document. The check and the store
+		// close run in one dispatched action, so a registration, which is a dispatched action too, cannot land between them.
 		return _operations.RunAsync(async () =>
 		{
 			if (cancellationToken.IsCancellationRequested)
@@ -180,7 +180,7 @@ internal sealed class DestroyOperationRunner
 				return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.FromStore(result, Synchronized);
 
 			if (attachedIssues is null)
-				throw new InvalidOperationException("The dispatcher completed the release without running it.");
+				throw new InvalidOperationException("The dispatcher completed the close without running it.");
 
 			return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.Blocked(
 				GetCurrentSnapshot(request.Identity.DocumentUri),
@@ -190,7 +190,7 @@ internal sealed class DestroyOperationRunner
 	}
 
 	/// <summary>
-	/// Releases a document that an operation created and that no view shows, so a create whose attach failed leaves
+	/// Closes a document that an operation created and that no view shows, so a create whose attach failed leaves
 	/// nothing tracked.
 	/// </summary>
 	/// <param name="created">The snapshot the create returned.</param>
@@ -200,11 +200,11 @@ internal sealed class DestroyOperationRunner
 	/// </param>
 	/// <remarks>
 	/// The operation that created the document calls this member, so it does not admit a second operation.
-	/// The check of the views and the store release run in one dispatched action. A document that a view shows,
+	/// The check of the views and the store close run in one dispatched action. A document that a view shows,
 	/// that a caller without a view holds, or that has unsaved changes, stays tracked. A fault is contained,
 	/// because the operation reports the failure that ended the create.
 	/// </remarks>
-	internal async Task ReleaseUnattachedAsync(DocumentSnapshot created, Func<bool> isHeldElsewhere)
+	internal async Task CloseUnattachedAsync(DocumentSnapshot created, Func<bool> isHeldElsewhere)
 	{
 		try
 		{
@@ -247,11 +247,11 @@ internal sealed class DestroyOperationRunner
 				.RunAsync(
 					new LeasedOperationDescriptor<DocumentDeleteResult, DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>>
 					{
-						// The views are read again in the action that enters the leases, so a view detached since is not leased.
+						// The views are read again in the action that acquires the leases, so a view detached since is not leased.
 						Views = GetPeerViews(request.Identity.DocumentUri),
 
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
-						// document whose unsaved state the view still holds. The check runs in the action that enters the leases, so typing
+						// document whose unsaved state the view still holds. The check runs in the action that acquires the leases, so typing
 						// cannot land between them.
 						CollectBlockingIssues = (section, issues) =>
 							_synchronizer.CollectBlockingViewIssues(
@@ -319,7 +319,7 @@ internal sealed class DestroyOperationRunner
 						Views = _synchronizer.GetStillRegisteredViews(pairs),
 
 						// A view with pending edits, a conflict or an unsynchronized failure blocks the delete: the delete destroys the
-						// documents whose unsaved state the view still holds. The check runs in the action that enters the leases.
+						// documents whose unsaved state the view still holds. The check runs in the action that acquires the leases.
 						CollectBlockingIssues = (section, issues) =>
 							_synchronizer.CollectBlockingViewIssues(
 								section,
@@ -384,7 +384,7 @@ internal sealed class DestroyOperationRunner
 		);
 	}
 
-	// A release whose token was canceled before the store was reached changed nothing, and no view needs to follow.
+	// A close whose token was canceled before the store was reached changed nothing, and no view needs to follow.
 	private DocumentViewCoordinatorDocumentResult<DocumentCloseResult> CanceledClose(DocumentCloseRequest request)
 	{
 		return DocumentViewCoordinatorDocumentResult<DocumentCloseResult>.FromStore(

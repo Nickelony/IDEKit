@@ -22,7 +22,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Tests;
 /// The editors are never shown in a window, so the class also runs in a headless leg.
 /// </remarks>
 [STATestClass]
-public sealed class TypedTextSubscriptionTests
+public sealed class TypedTextSessionTests
 {
 	private static readonly AutoClosingOptions s_parentheses = AutoClosingOptions.Default with { Pairs = [AutoClosingPair.Parentheses] };
 

@@ -366,7 +366,7 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 	[DataRow("OpenDocument")]
 	[DataRow("UpdateDocument")]
 	[DataRow("CloseDocument")]
-	[DataRow("SaveDocument")]
+	[DataRow("MarkDocumentSaved")]
 	[DataRow("RenameDocument")]
 	public void DocumentCalls_AMemberThatThrows_DoesNotStopTheLaterMembers(string call)
 	{
@@ -389,7 +389,7 @@ public sealed class CompositeLanguageServerFeatureProviderOwnershipTests
 				composite.CloseDocument(s_document);
 				break;
 
-			case "SaveDocument":
+			case "MarkDocumentSaved":
 				composite.MarkDocumentSaved(s_document);
 				break;
 

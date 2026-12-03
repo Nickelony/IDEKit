@@ -60,7 +60,7 @@ internal sealed class SynchronizerTestHost : IDisposable
 				Events,
 				failureReporter,
 				TestHooks,
-				WorkspaceRootsDisplayText: "workspace",
+				WorkspaceRootFolderPathsDisplayText: "workspace",
 				timeouts
 			)
 		);

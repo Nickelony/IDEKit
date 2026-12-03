@@ -18,8 +18,8 @@ public sealed class DocumentTrackerTests
 		internal TestHost(LocalPathComparisonPolicy? pathComparison = null)
 			: this(new DocumentIdentityPolicy { DefaultPathComparison = pathComparison ?? LocalPathComparisonPolicy.CaseSensitive }) { }
 
-		internal TestHost(DocumentIdentityPolicy identity) =>
-			Tracker = new DocumentTracker(SyncRoot, new DocumentStoreOptions { IdentityPolicy = identity });
+		internal TestHost(DocumentIdentityPolicy identityPolicy) =>
+			Tracker = new DocumentTracker(SyncRoot, new DocumentStoreOptions { IdentityPolicy = identityPolicy });
 
 		internal object SyncRoot { get; } = new();
 

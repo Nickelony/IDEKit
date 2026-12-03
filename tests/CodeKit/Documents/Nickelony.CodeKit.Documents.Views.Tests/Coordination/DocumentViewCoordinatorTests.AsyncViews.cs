@@ -120,7 +120,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithViewAsync_WhenTheDocumentIsReleasedWhileTheViewOpens_RefusesTheAttachAndClosesTheView()
+	public async Task OpenWithViewAsync_WhenTheDocumentIsClosedWhileTheViewOpens_RefusesTheAttachAndClosesTheView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -194,7 +194,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithViewAsync_WhenTheOpenFaultsLater_ReleasesTheNewDocument()
+	public async Task CreateUntitledWithViewAsync_WhenTheOpenFaultsLater_ClosesTheNewDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -215,7 +215,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithViewAsync_WhenTheViewRefusesTheDocumentLater_ReleasesTheNewDocument()
+	public async Task CreateUntitledWithViewAsync_WhenTheViewRefusesTheDocumentLater_ClosesTheNewDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -236,7 +236,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithViewAsync_ForTwoCallsWithOneViewWhileItOpens_ReleasesTheDocumentOfTheSecondCall()
+	public async Task CreateUntitledWithViewAsync_ForTwoCallsWithOneViewWhileItOpens_ClosesTheDocumentOfTheSecondCall()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -355,7 +355,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task OpenWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndReleasesTheDocument()
+	public async Task OpenWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndClosesTheDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -382,7 +382,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndReleasesTheNewDocument()
+	public async Task CreateUntitledWithViewAsync_WhenTheTokenIsCanceledWhileTheViewOpens_ReturnsCanceledAndClosesTheNewDocument()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		GatedDocumentView view = new GatedDocumentView("late").GateOn(Open);
@@ -525,8 +525,8 @@ public sealed partial class DocumentViewCoordinatorTests
 
 		Assert.AreSequenceEqual(
 			[
-				"EnterDeleteLeaseAsync:start",
-				"EnterDeleteLeaseAsync:end",
+				"AcquireDeleteLeaseAsync:start",
+				"AcquireDeleteLeaseAsync:end",
 				"ReleaseDeleteLeaseAsync:start",
 				"ReleaseDeleteLeaseAsync:end",
 				"CloseAsync:start",
@@ -986,7 +986,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CommitAsync_WhenTheViewRefreshesLater_ComposesTheReportAfterTheRefreshOnTheThreadOfTheViews()
+	public async Task SaveAsync_WhenTheViewRefreshesLater_ComposesTheReportAfterTheRefreshOnTheThreadOfTheViews()
 	{
 		await using var fixture = new CoordinatorTestHost(pumpDispatch: true);
 		(GatedDocumentView view, DocumentSnapshot snapshot) = await AttachGatedAsync(fixture, "late", Refresh);

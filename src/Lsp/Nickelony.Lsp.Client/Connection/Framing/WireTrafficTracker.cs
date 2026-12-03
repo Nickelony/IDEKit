@@ -13,7 +13,7 @@ namespace Nickelony.Lsp.Client;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The formatter of the session records each message it decodes or encodes. A client request that waits past the bound
+/// The formatter of the session records each message it decodes or encodes. A client request that waits past the threshold
 /// for the server's answer makes the tracker log one entry with the waiting requests and the kept messages.
 /// </para>
 /// <list type="bullet">
@@ -57,7 +57,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	private readonly int _capacity;
 	private readonly int _maxMessageCharacters;
 
-	private readonly TimeSpan _requestWaitBound;
+	private readonly TimeSpan _requestWaitThreshold;
 	private readonly long _connectionGeneration;
 	private readonly TimeProvider _timeProvider;
 	private readonly ILogger _logger;
@@ -75,7 +75,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	// Whether the server sent a message since the last report, which tells a server that still answers from one that went silent.
 	private bool _receivedSinceReport;
 
-	/// <param name="options">The number of kept messages, the cut of one message and the wait bound.</param>
+	/// <param name="options">The number of kept messages, the cut of one message and the wait threshold.</param>
 	/// <param name="maxLoggedTextCharacters">
 	/// The cut of server text in log lines, which also bounds a kept message, or <see langword="null"/> for none.
 	/// </param>
@@ -92,7 +92,7 @@ internal sealed class WireTrafficTracker : IDisposable
 	{
 		_capacity = options.RecentMessagesPerDirection;
 		_maxMessageCharacters = Math.Min(options.MaxMessageCharacters, maxLoggedTextCharacters ?? int.MaxValue);
-		_requestWaitBound = options.RequestWaitThreshold;
+		_requestWaitThreshold = options.RequestWaitThreshold;
 		_connectionGeneration = connectionGeneration;
 		_timeProvider = timeProvider;
 		_logger = logger;
@@ -168,7 +168,7 @@ internal sealed class WireTrafficTracker : IDisposable
 				AddPending(sent ? _awaitingServer : _awaitingClient, id, new PendingRequest(method, timestamp));
 
 				if (sent)
-					ArmTimer(_requestWaitBound);
+					ArmTimer(_requestWaitThreshold);
 			}
 			else
 			{
@@ -273,9 +273,9 @@ internal sealed class WireTrafficTracker : IDisposable
 
 			TimeSpan waited = _timeProvider.GetElapsedTime(oldest.Timestamp);
 
-			if (waited < _requestWaitBound)
+			if (waited < _requestWaitThreshold)
 			{
-				ArmTimer(_requestWaitBound - waited);
+				ArmTimer(_requestWaitThreshold - waited);
 				return;
 			}
 
@@ -287,14 +287,14 @@ internal sealed class WireTrafficTracker : IDisposable
 				oldestId,
 				oldest,
 				waited,
-				cause: string.Create(CultureInfo.InvariantCulture, $"that is past the bound of {(long)_requestWaitBound.TotalMilliseconds} ms")
+				cause: string.Create(CultureInfo.InvariantCulture, $"that is past the threshold of {(long)_requestWaitThreshold.TotalMilliseconds} ms")
 			);
 
-			MarkWaitingRequestsReported(minimumWait: _requestWaitBound);
+			MarkWaitingRequestsReported(minimumWait: _requestWaitThreshold);
 
-			// A request that waits for less than the bound is reported when it reaches it.
+			// A request that waits for less than the threshold is reported when it reaches it.
 			if (TryGetOldestUnreported(out _, out PendingRequest next))
-				ArmTimer(_requestWaitBound - _timeProvider.GetElapsedTime(next.Timestamp));
+				ArmTimer(_requestWaitThreshold - _timeProvider.GetElapsedTime(next.Timestamp));
 		}
 
 		_logger.LogWarning("{HangReport}", report);

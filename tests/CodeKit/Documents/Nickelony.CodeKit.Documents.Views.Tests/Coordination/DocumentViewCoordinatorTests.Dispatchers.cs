@@ -238,7 +238,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task ReleaseAsync_WithViewsInTwoWindows_IsBlockedByEachRegisteredViewAndNotByAnAttachThatIsStillOpening()
+	public async Task CloseAsync_WithViewsInTwoWindows_IsBlockedByEachRegisteredViewAndNotByAnAttachThatIsStillOpening()
 	{
 		await using var windows = new Windows();
 		CoordinatorTestHost fixture = windows.Host;

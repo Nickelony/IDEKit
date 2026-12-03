@@ -49,12 +49,12 @@ public sealed class WorkspaceChangeDispatcherTests
 				}
 			);
 
-			IReadOnlyList<string> workspaceRoots = roots ?? [s_rootA];
+			IReadOnlyList<string> workspaceRootFolderPaths = roots ?? [s_rootA];
 
 			Dispatcher = new WorkspaceChangeDispatcher(
 				new WorkspaceChangeDispatcherContext(
-					WorkspaceRootFolderPaths: workspaceRoots,
-					WorkspaceRootFolderPathsDisplayText: string.Join(", ", workspaceRoots),
+					WorkspaceRootFolderPaths: workspaceRootFolderPaths,
+					WorkspaceRootFolderPathsDisplayText: string.Join(", ", workspaceRootFolderPaths),
 					ProviderDisplayName: "Test",
 					WatchSpecifications: hasWatchSpecifications ? [new FileWatchSpecification("*.test", IncludeSubdirectories: true)] : [],
 					FileWatcherFactory: Watchers.Factory,

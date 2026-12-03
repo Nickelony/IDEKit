@@ -15,7 +15,7 @@ public sealed class DockingSnapshotTests
 	public void TwoSnapshotsOfTheSameShape_Match()
 	{
 		Assert.IsTrue(Columns([1, 1]).Matches(Columns([1, 1])));
-		Assert.IsTrue(Columns([1, 3]).Matches(Columns([25, 75])), "Sizes compare as shares, in any scale.");
+		Assert.IsTrue(Columns([1, 3]).Matches(Columns([25, 75])), "Shares compare by proportion, in any scale.");
 	}
 
 	[TestMethod]
@@ -96,15 +96,15 @@ public sealed class DockingSnapshotTests
 		};
 	}
 
-	private static DockingNodeSnapshot Columns(double[]? sizes) => Split(EditorSplitOrientation.Columns, sizes);
+	private static DockingNodeSnapshot Columns(double[]? shares) => Split(EditorSplitOrientation.Columns, shares);
 
-	private static DockingNodeSnapshot Split(EditorSplitOrientation orientation, double[]? sizes)
+	private static DockingNodeSnapshot Split(EditorSplitOrientation orientation, double[]? shares)
 	{
 		return new DockingNodeSnapshot
 		{
 			Orientation = orientation,
 			Children = [Pane(s_paneA, s_documentA), Pane(s_paneB, s_documentB)],
-			Shares = sizes,
+			Shares = shares,
 		};
 	}
 }

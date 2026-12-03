@@ -11,8 +11,8 @@ public sealed class DiagnosticsDocumentKeyTests
 {
 	private static readonly string s_folder = Path.Combine(Path.GetTempPath(), "diagnostics-key-tests");
 
-	private static IEqualityComparer<DiagnosticsDocumentKey> Comparer(LocalPathComparisonPolicy fileDefault) =>
-		DiagnosticsDocumentKey.CreateComparer(new DocumentIdentityPolicy { DefaultPathComparison = fileDefault });
+	private static IEqualityComparer<DiagnosticsDocumentKey> Comparer(LocalPathComparisonPolicy defaultPathComparison) =>
+		DiagnosticsDocumentKey.CreateComparer(new DocumentIdentityPolicy { DefaultPathComparison = defaultPathComparison });
 
 	private static DiagnosticsDocumentKey KeyOf(string path) =>
 		DiagnosticsDocumentKey.FromUri(FileUriConversion.FromPath(Path.Combine(s_folder, path)));

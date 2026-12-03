@@ -161,7 +161,7 @@ public sealed partial class LatestRequestGateTests
 
 	[TestMethod]
 	[Timeout(30_000, CooperativeCancellation = true)]
-	public async Task RunAsync_CancelPendingRequestRacingCompletion_ClassifiesConsistently()
+	public async Task RunAsync_CancelInFlightRequestRacingCompletion_ClassifiesConsistently()
 	{
 		const int iterations = 64;
 

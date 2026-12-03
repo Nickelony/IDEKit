@@ -5,7 +5,7 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <para>
 /// The file is opened without sharing for writing and with the delete-on-close option, so another process cannot open it for
 /// writing while this handle lives, and a process that crashes or is killed leaves no lock behind, because the system closes
-/// its handles. A contender that fails to take the lock reads the holder information that the holder wrote into the file,
+/// its handles. A contender that fails to take the lock reads the holder data that the holder wrote into the file,
 /// such as its process id and its user name, to tell the person who has the folder.
 /// </para>
 /// <para>
@@ -14,7 +14,7 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// <para>
 /// On a Unix-like system the lock is the advisory exclusive lock that .NET takes for a file opened without sharing, so it holds
 /// among the processes that use this type. That lock also refuses the read of a contender, so a contender there learns that
-/// the lock is held and gets no holder information. A process that crashes leaves the file behind there, without its lock, and
+/// the lock is held and gets no holder data. A process that crashes leaves the file behind there, without its lock, and
 /// the next caller takes it.
 /// </para>
 /// </remarks>

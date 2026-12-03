@@ -286,7 +286,7 @@ public sealed class InlineReviewPresenterTests
 		using var first = new InlineReviewPresenter(host.Editor, host.Session, host.Uri);
 
 		TextEditor otherEditor = TestHost.CreateEditor(string.Empty);
-		var otherView = new EditorDocumentView("other", otherEditor, publishDelay: null);
+		var otherView = new EditorDocumentView("other", otherEditor, publishDebounceDelay: null);
 
 		Await(host.Coordinator.AttachViewAsync(host.Uri, otherView, TestContext.CancellationToken));
 
@@ -553,7 +553,7 @@ public sealed class InlineReviewPresenterTests
 			Path = _directory.GetFilePath("document.txt");
 			Uri = TestDocumentUris.Of(Path);
 			Editor = TestHost.CreateEditor(string.Empty);
-			View = new EditorDocumentView("view", Editor, publishDelay: null);
+			View = new EditorDocumentView("view", Editor, publishDebounceDelay: null);
 			Coordinator = new DocumentViewCoordinator(_store, View.Dispatcher);
 		}
 

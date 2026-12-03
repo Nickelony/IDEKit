@@ -65,7 +65,7 @@ public sealed partial class CompletionPresenterTooltipTests
 	}
 
 	[TestMethod]
-	public void TooltipResolveDelay_OfThePresentation_HoldsBackTheDescriptionResolve()
+	public void TooltipResolveDebounceDelay_OfThePresentation_HoldsBackTheDescriptionResolve()
 	{
 		int resolveCount = 0;
 

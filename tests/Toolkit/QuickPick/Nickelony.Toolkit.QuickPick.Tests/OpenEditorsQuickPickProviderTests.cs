@@ -15,10 +15,10 @@ public sealed class OpenEditorsQuickPickProviderTests
 		Func<IReadOnlyList<OpenTabDescriptor>> listOpenTabs,
 		Action<OpenTabDescriptor> activate,
 		OpenEditorsQuickPickOptions? options = null,
-		DocumentIdentityPolicy? identity = null
+		DocumentIdentityPolicy? identityPolicy = null
 	)
 	{
-		return new(listOpenTabs, activate, identityPolicy: identity ?? new DocumentIdentityPolicy(), options);
+		return new(listOpenTabs, activate, identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(), options);
 	}
 
 	private static OpenTabDescriptor Editor(string name, bool isDirty = false, string? title = null) =>
@@ -155,7 +155,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 	{
 		string root = Path.Combine(Path.GetTempPath(), "work");
 
-		var identity = new DocumentIdentityPolicy
+		var identityPolicy = new DocumentIdentityPolicy
 		{
 			DefaultPathComparison = LocalPathComparisonPolicy.CaseInsensitive,
 			VolumePathComparisons = new Dictionary<string, LocalPathComparisonPolicy> { [Path.Combine(root, "cs")] = LocalPathComparisonPolicy.CaseSensitive },
@@ -169,7 +169,7 @@ public sealed class OpenEditorsQuickPickProviderTests
 
 		// The root is spelled in another case, which the default rule reads as the same folder. Below the case-sensitive volume the folder SRC is not the root Src.
 		var options = new OpenEditorsQuickPickOptions { RootFolderPaths = [Path.Combine(root.ToUpperInvariant(), "cs", "Src")] };
-		using var host = new QuickPickTestHost(CreateProvider(listOpenTabs: () => editors, activate: _ => { }, options, identity));
+		using var host = new QuickPickTestHost(CreateProvider(listOpenTabs: () => editors, activate: _ => { }, options, identityPolicy));
 
 		host.Controller.Open("edt ");
 

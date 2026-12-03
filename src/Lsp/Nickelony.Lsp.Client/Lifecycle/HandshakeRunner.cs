@@ -153,7 +153,7 @@ internal sealed class HandshakeRunner
 			_logger.LogWarning(
 				"Language server connection generation {Generation} for workspace '{Workspace}' was invalidated while initialization was completing; tearing down the session and leaving the client not ready.",
 				session.ConnectionGeneration,
-				_roots.DisplayText
+				_roots.WorkspaceRootFolderPathsDisplayText
 			);
 
 			return false;

@@ -80,7 +80,7 @@ public sealed class AdmittedOperationRunnerTests
 
 		string result = await host.Runner.RunAsync(plan, TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.AreEqual("refused:StaleDocument", result);
+		Assert.AreEqual("refused:StaleVersion", result);
 		Assert.IsFalse(ran);
 		Assert.AreEqual(1, document.DiskOperationGate.CurrentCount);
 	}

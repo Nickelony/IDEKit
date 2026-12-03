@@ -607,7 +607,7 @@ public sealed class DocumentColorControllerTests
 	}
 
 	[TestMethod]
-	public void Options_DefaultSettleDelayAndValidation()
+	public void Options_DefaultDebounceDelayAndValidation()
 	{
 		Assert.AreEqual(TimeSpan.FromMilliseconds(300.0), DocumentColorControllerOptions.Default.DebounceDelay);
 

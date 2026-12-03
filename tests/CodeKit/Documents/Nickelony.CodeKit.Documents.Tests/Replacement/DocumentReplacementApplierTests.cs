@@ -136,7 +136,7 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_StoreNoChange_MarksAppliedWithoutChangeRecord()
+	public async Task ApplyAsync_StoreUnchanged_MarksAppliedWithoutChangeRecord()
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
 			DocumentMutationOutcome.Unchanged,
@@ -165,7 +165,7 @@ public sealed class DocumentReplacementApplierTests
 
 	[TestMethod]
 	[DataRow(DocumentMutationOutcome.Changed, DisplayName = "Changed")]
-	[DataRow(DocumentMutationOutcome.Unchanged, DisplayName = "NoChange")]
+	[DataRow(DocumentMutationOutcome.Unchanged, DisplayName = "Unchanged")]
 	public async Task ApplyAsync_ResultWithoutSnapshotFallsBackToRequestedVersion(DocumentMutationOutcome outcome)
 	{
 		DocumentReplacementApplier applier = CreateApplier(request => new DocumentMutationResult(
@@ -184,8 +184,8 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	[DataRow(DocumentMutationOutcome.StaleVersion, DisplayName = "StaleDocument")]
-	[DataRow(DocumentMutationOutcome.StaleInstance, DisplayName = "StaleDocumentInstance")]
+	[DataRow(DocumentMutationOutcome.StaleVersion, DisplayName = "StaleVersion")]
+	[DataRow(DocumentMutationOutcome.StaleInstance, DisplayName = "StaleInstance")]
 	[DataRow(DocumentMutationOutcome.DocumentNotFound, DisplayName = "DocumentNotFound")]
 	[DataRow(DocumentMutationOutcome.OperationInProgress, DisplayName = "OperationInProgress")]
 	public async Task ApplyAsync_DeterministicRejection_MarksNotApplied(DocumentMutationOutcome outcome)
@@ -633,7 +633,7 @@ public sealed class DocumentReplacementApplierTests
 	}
 
 	[TestMethod]
-	public async Task ApplyAsync_CancellationAfterNoChangeTarget_ReportsCanceledWithProcessedTarget()
+	public async Task ApplyAsync_CancellationAfterUnchangedTarget_ReportsCanceledWithProcessedTarget()
 	{
 		using var cancellation = new CancellationTokenSource();
 

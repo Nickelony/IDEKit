@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Text.Json.Serialization;
+
 namespace Nickelony.Toolkit.EditorGroups;
 
 /// <summary>A part of an <see cref="EditorAreaArrangement"/>: a group, or a split of nodes.</summary>
@@ -21,4 +24,16 @@ public sealed record EditorArrangementNode
 	/// <see langword="null"/> for equal shares.
 	/// </summary>
 	public IReadOnlyList<double>? Shares { get; init; }
+
+	/// <summary>
+	/// The former name of <see cref="Shares"/>, which a layout file saved before the rename still holds;
+	/// <see cref="EditorLayout.Restore"/> reads it whenever it is present.
+	/// A save never writes it.
+	/// </summary>
+	[EditorBrowsable(EditorBrowsableState.Never)]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public IReadOnlyList<double>? Sizes { get; init; }
+
+	// What a restore reads: the shares that a file saved under the former name holds, or else the shares of this node.
+	internal IReadOnlyList<double>? ReadShares() => Sizes ?? Shares;
 }

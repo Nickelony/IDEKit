@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Maps the outcomes and the open result of the document store onto the coordinator's vocabulary.</summary>
 /// <remarks>
-/// Every named store outcome is mapped explicitly. The store outcomes can grow, and a release maps each member it adds,
+/// Every named store outcome is mapped explicitly. The store outcomes can grow, and a close maps each member it adds,
 /// so a value the conversion does not map, Unknown included, means that the store implementation returned an unexpected
 /// value or that the packages differ in version. Mapping it to a failure outcome would hide that, so the conversion
 /// throws instead.

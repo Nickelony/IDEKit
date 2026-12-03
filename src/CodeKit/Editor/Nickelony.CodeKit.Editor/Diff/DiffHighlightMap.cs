@@ -11,10 +11,10 @@ namespace Nickelony.CodeKit.Editor.Diff;
 /// </remarks>
 public sealed class DiffHighlightMap
 {
-	private DiffHighlightMap(IReadOnlyList<DiffLineSpan> lineSpans, IReadOnlyList<DiffInlineSpan> wordSpans)
+	private DiffHighlightMap(IReadOnlyList<DiffLineSpan> lineSpans, IReadOnlyList<DiffInlineSpan> inlineSpans)
 	{
 		LineSpans = lineSpans;
-		InlineSpans = wordSpans;
+		InlineSpans = inlineSpans;
 	}
 
 	/// <summary>A map that paints nothing.</summary>
@@ -81,7 +81,7 @@ public sealed class DiffHighlightMap
 	)
 	{
 		var lineSpans = new List<DiffLineSpan>(result.Hunks.Count);
-		var wordSpans = new List<DiffInlineSpan>();
+		var inlineSpans = new List<DiffInlineSpan>();
 
 		foreach (DiffHunk hunk in result.Hunks)
 		{
@@ -93,10 +93,10 @@ public sealed class DiffHighlightMap
 				CharacterSpan run = characters(change);
 
 				if (!run.IsEmpty)
-					wordSpans.Add(new DiffInlineSpan(new TextRange(run.Start, run.Length), kind));
+					inlineSpans.Add(new DiffInlineSpan(new TextRange(run.Start, run.Length), kind));
 			}
 		}
 
-		return new DiffHighlightMap(lineSpans, wordSpans);
+		return new DiffHighlightMap(lineSpans, inlineSpans);
 	}
 }

@@ -81,10 +81,10 @@ public sealed partial class CommentOperationsLineCommentTests
 	[TestMethod]
 	[DataRow(StringLiteralStyles.None, DisplayName = "WithoutStringAwareness")]
 	[DataRow(StringLiteralStyles.DoubleQuoted, DisplayName = "WithStringAwareness")]
-	public void FindCommentStart_EmptyDelimiter_ReturnsNegative(StringLiteralStyles stringStyle)
+	public void FindCommentStart_EmptyDelimiter_ReturnsNegative(StringLiteralStyles stringLiteralStyles)
 	{
 		// An empty delimiter disables line-comment awareness regardless of the string style.
-		var syntax = new CommentSyntax(string.Empty, null, stringStyle);
+		var syntax = new CommentSyntax(string.Empty, null, stringLiteralStyles);
 		Assert.AreEqual(-1, FindCommentStart("code ; comment", syntax));
 	}
 }

@@ -25,7 +25,7 @@ public sealed class LocalFileTreeFileSystemSyncedFolderTests
 	}
 
 	[TestMethod]
-	public void List_ListsEveryFileBelowTheSyncedFolder()
+	public void EnumerateFiles_ListsEveryFileBelowTheSyncedFolder()
 	{
 		using var synced = SyncedFolderTestHost.Enter();
 

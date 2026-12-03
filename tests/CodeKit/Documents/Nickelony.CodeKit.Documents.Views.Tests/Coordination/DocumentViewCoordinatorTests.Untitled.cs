@@ -135,7 +135,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task CreateUntitledWithView_AViewThatRefusesTheDocument_ReleasesTheNewDocumentAndFreesItsName()
+	public async Task CreateUntitledWithView_AViewThatRefusesTheDocument_ClosesTheNewDocumentAndFreesItsName()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		fixture.View.OpenOutcome = DocumentViewOpenOutcome.Unavailable;
@@ -166,7 +166,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_CommitReloadAndDelete_ReportNotOnDiskWithoutBlockingOrTouchingTheView()
+	public async Task Untitled_SaveReloadAndDelete_ReportNotOnDiskWithoutBlockingOrTouchingTheView()
 	{
 		await using var fixture = new CoordinatorTestHost();
 
@@ -213,7 +213,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	[TestMethod]
 	[DataRow(true, false, DisplayName = "PendingEdits")]
 	[DataRow(false, true, DisplayName = "Conflict")]
-	public async Task Untitled_CommitReloadResolveAndDelete_ReportNotOnDiskWhileAViewHoldsPendingEditsOrAConflict(
+	public async Task Untitled_SaveReloadResolveAndDelete_ReportNotOnDiskWhileAViewHoldsPendingEditsOrAConflict(
 		bool hasPendingEdits,
 		bool hasConflict
 	)
@@ -351,7 +351,7 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
-	public async Task Untitled_ClosingTheLastViewClosesTheAttachedDocument_AndTheHostReleasesACleanOne()
+	public async Task Untitled_ClosingTheLastViewClosesTheAttachedDocument_AndTheHostClosesACleanOne()
 	{
 		await using var fixture = new CoordinatorTestHost();
 		List<string> changes = RecordChangeUris(fixture.Coordinator);

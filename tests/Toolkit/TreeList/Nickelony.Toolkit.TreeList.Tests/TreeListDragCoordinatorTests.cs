@@ -33,7 +33,7 @@ public sealed class TreeListDragCoordinatorTests
 		);
 	}
 
-	private static DragPayload ExternalFiles(params string[] files) => new DragHub().ReadPayload(null, files, null);
+	private static DragPayload ExternalFiles(params string[] filePaths) => new DragHub().ReadPayload(null, filePaths, null);
 
 	[TestMethod]
 	public void StartDrag_OfTheSelectedRows_CreatesASessionInRowOrder()
@@ -618,7 +618,7 @@ public sealed class TreeListDragCoordinatorTests
 	}
 
 	[TestMethod]
-	public void HandleDrop_OfAnExternalPayload_ReachesThePolicyAsFiles()
+	public void HandleDrop_OfAnExternalPayload_ReachesThePolicyAsFilePaths()
 	{
 		using TreeListTestHost host = CreateHost();
 		using TreeListDragCoordinator<FakeNode, string> coordinator = CreateCoordinator(host);

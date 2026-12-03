@@ -182,7 +182,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Reload_LogicalEditDuringRead_ReturnsStaleDocument()
+	public async Task Reload_LogicalEditDuringRead_ReturnsStaleVersion()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -455,7 +455,7 @@ public sealed partial class DocumentStoreTests
 
 	[TestMethod]
 	[Timeout(15000, CooperativeCancellation = true)]
-	public async Task Reload_DirtyDocumentWhileACommitIsInFlight_ReportsOperationInProgressWithoutCapturingAStamp()
+	public async Task Reload_DirtyDocumentWhileASaveIsInFlight_ReportsOperationInProgressWithoutCapturingAStamp()
 	{
 		var fileSystem = new FakeFileSystem("original", s_defaultFormat);
 		var pendingReplacement = new TaskCompletionSource<FileWriteResult>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -754,7 +754,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Commit_DuringADirtyReloadsStampCapture_ReportsOperationInProgressAndWritesNothing()
+	public async Task Save_DuringADirtyReloadsStampCapture_ReportsOperationInProgressAndWritesNothing()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -801,7 +801,7 @@ public sealed partial class DocumentStoreTests
 		DocumentReloadResult reload = await store.ReloadAsync(ReloadRequestFor(dirty), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.Unchanged, reload.Outcome);
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await CommitAsync(store, dirty)).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await SaveAsync(store, dirty)).Outcome);
 	}
 
 	[TestMethod]
@@ -817,7 +817,7 @@ public sealed partial class DocumentStoreTests
 		DocumentReloadResult reload = await store.ReloadAsync(ReloadRequestFor(dirty), TestContext.CancellationToken);
 
 		Assert.AreEqual(DocumentReloadOutcome.ReadFailed, reload.Outcome);
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await CommitAsync(store, dirty)).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await SaveAsync(store, dirty)).Outcome);
 	}
 
 	[TestMethod]
@@ -842,11 +842,11 @@ public sealed partial class DocumentStoreTests
 
 		fileSystem.PendingCapturedStampObservingCancellation = null;
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await CommitAsync(store, dirty)).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await SaveAsync(store, dirty)).Outcome);
 	}
 
 	[TestMethod]
-	public async Task Reload_DirtyDocumentEditedDuringTheCapture_ReportsStaleDocumentAndReleasesTheDiskGate()
+	public async Task Reload_DirtyDocumentEditedDuringTheCapture_ReportsStaleVersionAndReleasesTheDiskGate()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
 		await using var store = new DocumentStore(fileSystem);
@@ -873,7 +873,7 @@ public sealed partial class DocumentStoreTests
 		Assert.AreEqual(edited.Version, result.Snapshot!.Version);
 		Assert.AreEqual("edited again", result.Snapshot.Content);
 
-		Assert.AreEqual(DocumentSaveOutcome.Saved, (await CommitAsync(store, edited)).Outcome);
+		Assert.AreEqual(DocumentSaveOutcome.Saved, (await SaveAsync(store, edited)).Outcome);
 	}
 
 	private async Task<DocumentSnapshot> OpenDirtyAsync(DocumentStore store)
@@ -888,7 +888,7 @@ public sealed partial class DocumentStoreTests
 	private static DocumentReloadRequest ReloadRequestFor(DocumentSnapshot snapshot) =>
 		new(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version));
 
-	private Task<DocumentSaveResult> CommitAsync(DocumentStore store, DocumentSnapshot snapshot)
+	private Task<DocumentSaveResult> SaveAsync(DocumentStore store, DocumentSnapshot snapshot)
 	{
 		return store.SaveAsync(
 			new DocumentSaveRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),

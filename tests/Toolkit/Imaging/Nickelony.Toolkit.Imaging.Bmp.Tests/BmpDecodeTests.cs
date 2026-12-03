@@ -284,22 +284,22 @@ public sealed class BmpDecodeTests
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
 
-		RasterImage image = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
+		RasterImage image = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int bytesConsumed).GetImage();
 
-		Assert.AreEqual(dib.Length, length);
+		Assert.AreEqual(dib.Length, bytesConsumed);
 
 		AssertPixels(image, (x, y) => BmpTestHelpers.Rgba(BmpTestHelpers.ColorOf(x, y)));
 	}
 
 	[TestMethod]
-	public void DecodeDib_BytesAfterThePixelRows_StayOutsideTheLength()
+	public void DecodeDib_BytesAfterThePixelRows_StayOutsideTheBytesConsumed()
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 24);
 		byte[] withMask = [.. dib, .. new byte[24]];
 
-		RasterImage image = BmpCodec.DecodeDib(withMask, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
+		RasterImage image = BmpCodec.DecodeDib(withMask, new ImageDecodeOptions { MaxPixels = Width * Height }, out int bytesConsumed).GetImage();
 
-		Assert.AreEqual(dib.Length, length);
+		Assert.AreEqual(dib.Length, bytesConsumed);
 		Assert.AreEqual(Height, image.Height);
 		Assert.AreEqual(Height, BmpCodec.DecodeDib(withMask).GetImage().Height);
 	}
@@ -309,10 +309,10 @@ public sealed class BmpDecodeTests
 	{
 		byte[] dib = BmpTestHelpers.BuildDib(Width, Height, depth: 4, pixel: (x, y) => (uint)((x + y) % 2), palette: [0x010203, 0x040506]);
 
-		_ = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int length).GetImage();
+		_ = BmpCodec.DecodeDib(dib, new ImageDecodeOptions { MaxPixels = Width * Height }, out int bytesConsumed).GetImage();
 
-		Assert.AreEqual(dib.Length, length);
-		Assert.AreEqual(40 + (2 * 4) + (4 * Height), length);
+		Assert.AreEqual(dib.Length, bytesConsumed);
+		Assert.AreEqual(40 + (2 * 4) + (4 * Height), bytesConsumed);
 	}
 
 	[TestMethod]

@@ -32,7 +32,7 @@ public sealed class CodeLensProviderTests
 			ConnectionGeneration = Generation,
 			SupportsCodeLenses = true,
 			SupportsCodeLensResolve = true,
-			ExecuteCommands = ["show.references"],
+			ExecuteCommandNames = ["show.references"],
 		};
 
 		configure?.Invoke(client);

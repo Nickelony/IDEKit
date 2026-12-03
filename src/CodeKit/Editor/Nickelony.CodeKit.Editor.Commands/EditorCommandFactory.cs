@@ -221,7 +221,7 @@ public sealed class EditorCommandFactory
 					.Create<RunEditorCommandArguments, RanEditorCommandReading>(
 						RunCommand,
 						CommandKind.Action,
-						(arguments, _, cancellationToken) => RunEditorCommandAsync(run, arguments, cancellationToken)
+						(arguments, _, cancellationToken) => RunCommandAsync(run, arguments, cancellationToken)
 					)
 					.WithTitle("Run editor command")
 					.WithCategory("Editor")
@@ -339,7 +339,7 @@ public sealed class EditorCommandFactory
 		return new EditorLocationReading(EditorPathResolver.PathOf(uri), new TextPositionRange(position, position));
 	}
 
-	private static async Task<RanEditorCommandReading> RunEditorCommandAsync(
+	private static async Task<RanEditorCommandReading> RunCommandAsync(
 		Func<string, CancellationToken, Task<bool>> run,
 		RunEditorCommandArguments arguments,
 		CancellationToken cancellationToken

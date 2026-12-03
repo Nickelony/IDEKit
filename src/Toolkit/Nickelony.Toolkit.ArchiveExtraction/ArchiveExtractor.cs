@@ -206,13 +206,13 @@ public sealed class ArchiveExtractor
 
 	private static bool IsDirectory(ZipArchiveEntry entry) => entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\');
 
-	private static string TrimPathPrefix(string fullPath, string? subPathToTrim)
+	private static string TrimPathPrefix(string fullPath, string? pathPrefixToTrim)
 	{
-		if (string.IsNullOrEmpty(subPathToTrim))
+		if (string.IsNullOrEmpty(pathPrefixToTrim))
 			return fullPath;
 
-		if (fullPath.StartsWith(subPathToTrim, StringComparison.OrdinalIgnoreCase))
-			return fullPath[subPathToTrim.Length..];
+		if (fullPath.StartsWith(pathPrefixToTrim, StringComparison.OrdinalIgnoreCase))
+			return fullPath[pathPrefixToTrim.Length..];
 
 		// The entry is outside of the prefix, so only its file name is kept.
 		return Path.GetFileName(fullPath);

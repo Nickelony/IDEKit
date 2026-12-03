@@ -99,7 +99,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task Rename_ReplacingTheFileOfAnotherTrackedDocument_ReportsDestinationInUse()
+	public async Task Rename_ReplacingTheFileOfAnotherTrackedDocument_ReportsDestinationTracked()
 	{
 		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -244,7 +244,7 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
-	public async Task RenameFolder_ReplacingAFolderThatHoldsATrackedDocument_ReportsDestinationInUse()
+	public async Task RenameFolder_ReplacingAFolderThatHoldsATrackedDocument_ReportsDestinationTracked()
 	{
 		using var temp = new TemporaryFolder();
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());

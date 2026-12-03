@@ -180,7 +180,7 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ANewSet_ReplacesTheTaggedText_AndClearSegmentsRemovesIt()
+	public void ANewSet_ReplacesTheTaggedText_AndClearSpansRemovesIt()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 
@@ -261,7 +261,7 @@ public sealed class DiagnosticTagColorizerTests
 	}
 
 	[TestMethod]
-	public void ApplySegments_MovesTheColorizerBehindATransformerAddedLater()
+	public void SetSpans_MovesTheColorizerBehindATransformerAddedLater()
 	{
 		(TextEditor editor, DiagnosticTagColorizer colorizer, HostWindow window) = CreateHosted();
 

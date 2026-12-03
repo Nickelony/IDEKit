@@ -16,7 +16,7 @@ internal sealed class TaskOutputSession
 	private readonly object _gate = new();
 	private readonly string _taskName;
 	private readonly bool _isBackground;
-	private readonly IReadOnlyList<(ProblemMatcher Matcher, string? RootPath)> _matchers;
+	private readonly IReadOnlyList<(ProblemMatcher Matcher, string? BaseDirectory)> _matchers;
 	private readonly Action<string>? _outputLineReceived;
 	private readonly Action<TaskProblemSet>? _problemsPublished;
 	private readonly Action<Exception> _reportFault;
@@ -29,7 +29,7 @@ internal sealed class TaskOutputSession
 	internal TaskOutputSession(
 		string taskName,
 		bool isBackground,
-		IReadOnlyList<(ProblemMatcher Matcher, string? RootPath)> matchers,
+		IReadOnlyList<(ProblemMatcher Matcher, string? BaseDirectory)> matchers,
 		Action<string>? outputLineReceived,
 		Action<TaskProblemSet>? problemsPublished,
 		Action<Exception> reportFault
@@ -123,7 +123,7 @@ internal sealed class TaskOutputSession
 		CallbackContainment.TryRun(() => published(set), _reportFault);
 	}
 
-	private ProblemMatchSession[] CreateSessions() => [.. _matchers.Select(static entry => entry.Matcher.CreateSession(entry.RootPath))];
+	private ProblemMatchSession[] CreateSessions() => [.. _matchers.Select(static entry => entry.Matcher.CreateSession(entry.BaseDirectory))];
 
 	private static bool IsMatch(Regex regex, string line)
 	{

@@ -49,7 +49,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	private readonly WorkspaceEditApplier _applier;
 	private readonly Action<Action> _runOnUiThread;
 
-	/// <param name="trashRoot">The folder that receives the deleted files and folders.</param>
+	/// <param name="trashFolderPath">The folder that receives the deleted files and folders.</param>
 	/// <param name="dispatcher">
 	/// Runs the actions that touch an editor on the UI thread, where the coordinator reaches its views.
 	/// </param>
@@ -66,7 +66,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// Receives what the watchers of <see cref="Reloader"/> log, or <see langword="null"/> to log nothing.
 	/// </param>
 	internal SampleDocuments(
-		string trashRoot,
+		string trashFolderPath,
 		IUiDispatcher dispatcher,
 		Action<Action> runOnUiThread,
 		FileWatcherFactory? watcherFactory = null,
@@ -74,7 +74,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		ILogger? logger = null
 	)
 	{
-		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(), trashRoot);
+		_trash = new TrashDocumentFileSystem(new LocalDocumentFileSystem(), trashFolderPath);
 		_store = new DocumentStore(_trash, Options);
 		_coordinator = new DocumentViewCoordinator(_store, dispatcher);
 		_coordinator.AttachedDocumentChanged += (_, _) => DocumentChanged?.Invoke(this, EventArgs.Empty);
@@ -260,13 +260,13 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// back through the coordinator.
 	/// </summary>
 	/// <param name="documentUri">The document that holds the change.</param>
-	/// <param name="textBefore">The text the document held before the change.</param>
+	/// <param name="beforeText">The text the document held before the change.</param>
 	/// <exception cref="ArgumentException">The store does not track the document.</exception>
 	/// <exception cref="InvalidOperationException">
 	/// A view of the document holds edits it cannot publish, or a conflict.
 	/// </exception>
-	internal Task<ChangeReviewSession> StartAppliedReviewAsync(DocumentUri documentUri, string textBefore) =>
-		ChangeReviewSession.StartAppliedAsync(_coordinator, [new AppliedChange(documentUri, textBefore)]);
+	internal Task<ChangeReviewSession> StartAppliedReviewAsync(DocumentUri documentUri, string beforeText) =>
+		ChangeReviewSession.StartAppliedAsync(_coordinator, [new AppliedChange(documentUri, beforeText)]);
 
 	/// <summary>Creates an untitled document in the store and returns its identity, the text of its URI.</summary>
 	/// <exception cref="IOException">The store could not create the document.</exception>
@@ -390,8 +390,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// </remarks>
 	internal async Task<string?> SaveTextAsync(string path)
 	{
-		DocumentSaveResult? committed = await SaveAsync(path);
-		return committed is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written } ? written.Content : null;
+		DocumentSaveResult? saved = await SaveAsync(path);
+		return saved is { Outcome: DocumentSaveOutcome.Saved, Snapshot: { } written } ? written.Content : null;
 	}
 
 	/// <summary>
@@ -403,7 +403,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The encoding and the byte-order mark to write with, or <see langword="null"/> to keep those of the document.
 	/// </param>
 	/// <returns>
-	/// The commit result, or <see langword="null"/> when a view held back its text, the document is not tracked
+	/// The save result, or <see langword="null"/> when a view held back its text, the document is not tracked
 	/// or the store refused the format.
 	/// </returns>
 	/// <remarks>
@@ -434,20 +434,20 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			current = changed;
 		}
 
-		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> committed = await _coordinator.SaveAsync(
+		DocumentViewCoordinatorDocumentResult<DocumentSaveResult> saved = await _coordinator.SaveAsync(
 			new DocumentSaveRequest(current.Identity, current.OnDiskStamp)
 		);
 
 		if (
 			format is not null
-			&& committed.StoreResult?.Outcome != DocumentSaveOutcome.Saved
-			&& (committed.StoreResult?.Snapshot ?? committed.BlockedSnapshot) is { } kept
+			&& saved.StoreResult?.Outcome != DocumentSaveOutcome.Saved
+			&& (saved.StoreResult?.Snapshot ?? saved.BlockedSnapshot) is { } kept
 		)
 		{
 			await _coordinator.ReplaceAsync(new DocumentReplaceRequest(kept.Identity, kept.Content, previous));
 		}
 
-		return committed.StoreResult;
+		return saved.StoreResult;
 	}
 
 	/// <summary>
@@ -547,8 +547,8 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// The edit cannot be applied as asked, or the store refused a replacement.
 	/// </exception>
 	/// <remarks>
-	/// The applier opens a document that no view shows and commits each one the edit changed, so the edit
-	/// does not leave a change nobody can see, and the sample then releases it, so the store does not keep its text.
+	/// The applier opens a document that no view shows and saves each one the edit changed, so the edit
+	/// does not leave a change nobody can see, and the sample then closes it, so the store does not keep its text.
 	/// A document that the coordinator reports a view of keeps its edited text unsaved. An edit with a plan issue,
 	/// such as an invalid range or a view that did not publish its text, changes nothing; a replacement that fails
 	/// keeps the documents replaced before it. The file operations of an edit run in order, and the first
@@ -561,12 +561,12 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
 			throw new InvalidOperationException("The user did not confirm the edit, so it changed nothing.");
 
-		// A committed document is clean, so the store need not keep the ones the apply opened; a document whose commit failed or that stayed
-		// uncommitted keeps its text, and a document the store tracked before the apply stays tracked.
-		foreach (DocumentSnapshot committed in applied.SavedDocuments)
+		// A saved document is clean, so the store need not keep the ones the apply opened; a document whose save failed or that stayed
+		// unsaved keeps its text, and a document the store tracked before the apply stays tracked.
+		foreach (DocumentSnapshot saved in applied.SavedDocuments)
 		{
-			if (applied.OpenedDocuments.Contains(committed.DocumentUri, _coordinator.Documents.Options.IdentityPolicy.Comparer))
-				await _coordinator.CloseAsync(new DocumentCloseRequest(committed.Identity));
+			if (applied.OpenedDocuments.Contains(saved.DocumentUri, _coordinator.Documents.Options.IdentityPolicy.Comparer))
+				await _coordinator.CloseAsync(new DocumentCloseRequest(saved.Identity));
 		}
 
 		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step =>
@@ -599,9 +599,9 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// and so does one that is not tracked.
 	/// </summary>
 	/// <remarks>
-	/// An untitled document whose last tab closed is released, so its name is free for the next one.
+	/// An untitled document whose last tab closed is dropped from the store, so its name is free for the next one.
 	/// </remarks>
-	internal async Task ReleaseAsync(string documentId)
+	internal async Task CloseAsync(string documentId)
 	{
 		if (_store.TryGetSnapshot(UriOf(documentId), out DocumentSnapshot? current))
 			await _coordinator.CloseAsync(new DocumentCloseRequest(current.Identity));

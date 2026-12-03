@@ -52,8 +52,8 @@ internal static class ClientHooksFactory
 		{
 			ShowMessage = hooks.ShowMessage is { } showMessage ? parameters => ShowMessage(showMessage, parameters) : null,
 
-			ShowMessageRequestAsync = hooks.ShowMessageRequestAsync is { } showMessageRequest
-				? (parameters, cancellationToken) => ShowMessageRequestAsync(showMessageRequest, parameters, cancellationToken)
+			ShowMessageRequestAsync = hooks.ShowMessageRequestAsync is { } showMessageRequestAsync
+				? (parameters, cancellationToken) => ShowMessageRequestAsync(showMessageRequestAsync, parameters, cancellationToken)
 				: null,
 
 			LogTrace = hooks.LogTrace is { } logTrace ? parameters => LogTrace(logTrace, parameters) : null,
@@ -64,14 +64,14 @@ internal static class ClientHooksFactory
 			TelemetryEvent = hooks.TelemetryEvent,
 			ServerMessageHandlers = hooks.ServerMessageHandlers,
 
-			ShowDocumentAsync = hooks.ShowDocumentAsync is { } showDocument
-				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocument, parameters, authority, positions, cancellationToken)
+			ShowDocumentAsync = hooks.ShowDocumentAsync is { } showDocumentAsync
+				? (parameters, cancellationToken) => ShowDocumentAsync(hook: showDocumentAsync, parameters, authority, positions, cancellationToken)
 				: null,
 
-			ApplyWorkspaceEditAsync = hooks.ApplyWorkspaceEditAsync is { } applyWorkspaceEdit
+			ApplyWorkspaceEditAsync = hooks.ApplyWorkspaceEditAsync is { } applyWorkspaceEditAsync
 				? (parameters, cancellationToken) =>
 					ApplyWorkspaceEditAsync(
-						hook: applyWorkspaceEdit,
+						hook: applyWorkspaceEditAsync,
 						parameters,
 						identityPolicy,
 						logger,

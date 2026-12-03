@@ -18,8 +18,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation;
 internal static class HoverDefinitionResolver
 {
 	/// <summary>Resolves the definition of the symbol hovered at the specified offset.</summary>
-	/// <param name="definitionResolverAsync">The callback that resolves definition locations asynchronously.</param>
-	/// <param name="hoverResolverAsync">The callback that resolves the hovered symbol asynchronously.</param>
+	/// <param name="getDefinitionAsync">The callback that resolves definition locations asynchronously.</param>
+	/// <param name="getHoverAsync">The callback that resolves the hovered symbol asynchronously.</param>
 	/// <param name="documentUri">The URI of the document the snapshot belongs to.</param>
 	/// <param name="snapshot">The document snapshot the offset addresses.</param>
 	/// <param name="offset">
@@ -37,8 +37,8 @@ internal static class HoverDefinitionResolver
 	/// carries the hovered offset beside the symbol name, so a provider that resolves by position can use it.
 	/// </remarks>
 	internal static async Task<DefinitionNavigationTarget?> ResolveAsync(
-		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> definitionResolverAsync,
-		Func<HoverRequest, CancellationToken, Task<HoverInformation?>> hoverResolverAsync,
+		Func<DefinitionRequest, CancellationToken, Task<DefinitionLocation?>> getDefinitionAsync,
+		Func<HoverRequest, CancellationToken, Task<HoverInformation?>> getHoverAsync,
 		DocumentUri documentUri,
 		ITextSnapshot snapshot,
 		int offset,
@@ -52,13 +52,13 @@ internal static class HoverDefinitionResolver
 
 		string documentText = DefinitionResolver.GetSnapshotText(snapshot);
 
-		HoverInformation? hoverInfo = await hoverResolverAsync(new HoverRequest(documentUri, documentText, offset), cancellationToken)
+		HoverInformation? hoverInfo = await getHoverAsync(new HoverRequest(documentUri, documentText, offset), cancellationToken)
 			.ConfigureAwait(false);
 
 		if (hoverInfo is null || string.IsNullOrWhiteSpace(hoverInfo.SymbolName))
 			return null;
 
-		DefinitionLocation? location = await definitionResolverAsync(
+		DefinitionLocation? location = await getDefinitionAsync(
 				new DefinitionRequest(
 					documentUri,
 					documentText,

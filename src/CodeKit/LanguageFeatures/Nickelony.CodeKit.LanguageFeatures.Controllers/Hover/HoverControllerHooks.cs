@@ -100,12 +100,11 @@ public sealed class HoverControllerHooks
 	/// </remarks>
 	public required Action<HoverInformation?, Diagnostic?, int?> ShowHover { get; init; }
 
-	/// <summary>The optional provider of a host context version that guards asynchronous hover work.</summary>
+	/// <summary>Gets the host context version that guards asynchronous hover work.</summary>
 	/// <remarks>
 	/// The controller captures the version before a request starts and discards the completed result when the version
-	/// changed while the request was in flight. The provider must be cheap to call and return a value that changes
-	/// when pending work admitted for an earlier host state must be abandoned, for example a document session, load,
-	/// or replacement generation counter.
+	/// changed while the request was in flight. The function must be cheap to call and return a value that changes
+	/// when pending work admitted for an earlier host state must be abandoned, for example a document session or load counter.
 	/// </remarks>
 	public Func<int>? GetContextVersion { get; init; }
 

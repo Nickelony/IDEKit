@@ -37,7 +37,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("Toolkit.ArchiveExtraction: ArchiveExtractor", "scenario: A host unpacks a zip archive into a folder without letting an entry escape it (ArchiveExtractionGuide)."),
 
-		("Toolkit.ArchiveExtraction: ConfinedPath", "scenario: A host that unpacks another format resolves the entry paths with the same confinement rule (ArchiveExtractionGuide)."),
+		("Toolkit.ArchiveExtraction: ConfinedPathResolver", "scenario: A host that unpacks another format resolves the entry paths with the same confinement rule (ArchiveExtractionGuide)."),
 
 		("Toolkit.RecycleBin: ShellRecycleBin", "scenario: A Windows host sends a deleted file or folder to the recycle bin and never deletes permanently (RecycleBinGuide)."),
 
@@ -239,7 +239,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.NativeIcons: IconFileCodec",
+			"Toolkit.NativeIcons: IcoCodec",
 			"scenario: A host converts the images of an executable to an .ico file, or reads an .ico file to stamp onto one (ShellIntegrationGuide)."
 		),
 
@@ -344,7 +344,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.NativeIcons: ExecutableIconWriteOptions",
+			"Toolkit.NativeIcons: ExecutableIconOptions",
 			"scenario: A build tool writes the icon of a launcher under the group id and image ids that its own tooling expects (ShellIntegrationGuide)."
 		),
 
@@ -479,12 +479,12 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.ColorPicker.Wpf: SwatchInvokedEventArgs",
+			"Toolkit.ColorPicker.Wpf: SwatchActionRequestedEventArgs",
 			"scenario: A WPF host reads the palette, the slot and the action of a gesture on a grid it hosts (ColorPickerGuide)."
 		),
 
 		(
-			"Toolkit.ColorPicker.Avalonia: SwatchInvokedEventArgs",
+			"Toolkit.ColorPicker.Avalonia: SwatchActionRequestedEventArgs",
 			"scenario: An Avalonia host reads the palette, the slot and the action of a gesture on a grid it hosts (ColorPickerGuide)."
 		),
 
@@ -634,8 +634,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Commands: StartedEventArgs",
-			"scenario: A host handler of the Started event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
+			"Toolkit.Commands: CommandRunStartedEventArgs",
+			"scenario: A host handler of the CommandRunStarted event of the command runner reads the request and the operation id of a run that is about to start (CommandsGuide)."
 		),
 
 		(
@@ -644,7 +644,7 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Settings: JsonDocumentStoreOptions",
+			"Toolkit.Settings: JsonSettingsStoreOptions",
 			"scenario: A host that reloads from a file watcher passes the dispatcher of its UI so the Changed handler runs on the UI thread (SettingsGuide)."
 		),
 
@@ -729,17 +729,17 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Settings: JsonDocumentConflictPolicy",
+			"Toolkit.Settings: JsonSettingsConflictPolicy",
 			"scenario: Two processes of one application save the same settings file, and the host picks the policy that merges a save with the other's changes (SettingsGuide)."
 		),
 
 		(
-			"Toolkit.Settings: JsonDocumentMismatchPolicy",
+			"Toolkit.Settings: JsonSettingsMismatchPolicy",
 			"scenario: A host keeps the rest of a hand-edited settings file when one value has the wrong kind, and picks the policy that gives that property its default (SettingsGuide)."
 		),
 
 		(
-			"Toolkit.Settings: JsonDocumentPropertyIssue",
+			"Toolkit.Settings: JsonSettingsPropertyIssue",
 			"scenario: A host lists the properties of a settings file that took their default, from the load result, so the user can fix them (SettingsGuide)."
 		),
 
@@ -762,7 +762,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.Localization: LocalizerOptions",
-			"scenario: A host sets the preloaded files and the fallback language of its localizer (LocalizationGuide)."
+			"scenario: A host sets the preloaded files and the fallback language tag of its localizer (LocalizationGuide)."
 		),
 
 		("Toolkit.Localization: PseudoLocalizer", "scenario: A host generates a pseudo-language to test its layout (LocalizationGuide)."),
@@ -891,13 +891,13 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.Editor: IndentationPlanner",
+			"CodeKit.Editor: IndentationConversionPlanner",
 			"scenario: A host that converts the indentation of a text it holds with no editor plans the edits with it (EditorIndentationGuide)."
 		),
 
 		(
 			"CodeKit.Editor: IndentationCaretMapper",
-			"scenario: A host that applies the plan of IndentationPlanner itself maps its caret through the conversion with it (EditorIndentationGuide)."
+			"scenario: A host that applies the plan of IndentationConversionPlanner itself maps its caret through the conversion with it (EditorIndentationGuide)."
 		),
 
 		(
@@ -942,7 +942,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
+			"scenario: A host that owns the left-press gesture sets OpenOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
@@ -952,7 +952,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesCompletionGuide)."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionDataFactory (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(
@@ -980,7 +980,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CodeActionMargin",
-			"scenario: A host that owns the left-press gesture sets OpensOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
+			"scenario: A host that owns the left-press gesture sets OpenOnLeftClick on the margin of the presenter (EditorLanguageFeaturesActionsGuide)."
 		),
 
 		(
@@ -990,7 +990,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionItemAdapter",
-			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionItemFactory (EditorLanguageFeaturesCompletionGuide)."
+			"scenario: A host that maps its own items wraps the shared item with the adapter in CompletionDataFactory (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		(
@@ -1096,7 +1096,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: DocumentSymbolControllerOptions",
-			"scenario: A host that waits longer or shorter after an edit before the symbols are asked for sets SettleDelay and passes it to DocumentSymbolControllerFactory.Create (EditorLanguageFeaturesNavigationGuide)."
+			"scenario: A host that waits longer or shorter after an edit before the symbols are asked for sets DebounceDelay and passes it to DocumentSymbolControllerFactory.Create (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
@@ -1111,7 +1111,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CodeActionControllerOptions",
-			"scenario: A host that changes the debounce of the code-action request sets RequestDebounceDelay and passes it to CodeActionControllerFactory.Create (EditorLanguageFeaturesGuide)."
+			"scenario: A host that changes the debounce of the code-action request sets DebounceDelay and passes it to CodeActionControllerFactory.Create (EditorLanguageFeaturesGuide)."
 		),
 
 		(
@@ -1125,23 +1125,23 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Wpf: SymbolPickedEventArgs",
-			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
+			"CodeKit.LanguageFeatures.Wpf: SymbolActivatedEventArgs",
+			"scenario: A host that runs its own navigation handles SymbolActivated on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
-			"CodeKit.LanguageFeatures.Avalonia: SymbolPickedEventArgs",
-			"scenario: A host that runs its own navigation handles SymbolPicked on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
+			"CodeKit.LanguageFeatures.Avalonia: SymbolActivatedEventArgs",
+			"scenario: A host that runs its own navigation handles SymbolActivated on the breadcrumb bar and reads the symbol from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: HeaderActivatedEventArgs",
-			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
+			"scenario: A host that scrolls or highlights by itself handles HeaderActivated on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: HeaderActivatedEventArgs",
-			"scenario: A host that scrolls or highlights by itself handles HeaderClicked on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
+			"scenario: A host that scrolls or highlights by itself handles HeaderActivated on the sticky-scroll strip and reads the header from the arguments (EditorLanguageFeaturesNavigationGuide)."
 		),
 
 		(
@@ -1305,8 +1305,8 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Documents: FileReadResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from ReadAsync."),
-		("CodeKit.Documents: FileReplacementOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
-		("CodeKit.Documents: FileReplacementResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteFileAsync."),
+		("CodeKit.Documents: FileWriteOutcome", "adopter: tomb-gate4 WorkspaceDocumentManagerTests build replacement results with it."),
+		("CodeKit.Documents: FileWriteResult", "adopter: tomb-gate4 RecycleBinWorkspaceFileSystem returns it from WriteAsync."),
 
 		(
 			"Toolkit.KeyBindings.Avalonia: KeyCodeConversion",
@@ -1394,7 +1394,7 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host builds the preview of a rename edit from the texts of the documents it names (DocumentViewsEditsGuide)."
 		),
 
-		("CodeKit.LanguageFeatures: RenamePreviewChange", "scenario: A host lists the changes of a RenamePreviewDocument (DocumentViewsEditsGuide)."),
+		("CodeKit.LanguageFeatures: RenamePreviewEdit", "scenario: A host lists the edits of a RenamePreviewDocument (DocumentViewsEditsGuide)."),
 		("CodeKit.LanguageFeatures: RenamePreviewDocument", "scenario: A host lists the documents of a RenamePreview (DocumentViewsEditsGuide)."),
 		("Lsp.Protocol: FileOperationPatternPayload", "wire: A host reads the record in the filters of NegotiatedFileOperationCapabilities."),
 
@@ -1405,7 +1405,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: InlineCompletionInsertTextPayload", "wire: A host reads the wire record through a Client event or a request result."),
-		("Lsp.Provider: HostApplication", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
+		("Lsp.Provider: ClientInfo", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
 
 		(
 			"Lsp.Provider: ProtocolPositionConversion",

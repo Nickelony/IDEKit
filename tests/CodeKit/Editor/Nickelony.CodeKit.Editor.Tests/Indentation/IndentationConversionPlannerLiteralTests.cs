@@ -8,7 +8,7 @@ namespace Nickelony.CodeKit.Editor.Tests;
 /// that could change a block, so the whitespace inside a multi-line string is never rewritten.
 /// </summary>
 [TestClass]
-public sealed class IndentationPlannerLiteralTests
+public sealed class IndentationConversionPlannerLiteralTests
 {
 	// Lines 3 and 4 begin inside the long string.
 	private const string TabIndented = "function f()\n\tlocal s = [[\n\t\tinside\n\t]]\n\treturn s\nend\n";
@@ -32,7 +32,7 @@ public sealed class IndentationPlannerLiteralTests
 	}
 
 	[TestMethod]
-	public void PlanToSpaces_LiteralLines_KeepTheirTabsAndAreCounted()
+	public void PlanToSpaces_LiteralLineNumbers_KeepTheirTabsAndAreCounted()
 	{
 		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToSpaces(new StringTextSnapshot(TabIndented), 4, s_stringLines);
 
@@ -42,7 +42,7 @@ public sealed class IndentationPlannerLiteralTests
 	}
 
 	[TestMethod]
-	public void PlanToTabs_LiteralLines_KeepTheirSpacesAndAreCounted()
+	public void PlanToTabs_LiteralLineNumbers_KeepTheirSpacesAndAreCounted()
 	{
 		IndentationConversionPlan plan = IndentationConversionPlanner.PlanToTabs(new StringTextSnapshot(SpaceIndented), 4, s_stringLines);
 
@@ -51,7 +51,7 @@ public sealed class IndentationPlannerLiteralTests
 	}
 
 	[TestMethod]
-	public void PlanResize_LiteralLines_KeepTheirIndentationAndAreCounted()
+	public void PlanResize_LiteralLineNumbers_KeepTheirIndentationAndAreCounted()
 	{
 		IndentationConversionPlan plan = IndentationConversionPlanner.PlanResize(
 			snapshot: new StringTextSnapshot(SpaceIndented),

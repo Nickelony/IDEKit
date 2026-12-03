@@ -795,7 +795,7 @@ public partial class KeyBindingServiceTests
 	}
 
 	[TestMethod]
-	public async Task Apply_ChordThatRepeatsAStroke_RoundTripsThroughTheSnapshotAndShowsItsDisplayText()
+	public async Task Apply_ChordThatRepeatsAStroke_RoundTripsThroughTheSnapshotAndShowsItsShortcutText()
 	{
 		KeyBindingOverrides? saved = null;
 

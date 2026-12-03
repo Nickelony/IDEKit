@@ -193,7 +193,7 @@ public sealed class WorkspaceEditRecordingTests
 			TestContext.CancellationToken
 		);
 
-		await host.ReleaseAsync(created);
+		await host.CloseAsync(created);
 		File.Delete(created);
 
 		UndoResult refused = await host.Histories.UndoAsync(host.HistoryOf(created), TestContext.CancellationToken);
@@ -350,8 +350,8 @@ public sealed class WorkspaceEditRecordingTests
 			TestContext.CancellationToken
 		);
 
-		await host.ReleaseAsync(host.First);
-		await host.ReleaseAsync(host.Second);
+		await host.CloseAsync(host.First);
+		await host.CloseAsync(host.Second);
 
 		using var undoSource = new CancellationTokenSource();
 
@@ -384,8 +384,8 @@ public sealed class WorkspaceEditRecordingTests
 			TestContext.CancellationToken
 		);
 
-		await host.ReleaseAsync(host.First);
-		await host.ReleaseAsync(host.Second);
+		await host.CloseAsync(host.First);
+		await host.CloseAsync(host.Second);
 
 		using var source = new CancellationTokenSource();
 
@@ -470,7 +470,7 @@ public sealed class WorkspaceEditRecordingTests
 		}
 
 		// Stops tracking a document, as closing its last tab does.
-		internal async Task ReleaseAsync(string path)
+		internal async Task CloseAsync(string path)
 		{
 			if (Store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? snapshot))
 				await Coordinator.CloseAsync(new DocumentCloseRequest(snapshot.Identity));

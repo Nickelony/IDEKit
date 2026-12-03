@@ -4,18 +4,18 @@ namespace Nickelony.Toolkit.Tasks.Tests;
 internal static partial class TestMatchers
 {
 	/// <summary>A tool that prints <c>file(line,column): severity CODE: message</c> on one line.</summary>
-	public static ProblemMatcher Flat(string? rootPath = null) =>
-		new() { BaseDirectory = rootPath, Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }] };
+	public static ProblemMatcher Flat(string? baseDirectory = null) =>
+		new() { BaseDirectory = baseDirectory, Patterns = [new ProblemPattern { Regex = CompilerDiagnostic() }] };
 
 	/// <summary>
 	/// A tool that prints a file name once, then an indented line for each problem of the file, and a blank line
 	/// after them.
 	/// </summary>
-	public static ProblemMatcher Report(string? rootPath = null)
+	public static ProblemMatcher Report(string? baseDirectory = null)
 	{
 		return new()
 		{
-			BaseDirectory = rootPath,
+			BaseDirectory = baseDirectory,
 			Patterns = [new ProblemPattern { Regex = FileHeading() }, new ProblemPattern { IsLoop = true, Regex = LintFinding() }],
 		};
 	}

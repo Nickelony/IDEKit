@@ -78,7 +78,7 @@ public sealed partial class DocumentTextViewBaseTests
 
 		File.WriteAllText(host.DocumentPath, fileText);
 
-		var view = new TestTextView(publishDelay: TimeSpan.Zero);
+		var view = new TestTextView(publishDebounceDelay: TimeSpan.Zero);
 		DocumentViewCoordinatorOpenResult opened = await host.Coordinator.OpenWithViewAsync(host.DocumentPath, s_openOptions, view);
 
 		Assert.AreEqual(LineTerminatorStyle.None, opened.Snapshot!.FileFormat.LineTerminatorStyle);
