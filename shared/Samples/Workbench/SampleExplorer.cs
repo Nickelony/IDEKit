@@ -86,7 +86,7 @@ internal sealed class SampleExplorer : IDisposable
 
 		Source.FileWatchFailed += HandleFileWatchFailed;
 
-		var policy = new FileTreePolicy(Service, Source) { ConfirmMove = ConfirmMoveAsync };
+		var policy = new FileTreePolicy(Service, Source) { ConfirmMove = ConfirmMoveIfAskedAsync };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,
@@ -290,7 +290,7 @@ internal sealed class SampleExplorer : IDisposable
 	/// <returns>A sentence for the status bar.</returns>
 	internal async Task<string> RedoAsync() => Describe("Redo", await Service.History.RedoAsync());
 
-	private Task<bool> ConfirmMoveAsync(FileMoveRequest request, CancellationToken cancellationToken) =>
+	private Task<bool> ConfirmMoveIfAskedAsync(FileMoveRequest request, CancellationToken cancellationToken) =>
 		AsksBeforeMove && MoveQuestion is { } ask ? ask(request) : Task.FromResult(true);
 
 	private async Task RunRevealAsync()

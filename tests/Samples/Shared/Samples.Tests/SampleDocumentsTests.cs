@@ -70,11 +70,11 @@ public sealed class SampleDocumentsTests
 
 			editor.Text = "local new = 1";
 
-			Assert.AreEqual("local new = 1", await documents.SaveAsync(path));
+			Assert.AreEqual("local new = 1", await documents.SaveTextAsync(path));
 			Assert.AreSequenceEqual(["open", "update", "save"], server.Calls);
 
 			// A save that writes nothing, because no change followed, is not a save for the server.
-			Assert.AreEqual("local new = 1", await documents.SaveAsync(path));
+			Assert.AreEqual("local new = 1", await documents.SaveTextAsync(path));
 			Assert.AreSequenceEqual(["open", "update", "save"], server.Calls);
 		});
 	}

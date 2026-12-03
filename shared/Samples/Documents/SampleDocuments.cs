@@ -388,7 +388,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	/// Call it on the UI thread. The written text can differ from what an editor showed before the call,
 	/// because the views merge another view's change when they publish.
 	/// </remarks>
-	internal async Task<string?> SaveAsync(string path)
+	internal async Task<string?> SaveTextAsync(string path)
 	{
 		DocumentCommitResult? committed = await CommitAsync(path);
 		return committed is { Outcome: DocumentCommitOutcome.Committed, Snapshot: { } written } ? written.Content : null;

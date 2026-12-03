@@ -67,9 +67,9 @@ public static class IcnsCodec
 
 		HashSet<int> pngSizes = [];
 
-		foreach ((string type, byte[] data) in entries)
+		foreach ((string type, byte[] entryData) in entries)
 		{
-			if (ReadEntry(type, data, entries, skipped) is not { } image)
+			if (ReadEntry(type, entryData, entries, skipped) is not { } image)
 				continue;
 
 			// An image the file holds as PNG wins over the same size in a run-length entry, and the first of two equals stays.

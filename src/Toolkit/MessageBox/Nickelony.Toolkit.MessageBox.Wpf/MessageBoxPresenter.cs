@@ -6,7 +6,7 @@ using Nickelony.Toolkit.Modal.Wpf;
 
 namespace Nickelony.Toolkit.MessageBox.Wpf;
 
-internal static partial class MessageBoxPresenter
+static partial class MessageBoxPresenter
 {
 	/// <summary>Returns the sound a box plays when it opens, or <see langword="null"/> when it plays none.</summary>
 	/// <remarks>

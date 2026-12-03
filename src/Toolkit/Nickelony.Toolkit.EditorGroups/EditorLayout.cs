@@ -692,13 +692,13 @@ public sealed class EditorLayout
 		if (sizes.Any(static size => !double.IsFinite(size) || size <= 0))
 			throw new ArgumentException("A size must be positive and finite.", nameof(sizes));
 
-		IReadOnlyList<double> shares = EditorTree.Normalize(sizes);
+		IReadOnlyList<double> normalizedShares = EditorTree.Normalize(sizes);
 
-		if (EditorTree.AreSameSizes(shares, split.SizeList))
+		if (EditorTree.AreSameSizes(normalizedShares, split.SizeList))
 			return;
 
 		split.SizeList.Clear();
-		split.SizeList.AddRange(shares);
+		split.SizeList.AddRange(normalizedShares);
 
 		_isChanged = true;
 
