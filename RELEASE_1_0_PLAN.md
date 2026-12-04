@@ -1488,12 +1488,19 @@ renamed or moved public member joins the break list of 10.4.
   whose fix would break adopters after 1.0, such as a removal, a changed type, default or shape, goes first, and one
   that a later additive release could make waits), then visibility, then the checks against CONVENTIONS.md;
   usability probes use real consumer code; every finding meets a concrete bar with the call site before and after;
-  the delegation rule (which model takes each stage, and what a worker may decide on its own) is agreed before the
-  run; each stage has a stop rule but the accepted candidates have no cap; and tooling comes before judging. Names
-  are frozen after 10.8 except for members that 10.9 creates or reshapes, and for a rename that a 10.9 finding shows
-  misleads a reader: a cold-read confusion that the scanners confirm, or one of the naming notes that 10.8 deferred
-  (`temp\release-1-0\naming\final\DEFERRED-10.9.md`). Such a rename goes through the same funnel and meets the 10.8 bar;
-  any other rename-only finding is recorded for 2.0. A newcomer cold read runs before the scanners: Haiku readers get
+  the delegation rule is agreed before the run (agreed 2026-12-04: Haiku and the Sonnet scanners only report, Sonnet
+  lanes only apply locked items, Opus judges, verifies and an Opus arbiter rules contested items; the owner decides
+  every visibility change and every finding the arbiter marks as a real API trade-off; the lead locks the rest);
+  each stage has a stop rule but the accepted candidates have no cap; and tooling comes before judging. Names are
+  frozen after 10.8 except for members that 10.9 creates or reshapes, and for a public name that misleads a reader
+  or is too vague to guess right or to tell apart from its siblings (owner's word of 2026-12-04: a name is part of
+  the API's shape, and 10.9 is the last cheap moment to fix it). Such a rename needs all three of: a reader who
+  misreads it (a cold-read guess that is wrong about what it does, returns, changes or costs, or that cannot tell it
+  from a sibling; or one of the naming notes that 10.8 deferred, `temp\release-1-0\naming\final\DEFERRED-10.9.md`);
+  a scanner that confirms the misread from the code, with the call site before and after; and an Opus judge who finds
+  the new name removes the misread and is no synonym. It goes through the same funnel and the anti-churn check. A 10.8
+  reject is reopened only with such new evidence; any other rename-only finding is recorded for 2.0.
+  A newcomer cold read runs before the scanners: Haiku readers get
   one package's public surface each (signatures and XML summaries, no bodies), once blind and once with
   CONVENTIONS.md, plus one read of the guides and samples, and write what they expect each member to do, what they
   would guess wrong and which names they cannot tell apart. The scanners do their own pass first and then check the
