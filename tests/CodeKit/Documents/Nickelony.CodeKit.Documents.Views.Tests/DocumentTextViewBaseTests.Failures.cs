@@ -91,7 +91,7 @@ public sealed partial class DocumentTextViewBaseTests
 	}
 
 	[TestMethod]
-	public void DeleteLease_WhenTheEditorCannotChangeItsReadOnlyState_FailsWithTheException_AndHoldsNoAcquisition()
+	public void DeleteLease_WhenTheEditorCannotChangeItsReadOnlyState_FailsWithTheException_AndHoldsNoLease()
 	{
 		var view = new TestTextView { ThrowOnReadOnly = true };
 		view.Open(Snapshot("print(1)"));
@@ -102,7 +102,7 @@ public sealed partial class DocumentTextViewBaseTests
 		Assert.AreEqual(DocumentViewOperationFailureCodes.DeleteLeaseFailed, acquired.Failure?.Code);
 		Assert.IsInstanceOfType<InvalidOperationException>(acquired.Failure?.Exception);
 
-		// No acquisition is held, so a release does not touch the editor.
+		// No lease is held, so a release does not touch the editor.
 		Assert.AreEqual(DocumentViewDeleteLeaseOutcome.Released, view.ReleaseDeleteLease().Outcome);
 	}
 

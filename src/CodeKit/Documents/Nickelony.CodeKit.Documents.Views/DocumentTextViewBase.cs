@@ -469,9 +469,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The release of the last acquisition restores <see cref="IsReadOnly"/>, also after a close, so a lease acquired
+	/// The release of the last held lease restores <see cref="IsReadOnly"/>, also after a close, so a lease acquired
 	/// before the close does not leave the editor read-only. A release counts down even when the restore throws,
-	/// and the next release of the last acquisition or <see cref="CloseAsync"/> retries the restore. A disposed view reports
+	/// and the next release of the last held lease or <see cref="CloseAsync"/> retries the restore. A disposed view reports
 	/// a failure.
 	/// </remarks>
 	public ValueTask<DocumentViewDeleteLeaseResult> ReleaseDeleteLeaseAsync(CancellationToken cancellationToken = default) =>
