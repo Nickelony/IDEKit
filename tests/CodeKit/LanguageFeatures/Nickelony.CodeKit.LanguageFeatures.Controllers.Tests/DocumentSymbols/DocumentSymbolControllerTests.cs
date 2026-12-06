@@ -301,6 +301,42 @@ public sealed class DocumentSymbolControllerTests
 	}
 
 	[TestMethod]
+	public void RefreshAsync_TokenCanceledAfterAnEdit_LeavesARequestScheduledForTheEdit()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		// The edit schedules a request, and the refresh takes that request over.
+		host.Text += "x";
+		controller.HandleTextChanged();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task refresh = controller.RefreshAsync(cancellation.Token);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+
+		Assert.IsTrue(refresh.IsCanceled);
+
+		// Nothing answered the edit, so the delay of the edit still has to ask once more.
+		host.Provider.Gate = null;
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
+
+		Assert.AreEqual(3, host.Provider.CallCount);
+		Assert.AreEqual("function f()\nendx", host.Provider.Requests[2].DocumentText);
+		Assert.IsTrue(controller.IsSnapshotCurrent);
+	}
+
+	[TestMethod]
 	public void RefreshAsync_AfterDisposalOrADocumentReplacement_CompletesWithoutAsking()
 	{
 		using var host = new Host();

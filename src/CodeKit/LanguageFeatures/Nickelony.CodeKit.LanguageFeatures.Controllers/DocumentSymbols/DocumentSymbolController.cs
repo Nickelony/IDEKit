@@ -158,6 +158,10 @@ public sealed partial class DocumentSymbolController : IDisposable
 	/// edit superseded, <see cref="HandleDocumentReplaced"/> and the disposal of the controller end the task normally,
 	/// as does a call after either of those two.
 	/// </para>
+	/// <para>
+	/// A refresh that its caller cancels while it runs leaves the work that it took over to a request after the
+	/// debounce delay, so the snapshot still catches up with the text.
+	/// </para>
 	/// </remarks>
 	public async Task RefreshAsync(CancellationToken cancellationToken = default)
 	{
@@ -170,7 +174,21 @@ public sealed partial class DocumentSymbolController : IDisposable
 		cancellationToken.ThrowIfCancellationRequested();
 
 		_debouncer.Cancel();
-		await RequestAsync(cancellationToken).ConfigureAwait(true);
+
+		try
+		{
+			await RequestAsync(cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (!_lifetime.IsDisposed && !_isDocumentReplaced)
+		{
+			// The refresh took over the scheduled request and the one in flight, and nothing answered the text, so a request after the delay does.
+			if (_dispatcher.CheckAccess())
+				ArmRequestAfterDelay();
+			else
+				_dispatcher.Post(ArmRequestAfterDelay);
+
+			throw;
+		}
 	}
 
 	/// <summary>
@@ -237,6 +255,14 @@ public sealed partial class DocumentSymbolController : IDisposable
 
 		if (_detach is { } detach)
 			CallbackContainment.TryRun(detach, ReportHostCallbackFault);
+	}
+
+	private void ArmRequestAfterDelay()
+	{
+		if (_lifetime.IsDisposed || _isDocumentReplaced)
+			return;
+
+		_debouncer.Arm(() => _ = RequestAsync(CancellationToken.None));
 	}
 
 	private async Task RequestAsync(CancellationToken cancellationToken)
