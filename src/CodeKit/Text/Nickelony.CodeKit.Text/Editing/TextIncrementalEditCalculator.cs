@@ -13,8 +13,9 @@ public static class TextIncrementalEditCalculator
 	private static readonly DiffOptions s_lineOnlyOptions = new() { ComputeInlineChanges = false };
 
 	/// <summary>
-	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares; a text whose changed
-	/// lines exceed it gets the single range of <see cref="Compute"/> instead.
+	/// The largest number of lines, on either side, that <see cref="ComputeHunkEdits"/> compares;
+	/// a change whose region, the whole lines from the first changed line to the last, is longer on either side gets
+	/// the single range of <see cref="Compute"/> instead.
 	/// </summary>
 	public static int MaxDiffLines => 100_000;
 
