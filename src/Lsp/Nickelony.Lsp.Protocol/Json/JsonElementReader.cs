@@ -64,6 +64,7 @@ public static class JsonElementReader
 	/// <returns>
 	/// The boolean value, or <see langword="null"/> when the property is absent or is not a JSON boolean.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="propertyName"/> is <see langword="null"/>.</exception>
 	public static bool? GetBoolean(JsonElement element, string propertyName)
 	{
 		return
