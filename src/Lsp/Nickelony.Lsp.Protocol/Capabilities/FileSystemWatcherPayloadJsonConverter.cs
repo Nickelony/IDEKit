@@ -11,8 +11,6 @@ namespace Nickelony.Lsp.Protocol;
 /// </remarks>
 internal sealed class FileSystemWatcherPayloadJsonConverter : JsonConverter<FileSystemWatcherPayload>
 {
-	private const WatchKinds AllKinds = WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete;
-
 	/// <inheritdoc/>
 	public override FileSystemWatcherPayload Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
 	{
@@ -24,7 +22,7 @@ internal sealed class FileSystemWatcherPayloadJsonConverter : JsonConverter<File
 			&& kindElement.ValueKind == JsonValueKind.Number
 			&& kindElement.TryGetInt32(out int kindValue)
 				? (WatchKinds)kindValue
-				: AllKinds;
+				: WatchKinds.All;
 
 		if (!JsonElementReader.TryGetProperty(root, "globPattern", out JsonElement glob))
 			return new(string.Empty, BaseUri: null, kind);

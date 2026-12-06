@@ -120,7 +120,7 @@ public sealed class WorkspaceChangeSenderTests
 
 		fixture.Client!.FileWatchers =
 		[
-			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.All),
 		];
 
 		await fixture.Sender.SendAsync([Change("a.lua"), Change("b.lua")], CancellationToken.None);
@@ -135,7 +135,7 @@ public sealed class WorkspaceChangeSenderTests
 
 		fixture.Client!.FileWatchers =
 		[
-			new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+			new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.All),
 		];
 
 		await fixture.Sender.SendAsync([Change("settings.json")], CancellationToken.None);
@@ -150,7 +150,7 @@ public sealed class WorkspaceChangeSenderTests
 
 		fixture.Client!.FileWatchers =
 		[
-			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete),
+			new FileSystemWatcherPayload("**/*.json", BaseUri: null, WatchKinds.All),
 		];
 
 		await fixture.Sender.SendAsync([Change("a.lua")], CancellationToken.None);

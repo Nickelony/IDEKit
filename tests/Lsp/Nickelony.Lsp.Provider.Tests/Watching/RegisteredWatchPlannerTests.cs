@@ -8,13 +8,11 @@ namespace Nickelony.Lsp.Provider.Tests;
 [TestClass]
 public sealed class RegisteredWatchPlannerTests
 {
-	private const WatchKinds AllKinds = WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete;
-
 	private static readonly string[] s_roots = [TestPaths.Root];
 
 	private static readonly FileWatchSpecification[] s_profile = [new("*.lua", IncludeSubdirectories: true)];
 
-	private static FileSystemWatcherPayload Watcher(string pattern, string? baseUri = null, WatchKinds kind = AllKinds) =>
+	private static FileSystemWatcherPayload Watcher(string pattern, string? baseUri = null, WatchKinds kind = WatchKinds.All) =>
 		new(pattern, baseUri, kind);
 
 	private static IReadOnlyList<RegisteredWatchPlan> Plan(params FileSystemWatcherPayload[] watchers) =>

@@ -709,7 +709,7 @@ public sealed class WorkspaceChangeDispatcherTests
 	private static readonly string s_config = Path.Combine(TestPaths.Root, "config");
 
 	private static FileSystemWatcherPayload Registered(string pattern, string baseFolder) =>
-		new(pattern, FileUriConversion.FromPath(baseFolder), WatchKinds.Create | WatchKinds.Change | WatchKinds.Delete);
+		new(pattern, FileUriConversion.FromPath(baseFolder), WatchKinds.All);
 
 	[TestMethod]
 	public async Task NegotiatedCapabilitiesChanged_AGlobForFilesTheProfileDoesNotWatch_WatchesTheFolderAndForwardsItsChanges()
