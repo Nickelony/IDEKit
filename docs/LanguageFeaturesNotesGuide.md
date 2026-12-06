@@ -317,7 +317,8 @@ computed for, which is the number that the host gave that text, so a consumer ca
 moved since. The version is `null` when the text has no number.
 
 `GetSemanticTokens` returns a `SemanticTokensSnapshot`, which holds the tokens and that version from one read,
-and `SemanticTokensChangedEventArgs` carries the same pair. The [editor language-features decorations
+and `SemanticTokensChangedEventArgs` carries the same pair. The snapshot keeps the list it is given and rejects a
+`null` element, so a source passes a list it no longer changes. The [editor language-features decorations
 guide](EditorLanguageFeaturesDecorationsGuide.md#semantic-tokens) says which number the editor carries a late
 set by.
 

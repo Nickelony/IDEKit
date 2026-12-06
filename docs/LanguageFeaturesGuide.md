@@ -186,7 +186,8 @@ IDisposable subscription = source.Subscribe(documentUri, identity, dispatcher, (
 
 The version is the number that the host gave the text the diagnostics were computed for, or `null` when the
 producer numbers no text. `GetDiagnostics` returns a `DiagnosticsSnapshot`, which holds the diagnostics and
-that version from one read, and `DiagnosticsChangedEventArgs` carries the same pair. The first delivery
+that version from one read, and `DiagnosticsChangedEventArgs` carries the same pair. The snapshot keeps the list it is
+given and rejects a `null` element, so a source passes a list it no longer changes. The first delivery
 matters for a second editor of an open document, which would otherwise show nothing until the source publishes
 again. A [diagnostics controller](EditorLanguageFeaturesDecorationsGuide.md#diagnostics) subscribes this way
 and pulls from a provider too.

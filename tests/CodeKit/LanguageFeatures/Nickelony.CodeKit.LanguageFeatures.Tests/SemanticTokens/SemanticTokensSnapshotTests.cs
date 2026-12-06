@@ -27,6 +27,25 @@ public sealed class SemanticTokensSnapshotTests
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SemanticTokensSnapshot([], version: -1));
 
 	[TestMethod]
+	public void Constructor_ANullElement_ThrowsAndNamesTheIndex()
+	{
+		var token = new SemanticToken(new TextRange(0, 5), "function");
+
+		var exception = Assert.ThrowsExactly<ArgumentException>(() => new SemanticTokensSnapshot([token, token, null!], version: 1));
+
+		Assert.AreEqual("tokens", exception.ParamName);
+		Assert.Contains("index 2", exception.Message);
+	}
+
+	[TestMethod]
+	public void Constructor_KeepsTheListItIsGiven_WithoutCopyingIt()
+	{
+		IReadOnlyList<SemanticToken> list = [new SemanticToken(new TextRange(0, 5), "function")];
+
+		Assert.AreSame(list, new SemanticTokensSnapshot(list, version: null).Tokens);
+	}
+
+	[TestMethod]
 	public void Empty_HoldsNoTokensAndNoVersion()
 	{
 		Assert.IsEmpty(SemanticTokensSnapshot.Empty.Tokens);
