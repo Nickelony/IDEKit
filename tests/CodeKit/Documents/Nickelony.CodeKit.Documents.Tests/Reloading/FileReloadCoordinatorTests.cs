@@ -202,6 +202,47 @@ public sealed partial class FileReloadCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task ProcessQueuedFilesAsync_ANullDecision_ReachesTheResolverUnread()
+	{
+		bool resolverCalled = false;
+		string? forwardedDecision = "not called";
+
+		var failures = new List<DocumentReloadResult>();
+
+		FileReloadCoordinator<string?> coordinator = new(
+			new TrackingReader(DocumentStoreOptions.Default),
+			new FileReloadHooks<string?>
+			{
+				ReloadDocumentAsync = (filePath, _) => Task.FromResult(CreateReloadResult(filePath, DocumentReloadOutcome.ExternalFileConflict)),
+
+				// The coordinator reads no decision: a null answer is handed to the resolver like any other.
+				DecideConflictAsync = (_, _) => Task.FromResult<string?>(null),
+
+				ResolveConflictAsync = (_, decision, _) =>
+				{
+					resolverCalled = true;
+					forwardedDecision = decision;
+
+					return Task.FromResult<DocumentConflictResolutionResult?>(null);
+				},
+
+				ReportReloadFailureAsync = (result, _) =>
+				{
+					failures.Add(result);
+					return Task.CompletedTask;
+				},
+			}
+		);
+
+		coordinator.QueueFiles([Script("conflict.txt")]);
+		await coordinator.ProcessQueuedFilesAsync(TestContext.CancellationToken);
+
+		Assert.IsTrue(resolverCalled);
+		Assert.IsNull(forwardedDecision);
+		Assert.HasCount(1, failures);
+	}
+
+	[TestMethod]
 	public async Task ProcessQueuedFilesAsync_UnresolvedConflict_IsReported()
 	{
 		var failures = new List<DocumentReloadResult>();

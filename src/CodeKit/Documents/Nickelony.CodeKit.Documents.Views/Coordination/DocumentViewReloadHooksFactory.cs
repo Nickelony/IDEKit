@@ -23,8 +23,8 @@ public static class DocumentViewReloadHooksFactory
 	/// and <paramref name="reportFailureAsync"/> on it, so each may show a dialog.
 	/// </param>
 	/// <param name="decideConflictAsync">
-	/// Answers how to resolve a file that changed on disk while its document had unsaved changes,
-	/// or <see langword="null"/> to keep the conflict, which <paramref name="reportFailureAsync"/> then receives.
+	/// Answers how to resolve a file that changed on disk while its document had unsaved changes; an answer of
+	/// <see langword="null"/> keeps the conflict, which <paramref name="reportFailureAsync"/> then receives.
 	/// It starts on the dispatcher thread.
 	/// </param>
 	/// <param name="reportFailureAsync">

@@ -27,6 +27,11 @@ public sealed class FileReloadHooks<TDecision>
 	/// The argument carries the conflict outcome, the current snapshot, and the requested identity.
 	/// </para>
 	/// <para>
+	/// The coordinator passes the decision through unread, so what a <see langword="default"/> or
+	/// <see langword="null"/> decision means is the convention of <see cref="ResolveConflictAsync"/>; the hooks of
+	/// <c>DocumentViewReloadHooksFactory</c> read a <see langword="null"/> decision as keeping the conflict.
+	/// </para>
+	/// <para>
 	/// Required when <see cref="ResolveConflictAsync"/> is supplied, because the resolver receives only the decision
 	/// this callback returns.
 	/// </para>
@@ -43,7 +48,14 @@ public sealed class FileReloadHooks<TDecision>
 	/// without prompting.
 	/// </summary>
 	/// <remarks>
-	/// It runs where <see cref="ReloadDocumentAsync"/> runs.
+	/// <para>
+	/// It runs where <see cref="ReloadDocumentAsync"/> runs. Three cases end in a report instead of a resolution:
+	/// the property is <see langword="null"/>, so nothing prompts and the conflict goes to
+	/// <see cref="ReportReloadFailureAsync"/>; the delegate returns <see langword="null"/> or an outcome other than
+	/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> or
+	/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>, which is reported as the original conflict;
+	/// and a resolved outcome, which resolves the conflict and reports nothing.
+	/// </para>
 	/// </remarks>
 	public Func<DocumentReloadResult, TDecision, CancellationToken, Task<DocumentConflictResolutionResult?>>? ResolveConflictAsync { get; init; }
 

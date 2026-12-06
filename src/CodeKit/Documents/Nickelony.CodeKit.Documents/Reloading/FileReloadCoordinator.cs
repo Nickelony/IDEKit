@@ -11,7 +11,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <typeparam name="TDecision">
 /// The host-neutral value that <see cref="FileReloadHooks{TDecision}.DecideConflictAsync"/>
 /// produces and <see cref="FileReloadHooks{TDecision}.ResolveConflictAsync"/> receives. The coordinator passes
-/// it through without interpreting it, which is why the type parameter cannot be erased behind a non-generic facade.
+/// it through unread, so what a <see langword="default"/> or <see langword="null"/> decision means is the
+/// convention of the host's resolver.
 /// </typeparam>
 /// <remarks>
 /// A watcher that awaits a pass inside its dispatch stalls

@@ -108,11 +108,14 @@ pass drains every path queued before it ends, including a path queued again whil
 host needs no loop of its own. A path the store does not track when its turn comes is dropped.
 
 The coordinator asks `DecideConflictAsync` only when `ResolveConflictAsync` is also supplied, so a conflict that nothing resolves is not
-prompted. A hook must not await the pass it runs in, because that pass waits for the hook.
+prompted. The coordinator passes the decision to the resolver unread, which is why `TDecision` is a type parameter
+and why what a default or `null` decision means is the resolver's convention. A hook must not await the pass it
+runs in, because that pass waits for the hook.
 
 A reload result other than `Reloaded`, `Unchanged`, `FileMissing`, or `Canceled` is reported through
 `ReportReloadFailureAsync` with the original result, unless a conflict resolution returns `ResolvedWithDisk` or
-`ResolvedWithLogical`. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
+`ResolvedWithLogical`. A resolver that is not supplied, one that returns `null` and one that returns any other outcome
+therefore leave the conflict to the report. A `Canceled` result stops the pass and leaves the canceled and following entries pending; a
 callback exception leaves the failing entry and its followers pending.
 
 A conflict is a reload that reports `ExternalFileConflict`: the document has unsaved changes and its file changed.
