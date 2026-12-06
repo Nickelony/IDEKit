@@ -39,7 +39,13 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// The token of a call is canceled when the caller of the operation cancels its own token, where the operation
 /// can be canceled, and when the coordinator stops. A call that must finish a change the store has already made
 /// receives the stop alone, because a view that abandoned it would diverge from the document. A view that waits
-/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled.
+/// on anything outside the call, such as a remote editor, passes the token on and ends the call when it is canceled,
+/// by throwing <see cref="OperationCanceledException"/> for that token. The outcome enums of the calls have no
+/// canceled member: the coordinator reports a call that ended that way as a failure with the code
+/// <see cref="Failures.DocumentOperationFailureCodes.Canceled"/>, which is no fault of the view, and an attach reports
+/// <see cref="Coordination.DocumentViewCoordinatorOpenOutcome.Canceled"/>. An exception that is no cancellation of the
+/// token of the call is a failure of the view. <see cref="CloseAsync"/> and
+/// <see cref="IDocumentDeleteLeaseView.ReleaseDeleteLeaseAsync"/> still run to their end when their token is canceled.
 /// </description>
 /// </item>
 /// <item>

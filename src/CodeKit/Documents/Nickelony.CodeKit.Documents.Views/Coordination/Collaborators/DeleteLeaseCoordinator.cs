@@ -253,8 +253,8 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 	}
 
 	// A lease release that reports any outcome but Released or throws is a failure; a thrown call gets the
-	// delete-lease failure code with its exception detail, while a reported outcome without a detail stays
-	// null because the view chose to report none.
+	// delete-lease failure code with its exception detail, unless it ended with the cancellation of its token, which carries the code of a
+	// cancellation, while a reported outcome without a detail stays null because the view chose to report none.
 	private static async ValueTask<(bool Failed, DocumentOperationFailure? Failure)> ReleaseLeaseAsync(
 		IDocumentDeleteLeaseView view,
 		CancellationToken cancellationToken
@@ -267,12 +267,12 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		}
 		catch (Exception exception)
 		{
-			return (true, new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception));
+			return (true, ViewSynchronizer.FailureOfCall(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception, cancellationToken));
 		}
 	}
 
 	// A thrown acquisition gets the delete-lease failure code with its exception detail, so the reported issue explains the failure instead of being a
-	// code-less acquisition.
+	// code-less acquisition; one that ended with the cancellation of its token carries the code of a cancellation.
 	private static async ValueTask<DocumentViewDeleteLeaseResult> AcquireLeaseAsync(
 		IDocumentDeleteLeaseView view,
 		CancellationToken cancellationToken
@@ -286,7 +286,7 @@ internal sealed class DeleteLeaseCoordinator(ViewTracker viewTracker, ViewDispat
 		{
 			return new DocumentViewDeleteLeaseResult(
 				DocumentViewDeleteLeaseOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception.Message, exception)
+				ViewSynchronizer.FailureOfCall(DocumentViewOperationFailureCodes.DeleteLeaseFailed, exception, cancellationToken)
 			);
 		}
 	}

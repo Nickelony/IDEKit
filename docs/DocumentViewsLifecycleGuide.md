@@ -120,7 +120,8 @@ Each call takes a token, so that a view that waits learns when the coordinator s
 
 - **The stop cancels every token.** `StopAsync` cancels the token of the coordinator before it waits for the active
   operations, so a view that passes its token on ends the call, and the operation and the stop end with it. A view
-  that ignores the token still holds the stop.
+  that ignores the token still holds the stop. A view ends a canceled call by throwing `OperationCanceledException` for
+  its token, and the operation reports that view with a failure of the code `Canceled`, not as a failed view.
 - **A caller's token cancels the calls that its operation waits for.** An attach cancels the token of
   `OpenAsync` when the caller cancels the token of the attach. A call that finishes a change the store already
   made, such as `RefreshAsync` or `AcknowledgeApplyAsync`, receives the stop alone, because a view that

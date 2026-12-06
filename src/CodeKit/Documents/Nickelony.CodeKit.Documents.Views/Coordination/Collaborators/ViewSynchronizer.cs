@@ -33,6 +33,16 @@ internal sealed class ViewSynchronizer
 		_documents = documents;
 	}
 
+	// A view ends a call whose token was canceled by throwing the cancellation of that token, so the exception says the coordinator stopped waiting
+	// for the call and no fault of the view happened: the failure carries the code of a cancellation. Any other exception is a failure of the view,
+	// and a cancellation of another token is one too, because the view chose to end the call for its own reason.
+	internal static DocumentOperationFailure FailureOfCall(string code, Exception exception, CancellationToken cancellationToken)
+	{
+		return exception is OperationCanceledException && cancellationToken.IsCancellationRequested
+			? new DocumentOperationFailure(DocumentOperationFailureCodes.Canceled, "The view ended the call: its token was canceled.", exception)
+			: new DocumentOperationFailure(code, exception.Message, exception);
+	}
+
 	// Start the call inside a dispatched action. A view that throws, synchronously or through its task, answers with the failed outcome.
 	private static async ValueTask<DocumentViewApplyResult> AcknowledgeApplyAsync(
 		IDocumentView view,
@@ -48,7 +58,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewApplyResult(
 				DocumentViewApplyOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewAcknowledgeFailed, exception, cancellationToken)
 			);
 		}
 	}
@@ -67,7 +77,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewRefreshResult(
 				DocumentViewRefreshOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewRefreshFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewRefreshFailed, exception, cancellationToken)
 			);
 		}
 	}
@@ -86,7 +96,7 @@ internal sealed class ViewSynchronizer
 		{
 			return new DocumentViewIdentityResult(
 				DocumentViewIdentityOutcome.Failed,
-				new DocumentOperationFailure(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, exception.Message, exception)
+				FailureOfCall(DocumentViewOperationFailureCodes.ViewIdentityUpdateFailed, exception, cancellationToken)
 			);
 		}
 	}
