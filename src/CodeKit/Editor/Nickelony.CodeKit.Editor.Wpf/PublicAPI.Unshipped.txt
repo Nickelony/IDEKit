@@ -579,6 +579,7 @@ static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceCurrentLineO
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceSelectionRadius.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceLineNumbersForegroundActive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThickness.get -> System.Windows.ComponentResourceKey!
+static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbCornerRadius.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.CodeKit.Editor.Wpf.EditorResourceKeys.EditorSurfaceScrollBarThumbBackgroundPressed.get -> System.Windows.ComponentResourceKey!
