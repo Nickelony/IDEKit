@@ -1028,6 +1028,7 @@ public sealed class EditorLayout
 	/// <summary>Takes a tab out of the layout, which asks nothing about unsaved text.</summary>
 	/// <param name="tab">The tab to close.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tab"/> belongs to another layout.</exception>
 	/// <remarks>
 	/// A tab that is closed already is ignored. When the tab was the shown one of its group, the group shows the tab
 	/// used most recently before it. <see cref="EditorTabCloser"/> asks the host first and is the way to close a tab
