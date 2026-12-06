@@ -13,10 +13,19 @@ public sealed record TreeListEditRequest<TItem, TKey>(TreeListEditKind Kind, str
 	/// </summary>
 	public bool HasItem { get; init; }
 
-	/// <summary>The item that is renamed, or the parent of the new item.</summary>
+	/// <summary>
+	/// The item that is renamed, or the parent of the new item; <see langword="default"/> when <see cref="HasItem"/> is
+	/// <see langword="false"/> (a creation at the top level).
+	/// </summary>
+	/// <remarks>
+	/// The value is <see langword="default"/> and not <see langword="null"/>, because <typeparamref name="TItem"/> and
+	/// <typeparamref name="TKey"/> may be value types.
+	/// </remarks>
 	public TItem? Item { get; init; }
 
-	/// <summary>The key of <see cref="Item"/>.</summary>
+	/// <summary>
+	/// The key of <see cref="Item"/>; <see langword="default"/> when <see cref="HasItem"/> is <see langword="false"/>.
+	/// </summary>
 	public TKey? Key { get; init; }
 
 	/// <summary>For a creation, whether the new item is a container such as a folder.</summary>
