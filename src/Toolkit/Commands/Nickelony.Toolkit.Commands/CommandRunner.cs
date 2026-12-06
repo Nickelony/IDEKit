@@ -186,7 +186,8 @@ public sealed class CommandRunner
 	/// </param>
 	/// <remarks>
 	/// The availability check and the checked state are polled, so nothing else tells a menu that a host state changed.
-	/// Any thread may call it, and the call returns without waiting for the subscribers.
+	/// Any thread may call it. A call from another thread posts the event to the dispatcher and returns at once; a call
+	/// on the dispatcher thread, or on a runner with no dispatcher, runs the subscribers before it returns.
 	/// </remarks>
 	public void RaiseCommandStateChanged(string? commandId = null)
 	{
