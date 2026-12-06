@@ -206,6 +206,6 @@ public sealed class ErrorTracker
 	private static void DropFault(Exception exception)
 	{
 		// The fault of a handler has no receiver: Report is the receiver of every other fault, so passing it there would raise the event again
-		// for the handler that just failed.
+		// for the handler that failed.
 	}
 }
