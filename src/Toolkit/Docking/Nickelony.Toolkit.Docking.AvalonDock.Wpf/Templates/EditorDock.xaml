@@ -43,7 +43,7 @@
 					x:Name="MenuDropDownButton"
 					Grid.Column="1"
 					Focusable="False"
-					Style="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+					Style="{DynamicResource {x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle}}"
 				>
 					<avalonDockControls:DropDownButton.DropDownContextMenu>
 						<avalonDockControls:ContextMenuEx ItemsSource="{Binding Model.ChildrenSorted, RelativeSource={RelativeSource TemplatedParent}}">

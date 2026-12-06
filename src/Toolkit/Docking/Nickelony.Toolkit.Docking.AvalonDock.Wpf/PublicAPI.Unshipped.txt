@@ -75,6 +75,7 @@ static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.Dar
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected.get -> System.Windows.ComponentResourceKey!

@@ -182,4 +182,5 @@ of `EditorSurfaceBackground`.
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentThickness` | The height of the accent stripe, in device-independent pixels; the default is zero |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonBackground` | The background behind the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonForeground` | The color of the arrow of the button that lists the tabs of a pane |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonStyle` | The style of the button that lists the tabs of a pane, a `Style` for a toggle button; the default is the style of the toggle button of a tool bar |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterForegroundDisabled` | The color of the text of a disabled pane and of a disabled tab |

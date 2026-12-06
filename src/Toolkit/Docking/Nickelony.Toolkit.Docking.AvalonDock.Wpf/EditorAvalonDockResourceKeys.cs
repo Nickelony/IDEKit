@@ -102,6 +102,17 @@ public static class EditorAvalonDockResourceKeys
 	public static ResourceKey EditorAvalonDockPresenterMenuButtonForeground { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterMenuButtonForeground));
 
+	/// <summary>
+	/// The style of the button that lists the tabs of a pane, as a <c>Style</c> for a toggle button; defaults to the style of
+	/// the toggle button of a tool bar, which is the style the button had before the key existed.
+	/// </summary>
+	/// <remarks>
+	/// A host that restyles its buttons defines the key as the style it wants, and a change reaches the open panes. The
+	/// arrow of the button takes its colors from the two keys before it.
+	/// </remarks>
+	public static ResourceKey EditorAvalonDockPresenterMenuButtonStyle { get; } =
+		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterMenuButtonStyle));
+
 	/// <summary>The color of the text of a disabled pane and of a disabled tab.</summary>
 	public static ResourceKey EditorAvalonDockPresenterForegroundDisabled { get; } =
 		Create(typeof(EditorAvalonDockPresenter), nameof(EditorAvalonDockPresenterForegroundDisabled));

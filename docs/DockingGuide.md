@@ -262,7 +262,9 @@ window.Content = dock.Root;
   pane and tab templates to the style that the new theme gives.
 - **The tab strip and the tabs read the keys of the adapter.** The pane template, the tab template, and the
   header of a tab take their colors from `EditorAvalonDockResourceKeys`, so the Light, Dark, and Classic
-  dictionaries of the package and a host's override reach them. The [editor and drawn-surface keys
+  dictionaries of the package and a host's override reach them. The button that lists the tabs of a pane takes its style
+  from `EditorAvalonDockPresenterMenuButtonStyle`, which is the style of the toggle button of a tool bar until a host
+  defines the key. The [editor and drawn-surface keys
   guide](ThemingEditorKeysGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **Panels are anchorables of the library.** A panel stands on its side until the user moves it, and
