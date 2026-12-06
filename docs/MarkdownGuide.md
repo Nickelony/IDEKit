@@ -333,7 +333,7 @@ FrameworkElement content = MarkdownRenderer.CreateContent(
 );
 ```
 
-The Avalonia binding's `CreateContent` returns a `Control` instead of a `FrameworkElement`.
+The Avalonia binding's `CreateContent` returns a `ScrollViewer` instead of a `FrameworkElement`.
 
 Link affordances follow the options. A link carries the link brush, and `UnderlineLinks` and
 `UseHandCursorOverLinks` (both on by default) decide the underline and the hand cursor over an activatable link.

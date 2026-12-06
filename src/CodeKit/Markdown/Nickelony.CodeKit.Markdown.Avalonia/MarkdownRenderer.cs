@@ -38,7 +38,7 @@ public static class MarkdownRenderer
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.Remarks.Links']/*"/>
 	/// </para>
 	/// </remarks>
-	public static Control CreateContent(
+	public static ScrollViewer CreateContent(
 		string markdown,
 		MarkdownRenderTheme? theme = null,
 		MarkdownRenderOptions? options = null,
@@ -52,7 +52,7 @@ public static class MarkdownRenderer
 
 		var resources = MarkdownThemeResources.Resolve(theme);
 
-		return MarkdownRenderPipeline.CreateContent<StackPanel, Control>(
+		return MarkdownRenderPipeline.CreateContent<StackPanel, ScrollViewer>(
 			markdown,
 			options,
 			emit: model => MarkdownPanelEmitter.Emit(model, resources, options, customHighlightingInstaller),
@@ -74,7 +74,7 @@ public static class MarkdownRenderer
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Hosting']/*"/>
 	/// <include file="../../../../shared/docs/MarkdownRenderer.xml" path="doc/members/member[@name='MarkdownRenderer.CreateContentTree.Remarks.Failure']/*"/>
 	/// </remarks>
-	public static Control CreateContentTree(
+	public static StackPanel CreateContentTree(
 		string markdown,
 		MarkdownRenderTheme? theme = null,
 		MarkdownRenderOptions? options = null,
