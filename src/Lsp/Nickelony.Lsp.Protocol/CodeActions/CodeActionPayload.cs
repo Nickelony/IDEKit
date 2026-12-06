@@ -3,14 +3,20 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Represents one usable code-action entry returned by a language server.</summary>
+/// <summary>
+/// Represents one code-action entry, as a response lists it or <c>codeAction/resolve</c> completes it.
+/// </summary>
 /// <remarks>
-/// Every entry has a title. <c>edit</c> and <c>command</c> can each be present. <c>data</c> is an opaque detached clone
-/// for <c>codeAction/resolve</c>.
+/// Every entry of a <see cref="CodeActionResponse"/> has a title, but the answer of <c>codeAction/resolve</c> binds
+/// straight into this type, so a resolved entry can lack it. <c>edit</c> and <c>command</c> can each be present.
+/// <c>data</c> is an opaque detached clone for <c>codeAction/resolve</c>.
 /// </remarks>
 public sealed record CodeActionPayload
 {
-	/// <summary>The human-readable action title.</summary>
+	/// <summary>
+	/// The human-readable action title, or <see langword="null"/> when a <c>codeAction/resolve</c> answer leaves it out;
+	/// every entry of a <see cref="CodeActionResponse"/> has one.
+	/// </summary>
 	[JsonPropertyName("title")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public string? Title { get; init; }

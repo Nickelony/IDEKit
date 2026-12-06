@@ -208,6 +208,21 @@ public sealed class CodeActionResponseTests
 	}
 
 	[TestMethod]
+	public void Deserialize_AResolveAnswerWithoutATitle_BindsWithANullTitleWhileAResponseDropsTheEntry()
+	{
+		const string entry = """{ "kind": "quickfix", "edit": { "changes": {} } }""";
+
+		// The answer of codeAction/resolve binds straight into the payload, so the title the response requires can be missing.
+		CodeActionPayload? resolved = JsonSerializer.Deserialize<CodeActionPayload>(entry, LspSerialization.ForPayloads());
+
+		Assert.IsNotNull(resolved);
+		Assert.IsNull(resolved.Title);
+		Assert.AreEqual("quickfix", resolved.Kind);
+
+		Assert.IsEmpty(DeserializeRequired($"[{entry}]").Actions);
+	}
+
+	[TestMethod]
 	public void Deserialize_ResolveOnlyAction_KeepsTitleAndData()
 	{
 		CodeActionResponse response = DeserializeRequired(

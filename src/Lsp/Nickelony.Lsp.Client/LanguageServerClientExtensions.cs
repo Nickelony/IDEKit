@@ -87,7 +87,9 @@ public static class LanguageServerClientExtensions
 	/// <param name="action">The action to resolve, as the server sent it.</param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
-	/// The resolved action, or <see langword="null"/> when the server answered with JSON <c>null</c>.
+	/// The resolved action, or <see langword="null"/> when the server answered with JSON <c>null</c>. The answer binds
+	/// straight into <see cref="CodeActionPayload"/>, so its <see cref="CodeActionPayload.Title"/> is
+	/// <see langword="null"/> when the server leaves it out.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="client"/> or <paramref name="action"/> is <see langword="null"/>.
