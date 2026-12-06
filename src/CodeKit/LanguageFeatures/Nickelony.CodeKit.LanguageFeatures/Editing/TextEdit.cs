@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// <remarks>
 /// This is the language-server edit shape: a line and character range with its replacement text. The range uses
 /// the line/character unit model documented on <see cref="TextPosition"/>: zero-based positions whose line counts line
-/// breaks and whose character counts UTF-16 code units within the line.
+/// breaks and whose character counts UTF-16 code units within the line. Every range of the edits of one document
+/// addresses the text that the edits were computed for, none of them is applied before another, and overlapping edits
+/// reject the batch (see <see cref="TextEditConversion"/>).
 /// </remarks>
 public sealed record TextEdit
 {

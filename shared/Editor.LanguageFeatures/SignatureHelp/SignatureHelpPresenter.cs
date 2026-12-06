@@ -64,7 +64,7 @@ public sealed class SignatureHelpPresenter : IDisposable
 	/// <param name="textArea">The text area whose signature help the popup shows.</param>
 	/// <param name="buildContent">
 	/// Builds the content for an answer, such as the active signature rendered as Markdown;
-	/// it returns <see langword="null"/> to show nothing, which hides the popup.
+	/// it returns <see langword="null"/> to show nothing, which hides the popup. It runs on the text area's thread.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/> or <paramref name="buildContent"/> is <see langword="null"/>.
@@ -83,7 +83,9 @@ public sealed class SignatureHelpPresenter : IDisposable
 		textArea.Caret.PositionChanged += HandleCaretPositionChanged;
 	}
 
-	/// <summary>Raised when the popup closed on its own, such as on Esc or on a document replacement.</summary>
+	/// <summary>
+	/// Raised on the text area's thread when the popup closed on its own, such as on Esc or on a document replacement.
+	/// </summary>
 	/// <remarks>
 	/// The closes are Esc, a press of a pointer button in the text area, the focus loss of the text area, the deactivation of its window, a document replacement,
 	/// and the toolkit closing the popup. <see cref="Hide"/> and a show that hides the popup raise nothing, so a host

@@ -236,6 +236,42 @@ public sealed class CodeActionPresenter : IDisposable
 		return opened;
 	}
 
+	/// <summary>
+	/// Requests the actions for the current context, and then opens the actions menu anchored at the indicator line
+	/// when actions are available.
+	/// </summary>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// A task that completes with <see langword="true"/> when the menu opened; otherwise, <see langword="false"/> because
+	/// no actions are available, the editor is not connected to a presentation source, or the presenter was disposed.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread; the returned task faults.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled; the returned task is canceled and no menu opens.
+	/// </exception>
+	/// <remarks>
+	/// A host that opens the menu on a gesture, where the controller has not asked for the actions of the current
+	/// context yet, awaits this instead of pairing <see cref="CodeActionController.RequestAsync(CancellationToken)"/> with
+	/// <see cref="TryOpenMenu()"/>. A host that opens the menu at a position of its own awaits that request and calls
+	/// <see cref="TryOpenMenu(Point)"/>. A controller that a <see cref="DiagnosticQuickFixController"/> owns has no context
+	/// to request until a diagnostic is pinned, so a host asks that controller instead, as
+	/// <see cref="DiagnosticQuickFixPresenter"/> does.
+	/// </remarks>
+	public async Task<bool> OpenMenuAsync(CancellationToken cancellationToken = default)
+	{
+		if (_isDisposed)
+			return false;
+
+		_textArea.Dispatcher.VerifyAccess();
+
+		await _controller.RequestAsync(cancellationToken).ConfigureAwait(true);
+
+		// A token that another thread canceled after the request ended must not open the menu.
+		cancellationToken.ThrowIfCancellationRequested();
+
+		return TryOpenMenu();
+	}
+
 	/// <summary>Closes the actions menu when it is open.</summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the text area's thread.</exception>
 	public void CloseMenu()

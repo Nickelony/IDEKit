@@ -27,6 +27,44 @@ public sealed class TextDocumentEditTests
 	}
 
 	[TestMethod]
+	public void With_DocumentUri_ChangesOnlyTheUri()
+	{
+		var original = new TextDocumentEdit(TestDocumentUris.Of("a.lua"), [new TextEdit(default, "replacement")]) { Version = 7 };
+
+		TextDocumentEdit moved = original with { DocumentUri = TestDocumentUris.Of("b.lua") };
+
+		Assert.AreEqual(TestDocumentUris.Of("b.lua").ToString(), moved.DocumentUri.ToString());
+		Assert.AreEqual(7L, moved.Version);
+		Assert.AreSequenceEqual(original.TextEdits, moved.TextEdits);
+		Assert.AreEqual(TestDocumentUris.Of("a.lua").ToString(), original.DocumentUri.ToString());
+	}
+
+	[TestMethod]
+	public void With_TextEdits_CopiesTheListAndKeepsTheOtherMembers()
+	{
+		var original = new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []) { Version = 7 };
+		var textEdits = new List<TextEdit> { new(default, "replacement") };
+
+		TextDocumentEdit changed = original with { TextEdits = textEdits };
+
+		textEdits.Clear();
+
+		Assert.HasCount(1, changed.TextEdits);
+		Assert.AreEqual(7L, changed.Version);
+		Assert.IsEmpty(original.TextEdits);
+	}
+
+	[TestMethod]
+	public void With_NullOrNullElement_Throws()
+	{
+		var original = new TextDocumentEdit(TestDocumentUris.Of("a.lua"), []);
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = original with { DocumentUri = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = original with { TextEdits = null! });
+		Assert.ThrowsExactly<ArgumentException>(() => _ = original with { TextEdits = [null!] });
+	}
+
+	[TestMethod]
 	public void Equals_ValueEqualDistinctSnapshots_AreEqual()
 	{
 		var first = new TextDocumentEdit(TestDocumentUris.Of("doc.lua"), [new TextEdit(default, "replacement")]);

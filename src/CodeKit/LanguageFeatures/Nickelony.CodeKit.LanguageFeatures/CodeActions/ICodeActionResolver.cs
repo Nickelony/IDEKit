@@ -13,6 +13,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// computed the edit. A caller that applies the result still checks the editor's text after the call returns,
 /// because only the caller sees the editor.
 /// </para>
+/// <para>
+/// The host calls it for the one action the user chose, and starts the call on the UI thread. An implementation is
+/// safe to call from any thread, does not block the caller's thread and does not touch UI state, as
+/// <see cref="ICodeActionProvider"/> requires.
+/// </para>
 /// </remarks>
 public interface ICodeActionResolver
 {

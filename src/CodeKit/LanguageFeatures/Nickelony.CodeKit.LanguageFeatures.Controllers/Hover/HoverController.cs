@@ -1,7 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.LanguageFeatures.Hover;
+using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.AsyncCoordination.Requests;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
@@ -12,19 +14,21 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <remarks>
 /// <para>
 /// The controller asks its <see cref="IHoverPointerSource"/> for the document offset under the pointer, and it shows a
-/// result only under the rules of the list below.
+/// result only under the rules of the list below. A request at an offset of the host,
+/// <see cref="RequestAsync(int, CancellationToken)"/>, reads no pointer: it checks the result against that offset instead.
 /// </para>
 /// <list type="bullet">
 /// <item>
 /// <description>
-/// A completed result is shown only when its request is still current, the source still reports the same request
-/// offset, and the optional host context version is unchanged.
+/// A completed result of a pointer request is shown only when its request is still current, the source still reports the
+/// same request offset, and the optional host context version is unchanged; a request at an offset of the host needs no
+/// source answer.
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// A request while the source reports no offset, for example after the pointer left the editor with no move since, has
-/// no hover target. The evaluation then requests nothing and asks the host to hide its popup.
+/// A pointer request while the source reports no offset, for example after the pointer left the editor with no move
+/// since, has no hover target. The evaluation then requests nothing and asks the host to hide its popup.
 /// </description>
 /// </item>
 /// <item>
@@ -57,7 +61,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hover;
 /// <item>
 /// <description>
 /// The controller does not debounce hover requests. Hover-intent policy, such as an initial delay, belongs to whoever
-/// calls <see cref="RequestAsync"/>, which in the editor bindings is the pointer source once the pointer rests.
+/// calls <see cref="RequestAsync(CancellationToken)"/>, which in the editor bindings is the pointer source once the pointer rests.
 /// </description>
 /// </item>
 /// <item>
@@ -167,12 +171,56 @@ public sealed partial class HoverController : IDisposable
 	/// Only the cancellation of <paramref name="cancellationToken"/> propagates. A request that a newer evaluation superseded,
 	/// <see cref="CancelInFlightRequest"/> and the disposal of the controller end the task normally.
 	/// </remarks>
-	public async Task RequestAsync(CancellationToken cancellationToken = default)
+	[SuppressMessage(
+		"ApiDesign",
+		"RS0027:API with optional parameter(s) should have the most parameters among its public overloads",
+		Justification = "The overload with an offset takes a required token, so a call without arguments binds only here."
+	)]
+	public Task RequestAsync(CancellationToken cancellationToken = default) => RequestCoreAsync(pinnedOffset: null, cancellationToken);
+
+	/// <summary>
+	/// Requests hover content for a document offset that the host names, then shows it or a diagnostic, or hides the
+	/// popup when there is nothing to show, as a keyboard command that hovers at the caret does.
+	/// </summary>
+	/// <param name="offset">
+	/// The zero-based document offset to hover; the pointer plays no part. An offset past the end of the document is not
+	/// refused here: it fails inside the decision or the request builder of the host, and the failure is logged as a hover
+	/// failure.
+	/// </param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// A task that completes after the evaluation concluded; a contained failure is logged instead of faulting it.
+	/// </returns>
+	/// <exception cref="ArgumentOutOfRangeException"><paramref name="offset"/> is negative; the returned task faults.</exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the returned task faults.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled
+	/// and the evaluation makes no display decision for the canceled request.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The evaluation is that of <see cref="RequestAsync(CancellationToken)"/> with <paramref name="offset"/> in place of the
+	/// pointer's offset: the same decision, request, supersession and fallback rules apply, and a completed result is shown
+	/// while the request is current and the host context version is unchanged. The pointer is not read, so a pointer that
+	/// leaves the editor or rests elsewhere does not reject the result.
+	/// </para>
+	/// <para>
+	/// The token is required so that only <see cref="RequestAsync(CancellationToken)"/> carries an optional parameter.
+	/// </para>
+	/// </remarks>
+	public Task RequestAsync(int offset, CancellationToken cancellationToken) => RequestCoreAsync(offset, cancellationToken);
+
+	private async Task RequestCoreAsync(int? pinnedOffset, CancellationToken cancellationToken)
 	{
 		if (_lifetime.IsDisposed)
 			return;
 
 		_dispatcher.VerifyAccess();
+
+		if (pinnedOffset is { } offset)
+			ArgumentOutOfRangeException.ThrowIfNegative(offset);
 
 		// A token that is canceled before the call leaves the request in flight and the popup as they are.
 		cancellationToken.ThrowIfCancellationRequested();
@@ -185,7 +233,7 @@ public sealed partial class HoverController : IDisposable
 
 		try
 		{
-			hoveredOffset = _pointerSource.GetHoveredOffset();
+			hoveredOffset = pinnedOffset ?? _pointerSource.GetHoveredOffset();
 
 			if (hoveredOffset is null)
 			{
@@ -226,10 +274,11 @@ public sealed partial class HoverController : IDisposable
 			// The request starts a new generation, so a result of an earlier request cannot publish after this point.
 			int generation = _lifetime.AdvanceGeneration();
 
-			(HoverDecision Decision, int ContextVersion, int Generation) requestState = (
+			(HoverDecision Decision, int ContextVersion, int Generation, int? PinnedOffset) requestState = (
 				Decision: decision,
 				ContextVersion: contextVersion,
-				Generation: generation
+				Generation: generation,
+				PinnedOffset: pinnedOffset
 			);
 
 			requestStarted = true;
@@ -288,6 +337,41 @@ public sealed partial class HoverController : IDisposable
 		}
 	}
 
+	/// <summary>
+	/// How long the pointer rests over the text before the controller requests a hover, or <see langword="null"/> to
+	/// request one only when the host calls <see cref="RequestAsync(CancellationToken)"/>.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The assigned value is negative.</exception>
+	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
+	/// <remarks>
+	/// <para>
+	/// It starts at <see cref="HoverPointerOptions.RestDelay"/> and a host changes it while the controller lives, so a
+	/// host that tunes the delay does not rebuild the controller. The next move of the pointer waits for the new
+	/// delay; a request that is already waiting is canceled when the value becomes <see langword="null"/>, and otherwise
+	/// runs at its old time.
+	/// </para>
+	/// <para>
+	/// A pointer source that does not request hovers on its own, such as a source of a host, reads
+	/// <see langword="null"/> and ignores an assignment.
+	/// </para>
+	/// </remarks>
+	public TimeSpan? RestDelay
+	{
+		get => _pointerSource.RestDelay;
+		set
+		{
+			if (_lifetime.IsDisposed)
+				return;
+
+			_dispatcher.VerifyAccess();
+
+			if (value is { } delay)
+				NumericValidation.ValidateNonNegative(delay, nameof(RestDelay));
+
+			_pointerSource.RestDelay = value;
+		}
+	}
+
 	/// <summary>Cancels the in-flight hover request, if any.</summary>
 	/// <remarks>
 	/// The canceled request's result is rejected because its cancellation token is canceled;
@@ -320,8 +404,8 @@ public sealed partial class HoverController : IDisposable
 	/// <remarks>
 	/// Disposal does not dismiss host popups: the host must close any visible hover or diagnostic popup
 	/// as part of its own teardown, and the controller does not call <c>ShowHover</c> after disposal. After disposal,
-	/// <see cref="RequestAsync"/> returns a completed task and <see cref="CancelInFlightRequest"/>
-	/// and <see cref="InvalidateRequests"/> do nothing.
+	/// <see cref="RequestAsync(CancellationToken)"/> and <see cref="RequestAsync(int, CancellationToken)"/> return
+	/// a completed task, and <see cref="CancelInFlightRequest"/> and <see cref="InvalidateRequests"/> do nothing.
 	/// </remarks>
 	public void Dispose()
 	{
@@ -337,7 +421,7 @@ public sealed partial class HoverController : IDisposable
 	// Publishes a completed hover result on the owner's thread. The checks run here, so the acceptance decision and the display form one dispatched step, and an accepted result is shown for the pointer's current offset.
 	// A throwing check still propagates, so the caller's fallback applies, and only the host show callback is contained and logged as a host-callback failure.
 	private void ShowCompletedHover(
-		(HoverDecision Decision, int ContextVersion, int Generation) state,
+		(HoverDecision Decision, int ContextVersion, int Generation, int? PinnedOffset) state,
 		int hoveredOffset,
 		HoverInformation? hoverInfo
 	)
@@ -367,7 +451,7 @@ public sealed partial class HoverController : IDisposable
 	/// answers when the host supplies it.
 	/// </remarks>
 	private bool TryResolveDisplayState(
-		(HoverDecision Decision, int ContextVersion, int Generation) state,
+		(HoverDecision Decision, int ContextVersion, int Generation, int? PinnedOffset) state,
 		int hoveredOffset,
 		out HoverDecision displayState
 	)
@@ -378,8 +462,9 @@ public sealed partial class HoverController : IDisposable
 			return false;
 
 		// The pointer is re-checked against the same offset before a completed result is shown; a pointer that left the
-		// editor, or maps to no offset, rejects the result.
-		if (_pointerSource.GetHoveredOffset() is not { } currentHoveredOffset)
+		// editor, or maps to no offset, rejects the result. A request for an offset of the host has no pointer to check, so
+		// that offset is the current one.
+		if ((state.PinnedOffset ?? _pointerSource.GetHoveredOffset()) is not { } currentHoveredOffset)
 			return false;
 
 		// A host that supplies the hook owns the hover targeting decision, and a null answer means the host vetoed the position. The hook is asked
@@ -401,7 +486,7 @@ public sealed partial class HoverController : IDisposable
 	}
 
 	// The failure recovery runs a host popup callback from the failure callback. A throwing callback, or a dispatcher that is shutting down while it is marshaled, would escape the caller's event handler, so failures are logged instead.
-	private void ApplyRequestFailure((HoverDecision Decision, int ContextVersion, int Generation) state, int hoveredOffset)
+	private void ApplyRequestFailure((HoverDecision Decision, int ContextVersion, int Generation, int? PinnedOffset) state, int hoveredOffset)
 	{
 		CallbackContainment.TryRun(
 			() =>

@@ -1,3 +1,4 @@
+using Nickelony.CodeKit.Editor;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 using Nickelony.CodeKit.LanguageFeatures.DocumentSymbols;
@@ -93,6 +94,26 @@ public sealed class BreadcrumbsControllerFactoryTests
 		Assert.AreSame(inner, bar.Segments[1].Symbol);
 
 		editor.TextArea.Caret.Offset = 32;
+
+		Assert.IsEmpty(bar.Segments);
+	}
+
+	[TestMethod]
+	public void Create_OffTheEditorThread_ThrowsInvalidOperationExceptionAndConnectsNothing()
+	{
+		TextEditor editor = TestHost.CreateEditor(Text);
+
+		using DocumentSymbolController symbols = CreateSymbols(editor, [Function()]);
+		var bar = new BreadcrumbBar();
+
+		CodeEditor codeEditor = editor.GetCodeEditor();
+
+		Exception? failure = TestThreads.CaptureFailure(() => _ = BreadcrumbsControllerFactory.Create(codeEditor, symbols, bar));
+
+		Assert.IsInstanceOfType<InvalidOperationException>(failure);
+
+		// The check comes before the wiring, so a caret move afterwards reaches no bar.
+		editor.TextArea.Caret.Offset = 3;
 
 		Assert.IsEmpty(bar.Segments);
 	}

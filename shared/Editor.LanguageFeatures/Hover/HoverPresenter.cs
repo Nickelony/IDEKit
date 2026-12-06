@@ -117,7 +117,7 @@ public sealed partial class HoverPresenter : IDisposable
 	/// <param name="buildContent">
 	/// Builds the content for a hover, a diagnostic or both, such as rendered Markdown;
 	/// it returns <see langword="null"/> to show nothing, which hides the popup. It is never called
-	/// with both arguments <see langword="null"/>.
+	/// with both arguments <see langword="null"/>, and it runs on the text area's thread.
 	/// </param>
 	/// <param name="presentation">
 	/// The presentation, or <see langword="null"/> for <see cref="HoverPresentationOptions.Default"/>.
@@ -150,7 +150,9 @@ public sealed partial class HoverPresenter : IDisposable
 		) { }
 
 	/// <param name="textArea">The text area whose hovers the popup shows.</param>
-	/// <param name="buildContent">Builds the content for a hover, a diagnostic or both.</param>
+	/// <param name="buildContent">
+	/// Builds the content for a hover, a diagnostic or both; it runs on the text area's thread.
+	/// </param>
 	/// <param name="presentation">The presentation, or <see langword="null"/> for the defaults.</param>
 	/// <param name="quickFixHooks">The hooks of the quick-fix row, or <see langword="null"/> for none.</param>
 	/// <param name="readsPointerOverPopup">

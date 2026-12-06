@@ -126,6 +126,23 @@ public sealed record CompletionPresentationOptions
 	public bool ShowKind { get; init; }
 
 	/// <summary>
+	/// The words that name the kind of an item in its row and in the name that assistive technology announces,
+	/// or <see langword="null"/> for the English words of the kind, such as "enum member".
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that shows its interface in another language assigns a function that returns the translated words. The
+	/// function runs on the text area's thread, whenever a row or its name is read, and it returns non-blank text;
+	/// <see langword="null"/> or blank text falls back to the English words. It receives every kind except
+	/// <see cref="CompletionItemKind.Generic"/>, which neither the row nor the announced name puts in words.
+	/// </para>
+	/// <para>
+	/// The setting applies to the rows that the default item mapping builds; an item factory of the host builds its own.
+	/// </para>
+	/// </remarks>
+	public Func<CompletionItemKind, string>? DescribeKind { get; init; }
+
+	/// <summary>
 	/// Whether a single click on an item inserts it, <see langword="false"/> by default, where a double click
 	/// inserts it.
 	/// </summary>

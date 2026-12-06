@@ -77,7 +77,10 @@ public sealed partial class StickyScrollStrip
 	/// <summary>Raised on the strip's thread after the user activated a row.</summary>
 	public event EventHandler<HeaderActivatedEventArgs>? HeaderActivated;
 
-	/// <summary>The height of a row; assign the line height of the text view.</summary>
+	/// <summary>
+	/// The height of a row. <see cref="StickyScrollControllerFactory"/> keeps it at the line height of the text view
+	/// and overwrites a host value on the next scroll; a host assigns it only for a strip it shows without the factory.
+	/// </summary>
 	/// <remarks>
 	/// A change rebuilds the rows on show.
 	/// </remarks>
@@ -87,7 +90,11 @@ public sealed partial class StickyScrollStrip
 		set => Assign(ref _rowHeight, value);
 	}
 
-	/// <summary>The number of spaces a tab in a header line shows as.</summary>
+	/// <summary>
+	/// The number of spaces a tab in a header line shows as. <see cref="StickyScrollControllerFactory"/> keeps it at the
+	/// indentation size of the text area and overwrites a host value on the next scroll; a host assigns it only for a
+	/// strip it shows without the factory.
+	/// </summary>
 	/// <remarks>
 	/// A change rebuilds the rows on show.
 	/// </remarks>

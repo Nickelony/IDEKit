@@ -108,6 +108,12 @@ internal sealed class SampleHover : IDisposable
 		);
 	}
 
+	/// <summary>How long the pointer rests over a name before its hover shows.</summary>
+	internal TimeSpan RestDelay
+	{
+		set => _controller.RestDelay = value;
+	}
+
 	internal void ApplyTheme(SampleTheme theme) => _theme = theme;
 
 	public void Dispose()

@@ -21,7 +21,8 @@ public sealed class DocumentSymbol
 	/// <param name="kind">The semantic category of the symbol.</param>
 	/// <param name="range">
 	/// The zero-based full range of the symbol, or <see langword="null"/> to fall
-	/// back to <paramref name="selectionRange"/>.
+	/// back to <paramref name="selectionRange"/>. A symbol whose range and selection range are both
+	/// <see langword="null"/> has no range, and it contains no offset: <see cref="DocumentSymbolPath"/> does not search it.
 	/// </param>
 	/// <param name="selectionRange">
 	/// The zero-based range of the symbol name, or <see langword="null"/> when unknown.
@@ -52,7 +53,10 @@ public sealed class DocumentSymbol
 	/// <summary>The zero-based range of the symbol name, or <see langword="null"/> when unknown.</summary>
 	public TextRange? SelectionRange { get; }
 
-	/// <summary>The zero-based full range of the symbol, falling back to <see cref="SelectionRange"/>.</summary>
+	/// <summary>
+	/// The zero-based full range of the symbol, falling back to <see cref="SelectionRange"/>; <see langword="null"/>
+	/// when neither is known, and such a symbol contains no offset (<see cref="DocumentSymbolPath"/> does not search it).
+	/// </summary>
 	public TextRange? Range { get; }
 
 	/// <summary>

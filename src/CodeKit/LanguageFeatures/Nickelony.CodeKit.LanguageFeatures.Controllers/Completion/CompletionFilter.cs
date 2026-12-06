@@ -12,9 +12,9 @@ public static class CompletionFilter
 	/// </param>
 	/// <param name="word">The word being typed.</param>
 	/// <returns>
-	/// A fresh caller-owned list containing the matching completion items. An empty word returns
-	/// a fresh list containing every item, and a word that matches nothing returns a shared empty array that callers
-	/// must not mutate.
+	/// The matching completion items, as a list that callers read and do not change in any case. A word that matches
+	/// returns a fresh list of the matches, an empty word returns a fresh list of every item, and a word that matches
+	/// nothing returns a shared empty array.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="items"/> or <paramref name="word"/> is <see langword="null"/>.

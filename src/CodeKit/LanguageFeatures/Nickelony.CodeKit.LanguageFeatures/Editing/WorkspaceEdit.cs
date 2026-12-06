@@ -34,6 +34,19 @@ public sealed record WorkspaceEdit
 		_annotationGroups = GroupAnnotations(Changes);
 	}
 
+	/// <summary>Creates an edit of one document that holds the given text edits as its only step.</summary>
+	/// <param name="documentUri">The URI of the document to update.</param>
+	/// <param name="textEdits">The edits to apply to it.</param>
+	/// <returns>An edit whose <see cref="Changes"/> is one <see cref="TextDocumentEdit"/> of the document.</returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="documentUri"/> or <paramref name="textEdits"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="ArgumentException">
+	/// <paramref name="textEdits"/> contains a <see langword="null"/> element.
+	/// </exception>
+	public static WorkspaceEdit ForDocument(DocumentUri documentUri, IReadOnlyList<TextEdit> textEdits) =>
+		new([new TextDocumentEdit(documentUri, textEdits)]);
+
 	/// <summary>The immutable snapshot of the steps, in the order they apply.</summary>
 	public IReadOnlyList<WorkspaceChange> Changes { get; }
 

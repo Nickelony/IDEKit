@@ -132,13 +132,23 @@ public sealed class DocumentColorTests
 	}
 
 	[TestMethod]
-	public void ColorPresentation_RejectsAMissingOrEmptyLabelAndMissingAdditionalTextEdits()
+	public void ColorPresentation_RejectsAMissingOrEmptyLabel()
 	{
 		var edit = new TextIncrementalEdit(new TextRange(0, 0), "x");
 
 		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentation(null!, edit));
 		Assert.ThrowsExactly<ArgumentException>(() => _ = new ColorPresentation(string.Empty, edit));
-		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new ColorPresentation("x", edit) { AdditionalTextEdits = null! });
+	}
+
+	[TestMethod]
+	public void ColorPresentation_AssigningNullAdditionalTextEditsYieldsAnEmptyList()
+	{
+		var edit = new TextIncrementalEdit(new TextRange(0, 0), "x");
+
+		// The setter accepts null ([AllowNull]); the ! only keeps the compiler from flagging the read of the property that follows.
+		var presentation = new ColorPresentation("x", edit) { AdditionalTextEdits = null! };
+
+		Assert.IsEmpty(presentation.AdditionalTextEdits);
 	}
 
 	[TestMethod]

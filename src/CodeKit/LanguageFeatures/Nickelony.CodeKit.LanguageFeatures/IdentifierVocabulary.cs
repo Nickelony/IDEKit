@@ -2,7 +2,7 @@ namespace Nickelony.CodeKit.LanguageFeatures;
 
 /// <summary>
 /// The single home for the custom-identifier rule shared by the open-vocabulary types: an identifier is trimmed
-/// and must not be blank, and a well-known identifier is reserved.
+/// and must not be blank, and a well-known identifier names the well-known member.
 /// </summary>
 /// <remarks>
 /// <see cref="Completion.CompletionItemKind"/>, <see cref="Completion.CompletionContext"/>
@@ -18,8 +18,8 @@ internal static class IdentifierVocabulary
 		return identifier.Trim();
 	}
 
-	// Reports whether a normalized identifier matches a reserved well-known identifier, ignoring case
-	// so a differently-cased spelling of the well-known name is still rejected.
+	// Reports whether a normalized identifier matches a well-known identifier, ignoring case
+	// so a differently-cased spelling of the well-known name is still matched.
 	internal static bool IsReserved(string normalizedIdentifier, string reservedIdentifier) =>
 		string.Equals(normalizedIdentifier, reservedIdentifier, StringComparison.OrdinalIgnoreCase);
 }

@@ -45,8 +45,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.DocumentHighlights;
 /// </item>
 /// <item>
 /// <description>
-/// A brush that the host assigns outranks its key. The host invalidates the view after it, because a brush assigned
-/// between passes applies to the next pass.
+/// A brush that the host assigns outranks its key, and the assignment redraws the layer.
 /// </description>
 /// </item>
 /// <item>
@@ -114,7 +113,11 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	public Brush TextBrush
 	{
 		get => _textBrush ?? _textSource.Value;
-		set => _textBrush = value;
+		set
+		{
+			_textBrush = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The brush that fills an occurrence that reads the symbol.</summary>
@@ -127,7 +130,11 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	public Brush ReadBrush
 	{
 		get => _readBrush ?? _readSource.Value;
-		set => _readBrush = value;
+		set
+		{
+			_readBrush = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The brush that fills an occurrence that writes the symbol.</summary>
@@ -140,7 +147,11 @@ public sealed class DocumentHighlightRenderer : IBackgroundRenderer
 	public Brush WriteBrush
 	{
 		get => _writeBrush ?? _writeSource.Value;
-		set => _writeBrush = value;
+		set
+		{
+			_writeBrush = value;
+			_textView.InvalidateLayer(Layer);
+		}
 	}
 
 	/// <summary>The occurrences the renderer draws now.</summary>

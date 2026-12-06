@@ -192,6 +192,13 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 	/// </remarks>
 	public CompletionPopupPresenter PopupPresenter { get; }
 
+	/// <summary>Whether the completion popup is shown.</summary>
+	/// <remarks>
+	/// It is <see langword="true"/> from the show of a popup until the popup closes, however it closes, and
+	/// <see langword="false"/> after disposal. A popup that was created and never shown does not count.
+	/// </remarks>
+	public bool IsOpen => PopupPresenter.IsPopupOpen;
+
 	/// <summary>Whether a debounced tooltip update is waiting for its delay.</summary>
 	internal bool IsTooltipUpdatePending => _tooltipPresenter.IsUpdatePending;
 

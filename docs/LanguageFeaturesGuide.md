@@ -26,15 +26,17 @@ Two pages hold the feature detail:
   the schemes that its profile lists in `LanguageServerProfile.DocumentSchemes`, which holds `file` by
   default, and a local provider may ignore the URI.
 - Requests addressed by position carry zero-based UTF-16 offsets: `CompletionRequest`, `HoverRequest`,
-  `SignatureHelpRequest`, `ReferenceRequest`, and `RenameRequest`. `CodeActionRequest` carries the requested
-  range in the same units.
+  `SignatureHelpRequest`, `ReferenceRequest`, `RenameRequest`, `RenamePreparationRequest`, `DocumentHighlightRequest`,
+  `LinkedEditingRangeRequest`, `InlineCompletionRequest`, `OnTypeFormattingRequest`, `SelectionRangeRequest`, and
+  `HierarchyRequest`. `CodeActionRequest` carries the requested range in the same units.
 - An offset member is named for what the request addresses:
 
 | Member | Addresses | Carried by |
 | --- | --- | --- |
-| `CaretOffset` | A request made at the caret | `CompletionRequest`, `SignatureHelpRequest`, `CodeActionEditorContext` |
+| `CaretOffset` | A request made at the caret | `CompletionRequest`, `SignatureHelpRequest`, `DocumentHighlightRequest`, `LinkedEditingRangeRequest`, `InlineCompletionRequest`, `OnTypeFormattingRequest`, `CodeActionEditorContext` |
 | `HoveredOffset` | A request made at the pointer | `HoverRequest` |
-| `SymbolOffset` | A symbol the request names | `ReferenceRequest`, `RenameRequest`, and the optional offset of `DefinitionRequest` |
+| `SymbolOffset` | A symbol the request names | `ReferenceRequest`, `RenameRequest`, `RenamePreparationRequest`, `HierarchyRequest`, and the optional offset of `DefinitionRequest` |
+| `Offset` | The position a selection expands from | `SelectionRangeRequest` |
 
 - Requests that identify content by name or filter, and whole-document requests, carry no position:
   `DefinitionRequest`, which also accepts an optional symbol offset, `DocumentSymbolRequest`,
@@ -78,9 +80,10 @@ Two pages hold the feature detail:
   `Nickelony.Lsp.Provider`.
 - **`Generic`** is the presentation fallback for an item whose producer cannot supply a category (it is not a
   protocol kind), and a member with no protocol counterpart is a library-only extension.
-- **`CompletionItemKind.CreateCustom`** defines a category that the host's editor distinguishes. It rejects
-  the identifier of a well-known kind, such as `Generic`, and equality compares the normalized identifier
-  ordinally. A renderer that does not recognize a custom identifier uses `Generic` presentation while
+- **`CompletionItemKind.CreateCustom`** defines a category that the host's editor distinguishes. The identifier
+  of a well-known kind, such as `Generic`, gives that kind, as `FromIdentifier` does, so a category that a host
+  declares keeps working when a later release adds a well-known kind of the same name. Equality compares the
+  normalized identifier ordinally. A renderer that does not recognize a custom identifier uses `Generic` presentation while
   preserving the original `Identifier` value, so custom categories need no registry.
 - **`DocumentSymbolKind`** mirrors the protocol's `SymbolKind` one-to-one and is open the same way. `Section`
   names a part of a document that no code construct declares, such as a header of a script, and `Generic` is
@@ -91,7 +94,8 @@ Two pages hold the feature detail:
 ### Context, markup and identifiers
 
 - **`CompletionContext`** is an open vocabulary (`Invoked` by default). A host defines custom triggers the
-  same way, and the `Invoked` and `TriggerCharacter` identifiers are reserved.
+  same way. The `Invoked` identifier gives `Invoked`, and the `TriggerCharacter` identifier is refused, because only
+  `ForCharacter` creates that trigger with its character.
 - `CompletionContext.ForCharacter` names the character a user typed, and any character qualifies, a whitespace
   character included.
 - **`MarkupContent`** rejects an undefined `MarkupKind` at construction.

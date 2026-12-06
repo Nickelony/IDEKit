@@ -527,6 +527,9 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.Dispose() -
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.HoverController(Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource! pointerSource, Nickelony.CodeKit.LanguageFeatures.Hover.IHoverProvider? provider, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks! hooks, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.InvalidateRequests() -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RequestAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RequestAsync(int offset, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RestDelay.get -> System.TimeSpan?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverController.RestDelay.set -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.get -> System.Func<int, Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverDecision>?
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverControllerHooks.BuildDecision.init -> void
@@ -561,6 +564,8 @@ Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.RestDel
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.HoverPointerOptions.RestDelay.init -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource
 Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource.GetHoveredOffset() -> int?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource.RestDelay.get -> System.TimeSpan?
+Nickelony.CodeKit.LanguageFeatures.Controllers.Hover.IHoverPointerSource.RestDelay.set -> void
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions!
 Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Controllers.Navigation.GoToLineQuickPickOptions? other) -> bool

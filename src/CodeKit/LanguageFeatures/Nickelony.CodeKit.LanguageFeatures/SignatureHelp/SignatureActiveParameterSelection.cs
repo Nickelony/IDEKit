@@ -60,7 +60,10 @@ public readonly record struct SignatureActiveParameterSelection
 	/// </summary>
 	public int? Index => _state == IndexState ? _index : null;
 
-	/// <inheritdoc/>
+	/// <summary>Returns the selection as text.</summary>
+	/// <returns>
+	/// <c>None</c>, <c>NotSpecified</c>, or the zero-based parameter index in the invariant culture.
+	/// </returns>
 	public override string ToString()
 	{
 		return _state switch

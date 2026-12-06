@@ -35,6 +35,7 @@ global using Nickelony.CodeKit.Editor.AutoClosing;
 global using Nickelony.CodeKit.Editor.Bookmarks;
 global using Nickelony.CodeKit.Editor.Brackets;
 global using Nickelony.CodeKit.Editor.Editing;
+global using Nickelony.CodeKit.Editor.Formatting;
 global using Nickelony.CodeKit.Editor.Highlighting;
 global using Nickelony.CodeKit.Editor.Indentation;
 global using Nickelony.CodeKit.Editor.LineEditing;
@@ -47,6 +48,9 @@ global using Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 global using Nickelony.CodeKit.Editor.Wpf.Highlighting;
 global using Nickelony.CodeKit.Editor.Wpf.Indentation;
 global using Nickelony.CodeKit.Editor.Wpf.LineStatus;
+global using Nickelony.CodeKit.LanguageFeatures.Controllers.Formatting;
+global using Nickelony.CodeKit.LanguageFeatures.Formatting;
+global using Nickelony.CodeKit.LanguageFeatures.Wpf.Formatting;
 global using Nickelony.CodeKit.Text.Editing;
 ```
 

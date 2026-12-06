@@ -24,11 +24,7 @@ namespace Nickelony.Samples;
 /// </summary>
 internal sealed class SampleLanguageSession : IDisposable
 {
-	private readonly TextEditor _editor;
-	private readonly SampleLanguageFeatures _features;
 	private readonly DocumentUri _documentUri;
-	private readonly ILogger? _logger;
-	private readonly Func<DefinitionLocation, CancellationToken, Task<bool>>? _tryNavigateToOtherDocumentAsync;
 
 	private SampleTheme _theme;
 
@@ -65,12 +61,8 @@ internal sealed class SampleLanguageSession : IDisposable
 		Action<string>? runCommand = null
 	)
 	{
-		_editor = editor;
-		_features = features;
 		_documentUri = SampleDocuments.UriOf(documentId);
 		_theme = theme;
-		_logger = logger;
-		_tryNavigateToOtherDocumentAsync = tryNavigateToOtherDocumentAsync;
 
 		Diagnostics = SampleDiagnostics.Create(editor, features, documentUri: _documentUri);
 
@@ -140,7 +132,7 @@ internal sealed class SampleLanguageSession : IDisposable
 				editor,
 				provider: features.InlineCompletions,
 				documentUri: _documentUri,
-				isPopupOpen: () => Completion?.Presenter.PopupPresenter.IsPopupOpen == true,
+				isPopupOpen: () => Completion?.Presenter.IsOpen == true,
 				logger
 			);
 
@@ -231,7 +223,7 @@ internal sealed class SampleLanguageSession : IDisposable
 	/// <summary>
 	/// The hover popup, or <see langword="null"/> when the features answer no hover and produce no diagnostic.
 	/// </summary>
-	internal SampleHover? Hover { get; private set; }
+	internal SampleHover? Hover { get; }
 
 	internal SampleSignatureHelp SignatureHelp { get; }
 
@@ -330,28 +322,11 @@ internal sealed class SampleLanguageSession : IDisposable
 
 	internal SampleRename Rename { get; }
 
-	/// <summary>
-	/// Builds the hover again with another rest delay, which the hover controller takes when it is built;
-	/// the other features keep running.
-	/// </summary>
+	/// <summary>Gives the hover another rest delay; the controller takes it for the next move of the pointer.</summary>
 	internal void ApplyHoverDelay(TimeSpan hoverDelay)
 	{
-		if (Hover is null)
-			return;
-
-		Hover.Dispose();
-
-		Hover = new SampleHover(
-			editor: _editor,
-			provider: _features.Hover,
-			documentUri: _documentUri,
-			findDiagnostic: offset => Diagnostics?.FindAt(offset),
-			theme: _theme,
-			restDelay: hoverDelay,
-			tryNavigateToOtherDocumentAsync: _tryNavigateToOtherDocumentAsync,
-			logger: _logger,
-			quickFixHooks: QuickFixes?.Hooks
-		);
+		if (Hover is not null)
+			Hover.RestDelay = hoverDelay;
 	}
 
 	private static Task<bool> NotOpened(DocumentUri target, CancellationToken cancellationToken) => Task.FromResult(false);

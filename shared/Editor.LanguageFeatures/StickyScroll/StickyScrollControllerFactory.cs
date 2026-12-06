@@ -57,6 +57,9 @@ public static class StickyScrollControllerFactory
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/>, <paramref name="symbols"/> or <paramref name="strip"/> is <see langword="null"/>.
 	/// </exception>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the thread that owns <paramref name="textArea"/>.
+	/// </exception>
 	/// <remarks>
 	/// <list type="bullet">
 	/// <item>
@@ -99,9 +102,12 @@ public static class StickyScrollControllerFactory
 		ArgumentNullException.ThrowIfNull(symbols);
 		ArgumentNullException.ThrowIfNull(strip);
 
-		TextView textView = textArea.TextView;
-
 		var dispatcher = UiDispatcher.From(textArea.Dispatcher);
+
+		// The wiring subscribes to the text area and adds the strip to its view, so the thread check comes first and a call from another thread touches nothing.
+		dispatcher.VerifyAccess();
+
+		TextView textView = textArea.TextView;
 
 		StickyScrollController? controller = null;
 

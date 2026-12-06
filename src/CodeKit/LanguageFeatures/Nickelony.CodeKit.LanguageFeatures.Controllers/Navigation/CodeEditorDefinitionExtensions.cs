@@ -571,7 +571,7 @@ public static class CodeEditorDefinitionExtensions
 							navigation = tryNavigateToOtherDocumentAsync(target.Location, cancellationToken);
 						},
 
-						CancellationToken.None
+						cancellationToken
 					)
 					.ConfigureAwait(true);
 
@@ -618,7 +618,7 @@ public static class CodeEditorDefinitionExtensions
 						jump?.Complete();
 				},
 
-				CancellationToken.None
+				cancellationToken
 			)
 			.ConfigureAwait(true);
 

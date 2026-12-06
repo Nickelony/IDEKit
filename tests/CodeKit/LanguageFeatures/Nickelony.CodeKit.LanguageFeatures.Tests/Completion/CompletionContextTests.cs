@@ -36,8 +36,8 @@ public sealed class CompletionContextTests
 	[DataRow("INVOKED")]
 	[DataRow("Invoked")]
 	[DataRow(" Invoked ")]
-	public void CreateCustom_ReservedIdentifierRegardlessOfCasingOrPadding_Throws(string identifier) =>
-		Assert.ThrowsExactly<ArgumentException>(() => CompletionContext.CreateCustom(identifier));
+	public void CreateCustom_InvokedIdentifierRegardlessOfCasingOrPadding_ReturnsInvoked(string identifier) =>
+		Assert.AreSame(CompletionContext.Invoked, CompletionContext.CreateCustom(identifier));
 
 	[TestMethod]
 	public void CreateCustom_RepeatedCalls_ProduceEqualButDistinctInstances()

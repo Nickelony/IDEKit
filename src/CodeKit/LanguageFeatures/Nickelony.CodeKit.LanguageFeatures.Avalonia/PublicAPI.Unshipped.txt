@@ -36,9 +36,14 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.Code
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.Dispose() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.IsMenuOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.Margin.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMargin!
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.OpenMenuAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryOpenMenu() -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryOpenMenu(Avalonia.Point anchor) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresenter.TryOpenMenu(int lineNumber, Avalonia.Point anchor) -> bool
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.DiagnosticQuickFixPresenter
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.DiagnosticQuickFixPresenter.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.DiagnosticQuickFixPresenter.DiagnosticQuickFixPresenter(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Controllers.CodeActions.DiagnosticQuickFixController! quickFixes, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.CodeActionMenuHooks? menuHooks = null) -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.DiagnosticQuickFixPresenter.Hooks.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Hover.HoverQuickFixHooks
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.Close() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.CodeActions.ICodeActionMenu.IsOpen.get -> bool
@@ -89,6 +94,8 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOpt
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.ShowKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.get -> System.TimeSpan
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CommitResolveTimeout.init -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.DescribeKind.get -> System.Func<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItemKind!, string!>?
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.DescribeKind.init -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.CompletionPresentationOptions() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.Equals(Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? other) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions.FilterList.get -> bool
@@ -107,6 +114,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Cance
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.CompletionPresenter(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks? hooks = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dismiss() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<AvaloniaEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.PopupPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter!

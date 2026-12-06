@@ -129,6 +129,33 @@ public sealed partial class CompletionPresenterPopupTests
 #endif // !AVALONIA
 
 	[TestMethod]
+	public void IsOpen_IsTrueWhileThePopupIsShown_AndFalseAfterItClosesAndAfterDisposal()
+	{
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Controller)
+			{
+				Assert.IsFalse(hosted.Completion.IsOpen);
+
+				Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
+				Assert.IsTrue(hosted.Completion.IsOpen);
+
+				hosted.Completion.Dismiss();
+				Assert.IsFalse(hosted.Completion.IsOpen);
+
+				Assert.IsTrue(hosted.Completion.OpenOrRefresh([CreateItem("sample")], TextRange.FromBounds(0, 5)));
+				Assert.IsTrue(hosted.Completion.IsOpen);
+
+				hosted.Completion.Dispose();
+				Assert.IsFalse(hosted.Completion.IsOpen);
+			}
+		}
+	}
+
+	[TestMethod]
 	public void OpenOrRefresh_EqualMinAndMaxWidth_PinsThePopupWidth()
 	{
 		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =

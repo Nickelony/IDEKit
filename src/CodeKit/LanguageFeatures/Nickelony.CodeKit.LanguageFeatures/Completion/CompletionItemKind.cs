@@ -151,31 +151,28 @@ public sealed class CompletionItemKind : IEquatable<CompletionItemKind>
 	/// <summary>The stable serialized identifier for this completion category.</summary>
 	public string Identifier { get; }
 
-	/// <summary>Creates a custom completion category.</summary>
+	/// <summary>Creates a custom completion category, or returns the well-known one that the identifier names.</summary>
 	/// <param name="identifier">
-	/// The custom identifier. After trimming, it must not be blank and must not match a well-known
-	/// category case-insensitively.
+	/// The custom identifier. After trimming, it must not be blank. An identifier that matches a well-known
+	/// category case-insensitively names that category.
 	/// </param>
 	/// <returns>
-	/// An immutable custom completion category; repeated calls with the same identifier produce
-	/// equal (but distinct) instances.
+	/// The well-known category that the identifier matches case-insensitively; otherwise, an immutable custom
+	/// completion category; repeated calls with the same identifier produce equal (but distinct) instances.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="identifier"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentException">The identifier is blank or reserved for a well-known category.</exception>
+	/// <exception cref="ArgumentException">The identifier is blank.</exception>
+	/// <remarks>
+	/// The method states a host's intent to add a category, and <see cref="FromIdentifier(string)"/> parses a stored one.
+	/// Both give the well-known member for a well-known name, so a host that declares a category in a static initializer
+	/// keeps working when a later release of the library adds a well-known member of that name.
+	/// </remarks>
 	/// <example>
 	/// <code>
 	/// CompletionItemKind kind = CompletionItemKind.CreateCustom("vendor.type");
 	/// </code>
 	/// </example>
-	public static CompletionItemKind CreateCustom(string identifier)
-	{
-		string normalizedIdentifier = IdentifierVocabulary.Normalize(identifier);
-
-		if (s_wellKnownKinds.ContainsKey(normalizedIdentifier))
-			throw new ArgumentException($"The completion-kind identifier '{normalizedIdentifier}' is reserved.", nameof(identifier));
-
-		return new CompletionItemKind(normalizedIdentifier);
-	}
+	public static CompletionItemKind CreateCustom(string identifier) => FromIdentifier(identifier);
 
 	/// <summary>
 	/// Creates a category from a serialized identifier, retaining unknown identifiers as custom categories.

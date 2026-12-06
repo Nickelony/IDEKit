@@ -49,7 +49,8 @@ public static class InlineCompletionControllerFactory
 	/// <param name="configureGenerator">
 	/// Configures the generator, for example its style, before the first request,
 	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the suggestion on show
-	/// with <see cref="InlineCompletionGenerator.Ghost"/>.
+	/// with <see cref="InlineCompletionGenerator.Ghost"/>. The callback runs exactly once, synchronously, before
+	/// <c>Create</c> returns.
 	/// </param>
 	/// <param name="handleKeys">
 	/// Whether the text area binds the keys of the suggestion, or <see langword="false"/> for a host that routes

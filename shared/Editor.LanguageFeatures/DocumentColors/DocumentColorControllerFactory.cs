@@ -53,6 +53,7 @@ public static class DocumentColorControllerFactory
 	/// Configures the generator, for example to subscribe to <see cref="DocumentColorGenerator.ColorActivated"/>,
 	/// before the controller asks for the first colors, or <see langword="null"/> to keep its defaults. A host keeps
 	/// the generator to read the colors on show with <see cref="DocumentColorGenerator.Colors"/>.
+	/// The callback runs exactly once, synchronously, before <c>Create</c> returns.
 	/// </param>
 	/// <param name="options">
 	/// The controller options, or <see langword="null"/> to use the defaults; a host with a separate presenter

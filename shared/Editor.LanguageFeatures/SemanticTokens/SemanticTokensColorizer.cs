@@ -23,8 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.SemanticTokens;
 /// <summary>Applies the styles that a resolver gives semantic tokens while the editor renders the text view.</summary>
 /// <remarks>
 /// <para>
-/// The host removes the colorizer from the text view's line transformers before the view
-/// is torn down. <see cref="SetTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
+/// A host that added the colorizer itself removes it from the text view's line transformers before the view
+/// is torn down; the controller of <see cref="SemanticTokensControllerFactory"/> removes its own on <c>Dispose</c>.
+/// <see cref="SetTokens"/> and <see cref="ClearTokens"/> must be called on the UI thread and throw
 /// <see cref="InvalidOperationException"/> off it.
 /// </para>
 /// <para>

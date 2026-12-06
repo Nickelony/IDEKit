@@ -17,7 +17,9 @@ public sealed record FoldingRange
 	private readonly FoldingRangeKind _kind = FoldingRangeKind.None;
 
 	/// <param name="startLine">The zero-based index of the line that stays visible when the range is folded.</param>
-	/// <param name="endLine">The zero-based index of the last line that the fold hides.</param>
+	/// <param name="endLine">
+	/// The zero-based index of the last line of the range, which the fold hides unless it is <paramref name="startLine"/>.
+	/// </param>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="startLine"/> is negative,
 	/// or <paramref name="endLine"/> is less than <paramref name="startLine"/>.
@@ -34,7 +36,9 @@ public sealed record FoldingRange
 	/// <summary>The zero-based index of the line that stays visible when the range is folded.</summary>
 	public int StartLine { get; }
 
-	/// <summary>The zero-based index of the last line that the fold hides.</summary>
+	/// <summary>
+	/// The zero-based index of the last line of the range, which the fold hides unless it is <see cref="StartLine"/>.
+	/// </summary>
 	public int EndLine { get; }
 
 	/// <summary>What the range hides; <see cref="FoldingRangeKind.None"/> when it has no kind.</summary>

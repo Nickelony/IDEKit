@@ -163,7 +163,8 @@ async Task<CompletionItem> ResolveDetailAsync(CancellationToken cancellationToke
 }
 ```
 
-The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged.
+The merged item carries no resolve callback, so a second `ResolveAsync` returns it unchanged. A merge that adds
+nothing returns the original item, resolve callback included, so `CanResolve` stays `true` on it.
 
 A language-server provider, which returns a merged item from its callback, sets `ResolveBeforeCommit` on its
 items, so a commit uses the returned item as it is. A server that sends the additional edits or the command of
@@ -220,6 +221,7 @@ the listed item with the edit that the command stands for.
 
 - `WorkspaceEdit.Changes` lists the steps of an edit in the order they apply. A step is a `TextDocumentEdit`
   for the text of one document, or a `CreateFile`, `RenameFile` or `DeleteFile` for a file operation.
+- `WorkspaceEdit.ForDocument(documentUri, textEdits)` builds the common edit of one document with the one step.
 - `DocumentEdits` lists the text steps alone, so a host that applies only text reads it and misses the file
   operations.
 - A provider returns a file operation only to a host that opted in. For any other host, it fails closed rather

@@ -33,16 +33,26 @@ public abstract record ResourceOperation : WorkspaceChange
 /// </remarks>
 public sealed record CreateFile : ResourceOperation
 {
+	private readonly DocumentUri _documentUri;
+
 	/// <param name="documentUri">The URI of the file to create.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	public CreateFile(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		DocumentUri = documentUri;
+		_documentUri = documentUri;
 	}
 
 	/// <summary>The URI of the file to create.</summary>
-	public DocumentUri DocumentUri { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the operation.
+	/// </remarks>
+	public DocumentUri DocumentUri
+	{
+		get => _documentUri;
+		init => _documentUri = value ?? throw new ArgumentNullException(nameof(value));
+	}
 
 	/// <summary>Whether an existing file is emptied.</summary>
 	public bool Overwrite { get; init; }
@@ -76,6 +86,9 @@ public sealed record CreateFile : ResourceOperation
 /// </remarks>
 public sealed record RenameFile : ResourceOperation
 {
+	private readonly DocumentUri _oldDocumentUri;
+	private readonly DocumentUri _newDocumentUri;
+
 	/// <param name="oldDocumentUri">The URI of the resource before the rename.</param>
 	/// <param name="newDocumentUri">The URI of the resource after the rename.</param>
 	/// <exception cref="ArgumentNullException">
@@ -86,15 +99,31 @@ public sealed record RenameFile : ResourceOperation
 		ArgumentNullException.ThrowIfNull(oldDocumentUri);
 		ArgumentNullException.ThrowIfNull(newDocumentUri);
 
-		OldDocumentUri = oldDocumentUri;
-		NewDocumentUri = newDocumentUri;
+		_oldDocumentUri = oldDocumentUri;
+		_newDocumentUri = newDocumentUri;
 	}
 
 	/// <summary>The URI of the resource before the rename.</summary>
-	public DocumentUri OldDocumentUri { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the operation.
+	/// </remarks>
+	public DocumentUri OldDocumentUri
+	{
+		get => _oldDocumentUri;
+		init => _oldDocumentUri = value ?? throw new ArgumentNullException(nameof(value));
+	}
 
 	/// <summary>The URI of the resource after the rename.</summary>
-	public DocumentUri NewDocumentUri { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the operation.
+	/// </remarks>
+	public DocumentUri NewDocumentUri
+	{
+		get => _newDocumentUri;
+		init => _newDocumentUri = value ?? throw new ArgumentNullException(nameof(value));
+	}
 
 	/// <summary>Whether an existing destination file is replaced.</summary>
 	public bool Overwrite { get; init; }
@@ -128,16 +157,26 @@ public sealed record RenameFile : ResourceOperation
 /// </remarks>
 public sealed record DeleteFile : ResourceOperation
 {
+	private readonly DocumentUri _documentUri;
+
 	/// <param name="documentUri">The URI of the resource to delete.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	public DeleteFile(DocumentUri documentUri)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
-		DocumentUri = documentUri;
+		_documentUri = documentUri;
 	}
 
 	/// <summary>The URI of the resource to delete.</summary>
-	public DocumentUri DocumentUri { get; }
+	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the operation.
+	/// </remarks>
+	public DocumentUri DocumentUri
+	{
+		get => _documentUri;
+		init => _documentUri = value ?? throw new ArgumentNullException(nameof(value));
+	}
 
 	/// <summary>Whether the content of a folder is deleted with it.</summary>
 	public bool Recursive { get; init; }

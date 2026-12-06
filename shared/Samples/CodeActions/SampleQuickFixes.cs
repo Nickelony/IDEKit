@@ -29,7 +29,7 @@ namespace Nickelony.Samples;
 internal sealed class SampleQuickFixes : IDisposable
 {
 	private readonly DiagnosticQuickFixController _controller;
-	private readonly CodeActionPresenter _presenter;
+	private readonly DiagnosticQuickFixPresenter _presenter;
 
 	/// <param name="editor">The editor whose diagnostics the quick fixes belong to.</param>
 	/// <param name="provider">Answers the code-action requests.</param>
@@ -54,18 +54,11 @@ internal sealed class SampleQuickFixes : IDisposable
 			logger
 		);
 
-		// The presenter's light-bulb margin stays out of the editor: this controller serves the hover, and the menu opens at the place of the popup.
-		_presenter = new CodeActionPresenter(
-			editor.TextArea,
-			_controller.Controller,
-			presentation: new CodeActionPresentationOptions { MenuOptions = CodeActionMenuOptions.Default with { RefreshOpenMenu = true } }
-		);
-
-		Hooks = new HoverQuickFixHooks(HasQuickFixesAsync: _controller.RequestAsync, TryOpenQuickFixes: (_, anchor) => _presenter.TryOpenMenu(anchor));
+		_presenter = new DiagnosticQuickFixPresenter(editor.TextArea, _controller);
 	}
 
 	/// <summary>The hooks that give the hover popup of a diagnostic its quick-fix row.</summary>
-	internal HoverQuickFixHooks Hooks { get; }
+	internal HoverQuickFixHooks Hooks => _presenter.Hooks;
 
 	public void Dispose()
 	{

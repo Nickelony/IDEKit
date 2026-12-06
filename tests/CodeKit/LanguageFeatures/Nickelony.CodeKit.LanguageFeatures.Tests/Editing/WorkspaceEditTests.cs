@@ -12,6 +12,73 @@ public sealed class WorkspaceEditTests
 	public void Constructor_NullElement_ThrowsArgumentException() => Assert.ThrowsExactly<ArgumentException>(() => new WorkspaceEdit([null!]));
 
 	[TestMethod]
+	public void ForDocument_HoldsOneStepForTheDocument()
+	{
+		DocumentUri uri = TestDocumentUris.Of("a.lua");
+		TextEdit textEdit = new(new TextPositionRange(new TextPosition(0, 0), new TextPosition(0, 1)), "x");
+
+		WorkspaceEdit edit = WorkspaceEdit.ForDocument(uri, [textEdit]);
+
+		TextDocumentEdit step = Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit.Changes));
+
+		Assert.AreEqual(uri.ToString(), step.DocumentUri.ToString());
+		Assert.AreSequenceEqual([textEdit], step.TextEdits);
+		Assert.AreEqual(new WorkspaceEdit([new TextDocumentEdit(uri, [textEdit])]), edit);
+		Assert.IsTrue(edit.HasChanges);
+	}
+
+	[TestMethod]
+	public void ForDocument_NullArgumentsOrAnEditElement_Throw()
+	{
+		DocumentUri uri = TestDocumentUris.Of("a.lua");
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceEdit.ForDocument(null!, []));
+		Assert.ThrowsExactly<ArgumentNullException>(() => WorkspaceEdit.ForDocument(uri, null!));
+		Assert.ThrowsExactly<ArgumentException>(() => WorkspaceEdit.ForDocument(uri, [null!]));
+	}
+
+	[TestMethod]
+	public void With_ResourceOperationUris_CopiesEveryOtherMember()
+	{
+		var annotation = new ChangeAnnotation("Rename the module");
+		DocumentUri a = TestDocumentUris.Of("a.lua");
+		DocumentUri b = TestDocumentUris.Of("b.lua");
+
+		CreateFile create = new CreateFile(a) { Overwrite = true, Annotation = annotation } with { DocumentUri = b };
+		DeleteFile delete = new DeleteFile(a) { Recursive = true, Annotation = annotation } with { DocumentUri = b };
+
+		RenameFile rename = new RenameFile(a, b) { IgnoreIfExists = true, Annotation = annotation } with
+		{
+			NewDocumentUri = a,
+			OldDocumentUri = b,
+		};
+
+		Assert.AreEqual(b.ToString(), create.DocumentUri.ToString());
+		Assert.IsTrue(create.Overwrite);
+		Assert.AreSame(annotation, create.Annotation);
+
+		Assert.AreEqual(b.ToString(), delete.DocumentUri.ToString());
+		Assert.IsTrue(delete.Recursive);
+		Assert.AreSame(annotation, delete.Annotation);
+
+		Assert.AreEqual(b.ToString(), rename.OldDocumentUri.ToString());
+		Assert.AreEqual(a.ToString(), rename.NewDocumentUri.ToString());
+		Assert.IsTrue(rename.IgnoreIfExists);
+		Assert.AreSame(annotation, rename.Annotation);
+	}
+
+	[TestMethod]
+	public void With_NullResourceOperationUri_Throws()
+	{
+		DocumentUri a = TestDocumentUris.Of("a.lua");
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new CreateFile(a) with { DocumentUri = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new DeleteFile(a) with { DocumentUri = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new RenameFile(a, a) with { OldDocumentUri = null! });
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new RenameFile(a, a) with { NewDocumentUri = null! });
+	}
+
+	[TestMethod]
 	public void HasChanges_EmptyDocumentList_IsFalse()
 	{
 		var workspaceEdit = new WorkspaceEdit([]);

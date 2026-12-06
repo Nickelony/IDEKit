@@ -33,6 +33,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// that close does not cancel a request that newer typing scheduled; only a close by the user or the host does.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public interface ICompletionPresenter

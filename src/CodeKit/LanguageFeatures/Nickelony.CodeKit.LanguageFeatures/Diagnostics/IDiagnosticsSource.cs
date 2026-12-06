@@ -28,7 +28,15 @@ public interface IDiagnosticsSource
 {
 	/// <summary>Raised when the source's current diagnostics for a document change.</summary>
 	/// <remarks>
+	/// <para>
 	/// The diagnostics list is an owned immutable snapshot that remains valid after the callback returns.
+	/// </para>
+	/// <para>
+	/// The event is raised on a thread of the source's choosing, so a handler marshals to the thread of its view
+	/// and returns quickly, as <c>DiagnosticsSourceExtensions.Subscribe</c> does for a controller. A source that raises
+	/// on a fixed thread, such as <c>ProjectDiagnosticsSource</c>, says so in its own documentation.
+	/// <see cref="GetDiagnostics"/> may be called from any thread.
+	/// </para>
 	/// </remarks>
 	event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 

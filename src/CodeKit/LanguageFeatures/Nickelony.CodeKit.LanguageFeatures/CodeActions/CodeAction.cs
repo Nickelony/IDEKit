@@ -84,7 +84,10 @@ public sealed record CodeAction
 	/// <summary>
 	/// The workspace edit the action applies, or <see langword="null"/> when the action carries none.
 	/// </summary>
-	public WorkspaceEdit? Edit { get; }
+	/// <remarks>
+	/// A <c>with</c> expression assigns it, and copies every other member of the action.
+	/// </remarks>
+	public WorkspaceEdit? Edit { get; init; }
 
 	/// <summary>
 	/// The command the provider runs after the action's edit is applied, or <see langword="null"/> when the action

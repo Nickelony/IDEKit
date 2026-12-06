@@ -53,7 +53,8 @@ public static class DocumentLinkControllerFactory
 	/// <param name="configureColorizer">
 	/// Configures the colorizer, for example its style, before the controller asks for the first links,
 	/// or <see langword="null"/> to keep its defaults. A host keeps the colorizer to find the link at the caret
-	/// with <see cref="DocumentLinkColorizer.FindAt"/>.
+	/// with <see cref="DocumentLinkColorizer.FindAt"/>. The callback runs exactly once, synchronously, before
+	/// <c>Create</c> returns.
 	/// </param>
 	/// <param name="modifiers">
 	/// The modifier keys an opening click holds, and no others. Where the parameter accepts <see langword="null"/>,
