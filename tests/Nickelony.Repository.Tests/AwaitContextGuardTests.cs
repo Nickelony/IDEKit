@@ -127,6 +127,11 @@ public sealed partial class AwaitContextGuardTests
 		(
 			"shared/Editor.Documents.Views/InlineReviewPresenter.cs: InlineReviewPresenter.DecideAsync",
 			"The presenter belongs to the thread of the editor, which a shared home compiles for both bindings, and it raises the completion of a click on that thread after the await."
+		),
+
+		(
+			"src/Toolkit/TreeList/Nickelony.Toolkit.TreeList.Files/FileClipboardService.cs: FileClipboardService.PasteAsync",
+			"The move question of a host may show a dialog of the tree, so the paste comes back to the thread that called it after the read of the clipboard, and the work after the question resumes on any thread."
 		)
 	);
 
