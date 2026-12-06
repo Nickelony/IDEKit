@@ -169,10 +169,11 @@ touches the UI marshals itself.
 
 A host with a view coordinator takes its hooks from `DocumentViewReloadHooksFactory` of
 `Nickelony.CodeKit.Documents.Views`: they have the views publish their held-back edits, reload through the
-coordinator, resolve a conflict with the host's answer, and start the host's decision and failure callbacks on
-the dispatcher thread. A host can also receive each reload that changed the text, with the snapshots before
-and after, to review the outside write in the [document views history
-guide](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
+coordinator, resolve a conflict with the host's answer, and start the host's decision callback and the report
+callbacks on the dispatcher thread. A host passes the report callbacks (a failed reload, a reload that changed the
+text, a resolution and a faulted pass) as one optional `DocumentViewReloadReportHooks`, whose properties are all
+optional, and receives each reload that changed the text, with the snapshots before and after, to review the outside
+write in the [document views history guide](DocumentViewsHistoryGuide.md#an-outside-write-to-an-open-document).
 
 A reload that the views blocked reaches no store, so the hooks report it as `BlockedByViews` with the current
 snapshot, and a token canceled during the publication is reported as `Canceled`. A resolution counts as resolved
@@ -191,27 +192,29 @@ var reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(
         coordinator,
         dispatcher,
         (conflict, token) => AskUserAsync(conflict, token),
-        reportPassFaultAsync: (exception, token) => ShowStatusAsync($"Reload failed: {exception.Message}", token)));
+        new DocumentViewReloadReportHooks
+        {
+            ReportPassFaultAsync = (exception, token) => ShowStatusAsync($"Reload failed: {exception.Message}", token),
+        }));
 
 reloads.QueueFiles(changedPaths);
 _ = reloads.StartProcessingQueuedFilesAsync(lifetime);
 ```
 
 `StartProcessingQueuedFilesAsync` starts the pass without waiting for it, and observes it: a hook that throws faults the
-pass, and the exception reaches `FileReloadHooks.ReportPassFaultAsync` (the factory takes it as `reportPassFaultAsync`)
-instead of an unobserved task. A canceled pass is no fault. The files that the pass had not reloaded stay queued, and
+pass, and the exception reaches `FileReloadHooks.ReportPassFaultAsync` (the factory sets it from the
+`ReportPassFaultAsync` of its `DocumentViewReloadReportHooks`) instead of an unobserved task. A canceled pass is no fault. The files that the pass had not reloaded stay queued, and
 the task it returns never faults, so a host that shuts down awaits it. A coordinator whose hooks set no
 `ReportPassFaultAsync` drops the fault, so a host that wants to see it sets the hook, as the example does. The hook is
 not serialized: a report can run while a later pass reports its own. A host that awaits `ProcessQueuedFilesAsync`
 itself receives the exception from that call. `ProcessFileChangesAsync` queues the created and changed files of a
 `FileChangeBatch` and starts the pass in one call, as `SampleFileReloader` does.
 
-A host that needs to see how a conflict ended sets `ReportResolutionAsync` (the factory takes it as
-`reportResolutionAsync`), which receives each answer of the resolver that is not `null`, whatever its outcome, so it
-does not wrap the resolver.
+A host that needs to see how a conflict ended sets `ReportResolutionAsync` of its `DocumentViewReloadReportHooks`,
+which receives each answer of the resolver that is not `null`, whatever its outcome, so it does not wrap the resolver.
 
 [`SampleFileReloader`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleFileReloader.cs) runs the passes for a file watcher, with the
-hooks that [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) builds with the factory's `reportReloadedAsync` and `reportResolutionAsync` to move the saved text of the change markers.
+hooks that [`SampleDocuments`](https://github.com/Nickelony/Toolkit/blob/main/shared/Samples/Documents/SampleDocuments.cs) builds with the `ReportReloadedAsync` and `ReportResolutionAsync` of a `DocumentViewReloadReportHooks` to move the saved text of the change markers.
 
 ## The document change-set applier
 

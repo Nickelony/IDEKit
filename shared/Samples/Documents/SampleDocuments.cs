@@ -100,10 +100,14 @@ internal sealed class SampleDocuments : IAsyncDisposable
 			coordinator: _coordinator,
 			dispatcher,
 			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithLogical),
-			reportFailureAsync: (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
-			reportReloadedAsync: ReportReloadedAsync,
-			reportResolutionAsync: ReportResolutionAsync,
-			reportPassFaultAsync: (exception, _) => ReportAsync($"Reload failed: {exception.Message}")
+
+			reportHooks: new DocumentViewReloadReportHooks
+			{
+				ReportFailureAsync = (result, _) => ReportAsync($"Reload failed: {result.Outcome}"),
+				ReportReloadedAsync = ReportReloadedAsync,
+				ReportResolutionAsync = ReportResolutionAsync,
+				ReportPassFaultAsync = (exception, _) => ReportAsync($"Reload failed: {exception.Message}"),
+			}
 		);
 
 		Reloader = new SampleFileReloader(documents: _store, hooks, ReportAsync, watcherFactory, ignoredFolderPath, logger);

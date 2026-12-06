@@ -20,40 +20,21 @@ public static class DocumentViewReloadHooksFactory
 	/// <param name="dispatcher">
 	/// The dispatcher of the thread that owns the views,
 	/// which is the one the coordinator was constructed with. The hooks start <paramref name="decideConflictAsync"/>
-	/// and <paramref name="reportFailureAsync"/> on it, so each may show a dialog.
+	/// and each callback of <paramref name="reportHooks"/> on it, so each may show a dialog.
 	/// </param>
 	/// <param name="decideConflictAsync">
 	/// Answers how to resolve a file that changed on disk while its document had unsaved changes; an answer of
-	/// <see langword="null"/> keeps the conflict, which <paramref name="reportFailureAsync"/> then receives.
-	/// It starts on the dispatcher thread.
+	/// <see langword="null"/> keeps the conflict, which <see cref="DocumentViewReloadReportHooks.ReportFailureAsync"/>
+	/// then receives. It starts on the dispatcher thread.
 	/// </param>
-	/// <param name="reportFailureAsync">
-	/// Receives a reload that failed and a conflict that stayed,
-	/// or <see langword="null"/> to report nothing. It starts on the dispatcher thread.
-	/// </param>
-	/// <param name="reportReloadedAsync">
-	/// Receives a reload that replaced the text of a document, with the snapshot
-	/// before and the snapshot after, or <see langword="null"/> to report nothing. It starts on the dispatcher
-	/// thread once every view follows the file, and the reload pass waits for it. A fault of the callback
-	/// does not fail the pass, because the hooks post it to the dispatcher, where the toolkit's unhandled-exception
-	/// handler sees it.
-	/// </param>
-	/// <param name="reportResolutionAsync">
-	/// Receives the result of each conflict resolution that the coordinator answered, whatever its outcome, or
-	/// <see langword="null"/> to observe none. It starts on the dispatcher thread after every view follows the
-	/// resolution, and the reload pass waits for it. A fault of the callback does not fail the pass, because the hooks
-	/// post it to the dispatcher, as they do for <paramref name="reportReloadedAsync"/>.
-	/// </param>
-	/// <param name="reportPassFaultAsync">
-	/// Receives the exception that faulted a pass started by
-	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>, or <see langword="null"/> to
-	/// report nothing. It starts on the dispatcher thread, so it may show a message; it is not serialized, so it may
-	/// run while the report of another pass is still open. An exception that it throws is dropped.
+	/// <param name="reportHooks">
+	/// The callbacks that report a reload that failed, a reload that replaced the text of a document, a conflict
+	/// resolution and a pass that faulted, or <see langword="null"/> to report nothing.
 	/// </param>
 	/// <returns>
-	/// The hooks; a host observes a reload through <paramref name="reportReloadedAsync"/> and a resolution through
-	/// <paramref name="reportResolutionAsync"/>, for example to move a change-marker baseline, instead of wrapping
-	/// them.
+	/// The hooks; a host observes a reload through <see cref="DocumentViewReloadReportHooks.ReportReloadedAsync"/> and a
+	/// resolution through <see cref="DocumentViewReloadReportHooks.ReportResolutionAsync"/>, for example to move a
+	/// change-marker baseline, instead of wrapping them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflictAsync"/>
@@ -72,15 +53,17 @@ public static class DocumentViewReloadHooksFactory
 		IDocumentViewCoordinator coordinator,
 		IUiDispatcher dispatcher,
 		Func<DocumentReloadResult, CancellationToken, Task<DocumentConflictResolutionMode?>> decideConflictAsync,
-		Func<DocumentReloadResult, CancellationToken, Task>? reportFailureAsync = null,
-		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = null,
-		Func<DocumentConflictResolutionResult, CancellationToken, Task>? reportResolutionAsync = null,
-		Func<Exception, CancellationToken, Task>? reportPassFaultAsync = null
+		DocumentViewReloadReportHooks? reportHooks = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(coordinator);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 		ArgumentNullException.ThrowIfNull(decideConflictAsync);
+
+		Func<DocumentReloadResult, CancellationToken, Task>? reportFailureAsync = reportHooks?.ReportFailureAsync;
+		Func<DocumentSnapshot, DocumentSnapshot, CancellationToken, Task>? reportReloadedAsync = reportHooks?.ReportReloadedAsync;
+		Func<DocumentConflictResolutionResult, CancellationToken, Task>? reportResolutionAsync = reportHooks?.ReportResolutionAsync;
+		Func<Exception, CancellationToken, Task>? reportPassFaultAsync = reportHooks?.ReportPassFaultAsync;
 
 		return new FileReloadHooks<DocumentConflictResolutionMode?>
 		{
