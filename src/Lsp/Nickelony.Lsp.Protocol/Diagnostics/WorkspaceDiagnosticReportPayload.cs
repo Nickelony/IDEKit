@@ -8,7 +8,8 @@ namespace Nickelony.Lsp.Protocol;
 /// </summary>
 /// <param name="Items">
 /// The reports of the documents the answer covers; an empty list is an answer with no reports
-/// (a streaming server's final answer), and <see langword="null"/> means that the answer carried no items member.
+/// (a streaming server's final answer), and <see langword="null"/> means that the answer carried no items array
+/// (the member was absent or <see langword="null"/>).
 /// </param>
 /// <remarks>
 /// A server that streams sends each partial report as this shape in a <c>$/progress</c> notification and answers

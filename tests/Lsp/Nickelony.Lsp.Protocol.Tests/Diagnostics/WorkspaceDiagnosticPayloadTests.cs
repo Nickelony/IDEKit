@@ -127,9 +127,11 @@ public sealed class WorkspaceDiagnosticPayloadTests
 	}
 
 	[TestMethod]
-	public void WorkspaceDiagnosticReportPayload_ReadsAnAnswerWithoutAnItemsMemberAsNull()
+	[DataRow("{ }", DisplayName = "An absent items member")]
+	[DataRow("""{ "items": null }""", DisplayName = "A null items member")]
+	public void WorkspaceDiagnosticReportPayload_ReadsAnAnswerWithoutAnItemsArrayAsNull(string json)
 	{
-		WorkspaceDiagnosticReportPayload report = WireJsonTestHelpers.Deserialize<WorkspaceDiagnosticReportPayload>("{ }");
+		WorkspaceDiagnosticReportPayload report = WireJsonTestHelpers.Deserialize<WorkspaceDiagnosticReportPayload>(json);
 		Assert.IsNull(report.Items);
 	}
 }
