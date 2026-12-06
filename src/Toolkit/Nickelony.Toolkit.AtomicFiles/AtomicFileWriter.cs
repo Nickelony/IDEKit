@@ -46,6 +46,14 @@ namespace Nickelony.Toolkit.AtomicFiles;
 /// and an <see cref="AtomicWriteOptions.CheckPreconditionAsync"/> detects a change that happened before the publish.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// Every await of <see cref="WriteAsync"/> and <see cref="WriteStreamAsync"/> resumes without the context of the caller
+/// (<c>ConfigureAwait(false)</c>), and the delays of the retries are bounded, so a synchronous caller may block
+/// on the task without a deadlock, as long as a callback that it passes does not wait for the blocked thread,
+/// such as by an await that resumes on the context of the caller.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class AtomicFileWriter
@@ -73,6 +81,7 @@ public sealed class AtomicFileWriter
 
 	/// <summary>Creates a writer that publishes and cleans up through the given operations.</summary>
 	/// <param name="primitives">The operations to publish and clean up with.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="primitives"/> is <see langword="null"/>.</exception>
 	public AtomicFileWriter(AtomicFilePrimitives primitives)
 	{
 		ArgumentNullException.ThrowIfNull(primitives);
@@ -119,7 +128,9 @@ public sealed class AtomicFileWriter
 	/// </summary>
 	/// <param name="destinationPath">The path of the file to write.</param>
 	/// <param name="writeContentAsync">
-	/// Writes the complete new content to the staged stream, which is positioned at the start and writable.
+	/// Writes the complete new content to the staged stream, which is positioned at the start and writable. It starts
+	/// on the thread that calls this method and may continue on a pool thread, so it touches no object that a thread
+	/// owns without marshaling to that thread.
 	/// </param>
 	/// <param name="options">
 	/// What to expect at the destination, or <see langword="null"/> for <see cref="AtomicWriteOptions.Default"/>.

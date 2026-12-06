@@ -19,6 +19,7 @@ public interface IDragSourcePolicy
 	/// <returns>
 	/// The items; a policy that drags what the control found returns <see cref="DragSourceRequest.Items"/>.
 	/// </returns>
+	/// <remarks>Runs on the UI thread.</remarks>
 	IReadOnlyList<object> GetItems(DragSourceRequest request);
 
 	/// <summary>
@@ -26,14 +27,16 @@ public interface IDragSourcePolicy
 	/// <see cref="TransferEffects.Copy"/> only.
 	/// </summary>
 	/// <param name="items">The items to drag.</param>
+	/// <remarks>Runs on the UI thread.</remarks>
 	TransferEffects GetAllowedEffects(IReadOnlyList<object> items);
 
 	/// <summary>Returns the text of the drag preview.</summary>
 	/// <param name="items">The items to drag.</param>
 	/// <returns>
-	/// The text, or <see langword="null"/> for the label of the first item, followed by the count
-	/// when there are several.
+	/// The text, or <see langword="null"/> for the label of the item when one item is dragged and the count text of
+	/// <see cref="DragOptions.ItemCountFormat"/> when several are.
 	/// </returns>
+	/// <remarks>Runs on the UI thread.</remarks>
 	string? GetDragLabel(IReadOnlyList<object> items);
 
 	/// <summary>
@@ -41,6 +44,7 @@ public interface IDragSourcePolicy
 	/// </summary>
 	/// <param name="items">The items to drag.</param>
 	/// <returns>The paths; empty for items that are no files.</returns>
+	/// <remarks>Runs on the UI thread.</remarks>
 	IReadOnlyList<string> GetFilePaths(IReadOnlyList<object> items);
 
 	/// <summary>
@@ -53,5 +57,6 @@ public interface IDragSourcePolicy
 	/// <see cref="TransferOutcome.Reported"/>, only the effect the system reported is known,
 	/// and a source deletes nothing because of a reported move.
 	/// </param>
+	/// <remarks>Runs on the UI thread.</remarks>
 	void OnDragCompleted(DragSession session, TransferResult result);
 }

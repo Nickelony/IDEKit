@@ -154,7 +154,11 @@ internal sealed class SampleKeyBindings
 	/// The workbench creates the service before any window exists, so the service starts on US QWERTY and takes
 	/// the layout of the window from here. The result stops the reading.
 	/// </remarks>
-	internal IDisposable ObserveLayoutOf(FocusScope window) => _layout.Observe(new KeyLayoutSource(window));
+	internal IDisposable ObserveLayoutOf(FocusScope window)
+	{
+		var source = new KeyLayoutSource(window);
+		return new LayoutObservation(source, _layout.Attach(source));
+	}
 
 	/// <summary>Dispatches a key press of the window and reports whether a command took it.</summary>
 	internal bool HandleKeyDown(KeyEventArgs e)
@@ -455,24 +459,22 @@ internal sealed class SampleKeyBindings
 		];
 	}
 
-	// The service takes its layout source when it is created, and the window that the source observes is created later.
-	private sealed class DeferredKeyLayoutSource : IKeyLayoutSource
+	// The attachment detaches the source from the deferred source, which does not own it, so the observation disposes the source too.
+	private sealed class LayoutObservation : IDisposable
 	{
-		private volatile KeyLayoutSource? _source;
+		private readonly KeyLayoutSource _source;
+		private readonly IDisposable _attachment;
 
-		public KeyLayout Current => _source?.Current ?? KeyLayout.UsQwerty;
-
-		public event EventHandler? Changed;
-
-		internal KeyLayoutSource Observe(KeyLayoutSource source)
+		internal LayoutObservation(KeyLayoutSource source, IDisposable attachment)
 		{
-			source.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
 			_source = source;
+			_attachment = attachment;
+		}
 
-			// The text that the service built so far names the keys of US QWERTY.
-			Changed?.Invoke(this, EventArgs.Empty);
-
-			return source;
+		public void Dispose()
+		{
+			_attachment.Dispose();
+			_source.Dispose();
 		}
 	}
 }

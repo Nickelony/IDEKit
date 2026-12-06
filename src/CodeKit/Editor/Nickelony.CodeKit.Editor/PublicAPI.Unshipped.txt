@@ -454,6 +454,7 @@ Nickelony.CodeKit.Editor.FindReplace.FindController
 Nickelony.CodeKit.Editor.FindReplace.FindController.Changed -> System.EventHandler?
 Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentIndex.get -> int
 Nickelony.CodeKit.Editor.FindReplace.FindController.CurrentMatch.get -> Nickelony.CodeKit.Text.TextRange?
+Nickelony.CodeKit.Editor.FindReplace.FindController.Dispose() -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.FailureKind.get -> Nickelony.CodeKit.Editor.FindReplace.FindFailureKind
 Nickelony.CodeKit.Editor.FindReplace.FindController.FailureMessage.get -> string?
 Nickelony.CodeKit.Editor.FindReplace.FindController.FindController() -> void
@@ -470,6 +471,7 @@ Nickelony.CodeKit.Editor.FindReplace.FindController.Query.get -> Nickelony.CodeK
 Nickelony.CodeKit.Editor.FindReplace.FindController.Query.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.ScopeRange.get -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.Editor.FindReplace.FindController.ScopeRange.set -> void
+Nickelony.CodeKit.Editor.FindReplace.FindController.SetText(string! text, Nickelony.CodeKit.Text.TextRange? scopeRange) -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.Text.get -> string!
 Nickelony.CodeKit.Editor.FindReplace.FindController.Text.set -> void
 Nickelony.CodeKit.Editor.FindReplace.FindController.HandleSelectionChanged(Nickelony.CodeKit.Text.TextRange selection) -> void

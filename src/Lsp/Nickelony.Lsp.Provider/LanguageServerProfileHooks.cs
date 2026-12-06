@@ -9,8 +9,9 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// No delegate runs while the provider is constructed: each runs lazily on the thread
 /// that triggers it, including connection, watcher and scheduler threads. Every property has a default, so a language
-/// sets only the rules it has: <see cref="Default"/> holds a language that has no configuration file, sends no settings
-/// and sends no session-start notifications. A rule added later is an optional init-only property with a default,
+/// sets only the rules it has: <see cref="Default"/> holds a language that has no configuration file, sends an empty
+/// settings document and an empty object as the initialization options, and sends no session-start notifications.
+/// A rule added later is an optional init-only property with a default,
 /// never a <see langword="required"/> one, so an initializer compiled against these hooks still builds.
 /// </remarks>
 public sealed class LanguageServerProfileHooks
@@ -24,7 +25,8 @@ public sealed class LanguageServerProfileHooks
 	private readonly Func<object?> _initializationOptionsFactory = s_emptyInitializationOptions;
 
 	/// <summary>
-	/// The hooks of a language with no configuration file, an empty settings document and no initialization options.
+	/// The hooks of a language with no configuration file, an empty settings document and an empty object as the
+	/// initialization options.
 	/// </summary>
 	public static LanguageServerProfileHooks Default { get; } = new();
 
@@ -81,12 +83,13 @@ public sealed class LanguageServerProfileHooks
 	public Func<string, JsonNode?>? ResourceSettingsFactory { get; init; }
 
 	/// <summary>
-	/// Builds the language-specific initialization options of the <c>initialize</c> request,
-	/// or <see langword="null"/> for none.
+	/// Builds the language-specific initialization options of the <c>initialize</c> request;
+	/// a factory that returns <see langword="null"/> sends none.
 	/// </summary>
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
-	/// It runs only for a client that the provider creates. The default builds an empty object.
+	/// It runs only for a client that the provider creates. The default builds an empty object, which is sent as the
+	/// options, so a language that wants none assigns a factory that returns <see langword="null"/>.
 	/// </remarks>
 	public Func<object?> InitializationOptionsFactory
 	{

@@ -53,6 +53,11 @@ the data and the controller never changes it.
   item whose load the call canceled collapses, so the next expand loads it again. A call that waited for that load
   expands the item again and ends with its children shown. A call that started a load ends once the source observes
   the token, so a source that ignores it keeps the call waiting. Disposing the controller ends every load.
+- **`RevealAsync` has two forms, and `SelectKeys` does not wait.** `RevealAsync(key)` reads the ancestors from a source
+  that implements `ITreeListAncestorSource`, expands them, selects the item and ends with the index of its row; it throws
+  `InvalidOperationException` for a source that names no ancestors. `RevealAsync(ancestorKeys, key)` takes the ancestors from
+  the caller, such as the outline tree of a host that supplies its own. `SelectKeys` starts the same reveal for a key that
+  has no row and returns at once, so a caller that needs the end of it awaits `RevealAsync`.
 - **A change names a key.** Its `TreeListChangeKind` says what happened: `Invalidated` reloads the children of one item,
   `Reset` reloads the roots, and `Replaced` gives an item a new key, as a rename does, so its expand state, selection and
   current row follow.
@@ -217,12 +222,14 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   creation or deletion each, so the watcher's first report of the same change reloads nothing and a later change of the
   same path does.
 - **A move keeps the state below the moved item.** A moved or renamed item keeps its expanded and selected items below it,
-  because `Follow` reports the move as a `Replaced` change with a key map before it reloads.
+  because `Follow` reports the move as a `Replaced` change with a key map before it reloads. A host that reports its own
+  operations through `HandleFoldersChanged` gives the source no moves, so a moved item reloads as a deletion and a creation
+  and loses its expand state and selection.
 - **A failed watcher is replaced, within a budget.** A watcher that fails while it runs is replaced after a short pause,
   at most three times within a minute. The whole tree reloads, because the failed watcher dropped its changes, and
-  `FileWatchFailed` is raised with the `RestartOutcome` of the replacement, which is `null` when the budget ran out. A
-  host that gets anything but `Started` or `AlreadyRunning` finds the tree without live updates until it calls
-  `StartWatching` again.
+  `FileWatchFailed` is raised with a `FileWatchFailedEventArgs` that carries the `RestartOutcome` of the replacement,
+  which is `null` when the budget ran out. The event is raised only after `StartWatching`. A host that gets anything but
+  `Started` or `AlreadyRunning` finds the tree without live updates until it calls `StartWatching` again.
 - **The operations are the `FileOperationService` of [`Nickelony.Toolkit.FileOperations`](FileOperationsGuide.md).** A
   creation, a rename, a move, a copy and a delete are planned before they run, checked by the naming rules of a file
   system, settled once for the conflicts and recorded for undo.
@@ -234,6 +241,14 @@ demand and a `FileTreePolicy` supplies the rules, so a controller over both is a
   nothing. A copy never asks, and neither does a move from another application, because that application deletes its
   originals once the drop reports a move. A host that offers "do not ask again" keeps the choice in its settings and
   answers `true` without showing the question.
+- **A paste of cut files can ask too.** `FileClipboardService.ConfirmMoveAsync` has the type of the question above and is
+  asked once before a paste that moves, for a cut of this tree and of another application alike, on the thread that called
+  `PasteAsync`. An answer of `false` ends the paste with a canceled `FileOperationResult`, changes nothing and leaves the cut
+  on the clipboard. A copy never asks. A host that asks for both sets the same delegate on the policy and on the service.
+- **A rename can ask first.** `FileTreePolicy.ConfirmRenameAsync` receives a `FileRenameRequest` with the `FilePath` and the
+  typed `NewName` of a rename, once for each commit, after the name passed the check and before the rename runs. An answer
+  of `false` rejects the commit with the `OperationCanceled` message of the service, so the edit box stays open and nothing
+  changes. A creation never asks.
 - **Cut, copy and paste go through the clipboard of the system.** `FileClipboardService` puts the paths on the
   `IFileClipboard` of the window package, marked to move for a cut. A paste moves or copies them into the folder of the
   current item through the same `FileOperationService` call as a drop, so the conflict question, the participants and
@@ -278,6 +293,9 @@ shared source, so both answer the same way. The view is a lookless control that 
   of 16 grows to that size so that a larger triangle is not clipped (the hit area, the drop line and the rename box
   move with it), and a host that marks rows read-only without wanting them slanted sets
   `TreeListRowElementReadOnlyFontStyle` to normal.
+- **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is a brush that the row paints
+  over its background while the pointer is over it and it is not selected. It defaults to transparent, so the list looks as
+  it did before the key existed, and a host that wants the hover sets a translucent brush in either engine.
 - **The drop indicator and the drag preview are the controls of the drag and drop package.** The view places a `DropLine`,
   a `DropHighlight` and a `DropHint` on its canvas, and `DragPreviewPresenter` shows a `DragPreview` that follows the
   pointer. Their keys are `DragAndDropResourceKeys`, so a host overrides them as the [theming guide](ThemingGuide.md) says,

@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// bounds backtracking and can throw <see cref="RegexMatchTimeoutException"/>.
 /// The helpers define their own search direction, so each helper that takes a <see cref="RegexFindQuery"/>
 /// throws <see cref="ArgumentException"/> for a non-empty pattern with <see cref="RegexOptions.RightToLeft"/>,
+/// and <see cref="NotSupportedException"/> when <see cref="RegexOptions.NonBacktracking"/> cannot run the pattern,
 /// in addition to the exceptions listed per member.
 /// </remarks>
 public static class FindReplaceOperations
@@ -28,6 +29,10 @@ public static class FindReplaceOperations
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
 	/// <see cref="Regex"/> accepts.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// <see cref="RegexFindQuery.Options"/> include <see cref="RegexOptions.NonBacktracking"/> and the engine cannot run
+	/// the pattern.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	public static int CountMatches(string text, RegexFindQuery query)
@@ -51,6 +56,10 @@ public static class FindReplaceOperations
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
 	/// <see cref="Regex"/> accepts.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// <see cref="RegexFindQuery.Options"/> include <see cref="RegexOptions.NonBacktracking"/> and the engine cannot run
+	/// the pattern.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">
 	/// A match attempt exceeds a finite query match timeout while the lazily evaluated collection is enumerated.
@@ -80,6 +89,10 @@ public static class FindReplaceOperations
 	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
+	/// <exception cref="NotSupportedException">
+	/// <see cref="RegexFindQuery.Options"/> include <see cref="RegexOptions.NonBacktracking"/> and the engine cannot run
+	/// the pattern.
+	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>
 	/// Matches are located in the full document text, so regular-expression anchors
@@ -118,6 +131,10 @@ public static class FindReplaceOperations
 	/// (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum <see cref="Regex"/> accepts.
 	/// </exception>
 	/// <exception cref="ArgumentException">The query pattern is not a valid regular expression.</exception>
+	/// <exception cref="NotSupportedException">
+	/// <see cref="RegexFindQuery.Options"/> include <see cref="RegexOptions.NonBacktracking"/> and the engine cannot run
+	/// the pattern.
+	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>
 	/// Matches are located in the full document text, so regular-expression anchors and boundary assertions resolve
@@ -166,6 +183,10 @@ public static class FindReplaceOperations
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The query match timeout is negative (except for <see cref="Regex.InfiniteMatchTimeout"/>) or exceeds the maximum
 	/// <see cref="Regex"/> accepts.
+	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// <see cref="RegexFindQuery.Options"/> include <see cref="RegexOptions.NonBacktracking"/> and the engine cannot run
+	/// the pattern.
 	/// </exception>
 	/// <exception cref="RegexMatchTimeoutException">A match attempt exceeds a finite query match timeout.</exception>
 	/// <remarks>

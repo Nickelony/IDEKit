@@ -4,6 +4,7 @@ using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 using Nickelony.CodeKit.Text;
 using Nickelony.CodeKit.Text.Diagnostics;
 using Nickelony.Testing;
+using Nickelony.Toolkit.AsyncCoordination.Threading;
 using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
@@ -298,6 +299,90 @@ public sealed class ProjectDiagnosticsSourceTests
 
 		Assert.IsTrue(source.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5.0)));
 		Assert.IsEmpty(source.GetDiagnostics(s_firstId).Diagnostics);
+	}
+
+	[TestMethod]
+	public void DisposeAsync_FromAnotherThread_DisposesThroughTheDispatcher_AndWaitsForTheRunningAnalysis()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		Task? disposal = null;
+		var thread = new Thread(() => disposal = source.DisposeAsync().AsTask());
+
+		thread.Start();
+		thread.Join();
+
+		// The source is disposed on the dispatcher thread, so nothing has happened until the dispatcher runs the call.
+		Assert.IsNotNull(disposal);
+		Assert.IsFalse(disposal.IsCompleted);
+		Assert.IsFalse(analysis.Token.IsCancellationRequested);
+
+		host.Dispatcher.PumpUntil(() => analysis.Token.IsCancellationRequested);
+
+		// The hook ignores its canceled token and holds on, so the host cannot release what it reads yet.
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
+		Assert.IsEmpty(source.GetDiagnostics(s_firstId).Diagnostics);
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
+	}
+
+	[TestMethod]
+	public void DisposeAsync_FromAnotherThread_AfterTheSourceWasDisposed_WaitsForTheRunningAnalysisWithoutTheDispatcher()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create();
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		source.Dispose();
+
+		Task? disposal = null;
+		var thread = new Thread(() => disposal = source.DisposeAsync().AsTask());
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsNotNull(disposal);
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
+	}
+
+	[TestMethod]
+	public void DisposeAsync_FromAnotherThread_OnADispatcherThatRejectsTheCall_StopsTheHook_AndWaitsForIt()
+	{
+		using var host = new Host();
+		using ProjectDiagnosticsSource source = host.Create(dispatcher: new RejectingDispatcher(host.Dispatcher));
+
+		host.RunAnalysis(source, Result((s_firstId, [s_firstError])), expectedUpdates: 1);
+
+		PendingAnalysis analysis = host.StartHeldAnalysis(source, expectedRuns: 2);
+
+		Task? disposal = null;
+		var thread = new Thread(() => disposal = source.DisposeAsync().AsTask());
+
+		thread.Start();
+		thread.Join();
+
+		// A dispatcher that has shut down runs nothing, so the source ends its own work: the hook is told to stop, and the task waits for it.
+		Assert.IsNotNull(disposal);
+		Assert.IsTrue(SpinWait.SpinUntil(() => analysis.Token.IsCancellationRequested, TimeSpan.FromSeconds(5.0)));
+		Assert.IsFalse(disposal.Wait(TimeSpan.FromMilliseconds(100.0)));
+
+		analysis.Complete(Result((s_firstId, [s_firstChanged])));
+
+		Assert.IsTrue(disposal.Wait(TimeSpan.FromSeconds(5.0)));
 	}
 
 	[TestMethod]
@@ -1131,6 +1216,25 @@ public sealed class ProjectDiagnosticsSourceTests
 		}
 	}
 
+	// A dispatcher that has shut down: it still answers the thread checks and runs what is queued, and it rejects the marshaled call as the
+	// dispatchers of the engines and the dedicated thread do, with a canceled task.
+	private sealed class RejectingDispatcher(IUiDispatcher inner) : IUiDispatcher
+	{
+		public bool CheckAccess() => inner.CheckAccess();
+
+		public void VerifyAccess() => inner.VerifyAccess();
+
+		public void Invoke(Action callback) => inner.Invoke(callback);
+
+		public TResult Invoke<TResult>(Func<TResult> callback) => inner.Invoke(callback);
+
+		public Task InvokeAsync(Action callback, CancellationToken cancellationToken = default) => Task.FromCanceled(new CancellationToken(canceled: true));
+
+		public void Post(Action callback, UiDispatcherPriority priority = UiDispatcherPriority.Normal) => inner.Post(callback, priority);
+
+		public IDisposable Schedule(TimeSpan delay, Action callback) => inner.Schedule(delay, callback);
+	}
+
 	/// <summary>Owns the dispatcher, the analyzer and the recorded events one source test drives.</summary>
 	private sealed class Host(bool installSynchronizationContext = true) : IDisposable
 	{
@@ -1196,13 +1300,14 @@ public sealed class ProjectDiagnosticsSourceTests
 		internal ProjectDiagnosticsSource Create(
 			ProjectDiagnosticsSourceOptions? options = null,
 			DocumentIdentityPolicy? identityPolicy = null,
-			Func<DocumentUri, CancellationToken, Task<string?>>? readTextAsync = null
+			Func<DocumentUri, CancellationToken, Task<string?>>? readTextAsync = null,
+			IUiDispatcher? dispatcher = null
 		)
 		{
 			var source = new ProjectDiagnosticsSource(
 				hooks: new ProjectDiagnosticsSourceHooks(Analyzer.AnalyzeAsync, readTextAsync),
 				identityPolicy: identityPolicy ?? new DocumentIdentityPolicy(),
-				Dispatcher,
+				dispatcher ?? Dispatcher,
 
 				options: (options ?? ProjectDiagnosticsSourceOptions.Default) with
 				{

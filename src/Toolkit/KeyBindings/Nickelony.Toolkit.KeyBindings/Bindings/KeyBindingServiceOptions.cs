@@ -57,7 +57,8 @@ public sealed record KeyBindingServiceOptions
 	/// </para>
 	/// <para>
 	/// The service subscribes through a weak handler, so a source that outlives a service does not keep it alive.
-	/// A toolkit adapter supplies a source.
+	/// A toolkit adapter supplies a source, and a host that creates the service before its window passes a
+	/// <see cref="DeferredKeyLayoutSource"/> and attaches the source of the window once the window exists.
 	/// </para>
 	/// </remarks>
 	public IKeyLayoutSource? LayoutSource { get; init; }

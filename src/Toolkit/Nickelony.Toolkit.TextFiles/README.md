@@ -51,6 +51,9 @@ style gives it, or `null` for `Mixed` and `None`. `LineTerminatorOperations` hol
 `IsCrLfPair`, `GetTerminatorLength` and `IndexOfTerminator`) that the line maps of an editor share, and a
 `LineTerminatorMode` makes them count the Unicode line and paragraph separators too.
 
+The line terminator types live in this package, beside the codec, because `TextFileFormat` holds the detected style and
+both describe the text of a file.
+
 ## Remarks
 
 The decoding rules are in the remarks of `TextFileCodec` and `TextEncoding`. One rule the types do not state: `TextFileCodec.Decode` does not apply `LooksBinary`, because a zero byte is valid UTF-8, so a caller

@@ -3,6 +3,11 @@ Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs
 Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.AffectsAllCommands.get -> bool
 Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.BindingsChangedEventArgs(string? commandId, bool affectsAllCommands = false) -> void
 Nickelony.Toolkit.KeyBindings.BindingsChangedEventArgs.CommandId.get -> string?
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Attach(Nickelony.Toolkit.KeyBindings.IKeyLayoutSource! source) -> System.IDisposable!
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Changed -> System.EventHandler?
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.Current.get -> Nickelony.Toolkit.KeyBindings.KeyLayout!
+Nickelony.Toolkit.KeyBindings.DeferredKeyLayoutSource.DeferredKeyLayoutSource(System.Action<System.Exception!>? reportFault = null) -> void
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.DesktopKeyDisplayTextFormatter(Nickelony.Toolkit.KeyBindings.KeyDisplayProfile! profile) -> void
 Nickelony.Toolkit.KeyBindings.DesktopKeyDisplayTextFormatter.Profile.get -> Nickelony.Toolkit.KeyBindings.KeyDisplayProfile!

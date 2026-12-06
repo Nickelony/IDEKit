@@ -52,8 +52,9 @@ actions, editing, inline completions and linked editing.
 - A transform that does not apply keeps its source text as written and creates no tabstop from its format: one
   on a tabstop (`${1/a/b/}`), one on an unknown name, one whose regular expression does not compile, and one
   that runs past its time bound.
-- The expander is an `ISnippetExpander`, so a host passes it where the commit path resolves a snippet, such as
-  the `ExpandSnippet` hook of `CompletionItemAdapterHooks`. `SnippetExpander.Default` resolves no variable.
+- The expander is an `ISnippetExpander`, so a host passes it to `CompletionInsertionResolver.Resolve`, and passes
+  its `Expand` method as the `ExpandSnippet` hook of the binding's `CompletionItemAdapterHooks`, which takes a
+  `Func<string, SnippetExpansion>`. `SnippetExpander.Default` resolves no variable.
 - The expansion is a data model only: it holds no navigation, rendering, or undo behavior.
 
 ### Session kernel
@@ -69,11 +70,7 @@ actions, editing, inline completions and linked editing.
 - The request copies the snapshot text only when a provider reads `DocumentText`, so a provider that reads
   ranges from `CompletionRequest.Snapshot` pays for no document-sized copy. The caret is validated before any
   text is read, and an invalid word or replacement range is rejected before the request is built.
-- `CompletionSessionKernel.GetDirectiveForWordSpanAsync` takes a `CompletionWordSpan` in place of the
-  configured locator, and its range must contain the caret, as the LSP requires of a replacement range. A span
-  elsewhere, such as an unset `default` one away from the document start, throws.
-- `CompletionSessionKernel.TryRetarget` takes the current `CompletionWordSpan` the same way, validated like
-  that span, in place of the locator. `CompletionContext.FromIdentifier` parses the identifier of a trigger
+- `CompletionContext.FromIdentifier` parses the identifier of a trigger
   and refuses the reserved name of the trigger-character trigger, which `ForCharacter` alone creates.
 - `CompletionTriggerPolicy.AcceptsTriggerCharacter` rejects the announced trigger characters that should not
   open completion, such as the space or the parenthesis that LuaLS announces. It accepts every character by
@@ -93,8 +90,10 @@ the list keeps the kernel's order and selects its first item when the engine's m
 
 A language-server-backed provider attaches `CompletionItem.ResolveCallbackAsync`. A host resolves lazily with
 `ResolveAsync` and merges the richer response with `WithResolvedContent`. The lifecycle runs on the item and
-in the host: `CompletionController` neither resolves nor merges an item. The table below is the normative
-per-field rule set.
+in the host: `CompletionController` neither resolves nor merges an item. A host may call the callback on its UI
+thread and with a token that cannot be canceled, so a callback must not block before its first await. A host
+asks once for each item, and asks again only after a failure. The table below is the normative per-field rule
+set.
 
 The resolved item's value wins for the display and metadata fields (`Detail`, `LabelDetails`, `Documentation`
 with its kind, and `Kind`) whenever it supplies one. The format and the mode of the commit text

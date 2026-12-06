@@ -53,6 +53,14 @@ public sealed partial class ColorPicker : Control
 		typeMetadata: new FrameworkPropertyMetadata(true, (sender, _) => ((ColorPicker)sender).HandleIsAlphaEnabledChanged())
 	);
 
+	/// <summary>Identifies the <see cref="UpdateColorLive"/> dependency property.</summary>
+	public static readonly DependencyProperty UpdateColorLiveProperty = DependencyProperty.Register(
+		name: nameof(UpdateColorLive),
+		propertyType: typeof(bool),
+		ownerType: typeof(ColorPicker),
+		typeMetadata: new FrameworkPropertyMetadata(false, (sender, _) => ((ColorPicker)sender).HandleUpdateColorLiveChanged())
+	);
+
 	/// <summary>Identifies the <see cref="IsExpanded"/> dependency property.</summary>
 	public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(
 		name: nameof(IsExpanded),
@@ -166,8 +174,9 @@ public sealed partial class ColorPicker : Control
 	/// <summary>The committed color, in the range of the picker; defaults to opaque black.</summary>
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
-	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
-	/// <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the committed ones.
+	/// it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live color, and an assignment of
+	/// <see cref="Color"/> or <see cref="Intensity"/> resets <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the
+	/// committed ones.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -176,7 +185,9 @@ public sealed partial class ColorPicker : Control
 	}
 
 	/// <summary>
-	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
+	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>. Only
+	/// <see cref="Commit"/> changes it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live
+	/// intensity.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	/// <remarks>
@@ -209,6 +220,28 @@ public sealed partial class ColorPicker : Control
 	{
 		get => (bool)GetValue(IsAlphaEnabledProperty);
 		set => SetValue(IsAlphaEnabledProperty, value);
+	}
+
+	/// <summary>
+	/// Whether <see cref="Color"/> and <see cref="Intensity"/> follow the live color at once, instead of changing only at
+	/// <see cref="Commit"/>; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that binds <see cref="Color"/> two-way sees each step of a drag, a key or a field, and <see cref="LiveColorChanged"/>
+	/// is raised after <see cref="Color"/> followed. The first live change of an edit remembers the committed color and
+	/// intensity, and <see cref="Cancel"/> gives them back; <see cref="Commit"/> keeps the live color and ends the edit.
+	/// </para>
+	/// <para>
+	/// A host that assigns <see cref="Color"/> or <see cref="Intensity"/> ends the edit and sets the color that a cancel gives
+	/// back, and turning the property off ends the following and leaves the color as it stands. Turning it on while the
+	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
+	/// </para>
+	/// </remarks>
+	public bool UpdateColorLive
+	{
+		get => (bool)GetValue(UpdateColorLiveProperty);
+		set => SetValue(UpdateColorLiveProperty, value);
 	}
 
 	/// <summary>
@@ -253,7 +286,8 @@ public sealed partial class ColorPicker : Control
 	public ColorPalette RecentColors => (ColorPalette)GetValue(RecentColorsProperty);
 
 	/// <summary>
-	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
+	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>, or at once while
+	/// <see cref="UpdateColorLive"/> is set.
 	/// </summary>
 	/// <remarks>
 	/// A binding can read it, as it can read <see cref="LiveColor"/>; it is read-only, and it follows the parts, a key and
@@ -308,7 +342,7 @@ public sealed partial class ColorPicker : Control
 	{
 		base.OnPreviewKeyDown(e);
 
-		if (HandleKeyInput(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control), e.OriginalSource))
+		if (HandleKeyInput(e.Key, Keyboard.Modifiers.HasFlag(ModifierKeys.Control), e.OriginalSource, Keyboard.Modifiers != ModifierKeys.None))
 			e.Handled = true;
 	}
 

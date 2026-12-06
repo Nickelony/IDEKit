@@ -2,14 +2,19 @@ using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
 
-/// <summary>Represents the result of <c>textDocument/prepareRename</c> for a symbol the server can rename.</summary>
+/// <summary>Represents the answer of <c>textDocument/prepareRename</c>.</summary>
 /// <remarks>
 /// <para>
 /// The wire result is <c>Range | { range, placeholder } | { defaultBehavior }</c>. A bare range
 /// reads as <see cref="Range"/> alone, a range with a placeholder reads as both, and <c>defaultBehavior</c> reads
 /// as <see cref="DefaultBehavior"/> with neither. A payload of none of these shapes reads as a response with no range
-/// and no default behavior, which names no renameable symbol. A JSON <see langword="null"/> result deserializes
-/// to a <see langword="null"/> response.
+/// and no default behavior. A JSON <see langword="null"/> result deserializes to a <see langword="null"/> response.
+/// </para>
+/// <para>
+/// A response with no <see cref="Range"/> and <see cref="DefaultBehavior"/> <see langword="false"/>, like a JSON
+/// <see langword="null"/> result, means that nothing can be renamed at the position. With
+/// <see cref="DefaultBehavior"/> set, the client computes the range and the placeholder, and <see cref="Range"/> and
+/// <see cref="Placeholder"/> are <see langword="null"/>.
 /// </para>
 /// <para>
 /// Writing emits
@@ -29,8 +34,7 @@ public sealed record PrepareRenameResponse
 	public string? Placeholder { get; init; }
 
 	/// <summary>
-	/// Whether the server asks the client to compute the range
-	/// and the placeholder itself, which it does when the symbol at the position is renameable.
+	/// Whether the server asks the client to compute the range and the placeholder itself.
 	/// </summary>
 	public bool DefaultBehavior { get; init; }
 }

@@ -191,7 +191,7 @@ nothing:
   entries that span several histories, a saved point and barriers, is in `Nickelony.Toolkit.Undo`. It
   references only the async coordination, for the dispatcher contract. A host with no code editor and no
   command runner takes it alone, and the [undo guide](UndoGuide.md) owns the model.
-- `Nickelony.Toolkit.Undo.Commands` registers the undo and redo commands over the active history and supplies
+- `Nickelony.Toolkit.Undo.Commands` creates the undo and redo commands over the active history and supplies
   the undo group of a command run. So the history references no command package, and the command runner keeps
   its seam without referencing the history.
 - The Lua script tool of the agent bridge is in `Nickelony.Toolkit.Commands.Mcp.Lua`, which plugs into the

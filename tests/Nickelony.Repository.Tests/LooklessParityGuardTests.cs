@@ -32,6 +32,9 @@ public sealed partial class LooklessParityGuardTests
 
 	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
 
+	// A state that WPF triggers on and that Avalonia sets on every control itself, keyed by the kebab-case name of the WPF property, with the pseudo-class.
+	private static readonly Dictionary<string, string> s_frameworkStates = new(StringComparer.Ordinal) { ["mouse-over"] = "pointerover" };
+
 	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
 	private static readonly string[] s_typeWords =
 	[
@@ -78,7 +81,8 @@ public sealed partial class LooklessParityGuardTests
 		)
 	);
 
-	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}".
+	// A key the holder declares that the theme files of an engine do not define, keyed "{package}: {key}". When no engine defines it, a host
+	// defines it for each; when one engine defines it, the other leaves the key to a host, and the reason says why.
 	private static readonly AllowList s_undefinedKeys = new(
 		"undefined keys",
 
@@ -120,6 +124,11 @@ public sealed partial class LooklessParityGuardTests
 		(
 			"Nickelony.Toolkit.QuickPick: QuickPickBoxInputForeground",
 			"The text color of the input, its caret and the placeholder, which a host defines to color them apart from the box; without it they take the foreground of the box."
+		),
+
+		(
+			"Nickelony.CodeKit.LanguageFeatures: CompletionPresenterRowBackgroundHover",
+			"The background of the completion row under the pointer. WPF defines it as transparent, because its item template draws no hover. Avalonia leaves it to a host, because a reference to a key without a value sets a null brush over the hover that Fluent and Simple draw on the item presenter; the popup turns the style of the key on only while a host defined it."
 		),
 
 		(
@@ -183,6 +192,23 @@ public sealed partial class LooklessParityGuardTests
 				{
 					if (!s_undefinedKeys.Allows(entry))
 						violations.Add($"{entry}: the holder declares the key and no theme file of either engine defines it.");
+
+					continue;
+				}
+
+				// A key that one engine defines and the other leaves to a host, by a row of the list, needs no value there.
+				if (wpf.ContainsKey(key) != avalonia.ContainsKey(key) && !wpfOnly.Contains(key) && s_undefinedKeys.Allows(entry))
+				{
+					bool definedByWpf = wpf.ContainsKey(key);
+
+					CheckEngine(
+						package,
+						engine: definedByWpf ? "WPF" : "Avalonia",
+						key,
+						definitions: definedByWpf ? wpf : avalonia,
+						variants: definedByWpf ? s_wpfVariants : s_avaloniaVariants,
+						violations
+					);
 
 					continue;
 				}
@@ -323,14 +349,19 @@ public sealed partial class LooklessParityGuardTests
 				{
 					states++;
 
-					if (!SelectsState(avaloniaText, state))
+					// A state that Avalonia sets itself is selected under its own name, and the control sets no pseudo-class for it.
+					bool isFrameworkState = s_frameworkStates.TryGetValue(state, out string? pseudoClass);
+
+					pseudoClass ??= state;
+
+					if (!SelectsState(avaloniaText, pseudoClass))
 					{
 						violations.Add(
-							$"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'."
+							$"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{pseudoClass}'."
 						);
 					}
 
-					if (!code.Contains($"\":{state}\"", StringComparison.Ordinal))
+					if (!isFrameworkState && !code.Contains($"\":{state}\"", StringComparison.Ordinal))
 						violations.Add($"{package.Name}: the Avalonia {type} never sets the pseudo-class ':{state}'.");
 				}
 			}

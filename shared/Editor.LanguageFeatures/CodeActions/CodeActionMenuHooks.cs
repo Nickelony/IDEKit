@@ -12,13 +12,18 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 
 #endif // AVALONIA
 
-/// <summary>Groups the optional host hooks that restyle the menu of a <see cref="CodeActionPresenter"/>.</summary>
+/// <summary>
+/// Groups the optional host hooks that restyle the menu of a <see cref="CodeActionPresenter"/> and hear how a chosen action
+/// ended.
+/// </summary>
 /// <remarks>
 /// The hooks carry toolkit values (<see cref="ContextMenu"/> and <see cref="MenuItem"/>), so they belong to the binding
-/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Both hooks run on the text area's thread:
+/// and not to the neutral <see cref="CodeActionControllerHooks"/>. The hooks run on the text area's thread:
 /// <see cref="ConfigureMenu"/> while the menu opens, and <see cref="ConfigureMenuItem"/> for each item the presenter
 /// creates, also when <see cref="CodeActionMenuOptions.RefreshOpenMenu"/> replaces the items of an open menu.
-/// Host hooks should not throw: an exception escapes to the caller of the presenter's open member.
+/// <see cref="ActionRun"/> runs on the same thread after a chosen action ended. Host hooks should not throw: an
+/// exception from <see cref="ConfigureMenu"/> or <see cref="ConfigureMenuItem"/> escapes to the caller of the
+/// presenter's open member.
 /// </remarks>
 public sealed class CodeActionMenuHooks
 {
@@ -40,4 +45,21 @@ public sealed class CodeActionMenuHooks
 	/// to the <see cref="CodeActionPresenter.TryOpenMenu()"/> caller before the menu is tracked.
 	/// </remarks>
 	public Action<MenuItem, CodeAction>? ConfigureMenuItem { get; init; }
+
+	/// <summary>The optional hook that reports how an action that the user chose in the menu ended.</summary>
+	/// <remarks>
+	/// <para>
+	/// The menu calls the hook once for each chosen item, on the text area's thread after the run ended, with the
+	/// action and the <see cref="CodeActionRunOutcome"/> of <see cref="CodeActionController.RunAsync"/>. A host
+	/// shows why nothing changed, for example for <see cref="CodeActionRunOutcome.Stale"/> or
+	/// <see cref="CodeActionRunOutcome.EditRefused"/>.
+	/// </para>
+	/// <para>
+	/// A submenu runs nothing and reports nothing, and the hook is not called after the presenter was disposed. A
+	/// menu that <see cref="CodeActionPresentationOptions.MenuFactory"/> supplies does not call it, because that
+	/// menu receives the outcome from the task of its own run callback. The click that started the run has returned
+	/// by then, so an exception that the hook throws faults a task that nothing awaits, and a hook should not throw.
+	/// </para>
+	/// </remarks>
+	public Action<CodeAction, CodeActionRunOutcome>? ActionRun { get; init; }
 }

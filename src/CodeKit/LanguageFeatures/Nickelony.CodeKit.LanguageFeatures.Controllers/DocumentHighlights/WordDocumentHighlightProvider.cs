@@ -16,6 +16,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentHighlights;
 /// The provider keeps no state, so one instance serves every editor. A pattern that runs past its match timeout
 /// ends the scan, and the answer holds the occurrences found by then.
 /// </para>
+/// <para>
+/// The request is validated on the calling thread, and the scan of the text runs on the thread pool, because a large
+/// document would hold the UI thread for the length of the scan after every pause of the caret. The scan observes the
+/// token, so a canceled request ends with an <see cref="OperationCanceledException"/>.
+/// </para>
 /// </remarks>
 public sealed class WordDocumentHighlightProvider : IDocumentHighlightProvider
 {
@@ -42,10 +47,16 @@ public sealed class WordDocumentHighlightProvider : IDocumentHighlightProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
+		// The scan observes the token itself, so a canceled request ends with the OperationCanceledException that the scan throws.
+		return Task.Run<IReadOnlyList<DocumentHighlight>>(() => FindHighlights(request, cancellationToken), CancellationToken.None);
+	}
+
+	private List<DocumentHighlight> FindHighlights(DocumentHighlightRequest request, CancellationToken cancellationToken)
+	{
 		string text = request.DocumentText;
 
 		if (WordScanner.FindWordAt(text, request.CaretOffset, _wordPattern) is not { } atCaret)
-			return Task.FromResult<IReadOnlyList<DocumentHighlight>>([]);
+			return [];
 
 		ReadOnlySpan<char> word = text.AsSpan(atCaret.Offset, atCaret.Length);
 		List<DocumentHighlight> highlights = [];
@@ -56,6 +67,6 @@ public sealed class WordDocumentHighlightProvider : IDocumentHighlightProvider
 				highlights.Add(new DocumentHighlight(candidate, DocumentHighlightKind.Text));
 		}
 
-		return Task.FromResult<IReadOnlyList<DocumentHighlight>>(highlights.Count > 1 ? highlights : []);
+		return highlights.Count > 1 ? highlights : [];
 	}
 }

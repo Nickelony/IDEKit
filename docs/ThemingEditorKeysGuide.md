@@ -35,7 +35,11 @@ The Avalonia popup adds the style classes `CompletionPresenterPopupStyleClass` t
 `CompletionPresenterTooltipStyleClass` to the tooltip.
 
 The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
-`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the
+`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. `CompletionPresenterRowBackgroundHover`
+gives the row of the list under the pointer a background, which a selected row does not take. In WPF it is transparent
+by default, so a row shows the hover that the platform theme draws until a host gives the key a color. In Avalonia
+the theme gives it no value: the hover of the platform theme shows until a host defines the key, which the popup reads
+when it opens and when its theme variant changes, and the key then wins over that hover. The side and the offset of the
 tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
 because they decide layout.
 
@@ -182,4 +186,5 @@ of `EditorSurfaceBackground`.
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterTabAccentThickness` | The height of the accent stripe, in device-independent pixels; the default is zero |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonBackground` | The background behind the arrow of the button that lists the tabs of a pane |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonForeground` | The color of the arrow of the button that lists the tabs of a pane |
+| `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterMenuButtonStyle` | The style of the button that lists the tabs of a pane, a `Style` for a toggle button; the default is the style of the toggle button of a tool bar |
 | `EditorAvalonDockPresenter` | `EditorAvalonDockPresenterForegroundDisabled` | The color of the text of a disabled pane and of a disabled tab |

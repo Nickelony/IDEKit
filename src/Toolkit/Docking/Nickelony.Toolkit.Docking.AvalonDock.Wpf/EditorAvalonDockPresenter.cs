@@ -87,17 +87,22 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 	/// <param name="closer">The closer that applies the close rules and asks about unsaved text.</param>
 	/// <param name="dispatcher">The dispatcher of the UI thread.</param>
 	/// <param name="hooks">The host's answers for the title, the content and the unsaved marker of a tab.</param>
+	/// <param name="options">
+	/// The choices that shape the frame of the panels, or <see langword="null"/> for
+	/// <see cref="EditorAvalonDockPresenterOptions.Default"/>.
+	/// </param>
 	/// <param name="logger">
 	/// Receives a reconcile of the library that failed, or <see langword="null"/> to log nothing.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
-	/// An argument other than <paramref name="logger"/> is <see langword="null"/>.
+	/// An argument other than <paramref name="options"/> and <paramref name="logger"/> is <see langword="null"/>.
 	/// </exception>
 	public EditorAvalonDockPresenter(
 		EditorLayout layout,
 		EditorTabCloser closer,
 		IUiDispatcher dispatcher,
 		EditorAvalonDockPresenterHooks hooks,
+		EditorAvalonDockPresenterOptions? options = null,
 		ILogger? logger = null
 	)
 	{
@@ -121,7 +126,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 		_root = Root.Layout;
 		_target = new AvalonDockEditorTarget(Root, hooks);
-		_panels = new AvalonDockPanelLayout(Root, _target.Area);
+		_panels = new AvalonDockPanelLayout(Root, _target.Area, (options ?? EditorAvalonDockPresenterOptions.Default).SpanBottomFullWidth);
 
 		_target.WindowCreated = control => HandleWindowCreated(this, new LayoutFloatingWindowControlCreatedEventArgs(control));
 

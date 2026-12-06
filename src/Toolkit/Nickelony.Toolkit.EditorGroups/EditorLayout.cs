@@ -840,7 +840,10 @@ public sealed class EditorLayout
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// A saved tab with no open tab leaves its place out, and a saved group that takes no tab is omitted.
+	/// A saved tab with no open tab leaves its place out, and a saved group that takes no tab is omitted. A saved tab
+	/// whose file URI names a remote authority (<c>file://server/share/a.lua</c>) names no open tab, because the state is
+	/// read under <see cref="FileUriAuthorityPolicy.LocalOnly"/>; an open tab of a document on a network share merges
+	/// like any tab that no saved group names.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -961,6 +964,13 @@ public sealed class EditorLayout
 	/// the restorer.
 	/// </description>
 	/// </item>
+	/// <item>
+	/// <description>
+	/// A saved tab whose file URI names a remote authority (<c>file://server/share/a.lua</c>) is dropped too, because the
+	/// state is read under <see cref="FileUriAuthorityPolicy.LocalOnly"/>. The layout has no option for another policy,
+	/// so a document on a network share does not come back.
+	/// </description>
+	/// </item>
 	/// </list>
 	/// <para>
 	/// A restore replaces the old layout without asking about unsaved text: every old tab
@@ -1028,6 +1038,7 @@ public sealed class EditorLayout
 	/// <summary>Takes a tab out of the layout, which asks nothing about unsaved text.</summary>
 	/// <param name="tab">The tab to close.</param>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="tab"/> belongs to another layout.</exception>
 	/// <remarks>
 	/// A tab that is closed already is ignored. When the tab was the shown one of its group, the group shows the tab
 	/// used most recently before it. <see cref="EditorTabCloser"/> asks the host first and is the way to close a tab

@@ -14,7 +14,8 @@ public interface ITypeHierarchyProvider
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>
 	/// The items in provider order, or an empty list when the offset is on no type.
-	/// The result is never <see langword="null"/>.
+	/// The result is never <see langword="null"/>: a provider with no answer, such as no server or a rejected or
+	/// unsupported request, also answers an empty list.
 	/// </returns>
 	Task<IReadOnlyList<HierarchyItem>> PrepareTypeHierarchyAsync(HierarchyRequest request, CancellationToken cancellationToken = default);
 

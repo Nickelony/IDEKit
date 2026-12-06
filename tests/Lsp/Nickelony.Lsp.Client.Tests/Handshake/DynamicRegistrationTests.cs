@@ -565,6 +565,16 @@ public sealed class DynamicRegistrationTests
 	}
 
 	[TestMethod]
+	public void TryRegisterCapabilities_FileWatchersOfAnotherMemberCasing_AreReadWithTheMessageOptions()
+	{
+		ConnectionState state = ReadyState();
+
+		state.TryRegisterCapabilities(1, [Registration("w1", "workspace/didChangeWatchedFiles", """{ "Watchers": [ { "globPattern": "**/*.lua", "kind": 1 } ] }""")]);
+
+		Assert.AreSequenceEqual([new FileSystemWatcherPayload("**/*.lua", BaseUri: null, WatchKinds.Create)], [.. state.Capabilities.FileWatchers]);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_PullDiagnosticSources_ListTheStaticAndTheRegisteredIdentifiers()
 	{
 		ConnectionState state = ReadyState(

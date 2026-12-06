@@ -20,7 +20,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// The lines of an answer address the text it was asked about, so between an edit and the answer to it the headers are those of the older text.
 /// </para>
 /// <para>
-/// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
+/// The controller has no dispatcher and no thread check. It runs a hook on the thread that constructs it, that calls
+/// <see cref="HandleViewportChanged"/>, <see cref="Pick"/> or <see cref="Dispose"/>, or that raises
+/// <see cref="DocumentSymbolController.Changed"/>, which is the dispatcher thread when the symbol controller is used as
+/// documented. A host therefore uses the controller from that thread.
 /// </para>
 /// </remarks>
 public sealed partial class StickyScrollController : IDisposable

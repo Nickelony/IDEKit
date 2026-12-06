@@ -100,11 +100,57 @@ internal static class BindingClaimRules
 		IReadOnlySet<KeyChord> contextScopedChords,
 		ContextChord claim,
 		KeyChord prefix
+	) => TryGetPrefixClaim(claims, contextScopedChords, claim, prefix, prefixClaim: out _);
+
+	/// <summary>
+	/// Finds the claim that holds a strict prefix of a claim in a co-active context, so a message can name its owner.
+	/// </summary>
+	/// <param name="claims">The claims collected so far, with the command that owns each.</param>
+	/// <param name="contextScopedChords">The chords that have a context-scoped claim.</param>
+	/// <param name="claim">The claim whose prefix is tested.</param>
+	/// <param name="prefix">A strict prefix of <paramref name="claim"/>'s chord.</param>
+	/// <param name="prefixClaim">
+	/// Receives the claim of the prefix when the method returns <see langword="true"/>: the one of the context of
+	/// <paramref name="claim"/>, then the always-active one, then, for an always-active claim, the first context-scoped one.
+	/// </param>
+	/// <returns>
+	/// <see langword="true"/> when the prefix is claimed in a co-active context; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// <see cref="IsPrefixConflict"/> answers through this method, so the answer and the claim it names cannot disagree.
+	/// </remarks>
+	internal static bool TryGetPrefixClaim(
+		IReadOnlyDictionary<ContextChord, string> claims,
+		IReadOnlySet<KeyChord> contextScopedChords,
+		ContextChord claim,
+		KeyChord prefix,
+		out ContextChord prefixClaim
 	)
 	{
-		return claims.ContainsKey(new ContextChord(claim.Context, prefix))
-			|| claims.ContainsKey(new ContextChord(ContextChord.Always, prefix))
-			|| (claim.Context is null && contextScopedChords.Contains(prefix));
+		var sameContext = new ContextChord(claim.Context, prefix);
+
+		if (claims.ContainsKey(sameContext))
+		{
+			prefixClaim = sameContext;
+			return true;
+		}
+
+		var always = new ContextChord(ContextChord.Always, prefix);
+
+		if (claims.ContainsKey(always))
+		{
+			prefixClaim = always;
+			return true;
+		}
+
+		if (claim.Context is null && contextScopedChords.Contains(prefix))
+		{
+			prefixClaim = claims.Keys.FirstOrDefault(key => key.Context is not null && key.Chord.Equals(prefix));
+			return true;
+		}
+
+		prefixClaim = default;
+		return false;
 	}
 
 	/// <summary>

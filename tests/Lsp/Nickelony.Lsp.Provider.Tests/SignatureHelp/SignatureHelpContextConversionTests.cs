@@ -67,4 +67,31 @@ public sealed class SignatureHelpContextConversionTests
 
 		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.Null, response.ActiveParameter);
 	}
+
+	[TestMethod]
+	public void ToProtocol_WithTheVisibleSignatureHelp_WritesTheOwnActiveParameterOfEachSignature()
+	{
+		var parameters = new[] { new ParameterInformation("a"), new ParameterInformation("b") };
+
+		var active = new SignatureHelpInformation(
+			[
+				new SignatureInformation("f(a, b)", activeParameter: SignatureActiveParameterSelection.At(1), parameters: parameters),
+				new SignatureInformation("g(a, b)", activeParameter: SignatureActiveParameterSelection.None, parameters: parameters),
+				new SignatureInformation("h(a, b)", parameters: parameters),
+			]
+		);
+
+		Protocol.SignatureHelpContextPayload? payload = SignatureHelpContextConversion.ToProtocol(
+			new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, activeSignatureHelp: active)
+		);
+
+		Assert.IsNotNull(payload);
+
+		IReadOnlyList<Protocol.SignatureInformationPayload> signatures =
+			payload.Value.ActiveSignatureHelp?.Signatures ?? throw new AssertFailedException("The signatures should be carried.");
+
+		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.FromIndex(1), signatures[0].ActiveParameter);
+		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.Null, signatures[1].ActiveParameter);
+		Assert.AreEqual(Protocol.SignatureHelpActiveParameterPayload.Absent, signatures[2].ActiveParameter);
+	}
 }

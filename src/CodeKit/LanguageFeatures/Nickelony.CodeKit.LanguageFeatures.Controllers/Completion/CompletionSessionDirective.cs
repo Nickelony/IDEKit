@@ -13,7 +13,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// </remarks>
 public readonly record struct CompletionSessionDirective
 {
-	/// <summary>Initializes a directive in one of the documented states.</summary>
+	/// <summary>
+	/// Initializes a directive in the state of <see cref="None"/>, <see cref="Close"/> or <see cref="Open"/>;
+	/// <see cref="NoMatches"/> comes only from its static member.
+	/// </summary>
 	/// <param name="shouldClose">Whether an active completion session should be dismissed.</param>
 	/// <param name="items">
 	/// The items to show when opening or refreshing a completion session; at least one item is required when the list
@@ -30,7 +33,10 @@ public readonly record struct CompletionSessionDirective
 	/// <remarks>
 	/// Use <see cref="None"/>, <see cref="Close"/>, <see cref="Open"/>, or <see cref="NoMatches"/> to create
 	/// a state explicitly; adapters that build a directive from state data use this constructor,
-	/// which enforces the same state invariant.
+	/// which enforces the same state invariant. The constructor has no argument for
+	/// <see cref="AllItemsFilteredOut"/>, so a <see cref="NoMatches"/> directive that was deconstructed is rebuilt from
+	/// <see cref="NoMatches"/>, with <see cref="ShouldClose"/> set by a <c>with</c> expression, and the constructor would turn
+	/// it into <see cref="None"/> or <see cref="Close"/>.
 	/// </remarks>
 	public CompletionSessionDirective(bool shouldClose, IReadOnlyList<CompletionItem>? items, TextRange? replacementRange = null)
 		: this(shouldClose, items, replacementRange, allItemsFilteredOut: false)

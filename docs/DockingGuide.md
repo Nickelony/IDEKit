@@ -262,13 +262,21 @@ window.Content = dock.Root;
   pane and tab templates to the style that the new theme gives.
 - **The tab strip and the tabs read the keys of the adapter.** The pane template, the tab template, and the
   header of a tab take their colors from `EditorAvalonDockResourceKeys`, so the Light, Dark, and Classic
-  dictionaries of the package and a host's override reach them. The [editor and drawn-surface keys
+  dictionaries of the package and a host's override reach them. The button that lists the tabs of a pane takes its style
+  from `EditorAvalonDockPresenterMenuButtonStyle`, which is the style of the toggle button of a tool bar until a host
+  defines the key. The [editor and drawn-surface keys
   guide](ThemingEditorKeysGuide.md#the-keys-of-the-avalondock-tabs) lists the keys.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **Panels are anchorables of the library.** A panel stands on its side until the user moves it, and
   AvalonDock owns its size, auto-hide, and floating. `CapturePanels` returns the text that the serializer of
   AvalonDock writes, and that text holds the document panes as well. `RestorePanels` loads it, so the host
   saves the text beside the `EditorLayoutState` of `EditorLayout.Capture`.
+- **The bottom pane stands under the editor column, or under the whole frame.** By default the frame is a row of the
+  left panes, a column of the editor area above the bottom pane, and the right panes. A host that wants the frame of
+  most IDEs passes `new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true }`, which makes the frame a
+  column of the row of the left panes, the editor area and the right panes, above the bottom pane. The presenter makes
+  the frame when the first bottom panel is added, and `RestorePanels` keeps the frame of the text it loads, so a host
+  never rewrites that text to change the frame.
 - **A panel stands beside another panel by `AnchorId` and `Relation`.** A `DockedPanelRelationKind` of `Below` or
   `Above` puts it in the column of the anchor, `Left` or `Right` in its row, and `TabbedWith` makes it a tab of
   the pane of the anchor. A column or row that runs the other way gets a group that holds the anchor pane and the new
@@ -291,6 +299,10 @@ window.Content = dock.Root;
   each one holds the `EditorLayoutState` of the editor area and the text of the panels. A name is unique
   ignoring case. The store captures to plain records that the host saves, and the menu that lists the names is
   the host's.
+- **A host checks the version of a file it read.** `DockingLayoutStoreState.Version` is the version of the form, and
+  `DockingLayoutStoreState.CurrentVersion` is the one that `Capture` writes. The `DockingLayoutStore` constructor reads
+  no version, so a host compares the two before it hands the state over. The editor area of each layout has its own
+  `EditorLayoutState.Version`, which `EditorLayout.Restore` and `Arrange` compare with `EditorLayoutState.CurrentVersion`.
 - **`Save` makes a layout the one in force.** It adds or replaces the layout under its name.
 - **`SaveActive` keeps what the user arranged.** It saves the layout in force before the host switches, so the
   arrangement made after the last switch is kept.

@@ -18,7 +18,6 @@ namespace Nickelony.Samples;
 internal sealed class SampleSearch
 {
 	private readonly TextEditor _editor;
-	private readonly FindController _controller = new();
 
 	/// <param name="editor">The editor whose text is searched.</param>
 	internal SampleSearch(TextEditor editor)
@@ -49,24 +48,36 @@ internal sealed class SampleSearch
 	/// Selects the next match after the selection, wrapping to the start of the text,
 	/// and reports whether a match exists.
 	/// </summary>
-	internal bool FindNext(SampleSearchOptions options) => Select(Load(options).MoveToNext(ReadSelection()));
+	internal bool FindNext(SampleSearchOptions options)
+	{
+		using FindController controller = Load(options);
+		return Select(controller.MoveToNext(ReadSelection()));
+	}
 
 	/// <summary>
 	/// Selects the match before the selection, wrapping to the end of the text, and reports whether a match exists.
 	/// </summary>
-	internal bool FindPrevious(SampleSearchOptions options) => Select(Load(options).MoveToPrevious(ReadSelection()));
+	internal bool FindPrevious(SampleSearchOptions options)
+	{
+		using FindController controller = Load(options);
+		return Select(controller.MoveToPrevious(ReadSelection()));
+	}
 
 	/// <summary>Returns the range of every match, in text order.</summary>
 	internal IReadOnlyList<TextRange> FindAll(SampleSearchOptions options) => FindAll(_editor.Text, options);
 
 	/// <summary>Returns the range of every match in a text, such as a file that no tab shows, in text order.</summary>
-	internal static IReadOnlyList<TextRange> FindAll(string text, SampleSearchOptions options) =>
-		ValidateSearch(new FindController { Text = text, Query = options.ToFindQuery() }).Matches;
+	internal static IReadOnlyList<TextRange> FindAll(string text, SampleSearchOptions options)
+	{
+		// The matches stay readable after the controller is disposed.
+		using FindController controller = Create(text, options);
+		return controller.Matches;
+	}
 
 	/// <summary>Replaces every match as one undo step and returns how many matches it replaced.</summary>
 	internal int ReplaceAll(SampleSearchOptions options, string replacement)
 	{
-		FindController controller = Load(options);
+		using FindController controller = Load(options);
 
 		IReadOnlyList<TextIncrementalEdit> edits = controller.GetReplaceAllEdits(replacement);
 
@@ -79,12 +90,23 @@ internal sealed class SampleSearch
 		return edits.Count;
 	}
 
-	private FindController Load(SampleSearchOptions options)
-	{
-		_controller.Text = _editor.Text;
-		_controller.Query = options.ToFindQuery();
+	// Each call searches the text as it is now with a controller of its own, so the sample keeps no state between calls.
+	private FindController Load(SampleSearchOptions options) => Create(_editor.Text, options);
 
-		return ValidateSearch(_controller);
+	private static FindController Create(string text, SampleSearchOptions options)
+	{
+		var controller = new FindController { Text = text };
+
+		try
+		{
+			controller.Query = options.ToFindQuery();
+			return ValidateSearch(controller);
+		}
+		catch
+		{
+			controller.Dispose();
+			throw;
+		}
 	}
 
 	// A pattern that does not parse or that backtracks past the timeout ends the run as unavailable with the reason, and not as a fault of the sample.

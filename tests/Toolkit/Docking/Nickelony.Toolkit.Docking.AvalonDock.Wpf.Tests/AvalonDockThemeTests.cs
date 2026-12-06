@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using System.Windows.Media;
 using AvalonDock;
@@ -292,6 +293,39 @@ public sealed class AvalonDockThemeTests
 		AvalonDockTestHost.Settle();
 
 		Assert.AreSame(editor, Selected(scene).Background);
+	}
+
+	[TestMethod]
+	public async Task TheMenuButtonStyleKey_ByDefault_ResolvesToTheStyleOfTheToolBarToggleButton_SoTheButtonLooksAsItDid()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		DropDownButton button = Find<DropDownButton>(scene.Manager).First();
+		var style = (Style)scene.Window.FindResource(EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle);
+
+		Assert.AreSame(style, button.Style, "The button takes the style of the key.");
+		Assert.AreSame(scene.Window.FindResource(ToolBar.ToggleButtonStyleKey), style.BasedOn, "The default is the style the button had before the key existed.");
+		Assert.AreEqual(typeof(ToggleButton), style.TargetType);
+		Assert.IsEmpty(style.Setters, "The default adds nothing to the style it is based on.");
+	}
+
+	[TestMethod]
+	public async Task TheMenuButtonStyleKey_OfAHost_ReachesTheButtonsOfTheOpenPanes()
+	{
+		await using AvalonDockTestHost scene = OpenTwoTabs();
+
+		var hostStyle = new Style(typeof(ToggleButton), (Style)scene.Window.FindResource(ToolBar.ToggleButtonStyleKey));
+
+		hostStyle.Setters.Add(new Setter(FrameworkElement.TagProperty, "host"));
+
+		scene.Window.Resources[EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle] = hostStyle;
+
+		AvalonDockTestHost.Settle();
+
+		DropDownButton button = Find<DropDownButton>(scene.Manager).First();
+
+		Assert.AreSame(hostStyle, button.Style);
+		Assert.AreEqual("host", button.Tag);
 	}
 
 	private static AvalonDockTestHost OpenTwoTabs()

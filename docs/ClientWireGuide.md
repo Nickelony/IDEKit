@@ -10,13 +10,14 @@ the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 `Nickelony.Lsp.Client` only; protocol-level code, such as a custom request sent through
 `SendRequestAsync`, imports the wire namespace as well.
 
-The wire model is the contract between the client and the provider framework, and it is a package of its own,
-so code that reads or writes the same messages takes it without taking the client. The converters are
-internal: `LspSerialization` is the public entry point that builds the serializer options that read and
-write the messages, and `JsonElementReader` is the public helper that reads one member of a raw JSON
-element. The server capabilities and the initialize response that the handshake reads are internal
-to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negotiated result through
-`NegotiatedServerCapabilities`, and a new option of a feature never changes a public type. The conventions:
+The wire model is the contract between the client and the provider framework, and it is a package of its own, so code
+that reads or writes the same messages takes it without taking the client. The converters are internal.
+`LspSerialization` is the public entry point that builds the serializer options: `ForMessages` reads every message of
+the server and writes the requests of the host, and `ForPayloads` writes an object that a host builds.
+`JsonElementReader` is the public helper that reads one member of a raw JSON element. The server capabilities and the
+initialize response that the handshake reads are internal to `Nickelony.Lsp.Client`, because no host receives them: a
+host reads the negotiated result through `NegotiatedServerCapabilities`, and a new option of a feature never changes a
+public type. The conventions:
 
 - A wire type takes the specification's name as its stem and one suffix:
   - `<Feature>Params` names the parameters of a request or notification.
@@ -40,8 +41,9 @@ to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negot
   - `WorkspaceEditPayload` is also the `edit` of a code action and of `ApplyWorkspaceEditParams`.
 - A wire type's shape follows what the type must guarantee:
   - A `readonly record struct` is the default for requests, params, positions, ranges, identifiers, and flat
-    payloads. `default` is a harmless empty value there, so a member the specification requires stays nullable
-    and a missing one does not fail a whole response.
+    payloads. `default` is a harmless empty value there. A payload that a server sends keeps a member the
+    specification requires nullable, so a missing one does not fail a whole response, while the params that a host
+    builds for a request keep their required members non-nullable.
   - A `sealed record` is a type that a struct could not keep honest. `default` would skip a validated or non-null
     member (`DefinitionTargetPayload`, `SymbolLocationPayload`, `MarkupContentPayload`), a non-null collection
     the constructor copies (`WorkspaceDocumentChangePayload`), or state beyond the members

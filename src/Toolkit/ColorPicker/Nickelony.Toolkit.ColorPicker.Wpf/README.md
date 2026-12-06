@@ -38,7 +38,8 @@ _popup.Open(anchor: new Rect(x, y, width, height));
 
 ## Remarks
 
-- **A drag changes only the live color.** `Commit` makes it the committed `Color`, and `Cancel` gives the committed color back, so Enter, the OK button and a click outside the popup commit while Escape and the Cancel button restore.
+- **A drag changes only the live color.** `Commit` makes it the committed `Color`, and `Cancel` gives the committed color back, so Enter, the OK button and a click outside the popup commit while Escape and the Cancel button restore. A host that binds `Color` and wants each step of a drag sets `UpdateColorLive`, so `Color` follows the live color and a cancel still gives back the color from before the edit.
+- **The numeric fields step.** Up and Down move a channel or the intensity by 1, PageUp and PageDown by 16 and by 10, and a notch of the mouse wheel over the focused field by 1, always inside the range of the field.
 - **The picker is a set of lookless parts.** `ColorSquare`, `ColorSlider`, `ColorSwatchGrid`, `ColorPicker` and `ColorPickerButton` take their look from the keys of `ColorPickerResourceKeys` and from a template, and `ColorPicker` reads its texts from `ColorPickerLabels`.
 - **The recent colors and the palettes are `ColorPalette` lists.** `RecentColors` updates at each commit, and a palette that is editable lets the user store a color in a slot with Ctrl and a click.
 - **An intensity above 1 is optional.** Set `MaxIntensity` to let a color go past normal brightness, and split a color above 1 with `RgbColor.SplitIntensity` before it goes into the picker.

@@ -88,12 +88,27 @@ A drag, a key, a click on a swatch and a field that is applied change only the l
 A host that applies each live change, as a realtime dialog does, restores what it showed when it sees
 `ColorCanceled`. Setting `Color` from the host resets the live color without an event.
 
+A host that binds `Color` to a view model and wants the model to follow a drag sets `UpdateColorLive`, which is `false` by
+default. Then `Color` and `Intensity` follow each live change, before `LiveColorChanged` is raised, and a two-way binding of
+`Color` hears every step. The first change of an edit remembers the color and the intensity from before it, so `Cancel` and
+Escape give those back, and `Commit` keeps the live color and ends the edit. The opening swatch keeps showing the color from
+before the edit until the commit. A `Color` that the host assigns during an edit ends it and becomes the color that a cancel
+gives back, and turning the property off ends the following and leaves `Color` as it stands.
+
 `LiveColor`, `LiveIntensity`, `HasIntensity` and `HasRecentColors` are read-only properties that a binding can read: a
 dependency property in WPF and a direct property in Avalonia, each with a `...Property` identifier.
 
 A field applies when it loses the focus and when Enter is pressed in it. A hex text accepts `#RGB`, `#ARGB`, `#RRGGBB`
 and `#AARRGGBB`, with or without the hash sign, and a text without alpha keeps the alpha of the color. A text that is no
 value marks the field with the error border and changes nothing, and a channel field accepts 0 to 255.
+
+The red, green, blue, alpha and intensity fields also step, and a step is a live change like any other. Up and Down move the
+value by 1, PageUp and PageDown move a channel by 16 and the intensity by 10, and a notch of the mouse wheel over the field
+that has the keyboard focus moves it by 1, where a fine wheel adds its turns up until they make a notch. A step stays inside
+the range of the field, 0 to 255 for a channel and 1 to `MaxIntensity` for the intensity, and it starts from the text of the
+field when that is a value and from the live value when it is not. The keys step with no edit pending too, and with Shift,
+Ctrl or Alt held they stay with the text box. A wheel over a field that has no focus is not taken, so a picker inside a
+scrolling panel scrolls over its fields until the user clicks one. The hex field has no step.
 
 ## Open a popup at a rectangle
 

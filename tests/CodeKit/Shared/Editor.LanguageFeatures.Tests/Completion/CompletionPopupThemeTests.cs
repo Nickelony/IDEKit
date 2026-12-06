@@ -1,6 +1,7 @@
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.Text;
 #if AVALONIA
+using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -66,6 +67,34 @@ public sealed class CompletionPopupThemeTests
 		Assert.AreSame(background, GetFrameElement(opened.Popup).Background);
 	}
 
+#if AVALONIA
+	[TestMethod]
+	public void OpenOrRefresh_LeavesTheRowHoverBackgroundToTheHost_SoTheHoverOfTheThemeStays()
+	{
+		using OpenedPopup opened = Open();
+
+		Assert.IsNull(FindRowHoverBackground(opened.Popup));
+	}
+#else
+	[TestMethod]
+	public void OpenOrRefresh_ResolvesTheRowHoverBackgroundToTransparent_SoTheLookOfARowStaysTheSame()
+	{
+		using OpenedPopup opened = Open();
+
+		Assert.AreEqual(Colors.Transparent, ColorOf(FindRowHoverBackground(opened.Popup)));
+	}
+#endif
+
+	[TestMethod]
+	public void OpenOrRefresh_WithTheRowHoverBackgroundOverriddenOnTheHostWindow_ResolvesTheOverride()
+	{
+		Brush hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+		using OpenedPopup opened = Open(configureHost: host => host.Resources[LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover] = hover);
+
+		Assert.AreSame(hover, FindRowHoverBackground(opened.Popup));
+	}
+
 	[TestMethod]
 	public void OpenOrRefresh_ThenASwitchToDark_RestylesTheOpenPopupWithoutAnotherOpen()
 	{
@@ -86,6 +115,19 @@ public sealed class CompletionPopupThemeTests
 		Assert.AreEqual(Color.FromRgb(0x25, 0x25, 0x26), ColorOf(frame.Background));
 		Assert.AreEqual(Color.FromRgb(0xD4, 0xD4, 0xD4), ColorOf(GetForeground(opened.Popup)));
 		Assert.AreEqual(Color.FromRgb(0x55, 0x55, 0x55), ColorOf(frame.BorderBrush));
+	}
+
+	private static object? FindRowHoverBackground(CompletionPopup popup)
+	{
+		var frame = GetFrameElement(popup);
+
+#if AVALONIA
+		return frame.TryFindResource(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover, frame.ActualThemeVariant, out object? value)
+			? value
+			: null;
+#else
+		return frame.TryFindResource(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover);
+#endif
 	}
 
 	private static OpenedPopup Open(Action<HostWindow>? configureHost = null)

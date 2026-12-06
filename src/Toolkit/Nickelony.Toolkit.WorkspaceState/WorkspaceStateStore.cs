@@ -112,6 +112,9 @@ public sealed class WorkspaceStateStore
 	/// portable folder name, or the container folder of <paramref name="options"/> names another folder
 	/// than <paramref name="folderName"/>.
 	/// </exception>
+	/// <exception cref="NotSupportedException">
+	/// A path names a stream or a device on Windows, as <see cref="LocalPath.Normalize(string)"/> rejects.
+	/// </exception>
 	/// <remarks>
 	/// The state travels with the workspace when a user copies or moves the folder, and it lands in version control
 	/// unless the host or the user ignores the folder, which <paramref name="options"/> can do for the host.
@@ -145,6 +148,9 @@ public sealed class WorkspaceStateStore
 	/// <paramref name="rootFolderPath"/> or <paramref name="userDataFolderPath"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">A path is blank, relative or invalid on the current platform.</exception>
+	/// <exception cref="NotSupportedException">
+	/// A path names a stream or a device on Windows, as <see cref="LocalPath.Normalize(string)"/> rejects.
+	/// </exception>
 	/// <remarks>
 	/// The folder name is the same in every process and run, so hosts that share the folder agree on it, and the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/WorkspaceStateGuide.md#choose-the-place">workspace state guide</see>

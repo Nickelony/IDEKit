@@ -62,8 +62,9 @@ else if (await renames.GetRenameEditsAsync(new RenameRequest(uri, text, caretOff
 
 A `RenamePreviewEdit` carries the replaced text, the replacement, the line it starts on, and that line with
 the edit applied alone. A document whose text the `getDocumentText` callback cannot supply still lists its
-edits, with `null` for the original text and the lines. The preview applies nothing, so the applier below
-applies the edit once the user accepts it.
+edits, with `null` for the original text and the lines. A position outside the document's text is clamped to
+the end of its line or of the document, so the original text is the part of the range that the document
+holds. The preview applies nothing, so the applier below applies the edit once the user accepts it.
 
 Use the applier when the documents live in the store. A host with no store applies the edits that name one
 editor's document with `CodeEditorWorkspaceEditExtensions.ApplyDocumentEdits` of

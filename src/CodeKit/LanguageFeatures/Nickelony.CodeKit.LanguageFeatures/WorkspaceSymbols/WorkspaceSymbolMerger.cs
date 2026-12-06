@@ -22,6 +22,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols;
 /// asks through <see cref="MergeAsync(WorkspaceSymbolRequest, CancellationToken)"/>. A cancellation of the supplied
 /// token ends the whole request, but a provider that cancels on its own, as a timeout does, counts as a failure.
 /// </para>
+/// <para>
+/// Used as an <see cref="IWorkspaceSymbolProvider"/>, the merger neither streams nor reports readiness: only
+/// <see cref="MergeStreamingAsync"/> reports the batches of an <see cref="IWorkspaceSymbolStreamingProvider"/>, and the
+/// merger does not implement <see cref="IWorkspaceSymbolReadiness"/>. A host that waits for loading therefore asks its
+/// own providers, as the workspace symbol quick pick and the symbol commands of the editor do.
+/// </para>
 /// </remarks>
 public sealed class WorkspaceSymbolMerger : IWorkspaceSymbolProvider
 {

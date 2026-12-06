@@ -28,6 +28,16 @@ namespace Nickelony.Toolkit.ArchiveExtraction;
 /// A file entry that would replace the target folder itself is refused with the rest, before anything is written.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// Opening the archives (the <see cref="ZipArchive"/> constructor reads the central directory of each zip file),
+/// planning every entry (the <see cref="ArchiveExtractionOptions.ShouldExtract"/> callback runs
+/// for each of them) and creating the destination folder run on the calling thread before the first await,
+/// and so do the entries that come before the first file copy. After that only the copy of the entries is asynchronous,
+/// and the rest of the work of an entry runs on the thread that resumes. A UI caller that opens large archives
+/// on a slow drive wraps the call in <c>Task.Run</c>.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class ArchiveExtractor
@@ -54,6 +64,8 @@ public sealed class ArchiveExtractor
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
 	/// <returns>What was written.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="destinationFolderPath"/> is blank.</exception>
 	/// <exception cref="InvalidDataException">
 	/// An entry would be written outside the folder, has an empty name or a name that no path can hold, a file entry would
 	/// replace the folder, or the data of an entry is damaged.
@@ -127,6 +139,14 @@ public sealed class ArchiveExtractor
 	/// <param name="progress">Receives the progress after each entry, or <see langword="null"/>.</param>
 	/// <param name="cancellationToken">A token that can cancel the extraction.</param>
 	/// <returns>What was written.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="archivePaths"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="destinationFolderPath"/> is blank.</exception>
+	/// <exception cref="FileNotFoundException">An archive is not there.</exception>
+	/// <exception cref="DirectoryNotFoundException">The folder of an archive is not there.</exception>
+	/// <exception cref="IOException">An archive cannot be opened, or a file cannot be written.</exception>
+	/// <exception cref="UnauthorizedAccessException">
+	/// The system refused to open an archive or to write a file.
+	/// </exception>
 	/// <exception cref="InvalidDataException">
 	/// A file is not an archive of a format this version reads, or an entry is refused as <see cref="ExtractAsync"/> says.
 	/// </exception>

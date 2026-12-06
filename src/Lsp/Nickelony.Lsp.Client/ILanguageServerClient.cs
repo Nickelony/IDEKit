@@ -251,6 +251,8 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
+	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
 	/// <remarks>
 	/// <para>
@@ -293,6 +295,8 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
 	/// <exception cref="ArgumentNullException"><paramref name="folderPath"/> is <see langword="null"/>.</exception>
+	/// <exception cref="NotSupportedException">The path uses a form the host cannot normalize.</exception>
+	/// <exception cref="PathTooLongException">The path exceeds the host path-length limit.</exception>
 	/// <exception cref="ObjectDisposedException">The client was already disposed before the call started.</exception>
 	/// <remarks>
 	/// The change otherwise behaves as <see cref="AddWorkspaceFolderAsync"/> describes.

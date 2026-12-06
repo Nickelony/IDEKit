@@ -45,6 +45,24 @@ public sealed record WorkspaceFileWatchFailure
 	public string? WorkspaceRootFolderPath { get; }
 
 	/// <summary>
+	/// The name of the language server of the provider that reports the failure, such as <c>Lua language server</c>,
+	/// or <see langword="null"/> when none is stated.
+	/// </summary>
+	/// <remarks>
+	/// The name is the one the profile displays. A host words the failure in its own language from the two names,
+	/// <see cref="Code"/> and <see cref="WorkspaceRootFolderPath"/> instead of showing <see cref="Message"/>.
+	/// </remarks>
+	public string? ServerDisplayName { get; init; }
+
+	/// <summary>
+	/// The name of the language the server serves, such as <c>Lua</c>, or <see langword="null"/> when none is stated.
+	/// </summary>
+	/// <remarks>
+	/// The name is the one the profile displays, which a language package sets apart from the name of its server.
+	/// </remarks>
+	public string? LanguageDisplayName { get; init; }
+
+	/// <summary>
 	/// The exception the watcher raised, or <see langword="null"/> when the failure came without one.
 	/// </summary>
 	/// <remarks>

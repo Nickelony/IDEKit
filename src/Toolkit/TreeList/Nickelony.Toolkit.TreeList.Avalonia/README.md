@@ -43,6 +43,7 @@ var view = new TreeListView(controller, coordinator)
   key of `TreeListResourceKeys`, and a style or a theme of either restyles the list. A list whose theme is not included logs one warning
   that names the address to include. The drop line, the drop highlight, the pointer hint and the drag preview are controls of
   `Nickelony.Toolkit.DragAndDrop.Avalonia`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
+- **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is the brush that a row that is not selected paints over its background while the pointer is over it, and it defaults to transparent.
 - **High contrast is a variant that the host selects.** Fluent has none, so the host assigns
   `ThemeVariantResolver.Resolve(requested, PlatformSettings)` of `Nickelony.Toolkit.Theming.Avalonia` to `RequestedThemeVariant`.
 - **Icons are text, or what the host creates.** `GetIconGlyph` returns the text for each icon key. `IconFactory` takes the row and returns an

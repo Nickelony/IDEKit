@@ -101,6 +101,8 @@ Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.FileSnapshotTrackerFac
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.FileWatchSupervisorRequest(string! RootFolderPath, string! DisplayName, System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>! WatchSpecifications, Nickelony.Toolkit.FileWatching.FileWatcherFactory? FileWatcherFactory = null, Nickelony.Toolkit.FileWatching.FileSnapshotTrackerFactory? FileSnapshotTrackerFactory = null, System.TimeSpan? RootRetryInterval = null, System.TimeProvider? TimeProvider = null, Nickelony.Toolkit.FileWatching.FileWatcherOptions? WatcherOptions = null) -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.FileWatcherFactory.get -> Nickelony.Toolkit.FileWatching.FileWatcherFactory?
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.FileWatcherFactory.init -> void
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.PathComparison.get -> Nickelony.Toolkit.LocalPaths.LocalPathComparisonPolicy?
+Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.PathComparison.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.RootFolderPath.get -> string!
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.RootFolderPath.init -> void
 Nickelony.Toolkit.FileWatching.FileWatchSupervisorRequest.RootRetryInterval.get -> System.TimeSpan?

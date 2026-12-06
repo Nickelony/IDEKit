@@ -6,7 +6,9 @@ namespace Nickelony.CodeKit.Editor.Formatting;
 /// <remarks>
 /// <see cref="DocumentFormatterService"/> is the default implementation. It is stateless, so a host
 /// can compose one instance per editor and substitute its own implementation through the interface. The formatter runs
-/// on the editor's thread, like all editor document access.
+/// on the editor's thread, like all editor document access. The interface grows after 1.0 by a default interface
+/// member: a member that a later release adds arrives with a body, so a host implementation keeps compiling and keeps
+/// its behavior.
 /// </remarks>
 public interface IDocumentFormatterService
 {

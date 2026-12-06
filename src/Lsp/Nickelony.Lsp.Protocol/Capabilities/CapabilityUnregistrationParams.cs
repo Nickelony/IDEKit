@@ -17,6 +17,16 @@ public readonly record struct CapabilityUnregistrationParams(IReadOnlyList<Capab
 /// <summary>
 /// One registration that the server asks the client to remove, named by its <c>id</c> and its <c>method</c>.
 /// </summary>
+/// <param name="Id">
+/// The identifier of the registration to remove, or <see langword="null"/> when the server sent none.
+/// </param>
+/// <param name="Method">
+/// The method of the registration to remove, or <see langword="null"/> when the server sent none.
+/// </param>
+/// <remarks>
+/// Both stay nullable although LSP marks them required, so a missing member does not fail deserialization
+/// of an entire request. A host ignores an unregistration without an identifier.
+/// </remarks>
 public readonly record struct CapabilityUnregistrationPayload(
 	[property: JsonPropertyName("id")] string? Id,
 	[property: JsonPropertyName("method")] string? Method

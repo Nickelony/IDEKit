@@ -315,7 +315,9 @@ hash of it finds its files again after an upgrade. It is no URI and no path, and
 The comparer also decides which local paths lie under a folder, so a folder operation reads each folder name
 by the rule of the volume that holds it. `IsFolderOrDescendant(path, folder)` says whether the path is the
 folder or continues it, and `TryGetRelativePath(path, folder, out relativePath)` returns the part below the
-folder in the casing of the path.
+folder in the casing of the path. `LocalPath.IsFolderOrDescendant` and `LocalPath.TryGetRelativePath` take a
+`LocalPathComparisonPolicy` instead and apply one case rule to the whole path, so these comparer members are the ones
+for volumes with different rules.
 
 ```csharp
 DocumentUriComparer comparer = identity.Comparer;

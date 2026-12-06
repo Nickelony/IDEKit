@@ -381,6 +381,31 @@ public sealed class EditorContextServiceTests
 	}
 
 	[TestMethod]
+	public void SetDocumentsAndCapture_AfterDispose_DoNothingAndReturnAnEmptySnapshot()
+	{
+		var dispatcher = new FakeUiDispatcher();
+		var kept = new FakeContextDocument(s_first, "abc") { IsActive = true };
+		var late = new FakeContextDocument(s_second, "def") { IsActive = true };
+		var service = new EditorContextService(dispatcher);
+
+		service.SetDocuments([kept]);
+		service.Dispose();
+
+		int raised = 0;
+
+		service.Changed += (_, _) => raised++;
+		service.SetDocuments([late]);
+		dispatcher.RunPending();
+
+		EditorContextSnapshot snapshot = service.Capture();
+
+		Assert.AreEqual(0, raised);
+		Assert.AreEqual(0, late.SubscriberCount);
+		Assert.IsNull(snapshot.Active);
+		Assert.IsEmpty(snapshot.OpenDocuments);
+	}
+
+	[TestMethod]
 	public void Dispose_StopsWatchingTheDocumentsAndTheDiagnostics()
 	{
 		var diagnostics = new FakeContextDiagnostics();

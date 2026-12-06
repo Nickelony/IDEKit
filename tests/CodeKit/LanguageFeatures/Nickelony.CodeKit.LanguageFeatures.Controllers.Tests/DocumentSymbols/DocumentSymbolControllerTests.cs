@@ -183,6 +183,198 @@ public sealed class DocumentSymbolControllerTests
 	}
 
 	[TestMethod]
+	public void RefreshAsync_AsksAtOnceWithoutTheDebounceDelay_AndCompletesAfterThePublication()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Text += "x";
+		controller.HandleTextChanged();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+
+		Task refresh = controller.RefreshAsync();
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+		refresh.GetAwaiter().GetResult();
+
+		Assert.AreEqual(2, host.Provider.CallCount);
+		Assert.AreEqual("function f()\nendx", host.Provider.Requests[1].DocumentText);
+		Assert.AreEqual(2, host.ChangedCount);
+		Assert.IsTrue(controller.IsSnapshotCurrent);
+
+		// The scheduled request of the edit was canceled, so the delay asks nothing more.
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntilIdle();
+
+		Assert.AreEqual(2, host.Provider.CallCount);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_AFailedRequest_CompletesWithoutFaulting_AndKeepsTheSymbolsOnShow()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Failure = () => new InvalidOperationException("boom");
+
+		Task refresh = controller.RefreshAsync();
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+		refresh.GetAwaiter().GetResult();
+
+		Assert.IsTrue(host.Logger.Entries.Any(entry => entry.EventId.Id == 1070));
+		Assert.AreSame(s_symbol, Assert.ContainsSingle(controller.Snapshot.Symbols));
+	}
+
+	[TestMethod]
+	public void RefreshAsync_AnEditWhileTheRequestRuns_DropsTheAnswer_AndCompletesNormally()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+
+		Task refresh = controller.RefreshAsync();
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+
+		host.Text += "x";
+		controller.HandleTextChanged();
+		host.Provider.Gate.TrySetResult(true);
+
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+
+		// The edit canceled the request and dropped its answer, which is no cancellation of the caller.
+		Assert.AreEqual(TaskStatus.RanToCompletion, refresh.Status);
+		Assert.AreEqual(1, host.ChangedCount);
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_TokenCanceledBeforeTheCall_ThrowsAndLeavesTheScheduledRequest()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		controller.HandleTextChanged();
+
+		using var cancellation = new CancellationTokenSource();
+		cancellation.Cancel();
+
+		Task refresh = controller.RefreshAsync(cancellation.Token);
+
+		Assert.IsTrue(refresh.IsCanceled);
+		Assert.AreEqual(1, host.Provider.CallCount);
+
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
+
+		Assert.AreEqual(2, host.Provider.CallCount);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_TokenCanceledWhileTheRequestRuns_CancelsTheTask()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task refresh = controller.RefreshAsync(cancellation.Token);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+
+		Assert.IsTrue(refresh.IsCanceled);
+		Assert.AreEqual(1, host.ChangedCount);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_TokenCanceledAfterAnEdit_LeavesARequestScheduledForTheEdit()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		// The edit schedules a request, and the refresh takes that request over.
+		host.Text += "x";
+		controller.HandleTextChanged();
+
+		Assert.IsFalse(controller.IsSnapshotCurrent);
+
+		host.Provider.Gate = new TaskCompletionSource<bool>();
+
+		using var cancellation = new CancellationTokenSource();
+
+		Task refresh = controller.RefreshAsync(cancellation.Token);
+		host.Dispatcher.PumpUntil(() => host.Provider.CallCount == 2);
+
+		cancellation.Cancel();
+		host.Dispatcher.PumpUntil(() => refresh.IsCompleted);
+
+		Assert.IsTrue(refresh.IsCanceled);
+
+		// Nothing answered the edit, so the delay of the edit still has to ask once more.
+		host.Provider.Gate = null;
+		host.Dispatcher.Advance(s_debounceDelay);
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 2);
+
+		Assert.AreEqual(3, host.Provider.CallCount);
+		Assert.AreEqual("function f()\nendx", host.Provider.Requests[2].DocumentText);
+		Assert.IsTrue(controller.IsSnapshotCurrent);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_AfterDisposalOrADocumentReplacement_CompletesWithoutAsking()
+	{
+		using var host = new Host();
+		DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		controller.HandleDocumentReplaced();
+
+		Assert.IsTrue(controller.RefreshAsync().IsCompletedSuccessfully);
+
+		controller.Dispose();
+
+		Assert.IsTrue(controller.RefreshAsync().IsCompletedSuccessfully);
+		Assert.AreEqual(1, host.Provider.CallCount);
+	}
+
+	[TestMethod]
+	public void RefreshAsync_FromAnotherThread_FaultsTheTask()
+	{
+		using var host = new Host();
+		using DocumentSymbolController controller = host.Create();
+
+		host.Dispatcher.PumpUntil(() => host.ChangedCount == 1);
+
+		Task? refresh = null;
+		var thread = new Thread(() => refresh = controller.RefreshAsync());
+
+		thread.Start();
+		thread.Join();
+
+		Assert.IsNotNull(refresh);
+		Assert.IsTrue(refresh.IsFaulted);
+		Assert.IsInstanceOfType<InvalidOperationException>(refresh.Exception?.InnerException);
+		Assert.AreEqual(1, host.Provider.CallCount);
+	}
+
+	[TestMethod]
 	public void Dispose_CallsTheDetachHookOnce()
 	{
 		using var host = new Host();

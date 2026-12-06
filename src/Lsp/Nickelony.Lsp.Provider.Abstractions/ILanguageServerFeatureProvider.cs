@@ -114,14 +114,19 @@ public interface ILanguageServerFeatureProvider
 	/// <summary>Whether a ready language-server session is available to serve requests.</summary>
 	/// <remarks>
 	/// This is <see langword="false"/> before lazy startup, while the provider is starting or restarting,
-	/// when no session is available, and after disposal. Decide whether to issue a request with this property.
+	/// when no session is available, and after disposal. The property reports a state to show, such as an enabled
+	/// or a disabled menu entry. A request, an open or an update starts a stopped server, so a host that gates
+	/// its requests on this property opens its documents first; before the first of them the property reads
+	/// <see langword="false"/> and nothing starts the server.
 	/// </remarks>
 	bool IsAvailable { get; }
 
 	/// <summary>Raised when the provider reports a language-server startup failure.</summary>
 	/// <remarks>
 	/// The event is raised at most once for transient failures and at most once more when failures become persistent.
-	/// A successful start resets both, so a later failure is reported again.
+	/// A successful start resets both, so a later failure is reported again. The event is raised synchronously on the
+	/// thread that reports the change, possibly while the provider holds its startup lock, so a handler returns
+	/// promptly and posts UI work to the thread of its view.
 	/// </remarks>
 	event EventHandler<StartupFailedEventArgs>? StartupFailed;
 
@@ -131,7 +136,9 @@ public interface ILanguageServerFeatureProvider
 	/// <remarks>
 	/// Raised once per unresolved failure; a successful automatic recovery suppresses it. An initial creation
 	/// or activation failure is reported directly because there is no watcher to recover. A missing workspace root
-	/// is logged and does not raise this event.
+	/// is logged and does not raise this event. The event is raised synchronously on the thread that reports the
+	/// change, possibly while the provider holds its startup lock, so a handler returns promptly and posts UI work to
+	/// the thread of its view.
 	/// </remarks>
 	event EventHandler<WorkspaceFileWatchFailedEventArgs>? WorkspaceFileWatchFailed;
 }

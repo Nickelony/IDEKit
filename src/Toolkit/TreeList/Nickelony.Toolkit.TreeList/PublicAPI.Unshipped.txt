@@ -148,6 +148,7 @@ Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleKey(Nickelony.T
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.HandleTextInput(string! text) -> bool
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.ItemsActivated -> System.EventHandler<Nickelony.Toolkit.TreeList.ItemsActivatedEventArgs<TKey>!>?
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(System.Collections.Generic.IReadOnlyList<TKey>! ancestorKeys, TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
+Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RevealAsync(TKey key, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.RowCount.get -> int
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectKeys(System.Collections.Generic.IEnumerable<TKey>! keys) -> void
 Nickelony.Toolkit.TreeList.TreeListController<TItem, TKey>.SelectRow(int rowIndex, Nickelony.Toolkit.DragAndDrop.InputModifiers modifiers) -> void

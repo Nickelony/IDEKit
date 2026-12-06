@@ -219,6 +219,7 @@ static Nickelony.Toolkit.EditorGroups.EditorArrangementNode.operator !=(Nickelon
 static Nickelony.Toolkit.EditorGroups.EditorArrangementNode.operator ==(Nickelony.Toolkit.EditorGroups.EditorArrangementNode? left, Nickelony.Toolkit.EditorGroups.EditorArrangementNode? right) -> bool
 static Nickelony.Toolkit.EditorGroups.EditorGroupState.operator !=(Nickelony.Toolkit.EditorGroups.EditorGroupState? left, Nickelony.Toolkit.EditorGroups.EditorGroupState? right) -> bool
 static Nickelony.Toolkit.EditorGroups.EditorGroupState.operator ==(Nickelony.Toolkit.EditorGroups.EditorGroupState? left, Nickelony.Toolkit.EditorGroups.EditorGroupState? right) -> bool
+static Nickelony.Toolkit.EditorGroups.EditorLayoutState.CurrentVersion.get -> int
 static Nickelony.Toolkit.EditorGroups.EditorLayoutState.operator !=(Nickelony.Toolkit.EditorGroups.EditorLayoutState? left, Nickelony.Toolkit.EditorGroups.EditorLayoutState? right) -> bool
 static Nickelony.Toolkit.EditorGroups.EditorLayoutState.operator ==(Nickelony.Toolkit.EditorGroups.EditorLayoutState? left, Nickelony.Toolkit.EditorGroups.EditorLayoutState? right) -> bool
 static Nickelony.Toolkit.EditorGroups.EditorTabCloseResult.operator !=(Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? left, Nickelony.Toolkit.EditorGroups.EditorTabCloseResult? right) -> bool

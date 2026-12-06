@@ -17,6 +17,11 @@ namespace Nickelony.Lsp.Provider;
 /// returns <see cref="FallbackValue"/>.
 /// </para>
 /// <para>
+/// The request is sent as a repeatable read: each attempt runs under the request timeout, which counts toward the
+/// restart threshold, and a connection boundary earns one resend. It is not for a request that changes server state,
+/// because a second send could repeat the change, and the type has no way to send a request once.
+/// </para>
+/// <para>
 /// A delegate that throws propagates its exception to the caller, because a language
 /// package supplies it. The record compares its delegates by reference.
 /// </para>

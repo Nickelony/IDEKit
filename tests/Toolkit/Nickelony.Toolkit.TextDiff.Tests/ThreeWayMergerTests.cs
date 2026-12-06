@@ -125,6 +125,8 @@ public sealed class ThreeWayMergerTests
 		MergeResult first = merged.Decide(merged.Conflicts[0].Index, MergeDecision.Incoming);
 
 		Assert.IsFalse(first.IsResolved);
+		Assert.AreEqual(2, merged.UnresolvedCount);
+		Assert.AreEqual(1, first.UnresolvedCount);
 		Assert.HasCount(1, first.Decisions);
 		Assert.IsEmpty(merged.Decisions);
 		Assert.StartsWith("a\nP\nc\n<<<<<<< ours\nY\n", first.GetText());
@@ -132,6 +134,7 @@ public sealed class ThreeWayMergerTests
 		MergeResult second = first.Decide(merged.Conflicts[1].Index, MergeDecision.Current);
 
 		Assert.IsTrue(second.IsResolved);
+		Assert.AreEqual(0, second.UnresolvedCount);
 		Assert.AreEqual("a\nP\nc\nY\ne\n", second.GetText());
 	}
 

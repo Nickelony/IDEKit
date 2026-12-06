@@ -63,10 +63,15 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 	/// <inheritdoc/>
 	public string Placeholder => _options.Placeholder;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="QuickPickFilterMode.None"/>, so the controller keeps the order of the symbols that the provider
+	/// filtered itself.
+	/// </summary>
 	public QuickPickFilterMode FilterMode => QuickPickFilterMode.None;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns <see cref="DocumentSymbolQuickPickOptions.EmptyText"/>, "No matching editor symbols" by default.
+	/// </summary>
 	public string EmptyText => _options.EmptyText;
 
 	/// <inheritdoc/>
@@ -155,14 +160,14 @@ public sealed class DocumentSymbolQuickPickProvider : IQuickPickProvider
 		navigation.Target.SelectRange(navigation.Range);
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Restores the view that the previews of the session changed, and forgets the previewed editor.</summary>
 	public void CancelPreview()
 	{
 		_previewed?.RestoreView();
 		_previewed = null;
 	}
 
-	/// <inheritdoc/>
+	/// <summary>Forgets the initial active key and cancels the outline request that the stay in the mode kept.</summary>
 	public void OnDeactivated()
 	{
 		InitialActiveKey = null;

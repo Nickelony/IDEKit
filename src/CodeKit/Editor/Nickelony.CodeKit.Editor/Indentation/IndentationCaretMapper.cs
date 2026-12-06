@@ -12,7 +12,8 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 public static class IndentationCaretMapper
 {
 	/// <summary>
-	/// Maps an offset of the converted text so that a position inside a replaced indentation keeps its visual column.
+	/// Maps an offset of the text before a conversion into the converted text, so a position inside a replaced
+	/// indentation keeps its visual column.
 	/// </summary>
 	/// <param name="edits">The edits of the conversion, prepared against <paramref name="before"/>.</param>
 	/// <param name="before">The text the edits were prepared against.</param>
@@ -38,6 +39,8 @@ public static class IndentationCaretMapper
 
 		ArgumentOutOfRangeException.ThrowIfNegative(offset);
 		ArgumentOutOfRangeException.ThrowIfGreaterThan(offset, before.TextLength);
+
+		LeadingIndentation.ValidateSize(indentationSize);
 
 		foreach (TextEditOperation operation in edits.Operations)
 		{

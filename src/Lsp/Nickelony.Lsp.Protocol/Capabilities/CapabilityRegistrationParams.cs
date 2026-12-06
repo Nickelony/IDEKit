@@ -13,8 +13,17 @@ public readonly record struct CapabilityRegistrationParams(
 );
 
 /// <summary>Represents one capability that the language server registers dynamically.</summary>
-/// <param name="Id">The identifier that the matching unregistration repeats.</param>
-/// <param name="Method">The method that the registration enables, such as <c>textDocument/hover</c>.</param>
+/// <param name="Id">
+/// The identifier that the matching unregistration repeats, or <see langword="null"/> when the server sent none.
+/// </param>
+/// <param name="Method">
+/// The method that the registration enables, such as <c>textDocument/hover</c>,
+/// or <see langword="null"/> when the server sent none.
+/// </param>
+/// <remarks>
+/// Both stay nullable although LSP marks them required, so a missing member does not fail deserialization
+/// of an entire request. A host ignores a registration that lacks either.
+/// </remarks>
 public readonly record struct CapabilityRegistrationPayload(
 	[property: JsonPropertyName("id")] string? Id,
 	[property: JsonPropertyName("method")] string? Method

@@ -6,10 +6,12 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// A path is a full path in the form <see cref="IFileTreeFileSystem"/> lists,
-/// such as the result of <c>LocalPath.Normalize</c>. The members run on a pool thread and several calls can overlap.
-/// A member throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> for a failure
-/// that the operation reports, and the runner of a plan stops at the first one.
+/// A path is a full path in the form <see cref="IFileTreeFileSystem"/> lists, such as the result
+/// of <c>LocalPath.Normalize</c>. The members run on any thread, and several calls can overlap:
+/// a <see cref="FileOperationService"/> reads with them on the thread of its caller while it plans an operation,
+/// and changes the disk on a pool thread. A member throws <see cref="IOException"/>
+/// or <see cref="UnauthorizedAccessException"/> for a failure that the operation reports, and the runner of a plan
+/// stops at the first one.
 /// </para>
 /// <para>
 /// <see cref="LocalWritableFileTreeFileSystem"/> works on the local disk.

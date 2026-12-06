@@ -151,6 +151,9 @@ linked.IsEnabled = !linked.IsEnabled;
 - The host reports each edit with `HandleTextChanged(TextIncrementalEdit)` and each move of the caret with
   `HandleCaretMoved`. The edits that the write causes reach `HandleTextChanged` before the hook returns, and
   the controller ignores them.
+- A caret move that an edit caused is reported after `HandleTextChanged` of that edit. A binding that batches edits
+  in an update holds the move until the update ends, as the factory does, because the controller cannot see the
+  update and the undo grouping of the engine.
 
 ## Code actions
 
@@ -183,6 +186,8 @@ The published snapshot is readable through `Actions`. The menu opens from the pr
   `TryOpenMenu(anchor)`.
 - The default menu is a themed context menu. Its chrome is customizable through
   `CodeActionMenuHooks.ConfigureMenu`, and each created item through `CodeActionMenuHooks.ConfigureMenuItem`.
+  `CodeActionMenuHooks.ActionRun` receives the action and its `CodeActionRunOutcome` after the user chose it, on the
+  text area's thread, so a host can tell the user why nothing changed, for example after `Stale` or `EditRefused`.
 - A host with another popup surface implements `ICodeActionMenu` and returns it from
   `CodeActionPresentationOptions.MenuFactory`. The presenter then drives that menu in place of the context
   menu, keeps the anchoring and the stale-set closing, and disposes it with the presenter.

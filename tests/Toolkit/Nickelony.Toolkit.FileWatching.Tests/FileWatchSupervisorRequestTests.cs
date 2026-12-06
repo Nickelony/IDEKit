@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging.Abstractions;
+
 namespace Nickelony.Toolkit.FileWatching.Tests;
 
 /// <summary>
@@ -146,6 +148,59 @@ public sealed class FileWatchSupervisorRequestTests
 		using var supervisor = new FileWatchSupervisor(request, CreateHooks());
 
 		Assert.AreEqual(TestPaths.Root, supervisor.RootFolderPath);
+	}
+
+	[TestMethod]
+	public void PathComparison_ByDefault_IsNull() => Assert.IsNull(CreateRequest().PathComparison);
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public async Task StockCollaborators_WithAPathComparison_ShareItWhateverThePlatformSays(bool ignoreCase)
+	{
+		// A watcher drops a batch whose root folder is missing, so the root is a real folder.
+		using var folder = new TemporaryFolder("FileWatchSupervisorPathComparison_");
+
+		string root = LocalPath.Normalize(folder.Path);
+
+		FileWatchSupervisorRequest request = CreateRequest() with
+		{
+			RootFolderPath = root,
+			FileWatcherFactory = null,
+			FileSnapshotTrackerFactory = null,
+			PathComparison = new LocalPathComparisonPolicy(ignoreCase),
+		};
+
+		using var lifetime = new CancellationTokenSource();
+
+		var context = new SupervisorContext(
+			request,
+			hooks: CreateHooks(),
+			dispatchAsync: static (_, _) => Task.CompletedTask,
+			onWatcherFailed: static (_, _) => { },
+			lifetime,
+			logger: NullLogger.Instance
+		);
+
+		var batches = new List<FileChangeBatch>();
+
+		Task Collect(FileChangeBatch batch, CancellationToken cancellationToken)
+		{
+			batches.Add(batch);
+			return Task.CompletedTask;
+		}
+
+		await using var watcher = (FileWatcher)context.FileWatcherFactory(root, Collect, static (_, _) => { });
+
+		watcher.QueueChange(System.IO.Path.Combine(root, "Case.test"), FileChangeKind.Changed);
+		watcher.QueueChange(System.IO.Path.Combine(root, "case.test"), FileChangeKind.Changed);
+
+		await watcher.DispatchPendingChangesAsync().ConfigureAwait(false);
+
+		var trackedSnapshot = (Dictionary<string, FileSnapshotEntry>)context.SnapshotTracker.CloneTrackedSnapshot();
+
+		Assert.AreEqual(ignoreCase ? 1 : 2, Assert.ContainsSingle(batches).Count, "The stock watcher coalesces by the comparison.");
+		Assert.AreEqual(ignoreCase, trackedSnapshot.Comparer.Equals("Case.test", "case.test"), "The stock tracker keys by it.");
 	}
 
 	[TestMethod]

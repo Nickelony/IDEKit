@@ -12,6 +12,12 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// <see cref="Items"/> when <see cref="Changed"/> is raised.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The type is not thread-safe. <see cref="Changed"/> is raised synchronously on the thread that called <see cref="Add"/>,
+/// <see cref="Restore"/> or <see cref="Clear"/>, so a history that several bars share is used on one thread.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class FindHistory
@@ -36,6 +42,10 @@ public sealed class FindHistory
 	public static int DefaultMaxItems { get; } = 20;
 
 	/// <summary>Raised after the held texts changed.</summary>
+	/// <remarks>
+	/// The event is raised synchronously on the thread that called <see cref="Add"/>, <see cref="Restore"/> or
+	/// <see cref="Clear"/>.
+	/// </remarks>
 	public event EventHandler? Changed;
 
 	/// <summary>The most texts that the history holds.</summary>

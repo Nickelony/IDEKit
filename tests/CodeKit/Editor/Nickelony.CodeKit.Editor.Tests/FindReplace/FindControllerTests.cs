@@ -169,6 +169,129 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
+	public void SetText_AssignsTheTextAndTheRangeAndEvaluatesOnce()
+	{
+		FindController controller = Create("a a a a", "a");
+
+		int raised = 0;
+
+		controller.Changed += (_, _) => raised++;
+		controller.SetText("a a a a a", new TextRange(4, 5));
+
+		Assert.AreEqual(1, raised);
+		Assert.AreEqual("a a a a a", controller.Text);
+		Assert.AreEqual(new TextRange(4, 5), controller.ScopeRange);
+		Assert.AreSequenceEqual([new TextRange(4, 1), new TextRange(6, 1), new TextRange(8, 1)], controller.Matches);
+	}
+
+	[TestMethod]
+	public void SetText_TheValuesThatAreAssigned_ChangesNothingAndRaisesNothing()
+	{
+		FindController controller = Create("a a", "a");
+
+		controller.SetText("a a", new TextRange(0, 3));
+
+		int raised = 0;
+
+		controller.Changed += (_, _) => raised++;
+		controller.SetText("a a", new TextRange(0, 3));
+
+		Assert.AreEqual(0, raised);
+	}
+
+	[TestMethod]
+	public void SetText_ANullText_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FindController().SetText(null!, scopeRange: null));
+
+	[TestMethod]
+	public void Dispose_EndsABackgroundSearch()
+	{
+		var dispatcher = new QueuedDispatcher();
+		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
+
+		controller.Query = new FindQuery(SlowPattern, UseRegex: true);
+
+		Assert.IsTrue(controller.IsSearching);
+
+		controller.Dispose();
+
+		Assert.IsFalse(controller.IsSearching);
+
+		dispatcher.RunAll();
+
+		Assert.IsEmpty(controller.Matches);
+	}
+
+	[TestMethod]
+	public void Dispose_LaterEvaluationsDoNothing()
+	{
+		FindController controller = Create("a a", "a");
+
+		int raised = 0;
+
+		controller.Dispose();
+		controller.Dispose();
+
+		controller.Changed += (_, _) => raised++;
+		controller.Query = new FindQuery("x");
+		controller.SetText("b b b", scopeRange: null);
+
+		Assert.AreEqual(0, raised);
+		Assert.AreEqual("b b b", controller.Text);
+		Assert.IsEmpty(controller.Matches);
+		Assert.AreEqual(-1, controller.CurrentIndex);
+	}
+
+	[TestMethod]
+	public void Dispose_TheMovesAndTheReplaceMembersReturnTheirEmptyDefaultAndRaiseNothing()
+	{
+		FindController controller = Create("aaaa xx", "xx");
+
+		Assert.AreEqual(new TextRange(5, 2), controller.MoveToNext(new TextRange(0, 0)));
+
+		controller.Dispose();
+
+		// A teardown handler of the host assigns a shorter text before a command reaches the controller.
+		controller.Text = "ab";
+
+		int raised = 0;
+
+		controller.Changed += (_, _) => raised++;
+
+		Assert.IsNull(controller.MoveToNext(new TextRange(0, 0)));
+		Assert.IsNull(controller.MoveToPrevious(new TextRange(0, 0)));
+		Assert.IsNull(controller.MoveToNearest(0));
+		Assert.IsFalse(controller.HasNext(new TextRange(0, 0)));
+		Assert.IsFalse(controller.HasPrevious(new TextRange(2, 0)));
+		Assert.IsNull(controller.GetReplaceCurrentEdit("y"));
+		Assert.IsEmpty(controller.GetReplaceAllEdits("y"));
+
+		controller.HandleSelectionChanged(new TextRange(0, 0));
+
+		Assert.AreEqual(0, raised);
+		Assert.IsEmpty(controller.Matches);
+		Assert.IsNull(controller.CurrentMatch);
+		Assert.ThrowsExactly<ArgumentNullException>(() => controller.GetReplaceCurrentEdit(null!));
+	}
+
+	[TestMethod]
+	public void FailureKind_AnInvalidPattern_LeavesNoMatchesAndStaysUntilTheNextEvaluation()
+	{
+		FindController controller = Create("a a", "(", regex: true);
+
+		Assert.AreEqual(FindFailureKind.InvalidPattern, controller.FailureKind);
+		Assert.IsEmpty(controller.Matches);
+
+		Assert.IsEmpty(controller.GetReplaceAllEdits("x"));
+		Assert.AreEqual(FindFailureKind.InvalidPattern, controller.FailureKind);
+
+		controller.Query = new FindQuery("a");
+
+		Assert.AreEqual(FindFailureKind.None, controller.FailureKind);
+		Assert.HasCount(2, controller.Matches);
+	}
+
+	[TestMethod]
 	public void Text_KeepsTheCurrentMatchWhenAMatchStillStartsThere()
 	{
 		FindController controller = Create("a a", "a");

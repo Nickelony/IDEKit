@@ -35,6 +35,7 @@ public sealed class ClientRpcTargetHooksTests
 				context: Host.Context,
 				serverMessageRouter: Host.Router,
 				settingsSnapshotCache: Host.SettingsCache,
+				messageOptions: LspSerialization.ForMessages(Logger),
 				connectionGeneration: Generation,
 				sessionEnded: _sessionEnd.Token
 			);
@@ -575,6 +576,7 @@ public sealed class ClientRpcTargetHooksTests
 			context: fixture.Host.Context,
 			serverMessageRouter: fixture.Host.Router,
 			settingsSnapshotCache: fixture.Host.SettingsCache,
+			messageOptions: LspSerialization.ForMessages(fixture.Logger),
 			connectionGeneration: Generation
 		);
 
@@ -603,6 +605,26 @@ public sealed class ClientRpcTargetHooksTests
 		Assert.AreEqual(new WorkDoneProgressPayload(Kind: "begin", Title: "Loading", Message: "a.csproj", Percentage: 10), received[0].Value);
 		Assert.AreEqual("7", received[1].Token);
 		Assert.AreEqual("end", received[1].Value.Kind);
+	}
+
+	[TestMethod]
+	public void Progress_WithAReportThatNestsPastTheDefaultDepth_StillReachesTheHook()
+	{
+		var received = new List<ProgressParams>();
+		using var fixture = new TestHost(new LanguageServerClientHooks { Progress = received.Add });
+
+		// The client reads every server message with the message options, whose depth bound is 512, not the 64 of the default.
+		string nested = new string('[', 100) + new string(']', 100);
+
+		using var document = JsonDocument.Parse(
+			$$"""{ "token": "deep", "value": { "kind": "begin", "title": "Loading", "extra": {{nested}} } }""",
+			new JsonDocumentOptions { MaxDepth = 512 }
+		);
+
+		fixture.Target.Progress(document.RootElement);
+
+		Assert.HasCount(1, received);
+		Assert.AreEqual("Loading", received[0].Value.Title);
 	}
 
 	[TestMethod]

@@ -10,7 +10,8 @@ namespace Nickelony.CodeKit.Editor.Highlighting;
 /// The span covers the begin match through the end match and stays highlighted across lines until the end matches,
 /// so it expresses multiline constructs a per-line rule cannot. While the span is open, the engine evaluates
 /// only its own <see cref="Rules"/>: the definition's per-line rules are suspended, and a second begin match is plain
-/// text because spans do not nest.
+/// text because spans do not nest. The <see cref="Begin"/> and <see cref="End"/> patterns are evaluated during rendering
+/// like the patterns of a rule, so the advice on match timeouts of <see cref="RegexHighlightingRule"/> applies to them.
 /// </remarks>
 public sealed class RegexHighlightingSpan
 {

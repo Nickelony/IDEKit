@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
+using System.Windows.Media;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Completion;
@@ -59,6 +61,81 @@ public sealed class CompletionPopupRowTests
 					Assert.AreEqual(container.ActualWidth - container.Padding.Right - container.BorderThickness.Right - description.Margin.Right, rightEdge, delta: 1.0);
 				}
 			}
+		}
+	}
+
+	[TestMethod]
+	public void TheStyle_OfARow_GivesAnUnselectedRowUnderThePointerTheHoverKey()
+	{
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController();
+
+		using (hosted.HostWindow)
+		using (hosted.Completion)
+		using (hosted.Controller)
+		{
+			Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("print"))], TextRange.FromBounds(0, 0)));
+
+			CompletionPopup popup = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+			Style style = popup.CompletionList.ListBox.ItemContainerStyle;
+
+			MultiTrigger hover = Assert.ContainsSingle(style.Triggers.OfType<MultiTrigger>());
+
+			Assert.AreEqual(2, hover.Conditions.Count);
+			Assert.AreEqual(UIElement.IsMouseOverProperty, hover.Conditions[0].Property);
+			Assert.AreEqual(true, hover.Conditions[0].Value);
+			Assert.AreEqual(ListBoxItem.IsSelectedProperty, hover.Conditions[1].Property);
+			Assert.AreEqual(false, hover.Conditions[1].Value);
+
+			Setter background = Assert.ContainsSingle(hover.Setters.OfType<Setter>());
+
+			Assert.AreEqual(Control.BackgroundProperty, background.Property);
+
+			var reference = Assert.IsInstanceOfType<DynamicResourceExtension>(background.Value);
+
+			Assert.AreEqual(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover, reference.ResourceKey);
+		}
+	}
+
+	[TestMethod]
+	public void TheBackground_OfARowContainer_ReachesThePaintOfTheRow()
+	{
+		(
+			TextEditor Editor,
+			CompletionController Controller,
+			CompletionPopupPresenter Presenter,
+			HostWindow HostWindow,
+			CompletionPresenter Completion
+		) hosted = CreateHostedEditorController();
+
+		using (hosted.HostWindow)
+		using (hosted.Completion)
+		using (hosted.Controller)
+		{
+			Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("print"))], TextRange.FromBounds(0, 0)));
+
+			CompletionPopup popup = hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+			ListBox listBox = popup.CompletionList.ListBox;
+
+			DispatcherTestHelpers.PumpUntil(() => listBox.ItemContainerGenerator.ContainerFromIndex(0) is not null);
+			DispatcherTestHelpers.PumpUntilIdle();
+
+			var container = (ListBoxItem)listBox.ItemContainerGenerator.ContainerFromIndex(0);
+			var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+			container.Background = hover;
+			popup.Frame.UpdateLayout();
+
+			// The hover key sets the background of the container, so the template of the row has to paint it for the key to show.
+			Assert.IsTrue(
+				WpfTestHost.FindVisualDescendants<Border>(container).Any(border => ReferenceEquals(border.Background, hover)),
+				"No border of the row template paints the background of the container."
+			);
 		}
 	}
 

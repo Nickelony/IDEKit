@@ -82,9 +82,9 @@ internal sealed class SampleExplorer : IDisposable
 			nesting: s_nesting
 		);
 
+		// The source starts no watcher of its own: the workbench reloads the tree when its workspace watcher reports a change, so the source
+		// raises no FileWatchFailed. A host with no such watcher calls StartWatching on the source and handles FileWatchFailed.
 		_follow = Source.Follow(Service);
-
-		Source.FileWatchFailed += HandleFileWatchFailed;
 
 		var policy = new FileTreePolicy(Service, Source) { ConfirmMoveAsync = ConfirmMoveIfAskedAsync };
 
@@ -236,7 +236,7 @@ internal sealed class SampleExplorer : IDisposable
 		if (Source.KeyComparer.Equals(SelectedPath ?? string.Empty, path))
 			return Controller.FindRowIndex(path);
 
-		return await Controller.RevealAsync(Source.GetAncestorKeys(path), path);
+		return await Controller.RevealAsync(path);
 	}
 
 	/// <summary>
@@ -312,17 +312,11 @@ internal sealed class SampleExplorer : IDisposable
 		}
 	}
 
-	// The workbench reloads the tree itself when its workspace watcher reports a change, so a failure of the watcher of the source needs no recovery
-	// here; it is reported like any other contained fault.
-	private void HandleFileWatchFailed(object? sender, FileWatchFailedEventArgs e) => _reportFault(e.Error);
-
 	private static string Describe(string verb, UndoResult result) =>
 		result.Outcome == UndoOutcome.Applied ? $"{verb}: {result.Description}" : $"{verb}: {result.Message ?? "nothing to do"}";
 
 	public void Dispose()
 	{
-		Source.FileWatchFailed -= HandleFileWatchFailed;
-
 		_follow.Dispose();
 		Coordinator.Dispose();
 		Controller.Dispose();

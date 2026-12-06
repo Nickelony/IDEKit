@@ -350,6 +350,33 @@ public sealed class TaskRunnerTests
 	}
 
 	[TestMethod]
+	public async Task RunAsync_ACallbackThatThrows_ReportsItsFaultOnTheThreadOfTheCallback()
+	{
+		var runner = ScriptedProcessRunner.Printing(["one", "two"]);
+
+		List<int> callbackThreads = [];
+		List<int> faultThreads = [];
+
+		_ = await new TaskRunner(runner, _ => faultThreads.Add(Environment.CurrentManagedThreadId)).RunAsync(
+			new TaskRunRequest
+			{
+				Definition = TestMatchers.Task(),
+
+				OutputLineReceived = _ =>
+				{
+					callbackThreads.Add(Environment.CurrentManagedThreadId);
+					throw new InvalidOperationException("line");
+				},
+			},
+
+			TestContext.CancellationToken
+		);
+
+		Assert.HasCount(2, faultThreads);
+		Assert.AreSequenceEqual(callbackThreads, faultThreads);
+	}
+
+	[TestMethod]
 	public async Task RunAsync_ATaskWithNoMatcher_StillStreamsItsOutput()
 	{
 		var runner = ScriptedProcessRunner.Printing(["one", "two"]);

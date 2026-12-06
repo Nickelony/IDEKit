@@ -14,6 +14,7 @@ using TestHost = Nickelony.Testing.AvaloniaToolkitTestHost;
 namespace Nickelony.Toolkit.TreeList.Avalonia.Tests;
 
 #else
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -485,6 +486,56 @@ public sealed class TreeListRowElementTests
 	}
 
 	[TestMethod]
+	public void TheHoverKey_ByDefault_IsTransparent_SoAHoveredRowLooksAsItDidBeforeTheKeyExisted()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		row.Resources[TreeListResourceKeys.TreeListRowElementBackground] = new SolidColorBrush(Colors.Magenta);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
+		SetHover(row, isHovered: true);
+
+		Assert.AreEqual(Colors.Transparent, HoverOf(row), "The default paints nothing over the row.");
+		Assert.AreEqual(Colors.Magenta, ColorOf(row.Background), "The background that a host gave the row stays under the hover.");
+	}
+
+	[TestMethod]
+	public void AHoveredRow_TakesTheHoverKeyOfTheHost_UnlessItIsSelected_AndLosesItWhenThePointerLeaves()
+	{
+		using ViewTestHost host = new([]);
+		TreeListRowElement row = new(host.View);
+
+		row.Resources[TreeListResourceKeys.TreeListRowElementBackgroundHover] = new SolidColorBrush(Colors.Magenta);
+
+		using IDisposable scope = TestHost.Realize(row);
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
+
+		Assert.IsNull(HoverOf(row));
+
+		SetHover(row, isHovered: true);
+
+		Assert.AreEqual(Colors.Magenta, HoverOf(row));
+		Assert.AreEqual(Colors.Transparent, ColorOf(row.Background), "The hover is painted over the row and leaves its background alone.");
+
+		row.Bind(row: Item(isSelected: true), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
+
+		Assert.IsNull(HoverOf(row), "A selected row shows no hover.");
+		Assert.AreEqual(Color.FromRgb(0x00, 0x78, 0xD4), ColorOf(row.Background));
+
+		row.Bind(row: Item(), layout: s_layout, listHasFocus: true, iconContent: string.Empty);
+
+		Assert.AreEqual(Colors.Magenta, HoverOf(row));
+
+		SetHover(row, isHovered: false);
+
+		Assert.IsNull(HoverOf(row));
+	}
+
+	[TestMethod]
 	public void AReadOnlyItem_WhenTheHostSetsTheReadOnlyFontStyleToNormal_IsNoLongerItalic()
 	{
 		using ViewTestHost host = new([]);
@@ -837,6 +888,27 @@ public sealed class TreeListRowElementTests
 #endif // AVALONIA
 
 		return [.. inlines.OfType<Run>().Select(run => new HighlightRun(run.Text ?? string.Empty, run.FontWeight == bold))];
+	}
+
+	// The panel of the template that carries the hover brush, which no host reads, so the test finds it by its name.
+	private static Panel HoverPart(TreeListRowElement row) =>
+		TestHost.FindVisualDescendants<DockPanel>(row).Single(panel => panel.Name == "Hover");
+
+	// The color that the hover paints over the row, or null while it paints nothing.
+	private static Color? HoverOf(TreeListRowElement row) => HoverPart(row).Background is { } brush ? ColorOf(brush) : null;
+
+	// The pointer cannot be moved over a row of a test, so the state that the pointer sets is set directly.
+	private static void SetHover(TreeListRowElement row, bool isHovered)
+	{
+#if AVALONIA
+		((IPseudoClasses)row.Classes).Set(":pointerover", isHovered);
+#else
+		var key = (DependencyPropertyKey)typeof(UIElement)
+			.GetField("IsMouseOverPropertyKey", BindingFlags.NonPublic | BindingFlags.Static)!
+			.GetValue(null)!;
+
+		row.SetValue(key, isHovered);
+#endif // AVALONIA
 	}
 
 	private static bool IsItalic(TreeListRowElement row)

@@ -15,7 +15,10 @@ public enum TransferOutcome
 	/// <summary>Some items arrived and some did not.</summary>
 	Partial = 2,
 
-	/// <summary>The transfer was canceled before any item arrived.</summary>
+	/// <summary>
+	/// The transfer did not happen and nothing failed: the caller or the user canceled it, or the target refused it or
+	/// had nothing to move.
+	/// </summary>
 	Canceled = 3,
 
 	/// <summary>The transfer failed before any item arrived.</summary>

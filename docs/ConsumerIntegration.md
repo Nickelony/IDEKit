@@ -210,7 +210,9 @@ is lost during startup, a `LanguageServerResponseErrorException` for an error an
 `TimeoutException` when the server does not answer `initialize` in time. The provider raises
 `StartupFailed` for every failed start, whatever the failure messages of the profile say, because they only word
 `Message`. A host that words the failure itself reads the members that `StartupFailure` documents instead of
-showing the message. `WorkspaceFileWatchFailure` carries a code and an exception the same way.
+showing the message. `WorkspaceFileWatchFailure` carries a code, the root folder path, an exception and the
+`ServerDisplayName` and `LanguageDisplayName` of the provider the same way, so a host can tell which server failed
+when a composite forwards the event with itself as the sender.
 
 ```csharp
 var provider = new LanguageServerFeatureProvider(

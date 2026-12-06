@@ -23,7 +23,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Breadcrumbs;
 /// and <see cref="Pick"/> refuses to move the caret.
 /// </para>
 /// <para>
-/// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
+/// The controller has no dispatcher and no thread check. It runs a hook on the thread that constructs it, that calls
+/// <see cref="HandleCaretMoved"/>, <see cref="Pick"/> or <see cref="Dispose"/>, or that raises
+/// <see cref="DocumentSymbolController.Changed"/>, which is the dispatcher thread when the symbol controller is used as
+/// documented. A host therefore uses the controller from that thread.
 /// </para>
 /// </remarks>
 public sealed partial class BreadcrumbsController : IDisposable

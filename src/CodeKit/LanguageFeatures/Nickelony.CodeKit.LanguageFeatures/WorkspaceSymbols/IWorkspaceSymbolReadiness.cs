@@ -22,7 +22,10 @@ public interface IWorkspaceSymbolReadiness
 	/// <summary>Waits until the source has finished loading.</summary>
 	/// <param name="cancellationToken">A token that can cancel the wait.</param>
 	/// <returns>
-	/// A task that completes at once when the source is not loading, and otherwise when the load ends.
+	/// A task that completes at once when the source is not loading, and otherwise when the load ends. The task also
+	/// completes, without a fault, when the load fails or the source stops, as a lost connection does, so a waiter is
+	/// never left waiting for a load that cannot end. An implementation faults the task only for its own error, which
+	/// a waiter treats as loaded, as the composite provider does.
 	/// </returns>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
 	Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default);

@@ -56,6 +56,17 @@ public static class TreeListResourceKeys
 	/// <summary>The background of a row that is not selected.</summary>
 	public static ResourceKey TreeListRowElementBackground { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackground));
 
+	/// <summary>
+	/// The brush painted over a row that is not selected while the pointer is over it; defaults to transparent, so a row
+	/// shows no hover until a host sets the key.
+	/// </summary>
+	/// <remarks>
+	/// The brush goes over the background of the row, so a translucent brush tints the row and a host that sets
+	/// <see cref="TreeListRowElementBackground"/> keeps that background under it. A selected row shows no hover.
+	/// </remarks>
+	public static ResourceKey TreeListRowElementBackgroundHover { get; } =
+		Create(typeof(TreeListRowElement), nameof(TreeListRowElementBackgroundHover));
+
 	/// <summary>The text of a row.</summary>
 	public static ResourceKey TreeListRowElementForeground { get; } = Create(typeof(TreeListRowElement), nameof(TreeListRowElementForeground));
 

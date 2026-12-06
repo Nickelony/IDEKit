@@ -135,6 +135,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(DocumentSymbolResponse), "[ 42 ]", DisplayName = nameof(DocumentSymbolResponse))]
 	[DataRow(typeof(SignatureHelpPayload), """{ "signatures": [ 42 ] }""", DisplayName = nameof(SignatureHelpPayload))]
 	[DataRow(typeof(SignatureInformationPayload), "42", DisplayName = nameof(SignatureInformationPayload))]
+	[DataRow(typeof(InlineCompletionResponse), "[ 42 ]", DisplayName = nameof(InlineCompletionResponse))]
 	[DataRow(typeof(MarkupContentPayload), """{ "kind": "markdown" }""", DisplayName = nameof(MarkupContentPayload))]
 	public void ForMessages_ReportsAMalformedPayloadToTheGivenLogger(Type payloadType, string malformedJson)
 	{
@@ -177,6 +178,18 @@ public sealed class LspSerializationTests
 
 		foreach (object value in values)
 			Assert.AreEqual(JsonSerializer.Serialize(value, payloads), JsonSerializer.Serialize(value, messages), value.GetType().Name);
+	}
+
+	[TestMethod]
+	public void ForMessages_WritesAnUnsetJsonElementMemberAsNullWhereForPayloadsThrows()
+	{
+		// A member that carries the converter itself (such as CodeActionPayload.Data) writes null under both sets.
+		var value = new CapabilityRegistrationPayload("id", "workspace/didChangeWatchedFiles") { RegisterOptions = default(JsonElement) };
+
+		string written = JsonSerializer.Serialize(value, LspSerialization.ForMessages(new RecordingLogger()));
+
+		Assert.AreEqual("""{"id":"id","method":"workspace/didChangeWatchedFiles","registerOptions":null}""", written);
+		Assert.ThrowsExactly<InvalidOperationException>(() => JsonSerializer.Serialize(value, LspSerialization.ForPayloads()));
 	}
 
 	[TestMethod]

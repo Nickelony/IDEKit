@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.AsyncCoordination.Threading;
 
 namespace Nickelony.Toolkit.TreeList;
@@ -37,6 +38,9 @@ namespace Nickelony.Toolkit.TreeList;
 public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisposable
 	where TKey : notnull
 {
+	private const string OverloadJustification =
+		"The overloads take different arguments before the one optional token, so a call with the keys of the ancestors or without them never binds to the wrong one.";
+
 	// The longest that the rows of a load that answered wait for the loads that are still out, so a slow folder never holds back the rows of the others.
 	private static readonly TimeSpan s_loadPublishTimeout = TimeSpan.FromMilliseconds(50.0);
 
@@ -401,6 +405,11 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> was canceled. The ancestors that were expanded stay expanded, and nothing is selected.
 	/// </exception>
+	/// <remarks>
+	/// This form takes the ancestors from the caller, such as the outline tree of a host that knows its own parents.
+	/// <see cref="RevealAsync(TKey, CancellationToken)"/> reads them from a source that names them.
+	/// </remarks>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public async Task<int> RevealAsync(IReadOnlyList<TKey> ancestorKeys, TKey key, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(ancestorKeys);
@@ -417,12 +426,45 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return FindRowIndex(key);
 	}
 
+	/// <summary>
+	/// Expands the ancestors of an item that the source names, selects it and makes it the current row.
+	/// </summary>
+	/// <param name="key">The key of the item.</param>
+	/// <param name="cancellationToken">A token that can cancel the expansion of the ancestors.</param>
+	/// <returns>The index of the item's row, or -1 when the item did not appear.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The source does not implement <see cref="ITreeListAncestorSource{TKey}"/>.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled. The ancestors that were expanded stay expanded, and nothing is selected.
+	/// </exception>
+	/// <remarks>
+	/// The call reads the ancestors from <see cref="ITreeListAncestorSource{TKey}.GetAncestorKeys"/> on the calling thread and then
+	/// behaves as <see cref="RevealAsync(IReadOnlyList{TKey}, TKey, CancellationToken)"/> does, so a host awaits the end of the
+	/// reveal. A source that names no ancestors needs the form that takes them.
+	/// </remarks>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
+	public Task<int> RevealAsync(TKey key, CancellationToken cancellationToken = default)
+	{
+		if (key is null)
+			throw new ArgumentNullException(nameof(key));
+
+		if (_source is not ITreeListAncestorSource<TKey> ancestors)
+			throw new InvalidOperationException("The source of the tree names no ancestors. Pass them to the form of RevealAsync that takes them.");
+
+		return RevealAsync(ancestors.GetAncestorKeys(key), key, cancellationToken);
+	}
+
 	/// <summary>Selects the items with these keys, makes the last one the current row and clears the rest of the selection.</summary>
 	/// <param name="keys">
 	/// The keys. A key that has no row yet stays selected
 	/// and shows as soon as its row appears. In <see cref="TreeListSelectionMode.Single"/> only the last key stays,
 	/// and in <see cref="TreeListSelectionMode.None"/> no key does.
 	/// </param>
+	/// <remarks>
+	/// When the source implements <see cref="ITreeListAncestorSource{TKey}"/> and the last key has no row yet, the call starts
+	/// the expansion of its ancestors and does not wait for it. A caller that needs the end of the reveal awaits
+	/// <see cref="RevealAsync(TKey, CancellationToken)"/> instead.
+	/// </remarks>
 	public void SelectKeys(IEnumerable<TKey> keys)
 	{
 		ArgumentNullException.ThrowIfNull(keys);

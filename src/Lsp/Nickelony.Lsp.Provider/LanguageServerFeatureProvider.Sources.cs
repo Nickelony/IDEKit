@@ -65,7 +65,8 @@ public sealed partial class LanguageServerFeatureProvider
 	/// and after a restart reopen, and a server refresh request re-requests the full set. The event is raised
 	/// when a refreshed set is stored, when a rename carries a document's cached tokens to its new path,
 	/// and with an empty list when a content-changing rename clears them. A failed refresh keeps the last cached tokens
-	/// and raises nothing.
+	/// and raises nothing. The event is raised on a thread of the provider's choosing, so a handler marshals to the
+	/// thread of its view and returns quickly.
 	/// </remarks>
 	public event EventHandler<SemanticTokensChangedEventArgs>? SemanticTokensChanged
 	{

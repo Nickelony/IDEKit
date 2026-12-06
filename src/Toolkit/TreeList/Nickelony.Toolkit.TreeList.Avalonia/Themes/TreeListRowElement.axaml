@@ -41,6 +41,7 @@
 	</ResourceDictionary.ThemeDictionaries>
 
 	<SolidColorBrush x:Key="TreeListRowElementBackground" Color="Transparent" />
+	<SolidColorBrush x:Key="TreeListRowElementBackgroundHover" Color="Transparent" />
 	<SolidColorBrush x:Key="TreeListRowElementBorderBrush" Color="Transparent" />
 	<Thickness x:Key="TreeListRowElementBorderThickness">1</Thickness>
 	<FontStyle x:Key="TreeListRowElementReadOnlyFontStyle">Italic</FontStyle>
@@ -60,7 +61,7 @@
 					BorderBrush="{TemplateBinding BorderBrush}"
 					BorderThickness="{TemplateBinding BorderThickness}"
 				>
-					<DockPanel LastChildFill="True">
+					<DockPanel Name="Hover" LastChildFill="True">
 						<TextBlock
 							Name="PART_Badge"
 							Margin="8,0,8,0"
@@ -110,6 +111,10 @@
 
 		<Style Selector="^:dimmed">
 			<Setter Property="Foreground" Value="{DynamicResource TreeListRowElementForegroundDimmed}" />
+		</Style>
+
+		<Style Selector="^:pointerover:not(:selected) /template/ DockPanel#Hover">
+			<Setter Property="Background" Value="{DynamicResource TreeListRowElementBackgroundHover}" />
 		</Style>
 
 		<Style Selector="^:selected">

@@ -353,7 +353,7 @@ public sealed partial class TreeListView : IDisposable
 			_coordinator.StateChanged -= HandleDragStateChanged;
 
 		_tick?.Dispose();
-		_preview.Close();
+		_preview.Dispose();
 		_icons = [];
 	}
 
@@ -830,7 +830,7 @@ public sealed partial class TreeListView : IDisposable
 
 	internal void HandleMoved(TreeListPointerInput input)
 	{
-		if (_pressedRow < 0 || _isDragging || !input.IsPrimary || _coordinator is null || CanvasPart is not { } canvas)
+		if (_isDisposed || _pressedRow < 0 || _isDragging || !input.IsPrimary || _coordinator is null || CanvasPart is not { } canvas)
 			return;
 
 		(double thresholdX, double thresholdY) = TreeListSeam.GetDragThreshold();

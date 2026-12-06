@@ -133,6 +133,16 @@ user edits. The host reads the committed color and listens to the other two even
 - **Nothing commits by itself.** A drag, a swatch click and a field edit change only the live color. Enter in any part,
   the OK button, and a click outside a popup commit it, and Escape and the Cancel button restore the committed color.
   A double click on a swatch commits it, because the choice is final there.
+- **`UpdateColorLive` lets the committed color follow.** It is off by default. A host that binds `Color` two-way sets it,
+  so `Color` and `Intensity` take each live change before `LiveColorChanged` is raised. The picker keeps the committed
+  color and intensity from before the edit, which a cancel gives back and the opening swatch shows until the commit, and a
+  color that the host assigns during the edit replaces them. The property is a switch of the picker and no new event: the
+  commit, the cancel and the recent colors work as they do with it off.
+- **The numeric fields step.** The red, green, blue, alpha and intensity fields are text boxes that the picker steps:
+  Up and Down by 1, PageUp and PageDown by 16 (10 for the intensity) and each notch of the wheel by 1 over the field that
+  has the focus, inside the range of the field. A key with a modifier stays with the text box, and a wheel over a field
+  without the focus scrolls the panel around the picker, so a turn never changes a value by accident. They stay plain text
+  boxes, so a template of a host keeps working and no part constant changes.
 - **A field applies on Enter and on losing the focus.** A text that does not parse keeps the field in its error
   state and leaves the live color alone, and Escape restores the text of the committed color.
 - **A picker outside a popup takes Enter and Escape only while it holds an edit.** An edit is a live color or intensity

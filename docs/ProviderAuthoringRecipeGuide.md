@@ -232,8 +232,11 @@ its own work. The call asks the server for its edit first (`workspace/willCreate
 `willDeleteFiles`). It hands the edit to the host's apply delegate, runs the operation, and then tells the
 server (`didCreateFiles`, `didRenameFiles` or `didDeleteFiles`). The server states by glob which files it
 wants to hear about, so the provider sends only the files that its filters select. It sends nothing when no
-file is left or when the server is not ready. A rename is selected by its old URI. A host that wants the steps
-apart calls `WillRunFileOperationAsync` and `DidRunFileOperationAsync` itself.
+file is left or when the server is not ready. A rename is selected by its old URI. The call throws before the
+operation runs for a `null` file, a rename entry without a new URI (`ArgumentException`), a kind that is not defined
+(`ArgumentOutOfRangeException`), and a token that is canceled while the server is asked
+(`OperationCanceledException`). A host that wants the steps apart calls `WillRunFileOperationAsync` and
+`DidRunFileOperationAsync` itself.
 
 A host reports a written file with `MarkDocumentSaved`. The provider sends `textDocument/didSave` only when the
 server asked for it through the `save` option of `textDocumentSync`. The notification carries the tracked text
@@ -350,10 +353,13 @@ int? count = await provider.SendDocumentRequestAsync(request, cancellationToken)
 The request runs through the pipeline of the built-in requests. It starts a stopped server, runs the
 capability gate before it synchronizes the document, waits its turn on the document's lane, and runs under the
 request timeout and the restart policy. The answer is the fallback value when the gate declines, the server
-rejects the request, the connection fails, or the result is JSON `null`. A delegate that throws propagates its
-exception, because the language package wrote it. A request about a position sets `Offset`. `buildParameters`
-then receives that position, counted the way the server counts lines, together with the `RequestedDocument`.
-The `LineMap` of that document converts the positions of the result to offsets.
+rejects the request, the connection fails, or the result is JSON `null`. The request is sent as a repeatable read:
+each attempt has the request timeout, and a connection boundary earns one resend, so `DocumentRequest<TResult>` is
+not for a request that changes server state, because a second send could repeat the change. A delegate that throws
+propagates its exception, because the language package wrote it. A request about a position sets `Offset`, which
+clamps to the document text instead of throwing. `buildParameters` then receives that position, counted the way the
+server counts lines, together with the `RequestedDocument`. The `LineMap` of that document converts the positions of
+the result to offsets.
 
 A standard feature that the framework lacks is added to the framework as a slice of the same shape:
 

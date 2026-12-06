@@ -229,6 +229,32 @@ public sealed class DockingLayoutStoreTests
 	}
 
 	[TestMethod]
+	public void CurrentVersion_IsTheVersionThatACapturedStateAndANewStateCarry_AndNoStateWritesIt()
+	{
+		DockingLayoutStoreState captured = new DockingLayoutStore().Capture();
+
+		Assert.AreEqual(DockingLayoutStoreState.CurrentVersion, captured.Version);
+		Assert.AreEqual(DockingLayoutStoreState.CurrentVersion, new DockingLayoutStoreState().Version);
+		Assert.DoesNotContain(nameof(DockingLayoutStoreState.CurrentVersion), JsonSerializer.Serialize(captured));
+	}
+
+	[TestMethod]
+	public void AStateOfAnotherVersion_KeepsItsVersionForTheHostToCheck_AndTheConstructorReadsItAsAny()
+	{
+		var newer = new DockingLayoutStoreState
+		{
+			Version = DockingLayoutStoreState.CurrentVersion + 1,
+			Layouts = [new DockingNamedLayout { Name = "one", Editors = Editors("a"), Panels = "1" }],
+		};
+
+		DockingLayoutStoreState read = JsonSerializer.Deserialize<DockingLayoutStoreState>(JsonSerializer.Serialize(newer))!;
+
+		Assert.AreEqual(DockingLayoutStoreState.CurrentVersion + 1, read.Version);
+		Assert.AreEqual("1", new DockingLayoutStore(read).Find("one")!.Panels, "The store reads no version; the host compares it with CurrentVersion.");
+		Assert.AreEqual(DockingLayoutStoreState.CurrentVersion, new DockingLayoutStore(read).Capture().Version);
+	}
+
+	[TestMethod]
 	public void AStateThatAPersonEditedByHand_LosesWhatItCannotUse_AndStillLoads()
 	{
 		var state = new DockingLayoutStoreState

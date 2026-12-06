@@ -10,7 +10,7 @@ owns the model that all of them use.
 `Nickelony.Toolkit.Commands`. The undo package references no command package, so an application without the
 command runner can use the undo package alone:
 
-- **It registers `edit.undo` and `edit.redo`** over the active history, and binds no key. An editor routes its
+- **It creates `edit.undo` and `edit.redo`** over the active history, and binds no key. An editor routes its
   own gesture through the recorder ([section 3.3 of the editor
   adapters](UndoHistoryAdaptersDesign.md#33-routing-the-engines-own-gesture)), and a tree list keeps its own
   key handler.
@@ -159,6 +159,7 @@ public sealed class UndoTracker
 
     public UndoGroup BeginGroup(string description);
     public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories);
+    public void RecordSpanning(IUndoEntry entry, IReadOnlyList<UndoHistory> histories, UndoGroup group);
 }
 
 public sealed class UndoGroup : IDisposable
@@ -279,7 +280,7 @@ public sealed class RunCompletedEventArgs : EventArgs
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the
 entry and returns `false` for an unchanged state, and disposal without it records nothing. A spanning entry is
 recorded by a group that touches several histories, or directly with `UndoTracker.RecordSpanning`, which joins
-the group that is open.
+the group that is open in the flow, or the group that the caller passes.
 
 Names follow the vocabulary of the conventions, and three need a row where they first appear:
 

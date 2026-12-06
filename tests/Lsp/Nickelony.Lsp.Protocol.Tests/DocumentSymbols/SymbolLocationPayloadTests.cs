@@ -16,7 +16,7 @@ public sealed class SymbolLocationPayloadTests
 	public void Constructor_BlankUri_Throws(string uri)
 	{
 		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => new SymbolLocationPayload(uri, s_range));
-		Assert.AreEqual("uri", exception.ParamName);
+		Assert.AreEqual("Uri", exception.ParamName);
 	}
 
 	[TestMethod]
@@ -25,7 +25,8 @@ public sealed class SymbolLocationPayloadTests
 	public void WithExpression_BlankUri_Throws(string uri)
 	{
 		var location = new SymbolLocationPayload("file:///a.lua", s_range);
-		Assert.ThrowsExactly<ArgumentException>(() => location with { Uri = uri });
+		ArgumentException exception = Assert.ThrowsExactly<ArgumentException>(() => location with { Uri = uri });
+		Assert.AreEqual("value", exception.ParamName);
 	}
 
 	[TestMethod]

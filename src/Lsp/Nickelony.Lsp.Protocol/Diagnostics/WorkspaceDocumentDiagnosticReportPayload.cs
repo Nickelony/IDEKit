@@ -7,7 +7,10 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Version">
 /// The document version the report was computed for, or <see langword="null"/> when the server read the file from disk.
 /// </param>
-/// <param name="Kind">The report kind: <c>"full"</c> or <c>"unchanged"</c>.</param>
+/// <param name="Kind">
+/// The report kind, <see cref="DocumentDiagnosticReportPayload.FullKind"/> or
+/// <see cref="DocumentDiagnosticReportPayload.UnchangedKind"/>, or <see langword="null"/> when the server sent none.
+/// </param>
 /// <param name="ResultId">
 /// The report identity a later request may send back in <see cref="WorkspaceDiagnosticParams.PreviousResultIds"/>,
 /// or <see langword="null"/> when the server did not assign one.
@@ -27,10 +30,16 @@ public sealed record WorkspaceDocumentDiagnosticReportPayload(
 )
 {
 	/// <summary>Whether this is a full report carrying the document's diagnostics in <see cref="Items"/>.</summary>
+	/// <remarks>
+	/// A report whose kind is <see langword="null"/> or another value is neither full nor unchanged; a host ignores it.
+	/// </remarks>
 	[JsonIgnore]
 	public bool IsFull => string.Equals(Kind, DocumentDiagnosticReportPayload.FullKind, StringComparison.Ordinal);
 
 	/// <summary>Whether this is an unchanged report, meaning the diagnostics the client holds still apply.</summary>
+	/// <remarks>
+	/// A report whose kind is <see langword="null"/> or another value is neither full nor unchanged; a host ignores it.
+	/// </remarks>
 	[JsonIgnore]
 	public bool IsUnchanged => string.Equals(Kind, DocumentDiagnosticReportPayload.UnchangedKind, StringComparison.Ordinal);
 }

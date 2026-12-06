@@ -142,10 +142,13 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.Editor: FindReplaceOperations",
-			"adopter: tomb-gate4 FindReplaceService runs the find-and-replace primitives over the text of its scripting editors."
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
 		),
 
-		("CodeKit.Editor: RegexFindQuery", "adopter: tomb-gate4 FindReplaceService describes its searches with a RegexFindQuery."),
+		(
+			"CodeKit.Editor: RegexFindQuery",
+			"scenario: A host runs an engine-free search or replace over a string with the rules of the find box (EditorNavigationGuide)."
+		),
 
 		(
 			"CodeKit.Editor: SavePassPlanner",
@@ -255,6 +258,11 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.FileOperations: FolderFileTrash",
 			"scenario: A host that keeps deleted items in a trash folder of its own gives the service a FolderFileTrash, so a delete undoes (FileOperationsGuide)."
+		),
+
+		(
+			"Toolkit.FileOperations: WritableFileTreeFileSystemDecorator",
+			"scenario: A host that sends a delete to the recycle bin, or changes any other single operation of its file system, derives from it and overrides that member (FileOperationsGuide)."
 		),
 
 		(
@@ -836,12 +844,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatch",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatcher",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
@@ -1047,7 +1055,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
-		("CodeKit.Editor: AutoClosingPairKind", "adopter: tomb-gate4 TextEditorBase sets it on the quote pairs it configures."),
+
+		(
+			"CodeKit.Editor: AutoClosingPairKind",
+			"adopter: tomb-gate4 ScriptAutoClosingSwitches (TombLib.Scripting.Wpf) reads it to tell a quote pair from a bracket pair."
+		),
 
 		(
 			"CodeKit.Editor: CharacterMarkKind",
@@ -1232,7 +1244,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionWordSpan",
-			"adopter: tomb-gate4 completion session coordinators create it for the word at the caret."
+			"scenario: A host with its own word rule returns one from the CompletionWordLocator it gives CompletionSessionKernel (EditorLanguageFeaturesCompletionPopupGuide)."
 		),
 
 		(
@@ -1475,7 +1487,10 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host that dispatches against its own binding source implements it alone (KeyBindingsHostingGuide)."
 		),
 
-		("Toolkit.KeyBindings: IKeyBindingService", "adopter: tomb-gate4 MenuService and the studio lifecycle coordinator take it."),
+		(
+			"Toolkit.KeyBindings: IKeyBindingService",
+			"scenario: A host's key binding editor, test or decorator takes the service through its contract; KeyBindingService implements it and IKeyBindingResolver is its dispatch half (KeyBindingsCustomizationGuide)."
+		),
 
 		(
 			"Toolkit.KeyBindings: IKeyDisplayTextFormatter",
@@ -1608,6 +1623,21 @@ public sealed partial class PublicSurfaceGuardTests
 		(
 			"Toolkit.Docking.AvalonDock.Wpf: DockedPanelRelationKind",
 			"scenario: A host stacks one panel below another in the same column, or makes it a tab of the pane of another panel, without writing the layout text of AvalonDock (DockingGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileWatchFailedEventArgs",
+			"scenario: A host that started the watcher of a file tree source learns from the event that the watcher failed, why, and whether a replacement runs (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileRenameRequest",
+			"scenario: A host asks the user before a rename of the explorer runs, and reads the path and the typed name from the request of the question (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.Docking.AvalonDock.Wpf: EditorAvalonDockPresenterOptions",
+			"scenario: A host that wants the bottom pane under the left and right panels, as most IDEs frame it, passes the option instead of rewriting the layout text of AvalonDock (DockingGuide)."
 		),
 
 		(

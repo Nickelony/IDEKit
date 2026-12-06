@@ -73,12 +73,36 @@ public interface IKeyBindingService : IKeyBindingResolver
 	/// rebuilds the shortcut text.
 	/// </summary>
 	/// <remarks>
-	/// The event data names the command
-	/// whose bindings changed, or sets <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change
-	/// could reach other commands. An exception thrown by a handler propagates to the operation that raised the event,
-	/// after the state was committed; with a <see cref="KeyBindingServiceOptions.Dispatcher"/> the event is posted,
-	/// so the exception reaches the unhandled-exception path of the dispatcher and the operation does not wait
-	/// for the handler.
+	/// <para>
+	/// The event data names the command whose bindings changed, or sets
+	/// <see cref="BindingsChangedEventArgs.AffectsAllCommands"/> when the change could reach other commands.
+	/// An exception that a handler throws goes where the trigger sends it:
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// After a mutation, with no dispatcher, it propagates to the operation after the state was committed, so a caller
+	/// that sees the exception must not retry the change.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// After a change of the keyboard layout, with no dispatcher, it is logged and contained, because nothing awaits that
+	/// work.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// With a <see cref="KeyBindingServiceOptions.Dispatcher"/> the event is posted, so the exception reaches the
+	/// unhandled-exception path of the dispatcher and the operation does not wait for the handler.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// <para>
+	/// Without a dispatcher, the handlers run while the mutation that raised the event still holds the one-at-a-time
+	/// turn of the service, so a handler may start another mutation but must not wait for it synchronously. With a
+	/// dispatcher, the event is posted after the state is committed, and a handler never holds the turn.
+	/// </para>
 	/// </remarks>
 	event EventHandler<BindingsChangedEventArgs>? BindingsChanged;
 

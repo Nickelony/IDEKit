@@ -134,6 +134,7 @@ internal sealed class ConnectionSessionFactory
 			context: _context,
 			serverMessageRouter: _serverMessageRouter,
 			settingsSnapshotCache: _settingsSnapshotCache,
+			messageOptions: _serializerOptions.Value,
 			connectionGeneration,
 			sessionEnded
 		);

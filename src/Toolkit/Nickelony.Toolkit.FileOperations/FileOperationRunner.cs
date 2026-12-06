@@ -6,20 +6,40 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time.
-/// The runner stops at the first step that fails, that a participant refuses or fails, or that the caller canceled,
-/// and reports the steps that ran; it never rolls back, because the undo history reverts what ran. A participant sees
-/// each step before and after it runs, in the order the participants were given. When a step does not run,
-/// the participants that accepted it are told it failed, with a token that is never canceled so their rollback
-/// can finish.
+/// The whole run, the steps and the calls to the participants, happens on a pool thread, one call at a time. A runner
+/// admits one run at a time, so the plans of an operation, an undo and a redo of one service never overlap, and a plan
+/// that arrives during a run waits for it. The runner stops at the first step that fails, that a participant refuses
+/// or fails, or that the caller canceled, and reports the steps that ran; it never rolls back, because the undo history
+/// reverts what ran. A participant sees each step before and after it runs, in the order the participants were given.
+/// When a step does not run, the participants that accepted it are told it failed, with a token that is never canceled
+/// so their rollback can finish.
 /// </para>
 /// </remarks>
 internal sealed class FileOperationRunner
 {
+	// What a call made from inside a run is told, because the call would wait for the run that waits for it.
+	internal const string ReentryMessage =
+		"An operation, an undo or a redo cannot start from inside a run of the same service: it would wait for that run to end.";
+
 	private readonly IWritableFileTreeFileSystem _fileSystem;
 	private readonly IReadOnlyList<IFileOperationParticipant> _participants;
 	private readonly IFileTrash? _trash;
 	private readonly FileOperationMessages _messages;
+	private readonly AsyncLocal<RunSession?> _currentRun = new();
+
+	// A semaphore that no wait handle exposes needs no disposal, so the runner, which nothing disposes, holds it as a property.
+	private SemaphoreSlim Gate { get; } = new(1, 1);
+
+	/// <summary>
+	/// Whether the calling async flow is inside a run of this runner, such as a participant, a step or a handler of the
+	/// history that the run raises.
+	/// </summary>
+	/// <remarks>
+	/// A run marks the flow it starts, so what a participant starts inherits the session, and what a flow
+	/// that suppressed the capture of its execution context starts does not. A flow that outlives the run no longer
+	/// belongs to it.
+	/// </remarks>
+	internal bool IsInsideRun => _currentRun.Value is { IsEnded: false };
 
 	/// <summary>Creates a runner.</summary>
 	/// <param name="fileSystem">The file system to change.</param>
@@ -43,15 +63,50 @@ internal sealed class FileOperationRunner
 		_messages = messages ?? FileOperationMessages.Default;
 	}
 
-	/// <summary>Runs a plan.</summary>
+	/// <summary>Runs a plan once the run in progress, if any, has ended.</summary>
 	/// <param name="plan">The plan.</param>
-	/// <param name="cancellationToken">A token that can cancel the plan between two steps.</param>
-	internal Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
+	/// <param name="cancellationToken">
+	/// A token that can cancel the wait for the run in progress, and the plan between two steps.
+	/// </param>
+	/// <param name="whileHeld">
+	/// Called with the result on a pool thread before the next run can start, so what it reads of the disk and what it
+	/// records is not overtaken by another plan; <see langword="null"/> for none. A plan that is refused, or canceled
+	/// while it waits, calls nothing.
+	/// </param>
+	/// <param name="beforeSteps">
+	/// Called on a pool thread once the run is held and before the first step, so a check of the disk is made
+	/// on the state that the run in front of this one left; <see langword="null"/> for none. What it throws ends
+	/// the run before any step, with the gate released.
+	/// </param>
+	internal async Task<FileOperationResult> RunAsync(
+		FileOperationPlan plan,
+		CancellationToken cancellationToken,
+		Action<FileOperationResult>? whileHeld = null,
+		Action? beforeSteps = null
+	)
 	{
 		if (plan.IsRefused)
-			return Task.FromResult(new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message });
+			return new FileOperationResult(FileOperationOutcome.Refused, [], []) { Message = plan.Issue?.Message };
 
-		return Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None);
+		try
+		{
+			await Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+		}
+		catch (OperationCanceledException)
+		{
+			return new FileOperationResult(FileOperationOutcome.Canceled, [], []) { Message = _messages.OperationCanceled };
+		}
+
+		try
+		{
+			return await Task
+				.Run(() => RunHeldAsync(plan, beforeSteps, whileHeld, cancellationToken), CancellationToken.None)
+				.ConfigureAwait(false);
+		}
+		finally
+		{
+			_ = Gate.Release();
+		}
 	}
 
 	private static FileOperationResult Finish(
@@ -82,6 +137,35 @@ internal sealed class FileOperationRunner
 	{
 		if (Path.GetDirectoryName(path) is { Length: > 0 } parent)
 			_ = folders.Add(parent);
+	}
+
+	// The whole hold runs in the flow of this method, which carries the session of the run, so a participant, and a handler of the history
+	// that whileHeld raises, cannot wait for a run that they are inside of.
+	private async Task<FileOperationResult> RunHeldAsync(
+		FileOperationPlan plan,
+		Action? beforeSteps,
+		Action<FileOperationResult>? whileHeld,
+		CancellationToken cancellationToken
+	)
+	{
+		var session = new RunSession();
+
+		_currentRun.Value = session;
+
+		try
+		{
+			beforeSteps?.Invoke();
+
+			FileOperationResult result = await RunStepsAsync(plan, cancellationToken).ConfigureAwait(false);
+
+			whileHeld?.Invoke(result);
+
+			return result;
+		}
+		finally
+		{
+			session.End();
+		}
 	}
 
 	private async Task<FileOperationResult> RunStepsAsync(FileOperationPlan plan, CancellationToken cancellationToken)
@@ -266,4 +350,14 @@ internal sealed class FileOperationRunner
 	private IFileTrash GetTrash() => _trash ?? throw new InvalidOperationException("A step that uses the trash needs a service with a trash.");
 
 	private readonly record struct Preparation(string? Refusal, bool Canceled);
+
+	// The session of one run, which the flows that inherited it keep after the run ended.
+	private sealed class RunSession
+	{
+		private bool _isEnded;
+
+		internal bool IsEnded => Volatile.Read(ref _isEnded);
+
+		internal void End() => Volatile.Write(ref _isEnded, true);
+	}
 }

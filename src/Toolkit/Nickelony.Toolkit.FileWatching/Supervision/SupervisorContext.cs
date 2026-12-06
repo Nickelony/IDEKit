@@ -20,9 +20,16 @@ internal sealed class SupervisorContext
 		ILogger logger
 	)
 	{
+		// The stock watcher and the stock tracker share one comparison, so they cannot disagree on which paths are one file.
+		LocalPathComparisonPolicy pathComparison = request.PathComparison ?? LocalPathComparisonPolicy.ForCurrentPlatform;
+
 		RootFolderPath = request.RootFolderPath;
 		DisplayName = request.DisplayName;
-		FileWatcherFactory = request.FileWatcherFactory ?? CreateStockWatcher(request.WatchSpecifications, request.WatcherOptions, logger);
+
+		FileWatcherFactory =
+			request.FileWatcherFactory
+			?? CreateStockWatcher(watchSpecifications: request.WatchSpecifications, options: request.WatcherOptions, pathComparison, logger);
+
 		IsEnabled = hooks.IsEnabled;
 		IsOwnerDisposed = hooks.IsDisposed;
 		ReportFailure = hooks.ReportFailure;
@@ -34,7 +41,7 @@ internal sealed class SupervisorContext
 
 		ObserveBackgroundTask = hooks.ObserveBackgroundTask ?? LogBackgroundFault;
 
-		FileSnapshotTrackerFactory snapshotTrackerFactory = request.FileSnapshotTrackerFactory ?? CreateStockTracker(logger);
+		FileSnapshotTrackerFactory snapshotTrackerFactory = request.FileSnapshotTrackerFactory ?? CreateStockTracker(pathComparison, logger);
 
 		_snapshotTracker = new Lazy<IFileSnapshotTracker>(() => snapshotTrackerFactory(request.RootFolderPath, request.WatchSpecifications));
 	}
@@ -85,25 +92,18 @@ internal sealed class SupervisorContext
 	private static FileWatcherFactory CreateStockWatcher(
 		IReadOnlyList<FileWatchSpecification> watchSpecifications,
 		FileWatcherOptions? options,
+		LocalPathComparisonPolicy pathComparison,
 		ILogger logger
 	)
 	{
 		return (rootFolderPath, dispatchAsync, onWatcherFailed) =>
-			new FileWatcher(
-				rootFolderPath,
-				dispatchAsync,
-				watchSpecifications,
-				onWatcherFailed,
-				options,
-				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
-				logger
-			);
+			new FileWatcher(rootFolderPath, dispatchAsync, watchSpecifications, onWatcherFailed, options, pathComparison, logger);
 	}
 
-	private static FileSnapshotTrackerFactory CreateStockTracker(ILogger logger)
+	private static FileSnapshotTrackerFactory CreateStockTracker(LocalPathComparisonPolicy pathComparison, ILogger logger)
 	{
 		return (rootFolderPath, watchSpecifications) =>
-			new FileSnapshotTracker(rootFolderPath, watchSpecifications, pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform, logger);
+			new FileSnapshotTracker(rootFolderPath, watchSpecifications, pathComparison, logger);
 	}
 
 	internal void DisposeWatcher(IFileWatcher? watcher, string message)

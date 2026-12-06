@@ -7,8 +7,8 @@ using System.Text.Json;
 namespace Nickelony.Toolkit.Localization;
 
 /// <summary>
-/// Resolves the strings of the loaded language, falls back through the parents of its tag, and reports every defect
-/// it meets.
+/// Resolves the strings of the loaded language, falls back through the parents of its tag, and reports each distinct
+/// defect once through <see cref="IssueReported"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -17,14 +17,14 @@ namespace Nickelony.Toolkit.Localization;
 /// a string in <c>pt-BR</c>, then <c>pt</c>, then <c>en</c>.
 /// </para>
 /// <para>
-/// A lookup never throws. A string that cannot be resolved shows the last segment of its key, and each defect
-/// is reported once through <see cref="IssueReported"/>. An instance is safe for concurrent lookups, and a language
+/// A lookup of a non-null key never throws. A string that cannot be resolved shows the last segment of its key, and each
+/// defect is reported once through <see cref="IssueReported"/>. An instance is safe for concurrent lookups, and a language
 /// switch is atomic.
 /// </para>
 /// <para>
-/// The indexer raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <c>Item[]</c> and <c>Item</c>
-/// when the language changes, so a binding refreshes in WPF and in Avalonia. <see cref="Current"/> holds the instance
-/// that a markup extension reads.
+/// <see cref="LoadLanguage"/> raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for <see cref="LanguageTag"/>,
+/// <see cref="IsLanguageLoaded"/>, <c>Item[]</c> and <c>Item</c> when it loads a language, so a binding refreshes in WPF
+/// and in Avalonia. <see cref="Current"/> holds the instance that a markup extension reads.
 /// </para>
 /// <para>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/LocalizationGuide.md">localization guide</see>
@@ -56,7 +56,8 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	/// <summary>
-	/// Raised when the language changes, with the property names <c>Item[]</c> and <c>Item</c> for the indexer.
+	/// Raised when a language loads, for <c>LanguageTag</c>, <c>IsLanguageLoaded</c> and the indexer, which are
+	/// <c>Item[]</c> and <c>Item</c>.
 	/// </summary>
 	event PropertyChangedEventHandler? INotifyPropertyChanged.PropertyChanged
 	{
@@ -66,11 +67,15 @@ public sealed class Localizer : INotifyPropertyChanged
 
 	/// <summary>Raised the first time a defect is met, on the thread that met it.</summary>
 	/// <remarks>
-	/// A handler that throws is contained, so a lookup that reports a defect still returns its string.
+	/// A handler that throws is contained, so a lookup that reports a defect still returns its string. The set of
+	/// reported defects lives as long as the instance, so a host that wants a fresh report after fixing a file creates a
+	/// new <see cref="Localizer"/>.
 	/// </remarks>
 	public event EventHandler<IssueReportedEventArgs>? IssueReported;
 
-	/// <summary>The instance that a markup extension reads; a host sets it once at startup.</summary>
+	/// <summary>
+	/// The instance that a markup extension reads, or <see langword="null"/> until a host sets it once at startup.
+	/// </summary>
 	public static Localizer? Current { get; set; }
 
 	/// <summary>
@@ -87,6 +92,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <summary>The strings of the loaded language, by key.</summary>
 	/// <param name="key">The absolute key; a leading <c>~</c> is dropped.</param>
 	/// <returns>The string, or the last segment of the key when none resolves.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public string this[string key]
 	{
 		get
@@ -118,8 +124,24 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// loads when the source lacks the fallback too.
 	/// </para>
 	/// <para>
-	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> as
-	/// <see cref="LocalizationIssueKind.MissingLanguage"/>, with the requested tag.
+	/// An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/> from
+	/// <see cref="ILocalizationFileSource.HasLanguage"/> is contained as one from <see cref="ILocalizationFileSource.ReadFile"/>
+	/// is: the call asks about each tag of the chain once, reports an <see cref="LocalizationIssueKind.InvalidFile"/> issue
+	/// with the exception and the tag whose answer failed, and skips that tag, as a language the source does not hold. The
+	/// call returns <see langword="true"/> when the requested tag or a parent answered that the source holds it, whatever
+	/// happened to the other tags. When none of them did and the source failed to answer for one of them, the call
+	/// returns <see langword="false"/>, loads nothing, the fallback language included, and reports no missing language,
+	/// because the source could not tell.
+	/// </para>
+	/// <para>
+	/// The reason of a <see langword="false"/> arrives through <see cref="IssueReported"/> the first time it occurs, as
+	/// <see cref="LocalizationIssueKind.MissingLanguage"/> with the requested tag, or as
+	/// <see cref="LocalizationIssueKind.InvalidFile"/> with the exception.
+	/// </para>
+	/// <para>
+	/// A call that loads a language raises <see cref="INotifyPropertyChanged.PropertyChanged"/> for
+	/// <see cref="LanguageTag"/>, <see cref="IsLanguageLoaded"/>, <c>Item[]</c> and <c>Item</c> on the calling thread, after
+	/// the new language is in place, so a host calls it on the UI thread.
 	/// </para>
 	/// </remarks>
 	/// <exception cref="ArgumentException">
@@ -130,28 +152,34 @@ public sealed class Localizer : INotifyPropertyChanged
 		if (string.IsNullOrWhiteSpace(languageTag))
 			throw new ArgumentException("The language tag must not be blank.", nameof(languageTag));
 
-		bool requestedOrParentPresent = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null).Any(_source.HasLanguage);
+		IReadOnlyList<string> own = LanguageFallbackChain.Build(languageTag, fallbackLanguageTag: null);
 
-		if (!requestedOrParentPresent)
+		// Each tag is asked once, so a failure is reported once, with the tag whose answer failed.
+		var asked = new Dictionary<string, bool?>(StringComparer.OrdinalIgnoreCase);
+
+		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(tag => Holds(tag, asked) is true)];
+
+		if (present.Exists(tag => own.Contains(tag, StringComparer.OrdinalIgnoreCase)))
 		{
-			Report(
-				new LocalizationIssue(
-					LocalizationIssueKind.MissingLanguage,
-					$"The language '{languageTag}' has no localization files.",
-					LanguageTag: languageTag
-				)
-			);
-
-			LoadFallbackIfNoneLoaded();
-
-			return false;
+			Publish(languageTag, present, onlyIfNoneLoaded: false);
+			return true;
 		}
 
-		List<string> present = [.. LanguageFallbackChain.Build(languageTag, _options.FallbackLanguageTag).Where(_source.HasLanguage)];
+		// The source could not tell about the tag or a parent, so the language may exist: nothing is reported as missing and nothing loads.
+		if (own.Any(tag => asked[tag] is null))
+			return false;
 
-		Publish(languageTag, present, onlyIfNoneLoaded: false);
+		Report(
+			new LocalizationIssue(
+				LocalizationIssueKind.MissingLanguage,
+				$"The source does not hold the language '{languageTag}'.",
+				LanguageTag: languageTag
+			)
+		);
 
-		return true;
+		LoadFallbackIfNoneLoaded(asked);
+
+		return false;
 	}
 
 	/// <summary>Resolves a key without reporting a defect when it is missing.</summary>
@@ -160,6 +188,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// <see langword="true"/> when a loaded language holds the key; otherwise, <see langword="false"/>.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	public bool TryGetValue(string key, [NotNullWhen(true)] out string? value)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -172,6 +201,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
 	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="key"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// </exception>
 	public string Format(string key, params object?[] arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -186,6 +218,9 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <returns>
 	/// The string with the placeholders it could fill filled; one it could not fill stays as written and is reported.
 	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="key"/> or <paramref name="arguments"/> is <see langword="null"/>.
+	/// </exception>
 	public string Format(string key, IReadOnlyDictionary<string, object?> arguments)
 	{
 		ArgumentNullException.ThrowIfNull(key);
@@ -203,6 +238,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// <param name="count">The whole count, which fills <c>{count}</c> and <c>{0}</c>.</param>
 	/// <param name="arguments">More named values, or <see langword="null"/> for none.</param>
 	/// <returns>The string of the form the count selects, with the placeholders it could fill filled.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies the forms and
 	/// picks the rule, so a string that only a fallback language holds is never selected by the rule of the loaded one; the
@@ -240,6 +276,7 @@ public sealed class Localizer : INotifyPropertyChanged
 	/// A text whose forms are the strings of the key and whose <see cref="PluralText.LanguageTag"/> is the language of the file
 	/// that holds them.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="key"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// <para>
 	/// The first language of the fallback chain whose file holds the <c>other</c> form or a plain string supplies every form,
@@ -307,17 +344,49 @@ public sealed class Localizer : INotifyPropertyChanged
 	}
 
 	// A host that ignores a false result of the first load still gets the documented fallback language.
-	private void LoadFallbackIfNoneLoaded()
+	private void LoadFallbackIfNoneLoaded(Dictionary<string, bool?> asked)
 	{
 		string? fallbackTag = _options.FallbackLanguageTag;
 
 		if (string.IsNullOrWhiteSpace(fallbackTag) || _state is not null)
 			return;
 
-		List<string> present = [.. LanguageFallbackChain.Build(fallbackTag, fallbackLanguageTag: null).Where(_source.HasLanguage)];
+		List<string> present = [.. LanguageFallbackChain.Build(fallbackTag, fallbackLanguageTag: null).Where(tag => Holds(tag, asked) is true)];
 
 		if (present.Count > 0)
 			Publish(fallbackTag, present, onlyIfNoneLoaded: true);
+	}
+
+	// Asks the source once per call whether it holds a language. An answer that failed is reported as an invalid file, as an unreadable
+	// file is, with the tag that failed, and reads as null: the source could not tell, and the tag counts as absent.
+	private bool? Holds(string languageTag, Dictionary<string, bool?> asked)
+	{
+		if (asked.TryGetValue(languageTag, out bool? known))
+			return known;
+
+		bool? holds;
+
+		try
+		{
+			holds = _source.HasLanguage(languageTag);
+		}
+		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+		{
+			Report(
+				new LocalizationIssue(
+					Kind: LocalizationIssueKind.InvalidFile,
+					Message: $"The source could not tell whether it holds the language '{languageTag}': {exception.Message}",
+					LanguageTag: languageTag,
+					Exception: exception
+				)
+			);
+
+			holds = null;
+		}
+
+		asked[languageTag] = holds;
+
+		return holds;
 	}
 
 	// A load that finds a language loaded while it waits for the lock leaves it, so two first loads do not replace each other.

@@ -53,6 +53,11 @@ reported success.
 - **The write needs permission to create a file in the destination's folder.** The staged file lives there, so a
   folder the process cannot write to ends the write as `Failed`, even when the destination file itself is
   writable.
+- **A synchronous caller may block on the task.** Every await of `WriteAsync`, `WriteStreamAsync`
+  and `AtomicFolderReplacer.ReplaceAsync` resumes without the context of the caller (`ConfigureAwait(false)`),
+  and the delays of their retries are bounded, so a caller that cannot be asynchronous waits for the task
+  without a deadlock, as long as a callback that it passes does not wait for the blocked thread, such as by an await
+  that resumes on the context of the caller. The package has no synchronous `Write` or `Replace` for that reason.
 
 The guarantee has one exception on Windows: a replace that fails after it moved the old file away, described in
 [A replace that leaves the destination free](#a-replace-that-leaves-the-destination-free).
@@ -78,6 +83,8 @@ AtomicWriteResult result = await writer.WriteStreamAsync(
 - **An `IOException` or an `UnauthorizedAccessException` from the callback ends the write as `Failed`**, with the
   destination untouched and the staged file removed. Any other exception propagates after the staged file is removed.
 - **`LastWriteTimeUtc` stamps the staged file**, so the destination never shows the time of the staging.
+- **The callback starts on the calling thread and may continue on a pool thread.** The writer calls it before its own
+  first await, so it touches no object that a thread owns without marshaling to that thread.
 
 ## Throwing instead of branching
 
@@ -85,6 +92,13 @@ A caller that treats every outcome but `Written` as an error calls `ThrowIfNotWr
 result. `Canceled` throws `OperationCanceledException`, and a `Failed` result that carries an `IOException` or an
 `UnauthorizedAccessException` rethrows that exception. Every other outcome throws an `IOException` that names the
 outcome and wraps the result's exception; `PublishStateUnknown` also names `StagedFilePath` when the writer kept it.
+
+`AtomicFolderReplaceResult.ThrowIfNotReplaced(path, cancellationToken)` does the same for a replaced folder:
+`Replaced` returns, even when it reports a backup that could not be deleted. `Canceled` throws
+`OperationCanceledException`, and a `Failed` or `RolledBack` result that carries an `IOException` or an
+`UnauthorizedAccessException` rethrows that exception. `RollbackFailed` throws an `IOException` that says the
+destination does not exist and names `BackupFolderPath`, where the old content waits, and every other outcome throws an
+`IOException` that names the outcome and wraps the result's exception.
 
 ## A lock file for a folder
 
@@ -95,14 +109,16 @@ for writing and is deleted when its handle closes. A process that crashes or is 
 ExclusiveFileLockResult result = ExclusiveFileLock.Acquire(
     Path.Combine(projectFolder, ".state", "project.lock"), holderJson);
 
-switch (result.Outcome)
+if (result is { Outcome: ExclusiveFileLockOutcome.Acquired, Lock: { } held })
 {
-    case ExclusiveFileLockOutcome.Acquired:
-        using (result.Lock!) { /* work on the folder */ }
-        break;
-    case ExclusiveFileLockOutcome.HeldByOther:
-        ShowHolder(result.HolderData);   // the bytes the holder wrote, or null if it has not written yet
-        break;
+    using (held)
+    {
+        /* work on the folder */
+    }
+}
+else if (result.Outcome == ExclusiveFileLockOutcome.HeldByOther)
+{
+    ShowHolder(result.HolderData);   // the bytes the holder wrote, or null if it has not written yet
 }
 ```
 
@@ -186,6 +202,9 @@ AtomicWriteResult result = await writer.WriteAsync(path, content, options);
 
 - **The writer runs it once the content is staged**, before each retry of a publish that met a sharing violation,
   and before the second pick of `ReplaceOrCreate` after a change at the destination.
+- **It runs without the context of the caller.** It runs on a pool thread, or on the calling thread when nothing
+  before it yielded, and on a pool thread when it follows the delay of a retry. A check that reads an object that a
+  thread owns, such as a view, marshals to that thread.
 - **A `false` ends the write as `Rejected`** with the destination untouched by this writer, so the caller never
   overwrites a change it has not seen.
 - **An `IOException` or an `UnauthorizedAccessException` from it ends the write as `Failed`**, also when it runs

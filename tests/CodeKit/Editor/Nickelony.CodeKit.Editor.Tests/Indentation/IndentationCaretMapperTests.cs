@@ -56,6 +56,24 @@ public sealed class IndentationCaretMapperTests
 	public void MapOffset_UsesTheIndentationSize() => Assert.AreEqual(2 + 2, Map(text: "a\n\tb\n", toTabs: false, offset: 3, size: 2));
 
 	[TestMethod]
+	[DataRow(0, DisplayName = "Zero")]
+	[DataRow(-4, DisplayName = "Negative")]
+	[DataRow(1001, DisplayName = "PastTheMaximum")]
+	public void MapOffset_AnInvalidSize_ThrowsEvenForAnOffsetOutsideEveryReplacedIndentation(int size)
+	{
+		var snapshot = new StringTextSnapshot("a\n\tb\nc");
+		PreparedTextEdits edits = TextEditKernel
+			.Prepare(snapshot, IndentationConversionPlanner.PlanToSpaces(snapshot, 4, IndentationConversionOptions.Default).Edits)
+			.Edits;
+
+		var exception = Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			IndentationCaretMapper.MapOffset(edits, before: snapshot, offset: 0, indentationSize: size)
+		);
+
+		Assert.AreEqual("indentationSize", exception.ParamName);
+	}
+
+	[TestMethod]
 	public void MapOffset_InvalidArguments_Throw()
 	{
 		var snapshot = new StringTextSnapshot("\ta");

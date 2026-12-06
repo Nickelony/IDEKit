@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 
 /// <summary>Describes a code-lens request against an immutable document snapshot.</summary>
 /// <remarks>
-/// Record equality compares the identifier and the text.
+/// Record equality compares the document URI and the text.
 /// </remarks>
 public sealed record CodeLensRequest
 {

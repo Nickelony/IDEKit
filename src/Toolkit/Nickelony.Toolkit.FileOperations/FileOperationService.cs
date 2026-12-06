@@ -6,8 +6,34 @@ namespace Nickelony.Toolkit.FileOperations;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The methods run their file work on pool threads and may raise <see cref="FoldersChanged"/> on one, so a host
-/// that updates a window from the event marshals to its UI thread. An operation that cannot be undone,
+/// A method plans on the calling thread and runs on a pool thread. The folder listings of the plan and of the conflict
+/// check run on the calling thread before the first await, so a slow or remote
+/// <see cref="IWritableFileTreeFileSystem"/> blocks the caller there. The conflict resolver runs on the calling thread
+/// too, so it may show a dialog, and a transfer that asked it plans again after its answer, on the thread that resumed.
+/// The steps, the participants and the trash run on a pool thread, and the service may raise
+/// <see cref="FoldersChanged"/> on one, so a host that updates a window from the event marshals to its UI thread.
+/// </para>
+/// <para>
+/// A service runs one operation at a time, and the undo and the redo of its entries wait their turn too,
+/// so a participant sees one operation at a time and the history records the entries in the order the operations ran.
+/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled.
+/// </para>
+/// <para>
+/// A method plans at the call, before it waits for its turn, so an operation that waited runs the plan it made then:
+/// a step that an earlier operation made impossible fails, and a delete takes what the folder holds when it runs.
+/// An undo is the exception, because the history checks it before it waits for its turn: it checks again once the run
+/// is held, and it refuses, with its entry kept, when the run in front of it changed what the entry needs.
+/// </para>
+/// <para>
+/// A participant runs inside the run, and so does a handler of <see cref="UndoHistory.Changed"/> that the record
+/// of the entry raises, because the entry is recorded while the run is held. A call of this service
+/// from there cannot wait for the run it is in, so an operation throws <see cref="InvalidOperationException"/>,
+/// and an undo or a redo ends as <see cref="UndoOutcome.Refused"/> with its entry kept. A host that wants an operation
+/// to follow the current one without waiting for it starts it where the execution context does not flow,
+/// such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
+/// </para>
+/// <para>
+/// An operation that cannot be undone,
 /// such as a permanent delete or a move that replaces an item, records a barrier in the undo history,
 /// because an undo of an older entry would act on a state that is gone. A service with a <see cref="IFileTrash"/>
 /// deletes into the trash instead, and that delete undoes. The entry of an operation joins the group that is open
@@ -91,6 +117,10 @@ public sealed class FileOperationService
 	/// <param name="rawInput">What the user typed, such as <c>a/b/c.txt</c>.</param>
 	/// <param name="isFolder">Whether the last segment is a folder even without a trailing slash.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="parentFolderPath"/> or <paramref name="rawInput"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public Task<FileOperationResult> CreateAsync(string parentFolderPath, string rawInput, bool isFolder, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanCreate(parentFolderPath, rawInput, isFolder), cancellationToken);
 
@@ -100,6 +130,10 @@ public sealed class FileOperationService
 	/// <param name="path">The item.</param>
 	/// <param name="newName">The new name.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="path"/> or <paramref name="newName"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public Task<FileOperationResult> RenameAsync(string path, string newName, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanRename(path, newName), cancellationToken);
 
@@ -110,6 +144,10 @@ public sealed class FileOperationService
 	/// <param name="destinationFolderPath">The path of the folder that receives them.</param>
 	/// <param name="mode">Whether the items move or are copied.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="sourcePaths"/> or <paramref name="destinationFolderPath"/> is <see langword="null"/>.
+	/// </exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public async Task<FileOperationResult> TransferAsync(
 		IReadOnlyList<string> sourcePaths,
 		string destinationFolderPath,
@@ -119,6 +157,9 @@ public sealed class FileOperationService
 	{
 		ArgumentNullException.ThrowIfNull(sourcePaths);
 		ArgumentNullException.ThrowIfNull(destinationFolderPath);
+
+		// The question of the resolver comes after the refusal, so a call from inside a run asks the user nothing.
+		ThrowIfInsideRun();
 
 		IReadOnlyList<FileConflict> conflicts = Planner.FindTransferConflicts(sourcePaths, destinationFolderPath);
 		Dictionary<string, FileConflictPolicy>? resolutions = null;
@@ -153,6 +194,8 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public Task<FileOperationResult> DeleteAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths, toTrash: _trash is not null), cancellationToken);
 
@@ -161,26 +204,39 @@ public sealed class FileOperationService
 	/// </summary>
 	/// <param name="paths">The items.</param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="paths"/> is <see langword="null"/>.</exception>
+	/// <exception cref="InvalidOperationException">The call comes from inside a run of this service.</exception>
 	public Task<FileOperationResult> DeletePermanentlyAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken = default) =>
 		RunAsync(Planner.PlanDelete(paths), cancellationToken);
+
+	private void ThrowIfInsideRun()
+	{
+		if (_runner.IsInsideRun)
+			throw new InvalidOperationException(FileOperationRunner.ReentryMessage);
+	}
 
 	private FileOperationResult CreateCanceledResult() => new(FileOperationOutcome.Canceled, [], []) { Message = Messages.OperationCanceled };
 
 	private async Task<FileOperationResult> RunAsync(FileOperationPlan plan, CancellationToken cancellationToken)
 	{
-		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken).ConfigureAwait(false);
+		ThrowIfInsideRun();
 
-		if (result.CompletedSteps.Count > 0)
-		{
-			RecordHistory(plan, result);
-			RaiseFoldersChanged(result);
-		}
+		// The entry is recorded while the run is still held, so the copies it snapshots and the order of the history are not
+		// overtaken by the next operation. FoldersChanged is raised after the hold.
+		FileOperationResult result = await _runner
+			.RunAsync(plan, cancellationToken, whileHeld: ran => RecordHistory(plan, ran))
+			.ConfigureAwait(false);
+
+		RaiseFoldersChanged(result);
 
 		return result;
 	}
 
 	private void RecordHistory(FileOperationPlan plan, FileOperationResult result)
 	{
+		if (result.CompletedSteps.Count == 0)
+			return;
+
 		FileOperationPlan? inverse = plan.IsReversible ? FileOperationPlanner.CreateInverse(plan.Label, result.CompletedSteps, Messages) : null;
 		Dictionary<string, CopySnapshot>? copies = inverse is null ? null : CopySnapshot.CaptureCopies(_fileSystem, result.CompletedSteps);
 

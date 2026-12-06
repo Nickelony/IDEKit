@@ -40,7 +40,8 @@ public sealed class DiagnosticQuickFixPresenter : IDisposable
 	/// when the quick fixes of the diagnostic change.
 	/// </param>
 	/// <param name="menuHooks">
-	/// The optional hooks that restyle the menu and its items, or <see langword="null"/> for the plain menu.
+	/// The optional hooks that restyle the menu and its items and report how a chosen action ended, or
+	/// <see langword="null"/> for the plain menu.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="textArea"/> or <paramref name="quickFixes"/> is <see langword="null"/>.

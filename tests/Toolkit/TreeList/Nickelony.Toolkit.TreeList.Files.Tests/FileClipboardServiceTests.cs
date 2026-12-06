@@ -4,8 +4,21 @@ namespace Nickelony.Toolkit.TreeList.Files.Tests;
 public sealed class FileClipboardServiceTests
 {
 	private readonly FakeFileClipboard _clipboard = new();
+	private readonly List<FileMoveRequest> _questions = [];
 
 	private FileClipboardService CreateService(FileTreeTestHost host) => new(host.Service, host.Source, _clipboard);
+
+	private FileClipboardService CreateAskingService(FileTreeTestHost host, bool answer)
+	{
+		return new FileClipboardService(host.Service, host.Source, _clipboard)
+		{
+			ConfirmMoveAsync = (request, _) =>
+			{
+				_questions.Add(request);
+				return Task.FromResult(answer);
+			},
+		};
+	}
 
 	[TestMethod]
 	public async Task CopyAsync_PutsThePathsOnTheClipboardAsACopy()
@@ -66,6 +79,184 @@ public sealed class FileClipboardServiceTests
 		Assert.AreSequenceEqual(["a.txt", "target", "target/a.txt"], [.. host.Tree.Paths()]);
 
 		Assert.IsNotNull(_clipboard.Content);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfACut_AsksOnceWithTheFilesAndTheFolder_AndMovesWhenTheAnswerIsYes()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateAskingService(host, answer: true);
+
+		await service.CutAsync([file], CancellationToken.None);
+		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
+
+		Assert.IsTrue(result?.Succeeded);
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
+		Assert.IsNull(_clipboard.Content);
+
+		FileMoveRequest question = _questions.Single();
+
+		Assert.AreSequenceEqual([file], [.. question.SourcePaths]);
+		Assert.AreEqual(folder, question.DestinationFolderPath);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfACut_WhoseAnswerIsNo_ReturnsACanceledResult_ChangesNothing_AndLeavesTheCutOnTheClipboard()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateAskingService(host, answer: false);
+
+		await service.CutAsync([file], CancellationToken.None);
+		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
+
+		Assert.IsNotNull(result);
+		Assert.AreEqual(FileOperationOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(host.Service.Messages.OperationCanceled, result.Message);
+		Assert.AreSequenceEqual(["a.txt", "target"], [.. host.Tree.Paths()]);
+		Assert.AreEqual(0, host.Service.History.UndoDescriptions.Count);
+
+		Assert.IsTrue(_clipboard.Content?.IsCut, "A refused paste leaves the cut where it was, so the user can paste it elsewhere.");
+		Assert.AreEqual(0, _clipboard.ClearCount);
+		Assert.HasCount(1, _questions);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfAFileTheOtherApplicationCut_AsksToo()
+	{
+		using FileTreeTestHost host = new();
+
+		string cut = host.Tree.AddFile("outside/cut.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateAskingService(host, answer: false);
+
+		_clipboard.Content = new FileClipboardSnapshot([cut], IsCut: true);
+
+		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
+
+		Assert.AreEqual(FileOperationOutcome.Canceled, result?.Outcome);
+		Assert.AreSequenceEqual(["outside", "outside/cut.txt", "target"], [.. host.Tree.Paths()]);
+		Assert.HasCount(1, _questions);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfACopy_NeverAsks()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = CreateAskingService(host, answer: false);
+
+		await service.CopyAsync([file], CancellationToken.None);
+		FileOperationResult? result = await service.PasteAsync(folder, CancellationToken.None);
+
+		Assert.IsTrue(result?.Succeeded);
+		Assert.IsEmpty(_questions);
+	}
+
+	[TestMethod]
+	public async Task PasteAsync_OfACutOnASystemWithNoCutFlag_AsksForItsOwnCut()
+	{
+		FakeFileClipboard noFlag = new() { CarriesCutFlag = false };
+
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		FileClipboardService service = new(host.Service, host.Source, noFlag)
+		{
+			ConfirmMoveAsync = (request, _) =>
+			{
+				_questions.Add(request);
+				return Task.FromResult(true);
+			},
+		};
+
+		await service.CutAsync([file], CancellationToken.None);
+		_ = await service.PasteAsync(folder, CancellationToken.None);
+
+		_ = Assert.ContainsSingle(_questions);
+		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
+	}
+
+	[TestMethod]
+	public void PasteAsync_AsksOnTheContextOfItsCaller_EvenWhenTheClipboardAnswersOnAnotherThread()
+	{
+		using FileTreeTestHost host = new();
+
+		string file = host.Tree.AddFile("a.txt");
+		string folder = host.Tree.AddFolder("target");
+
+		SynchronizationContext? asked = null;
+		int askedThread = -1;
+
+		FileClipboardService service = new(host.Service, host.Source, new SlowClipboard(_clipboard))
+		{
+			ConfirmMoveAsync = (_, _) =>
+			{
+				asked = SynchronizationContext.Current;
+				askedThread = Environment.CurrentManagedThreadId;
+
+				return Task.FromResult(true);
+			},
+		};
+
+		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
+
+		FakeSynchronizationContext caller = new();
+
+		// The clipboard answers on a pool thread, so the call can only come back to its caller through the context that it captured.
+		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
+
+		Assert.IsTrue(result?.Succeeded);
+		Assert.AreSame(caller, asked, "The question runs on the context that called PasteAsync.");
+		Assert.AreEqual(Environment.CurrentManagedThreadId, askedThread, "The question runs on the thread that called PasteAsync.");
+	}
+
+	[TestMethod]
+	public void PasteAsync_AsksTheConflictQuestionOnTheContextOfItsCaller_EvenWhenTheMoveQuestionIsAnsweredOnAnotherThread()
+	{
+		RecordingConflictResolver resolver = new();
+		using FileTreeTestHost host = new(resolver: resolver);
+
+		string file = host.Tree.AddFile("a.txt", length: 4);
+		string folder = host.Tree.AddFolder("target");
+
+		_ = host.Tree.AddFile("target/a.txt", length: 1);
+
+		FileClipboardService service = new(host.Service, host.Source, _clipboard)
+		{
+			ConfirmMoveAsync = async (_, _) =>
+			{
+				await Task.Delay(10, CancellationToken.None).ConfigureAwait(false);
+
+				return true;
+			},
+		};
+
+		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
+
+		FakeSynchronizationContext caller = new();
+
+		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
+
+		Assert.IsTrue(result?.Succeeded);
+
+		(SynchronizationContext? context, int thread) = Assert.ContainsSingle(resolver.Asked);
+
+		Assert.AreSame(caller, context, "A resolver that opens a window needs the context of the caller.");
+		Assert.AreEqual(Environment.CurrentManagedThreadId, thread);
 	}
 
 	[TestMethod]
@@ -346,7 +537,7 @@ public sealed class FileClipboardServiceTests
 	}
 
 	[TestMethod]
-	public async Task PasteAsync_NeverAsksTheMoveQuestion()
+	public async Task PasteAsync_NeverAsksTheMoveQuestionOfTheTreePolicy_WhichAHostSetsOnTheServiceToo()
 	{
 		int questions = 0;
 
@@ -368,5 +559,20 @@ public sealed class FileClipboardServiceTests
 
 		Assert.AreEqual(0, questions);
 		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
+	}
+
+	// A clipboard that answers a read on a pool thread, as the system clipboard of a window package may.
+	private sealed class SlowClipboard(IFileClipboard inner) : IFileClipboard
+	{
+		public Task SetAsync(FileClipboardSnapshot snapshot, CancellationToken cancellationToken) => inner.SetAsync(snapshot, cancellationToken);
+
+		public async Task<FileClipboardSnapshot?> GetAsync(CancellationToken cancellationToken)
+		{
+			await Task.Delay(10, cancellationToken).ConfigureAwait(false);
+
+			return await inner.GetAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		public Task ClearAsync(CancellationToken cancellationToken) => inner.ClearAsync(cancellationToken);
 	}
 }

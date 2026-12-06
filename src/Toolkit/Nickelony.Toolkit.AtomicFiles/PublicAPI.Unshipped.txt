@@ -46,6 +46,7 @@ Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Exception.get -> System.
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Exception.init -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Outcome.get -> Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceOutcome
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.Outcome.init -> void
+Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult.ThrowIfNotReplaced(string? destinationPath = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.AtomicFolderReplacer() -> void
 Nickelony.Toolkit.AtomicFiles.AtomicFolderReplacer.ReplaceAsync(Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.AtomicFiles.AtomicFolderReplaceResult!>!

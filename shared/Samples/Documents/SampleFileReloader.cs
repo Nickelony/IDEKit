@@ -24,7 +24,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 	private readonly FileReloadCoordinator<DocumentConflictResolutionMode?> _reloads;
 	private readonly IDocumentReader _documents;
 	private readonly Func<string, Task> _reportAsync;
-	private readonly FileWatcherFactory _watcherFactory;
+	private readonly FileWatcherFactory? _watcherFactory;
 	private readonly string? _ignoredFolderPath;
 	private readonly ILogger _logger;
 	private readonly List<FileWatchSupervisor> _supervisors = [];
@@ -63,7 +63,7 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 		_reloads = new FileReloadCoordinator<DocumentConflictResolutionMode?>(documents, hooks);
 		_documents = documents;
 		_reportAsync = reportAsync;
-		_watcherFactory = watcherFactory ?? CreateWatcher;
+		_watcherFactory = watcherFactory;
 		_ignoredFolderPath = ignoredFolderPath;
 		_logger = logger ?? NullLogger.Instance;
 	}
@@ -86,9 +86,12 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 				DisplayName: "Sample",
 				// The watcher coalesces a burst of events into one batch, so the sample needs no timer of its own.
 				WatchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-				FileWatcherFactory: _watcherFactory,
-				FileSnapshotTrackerFactory: CreateTracker
-			),
+				FileWatcherFactory: _watcherFactory
+			)
+			{
+				// The stock watcher and the stock tracker of the supervisor both follow the case rule of the store.
+				PathComparison = _documents.Options.IdentityPolicy.DefaultPathComparison,
+			},
 
 			new FileWatchSupervisorHooks
 			{
@@ -127,32 +130,6 @@ internal sealed class SampleFileReloader : IAsyncDisposable
 
 		await _lastPass;
 		_lifetime.Dispose();
-	}
-
-	private FileWatcher CreateWatcher(
-		string folder,
-		Func<FileChangeBatch, CancellationToken, Task> dispatchAsync,
-		Action<IFileWatcher, Exception?> onWatcherFailed
-	)
-	{
-		return new(
-			rootFolderPath: folder,
-			dispatchAsync,
-			watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
-			onWatcherFailed,
-			pathComparison: _documents.Options.IdentityPolicy.DefaultPathComparison,
-			logger: _logger
-		);
-	}
-
-	private FileSnapshotTracker CreateTracker(string folder, IReadOnlyList<FileWatchSpecification> specifications)
-	{
-		return new(
-			rootFolderPath: folder,
-			watchSpecifications: specifications,
-			pathComparison: _documents.Options.IdentityPolicy.DefaultPathComparison,
-			logger: _logger
-		);
 	}
 
 	private Task DispatchAsync(FileWatchSupervisor supervisor, FileChangeBatch batch, CancellationToken cancellationToken)

@@ -972,6 +972,29 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Assert.DoesNotContain("RemoveWorkspaceFolderAsync", taking.Calls);
 	}
 
+	[TestMethod]
+	[DataRow("relative/folder", DisplayName = "A relative path")]
+	[DataRow(" ", DisplayName = "A blank path")]
+	public async Task WorkspaceFolderMembers_ForAPathThatNamesNoFolder_ThrowBeforeAskingAMember(string folderPath)
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		StubFeatureProvider taking = Member()
+			.Answer("AddWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied)
+			.Answer("RemoveWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([taking]);
+
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => composite.AddWorkspaceFolderAsync(folderPath, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => composite.RemoveWorkspaceFolderAsync(folderPath, TestContext.CancellationToken));
+		await Assert.ThrowsExactlyAsync<ArgumentException>(() => composite.AddWorkspaceFolderAsync(folderPath, cancellation.Token));
+
+		Assert.DoesNotContain("AddWorkspaceFolderAsync", taking.Calls);
+		Assert.DoesNotContain("RemoveWorkspaceFolderAsync", taking.Calls);
+	}
+
 	private static Task<WorkspaceFolderChangeOutcome> ChangeFolderAsync(
 		CompositeLanguageServerFeatureProvider composite,
 		bool remove,
@@ -1191,6 +1214,17 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => new CompositeLanguageServerFeatureProvider(null!));
 		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, null!]));
 		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, member]));
+	}
+
+	[TestMethod]
+	public void Constructor_WhenItThrows_DisposesNoMember()
+	{
+		StubFeatureProvider member = Member();
+
+		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, null!]));
+		Assert.ThrowsExactly<ArgumentException>(() => new CompositeLanguageServerFeatureProvider([member, member]));
+
+		Assert.AreEqual(0, member.DisposeCount);
 	}
 
 	[TestMethod]

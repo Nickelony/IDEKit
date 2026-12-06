@@ -495,6 +495,30 @@ public sealed class TreeListViewTests
 	}
 
 	[TestMethod]
+	public void ADisposedView_StartsNoDrag_AndReportsNoFault()
+	{
+		bool started = false;
+
+		using ViewTestHost host = new(
+			Flat(10),
+
+			startDragAsync: _ =>
+			{
+				started = true;
+				return Task.FromResult(TransferEffects.None);
+			}
+		);
+
+		host.Press(3);
+		host.View.Dispose();
+		host.View.HandleMoved(ViewTestHost.Pointer(100.0, ViewTestHost.RowY(3) + 40.0));
+
+		Assert.IsFalse(started);
+		Assert.IsEmpty(host.Faults);
+		Assert.IsNull(host.Hub.Active, "A view that was disposed begins no session.");
+	}
+
+	[TestMethod]
 	public void AMove_WithinTheThreshold_StartsNoDrag()
 	{
 		bool started = false;

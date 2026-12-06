@@ -42,7 +42,7 @@ public sealed record EditorContextOptions
 	/// </remarks>
 	public Func<DocumentUri, bool>? IsDocumentExposed { get; init; }
 
-	/// <summary>The most UTF-16 code units of the selected text that the snapshot carries.</summary>
+	/// <summary>The most UTF-16 code units of the selected text that the snapshot carries; defaults to 20000.</summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned length is negative.</exception>
 	public int MaxSelectedTextCharacters
 	{
@@ -55,7 +55,8 @@ public sealed record EditorContextOptions
 	}
 
 	/// <summary>
-	/// The most diagnostics that the snapshot carries for one document; the document still reports its full count.
+	/// The most diagnostics that the snapshot carries for one document; the document still reports its full count;
+	/// defaults to 100.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned count is negative.</exception>
 	public int MaxDiagnosticsPerDocument
@@ -69,7 +70,8 @@ public sealed record EditorContextOptions
 	}
 
 	/// <summary>
-	/// How long the context stays quiet before the service raises <see cref="EditorContextService.Changed"/>.
+	/// How long the context stays quiet before the service raises <see cref="EditorContextService.Changed"/>;
+	/// defaults to 250 milliseconds.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The assigned delay is negative.</exception>
 	public TimeSpan DebounceDelay

@@ -216,7 +216,7 @@ A member answers a request when it serves the document and offers the feature:
 | Color presentations, hierarchy expansions | The member that listed the color or the item. |
 | Will-save and will-run file operation edits | The edits of the members, as one edit that lists them in member order. |
 | Document synchronization, did-run file operations | Every member that serves the document. A member that throws is logged, and the later members are told anyway. |
-| Workspace folders | Every member is told. The outcome is `Applied` when a member applied the change, else `Canceled` when a member saw the canceled token, else `Unchanged` when a member held the folder already or held no such folder, else `Unavailable`. A member that throws the cancellation of the caller counts as canceled, and one that throws otherwise counts as unavailable. |
+| Workspace folders | Every member is told. The outcome is `Applied` when a member applied the change, else `Canceled` when a member saw the canceled token, else `Unchanged` when a member held the folder already or held no such folder, else `Unavailable`. A member that throws the cancellation of the caller counts as canceled, and one that throws otherwise counts as unavailable. A path that is blank or relative throws before any member is told. |
 | Restart, trace level | Every member that implements `ILanguageServerLifecycleTarget` is told at once, and a member that does not is left alone. A restart is ready when at least one member took the call and every member that took it is ready afterwards (so it also restarts the healthy members); a member that throws counts as not ready, and a composite with no such member, or a disposed one, is not ready. A trace level reaches every such member, and a member that throws is logged while the others are told anyway. |
 | Workspace symbol readiness | Loading while a member is, and the wait ends when every member is ready. |
 | Capabilities | The union of the members, and the provider is available when a member is. |
@@ -241,7 +241,8 @@ A member answers a request when it serves the document and offers the feature:
   the members state, because the merged set describes the oldest text.
 - **`WorkspaceDiagnosticsChanged` works the same way.** It carries the lists of every member that serves the
   document.
-- **The composite owns its members** and disposes them with itself.
+- **The composite owns its members** and disposes them with itself. It owns them only once its constructor returns:
+  a constructor that throws, for a `null` entry or a duplicate, disposes none, so the caller disposes the members.
 - **The composite implements every resolver of its items.** A host passes the composite to the controller and
   never picks a member. An item that no member listed goes to the members in order until one resolves it.
 

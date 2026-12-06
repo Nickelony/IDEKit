@@ -61,4 +61,12 @@ public enum WorkspaceStateWriteOutcome
 /// or <see cref="WorkspaceStateWriteOutcome.PublishStateUnknown"/> write; the message of an unknown publish names
 /// the file that holds the new content.
 /// </param>
-public sealed record WorkspaceStateWriteResult(WorkspaceStateWriteOutcome Outcome, Exception? Exception = null);
+public sealed record WorkspaceStateWriteResult(WorkspaceStateWriteOutcome Outcome, Exception? Exception = null)
+{
+	/// <summary>
+	/// Whether the write or the update did what it was asked to: the outcome
+	/// is <see cref="WorkspaceStateWriteOutcome.Written"/>, which published the new content,
+	/// or <see cref="WorkspaceStateWriteOutcome.Unchanged"/>, which found nothing to publish.
+	/// </summary>
+	public bool Succeeded => Outcome is WorkspaceStateWriteOutcome.Written or WorkspaceStateWriteOutcome.Unchanged;
+}

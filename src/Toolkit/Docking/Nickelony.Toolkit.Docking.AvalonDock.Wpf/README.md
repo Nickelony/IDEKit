@@ -39,13 +39,14 @@ window.Content = dock.Root;
 - **A close goes through the closer.** A tab closes through the `EditorTabCloser`, which asks before unsaved text goes, and a floating window closes as one operation.
 - **The tab strip never reorders the model.** The panel of AvalonDock moves the selected tab of an overflowing strip to the front, so the presenter replaces the template of the pane with one whose strip scrolls instead.
 - **A panel is no tab of the layout.** AvalonDock owns its side, its size, auto-hide and floating, and `CapturePanels` returns the text that AvalonDock writes for them.
+- **The bottom pane can span the whole width.** By default it stands under the editor column only. `new EditorAvalonDockPresenterOptions { SpanBottomFullWidth = true }`, passed to the presenter, runs it under the left and right panels too, and `RestorePanels` keeps the frame of the text it loads.
 - **A restore reattaches the panels.** `RestorePanels` reattaches each panel by its id, drops what the application does not offer, adds a panel the saved text lacks, and sets the titles and the minimum sizes again, because the application owns them, whatever the saved text carries. The tabs of the editor area never come from that text. A text AvalonDock cannot read throws `ArgumentException`, and the layout stays as it was.
 - **The presenter turns the document navigator off.** Ctrl+Tab stays with the key bindings of the host.
 - **A floating window that closes gives the focus back.** The presenter focuses the content of the active tab,
   or the element that `GetFocusTarget` answers, so the keyboard does not stay on the window of the host.
 - **A WinForms host enables the keyboard of a floating window.** It does so from `AttachWindow`, and the
   [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) says how.
-- **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
+- **The tab strip and the tabs follow theme keys.** `EditorAvalonDockResourceKeys` names them, including the style of the button that lists the tabs of a pane, and a host merges its `DarkThemeUri` dictionary for a dark look. The title bars of the panels, the drop overlays and the floating windows stay with `DockingManager.Theme`.
 
 The [docking guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingGuide.md) owns the flow of an edit and the surface of this package, and the [design note](https://github.com/Nickelony/Toolkit/blob/main/docs/DockingDesign.md) owns the reasons.
 

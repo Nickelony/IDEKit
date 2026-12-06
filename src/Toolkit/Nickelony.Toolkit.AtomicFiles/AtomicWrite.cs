@@ -61,12 +61,19 @@ public sealed record AtomicWriteOptions
 	/// to reject the write; <see langword="null"/> publishes without a check.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// The writer calls it once the content is staged, before each retry of a publish that met
 	/// a sharing or lock violation, and before the second pick of <see cref="AtomicWriteMode.ReplaceOrCreate"/>
 	/// after a change at the destination. A rejection ends the write as <see cref="AtomicWriteOutcome.Rejected"/>
 	/// with the destination untouched. An <see cref="IOException"/> or an <see cref="UnauthorizedAccessException"/>
 	/// that it throws ends the write as <see cref="AtomicWriteOutcome.Failed"/>, and any other exception propagates
 	/// after the staged file is removed.
+	/// </para>
+	/// <para>
+	/// The writer awaits without the context of the caller. The check therefore runs on a pool thread,
+	/// or on the calling thread when nothing before it yielded, and it runs on a pool thread when it follows the delay
+	/// of a retry. It touches no object that a thread owns without marshaling to that thread.
+	/// </para>
 	/// </remarks>
 	public Func<CancellationToken, Task<bool>>? CheckPreconditionAsync { get; init; }
 

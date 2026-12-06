@@ -54,6 +54,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	/// <summary>Adds or merges one pending change.</summary>
 	/// <param name="filePath">The normalized file path.</param>
 	/// <param name="kind">The change kind.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
 	public void AddPending(string filePath, FileChangeKind kind)
 	{
 		ArgumentNullException.ThrowIfNull(filePath);
@@ -62,6 +63,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 
 	/// <summary>Adds or merges a sequence of pending changes.</summary>
 	/// <param name="changes">The changes to merge.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="changes"/> is <see langword="null"/>.</exception>
 	public void AddPendingRange(IReadOnlyList<FileChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
@@ -70,6 +72,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 
 	/// <summary>Requeues a drained batch into the replay buffer, preserving its drained order.</summary>
 	/// <param name="batch">The batch to requeue.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="batch"/> is <see langword="null"/>.</exception>
 	public void AddReplayed(FileChangeBatch batch)
 	{
 		ArgumentNullException.ThrowIfNull(batch);
@@ -80,6 +83,7 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 
 	/// <summary>Adds or merges a sequence of changes into the replay buffer.</summary>
 	/// <param name="changes">The changes to merge.</param>
+	/// <exception cref="ArgumentNullException"><paramref name="changes"/> is <see langword="null"/>.</exception>
 	public void AddReplayedRange(IReadOnlyList<FileChange> changes)
 	{
 		ArgumentNullException.ThrowIfNull(changes);
@@ -87,7 +91,10 @@ public sealed class FileChangeBuffer(LocalPathComparisonPolicy? pathComparison =
 	}
 
 	/// <summary>Drains the coalescers into the next batch, replayed changes first.</summary>
-	/// <returns>The buffered changes in dispatch order; no changes remain buffered afterwards.</returns>
+	/// <returns>
+	/// The changes buffered when the drain ran, in dispatch order; a change added during the drain lands in this batch
+	/// or stays for the next one.
+	/// </returns>
 	public FileChangeBatch DrainBatch()
 	{
 		if (_replayedChanges.IsEmpty)

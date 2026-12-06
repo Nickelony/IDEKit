@@ -4,8 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 
 /// <summary>Describes a document-link request against an immutable document snapshot.</summary>
 /// <remarks>
-/// The request carries only the document snapshot and its identifier,
-/// as <see cref="Folding.FoldingRangeRequest"/> does. Record equality compares the identifier and the text.
+/// The request carries only the document snapshot and its URI,
+/// as <see cref="Folding.FoldingRangeRequest"/> does. Record equality compares the document URI and the text.
 /// </remarks>
 public sealed record DocumentLinkRequest
 {

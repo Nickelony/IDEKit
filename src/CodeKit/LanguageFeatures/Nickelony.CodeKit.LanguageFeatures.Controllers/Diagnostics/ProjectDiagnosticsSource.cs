@@ -44,9 +44,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <description>
 /// The source also raises <see cref="WorkspaceDiagnosticsChanged"/> on the dispatcher thread,
 /// once for each document whose diagnostics differ from the previous analysis, with the same empty
-/// set for a document that has none now. It lists every document of the analysis, because it does not know
-/// which ones a host has open, so a host that shows both sources keys its list by URI. A document gets a line
-/// and a character through <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, and none without it.
+/// set for a document that has none now. It lists every analyzed document whose text
+/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returns, because it does not know which ones a host has
+/// open, so a host that shows both sources keys its list by URI, or leaves out the documents an editor shows by
+/// returning <see langword="null"/> from the hook. A document gets a line and a character through that hook, and none
+/// without it.
 /// </description>
 /// </item>
 /// <item>
@@ -65,8 +67,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Diagnostics;
 /// <item>
 /// <description>
 /// Create the source on the dispatcher thread, and call <see cref="HandleProjectChanged"/>
-/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/>, <see cref="GetWorkspaceDiagnostics"/> and the event
-/// subscriptions are safe from any thread.
+/// and <see cref="Dispose"/> from it. <see cref="GetDiagnostics"/>, <see cref="GetWorkspaceDiagnostics"/>,
+/// <see cref="DisposeAsync"/> and the event subscriptions are safe from any thread.
 /// </description>
 /// </item>
 /// </list>
@@ -147,7 +149,12 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// <inheritdoc/>
 	public event EventHandler<DiagnosticsChangedEventArgs>? DiagnosticsChanged;
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Raised once for each analyzed document whose diagnostics changed and for which
+	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text, and with an empty set for a document that
+	/// drops out of that list; a host leaves out the documents an editor shows by returning <see langword="null"/> from
+	/// that hook.
+	/// </summary>
 	/// <remarks>
 	/// The source raises the event on its dispatcher thread, after the <see cref="DiagnosticsChanged"/>
 	/// events of the same analysis, and each document it names is a key of <see cref="GetWorkspaceDiagnostics"/>
@@ -168,10 +175,14 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 			: DiagnosticsSnapshot.Empty;
 	}
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Returns the diagnostics of every analyzed document for which
+	/// <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/> returned text; a host leaves out the documents an
+	/// editor shows by returning <see langword="null"/> from that hook.
+	/// </summary>
 	/// <remarks>
 	/// The snapshot lists every document of the last analysis that has diagnostics
-	/// and a text from <see cref="ProjectDiagnosticsSourceHooks.ReadTextAsync"/>, open or not, and is empty
+	/// and a text from the hook, open or not, and is empty
 	/// without that hook. Each range counts lines and characters of the text that the hook returned.
 	/// </remarks>
 	public IReadOnlyDictionary<DocumentUri, IReadOnlyList<WorkspaceDiagnostic>> GetWorkspaceDiagnostics() =>
@@ -233,19 +244,46 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 	/// A task that completes once no call of a hook is left, which a host awaits before it releases
 	/// what the hooks read.
 	/// </returns>
-	/// <exception cref="InvalidOperationException">
-	/// The caller is not on the source's dispatcher thread, and the source is not disposed yet.
-	/// </exception>
 	/// <remarks>
-	/// A hook sees its token canceled at once, and a hook that ignores it keeps the task pending until it returns.
-	/// A source that was disposed earlier waits for the call that was still running at that time.
+	/// The method may be called from any thread. Off the dispatcher thread, it disposes the source through the
+	/// dispatcher, which therefore has to run, and then waits for the analysis. A dispatcher that has shut down rejects the
+	/// call, and the source then ends only its own work: it cancels the token of the hook and waits for the hook. A hook sees its
+	/// token canceled at once, and a hook that ignores it keeps the task pending until it returns. A source that was disposed
+	/// earlier waits for the call that was still running at that time, without the dispatcher.
 	/// </remarks>
 	public async ValueTask DisposeAsync()
 	{
+		Task? running;
+
+		if (_dispatcher.CheckAccess() || _lifetime.IsDisposed)
+		{
+			running = DisposeAndGetRunning();
+		}
+		else
+		{
+			try
+			{
+				// The run in flight belongs to the dispatcher thread, so the disposal and the read of the run go through it too.
+				running = await _dispatcher.InvokeAsync(DisposeAndGetRunning).ConfigureAwait(false);
+			}
+			catch (Exception exception) when (exception is OperationCanceledException or InvalidOperationException)
+			{
+				// A dispatcher that has shut down rejects the call. The lifetime is safe to end from any thread, which cancels the hook, and the run
+				// is read as a source that was disposed earlier reads it.
+				_lifetime.Dispose();
+				running = _running;
+			}
+		}
+
+		if (running is not null)
+			await running.ConfigureAwait(false);
+	}
+
+	private Task? DisposeAndGetRunning()
+	{
 		Dispose();
 
-		if (_running is { } running)
-			await running.ConfigureAwait(false);
+		return _running;
 	}
 
 	private void StartAnalysis()
@@ -286,7 +324,7 @@ public sealed partial class ProjectDiagnosticsSource : IDiagnosticsSource, IWork
 		try
 		{
 			// The continuation resumes on the thread pool, so the run ends when the hook returns even if the dispatcher thread is busy or gone, and
-			// DisposeAsync never waits for a turn of that thread. The result reaches the dispatcher by a post.
+			// awaiting the run needs no turn of that thread. The result reaches the dispatcher by a post.
 			await _lifetime
 				.RunAsync(
 					state: _analyzeAsync,

@@ -68,6 +68,21 @@ public sealed class WorkspaceDiagnosticPayloadTests
 	}
 
 	[TestMethod]
+	[DataRow(null, DisplayName = "No kind")]
+	[DataRow("other", DisplayName = "Another kind")]
+	[DataRow("FULL", DisplayName = "A different case")]
+	public void DiagnosticReports_OfAKindThatIsNullOrUnknown_AreNeitherFullNorUnchanged(string? kind)
+	{
+		var document = new DocumentDiagnosticReportPayload(kind, ResultId: null, Items: null);
+		var workspaceDocument = new WorkspaceDocumentDiagnosticReportPayload("file:///a.lua", Version: null, kind, ResultId: null, Items: null);
+
+		Assert.IsFalse(document.IsFull);
+		Assert.IsFalse(document.IsUnchanged);
+		Assert.IsFalse(workspaceDocument.IsFull);
+		Assert.IsFalse(workspaceDocument.IsUnchanged);
+	}
+
+	[TestMethod]
 	public void WorkspaceDiagnosticReportPayload_SkipsANullEntryANonObjectEntryAndAnEntryWithoutAUri()
 	{
 		using var logger = new RecordingLogger(LogLevel.Warning);

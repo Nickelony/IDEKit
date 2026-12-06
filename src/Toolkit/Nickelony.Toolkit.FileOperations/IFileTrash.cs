@@ -15,6 +15,13 @@ namespace Nickelony.Toolkit.FileOperations;
 /// this contract over the shell of its system, and returns as the token whatever its restore needs: over the recycle bin of
 /// Windows, that is the <c>RecycledPath</c> inside the bin that <c>ShellRecycleBin.Recycle</c> of <c>Nickelony.Toolkit.RecycleBin</c> returns.
 /// </para>
+/// <para>
+/// A host that sends a delete to the recycle bin and cannot restore from it does not implement this contract
+/// with a <see cref="CanRestore"/> that answers <see langword="false"/>, because the service then records an undo
+/// that only reports the item gone. It derives from <see cref="WritableFileTreeFileSystemDecorator"/> and overrides
+/// <see cref="WritableFileTreeFileSystemDecorator.Delete"/>, and the service records that delete as a barrier
+/// in the undo history.
+/// </para>
 /// </remarks>
 public interface IFileTrash
 {

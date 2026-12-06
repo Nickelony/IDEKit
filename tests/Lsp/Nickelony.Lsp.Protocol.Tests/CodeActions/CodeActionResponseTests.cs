@@ -12,6 +12,9 @@ public sealed class CodeActionResponseTests
 	private static readonly JsonSerializerOptions s_caseInsensitiveOptions = new() { PropertyNameCaseInsensitive = true };
 
 	[TestMethod]
+	public void Constructor_ANullList_ReadsAsAnEmptyList() => Assert.IsEmpty(new CodeActionResponse(null).Actions);
+
+	[TestMethod]
 	public void Deserialize_EditActions_MapTitleKindPreferredAndChangeMap()
 	{
 		CodeActionResponse response = DeserializeRequired(
@@ -205,6 +208,21 @@ public sealed class CodeActionResponseTests
 		Assert.AreEqual("badEdit", response.Actions[1].Title);
 		Assert.IsNull(response.Actions[1].Edit);
 		Assert.AreEqual("usable", response.Actions[2].Title);
+	}
+
+	[TestMethod]
+	public void Deserialize_AResolveAnswerWithoutATitle_BindsWithANullTitleWhileAResponseDropsTheEntry()
+	{
+		const string entry = """{ "kind": "quickfix", "edit": { "changes": {} } }""";
+
+		// The answer of codeAction/resolve binds straight into the payload, so the title the response requires can be missing.
+		CodeActionPayload? resolved = JsonSerializer.Deserialize<CodeActionPayload>(entry, LspSerialization.ForMessages(NullLogger.Instance));
+
+		Assert.IsNotNull(resolved);
+		Assert.IsNull(resolved.Title);
+		Assert.AreEqual("quickfix", resolved.Kind);
+
+		Assert.IsEmpty(DeserializeRequired($"[{entry}]").Actions);
 	}
 
 	[TestMethod]

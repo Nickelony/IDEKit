@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.TreeList.Files;
 
 /// <summary>
-/// The files and folders below a root folder as the source of a tree list, listed on demand and kept current
-/// by a file watcher.
+/// The files and folders below a root folder as the source of a tree list, listed on demand;
+/// <see cref="StartWatching"/> follows the changes made outside the tree.
 /// </summary>
 /// <remarks>
 /// <list type="bullet">
@@ -73,7 +73,7 @@ public sealed class FileTreeSource
 
 	private bool _isDisposed;
 
-	/// <summary>Creates a source that lists the root folder and follows its changes.</summary>
+	/// <summary>Creates a source that lists the root folder; call <see cref="StartWatching"/> to follow its changes.</summary>
 	/// <param name="rootFolderPath">The root folder.</param>
 	/// <param name="fileSystem">The file system to list.</param>
 	/// <param name="options">The options, or <see langword="null"/> to use the defaults.</param>
@@ -133,6 +133,7 @@ public sealed class FileTreeSource
 	/// a new watcher.
 	/// </summary>
 	/// <remarks>
+	/// Raised only after <see cref="StartWatching"/>, because a source whose watcher was never started has none to fail.
 	/// The changes made while no watcher ran are not reported, so the reload is what brings them in. The source restarts a
 	/// failed watcher within a budget of restarts, and a watcher that keeps failing is not replaced beyond it:
 	/// <see cref="FileWatchFailedEventArgs.RestartOutcome"/> tells a restart that took from one that did not, or that was
@@ -471,6 +472,20 @@ public sealed class FileTreeSource
 	/// <paramref name="folderPaths"/>, <paramref name="createdPaths"/> or <paramref name="deletedPaths"/>
 	/// is <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The three lists answer different questions and are not checked against each other. Each folder of
+	/// <paramref name="folderPaths"/> reloads, and a folder outside the root is ignored. A path of
+	/// <paramref name="createdPaths"/> or <paramref name="deletedPaths"/> only names a report of the watcher to expect once,
+	/// so a host lists the folder that holds each created or deleted item in <paramref name="folderPaths"/> too, as
+	/// <see cref="FoldersChangedEventArgs"/> of a service does.
+	/// </para>
+	/// <para>
+	/// The call knows no moves. An item that moved is reported as a deletion and a creation, so it reloads as a new item and
+	/// loses its expand state and selection. <see cref="Follow"/> keeps them, because it reads the move steps of the service
+	/// and tells the tree which new key each old key became before it reloads.
+	/// </para>
+	/// </remarks>
 	public void HandleFoldersChanged(IEnumerable<string> folderPaths, IEnumerable<string> createdPaths, IEnumerable<string> deletedPaths)
 	{
 		ArgumentNullException.ThrowIfNull(folderPaths);

@@ -9,6 +9,7 @@
 	xmlns:sys="clr-namespace:System;assembly=System.Runtime"
 >
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackground}" Color="Transparent" />
+	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundHover}" Color="Transparent" />
 	<SolidColorBrush x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderBrush}" Color="Transparent" />
 	<Thickness x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementBorderThickness}">1</Thickness>
 	<FontStyle x:Key="{x:Static local:TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle}">Italic</FontStyle>
@@ -30,7 +31,7 @@
 						BorderThickness="{TemplateBinding BorderThickness}"
 						SnapsToDevicePixels="True"
 					>
-						<DockPanel LastChildFill="True">
+						<DockPanel x:Name="Hover" LastChildFill="True">
 							<TextBlock
 								x:Name="PART_Badge"
 								Margin="8,0,8,0"
@@ -87,6 +88,17 @@
 								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementForegroundDimmed}}"
 							/>
 						</Trigger>
+						<MultiTrigger>
+							<MultiTrigger.Conditions>
+								<Condition Property="IsMouseOver" Value="True" />
+								<Condition Property="IsSelected" Value="False" />
+							</MultiTrigger.Conditions>
+							<Setter
+								TargetName="Hover"
+								Property="Background"
+								Value="{DynamicResource {x:Static local:TreeListResourceKeys.TreeListRowElementBackgroundHover}}"
+							/>
+						</MultiTrigger>
 						<Trigger Property="IsSelected" Value="True">
 							<Setter
 								Property="Background"
