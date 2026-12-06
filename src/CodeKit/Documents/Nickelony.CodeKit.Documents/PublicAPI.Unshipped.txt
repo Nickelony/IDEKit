@@ -712,6 +712,7 @@ Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.Docume
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions.Equals(Nickelony.CodeKit.Documents.Replacement.DocumentReplacementApplierOptions? other) -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementAttemptResult
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementAttemptResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Replacement.DocumentReplacementAttemptResult.IsRefused.get -> bool
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementAttemptResult.StoreResult.get -> Nickelony.CodeKit.Documents.DocumentMutationResult?
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange
 Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange.<Clone>$() -> Nickelony.CodeKit.Documents.Replacement.DocumentReplacementChange!

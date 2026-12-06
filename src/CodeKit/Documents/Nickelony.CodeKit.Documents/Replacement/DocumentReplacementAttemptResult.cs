@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents;
 using Nickelony.CodeKit.Documents.Failures;
 
@@ -24,6 +25,14 @@ public sealed class DocumentReplacementAttemptResult
 
 	/// <summary>Why the delegate refused, or <see langword="null"/> when it reached the document.</summary>
 	public DocumentOperationFailure? Failure { get; }
+
+	/// <summary>
+	/// Whether the delegate refused before it reached the document, so <see cref="Failure"/> is set and
+	/// <see cref="StoreResult"/> is <see langword="null"/>; otherwise, the store's result is set.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Failure))]
+	[MemberNotNullWhen(false, nameof(StoreResult))]
+	public bool IsRefused => Failure is not null;
 
 	/// <summary>Creates the result of a replacement that reached the document store.</summary>
 	/// <param name="storeResult">The store's result.</param>

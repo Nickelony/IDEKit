@@ -433,11 +433,13 @@ public sealed class DocumentReplacementApplier
 					)
 					.ConfigureAwait(false);
 
-				if (attempt.StoreResult is not { } result)
+				if (attempt.IsRefused)
 				{
 					// The delegate refused before it reached the document, so the target is known not to have changed it.
-					return Reject(target, DocumentReplacementTargetOutcome.NotApplied, attempt.Failure!);
+					return Reject(target, DocumentReplacementTargetOutcome.NotApplied, attempt.Failure);
 				}
+
+				DocumentMutationResult result = attempt.StoreResult;
 
 				if (result.Outcome == DocumentMutationOutcome.Canceled)
 				{
