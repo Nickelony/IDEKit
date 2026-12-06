@@ -83,6 +83,11 @@ public sealed record RenamePreviewEdit
 	/// The text the edit replaces, or <see langword="null"/> when the text of the document was unavailable or the range
 	/// is reversed.
 	/// </summary>
+	/// <remarks>
+	/// A position outside the document is clamped, as <see cref="TextLineMap.TryGetOffsetRange"/> clamps it, to the end of
+	/// its line or of the document, so the text is the part of the range that the document holds. <see cref="OriginalLine"/>
+	/// and <see cref="ResultLine"/> follow the clamped range.
+	/// </remarks>
 	public string? OriginalText { get; init; }
 
 	/// <summary>

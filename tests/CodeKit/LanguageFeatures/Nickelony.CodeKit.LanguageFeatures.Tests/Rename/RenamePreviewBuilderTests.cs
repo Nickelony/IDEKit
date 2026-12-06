@@ -91,6 +91,35 @@ public sealed class RenamePreviewBuilderTests
 	}
 
 	[TestMethod]
+	public void Build_ACharacterPastTheEndOfALine_IsClampedToTheLineLength()
+	{
+		var edit = new WorkspaceEdit([new TextDocumentEdit(First, [new TextEdit(Range(0, 1, 99), "-")])]);
+
+		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abc\ndef");
+
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
+
+		Assert.AreEqual("bc", change.OriginalText);
+		Assert.AreEqual("abc", change.OriginalLine);
+		Assert.AreEqual("a-", change.ResultLine);
+	}
+
+	[TestMethod]
+	public void Build_ALinePastTheEndOfTheDocument_IsClampedToTheEndOfTheDocument()
+	{
+		var range = new TextPositionRange(new TextPosition(0, 2), new TextPosition(9, 4));
+		var edit = new WorkspaceEdit([new TextDocumentEdit(First, [new TextEdit(range, "-")])]);
+
+		RenamePreview preview = RenamePreviewBuilder.Build(edit, static _ => "abc\ndef");
+
+		RenamePreviewEdit change = Assert.ContainsSingle(Assert.ContainsSingle(preview.Documents).Edits);
+
+		Assert.AreEqual("c\ndef", change.OriginalText);
+		Assert.AreEqual("abc", change.OriginalLine);
+		Assert.AreEqual("ab-", change.ResultLine);
+	}
+
+	[TestMethod]
 	public void Build_AnInsertionAtTheEndOfALine_AppendsToTheResultLine()
 	{
 		var edit = new WorkspaceEdit([new TextDocumentEdit(First, [new TextEdit(Range(0, 3, 3), "!")])]);
