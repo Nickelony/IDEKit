@@ -173,6 +173,9 @@ public sealed partial class LanguageServerClientTests
 
 						Assert.AreSequenceEqual(["Yes", "No"], offered!.Select(static action => action.Title));
 						Assert.AreEqual("No", response.GetProperty("result").GetProperty("title").GetString());
+
+						Assert.Contains(static log => log.Contains("Skipping a null MessageActionItemPayload element.", StringComparison.Ordinal), logger.Logs);
+						Assert.Contains(static log => log.Contains("Skipping a malformed MessageActionItemPayload element.", StringComparison.Ordinal), logger.Logs);
 					}
 				}
 			}
