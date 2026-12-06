@@ -119,6 +119,11 @@ with the groups and windows that held only it. It replaces the old layout withou
 so every old tab closes and `TabClosed` reports it. A state that the layout cannot read throws
 `ArgumentException` and changes nothing.
 
+`Restore` and `Arrange(EditorLayoutState)` read the file URI of a saved tab under `FileUriAuthorityPolicy.LocalOnly`.
+A saved tab whose URI names a remote authority (`file://server/share/a.lua`) is dropped: `Restore` does not ask the
+restorer about it, and `Arrange` finds no open tab for it. The layout has no option for another policy, so a document on
+a network share does not come back.
+
 A host that opens its tabs by other means, such as a workbench that reopens its files through its own tab state,
 arranges them instead of restoring: `Arrange(EditorLayoutState)` moves the open tabs into the groups, the order and the
 windows of a state, and it recreates no tab. A tab closes only when it merges into a group that shows its document

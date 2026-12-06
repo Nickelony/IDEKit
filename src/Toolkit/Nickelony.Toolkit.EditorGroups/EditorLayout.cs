@@ -840,7 +840,10 @@ public sealed class EditorLayout
 	/// <list type="bullet">
 	/// <item>
 	/// <description>
-	/// A saved tab with no open tab leaves its place out, and a saved group that takes no tab is omitted.
+	/// A saved tab with no open tab leaves its place out, and a saved group that takes no tab is omitted. A saved tab
+	/// whose file URI names a remote authority (<c>file://server/share/a.lua</c>) names no open tab, because the state is
+	/// read under <see cref="FileUriAuthorityPolicy.LocalOnly"/>; an open tab of a document on a network share merges
+	/// like any tab that no saved group names.
 	/// </description>
 	/// </item>
 	/// <item>
@@ -959,6 +962,13 @@ public sealed class EditorLayout
 	/// <description>
 	/// A text that is no document URI, and a second tab of one document in a group, are dropped without asking
 	/// the restorer.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A saved tab whose file URI names a remote authority (<c>file://server/share/a.lua</c>) is dropped too, because the
+	/// state is read under <see cref="FileUriAuthorityPolicy.LocalOnly"/>. The layout has no option for another policy,
+	/// so a document on a network share does not come back.
 	/// </description>
 	/// </item>
 	/// </list>
