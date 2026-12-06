@@ -291,6 +291,9 @@ public partial class FindBar
 	public bool SeedFromWordAtCaret { get; set; }
 
 	/// <summary>The controller that holds the matches the bar shows.</summary>
+	/// <remarks>
+	/// The bar creates the controller and keeps it for the lifetime of its editor, so a host does not dispose it.
+	/// </remarks>
 	public FindController Controller { get; }
 
 	/// <summary>The renderer that highlights the matches in the text view of the editor.</summary>
@@ -1477,7 +1480,8 @@ public partial class FindBar
 		int start = _editor.SelectionStart;
 		int end = start + _editor.SelectionLength;
 
-		// A swap of the document raises the caret change before the selection is cleared, so the selection can still lie past the end of a shorter text.
+		// A swap of the document raises the caret change before the selection is cleared, so the selection can still lie
+		// past the end of a shorter text.
 		if (start < 0 || end > document.TextLength)
 			return false;
 

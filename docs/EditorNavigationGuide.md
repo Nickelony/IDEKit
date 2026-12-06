@@ -56,8 +56,10 @@ its own:
 - **`Changed` runs on the calling thread, before the call returns.** A setter, a move or a replace member raises it
   synchronously, and a handler may call the controller again. With a dispatcher, a search that went to the
   background raises it again later on the dispatcher thread, when the search completes.
-- **A controller that is done is disposed.** `Dispose` ends a search that runs in the background, drops its late
-  result, and makes later evaluations do nothing.
+- **A controller that a host created is disposed when the host is done with it.** `Dispose` ends a search that runs
+  in the background, drops its late result, and makes the controller inert: a setter clears the matches, the moves
+  and the replace members return their empty default, and nothing raises `Changed`. The controller of a find bar
+  belongs to the bar.
 
 ### Replacing
 

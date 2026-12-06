@@ -48,7 +48,9 @@ namespace Nickelony.CodeKit.Editor.FindReplace;
 /// <item>
 /// <description>
 /// The controller owns the token source of a background search, so a host that ends its use disposes it:
-/// <see cref="Dispose"/> ends a search that is running, and later evaluations do nothing.
+/// <see cref="Dispose"/> ends a search that is running and makes the controller inert, because the editor raises
+/// callbacks during teardown. A setter then stores its value and clears the matches, every move and replace member
+/// returns its empty default, and none raises <see cref="Changed"/>.
 /// </description>
 /// </item>
 /// <item><description>The class is not thread-safe: use it on the thread of its dispatcher.</description></item>
@@ -303,11 +305,18 @@ public sealed class FindController : IDisposable
 			_ => null,
 		};
 
-	/// <summary>Ends a search that runs in the background and makes later evaluations do nothing.</summary>
+	/// <summary>Ends a search that runs in the background and makes the controller inert.</summary>
 	/// <remarks>
+	/// <para>
 	/// A late result of the ended search is dropped. The matches, the current match and the failure of the last evaluation
-	/// stay readable, and a setter after the call stores its value without searching or raising
-	/// <see cref="Changed"/>. Calling it again does nothing.
+	/// stay readable until a setter is used. After the call a setter stores its value, clears the matches and does not
+	/// search, <see cref="MoveToNext"/>, <see cref="MoveToPrevious"/>, <see cref="MoveToNearest"/> and
+	/// <see cref="GetReplaceCurrentEdit"/> return <see langword="null"/>, <see cref="HasNext"/> and
+	/// <see cref="HasPrevious"/> return <see langword="false"/>, <see cref="GetReplaceAllEdits"/> returns no edit and
+	/// <see cref="HandleSelectionChanged"/> does nothing, and none of them raises <see cref="Changed"/>. The editor
+	/// raises its callbacks while a host tears down, so a late call is no error. Calling <see cref="Dispose"/> again
+	/// does nothing.
+	/// </para>
 	/// </remarks>
 	public void Dispose()
 	{
@@ -328,6 +337,9 @@ public sealed class FindController : IDisposable
 	/// </remarks>
 	public TextRange? MoveToNext(TextRange selection)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -346,6 +358,9 @@ public sealed class FindController : IDisposable
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToPrevious(TextRange selection)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -362,6 +377,9 @@ public sealed class FindController : IDisposable
 	/// <returns><see langword="false"/> when no match follows the selection, so the next step wraps or leaves the text.</returns>
 	public bool HasNext(TextRange selection)
 	{
+		if (_isDisposed)
+			return false;
+
 		int index = FirstIndexAtOrAfter(selection.EndOffset);
 
 		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
@@ -375,6 +393,9 @@ public sealed class FindController : IDisposable
 	/// <returns><see langword="false"/> when no match precedes the selection, so the next step wraps or leaves the text.</returns>
 	public bool HasPrevious(TextRange selection)
 	{
+		if (_isDisposed)
+			return false;
+
 		int index = LastIndexEndingAtOrBefore(selection.Offset);
 
 		if (index >= 0 && index == CurrentIndex && _matches[index] == selection)
@@ -392,6 +413,9 @@ public sealed class FindController : IDisposable
 	/// <returns>The new current match, or <see langword="null"/> when the text has no match.</returns>
 	public TextRange? MoveToNearest(int offset)
 	{
+		if (_isDisposed)
+			return null;
+
 		if (_matches.Count == 0)
 			return Settle(-1);
 
@@ -406,6 +430,9 @@ public sealed class FindController : IDisposable
 	/// <param name="selection">The selection of the editor.</param>
 	public void HandleSelectionChanged(TextRange selection)
 	{
+		if (_isDisposed)
+			return;
+
 		int index = FirstIndexAtOrAfter(selection.Offset);
 		int found = index >= 0 && _matches[index] == selection ? index : -1;
 
@@ -428,7 +455,7 @@ public sealed class FindController : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (CurrentIndex < 0 || BlocksReplacement)
+		if (_isDisposed || CurrentIndex < 0 || BlocksReplacement)
 			return null;
 
 		TextRange range = _matches[CurrentIndex];
@@ -476,7 +503,7 @@ public sealed class FindController : IDisposable
 	{
 		ArgumentNullException.ThrowIfNull(replacement);
 
-		if (_query.Text.Length == 0 || IsSearching || BlocksReplacement)
+		if (_isDisposed || _query.Text.Length == 0 || IsSearching || BlocksReplacement)
 			return s_noEdits;
 
 		List<TextIncrementalEdit> edits = [];
@@ -534,10 +561,21 @@ public sealed class FindController : IDisposable
 	// Runs the query again over the text and keeps the current match when a match still starts at its offset.
 	private void Evaluate()
 	{
-		if (_isDisposed)
-			return;
-
 		EndBackgroundSearch();
+
+		// A disposed controller searches nothing and raises nothing, and its setters leave no matches of the old text.
+		if (_isDisposed)
+		{
+			_matches.Clear();
+
+			HasMoreMatches = false;
+			FailureKind = FindFailureKind.None;
+			_patternFailureMessage = null;
+
+			CurrentIndex = -1;
+
+			return;
+		}
 
 		int currentOffset = CurrentIndex < 0 ? -1 : _matches[CurrentIndex].Offset;
 

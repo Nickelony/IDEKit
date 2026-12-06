@@ -200,10 +200,11 @@ public sealed class FindControllerTests
 	}
 
 	[TestMethod]
-	public void SetText_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new FindController().SetText(null!, scopeRange: null));
+	public void SetText_ANullText_Throws() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FindController().SetText(null!, scopeRange: null));
 
 	[TestMethod]
-	public void Dispose_EndsABackgroundSearchAndDropsItsLateResult()
+	public void Dispose_EndsABackgroundSearch()
 	{
 		var dispatcher = new QueuedDispatcher();
 		var controller = new FindController(dispatcher) { MatchBudget = TimeSpan.FromMilliseconds(5), Text = s_slowText };
@@ -237,7 +238,40 @@ public sealed class FindControllerTests
 
 		Assert.AreEqual(0, raised);
 		Assert.AreEqual("b b b", controller.Text);
-		Assert.HasCount(2, controller.Matches);
+		Assert.IsEmpty(controller.Matches);
+		Assert.AreEqual(-1, controller.CurrentIndex);
+	}
+
+	[TestMethod]
+	public void Dispose_TheMovesAndTheReplaceMembersReturnTheirEmptyDefaultAndRaiseNothing()
+	{
+		FindController controller = Create("aaaa xx", "xx");
+
+		Assert.AreEqual(new TextRange(5, 2), controller.MoveToNext(new TextRange(0, 0)));
+
+		controller.Dispose();
+
+		// A teardown handler of the host assigns a shorter text before a command reaches the controller.
+		controller.Text = "ab";
+
+		int raised = 0;
+
+		controller.Changed += (_, _) => raised++;
+
+		Assert.IsNull(controller.MoveToNext(new TextRange(0, 0)));
+		Assert.IsNull(controller.MoveToPrevious(new TextRange(0, 0)));
+		Assert.IsNull(controller.MoveToNearest(0));
+		Assert.IsFalse(controller.HasNext(new TextRange(0, 0)));
+		Assert.IsFalse(controller.HasPrevious(new TextRange(2, 0)));
+		Assert.IsNull(controller.GetReplaceCurrentEdit("y"));
+		Assert.IsEmpty(controller.GetReplaceAllEdits("y"));
+
+		controller.HandleSelectionChanged(new TextRange(0, 0));
+
+		Assert.AreEqual(0, raised);
+		Assert.IsEmpty(controller.Matches);
+		Assert.IsNull(controller.CurrentMatch);
+		Assert.ThrowsExactly<ArgumentNullException>(() => controller.GetReplaceCurrentEdit(null!));
 	}
 
 	[TestMethod]
