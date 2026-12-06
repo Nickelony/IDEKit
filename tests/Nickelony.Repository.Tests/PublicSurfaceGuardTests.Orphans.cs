@@ -841,12 +841,12 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatch",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch read the distance of the best occurrence through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
 			"Toolkit.FuzzyMatching: ApproximateMatcher",
-			"adopter: tomb-gate4 SearchableComboBox, FormSearch, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
+			"adopter: tomb-gate4 SearchableComboBox, SearchWindow, ContentBrowserViewModel, FormFunctionList and PopUpSearch compare the distance of the best occurrence with their own threshold through Levenshtein.DistanceSubstring, which ApproximateMatcher replaces."
 		),
 
 		(
