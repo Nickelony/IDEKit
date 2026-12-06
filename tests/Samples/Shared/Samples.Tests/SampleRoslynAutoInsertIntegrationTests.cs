@@ -108,7 +108,7 @@ public sealed class SampleRoslynAutoInsertIntegrationTests
 					documentUri: TestDocumentUris.Of(filePath),
 					documentText: withThirdSlash,
 					caretOffset: CaretAfterTwoSlashes + 1,
-					triggerCharacter: "/",
+					triggerCharacter: '/',
 					options: new FormattingOptions()
 				)
 			)

@@ -15,14 +15,14 @@ namespace Nickelony.Samples.Wpf.Tests;
 /// and an on-type request with one edit that removes the trailing spaces of the caret line.
 /// </summary>
 /// <param name="triggerCharacters">The characters that trigger on-type formatting.</param>
-internal sealed class FakePartialFormattingProvider(IReadOnlyList<string>? triggerCharacters = null)
+internal sealed class FakePartialFormattingProvider(IReadOnlyList<char>? triggerCharacters = null)
 	: IRangeFormattingProvider,
 		IOnTypeFormattingProvider,
 		IOnTypeFormattingTriggerCharacters
 {
 	public RangeFormattingRequest? LastRangeRequest { get; private set; }
 
-	public IReadOnlyList<string> TriggerCharacters => triggerCharacters ?? [];
+	public IReadOnlyList<char> TriggerCharacters => triggerCharacters ?? [];
 
 	public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default)
 	{

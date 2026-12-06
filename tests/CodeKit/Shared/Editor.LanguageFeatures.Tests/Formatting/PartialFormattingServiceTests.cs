@@ -109,14 +109,14 @@ public sealed class PartialFormattingServiceTests
 			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
-			triggerCharacter: "}",
+			triggerCharacter: '}',
 			options: s_options
 		);
 
 		Assert.AreEqual(FormattingOutcome.Applied, outcome);
 		Assert.AreEqual("if x then\n}", editor.Text);
 		Assert.IsNotNull(seen);
-		Assert.AreEqual("}", seen.TriggerCharacter);
+		Assert.AreEqual('}', seen.TriggerCharacter);
 		Assert.AreEqual(10, seen.CaretOffset);
 		Assert.AreEqual("if x then}", seen.DocumentText);
 
@@ -141,7 +141,7 @@ public sealed class PartialFormattingServiceTests
 			editor: editor.GetCodeEditor(),
 			provider,
 			DocumentUri,
-			triggerCharacter: "}",
+			triggerCharacter: '}',
 			options: s_options
 		);
 
@@ -171,7 +171,7 @@ public sealed class PartialFormattingServiceTests
 				editor: editor.GetCodeEditor(),
 				provider,
 				DocumentUri,
-				triggerCharacter: "}",
+				triggerCharacter: '}',
 				options: s_options,
 				cancellationToken: canceled.Token
 			)
@@ -188,7 +188,7 @@ public sealed class PartialFormattingServiceTests
 		List<OnTypeFormattingRequest> asked = [];
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 
 			onTypeAnswer: request =>
 			{
@@ -214,7 +214,7 @@ public sealed class PartialFormattingServiceTests
 
 		OnTypeFormattingRequest request = Assert.ContainsSingle(asked);
 
-		Assert.AreEqual("}", request.TriggerCharacter);
+		Assert.AreEqual('}', request.TriggerCharacter);
 		Assert.AreEqual("if x thena}", request.DocumentText);
 		Assert.AreEqual(11, request.CaretOffset);
 	}
@@ -226,7 +226,7 @@ public sealed class PartialFormattingServiceTests
 		List<CancellationToken> tokens = [];
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 
 			onTypeAnswerAsync: (_, token) =>
 			{
@@ -259,7 +259,7 @@ public sealed class PartialFormattingServiceTests
 		List<CancellationToken> tokens = [];
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 
 			onTypeAnswerAsync: (_, token) =>
 			{
@@ -314,7 +314,7 @@ public sealed class PartialFormattingServiceTests
 		int asked = 0;
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 
 			onTypeAnswer: _ =>
 			{
@@ -348,7 +348,7 @@ public sealed class PartialFormattingServiceTests
 		var logger = new RecordingLogger();
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 			onTypeAnswer: _ => throw new InvalidOperationException("The provider failed.")
 		);
 
@@ -380,7 +380,7 @@ public sealed class PartialFormattingServiceTests
 		List<Exception> faults = [];
 
 		var provider = new ScriptedProvider(
-			triggerCharacters: ["}"],
+			triggerCharacters: ['}'],
 			onTypeAnswer: _ => throw new InvalidOperationException("The provider failed.")
 		);
 
@@ -429,10 +429,10 @@ public sealed class PartialFormattingServiceTests
 		Func<RangeFormattingRequest, WorkspaceEdit?>? rangeAnswer = null,
 		Func<OnTypeFormattingRequest, WorkspaceEdit?>? onTypeAnswer = null,
 		Func<OnTypeFormattingRequest, CancellationToken, Task<WorkspaceEdit?>>? onTypeAnswerAsync = null,
-		IReadOnlyList<string>? triggerCharacters = null
+		IReadOnlyList<char>? triggerCharacters = null
 	) : IRangeFormattingProvider, IOnTypeFormattingProvider, IOnTypeFormattingTriggerCharacters
 	{
-		public IReadOnlyList<string> TriggerCharacters => triggerCharacters ?? [];
+		public IReadOnlyList<char> TriggerCharacters => triggerCharacters ?? [];
 
 		public Task<WorkspaceEdit?> GetRangeFormattingEditsAsync(RangeFormattingRequest request, CancellationToken cancellationToken = default) =>
 			Task.FromResult(rangeAnswer?.Invoke(request));

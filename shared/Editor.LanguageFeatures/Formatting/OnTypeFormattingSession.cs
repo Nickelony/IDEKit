@@ -45,7 +45,7 @@ internal sealed partial class OnTypeFormattingSession : IDisposable
 		Level = LogLevel.Warning,
 		Message = "Formatting after the typed character '{TriggerCharacter}' failed."
 	)]
-	private static partial void LogFormatFailed(ILogger logger, Exception exception, string triggerCharacter);
+	private static partial void LogFormatFailed(ILogger logger, Exception exception, char triggerCharacter);
 
 	private readonly FormattingService _service;
 	private readonly TextEditor _editor;
@@ -105,14 +105,12 @@ internal sealed partial class OnTypeFormattingSession : IDisposable
 		Interlocked.Exchange(ref _inFlight, null)?.Cancel();
 	}
 
-	private void HandleCharacterTyped(char character, int caretOffset)
+	private void HandleCharacterTyped(char typed, int caretOffset)
 	{
 		if (_isDisposed || !ReferenceEquals(_editor.Document, _document))
 			return;
 
-		string typed = character.ToString();
-
-		if (_provider is not IOnTypeFormattingTriggerCharacters named || !named.TriggerCharacters.Contains(typed, StringComparer.Ordinal))
+		if (_provider is not IOnTypeFormattingTriggerCharacters named || !named.TriggerCharacters.Contains(typed))
 			return;
 
 		var source = new CancellationTokenSource();
@@ -124,7 +122,7 @@ internal sealed partial class OnTypeFormattingSession : IDisposable
 
 	// No caller awaits a request that a keystroke started, so a fault of the provider or of the apply step goes to the host's fault callback,
 	// and to the logger when the host supplies no callback.
-	private async Task FormatAsync(string triggerCharacter, CancellationTokenSource source)
+	private async Task FormatAsync(char triggerCharacter, CancellationTokenSource source)
 	{
 		try
 		{

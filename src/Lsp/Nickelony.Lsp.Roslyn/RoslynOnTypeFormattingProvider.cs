@@ -47,17 +47,17 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// A live test against the server keeps the list equal to the capability, and a request for a character
 	/// that the server does not handle answers nothing.
 	/// </remarks>
-	public static IReadOnlyList<string> AutoInsertTriggerCharacters { get; } = ["'", "/", "\n", "\""];
+	public static IReadOnlyList<char> AutoInsertTriggerCharacters { get; } = ['\'', '/', '\n', '"'];
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The characters of <see cref="AutoInsertTriggerCharacters"/> and those that the wrapped provider names
 	/// for the server's own on-type formatting.
 	/// </remarks>
-	public IReadOnlyList<string> TriggerCharacters =>
+	public IReadOnlyList<char> TriggerCharacters =>
 		[
 			.. AutoInsertTriggerCharacters,
-			.. ((IOnTypeFormattingTriggerCharacters)_provider).TriggerCharacters.Except(AutoInsertTriggerCharacters, StringComparer.Ordinal),
+			.. ((IOnTypeFormattingTriggerCharacters)_provider).TriggerCharacters.Except(AutoInsertTriggerCharacters),
 		];
 
 	/// <inheritdoc/>
@@ -70,7 +70,7 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		if (!AutoInsertTriggerCharacters.Contains(request.TriggerCharacter, StringComparer.Ordinal))
+		if (!AutoInsertTriggerCharacters.Contains(request.TriggerCharacter))
 			return _provider.GetOnTypeFormattingEditsAsync(request, cancellationToken);
 
 		var autoInsert = new DocumentRequest<WorkspaceEdit?>(
@@ -94,7 +94,7 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 		{
 			["_vs_textDocument"] = new { uri = document.DocumentUri.ToString() },
 			["_vs_position"] = new { line = position.Line, character = position.Character },
-			["_vs_ch"] = request.TriggerCharacter,
+			["_vs_ch"] = request.TriggerCharacter.ToString(),
 			["_vs_options"] = new { tabSize = request.Options.TabSize, insertSpaces = request.Options.InsertSpaces },
 		};
 	}

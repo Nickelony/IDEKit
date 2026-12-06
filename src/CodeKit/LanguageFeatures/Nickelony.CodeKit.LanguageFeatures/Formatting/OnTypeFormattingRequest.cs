@@ -14,18 +14,16 @@ public sealed record OnTypeFormattingRequest
 	/// <param name="triggerCharacter">The typed character that triggered the request.</param>
 	/// <param name="options">The formatting options.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="documentUri"/>, <paramref name="documentText"/>,
-	/// <paramref name="triggerCharacter"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// <paramref name="documentUri"/>, <paramref name="documentText"/> or <paramref name="options"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="caretOffset"/> is negative or greater than the length of <paramref name="documentText"/>.
 	/// </exception>
-	public OnTypeFormattingRequest(DocumentUri documentUri, string documentText, int caretOffset, string triggerCharacter, FormattingOptions options)
+	public OnTypeFormattingRequest(DocumentUri documentUri, string documentText, int caretOffset, char triggerCharacter, FormattingOptions options)
 	{
 		ArgumentNullException.ThrowIfNull(documentUri);
 
 		ArgumentNullException.ThrowIfNull(documentText);
-		ArgumentNullException.ThrowIfNull(triggerCharacter);
 		ArgumentNullException.ThrowIfNull(options);
 
 		TextOffsetValidation.ValidateOffset(documentText, offset: caretOffset, parameterName: nameof(caretOffset), offsetDescription: "caret");
@@ -49,7 +47,7 @@ public sealed record OnTypeFormattingRequest
 	public int CaretOffset { get; }
 
 	/// <summary>The typed character that triggered the request.</summary>
-	public string TriggerCharacter { get; }
+	public char TriggerCharacter { get; }
 
 	/// <summary>The formatting options.</summary>
 	public FormattingOptions Options { get; }

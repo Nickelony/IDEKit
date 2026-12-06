@@ -19,7 +19,7 @@ internal sealed class KeywordCompletionProvider : ICompletionProvider, ICompleti
 	internal KeywordCompletionProvider(WordCompletionOptions? words = null) => _words = new WordCompletionProvider(words);
 
 	// A dot completes a member, such as a function of the string library.
-	public IReadOnlyList<string> TriggerCharacters { get; } = ["."];
+	public IReadOnlyList<char> TriggerCharacters { get; } = ['.'];
 
 	// The editor binding inserts a snippet when the item commits: the first placeholder is selected, Tab steps to the next, a name that repeats
 	// mirrors what is typed into it, a placeholder may hold another one, and Enter ends at $0.

@@ -249,7 +249,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 						documentUri: TestDocumentUris.Of(filePath),
 						documentText: source,
 						caretOffset: caret,
-						triggerCharacter: "/",
+						triggerCharacter: '/',
 						options: new FormattingOptions()
 					),
 
@@ -282,7 +282,7 @@ public sealed class RoslynLanguageServerRealIntegrationTests
 		string[] listed = await ReadAutoInsertTriggerCharactersAsync(session.ExecutablePath, TestContext.CancellationToken);
 
 		Assert.AreSequenceEqual(
-			[.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters],
+			[.. RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.Select(static character => character.ToString())],
 			listed,
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);

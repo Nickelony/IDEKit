@@ -377,7 +377,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 			documentUri: TestDocumentUris.Of(s_filePath),
 			documentText: Content,
 			caretOffset: 5,
-			triggerCharacter: "}",
+			triggerCharacter: '}',
 			options: FormattingOptions.Default
 		);
 
@@ -401,7 +401,7 @@ public sealed class LanguageServerFeatureProviderFeatureTests
 		provider.OpenDocument(TestDocumentUris.Of(s_filePath), Content);
 		Assert.IsTrue(await client.WaitForMethodCountAsync("textDocument/didOpen", 1, TimeSpan.FromSeconds(10)));
 
-		Assert.AreSequenceEqual(["}", "\n"], [.. ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters]);
+		Assert.AreSequenceEqual(['}', '\n'], ((IOnTypeFormattingTriggerCharacters)provider).TriggerCharacters);
 	}
 
 	[TestMethod]

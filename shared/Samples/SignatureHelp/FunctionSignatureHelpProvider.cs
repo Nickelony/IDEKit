@@ -7,9 +7,9 @@ namespace Nickelony.Samples;
 internal sealed partial class FunctionSignatureHelpProvider : ISignatureHelpProvider, ISignatureHelpTriggerCharacters
 {
 	// The signature shows from the opening parenthesis of a call on, and a comma moves it to the next parameter.
-	public IReadOnlyList<string> TriggerCharacters { get; } = ["(", ","];
+	public IReadOnlyList<char> TriggerCharacters { get; } = ['(', ','];
 
-	public IReadOnlyList<string> RetriggerCharacters { get; } = [];
+	public IReadOnlyList<char> RetriggerCharacters { get; } = [];
 
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)
 	{

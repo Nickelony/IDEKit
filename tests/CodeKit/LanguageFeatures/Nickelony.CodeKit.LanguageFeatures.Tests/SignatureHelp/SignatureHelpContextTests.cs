@@ -26,34 +26,37 @@ public sealed class SignatureHelpContextTests
 	[TestMethod]
 	public void Context_TriggerCharacterForCharacterTrigger_IsRetained()
 	{
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, "(");
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, '(');
 
 		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
-		Assert.AreEqual("(", context.TriggerCharacter);
+		Assert.AreEqual<char?>('(', context.TriggerCharacter);
 	}
 
 	[TestMethod]
-	[DataRow(" ")]
-	[DataRow("  (  ")]
-	public void Context_TriggerCharacterWithWhitespace_IsKeptVerbatim(string triggerCharacter)
+	[DataRow(' ')]
+	[DataRow('\t')]
+	[DataRow('\n')]
+	public void Context_WhitespaceTriggerCharacter_IsKept(char triggerCharacter)
 	{
 		// The LSP requires the character with the trigger-character kind, and a server can name a space as one.
 		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter);
-		Assert.AreEqual(triggerCharacter, context.TriggerCharacter);
+		Assert.AreEqual<char?>(triggerCharacter, context.TriggerCharacter);
 	}
 
 	[TestMethod]
 	public void Context_TriggerCharacterForOtherTriggers_IsDropped()
 	{
 		// The LSP contract leaves the trigger character undefined for non-character triggers.
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, "(");
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.ContentChange, '(');
 		Assert.IsNull(context.TriggerCharacter);
 	}
 
 	[TestMethod]
-	public void Context_EmptyTriggerCharacter_IsTreatedAsAbsent()
+	public void Context_TriggerCharacterKindWithoutACharacter_HasNone()
 	{
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, string.Empty);
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter);
+
+		Assert.AreEqual(SignatureHelpTriggerKind.TriggerCharacter, context.TriggerKind);
 		Assert.IsNull(context.TriggerCharacter);
 	}
 

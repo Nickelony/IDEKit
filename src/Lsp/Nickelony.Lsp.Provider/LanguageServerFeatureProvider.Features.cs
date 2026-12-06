@@ -52,26 +52,27 @@ public sealed partial class LanguageServerFeatureProvider
 {
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters => Capabilities.CompletionTriggerCharacters;
+	IReadOnlyList<char> ICompletionTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.CompletionTriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.TriggerCharacters => Capabilities.SignatureHelpTriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpTriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.SignatureHelpRetriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.RetriggerCharacters => Capabilities.SignatureHelpRetriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.RetriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpRetriggerCharacters);
 
 	/// <inheritdoc/>
 	/// <remarks>
@@ -438,11 +439,11 @@ public sealed partial class LanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// The list
-	/// is the negotiated <see cref="LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters"/>,
-	/// so it is empty while the provider is not available.
+	/// The list is the entries of one character of the negotiated
+	/// <see cref="LanguageServerFeatureProviderCapabilities.OnTypeFormattingTriggerCharacters"/>, so it is empty while the provider is not available.
 	/// </remarks>
-	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters => Capabilities.OnTypeFormattingTriggerCharacters;
+	IReadOnlyList<char> IOnTypeFormattingTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(Capabilities.OnTypeFormattingTriggerCharacters);
 
 	/// <inheritdoc/>
 	public Task<SignatureHelpInformation?> GetSignatureHelpAsync(SignatureHelpRequest request, CancellationToken cancellationToken = default)

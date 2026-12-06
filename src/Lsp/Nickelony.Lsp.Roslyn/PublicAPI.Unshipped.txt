@@ -19,7 +19,7 @@ Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.RoslynOnTypeFormattingProvider(Nickelony.Lsp.Provider.LanguageServerFeatureProvider! provider) -> void
-Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.Equals(object? obj) -> bool
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.GetHashCode() -> int
 override Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.ToString() -> string!
@@ -28,6 +28,6 @@ static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.operator !=(Nickelony.Ls
 static Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions.operator ==(Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? left, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? right) -> bool
 static Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory.Create(Nickelony.Lsp.Roslyn.RoslynLanguage language, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!
 static Nickelony.Lsp.Roslyn.RoslynLanguageServerProfileFactory.CreateForLanguages(System.Collections.Generic.IReadOnlyCollection<Nickelony.Lsp.Roslyn.RoslynLanguage>! languages, Nickelony.Lsp.Roslyn.RoslynLanguageServerOptions? options = null) -> Nickelony.Lsp.Provider.LanguageServerProfile!
-static Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Lsp.Roslyn.RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 static Nickelony.Lsp.Roslyn.RoslynClientCommandReader.PeekReferencesCommandName.get -> string!
 static Nickelony.Lsp.Roslyn.RoslynClientCommandReader.TryReadPeekReferences(Nickelony.CodeKit.LanguageFeatures.CodeActions.CodeActionCommand! command, out string? uri, out Nickelony.CodeKit.Text.TextPosition position) -> bool

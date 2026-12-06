@@ -250,9 +250,10 @@ Completion and signature help open on typed characters by default:
 - The scheduled request checks when it runs that the caret is still inside a word in a word scope, so a letter
   followed by a space within the delay requests nothing. `ScheduleRequest` requests at the caret without that
   check.
-- The trigger characters come from a provider that implements `ICompletionTriggerCharacters`.
-  `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, so the list is
-  empty until the session starts, and a character typed before then opens nothing.
+- The trigger characters come from a provider that implements `ICompletionTriggerCharacters`, which lists them
+  as `char` values. `LanguageServerFeatureProvider` implements it from the server's negotiated capabilities, and
+  keeps the entries of one character, the only ones a typed character can match. The list is empty until the session
+  starts, and a character typed before then opens nothing.
 - A server can announce characters that should not request, such as a space, a parenthesis or a quote. The
   default policy requests at once on each of them, so a host can change only the characters, by wrapping its
   provider in one that answers its own `TriggerCharacters`.

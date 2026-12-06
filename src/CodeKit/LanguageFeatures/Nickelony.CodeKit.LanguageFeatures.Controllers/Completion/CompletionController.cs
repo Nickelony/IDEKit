@@ -296,7 +296,7 @@ public sealed partial class CompletionController : IDisposable
 		// The scope hook and the provider's characters are host code, so a failure of either is logged instead of escaping.
 		try
 		{
-			IReadOnlyList<string> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
+			IReadOnlyList<char> triggerCharacters = (_provider as ICompletionTriggerCharacters)?.TriggerCharacters ?? [];
 			CompletionScopeKinds scope = _getScopeAt?.Invoke(caretOffset) ?? CompletionScopeKinds.Code;
 
 			switch (CompletionTriggerResolver.Resolve(typed, scope, triggerCharacters, policy: _options.Triggers))

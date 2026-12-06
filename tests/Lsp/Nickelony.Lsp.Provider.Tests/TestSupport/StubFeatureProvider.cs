@@ -370,13 +370,13 @@ internal sealed class StubFeatureProvider
 	Task<WorkspaceSymbol> IWorkspaceSymbolResolver.ResolveAsync(WorkspaceSymbol symbol, CancellationToken cancellationToken) =>
 		Run(nameof(IWorkspaceSymbolResolver.ResolveAsync) + "WorkspaceSymbol", [symbol, cancellationToken], Task.FromResult(symbol));
 
-	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters => Capabilities.CompletionTriggerCharacters;
+	IReadOnlyList<char> ICompletionTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.CompletionTriggerCharacters);
 
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.TriggerCharacters => Capabilities.SignatureHelpTriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpTriggerCharacters);
 
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.RetriggerCharacters => Capabilities.SignatureHelpRetriggerCharacters;
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.RetriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.SignatureHelpRetriggerCharacters);
 
-	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters => Capabilities.OnTypeFormattingTriggerCharacters;
+	IReadOnlyList<char> IOnTypeFormattingTriggerCharacters.TriggerCharacters => TriggerCharacterConversion.ToCharacters(Capabilities.OnTypeFormattingTriggerCharacters);
 
 	private TResult Run<TResult>(string method, object?[] arguments, TResult fallback)
 	{

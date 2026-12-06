@@ -157,8 +157,8 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
 	/// <returns>How the formatting ended.</returns>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="editor"/>, <paramref name="provider"/>, <paramref name="documentUri"/>,
-	/// <paramref name="triggerCharacter"/> or <paramref name="options"/> is <see langword="null"/>.
+	/// <paramref name="editor"/>, <paramref name="provider"/>, <paramref name="documentUri"/> or <paramref name="options"/>
+	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The editor has no document assigned, or a supplied target's content does not match the editor's document.
@@ -173,7 +173,7 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		CodeEditor editor,
 		IOnTypeFormattingProvider provider,
 		DocumentUri documentUri,
-		string triggerCharacter,
+		char triggerCharacter,
 		FormattingOptions options,
 		ITextEditTarget? editTarget = null,
 		CancellationToken cancellationToken = default
@@ -183,7 +183,6 @@ public sealed class FormattingService(IDocumentFormatterService? documentFormatt
 		ArgumentNullException.ThrowIfNull(provider);
 
 		ArgumentNullException.ThrowIfNull(documentUri);
-		ArgumentNullException.ThrowIfNull(triggerCharacter);
 		ArgumentNullException.ThrowIfNull(options);
 
 		int caretOffset = editor.CaretOffset;

@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Tests;
 [TestClass]
 public sealed class CompletionTriggerResolverTests
 {
-	private static readonly IReadOnlyList<string> s_dot = ["."];
+	private static readonly IReadOnlyList<char> s_dot = ['.'];
 
 	[TestMethod]
 	[DataRow('a', CompletionScopeKinds.Code, CompletionScopeKinds.Code, true, (int)CompletionTriggerMode.Scheduled)]
@@ -91,22 +91,7 @@ public sealed class CompletionTriggerResolverTests
 			CompletionTriggerResolver.Resolve(
 				typed: 'a',
 				scope: CompletionScopeKinds.Code,
-				triggerCharacters: ["a"],
-				policy: CompletionTriggerPolicy.Default
-			)
-		);
-	}
-
-	[TestMethod]
-	public void Resolve_AnEntryOfTwoCharacters_NeverMatches()
-	{
-		Assert.AreEqual(
-			CompletionTriggerMode.None,
-
-			CompletionTriggerResolver.Resolve(
-				typed: '-',
-				scope: CompletionScopeKinds.Code,
-				triggerCharacters: ["->"],
+				triggerCharacters: ['a'],
 				policy: CompletionTriggerPolicy.Default
 			)
 		);
@@ -115,7 +100,7 @@ public sealed class CompletionTriggerResolverTests
 	[TestMethod]
 	public void Resolve_APolicyThatRejectsTheSpaceAndTheParenthesis_RequestsForTheDotOnly()
 	{
-		IReadOnlyList<string> announced = [" ", "(", "."];
+		IReadOnlyList<char> announced = [' ', '(', '.'];
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = character => character == '.' };
 
 		Assert.AreEqual(
@@ -137,7 +122,7 @@ public sealed class CompletionTriggerResolverTests
 	[TestMethod]
 	public void Resolve_TheDefaultPolicy_RequestsForEveryAnnouncedCharacter()
 	{
-		IReadOnlyList<string> announced = [" ", "(", "."];
+		IReadOnlyList<char> announced = [' ', '(', '.'];
 
 		foreach (char typed in " (.")
 		{
@@ -157,7 +142,7 @@ public sealed class CompletionTriggerResolverTests
 	[TestMethod]
 	public void Resolve_ARejectedTriggerCharacterThatStartsAWord_StillSchedulesARequest()
 	{
-		IReadOnlyList<string> announced = ["_"];
+		IReadOnlyList<char> announced = ['_'];
 		CompletionTriggerPolicy policy = CompletionTriggerPolicy.Default with { AcceptsTriggerCharacter = static _ => false };
 
 		Assert.AreEqual(

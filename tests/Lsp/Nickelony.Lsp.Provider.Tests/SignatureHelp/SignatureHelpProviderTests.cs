@@ -31,7 +31,7 @@ public sealed class SignatureHelpProviderTests
 	{
 		var pipeline = new RecordingDocumentRequestPipeline();
 
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: "(", isRetrigger: true);
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: '(', isRetrigger: true);
 
 		await new SignatureHelpProvider(pipeline).GetSignatureHelpAsync(
 			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(TestPaths.Script("a.lua")), documentText: Document, caretOffset: 6, context),

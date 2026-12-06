@@ -133,7 +133,7 @@ Nickelony.CodeKit.LanguageFeatures.Completion.CompletionTextEdit.EffectiveReplac
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionProvider.GetCompletionItemsAsync(Nickelony.CodeKit.LanguageFeatures.Completion.CompletionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Completion.CompletionItem!>!>!
 Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Completion.ICompletionTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.get -> string?
 Nickelony.CodeKit.LanguageFeatures.Diagnostics.Diagnostic.Code.init -> void
@@ -340,7 +340,7 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.IFormattingProvider.GetFormattingE
 Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider
 Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingProvider.GetOnTypeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.Formatting.IOnTypeFormattingTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider
 Nickelony.CodeKit.LanguageFeatures.Formatting.IRangeFormattingProvider.GetRangeFormattingEditsAsync(Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest
@@ -349,9 +349,9 @@ Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.CaretOffse
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentText.get -> string!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.DocumentUri.get -> Nickelony.Toolkit.LocalPaths.DocumentUri!
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Equals(Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest? other) -> bool
-Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.OnTypeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, string! triggerCharacter, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.OnTypeFormattingRequest(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, int caretOffset, char triggerCharacter, Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions! options) -> void
 Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.Options.get -> Nickelony.CodeKit.LanguageFeatures.Formatting.FormattingOptions!
-Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.TriggerCharacter.get -> string!
+Nickelony.CodeKit.LanguageFeatures.Formatting.OnTypeFormattingRequest.TriggerCharacter.get -> char
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.<Clone>$() -> Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest!
 Nickelony.CodeKit.LanguageFeatures.Formatting.RangeFormattingRequest.DocumentText.get -> string!
@@ -529,8 +529,8 @@ Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensChangedEventArgs
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpProvider.GetSignatureHelpAsync(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.RetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.RetriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ISignatureHelpTriggerCharacters.TriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<char>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation.Documentation.get -> Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation.Label.get -> string!
@@ -545,8 +545,8 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelecti
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.ActiveSignatureHelp.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.IsRetrigger.get -> bool
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.SignatureHelpContext(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoked, string? triggerCharacter = null, bool isRetrigger = false, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? activeSignatureHelp = null) -> void
-Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerCharacter.get -> string?
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.SignatureHelpContext(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind triggerKind = Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoked, char? triggerCharacter = null, bool isRetrigger = false, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation? activeSignatureHelp = null) -> void
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerCharacter.get -> char?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerKind.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveParameterIndex.get -> int?

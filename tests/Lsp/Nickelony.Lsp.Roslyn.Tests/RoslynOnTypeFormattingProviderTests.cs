@@ -34,7 +34,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 
 		var roslyn = new RoslynOnTypeFormattingProvider(provider);
 
-		WorkspaceEdit edit = await AskAsync(roslyn, "/") ?? throw new InvalidOperationException("The provider answered no edit.");
+		WorkspaceEdit edit = await AskAsync(roslyn, '/') ?? throw new InvalidOperationException("The provider answered no edit.");
 
 		TextDocumentEdit documentEdit = Assert.IsInstanceOfType<TextDocumentEdit>(Assert.ContainsSingle(edit.Changes));
 		TextEdit textEdit = Assert.ContainsSingle(documentEdit.TextEdits);
@@ -66,7 +66,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		using FakeStatefulLanguageServerClient client = CreateClient(JsonSerializer.SerializeToElement<object?>(null), out _);
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
-		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), "'"));
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), '\''));
 	}
 
 	[TestMethod]
@@ -76,7 +76,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		using LanguageServerFeatureProvider provider = CreateProvider(client);
 
 		// The provider the wrapper holds answers the character, and the fake server advertises no on-type formatting, so nothing goes out.
-		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), ";"));
+		Assert.IsNull(await AskAsync(new RoslynOnTypeFormattingProvider(provider), ';'));
 		Assert.IsEmpty(sent);
 	}
 
@@ -89,8 +89,8 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		IOnTypeFormattingTriggerCharacters characters = new RoslynOnTypeFormattingProvider(provider);
 
 		Assert.AreSequenceEqual(
-			["'", "/", "\n", "\""],
-			[.. characters.TriggerCharacters],
+			['\'', '/', '\n', '"'],
+			characters.TriggerCharacters,
 			Microsoft.VisualStudio.TestTools.UnitTesting.SequenceOrder.InAnyOrder
 		);
 
@@ -192,7 +192,7 @@ public sealed class RoslynOnTypeFormattingProviderTests
 		return provider;
 	}
 
-	private Task<WorkspaceEdit?> AskAsync(RoslynOnTypeFormattingProvider provider, string character)
+	private Task<WorkspaceEdit?> AskAsync(RoslynOnTypeFormattingProvider provider, char character)
 	{
 		return provider.GetOnTypeFormattingEditsAsync(
 			new OnTypeFormattingRequest(

@@ -202,9 +202,10 @@ once the document moved on.
 `AttachOnTypeFormatting` is an extension of `FormattingService` in the engine package of the language
 features. It requests the on-type formatting for a text editor until the returned subscription is disposed:
 
-- The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, and a provider
-  without it triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated
-  `documentOnTypeFormattingProvider` capability: the first trigger character, then the further ones.
+- The characters come from a provider that implements `IOnTypeFormattingTriggerCharacters`, a list of `char`
+  values, and a provider without it triggers on nothing. `LanguageServerFeatureProvider` implements it from the negotiated
+  `documentOnTypeFormattingProvider` capability: the first trigger character, then the further ones, without an entry of
+  more than one character.
 - A later trigger cancels the request of the earlier one, and disposal cancels the one in flight.
 - A fault of the provider goes to the optional `reportFault` callback, or is logged as a warning through the optional
   `logger` when there is no callback, because no caller awaits a request that a keystroke started.

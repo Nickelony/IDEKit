@@ -87,7 +87,7 @@ internal sealed class FormattingProvider(IDocumentRequestPipeline pipeline) : IF
 							new DocumentOnTypeFormattingParams(
 								textDocument,
 								position,
-								TriggerCharacter: request.TriggerCharacter,
+								TriggerCharacter: request.TriggerCharacter.ToString(),
 								Options: ToPayload(request.Options)
 							),
 

@@ -257,8 +257,8 @@ var onType = new RoslynOnTypeFormattingProvider(provider);
 formatting.AttachOnTypeFormatting(editor, documentUri, onType, optionsFactory: () => options);
 ```
 
-- **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters` and those that the wrapped provider names. A
-  live test against the server keeps the list equal to the capability.
+- **The trigger characters** are `RoslynOnTypeFormattingProvider.AutoInsertTriggerCharacters`, a list of `char` values, and those that the
+  wrapped provider names. A live test against the server keeps the list equal to the capability.
 - **A request for any other character** goes to the wrapped provider, which answers `null` because the server lists no
   on-type formatting.
 - **The server answers a snippet** where the edit places the caret, and the skeleton marks the inside of `<summary>` with `$0`. The

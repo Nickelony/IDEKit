@@ -39,7 +39,7 @@ public sealed class LanguageServerFeatureProviderSignatureHelpTests
 
 		using LanguageServerFeatureProvider provider = TestProviders.Create([workspaceRoot], client);
 
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, "(", isRetrigger: true);
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, '(', isRetrigger: true);
 
 		await provider.GetSignatureHelpAsync(
 			new SignatureHelpRequest(documentUri: TestDocumentUris.Of(filePath), documentText: "spawn(", caretOffset: 6, context),

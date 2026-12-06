@@ -107,6 +107,25 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	public async Task GetCompletionItemsAsync_ATypedCharacterThatOnlyStartsAnEntry_GoesToNoMember()
+	{
+		StubFeatureProvider arrow = Member(
+			isAvailable: true,
+			new LanguageServerFeatureProviderCapabilities { SupportsCompletion = true, CompletionTriggerCharacters = ["->"] }
+		);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([arrow]);
+
+		await composite.GetCompletionItemsAsync(
+			new CompletionRequest(documentUri: s_document, documentText: "a-", caretOffset: 2, context: CompletionContext.ForCharacter('-')),
+			TestContext.CancellationToken
+		);
+
+		Assert.DoesNotContain("GetCompletionItemsAsync", arrow.Calls);
+		Assert.IsEmpty(((ICompletionTriggerCharacters)composite).TriggerCharacters);
+	}
+
+	[TestMethod]
 	public async Task GetSignatureHelpAsync_ATypedCharacter_GoesToTheMembersThatListItAsATriggerOrARetrigger()
 	{
 		StubFeatureProvider trigger = Member(
@@ -126,7 +145,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([trigger, retrigger, other]);
 
-		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ",");
+		var context = new SignatureHelpContext(SignatureHelpTriggerKind.TriggerCharacter, triggerCharacter: ',');
 
 		await composite.GetSignatureHelpAsync(
 			new SignatureHelpRequest(documentUri: s_document, documentText: "f(a,", caretOffset: 4, context),
@@ -161,7 +180,7 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 				documentUri: s_document,
 				documentText: "a;",
 				caretOffset: 2,
-				triggerCharacter: ";",
+				triggerCharacter: ';',
 				options: new FormattingOptions()
 			),
 
@@ -194,10 +213,10 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 
 		using var composite = new CompositeLanguageServerFeatureProvider([first, second]);
 
-		Assert.AreSequenceEqual([".", ":", "<"], ((ICompletionTriggerCharacters)composite).TriggerCharacters);
-		Assert.AreSequenceEqual(["("], ((ISignatureHelpTriggerCharacters)composite).TriggerCharacters);
-		Assert.AreSequenceEqual([","], ((ISignatureHelpTriggerCharacters)composite).RetriggerCharacters);
-		Assert.AreSequenceEqual(["}"], ((IOnTypeFormattingTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual(['.', ':', '<'], ((ICompletionTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual(['('], ((ISignatureHelpTriggerCharacters)composite).TriggerCharacters);
+		Assert.AreSequenceEqual([','], ((ISignatureHelpTriggerCharacters)composite).RetriggerCharacters);
+		Assert.AreSequenceEqual(['}'], ((IOnTypeFormattingTriggerCharacters)composite).TriggerCharacters);
 	}
 
 	[TestMethod]

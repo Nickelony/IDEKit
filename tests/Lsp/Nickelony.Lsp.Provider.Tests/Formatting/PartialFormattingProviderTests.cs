@@ -70,7 +70,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: 9,
-				triggerCharacter: "}",
+				triggerCharacter: '}',
 				options: s_options
 			),
 
@@ -97,7 +97,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: 0,
-				triggerCharacter: "\n",
+				triggerCharacter: '\n',
 				options: s_options
 			),
 
@@ -132,7 +132,7 @@ public sealed class PartialFormattingProviderTests
 					documentUri: s_documentUri,
 					documentText: Document,
 					caretOffset: 0,
-					triggerCharacter: "}",
+					triggerCharacter: '}',
 					options: s_options
 				)
 			)
@@ -156,7 +156,7 @@ public sealed class PartialFormattingProviderTests
 		);
 
 		WorkspaceEdit? onType = await provider.GetOnTypeFormattingEditsAsync(
-			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: "}", options: s_options)
+			new OnTypeFormattingRequest(documentUri: s_documentUri, documentText: Document, caretOffset: 9, triggerCharacter: '}', options: s_options)
 		);
 
 		foreach (WorkspaceEdit? edit in new[] { range, onType })
@@ -181,17 +181,7 @@ public sealed class PartialFormattingProviderTests
 				documentUri: s_documentUri,
 				documentText: Document,
 				caretOffset: Document.Length + 1,
-				triggerCharacter: "}",
-				options: s_options
-			)
-		);
-
-		Assert.ThrowsExactly<ArgumentNullException>(() =>
-			_ = new OnTypeFormattingRequest(
-				documentUri: s_documentUri,
-				documentText: Document,
-				caretOffset: 0,
-				triggerCharacter: null!,
+				triggerCharacter: '}',
 				options: s_options
 			)
 		);

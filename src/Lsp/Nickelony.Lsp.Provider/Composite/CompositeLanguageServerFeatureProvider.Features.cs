@@ -34,14 +34,16 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		string? typed = request.Context.TriggerCharacter?.ToString();
+		char? typed = request.Context.TriggerCharacter;
 
 		IReadOnlyList<(ILanguageServerFeatureProvider Member, CompletionItem Item)> offered = await _set.CollectListAsync<(
 			ILanguageServerFeatureProvider,
 			CompletionItem
 		)>(
 				documentUri: request.DocumentUri,
-				offers: capabilities => capabilities.SupportsCompletion && (typed is null || Lists(capabilities.CompletionTriggerCharacters, typed)),
+				offers: capabilities =>
+					capabilities.SupportsCompletion
+					&& (typed is not { } character || TriggerCharacterConversion.Lists(capabilities.CompletionTriggerCharacters, character)),
 
 				askAsync: async member =>
 					[.. (await member.GetCompletionItemsAsync(request, cancellationToken).ConfigureAwait(false)).Select(item => (member, item))],
@@ -154,7 +156,7 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	{
 		ArgumentNullException.ThrowIfNull(request);
 
-		string? typed = request.Context?.TriggerCharacter;
+		char? typed = request.Context?.TriggerCharacter;
 
 		return _set.FirstAsync(
 			documentUri: request.DocumentUri,
@@ -162,9 +164,9 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			offers: capabilities =>
 				capabilities.SupportsSignatureHelp
 				&& (
-					typed is null
-					|| Lists(capabilities.SignatureHelpTriggerCharacters, typed)
-					|| Lists(capabilities.SignatureHelpRetriggerCharacters, typed)
+					typed is not { } character
+					|| TriggerCharacterConversion.Lists(capabilities.SignatureHelpTriggerCharacters, character)
+					|| TriggerCharacterConversion.Lists(capabilities.SignatureHelpRetriggerCharacters, character)
 				),
 
 			askAsync: member => member.GetSignatureHelpAsync(request, cancellationToken),
@@ -428,7 +430,8 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			documentUri: request.DocumentUri,
 
 			offers: capabilities =>
-				capabilities.SupportsOnTypeFormatting && Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
+				capabilities.SupportsOnTypeFormatting
+				&& TriggerCharacterConversion.Lists(capabilities.OnTypeFormattingTriggerCharacters, request.TriggerCharacter),
 
 			askAsync: member => member.GetOnTypeFormattingEditsAsync(request, cancellationToken),
 			isAnswer: static answer => answer is not null,
@@ -438,20 +441,20 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	IReadOnlyList<string> ICompletionTriggerCharacters.TriggerCharacters =>
-		CapabilitiesMerger.Join(HeldCapabilities(), static c => c.CompletionTriggerCharacters);
+	IReadOnlyList<char> ICompletionTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(CapabilitiesMerger.Join(HeldCapabilities(), static c => c.CompletionTriggerCharacters));
 
 	/// <inheritdoc/>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.TriggerCharacters =>
-		CapabilitiesMerger.Join(HeldCapabilities(), static c => c.SignatureHelpTriggerCharacters);
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(CapabilitiesMerger.Join(HeldCapabilities(), static c => c.SignatureHelpTriggerCharacters));
 
 	/// <inheritdoc/>
-	IReadOnlyList<string> ISignatureHelpTriggerCharacters.RetriggerCharacters =>
-		CapabilitiesMerger.Join(HeldCapabilities(), static c => c.SignatureHelpRetriggerCharacters);
+	IReadOnlyList<char> ISignatureHelpTriggerCharacters.RetriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(CapabilitiesMerger.Join(HeldCapabilities(), static c => c.SignatureHelpRetriggerCharacters));
 
 	/// <inheritdoc/>
-	IReadOnlyList<string> IOnTypeFormattingTriggerCharacters.TriggerCharacters =>
-		CapabilitiesMerger.Join(HeldCapabilities(), static c => c.OnTypeFormattingTriggerCharacters);
+	IReadOnlyList<char> IOnTypeFormattingTriggerCharacters.TriggerCharacters =>
+		TriggerCharacterConversion.ToCharacters(CapabilitiesMerger.Join(HeldCapabilities(), static c => c.OnTypeFormattingTriggerCharacters));
 
 	/// <inheritdoc/>
 	/// <remarks>
@@ -986,8 +989,6 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 			cancellationToken
 		);
 	}
-
-	private static bool Lists(IReadOnlyList<string> characters, string typed) => characters.Contains(typed, StringComparer.Ordinal);
 
 	// The lists of the members that answered joined in member order, with an entry that two members answer listed once
 	// when distinct is set, or null when no member answered.

@@ -203,7 +203,7 @@ public sealed partial class SignatureHelpController : IDisposable
 	public Task<bool> RequestAsync(
 		int offset,
 		SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.Invoked,
-		string? triggerCharacter = null,
+		char? triggerCharacter = null,
 		CancellationToken cancellationToken = default
 	)
 	{
@@ -239,7 +239,7 @@ public sealed partial class SignatureHelpController : IDisposable
 	/// the offset the request carries is read when the debounce elapses, so a caret that moved during the debounce
 	/// delay is honored.
 	/// </remarks>
-	public void ScheduleRequest(SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.ContentChange, string? triggerCharacter = null)
+	public void ScheduleRequest(SignatureHelpTriggerKind triggerKind = SignatureHelpTriggerKind.ContentChange, char? triggerCharacter = null)
 	{
 		if (_lifetime.IsDisposed)
 			return;
@@ -280,12 +280,10 @@ public sealed partial class SignatureHelpController : IDisposable
 		if (_provider is not ISignatureHelpTriggerCharacters characters)
 			return;
 
-		string character = typed.ToString();
-
 		// The provider names its characters from host code, so a failure of either list is contained and counts as naming nothing.
 		if (
 			!CallbackContainment.TryRun(
-				() => characters.TriggerCharacters.Contains(character, StringComparer.Ordinal),
+				() => characters.TriggerCharacters.Contains(typed),
 				ReportHostCallbackFault,
 				out bool isTrigger
 			)
@@ -296,21 +294,21 @@ public sealed partial class SignatureHelpController : IDisposable
 
 		if (isTrigger)
 		{
-			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, typed);
 			return;
 		}
 
 		if (
 			_isVisible
 			&& CallbackContainment.TryRun(
-				() => characters.RetriggerCharacters.Contains(character, StringComparer.Ordinal),
+				() => characters.RetriggerCharacters.Contains(typed),
 				ReportHostCallbackFault,
 				out bool isRetrigger
 			)
 			&& isRetrigger
 		)
 		{
-			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, character);
+			ScheduleRequest(SignatureHelpTriggerKind.TriggerCharacter, typed);
 		}
 	}
 
@@ -407,7 +405,7 @@ public sealed partial class SignatureHelpController : IDisposable
 
 	// A debounce callback that starts the scheduled request. The caret is read now rather than at scheduling time, so a caret that moved during the debounce
 	// is requested at its current position. An editor that lost its document cancels the request.
-	private void RunScheduledRequest(SignatureHelpTriggerKind triggerKind, string? triggerCharacter)
+	private void RunScheduledRequest(SignatureHelpTriggerKind triggerKind, char? triggerCharacter)
 	{
 		// A disposal that a tick raced with ends the callback before it reads the host.
 		if (_lifetime.IsDisposed)
@@ -536,7 +534,7 @@ public sealed partial class SignatureHelpController : IDisposable
 		);
 	}
 
-	private SignatureHelpContext CreateRequestContext(SignatureHelpTriggerKind triggerKind, string? triggerCharacter)
+	private SignatureHelpContext CreateRequestContext(SignatureHelpTriggerKind triggerKind, char? triggerCharacter)
 	{
 		// The controller owns the retrigger state: signature help that is currently showing means the
 		// request is a retrigger, and the visible payload lets the provider keep the selected overload
@@ -547,7 +545,7 @@ public sealed partial class SignatureHelpController : IDisposable
 	private async Task<bool> RequestCoreAsync(
 		int offset,
 		SignatureHelpTriggerKind triggerKind,
-		string? triggerCharacter,
+		char? triggerCharacter,
 		CancellationToken cancellationToken
 	)
 	{
