@@ -81,6 +81,82 @@ public sealed class TextFileCodecTests
 	}
 
 	[TestMethod]
+	public void TextFileCodec_Encode_NamesTheIndexOfAnUndefinedCharacterInTheMessage()
+	{
+		EncoderFallbackException exception = Assert.ThrowsExactly<EncoderFallbackException>(() =>
+			TextFileCodec.Encode("before\u0081after", TextEncoding.Windows1252, false)
+		);
+
+		Assert.Contains("at index 6", exception.Message);
+	}
+
+	[TestMethod]
+	[DataRow("", -1)]
+	[DataRow("plain text \u00E9\u20AC", -1)]
+	[DataRow("a\uD83D\uDE00b", -1, DisplayName = "A valid surrogate pair in UTF-8")]
+	public void TextFileCodec_IndexOfUnencodable_Utf8_AcceptsWhatItCanStore(string content, int expected) =>
+		Assert.AreEqual(expected, TextFileCodec.IndexOfUnencodable(content, TextEncoding.Utf8));
+
+	[TestMethod]
+	public void TextFileCodec_IndexOfUnencodable_Utf8_FindsTheFirstUnpairedSurrogate()
+	{
+		// An unpaired surrogate cannot be an attribute argument, which the compiler stores as UTF-8, so the cases are built here.
+		Assert.AreEqual(2, TextFileCodec.IndexOfUnencodable("ab\uD800c", TextEncoding.Utf8));
+		Assert.AreEqual(2, TextFileCodec.IndexOfUnencodable("ab\uDC00c", TextEncoding.Utf8));
+		Assert.AreEqual(3, TextFileCodec.IndexOfUnencodable("abc\uD800", TextEncoding.Utf8));
+		Assert.AreEqual(1, TextFileCodec.IndexOfUnencodable("a\uD83D\uD83D\uDE00", TextEncoding.Utf8));
+	}
+
+	[TestMethod]
+	[DataRow("caf\u00E9", -1, DisplayName = "Every character is in the code page")]
+	[DataRow("caf\u00E9 \u2603", 5, DisplayName = "A character outside the code page")]
+	[DataRow("ab\u0081c", 2, DisplayName = "An undefined character")]
+	[DataRow("a\u2603b\u0081", 1, DisplayName = "A refused character before an undefined one")]
+	[DataRow("a\u0081b\u2603", 1, DisplayName = "An undefined character before a refused one")]
+	[DataRow("ab\uD83D\uDE00", 2, DisplayName = "A surrogate pair the code page cannot store reports its high surrogate")]
+	public void TextFileCodec_IndexOfUnencodable_Windows1252_AppliesTheRulesOfEncode(string content, int expected) =>
+		Assert.AreEqual(expected, TextFileCodec.IndexOfUnencodable(content, TextEncoding.Windows1252));
+
+	[TestMethod]
+	public void TextFileCodec_IndexOfUnencodable_OtherCodePages_FindTheCharacterOutsideThePage()
+	{
+		Assert.AreEqual(0, TextFileCodec.IndexOfUnencodable("\u0439", Windows1250));
+		Assert.AreEqual(1, TextFileCodec.IndexOfUnencodable("a\u00E9", ShiftJis));
+		Assert.AreEqual(-1, TextFileCodec.IndexOfUnencodable("\u65E5\u672C\u8A9E", ShiftJis));
+		Assert.AreEqual(2, TextFileCodec.IndexOfUnencodable("ab\u0081", Windows1250));
+		Assert.AreEqual(2, TextFileCodec.IndexOfUnencodable("ab\uDE00", TextEncoding.Windows1252));
+	}
+
+	[TestMethod]
+	public void TextFileCodec_IndexOfUnencodable_TheDefaultEncodingIsUtf8() =>
+		Assert.AreEqual(1, TextFileCodec.IndexOfUnencodable("a\uD800", default));
+
+	[TestMethod]
+	public void TextFileCodec_IndexOfUnencodable_IsNonNegativeExactlyWhenEncodeRefuses()
+	{
+		string[] samples = ["", "abc", "caf\u00E9", "a\u2603", "a\u0081", "a\uD800b", "\uD83D\uDE00", "\u65E5\u672C", "\u0439"];
+
+		foreach (TextEncoding encoding in new[] { TextEncoding.Utf8, TextEncoding.Windows1252, Windows1250, ShiftJis })
+		{
+			foreach (string sample in samples)
+				Assert.AreEqual(!CanEncode(sample, encoding), TextFileCodec.IndexOfUnencodable(sample, encoding) >= 0, $"{encoding.DisplayName}: {sample}");
+		}
+	}
+
+	private static bool CanEncode(string content, TextEncoding encoding)
+	{
+		try
+		{
+			_ = TextFileCodec.Encode(content, encoding, false);
+			return true;
+		}
+		catch (EncoderFallbackException)
+		{
+			return false;
+		}
+	}
+
+	[TestMethod]
 	public void TextFileCodec_Windows1252RoundTripsDefinedCodePoints()
 	{
 		string content = "caf\u00E9\r\n\u2013";

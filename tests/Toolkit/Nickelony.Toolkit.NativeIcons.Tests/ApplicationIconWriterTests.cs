@@ -202,6 +202,34 @@ public sealed class ApplicationIconWriterTests
 	}
 
 	[TestMethod]
+	public async Task WriteAsync_UpscalingAllowedByTheBundleOptionsAlone_EnlargesTheMacTargetsOnly()
+	{
+		using var directory = new TemporaryFolder("icons-all-");
+		string executable = directory.GetFilePath("PLAY.exe");
+
+		await File.WriteAllBytesAsync(executable, PeFile(), TestContext.CancellationToken);
+
+		ApplicationIconRequest request = EveryTarget(directory, Source(128), executable) with
+		{
+			BundleOptions = new AppBundleIconOptions { AllowUpscaling = true },
+		};
+
+		ApplicationIconResult result = await ApplicationIconWriter.WriteAsync(request, TestContext.CancellationToken);
+
+		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Targets[0].Outcome);
+		Assert.AreSequenceEqual([256], [.. result.Targets[0].MissingSizes]);
+		Assert.IsEmpty(result.Targets[0].UpscaledSizes);
+
+		Assert.AreEqual(IconTargetOutcome.Written, result.Targets[2].Outcome);
+		Assert.AreSequenceEqual([256, 512, 1024], [.. result.Targets[2].UpscaledSizes]);
+		Assert.AreSequenceEqual([256, 512, 1024], [.. result.Targets[3].UpscaledSizes]);
+
+		Assert.AreEqual(IconTargetOutcome.WrittenWithMissingSizes, result.Targets[4].Outcome);
+		Assert.AreSequenceEqual([256, 512], [.. result.Targets[4].MissingSizes]);
+		Assert.IsEmpty(result.Targets[4].UpscaledSizes);
+	}
+
+	[TestMethod]
 	public async Task WriteAsync_ATargetThatCannotTakeTheIcon_IsReportedAndTheOthersAreStillWritten()
 	{
 		using var directory = new TemporaryFolder("icons-all-");

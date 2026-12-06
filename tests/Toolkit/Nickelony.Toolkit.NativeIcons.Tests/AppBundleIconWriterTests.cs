@@ -100,6 +100,7 @@ public sealed class AppBundleIconWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.Failed, result.Outcome);
 		Assert.Contains("16 pixels", result.Message!);
+		Assert.IsInstanceOfType<InvalidDataException>(result.Exception);
 		Assert.IsEmpty(result.WrittenPaths);
 		Assert.IsFalse(Directory.Exists(Path.Combine(bundle, "Contents", "Resources")));
 

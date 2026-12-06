@@ -20,6 +20,16 @@ public sealed record FileAssociationResult(FileAssociationOutcome Outcome, strin
 	public string? UserChoiceIdentifier { get; init; }
 
 	/// <summary>
+	/// The exception that the service caught and turned into <see cref="FileAssociationOutcome.Failed"/>, such as the
+	/// registry or file failure, or the failure to start a tool; <see langword="null"/> when no exception was caught.
+	/// </summary>
+	/// <remarks>
+	/// A tool that started and ended with an error has no exception: <see cref="Message"/> then names the tool, its
+	/// outcome and its exit code.
+	/// </remarks>
+	public Exception? Exception { get; init; }
+
+	/// <summary>
 	/// Whether the operating system holds the requested state,
 	/// which is so for <see cref="FileAssociationOutcome.Applied"/> and <see cref="FileAssociationOutcome.Unchanged"/>,
 	/// and is not so for <see cref="FileAssociationOutcome.OverriddenByUserChoice"/>.

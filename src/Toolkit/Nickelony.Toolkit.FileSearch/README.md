@@ -50,9 +50,9 @@ IReadOnlyList<FileSearchMatch> matches = FileSearchOperations.FindMatches(text, 
 
 - **Open documents.** `FileSearchOptions.GetUnsavedText` answers with the text of an open document, so the search reads what the user sees and not the file.
 - **Skipped files.** A file larger than `MaxFileBytes`, an unreadable file, a file with a zero byte within the [`MaxBinaryProbeBytes`](https://github.com/Nickelony/Toolkit/blob/main/src/Toolkit/Nickelony.Toolkit.TextFiles/TextFileCodec.cs) of `TextFileCodec` and no UTF-16 mark, and a file that no candidate encoding decodes are counted in `FilesSkipped`.
-- **Timed-out files.** A file in which a match attempt exceeds the time limit of the pattern is counted in `FilesTimedOut`, which tells a host that the pattern is too slow.
+- **Timed-out files.** A file in which a match attempt exceeds its time limit of two seconds is counted in `FilesTimedOut`, which tells a host that the pattern is too slow. `Truncated` does not cover such a file, so a host that replaces in every file checks `FilesTimedOut` as well.
 - **Progress.** `FileSearchHandle.Progress` holds the totals so far, and a host reads it whenever it shows them.
-- **Limits.** The search stops at `MaxMatches` or `MaxMatchedFiles` and sets `Truncated`; a match found before the stop stays streamed.
+- **Limits.** The search stops at `MaxMatches` or `MaxMatchedFiles` and sets `Truncated`; a match found before the stop stays streamed. `FindMatches` returns at most `MaxMatches` matches, so a list whose count equals the limit may be cut.
 - **Positions.** A line and a character are zero-based, and a character counts UTF-16 code units, which the edits of a language server use too.
 - **Cancellation.** A canceled token ends the search: the enumeration of `Files` and `Completion` throw an `OperationCanceledException`, and the files already streamed stay streamed.
 

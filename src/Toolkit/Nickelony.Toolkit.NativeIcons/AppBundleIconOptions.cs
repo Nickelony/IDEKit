@@ -68,5 +68,9 @@ public sealed record AppBundleIconOptions
 	/// Whether a size above the largest square image of the source may be made by enlarging that image;
 	/// the default is <see langword="false"/>.
 	/// </summary>
+	/// <remarks>
+	/// <see cref="ApplicationIconWriter"/> enlarges when this flag or
+	/// <see cref="ApplicationIconRequest.AllowUpscaling"/> is set.
+	/// </remarks>
 	public bool AllowUpscaling { get; init; }
 }

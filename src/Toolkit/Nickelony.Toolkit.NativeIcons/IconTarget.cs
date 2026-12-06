@@ -27,7 +27,8 @@ public enum IconTargetKind
 /// <remarks>
 /// A member other than <see cref="Written"/> and <see cref="WrittenWithMissingSizes"/> means that the target
 /// was not changed, except <see cref="Failed"/> and <see cref="Canceled"/>, which can leave the files that were written
-/// before the failure or the cancellation.
+/// before the failure or the cancellation. The enum can grow as the icon writers learn another way for a write to end,
+/// so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum IconTargetOutcome
 {
@@ -102,11 +103,23 @@ public sealed record IconTargetResult
 	public IReadOnlyList<int> UpscaledSizes { get; init; } = [];
 
 	/// <summary>
-	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix.
+	/// A note for the user: the reason of a failure, or a fact about the target that the icon does not fix, such as
+	/// an <c>Info.plist</c> that names <c>CFBundleIconName</c> for a written target.
 	/// </summary>
 	public string? Message { get; init; }
 
-	/// <summary>Whether the icon was written, with every requested size or with some of them.</summary>
+	/// <summary>
+	/// The exception that the writer caught and turned into this result, such as the <see cref="IOException"/> of a
+	/// failed write; <see langword="null"/> when no exception was caught, and for a refusal that the writer detected
+	/// itself. <see cref="Message"/> carries the exception's message.
+	/// </summary>
+	public Exception? Exception { get; init; }
+
+	/// <summary>
+	/// Whether the icon was written, with every requested size or with some of them; a written target can still carry
+	/// a <see cref="Message"/> that says why the system may not show it, such as an <c>Info.plist</c> that names
+	/// <c>CFBundleIconName</c>.
+	/// </summary>
 	public bool Succeeded => Outcome is IconTargetOutcome.Written or IconTargetOutcome.WrittenWithMissingSizes;
 
 	/// <summary>Builds the result of a target that was not changed.</summary>
@@ -114,7 +127,8 @@ public sealed record IconTargetResult
 		IconTargetKind kind,
 		IconTargetOutcome outcome,
 		string? message = null,
-		IReadOnlyList<int>? missingSizes = null
+		IReadOnlyList<int>? missingSizes = null,
+		Exception? exception = null
 	)
 	{
 		return new()
@@ -123,6 +137,7 @@ public sealed record IconTargetResult
 			Outcome = outcome,
 			Message = message,
 			MissingSizes = missingSizes ?? [],
+			Exception = exception,
 		};
 	}
 }

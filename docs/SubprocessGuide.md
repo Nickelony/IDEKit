@@ -99,7 +99,9 @@ run, and a shell launch cannot redirect the input, so the runner rejects it.
 ## Ending descendants with a run
 
 A tool can start a descendant that outlives it and keeps the redirected pipes open, so the run reports its output as
-unavailable and the descendant runs on. `ProcessRunnerOptions.KillDescendantsWithRun` ends it:
+unavailable and the descendant runs on. A canceled or timed-out run ends the process tree by default, as
+[Stopping a run](#stopping-a-run) describes, and a run whose process exits normally leaves its descendants running
+unless `ProcessRunnerOptions.KillDescendantsWithRun` is set:
 
 ```csharp
 var runner = new ProcessRunner(new ProcessRunnerOptions { KillDescendantsWithRun = true });
@@ -143,6 +145,10 @@ A run reports how it ended as one `ProcessRunOutcome` value on its `ProcessRunRe
 `ExitCode` is `null` when the exit was not observed. `Unknown` is the zero value, so a result built without an outcome
 never reads as a run that ended; no run ends as it.
 
+`ProcessRunOutcome`, `ChildProcessBindOutcome` and `LoginShellEnvironmentOutcome` can grow, so a host that switches over
+one keeps a default branch. For a run, that branch assumes that the process did not exit normally, and reads `Exception`
+and `Succeeded` for the rest.
+
 A `Win32Exception` from the start, such as a missing executable or working directory or a denied access, is a result
 and not an exception, so a host reads `Outcome` and `Exception` instead of wrapping the call in a `try`. Every other
 start failure throws: `InvalidOperationException` when the process API rejects the start settings as misuse or
@@ -160,6 +166,11 @@ captured output.
 `ArgumentException` for shell execution, because a shell launch produces no process handle, and disposing the handle
 does not terminate the process. `ProcessRunner` implements `IProcessLauncher` beside `IProcessRunner`, so a consumer
 that only waits for an outcome types against `IProcessRunner` and its fake needs no handle.
+
+A fake writes `RunAsync` alone: `Run` has a default body that blocks the calling thread on it, and `ProcessRunner`
+implements `Run` itself. An implementation whose `RunAsync` resumes on the context of the caller, such as an `await`
+without `ConfigureAwait(false)`, deadlocks when `Run` is called on a UI thread through that body, so a decorator
+forwards `Run` to the `Run` of the runner it wraps.
 
 ## Ending a child with its parent
 

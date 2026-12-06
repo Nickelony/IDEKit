@@ -29,6 +29,7 @@ internal sealed class MacOSFileIconPlatform(IMacOSFileIconRenderer renderer) : I
 			{
 				Outcome = FileIconOutcome.Failed,
 				Message = $"The Objective-C runtime could not be reached: {exception.Message}",
+				Exception = exception,
 			};
 		}
 

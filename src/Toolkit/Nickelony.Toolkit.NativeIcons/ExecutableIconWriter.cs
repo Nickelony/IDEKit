@@ -54,6 +54,10 @@ public static class ExecutableIconWriter
 	/// is <see langword="false"/>, or its layout allows no place for the new resource section; the message names
 	/// the constraint.
 	/// </exception>
+	/// <remarks>
+	/// Each image is stored as given, in the form it has. <see cref="ApplicationIconWriter"/> stores the sizes below
+	/// 256 as bitmaps and reports a refusal as an outcome, where this method throws.
+	/// </remarks>
 	public static byte[] Replace(ReadOnlySpan<byte> image, IconImageSet icon, ExecutableIconOptions? options = null)
 	{
 		ArgumentNullException.ThrowIfNull(icon);
@@ -112,6 +116,9 @@ public static class ExecutableIconWriter
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> canceled the write.
 	/// </exception>
+	/// <remarks>
+	/// Each image is stored as given, in the form it has, as <see cref="Replace"/> does.
+	/// </remarks>
 	public static async Task ReplaceAsync(
 		string path,
 		IconImageSet icon,

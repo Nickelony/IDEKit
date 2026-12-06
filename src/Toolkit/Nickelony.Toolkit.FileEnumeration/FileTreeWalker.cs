@@ -50,6 +50,9 @@ public static class FileTreeWalker
 	/// <paramref name="folderPath"/>, <paramref name="rootFolderPath"/> or <paramref name="pathFilter"/> is
 	/// <see langword="null"/>.
 	/// </exception>
+	/// <remarks>
+	/// This form applies no <c>.gitignore</c> and no entry filter; the longer form takes both.
+	/// </remarks>
 	public static IEnumerable<string> EnumerateFiles(string folderPath, string rootFolderPath, PathGlobFilter pathFilter, CancellationToken cancellationToken) =>
 		EnumerateFiles(folderPath, rootFolderPath, pathFilter, fileSystem: LocalFileTreeFileSystem.Instance, gitIgnore: null, entryFilter: null, cancellationToken);
 

@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.NativeIcons.Platform;
 
 /// <summary>Classifies how an installation of icons for the current user ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum IconInstallOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -38,6 +41,16 @@ public sealed record IconInstallResult
 	/// </summary>
 	public string? Message { get; init; }
 
-	/// <summary>Whether the operating system holds the change.</summary>
+	/// <summary>
+	/// The exception that the installation caught and turned into this result, such as the <see cref="IOException"/>
+	/// of a failed copy; <see langword="null"/> when no exception was caught. <see cref="Message"/> carries the
+	/// exception's message.
+	/// </summary>
+	public Exception? Exception { get; init; }
+
+	/// <summary>
+	/// Whether the operating system holds the change; an installed result can still carry a <see cref="Message"/> about
+	/// a step that did not run, such as a missing icon cache tool.
+	/// </summary>
 	public bool Succeeded => Outcome == IconInstallOutcome.Installed;
 }

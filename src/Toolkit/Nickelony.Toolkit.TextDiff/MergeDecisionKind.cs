@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>Selects which lines a resolved conflict of a three-way merge takes.</summary>
+/// <remarks>
+/// The enum can grow as a conflict can take another resolution, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum MergeDecisionKind
 {
 	/// <summary>The current lines.</summary>

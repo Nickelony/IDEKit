@@ -26,10 +26,10 @@ result reports is an offset into that text. Empty text is one empty line, as an 
 
 | Option | Effect |
 | --- | --- |
-| `Comparison` | `LineComparisonMode` decides which lines are equal: exactly, ignoring the line terminator, the trailing whitespace, the surrounding whitespace or all whitespace. The hunks still carry the exact lines. |
+| `Comparison` | `LineComparisonMode` decides which lines are equal: exactly, ignoring the line terminator, the trailing whitespace, the surrounding whitespace or all whitespace. The hunks still carry the exact lines. A later release can add a mode, and the existing values keep their meaning. |
 | `MaxComputationTime` | The time budget of the search, five seconds by default; `Timeout.InfiniteTimeSpan` sets none. |
 | `ComputeInlineChanges` | Whether a hunk that replaces lines with lines lists the changed words, on by default. |
-| `InlineMode` | An `InlineDiffMode`: `Word` compares words, runs of whitespace and single punctuation characters, and `Character` compares single characters. |
+| `InlineMode` | An `InlineDiffMode`: `Word` compares words, runs of whitespace and single punctuation characters, and `Character` compares single characters. A later release can add a mode, and the existing values keep their meaning. |
 | `DetectMovedBlocks` | Whether the result lists the blocks of lines that moved, off by default. |
 
 ## Read the result
@@ -71,12 +71,25 @@ applying the edits of every hunk still reproduces each text. The inline search s
   edits of adjacent lines merge, where a text merge such as Git's reports a conflict.
 - **Decisions.** `Decide` and `DecideAll` return a new result in which a `MergeDecision` settles a conflict, and
   `Undecide` returns one in which the conflict is open again. Its `MergeDecisionKind` says which lines it takes: the current
-  lines, the incoming lines, both (current first), or lines the user wrote with `MergeDecision.Edit`.
+  lines, the incoming lines, both (current first), or lines the user wrote with `MergeDecision.Edit`. Both enums can
+  grow, so a host that switches over one keeps a default branch.
 - **Text.** `GetText` and `GetLines` render the merge, and `GetSegmentLines` renders one segment, which tells a
   host where a segment sits in the merged text. A conflict without a decision renders as the `<<<<<<<`, `=======`
   and `>>>>>>>` markers of a text merge, with the line terminator of the text.
 
 The merge compares lines exactly, because a merged text keeps the whitespace of each side.
+
+The diff of each side against the base has a time budget of five seconds, so a merge can run for up to ten. A host that
+cannot wait that long passes a `MergeOptions` with a shorter `MaxComputationTime`, which must be positive, or
+`Timeout.InfiniteTimeSpan` for no limit:
+
+```csharp
+var options = new MergeOptions { MaxComputationTime = TimeSpan.FromSeconds(1) };
+MergeResult merge = ThreeWayMerger.Merge(baseText, currentText, incomingText, options);
+```
+
+A side that runs out of time can turn a change into a larger conflict, and `MergeResult.HitTimeout` says so.
+`MergeOptions` is not a `DiffOptions`, because a merge ignores the comparison mode and the inline settings.
 
 ## Remarks
 

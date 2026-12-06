@@ -63,6 +63,7 @@ public sealed class MacOSFileIconPlatformTests
 
 		Assert.AreEqual(FileIconOutcome.Failed, result.Outcome);
 		Assert.Contains("Objective-C", result.Message!);
+		Assert.IsInstanceOfType<DllNotFoundException>(result.Exception);
 	}
 
 	[TestMethod]

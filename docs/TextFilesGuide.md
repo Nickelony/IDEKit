@@ -23,6 +23,16 @@ File.WriteAllBytes(path, TextFileCodec.Encode(text, encoding, hasBom));
 - Both directions are strict, so for UTF-8, UTF-16 and the Windows code pages a file writes back byte for byte.
 - A UTF-32 file is a decode failure, and `LooksBinary` is a check that the caller makes first, because a zero byte is
   valid UTF-8.
+- The codec throws its three expected failures: `DecoderFallbackException` for bytes that are not valid text,
+  `EncoderFallbackException` for text that the encoding cannot store, and `EncodingUnavailableException` for an encoding
+  that the process cannot resolve. A caller that reads or writes files of the user catches all three, or takes the
+  result-returning path of `Nickelony.CodeKit.Documents`, where `FileReadResult` and `DocumentOperationFailure` report
+  them.
+- `IndexOfUnencodable(content, encoding)` returns the index of the first character that `Encode` would refuse, or `-1`.
+  A surrogate pair that the encoding cannot store reports its high surrogate. A save that failed on such a character
+  turns the index into a line and a column with its own line map, to tell the user which character blocks it. The
+  index of an `EncoderFallbackException` is zero for a Windows character that the page leaves undefined, so a caller
+  asks `IndexOfUnencodable` and not the exception.
 
 ## Line terminators
 

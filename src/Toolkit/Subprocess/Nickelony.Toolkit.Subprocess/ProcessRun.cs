@@ -604,6 +604,8 @@ public sealed record ProcessRunResult
 /// <remarks>
 /// The values are mutually exclusive; <see cref="ProcessRunResult"/> carries the outcome as one value
 /// instead of correlated flags, so an impossible combination cannot be observed or constructed.
+/// The enum can grow, so a host that switches over it keeps a default branch. That branch assumes that the run did
+/// not exit normally and reads <see cref="ProcessRunResult.Exception"/> and <see cref="ProcessRunResult.Succeeded"/>.
 /// </remarks>
 public enum ProcessRunOutcome
 {

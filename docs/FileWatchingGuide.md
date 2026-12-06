@@ -9,8 +9,9 @@ The package references `Nickelony.Toolkit.LocalPaths` for the local-path compari
 background tasks, and `Nickelony.Toolkit.AtomicFiles` for the test of a sharing violation. It also uses the
 logging abstractions, so a host adopts file watching without an editor or UI-framework dependency.
 `Nickelony.Lsp.Provider` and `Nickelony.Toolkit.QuickPick.Files` build their workspace watching and their
-quick-open file list on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths and no batch,
-so a host connects a batch to it itself, as [Reloading changed files](#reloading-changed-files) shows.
+quick-open file list on it. The reload coordinator of `Nickelony.CodeKit.Documents` takes paths, and its
+`QueueFileChanges` extension takes a `FileChangeBatch`, so a host connects a batch to it as
+[Reloading changed files](#reloading-changed-files) shows.
 
 ## Example
 
@@ -35,6 +36,9 @@ FileWatcherStartResult result = watcher.Start();
 if (!result.Succeeded)
     Console.WriteLine($"The watcher did not start: {result.Outcome}.");
 ```
+
+`Succeeded` is `true` for `Started` and `AlreadyRunning` only, so a missing root (`RootUnavailable`) is a start that
+did not succeed.
 
 A bare `FileWatcher` stops for good after an engine error unless the host passes `onWatcherFailed` and replaces it.
 A host that watches for the life of a window uses a [supervisor](#the-supervisor) instead.

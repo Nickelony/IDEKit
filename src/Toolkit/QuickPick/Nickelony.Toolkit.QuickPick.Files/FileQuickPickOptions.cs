@@ -141,6 +141,8 @@ public sealed record FileQuickPickOptions
 	/// A host that sets <see cref="FileSystem"/> to something other than the local
 	/// disk sets this too, because the default watcher listens to the operating system. The factory returns
 	/// an unstarted watcher, as <see cref="FileWatcherFactory"/> describes.
+	/// The factory runs on a thread-pool thread, at the first query's walk and again on each retry of a root whose
+	/// watcher failed, so it must not touch the UI.
 	/// </remarks>
 	public FileWatcherFactory? CreateWatcher { get; init; }
 

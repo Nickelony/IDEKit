@@ -1,6 +1,7 @@
 namespace Nickelony.Toolkit.TextDiff;
 
 /// <summary>Selects the unit that the intra-line diff of a changed hunk compares.</summary>
+/// <remarks>A later release can add a mode, and the existing values keep their meaning.</remarks>
 public enum InlineDiffMode
 {
 	/// <summary>

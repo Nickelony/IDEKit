@@ -114,7 +114,7 @@ against the bounds before it allocates any pixel.
 | Bound | Value | Where it applies |
 | --- | --- | --- |
 | `RasterImage.MaxSize` | 16384 pixels | Each side of every image and every decode. |
-| `ImageDecodeOptions.MaxPixels` | A square of 4096 pixels by default | The pixels of one decode, as width times height. |
+| `ImageDecodeOptions.MaxPixels` | 16,777,216 pixels by default, an image 4096 pixels wide and 4096 high | The pixels of one decode, as width times height. |
 
 `MaxSize` is the largest power of two whose square of 4-byte pixels fits in one array, so the bound per side suits
 textures and the pixels of each call do the limiting. A host that reads larger textures sets a `MaxPixels` of its own,

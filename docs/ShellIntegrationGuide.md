@@ -35,11 +35,12 @@ One request model fits every platform, and the outcome says what the platform di
 | `Unchanged` | It already held what the request asked for, and nothing was written. |
 | `DeclaredAtBuildTime` | The platform fixes the association when the application is built, and nothing was written. |
 | `Unsupported` | The platform has no association an application can set. |
-| `Failed` | The operating system or a tool refused the change. `Message` names the reason. |
+| `Failed` | The operating system or a tool refused the change. `Message` names the reason, and `Exception` holds the registry, file or start failure that the service caught (`null` for a tool that started and ended with an error). |
 | `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` says so in a sentence, and `UserChoiceIdentifier` holds the identifier of that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
-`DeclaredAtBuildTime` or `Unsupported`.
+`DeclaredAtBuildTime` or `Unsupported`. A host that switches over `FileAssociationOutcome` keeps a default branch,
+because the set can grow.
 
 ### Windows
 
@@ -81,6 +82,9 @@ folder, and `xdg-mime default` makes the entry the default application of the ty
 - **`Clear` leaves one line of `mimeapps.list`.** The line names a type that the clear deleted, and `xdg-mime` has no
   command to remove it.
 - **A missing tool is a `Failed` outcome.** `Message` names the tool.
+- **The calls block, so a host makes them off the UI thread.** On Windows a call takes milliseconds. On Linux, `Set` and
+  `Clear` run `update-mime-database`, `update-desktop-database` and `xdg-mime`, and `GetAssociatedExecutablePath` and
+  `IsAssociatedWith` run `xdg-mime`; each tool is bounded at 20 seconds, plus the grace periods of the process runner.
 
 `GetAssociatedExecutablePath` asks `xdg-mime` for the type of an empty file with the extension, then for the default
 application of that type, and reads the `Exec` key of its desktop entry. The program can be a bare file name such as
@@ -150,7 +154,9 @@ writer produces every size from the 1024 pixel image and the tables below tell w
 - **A size the source cannot give is reported, not invented.** The source must be at least as large as the largest size
   of a target to fill it. A smaller source gives the sizes it can, ends the target as `WrittenWithMissingSizes` and
   lists the rest in `MissingSizes`. `AllowUpscaling = true` enlarges the largest image instead and lists the sizes in
-  `UpscaledSizes`.
+  `UpscaledSizes`. The flag of the request turns upscaling on for every target. A target also enlarges when its own
+  `BundleOptions` or `ThemeOptions` set `AllowUpscaling`, so the options turn it on for the targets they configure, and
+  the Windows targets take the request flag alone.
 - **One failure stops one target.** A binary property list, an executable with no resource section or with a signature
   or layout that the writer cannot rewrite, an unwritable folder or a source image with damaged data is the outcome of its target, and the other targets are still written.
 - **A bad request writes nothing.** The writer checks the paths and the icon name of every target before it writes the
@@ -261,7 +267,14 @@ byte[] icns = IcnsCodec.Encode(sized.Icon!);
 ```
 
 - **An exact image wins.** A size that the icon holds keeps its stored bytes. Any other size scales the smallest larger
-  square image down, so the detail of a small image that was drawn by hand survives.
+  square image down, so the detail of a small image that was drawn by hand survives. A size that `ResizeTo` produces is
+  stored as PNG.
+- **A writer that takes an `IconImageSet` stores the images as given.** `ExecutableIconWriter.Replace` and
+  `IcoCodec.Encode` keep each image in the form it has, so a set from `ResizeTo` writes PNG at every size it scaled,
+  and an image of exactly a requested size keeps its stored form. A file with PNG at the small sizes is read by every
+  Windows version that .NET 8 runs on. `ApplicationIconWriter` stores the sizes
+  below 256 as bitmaps, the form that readers before Vista need, and PNG at 256, as the table above says; the choice
+  is internal to it.
 - **A size the icon cannot give is reported, not invented.** `IconResizeResult.MissingSizes` lists it. Passing
   `allowUpscaling: true` enlarges the largest image instead and lists the size in `UpscaledSizes`.
 - **`IcnsCodec` converts to and from an `.icns` file.** The encoder writes the PNG entries `icp4` to `icp6`, `ic07` to
@@ -316,9 +329,17 @@ folder for an AppImage, a Debian package or a Flatpak, or `~/.local` for the cur
 
 ### Results of the writers
 
-A writer that works on files returns an `IconTargetResult` and throws for a bad argument only. `Kind` is an
-`IconTargetKind` that names the target, `WrittenPaths` lists the full paths it created or replaced, and `MissingSizes`
-and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by enlargement.
+`ApplicationIconWriter`, `AppBundleIconWriter` and `IconThemeWriter` return an `IconTargetResult` and throw for a bad
+argument only. `Kind` is an `IconTargetKind` that names the target, `WrittenPaths` lists the full paths it created or
+replaced, and `MissingSizes` and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by
+enlargement.
+
+`ExecutableIconWriter` is the exception: `Replace` and `ReplaceAsync` are transforms, as `IcoCodec.Encode` is, and they
+throw for the refusals that `ApplicationIconWriter` reports as `UnsupportedExecutable`, `NoResourceSection` and
+`NotAnExecutable`: a `NotSupportedException` for a signed file, a file with no resource section or a layout with no
+placement, and an `InvalidDataException` for bytes that are no PE image. A host that needs the signature before it
+writes anything, such as to show that it would be lost, calls `ExecutableIconReader.IsSigned(bytes)`, which throws
+`InvalidDataException` for bytes that are no PE image.
 
 | `IconTargetOutcome` | Meaning |
 | --- | --- |
@@ -336,6 +357,10 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 | `Canceled` | The token canceled the write. |
 
 A host that switches over the outcome keeps a default branch, because the set can grow.
+
+When a writer turned a caught exception into the result (`Failed`, `NotAnExecutable`, `NoResourceSection`,
+`UnsupportedExecutable` and `UnsupportedPropertyList` come from one), `IconTargetResult.Exception` holds it and
+`Message` carries its message. A refusal that the writer detects itself, such as `TargetNotFound`, has no exception.
 
 ## The icon of any file
 
@@ -361,13 +386,20 @@ so a host turns them into the image type it already uses. The lookup is host wor
 | `ExtraLarge` | 48 pixels |
 | `Jumbo` | 256 pixels |
 
+`FileIconSizeKind` names the four Windows shell sizes and does not grow. `FileIconRequest.PixelSize` asks for any other
+edge.
+
 - **The image has the size the system gave.** `FileIconResult.Image` holds a PNG whose width and height state it, and the
   size can differ from the nominal edge: an executable with no large icon gets a smaller one. A host compares the sizes
   of two asks to find out whether the system has a larger icon at all.
 - **A `FileIconRequest` asks for a pixel size.** `PixelSize` replaces the shell size with an edge: Windows takes the
   nearest shell size above it, macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
+- **The lookup blocks, so a host calls it off the UI thread.** On Windows and macOS it takes milliseconds. On Linux it
+  starts `xdg-mime` and `gsettings`, which can take a few hundred milliseconds and, for a tool that hangs, up to its
+  10-second timeout plus the grace periods of the process runner.
 - **The outcome says why there is no icon.** `NotFound` means the path does not exist, `NoIcon` means the system knows no
-  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`.
+  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`,
+  and `Exception` holds the exception that the lookup caught, when there was one.
   A host that switches over `FileIconOutcome` keeps a default branch.
 
 ### Windows
@@ -425,10 +457,12 @@ IconInstallResult mac = installer.TouchMacOSBundle("/Applications/Editor.app");
 
 - **Linux copies the staged theme into `~/.local/share/icons` and runs `gtk-update-icon-cache`.** A missing cache tool
   or a failed refresh is a note in `Message` and no failure, because a desktop reads the folder again on its own.
+  A copy or a touch that fails answers `Failed`, with the exception in `IconInstallResult.Exception`.
 - **Windows tells the shell that icons changed,** so it drops the icons it cached for files.
 - **macOS sets the modification time of the bundle to now,** so Finder reads its icon again.
 - **Each operation answers `Unsupported` on another operating system.** `IconInstallOutcome` also has `Installed`,
-  `NothingToInstall` for a missing staged theme or bundle, `Failed` and `Canceled`.
+  `NothingToInstall` for a missing staged theme or bundle, `Failed` and `Canceled`. A host that switches over
+  `IconInstallOutcome` keeps a default branch, because the set can grow.
 
 ## Using the bytes in a UI toolkit
 

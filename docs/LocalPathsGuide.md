@@ -74,8 +74,9 @@ string moved = LocalPath.Rebase(@"C:\Maps\Rooms\A.map", @"C:\Maps", @"D:\Backup"
 ## Casing on disk
 
 A path written in another casing, such as one typed on Windows, fails to open on a case-sensitive file system.
-`LocalPathCasingResolver` lists the folders on the way and returns each segment as the disk spells it. Both calls take a fully
-qualified path, here a folder `projectFolder` that holds `Maps/Level.map`:
+`LocalPathCasingResolver` lists the folders on the way and returns each segment as the disk spells it. `Resolve` takes a
+fully qualified path, and `ResolveEntry` takes a fully qualified folder and the name of an entry in it, here a folder
+`projectFolder` that holds `Maps/Level.map`:
 
 ```csharp
 string onDisk = LocalPathCasingResolver.Uncached.Resolve(Path.Combine(projectFolder, "maps", "LEVEL.MAP"));

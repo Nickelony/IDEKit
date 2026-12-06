@@ -32,6 +32,9 @@ public sealed record ChildProcessBindResult
 }
 
 /// <summary>Classifies how an attempt to bind a process to an <see cref="IChildProcessLifetimeGuard"/> ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch, which treats the process as not guarded.
+/// </remarks>
 public enum ChildProcessBindOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

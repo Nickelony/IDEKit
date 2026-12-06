@@ -341,6 +341,20 @@ public sealed class LineDifferTests
 	}
 
 	[TestMethod]
+	public void Compare_ABudgetPastTheRangeOfTheClock_MeansNoLimit()
+	{
+		string[] original = [.. DiffTestHelpers.Lines(100, "prefix"), .. DiffTestHelpers.Lines(2_000, "old"), .. DiffTestHelpers.Lines(100, "suffix")];
+		string[] modified = [.. DiffTestHelpers.Lines(100, "prefix"), .. DiffTestHelpers.Lines(2_000, "new"), .. DiffTestHelpers.Lines(100, "suffix")];
+
+		foreach (TimeSpan budget in new[] { TimeSpan.MaxValue, TimeSpan.FromDays(365 * 100), Timeout.InfiniteTimeSpan })
+		{
+			DiffResult result = LineDiffer.Compare(original, modified, new DiffOptions { MaxComputationTime = budget, ComputeInlineChanges = false });
+
+			Assert.IsFalse(result.HitTimeout, budget.ToString());
+		}
+	}
+
+	[TestMethod]
 	public void DiffOptions_ANegativeBudget_Throws() =>
 		Assert.Throws<ArgumentOutOfRangeException>(() => new DiffOptions { MaxComputationTime = TimeSpan.FromSeconds(-1) });
 

@@ -180,8 +180,8 @@ internal sealed class SampleFindAndReplace
 	/// An open document is replaced in its editor as one undo step and stays unsaved, and a file that no tab shows is saved.
 	/// A run that passes neither the search nor the replacement takes both from the find bar
 	/// and asks first, because the user starts it from a menu; a run that passes either was approved with the command,
-	/// as the agent bridge asks. A search that stopped at one of its limits refuses the replacement, because the files
-	/// it did not reach would stay as they were.
+	/// as the agent bridge asks. A search that stopped at one of its limits, or that left out a file because a match
+	/// attempt ran past its time limit, refuses the replacement, because those files would stay as they were.
 	/// </remarks>
 	internal async Task<ReplacedInFiles> ReplaceInFilesAsync(ReplaceInFilesArguments arguments)
 	{
@@ -203,6 +203,14 @@ internal sealed class SampleFindAndReplace
 		{
 			throw new CommandUnavailableException(
 				$"The search for '{search.FindText}' stopped at its limit of {query.MaxMatches} matches or {query.MaxMatchedFiles} files, so a replacement would miss files. Narrow the search with include globs."
+			);
+		}
+
+		// Truncated covers only the two limits: a file that a match attempt timed out in is left out of the list too.
+		if (result.Progress.FilesTimedOut > 0)
+		{
+			throw new CommandUnavailableException(
+				$"The search for '{search.FindText}' ran past its time limit in {result.Progress.FilesTimedOut} file(s), so a replacement would miss them. Simplify the pattern or narrow the search with include globs."
 			);
 		}
 

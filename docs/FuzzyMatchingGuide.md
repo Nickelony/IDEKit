@@ -39,6 +39,7 @@ foreach (MatchRange range in match.LabelRanges)                  // F, m, t and 
   the host that runs between the score and the other rules.
 - **A host can bring its own matcher.** `IFuzzyMatcher` is what the quick pick asks of a matcher, and `FuzzyMatcher`
   implements it. A host-written matcher builds its `FuzzyMatch` and `FuzzyMatchExtent` with their public constructors.
+  Members added to `IFuzzyMatcher` after 1.0 arrive as default interface members, so a matcher keeps compiling.
 - **Ranges cut a text into runs.** `HighlightSplitter.Split` cuts a text into `HighlightRun` values, plain and
   highlighted, at the ranges of a match, clamps a range that runs past the text and never splits a surrogate pair.
   The quick pick draws its rows with it, and a host that draws its own list calls it too.

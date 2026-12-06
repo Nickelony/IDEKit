@@ -289,6 +289,8 @@ public sealed class IconThemeWriterTests
 
 		Assert.AreEqual(IconTargetOutcome.Failed, result.Outcome);
 		Assert.IsNotNull(result.Message);
+		Assert.IsNotNull(result.Exception);
+		Assert.AreEqual(result.Exception.Message, result.Message);
 	}
 
 	[TestMethod]

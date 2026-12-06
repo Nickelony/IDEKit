@@ -24,8 +24,10 @@ public readonly record struct HsvColor(double Hue, double Saturation, double Val
 			return 0.0;
 
 		double reduced = hue % 360.0;
+		double wrapped = reduced < 0.0 ? reduced + 360.0 : reduced;
 
-		return reduced < 0.0 ? reduced + 360.0 : reduced;
+		// A tiny negative hue rounds up to 360 when 360 is added, and the range excludes 360.
+		return wrapped >= 360.0 ? 0.0 : wrapped;
 	}
 
 	/// <summary>Converts the color to red, green and blue.</summary>

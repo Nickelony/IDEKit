@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileAssociation;
 
 /// <summary>How a request to set or clear an association ended.</summary>
+/// <remarks>
+/// The set can grow, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileAssociationOutcome
 {
 	/// <summary>No operation returns this value; a result built without an outcome reads as unknown.</summary>

@@ -195,17 +195,17 @@ public sealed class RootNamespaceGuardTests
 
 		(
 			"Nickelony.Toolkit.NativeIcons.Icon*",
-			"The icon model and the codecs and writers of the icon targets are the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
+			"The icon model and the codecs and writers of the icon targets are the surface a build tool imports first, while the lookup of file icons and the installer sit in the Platform namespace."
 		),
 
 		(
 			"Nickelony.Toolkit.NativeIcons.Icns*",
-			"The .icns codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
+			"The .icns codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Platform namespace."
 		),
 
 		(
 			"Nickelony.Toolkit.NativeIcons.Ico*",
-			"The .ico codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Host namespace."
+			"The .ico codec is part of the surface a build tool imports first, while the lookup of file icons and the installer sit in the Platform namespace."
 		),
 
 		(

@@ -85,7 +85,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message);
+			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message) { Exception = exception };
 		}
 	}
 
@@ -110,7 +110,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message);
+			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message) { Exception = exception };
 		}
 	}
 
@@ -313,7 +313,7 @@ internal sealed class LinuxFileAssociationPlatform : IFileAssociationPlatform
 	private static FileAssociationResult Failed(string tool, ProcessRunResult run)
 	{
 		if (run.Exception is { } exception)
-			return new FileAssociationResult(FileAssociationOutcome.Failed, $"{tool} could not start: {exception.Message}");
+			return new FileAssociationResult(FileAssociationOutcome.Failed, $"{tool} could not start: {exception.Message}") { Exception = exception };
 
 		string detail = $"{tool} ended with {run.Outcome}";
 

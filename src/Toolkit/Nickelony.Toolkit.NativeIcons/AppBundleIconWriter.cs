@@ -82,7 +82,7 @@ public static class AppBundleIconWriter
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
 		{
-			return IconTargetResult.Refused(IconTargetKind.MacOSBundle, IconTargetOutcome.Failed, exception.Message);
+			return IconTargetResult.Refused(IconTargetKind.MacOSBundle, IconTargetOutcome.Failed, exception.Message, exception: exception);
 		}
 	}
 
@@ -133,7 +133,12 @@ public static class AppBundleIconWriter
 		}
 		catch (InvalidDataException exception)
 		{
-			return IconTargetResult.Refused(IconTargetKind.MacOSBundle, IconTargetOutcome.UnsupportedPropertyList, exception.Message);
+			return IconTargetResult.Refused(
+				IconTargetKind.MacOSBundle,
+				IconTargetOutcome.UnsupportedPropertyList,
+				exception.Message,
+				exception: exception
+			);
 		}
 
 		IconResizeResult sized = source.ResizeTo(options.Sizes, options.AllowUpscaling);

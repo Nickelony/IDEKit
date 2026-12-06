@@ -37,6 +37,10 @@ to bottom, so a nearer file and a later section win. The file itself need not ex
 - `**` matches any run, and `/**/`, or `**/` at the start, also matches no folder, so `d/**/z.c` matches `d/z.c` and `**/obj/**` matches `obj/a.cs` at the top level.
 - `{3..120}` matches an integer of the range without a leading zero, and a range that does not rise, such as `{3..1}`,
   is literal text, as is a brace pair with no comma.
+- `charset` gives a `CharsetKind` that keeps the names of the specification: `latin1` is ISO 8859-1 (code page 28591)
+  and not Windows-1252, `utf-8` has no byte-order mark, and `utf-8-bom` has one. The specification names only the byte
+  order of `utf-16be` and `utf-16le`, so a writer that honors them keeps the byte-order mark that the file has and
+  writes one for a file it creates.
 
 ## Conformance
 

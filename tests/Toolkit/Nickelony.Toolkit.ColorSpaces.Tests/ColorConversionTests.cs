@@ -104,6 +104,23 @@ public sealed class ColorConversionTests
 	}
 
 	[TestMethod]
+	[DataRow(0.0, 0.0)]
+	[DataRow(90.0, 90.0)]
+	[DataRow(359.5, 359.5)]
+	[DataRow(360.0, 0.0)]
+	[DataRow(370.0, 10.0)]
+	[DataRow(720.0, 0.0)]
+	[DataRow(-10.0, 350.0)]
+	[DataRow(-360.0, 0.0)]
+	[DataRow(-1e-14, 0.0)]
+	[DataRow(-double.Epsilon, 0.0)]
+	[DataRow(double.NaN, 0.0)]
+	[DataRow(double.PositiveInfinity, 0.0)]
+	[DataRow(double.NegativeInfinity, 0.0)]
+	public void NormalizeHue_ReducesAHueToZeroInclusiveAndThreeHundredSixtyExclusive(double hue, double expected) =>
+		Assert.AreEqual(expected, HsvColor.NormalizeHue(hue), Tolerance);
+
+	[TestMethod]
 	public void TheConversionBetweenHsvAndHsl_CopiesTheHueOfAGrayAndOfBlack()
 	{
 		HslColor gray = new HsvColor(Hue: 210.0, Saturation: 0.0, Value: 0.5).ToHsl();

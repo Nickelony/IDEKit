@@ -14,7 +14,8 @@ public sealed record ImageDecodeOptions
 	public static ImageDecodeOptions Default { get; } = new();
 
 	/// <summary>
-	/// The most pixels, as width times height, that the image may have; defaults to a square of 4096 pixels.
+	/// The most pixels, as width times height, that the image may have; defaults to 16,777,216, an image 4096 pixels
+	/// wide and 4096 high.
 	/// </summary>
 	/// <exception cref="ArgumentOutOfRangeException">The value is less than 1.</exception>
 	public int MaxPixels

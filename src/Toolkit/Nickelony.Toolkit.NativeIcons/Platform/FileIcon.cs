@@ -3,6 +3,10 @@ namespace Nickelony.Toolkit.NativeIcons.Platform;
 /// <summary>
 /// The size of the icon that the shell shows for a file, by the names that the Windows shell gives its image lists.
 /// </summary>
+/// <remarks>
+/// The four members are the four Windows shell sizes, and the set does not grow, so a host that switches over it
+/// needs no default branch. <see cref="FileIconRequest.PixelSize"/> asks for any other edge.
+/// </remarks>
 public enum FileIconSizeKind
 {
 	/// <summary>The small icon of a list view, nominally 16 pixels.</summary>
@@ -23,6 +27,9 @@ public enum FileIconSizeKind
 }
 
 /// <summary>Classifies how a lookup of the icon of a file ended.</summary>
+/// <remarks>
+/// The enum can grow, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileIconOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -118,7 +125,8 @@ public sealed record FileIconResult
 	public required FileIconOutcome Outcome { get; init; }
 
 	/// <summary>
-	/// The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for.
+	/// The icon as a PNG image whose size is the actual size the system gave, which can differ from the one asked for;
+	/// <see langword="null"/> unless <see cref="Outcome"/> is <see cref="FileIconOutcome.Found"/>.
 	/// </summary>
 	public IconImage? Image { get; init; }
 
@@ -129,6 +137,12 @@ public sealed record FileIconResult
 
 	/// <summary>The reason of a failure, or a note about the icon.</summary>
 	public string? Message { get; init; }
+
+	/// <summary>
+	/// The exception that the lookup caught and turned into this result, such as the failure to reach the Objective-C
+	/// runtime; <see langword="null"/> when no exception was caught. <see cref="Message"/> names the reason in words.
+	/// </summary>
+	public Exception? Exception { get; init; }
 
 	/// <summary>
 	/// Writes the image as the bytes of an ICO file, which <c>System.Drawing.Icon</c> and most imaging libraries read.

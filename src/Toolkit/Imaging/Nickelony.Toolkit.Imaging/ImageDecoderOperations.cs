@@ -13,7 +13,10 @@ namespace Nickelony.Toolkit.Imaging;
 /// </remarks>
 public static class ImageDecoderOperations
 {
-	/// <summary>Gives the fewest bytes from the start of a file that every listed decoder needs to decide.</summary>
+	/// <summary>
+	/// Gives the number of bytes from the start of a file that is enough for every listed decoder to decide:
+	/// the largest <see cref="IImageDecoder.MinHeaderBytes"/> of the list.
+	/// </summary>
 	/// <param name="decoders">The decoders a host supports.</param>
 	/// <returns>The largest <see cref="IImageDecoder.MinHeaderBytes"/> of the list, or 0 for an empty list.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="decoders"/> is <see langword="null"/>.</exception>

@@ -1,6 +1,18 @@
 namespace Nickelony.Toolkit.Subprocess;
 
 /// <summary>Runs external processes to an outcome for compiler, formatter, linter, and generator integration.</summary>
+/// <remarks>
+/// <para>
+/// <see cref="RunAsync"/> is the member that an implementation writes. <see cref="Run"/> has a default body that
+/// blocks the calling thread on <see cref="RunAsync"/>, so a fake that implements the asynchronous member alone
+/// compiles and answers both. <see cref="ProcessRunner"/> implements <see cref="Run"/> itself.
+/// </para>
+/// <para>
+/// An implementation whose <see cref="RunAsync"/> resumes on the context of the caller, such as an <c>await</c> without
+/// <c>ConfigureAwait(false)</c>, deadlocks when <see cref="Run"/> is called on a UI thread through the default body.
+/// A decorator therefore forwards <see cref="Run"/> to the <see cref="Run"/> of the runner it wraps.
+/// </para>
+/// </remarks>
 public interface IProcessRunner
 {
 	/// <summary>
@@ -52,7 +64,8 @@ public interface IProcessRunner
 	/// or cancellation ended the wait; see <see cref="ProcessRunnerOptions"/> for the defaults.
 	/// </para>
 	/// </remarks>
-	ProcessRunResult Run(ProcessRunRequest request, CancellationToken cancellationToken = default);
+	ProcessRunResult Run(ProcessRunRequest request, CancellationToken cancellationToken = default)
+		=> RunAsync(request, cancellationToken).GetAwaiter().GetResult();
 
 	/// <summary>
 	/// Asynchronously waits for the process described by the request to exit, for its timeout to elapse,
