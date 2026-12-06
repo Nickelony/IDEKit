@@ -1,5 +1,6 @@
 namespace Nickelony.CodeKit.Documents.Tests;
 
+/// <summary>Covers the bounded wait that repeats a store call while an operation holds the document.</summary>
 [TestClass]
 public sealed class DocumentOperationRetryTests
 {
@@ -96,17 +97,45 @@ public sealed class DocumentOperationRetryTests
 	}
 
 	[TestMethod]
-	public async Task WhileInProgressAsync_ATokenCanceledDuringTheDelay_ThrowsAndRunsNoFurtherAttempt()
+	public async Task WhileInProgressAsync_ATokenCanceledDuringTheDelay_CallsTheOperationOnceMoreAndReturnsItsCanceledResult()
 	{
 		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
 
 		int calls = 0;
 
+		DocumentSaveOutcome result = await DocumentOperationRetry.WhileInProgressAsync(
+			token =>
+			{
+				calls++;
+
+				// The first call runs before the cancel and meets the refusal; the call after the cancel reports it as the store does.
+				if (token.IsCancellationRequested)
+					return Task.FromResult(DocumentSaveOutcome.Canceled);
+
+				cancellation.Cancel();
+
+				return Task.FromResult(DocumentSaveOutcome.OperationInProgress);
+			},
+
+			outcome => outcome == DocumentSaveOutcome.OperationInProgress,
+			delay: TimeSpan.FromMinutes(1),
+			cancellationToken: cancellation.Token
+		);
+
+		Assert.AreEqual(DocumentSaveOutcome.Canceled, result);
+		Assert.AreEqual(2, calls);
+	}
+
+	[TestMethod]
+	public async Task WhileInProgressAsync_AnOperationThatThrowsForACanceledToken_StillThrowsFromTheLastCall()
+	{
+		using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
+
 		await Assert.ThrowsAsync<OperationCanceledException>(
 			() => DocumentOperationRetry.WhileInProgressAsync(
-				_ =>
+				token =>
 				{
-					calls++;
+					token.ThrowIfCancellationRequested();
 					cancellation.Cancel();
 
 					return Task.FromResult(DocumentSaveOutcome.OperationInProgress);
@@ -117,8 +146,6 @@ public sealed class DocumentOperationRetryTests
 				cancellationToken: cancellation.Token
 			)
 		);
-
-		Assert.AreEqual(1, calls);
 	}
 
 	[TestMethod]
@@ -151,6 +178,10 @@ public sealed class DocumentOperationRetryTests
 
 		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(
 			() => DocumentOperationRetry.WhileInProgressAsync(operation, _ => false, delay: TimeSpan.FromMilliseconds(-1))
+		);
+
+		await Assert.ThrowsExactlyAsync<ArgumentOutOfRangeException>(
+			() => DocumentOperationRetry.WhileInProgressAsync(operation, _ => false, delay: TimeSpan.FromDays(30))
 		);
 	}
 }

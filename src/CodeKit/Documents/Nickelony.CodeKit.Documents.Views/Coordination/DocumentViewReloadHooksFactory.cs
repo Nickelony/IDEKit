@@ -46,12 +46,14 @@ public static class DocumentViewReloadHooksFactory
 	/// </param>
 	/// <param name="reportPassFaultAsync">
 	/// Receives the exception that faulted a pass started by
-	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFiles"/>, or <see langword="null"/> to report
-	/// nothing. It starts on the dispatcher thread, so it may show a message; an exception that it throws is dropped.
+	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>, or <see langword="null"/> to
+	/// report nothing. It starts on the dispatcher thread, so it may show a message; it is not serialized, so it may
+	/// run while the report of another pass is still open. An exception that it throws is dropped.
 	/// </param>
 	/// <returns>
-	/// The hooks, which a host decorates to observe a reload or a resolution, for example to move
-	/// a change-marker baseline.
+	/// The hooks; a host observes a reload through <paramref name="reportReloadedAsync"/> and a resolution through
+	/// <paramref name="reportResolutionAsync"/>, for example to move a change-marker baseline, instead of wrapping
+	/// them.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="coordinator"/>, <paramref name="dispatcher"/> or <paramref name="decideConflictAsync"/>

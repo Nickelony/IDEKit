@@ -689,7 +689,9 @@ public sealed partial class DocumentStoreTests
 		/// </summary>
 		public bool ThrowOnMove { get; set; }
 
-		/// <summary>The exception that the throwing operations throw; an <see cref="IOException"/> when not set.</summary>
+		/// <summary>
+		/// The exception that the throwing operations throw; an <see cref="IOException"/> when not set.
+		/// </summary>
 		public Exception? ThrownException { get; set; }
 
 		public bool ThrowOnMoveDirectory { get; set; }

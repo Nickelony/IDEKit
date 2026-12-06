@@ -224,7 +224,7 @@ public sealed class DocumentDraftStore
 			.Select(static entry => entry.Draft)
 			.OrderBy(static draft => draft.WrittenAt);
 
-		return new DocumentDraftReadResult([.. drafts], unreadable, failure);
+		return new DocumentDraftReadResult([.. drafts], unreadable) { Failure = failure };
 	}
 
 	private async Task ReadFolderAsync(

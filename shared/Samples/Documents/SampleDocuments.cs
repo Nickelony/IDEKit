@@ -700,12 +700,15 @@ internal sealed class SampleDocuments : IAsyncDisposable
 		return Task.CompletedTask;
 	}
 
-	// The sample also tells the user when the editor text replaced the file, so the change markers follow.
+	// The sample tells the user when the editor text replaced the file. An unresolved answer reaches the failure report as the conflict.
 	private Task ReportResolutionAsync(DocumentConflictResolutionResult resolution, CancellationToken cancellationToken)
 	{
+		if (resolution.Outcome != DocumentConflictResolutionOutcome.ResolvedWithLogical)
+			return Task.CompletedTask;
+
 		string name = Path.GetFileName(PathOf(resolution.RequestedIdentity.DocumentUri));
 
-		return ReportAsync($"{name} changed on disk while it had unsaved edits; the editor text replaced the file: {resolution.Outcome}");
+		return ReportAsync($"{name} changed on disk while it had unsaved edits; the editor text replaced the file.");
 	}
 
 	private Task ReportAsync(string message)

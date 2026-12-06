@@ -107,7 +107,9 @@ public sealed record DocumentReloadResult(
 )
 {
 	/// <summary>
-	/// Whether the operation succeeded: the document follows the file: it was reloaded (<see cref="DocumentReloadOutcome.Reloaded"/>) or already matched it (<see cref="DocumentReloadOutcome.Unchanged"/>), and the snapshot is set. <see cref="DocumentReloadOutcome.FileMissing"/> is no success, though a reload pass does not report it as a failure.
+	/// Whether the document follows the file: it was reloaded (<see cref="DocumentReloadOutcome.Reloaded"/>) or already
+	/// matched it (<see cref="DocumentReloadOutcome.Unchanged"/>), and the snapshot is set.
+	/// <see cref="DocumentReloadOutcome.FileMissing"/> is no success, though a reload pass does not report it as a failure.
 	/// </summary>
 	[MemberNotNullWhen(true, nameof(Snapshot))]
 	public bool Succeeded => Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged;

@@ -6,9 +6,8 @@ namespace Nickelony.CodeKit.Documents.Failures;
 /// <remarks>
 /// <see cref="DocumentOperationFailure.Code"/> carries one of these values for store failures. A custom file-system
 /// implementation reports its own failures with the codes that describe its operation, reusing these spellings
-/// where they fit. The set is open: the library raises only the codes listed here, but a later release can add one
-/// and a failure that a host builds can carry a code of its own, so a host that branches on a code keeps a default
-/// branch. <see cref="DocumentOperationFailure.FromException"/> applies the rule that the store uses to classify an exception.
+/// where they fit. <see cref="DocumentOperationFailure.FromException"/> applies the rule that the store uses to
+/// classify an exception.
 /// </remarks>
 public static class DocumentOperationFailureCodes
 {

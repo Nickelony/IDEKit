@@ -78,8 +78,8 @@ public interface IDocumentFileSystem
 	/// and removes that file unless the result keeps it, so the caller supplies content, never a temporary path.
 	/// The local file system (<see cref="LocalDocumentFileSystem"/>) keeps the file only when it holds the only copy
 	/// of the new content, which the failure names, or when another process holds it open past the cleanup's retries.
-	/// The staging file is visible to a watcher on the destination folder; the local file system names it <c>.{guid}.tmp</c>,
-	/// so a host watcher can filter it out by that name.
+	/// The staging file is visible to a watcher on the destination folder; the local file system names it
+	/// <c>.{guid}.tmp</c>, so a host watcher can filter it out by that name.
 	/// </remarks>
 	Task<FileWriteResult> WriteAsync(
 		string path,
@@ -170,10 +170,10 @@ public interface IDocumentFileSystem
 	/// <remarks>
 	/// Deletion is permanent unless the implementation
 	/// chooses a recoverable policy, such as a trash folder or the shell recycle bin, and documents it on its own type.
-	/// The local file system (<see cref="LocalDocumentFileSystem"/>) removes the file with <see cref="File.Delete(string)"/>,
-	/// which does not use the recycle bin. <see cref="DeleteDirectoryAsync"/> follows the same policy, and a host
-	/// that needs recoverable deletion overrides <see cref="DeleteAsync"/> and <see cref="DeleteDirectoryAsync"/>
-	/// in a <see cref="DocumentFileSystemDecorator"/> subclass.
+	/// The local file system (<see cref="LocalDocumentFileSystem"/>) removes the file with
+	/// <see cref="File.Delete(string)"/>, which does not use the recycle bin. <see cref="DeleteDirectoryAsync"/> follows the
+	/// same policy, and a host that needs recoverable deletion overrides <see cref="DeleteAsync"/> and
+	/// <see cref="DeleteDirectoryAsync"/> in a <see cref="DocumentFileSystemDecorator"/> subclass.
 	/// </remarks>
 	Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default);
 

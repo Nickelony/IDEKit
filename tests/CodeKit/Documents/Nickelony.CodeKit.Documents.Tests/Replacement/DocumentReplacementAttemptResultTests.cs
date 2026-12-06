@@ -4,6 +4,7 @@ using Nickelony.CodeKit.Documents.Replacement;
 
 namespace Nickelony.CodeKit.Documents.Tests;
 
+/// <summary>Covers how an attempt of the replacement delegate tells its store result from its refusal.</summary>
 [TestClass]
 public sealed class DocumentReplacementAttemptResultTests
 {

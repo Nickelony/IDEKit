@@ -97,7 +97,8 @@ public sealed record DocumentSaveAsResult(
 )
 {
 	/// <summary>
-	/// Whether the operation succeeded: the outcome is <see cref="DocumentSaveAsOutcome.SavedAs"/>, which carries the snapshot.
+	/// Whether the operation succeeded: the outcome is <see cref="DocumentSaveAsOutcome.SavedAs"/>, which carries the
+	/// snapshot.
 	/// </summary>
 	[MemberNotNullWhen(true, nameof(Snapshot))]
 	public bool Succeeded => Outcome == DocumentSaveAsOutcome.SavedAs;

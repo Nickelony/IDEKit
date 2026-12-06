@@ -50,7 +50,7 @@ public sealed class FileReloadHooks<TDecision>
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It runs where <see cref="ReloadDocumentAsync"/> runs. Three cases end in a report instead of a resolution:
+	/// It runs where <see cref="ReloadDocumentAsync"/> runs. The answer decides one of three cases:
 	/// the property is <see langword="null"/>, so nothing prompts and the conflict goes to
 	/// <see cref="ReportReloadFailureAsync"/>; the delegate returns <see langword="null"/> or an outcome other than
 	/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> or
@@ -82,8 +82,8 @@ public sealed class FileReloadHooks<TDecision>
 	/// <remarks>
 	/// <para>
 	/// It receives the resolution whatever its outcome, so a host that moves a change-marker baseline when the conflict
-	/// resolved checks <see cref="DocumentConflictResolutionResult.Outcome"/> itself. An unresolved one is still reported
-	/// to <see cref="ReportReloadFailureAsync"/> as the original conflict.
+	/// resolved checks <see cref="DocumentConflictResolutionResult.Outcome"/> itself. An unresolved one is still
+	/// reported to <see cref="ReportReloadFailureAsync"/> as the original conflict.
 	/// </para>
 	/// <para>
 	/// It runs where <see cref="ReloadDocumentAsync"/> runs, after the resolver returned, so a host does not wrap the
@@ -94,18 +94,21 @@ public sealed class FileReloadHooks<TDecision>
 
 	/// <summary>
 	/// Reports the exception that faulted a pass started by
-	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFiles"/>, or <see langword="null"/> to report
-	/// nothing.
+	/// <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>, or <see langword="null"/> to
+	/// report nothing.
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// It is not called for a pass that ends by cancellation, nor for a pass that a call of
-	/// <see cref="FileReloadCoordinator{TDecision}.ProcessQueuedFilesAsync"/> awaits, whose caller receives the exception.
+	/// It is called only for a pass that <see cref="FileReloadCoordinator{TDecision}.StartProcessingQueuedFilesAsync"/>
+	/// started, and not for one that ends by cancellation; the caller of a pass that
+	/// <see cref="FileReloadCoordinator{TDecision}.ProcessQueuedFilesAsync"/> started receives the exception itself.
 	/// The files that the pass had not reloaded stay queued either way.
 	/// </para>
 	/// <para>
-	/// It runs on the thread that completed the pass, usually a thread-pool thread, so it reaches a UI member only through
-	/// a dispatcher. An exception that it throws is contained, because nothing is left to receive it.
+	/// It runs on a thread-pool thread, or on the caller's thread when the pass faulted before it first waited, so it
+	/// reaches a UI member only through a dispatcher. It runs after the pass ended, so it may run while a later pass
+	/// and that pass's own fault report run; the coordinator does not serialize it. A report that starts a pass does
+	/// not await it. An exception that it throws is contained, because nothing is left to receive it.
 	/// </para>
 	/// </remarks>
 	public Func<Exception, CancellationToken, Task>? ReportPassFaultAsync { get; init; }

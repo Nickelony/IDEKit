@@ -16,10 +16,10 @@ public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity)
 	/// no edit can land between a discard and the close; defaults to <see langword="false"/>.
 	/// </summary>
 	/// <remarks>
-	/// The close still checks the identity of the request: an edit that landed after the caller read the snapshot advanced
-	/// the version, and the close reports <see cref="DocumentCloseOutcome.StaleVersion"/> instead of dropping text that
-	/// the caller never saw. A document that a file operation holds is not closed either. The default keeps the refusal
-	/// with <see cref="DocumentCloseOutcome.UnsavedChanges"/>.
+	/// The close still checks the identity of the request: an edit that landed after the caller read the snapshot
+	/// advanced the version, and the close reports <see cref="DocumentCloseOutcome.StaleVersion"/> instead of dropping
+	/// text that the caller never saw. A document that a file operation holds is not closed either. The default keeps
+	/// the refusal with <see cref="DocumentCloseOutcome.UnsavedChanges"/>.
 	/// </remarks>
 	public bool DiscardUnsavedChanges { get; init; }
 }
@@ -38,8 +38,8 @@ public enum DocumentCloseOutcome
 	Closed = 1,
 
 	/// <summary>
-	/// The document has unsaved changes and the request did not set <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>,
-	/// so the store still tracks it.
+	/// The document has unsaved changes and the request did not set
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>, so the store still tracks it.
 	/// </summary>
 	UnsavedChanges = 2,
 

@@ -389,7 +389,7 @@ internal sealed class ResourceOperationRunner
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
 		{
-			return new DocumentOperationFailure(DocumentOperationFailureCodes.CreateDirectoryFailed, exception.Message, exception);
+			return DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.CreateDirectoryFailed);
 		}
 	}
 

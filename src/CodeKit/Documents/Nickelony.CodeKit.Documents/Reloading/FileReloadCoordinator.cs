@@ -17,8 +17,8 @@ namespace Nickelony.CodeKit.Documents.Reloading;
 /// <remarks>
 /// A watcher that awaits a pass inside its dispatch stalls
 /// while a conflict prompt is open, and counts a throwing hook as a failed dispatch, so it queues the paths and starts
-/// the pass without awaiting it, which <see cref="StartProcessingQueuedFiles"/> does while it observes the pass. A hook
-/// must not await the pass it runs in, because that pass waits for the hook. The
+/// the pass without awaiting it, which <see cref="StartProcessingQueuedFilesAsync"/> does while it observes the pass. A
+/// hook must not await the pass it runs in, because that pass waits for the hook. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreConcurrencyGuide.md#reload-coordination">document store concurrency guide</see>
 /// describes the passes and the threads that the hooks run on.
 /// </remarks>
@@ -130,18 +130,23 @@ public sealed class FileReloadCoordinator<TDecision>
 	}
 
 	/// <summary>
-	/// Starts a pass over the queued files without waiting for it, or leaves the running pass to finish, and
-	/// observes the pass so its fault reaches <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/>.
+	/// Starts a pass over the queued files or joins the running one, and observes a pass that it started, so its fault
+	/// reaches <see cref="FileReloadHooks{TDecision}.ReportPassFaultAsync"/>.
 	/// </summary>
-	/// <param name="cancellationToken">A token that cancels the pass before its next file.</param>
+	/// <param name="cancellationToken">
+	/// A token that cancels the pass before its next file when this call starts it; a call that joins a running pass
+	/// ignores it and completes when that pass ends.
+	/// </param>
 	/// <returns>
-	/// A task that completes once the pass has ended and its fault, if any, was reported; it never faults, and a host
-	/// that does not wait for the pass ignores it, while a host that shuts down awaits it.
+	/// A task that completes once the pass has ended and its fault, if any, was reported; it never faults (an
+	/// <see cref="OutOfMemoryException"/> excepted), and a host that does not wait for the pass ignores it, while a
+	/// host that shuts down awaits it.
 	/// </returns>
 	/// <remarks>
 	/// <para>
-	/// A watcher dispatch calls it after it queued the paths, so the dispatch neither waits for a conflict prompt nor counts
-	/// a failing pass as a failed dispatch. It replaces a host's own wrapper that awaits
+	/// A watcher dispatch calls it after it queued the paths, so the dispatch neither waits for a conflict prompt nor
+	/// counts a failing pass as a failed dispatch. A dispatch must not return the task, because it completes when the
+	/// pass ends, conflict prompt included. The member replaces a host's own wrapper that awaits
 	/// <see cref="ProcessQueuedFilesAsync"/> and catches. A pass that was canceled is not a fault, and its files stay
 	/// queued.
 	/// </para>
@@ -152,7 +157,7 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// pass ends.
 	/// </para>
 	/// </remarks>
-	public Task StartProcessingQueuedFiles(CancellationToken cancellationToken = default)
+	public Task StartProcessingQueuedFilesAsync(CancellationToken cancellationToken = default)
 	{
 		(Task pass, bool started) = StartOrJoinPass(cancellationToken);
 

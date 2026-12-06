@@ -6,8 +6,8 @@ namespace Nickelony.CodeKit.Documents.FileSystem;
 /// Contains the content or the raw bytes captured while reading a path, together with the metadata of that read.
 /// </summary>
 /// <remarks>
-/// <see cref="ResolveContent"/> is the way the store decodes a read, and a decorator that needs the text of a read calls
-/// it too: it returns the text and the format to adopt, so a caller does not read <see cref="Content"/> and miss
+/// <see cref="ResolveContent"/> is the way the store decodes a read, and a decorator that needs the text of a read
+/// calls it too: it returns the text and the format to adopt, so a caller does not read <see cref="Content"/> and miss
 /// <see cref="RawBytes"/>, and its exceptions mirror <see cref="TextFileCodec.Decode"/>. A missing file has no on-disk
 /// format to adopt, so the caller supplies the fallback format for that case.
 /// </remarks>

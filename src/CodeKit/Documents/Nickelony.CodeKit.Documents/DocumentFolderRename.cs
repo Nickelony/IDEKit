@@ -136,7 +136,8 @@ public sealed record DocumentFolderRenameResult(
 )
 {
 	/// <summary>
-	/// Whether the operation succeeded: the folder was renamed (<see cref="DocumentFolderRenameOutcome.Renamed"/>) or already stood at the destination (<see cref="DocumentFolderRenameOutcome.Unchanged"/>).
+	/// Whether the operation succeeded: the folder was renamed (<see cref="DocumentFolderRenameOutcome.Renamed"/>) or
+	/// already stood at the destination (<see cref="DocumentFolderRenameOutcome.Unchanged"/>).
 	/// </summary>
 	public bool Succeeded => Outcome is DocumentFolderRenameOutcome.Renamed or DocumentFolderRenameOutcome.Unchanged;
 }

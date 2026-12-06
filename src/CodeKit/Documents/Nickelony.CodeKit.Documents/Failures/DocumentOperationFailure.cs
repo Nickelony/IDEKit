@@ -12,9 +12,13 @@ namespace Nickelony.CodeKit.Documents.Failures;
 /// </remarks>
 public sealed record DocumentOperationFailure(string Code, string Message, Exception? Exception = null)
 {
-	/// <summary>Creates the failure that the library reports for an exception, so a host classifies one the same way.</summary>
+	/// <summary>
+	/// Creates the failure that the library reports for an exception, so a host classifies one the same way.
+	/// </summary>
 	/// <param name="exception">The exception that ended the operation.</param>
-	/// <param name="fallbackCode">The code that names the operation, for an exception that has no code of its own.</param>
+	/// <param name="fallbackCode">
+	/// The code that names the operation, for an exception that has no code of its own.
+	/// </param>
 	/// <returns>
 	/// A failure that keeps <paramref name="exception"/> and its message, with the code
 	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/> for an <see cref="UnauthorizedAccessException"/>,
@@ -28,8 +32,9 @@ public sealed record DocumentOperationFailure(string Code, string Message, Excep
 	/// <remarks>
 	/// The store reports every failure of a read, a write, a move and a delete through this rule, so a file system or
 	/// a host that wraps one reports the same code for the same cause. A permission failure is a property of the path,
-	/// not of the operation, so it reads as <see cref="DocumentOperationFailureCodes.AccessDenied"/> whichever operation hit it;
-	/// a decode failure is an encoding problem, so an open, a reload, a conflict resolution and a save agree on it.
+	/// not of the operation, so it reads as <see cref="DocumentOperationFailureCodes.AccessDenied"/> whichever
+	/// operation hit it; a decode failure is an encoding problem, so an open, a reload, a conflict resolution and a
+	/// save agree on it.
 	/// </remarks>
 	public static DocumentOperationFailure FromException(Exception exception, string fallbackCode)
 	{

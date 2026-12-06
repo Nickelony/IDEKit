@@ -53,16 +53,6 @@ public sealed class MethodNameGuardTests
 		(
 			"src/Lsp/Nickelony.Lsp.Client/Session/BackgroundTaskObserver.cs: BackgroundTaskObserver.StartObservedLoop",
 			"The method starts the observed loop and hands back its task for the owner to keep and observe, as M3 allows."
-		),
-
-		(
-			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Reloading/FileReloadCoordinator.cs: FileReloadCoordinator.StartProcessingQueuedFiles",
-			"The method starts a pass over the queue and hands back the task that observes it for the owner to keep, as M3 allows; the task never faults."
-		),
-
-		(
-			"src/CodeKit/Documents/Nickelony.CodeKit.Documents/Reloading/FileReloadCoordinatorExtensions.cs: FileReloadCoordinatorExtensions.ProcessFileChanges",
-			"The method queues a batch and starts a pass over the queue, handing back the task that observes it for the owner to keep, as M3 allows."
 		)
 	);
 

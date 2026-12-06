@@ -175,8 +175,8 @@ public sealed record DocumentOpenOptions
 public sealed record DocumentOpenResult(DocumentOpenOutcome Outcome, DocumentSnapshot? Snapshot, DocumentOperationFailure? Failure = null)
 {
 	/// <summary>
-	/// Whether the document is tracked after the call: it was opened (<see cref="DocumentOpenOutcome.Opened"/>) or was already
-	/// open (<see cref="DocumentOpenOutcome.AlreadyOpen"/>), and the snapshot is set.
+	/// Whether the document is tracked after the call: it was opened (<see cref="DocumentOpenOutcome.Opened"/>) or was
+	/// already open (<see cref="DocumentOpenOutcome.AlreadyOpen"/>), and the snapshot is set.
 	/// </summary>
 	[MemberNotNullWhen(true, nameof(Snapshot))]
 	public bool Succeeded => Outcome is DocumentOpenOutcome.Opened or DocumentOpenOutcome.AlreadyOpen;
