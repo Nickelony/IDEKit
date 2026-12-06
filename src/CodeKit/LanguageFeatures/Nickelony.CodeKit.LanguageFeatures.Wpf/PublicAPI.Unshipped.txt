@@ -103,6 +103,7 @@ Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.CancelTool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.CompletionPresenter(ICSharpCode.AvalonEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenterHooks? hooks = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dismiss() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<ICSharpCode.AvalonEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
 Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPresenter.PopupPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Wpf.Completion.CompletionPopupPresenter!

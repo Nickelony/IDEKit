@@ -107,6 +107,7 @@ Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Cance
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.CompletionPresenter(AvaloniaEdit.Editing.TextArea! textArea, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresentationOptions? presentation = null, Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenterHooks? hooks = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dismiss() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.Dispose() -> void
+Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.IsOpen.get -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.OpenOrRefresh(System.Collections.Generic.IReadOnlyList<AvaloniaEdit.CodeCompletion.ICompletionData!>! items, Nickelony.CodeKit.Text.TextRange replacementRange) -> bool
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.ScheduleDismissWhenEmpty() -> void
 Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPresenter.PopupPresenter.get -> Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion.CompletionPopupPresenter!

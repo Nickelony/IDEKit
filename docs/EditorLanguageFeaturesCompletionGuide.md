@@ -15,8 +15,8 @@ filters the list, and the timing of its resolve requests. The presenter creates 
 for that text area itself, and it exposes that as `presenter.PopupPresenter`. The presenter keeps the popup,
 its sizing, its tooltip and the commit-character policy.
 
-A host observes popup closures through `PopupPresenter.PopupClosed`, so it needs no popup-tracking state of
-its own. A host with its own completion data implements `ICompletionData`, and it can supply item factories
+A host reads whether the popup is shown from `presenter.IsOpen`, and it observes popup closures through
+`PopupPresenter.PopupClosed`, so it needs no popup-tracking state of its own. A host with its own completion data implements `ICompletionData`, and it can supply item factories
 and display-text selectors. The look of the popup is a set of keys that a host restyles, which the [editor and
 drawn-surface keys](ThemingEditorKeysGuide.md) page lists.
 

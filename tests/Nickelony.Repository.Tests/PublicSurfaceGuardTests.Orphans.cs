@@ -997,10 +997,14 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Wpf: CompletionPopup",
-			"adopter: tomb-gate4 TextCompletionWindowStyle styles the popup that the ConfigurePopup hook hands over, and its tests close it."
+			"scenario: A host that styles the list or closes the popup that the ConfigurePopup hook hands over (EditorLanguageFeaturesCompletionGuide)."
 		),
 
-		("CodeKit.LanguageFeatures.Wpf: CompletionPopupPresenter", "adopter: tomb-gate4 TextEditorBase holds one to show the completion popup."),
+		(
+			"CodeKit.LanguageFeatures.Wpf: CompletionPopupPresenter",
+			"scenario: A host reads whether the popup is open and learns of its closing through PopupClosed (EditorLanguageFeaturesCompletionGuide)."
+		),
+
 		("CodeKit.Editor.Wpf: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
 
 		(
@@ -1035,7 +1039,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Avalonia: CompletionPopupPresenter",
-			"scenario: An Avalonia host shows the completion popup with it as the WPF twin does for tomb-gate4, and the binding parity guard keeps the surfaces equal (EditorLanguageFeaturesCompletionGuide)."
+			"scenario: A host reads whether the popup is open and learns of its closing through PopupClosed (EditorLanguageFeaturesCompletionGuide)."
 		),
 
 		("CodeKit.Editor.Avalonia: LineStatusMarginBase", "scenario: A host that draws its own margin derives from it (EditorBindingGuide)."),
