@@ -3,8 +3,8 @@ using Nickelony.CodeKit.Documents.Reloading;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>
-/// The callbacks of a host that report what a reload
-/// of <see cref="DocumentViewReloadHooksFactory"/> did, each optional.
+/// The optional callbacks of a host that the hooks of <see cref="DocumentViewReloadHooksFactory"/> call
+/// to report a reload, a conflict resolution and a faulted pass.
 /// </summary>
 /// <remarks>
 /// Every callback starts on the dispatcher thread that the factory was given,
