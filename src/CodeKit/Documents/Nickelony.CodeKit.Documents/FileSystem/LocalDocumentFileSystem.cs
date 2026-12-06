@@ -4,10 +4,11 @@ using Nickelony.Toolkit.LocalPaths;
 namespace Nickelony.CodeKit.Documents.FileSystem;
 
 /// <summary>
-/// Provides the default local-disk <see cref="IDocumentFileSystem"/> implementation used by the document store.
+/// Provides the local-disk <see cref="IDocumentFileSystem"/> that ships with the library; pass it to the
+/// <see cref="DocumentStore"/> constructor, or wrap it in a <see cref="DocumentFileSystemDecorator"/>.
 /// </summary>
 /// <remarks>
-/// The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>.
+/// The store applies no default file system: its constructor requires one. The deletion policy is documented on <see cref="IDocumentFileSystem.DeleteAsync"/>.
 /// A delete validates the path kind, so a folder passed to a file delete,
 /// or a file passed to a folder delete, fails instead of succeeding silently. Permission failures are reported
 /// through the operation result where it can carry one and surface as <see cref="UnauthorizedAccessException"/>

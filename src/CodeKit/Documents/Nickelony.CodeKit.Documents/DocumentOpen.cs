@@ -7,6 +7,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <summary>Describes the outcome of opening or loading a document.</summary>
 /// <remarks>
 /// <see cref="AlreadyOpen"/> means the existing tracked snapshot was returned without another load.
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
 /// </remarks>
 public enum DocumentOpenOutcome
 {

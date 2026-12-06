@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Documents.Replacement;
 
 /// <summary>Identifies the state of one target after the replacements were applied.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentReplacementTargetOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

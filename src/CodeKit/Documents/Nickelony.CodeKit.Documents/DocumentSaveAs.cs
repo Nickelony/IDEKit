@@ -15,6 +15,10 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentSaveAsRequest(DocumentRequestIdentity Identity, FileStamp ExpectedOnDiskStamp, string DestinationPath);
 
 /// <summary>Describes the outcome of saving a document at a destination path.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentSaveAsOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

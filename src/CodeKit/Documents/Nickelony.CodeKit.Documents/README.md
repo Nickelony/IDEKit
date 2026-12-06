@@ -49,6 +49,8 @@ The view-coordination quick start lives in the [views guide](https://github.com/
 - The change-set applier applies whole-content replacements to existing tracked documents and does not create,
   rename, or delete resources; those operations stay with the store.
 - A target names its document through the store's `Identity`, and a result reports the document by that URI.
+- A minor release can add a member to an outcome enum, so a host that switches over one keeps a default branch and
+  treats a member it does not know as not done.
 - `CreateUntitled` tracks a new document that has no file, such as `untitled:Untitled-1`. A save-as gives it a file
   and keeps its key, and until then the operations that need a file report `NotOnDisk`; the
   [guide](https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentStoreGuide.md#untitled-documents) describes it.

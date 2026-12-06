@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.LocalPaths;
 
@@ -98,7 +99,7 @@ public sealed class DocumentFileSystemDecoratorTests
 	/// <summary>The trash decorator that the Workspace guide shows under "A trash decorator".</summary>
 	private sealed class TrashFileSystem(IDocumentFileSystem inner) : DocumentFileSystemDecorator(inner)
 	{
-		public List<string> TrashedPaths { get; } = [];
+		public ConcurrentQueue<string> TrashedPaths { get; } = new();
 
 		public override async Task<FileDeleteResult> DeleteAsync(string path, FileStamp expectedStamp, CancellationToken cancellationToken = default)
 		{
@@ -107,7 +108,7 @@ public sealed class DocumentFileSystemDecoratorTests
 			if (actual != expectedStamp)
 				return new FileDeleteResult(FileDeleteOutcome.ExternalFileConflict, actual);
 
-			TrashedPaths.Add(path); // a host moves the file to its trash or recycle bin here
+			TrashedPaths.Enqueue(path); // a host moves the file to its trash or recycle bin here
 
 			return new FileDeleteResult(FileDeleteOutcome.Deleted);
 		}

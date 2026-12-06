@@ -11,6 +11,10 @@ namespace Nickelony.CodeKit.Documents;
 public sealed record DocumentCloseRequest(DocumentRequestIdentity Identity);
 
 /// <summary>Describes how closing a document ended.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentCloseOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

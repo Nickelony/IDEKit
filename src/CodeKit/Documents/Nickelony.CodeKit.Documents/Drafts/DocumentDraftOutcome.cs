@@ -3,6 +3,10 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Drafts;
 
 /// <summary>Describes how a write or a delete of a draft ended.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentDraftOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

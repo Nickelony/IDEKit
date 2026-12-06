@@ -7,8 +7,8 @@ namespace Nickelony.CodeKit.Documents;
 /// One value is shared by every component that resolves document identities, so the identity rules
 /// cannot drift between them - a case-only rename would otherwise resolve differently on each side. A component handed
 /// the store instead reads the resolved policy through <c>IDocumentReader.Options</c>, as the reload coordinator, the
-/// draft store and the replacement applier do. The local file system takes the same policy. The per-call options of a
-/// single open are <see cref="DocumentOpenOptions"/>.
+/// draft store and the replacement applier do. The store passes the policy to each move of its file system. The per-call
+/// options of a single open are <see cref="DocumentOpenOptions"/>.
 /// </remarks>
 public sealed record DocumentStoreOptions
 {

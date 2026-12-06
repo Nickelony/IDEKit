@@ -60,6 +60,10 @@ public sealed record DocumentFolderRenameRequest(string SourceFolderPath, string
 }
 
 /// <summary>Describes the outcome of renaming a folder and its tracked documents.</summary>
+/// <remarks>
+/// The set can grow in a minor release, so a host that switches over it keeps a default branch,
+/// and a member it does not know counts as not done.
+/// </remarks>
 public enum DocumentFolderRenameOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

@@ -9,6 +9,8 @@ namespace Nickelony.CodeKit.Documents;
 /// instead of the full <see cref="IDocumentStore"/>. Snapshot lookups are point-in-time and do not wait
 /// for in-flight operations. A <see langword="null"/> URI, and a blank or unnormalizable folder path, is invalid input,
 /// which a lookup reports as not tracked instead of throwing.
+/// A host consumes this interface and does not implement it: <see cref="DocumentStore"/> is the one implementation, so a
+/// member that a minor release adds comes without a default implementation, and a test fake follows the interface.
 /// </remarks>
 public interface IDocumentReader
 {

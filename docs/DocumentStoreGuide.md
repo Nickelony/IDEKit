@@ -260,6 +260,9 @@ signature.
 Folder results differ by design: they report a `Snapshots` list and the folder path instead of one
 identity, and logical mutations report neither a stamp nor a failure because they never touch disk.
 
+A minor release can add a member to an outcome enum. A host that switches over one keeps a default branch and
+treats a member it does not know as not done and reads the result's `Failure`, when it carries one, for the reason.
+
 ### Open, replace, save, and discard
 
 A host opens a document, replaces its logical content, and saves the change in three calls. Each later call
