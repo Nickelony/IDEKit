@@ -33,7 +33,8 @@ ArchiveExtractionResult result = await extractor.ExtractArchivesAsync(
   `AtomicFileWriter.WriteStreamAsync`, with the modification time of the entry, so a cancellation or a full disk leaves the
   file that was there, or none. Files extracted before the failure stay.
 - **`Overwrite = false` keeps a file that is there** and counts the entry as skipped, and `PathPrefixToTrim` and
-  `ShouldExtract` pick and rename entries before the path check.
+  `ShouldExtract` pick and rename entries before the path check. An entry whose path is empty after the trim, such as
+  the folder of the prefix, is skipped.
 - **The progress is one report per entry.** `ArchiveExtractionProgress` carries the number processed, the total and the path of
   the entry, skipped entries included. `ArchiveExtractionResult` counts the files written and skipped and the folders
   created, which are the folders that did not exist before, for folder entries and for the parents of files, so a run

@@ -67,14 +67,16 @@ public sealed class ArchiveExtractor
 	/// <exception cref="ArgumentNullException"><paramref name="entries"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="destinationFolderPath"/> is blank.</exception>
 	/// <exception cref="InvalidDataException">
-	/// An entry would be written outside the folder, has an empty name or a name that no path can hold, a file entry would
-	/// replace the folder, or the data of an entry is damaged.
+	/// An entry would be written outside the folder, has a name of only whitespace or a name that no path can hold, a
+	/// file entry would replace the folder, or the data of an entry is damaged.
 	/// </exception>
 	/// <exception cref="OperationCanceledException">The token was canceled.</exception>
 	/// <exception cref="IOException">A file could not be written.</exception>
 	/// <exception cref="UnauthorizedAccessException">The system refused to write a file.</exception>
 	/// <remarks>
 	/// A cancellation or a failure keeps the files that were extracted before it; the file in progress is not left partial.
+	/// An entry whose path is empty once <see cref="ArchiveExtractionOptions.PathPrefixToTrim"/> is removed, such as
+	/// the folder entry of the prefix itself, is skipped and counts as processed.
 	/// </remarks>
 	public async Task<ArchiveExtractionResult> ExtractAsync(
 		IEnumerable<ZipArchiveEntry> entries,
