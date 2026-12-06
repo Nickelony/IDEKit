@@ -414,6 +414,15 @@ private void HandleBindingsChanged(object? sender, BindingsChangedEventArgs e)
 - **A host whose handler touches the UI passes a dispatcher.** It passes its `IUiDispatcher` as
   `KeyBindingServiceOptions.Dispatcher`, and the service posts the event to that thread after it committed the
   mutation, so the operation does not wait for the handler.
+- **A handler that throws goes where the trigger sends the exception.** Without a dispatcher, an exception after a
+  mutation propagates to the operation after the state was committed, so a caller that sees it must not retry the
+  change, and one after a change of the keyboard layout is logged and contained, because nothing awaits that work. With
+  a dispatcher, the exception reaches the unhandled-exception path of the dispatcher. Propagating to the raiser is the
+  usual rule of an event, so the service does not contain the handlers of a mutation.
+- **Without a dispatcher, the handlers run inside the turn of the mutation.** The service runs one mutation at a
+  time and raises the event before the turn ends, so a handler may start another mutation but must not wait for it
+  synchronously. The turn ends after the handlers returned, so a second mutation cannot publish before the handlers
+  of the first one ran.
 - `BindingsChangedEventArgs.CommandId` names the command the call targeted.
 - `AffectsAllCommands` is `true` after a `ResetAllAsync`, and after an `ApplyAsync` or a `ResetAsync` that
   leaves another command with different bindings: an `ApplyAsync` under `Replace` that took its chord, or a
