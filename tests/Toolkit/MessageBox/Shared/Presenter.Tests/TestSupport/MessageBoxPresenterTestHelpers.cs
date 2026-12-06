@@ -99,11 +99,21 @@ internal static class MessageBoxPresenterTestHelpers
 		string? caption = "Unsaved changes",
 		MessageBoxIcon icon = MessageBoxIcon.Question,
 		object? message = null,
-		Window? owner = null
+		Window? owner = null,
+		CancellationToken cancellationToken = default
 	)
 		where TOutcome : struct
 	{
-		outcome = PresentAsync(owner, options, buttons, out MessageBoxContent content, caption, icon, message: message ?? "Save the changes?");
+		outcome = PresentAsync(
+			owner,
+			options,
+			buttons,
+			out MessageBoxContent content,
+			caption,
+			icon,
+			message: message ?? "Save the changes?",
+			cancellationToken: cancellationToken
+		);
 
 		return new MessageBoxTestHost(content);
 	}
@@ -121,7 +131,8 @@ internal static class MessageBoxPresenterTestHelpers
 		string? caption = "Unsaved changes",
 		MessageBoxIcon icon = MessageBoxIcon.Question,
 		MessageBoxInput? input = null,
-		object? message = null
+		object? message = null,
+		CancellationToken cancellationToken = default
 	)
 		where TOutcome : struct
 	{
@@ -135,6 +146,7 @@ internal static class MessageBoxPresenterTestHelpers
 			options: NonBlocking(Quiet(options)),
 			input,
 			blocks: false,
+			cancellationToken,
 			out content
 		);
 #else
@@ -149,6 +161,7 @@ internal static class MessageBoxPresenterTestHelpers
 				options: NonBlocking(Quiet(options)),
 				input,
 				blocks: false,
+				cancellationToken,
 				out content
 			);
 		}
@@ -182,6 +195,7 @@ internal static class MessageBoxPresenterTestHelpers
 			prompt,
 			options: NonBlocking(Quiet(options)),
 			blocks: false,
+			cancellationToken: default,
 			out content
 		);
 #else
@@ -195,6 +209,7 @@ internal static class MessageBoxPresenterTestHelpers
 				prompt,
 				options: NonBlocking(Quiet(options)),
 				blocks: false,
+				cancellationToken: default,
 				out content
 			);
 		}
@@ -394,6 +409,17 @@ internal static class MessageBoxPresenterTestHelpers
 		Assert.IsTrue(task.Wait(TimeSpan.FromSeconds(5.0)), "The box did not answer.");
 
 		return task.Result;
+	}
+
+	/// <summary>Waits for a box that was canceled by its token and returns what its task threw.</summary>
+	internal static Exception AwaitCanceled<T>(Task<T> task)
+	{
+#if AVALONIA
+		Dispatcher.UIThread.RunJobs();
+#endif // AVALONIA
+		AggregateException aggregate = Assert.ThrowsExactly<AggregateException>(() => task.Wait(TimeSpan.FromSeconds(5.0)));
+
+		return aggregate.InnerException!;
 	}
 
 	/// <summary>Returns the text of a preset button.</summary>

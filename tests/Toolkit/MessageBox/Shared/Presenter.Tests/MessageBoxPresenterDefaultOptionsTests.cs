@@ -74,7 +74,7 @@ public sealed class MessageBoxPresenterDefaultOptionsTests
 			MessageBoxButton<MessageBoxOutcome>[] buttons = [new("Go", MessageBoxOutcome.OK, ModalButtonRoles.Cancel)];
 
 			(Snapshot snapshot, MessageBoxOutcome outcome) = MessageBoxPresenterTestHelpers.ShowAndRead(
-				owner => MessageBoxPresenter.ShowAsync(owner, message: "Text", caption: "Caption", icon: MessageBoxIcon.None, buttons),
+				owner => MessageBoxPresenter.ShowAsync(owner, message: "Text", caption: "Caption", buttons, icon: MessageBoxIcon.None, options: null),
 				Capture
 			);
 

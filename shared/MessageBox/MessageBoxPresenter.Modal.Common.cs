@@ -25,7 +25,8 @@ public static partial class MessageBoxPresenter
 	/// <summary>Builds the content, shows it, and returns the task that completes when the box answers.</summary>
 	/// <remarks>
 	/// A WPF window opens as a modal dialog from the dispatcher after the call returns, unless <c>blocks</c> runs the
-	/// dialog in the call and returns the completed task. <c>content</c> receives the content that the box shows.
+	/// dialog in the call and returns the completed task. <c>content</c> receives the content that the box shows. A
+	/// canceled <c>cancellationToken</c> dismisses the box, and the task then throws <see cref="OperationCanceledException"/>.
 	/// </remarks>
 	internal static Task<TOutcome> PresentAsync<TOutcome>(
 		MessageBoxOwner? owner,
@@ -36,11 +37,12 @@ public static partial class MessageBoxPresenter
 		MessageBoxPresentationOptions options,
 		MessageBoxInput? input,
 		bool blocks,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
 	{
-		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, out content);
+		return PresentAsync(owner, message, caption, icon, buttons, options, input, blocks, answer: outcome => outcome, cancellationToken, out content);
 	}
 
 	/// <summary>
@@ -61,6 +63,7 @@ public static partial class MessageBoxPresenter
 		MessageBoxInput? input,
 		bool blocks,
 		Func<TOutcome, TResult> answer,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 		where TOutcome : struct
@@ -77,7 +80,44 @@ public static partial class MessageBoxPresenter
 
 		content = box;
 
-		return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+		if (!cancellationToken.CanBeCanceled)
+			return ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+
+		// The token dismisses the session, which closes the box, and the box answers by throwing: the outcome type of the host has no member for
+		// a box that ended another way. The registration is made before the box shows, because a blocking box returns only when it is closed.
+		CancellationTokenRegistration registration = cancellationToken.Register(static state => ((ModalSession<TResult>)state!).TryDismiss(), session);
+
+		try
+		{
+			Task<TResult> shown = ShowModalAsync(owner, box, session, caption, CreateModalOptions(icon, options), blocks);
+
+			return AwaitUnlessCanceledAsync(shown, session, registration, cancellationToken);
+		}
+		catch
+		{
+			registration.Dispose();
+
+			throw;
+		}
+	}
+
+	// A box that the user answered stays answered when the token is canceled at the same moment, and a box that closed because of the token throws.
+	private static async Task<TResult> AwaitUnlessCanceledAsync<TResult>(
+		Task<TResult> shown,
+		ModalSession<TResult> session,
+		CancellationTokenRegistration registration,
+		CancellationToken cancellationToken
+	)
+	{
+		using (registration)
+		{
+			TResult result = await shown.ConfigureAwait(false);
+
+			if (session.Outcome == ModalOutcome.Dismissed && cancellationToken.IsCancellationRequested)
+				throw new OperationCanceledException(cancellationToken);
+
+			return result;
+		}
 	}
 
 	/// <summary>
@@ -95,6 +135,7 @@ public static partial class MessageBoxPresenter
 		MessageBoxPromptOptions prompt,
 		MessageBoxPresentationOptions options,
 		bool blocks,
+		CancellationToken cancellationToken,
 		out MessageBoxContent content
 	)
 	{
@@ -117,6 +158,7 @@ public static partial class MessageBoxPresenter
 			input: field.Input,
 			blocks,
 			answer: outcome => new MessageBoxPromptResult(outcome, outcome == MessageBoxOutcome.OK ? field.Text : null),
+			cancellationToken,
 			out content
 		);
 	}

@@ -23,12 +23,14 @@ MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     message: "Save the changes to Sample.cs?",
     caption: "Unsaved changes",
     buttons: MessageBoxButtons.YesNoCancel,
-    icon: MessageBoxIcon.Question,
-    defaultButton: MessageBoxDefaultButton.Button1);
+    icon: MessageBoxIcon.Question);
 
 if (answer == MessageBoxOutcome.Yes)
     Save();
 ```
+
+Enter answers the first button unless the call names another with `defaultButton`; `MessageBoxDefaultButton.None` leaves Enter
+without an answer, and a question that is risky to confirm names the second button.
 
 The Avalonia call is the same with `using Nickelony.Toolkit.MessageBox.Avalonia;`. The owner is the window the box belongs
 to; `null` means the active window of the application, then its main window, and a box with neither centers on the screen.
@@ -68,15 +70,30 @@ gives each preset button the keys it answers, and the box answers by those roles
 
 | Set | Enter | Escape and the close button |
 | --- | --- | --- |
-| `OK` | The button chosen by `defaultButton`. | `OK` |
-| `OKCancel`, `YesNoCancel`, `RetryCancel`, `CancelTryContinue` | The button chosen by `defaultButton`. | `Cancel` |
-| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`. | Nothing: the window closes with `MessageBoxOutcome.None`. |
+| `OK` | The button chosen by `defaultButton`, which is the first button unless set. | `OK` |
+| `OKCancel`, `YesNoCancel`, `RetryCancel`, `CancelTryContinue` | The button chosen by `defaultButton`, which is the first button unless set. | `Cancel` |
+| `YesNo`, `AbortRetryIgnore` | The button chosen by `defaultButton`, which is the first button unless set. | Nothing: the window closes with `MessageBoxOutcome.None`. |
 
-- **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered.
+- **A default button the set lacks gives no button the default role.** `Button3` over an `OKCancel` set leaves Enter unanswered,
+  and so does `MessageBoxDefaultButton.None`, which is an explicit opt-out.
 - **A host's own buttons name their roles.** `MessageBoxButton<TOutcome>` takes the content, an outcome of any
   struct, usually an enum, the `ModalButtonRoles` of `Nickelony.Toolkit.Modal` and an optional style key.
 - **A box that closes without a choice answers the cancel button's outcome.** That is the outcome of the
   button with the cancel role, or `default` when no button has that role.
+- **A host's own buttons need at least one button.** `ShowAsync` and `Show` throw `ArgumentException` for an empty list,
+  because the user could not answer. The generic overloads take their arguments in the order of the preset overload: the
+  caption, the buttons, then the icon.
+
+## Cancelling a box
+
+Every call takes a `CancellationToken` as its last argument. Canceling it closes the box, and the task, or the blocking
+`Show`, then throws `OperationCanceledException`, as the framework members that take a token do. A token that is canceled
+before the call shows nothing. A user who answered first keeps the answer, so the token never replaces a choice.
+
+- **The box throws and the modal does not.** The outcome type of a box names the answer of the user, so it has no member for
+  a box that ended another way, and a host enum of its own could not hold one either. `ModalPresenter` of the
+  [modal guide](ModalGuide.md) answers with the dismissed result of its session, which the host chose, so it cancels through
+  `ModalSession.TryDismiss` and does not throw.
 - **The outcome type is the host's.** A save question that answers `Save`, `Discard` or `Keep` is clearer than `Yes`, `No` or
   `Cancel`, and the same box answers both.
 - **The window and the overlay answer by one path.** `MessageBoxContent` turns a button, Enter or Escape into one
@@ -156,7 +173,6 @@ MessageBoxOutcome answer = await MessageBoxPresenter.ShowAsync(
     caption: "Sign in",
     buttons: MessageBoxButtons.OKCancel,
     icon: MessageBoxIcon.Information,
-    defaultButton: MessageBoxDefaultButton.Button1,
     input: new MessageBoxInput(form, validate: () => userName.Text.Length == 0 ? "Enter a user name." : null));
 
 if (answer == MessageBoxOutcome.OK)

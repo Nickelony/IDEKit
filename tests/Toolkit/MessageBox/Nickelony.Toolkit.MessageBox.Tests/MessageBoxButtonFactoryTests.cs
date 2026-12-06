@@ -40,9 +40,22 @@ public sealed class MessageBoxButtonFactoryTests
 	}
 
 	[TestMethod]
-	public void Create_NoDefaultButton_GivesNoButtonTheDefaultRole()
+	public void Create_WithoutADefaultButton_GivesTheFirstButtonTheDefaultRole()
 	{
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(MessageBoxButtons.YesNoCancel);
+
+		Assert.IsTrue(buttons[0].Roles.HasFlag(ModalButtonRoles.Default));
+		Assert.AreEqual(1, buttons.Count(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
+	}
+
+	[TestMethod]
+	public void Create_ExplicitlyNoDefaultButton_GivesNoButtonTheDefaultRole()
+	{
+		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> buttons = MessageBoxButtonFactory.Create(
+			MessageBoxButtons.YesNoCancel,
+			MessageBoxDefaultButton.None
+		);
+
 		Assert.IsFalse(buttons.Any(button => button.Roles.HasFlag(ModalButtonRoles.Default)));
 	}
 

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 #if AVALONIA
 using MessageBoxOwner = Avalonia.Controls.TopLevel;
 
@@ -24,7 +25,8 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </item>
 /// <item>
 /// <description>
-/// The generic overloads show the host's own buttons and answer the outcome type of the host.
+/// The generic overloads show the host's own buttons and answer the outcome type of the host. They take their arguments
+/// in the order of the preset overload: the caption, the buttons, then the icon.
 /// </description>
 /// </item>
 /// <item>
@@ -40,6 +42,13 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </item>
 /// <item>
 /// <description>
+/// A <see cref="CancellationToken"/> closes the box when it is canceled, and the task then throws
+/// <see cref="OperationCanceledException"/>, because the outcome of a box names the choice of the user and not how the
+/// run ended.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// A WPF window opens as a modal dialog, and an Avalonia window with an owner opens
 /// as a dialog too, whereas one without an owner opens beside the others. The box is a content that
 /// <c>ModalPresenter</c> of <c>Nickelony.Toolkit.Modal</c> shows.
@@ -51,6 +60,9 @@ namespace Nickelony.Toolkit.MessageBox.Wpf;
 /// </remarks>
 public static partial class MessageBoxPresenter
 {
+	private const string OverloadJustification =
+		"The preset overload takes a MessageBoxButtons and the generic one a list of buttons, so a call never binds to the wrong one.";
+
 	private static MessageBoxPresentationOptions s_defaultOptions = MessageBoxPresentationOptions.Default;
 
 	/// <summary>
@@ -83,12 +95,18 @@ public static partial class MessageBoxPresenter
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
 	/// <param name="buttons">The preset set of buttons.</param>
 	/// <param name="icon">The icon beside the message.</param>
-	/// <param name="defaultButton">Which button answers Enter.</param>
+	/// <param name="defaultButton">
+	/// Which button answers Enter; defaults to the first button, and <see cref="MessageBoxDefaultButton.None"/> leaves Enter
+	/// without an answer.
+	/// </param>
 	/// <param name="options">
 	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
 	/// </param>
 	/// <param name="input">
 	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that closes the box when it is canceled, and then the task throws <see cref="OperationCanceledException"/>.
 	/// </param>
 	/// <returns>
 	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
@@ -97,15 +115,20 @@ public static partial class MessageBoxPresenter
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// <paramref name="buttons"/>, <paramref name="icon"/> or <paramref name="defaultButton"/> is not a defined value.
 	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the user answered, or is canceled already.
+	/// </exception>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public static Task<MessageBoxOutcome> ShowAsync(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption = null,
 		MessageBoxButtons buttons = MessageBoxButtons.OK,
 		MessageBoxIcon icon = MessageBoxIcon.None,
-		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.None,
+		MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1,
 		MessageBoxPresentationOptions? options = null,
-		MessageBoxInput? input = null
+		MessageBoxInput? input = null,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(message);
@@ -114,7 +137,7 @@ public static partial class MessageBoxPresenter
 
 		IReadOnlyList<MessageBoxButton<MessageBoxOutcome>> presets = MessageBoxButtonFactory.Create(buttons, defaultButton, labels: options.Labels);
 
-		return ShowAsync(owner, message, caption, icon, buttons: presets, options, input);
+		return ShowAsync(owner, message, caption, presets, icon, options, input, cancellationToken);
 	}
 
 	/// <summary>
@@ -135,12 +158,18 @@ public static partial class MessageBoxPresenter
 	/// <param name="options">
 	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
 	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that closes the box when it is canceled, and then the task throws <see cref="OperationCanceledException"/>.
+	/// </param>
 	/// <returns>
 	/// The outcome of the button the user chose, with the text of the field when that button is OK. The Cancel outcome
 	/// has no text, and the user gets it with Escape, the Cancel button or the window's close button.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="message"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the user answered, or is canceled already.
+	/// </exception>
 	/// <remarks>
 	/// The OK button has the default role, so it stays disabled and Enter answers nothing while the check
 	/// of <paramref name="prompt"/> refuses the text. The labels of <paramref name="options"/> name the buttons.
@@ -151,47 +180,28 @@ public static partial class MessageBoxPresenter
 		string? caption = null,
 		MessageBoxIcon icon = MessageBoxIcon.None,
 		MessageBoxPromptOptions? prompt = null,
-		MessageBoxPresentationOptions? options = null
+		MessageBoxPresentationOptions? options = null,
+		CancellationToken cancellationToken = default
 	)
 	{
 		ArgumentNullException.ThrowIfNull(message);
 
-		return PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: false);
-	}
-
-	/// <summary>
-	/// Shows a message box with the host's own buttons and the options of <see cref="DefaultOptions"/>.
-	/// </summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='options' or @name='input')]|/returns"/>
-	/// <exception cref="ArgumentNullException">
-	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
-	/// </exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
-	public static Task<TOutcome> ShowAsync<TOutcome>(
-		MessageBoxOwner? owner,
-		object message,
-		string? caption,
-		MessageBoxIcon icon,
-		IReadOnlyList<MessageBoxButton<TOutcome>> buttons
-	)
-		where TOutcome : struct
-	{
-		return ShowAsync(owner, message, caption, icon, buttons, options: null);
+		return PromptCoreAsync(owner, message, caption, icon, prompt, options, blocks: false, cancellationToken);
 	}
 
 	/// <summary>Shows a message box with the host's own buttons.</summary>
-	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, MessageBoxIcon, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxPresentationOptions?, MessageBoxInput?)" path="/typeparam|/param[not(@name='input')]|/returns|/exception"/>
+	/// <inheritdoc cref="ShowAsync{TOutcome}(MessageBoxOwner?, object, string?, IReadOnlyList{MessageBoxButton{TOutcome}}, MessageBoxIcon, MessageBoxPresentationOptions?, MessageBoxInput?, CancellationToken)" path="/typeparam|/param[not(@name='input' or @name='cancellationToken')]|/returns|/exception[not(@cref='OperationCanceledException')]"/>
 	public static Task<TOutcome> ShowAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
-		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxIcon icon,
 		MessageBoxPresentationOptions? options
 	)
 		where TOutcome : struct
 	{
-		return ShowAsync(owner, message, caption, icon, buttons, options, input: null);
+		return ShowAsync(owner, message, caption, buttons, icon, options, input: null);
 	}
 
 	/// <summary>Shows a message box with the host's own buttons and a control of the host below its message.</summary>
@@ -202,13 +212,16 @@ public static partial class MessageBoxPresenter
 	/// </param>
 	/// <param name="message">The message: text, which wraps, or a control.</param>
 	/// <param name="caption">The title of the window, or <see langword="null"/> for none.</param>
-	/// <param name="icon">The icon beside the message.</param>
 	/// <param name="buttons">The buttons, left to right.</param>
+	/// <param name="icon">The icon beside the message.</param>
 	/// <param name="options">
 	/// The texts, images and presentation of this box, or <see langword="null"/> for <see cref="DefaultOptions"/>.
 	/// </param>
 	/// <param name="input">
 	/// A control of the host that the box shows below its message, or <see langword="null"/> for none.
+	/// </param>
+	/// <param name="cancellationToken">
+	/// A token that closes the box when it is canceled, and then the task throws <see cref="OperationCanceledException"/>.
 	/// </param>
 	/// <returns>
 	/// The outcome of the button the user chose, or of the cancel button when the box closed without a choice.
@@ -217,21 +230,27 @@ public static partial class MessageBoxPresenter
 	/// <paramref name="message"/> or <paramref name="buttons"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="icon"/> is not a defined value.</exception>
+	/// <exception cref="ArgumentException"><paramref name="buttons"/> is empty, so the user could not answer.</exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the user answered, or is canceled already.
+	/// </exception>
+	[SuppressMessage("ApiDesign", "RS0026:Do not add multiple public overloads with optional parameters", Justification = OverloadJustification)]
 	public static Task<TOutcome> ShowAsync<TOutcome>(
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
-		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxIcon icon,
 		MessageBoxPresentationOptions? options,
-		MessageBoxInput? input
+		MessageBoxInput? input,
+		CancellationToken cancellationToken = default
 	)
 		where TOutcome : struct
 	{
 		ArgumentNullException.ThrowIfNull(message);
 		ArgumentNullException.ThrowIfNull(buttons);
 
-		return ShowCoreAsync(owner, message, caption, icon, buttons, options, input, blocks: false);
+		return ShowCoreAsync(owner, message, caption, buttons, icon, options, input, blocks: false, cancellationToken);
 	}
 
 	// A WPF window that is modal runs its own loop on the thread of the caller when blocks is set, which only the blocking calls do.
@@ -239,16 +258,23 @@ public static partial class MessageBoxPresenter
 		MessageBoxOwner? owner,
 		object message,
 		string? caption,
-		MessageBoxIcon icon,
 		IReadOnlyList<MessageBoxButton<TOutcome>> buttons,
+		MessageBoxIcon icon,
 		MessageBoxPresentationOptions? options,
 		MessageBoxInput? input,
-		bool blocks
+		bool blocks,
+		CancellationToken cancellationToken
 	)
 		where TOutcome : struct
 	{
 		if (!Enum.IsDefined(icon))
 			throw new ArgumentOutOfRangeException(nameof(icon));
+
+		if (buttons.Count == 0)
+			throw new ArgumentException("A message box needs at least one button, or the user could not answer it.", nameof(buttons));
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<TOutcome>(cancellationToken);
 
 		return MessageBoxPresenter.PresentAsync(
 			owner,
@@ -259,6 +285,7 @@ public static partial class MessageBoxPresenter
 			options: options ?? DefaultOptions,
 			input,
 			blocks,
+			cancellationToken,
 			content: out _
 		);
 	}
@@ -270,11 +297,15 @@ public static partial class MessageBoxPresenter
 		MessageBoxIcon icon,
 		MessageBoxPromptOptions? prompt,
 		MessageBoxPresentationOptions? options,
-		bool blocks
+		bool blocks,
+		CancellationToken cancellationToken
 	)
 	{
 		if (!Enum.IsDefined(icon))
 			throw new ArgumentOutOfRangeException(nameof(icon));
+
+		if (cancellationToken.IsCancellationRequested)
+			return Task.FromCanceled<MessageBoxPromptResult>(cancellationToken);
 
 		return MessageBoxPresenter.PresentPromptAsync(
 			owner,
@@ -284,6 +315,7 @@ public static partial class MessageBoxPresenter
 			prompt: prompt ?? MessageBoxPromptOptions.Default,
 			options: options ?? DefaultOptions,
 			blocks,
+			cancellationToken,
 			content: out _
 		);
 	}
