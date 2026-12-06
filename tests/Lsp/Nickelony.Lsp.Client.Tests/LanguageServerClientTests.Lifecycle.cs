@@ -212,6 +212,41 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task EnsureStartedAsync_WhenDisposalBeginsWhileWaitingAtTheGate_ReturnsNotReadyWithoutAnException()
+	{
+		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+		using var client = new LanguageServerClient(
+			workspaceRootFolderPaths: [TestPaths.Root],
+			transport: s_exampleTransport,
+			hooks: null,
+			options: s_defaultClientOptions,
+			logger: null,
+			testHooks: new LanguageServerClientTestHooks { BeforeTeardown = () => releaseTeardown.Task }
+		);
+
+		SemaphoreSlim startLock = client.Composition.StartLock;
+
+		startLock.Wait(TestContext.CancellationToken);
+
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		// The teardown is parked at its first step, so the client counts as disposed while its lifetime token is not canceled
+		// yet. The waiter that takes the gate in this window meets the disposal after the gate, where the entry checks are past.
+		Task disposeTask = client.DisposeAsync().AsTask();
+
+		startLock.Release();
+
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		releaseTeardown.TrySetResult(true);
+		await disposeTask.ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsNull(result.Exception, "A disposal that ends the call is not a startup failure.");
+	}
+
+	[TestMethod]
 	public async Task EnsureStartedAsync_WhenDisposalAlreadyBegan_DoesNotReportReadySuccess()
 	{
 		var releaseTeardown = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
