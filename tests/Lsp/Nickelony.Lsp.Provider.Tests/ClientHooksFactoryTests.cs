@@ -257,6 +257,35 @@ public sealed class ClientHooksFactoryTests
 	}
 
 	[TestMethod]
+	public async Task ShowMessageRequestAsync_OffersNoActionWithoutATitle()
+	{
+		WindowMessage? received = null;
+
+		LanguageServerClientHooks hooks = Create(
+			new LanguageServerFeatureProviderHooks
+			{
+				ShowMessageRequestAsync = (message, _) =>
+				{
+					received = message;
+					return Task.FromResult<string?>(null);
+				},
+			}
+		);
+
+		_ = await hooks.ShowMessageRequestAsync!(
+			new ShowMessageRequestParams(
+				MessageType.Info,
+				"Reload?",
+				[new MessageActionItemPayload("Yes"), new MessageActionItemPayload(null), new MessageActionItemPayload(" "), new MessageActionItemPayload("No")]
+			),
+
+			CancellationToken.None
+		);
+
+		Assert.AreSequenceEqual(["Yes", "No"], received?.Actions);
+	}
+
+	[TestMethod]
 	public async Task ShowMessageRequestAsync_AnswersNullWhenTheHostChoosesNothing()
 	{
 		LanguageServerClientHooks hooks = Create(
