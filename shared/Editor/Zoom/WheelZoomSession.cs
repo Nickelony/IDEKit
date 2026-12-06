@@ -29,7 +29,8 @@ namespace Nickelony.CodeKit.Editor.Wpf.Zoom;
 /// </para>
 /// <para>
 /// <see cref="IsEnabled"/> turns the wheel zoom off and on without disposing the session.
-/// While it is off, the handler leaves the wheel to the editor, which scrolls, and <see cref="ZoomBy"/> still zooms.
+/// While it is off, the handler leaves the wheel to the editor, which scrolls, and <see cref="ZoomBy"/>,
+/// <see cref="ZoomIn"/> and <see cref="ZoomOut"/> still zoom. After <see cref="Dispose"/> they zoom no more.
 /// </para>
 /// </remarks>
 public sealed class WheelZoomSession : IDisposable
@@ -62,7 +63,10 @@ public sealed class WheelZoomSession : IDisposable
 #endif
 	}
 
-	/// <summary>Raised after a turn of the wheel changed the font size of the editor.</summary>
+	/// <summary>
+	/// Raised after the session changed the font size of the editor: a turn of the wheel,
+	/// or a call of <see cref="ZoomBy"/>, <see cref="ZoomIn"/> or <see cref="ZoomOut"/>.
+	/// </summary>
 	public event EventHandler? FontSizeChanged;
 
 	/// <summary>Whether the wheel zooms the font while Ctrl is held; defaults to <see langword="true"/>.</summary>
@@ -74,30 +78,41 @@ public sealed class WheelZoomSession : IDisposable
 	public bool IsEnabled { get; set; } = true;
 
 	/// <summary>Zooms by a wheel delta, as the handler does for a turn of the wheel with Ctrl held.</summary>
-	/// <param name="delta">The delta in the units of the engine's wheel events; a positive delta zooms in.</param>
+	/// <param name="delta">
+	/// The delta in the units of the engine's wheel events, which are 120 for one notch in WPF and 1 in Avalonia;
+	/// a positive delta zooms in. A host with a command that zooms by one step calls <see cref="ZoomIn"/> or
+	/// <see cref="ZoomOut"/> and needs no notch size.
+	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the font size changed; otherwise, <see langword="false"/>, for a notch
-	/// that is unfinished or a size at its bound.
+	/// that is unfinished, a size at its bound, or a session that is disposed.
 	/// </returns>
-	public bool ZoomBy(double delta)
-	{
-		int steps = _accumulator.Add(delta);
+	public bool ZoomBy(double delta) => ApplySteps(_accumulator.Add(delta));
 
-		if (steps == 0)
-			return false;
+	/// <summary>Zooms in by one step of the options, as a command or a key of the host does.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the font size changed; <see langword="false"/> for a size at its bound
+	/// or a session that is disposed.
+	/// </returns>
+	/// <remarks>
+	/// The step does not pass through the accumulator, so the rest of an unfinished notch of a trackpad neither
+	/// adds to it nor is lost.
+	/// </remarks>
+	public bool ZoomIn() => ApplySteps(steps: 1);
 
-		double fontSize = _options.Zoom(_editor.FontSize, steps);
-
-		if (fontSize == _editor.FontSize)
-			return false;
-
-		_editor.FontSize = fontSize;
-		FontSizeChanged?.Invoke(this, EventArgs.Empty);
-
-		return true;
-	}
+	/// <summary>Zooms out by one step of the options, as a command or a key of the host does.</summary>
+	/// <returns>
+	/// <see langword="true"/> when the font size changed; <see langword="false"/> for a size at its bound
+	/// or a session that is disposed.
+	/// </returns>
+	/// <remarks>The step does not pass through the accumulator, as <see cref="ZoomIn"/> says.</remarks>
+	public bool ZoomOut() => ApplySteps(steps: -1);
 
 	/// <summary>Stops listening to the wheel of the editor.</summary>
+	/// <remarks>
+	/// <see cref="ZoomBy"/>, <see cref="ZoomIn"/> and <see cref="ZoomOut"/> do nothing after the call and return
+	/// <see langword="false"/>, so a command that outlives the editor changes no font size and raises no event.
+	/// </remarks>
 	public void Dispose()
 	{
 		if (_isDisposed)
@@ -110,6 +125,22 @@ public sealed class WheelZoomSession : IDisposable
 #else
 		_editor.PreviewMouseWheel -= HandleMouseWheel;
 #endif
+	}
+
+	private bool ApplySteps(int steps)
+	{
+		if (_isDisposed || steps == 0)
+			return false;
+
+		double fontSize = _options.Zoom(_editor.FontSize, steps);
+
+		if (fontSize == _editor.FontSize)
+			return false;
+
+		_editor.FontSize = fontSize;
+		FontSizeChanged?.Invoke(this, EventArgs.Empty);
+
+		return true;
 	}
 
 	// The wheel handler of each engine passes the state of the modifiers and the delta here, so one rule decides whether a turn zooms.

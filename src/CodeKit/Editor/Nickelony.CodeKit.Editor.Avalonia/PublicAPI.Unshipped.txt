@@ -497,6 +497,8 @@ Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.FontSizeChanged -> Syste
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.IsEnabled.get -> bool
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.IsEnabled.set -> void
 Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.ZoomIn() -> bool
+Nickelony.CodeKit.Editor.Avalonia.Zoom.WheelZoomSession.ZoomOut() -> bool
 Nickelony.CodeKit.Editor.Avalonia.Editing.UndoGroupDescriptor
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession
 Nickelony.CodeKit.Editor.Avalonia.Indentation.PasteReindentSession.Dispose() -> void

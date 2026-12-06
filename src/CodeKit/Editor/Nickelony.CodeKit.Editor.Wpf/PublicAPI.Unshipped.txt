@@ -501,6 +501,8 @@ Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.FontSizeChanged -> System.Eve
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.IsEnabled.get -> bool
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.IsEnabled.set -> void
 Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.ZoomBy(double delta) -> bool
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.ZoomIn() -> bool
+Nickelony.CodeKit.Editor.Wpf.Zoom.WheelZoomSession.ZoomOut() -> bool
 Nickelony.CodeKit.Editor.Wpf.Editing.UndoGroupDescriptor
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSession
 Nickelony.CodeKit.Editor.Wpf.Indentation.PasteReindentSession.Dispose() -> void
