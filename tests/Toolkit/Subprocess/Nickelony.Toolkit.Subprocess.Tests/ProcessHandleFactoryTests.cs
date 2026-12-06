@@ -8,8 +8,10 @@ namespace Nickelony.Toolkit.Subprocess.Tests;
 [TestCategory(TestCategories.Integration)]
 public sealed class ProcessHandleFactoryTests
 {
+	public required TestContext TestContext { get; set; }
+
 	[TestMethod]
-	public void Start_PassesEnvironmentVariables_ChildSeesTheValue()
+	public async Task Start_PassesEnvironmentVariables_ChildSeesTheValue()
 	{
 		var runner = new ProcessRunner();
 
@@ -24,11 +26,11 @@ public sealed class ProcessHandleFactoryTests
 		);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("environment-value", handle.StandardOutput.Trim());
+		Assert.AreEqual("environment-value", (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim());
 	}
 
 	[TestMethod]
-	public void Start_UsesWorkingDirectory_ChildReportsIt()
+	public async Task Start_UsesWorkingDirectory_ChildReportsIt()
 	{
 		string directory = Path.Combine(Path.GetTempPath(), "NickelonyProcessesTests_" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(directory);
@@ -52,7 +54,7 @@ public sealed class ProcessHandleFactoryTests
 			char separator = Path.DirectorySeparatorChar;
 
 			string expected = directory.TrimEnd(separator);
-			string actual = handle.StandardOutput.Trim().TrimEnd(separator);
+			string actual = (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim().TrimEnd(separator);
 
 			// Directory paths are compared case-insensitively on Windows and case-sensitively elsewhere. macOS
 			// reports the physical path of TMPDIR (for example /private/var/...), so the canonical /private
@@ -70,7 +72,7 @@ public sealed class ProcessHandleFactoryTests
 	}
 
 	[TestMethod]
-	public void Start_PassesArgumentList_ChildReceivesSpacedArgument()
+	public async Task Start_PassesArgumentList_ChildReceivesSpacedArgument()
 	{
 		var runner = new ProcessRunner();
 
@@ -84,11 +86,11 @@ public sealed class ProcessHandleFactoryTests
 		);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.Contains("hello world", handle.StandardOutput);
+		Assert.Contains("hello world", await handle.ReadStandardOutputAsync(TestContext.CancellationToken));
 	}
 
 	[TestMethod]
-	public void Start_RedirectsStandardError_ReturnsCapturedText()
+	public async Task Start_RedirectsStandardError_ReturnsCapturedText()
 	{
 		var runner = new ProcessRunner();
 
@@ -102,11 +104,11 @@ public sealed class ProcessHandleFactoryTests
 		);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("problem", handle.StandardError.Trim());
+		Assert.AreEqual("problem", (await handle.ReadStandardErrorAsync(TestContext.CancellationToken)).Trim());
 	}
 
 	[TestMethod]
-	public void Start_ReplacesInheritedVariable_ChildSeesTheOverride()
+	public async Task Start_ReplacesInheritedVariable_ChildSeesTheOverride()
 	{
 		// PATH is inherited by the test process, so the child proves the override replaced the inherited value
 		// instead of being ignored or appended.
@@ -123,12 +125,12 @@ public sealed class ProcessHandleFactoryTests
 		);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("overridden-path", handle.StandardOutput.Trim());
+		Assert.AreEqual("overridden-path", (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim());
 	}
 
 	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
-	public void Start_ReplacesInheritedVariableCaseInsensitivelyOnWindows()
+	public async Task Start_ReplacesInheritedVariableCaseInsensitivelyOnWindows()
 	{
 		var runner = new ProcessRunner();
 
@@ -143,6 +145,6 @@ public sealed class ProcessHandleFactoryTests
 		);
 
 		Assert.IsTrue(handle.WaitForExit(TestTimeouts.WaitTimeoutMilliseconds));
-		Assert.AreEqual("case-overridden-path", handle.StandardOutput.Trim());
+		Assert.AreEqual("case-overridden-path", (await handle.ReadStandardOutputAsync(TestContext.CancellationToken)).Trim());
 	}
 }

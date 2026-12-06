@@ -1194,7 +1194,10 @@ public sealed partial class PublicSurfaceGuardTests
 			"scenario: A host reads it from the controller to learn whether a popup is showing (EditorBindingGuide)."
 		),
 
-		("Toolkit.Subprocess: IProcessHandle", "adopter: tomb-gate4 tests return it from their fake process launcher."),
+		(
+			"Toolkit.Subprocess: IProcessHandle",
+			"scenario: A host that drives a started process itself, or fakes the launcher for it, takes this handle (SubprocessGuide)."
+		),
 
 		(
 			"Toolkit.Subprocess: IProcessLauncher",

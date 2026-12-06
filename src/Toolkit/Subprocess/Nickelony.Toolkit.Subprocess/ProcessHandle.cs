@@ -99,10 +99,6 @@ internal sealed class ProcessHandle : IProcessHandle
 	// indistinguishable from the released-process shape, so it must not be reported as the disposal result.
 	public int ExitCode => _gate.RunUnmasked(this, () => _process.ExitCode);
 
-	public string StandardOutput => _gate.Run(this, () => ValidateStandardOutput(_standardOutputTask).GetAwaiter().GetResult());
-
-	public string StandardError => _gate.Run(this, () => ValidateStandardError(_standardErrorTask).GetAwaiter().GetResult());
-
 	public bool StandardOutputTruncated => _gate.Run(this, () => _standardOutputTask is not null && _standardOutputTruncation.Truncated);
 
 	public bool StandardErrorTruncated => _gate.Run(this, () => _standardErrorTask is not null && _standardErrorTruncation.Truncated);
