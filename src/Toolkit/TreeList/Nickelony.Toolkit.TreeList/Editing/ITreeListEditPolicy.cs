@@ -5,6 +5,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// </summary>
 /// <typeparam name="TItem">The type of the items.</typeparam>
 /// <typeparam name="TKey">The type of the key of an item.</typeparam>
+/// <remarks>
+/// Members added after 1.0 arrive as default interface members, so a policy that the host wrote keeps compiling.
+/// </remarks>
 public interface ITreeListEditPolicy<TItem, TKey>
 	where TKey : notnull
 {

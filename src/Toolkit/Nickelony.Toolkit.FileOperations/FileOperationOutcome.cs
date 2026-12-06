@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>How a file operation ended.</summary>
+/// <remarks>
+/// The enum can grow as an operation learns another way to end, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum FileOperationOutcome
 {
 	/// <summary>No operation ended; no operation returns it.</summary>

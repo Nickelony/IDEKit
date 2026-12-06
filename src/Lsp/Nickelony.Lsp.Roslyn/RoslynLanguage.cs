@@ -6,6 +6,7 @@ namespace Nickelony.Lsp.Roslyn;
 /// so a profile differs by language only in the document language identifier, the display name and the source
 /// and project patterns it mirrors. A workspace that holds both languages uses one provider and one server process,
 /// through <see cref="RoslynLanguageServerProfileFactory.CreateForLanguages"/>.
+/// The enum can grow as the Roslyn server serves another language, and an existing value keeps its meaning.
 /// </remarks>
 public enum RoslynLanguage
 {

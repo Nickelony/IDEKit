@@ -6,6 +6,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// A dispatcher probes the tiers in order, the context first, so a binding of the active context beats an always-active
 /// binding of the other kind of stroke, as it beats one of its own kind.
+/// The set is closed because a binding is claimed by the active context or is active in every context, so a
+/// <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum KeyBindingTier
 {

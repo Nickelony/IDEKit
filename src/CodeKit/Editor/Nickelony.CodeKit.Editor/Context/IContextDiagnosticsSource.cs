@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <see cref="IChangeNotificationSource.Changed"/> is raised when the diagnostics of any document changed,
 /// and may be raised on any thread. <see cref="GetDiagnostics"/> runs on the dispatcher thread of the service,
 /// during <see cref="EditorContextService.Capture"/>.
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
 /// </remarks>
 public interface IContextDiagnosticsSource : IChangeNotificationSource
 {

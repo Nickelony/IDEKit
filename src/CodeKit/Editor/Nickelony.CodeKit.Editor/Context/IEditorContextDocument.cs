@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.Editor.Context;
 /// <remarks>
 /// Every member runs on the dispatcher thread of the service. <see cref="IChangeNotificationSource.Changed"/> is raised
 /// when the caret, the selection, the text, the visible lines or a member of the document changed.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface IEditorContextDocument : IChangeNotificationSource
 {

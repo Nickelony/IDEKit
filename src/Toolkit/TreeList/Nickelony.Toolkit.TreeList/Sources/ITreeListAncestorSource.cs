@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// A controller whose source implements this contract expands the ancestors of the items it selects by key,
 /// so the item that a creation, a rename or a drop brought in shows even when it sits in a folder that was collapsed
 /// or did not exist before.
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
 /// </remarks>
 public interface ITreeListAncestorSource<TKey>
 	where TKey : notnull

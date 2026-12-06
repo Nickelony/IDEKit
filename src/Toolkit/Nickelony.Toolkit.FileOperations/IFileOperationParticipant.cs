@@ -27,6 +27,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// that two services share is called by both at once. A member does not start an operation, an undo or a redo
 /// of the same service and wait for it, because the call would wait for the run the member is in: the service throws
 /// <see cref="InvalidOperationException"/> for an operation and refuses an undo or a redo.
+/// An undo or a redo of the same service that a member starts and does not await is refused at once when the member
+/// runs inside an undo or a redo, and when it runs inside an operation it is checked only when its entry runs, so it is
+/// refused while the run lasts and runs after the run ends.
 /// </para>
 /// <para>
 /// A participant that throws from <see cref="PrepareAsync"/> refuses the step with the message of the exception.
@@ -38,6 +41,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// supplies a participant for a host with a <c>Nickelony.CodeKit.Documents</c> store. The
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/FileOperationsGuide.md#participants">file operations guide</see>
 /// covers the order of the steps and the document store that a host connects.
+/// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a participant that the host wrote keeps compiling.
 /// </para>
 /// </remarks>
 public interface IFileOperationParticipant

@@ -4,6 +4,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// <remarks>
 /// A server that tells the two apart returns fewer actions for an <see cref="Automatic"/> request, which the editor
 /// sends as the caret moves, than for an <see cref="Invoked"/> one.
+/// The set is closed because a code action request comes from the user or from the editor as the caret moves, so a
+/// <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum CodeActionTriggerKind
 {

@@ -4,6 +4,7 @@ namespace Nickelony.Toolkit.Modal;
 /// <remarks>
 /// Every mode shows the same content and answers by the same roles. The settings that name a window apply
 /// to the <see cref="Window"/> mode only.
+/// The enum can grow as the package learns another way to present a modal, and an existing value keeps its meaning.
 /// </remarks>
 public enum ModalPresentationMode
 {

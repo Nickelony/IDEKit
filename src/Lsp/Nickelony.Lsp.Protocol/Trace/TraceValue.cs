@@ -9,6 +9,7 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// The wire values are the strings <c>off</c>, <c>messages</c> and <c>verbose</c>. A string outside them reads
 /// as <see cref="Off"/>.
+/// The enum can grow as a later protocol version adds a value, so a host that switches over it keeps a default branch.
 /// </remarks>
 [JsonConverter(typeof(TraceValueJsonConverter))]
 public enum TraceValue

@@ -3,6 +3,10 @@ using Nickelony.CodeKit.Documents.Failures;
 namespace Nickelony.CodeKit.Documents.Views.Coordination;
 
 /// <summary>Describes how attached views synchronized around a coordinator operation.</summary>
+/// <remarks>
+/// The enum can grow as the coordinator learns another way for the attached views to synchronize, so a host that
+/// switches over it keeps a default branch.
+/// </remarks>
 public enum DocumentViewSynchronizationOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>
@@ -30,6 +34,10 @@ public enum DocumentViewSynchronizationOutcome
 }
 
 /// <summary>Names why a view blocked a coordinator operation or remained unsynchronized after it.</summary>
+/// <remarks>
+/// The enum can grow as the coordinator learns another reason for a view to block an operation, so a host that switches
+/// over it keeps a default branch.
+/// </remarks>
 public enum DocumentViewSynchronizationIssueKind
 {
 	/// <summary>No kind was recorded; the coordinator never reports it, and an issue rejects it.</summary>

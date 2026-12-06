@@ -5,6 +5,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// The values mirror the LSP <c>InsertTextMode</c> numbers, so a provider maps a protocol mode one-to-one and reads
 /// a number this enum does not name as no mode. An item that names no mode takes <see cref="AdjustIndentation"/>,
 /// the default that the client advertises to the server.
+/// The set is closed because a multi-line commit text keeps its whitespace or takes the indentation of the caret line,
+/// so a <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum CompletionInsertTextMode
 {

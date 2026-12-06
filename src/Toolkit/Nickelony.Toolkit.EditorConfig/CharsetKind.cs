@@ -8,6 +8,8 @@ namespace Nickelony.Toolkit.EditorConfig;
 /// and <see cref="Utf8Bom"/> state whether the file starts with a byte-order mark; the specification names only the
 /// byte order of UTF-16, so see <see cref="Utf16BigEndian"/> and <see cref="Utf16LittleEndian"/> for what a writer
 /// does.
+/// The enum can grow as a later EditorConfig specification names another charset, which this version reads as no
+/// charset, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum CharsetKind
 {

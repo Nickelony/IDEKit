@@ -19,6 +19,10 @@ public sealed record ResourceOperationResult(ResourceOperation Operation, Resour
 }
 
 /// <summary>Describes how one file operation of a workspace edit ended.</summary>
+/// <remarks>
+/// The enum can grow as a workspace edit learns another way for a file operation to end, so a host that switches over
+/// it keeps a default branch.
+/// </remarks>
 public enum ResourceOperationOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

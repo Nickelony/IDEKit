@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Editor.Scanning;
 
 /// <summary>Identifies the kind of a comment described by a <see cref="CommentSpan"/>.</summary>
+/// <remarks>
+/// The set is closed because a comment ends at the end of its line or at a closing delimiter, so a
+/// <see langword="switch"/> over it needs no default branch.
+/// </remarks>
 public enum CommentKind
 {
 	/// <summary>

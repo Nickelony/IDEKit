@@ -9,8 +9,8 @@ namespace Nickelony.CodeKit.Documents;
 /// <c>Version</c> for optimistic concurrency, so an operation reports an expected-state failure instead of applying
 /// to a different document state. A started operation reports its <c>Canceled</c> outcome when the store is disposed;
 /// only a member invoked after disposal throws <see cref="ObjectDisposedException"/>.
-/// A host consumes this interface and does not implement it: <see cref="DocumentStore"/> is the one implementation, so
-/// a member that a minor release adds comes without a default implementation, and a test fake follows the interface.
+/// A host consumes this interface, and <see cref="DocumentStore"/> is its one implementation. Members added after 1.0
+/// arrive as default interface members, so a test fake or a decorator keeps compiling.
 /// </remarks>
 public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 {

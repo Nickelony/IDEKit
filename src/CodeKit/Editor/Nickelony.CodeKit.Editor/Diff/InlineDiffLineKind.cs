@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>Says where one line of an <see cref="InlineDiffDocument"/> came from.</summary>
+/// <remarks>
+/// The set is closed because a line of the merged text is in both texts, only in the original, or only in the modified
+/// text, so a <see langword="switch"/> over it needs no default branch.
+/// </remarks>
 public enum InlineDiffLineKind
 {
 	/// <summary>The line is in both texts.</summary>

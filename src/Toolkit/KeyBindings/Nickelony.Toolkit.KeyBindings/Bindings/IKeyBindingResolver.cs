@@ -14,6 +14,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// asks so that it can probe the context before the always-active claims for each reading of a key press.
 /// The members that take no tier answer the context tier and then the always-active tier.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IKeyBindingResolver
 {

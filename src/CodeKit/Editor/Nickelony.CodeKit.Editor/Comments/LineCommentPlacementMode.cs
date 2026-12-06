@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.Editor.Comments;
 /// <remarks>
 /// The placement only affects commenting: uncommenting finds the delimiter after the indentation of each line,
 /// wherever the placement put it.
+/// The enum can grow as the editor learns another place for the delimiter, and an existing value keeps its meaning.
 /// </remarks>
 public enum LineCommentPlacementMode
 {

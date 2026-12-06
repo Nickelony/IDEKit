@@ -52,6 +52,9 @@ public sealed record DocumentTextViewOptions
 /// Describes what a <see cref="DocumentTextViewBase"/> does with a conflict between the typed text and the text of
 /// another writer.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the view learns another way to settle a conflict, and an existing value keeps its meaning.
+/// </remarks>
 public enum DocumentTextViewConflictPolicy
 {
 	/// <summary>

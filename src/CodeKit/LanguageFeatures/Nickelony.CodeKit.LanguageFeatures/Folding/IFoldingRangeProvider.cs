@@ -10,6 +10,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Folding;
 /// <para>
 /// A host without a language server implements the contract over its own parser.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFoldingRangeProvider
 {

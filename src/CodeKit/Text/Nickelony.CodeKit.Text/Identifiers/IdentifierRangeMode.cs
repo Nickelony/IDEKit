@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Text.Identifiers;
 
 /// <summary>Determines how an identifier range is located relative to an offset.</summary>
+/// <remarks>
+/// The enum can grow as the lookup learns another way to locate a range relative to an offset, and an existing value
+/// keeps its meaning.
+/// </remarks>
 public enum IdentifierRangeMode
 {
 	/// <summary>

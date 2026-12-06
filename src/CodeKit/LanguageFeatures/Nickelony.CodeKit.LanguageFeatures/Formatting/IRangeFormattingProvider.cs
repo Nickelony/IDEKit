@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 /// The rules of <see cref="IFormattingProvider"/> apply: an implementation is safe to call from any thread,
 /// touches no UI state, rejects a <see langword="null"/> request with <see cref="ArgumentNullException"/> and observes
 /// the cancellation token.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IRangeFormattingProvider
 {

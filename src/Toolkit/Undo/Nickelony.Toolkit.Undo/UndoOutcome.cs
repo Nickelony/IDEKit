@@ -1,6 +1,10 @@
 namespace Nickelony.Toolkit.Undo;
 
 /// <summary>How an undo or a redo ended.</summary>
+/// <remarks>
+/// The enum can grow as a history learns another way for an undo or a redo to end, so a host that switches over it
+/// keeps a default branch.
+/// </remarks>
 public enum UndoOutcome
 {
 	/// <summary>No undo ended; no operation returns it.</summary>

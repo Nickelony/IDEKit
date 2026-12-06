@@ -7,6 +7,9 @@ namespace Nickelony.Toolkit.Docking;
 /// edit by calling <see cref="DockingSynchronizer.RequestReconcile"/>, and holds that call while a gesture
 /// is half done. Both members run on the thread of the library.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IDockingTarget
 {

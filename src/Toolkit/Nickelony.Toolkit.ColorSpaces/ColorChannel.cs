@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.ColorSpaces;
 
 /// <summary>Names one component of a color that an editor changes on its own.</summary>
+/// <remarks>
+/// The enum can grow as the package learns another color space, and an existing value keeps its meaning.
+/// </remarks>
 public enum ColorChannel
 {
 	/// <summary>The hue of an <see cref="HsvColor"/>, as a position on the full circle.</summary>

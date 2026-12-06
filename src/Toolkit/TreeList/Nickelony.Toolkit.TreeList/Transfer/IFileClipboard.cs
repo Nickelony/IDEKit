@@ -14,6 +14,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// A token that is canceled before the call ends it with an <see cref="OperationCanceledException"/> before any work is
 /// dispatched; a read or a write that the toolkit already dispatched is not interrupted.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFileClipboard
 {

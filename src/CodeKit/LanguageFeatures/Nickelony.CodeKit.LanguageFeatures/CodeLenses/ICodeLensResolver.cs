@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeLenses;
 /// on thread-pool threads, up to <c>CodeLensControllerOptions.MaxConcurrentResolves</c> at a time, and resolves the
 /// lens that the user runs from the UI thread. It is safe to call from any thread, does not block the caller's thread
 /// and does not touch UI state, as <see cref="ICodeLensProvider"/> requires.
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
 /// </remarks>
 public interface ICodeLensResolver
 {

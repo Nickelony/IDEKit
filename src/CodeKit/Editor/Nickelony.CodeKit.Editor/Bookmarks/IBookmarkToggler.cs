@@ -3,6 +3,7 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// <summary>Adds or removes the bookmark that a click on a bookmark margin asks for.</summary>
 /// <remarks>
 /// A render-only host implements <see cref="ToggleBookmark"/> as a no-op.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface IBookmarkToggler
 {

@@ -18,6 +18,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// safe to call from any thread, does not block the caller's thread and does not touch UI state, as
 /// <see cref="ICodeActionProvider"/> requires.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface ICodeActionResolver
 {

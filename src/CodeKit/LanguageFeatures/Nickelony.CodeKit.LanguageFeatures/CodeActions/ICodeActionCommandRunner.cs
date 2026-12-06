@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// its command in <see cref="Completion.CompletionItem.Command"/>, and the caller runs it after the commit.
 /// The caller starts a run for one chosen item, on the UI thread. An implementation is safe to call from any thread,
 /// does not block the caller's thread and does not touch UI state, as <see cref="ICodeActionProvider"/> requires.
+/// Members added after 1.0 arrive as default interface members, so a runner that the host wrote keeps compiling.
 /// </remarks>
 public interface ICodeActionCommandRunner
 {

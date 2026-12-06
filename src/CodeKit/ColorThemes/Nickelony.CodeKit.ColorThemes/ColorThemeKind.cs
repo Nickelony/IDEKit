@@ -8,6 +8,8 @@ namespace Nickelony.CodeKit.ColorThemes;
 /// the editor takes the kind from the <c>uiTheme</c> of the extension that contributes the file. A high-contrast kind
 /// takes the colors of its dark or light kind for a key the file leaves out, because the contrast of a theme follows
 /// the operating system, which a host selects through the theme variants of its toolkit.
+/// The set is closed because a theme is dark or light, each in a normal and a high-contrast form, so a
+/// <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum ColorThemeKind
 {

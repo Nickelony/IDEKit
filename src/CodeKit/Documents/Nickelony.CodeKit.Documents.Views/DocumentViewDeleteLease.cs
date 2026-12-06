@@ -11,6 +11,10 @@ namespace Nickelony.CodeKit.Documents.Views;
 public sealed record DocumentViewDeleteLeaseResult(DocumentViewDeleteLeaseOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of a view delete-lease operation.</summary>
+/// <remarks>
+/// The enum can grow as a lease operation learns another way to end, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum DocumentViewDeleteLeaseOutcome
 {
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>

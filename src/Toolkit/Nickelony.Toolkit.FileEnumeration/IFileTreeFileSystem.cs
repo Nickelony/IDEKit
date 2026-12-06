@@ -14,6 +14,9 @@ namespace Nickelony.Toolkit.FileEnumeration;
 /// The members run on any thread, and several calls can overlap.
 /// <see cref="LocalFileTreeFileSystem"/> reads the local disk.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a file system that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFileTreeFileSystem
 {

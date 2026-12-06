@@ -5,6 +5,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// A mutation reports the outcome of the binding set it produces, not only of the set it was asked to store:
 /// a <see cref="Conflict"/> or <see cref="PrefixConflict"/> can describe a binding another command keeps, or regains,
 /// when the operation removes or restores an entry.
+/// The enum can grow as the service learns another way for a validation or a mutation to end, so a host that switches
+/// over it keeps a default branch.
 /// </remarks>
 public enum KeyBindingOutcome
 {

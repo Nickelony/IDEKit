@@ -7,7 +7,7 @@ namespace Nickelony.Toolkit.TreeList;
 /// <remarks>
 /// An adapter reads the rows of its viewport with <see cref="GetRows"/> when <see cref="StateChanged"/> is raised,
 /// and reports the input of the user through the other members. Every member belongs to the thread that created
-/// the controller.
+/// the controller. Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ITreeListController
 {

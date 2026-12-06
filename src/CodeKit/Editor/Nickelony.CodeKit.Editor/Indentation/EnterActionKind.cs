@@ -4,6 +4,10 @@ namespace Nickelony.CodeKit.Editor.Indentation;
 /// Identifies how the indentation of a line differs from the indentation of the line above it, or that the line
 /// is left alone.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the indentation strategy learns another way to treat a new line, and an existing value keeps
+/// its meaning.
+/// </remarks>
 public enum EnterActionKind
 {
 	/// <summary>The new line keeps the indentation of the line above; the default value.</summary>

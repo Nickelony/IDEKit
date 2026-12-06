@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.Editor.AutoClosing;
 
 /// <summary>Identifies the kind of auto-closing action to apply.</summary>
+/// <remarks>
+/// The enum can grow as the editor learns another auto-closing action, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum AutoClosingActionKind
 {
 	/// <summary>

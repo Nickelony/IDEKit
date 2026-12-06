@@ -21,6 +21,9 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#views-on-their-own-dispatcher">document views lifecycle guide</see>
 /// states what stays closed across dispatchers.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a view that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IDocumentDispatcherView : IDocumentView
 {

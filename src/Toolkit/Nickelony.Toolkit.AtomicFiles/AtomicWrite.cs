@@ -89,6 +89,10 @@ public sealed record AtomicWriteOptions
 }
 
 /// <summary>Classifies how an atomic write ended.</summary>
+/// <remarks>
+/// The enum can grow as the writer learns another way for a write to end, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum AtomicWriteOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

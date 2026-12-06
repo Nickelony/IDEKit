@@ -16,6 +16,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// stops using it; <see cref="HandleDragOver"/> and <see cref="HandleDrop"/> throw
 /// <see cref="ObjectDisposedException"/> once it was disposed, so a view that outlives it fails where the host can find the mistake.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface ITreeListDragCoordinator
 {

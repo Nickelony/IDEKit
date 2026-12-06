@@ -10,6 +10,7 @@ namespace Nickelony.CodeKit.Editor.Bookmarks;
 /// should not call them from a per-change handler; the asynchronous members move the I/O off the calling thread.
 /// A store that persists beside or by the path of a file reports <see langword="false"/> for a document
 /// that has no file, such as an untitled one.
+/// Members added after 1.0 arrive as default interface members, so a store that the host wrote keeps compiling.
 /// </remarks>
 public interface IBookmarkStore
 {

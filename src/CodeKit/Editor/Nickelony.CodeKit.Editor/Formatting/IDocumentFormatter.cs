@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Formatting;
 
 /// <summary>Formats the text of a whole document without access to an editor.</summary>
+/// <remarks>
+/// Members added after 1.0 arrive as default interface members, so a formatter that the host wrote keeps compiling.
+/// </remarks>
 public interface IDocumentFormatter
 {
 	/// <summary>Formats the supplied document content, or declines the document.</summary>

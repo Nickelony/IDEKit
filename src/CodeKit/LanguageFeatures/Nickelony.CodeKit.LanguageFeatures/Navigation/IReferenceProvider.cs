@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// Implementations must be safe to call from any thread and must not touch UI state.
 /// Implementations reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call
 /// observes the supplied cancellation token.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IReferenceProvider
 {

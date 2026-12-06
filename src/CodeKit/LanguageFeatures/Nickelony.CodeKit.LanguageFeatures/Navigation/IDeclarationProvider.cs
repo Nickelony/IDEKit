@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// The request and its rules are those of <see cref="IDefinitionProvider"/>. A language distinguishes
 /// a declaration from a definition when it declares a symbol in one place and defines it in another, such as a header
 /// and its source file.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IDeclarationProvider
 {

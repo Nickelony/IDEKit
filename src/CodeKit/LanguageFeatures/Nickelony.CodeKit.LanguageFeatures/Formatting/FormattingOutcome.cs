@@ -1,6 +1,10 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Formatting;
 
 /// <summary>How a provider-backed document formatting ended.</summary>
+/// <remarks>
+/// The enum can grow as a formatting run learns another way to end, so a host that switches over it keeps a default
+/// branch.
+/// </remarks>
 public enum FormattingOutcome
 {
 	/// <summary>No outcome was recorded; no operation returns it.</summary>

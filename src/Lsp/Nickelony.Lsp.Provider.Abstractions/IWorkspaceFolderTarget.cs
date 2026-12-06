@@ -5,6 +5,7 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// A provider that starts with a set of workspace folders
 /// follows the changes the host reports here: its language server is told, and the file watching of each folder starts
 /// and stops with it. A host that never calls the members keeps the folders it started with.
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
 /// </remarks>
 public interface IWorkspaceFolderTarget
 {

@@ -12,6 +12,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// that cannot match a single typed character (entries are compared verbatim) is never used. The default data exposes
 /// its item's <see cref="CompletionItem.CommitCharacters"/>; custom data opts in by implementing this interface,
 /// and data without it is never accepted on a character.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ICompletionCommitCharacters
 {

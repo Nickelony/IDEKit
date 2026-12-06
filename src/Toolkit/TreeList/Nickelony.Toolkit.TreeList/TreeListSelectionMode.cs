@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.TreeList;
 
 /// <summary>How many rows of a tree list the user can select.</summary>
+/// <remarks>
+/// The enum can grow as the list offers another way to select rows, and an existing value keeps its meaning.
+/// </remarks>
 public enum TreeListSelectionMode
 {
 	/// <summary>No row is selectable; the current row still moves.</summary>

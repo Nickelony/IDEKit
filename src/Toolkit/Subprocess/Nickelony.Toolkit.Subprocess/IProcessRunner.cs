@@ -12,6 +12,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <c>ConfigureAwait(false)</c>, deadlocks when <see cref="Run"/> is called on a UI thread through the default body.
 /// A decorator therefore forwards <see cref="Run"/> to the <see cref="Run"/> of the runner it wraps.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a runner that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IProcessRunner
 {

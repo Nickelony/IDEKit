@@ -28,6 +28,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// accept a cancellation token to bound that wait, and a caller that must block calls
 /// <c>GetAwaiter().GetResult()</c> on the task and chooses its own bound.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IProcessHandle : IDisposable
 {

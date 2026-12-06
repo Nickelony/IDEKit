@@ -4,6 +4,7 @@ namespace Nickelony.CodeKit.Text;
 /// <remarks>
 /// Offsets are zero-based UTF-16 positions and line numbers are one-based. Implementations capture their content
 /// at construction time.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ITextSnapshot : ITextCharSource
 {

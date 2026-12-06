@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.CodeActions;
 /// request with <see cref="ArgumentNullException"/>. A provider that offers an action without its edit
 /// also implements <see cref="ICodeActionResolver"/>, and one whose actions carry a <see cref="CodeActionCommand"/>
 /// implements <see cref="ICodeActionCommandRunner"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface ICodeActionProvider
 {

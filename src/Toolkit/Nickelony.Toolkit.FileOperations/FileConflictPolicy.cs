@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.FileOperations;
 
 /// <summary>What happens to an item that would land on an existing one.</summary>
+/// <remarks>
+/// The enum can grow as the operations learn another way to settle a conflict, and an existing value keeps its meaning.
+/// </remarks>
 public enum FileConflictPolicy
 {
 	/// <summary>

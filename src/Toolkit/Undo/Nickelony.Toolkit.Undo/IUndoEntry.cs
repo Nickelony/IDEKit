@@ -13,6 +13,9 @@ namespace Nickelony.Toolkit.Undo;
 /// change leaves the history as it was. Any other exception ends the run as a failure with a barrier, because the entry
 /// may have changed part of the state.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an entry that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IUndoEntry
 {

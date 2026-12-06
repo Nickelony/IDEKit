@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.Text.Editing;
 /// operations were applied. Offsets are valid only for the content they were prepared against, so compare the captured
 /// version before applying or use <see cref="ITextEditVersionTarget.TryApply(PreparedTextEdits, long)"/> to check
 /// and apply as one step.
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
 /// </remarks>
 public interface ITextEditTarget
 {

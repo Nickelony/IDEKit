@@ -10,6 +10,7 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays
 /// representable as an unnamed enum value so a newer server does not invalidate a response. Hosts that map the kind
 /// onto a library taxonomy choose their own fallback, because the protocol defines no default symbol kind.
+/// The enum can grow as a later protocol version adds a kind, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum SymbolKind
 {

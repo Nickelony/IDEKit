@@ -17,6 +17,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// so a host that holds only an <see cref="IDiagnosticsSource"/> reads it with a type test,
 /// for example <c>source as IWorkspaceDiagnosticsSource</c>.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IWorkspaceDiagnosticsSource
 {

@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// The request and its rules are those of <see cref="IDefinitionProvider"/>: a provider that resolves
 /// by position reads <see cref="DefinitionRequest.SymbolOffset"/>, one that resolves by name returns
 /// <see langword="null"/> for a blank name, and the call observes the supplied cancellation token.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface ITypeDefinitionProvider
 {

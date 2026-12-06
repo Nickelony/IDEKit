@@ -79,6 +79,10 @@ namespace Nickelony.CodeKit.Documents.Views;
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// A capability added after 1.0 arrives as a sibling interface that the coordinator reads with a type test, as it reads
+/// <see cref="IDocumentPublishingView"/>, so a view that lacks it stays valid.
+/// </para>
 /// </remarks>
 public interface IDocumentView
 {

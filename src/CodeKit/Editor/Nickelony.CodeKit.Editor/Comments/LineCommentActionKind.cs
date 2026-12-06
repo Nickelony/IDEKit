@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Comments;
 
 /// <summary>Specifies the line-comment operation applied to lines touched by a selection.</summary>
+/// <remarks>
+/// The set is closed because an operation adds the delimiter, removes it, or chooses between the two.
+/// </remarks>
 public enum LineCommentActionKind
 {
 	/// <summary>Adds the line-comment delimiter to each non-whitespace selected line.</summary>

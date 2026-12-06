@@ -22,6 +22,9 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <see cref="WritableFileTreeFileSystemDecorator.Delete"/>, and the service records that delete as a barrier
 /// in the undo history.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFileTrash
 {

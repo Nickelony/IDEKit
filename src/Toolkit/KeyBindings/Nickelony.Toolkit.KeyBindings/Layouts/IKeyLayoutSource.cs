@@ -14,6 +14,9 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// A source never throws: a query that fails answers the layout it had, or <see cref="KeyLayout.UsQwerty"/>,
 /// so a dispatch and a validation never fail for the layout. <see cref="Changed"/> may be raised on any thread.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IKeyLayoutSource
 {

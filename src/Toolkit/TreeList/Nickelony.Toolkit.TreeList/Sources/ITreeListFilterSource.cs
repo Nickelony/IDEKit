@@ -17,6 +17,9 @@ namespace Nickelony.Toolkit.TreeList;
 /// A source matches a name with a <see cref="TreeListFilterMatcher"/>, so the rows and the search agree
 /// on what a text finds.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface ITreeListFilterSource<TKey>
 	where TKey : notnull

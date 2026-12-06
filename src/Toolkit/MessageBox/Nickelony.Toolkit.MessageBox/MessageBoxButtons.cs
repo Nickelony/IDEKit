@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.MessageBox;
 
 /// <summary>The set of preset buttons a message box shows, named as the Windows message box names them.</summary>
+/// <remarks>
+/// The enum can grow as the package learns another preset set, and an existing value keeps its meaning.
+/// </remarks>
 public enum MessageBoxButtons
 {
 	/// <summary>One OK button.</summary>

@@ -4,6 +4,8 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// The numeric values match the protocol values and are serialized as numbers. A value outside the defined range stays
 /// representable as an unnamed enum value, and hosts decide how to present unknown or missing severities.
+/// The enum can grow as a later protocol version adds a severity, so a host that switches over it keeps a default
+/// branch.
 /// </remarks>
 public enum DiagnosticSeverity
 {

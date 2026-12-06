@@ -14,6 +14,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// sends the server <c>textDocument/willSave</c> or <c>textDocument/willSaveWaitUntil</c>. The save awaits
 /// <see cref="WillSaveDocumentAsync"/>, which the host may call from any thread, unlike the synchronous calls of
 /// <see cref="IDocumentSynchronizationTarget"/>, which arrive on the thread of the caller.
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
 /// </remarks>
 public interface IWillSaveTarget
 {

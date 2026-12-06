@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.DragAndDrop;
 
 /// <summary>The modifier keys held during a click, a key press or a drag.</summary>
+/// <remarks>
+/// The set is closed because a keyboard offers these four modifier roles and the adapters report no other.
+/// </remarks>
 [Flags]
 public enum InputModifiers
 {

@@ -1,6 +1,9 @@
 namespace Nickelony.Toolkit.Modal;
 
 /// <summary>The keys a button answers, which a modal maps to its default and cancel buttons.</summary>
+/// <remarks>
+/// The flags can grow as a modal answers another key with a button, and an existing flag keeps its value.
+/// </remarks>
 [Flags]
 public enum ModalButtonRoles
 {

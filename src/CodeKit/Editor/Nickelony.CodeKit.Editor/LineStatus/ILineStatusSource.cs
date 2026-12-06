@@ -9,6 +9,7 @@ namespace Nickelony.CodeKit.Editor.LineStatus;
 /// return an empty list rather than <see langword="null"/>, and cache the result. A source that also raises
 /// <see cref="IChangeNotificationSource.Changed"/> spares the host a manual invalidation, and an overview ruler
 /// then reads it again only after the event or a change of the text.
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
 /// </remarks>
 public interface ILineStatusSource
 {

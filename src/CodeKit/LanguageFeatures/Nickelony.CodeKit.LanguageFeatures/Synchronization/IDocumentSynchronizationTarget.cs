@@ -23,6 +23,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Synchronization;
 /// the number of the text it computed the edit for, as <see cref="Editing.TextDocumentEdit.Version"/> says, so the
 /// caller can refuse an edit whose document moved on.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a target that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IDocumentSynchronizationTarget
 {

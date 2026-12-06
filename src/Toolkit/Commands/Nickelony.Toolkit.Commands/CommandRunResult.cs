@@ -76,6 +76,8 @@ public sealed class CommandRunResult
 /// <summary>Describes how a command run ended.</summary>
 /// <remarks>
 /// Only <see cref="Completed"/> means the handler returned.
+/// The enum can grow as a runner learns another way for a command run to end, so a host that switches over it keeps a
+/// default branch.
 /// </remarks>
 public enum CommandRunOutcome
 {

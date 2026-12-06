@@ -7,6 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentLinks;
 /// The host that opens a link calls it for the one link the user chose, never for every listed link,
 /// and only when <see cref="DocumentLink.Target"/> is <see langword="null"/>. The host starts the call on the UI thread.
 /// An implementation is safe to call from any thread, does not block the caller's thread and does not touch UI state.
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
 /// </remarks>
 public interface IDocumentLinkResolver
 {

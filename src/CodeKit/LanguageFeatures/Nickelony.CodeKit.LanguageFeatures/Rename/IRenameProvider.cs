@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Rename;
 /// Implementations reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>, and the call
 /// observes the supplied cancellation token. A host that wants the user to see the edits before they apply passes
 /// the edit to <see cref="RenamePreviewBuilder"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IRenameProvider
 {
@@ -30,8 +31,7 @@ public interface IRenameProvider
 	/// </para>
 	/// <para>
 	/// The default implementation answers <see cref="RenamePreparationOutcome.Unsupported"/>, which a host reads as a
-	/// provider that cannot say whether a position is renamable. It is also the growth route of this interface: a member
-	/// that a later release adds arrives as a default member, so a provider keeps compiling.
+	/// provider that cannot say whether a position is renamable.
 	/// </para>
 	/// </remarks>
 	Task<RenamePreparationResult> PrepareRenameAsync(RenamePreparationRequest request, CancellationToken cancellationToken = default)

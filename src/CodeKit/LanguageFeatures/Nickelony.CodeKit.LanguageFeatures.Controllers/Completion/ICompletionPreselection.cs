@@ -8,6 +8,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 /// and selects a preselected item that survived the list's filtering, because the producer's explicit answer overrides
 /// the editor's best-match ranking. The default data exposes its item's <see cref="CompletionItem.Preselect"/>;
 /// custom data opts in like <see cref="ICompletionCommitCharacters"/>, and data without it is never preselected.
+/// Members added after 1.0 arrive as default interface members, so an implementation keeps compiling.
 /// </remarks>
 public interface ICompletionPreselection
 {

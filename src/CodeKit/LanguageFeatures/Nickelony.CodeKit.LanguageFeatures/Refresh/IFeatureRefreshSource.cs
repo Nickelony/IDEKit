@@ -11,6 +11,9 @@ namespace Nickelony.CodeKit.LanguageFeatures.Refresh;
 /// The event is raised on a thread of the provider's choosing, so a handler marshals to the thread of its view
 /// and returns quickly.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a source that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IFeatureRefreshSource
 {

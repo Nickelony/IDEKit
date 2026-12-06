@@ -8,6 +8,9 @@ namespace Nickelony.CodeKit.Documents.Views;
 public sealed record DocumentViewOpenResult(DocumentViewOpenOutcome Outcome, DocumentOperationFailure? Failure = null);
 
 /// <summary>Describes the outcome of attaching a view.</summary>
+/// <remarks>
+/// The enum can grow as an attach learns another way to end, so a host that switches over it keeps a default branch.
+/// </remarks>
 public enum DocumentViewOpenOutcome
 {
 	/// <summary>No outcome was recorded; a view never returns it, and the coordinator treats it as a failure.</summary>

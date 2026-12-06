@@ -6,6 +6,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Completion;
 /// a protocol format one-to-one and treats an unknown value as <see cref="PlainText"/>. A <see cref="Snippet"/> commit
 /// text (<see cref="CompletionItem.InsertText"/> or <see cref="CompletionTextEdit.NewText"/>) carries snippet syntax
 /// that a host expands before insertion; tab navigation and undo grouping stay host behavior.
+/// The set is closed because a commit text is plain text or carries snippet syntax, so a <see langword="switch"/> over
+/// it needs no default branch.
 /// </remarks>
 public enum CompletionInsertTextFormat
 {

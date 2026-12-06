@@ -8,6 +8,7 @@ namespace Nickelony.Toolkit.Dialogs;
 /// The service asks the resolver for the owner of each dialog and picker it shows. The resolver of a host that keeps the
 /// views of its view models in a place the standard resolver does not search, such as a window it creates itself, implements
 /// this contract.
+/// Members added after 1.0 arrive as default interface members, so a resolver that the host wrote keeps compiling.
 /// </remarks>
 public interface IDialogOwnerResolver<TOwner>
 	where TOwner : class

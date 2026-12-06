@@ -5,6 +5,7 @@ namespace Nickelony.Lsp.Protocol;
 /// The numeric values match the protocol values. A value outside the defined range, including a member that a later
 /// protocol version adds, stays representable as an unnamed enum value and is treated like <see cref="Log"/>, as is
 /// a missing severity.
+/// The enum can grow as a later protocol version adds a type, so a host that switches over it keeps a default branch.
 /// </remarks>
 public enum MessageType
 {

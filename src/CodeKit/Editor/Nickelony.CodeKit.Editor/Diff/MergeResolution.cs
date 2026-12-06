@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.Editor.Diff;
 
 /// <summary>Selects what a merge view writes into the result for a conflict.</summary>
+/// <remarks>
+/// The enum can grow as a merge view offers another resolution of a conflict, and an existing value keeps its meaning.
+/// </remarks>
 public enum MergeResolution
 {
 	/// <summary>The lines of the current side, which a text merge calls ours.</summary>

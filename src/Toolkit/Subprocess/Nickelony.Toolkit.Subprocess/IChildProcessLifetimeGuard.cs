@@ -15,6 +15,9 @@ namespace Nickelony.Toolkit.Subprocess;
 /// A guard never throws: it reports a failure to bind through the <see cref="ChildProcessBindResult"/> so the caller
 /// can continue and log it. A caller invokes a guard on its startup path, so a bind must be cheap and must not block.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive as default interface members, so a guard that the host wrote keeps compiling.
+/// </para>
 /// </remarks>
 public interface IChildProcessLifetimeGuard
 {

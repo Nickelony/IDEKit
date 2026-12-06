@@ -1,6 +1,9 @@
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Hierarchy;
 
 /// <summary>Names which side of an item a <see cref="HierarchyTree"/> lists below it.</summary>
+/// <remarks>
+/// The enum can grow as a hierarchy tree lists another side of an item, and an existing value keeps its meaning.
+/// </remarks>
 public enum HierarchyDirection
 {
 	/// <summary>The callers of the item.</summary>

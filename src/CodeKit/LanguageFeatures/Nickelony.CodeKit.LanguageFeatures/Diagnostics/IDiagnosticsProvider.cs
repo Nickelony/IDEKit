@@ -6,6 +6,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// may be touched. This permits the host to run full-document detection on the thread pool when the work is CPU-bound.
 /// Implementations must reject a <see langword="null"/> request with <see cref="ArgumentNullException"/>.
 /// A producer that pushes diagnostics on its own schedule implements <see cref="IDiagnosticsSource"/>.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IDiagnosticsProvider
 {

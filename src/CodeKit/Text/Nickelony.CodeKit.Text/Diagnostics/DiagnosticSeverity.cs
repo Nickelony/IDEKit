@@ -6,6 +6,8 @@ namespace Nickelony.CodeKit.Text.Diagnostics;
 /// the default value, has the lowest underlying value, so a severity order must be defined explicitly instead of taken
 /// from the underlying values. Protocol packages map their own severity numbers explicitly instead of casting
 /// them into this enum.
+/// The set is closed because a diagnostic is an error, a warning, information, or a hint, the levels of the LSP, or has
+/// none, so a <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum DiagnosticSeverity
 {

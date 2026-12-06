@@ -6,6 +6,7 @@ namespace Nickelony.Toolkit.FileWatching;
 /// changes missed while the watcher was unavailable. A tracker that captures a different file view than the watcher
 /// produces a delta that does not match the forwarded changes. A test that replaces one engine should therefore replace
 /// the other.
+/// Members added after 1.0 arrive as default interface members, so a tracker that the host wrote keeps compiling.
 /// </remarks>
 public interface IFileSnapshotTracker
 {

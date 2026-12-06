@@ -7,6 +7,8 @@ namespace Nickelony.Toolkit.KeyBindings;
 /// <remarks>
 /// The <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/KeyPositionDesign.md">key position design</see>
 /// owns the model and the reason for it.
+/// The set is closed because a stroke names its key by the character that the layout gives it or by its place on the
+/// keyboard, so a <see langword="switch"/> over it needs no default branch.
 /// </remarks>
 public enum KeyStrokeKind
 {

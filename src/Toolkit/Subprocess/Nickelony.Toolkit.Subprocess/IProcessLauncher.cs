@@ -4,6 +4,7 @@ namespace Nickelony.Toolkit.Subprocess;
 /// <remarks>
 /// A consumer that only waits for an outcome types against <see cref="IProcessRunner"/> instead, so its fake
 /// needs no handle. <see cref="ProcessRunner"/> implements both interfaces.
+/// Members added after 1.0 arrive as default interface members, so a launcher that the host wrote keeps compiling.
 /// </remarks>
 public interface IProcessLauncher
 {

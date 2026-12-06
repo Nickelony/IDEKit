@@ -38,6 +38,7 @@ public readonly record struct UndoReadiness(UndoReadinessKind Kind, string? Reas
 }
 
 /// <summary>How an entry answers whether it can run.</summary>
+/// <remarks>The set is closed because an entry can run now, can run later, or can never run again.</remarks>
 public enum UndoReadinessKind
 {
 	/// <summary>The entry can run now.</summary>

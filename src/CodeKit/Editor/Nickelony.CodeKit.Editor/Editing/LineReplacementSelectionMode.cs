@@ -5,6 +5,7 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// The zero value is <see cref="Collapse"/>, the most common choice, so a <see langword="default"/>
 /// value collapses the selection; the Framework Design Guidelines give zero to the most common default when no inert
 /// member fits.
+/// The set is closed because the selection either collapses after a replacement or covers the replaced text.
 /// </remarks>
 public enum LineReplacementSelectionMode
 {

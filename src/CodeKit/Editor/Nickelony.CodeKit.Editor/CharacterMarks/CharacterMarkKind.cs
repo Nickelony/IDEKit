@@ -4,6 +4,10 @@ namespace Nickelony.CodeKit.Editor.CharacterMarks;
 /// The kind of a marked character, which a host turns on with an option
 /// of its own in <see cref="CharacterMarkOptions"/>.
 /// </summary>
+/// <remarks>
+/// The enum can grow as the editor learns another kind of character to mark, so a host that switches over it keeps a
+/// default branch.
+/// </remarks>
 public enum CharacterMarkKind
 {
 	/// <summary>

@@ -4,6 +4,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Navigation;
 /// <remarks>
 /// The request and its rules are those of <see cref="IDefinitionProvider"/>. An abstract member or an interface
 /// has any number of implementations, so the answer is a list that a host shows when it holds more than one location.
+/// Members added after 1.0 arrive as default interface members, so a provider that the host wrote keeps compiling.
 /// </remarks>
 public interface IImplementationProvider
 {
