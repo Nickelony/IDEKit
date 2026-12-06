@@ -90,7 +90,20 @@ Reservations are claims under the same lock. A delete is keyed by document, and 
   waits.
 
 Only an open and a folder operation wait for a claim. A gated file operation returns `OperationInProgress` at
-once. A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
+once, and that stays the default. A host that meets the refusal in the ordinary course, such as a save that races a
+file watcher's reload, waits a bounded time with `DocumentOperationRetry.WhileInProgressAsync`, which repeats the call
+while the host's predicate names the refusal and returns the last result when the attempts run out:
+
+```csharp
+DocumentSaveResult saved = await DocumentOperationRetry.WhileInProgressAsync(
+    token => store.SaveAsync(request, token),
+    result => result.Outcome == DocumentSaveOutcome.OperationInProgress,
+    attempts: 20,
+    delay: TimeSpan.FromMilliseconds(50),
+    cancellationToken);
+```
+
+A rename or save-as into a path that a claim covers returns `DestinationBusy` at once, or
 `DestinationTracked` when another tracked document holds the path, and neither touches the disk. The [document
 store guide](DocumentStoreGuide.md#folder-operations) gives the subtree rules.
 

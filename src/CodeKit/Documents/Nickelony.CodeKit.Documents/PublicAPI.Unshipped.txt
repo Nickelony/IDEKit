@@ -4,6 +4,7 @@ Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithLogical = 
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.Deconstruct(out string! SourceFolderPath, out string! DestinationFolderPath) -> void
 Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.DocumentFolderRenameRequest(string! SourceFolderPath, string! DestinationFolderPath) -> void
+Nickelony.CodeKit.Documents.DocumentOperationRetry
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.BlockedByViews = 13 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath) -> void
 Nickelony.CodeKit.Documents.DocumentRenameRequest.DocumentRenameRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, string! DestinationPath) -> void
@@ -921,6 +922,7 @@ override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTarget.ToStr
 override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.Equals(object? obj) -> bool
 override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.GetHashCode() -> int
 override Nickelony.CodeKit.Documents.Replacement.DocumentReplacementTargetResult.ToString() -> string!
+static Nickelony.CodeKit.Documents.DocumentOperationRetry.WhileInProgressAsync<TResult>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<TResult>!>! operation, System.Func<TResult, bool>! isInProgress, int attempts = 20, System.TimeSpan? delay = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
 static Nickelony.CodeKit.Documents.DocumentSaveRequest.operator !=(Nickelony.CodeKit.Documents.DocumentSaveRequest? left, Nickelony.CodeKit.Documents.DocumentSaveRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentSaveRequest.operator ==(Nickelony.CodeKit.Documents.DocumentSaveRequest? left, Nickelony.CodeKit.Documents.DocumentSaveRequest? right) -> bool
 static Nickelony.CodeKit.Documents.DocumentSaveResult.operator !=(Nickelony.CodeKit.Documents.DocumentSaveResult? left, Nickelony.CodeKit.Documents.DocumentSaveResult? right) -> bool
