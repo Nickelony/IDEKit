@@ -172,8 +172,10 @@ A destination that another tracked document shows reports `DestinationTracked`, 
 
 A folder rename accepts `Overwrite` too, with the same set-aside order, put-back and `LeftoverPath` for the
 destination folder and everything below it. It requires the source to be an existing folder before it touches
-the destination, and reports `MoveFailed` otherwise. A destination that is an ancestor of the source or a folder inside it reports
-`DestinationExists`, and a rename that only changes the case of the folder replaces nothing.
+the destination, and reports `MoveFailed` otherwise, unless the source folder is missing and every tracked
+document below it has no file: that rename retargets them without a move, as described above, and replaces
+nothing. A destination that is an ancestor of the source or a folder inside it reports `DestinationExists`,
+and a rename that only changes the case of the folder replaces nothing.
 
 A change of a document's identity is a rename in this package and in the language-server provider, whose
 `RenameDocument` receives it.

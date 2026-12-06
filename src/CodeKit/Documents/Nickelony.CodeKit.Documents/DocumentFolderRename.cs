@@ -16,7 +16,10 @@ namespace Nickelony.CodeKit.Documents;
 /// <item>
 /// <description>
 /// It requires the source to be an existing folder,
-/// and reports <see cref="DocumentFolderRenameOutcome.MoveFailed"/> otherwise.
+/// and reports <see cref="DocumentFolderRenameOutcome.MoveFailed"/> otherwise, unless the source
+/// folder does not exist and every tracked descendant
+/// has no file: the rename then retargets them without a move and replaces nothing, so anything at the destination
+/// reports <see cref="DocumentFolderRenameOutcome.DestinationExists"/>.
 /// </description>
 /// </item>
 /// <item>
