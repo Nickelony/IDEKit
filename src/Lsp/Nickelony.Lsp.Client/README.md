@@ -27,7 +27,7 @@ await using var client = new LanguageServerClient(["/home/user/workspace"], tran
 
 client.DiagnosticsPublished += (_, eventArgs) =>
 {
-    // eventArgs.Parameters is an owned snapshot; marshal to the UI thread.
+    // eventArgs.Parameters is an immutable payload; marshal to the UI thread.
 };
 
 LanguageServerStartupResult started = await client.EnsureStartedAsync(CancellationToken.None);
