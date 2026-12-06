@@ -1,4 +1,6 @@
 #nullable enable
+Nickelony.CodeKit.Documents.DocumentCloseRequest.DiscardUnsavedChanges.get -> bool
+Nickelony.CodeKit.Documents.DocumentCloseRequest.DiscardUnsavedChanges.init -> void
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithDisk = 1 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithLogical = 2 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode

@@ -370,6 +370,17 @@ state lock and takes no disk gate, and it reports `OperationInProgress` while an
 so it never removes a document from under an operation. A replacement that ran first has made the document dirty or
 advanced its version, and the close reports `UnsavedChanges` or `StaleVersion` accordingly.
 
+A close that gives up the unsaved text sets `DiscardUnsavedChanges` on the request, so the close-without-saving
+flow takes one call and no edit can land between a `Discard` and the `Close`:
+
+```csharp
+DocumentCloseResult closed = store.Close(new DocumentCloseRequest(snapshot.Identity) { DiscardUnsavedChanges = true });
+```
+
+The close still checks the identity, so an edit that landed after the host read the snapshot reports `StaleVersion`
+instead of dropping text the host never saw, and a document that an operation holds still reports
+`OperationInProgress`. The coordinator of the views package takes the same request.
+
 After a close, a request that carries the closed identity reports `DocumentNotFound`, and `OpenAsync` of the
 path reads the file again as a new document with a new `DocumentKey`. The reload coordinator drops a file change
 for the path, because the store tracks nothing at that path.

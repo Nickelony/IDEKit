@@ -372,7 +372,10 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 		CancellationToken cancellationToken = default
 	);
 
-	/// <summary>Stops tracking a document that no view is attached to and that has no unsaved changes.</summary>
+	/// <summary>
+	/// Stops tracking a document that no view is attached to and that has no unsaved changes, or whose request sets
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/>.
+	/// </summary>
 	/// <param name="request">The close request.</param>
 	/// <param name="cancellationToken">A token that can cancel the close before it reaches the store.</param>
 	/// <returns>
@@ -384,7 +387,9 @@ public interface IDocumentViewCoordinator : IAsyncDisposable
 	/// <exception cref="ObjectDisposedException">The coordinator has been stopped or disposed.</exception>
 	/// <remarks>
 	/// Any attached view blocks the close,
-	/// whatever its state, because the view shows the document, so the host detaches or closes the views first. The
+	/// whatever its state, because the view shows the document, so the host detaches or closes the views first.
+	/// <see cref="DocumentCloseRequest.DiscardUnsavedChanges"/> drops the unsaved text of the document in the same step as the
+	/// close, under the store lock. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsLifecycleGuide.md#closing-documents">document views lifecycle guide</see>
 	/// describes the close.
 	/// </remarks>

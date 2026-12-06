@@ -3,7 +3,8 @@ using static Nickelony.CodeKit.Documents.DocumentResultFactory;
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>
-/// Stops the store from tracking a document that holds no unsaved changes and that no file operation holds.
+/// Stops the store from tracking a document that holds no unsaved changes, or whose request discards them, and that no
+/// file operation holds.
 /// </summary>
 /// <remarks>
 /// The close runs synchronously under the store lock and takes no disk gate. Like every other admission,
@@ -30,7 +31,7 @@ internal sealed class DocumentCloser
 
 	/// <summary>
 	/// Stops tracking the document the request names, unless the request is stale or the document is held
-	/// or has unsaved changes.
+	/// or has unsaved changes that the request does not discard.
 	/// </summary>
 	/// <param name="request">The close request.</param>
 	/// <returns>
@@ -60,7 +61,7 @@ internal sealed class DocumentCloser
 
 			DocumentSnapshot snapshot = CreateSnapshot(document);
 
-			if (document.IsDirty)
+			if (document.IsDirty && !request.DiscardUnsavedChanges)
 				return CreateCloseResult(request, DocumentCloseOutcome.UnsavedChanges, snapshot);
 
 			_tracker.RemoveDocument(document.DocumentUri);

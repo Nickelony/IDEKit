@@ -118,6 +118,30 @@ public sealed partial class DocumentViewCoordinatorTests
 	}
 
 	[TestMethod]
+	public async Task CloseAsync_OfAnUnattachedDirtyDocumentThatDiscardsItsChanges_ClosesItInOneStepAndWritesNothing()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		DocumentSnapshot opened = await OpenUnattachedAsync(fixture);
+
+		DocumentViewCoordinatorDocumentResult<DocumentMutationResult> replaced = await fixture.Coordinator.ReplaceAsync(
+			new DocumentReplaceRequest(opened.Identity, "edited", opened.FileFormat),
+			TestContext.CancellationToken
+		);
+
+		DocumentSnapshot edited = replaced.StoreResult!.Snapshot!;
+
+		DocumentViewCoordinatorDocumentResult<DocumentCloseResult> closed = await fixture.Coordinator.CloseAsync(
+			new DocumentCloseRequest(edited.Identity) { DiscardUnsavedChanges = true },
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentCloseOutcome.Closed, closed.StoreResult?.Outcome);
+		Assert.IsFalse(fixture.Store.TryGetSnapshot(edited.DocumentUri, out _));
+		Assert.AreNotEqual("edited", await File.ReadAllTextAsync(fixture.DocumentPath, TestContext.CancellationToken));
+	}
+
+	[TestMethod]
 	public async Task CloseAsync_WithTheIdentityOfAnEarlierInstance_ReportsTheStoreOutcomeEvenWhileAViewIsAttachedToTheNewOne()
 	{
 		await using var fixture = new CoordinatorTestHost();
