@@ -1,5 +1,6 @@
 #nullable enable
 Nickelony.Toolkit.RecycleBin.RecycleOutcome
+Nickelony.Toolkit.RecycleBin.RecycleOutcome.Canceled = 5 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
 Nickelony.Toolkit.RecycleBin.RecycleOutcome.Failed = 3 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
 Nickelony.Toolkit.RecycleBin.RecycleOutcome.LocationUnknown = 4 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
 Nickelony.Toolkit.RecycleBin.RecycleOutcome.Recycled = 1 -> Nickelony.Toolkit.RecycleBin.RecycleOutcome
