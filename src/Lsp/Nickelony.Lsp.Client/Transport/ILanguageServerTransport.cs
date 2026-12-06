@@ -25,11 +25,15 @@ namespace Nickelony.Lsp.Client;
 /// </item>
 /// <item>
 /// <description>
-/// Implementations may run on a background thread during startup and must be thread-safe when one instance serves
-/// several clients.
+/// <see cref="ConnectAsync"/> runs on the thread that calls <c>ILanguageServerClient.EnsureStartedAsync</c> or on a thread-pool
+/// thread, so an implementation assumes neither. It may complete synchronously, and the start treats a synchronous
+/// throw as it treats a faulted task. An implementation must be thread-safe when one instance serves several clients.
 /// </description>
 /// </item>
 /// </list>
+/// <para>
+/// Members added after 1.0 arrive only as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface ILanguageServerTransport
 {
