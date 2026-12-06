@@ -252,7 +252,7 @@ public sealed class DragAndDropBehaviorTests
 	}
 
 	[TestMethod]
-	public void AControlPressOnASelectedItemOfASelection_WaitsForTheRelease_AndThenTogglesThatItem()
+	public void APrimaryPressOnASelectedItemOfASelection_WaitsForTheRelease_AndThenTogglesThatItem()
 	{
 		using DragAndDropListTestHost host = new();
 
@@ -267,7 +267,7 @@ public sealed class DragAndDropBehaviorTests
 	}
 
 	[TestMethod]
-	public void AControlDragOfASelection_CarriesTheWholeSelection()
+	public void APrimaryDragOfASelection_CarriesTheWholeSelection()
 	{
 		using DragAndDropListTestHost host = new();
 

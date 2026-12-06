@@ -492,8 +492,8 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		if (ItemNodeAt(rowIndex) is not { } node)
 			return false;
 
-		// A press with Shift extends the range at once. A plain press and a Control press on a selected row of several wait, because the press may
-		// start a drag of all of them, and Control is the key that turns that drag into a copy.
+		// A press with Shift extends the range at once. A plain press and a press with the primary modifier on a selected row of several wait,
+		// because the press may start a drag of all of them, and the primary modifier is what turns that drag into a copy.
 		bool waits = (modifiers & InputModifiers.Shift) == InputModifiers.None;
 
 		if (waits && _options.SelectionMode == TreeListSelectionMode.Extended && _selection.IsSelected(node.Key) && _selection.Count > 1)
@@ -894,15 +894,15 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		return false;
 	}
 
-	// Applies a click or a key press to the selection. Control toggles on a click and only moves the current row on a key, shift extends from the anchor.
+	// Applies a click or a key press to the selection. The primary modifier toggles on a click and only moves the current row on a key, shift extends from the anchor.
 	private void ApplySelection(int index, RowNode<TItem, TKey> node, InputModifiers modifiers, bool keyboard)
 	{
 		TKey key = node.Key;
 
-		bool control = (modifiers & InputModifiers.Primary) != InputModifiers.None;
+		bool primary = (modifiers & InputModifiers.Primary) != InputModifiers.None;
 		bool shift = (modifiers & InputModifiers.Shift) != InputModifiers.None;
 
-		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && control && !shift))
+		if (_options.SelectionMode == TreeListSelectionMode.None || (keyboard && primary && !shift))
 		{
 			_selection.SetCurrent(key);
 			return;
@@ -912,13 +912,13 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 
 		if (_options.SelectionMode == TreeListSelectionMode.Extended && shift && anchorVisible && _selection.Anchor is { } rangeAnchor)
 		{
-			SelectRange(FindRowIndex(rangeAnchor), index, additive: control);
+			SelectRange(FindRowIndex(rangeAnchor), index, additive: primary);
 			_selection.SetCurrent(key);
 
 			return;
 		}
 
-		if (_options.SelectionMode == TreeListSelectionMode.Extended && control)
+		if (_options.SelectionMode == TreeListSelectionMode.Extended && primary)
 			_selection.Toggle(key);
 		else
 			_selection.Select(key, additive: false);
@@ -943,7 +943,7 @@ public sealed class TreeListController<TItem, TKey> : ITreeListController, IDisp
 		_selection.SelectRange(keys, additive);
 	}
 
-	// Moves the current row to the nearest item row from a target in a direction: with shift it extends the selection, with control it keeps it.
+	// Moves the current row to the nearest item row from a target in a direction: with shift it extends the selection, with the primary modifier it keeps it.
 	private bool MoveCurrentRow(int target, int direction, InputModifiers modifiers)
 	{
 		int count = RowCount;

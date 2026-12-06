@@ -30,7 +30,8 @@ DragAndDropBehavior.SetDropPolicy(spare, new ListDropPolicy(options));
 ```
 
 A move is the default between lists of one runtime type. The copy modifiers copy when the source policy offers a
-copy: Control, or Option on macOS. Control toggles the selection, or Command on macOS. A pair of lists of different
+copy: `InputModifiers.Primary`, the Control key, or `InputModifiers.Alt`, the Option key, on macOS. The primary modifier
+toggles the selection too, and on macOS it is the Command key. A pair of lists of different
 types, such as a `List<Step>` and an `ObservableCollection<Step>`, takes `ListDropPolicy<T>`, which accepts every item
 that is a `T`.
 

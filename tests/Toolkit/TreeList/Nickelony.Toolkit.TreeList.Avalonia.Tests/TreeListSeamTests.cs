@@ -13,7 +13,7 @@ public sealed class TreeListSeamTests
 	[DataRow(KeyModifiers.Meta, true, InputModifiers.Primary)]
 	[DataRow(KeyModifiers.Control, true, InputModifiers.Secondary)]
 	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
-	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
+	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsPrimary(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
 		Assert.AreEqual(expected, TreeListSeam.ReadModifiers(keys, isMacOS));
 
 	[TestMethod]

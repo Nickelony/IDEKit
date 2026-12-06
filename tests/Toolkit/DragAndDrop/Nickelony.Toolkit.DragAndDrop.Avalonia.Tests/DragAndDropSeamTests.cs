@@ -15,7 +15,7 @@ public sealed class DragAndDropSeamTests
 	[DataRow(KeyModifiers.Control, true, InputModifiers.Secondary)]
 	[DataRow(KeyModifiers.Alt | KeyModifiers.Shift, true, InputModifiers.Alt | InputModifiers.Shift)]
 	[DataRow(KeyModifiers.Alt | KeyModifiers.Meta, true, InputModifiers.Alt | InputModifiers.Primary)]
-	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsControl(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
+	public void ReadModifiers_ReportsTheCommandKeyOfThePlatformAsPrimary(KeyModifiers keys, bool isMacOS, InputModifiers expected) =>
 		Assert.AreEqual(expected, ItemsControlSeam.ReadModifiers(keys, isMacOS));
 
 	[TestMethod]

@@ -33,7 +33,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void SelectRow_WithControl_TogglesTheRow()
+	public void SelectRow_WithPrimary_TogglesTheRow()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(1, InputModifiers.None);
@@ -69,7 +69,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void SelectRow_WithControlAndShift_AddsTheRangeToTheSelection()
+	public void SelectRow_WithPrimaryAndShift_AddsTheRangeToTheSelection()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -200,7 +200,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void BeginPress_WithControlOnOneOfSeveralSelectedRows_KeepsTheSelectionUntilTheRelease()
+	public void BeginPress_WithPrimaryOnOneOfSeveralSelectedRows_KeepsTheSelectionUntilTheRelease()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -214,7 +214,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void CompletePress_AfterAControlPress_TogglesThePressedRow()
+	public void CompletePress_AfterAPrimaryPress_TogglesThePressedRow()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -228,7 +228,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void CancelPress_AfterAControlPress_KeepsTheWholeSelection()
+	public void CancelPress_AfterAPrimaryPress_KeepsTheWholeSelection()
 	{
 		using TreeListTestHost host = CreateHost();
 
@@ -244,7 +244,7 @@ public sealed class TreeListControllerSelectionTests
 	}
 
 	[TestMethod]
-	public void BeginPress_WithControlOnTheOnlySelectedRow_TogglesItAtOnce()
+	public void BeginPress_WithPrimaryOnTheOnlySelectedRow_TogglesItAtOnce()
 	{
 		using TreeListTestHost host = CreateHost();
 		host.Controller.SelectRow(2, InputModifiers.None);

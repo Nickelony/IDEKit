@@ -458,7 +458,7 @@ public sealed class FileTreePolicyTests
 	}
 
 	[TestMethod]
-	public async Task DraggingAFileOntoAFolderOfTheTree_MovesItAndControlCopiesIt()
+	public async Task DraggingAFileOntoAFolderOfTheTree_MovesItAndPrimaryCopiesIt()
 	{
 		using FileTreeTestHost host = new();
 		_ = host.Tree.AddFolder("target");
@@ -482,7 +482,7 @@ public sealed class FileTreePolicyTests
 			viewportHeight: 400.0
 		);
 
-		TransferEffects control = host.Coordinator.HandleDragOver(
+		TransferEffects primary = host.Coordinator.HandleDragOver(
 			payload,
 			hit: Over(0),
 			modifiers: InputModifiers.Primary,
@@ -496,7 +496,7 @@ public sealed class FileTreePolicyTests
 		TransferResult result = await drop.Completion;
 
 		Assert.AreEqual(TransferEffects.Move, plain);
-		Assert.AreEqual(TransferEffects.Copy, control);
+		Assert.AreEqual(TransferEffects.Copy, primary);
 		Assert.AreEqual(TransferOutcome.Completed, result.Outcome);
 
 		Assert.AreSequenceEqual(["target", "target/a.txt"], [.. host.Tree.Paths()]);
