@@ -46,6 +46,7 @@ public readonly record struct SignatureHelpParameterLabelPayload
 	/// <summary>Creates the text form of a label.</summary>
 	/// <param name="text">The label text.</param>
 	/// <returns>The label.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
 	public static SignatureHelpParameterLabelPayload FromText(string text)
 	{
 		ArgumentNullException.ThrowIfNull(text);
