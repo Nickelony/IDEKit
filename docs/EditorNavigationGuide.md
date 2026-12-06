@@ -260,9 +260,14 @@ Both follow one contract:
 - **A rename replaces what the new document held.** Numbers stored for the new document are replaced by the
   old one's, or cleared when the old one had none. `TryRename` returns `false` when the move failed, and then
   the numbers of the old document are whole.
-- **A host that deletes a document clears its entry.** `TrySave` with an empty set removes the entry. A
-  deleted document that leaves its entry behind hands its bookmarks to a new document of the same name, which
+- **A host that deletes a document clears its entry.** `TryRemove` removes the entry (its default saves an empty
+  set). A deleted document that leaves its entry behind hands its bookmarks to a new document of the same name, which
   loads them.
+- **A folder has its own members.** `TryRenameFolder` and `TryRemoveFolder` act on every document below a folder. The
+  workspace store moves or removes the entries below the prefix in one read and one write of its state file, where a
+  host that loops over the files pays one for each. The sidecar store has nothing to do, because the sidecar files sit
+  beside the documents and a folder takes them along, so it returns `true` for a `file` folder. A store that does not
+  override the pair returns `false`, and the host then calls `TryRename` or `TryRemove` for each document it knows.
 - **A restore can land on a different line.** The bookmark model matches the numbers against the document when
   it restores them, so edits between a save and a restore can move a bookmark.
 - **`RestoreFromAsync` yields to the user and to a pending save.** It waits for the tracker's latest `SaveToAsync`
@@ -271,8 +276,12 @@ Both follow one contract:
   pending; otherwise it returns `false` and changes nothing, so a toggle made during the load is not overwritten.
   `BookmarkTracker.IsRestoring` is `true` while a restore raises `Changed`, so a handler that saves on every change
   skips the echo of the restore, which would write the set that the document truncated back to the store.
-- **The I/O is synchronous.** Keep the store off per-change handlers. The [editor
-  guide](EditorGuide.md#deliberate-trade-offs) describes what a save guarantees.
+- **The I/O is synchronous, and the async members move it off the caller.** Keep the store off per-change handlers.
+  `TrySaveAsync`, `LoadAsync` and `TryRenameAsync` are declared on both bundled stores: the workspace store awaits
+  the state file without capturing the caller's context, and the sidecar store runs its synchronous I/O on the pool. A
+  canceled token cancels the workspace store's read or write that is pending with `OperationCanceledException`, and the
+  sidecar store's call before it starts. The [editor guide](EditorGuide.md#deliberate-trade-offs) describes what a save
+  guarantees.
 
 To replace the sidecar store with the workspace store, import once. Load from the workspace store, and when it
 holds nothing, load from the sidecar store. When the sidecar holds numbers, save them into the workspace

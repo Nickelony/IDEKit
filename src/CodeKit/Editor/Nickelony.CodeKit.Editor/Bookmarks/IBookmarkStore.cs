@@ -59,6 +59,74 @@ public interface IBookmarkStore
 	bool TryRename(DocumentUri oldDocumentUri, DocumentUri newDocumentUri);
 
 	/// <summary>
+	/// Attempts to remove the stored bookmarks of the document <paramref name="documentUri"/>, as a host does when the
+	/// document is deleted.
+	/// </summary>
+	/// <param name="documentUri">The URI of the document whose bookmarks go.</param>
+	/// <returns>
+	/// <see langword="true"/> when the document holds nothing now, which includes a document that held nothing;
+	/// otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default implementation saves an empty set with <see cref="TrySave"/>, which every bundled store reads as a
+	/// removal, so a store needs no change.
+	/// </remarks>
+	public bool TryRemove(DocumentUri documentUri)
+	{
+		ArgumentNullException.ThrowIfNull(documentUri);
+
+		return TrySave(documentUri, []);
+	}
+
+	/// <summary>
+	/// Attempts to carry the stored bookmarks of every document below <paramref name="oldFolderUri"/> over to the same
+	/// relative paths below <paramref name="newFolderUri"/>, after a rename or a move of the folder.
+	/// </summary>
+	/// <param name="oldFolderUri">The URI the folder had.</param>
+	/// <param name="newFolderUri">The URI the folder has now.</param>
+	/// <returns>
+	/// <see langword="true"/> when no stored bookmark of a document below the old folder remains under it and each now sits
+	/// under the new folder; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">Either URI is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default implementation returns <see langword="false"/>, because the interface cannot list the documents that a
+	/// store holds: a host that gets <see langword="false"/> from a store that has no folder form calls
+	/// <see cref="TryRename"/> for each document it knows. A store that knows its keys overrides the method and moves them in
+	/// one update, as <see cref="BookmarkWorkspaceStore"/> does.
+	/// </remarks>
+	public bool TryRenameFolder(DocumentUri oldFolderUri, DocumentUri newFolderUri)
+	{
+		ArgumentNullException.ThrowIfNull(oldFolderUri);
+		ArgumentNullException.ThrowIfNull(newFolderUri);
+
+		return false;
+	}
+
+	/// <summary>
+	/// Attempts to remove the stored bookmarks of every document below <paramref name="folderUri"/>, as a host does when
+	/// the folder is deleted.
+	/// </summary>
+	/// <param name="folderUri">The URI of the folder whose documents lose their bookmarks.</param>
+	/// <returns>
+	/// <see langword="true"/> when no document below the folder holds a stored bookmark now, which includes a folder
+	/// none of whose documents held any; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="folderUri"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The default implementation returns <see langword="false"/>, for the reason that <see cref="TryRenameFolder"/> gives: a
+	/// host that gets <see langword="false"/> from a store that has no folder form calls <see cref="TryRemove"/> for each
+	/// document it knows.
+	/// </remarks>
+	public bool TryRemoveFolder(DocumentUri folderUri)
+	{
+		ArgumentNullException.ThrowIfNull(folderUri);
+
+		return false;
+	}
+
+	/// <summary>
 	/// Saves the numbers like <see cref="TrySave"/>, on a pool thread so the calling thread does not wait for the I/O.
 	/// </summary>
 	/// <param name="documentUri">The URI of the document the line numbers belong to.</param>

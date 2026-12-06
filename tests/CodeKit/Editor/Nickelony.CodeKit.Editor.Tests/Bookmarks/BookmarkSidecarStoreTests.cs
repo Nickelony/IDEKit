@@ -318,6 +318,76 @@ public sealed class BookmarkSidecarStoreTests
 	}
 
 	[TestMethod]
+	public async Task TheAsyncMembers_SaveLoadAndRenameLikeTheSynchronousOnes()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+
+		var store = new BookmarkSidecarStore(Extension);
+
+		DocumentUri oldUri = TestDocumentUris.Of(directory.GetFilePath("old.lua"));
+		DocumentUri newUri = TestDocumentUris.Of(directory.GetFilePath("new.lua"));
+
+		Assert.IsTrue(await store.TrySaveAsync(oldUri, [5, 2]));
+
+		BookmarkLoadResult loaded = await store.LoadAsync(oldUri);
+
+		Assert.IsTrue(loaded.Succeeded);
+		Assert.AreSequenceEqual([2, 5], [.. loaded.LineNumbers]);
+
+		Assert.IsTrue(await store.TryRenameAsync(oldUri, newUri));
+		Assert.AreSequenceEqual([2, 5], [.. (await store.LoadAsync(newUri)).LineNumbers]);
+	}
+
+	[TestMethod]
+	public async Task TheAsyncMembers_ACanceledToken_CancelsBeforeTheyStart()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+		var store = new BookmarkSidecarStore(Extension);
+		using var canceled = new CancellationTokenSource();
+
+		await canceled.CancelAsync();
+
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		await Assert.ThrowsAsync<TaskCanceledException>(() => store.TrySaveAsync(document, [1], canceled.Token));
+		Assert.IsFalse(File.Exists(directory.GetFilePath("a.lua") + Extension));
+	}
+
+	[TestMethod]
+	public void TryRemove_Default_DeletesTheSidecar()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+		var store = new BookmarkSidecarStore(Extension);
+
+		DocumentUri document = TestDocumentUris.Of(directory.GetFilePath("a.lua"));
+
+		store.TrySave(document, [1]);
+
+		Assert.IsTrue(((IBookmarkStore)store).TryRemove(document));
+		Assert.IsFalse(File.Exists(directory.GetFilePath("a.lua") + Extension));
+	}
+
+	[TestMethod]
+	public void TheFolderMembers_HaveNothingToDoBecauseTheSidecarsMoveAndGoWithTheFolder()
+	{
+		using var directory = new TemporaryFolder("bookmark-sidecar-");
+		var store = new BookmarkSidecarStore(Extension);
+
+		DocumentUri folder = TestDocumentUris.Of(Path.Combine(directory.Path, "folder"));
+		DocumentUri other = TestDocumentUris.Of(Path.Combine(directory.Path, "other"));
+
+		Assert.IsTrue(store.TryRenameFolder(folder, other));
+		Assert.IsTrue(store.TryRemoveFolder(folder));
+		Assert.IsEmpty(Directory.GetFileSystemEntries(directory.Path));
+
+		DocumentUri withoutFile = TestDocumentUris.Of("untitled:Untitled-1");
+
+		Assert.IsFalse(store.TryRenameFolder(withoutFile, other));
+		Assert.IsFalse(store.TryRenameFolder(folder, withoutFile));
+		Assert.IsFalse(store.TryRemoveFolder(withoutFile));
+	}
+
+	[TestMethod]
 	public void TryRename_NullArguments_Throw()
 	{
 		var store = new BookmarkSidecarStore(Extension);
