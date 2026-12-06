@@ -30,7 +30,9 @@ var commandProvider = new CommandQuickPickProvider(
 Each hook is optional. The palette reads the catalog, every hook and the availability check of each command
 again on each listing, so a language switch, a rebound key and a command added to the catalog show the next
 time the palette lists. The controller starts a listing on its dispatcher thread, and the provider calls the
-hooks and the checks before it returns, so they run on that thread. A host that wants a narrower palette than
+hooks and the checks before it returns, so they run on that thread. A hook that throws shows the text of the
+descriptor for that command and reports the exception through the `reportFault` argument of the provider, so one
+bad command does not blank the palette. A host that wants a narrower palette than
 its keys gives the provider a second `CommandRunner` over a narrower catalog.
 
 - **A command appears when a request without arguments binds.** `CommandDescriptor.RunsWithoutArguments`

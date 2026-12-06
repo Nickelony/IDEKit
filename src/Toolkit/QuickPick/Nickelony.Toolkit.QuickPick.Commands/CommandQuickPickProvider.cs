@@ -1,4 +1,5 @@
 using System.Globalization;
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 using Nickelony.Toolkit.Commands;
 
 namespace Nickelony.Toolkit.QuickPick.Commands;
@@ -29,6 +30,7 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 	private readonly CommandRunner _runner;
 	private readonly CommandQuickPickHooks _hooks;
 	private readonly CommandQuickPickOptions _options;
+	private readonly Action<Exception> _reportFault;
 	private readonly QuickPickGroup _otherGroup;
 
 	/// <param name="runner">
@@ -43,14 +45,25 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 	/// <param name="options">
 	/// The choices of the provider, or <see langword="null"/> for <see cref="CommandQuickPickOptions.Default"/>.
 	/// </param>
+	/// <param name="reportFault">
+	/// Receives each exception that a hook of <paramref name="hooks"/> or the context title of a descriptor threw; the
+	/// command then shows the text of its descriptor. It must not throw, and it runs on the thread of the listing,
+	/// the dispatcher thread of the controller. A <see langword="null"/> value drops the failures.
+	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
-	public CommandQuickPickProvider(CommandRunner runner, CommandQuickPickHooks? hooks = null, CommandQuickPickOptions? options = null)
+	public CommandQuickPickProvider(
+		CommandRunner runner,
+		CommandQuickPickHooks? hooks = null,
+		CommandQuickPickOptions? options = null,
+		Action<Exception>? reportFault = null
+	)
 	{
 		ArgumentNullException.ThrowIfNull(runner);
 
 		_runner = runner;
 		_hooks = hooks ?? new CommandQuickPickHooks();
 		_options = options ?? CommandQuickPickOptions.Default;
+		_reportFault = reportFault ?? Ignore;
 		_otherGroup = new QuickPickGroup("other", _options.OtherGroupLabel);
 
 		RecentGroup = new QuickPickGroup("recent", _options.RecentGroupLabel);
@@ -119,34 +132,29 @@ public sealed class CommandQuickPickProvider : IQuickPickProvider
 
 	private static string? FirstText(string? preferred, string? fallback) => string.IsNullOrWhiteSpace(preferred) ? fallback : preferred;
 
-	// A function of the host that throws leaves the command with its plain title, so the palette still lists it.
-	private static string? ReadContextTitle(CommandDescriptor descriptor)
-	{
-		try
-		{
-			return descriptor.GetContextTitle();
-		}
-		catch (Exception)
-		{
-			return null;
-		}
-	}
+	private static void Ignore(Exception exception) { }
+
+	// A function of the host that throws leaves the command with the text of its descriptor, so one bad command does not blank the palette.
+	private string? RunHook(Func<string?> hook) => CallbackContainment.RunOrDefault(hook, fallbackValue: null, _reportFault);
+
+	private string? RunHook(Func<CommandDescriptor, string?>? hook, CommandDescriptor descriptor) =>
+		hook is null ? null : RunHook(() => hook(descriptor));
 
 	private QuickPickItem CreateItem(CommandDescriptor descriptor)
 	{
 		string title = FirstText(
-			_hooks.GetTitle?.Invoke(descriptor),
-			FirstText(ReadContextTitle(descriptor), FirstText(descriptor.Title, descriptor.Id))
+			RunHook(_hooks.GetTitle, descriptor),
+			FirstText(RunHook(descriptor.GetContextTitle), FirstText(descriptor.Title, descriptor.Id))
 		)!;
 
-		string? shortcut = _hooks.GetShortcutText?.Invoke(descriptor);
+		string? shortcut = RunHook(_hooks.GetShortcutText, descriptor);
 
 		// A check that throws leaves the command enabled, so accepting it runs it and the run reports the fault of the check through CommandRunCompleted.
 		string? unavailable = _runner.GetUnavailableReason(descriptor.Id);
 
 		return new QuickPickItem(descriptor.Id, title)
 		{
-			Description = FirstText(_hooks.GetCategory?.Invoke(descriptor), descriptor.Category),
+			Description = FirstText(RunHook(_hooks.GetCategory, descriptor), descriptor.Category),
 			Detail = unavailable,
 			IconKey = descriptor.Category,
 			TrailingText = string.IsNullOrEmpty(shortcut) ? null : shortcut,
