@@ -33,7 +33,8 @@ public sealed record CommandMcpServerOptions
 
 	/// <summary>The options with every member at its default.</summary>
 	/// <remarks>
-	/// The defaults add no text of the host for the agent and approve no run, and they set the default bounds
+	/// The defaults add no text of the host for the agent, set neither <see cref="ApproveAsync"/> nor
+	/// <see cref="ApproveEveryRun"/>, so <see cref="CommandMcpServer.Start"/> refuses them, and they set the default bounds
 	/// on an attachment, on the wait for an approval and on the stop of the server.
 	/// </remarks>
 	public static CommandMcpServerOptions Default { get; } = new();
@@ -80,8 +81,8 @@ public sealed record CommandMcpServerOptions
 	}
 
 	/// <summary>
-	/// Asks the host whether an agent may run a command, or <see langword="null"/> to run every command that the rule
-	/// exposes without a question.
+	/// Asks the host whether an agent may run a command, or <see langword="null"/> to ask no question, which
+	/// <see cref="CommandMcpServer.Start"/> accepts only with <see cref="ApproveEveryRun"/>.
 	/// </summary>
 	/// <remarks>
 	/// <list type="bullet">
@@ -121,6 +122,22 @@ public sealed record CommandMcpServerOptions
 	/// states the rest.
 	/// </remarks>
 	public Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? ApproveAsync { get; init; }
+
+	/// <summary>
+	/// Whether the bridge runs every command that the rule exposes without a question, for a host that has no user to
+	/// ask; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// An agent that runs commands unasked is a choice the host makes in plain sight, as it does with the rule of
+	/// <see cref="CommandMcpServer.Start"/>, so <see cref="CommandMcpServer.Start"/> throws unless the host sets this
+	/// member or <see cref="ApproveAsync"/>.
+	/// </para>
+	/// <para>
+	/// <see cref="ApproveAsync"/> wins when both are set, because a host that can ask the user keeps asking.
+	/// </para>
+	/// </remarks>
+	public bool ApproveEveryRun { get; init; }
 
 	/// <summary>
 	/// How long the bridge answers <c>Refused</c> without asking again after the user refused a command in a session;

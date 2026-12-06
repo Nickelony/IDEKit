@@ -39,7 +39,7 @@ internal static class LuaScriptToolTestHost
 			name,
 			runner,
 			isExposed: isExposed ?? (_ => true),
-			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create(options)], ApproveAsync = approve }
+			options: new CommandMcpServerOptions { ExtraTools = [LuaScriptToolFactory.Create(options)], ApproveAsync = approve, ApproveEveryRun = approve is null }
 		);
 
 		NamedPipeClientStream pipe = UserPipeOperations.CreateClient(UserPipeOperations.PipeName("nmcp", name));

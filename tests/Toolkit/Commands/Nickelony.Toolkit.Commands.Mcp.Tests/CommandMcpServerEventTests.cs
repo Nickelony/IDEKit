@@ -86,7 +86,7 @@ public sealed class CommandMcpServerEventTests
 			name,
 			runner,
 			isExposed: _ => true,
-			options: null,
+			options: new CommandMcpServerOptions { ApproveEveryRun = true },
 			logger: null,
 
 			createPipe: (pipeName, isFirstInstance) =>

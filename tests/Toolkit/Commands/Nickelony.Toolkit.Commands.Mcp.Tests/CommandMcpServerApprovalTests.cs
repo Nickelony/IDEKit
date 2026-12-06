@@ -388,17 +388,42 @@ public sealed class CommandMcpServerApprovalTests
 	}
 
 	[TestMethod]
-	public async Task RunCommand_NoCallback_RunsWithoutAQuestion()
+	public async Task RunCommand_ApproveEveryRun_RunsWithoutAQuestion()
 	{
 		var commands = new RecordingMcpCommands();
 
-		await using var host = McpTestHost.Start(commands.All());
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: new CommandMcpServerOptions { ApproveEveryRun = true });
 		McpClient client = await host.ConnectAsync();
 
 		CallToolResult result = await client.CallAsync("run_command", Rotate);
 
 		Assert.AreNotEqual(true, result.IsError);
 		Assert.AreEqual(1, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public async Task RunCommand_ApproveEveryRunWithACallback_StillAsksTheCallback()
+	{
+		var commands = new RecordingMcpCommands();
+		var probe = new RecordingApprovalCallback { Decide = _ => false };
+
+		await using var host = McpTestHost.Start(commands.All(), serverOptions: probe.Options() with { ApproveEveryRun = true });
+		McpClient client = await host.ConnectAsync();
+
+		CallToolResult result = await client.CallAsync("run_command", Rotate);
+
+		Assert.AreEqual(true, result.IsError);
+		Assert.StartsWith("Refused: ", result.Text());
+		Assert.AreEqual("rooms.rotate", probe.Single().CommandId);
+		Assert.AreEqual(0, commands.RotateRuns);
+	}
+
+	[TestMethod]
+	public void Options_ApproveEveryRunDefaultsToFalse()
+	{
+		Assert.IsFalse(CommandMcpServerOptions.Default.ApproveEveryRun);
+		Assert.IsFalse(new CommandMcpServerOptions().ApproveEveryRun);
+		Assert.IsTrue(new CommandMcpServerOptions { ApproveEveryRun = true }.ApproveEveryRun);
 	}
 
 	[TestMethod]

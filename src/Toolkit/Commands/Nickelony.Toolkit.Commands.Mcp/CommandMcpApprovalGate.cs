@@ -45,7 +45,7 @@ internal enum CommandMcpApprovalOutcome
 /// </remarks>
 internal sealed class CommandMcpApprovalGate
 {
-	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>> _approveAsync;
+	private readonly Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>>? _approveAsync;
 	private readonly TimeSpan _noticeInterval;
 
 	private readonly CancellationToken _cancellationToken;
@@ -91,7 +91,7 @@ internal sealed class CommandMcpApprovalGate
 	{
 		IsEnabled = options.ApproveAsync is not null;
 
-		_approveAsync = options.ApproveAsync ?? ((_, _) => Task.FromResult(CommandMcpApprovalDecision.AllowForSession));
+		_approveAsync = options.ApproveAsync;
 		Timeout = options.ApprovalTimeout;
 
 		_cancellationToken = cancellationToken;
@@ -110,7 +110,7 @@ internal sealed class CommandMcpApprovalGate
 	/// </summary>
 	internal static TimeSpan DefaultNoticeInterval { get; } = TimeSpan.FromSeconds(10);
 
-	/// <summary>Whether the host asks to approve runs.</summary>
+	/// <summary>Whether the host asks to approve runs; a host that approves every run asks nothing.</summary>
 	internal bool IsEnabled { get; }
 
 	/// <summary>The bound on the wait for the host.</summary>
@@ -330,7 +330,10 @@ internal sealed class CommandMcpApprovalGate
 	{
 		var started = new TaskCompletionSource<Task<CommandMcpApprovalDecision>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		await _invokeOnHandlerThreadAsync(() => started.SetResult(_approveAsync(request, cancellationToken)), cancellationToken).ConfigureAwait(false);
+		Func<CommandMcpApprovalRequest, CancellationToken, Task<CommandMcpApprovalDecision>> approveAsync =
+			_approveAsync ?? throw new InvalidOperationException("The gate asks no question when the host set no ApproveAsync.");
+
+		await _invokeOnHandlerThreadAsync(() => started.SetResult(approveAsync(request, cancellationToken)), cancellationToken).ConfigureAwait(false);
 
 		return await (await started.Task.ConfigureAwait(false)).ConfigureAwait(false);
 	}

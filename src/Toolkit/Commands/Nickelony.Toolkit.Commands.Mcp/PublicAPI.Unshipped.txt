@@ -128,3 +128,5 @@ Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.Name.get -> string!
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.InputSchema.get -> System.Text.Json.JsonElement
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.get -> bool
 Nickelony.Toolkit.Commands.Mcp.CommandMcpToolDescriptor.IsReadOnly.init -> void
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveEveryRun.get -> bool
+Nickelony.Toolkit.Commands.Mcp.CommandMcpServerOptions.ApproveEveryRun.init -> void

@@ -82,6 +82,42 @@ public sealed class CommandMcpServerLifetimeTests
 	}
 
 	[TestMethod]
+	public async Task Start_OptionsThatSetNoWayToApprove_ThrowAndServeNoName()
+	{
+		string name = McpTestHost.UniqueName();
+		var runner = new CommandRunner(new CommandCatalog([]));
+
+		// A null options value, the default options and an options value that set other members all set no way to approve a run.
+		ArgumentException withoutOptions = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true));
+		ArgumentException withDefault = Assert.ThrowsExactly<ArgumentException>(() => CommandMcpServer.Start(name, runner, _ => true, CommandMcpServerOptions.Default));
+		ArgumentException withOther = Assert.ThrowsExactly<ArgumentException>(
+			() => CommandMcpServer.Start(name, runner, _ => true, new CommandMcpServerOptions { Instructions = "Room ids start at 1." })
+		);
+
+		Assert.AreEqual("options", withoutOptions.ParamName);
+		Assert.AreEqual("options", withDefault.ParamName);
+		Assert.AreEqual("options", withOther.ParamName);
+		Assert.Contains("ApproveEveryRun", withoutOptions.Message);
+
+		// The refusal comes before the pipe is served, so the same name starts at once with a way to approve set.
+		Assert.IsFalse(UserPipeOperations.IsServed(CommandMcpPipe.PipeName(name)));
+
+		await using var host = McpTestHost.Start([], name: name);
+
+		Assert.IsTrue(UserPipeOperations.IsServed(CommandMcpPipe.PipeName(name)));
+	}
+
+	[TestMethod]
+	public async Task Start_ApproveEveryRunAlone_StartsAServerThatServesAnAgent()
+	{
+		await using var host = McpTestHost.Start([], serverOptions: new CommandMcpServerOptions { ApproveEveryRun = true });
+
+		McpClient client = await host.ConnectAsync();
+
+		Assert.IsNotNull(client.ServerInfo);
+	}
+
+	[TestMethod]
 	public async Task Start_ANameOfTheLongestAllowedLength_Works()
 	{
 		string name = new('n', UserPipeOperations.MaxNameCharacters);
@@ -482,7 +518,7 @@ public sealed class CommandMcpServerLifetimeTests
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
-			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromMilliseconds(200) },
+			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromMilliseconds(200), ApproveEveryRun = true },
 			logger
 		);
 
@@ -543,7 +579,7 @@ public sealed class CommandMcpServerLifetimeTests
 			name,
 			runner: new CommandRunner(new CommandCatalog(commands.All())),
 			isExposed: _ => true,
-			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromSeconds(30) },
+			options: new CommandMcpServerOptions { ShutdownTimeout = TimeSpan.FromSeconds(30), ApproveEveryRun = true },
 			logger
 		);
 
@@ -629,6 +665,12 @@ public sealed class CommandMcpServerLifetimeTests
 	private static CommandMcpServer StartServer(string name, RecordingMcpCommands commands, ILogger? logger = null)
 	{
 		var catalog = new CommandCatalog(commands.All());
-		return CommandMcpServer.Start(name, runner: new CommandRunner(catalog), isExposed: _ => true, logger: logger);
+		return CommandMcpServer.Start(
+			name,
+			runner: new CommandRunner(catalog),
+			isExposed: _ => true,
+			options: new CommandMcpServerOptions { ApproveEveryRun = true },
+			logger: logger
+		);
 	}
 }

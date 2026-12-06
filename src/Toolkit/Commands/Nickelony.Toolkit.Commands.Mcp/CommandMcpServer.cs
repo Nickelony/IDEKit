@@ -103,7 +103,9 @@ public sealed class CommandMcpServer : IAsyncDisposable
 	/// <paramref name="runner"/> or <paramref name="isExposed"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character.
+	/// <paramref name="name"/> is <see langword="null"/>, empty, too long or holds another character, or
+	/// <paramref name="options"/> sets neither <see cref="CommandMcpServerOptions.ApproveAsync"/> nor
+	/// <see cref="CommandMcpServerOptions.ApproveEveryRun"/>.
 	/// </exception>
 	/// <exception cref="IOException">Another process of the same user serves the name.</exception>
 	/// <remarks>
@@ -137,7 +139,17 @@ public sealed class CommandMcpServer : IAsyncDisposable
 		Func<string, bool, NamedPipeServerStream> createPipe
 	)
 	{
-		var server = new CommandMcpServer(name, runner, isExposed, options: options ?? CommandMcpServerOptions.Default, logger, createPipe);
+		options ??= CommandMcpServerOptions.Default;
+
+		if (options.ApproveAsync is null && !options.ApproveEveryRun)
+		{
+			throw new ArgumentException(
+				"The options set no way to approve a run. Set ApproveAsync to ask the user, or ApproveEveryRun to run every exposed command without a question.",
+				nameof(options)
+			);
+		}
+
+		var server = new CommandMcpServer(name, runner, isExposed, options, logger, createPipe);
 
 		try
 		{
