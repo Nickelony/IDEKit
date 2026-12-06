@@ -50,9 +50,9 @@ internal sealed class WorkspaceWatchingFactory(
 				dispatchAsync,
 				watchSpecifications: specifications,
 				onWatcherFailed,
+				options: options.FileWatching,
 				pathComparison: options.IdentityPolicy.DefaultPathComparison,
-				logger,
-				options: options.FileWatching
+				logger
 			);
 	}
 

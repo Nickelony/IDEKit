@@ -94,9 +94,9 @@ internal sealed class SupervisorContext
 				dispatchAsync,
 				watchSpecifications,
 				onWatcherFailed,
+				options,
 				pathComparison: LocalPathComparisonPolicy.ForCurrentPlatform,
-				logger,
-				options
+				logger
 			);
 	}
 

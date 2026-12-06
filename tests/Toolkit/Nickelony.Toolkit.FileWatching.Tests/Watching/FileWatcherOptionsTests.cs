@@ -83,4 +83,15 @@ public sealed class FileWatcherOptionsTests
 
 		Assert.IsFalse(watcher.IsDisposed);
 	}
+
+	[TestMethod]
+	public void Constructor_TakesTheFailureHookBeforeTheOptionsBag_AndTheLoggerLast()
+	{
+		string?[] names = [.. typeof(FileWatcher).GetConstructors().Single().GetParameters().Select(static parameter => parameter.Name)];
+
+		Assert.AreSequenceEqual(
+			["rootFolderPath", "dispatchAsync", "watchSpecifications", "onWatcherFailed", "options", "pathComparison", "logger"],
+			names
+		);
+	}
 }

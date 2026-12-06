@@ -224,8 +224,8 @@ public sealed class FileQuickPickProvider : IQuickPickProvider, IDisposable
 							dispatchAsync,
 							watchSpecifications: [new FileWatchSpecification("*", IncludeSubdirectories: true)],
 							onWatcherFailed: (watcher, exception) => onWatcherFailed(watcher, exception),
-							pathComparison,
-							logger
+							pathComparison: pathComparison,
+							logger: logger
 						)
 				),
 
