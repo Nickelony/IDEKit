@@ -151,14 +151,14 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.RegisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? RegisterCapability(CapabilityRegistrationParams parameters)
 	{
-		if (parameters.Registrations is null || parameters.Registrations.Length == 0)
+		if (parameters.Registrations is not { Count: > 0 } registrations)
 			return null;
 
 		if (!_honorDynamicRegistration || !_canAcceptServerMessagesForGeneration(_connectionGeneration))
 		{
 			return LogIgnoredUnsupportedDynamicCapability(
 				LspMethodNames.RegisterCapability,
-				parameters.Registrations,
+				registrations,
 				DescribeCapabilityRegistrations
 			);
 		}
@@ -166,7 +166,7 @@ internal sealed class ClientRpcTarget
 		var accepted = new List<DynamicCapabilityDescriptor>();
 		var ignored = new List<CapabilityRegistrationPayload>();
 
-		foreach (CapabilityRegistrationPayload registration in parameters.Registrations)
+		foreach (CapabilityRegistrationPayload registration in registrations)
 		{
 			if (
 				string.IsNullOrWhiteSpace(registration.Id)
@@ -207,21 +207,21 @@ internal sealed class ClientRpcTarget
 	[JsonRpcMethod(LspMethodNames.UnregisterCapability, UseSingleObjectParameterDeserialization = true)]
 	public object? UnregisterCapability(CapabilityUnregistrationParams parameters)
 	{
-		if (parameters.Unregistrations is null || parameters.Unregistrations.Length == 0)
+		if (parameters.Unregistrations is not { Count: > 0 } unregistrations)
 			return null;
 
 		if (!_honorDynamicRegistration || !_canAcceptServerMessagesForGeneration(_connectionGeneration))
 		{
 			return LogIgnoredUnsupportedDynamicCapability(
 				LspMethodNames.UnregisterCapability,
-				parameters.Unregistrations,
+				unregistrations,
 				DescribeCapabilityUnregistrations
 			);
 		}
 
-		var ids = new List<string>(parameters.Unregistrations.Length);
+		var ids = new List<string>(unregistrations.Count);
 
-		foreach (CapabilityUnregistrationPayload unregistration in parameters.Unregistrations)
+		foreach (CapabilityUnregistrationPayload unregistration in unregistrations)
 		{
 			if (!string.IsNullOrWhiteSpace(unregistration.Id))
 				ids.Add(unregistration.Id);
@@ -267,8 +267,8 @@ internal sealed class ClientRpcTarget
 	/// </remarks>
 	private object? LogIgnoredUnsupportedDynamicCapability<TPayload>(
 		string method,
-		TPayload[] payloads,
-		Func<TPayload[], string> describeCapabilities
+		IReadOnlyList<TPayload> payloads,
+		Func<IReadOnlyList<TPayload>, string> describeCapabilities
 	)
 	{
 		if (!_canAcceptServerMessagesForGeneration(_connectionGeneration))
@@ -299,29 +299,25 @@ internal sealed class ClientRpcTarget
 		return null;
 	}
 
-	/// <summary>Formats one capability-registration payload array for diagnostic logging.</summary>
+	/// <summary>Formats one capability-registration payload list for diagnostic logging.</summary>
 	/// <param name="registrations">The capability registrations to describe.</param>
 	/// <returns>The comma-separated method list.</returns>
-	private static string DescribeCapabilityRegistrations(CapabilityRegistrationPayload[] registrations)
+	private static string DescribeCapabilityRegistrations(IReadOnlyList<CapabilityRegistrationPayload> registrations)
 	{
 		return string.Join(
 			", ",
-			Array.ConvertAll(registrations, static registration => string.IsNullOrWhiteSpace(registration.Method) ? "<unknown>" : registration.Method)
+			registrations.Select(static registration => string.IsNullOrWhiteSpace(registration.Method) ? "<unknown>" : registration.Method)
 		);
 	}
 
-	/// <summary>Formats one capability-unregistration payload array for diagnostic logging.</summary>
+	/// <summary>Formats one capability-unregistration payload list for diagnostic logging.</summary>
 	/// <param name="unregistrations">The capability unregistrations to describe.</param>
 	/// <returns>The comma-separated method list.</returns>
-	private static string DescribeCapabilityUnregistrations(CapabilityUnregistrationPayload[] unregistrations)
+	private static string DescribeCapabilityUnregistrations(IReadOnlyList<CapabilityUnregistrationPayload> unregistrations)
 	{
 		return string.Join(
 			", ",
-
-			Array.ConvertAll(
-				unregistrations,
-				static unregistration => string.IsNullOrWhiteSpace(unregistration.Method) ? "<unknown>" : unregistration.Method
-			)
+			unregistrations.Select(static unregistration => string.IsNullOrWhiteSpace(unregistration.Method) ? "<unknown>" : unregistration.Method)
 		);
 	}
 

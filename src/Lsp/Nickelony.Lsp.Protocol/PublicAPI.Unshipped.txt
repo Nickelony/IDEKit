@@ -19,10 +19,10 @@ Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.FailureReason.get -> string?
 Nickelony.Lsp.Protocol.ApplyWorkspaceEditResponse.FailureReason.init -> void
 Nickelony.Lsp.Protocol.CapabilityRegistrationParams
 Nickelony.Lsp.Protocol.CapabilityRegistrationParams.CapabilityRegistrationParams() -> void
-Nickelony.Lsp.Protocol.CapabilityRegistrationParams.CapabilityRegistrationParams(Nickelony.Lsp.Protocol.CapabilityRegistrationPayload[]? Registrations) -> void
-Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Deconstruct(out Nickelony.Lsp.Protocol.CapabilityRegistrationPayload[]? Registrations) -> void
+Nickelony.Lsp.Protocol.CapabilityRegistrationParams.CapabilityRegistrationParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityRegistrationPayload>? Registrations) -> void
+Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityRegistrationPayload>? Registrations) -> void
 Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Equals(Nickelony.Lsp.Protocol.CapabilityRegistrationParams other) -> bool
-Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Registrations.get -> Nickelony.Lsp.Protocol.CapabilityRegistrationPayload[]?
+Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Registrations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityRegistrationPayload>?
 Nickelony.Lsp.Protocol.CapabilityRegistrationParams.Registrations.init -> void
 Nickelony.Lsp.Protocol.CapabilityRegistrationPayload
 Nickelony.Lsp.Protocol.CapabilityRegistrationPayload.CapabilityRegistrationPayload() -> void
@@ -37,10 +37,10 @@ Nickelony.Lsp.Protocol.CapabilityRegistrationPayload.RegisterOptions.get -> Syst
 Nickelony.Lsp.Protocol.CapabilityRegistrationPayload.RegisterOptions.init -> void
 Nickelony.Lsp.Protocol.CapabilityUnregistrationParams
 Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.CapabilityUnregistrationParams() -> void
-Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.CapabilityUnregistrationParams(Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload[]? Unregistrations) -> void
-Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Deconstruct(out Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload[]? Unregistrations) -> void
+Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.CapabilityUnregistrationParams(System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload>? Unregistrations) -> void
+Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Deconstruct(out System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload>? Unregistrations) -> void
 Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Equals(Nickelony.Lsp.Protocol.CapabilityUnregistrationParams other) -> bool
-Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Unregistrations.get -> Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload[]?
+Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Unregistrations.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload>?
 Nickelony.Lsp.Protocol.CapabilityUnregistrationParams.Unregistrations.init -> void
 Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload
 Nickelony.Lsp.Protocol.CapabilityUnregistrationPayload.CapabilityUnregistrationPayload() -> void

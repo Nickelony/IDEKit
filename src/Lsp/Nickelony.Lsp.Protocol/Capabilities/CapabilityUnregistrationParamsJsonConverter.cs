@@ -26,12 +26,12 @@ internal sealed class CapabilityUnregistrationParamsJsonConverter : TolerantPayl
 			return new(null);
 		}
 
-		CapabilityUnregistrationPayload[]? unregistrations = null;
+		IReadOnlyList<CapabilityUnregistrationPayload>? unregistrations = null;
 
 		if (JsonElementReader.TryGetProperty(root, "unregistrations", out JsonElement correctedProperty))
-			unregistrations = correctedProperty.Deserialize<CapabilityUnregistrationPayload[]>(options);
+			unregistrations = correctedProperty.Deserialize<IReadOnlyList<CapabilityUnregistrationPayload>>(options);
 		else if (JsonElementReader.TryGetProperty(root, "unregisterations", out JsonElement misspelledProperty))
-			unregistrations = misspelledProperty.Deserialize<CapabilityUnregistrationPayload[]>(options);
+			unregistrations = misspelledProperty.Deserialize<IReadOnlyList<CapabilityUnregistrationPayload>>(options);
 
 		return new(unregistrations);
 	}
