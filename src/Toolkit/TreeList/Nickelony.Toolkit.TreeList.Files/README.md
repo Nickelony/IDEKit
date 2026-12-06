@@ -1,6 +1,6 @@
 # Nickelony.Toolkit.TreeList.Files
 
-**A file explorer model for a Nickelony tree list**: the files below a folder kept current by a watcher, compact folders, file nesting, and the rules that turn drops, inline renames and the clipboard into file operations.
+**A file explorer model for a Nickelony tree list**: the files below a folder, which an optional watcher keeps current, compact folders, file nesting, and the rules that turn drops, inline renames and the clipboard into file operations.
 
 [![NuGet](https://img.shields.io/nuget/v/Nickelony.Toolkit.TreeList.Files.svg)](https://www.nuget.org/packages/Nickelony.Toolkit.TreeList.Files)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Nickelony/Toolkit/blob/main/LICENSE)
