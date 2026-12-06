@@ -204,9 +204,10 @@ The completion tooltip is the exception to the shared keys: it gives the rendere
 documentation pairs with the background of the tooltip, as the [completion popup guide](EditorLanguageFeaturesCompletionPopupGuide.md)
 says.
 
-A theme is a neutral value that can be constructed on any thread, and the engine brushes and font families
-it resolves to are created lazily on first use, so they are first materialized on the thread that renders
-with the theme.
+A theme is a neutral value that can be constructed on any thread. The engine brushes and font families it resolves to
+are built together on the first `MarkdownThemeResources.Resolve` of the theme instance and kept for it until the
+theme is collected. Resolving takes no thread of its own, and only `Apply`, which styles an element, runs on the
+element's thread.
 
 `MarkdownRenderOptions` controls scrolling, wide content, wheel chaining, content interaction (text selection and
 keyboard-reachable links), code-block selection, link opening, highlighting aliases, and an

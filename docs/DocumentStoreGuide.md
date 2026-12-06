@@ -142,7 +142,8 @@ the request's (`ExternalFileConflict`), a destination that already exists (`Dest
 that the target encoding cannot hold (`WriteFailed` with the `InvalidEncoding` failure code).
 
 Renaming a document whose expected source stamp is missing retargets the document identity
-without a file-system move, so a not-yet-saved document can be renamed and later saved at the new path.
+without a file-system move, so a document whose file does not exist yet can be renamed and later saved at the new
+path. An untitled document has no file at all, and its rename reports `NotOnDisk`.
 A folder rename does the same when the source folder does not exist on disk and every tracked document below it
 has no file: it retargets them without a move and reports `DestinationExists` when anything exists at the
 destination.
@@ -427,7 +428,8 @@ A host that needs recoverable deletion (a trash folder or the Windows Shell recy
 
 ## Optional architecture
 
-No editor binding package references the document store, so an editor-only host does not take this package.
+No editor binding of `Nickelony.CodeKit.Editor` references the document store, so an editor-only host does not take
+this package.
 
 A host that also wants an editor view kept in sync with the store adds `Nickelony.CodeKit.Documents.Views`.
 For AvalonEdit or AvaloniaEdit, it adds the `EditorDocumentView` of `Nickelony.CodeKit.Documents.Views.Wpf` or
