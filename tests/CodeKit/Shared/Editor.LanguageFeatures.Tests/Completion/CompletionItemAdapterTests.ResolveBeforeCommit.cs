@@ -1,4 +1,5 @@
 #if AVALONIA
+using Avalonia.Controls;
 using Avalonia.Input;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
@@ -10,6 +11,7 @@ using Nickelony.CodeKit.Text;
 namespace Nickelony.CodeKit.LanguageFeatures.Avalonia.Tests;
 
 #else
+using System.Windows.Controls;
 using System.Windows.Input;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Document;
@@ -106,7 +108,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var timeout = TimeSpan.FromMilliseconds(250.0);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(timeout), timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(timeout - TimeSpan.FromMilliseconds(1.0));
@@ -136,7 +138,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var timeout = TimeSpan.FromMilliseconds(250.0);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: timeout, timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(timeout), timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(TimeSpan.FromMilliseconds(100.0));
@@ -155,7 +157,7 @@ public sealed partial class CompletionItemAdapterTests
 		var clock = new FakeTimeProvider();
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: null, timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: null, timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(CompletionPresentationOptions.Default.CommitResolveTimeout);
@@ -170,7 +172,7 @@ public sealed partial class CompletionItemAdapterTests
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, commitResolveTimeout: TimeSpan.Zero);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(TimeSpan.Zero));
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
@@ -178,12 +180,57 @@ public sealed partial class CompletionItemAdapterTests
 	}
 
 	[TestMethod]
-	public void Constructor_NegativeCommitResolveTimeout_Throws()
+	public void Constructor_PresentationWithANegativeCommitResolveTimeout_IsRejectedByThePresentation()
 	{
-		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-			new CompletionItemAdapter(new CompletionItem("print"), hooks: null, commitResolveTimeout: TimeSpan.FromMilliseconds(-1.0))
-		);
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => WithCommitTimeout(TimeSpan.FromMilliseconds(-1.0)));
 	}
+
+	[TestMethod]
+	public void Complete_AnAdapterThatAHostBuilds_TakesTheCommitTimeoutAndTheKindFromOnePresentation()
+	{
+		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
+
+		var clock = new FakeTimeProvider();
+		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
+		var timeout = TimeSpan.FromMilliseconds(400.0);
+
+		var listed = new CompletionItem("print")
+		{
+			InsertText = "print",
+			Kind = CompletionItemKind.Function,
+			ResolveBeforeCommit = true,
+			ResolveCallbackAsync = _ => gate.Task,
+		};
+
+		var presentation = new CompletionPresentationOptions { CommitResolveTimeout = timeout, ShowKind = true };
+		var data = new CompletionItemAdapter(listed, hooks: null, presentation, timeProvider: clock);
+
+		// The kind row comes from the ShowKind of the presentation.
+		Assert.AreEqual("function", ((TextBlock)((Grid)data.Content).Children[1]).Text);
+
+		// And the wait for the resolve comes from its CommitResolveTimeout.
+		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
+		clock.Advance(timeout - TimeSpan.FromMilliseconds(1.0));
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.AreEqual("pr", editor.Text);
+
+		clock.Advance(TimeSpan.FromMilliseconds(1.0));
+		DispatcherTestHelpers.PumpUntil(() => editor.Text != "pr");
+
+		Assert.AreEqual("print", editor.Text);
+	}
+
+	[TestMethod]
+	public void Complete_AnAdapterWithoutAPresentation_KeepsTheKindOutOfTheRow()
+	{
+		var data = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, hooks: null, presentation: null);
+
+		Assert.AreEqual("slot", data.Content);
+	}
+
+	private static CompletionPresentationOptions WithCommitTimeout(TimeSpan timeout) =>
+		CompletionPresentationOptions.Default with { CommitResolveTimeout = timeout };
 
 	[TestMethod]
 	public void Complete_ResolveBeforeCommitItemWhoseCaretLeftTheWord_CommitsNothing()
@@ -213,7 +260,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			item: ListedWithResolve(gate.Task),
 			hooks: null,
-			commitResolveTimeout: null,
+			presentation: null,
 			timeProvider: TimeProvider.System,
 			isPresenterDisposed: () => isPresenterDisposed
 		);

@@ -72,10 +72,9 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 
 	private readonly CompletionPopupOptions _popupOptions;
 	private readonly bool _filterList;
-	private readonly TimeSpan _commitResolveTimeout;
+	private readonly CompletionPresentationOptions _presentation;
 
 	private readonly bool _acceptOnSingleClick;
-	private readonly bool _showKind;
 
 	private readonly Action<CompletionPopup>? _configurePopup;
 	private readonly Func<CompletionItem, ICompletionData>? _completionDataFactory;
@@ -136,9 +135,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		_dispatcher = UiDispatcher.From(textArea.Dispatcher);
 		_popupOptions = presentation.PopupOptions;
 		_filterList = presentation.FilterList;
-		_commitResolveTimeout = presentation.CommitResolveTimeout;
+		_presentation = presentation;
 		_acceptOnSingleClick = presentation.AcceptOnSingleClick;
-		_showKind = presentation.ShowKind;
 
 		presentation.PopupOptions.Validate(nameof(presentation));
 		PopupPresenter = new CompletionPopupPresenter(textArea);
@@ -549,9 +547,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 			items: decisionItems,
 			itemFactory: _completionDataFactory,
 			hooks: _itemAdapterHooks,
-			commitResolveTimeout: _commitResolveTimeout,
-			isPresenterDisposed: () => _isDisposed,
-			showKind: _showKind
+			presentation: _presentation,
+			isPresenterDisposed: () => _isDisposed
 		);
 
 		return OpenOrRefreshOwned(items, replacementRange);

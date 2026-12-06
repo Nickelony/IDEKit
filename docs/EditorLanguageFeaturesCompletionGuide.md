@@ -94,7 +94,10 @@ data only with the resolved item, such as the additional edits of an auto-import
 - A commit by a typed commit character never waits, because the character reaches the document right after the
   commit. It therefore commits the item as listed, unless the tooltip resolved it.
 - A host with its own completion data resolves the item with `ResolveAsync` and commits the item that it
-  returns. A host that builds the default adapter itself passes the timeout to its constructor.
+  returns. A host that builds the default adapter itself passes the `CompletionPresentationOptions` of its presenter to
+  the constructor, which reads `CommitResolveTimeout` and `ShowKind` from it. Such an adapter does not know when the
+  presenter is disposed, so a commit that waits for the resolve is not ended by the disposal; it ends when the resolve
+  completes or the timeout passes.
 
 The command of the committed item reaches the `RunCommandAsync` hook of `CompletionItemAdapterHooks` once the
 commit has applied the edits. A host passes the `ICodeActionCommandRunner` of its provider, which runs a

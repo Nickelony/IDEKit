@@ -3,7 +3,6 @@ using Nickelony.CodeKit.LanguageFeatures.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Commit;
 using Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
-using Nickelony.CodeKit.Text.Validation;
 using Nickelony.Toolkit.AsyncCoordination.Callbacks;
 #if AVALONIA
 using Avalonia;
@@ -92,37 +91,40 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// The host hooks of the icon, the commit gate and the insertion, or <see langword="null"/> when the host
 	/// needs none.
 	/// </param>
-	/// <param name="commitResolveTimeout">
-	/// How long a commit by Enter or Tab waits for the resolve, or <see langword="null"/> for the default
-	/// of <see cref="CompletionPresentationOptions.CommitResolveTimeout"/>.
+	/// <param name="presentation">
+	/// The presentation that the adapter reads <see cref="CompletionPresentationOptions.CommitResolveTimeout"/> and
+	/// <see cref="CompletionPresentationOptions.ShowKind"/> from, or <see langword="null"/> for
+	/// <see cref="CompletionPresentationOptions.Default"/>. A host that builds the adapters of its items itself passes the
+	/// presentation it gives the <see cref="CompletionPresenter"/>, so both agree.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
-	/// <exception cref="ArgumentOutOfRangeException"><paramref name="commitResolveTimeout"/> is negative.</exception>
-	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null, TimeSpan? commitResolveTimeout = null)
-		: this(item, hooks, commitResolveTimeout, timeProvider: TimeProvider.System) { }
+	/// <remarks>
+	/// An adapter that a host builds does not know when the presenter is disposed, so a commit that waits for the resolve
+	/// of its item is not ended by the disposal of the presenter, as it is for the adapters that the presenter creates;
+	/// the commit ends when the resolve completes or the timeout passes.
+	/// </remarks>
+	public CompletionItemAdapter(CompletionItem item, CompletionItemAdapterHooks? hooks = null, CompletionPresentationOptions? presentation = null)
+		: this(item, hooks, presentation, timeProvider: TimeProvider.System) { }
 
 	internal CompletionItemAdapter(
 		CompletionItem item,
 		CompletionItemAdapterHooks? hooks,
-		TimeSpan? commitResolveTimeout,
+		CompletionPresentationOptions? presentation,
 		TimeProvider timeProvider,
-		Func<bool>? isPresenterDisposed = null,
-		bool showKind = false
+		Func<bool>? isPresenterDisposed = null
 	)
 	{
 		ArgumentNullException.ThrowIfNull(item);
 
+		presentation ??= CompletionPresentationOptions.Default;
+
 		Item = item;
-		_showKind = showKind;
+		_showKind = presentation.ShowKind;
+		_commitResolveTimeout = presentation.CommitResolveTimeout;
 
 		_hooks = hooks;
 		_timeProvider = timeProvider;
 		_isPresenterDisposed = isPresenterDisposed;
-
-		_commitResolveTimeout = NumericValidation.ValidateNonNegative(
-			commitResolveTimeout ?? CompletionPresentationOptions.Default.CommitResolveTimeout,
-			nameof(commitResolveTimeout)
-		);
 
 		_isDeprecated = ContainsDeprecatedTag(item.Tags);
 	}
@@ -480,14 +482,13 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 	/// The host factory, or <see langword="null"/> to wrap each item in a <see cref="CompletionItemAdapter"/>.
 	/// </param>
 	/// <param name="hooks">The hooks of each adapter this method creates; a host factory receives none.</param>
-	/// <param name="commitResolveTimeout">The commit timeout of each adapter this method creates.</param>
+	/// <param name="presentation">
+	/// The presentation that each adapter this method creates reads its commit timeout and its kind label from.
+	/// </param>
 	/// <param name="isPresenterDisposed">
 	/// Reports whether the presenter that asks for the data is disposed, or <see langword="null"/> when the data
 	/// has no owner to end with; each adapter this method creates skips a commit that waited for its resolve
 	/// once the presenter is disposed.
-	/// </param>
-	/// <param name="showKind">
-	/// Whether each adapter this method creates shows the kind of an item with no description.
 	/// </param>
 	/// <returns>The completion data in the order of <paramref name="items"/>.</returns>
 	/// <exception cref="InvalidOperationException">
@@ -497,9 +498,8 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 		IReadOnlyList<CompletionItem> items,
 		Func<CompletionItem, ICompletionData>? itemFactory,
 		CompletionItemAdapterHooks? hooks,
-		TimeSpan commitResolveTimeout,
-		Func<bool>? isPresenterDisposed = null,
-		bool showKind = false
+		CompletionPresentationOptions presentation,
+		Func<bool>? isPresenterDisposed = null
 	)
 	{
 		var data = new ICompletionData[items.Count];
@@ -512,10 +512,9 @@ public sealed class CompletionItemAdapter : ICompletionData, ICompletionCommitCh
 				? new CompletionItemAdapter(
 					item: items[i],
 					hooks,
-					commitResolveTimeout,
+					presentation,
 					timeProvider: TimeProvider.System,
-					isPresenterDisposed,
-					showKind
+					isPresenterDisposed
 				)
 				: itemFactory(items[i])
 					?? throw new InvalidOperationException($"The completion item factory returned null for the item '{items[i].Label}'.");
