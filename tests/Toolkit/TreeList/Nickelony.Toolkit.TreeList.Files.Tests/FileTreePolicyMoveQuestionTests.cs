@@ -62,7 +62,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 	[TestMethod]
 	public async Task AMove_AsksTheConflictQuestionOnTheContextOfTheDrop_EvenWhenTheMoveQuestionIsAnsweredOnAnotherThread()
 	{
-		ContextRecordingResolver resolver = new();
+		RecordingConflictResolver resolver = new();
 
 		using FileTreeTestHost host = new(
 			resolver: resolver,
@@ -89,7 +89,7 @@ public sealed class FileTreePolicyMoveQuestionTests
 		SystemDragRequest request = host.Coordinator.StartDrag()!;
 		DragPayload payload = host.Hub.ReadPayload(request.DescriptorText, [], null);
 
-		QueueingContext caller = new();
+		FakeSynchronizationContext caller = new();
 
 		TransferResult result = caller.Run(async () =>
 		{

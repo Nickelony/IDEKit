@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.TreeList.Files.Tests;
 /// A synchronization context that queues what it is posted, which the test thread runs when it chooses, so a test can tell
 /// the context that a continuation resumed on from a pool thread.
 /// </summary>
-internal sealed class QueueingContext : SynchronizationContext
+internal sealed class FakeSynchronizationContext : SynchronizationContext
 {
 	private readonly ConcurrentQueue<(SendOrPostCallback Callback, object? State)> _posted = new();
 

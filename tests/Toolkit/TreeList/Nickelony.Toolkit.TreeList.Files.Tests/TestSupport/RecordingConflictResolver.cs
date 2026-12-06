@@ -1,7 +1,7 @@
 namespace Nickelony.Toolkit.TreeList.Files.Tests;
 
 /// <summary>A conflict resolver that overwrites and records the context and the thread it was asked on.</summary>
-internal sealed class ContextRecordingResolver : IFileConflictResolver
+internal sealed class RecordingConflictResolver : IFileConflictResolver
 {
 	public List<(SynchronizationContext? Context, int Thread)> Asked { get; } = [];
 

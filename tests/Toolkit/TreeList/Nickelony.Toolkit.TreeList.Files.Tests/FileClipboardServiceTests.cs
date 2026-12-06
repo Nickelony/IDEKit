@@ -214,7 +214,7 @@ public sealed class FileClipboardServiceTests
 
 		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
 
-		QueueingContext caller = new();
+		FakeSynchronizationContext caller = new();
 
 		// The clipboard answers on a pool thread, so the call can only come back to its caller through the context that it captured.
 		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
@@ -227,7 +227,7 @@ public sealed class FileClipboardServiceTests
 	[TestMethod]
 	public void PasteAsync_AsksTheConflictQuestionOnTheContextOfItsCaller_EvenWhenTheMoveQuestionIsAnsweredOnAnotherThread()
 	{
-		ContextRecordingResolver resolver = new();
+		RecordingConflictResolver resolver = new();
 		using FileTreeTestHost host = new(resolver: resolver);
 
 		string file = host.Tree.AddFile("a.txt", length: 4);
@@ -247,7 +247,7 @@ public sealed class FileClipboardServiceTests
 
 		service.CutAsync([file], CancellationToken.None).GetAwaiter().GetResult();
 
-		QueueingContext caller = new();
+		FakeSynchronizationContext caller = new();
 
 		FileOperationResult? result = caller.Run(() => service.PasteAsync(folder, CancellationToken.None));
 
