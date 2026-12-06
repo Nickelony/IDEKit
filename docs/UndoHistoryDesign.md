@@ -152,7 +152,7 @@ step:
   child made finds it.
 - **A group that touches several histories is a spanning entry** (section 2.6), and a group in one history is
   an entry of that history. A child of a group can touch several histories itself: `RecordSpanning` called
-  while a group is open adds the entry to the group as one child over those histories.
+  while a group is open, or given a group, adds the entry to the group as one child over those histories.
 - **A group combines the checks of its children.** It asks each child in the order that the children would
   run, and it stops at the first `Obsolete`. Otherwise the first `Blocked` decides, and a group with neither
   is `Ready`. The reason names the child.

@@ -280,7 +280,7 @@ public sealed class RunCompletedEventArgs : EventArgs
 An `UndoCaptureHandle<TState>` is the value the caller holds while a capture is open: `Commit()` records the
 entry and returns `false` for an unchanged state, and disposal without it records nothing. A spanning entry is
 recorded by a group that touches several histories, or directly with `UndoTracker.RecordSpanning`, which joins
-the group that is open.
+the group that is open in the flow, or the group that the caller passes.
 
 Names follow the vocabulary of the conventions, and three need a row where they first appear:
 

@@ -26,8 +26,8 @@ public sealed class UndoCaptureHandle<TState> : IDisposable
 	/// </returns>
 	/// <exception cref="InvalidOperationException">The capture was committed or disposed already.</exception>
 	/// <exception cref="ArgumentException">
-	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker. The capture is finished then, and
-	/// nothing is recorded.
+	/// <see cref="UndoCaptureRequest{TState}.Group"/> belongs to another tracker and the state changed. Nothing is
+	/// recorded, and the capture is finished.
 	/// </exception>
 	public bool Commit()
 	{
