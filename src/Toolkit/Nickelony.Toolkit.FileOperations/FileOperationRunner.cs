@@ -57,10 +57,16 @@ internal sealed class FileOperationRunner
 	/// records is not overtaken by another plan; <see langword="null"/> for none. A plan that is refused, or canceled
 	/// while it waits, calls nothing.
 	/// </param>
+	/// <param name="beforeSteps">
+	/// Called on a pool thread once the run is held and before the first step, so a check of the disk is made
+	/// on the state that the run in front of this one left; <see langword="null"/> for none. What it throws ends
+	/// the run before any step, with the gate released.
+	/// </param>
 	internal async Task<FileOperationResult> RunAsync(
 		FileOperationPlan plan,
 		CancellationToken cancellationToken,
-		Action<FileOperationResult>? whileHeld = null
+		Action<FileOperationResult>? whileHeld = null,
+		Action? beforeSteps = null
 	)
 	{
 		if (plan.IsRefused)
@@ -77,7 +83,9 @@ internal sealed class FileOperationRunner
 
 		try
 		{
-			FileOperationResult result = await Task.Run(() => RunStepsAsync(plan, cancellationToken), CancellationToken.None).ConfigureAwait(false);
+			FileOperationResult result = await Task
+				.Run(() => RunHeldAsync(plan, beforeSteps, cancellationToken), CancellationToken.None)
+				.ConfigureAwait(false);
 
 			whileHeld?.Invoke(result);
 
@@ -117,6 +125,13 @@ internal sealed class FileOperationRunner
 	{
 		if (Path.GetDirectoryName(path) is { Length: > 0 } parent)
 			_ = folders.Add(parent);
+	}
+
+	private Task<FileOperationResult> RunHeldAsync(FileOperationPlan plan, Action? beforeSteps, CancellationToken cancellationToken)
+	{
+		beforeSteps?.Invoke();
+
+		return RunStepsAsync(plan, cancellationToken);
 	}
 
 	private async Task<FileOperationResult> RunStepsAsync(FileOperationPlan plan, CancellationToken cancellationToken)

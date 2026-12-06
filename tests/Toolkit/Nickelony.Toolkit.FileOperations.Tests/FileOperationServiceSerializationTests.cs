@@ -73,6 +73,55 @@ public sealed class FileOperationServiceSerializationTests
 	}
 
 	[TestMethod]
+	public async Task AnUndoOfACopy_IsCheckedAgainWhenItsTurnComes_AndRefusesWhatTheOperationBeforeItPutIntoTheCopy()
+	{
+		FileOperationService service = CreateService();
+
+		_ = _tree.AddFile("src/a.txt");
+
+		string precious = _tree.AddFile("precious.txt");
+		string copiedFolder = _tree.PathOf("dst/src");
+
+		FileOperationResult copy = await service.TransferAsync(
+			sourcePaths: [_tree.PathOf("src")],
+			destinationFolderPath: _tree.AddFolder("dst"),
+			mode: FileTransferMode.Copy,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(copy.Succeeded);
+
+		_participant.ForgetEntered();
+		_participant.Hold();
+
+		// The move is held in its participant, so the undo of the copy finds the copy unchanged when the history checks it.
+		Task<FileOperationResult> move = service.TransferAsync(
+			sourcePaths: [precious],
+			destinationFolderPath: copiedFolder,
+			mode: FileTransferMode.Move,
+			cancellationToken: TestContext.CancellationToken
+		);
+
+		await TestPolling.UntilAsync(() => _participant.Entered.Contains("Move precious.txt"), TestPolling.DefaultTimeout);
+
+		Task<UndoResult> undo = service.History.UndoAsync(TestContext.CancellationToken).AsTask();
+
+		await Task.Delay(TestPolling.AbsenceWindow, TestContext.CancellationToken);
+
+		_participant.Release();
+
+		Assert.IsTrue((await move).Succeeded);
+
+		UndoResult undone = await undo;
+
+		Assert.Contains("dst/src/precious.txt", _tree.Paths(), "The undo of the copy must not delete what the move put into it.");
+		Assert.Contains("dst/src/a.txt", _tree.Paths());
+
+		Assert.AreEqual(UndoOutcome.Refused, undone.Outcome, "The undo is checked again when its turn comes, and the copy has changed.");
+		Assert.IsTrue(service.History.CanUndo, "A refused undo keeps its entry.");
+	}
+
+	[TestMethod]
 	public async Task AnOperationThatWaits_EndsAsCanceledWhenItsTokenIsCanceledAndNeverReachesTheParticipants()
 	{
 		FileOperationService service = CreateService();

@@ -16,9 +16,11 @@ namespace Nickelony.Toolkit.FileOperations;
 /// <para>
 /// A service runs one operation at a time, and the undo and the redo of its entries wait their turn too,
 /// so a participant sees one operation at a time and the history records the entries in the order the operations ran.
-/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled.
-/// A participant that waits for another operation of the same service from inside one of its members deadlocks,
-/// because that operation waits for the run the participant is in.
+/// An operation that waits ends as <see cref="FileOperationOutcome.Canceled"/> when its token is canceled. The history
+/// checks an undo before the undo waits for its turn, so the undo checks again once the run is held, and it refuses,
+/// with its entry kept, when the run in front of it changed what the entry needs. A participant that waits
+/// for another operation of the same service from inside one of its members deadlocks, because that operation waits
+/// for the run the participant is in.
 /// </para>
 /// <para>
 /// An operation that cannot be undone,

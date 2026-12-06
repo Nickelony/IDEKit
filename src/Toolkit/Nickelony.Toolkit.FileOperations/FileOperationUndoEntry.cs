@@ -74,10 +74,20 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	public ValueTask<UndoReadiness> CheckUndoAsync(CancellationToken cancellationToken) => new(Task.Run(CheckUndo, cancellationToken));
 
 	public async ValueTask UndoAsync(CancellationToken cancellationToken) =>
-		_ = await RunAsync(_inverse, whileHeld: null, cancellationToken).ConfigureAwait(false);
+		_ = await RunAsync(plan: _inverse, whileHeld: null, beforeSteps: CheckUndoAgain, cancellationToken).ConfigureAwait(false);
 
 	public async ValueTask RedoAsync(CancellationToken cancellationToken) =>
-		_ = await RunAsync(_forward, whileHeld: RefreshAfterRedo, cancellationToken).ConfigureAwait(false);
+		_ = await RunAsync(plan: _forward, whileHeld: RefreshAfterRedo, beforeSteps: null, cancellationToken).ConfigureAwait(false);
+
+	// The history checked the undo before it waited for the run in front of it, and that run may have changed what the check read, such as
+	// a file that it moved into a copy. The check is made again once the run is held, and the undo stays in the history when it refuses.
+	private void CheckUndoAgain()
+	{
+		UndoReadiness readiness = CheckUndo();
+
+		if (readiness.Kind != UndoReadinessKind.Ready)
+			throw new UndoRefusedException(readiness);
+	}
 
 	// The redo of a completed run refreshes what the entry keeps for its undo, while the service still holds the run.
 	private void RefreshAfterRedo(FileOperationResult result)
@@ -178,10 +188,11 @@ internal sealed class FileOperationUndoEntry : IUndoEntry
 	private async Task<FileOperationResult> RunAsync(
 		FileOperationPlan plan,
 		Action<FileOperationResult>? whileHeld,
+		Action? beforeSteps,
 		CancellationToken cancellationToken
 	)
 	{
-		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken, whileHeld).ConfigureAwait(false);
+		FileOperationResult result = await _runner.RunAsync(plan, cancellationToken, whileHeld, beforeSteps).ConfigureAwait(false);
 		_changed(result);
 
 		return result.Outcome switch
