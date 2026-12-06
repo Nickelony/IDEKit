@@ -95,7 +95,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("rep") { InsertText = CallSnippet, InsertTextFormat = CompletionInsertTextFormat.Snippet },
-			new CompletionItemAdapterHooks { CanCommit = static _ => false }
+			hooks: new CompletionItemAdapterHooks { CanCommit = static _ => false }
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
@@ -119,7 +119,7 @@ public sealed partial class CompletionItemAdapterTests
 				InsertTextFormat = CompletionInsertTextFormat.Snippet,
 			},
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				AdjustInsertion = (_, offset, insertion) =>
 				{
@@ -151,7 +151,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			new CompletionItem("rep") { InsertText = CallSnippet, InsertTextFormat = CompletionInsertTextFormat.Snippet },
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				AdjustInsertion = static (_, _, insertion) => new CompletionInsertion(insertion.Text + ";", CaretOffsetInText: 4),
 			}
@@ -341,7 +341,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("rep") { InsertText = "rep<name>", InsertTextFormat = CompletionInsertTextFormat.Snippet },
-			new CompletionItemAdapterHooks { ExpandSnippet = new AngleBracketExpander().Expand }
+			hooks: new CompletionItemAdapterHooks { ExpandSnippet = new AngleBracketExpander().Expand }
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);

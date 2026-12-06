@@ -559,8 +559,8 @@ public sealed class CompletionPresenter : ICompletionPresenter, IDisposable
 		ICompletionData[] items = CompletionItemAdapter.CreateAll(
 			items: decisionItems,
 			itemFactory: _completionDataFactory,
-			hooks: _itemAdapterHooks,
 			presentation: _presentation,
+			hooks: _itemAdapterHooks,
 			isPresenterDisposed: () => _isDisposed,
 			logger: _logger,
 			cancellationToken: _disposal.Token

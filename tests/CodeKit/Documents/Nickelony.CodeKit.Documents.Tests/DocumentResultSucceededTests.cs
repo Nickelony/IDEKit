@@ -78,6 +78,34 @@ public sealed class DocumentResultSucceededTests
 	}
 
 	[TestMethod]
+	public void FolderDelete_SucceededIsDeleted()
+	{
+		AssertSuccessSet<DocumentFolderDeleteOutcome>(
+			outcome => new DocumentFolderDeleteResult(outcome, "folder", []).Succeeded,
+			DocumentFolderDeleteOutcome.Deleted
+		);
+	}
+
+	[TestMethod]
+	public void Close_SucceededIsClosed()
+	{
+		AssertSuccessSet<DocumentCloseOutcome>(
+			outcome => new DocumentCloseResult(outcome, s_identity, Snapshot: null).Succeeded,
+			DocumentCloseOutcome.Closed
+		);
+	}
+
+	[TestMethod]
+	public void ConflictResolution_SucceededIsResolvedWithDiskOrResolvedWithLogical()
+	{
+		AssertSuccessSet<DocumentConflictResolutionOutcome>(
+			outcome => new DocumentConflictResolutionResult(outcome, DocumentConflictResolutionMode.ResolveWithDisk, s_identity, Snapshot: null).Succeeded,
+			DocumentConflictResolutionOutcome.ResolvedWithDisk,
+			DocumentConflictResolutionOutcome.ResolvedWithLogical
+		);
+	}
+
+	[TestMethod]
 	public async Task ASuccessfulStoreResult_CarriesTheSnapshotThatItsPredicateAnnounces()
 	{
 		await using var store = new DocumentStore(new LocalDocumentFileSystem());
@@ -139,6 +167,55 @@ public sealed class DocumentResultSucceededTests
 
 		Assert.IsTrue(deleted.Succeeded);
 		Assert.AreEqual(temp.GetFilePath("copy.txt"), deleted.Snapshot.DocumentUri.LocalPath);
+	}
+
+	[TestMethod]
+	public async Task AResolvedConflict_AClosedDocument_AndADeletedFolder_CarryWhatTheirPredicatesAnnounce()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("one.txt");
+
+		File.WriteAllText(path, "one");
+
+		await using var store = new DocumentStore(new LocalDocumentFileSystem());
+
+		DocumentOpenResult opened = await store.OpenAsync(path, cancellationToken: TestContext.CancellationToken);
+
+		Assert.IsTrue(opened.Succeeded);
+
+		DocumentSnapshot dirty = store.Replace(new DocumentReplaceRequest(opened.Snapshot.Identity, "two", opened.Snapshot.FileFormat)).Snapshot!;
+
+		File.WriteAllText(path, "changed on disk");
+
+		DocumentReloadResult conflict = await store.ReloadAsync(new DocumentReloadRequest(dirty.Identity), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentReloadOutcome.ExternalFileConflict, conflict.Outcome);
+		Assert.IsFalse(conflict.Succeeded);
+
+		DocumentConflictResolutionResult resolved = await store.ResolveExternalConflictAsync(
+			new DocumentConflictResolutionRequest(dirty.Identity, conflict.ObservedOnDiskStamp!.Value, DocumentConflictResolutionMode.ResolveWithDisk),
+			TestContext.CancellationToken
+		);
+
+		Assert.IsTrue(resolved.Succeeded);
+		Assert.AreEqual("changed on disk", resolved.Snapshot.Content);
+
+		DocumentCloseResult closed = store.Close(new DocumentCloseRequest(resolved.Snapshot.Identity));
+
+		Assert.IsTrue(closed.Succeeded);
+		Assert.AreEqual(path, closed.Snapshot.DocumentUri.LocalPath);
+
+		// A second close finds no document, which is no success.
+		Assert.IsFalse(store.Close(new DocumentCloseRequest(resolved.Snapshot.Identity)).Succeeded);
+
+		string folder = temp.GetFilePath("folder");
+
+		Directory.CreateDirectory(folder);
+
+		DocumentFolderDeleteResult deleted = await store.DeleteFolderAsync(new DocumentFolderDeleteRequest(folder), TestContext.CancellationToken);
+
+		Assert.IsTrue(deleted.Succeeded);
+		Assert.IsFalse(Directory.Exists(folder));
 	}
 
 	private static void AssertSuccessSet<TOutcome>(Func<TOutcome, bool> succeeded, params TOutcome[] expected)

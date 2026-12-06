@@ -227,7 +227,7 @@ public sealed class DocumentWritableFileTreeFileSystem : IWritableFileTreeFileSy
 			_coordinator.DeleteFolderAsync(new DocumentFolderDeleteRequest(path)).GetAwaiter().GetResult().StoreResult
 			?? throw new IOException(string.Format(CultureInfo.CurrentCulture, _messages.DeleteFolderUnpublishedFormat, Path.GetFileName(path)));
 
-		if (result.Outcome != DocumentFolderDeleteOutcome.Deleted)
+		if (!result.Succeeded)
 			throw new IOException(DescribeFailure(_messages.DeleteFailedFormat, path, result.Outcome, result.Failure));
 	}
 

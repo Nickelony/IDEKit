@@ -35,7 +35,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			item,
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				GetImage = candidate =>
 				{
@@ -47,6 +47,21 @@ public sealed partial class CompletionItemAdapterTests
 
 		Assert.AreSame(image, data.Image);
 		Assert.AreSame(item, received);
+	}
+
+	[TestMethod]
+	public void Constructor_PresentationThenHooks_AppliesBothInTheOrderOfThePresenter()
+	{
+		var image = new DrawingImage();
+
+		var data = new CompletionItemAdapter(
+			new CompletionItem("greet") { Kind = CompletionItemKind.Function },
+			new CompletionPresentationOptions { ShowKind = true },
+			new CompletionItemAdapterHooks { GetImage = _ => image }
+		);
+
+		Assert.AreEqual("greet, function", data.AccessibleName);
+		Assert.AreSame(image, data.Image);
 	}
 
 	[TestMethod]
@@ -90,7 +105,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			item,
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				CanCommit = candidate =>
 				{
@@ -123,7 +138,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { InsertText = "print" },
-			new CompletionItemAdapterHooks { CanCommit = static _ => true }
+			hooks: new CompletionItemAdapterHooks { CanCommit = static _ => true }
 		);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
@@ -149,7 +164,7 @@ public sealed partial class CompletionItemAdapterTests
 				AdditionalTextEdits = [new CompletionTextEdit(new TextRange(0, 0), newText: "-- m\n")],
 			},
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				AdjustInsertion = (snapshot, offset, insertion) =>
 				{
@@ -195,7 +210,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { TextEdit = new CompletionTextEdit(new TextRange(3, 3), newText: ".print") },
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				AdjustInsertion = (_, offset, insertion) =>
 				{
@@ -219,7 +234,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { InsertText = "print" },
-			new CompletionItemAdapterHooks { AdjustInsertion = static (_, _, _) => default }
+			hooks: new CompletionItemAdapterHooks { AdjustInsertion = static (_, _, _) => default }
 		);
 
 		Assert.ThrowsExactly<InvalidOperationException>(() =>

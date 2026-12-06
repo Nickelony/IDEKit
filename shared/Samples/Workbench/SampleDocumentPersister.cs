@@ -114,6 +114,9 @@ internal sealed class SampleDocumentPersister
 
 		string text = written.Content;
 
+		// An edit that moves a bookmarked line raises no change of the bookmarks, so the stored numbers follow the save.
+		pane.Session.LineStatus.SaveBookmarks();
+
 		if (SampleDocuments.PathComparer.Equals(pane.FilePath, _settingsPath) && SampleSettings.FromJson(text) is { } settings)
 		{
 			_tabs.ApplySettings(settings);
@@ -153,6 +156,9 @@ internal sealed class SampleDocumentPersister
 		}
 
 		_tabs.FollowRenamedDocument(written.DocumentKey);
+
+		// The editor follows the new file first, so the moved bookmarks are stored under it and the old file keeps its own.
+		pane.Session.LineStatus.SaveBookmarks();
 
 		_statusBar.Report($"Saved {title} as {newName}");
 		_statusBar.NotifyFormatChanged();

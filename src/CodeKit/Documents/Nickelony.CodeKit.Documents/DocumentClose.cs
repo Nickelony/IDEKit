@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace Nickelony.CodeKit.Documents;
 
 /// <summary>Requests that the store stop tracking a document.</summary>
@@ -74,4 +76,13 @@ public enum DocumentCloseOutcome
 /// The current tracked state; for a closed document, the state immediately before removal.
 /// <see langword="null"/> when the document was not found.
 /// </param>
-public sealed record DocumentCloseResult(DocumentCloseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot);
+public sealed record DocumentCloseResult(DocumentCloseOutcome Outcome, DocumentRequestIdentity RequestedIdentity, DocumentSnapshot? Snapshot)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the store stopped
+	/// tracking the document (<see cref="DocumentCloseOutcome.Closed"/>), and the snapshot holds the state immediately
+	/// before the removal.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome == DocumentCloseOutcome.Closed;
+}

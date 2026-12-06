@@ -110,7 +110,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var timeout = TimeSpan.FromMilliseconds(250.0);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(timeout), timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), presentation: WithCommitTimeout(timeout), hooks: null, timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(timeout - TimeSpan.FromMilliseconds(1.0));
@@ -140,7 +140,7 @@ public sealed partial class CompletionItemAdapterTests
 
 		var timeout = TimeSpan.FromMilliseconds(250.0);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(timeout), timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), presentation: WithCommitTimeout(timeout), hooks: null, timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(TimeSpan.FromMilliseconds(100.0));
@@ -159,7 +159,7 @@ public sealed partial class CompletionItemAdapterTests
 		var clock = new FakeTimeProvider();
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: null, timeProvider: clock);
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), presentation: null, hooks: null, timeProvider: clock);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 		clock.Advance(CompletionPresentationOptions.Default.CommitResolveTimeout);
@@ -174,7 +174,7 @@ public sealed partial class CompletionItemAdapterTests
 		TextEditor editor = CompletionTestHelpers.CreateEditor("pr");
 		var gate = new TaskCompletionSource<CompletionItem>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), hooks: null, presentation: WithCommitTimeout(TimeSpan.Zero));
+		var data = new CompletionItemAdapter(item: ListedWithResolve(gate.Task), presentation: WithCommitTimeout(TimeSpan.Zero), hooks: null);
 
 		data.Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
@@ -205,7 +205,7 @@ public sealed partial class CompletionItemAdapterTests
 		};
 
 		var presentation = new CompletionPresentationOptions { CommitResolveTimeout = timeout, ShowKind = true };
-		var data = new CompletionItemAdapter(listed, hooks: null, presentation, timeProvider: clock);
+		var data = new CompletionItemAdapter(listed, presentation, hooks: null, timeProvider: clock);
 
 		// The kind row comes from the ShowKind of the presentation.
 		Assert.AreEqual("function", ((TextBlock)((Grid)data.Content).Children[1]).Text);
@@ -226,7 +226,7 @@ public sealed partial class CompletionItemAdapterTests
 	[TestMethod]
 	public void Complete_AnAdapterWithoutAPresentation_KeepsTheKindOutOfTheRow()
 	{
-		var data = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, hooks: null, presentation: null);
+		var data = new CompletionItemAdapter(new CompletionItem("slot") { Kind = CompletionItemKind.EnumMember }, presentation: null, hooks: null);
 
 		Assert.AreEqual("slot", data.Content);
 	}
@@ -261,8 +261,8 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			item: ListedWithResolve(gate.Task),
-			hooks: null,
 			presentation: null,
+			hooks: null,
 			timeProvider: TimeProvider.System,
 			isPresenterDisposed: () => isPresenterDisposed
 		);
@@ -362,7 +362,7 @@ public sealed partial class CompletionItemAdapterTests
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = command },
 
-			new CompletionItemAdapterHooks
+			hooks: new CompletionItemAdapterHooks
 			{
 				TryRunCommandAsync = (received_, token) =>
 				{
@@ -390,11 +390,11 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
-			new CompletionItemAdapterHooks
+			presentation: null,
+			hooks: new CompletionItemAdapterHooks
 			{
 				TryRunCommandAsync = (_, _) => Task.FromException<bool>(new InvalidOperationException("The command failed.")),
 			},
-			presentation: null,
 			logger
 		);
 
@@ -418,8 +418,8 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
-			new CompletionItemAdapterHooks { TryRunCommandAsync = (_, _) => throw new InvalidOperationException("The hook threw.") },
 			presentation: null,
+			hooks: new CompletionItemAdapterHooks { TryRunCommandAsync = (_, _) => throw new InvalidOperationException("The hook threw.") },
 			logger
 		);
 
@@ -438,8 +438,8 @@ public sealed partial class CompletionItemAdapterTests
 
 		var data = new CompletionItemAdapter(
 			new CompletionItem("print") { Command = new CodeActionCommand("Hint", "server.hint") },
-			new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(false) },
 			presentation: null,
+			hooks: new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(false) },
 			logger
 		);
 
@@ -465,8 +465,8 @@ public sealed partial class CompletionItemAdapterTests
 
 		new CompletionItemAdapter(
 			item,
-			new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(true) },
 			presentation: null,
+			hooks: new CompletionItemAdapterHooks { TryRunCommandAsync = static (_, _) => Task.FromResult(true) },
 			logger
 		).Complete(editor.TextArea, new TextSegment { StartOffset = 0, Length = 2 }, EventArgs.Empty);
 
@@ -479,7 +479,8 @@ public sealed partial class CompletionItemAdapterTests
 		// The presenter hands its disposal token to the adapters it creates, so a hook that observes the token ends with its cancellation.
 		new CompletionItemAdapter(
 			item,
-			new CompletionItemAdapterHooks
+			presentation: null,
+			hooks: new CompletionItemAdapterHooks
 			{
 				TryRunCommandAsync = async (_, token) =>
 				{
@@ -487,7 +488,6 @@ public sealed partial class CompletionItemAdapterTests
 					return await pending.Task.WaitAsync(token);
 				},
 			},
-			presentation: null,
 			timeProvider: TimeProvider.System,
 			isPresenterDisposed: null,
 			logger,

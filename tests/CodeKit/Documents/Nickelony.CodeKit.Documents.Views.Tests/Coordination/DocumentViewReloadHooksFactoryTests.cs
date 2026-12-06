@@ -72,10 +72,13 @@ public sealed class DocumentViewReloadHooksFactoryTests
 				dispatcher: fixture.Dispatcher,
 				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-				reportFailureAsync: (result, _) =>
+				reportHooks: new DocumentViewReloadReportHooks
 				{
-					reported.Add(result);
-					return Task.CompletedTask;
+					ReportFailureAsync = (result, _) =>
+					{
+						reported.Add(result);
+						return Task.CompletedTask;
+					},
 				}
 			)
 		);
@@ -135,10 +138,13 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			dispatcher: fixture.Dispatcher,
 			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-			reportFailureAsync: (_, _) =>
+			reportHooks: new DocumentViewReloadReportHooks
 			{
-				reportThreadId = Environment.CurrentManagedThreadId;
-				return Task.CompletedTask;
+				ReportFailureAsync = (_, _) =>
+				{
+					reportThreadId = Environment.CurrentManagedThreadId;
+					return Task.CompletedTask;
+				},
 			}
 		);
 
@@ -161,12 +167,15 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			dispatcher: fixture.Dispatcher,
 			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-			reportPassFaultAsync: (exception, _) =>
+			reportHooks: new DocumentViewReloadReportHooks
 			{
-				reported = exception;
-				reportThreadId = Environment.CurrentManagedThreadId;
+				ReportPassFaultAsync = (exception, _) =>
+				{
+					reported = exception;
+					reportThreadId = Environment.CurrentManagedThreadId;
 
-				return Task.CompletedTask;
+					return Task.CompletedTask;
+				},
 			}
 		);
 
@@ -191,6 +200,24 @@ public sealed class DocumentViewReloadHooksFactoryTests
 
 		Assert.IsNull(hooks.ReportPassFaultAsync);
 		Assert.IsNull(hooks.ReportResolutionAsync);
+		Assert.IsNull(hooks.ReportReloadFailureAsync);
+	}
+
+	[TestMethod]
+	public async Task ReloadHooks_AReportHooksValueThatSetsOneCallback_LeavesTheOtherHooksUnset()
+	{
+		await using var fixture = new CoordinatorTestHost();
+
+		FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooksFactory.Create(
+			fixture.Coordinator,
+			fixture.Dispatcher,
+			(_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
+			new DocumentViewReloadReportHooks { ReportResolutionAsync = (_, _) => Task.CompletedTask }
+		);
+
+		Assert.IsNotNull(hooks.ReportResolutionAsync);
+		Assert.IsNull(hooks.ReportReloadFailureAsync);
+		Assert.IsNull(hooks.ReportPassFaultAsync);
 	}
 
 	[TestMethod]
@@ -234,12 +261,14 @@ public sealed class DocumentViewReloadHooksFactoryTests
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
 				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
-				reportFailureAsync: null,
 
-				reportReloadedAsync: (before, after, _) =>
+				reportHooks: new DocumentViewReloadReportHooks
 				{
-					reported.Add((before.Content, after.Content, Environment.CurrentManagedThreadId));
-					return Task.CompletedTask;
+					ReportReloadedAsync = (before, after, _) =>
+					{
+						reported.Add((before.Content, after.Content, Environment.CurrentManagedThreadId));
+						return Task.CompletedTask;
+					},
 				}
 			)
 		);
@@ -283,12 +312,14 @@ public sealed class DocumentViewReloadHooksFactoryTests
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
 				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
-				reportFailureAsync: null,
 
-				reportReloadedAsync: (_, _, _) =>
+				reportHooks: new DocumentViewReloadReportHooks
 				{
-					reports++;
-					throw fault;
+					ReportReloadedAsync = (_, _, _) =>
+					{
+						reports++;
+						throw fault;
+					},
 				}
 			)
 		);
@@ -327,13 +358,14 @@ public sealed class DocumentViewReloadHooksFactoryTests
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
 				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk),
-				reportFailureAsync: null,
-				reportReloadedAsync: null,
 
-				reportResolutionAsync: (resolution, _) =>
+				reportHooks: new DocumentViewReloadReportHooks
 				{
-					reported.Add((resolution.Outcome, view.Text, Environment.CurrentManagedThreadId));
-					return Task.CompletedTask;
+					ReportResolutionAsync = (resolution, _) =>
+					{
+						reported.Add((resolution.Outcome, view.Text, Environment.CurrentManagedThreadId));
+						return Task.CompletedTask;
+					},
 				}
 			)
 		);
@@ -368,9 +400,7 @@ public sealed class DocumentViewReloadHooksFactoryTests
 				coordinator: fixture.Coordinator,
 				dispatcher: fixture.Dispatcher,
 				decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(DocumentConflictResolutionMode.ResolveWithDisk),
-				reportFailureAsync: null,
-				reportReloadedAsync: null,
-				reportResolutionAsync: (_, _) => throw fault
+				reportHooks: new DocumentViewReloadReportHooks { ReportResolutionAsync = (_, _) => throw fault }
 			)
 		);
 
@@ -402,10 +432,13 @@ public sealed class DocumentViewReloadHooksFactoryTests
 			dispatcher: fixture.Dispatcher,
 			decideConflictAsync: (_, _) => Task.FromResult<DocumentConflictResolutionMode?>(null),
 
-			reportReloadedAsync: (_, _, _) =>
+			reportHooks: new DocumentViewReloadReportHooks
 			{
-				reports++;
-				return Task.CompletedTask;
+				ReportReloadedAsync = (_, _, _) =>
+				{
+					reports++;
+					return Task.CompletedTask;
+				},
 			}
 		);
 

@@ -52,10 +52,9 @@ public sealed class FileReloadHooks<TDecision>
 	/// <para>
 	/// It runs where <see cref="ReloadDocumentAsync"/> runs. The answer decides one of three cases:
 	/// the property is <see langword="null"/>, so nothing prompts and the conflict goes to
-	/// <see cref="ReportReloadFailureAsync"/>; the delegate returns <see langword="null"/> or an outcome other than
-	/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/> or
-	/// <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/>, which is reported as the original conflict;
-	/// and a resolved outcome, which resolves the conflict and reports nothing.
+	/// <see cref="ReportReloadFailureAsync"/>; the delegate returns <see langword="null"/> or a result whose
+	/// <see cref="DocumentConflictResolutionResult.Succeeded"/> is <see langword="false"/>, which is reported as the
+	/// original conflict; and a succeeded resolution, which resolves the conflict and reports nothing.
 	/// </para>
 	/// </remarks>
 	public Func<DocumentReloadResult, TDecision, CancellationToken, Task<DocumentConflictResolutionResult?>>? ResolveConflictAsync { get; init; }
@@ -82,7 +81,7 @@ public sealed class FileReloadHooks<TDecision>
 	/// <remarks>
 	/// <para>
 	/// It receives the resolution whatever its outcome, so a host that moves a change-marker baseline when the conflict
-	/// resolved checks <see cref="DocumentConflictResolutionResult.Outcome"/> itself. An unresolved one is still
+	/// resolved checks <see cref="DocumentConflictResolutionResult.Succeeded"/> itself. An unresolved one is still
 	/// reported to <see cref="ReportReloadFailureAsync"/> as the original conflict.
 	/// </para>
 	/// <para>

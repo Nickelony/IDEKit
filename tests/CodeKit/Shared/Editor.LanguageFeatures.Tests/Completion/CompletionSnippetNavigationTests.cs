@@ -561,7 +561,7 @@ public sealed class CompletionSnippetNavigationTests
 			var data = new CompletionItemAdapter(
 				new CompletionItem("rep") { InsertText = "rep(${1:s}, ${2:n})", InsertTextFormat = CompletionInsertTextFormat.Snippet },
 
-				new CompletionItemAdapterHooks
+				hooks: new CompletionItemAdapterHooks
 				{
 					AdjustInsertion = static (_, _, insertion) => new CompletionInsertion("string." + insertion.Text, null),
 				}

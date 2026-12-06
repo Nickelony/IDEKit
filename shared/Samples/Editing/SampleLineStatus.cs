@@ -15,7 +15,7 @@ namespace Nickelony.Samples;
 
 /// <summary>
 /// Shows the bookmarks and the unsaved-change markers of one editor in its left margins, and persists the bookmarks
-/// through a store.
+/// through a store when they change and when the host reports a save.
 /// </summary>
 internal sealed class SampleLineStatus : IDisposable
 {
@@ -81,7 +81,14 @@ internal sealed class SampleLineStatus : IDisposable
 		_unsavedChanges.Dispose();
 	}
 
-	private void SaveBookmarks()
+	/// <summary>
+	/// Persists the bookmarks under the path of the document, which a host calls once a save of the document succeeded.
+	/// </summary>
+	/// <remarks>
+	/// An edit that moves a bookmarked line raises no Changed, so the stored numbers catch up here. A save as calls
+	/// it after the editor follows the new file, so the new file takes the moved set and the old file keeps its own.
+	/// </remarks>
+	internal void SaveBookmarks()
 	{
 		// A restore raises Changed too, and saving then would write the set that the document truncated back over the stored one.
 		// While the bookmarks are not bound to the current document, SaveTo throws instead of deleting the stored bookmarks.

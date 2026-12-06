@@ -114,10 +114,9 @@ public sealed class FileReloadCoordinator<TDecision>
 	/// The pass or the wait was canceled; the files not reloaded yet stay queued.
 	/// </exception>
 	/// <remarks>
-	/// Reloaded, unchanged and missing-file results are not reported as failures.
-	/// Only <see cref="DocumentConflictResolutionOutcome.ResolvedWithDisk"/>
-	/// or <see cref="DocumentConflictResolutionOutcome.ResolvedWithLogical"/> resolves a conflict;
-	/// any other outcome, including <see langword="null"/>, is reported as the original conflict result.
+	/// Reloaded, unchanged and missing-file results are not reported as failures. Only a resolution
+	/// whose <see cref="DocumentConflictResolutionResult.Succeeded"/> is <see langword="true"/> resolves a conflict;
+	/// any other answer, including <see langword="null"/>, is reported as the original conflict result.
 	/// A <see cref="DocumentReloadOutcome.Canceled"/> result, for example of a disposed store,
 	/// stops the pass without being a failure, and a hook exception faults the pass; both leave the file and the files
 	/// after it queued.
@@ -314,7 +313,7 @@ public sealed class FileReloadCoordinator<TDecision>
 			if (resolution is not null && _hooks.ReportResolutionAsync is { } reportResolutionAsync)
 				await reportResolutionAsync(resolution, cancellationToken).ConfigureAwait(false);
 
-			if (resolution?.Outcome is DocumentConflictResolutionOutcome.ResolvedWithDisk or DocumentConflictResolutionOutcome.ResolvedWithLogical)
+			if (resolution?.Succeeded == true)
 				return false;
 		}
 

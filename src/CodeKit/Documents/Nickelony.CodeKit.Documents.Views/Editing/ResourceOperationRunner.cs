@@ -342,7 +342,7 @@ internal sealed class ResourceOperationRunner
 		if (deleted.StoreResult is not { } result)
 			return Failed(delete, DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, $"A view below '{path}' blocked the delete.");
 
-		return result.Outcome == DocumentFolderDeleteOutcome.Deleted
+		return result.Succeeded
 			? new ResourceOperationResult(delete, ResourceOperationOutcome.Applied)
 			: Failed(delete, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{path}' was not deleted."));
 	}

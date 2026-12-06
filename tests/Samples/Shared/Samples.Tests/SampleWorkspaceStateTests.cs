@@ -87,6 +87,83 @@ public sealed class SampleWorkspaceStateTests
 	}
 
 	[TestMethod]
+	public async Task SavingTheDocument_StoresTheBookmarkOfALineThatAnEditMoved()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				pane.Session.LineStatus.ToggleBookmark(pane.Editor.Document.GetLineByNumber(3).Offset);
+
+				// The edit moves the bookmark down a line and raises no Changed, so only the save brings the stored number along.
+				pane.Editor.Document.Insert(0, "-- header\n");
+
+				Assert.AreSequenceEqual([4], [.. pane.Session.LineStatus.BookmarkedLineNumbers]);
+				Assert.AreSequenceEqual([3], [.. StoredBookmarks(workbench, workbench.Files.LuaPath)]);
+
+				Assert.IsTrue(await workbench.Persister.SaveAsync(pane));
+
+				Assert.AreSequenceEqual([4], [.. StoredBookmarks(workbench, workbench.Files.LuaPath)]);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task SaveAs_StoresTheMovedBookmarksUnderTheNewFile_AndLeavesTheEntryOfTheOldFile()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				SamplePane pane = workbench.LuaPane();
+
+				string oldPath = workbench.Files.LuaPath;
+				string newPath = Path.Combine(directory.Path, "copy.lua");
+
+				pane.Session.LineStatus.ToggleBookmark(pane.Editor.Document.GetLineByNumber(3).Offset);
+				pane.Editor.Document.Insert(0, "-- header\n");
+
+				Assert.IsNull(await workbench.Persister.WriteAsAsync(pane, newPath));
+				Assert.AreEqual(newPath, pane.FilePath);
+
+				// The old file keeps its text, so its bookmark stays where its text has it; the new file holds the edited text.
+				Assert.AreSequenceEqual([3], [.. StoredBookmarks(workbench, oldPath)]);
+				Assert.AreSequenceEqual([4], [.. StoredBookmarks(workbench, newPath)]);
+			}
+		);
+	}
+
+	[TestMethod]
+	public async Task OpeningATab_WritesNothingToTheBookmarkStore()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string path = Path.Combine(directory.Path, "lib", "util.lua");
+
+				// A stored number past the end of the file, as a change of branch leaves it: the restore drops it from the tracker.
+				Assert.IsTrue(new BookmarkWorkspaceStore(workbench.Files.State).TrySave(DocumentUri.FromLocalPath(path), [2, 500]));
+
+				await workbench.Tabs.OpenAsync(path);
+
+				Assert.AreSequenceEqual([2, 500], [.. StoredBookmarks(workbench, path)]);
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task RenameEntry_OfAnOpenFile_MovesItsBookmarksAndTheTabSavesUnderTheNewName()
 	{
 		using var directory = new TemporaryFolder("sample-");

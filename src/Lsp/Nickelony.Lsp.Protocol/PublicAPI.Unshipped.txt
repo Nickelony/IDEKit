@@ -2101,6 +2101,8 @@ Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Value.get -> string!
 Nickelony.Lsp.Protocol.InlineCompletionInsertTextPayload.Value.init -> void
 Nickelony.Lsp.Protocol.InlineCompletionItemPayload
 Nickelony.Lsp.Protocol.InlineCompletionItemPayload.<Clone>$() -> Nickelony.Lsp.Protocol.InlineCompletionItemPayload!
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Command.get -> Nickelony.Lsp.Protocol.CommandPayload?
+Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Command.init -> void
 Nickelony.Lsp.Protocol.InlineCompletionItemPayload.Equals(Nickelony.Lsp.Protocol.InlineCompletionItemPayload? other) -> bool
 Nickelony.Lsp.Protocol.InlineCompletionItemPayload.FilterText.get -> string?
 Nickelony.Lsp.Protocol.InlineCompletionItemPayload.FilterText.init -> void

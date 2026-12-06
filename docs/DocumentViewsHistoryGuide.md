@@ -136,8 +136,9 @@ await review.RejectAllAsync();                                             // th
 ### An outside write to an open document
 
 The file of an open document that has no unsaved changes reloads at once when another program writes it. A
-host that passes `reportReloadedAsync` to `DocumentViewReloadHooksFactory.Create` receives the snapshot before and
-the snapshot after each reload that changed the text, and starts the review from it:
+host that sets `ReportReloadedAsync` of the `DocumentViewReloadReportHooks` it passes to
+`DocumentViewReloadHooksFactory.Create` receives the snapshot before and the snapshot after each reload that
+changed the text, and starts the review from it:
 
 ```csharp
 // One review per document, keyed by the identity policy of the store.
@@ -148,26 +149,29 @@ FileReloadHooks<DocumentConflictResolutionMode?> hooks = DocumentViewReloadHooks
     coordinator,
     dispatcher,
     decideConflictAsync,
-    reportReloadedAsync: async (before, after, cancellationToken) =>
+    new DocumentViewReloadReportHooks
     {
-        // The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
-        if (!reviews.TryAdd(after.DocumentUri, null))
-            return;
-
-        ChangeReviewStartResult started = await ChangeReviewSession.StartAppliedAsync(
-            coordinator,
-            [new AppliedChange(after.DocumentUri, before.Content)],
-            cancellationToken);
-
-        if (started.Session is null)
+        ReportReloadedAsync = async (before, after, cancellationToken) =>
         {
-            reviews.Remove(after.DocumentUri);
-            ShowStatus($"{after.DocumentUri} changed on disk, and the change cannot be reviewed: {started.Outcome}");
-        }
-        else
-        {
-            reviews[after.DocumentUri] = started.Session;
-        }
+            // The key is taken before the first await, so a second write that arrives meanwhile starts nothing.
+            if (!reviews.TryAdd(after.DocumentUri, null))
+                return;
+
+            ChangeReviewStartResult started = await ChangeReviewSession.StartAppliedAsync(
+                coordinator,
+                [new AppliedChange(after.DocumentUri, before.Content)],
+                cancellationToken);
+
+            if (started.Session is null)
+            {
+                reviews.Remove(after.DocumentUri);
+                ShowStatus($"{after.DocumentUri} changed on disk, and the change cannot be reviewed: {started.Outcome}");
+            }
+            else
+            {
+                reviews[after.DocumentUri] = started.Session;
+            }
+        },
     });
 ```
 

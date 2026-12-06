@@ -8,8 +8,8 @@ namespace Nickelony.CodeKit.LanguageFeatures.Editing;
 /// The constructor copies the changes into an immutable snapshot, and record equality compares them element-wise,
 /// including each document's edits. <see cref="Changes"/> lists the steps in the order they apply.
 /// A provider returns a <see cref="ResourceOperation"/> only to a host that opted in, and fails a result that carries
-/// one for any other host closed - for example by returning <see langword="null"/> from the rename request -
-/// rather than applying a partial edit.
+/// one for any other host closed - for example by answering <see cref="Rename.RenameOutcome.FileOperationsWithheld"/>
+/// from the rename request - rather than applying a partial edit.
 /// </remarks>
 public sealed record WorkspaceEdit
 {
