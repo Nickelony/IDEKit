@@ -1,8 +1,8 @@
 namespace Nickelony.Toolkit.Commands;
 
 /// <summary>
-/// Configures how a <see cref="CommandRunner"/> reaches the host: the thread that runs handlers and the undo group
-/// of a run.
+/// Configures how a <see cref="CommandRunner"/> reaches the host: the thread that runs handlers, the undo group
+/// of a run, the <see cref="OperationTracker"/> that shows a run as an operation, and the report of a subscriber's fault.
 /// </summary>
 public sealed record CommandRunnerOptions
 {
@@ -40,12 +40,15 @@ public sealed record CommandRunnerOptions
 	public OperationTracker? OperationTracker { get; init; }
 
 	/// <summary>
-	/// Receives the exception of a <see cref="CommandRunner.CommandRunCompleted"/> subscriber that threw,
+	/// Receives the exception of a subscriber of <see cref="CommandRunner.CommandRunStarted"/>,
+	/// <see cref="CommandRunner.CommandRunCompleted"/> or <see cref="CommandRunner.CommandStateChanged"/> that threw,
 	/// or <see langword="null"/> to report it nowhere.
 	/// </summary>
 	/// <remarks>
-	/// A subscriber that throws changes no result. The function runs on the thread that raised the event,
-	/// which is the dispatcher thread when there is one, and an exception of the function itself is dropped.
+	/// A subscriber that throws changes no result. A handler fault is no subscriber fault: the exception of a command's
+	/// handler ends the run as <see cref="CommandRunOutcome.Failed"/> and never reaches this function. The function runs on
+	/// the thread that raised the event, which is the dispatcher thread when there is one, and an exception of the function
+	/// itself is dropped.
 	/// </remarks>
 	public Action<Exception>? ReportFault { get; init; }
 

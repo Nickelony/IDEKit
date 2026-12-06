@@ -215,7 +215,8 @@ public sealed class CommandRunner
 	/// <param name="cancellationToken">A token that can cancel the run.</param>
 	/// <returns>
 	/// The result of the run. The task never faults, and it reports <see cref="CommandRunOutcome.Canceled"/>
-	/// when the token is canceled before the handler starts or while it runs.
+	/// when the token, or a cancel request of the <see cref="CommandRunnerOptions.OperationTracker"/>, cancels the run
+	/// before the handler starts or while it runs.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
 	/// <remarks>

@@ -230,7 +230,7 @@ defect.
 | Outcome | The run ended because | The caller |
 | --- | --- | --- |
 | `Completed` | The handler returned. `Value` holds its answer. | Reads the answer. |
-| `Canceled` | The caller's token was canceled before the handler started or while it ran. | Asked for it. |
+| `Canceled` | The caller's token, or a cancel request of the runner's `OperationTracker`, canceled the run before the handler started or while it ran. | Asked for it. |
 | `Unavailable` | The state the command needs is missing, the availability check names a reason, or the dispatcher refused the work. `Message` says why. | Changes the state and tries again. |
 | `NotFound` | The catalog holds no command with the id. | Fixes the id. |
 | `InvalidArguments` | The arguments do not bind, or the handler rejected one that bound. `Message` names the field. | Fixes the arguments. |
@@ -468,10 +468,12 @@ generator is not in that runtime, and no other package takes that dependency.
   exception of the callback reaches the unhandled-exception path of the dispatcher, and on a runner without a dispatcher
   the callback runs at once and its exception reaches the caller. A callback that must not throw contains its own faults.
 
-Cancellation belongs to the caller. A token canceled before the call gives `Canceled` even for an unknown id, and one
+Cancellation belongs to the caller, and to the progress surface when the runner has an `OperationTracker`: the token of
+the handler is linked to the tracked operation, so a cancel request of the tracker ends the run as `Canceled` like the
+caller's token does. A token canceled before the call gives `Canceled` even for an unknown id, and one
 canceled while the handler runs gives `Canceled` when the handler observes it. A handler that throws
-`OperationCanceledException` while the caller's token is not canceled ends as `Failed`, because a timeout of its own is
-not a cancellation by the caller. `Start` passes no token.
+`OperationCanceledException` while neither the caller's token nor the operation is canceled ends as `Failed`, because a
+timeout of its own is not a cancellation by the caller. `Start` passes no token.
 
 ## CommandRunCompleted: the single history
 
