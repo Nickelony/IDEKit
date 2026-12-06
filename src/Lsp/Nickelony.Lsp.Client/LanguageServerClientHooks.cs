@@ -24,9 +24,11 @@ namespace Nickelony.Lsp.Client;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message
-/// waits for them. <see cref="ShowMessageRequestAsync"/> calls may overlap, because a host shows each message on its
-/// own. </description>
+/// <see cref="ShowMessageRequestAsync"/>, <see cref="ApplyWorkspaceEditAsync"/> and <see cref="ShowDocumentAsync"/> return
+/// a task, so no server message waits for them. Each starts on a thread-pool thread, so a host that touches its UI posts
+/// to it. <see cref="ShowMessageRequestAsync"/> calls may overlap, because a host shows each message on its own,
+/// and <see cref="ShowDocumentAsync"/> calls may overlap, because a host shows each document on its own.
+/// </description>
 /// </item>
 /// <item>
 /// <description>
@@ -52,7 +54,8 @@ public sealed class LanguageServerClientHooks
 	/// <remarks>
 	/// An answer whose title matches none of the actions the server offered counts as no choice, because the server
 	/// accepts only one of its own. The token is canceled when the server cancels the request, the client is disposed
-	/// or the session that sent the request ends.
+	/// or the session that sent the request ends. The hook never sees a request without message text, which is
+	/// answered as no choice, so a host does not repeat the check.
 	/// </remarks>
 	public Func<ShowMessageRequestParams, CancellationToken, Task<MessageActionItemPayload?>>? ShowMessageRequestAsync { get; init; }
 
@@ -72,8 +75,8 @@ public sealed class LanguageServerClientHooks
 	public Action<ProgressParams>? Progress { get; init; }
 
 	/// <summary>
-	/// Answers a <c>workspace/applyEdit</c> request with whether the host applied the edit,
-	/// or <see langword="null"/> to answer that it did not.
+	/// Answers a <c>workspace/applyEdit</c> request with whether the host applied the edit; when the hook is
+	/// <see langword="null"/>, the client answers that it did not.
 	/// </summary>
 	/// <remarks>
 	/// The edit can name any file the user can write, whatever the workspace roots are, so a host that confines
@@ -86,17 +89,18 @@ public sealed class LanguageServerClientHooks
 	public Func<ApplyWorkspaceEditParams, CancellationToken, Task<ApplyWorkspaceEditResponse>>? ApplyWorkspaceEditAsync { get; init; }
 
 	/// <summary>
-	/// Answers a <c>window/showDocument</c> request with whether the host showed the document,
-	/// or <see langword="null"/> to leave the request unhandled.
+	/// Answers a <c>window/showDocument</c> request with whether the host showed the document; when the hook is
+	/// <see langword="null"/>, the client answers that it did not.
 	/// </summary>
 	/// <remarks>
 	/// A set hook advertises <c>window.showDocument</c>, so a server sends the request
-	/// only to a client that answers it; without the hook the client advertises no support and a server that sends
-	/// the request anyway sees an unknown method. The request names a file, another resource or, with <c>external</c>,
-	/// a URI for an external program such as a web browser, so a host that confines the server
+	/// only to a client that answers it; without the hook the client advertises no support, and a server that sends
+	/// the request anyway is answered that the document was not shown. The request names a file, another resource or,
+	/// with <c>external</c>, a URI for an external program such as a web browser, so a host that confines the server
 	/// refuses a URI it does not open. A hook that throws is logged and answered as a document that was not shown.
 	/// The token is canceled when the server cancels the request, the client is disposed or the session that sent
-	/// the request ends.
+	/// the request ends. Calls may overlap, because a host shows each document on its own. The hook never sees a request
+	/// without a URI, which is answered as not shown, so a host does not repeat the check.
 	/// </remarks>
 	public Func<ShowDocumentParams, CancellationToken, Task<bool>>? ShowDocumentAsync { get; init; }
 

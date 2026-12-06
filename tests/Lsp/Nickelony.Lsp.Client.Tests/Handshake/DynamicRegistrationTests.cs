@@ -29,6 +29,48 @@ public sealed class DynamicRegistrationTests
 		new(id, method, optionsJson is null ? null : JsonDocument.Parse(optionsJson).RootElement.Clone());
 
 	[TestMethod]
+	public void TryRegisterCapabilities_KeepsTheNameAndTheVersionOfTheServer()
+	{
+		ConnectionState state = ReadyState(
+			WireJsonTestHelpers.Deserialize<InitializeResponse>(
+				"""{ "capabilities": { "textDocumentSync": 2 }, "serverInfo": { "name": "demo-ls", "version": "1.2.3" } }"""
+			)
+		);
+
+		Assert.IsTrue(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/hover")]));
+
+		Assert.IsTrue(state.Capabilities.SupportsHover);
+		Assert.AreEqual("demo-ls", state.Capabilities.ServerName);
+		Assert.AreEqual("1.2.3", state.Capabilities.ServerVersion);
+
+		Assert.IsTrue(state.TryUnregisterCapabilities(1, ["1"]));
+
+		Assert.AreEqual("demo-ls", state.Capabilities.ServerName);
+		Assert.AreEqual("1.2.3", state.Capabilities.ServerVersion);
+	}
+
+	[TestMethod]
+	public void TryRegisterCapabilities_BeforeTheInitializeAnswer_StillKeepsTheNameOfTheServer()
+	{
+		var state = new ConnectionState(requireTextDocumentSynchronization: false, new DynamicCapabilityMerger(NullLogger.Instance));
+		state.SetActiveSession(ConnectionSessionTestHelpers.CreateSessionWithoutJsonRpc(1, process: null));
+
+		// The registration waits for the initialize answer, so it changes nothing that a reader sees yet.
+		Assert.IsFalse(state.TryRegisterCapabilities(1, [Registration("1", "textDocument/hover")]));
+
+		state.CaptureServerCapabilitiesForGeneration(
+			1,
+			WireJsonTestHelpers.Deserialize<InitializeResponse>(
+				"""{ "capabilities": { "textDocumentSync": 2 }, "serverInfo": { "name": "demo-ls" } }"""
+			)
+		);
+
+		Assert.IsTrue(state.Capabilities.SupportsHover);
+		Assert.AreEqual("demo-ls", state.Capabilities.ServerName);
+		Assert.IsNull(state.Capabilities.ServerVersion);
+	}
+
+	[TestMethod]
 	public void TryRegisterCapabilities_TheDefinitionRelatives_ReachTheirOwnFlags()
 	{
 		ConnectionState state = ReadyState();

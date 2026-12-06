@@ -50,6 +50,9 @@ guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ProviderAuthoring.md)
 
 ## Remarks
 
+- **A fake or a decorator derives from `LanguageServerFeatureProviderBase`.** The class implements the whole contract
+  with the documented fallbacks (not available, no capabilities, an empty list or `null` for each request, no event), so a
+  subclass overrides only the features it serves and raises an event through its protected `Raise` member.
 - **Documents are named by `DocumentUri`.** Requests, location results, and events use the same word.
 - **Document identity is an option.** The provider serves the URI schemes its profile lists, `file` by default, and
   compares documents with `LanguageServerFeatureProviderOptions.IdentityPolicy`, whose case rule for file paths

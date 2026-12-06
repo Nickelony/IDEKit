@@ -96,6 +96,23 @@ public sealed class ConnectionStateTests
 	}
 
 	[TestMethod]
+	public void CaptureServerCapabilitiesForGeneration_PublishesTheNameAndTheVersionOfTheServer()
+	{
+		ConnectionState state = NewState();
+		state.SetActiveSession(NewSession(generation: 1));
+
+		state.CaptureServerCapabilitiesForGeneration(
+			1,
+			WireJsonTestHelpers.Deserialize<InitializeResponse>(
+				"""{ "capabilities": { "textDocumentSync": 2 }, "serverInfo": { "name": "demo-ls", "version": "1.2.3" } }"""
+			)
+		);
+
+		Assert.AreEqual("demo-ls", state.Capabilities.ServerName);
+		Assert.AreEqual("1.2.3", state.Capabilities.ServerVersion);
+	}
+
+	[TestMethod]
 	public void CaptureServerCapabilitiesForGeneration_StaleGeneration_PublishesNothing()
 	{
 		ConnectionState state = NewState();

@@ -75,6 +75,271 @@ public sealed class PublicArgumentGuardTests
 		"unguarded public arguments",
 
 		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.AddWorkspaceFolderAsync(folderPath)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.CloseDocument(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.DidRunFileOperationAsync(files)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetCodeActionsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetCodeLensesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetColorPresentationsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetCompletionItemsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDeclarationAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDefinitionAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDiagnostics(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDocumentColorsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDocumentHighlightsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDocumentLinksAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetDocumentSymbolsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetFoldingRangesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetFormattingEditsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetHoverAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetImplementationsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetIncomingCallsAsync(item)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetInlayHintsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetInlineCompletionsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetInlineValuesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetLinkedEditingRangesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetOnTypeFormattingEditsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetOutgoingCallsAsync(item)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetRangeFormattingEditsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetReferencesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetRenameEditsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetSelectionRangesAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetSemanticTokens(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetSignatureHelpAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetSubtypesAsync(item)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetSupertypesAsync(item)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetTypeDefinitionAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.GetWorkspaceSymbolsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.MarkDocumentSaved(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.OpenDocument(documentText)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.OpenDocument(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.PrepareCallHierarchyAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.PrepareRenameAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.PrepareTypeHierarchyAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.RemoveWorkspaceFolderAsync(folderPath)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.RenameDocument(documentText)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.RenameDocument(newDocumentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.RenameDocument(oldDocumentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.RequestSemanticTokensForRangeAsync(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.StreamWorkspaceSymbolsAsync(progress)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.StreamWorkspaceSymbolsAsync(request)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.UpdateDocument(documentText)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.UpdateDocument(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.WillRunFileOperationAsync(files)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.WillSaveDocumentAsync(documentText)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
+			"src/Lsp/Nickelony.Lsp.Provider.Abstractions/LanguageServerFeatureProviderBase.cs: LanguageServerFeatureProviderBase.WillSaveDocumentAsync(documentUri)",
+			"A fallback member of the base reads no argument; an override that serves the feature checks its own arguments, as the class remarks say."
+		),
+
+		(
 			"src/CodeKit/Text/Nickelony.CodeKit.Text.Roslyn/RoslynTextConversion.cs: RoslynTextConversion.ToTextRange(span)",
 			"A Roslyn span is a value type, so it has no null to reject."
 		),

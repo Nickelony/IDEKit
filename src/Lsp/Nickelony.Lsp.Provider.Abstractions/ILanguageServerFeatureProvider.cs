@@ -32,7 +32,8 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <remarks>
 /// <para>
 /// The provider implements each feature interface it extends, so a host mocks only the interface of the feature
-/// that it reads.
+/// that it reads. A fake or a decorator of the whole contract derives from <see cref="LanguageServerFeatureProviderBase"/>,
+/// which answers the fallback of every member, and overrides what it serves.
 /// </para>
 /// <list type="bullet">
 /// <item>

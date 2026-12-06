@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.Toolkit.Subprocess;
 
 namespace Nickelony.Lsp.Client;
@@ -42,6 +43,7 @@ public sealed record LanguageServerLaunchOptions
 	/// and <see langword="null"/> means no arguments.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned list contains a <see langword="null"/> entry.</exception>
+	[AllowNull]
 	public IReadOnlyList<string> ArgumentList
 	{
 		get => _argumentList;
@@ -109,6 +111,7 @@ public sealed record LanguageServerLaunchOptions
 	/// The copy uses <see cref="EnvironmentVariableNameComparer"/> for its key semantics, so with the default ordinal
 	/// comparer the entries are preserved exactly as supplied.
 	/// </remarks>
+	[AllowNull]
 	public IReadOnlyDictionary<string, string> EnvironmentVariables
 	{
 		get => _environmentVariables;

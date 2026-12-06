@@ -282,7 +282,7 @@ internal sealed class SampleServerSet : IAsyncDisposable
 	// The Roslyn server lists no on-type formatting and writes the documentation skeleton after the third slash through its own request,
 	// which the adapter sends for the characters the server lists.
 	private static RoslynOnTypeFormattingProvider? RoslynOnTypeFormattingOf(ILanguageServerFeatureProvider server) =>
-		server is LanguageServerFeatureProvider provider ? new RoslynOnTypeFormattingProvider(provider) : null;
+		server is IDocumentRequestTarget target ? new RoslynOnTypeFormattingProvider(server, target) : null;
 
 	/// <summary>
 	/// Applies an edit that a language server asked for, on the UI thread, and says whether the documents took it.

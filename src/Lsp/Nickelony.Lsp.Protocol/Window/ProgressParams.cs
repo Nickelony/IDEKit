@@ -4,8 +4,9 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a <c>$/progress</c> notification that reports the progress of one unit of work.</summary>
 /// <param name="Token">
-/// The token that ties the notification to the progress the server announced, whether the server spelled it as a string
-/// or an integer.
+/// The token, as text, that ties the notification to the progress the server announced. An integer token reads as its
+/// invariant decimal text, so the integer <c>1</c> and the string <c>"1"</c> are one token, and the token is written
+/// back as a string. Compare tokens ordinally.
 /// </param>
 /// <param name="Value">The report the notification carries.</param>
 /// <remarks>

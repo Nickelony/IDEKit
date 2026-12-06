@@ -205,7 +205,7 @@ could reach its handler after the response completed the request.
 
 `ProtocolSender` owns request and notification dispatch to the active session.
 
-A server that answers a request with the `RequestCancelled` error (`-32800`) while the caller did not cancel
+A server that answers a request with the `RequestCancelled` error (`LspErrorCodes.RequestCancelled`, `-32800`) while the caller did not cancel
 it surfaces as `LanguageServerResponseErrorException` with that code, although StreamJsonRpc completes such
 a request as a canceled task. The provider's request runner answers it with the fallback value, as it does
 `ContentModified`, and the per-document refreshes retry such a request. The caller's own cancellation still

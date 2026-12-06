@@ -21,6 +21,10 @@ public sealed record LanguageServerFeatureProviderOptions
 	private TimeSpan _serverRestartWindow = TimeSpan.FromMinutes(5);
 	private int _maxTrackedIdleDocuments = 16;
 
+	private TimeSpan _initializeRequestTimeout = LanguageServerClientOptions.Default.InitializeRequestTimeout;
+	private TimeSpan _shutdownRequestTimeout = LanguageServerClientOptions.Default.ShutdownRequestTimeout;
+	private TimeSpan _disposeWaitTimeout = LanguageServerClientOptions.Default.DisposeWaitTimeout;
+
 	private TimeSpan _refreshDebounceDelay = TimeSpan.FromMilliseconds(150);
 	private FileUriAuthorityPolicy _fileUriAuthority = FileUriAuthorityPolicy.LocalOnly;
 	private LanguageServerOutputOptions _serverOutput = LanguageServerOutputOptions.Default;
@@ -382,12 +386,72 @@ public sealed record LanguageServerFeatureProviderOptions
 	}
 
 	/// <summary>
+	/// The time startup waits for the server to answer the <c>initialize</c> request; defaults to the client's 20 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.InitializeRequestTimeout"/> of the client the provider creates,
+	/// which describes what a timeout does. It applies only to a client that the provider creates; a client that the host
+	/// built itself takes its own <see cref="LanguageServerClientOptions"/>.
+	/// </remarks>
+	public TimeSpan InitializeRequestTimeout
+	{
+		get => _initializeRequestTimeout;
+		init => _initializeRequestTimeout = (LanguageServerClientOptions.Default with { InitializeRequestTimeout = value }).InitializeRequestTimeout;
+	}
+
+	/// <summary>
+	/// The time graceful shutdown waits for the server to answer the <c>shutdown</c> request; defaults to the client's
+	/// 3 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.ShutdownRequestTimeout"/> of the client the provider creates.
+	/// It applies only to a client that the provider creates.
+	/// </remarks>
+	public TimeSpan ShutdownRequestTimeout
+	{
+		get => _shutdownRequestTimeout;
+		init => _shutdownRequestTimeout = (LanguageServerClientOptions.Default with { ShutdownRequestTimeout = value }).ShutdownRequestTimeout;
+	}
+
+	/// <summary>
+	/// The time disposal waits for background connection work to quiesce before teardown continues; defaults to
+	/// the client's 5 seconds.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, negative, infinite, or longer than the timer-based cancellation limit.
+	/// </exception>
+	/// <remarks>
+	/// It is <see cref="LanguageServerClientOptions.DisposeWaitTimeout"/> of the client the provider creates.
+	/// It applies only to a client that the provider creates.
+	/// </remarks>
+	public TimeSpan DisposeWaitTimeout
+	{
+		get => _disposeWaitTimeout;
+		init => _disposeWaitTimeout = (LanguageServerClientOptions.Default with { DisposeWaitTimeout = value }).DisposeWaitTimeout;
+	}
+
+	/// <summary>
 	/// The locale of the user interface as a language tag such as <c>en-US</c>, which the server may use
 	/// for its messages; defaults to none.
 	/// </summary>
+	/// <remarks>
+	/// It applies only to a client that the provider creates, as <see cref="IdentityPolicy"/>, <see cref="ServerOutput"/>,
+	/// <see cref="HangReport"/> and <see cref="HonorDynamicRegistration"/> do; a client that the host built itself takes
+	/// its own <see cref="LanguageServerClientOptions.Locale"/>.
+	/// </remarks>
 	public string? Locale { get; init; }
 
 	/// <summary>The name and version of the host application, which the server may log; defaults to none.</summary>
+	/// <remarks>
+	/// It applies only to a client that the provider creates; a client that the host built itself takes its own
+	/// <see cref="LanguageServerClientOptions.ClientInfo"/>.
+	/// </remarks>
 	public ClientInfo? ClientInfo { get; init; }
 
 	/// <summary>
@@ -399,7 +463,8 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// <remarks>
 	/// The server reports its trace messages to <see cref="LanguageServerFeatureProviderHooks.LogTrace"/>.
 	/// <c>LanguageServerFeatureProvider.SetTraceAsync</c> changes the level of a running server, and a restart starts
-	/// the new session with the level it set.
+	/// the new session with the level it set. The starting level applies only to a client that the provider creates; a client
+	/// that the host built itself takes its own <see cref="LanguageServerClientOptions.Trace"/>.
 	/// </remarks>
 	public ServerTraceMode Trace
 	{
@@ -576,7 +641,9 @@ public sealed record LanguageServerFeatureProviderOptions
 	/// The delegate receives the normalized root folder path and returns the display
 	/// name a server shows for the folder, such as the name of a project. It runs when the client builds its roots
 	/// and when a root is added, and a name that is blank counts as the path's last segment. A server may use the name
-	/// in its own messages, and the roots keep their paths whatever the names are.
+	/// in its own messages, and the roots keep their paths whatever the names are. It applies only to a client that the
+	/// provider creates; a client that the host built itself takes its own
+	/// <see cref="LanguageServerClientOptions.GetWorkspaceFolderName"/>.
 	/// </remarks>
 	public Func<string, string>? GetWorkspaceFolderName { get; init; }
 

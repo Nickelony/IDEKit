@@ -27,7 +27,8 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 {
 	private const string AutoInsertMethod = "textDocument/_vs_onAutoInsert";
 
-	private readonly LanguageServerFeatureProvider _provider;
+	private readonly IOnTypeFormattingProvider _provider;
+	private readonly IDocumentRequestTarget _target;
 
 	/// <summary>Creates a provider that wraps the provider of a Roslyn profile.</summary>
 	/// <param name="provider">
@@ -35,9 +36,29 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="provider"/> is <see langword="null"/>.</exception>
 	public RoslynOnTypeFormattingProvider(LanguageServerFeatureProvider provider)
+		: this(provider, provider) { }
+
+	/// <summary>Creates a provider that wraps an on-type formatting provider and sends the request through a target.</summary>
+	/// <param name="provider">
+	/// The provider that answers every on-type request except the characters of <see cref="AutoInsertTriggerCharacters"/>.
+	/// The trigger characters stay an optional sibling of the provider: when it also implements
+	/// <see cref="IOnTypeFormattingTriggerCharacters"/>, its characters join the list of this provider, and a provider that
+	/// does not adds none.
+	/// </param>
+	/// <param name="target">
+	/// The target that sends <c>textDocument/_vs_onAutoInsert</c> to the Roslyn server, usually the provider of the Roslyn
+	/// profile, which is both arguments of the other constructor.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="provider"/> or <paramref name="target"/> is <see langword="null"/>.
+	/// </exception>
+	public RoslynOnTypeFormattingProvider(IOnTypeFormattingProvider provider, IDocumentRequestTarget target)
 	{
 		ArgumentNullException.ThrowIfNull(provider);
+		ArgumentNullException.ThrowIfNull(target);
+
 		_provider = provider;
+		_target = target;
 	}
 
 	/// <summary>
@@ -57,7 +78,7 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 	public IReadOnlyList<char> TriggerCharacters =>
 		[
 			.. AutoInsertTriggerCharacters,
-			.. ((IOnTypeFormattingTriggerCharacters)_provider).TriggerCharacters.Except(AutoInsertTriggerCharacters),
+			.. (_provider as IOnTypeFormattingTriggerCharacters)?.TriggerCharacters.Except(AutoInsertTriggerCharacters) ?? [],
 		];
 
 	/// <inheritdoc/>
@@ -85,7 +106,7 @@ public sealed class RoslynOnTypeFormattingProvider : IOnTypeFormattingProvider, 
 			Offset = request.CaretOffset,
 		};
 
-		return _provider.SendDocumentRequestAsync(autoInsert, cancellationToken);
+		return _target.SendDocumentRequestAsync(autoInsert, cancellationToken);
 	}
 
 	private static Dictionary<string, object?> BuildParameters(RequestedDocument document, TextPosition position, OnTypeFormattingRequest request)

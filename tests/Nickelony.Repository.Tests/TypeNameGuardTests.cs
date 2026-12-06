@@ -61,6 +61,7 @@ public sealed class TypeNameGuardTests
 	// A type of the protocol package that is no enum, no serializer converter and takes no wire suffix, keyed by the type name.
 	private static readonly AllowList s_wireNames = new(
 		"wire names",
+		("LspErrorCodes", "Names the error codes of the JSON-RPC and LSP specifications and is no wire structure."),
 		("LspMethodNames", "Names the methods of the LSP specification and is no wire structure."),
 		("DocumentUriValidation", "A wire helper that validates document URIs, and no wire structure."),
 		("JsonElementReader", "A wire helper that the converters call, and no wire structure."),
@@ -267,6 +268,7 @@ public sealed class TypeNameGuardTests
 	// A public type whose name begins with "Lsp" names the protocol as a whole, never a server, a session or a library part.
 	private static readonly AllowList s_lspTypes = new(
 		"Lsp types",
+		("LspErrorCodes", "Names the error codes of the JSON-RPC and LSP specifications, which are the protocol as a whole."),
 		("LspMethodNames", "Names the methods of the LSP specification, which is the protocol as a whole."),
 		("LspSerialization", "Creates the serializer options for the messages of the LSP specification, which is the protocol as a whole.")
 	);

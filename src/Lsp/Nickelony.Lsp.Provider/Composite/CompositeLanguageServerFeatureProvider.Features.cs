@@ -23,8 +23,74 @@ namespace Nickelony.Lsp.Provider;
 public sealed partial class CompositeLanguageServerFeatureProvider
 	: ICompletionTriggerCharacters,
 		ISignatureHelpTriggerCharacters,
-		IOnTypeFormattingTriggerCharacters
+		IOnTypeFormattingTriggerCharacters,
+		ILanguageServerLifecycleTarget
 {
+	/// <inheritdoc/>
+	/// <remarks>
+	/// <para>
+	/// Every member that implements <see cref="ILanguageServerLifecycleTarget"/> restarts at once, and a member that does
+	/// not is left alone. The result is <see langword="true"/> when at least one member took the call and every member that
+	/// took it is ready afterwards, and <see langword="false"/> for a composite without such a member.
+	/// </para>
+	/// <para>
+	/// A member that throws counts as not ready, and a disposed composite returns <see langword="false"/>. A canceled
+	/// token of the caller makes the call throw once a member observes it.
+	/// </para>
+	/// </remarks>
+	public async Task<bool> RestartServerAsync(CancellationToken cancellationToken = default)
+	{
+		List<bool?> answers = await _set.CollectAsync<bool?>(
+				documentUri: null,
+				offers: null,
+				askAsync: member => RestartMemberAsync(member, cancellationToken),
+				fallback: false,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+
+		bool[] taken = [.. answers.OfType<bool>()];
+		return taken.Length > 0 && taken.All(static ready => ready);
+	}
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// Every member that implements <see cref="ILanguageServerLifecycleTarget"/> is told the level at once, and a member that
+	/// does not is left alone. A member that throws is logged, and the other members are told anyway. A disposed composite
+	/// ignores the call.
+	/// </remarks>
+	public async Task SetTraceAsync(ServerTraceMode level, CancellationToken cancellationToken = default)
+	{
+		if (!Enum.IsDefined(level))
+			throw new ArgumentOutOfRangeException(nameof(level), level, "The trace level must be a defined value.");
+
+		await _set.CollectAsync<bool>(
+				documentUri: null,
+				offers: null,
+				askAsync: member => SetMemberTraceAsync(member, level, cancellationToken),
+				fallback: false,
+				cancellationToken
+			)
+			.ConfigureAwait(false);
+	}
+
+	private static async Task<bool?> RestartMemberAsync(ILanguageServerFeatureProvider member, CancellationToken cancellationToken)
+	{
+		if (member is not ILanguageServerLifecycleTarget target)
+			return null;
+
+		return await target.RestartServerAsync(cancellationToken).ConfigureAwait(false);
+	}
+
+	private static async Task<bool> SetMemberTraceAsync(ILanguageServerFeatureProvider member, ServerTraceMode level, CancellationToken cancellationToken)
+	{
+		if (member is not ILanguageServerLifecycleTarget target)
+			return false;
+
+		await target.SetTraceAsync(level, cancellationToken).ConfigureAwait(false);
+		return true;
+	}
+
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The items of the members in member order. A request that a typed character caused goes only to the members

@@ -58,6 +58,8 @@ public sealed class PublicConstantGuardTests
 			"The protocol fixes the value of the report kind on the wire."
 		),
 
+		("src/Lsp/Nickelony.Lsp.Protocol/LspErrorCodes.cs: LspErrorCodes.*", "The JSON-RPC and LSP specifications fix the value of each error code."),
+
 		("src/Lsp/Nickelony.Lsp.Protocol/LspMethodNames.cs: LspMethodNames.*", "The protocol fixes the name of each method."),
 
 		(

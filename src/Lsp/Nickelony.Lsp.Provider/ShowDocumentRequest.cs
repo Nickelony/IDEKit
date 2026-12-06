@@ -5,12 +5,14 @@ namespace Nickelony.Lsp.Provider;
 /// <summary>A document or resource that the server asks the host to show.</summary>
 /// <param name="Uri">The URI as the server sent it.</param>
 /// <param name="DocumentUri">
-/// The URI as a document, or <see langword="null"/> when it is no document URI,
-/// such as a <c>https</c> address for a web browser. A URI with a remote authority becomes
-/// what <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/> decides.
+/// The URI as a document, or <see langword="null"/> when the text is no URI the library can name: malformed text,
+/// a file URI with a remote authority that <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/> refuses,
+/// a stream or a device name. A web address such as <c>https</c> is a <see cref="DocumentUri"/> whose
+/// <see cref="DocumentUri.LocalPath"/> is <see langword="null"/>.
 /// </param>
 /// <param name="IsExternal">
-/// Whether the URI is for an external program, such as a web browser, and not for an editor of the host.
+/// Whether the server asked for an external program, such as a web browser (the protocol <c>external</c> flag);
+/// a request without it can still name a web address.
 /// </param>
 /// <param name="TakeFocus">Whether the shown document takes the focus.</param>
 /// <param name="Selection">

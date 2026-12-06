@@ -14,6 +14,12 @@ namespace Nickelony.Lsp.Client;
 /// and cheap to execute. What the client connects to belongs to its <see cref="ILanguageServerTransport"/>.
 /// </para>
 /// <para>
+/// The factories of a start (the capabilities, the initialization options, the initialize parameters and the
+/// session-start notifications) run on the thread that calls <see cref="ILanguageServerClient.EnsureStartedAsync"/>
+/// or on a thread-pool thread, depending on whether the start had to wait before it reached them, so a factory
+/// assumes neither and a factory that touches the UI posts to it.
+/// </para>
+/// <para>
 /// Record equality compares the delegate members by delegate equality, so two instances built from equal-but-distinct
 /// lambdas are not equal. Compare the configuration explicitly when a cache needs to react to option changes.
 /// </para>
@@ -203,7 +209,8 @@ public sealed record LanguageServerClientOptions
 	/// <remarks>
 	/// <para>
 	/// The argument holds the normalized workspace root folder paths in caller order; the first entry
-	/// is the primary root. This delegate may run on a background connection thread during startup.
+	/// is the primary root. This delegate runs during startup, on the thread that calls
+	/// <see cref="ILanguageServerClient.EnsureStartedAsync"/> or on a thread-pool thread, so it assumes neither.
 	/// </para>
 	/// <para>
 	/// The client normalizes the payload to the capabilities it services, which
@@ -224,7 +231,8 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentNullException">The assigned value is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The argument holds the normalized workspace root folder paths in caller order; the first entry
-	/// is the primary root. This delegate may run on a background connection thread during startup.
+	/// is the primary root. This delegate runs during startup, on the thread that calls
+	/// <see cref="ILanguageServerClient.EnsureStartedAsync"/> or on a thread-pool thread, so it assumes neither.
 	/// </remarks>
 	public Func<IReadOnlyList<string>, object?> InitializationOptionsFactory
 	{
@@ -281,8 +289,8 @@ public sealed record LanguageServerClientOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A hook that throws fails the start with that exception. The hook may run on a background connection thread
-	/// during startup.
+	/// A hook that throws fails the start with that exception. The hook runs during startup, on the thread that calls
+	/// <see cref="ILanguageServerClient.EnsureStartedAsync"/> or on a thread-pool thread, so it assumes neither.
 	/// </description>
 	/// </item>
 	/// </list>
@@ -314,8 +322,9 @@ public sealed record LanguageServerClientOptions
 	/// </item>
 	/// <item>
 	/// <description>
-	/// A <see langword="null"/> list or entry sends nothing for it. The factory runs on a background connection thread
-	/// during startup.
+	/// The client skips a <see langword="null"/> list or entry, though the delegate type does not allow one. The factory
+	/// runs during startup, on the thread that calls <see cref="ILanguageServerClient.EnsureStartedAsync"/> or on
+	/// a thread-pool thread, so it assumes neither.
 	/// </description>
 	/// </item>
 	/// <item>

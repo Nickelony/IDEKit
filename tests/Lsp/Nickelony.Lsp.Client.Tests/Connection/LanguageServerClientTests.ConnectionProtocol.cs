@@ -240,6 +240,80 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task SendRequestAsync_WhenTheAnswerDoesNotReadAsTheResultType_ThrowsJsonExceptionAndKeepsConnectionReady()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+
+		Task<int> requestTask = client.SendRequestAsync<int>("workspace/configuration", new WorkspaceConfigurationParams([]), CancellationToken.None);
+
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "\"not a number\""));
+
+		await Assert.ThrowsAsync<JsonException>(async () => await requestTask.ConfigureAwait(false)).ConfigureAwait(false);
+
+		Assert.IsTrue(client.IsReady);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
+	}
+
+	[TestMethod]
+	public async Task SendRequestAsync_WhenTheParametersDoNotSerialize_ThrowsJsonExceptionAndKeepsConnectionReady()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+		var cycle = new List<object>();
+		cycle.Add(cycle);
+
+		await Assert
+			.ThrowsAsync<JsonException>(async () =>
+				await client.SendRequestAsync<JsonElement>("workspace/configuration", new { Cycle = cycle }, CancellationToken.None).ConfigureAwait(false)
+			)
+			.ConfigureAwait(false);
+
+		Assert.IsTrue(client.IsReady);
+		Assert.AreEqual(scripted.Generation, client.ConnectionGeneration);
+	}
+
+	[TestMethod]
+	public async Task SendRequestAsync_WhenTheAnswerIsJsonNull_ReadsAsTheDefaultOfTheResultType()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+
+		Task<string?> requestTask = client.SendRequestAsync<string?>(
+			"workspace/configuration",
+			new WorkspaceConfigurationParams([]),
+			CancellationToken.None
+		);
+
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
+
+		Assert.IsNull(await requestTask.ConfigureAwait(false));
+		Assert.IsTrue(client.IsReady);
+	}
+
+	[TestMethod]
+	public async Task SendRequestAsync_WhenTheAnswerIsJsonNullAndTheResultIsANonNullableValueType_ThrowsJsonExceptionAndKeepsConnectionReady()
+	{
+		await using ScriptedClient scripted = await ScriptedClient.StartAsync().ConfigureAwait(false);
+
+		LanguageServerClient client = scripted.Client;
+
+		Task<int> requestTask = client.SendRequestAsync<int>("workspace/configuration", new WorkspaceConfigurationParams([]), CancellationToken.None);
+
+		int requestId = await AwaitWrittenRequestIdAsync(scripted.Server.Recording, "workspace/configuration").ConfigureAwait(false);
+		scripted.Server.Responses.Push(JsonRpcFrameTestHelpers.BuildResultResponse(requestId, "null"));
+
+		await Assert.ThrowsAsync<JsonException>(async () => await requestTask.ConfigureAwait(false)).ConfigureAwait(false);
+
+		Assert.IsTrue(client.IsReady);
+	}
+
+	[TestMethod]
 	[OSCondition(OperatingSystems.Windows)]
 	public async Task SendNotificationAsync_WhenStartupHandshakeIsInProgress_ThrowsConnectionUnavailableException()
 	{

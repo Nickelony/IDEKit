@@ -131,6 +131,9 @@ through `ILanguageServerClient.NegotiatedCapabilities`. It carries:
   `textDocument/didSave` with `true` or an options object, and for the saved text with `includeText`. A
   `textDocumentSync` that is the number `1` or `2` asks for `didSave` without the text, as vscode-languageclient reads
   it, and the number `0` asks for none of the notifications.
+- `ServerName` and `ServerVersion`, which read the optional `serverInfo` member of the `initialize` answer and are
+  `null` when the server omits them or states them as anything but text. A host shows them, for example in a log, and a
+  registration does not change them.
 - A `Supports*` flag per negotiated request, documented on the snapshot type with the request it covers.
 
 The snapshot reads `NegotiatedServerCapabilities.None` until initialization completes and after the active connection is
@@ -175,8 +178,12 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   connection changes nothing.
 - **Registrations end with the connection.** A restarted server registers again, and the first snapshot of the new
   connection holds only what its `initialize` response stated.
-- **The client advertises `dynamicRegistration` only for what it merges.** `HonoredDynamicCapability` lists
-  those capabilities, and each one is advertised only where the host's capabilities declare it. The client
+- **The client advertises `dynamicRegistration` only for what it merges.** Those are the registrations of
+  `workspace/didChangeWatchedFiles` and of `textDocument/diagnostic`, `workspace/symbol`, completion, hover, signature help,
+  definition, type definition, declaration, implementation, references, document highlight, document symbol, selection range,
+  document link, inlay hint, inline completion, code lens, document color, linked editing range, inline value, code action,
+  formatting, range formatting, on-type formatting, rename, folding range, the call and type hierarchy preparations and
+  semantic tokens. Each one is advertised only where the host's capabilities declare it. The client
   forwards no file change, so a host that wants watchers registered declares `workspace.didChangeWatchedFiles`
   and sends the changes itself. The provider's capability builder declares it, with `relativePatternSupport`,
   because the provider does, unless its profile names no watch specifications.
@@ -195,7 +202,8 @@ option defaults to `false`; `Nickelony.Lsp.Provider` sets it from `LanguageServe
   source at once.
 - **`NegotiatedCapabilitiesChanged` follows every change.** A registration or an unregistration that changed the
   snapshot raises it once the change is published, and a handler reads `NegotiatedCapabilities` for the set that
-  stands then. A new connection raises nothing for what its `initialize` response states.
+  stands then. The event fires only while `HonorDynamicRegistration` is `true`. A new connection raises nothing for
+  what its `initialize` response states.
 - **`PullDiagnosticIdentifiers` lists the pull sources.** It holds the identifier of `diagnosticProvider` and of each
   `textDocument/diagnostic` registration, and a `null` entry names a source that states none. The provider pulls each
   source with its `identifier` and threads a result id per source.
@@ -315,14 +323,19 @@ await using var client = new LanguageServerClient(
   request, the client is disposed, or the session that sent the request ends, such as at a stop, a restart or
   a lost connection. A hook that waits on the user therefore ends with its server, and a request of the next
   session does not queue behind it.
-- `ShowMessageRequestAsync` is reentrant, because a host shows each message on its own.
+- `ShowMessageRequestAsync` is reentrant, because a host shows each message on its own, and `ShowDocumentAsync` is
+  reentrant, because a host shows each document on its own. The three task hooks start on a thread-pool thread, so a host
+  that touches its UI posts to it.
 - `ApplyWorkspaceEditAsync` calls run one at a time in the order the server sent the requests, because two edits
   applied at once can interleave on one document, and a call that waits for the one before it is canceled with
   its token.
 - The `ApplyWorkspaceEditAsync` hook runs while later edits wait, so it must not wait on a server request whose
   answer needs another `workspace/applyEdit`, such as a `workspace/executeCommand` sent from the hook. Such a
   wait holds until the server cancels the request, the connection ends or the client is disposed.
-- A `ShowMessageRequestAsync` answer that names none of the offered actions counts as no choice.
+- A `ShowMessageRequestAsync` answer that names none of the offered actions counts as no choice. The client screens a
+  `window/showMessageRequest` without message text (answered as no choice) and a `window/showDocument` without a URI
+  (answered as not shown) before the hook runs, as it screens a `window/showMessage` without text, so a host does not
+  repeat the check.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEditAsync` hook.
 - A hook that throws is logged, and the message is answered as if the hook were unset: the logger receives a

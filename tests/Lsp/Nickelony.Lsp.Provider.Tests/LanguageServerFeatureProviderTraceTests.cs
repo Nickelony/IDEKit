@@ -40,6 +40,21 @@ public sealed class LanguageServerFeatureProviderTraceTests
 	}
 
 	[TestMethod]
+	public async Task SetTraceAsync_ThroughTheLifecycleTarget_SendsTheLevelToTheServer()
+	{
+		using var client = new FakeLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create([TestPaths.Root], client);
+
+		// A host that holds the provider as its interface tests for the target and reaches the same member.
+		ILanguageServerFeatureProvider held = provider;
+		ILanguageServerLifecycleTarget target = Assert.IsInstanceOfType<ILanguageServerLifecycleTarget>(held);
+
+		await target.SetTraceAsync(ServerTraceMode.Messages, TestContext.CancellationToken);
+
+		Assert.AreEqual("messages", client.GetLastNotificationParameters(LspMethodNames.SetTrace).GetProperty("value").GetString());
+	}
+
+	[TestMethod]
 	public async Task SetTraceAsync_SendsTheLevelToTheServer()
 	{
 		using var client = new FakeLanguageServerClient();

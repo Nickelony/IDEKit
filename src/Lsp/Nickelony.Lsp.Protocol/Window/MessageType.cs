@@ -2,8 +2,9 @@ namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Describes the message severity of a window message, using the LSP <c>MessageType</c> mapping.</summary>
 /// <remarks>
-/// The numeric values match the protocol values. A value outside the defined range stays representable
-/// as an unnamed enum value, and a missing severity is treated like <see cref="Log"/>.
+/// The numeric values match the protocol values. A value outside the defined range, including a member that a later
+/// protocol version adds, stays representable as an unnamed enum value and is treated like <see cref="Log"/>, as is
+/// a missing severity.
 /// </remarks>
 public enum MessageType
 {
@@ -19,6 +20,8 @@ public enum MessageType
 	/// <summary>A message that is only logged; the wire value is <c>4</c>.</summary>
 	Log = 4,
 
-	/// <summary>A debug message, below a log message, which the protocol defines from version 3.18.</summary>
+	/// <summary>
+	/// A debug message, below a log message, which the protocol defines from version 3.18; the wire value is <c>5</c>.
+	/// </summary>
 	Debug = 5,
 }

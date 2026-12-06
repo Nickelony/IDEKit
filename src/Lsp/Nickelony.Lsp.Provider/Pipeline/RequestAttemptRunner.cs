@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Nickelony.Lsp.Protocol;
 
 namespace Nickelony.Lsp.Provider;
 
@@ -11,13 +12,6 @@ namespace Nickelony.Lsp.Provider;
 /// </remarks>
 internal sealed class RequestAttemptRunner
 {
-	internal const int MethodNotFoundErrorCode = -32601;
-
-	// The protocol's answers for a request that the server dropped because its content changed or the request was canceled; a caller that needs
-	// the result asks again, so neither is a fault.
-	internal const int ContentModifiedErrorCode = -32801;
-	internal const int RequestCancelledErrorCode = -32800;
-
 	private readonly TimeSpan _requestTimeout;
 	private readonly string _workspaceRootFolderPathsDisplayText;
 	private readonly ProviderLifetime _disposal;
@@ -273,7 +267,7 @@ internal sealed class RequestAttemptRunner
 	/// <param name="exception">The response error reported by the client.</param>
 	private void LogResponseError(string method, long connectionGeneration, LanguageServerResponseErrorException exception)
 	{
-		if (exception.ErrorCode == MethodNotFoundErrorCode)
+		if (exception.ErrorCode == LspErrorCodes.MethodNotFound)
 		{
 			_logger.LogDebug(
 				exception,
@@ -287,7 +281,9 @@ internal sealed class RequestAttemptRunner
 			return;
 		}
 
-		if (exception.ErrorCode is ContentModifiedErrorCode or RequestCancelledErrorCode)
+		// A request that the server dropped because its content changed, or that was canceled, is asked again by a caller that needs the
+		// result, so neither is a fault.
+		if (exception.ErrorCode is LspErrorCodes.ContentModified or LspErrorCodes.RequestCancelled)
 		{
 			_logger.LogDebug(
 				exception,

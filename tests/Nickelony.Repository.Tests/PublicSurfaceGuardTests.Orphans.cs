@@ -1447,6 +1447,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Lsp.Provider.Abstractions: LanguageServerFeatureProviderBase",
+			"scenario: A host derives a fake or a decorator of the provider contract from the base and overrides the features it serves (ProviderAuthoring)."
+		),
+
+		(
 			"Lsp.Provider.Abstractions: ILanguageServerCapabilitiesSource",
 			"scenario: A host reads the capabilities of a provider through it after CapabilitiesChanged (ProviderAuthoring)."
 		),
@@ -1473,6 +1478,11 @@ public sealed partial class PublicSurfaceGuardTests
 		("Lsp.Protocol: CodeActionDisabledPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Protocol: InlineCompletionInsertTextPayload", "wire: A host reads the wire record through a Client event or a request result."),
 		("Lsp.Provider: ClientInfo", "scenario: A host names its application to the language server in the initialize request (ProviderGuide)."),
+
+		(
+			"Lsp.Provider: ILanguageServerLifecycleTarget",
+			"scenario: A host that holds the provider interface tests for the target to offer a restart command (ConsumerIntegration)."
+		),
 
 		(
 			"Lsp.Provider: ProtocolPositionConversion",

@@ -59,6 +59,10 @@ client buffer or log. The provider hands it to the client it creates. It also cu
 own log lines carry, such as the title of a code action, at the same log-text bound. The [client
 wire guide](ClientWireGuide.md#bounds-on-server-output) owns the rules.
 
+`InitializeRequestTimeout`, `ShutdownRequestTimeout` and `DisposeWaitTimeout` are the lifecycle budgets of the client
+that the provider creates (20, 3 and 5 seconds by default). They apply only to a client that the provider creates, and the
+members of `LanguageServerClientOptions` of the same names describe what each bounds.
+
 `HangReport` tunes the report that the client logs when a request waits for the server's answer, and the
 provider hands it to the client it creates. The provider restarts a server after consecutive request timeouts,
 which is usually sooner than the 30 seconds of the report's default threshold, so the client also logs the waiting
@@ -107,7 +111,9 @@ zero. The [debouncer](ProviderRequestsInternals.md#documentrefreshdebouncer) own
 
 The lifecycle limits are options too. After `MaxConsecutiveStartupFailures` startup failures in a row, or
 `MaxServerRestarts` restarts in `ServerRestartWindow`, the provider stays failed until `RestartServerAsync`
-starts the server again or the provider is recreated.
+starts the server again or the provider is recreated. `RestartServerAsync` and `SetTraceAsync` belong to
+`ILanguageServerLifecycleTarget`, so a host that holds only the `ILanguageServerFeatureProvider` interface reaches them
+by testing for it.
 
 ## Host hooks
 
@@ -211,6 +217,7 @@ A member answers a request when it serves the document and offers the feature:
 | Will-save and will-run file operation edits | The edits of the members, as one edit that lists them in member order. |
 | Document synchronization, did-run file operations | Every member that serves the document. A member that throws is logged, and the later members are told anyway. |
 | Workspace folders | Every member is told. The outcome is `Applied` when a member applied the change, else `Canceled` when a member saw the canceled token, else `Unchanged` when a member held the folder already or held no such folder, else `Unavailable`. A member that throws the cancellation of the caller counts as canceled, and one that throws otherwise counts as unavailable. |
+| Restart, trace level | Every member that implements `ILanguageServerLifecycleTarget` is told at once, and a member that does not is left alone. A restart is ready when at least one member took the call and every member that took it is ready afterwards (so it also restarts the healthy members); a member that throws counts as not ready, and a composite with no such member, or a disposed one, is not ready. A trace level reaches every such member, and a member that throws is logged while the others are told anyway. |
 | Workspace symbol readiness | Loading while a member is, and the wait ends when every member is ready. |
 | Capabilities | The union of the members, and the provider is available when a member is. |
 

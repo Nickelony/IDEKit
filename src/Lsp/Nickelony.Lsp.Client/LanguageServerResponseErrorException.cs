@@ -1,3 +1,5 @@
+using Nickelony.Lsp.Protocol;
+
 namespace Nickelony.Lsp.Client;
 
 /// <summary>Reports a request that the language server rejected with a JSON-RPC error response.</summary>
@@ -24,5 +26,10 @@ public sealed class LanguageServerResponseErrorException : Exception
 	}
 
 	/// <summary>The JSON-RPC error code reported by the language server.</summary>
+	/// <remarks>
+	/// <see cref="LspErrorCodes"/> names the codes that the JSON-RPC and LSP specifications define, such as
+	/// <see cref="LspErrorCodes.MethodNotFound"/> and <see cref="LspErrorCodes.ContentModified"/>. A server may answer
+	/// with a code of its own, so a host that branches on the value keeps a branch for every other one.
+	/// </remarks>
 	public int ErrorCode { get; }
 }

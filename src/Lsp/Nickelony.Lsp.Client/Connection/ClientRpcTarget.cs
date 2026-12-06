@@ -463,6 +463,7 @@ internal sealed class ClientRpcTarget
 	/// The action the hook chose, or <see langword="null"/> in these cases:
 	/// <list type="bullet">
 	/// <item><description>The user chose none.</description></item>
+	/// <item><description>The request has no message text, so the hook never sees it.</description></item>
 	/// <item><description>The hook chose an action that the server did not offer.</description></item>
 	/// <item>
 	/// <description>
@@ -483,6 +484,17 @@ internal sealed class ClientRpcTarget
 
 		if (!CanAcceptMessage(LspMethodNames.ShowMessageRequest))
 			return null;
+
+		if (string.IsNullOrWhiteSpace(parameters.Message))
+		{
+			_logger.LogDebug(
+				"Ignoring the '{Method}' request without message text on connection generation {Generation}; answering that the user chose none.",
+				LspMethodNames.ShowMessageRequest,
+				_connectionGeneration
+			);
+
+			return null;
+		}
 
 		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 
@@ -611,18 +623,31 @@ internal sealed class ClientRpcTarget
 	/// A token that the server's cancellation of the request and the end of the session cancel.
 	/// </param>
 	/// <returns>
-	/// The result, which reports no success for a request the host did not show, a hook that threw, or a connection
-	/// that ended.
+	/// The result, which reports no success for a request the host did not show, a request without a URI, a hook that
+	/// threw, or a connection that ended.
 	/// </returns>
 	/// <remarks>
 	/// The request runs without a gate, so a host shows each document on its own. A client without the hook advertises
 	/// no <c>window.showDocument</c> support and answers the request as a failure when a server sends it anyway.
+	/// A request without a URI is answered as a failure before the hook runs, as <see cref="ShowMessage"/> drops
+	/// a message without text.
 	/// </remarks>
 	[JsonRpcMethod(LspMethodNames.ShowDocument, UseSingleObjectParameterDeserialization = true)]
 	public async Task<ShowDocumentResponse> ShowDocumentAsync(ShowDocumentParams parameters, CancellationToken cancellationToken)
 	{
 		if (_hooks.ShowDocumentAsync is not { } hookAsync || !CanAcceptMessage(LspMethodNames.ShowDocument))
 			return new ShowDocumentResponse(Success: false);
+
+		if (string.IsNullOrWhiteSpace(parameters.Uri))
+		{
+			_logger.LogDebug(
+				"Ignoring the '{Method}' request without a URI on connection generation {Generation}; answering that the document was not shown.",
+				LspMethodNames.ShowDocument,
+				_connectionGeneration
+			);
+
+			return new ShowDocumentResponse(Success: false);
+		}
 
 		using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeToken, _sessionEnded);
 

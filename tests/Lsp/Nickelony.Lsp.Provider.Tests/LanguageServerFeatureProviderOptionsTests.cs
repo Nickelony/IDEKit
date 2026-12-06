@@ -21,6 +21,52 @@ public sealed class LanguageServerFeatureProviderOptionsTests
 		Assert.AreEqual(ServerTraceMode.Off, options.Trace);
 		Assert.IsNull(options.Locale);
 		Assert.IsNull(options.ClientInfo);
+		Assert.AreEqual(LanguageServerClientOptions.Default.InitializeRequestTimeout, options.InitializeRequestTimeout);
+		Assert.AreEqual(LanguageServerClientOptions.Default.ShutdownRequestTimeout, options.ShutdownRequestTimeout);
+		Assert.AreEqual(LanguageServerClientOptions.Default.DisposeWaitTimeout, options.DisposeWaitTimeout);
+	}
+
+	[TestMethod]
+	public void LifecycleBudgets_ReachTheClientThatTheProviderCreates()
+	{
+		using var provider = new LanguageServerFeatureProvider(
+			profile: TestProviders.Profile,
+			workspaceRootFolderPaths: [TestPaths.Root],
+			serverExecutablePath: Path.Combine(TestPaths.Root, "server.exe"),
+
+			options: new LanguageServerFeatureProviderOptions
+			{
+				InitializeRequestTimeout = TimeSpan.FromSeconds(41),
+				ShutdownRequestTimeout = TimeSpan.FromSeconds(7),
+				DisposeWaitTimeout = TimeSpan.FromSeconds(9),
+			}
+		);
+
+		LanguageServerClientOptions? clientOptions = provider.ClientSpecification?.Options;
+
+		Assert.AreEqual(TimeSpan.FromSeconds(41), clientOptions?.InitializeRequestTimeout);
+		Assert.AreEqual(TimeSpan.FromSeconds(7), clientOptions?.ShutdownRequestTimeout);
+		Assert.AreEqual(TimeSpan.FromSeconds(9), clientOptions?.DisposeWaitTimeout);
+	}
+
+	[TestMethod]
+	[DataRow(0)]
+	[DataRow(-1)]
+	public void LifecycleBudgets_ThatAreNotPositive_Throw(int seconds)
+	{
+		TimeSpan value = TimeSpan.FromSeconds(seconds);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { InitializeRequestTimeout = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { ShutdownRequestTimeout = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => _ = new LanguageServerFeatureProviderOptions { DisposeWaitTimeout = value });
+	}
+
+	[TestMethod]
+	public void LifecycleBudgets_ThatAreInfinite_Throw()
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
+			_ = new LanguageServerFeatureProviderOptions { InitializeRequestTimeout = Timeout.InfiniteTimeSpan }
+		);
 	}
 
 	[TestMethod]

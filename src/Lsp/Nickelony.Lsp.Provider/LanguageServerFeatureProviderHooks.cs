@@ -34,14 +34,15 @@ namespace Nickelony.Lsp.Provider;
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequestAsync"/> and <see cref="ApplyWorkspaceEditAsync"/> return a task, so no server message
-/// waits for them and they may take as long as the answer needs; a host that touches its UI awaits the UI thread inside
-/// them. </description>
+/// <see cref="ShowMessageRequestAsync"/>, <see cref="ApplyWorkspaceEditAsync"/> and <see cref="ShowDocumentAsync"/> return
+/// a task, so no server message waits for them and they may take as long as the answer needs. Each starts on a thread-pool
+/// thread, so a host that touches its UI awaits the UI thread inside them.
+/// </description>
 /// </item>
 /// <item>
 /// <description>
-/// <see cref="ShowMessageRequestAsync"/> is reentrant: a call can start before an earlier one returns, because a host
-/// shows each message on its own.
+/// <see cref="ShowMessageRequestAsync"/> and <see cref="ShowDocumentAsync"/> are reentrant: a call can start before
+/// an earlier one returns, because a host shows each message and each document on its own.
 /// </description>
 /// </item>
 /// <item>
@@ -126,15 +127,16 @@ public sealed class LanguageServerFeatureProviderHooks
 	public Func<WorkspaceEdit, CancellationToken, Task<bool>>? ApplyWorkspaceEditAsync { get; init; }
 
 	/// <summary>
-	/// Shows a document or resource that the server asks the host to show,
-	/// and answers whether it did, or is <see langword="null"/> to leave the request unhandled.
+	/// Shows a document or resource that the server asks the host to show, and answers whether it did; when the hook is
+	/// <see langword="null"/>, the client answers that it did not.
 	/// </summary>
 	/// <remarks>
 	/// A set hook advertises <c>window.showDocument</c> to the server; without it the client advertises no support.
 	/// A request without a URI is answered as not shown without reaching the hook. The URI can name any file
 	/// the user can open, or with <see cref="ShowDocumentRequest.IsExternal"/> an address for an external program,
 	/// so a host that confines the server refuses a URI it does not open. A host that opens a tab for the document
-	/// passes <see cref="ShowDocumentRequest.Selection"/> to its editor. A hook that throws is logged and answered
+	/// opens one only for a <see cref="ShowDocumentRequest.DocumentUri"/> with a <see cref="DocumentUri.LocalPath"/>,
+	/// and passes <see cref="ShowDocumentRequest.Selection"/> to its editor. A hook that throws is logged and answered
 	/// as not shown.
 	/// </remarks>
 	public Func<ShowDocumentRequest, CancellationToken, Task<bool>>? ShowDocumentAsync { get; init; }

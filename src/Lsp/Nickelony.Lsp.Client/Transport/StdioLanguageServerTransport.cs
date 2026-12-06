@@ -51,7 +51,9 @@ public sealed class StdioLanguageServerTransport : ILanguageServerTransport
 	/// </exception>
 	/// <remarks>
 	/// Each call resolves the working directory and invokes the guard factory of the options. An exception thrown
-	/// while launching the process propagates after the process object is disposed.
+	/// while launching the process propagates after the process object is disposed. The process starts on the calling
+	/// thread, so the returned task is already complete. A host that must keep a start off its UI thread calls
+	/// <c>ILanguageServerClient.EnsureStartedAsync</c> from a thread-pool thread.
 	/// </remarks>
 	public Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken)
 	{

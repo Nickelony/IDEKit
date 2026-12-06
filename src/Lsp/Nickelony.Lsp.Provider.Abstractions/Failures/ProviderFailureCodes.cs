@@ -6,6 +6,9 @@ namespace Nickelony.Lsp.Provider.Abstractions;
 /// <remarks>
 /// <see cref="StartupFailure.Code"/> and <see cref="WorkspaceFileWatchFailure.Code"/> carry one of these values.
 /// A host branches on the code, not on the wording of the message, which a language package may change.
+/// The set is open: the library raises only the codes listed here, a later release may add one, so a host that
+/// branches keeps a default branch, and a failure that a host builds itself may carry a code of its own. No member
+/// validates a code against the list.
 /// </remarks>
 public static class ProviderFailureCodes
 {

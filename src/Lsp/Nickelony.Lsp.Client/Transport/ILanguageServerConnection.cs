@@ -13,6 +13,9 @@ namespace Nickelony.Lsp.Client;
 /// <see cref="IAsyncDisposable.DisposeAsync"/> must release the streams and any owned process so those read
 /// loops can finish, and it must tolerate being called more than once.
 /// </para>
+/// <para>
+/// Members added after 1.0 arrive only as default interface members, so an implementation keeps compiling.
+/// </para>
 /// </remarks>
 public interface ILanguageServerConnection : IAsyncDisposable
 {

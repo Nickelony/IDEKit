@@ -10,7 +10,8 @@ namespace Nickelony.Lsp.Client;
 /// <para>
 /// Each method pairs a method name of <see cref="LspMethodNames"/> with the parameter and result types
 /// of the wire, and forwards to <see cref="ILanguageServerClient.SendRequestAsync{TResult}"/>, so a fake or a decorator
-/// of the interface sees the same call. The exceptions, the missing request timeout and the <see langword="null"/>
+/// of the interface sees the same call. The exceptions, including the <see cref="System.Text.Json.JsonException"/> of an
+/// answer that does not read as the result type, the missing request timeout and the <see langword="null"/>
 /// result follow that member: a result is <see langword="null"/> when the server answered with JSON <c>null</c>.
 /// </para>
 /// <para>

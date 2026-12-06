@@ -51,8 +51,10 @@ Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.PrepareTypeHierarc
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, Nickelony.CodeKit.Text.TextRange range, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RestartServerAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.MarkDocumentSaved(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.SemanticTokensChanged -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.SemanticTokens.SemanticTokensChangedEventArgs!>?
+Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.SetTraceAsync(Nickelony.Lsp.Provider.ServerTraceMode level, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.StreamWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.IProgress<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.UpdateDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
@@ -82,6 +84,11 @@ Nickelony.Lsp.Provider.ClientInfo.Equals(Nickelony.Lsp.Provider.ClientInfo? othe
 Nickelony.Lsp.Provider.ClientInfo.ClientInfo(string! name, string? version = null) -> void
 Nickelony.Lsp.Provider.ClientInfo.Name.get -> string!
 Nickelony.Lsp.Provider.ClientInfo.Version.get -> string?
+Nickelony.Lsp.Provider.IDocumentRequestTarget
+Nickelony.Lsp.Provider.IDocumentRequestTarget.SendDocumentRequestAsync<TResult>(Nickelony.Lsp.Provider.DocumentRequest<TResult>! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<TResult>!
+Nickelony.Lsp.Provider.ILanguageServerLifecycleTarget
+Nickelony.Lsp.Provider.ILanguageServerLifecycleTarget.RestartServerAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.ILanguageServerLifecycleTarget.SetTraceAsync(Nickelony.Lsp.Provider.ServerTraceMode level, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.<Clone>$() -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
@@ -170,6 +177,12 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.get
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.FileUriAuthority.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.get -> Nickelony.Lsp.Client.HangReportOptions!
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HangReport.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitializeRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.InitializeRequestTimeout.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ShutdownRequestTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.ShutdownRequestTimeout.init -> void
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DisposeWaitTimeout.get -> System.TimeSpan
+Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.DisposeWaitTimeout.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures.get -> int
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions.HonorDynamicRegistration.get -> bool

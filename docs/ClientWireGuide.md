@@ -12,8 +12,9 @@ the `Nickelony.Lsp.Protocol` namespace. A host that drives a provider imports
 
 The wire model is the contract between the client and the provider framework, and it is a package of its own,
 so code that reads or writes the same messages takes it without taking the client. The converters are
-internal: `LspSerialization` is the one public entry point, and it builds the serializer options that read and
-write the messages. The server capabilities and the initialize response that the handshake reads are internal
+internal: `LspSerialization` is the public entry point that builds the serializer options that read and
+write the messages, and `JsonElementReader` is the public helper that reads one member of a raw JSON
+element. The server capabilities and the initialize response that the handshake reads are internal
 to `Nickelony.Lsp.Client`, because no host receives them: a host reads the negotiated result through
 `NegotiatedServerCapabilities`, and a new option of a feature never changes a public type. The conventions:
 
@@ -245,6 +246,9 @@ A malformed protocol payload follows a per-feature tolerance policy:
   member for a method that takes none.
 - **A host sends only the client-to-server methods.** `LspMethodNames` holds the method strings that the two
   members above take. The client sends the lifecycle methods and handles every server-to-client method itself.
+- **An error code has a name.** `LspErrorCodes` holds the JSON-RPC and LSP codes that a rejection carries in
+  `LanguageServerResponseErrorException.ErrorCode`. A server may answer with a code of its own, so a host that
+  branches on the code keeps a branch for every other value.
 - **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`workspace/configuration` request items are answered from the global settings snapshot unless the host

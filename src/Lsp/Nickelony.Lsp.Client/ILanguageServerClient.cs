@@ -10,6 +10,8 @@ namespace Nickelony.Lsp.Client;
 /// immutable snapshot that reads <see cref="NegotiatedServerCapabilities.None"/> until the capabilities are negotiated;
 /// the client never restarts itself; and a connection failure raises <see cref="ConnectionUnavailable"/> so the host
 /// restarts through <see cref="EnsureStartedAsync"/> and re-synchronizes workspace state.
+/// Members added after 1.0 arrive only as default interface members, so a decorator that forwards the members it knows
+/// keeps compiling.
 /// </remarks>
 public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 {
@@ -84,6 +86,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// and reads <see cref="NegotiatedCapabilities"/> for the set that stands then. The active client is the sender,
 	/// and the event carries <see cref="System.EventArgs.Empty"/>. Repeated changes may coalesce while a handler
 	/// is still busy. A new connection generation raises nothing for the capabilities its initialize response states.
+	/// The event fires only while <see cref="LanguageServerClientOptions.HonorDynamicRegistration"/> is
+	/// <see langword="true"/>, which defaults to <see langword="false"/>, because a client that does not honor
+	/// registrations never changes the snapshot after initialization.
 	/// </remarks>
 	event EventHandler? NegotiatedCapabilitiesChanged;
 
@@ -122,6 +127,10 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// </exception>
 	/// <exception cref="ObjectDisposedException">The client has been disposed.</exception>
 	/// <remarks>
+	/// <para>
+	/// A start runs on the thread that calls this member until it first waits, and on a thread-pool thread after that, so
+	/// the payload factories of <see cref="LanguageServerClientOptions"/> and the transport of the client assume neither.
+	/// </para>
 	/// <para>
 	/// Concurrent calls take turns. A caller that waited behind a start that succeeded gets
 	/// a ready result. A caller that waited behind a failed start makes its own attempt and gets that attempt's result,
@@ -395,7 +404,11 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// The request payload, or <see langword="null"/> to send the request without parameters.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the request.</param>
-	/// <returns>The typed response payload.</returns>
+	/// <returns>
+	/// The typed payload. A JSON <c>null</c> answer reads as <see langword="default"/> of <typeparamref name="TResult"/>,
+	/// so pass a nullable <typeparamref name="TResult"/> for a request the server may answer with <c>null</c>; a
+	/// non-nullable value type, such as <see cref="int"/>, cannot read it and throws <see cref="System.Text.Json.JsonException"/>.
+	/// </returns>
 	/// <exception cref="OperationCanceledException">
 	/// <paramref name="cancellationToken"/> is canceled before the request completes.
 	/// </exception>
@@ -409,8 +422,12 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// No ready connection is available, such as before <see cref="EnsureStartedAsync"/> completes
 	/// or after the connection was marked unhealthy, or the request fails on an unusable connection.
 	/// </exception>
+	/// <exception cref="System.Text.Json.JsonException">
+	/// The answer does not read as <typeparamref name="TResult"/>, or <paramref name="parameters"/> do not serialize;
+	/// the connection stays ready.
+	/// </exception>
 	/// <exception cref="LanguageServerResponseErrorException">
-	/// The server answered with a JSON-RPC error response, such as <c>RequestCancelled</c> (<c>-32800</c>)
+	/// The server answered with a JSON-RPC error response, such as <see cref="LspErrorCodes.RequestCancelled"/> (<c>-32800</c>)
 	/// for a request the caller did not cancel. The connection stays ready, so the caller can map the rejection
 	/// to a fallback value.
 	/// </exception>

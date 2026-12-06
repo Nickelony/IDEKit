@@ -142,11 +142,13 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   messages, so they return promptly and post to the UI: a later server message waits for them, while the answers
   to the host's own requests do not.
 - `ShowMessageRequestAsync`, `ApplyWorkspaceEditAsync` and `ShowDocumentAsync` return a task, so no server message waits for them,
-  and they may take as long as the answer needs.
-- `ShowDocumentAsync` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when it is
-  one, whether it is for an external program such as a web browser, and the selection.
-- A host that opens a tab for the document answers `true`; a host that confines the server refuses a URI it
-  does not open.
+  and they may take as long as the answer needs. Each starts on a thread-pool thread, and `ShowMessageRequestAsync` and
+  `ShowDocumentAsync` calls may overlap, because a host shows each message and each document on its own.
+- `ShowDocumentAsync` receives a `ShowDocumentRequest`: the URI as the server sent it, the `DocumentUri` when the
+  library can name it (a web address such as `https` is a `DocumentUri` whose `LocalPath` is `null`), whether the server
+  asked for an external program such as a web browser, and the selection.
+- A host that opens a tab for the document opens one only for a `DocumentUri` with a `LocalPath`, and answers `true`;
+  a host that confines the server refuses a URI it does not open.
 - `TelemetryEvent` receives the JSON payload of each telemetry event.
 - `ServerMessageHandlers` maps the method name of an extension message that the server sends, such as one of the Razor or ESLint
   servers, to a handler that receives the raw parameters and returns the result; the
@@ -188,12 +190,18 @@ Branch on `StartupFailure.Code`, one of the `ProviderFailureCodes` values, and n
 start is `StartFailed`, a provider with no client is `ClientUnavailable`, and a server that started and died
 more often than `MaxServerRestarts` allows within `ServerRestartWindow`, or that the provider restarted that
 often because its requests kept timing out, is `RestartLimitReached`, which is persistent. Its message is the
-sentence of the provider unless the profile sets `RestartLimitReachedFailureMessage`.
+sentence of the provider unless the profile sets `RestartLimitReachedFailureMessage`. The set of codes is open: a later
+release may add one, so a branch on the code keeps a default.
 
 A host that offers a restart after a persistent failure calls `RestartServerAsync` on the provider: it ends
 the running session, clears the restart budget and the count of failed starts, and starts the server again
 with the tracked documents opened on the new session, so the provider is not recreated. The call returns
-whether the server is ready afterwards, and a failure of the new start is reported again.
+whether the server is ready afterwards, and a failure of the new start is reported again. A host that holds the
+`ILanguageServerFeatureProvider` interface tests for `ILanguageServerLifecycleTarget`, which
+`LanguageServerFeatureProvider` implements with `RestartServerAsync` and `SetTraceAsync`, and the composite provider
+implements by telling each member that does. The composite restarts every such member, including the healthy ones, and
+reports ready when at least one member took the call and every member that took it is ready; a member whose executable
+path was blank never is.
 
 `Exception` holds the cause of the failed attempt, when there was one: the exception of the transport for a launch
 or connect failure, a `LanguageServerConnectionUnavailableException` for a server that exits or a connection that
