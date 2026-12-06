@@ -76,8 +76,9 @@
 			<para>
 			  Unlike <see cref="MarkdownRenderer.CreateContent" />,
 			  the result is not wrapped in a viewer, so a host can present the same rendering in its own container
-			  and decide the selection, focus, and sizing behavior itself. Links are keyboard-reachable
-			  only when <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled,
+			  and decide the selection, focus, and sizing behavior itself. An activatable link is keyboard-reachable
+			  when <see cref="MarkdownRenderOptions.AllowLinkFocus" /> is <see langword="true" />, or when it is
+			  <see langword="null" /> and <see cref="MarkdownRenderOptions.AllowContentInteraction" /> is enabled,
 			  and embedded code blocks still follow <see cref="MarkdownRenderOptions.AllowCodeBlockSelection" />,
 			  <see cref="MarkdownRenderOptions.AllowScrolling" />, and
 			  <see cref="MarkdownRenderTheme.MaxVisibleCodeBlockLines" />; the rendering pipeline and code-block
