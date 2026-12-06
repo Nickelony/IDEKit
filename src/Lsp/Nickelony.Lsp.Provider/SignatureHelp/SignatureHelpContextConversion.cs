@@ -29,8 +29,8 @@ internal static class SignatureHelpContextConversion
 	/// <summary>Rebuilds the visible signature-help payload as a spec-shaped <c>SignatureHelp</c> object.</summary>
 	/// <remarks>
 	/// Parameter labels are forwarded as label text, so the offset range the editor model
-	/// may carry is dropped, and documentation keeps its markup kind. The signature-level active parameter is left
-	/// to the payload-level index, which carries the effective selection.
+	/// may carry is dropped, and documentation keeps its markup kind. Each signature writes its own active-parameter
+	/// selection, and the payload-level index carries the effective selection of the active signature.
 	/// </remarks>
 	private static SignatureHelpPayload? ToProtocolResponse(SignatureHelpInformation? activeSignatureHelp)
 	{
@@ -79,6 +79,7 @@ internal static class SignatureHelpContextConversion
 					}
 					: null,
 
+				ActiveParameter = ToProtocol(signature.ActiveParameterSelection),
 				Parameters = parameterPayloads,
 			};
 		}
@@ -97,5 +98,14 @@ internal static class SignatureHelpContextConversion
 
 			Signatures = signaturePayloads,
 		};
+	}
+
+	// An unspecified selection stays absent, so the payload-level index applies to the signature.
+	private static SignatureHelpActiveParameterPayload ToProtocol(SignatureActiveParameterSelection selection)
+	{
+		if (selection.Index is int index)
+			return SignatureHelpActiveParameterPayload.FromIndex(index);
+
+		return selection.IsNone ? SignatureHelpActiveParameterPayload.Null : SignatureHelpActiveParameterPayload.Absent;
 	}
 }

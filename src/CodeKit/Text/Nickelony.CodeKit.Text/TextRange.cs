@@ -73,9 +73,49 @@ public readonly record struct TextRange
 	/// <remarks>
 	/// The rule is closed: ranges that touch intersect, and an empty range intersects a range that contains its offset
 	/// or has that offset at either boundary, so a caret at the end of a span still reaches it. Two empty ranges
-	/// intersect when they share an offset.
+	/// intersect when they share an offset. <see cref="OverlapsWith"/> is the rule that needs a shared character.
 	/// </remarks>
 	public bool IntersectsWith(TextRange other) => Offset <= other.EndOffset && other.Offset <= EndOffset;
+
+	/// <summary>Determines whether the range contains the character at an offset.</summary>
+	/// <param name="offset">The zero-based offset to test.</param>
+	/// <returns><see langword="true"/> when the offset is in the range; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The rule is half-open, as the range covers characters: <see cref="Offset"/> is contained, and
+	/// <see cref="EndOffset"/> is not, so an empty range contains nothing. <see cref="Touches"/> is the closed rule
+	/// of a caret.
+	/// </remarks>
+	public bool Contains(int offset) => Offset <= offset && offset < EndOffset;
+
+	/// <summary>Determines whether the range contains an offset or has it at its end, as a caret does.</summary>
+	/// <param name="offset">The zero-based offset to test.</param>
+	/// <returns><see langword="true"/> when the offset is in the range or at either end of it; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The rule is closed, so a caret at the end of a span still touches it, and an empty range touches its own
+	/// offset. It is the rule of <see cref="Identifiers.IdentifierRangeMode.Touching"/>. <see cref="Contains(int)"/> is
+	/// the half-open rule.
+	/// </remarks>
+	public bool Touches(int offset) => Offset <= offset && offset <= EndOffset;
+
+	/// <summary>Determines whether the range encloses another range.</summary>
+	/// <param name="other">The range to test.</param>
+	/// <returns>
+	/// <see langword="true"/> when <paramref name="other"/> starts at or after this range and ends at or before it;
+	/// otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <remarks>
+	/// A range encloses itself, and an empty range at a boundary or inside the range is enclosed.
+	/// </remarks>
+	public bool Contains(TextRange other) => Offset <= other.Offset && other.EndOffset <= EndOffset;
+
+	/// <summary>Determines whether this range and the other range share at least one character.</summary>
+	/// <param name="other">The range to compare with.</param>
+	/// <returns><see langword="true"/> when the ranges share a character; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// Ranges that only touch share no character, and an empty range shares none with any range.
+	/// <see cref="IntersectsWith"/> is the closed rule that counts touching ranges.
+	/// </remarks>
+	public bool OverlapsWith(TextRange other) => Length > 0 && other.Length > 0 && Offset < other.EndOffset && other.Offset < EndOffset;
 
 	/// <summary>Normalizes a range into a non-empty range within a text of the supplied length.</summary>
 	/// <returns>The normalized range, or <see langword="null"/> when the text is empty.</returns>

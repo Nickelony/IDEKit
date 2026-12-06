@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Diagnostics;
 /// <summary>Describes a diagnostics request against an immutable document snapshot.</summary>
 /// <remarks>
 /// Rule-set or profile selection is provider configuration captured at construction, so the request carries
-/// only the document snapshot and its identifier. Record equality compares the identifier and the text.
+/// only the document snapshot and its URI. Record equality compares the document URI and the text.
 /// </remarks>
 public sealed record DiagnosticsRequest
 {

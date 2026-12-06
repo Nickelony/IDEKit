@@ -183,7 +183,10 @@ public sealed partial class CodeActionController : IDisposable, IChangeNotificat
 	/// </summary>
 	public bool HasActions { get; private set; }
 
-	/// <inheritdoc/>
+	/// <summary>
+	/// Raised on the dispatcher thread when the published actions change; <see cref="Dispose"/>, which may run on any
+	/// thread, raises it once more on the disposing thread.
+	/// </summary>
 	public event EventHandler? Changed;
 
 	/// <summary>

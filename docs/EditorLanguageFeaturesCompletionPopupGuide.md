@@ -79,7 +79,11 @@ the font of the editor, so the first open measures the font that the open popup 
 
 All numeric options are validated. The popup frame takes its colors and border from the
 `LanguageFeaturesResourceKeys` keys that start with `CompletionPresenterPopup`. A switch of the theme variant
-therefore restyles an open popup, and a host overrides a key to change the frame.
+therefore restyles an open popup, and a host overrides a key to change the frame. The row under the pointer takes
+`CompletionPresenterRowBackgroundHover` unless it is selected. In WPF the key is transparent by default, so a host
+that wants a hover that the platform theme does not draw gives it a color. In Avalonia the theme gives the key no
+value, and the hover of the platform theme shows until a host defines the key; the popup reads it when it opens and
+when its theme variant changes, and the key then wins over that hover.
 
 `ConfigurePopup` runs before the presenter sizes the popup, on every open and on every in-place refresh. An
 item template, a font or a border that the hook sets therefore reaches the width. A host that needs an exact
@@ -194,7 +198,8 @@ of the `CancellationToken` that the caller passes to `RequestAsync` is the excep
 
 A host that runs its own request steps, such as extra provider round trips or several sources, puts them in
 its `ICompletionProvider`, which receives the request's token. A host can instead pass a kernel with its own
-`CompletionWordLocator` and `CompletionItemFilter`.
+`CompletionWordLocator`, which returns the `CompletionWordSpan` of the word at the caret, and its own
+`CompletionItemFilter`.
 
 A failed request leaves an open popup as it is. An answer without items closes the popup, because a popup that
 keeps the items of an earlier position commits the wrong text. Set

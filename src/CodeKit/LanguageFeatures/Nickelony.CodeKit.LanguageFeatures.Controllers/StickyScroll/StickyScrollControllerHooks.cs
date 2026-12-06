@@ -1,3 +1,5 @@
+using Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
+
 namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 
 /// <summary>Groups the required and optional host hooks used by the <see cref="StickyScrollController"/>.</summary>
@@ -13,8 +15,11 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.StickyScroll;
 /// which the controller calls once, from <see cref="StickyScrollController.Dispose"/>.
 /// </param>
 /// <remarks>
-/// The controller runs every hook on its dispatcher thread. A hook should not throw: a failure that escapes
-/// one is contained and logged. The controller rejects a <see cref="ShowHeaders"/> or <see cref="ScrollToLineIndex"/>
+/// The controller has no dispatcher: it runs a hook on the thread that constructs it, that calls
+/// <see cref="StickyScrollController.HandleViewportChanged"/>, <see cref="StickyScrollController.Pick"/> or
+/// <see cref="StickyScrollController.Dispose"/>, or that raises <see cref="DocumentSymbolController.Changed"/>, which is
+/// the dispatcher thread when the symbol controller is used as documented. A hook should not throw: a failure that
+/// escapes one is contained and logged. The controller rejects a <see cref="ShowHeaders"/> or <see cref="ScrollToLineIndex"/>
 /// that is <see langword="null"/>.
 /// </remarks>
 public readonly record struct StickyScrollControllerHooks(

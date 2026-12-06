@@ -9,6 +9,7 @@ using System.Windows.Media;
 using ICSharpCode.AvalonEdit.CodeCompletion;
 using ICSharpCode.AvalonEdit.Editing;
 using ICSharpCode.AvalonEdit.Rendering;
+using Condition = System.Windows.Condition;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Wpf.Completion;
 
@@ -187,6 +188,17 @@ public sealed partial class CompletionPopup
 
 		// An item is announced by its label and its kind, which the data of the item names, not by the type of the data.
 		style.Setters.Add(new Setter(AutomationProperties.NameProperty, new Binding { Converter = AccessibleNameConverter.Instance }));
+
+		// The row under the pointer takes the hover key, unless it is selected, which the item style of the list draws.
+		var hover = new MultiTrigger();
+
+		hover.Conditions.Add(new Condition(UIElement.IsMouseOverProperty, true));
+		hover.Conditions.Add(new Condition(ListBoxItem.IsSelectedProperty, false));
+		hover.Setters.Add(
+			new Setter(Control.BackgroundProperty, new DynamicResourceExtension(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover))
+		);
+
+		style.Triggers.Add(hover);
 
 		return style;
 	}

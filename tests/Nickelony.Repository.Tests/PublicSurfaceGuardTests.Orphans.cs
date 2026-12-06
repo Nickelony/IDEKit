@@ -1244,7 +1244,7 @@ public sealed partial class PublicSurfaceGuardTests
 
 		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionWordSpan",
-			"adopter: tomb-gate4 completion session coordinators create it for the word at the caret."
+			"scenario: A host with its own word rule returns one from the CompletionWordLocator it gives CompletionSessionKernel (EditorLanguageFeaturesCompletionPopupGuide)."
 		),
 
 		(

@@ -38,8 +38,9 @@ public sealed class SnippetExpander : ISnippetExpander
 	/// Returns the value of a variable by name, or <see langword="null"/> for a variable the host does not know.
 	/// </param>
 	/// <returns>
-	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes
-	/// it where the commit path takes an <see cref="ISnippetExpander"/>.
+	/// An expander that expands as <see cref="Default"/> does and also resolves variables, so a host passes it to
+	/// <see cref="Commit.CompletionInsertionResolver"/>, or passes its <see cref="Expand"/> method as the
+	/// <c>ExpandSnippet</c> hook of the binding's <c>CompletionItemAdapterHooks</c>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="getVariableValue"/> is <see langword="null"/>.

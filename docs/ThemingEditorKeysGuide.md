@@ -35,7 +35,11 @@ The Avalonia popup adds the style classes `CompletionPresenterPopupStyleClass` t
 `CompletionPresenterTooltipStyleClass` to the tooltip.
 
 The keys that start with `CompletionPresenterPopup` give the frame its colors and border, and
-`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. The side and the offset of the
+`CompletionPresenterTooltip` gives the tooltip its colors, border and padding. `CompletionPresenterRowBackgroundHover`
+gives the row of the list under the pointer a background, which a selected row does not take. In WPF it is transparent
+by default, so a row shows the hover that the platform theme draws until a host gives the key a color. In Avalonia
+the theme gives it no value: the hover of the platform theme shows until a host defines the key, which the popup reads
+when it opens and when its theme variant changes, and the key then wins over that hover. The side and the offset of the
 tooltip are the options `TooltipPlacement` and `TooltipHorizontalOffset` of `CompletionPresentationOptions`,
 because they decide layout.
 

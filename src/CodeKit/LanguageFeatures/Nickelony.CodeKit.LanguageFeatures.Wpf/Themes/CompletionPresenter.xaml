@@ -11,6 +11,9 @@
 	<Thickness x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipBorderThickness}">1</Thickness>
 	<Thickness x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterTooltipPadding}">6,4,6,4</Thickness>
 
+	<!-- The hover of a row stays the one that the platform theme draws until a host gives the key a color. -->
+	<SolidColorBrush x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover}" Color="Transparent" />
+
 	<Style x:Key="{x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterPopupStyle}" TargetType="{x:Type Border}">
 		<Setter Property="Background" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterPopupBackground}}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource {x:Static keys:LanguageFeaturesResourceKeys.CompletionPresenterPopupBorderBrush}}" />

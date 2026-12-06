@@ -5,7 +5,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.InlayHints;
 
 /// <summary>Describes an inlay-hint request for the range of a document snapshot that an editor shows.</summary>
 /// <remarks>
-/// Record equality compares the identifier, the text and the range.
+/// Record equality compares the document URI, the text and the range.
 /// </remarks>
 public sealed record InlayHintRequest
 {

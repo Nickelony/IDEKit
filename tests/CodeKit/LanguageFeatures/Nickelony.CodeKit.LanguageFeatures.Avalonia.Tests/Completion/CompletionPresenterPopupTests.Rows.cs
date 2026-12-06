@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaEdit.CodeCompletion;
 using Nickelony.CodeKit.LanguageFeatures.Avalonia.Completion;
@@ -49,6 +51,98 @@ public sealed partial class CompletionPresenterPopupTests
 					double rightEdge = description.TranslatePoint(new Point(description.Bounds.Width, 0), container)!.Value.X;
 
 					Assert.AreEqual(container.Bounds.Width - container.Padding.Right - description.Margin.Right, rightEdge, delta: 1.0);
+				}
+			}
+		}
+	}
+
+	[TestMethod]
+	public void CompletionRow_UnderThePointer_KeepsTheHoverOfTheTheme_WhileNoHostDefinesTheHoverKey()
+	{
+		WithRow(
+			configureHost: null,
+
+			assert: (container, presenter) =>
+			{
+				var classes = (IPseudoClasses)container.Classes;
+				Color? atRest = ColorOf(presenter);
+
+				classes.Set(":pointerover", true);
+
+				// The key has no value, so the style of the key is off and the hover of the theme stays.
+				Assert.IsNotNull(ColorOf(presenter));
+				Assert.AreNotEqual(atRest, ColorOf(presenter));
+			}
+		);
+	}
+
+	[TestMethod]
+	public void CompletionRow_UnderThePointer_TakesTheHoverKeyOverTheHoverOfTheTheme_UnlessItIsSelected()
+	{
+		var hover = new SolidColorBrush(Color.FromRgb(0x2A, 0x2D, 0x2E));
+
+		WithRow(
+			configureHost: host => host.Resources[LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover] = hover,
+
+			assert: (container, presenter) =>
+			{
+				var classes = (IPseudoClasses)container.Classes;
+
+				Assert.AreNotEqual(hover.Color, ColorOf(presenter));
+
+				classes.Set(":pointerover", true);
+
+				Assert.AreEqual(hover.Color, ColorOf(presenter));
+
+				// The selection of the row is drawn by the theme of the list, so the hover leaves a selected row alone.
+				classes.Set(":selected", true);
+
+				Assert.AreNotEqual(hover.Color, ColorOf(presenter));
+
+				classes.Set(":selected", false);
+				classes.Set(":pointerover", false);
+
+				Assert.AreNotEqual(hover.Color, ColorOf(presenter));
+			}
+		);
+	}
+
+	// The style makes an immutable copy of the brush, so the rows are compared by color.
+	private static Color? ColorOf(ContentPresenter presenter) => (presenter.Background as ISolidColorBrush)?.Color;
+
+	// Opens a popup with one row and gives the container of the row and its template presenter, where the theme draws the hover.
+	private static void WithRow(Action<HostWindow>? configureHost, Action<ListBoxItem, ContentPresenter> assert)
+	{
+		(CompletionController Controller, CompletionPopupPresenter Presenter, HostWindow HostWindow, CompletionPresenter Completion) hosted =
+			CreateHostedController();
+
+		using (hosted.HostWindow)
+		{
+			using (hosted.Completion)
+			{
+				using (hosted.Controller)
+				{
+					configureHost?.Invoke(hosted.HostWindow);
+
+					Assert.IsTrue(hosted.Completion.OpenOrRefresh([new CompletionItemAdapter(new CompletionItem("print"))], TextRange.FromBounds(0, 5)));
+
+					CompletionPopup completionPopup =
+						hosted.Presenter.ActivePopup ?? throw new InvalidOperationException("The completion popup was not tracked.");
+
+					ListBox listBox = completionPopup.CompletionList.ListBox;
+
+					completionPopup.CompletionList.UpdateLayout();
+					DispatcherTestHelpers.PumpUntil(() => listBox.ContainerFromIndex(0) is not null);
+					completionPopup.CompletionList.UpdateLayout();
+
+					var container = (ListBoxItem)listBox.ContainerFromIndex(0)!;
+
+					ContentPresenter presenter = container
+						.GetVisualDescendants()
+						.OfType<ContentPresenter>()
+						.First(candidate => candidate.Name == "PART_ContentPresenter");
+
+					assert(container, presenter);
 				}
 			}
 		}

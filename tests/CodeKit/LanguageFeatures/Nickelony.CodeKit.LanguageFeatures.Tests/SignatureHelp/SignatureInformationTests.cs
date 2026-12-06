@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.LanguageFeatures.SignatureHelp;
+using Nickelony.CodeKit.Text;
 
 namespace Nickelony.CodeKit.LanguageFeatures.Tests;
 
@@ -31,6 +32,107 @@ public sealed class SignatureInformationTests
 		);
 
 		Assert.AreEqual(0, signature.ActiveParameterIndex);
+	}
+
+	[TestMethod]
+	public void Signature_ActiveParameterSelection_IsTheValueTheConstructorReceived()
+	{
+		var parameters = new[] { new ParameterInformation("a"), new ParameterInformation("b") };
+
+		Assert.AreEqual(SignatureActiveParameterSelection.NotSpecified, new SignatureInformation("f(a, b)", parameters: parameters).ActiveParameterSelection);
+
+		Assert.AreEqual(
+			SignatureActiveParameterSelection.None,
+			new SignatureInformation("f(a, b)", activeParameter: SignatureActiveParameterSelection.None, parameters: parameters).ActiveParameterSelection
+		);
+
+		// The index is read back as given, while ActiveParameterIndex normalizes it into the parameter range.
+		var outOfRange = new SignatureInformation("f(a, b)", activeParameter: SignatureActiveParameterSelection.At(5), parameters: parameters);
+
+		Assert.AreEqual(SignatureActiveParameterSelection.At(5), outOfRange.ActiveParameterSelection);
+		Assert.AreEqual(0, outOfRange.ActiveParameterIndex);
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForAParameterWithARange_ReturnsThatRange()
+	{
+		var signature = new SignatureInformation(
+			"f(first, second)",
+			parameters: [new ParameterInformation("first", labelRange: new TextRange(2, 5)), new ParameterInformation("second", labelRange: new TextRange(9, 6))]
+		);
+
+		Assert.AreEqual(new TextRange(2, 5), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(9, 6), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForAPlainLabel_SearchesTheSignatureLabel()
+	{
+		var signature = new SignatureInformation("f(alpha, beta)", parameters: [new ParameterInformation("alpha"), new ParameterInformation("beta")]);
+
+		Assert.AreEqual(new TextRange(2, 5), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(9, 4), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForARepeatedLabel_SearchesAfterThePreviousParameter()
+	{
+		var signature = new SignatureInformation("f(a, a)", parameters: [new ParameterInformation("a"), new ParameterInformation("a")]);
+
+		Assert.AreEqual(new TextRange(2, 1), signature.GetParameterLabelRange(0));
+		Assert.AreEqual(new TextRange(5, 1), signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_StartsTheSearchAfterTheRangeOfThePreviousParameter()
+	{
+		// The first parameter names the second "x" by its range, so the search of the second one has nothing left to find.
+		var signature = new SignatureInformation(
+			"f(x, x)",
+			parameters: [new ParameterInformation("x", labelRange: new TextRange(5, 1)), new ParameterInformation("x")]
+		);
+
+		Assert.AreEqual(new TextRange(5, 1), signature.GetParameterLabelRange(0));
+		Assert.IsNull(signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_AfterAnUnlocatedParameter_KeepsTheStartOfTheSearch()
+	{
+		var signature = new SignatureInformation(
+			"f(a, c)",
+			parameters: [new ParameterInformation("a"), new ParameterInformation("missing"), new ParameterInformation("c")]
+		);
+
+		Assert.IsNull(signature.GetParameterLabelRange(1));
+		Assert.AreEqual(new TextRange(5, 1), signature.GetParameterLabelRange(2));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForABlankLabel_ReturnsNull()
+	{
+		var signature = new SignatureInformation("f(a, b)", parameters: [new ParameterInformation(string.Empty), new ParameterInformation(" ")]);
+
+		Assert.IsNull(signature.GetParameterLabelRange(0));
+		Assert.IsNull(signature.GetParameterLabelRange(1));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForALabelThatIsNotInTheSignatureLabel_ReturnsNull()
+	{
+		var signature = new SignatureInformation("f(a)", parameters: [new ParameterInformation("value")]);
+
+		Assert.IsNull(signature.GetParameterLabelRange(0));
+	}
+
+	[TestMethod]
+	public void GetParameterLabelRange_ForAnIndexOutsideTheParameters_Throws()
+	{
+		var signature = new SignatureInformation("f(a)", parameters: [new ParameterInformation("a")]);
+
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => signature.GetParameterLabelRange(-1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => signature.GetParameterLabelRange(1));
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new SignatureInformation("f()").GetParameterLabelRange(0));
 	}
 
 	[TestMethod]

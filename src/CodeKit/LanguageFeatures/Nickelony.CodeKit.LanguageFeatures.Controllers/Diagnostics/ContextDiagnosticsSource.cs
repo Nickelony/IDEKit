@@ -89,7 +89,9 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 	/// <paramref name="documentUri"/> or <paramref name="controller"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
-	/// A controller attached for a document replaces the one attached before it.
+	/// A controller attached for a document replaces the one attached before it. The source does not own the
+	/// controller: the caller keeps it and disposes it, and <see cref="Detach"/>, <see cref="Dispose"/> and a replacing
+	/// call only stop reading it, which unsubscribes from its <see cref="DiagnosticsController.Changed"/> event.
 	/// </remarks>
 	public void Attach(DocumentUri documentUri, DiagnosticsController controller)
 	{
@@ -118,7 +120,7 @@ public sealed class ContextDiagnosticsSource : IContextDiagnosticsSource, IDispo
 		Changed?.Invoke(this, EventArgs.Empty);
 	}
 
-	/// <summary>Detaches every controller.</summary>
+	/// <summary>Detaches every controller, which only stops reading them; the caller disposes the controllers.</summary>
 	public void Dispose()
 	{
 		foreach (DiagnosticsController controller in _controllers.Values)

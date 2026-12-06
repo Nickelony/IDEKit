@@ -58,6 +58,12 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// without replacing the menu pipeline.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The optional run hook receives the action and the outcome of each chosen action, so a host can tell the user why
+/// nothing changed.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 internal sealed class CodeActionMenuPresenter : ICodeActionMenu
@@ -69,6 +75,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	private readonly double _maxHeight;
 	private readonly Action<ContextMenu>? _configureMenu;
 	private readonly Action<MenuItem, CodeAction>? _configureMenuItem;
+	private readonly Action<CodeAction, CodeActionRunOutcome>? _actionRun;
 
 	// The items that the menu holds for the actions of the open set, so a refresh replaces them and leaves the items a host hook added.
 	private readonly List<(MenuItem Item, CodeAction Action)> _actionItems = [];
@@ -82,11 +89,13 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 	/// <param name="presentation">The menu presentation options.</param>
 	/// <param name="configureMenu">The optional host hook invoked before a menu opens.</param>
 	/// <param name="configureMenuItem">The optional host hook invoked for every created item.</param>
+	/// <param name="actionRun">The optional host hook that receives the outcome of an action the user chose.</param>
 	internal CodeActionMenuPresenter(
 		TextArea textArea,
 		CodeActionPresentationOptions presentation,
 		Action<ContextMenu>? configureMenu,
-		Action<MenuItem, CodeAction>? configureMenuItem
+		Action<MenuItem, CodeAction>? configureMenuItem,
+		Action<CodeAction, CodeActionRunOutcome>? actionRun
 	)
 	{
 		_textArea = textArea;
@@ -94,6 +103,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		_maxHeight = presentation.MenuOptions.MaxHeight;
 		_configureMenu = configureMenu;
 		_configureMenuItem = configureMenuItem;
+		_actionRun = actionRun;
 	}
 
 	/// <inheritdoc/>
@@ -255,7 +265,7 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 			}
 			else
 			{
-				menuItem.Click += (_, _) => _ = runAsync(item);
+				menuItem.Click += (_, _) => _ = RunItemAsync(item, runAsync);
 			}
 
 			_configureMenuItem?.Invoke(menuItem, item);
@@ -263,6 +273,15 @@ internal sealed class CodeActionMenuPresenter : ICodeActionMenu
 		}
 
 		return items;
+	}
+
+	// The click discards the task, so the outcome reaches the host only through the hook, on the thread of the click.
+	private async Task RunItemAsync(CodeAction action, Func<CodeAction, Task<CodeActionRunOutcome>> runAsync)
+	{
+		CodeActionRunOutcome outcome = await runAsync(action).ConfigureAwait(true);
+
+		if (!_isDisposed)
+			_actionRun?.Invoke(action, outcome);
 	}
 
 	private void HandleMenuClosed(object? sender, EventArgs e)

@@ -221,9 +221,10 @@ as a compiler that reads every script and reports problems in any of them. The h
 - **Each changed document raises once.** The source raises `DiagnosticsChanged` on the dispatcher thread for
   each document whose diagnostics differ from the previous analysis. A document that had diagnostics and has
   none now gets an empty set, so an editor clears its underlines.
-- **The workspace diagnostics list every document of the analysis.** `ProjectDiagnosticsSource` also implements
-  `IWorkspaceDiagnosticsSource`, so a problems list sees the documents that no editor shows. The source cannot
-  tell which documents are open, so a host that shows both sources keys its list by URI.
+- **The workspace diagnostics list the documents of the analysis, open or not.** `ProjectDiagnosticsSource` also
+  implements `IWorkspaceDiagnosticsSource`, so a problems list sees the documents that no editor shows. The source
+  cannot tell which documents are open, so a host that shows both sources keys its list by URI, or leaves out the
+  documents an editor shows by returning `null` from `ReadTextAsync`.
 - **`ReadTextAsync` supplies the line and the character.** A diagnostic of the result counts offsets, so the
   source reads the text of each document that has diagnostics through the optional
   `ProjectDiagnosticsSourceHooks.ReadTextAsync`, on a thread-pool thread and one call at a time. A run that a later
@@ -242,7 +243,9 @@ as a compiler that reads every script and reports problems in any of them. The h
   analysis, and the source raises nothing afterwards.
 - **`DisposeAsync` waits for the hook.** `Dispose` does not wait for a hook that ignores its token. A host
   that releases what the hook reads, such as a compiler or a file handle, awaits `DisposeAsync` instead, and
-  its task completes once the last call of the hook returned.
+  its task completes once the last call of the hook returned. It may be called from any thread: off the
+  dispatcher thread it disposes the source through the dispatcher, and a dispatcher that has shut down ends only the
+  work of the source itself: the token of the hook is canceled, and the task waits for the hook.
 
 The source has no analysis until the first `HandleProjectChanged`, so a host calls it once when it opens the
 project.

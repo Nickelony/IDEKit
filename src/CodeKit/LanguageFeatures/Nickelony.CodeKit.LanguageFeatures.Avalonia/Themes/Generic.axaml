@@ -31,6 +31,15 @@
 		<Setter Property="BorderThickness" Value="{DynamicResource CompletionPresenterPopupBorderThickness}" />
 	</Style>
 
+	<!--
+		The hover of a row is the one that the theme draws on the presenter of the item. The key has no value here, and the popup sets the
+		row-hover pseudo-class on its list only while a host gave the key one, because a reference to a key without a value would set no brush
+		over the hover of the theme. The style then wins over the theme.
+	-->
+	<Style Selector="ae|CompletionList.nickelony-completion-popup:row-hover ListBoxItem:pointerover:not(:selected) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource CompletionPresenterRowBackgroundHover}" />
+	</Style>
+
 	<Style Selector="ToolTip.nickelony-completion-tooltip">
 		<Setter Property="Background" Value="{DynamicResource CompletionPresenterTooltipBackground}" />
 		<Setter Property="Foreground" Value="{DynamicResource CompletionPresenterTooltipForeground}" />

@@ -22,8 +22,9 @@ public sealed class ParameterInformation
 	/// </param>
 	/// <param name="labelRange">
 	/// The exact range of the parameter in its signature label, or <see langword="null"/> when the provider
-	/// gave only a plain label. A host highlights this offset range when it is present, and otherwise searches
-	/// for the label.
+	/// gave only a plain label. A host reads the range of the parameter through
+	/// <see cref="SignatureInformation.GetParameterLabelRange"/>, which returns this range when it is present and
+	/// otherwise searches for the label.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="label"/> is <see langword="null"/>.</exception>
 	public ParameterInformation(string label, MarkupContent? documentation = null, TextRange? labelRange = null)
@@ -47,8 +48,8 @@ public sealed class ParameterInformation
 	/// </summary>
 	/// <remarks>
 	/// When the range is present a host highlights the active parameter by this offset range.
-	/// When it is absent, the label is a literal fragment of the signature label and a host locates it by search;
-	/// see the
+	/// When it is absent, the label is a literal fragment of the signature label, which
+	/// <see cref="SignatureInformation.GetParameterLabelRange"/> locates by search; see the
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/EditorBindingPatternsGuide.md#66-signature-parameter-highlight">editor-binding patterns guide</see>.
 	/// </remarks>
 	public TextRange? LabelRange { get; }

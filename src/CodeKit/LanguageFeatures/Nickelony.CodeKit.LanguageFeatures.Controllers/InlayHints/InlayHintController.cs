@@ -388,18 +388,12 @@ public sealed partial class InlayHintController : IDisposable
 	// An answer for the current text covers every request inside its range.
 	private bool IsCovered(TextRange range)
 	{
-		return _covered is { } covered
-			&& covered.TextVersion == _textVersion
-			&& covered.Range.Offset <= range.Offset
-			&& range.EndOffset <= covered.Range.EndOffset;
+		return _covered is { } covered && covered.TextVersion == _textVersion && covered.Range.Contains(range);
 	}
 
 	private bool IsRequestInFlight(TextRange range)
 	{
-		return _inFlight is { } inFlight
-			&& inFlight.TextVersion == _textVersion
-			&& inFlight.Range.Offset <= range.Offset
-			&& range.EndOffset <= inFlight.Range.EndOffset;
+		return _inFlight is { } inFlight && inFlight.TextVersion == _textVersion && inFlight.Range.Contains(range);
 	}
 
 	private void ShowNothing()

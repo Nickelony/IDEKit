@@ -235,6 +235,77 @@ public sealed class CodeActionPresenterTests
 	}
 
 	[TestMethod]
+	public void MenuItemClick_ReportsTheOutcomeToTheActionRunHook_OnTheTextAreaThread()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		((MenuItem)host.Menus[^1].Items[0]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		DispatcherTestHelpers.PumpUntil(() => host.ActionRuns.Count == 1);
+
+		(CodeAction action, CodeActionRunOutcome outcome, int threadId) = host.ActionRuns[0];
+
+		Assert.AreEqual("Fix it", action.Title);
+		Assert.AreEqual(CodeActionRunOutcome.Completed, outcome);
+		Assert.AreEqual(Environment.CurrentManagedThreadId, threadId);
+	}
+
+	[TestMethod]
+	public void MenuItemClick_ARefusedEdit_ReportsEditRefusedToTheActionRunHook()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+			ApplyEditAsync = static _ => Task.FromResult(false),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		((MenuItem)host.Menus[^1].Items[0]!).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+		DispatcherTestHelpers.PumpUntil(() => host.ActionRuns.Count == 1);
+
+		Assert.AreEqual(CodeActionRunOutcome.EditRefused, host.ActionRuns[0].Outcome);
+	}
+
+	[TestMethod]
+	public void MenuItemClick_AfterThePresenterWasDisposed_DoesNotCallTheActionRunHook()
+	{
+		using var host = new CodeActionPresenterTestHost
+		{
+			RequestCodeActionsAsync = (_, _) => Task.FromResult<IReadOnlyList<CodeAction>>([CodeActionPresenterTestHost.CreateItem("Fix it")]),
+		};
+
+		using CodeActionController controller = host.CreateController();
+		using CodeActionPresenter presenter = host.CreatePresenter(controller);
+
+		CodeActionPresenterTestHost.RunToCompletion(controller.RequestAsync());
+		Assert.IsTrue(presenter.TryOpenMenu());
+
+		var menuItem = (MenuItem)host.Menus[^1].Items[0]!;
+
+		presenter.Dispose();
+		menuItem.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+		// A disposed presenter runs nothing, and its menu has nothing to tell the host.
+		DispatcherTestHelpers.PumpUntilIdle();
+
+		Assert.IsEmpty(host.ActionRuns);
+		Assert.IsEmpty(host.Applied);
+	}
+
+	[TestMethod]
 	public void MenuItemClick_InvokesTheApplyEditHookWithTheEditOfTheItem()
 	{
 		using var host = new CodeActionPresenterTestHost
@@ -296,10 +367,15 @@ public sealed class CodeActionPresenterTests
 		group.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
 		Assert.IsEmpty(host.Applied);
+		Assert.IsEmpty(host.ActionRuns);
 
 		leaf.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
 
 		Assert.AreEqual(CodeActionPresenterTestHost.EditOf("in Source"), Assert.ContainsSingle(host.Applied));
+
+		DispatcherTestHelpers.PumpUntil(() => host.ActionRuns.Count == 1);
+
+		Assert.AreEqual("in Source", host.ActionRuns[0].Action.Title);
 	}
 
 	[TestMethod]

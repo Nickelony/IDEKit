@@ -17,6 +17,9 @@ public sealed partial class CompletionPopup
 	// A shift of the tooltip offset that a pixel never shows, so changing the offset makes the tooltip popup compute its position again.
 	private const double RepositionNudge = 0.001;
 
+	// The pseudo-class that the theme of the package selects to draw the hover key on a row, set while the key has a value.
+	private const string RowHoverPseudoClass = ":row-hover";
+
 	private readonly Popup _tooltipPopup;
 
 	private double _tooltipNudge = RepositionNudge;
@@ -30,6 +33,11 @@ public sealed partial class CompletionPopup
 
 		// The list draws the frame of the popup, so the style class of the theme goes on it.
 		CompletionList.Classes.Add(LanguageFeaturesResourceKeys.CompletionPresenterPopupStyleClass);
+
+		// The key of the row hover has no value in the theme, because a style that reads a key with no value would set no brush over the hover of
+		// the platform theme. The list says whether a host gave the key a value, once it is in the tree and when its theme variant changes.
+		CompletionList.AttachedToVisualTree += (_, _) => UpdateRowHoverPseudoClass();
+		CompletionList.ActualThemeVariantChanged += (_, _) => UpdateRowHoverPseudoClass();
 
 		// Neither popup asks for the overlay layer: each is a window of its own where the platform has popup windows, so it can leave the window
 		// of the editor, and an overlay popup where the platform has only overlays, such as a single view.
@@ -164,6 +172,12 @@ public sealed partial class CompletionPopup
 	}
 
 	private void HandlePopupClosed(object? sender, EventArgs e) => Close();
+
+	private void UpdateRowHoverPseudoClass() =>
+		((IPseudoClasses)CompletionList.Classes).Set(
+			RowHoverPseudoClass,
+			CompletionList.TryFindResource(LanguageFeaturesResourceKeys.CompletionPresenterRowBackgroundHover, CompletionList.ActualThemeVariant, out _)
+		);
 
 	// The theme of a tooltip fades it in under the open pseudo-class, which only the tooltip service of the toolkit sets, so the popup sets it too.
 	private void HandleTooltipOpened(object? sender, EventArgs e) => ((IPseudoClasses)Tooltip.Classes).Set(":open", true);

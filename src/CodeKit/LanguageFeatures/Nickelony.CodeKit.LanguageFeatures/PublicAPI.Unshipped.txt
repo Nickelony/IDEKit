@@ -567,6 +567,7 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerCha
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpContext.TriggerKind.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveParameterIndex.get -> int?
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveParameterSelection.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveSignature.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.ActiveSignatureIndex.get -> int
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpInformation.SignatureHelpInformation(System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation!>! signatures, int activeSignatureIndex = 0, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection activeParameter = default(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection)) -> void
@@ -586,7 +587,9 @@ Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.Invoke
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind.TriggerCharacter = 2 -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureHelpTriggerKind
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.ActiveParameterIndex.get -> int?
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.ActiveParameterSelection.get -> Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Documentation.get -> Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent?
+Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.GetParameterLabelRange(int parameterIndex) -> Nickelony.CodeKit.Text.TextRange?
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Label.get -> string!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.Parameters.get -> System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation!>!
 Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureInformation.SignatureInformation(string! label, Nickelony.CodeKit.LanguageFeatures.Markup.MarkupContent? documentation = null, Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection activeParameter = default(Nickelony.CodeKit.LanguageFeatures.SignatureHelp.SignatureActiveParameterSelection), System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.SignatureHelp.ParameterInformation!>? parameters = null) -> void

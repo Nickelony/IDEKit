@@ -108,6 +108,23 @@ public sealed partial class WordDocumentHighlightProviderTests
 	}
 
 	[TestMethod]
+	public async Task TheScan_RunsOnThePool_SoTheCallReturnsBeforeItEnds()
+	{
+		string text = "target " + string.Join(' ', Enumerable.Repeat("other", 300_000)) + " target";
+
+		Task<IReadOnlyList<DocumentHighlight>> scan = new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(
+			new DocumentHighlightRequest(TestDocumentUris.NonFile, text, 1)
+		);
+
+		Assert.IsFalse(scan.IsCompleted, "The scan ran on the calling thread, which a large document would hold for the length of the scan.");
+		Assert.HasCount(2, await scan);
+	}
+
+	[TestMethod]
+	public void ANullRequest_ThrowsOnTheCallingThread_NotInTheReturnedTask() =>
+		Assert.ThrowsExactly<ArgumentNullException>(() => _ = new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(null!));
+
+	[TestMethod]
 	public async Task ANullRequest_Throws() =>
 		await Assert.ThrowsExactlyAsync<ArgumentNullException>(() => new WordDocumentHighlightProvider().GetDocumentHighlightsAsync(null!));
 

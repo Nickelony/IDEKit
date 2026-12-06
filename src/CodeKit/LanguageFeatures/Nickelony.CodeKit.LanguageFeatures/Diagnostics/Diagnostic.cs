@@ -110,7 +110,8 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	/// <remarks>
 	/// A host finds the diagnostics
 	/// near a range with <see cref="TextRange.IntersectsWith(TextRange)"/>:
-	/// <c>diagnostic.Range.IntersectsWith(range)</c>.
+	/// <c>diagnostic.Range.IntersectsWith(range)</c>. <see cref="TextRange.OverlapsWith(TextRange)"/> asks for a
+	/// shared character instead, and <see cref="TextRange.Touches(int)"/> is the rule of a caret.
 	/// </remarks>
 	public TextRange Range { get; }
 
@@ -124,7 +125,7 @@ public sealed class Diagnostic : IEquatable<Diagnostic>
 	/// diagnostic stays reachable through exact-offset selection; a negative offset never matches because the span
 	/// starts at zero or later.
 	/// </remarks>
-	public bool ContainsOffset(int offset) => Range.IsEmpty ? offset == Range.Offset : offset >= Range.Offset && offset < Range.EndOffset;
+	public bool ContainsOffset(int offset) => Range.IsEmpty ? offset == Range.Offset : Range.Contains(offset);
 
 	/// <summary>Returns a copy of the diagnostic that covers another range and keeps every other member.</summary>
 	/// <param name="range">The range of the copy.</param>

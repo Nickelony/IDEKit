@@ -4,7 +4,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.DocumentColors;
 
 /// <summary>Describes a request for the colors of a document snapshot.</summary>
 /// <remarks>
-/// Record equality compares the identifier and the text.
+/// Record equality compares the document URI and the text.
 /// </remarks>
 public sealed record DocumentColorRequest
 {

@@ -96,6 +96,15 @@ public static class LanguageFeaturesResourceKeys
 	public static ResourceKey CompletionPresenterPopupBorderThickness { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterPopupBorderThickness));
 
+	/// <summary>
+	/// The background of the row of the completion list under the pointer, which a selected row does not take. In WPF it
+	/// is transparent by default, so a row shows the hover of the platform theme alone. In Avalonia the theme gives it no
+	/// value, so the hover of the platform theme shows until a host defines the key, which the popup reads when it opens
+	/// and when its theme variant changes; the key then wins over that hover.
+	/// </summary>
+	public static ResourceKey CompletionPresenterRowBackgroundHover { get; } =
+		Create(typeof(CompletionPresenter), nameof(CompletionPresenterRowBackgroundHover));
+
 	/// <summary>The background of the tooltip that shows the documentation of the selected completion item.</summary>
 	public static ResourceKey CompletionPresenterTooltipBackground { get; } =
 		Create(typeof(CompletionPresenter), nameof(CompletionPresenterTooltipBackground));

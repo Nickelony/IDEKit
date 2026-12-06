@@ -7,7 +7,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.InlineValues;
 /// Describes a request for the values of a range of a document snapshot, while a debugger is stopped.
 /// </summary>
 /// <remarks>
-/// Record equality compares the identifier, the text, the range and the context.
+/// Record equality compares the document URI, the text, the range and the context.
 /// </remarks>
 public sealed record InlineValueRequest
 {

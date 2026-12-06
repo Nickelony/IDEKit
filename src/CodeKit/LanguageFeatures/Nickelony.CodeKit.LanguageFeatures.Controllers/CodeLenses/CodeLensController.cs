@@ -431,7 +431,7 @@ public sealed partial class CodeLensController : IDisposable
 			{
 				CodeLens lens = list.Lenses[index];
 
-				if (lens.Title is null && !list.IsRequested[index] && shown.Offset <= lens.Range.Offset && lens.Range.Offset <= shown.EndOffset)
+				if (lens.Title is null && !list.IsRequested[index] && shown.Touches(lens.Range.Offset))
 				{
 					list.IsRequested[index] = true;
 					list.Pending.Enqueue(index);

@@ -74,7 +74,8 @@ Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary { So
 - The completion, hover and code-action presenters take their settings as one `presentation` argument, the
   `...PresentationOptions` record of their feature, and the signature-help presenter takes the function that builds
   its content. A presenter's look is a key of `LanguageFeaturesResourceKeys`, such as
-  `CompletionPresenterPopupBackground`, which a host overrides in the resources of its application, as the
+  `CompletionPresenterPopupBackground` or the hover of a completion row, `CompletionPresenterRowBackgroundHover`,
+  which a host overrides in the resources of its application, as the
   [editor and drawn-surface keys](https://github.com/Nickelony/Toolkit/blob/main/docs/ThemingEditorKeysGuide.md) lists.
 - Semantic-token colorizing lives here, not in the base package, because it paints a language-feature payload.
   `ThemeSemanticTokenStyleResolver` styles the tokens with the semantic styles of an imported color theme.

@@ -3,8 +3,10 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.Completion.Snippets;
 /// <summary>Expands the snippet text of a completion item into its visible text and a placeholder model.</summary>
 /// <remarks>
 /// <see cref="SnippetExpander.Default"/> reads the LSP snippet dialect. A host whose items use another placeholder
-/// syntax implements the interface and passes it where a snippet is resolved, so the commit path inserts the text
-/// and walks the placeholders of that syntax.
+/// syntax implements the interface, so the commit path inserts the text and walks the placeholders of that syntax.
+/// A host passes the expander to <see cref="Commit.CompletionInsertionResolver"/>, and passes its
+/// <see cref="Expand"/> method as the <c>ExpandSnippet</c> hook of the binding's <c>CompletionItemAdapterHooks</c>,
+/// which takes a function of the snippet text, so a method group bridges the two shapes.
 /// </remarks>
 public interface ISnippetExpander
 {

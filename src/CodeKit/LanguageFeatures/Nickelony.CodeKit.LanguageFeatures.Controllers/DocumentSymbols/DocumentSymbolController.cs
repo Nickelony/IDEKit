@@ -24,7 +24,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Controllers.DocumentSymbols;
 /// <para>
 /// The host reports each edit through <see cref="HandleTextChanged"/>, which restarts the
 /// <see cref="DocumentSymbolControllerOptions.DebounceDelay"/>, so typing asks once after the last keystroke. The controller asks once on the
-/// dispatcher turn after its creation.
+/// dispatcher turn after its creation, and <see cref="RefreshAsync"/> asks at once.
 /// </para>
 /// <para>
 /// <include file="../../../../../shared/docs/ThreadAffinity.xml" path="doc/members/member[@name='ThreadAffinity.Remarks']/*"/>
@@ -111,7 +111,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 
 		Snapshot = DocumentSymbolSnapshot.Empty;
 
-		dispatcher.Post(() => _ = RequestAsync());
+		dispatcher.Post(() => _ = RequestAsync(CancellationToken.None));
 	}
 
 	/// <summary>Raised on the dispatcher thread after <see cref="Snapshot"/> changed.</summary>
@@ -129,7 +129,67 @@ public sealed partial class DocumentSymbolController : IDisposable
 	/// answer address text that is gone. A failed request leaves the value <see langword="false"/> until a later
 	/// request answers.
 	/// </remarks>
-	internal bool IsSnapshotCurrent => !_isSnapshotStale;
+	public bool IsSnapshotCurrent => !_isSnapshotStale;
+
+	/// <summary>
+	/// Asks the provider now instead of after the debounce delay, and completes when the answer was published or
+	/// dropped.
+	/// </summary>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>
+	/// A task that completes after the request concluded. The answer reaches <see cref="Snapshot"/> and
+	/// <see cref="Changed"/> as every answer does, so a panel reads the shared snapshot instead of asking the provider
+	/// a second time. A failure is contained and logged instead of faulting the task.
+	/// </returns>
+	/// <exception cref="InvalidOperationException">
+	/// The caller is not on the controller's dispatcher thread; the returned task faults.
+	/// </exception>
+	/// <exception cref="OperationCanceledException">
+	/// <paramref name="cancellationToken"/> was canceled before the call or while the request ran; the returned task is canceled.
+	/// </exception>
+	/// <remarks>
+	/// <para>
+	/// The call cancels the scheduled request and supersedes the one in flight, so an answer that was still on its way
+	/// can never publish after it. An edit that is reported while the request runs drops its answer, as it drops every
+	/// answer, and the request that the edit schedules asks again.
+	/// </para>
+	/// <para>
+	/// Only the cancellation of <paramref name="cancellationToken"/> propagates. A request that a newer request or an
+	/// edit superseded, <see cref="HandleDocumentReplaced"/> and the disposal of the controller end the task normally,
+	/// as does a call after either of those two.
+	/// </para>
+	/// <para>
+	/// A refresh that its caller cancels while it runs leaves the work that it took over to a request after the
+	/// debounce delay, so the snapshot still catches up with the text.
+	/// </para>
+	/// </remarks>
+	public async Task RefreshAsync(CancellationToken cancellationToken = default)
+	{
+		if (_lifetime.IsDisposed || _isDocumentReplaced)
+			return;
+
+		_dispatcher.VerifyAccess();
+
+		// A token that is canceled before the call leaves the published snapshot and the request in flight as they are.
+		cancellationToken.ThrowIfCancellationRequested();
+
+		_debouncer.Cancel();
+
+		try
+		{
+			await RequestAsync(cancellationToken).ConfigureAwait(true);
+		}
+		catch (OperationCanceledException) when (!_lifetime.IsDisposed && !_isDocumentReplaced)
+		{
+			// The refresh took over the scheduled request and the one in flight, and nothing answered the text, so a request after the delay does.
+			if (_dispatcher.CheckAccess())
+				ArmRequestAfterDelay();
+			else
+				_dispatcher.Post(ArmRequestAfterDelay);
+
+			throw;
+		}
+	}
 
 	/// <summary>
 	/// Reports an edit of the document, which drops the answer in flight and restarts the debounce delay.
@@ -151,7 +211,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 		_lifetime.CancelAndInvalidate();
 		_lifetime.AdvanceGeneration();
 
-		_debouncer.Arm(() => _ = RequestAsync());
+		_debouncer.Arm(() => _ = RequestAsync(CancellationToken.None));
 	}
 
 	/// <summary>
@@ -197,7 +257,15 @@ public sealed partial class DocumentSymbolController : IDisposable
 			CallbackContainment.TryRun(detach, ReportHostCallbackFault);
 	}
 
-	private async Task RequestAsync()
+	private void ArmRequestAfterDelay()
+	{
+		if (_lifetime.IsDisposed || _isDocumentReplaced)
+			return;
+
+		_debouncer.Arm(() => _ = RequestAsync(CancellationToken.None));
+	}
+
+	private async Task RequestAsync(CancellationToken cancellationToken)
 	{
 		if (_lifetime.IsDisposed || _isDocumentReplaced)
 			return;
@@ -215,7 +283,7 @@ public sealed partial class DocumentSymbolController : IDisposable
 		try
 		{
 			// The provider's continuation can resume on any thread, so the currency check and the publication are one step on the dispatcher.
-			await _lifetime
+			RequestOutcome outcome = await _lifetime
 				.RunAsync(
 					state: new DocumentSymbolRequest(_documentUri, text),
 					computeAsync: _provider.GetDocumentSymbolsAsync,
@@ -232,15 +300,21 @@ public sealed partial class DocumentSymbolController : IDisposable
 					{
 						failureReported = true;
 						LogRequestFailed(_logger, exception);
-					}
+					},
+
+					cancellationToken: cancellationToken
 				)
 				.ConfigureAwait(true);
+
+			// The lifetime reports a canceled caller token as Canceled, like an edit that canceled the request, which only the token tells apart.
+			if (outcome == RequestOutcome.Canceled && !_lifetime.IsDisposed)
+				cancellationToken.ThrowIfCancellationRequested();
 		}
-		catch (OperationCanceledException)
+		catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 		{
 			// An edit, a newer request or disposal canceled the request; whatever canceled it owns the shown symbols.
 		}
-		catch (Exception exception)
+		catch (Exception exception) when (exception is not OperationCanceledException)
 		{
 			if (_lifetime.IsDisposed || failureReported)
 				return;

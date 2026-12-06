@@ -383,6 +383,11 @@ public sealed class CompletionItem
 	/// <remarks>
 	/// When no resolver is attached, <see cref="ResolveAsync"/> returns this item unchanged. Attach one with an object
 	/// initializer or <see cref="WithResolveCallback"/>.
+	/// <para>
+	/// A host calls the callback through <see cref="ResolveAsync"/>, and it may do so on its UI thread and with a token
+	/// that cannot be canceled, as the editor bindings do. The callback therefore must not block before its first await,
+	/// and must not count on the token to stop. A host asks once for each item, and asks again only after a failure.
+	/// </para>
 	/// </remarks>
 	public Func<CancellationToken, Task<CompletionItem>>? ResolveCallbackAsync
 	{

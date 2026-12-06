@@ -83,8 +83,7 @@ public sealed partial class DiagnosticsController : IDisposable
 	/// is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentException">
-	/// <paramref name="documentUri"/> is blank, or <paramref name="provider"/> and <paramref name="source"/>
-	/// are both <see langword="null"/>.
+	/// <paramref name="provider"/> and <paramref name="source"/> are both <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="InvalidOperationException">
 	/// The caller is not on the thread of <paramref name="dispatcher"/>.

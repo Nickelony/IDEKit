@@ -51,7 +51,8 @@ public sealed record WorkspaceEdit
 	public IReadOnlyList<WorkspaceChange> Changes { get; }
 
 	/// <summary>
-	/// The text edits grouped by document, in the order of <see cref="Changes"/>, without the file operations.
+	/// The text edits in the order of <see cref="Changes"/>, one entry for each <see cref="TextDocumentEdit"/>, without the file operations;
+	/// a document can appear in several entries.
 	/// </summary>
 	public IReadOnlyList<TextDocumentEdit> DocumentEdits => _documentEdits;
 
