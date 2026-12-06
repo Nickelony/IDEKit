@@ -574,11 +574,6 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
-			"Toolkit.Modal: ModalOutcome",
-			"scenario: A view model reads whether a modal ended with an answer of its content or with a close before it (ModalGuide)."
-		),
-
-		(
 			"Toolkit.Modal.Wpf: ModalResourceKeys",
 			"scenario: A WPF host merges the Dark theme of the modal or overrides a key of its overlay (ModalGuide)."
 		),

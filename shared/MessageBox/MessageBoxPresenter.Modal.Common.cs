@@ -85,7 +85,7 @@ public static partial class MessageBoxPresenter
 
 		// The token dismisses the session, which closes the box, and the box answers by throwing: the outcome type of the host has no member for
 		// a box that ended another way. The registration is made before the box shows, because a blocking box returns only when it is closed.
-		CancellationTokenRegistration registration = cancellationToken.Register(static state => ((ModalSession<TResult>)state!).TryDismiss(), session);
+		CancellationTokenRegistration registration = cancellationToken.Register(() => session.TryDismiss());
 
 		try
 		{

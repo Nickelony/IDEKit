@@ -59,7 +59,7 @@ raises `Ended` and wins over every later call.
 - **A session that has ended shows nothing.** `ShowAsync` returns the result of such a session without opening a surface.
 - **A host cancels a modal through the session.** `ModalPresenter` takes no token: the host that wants to cancel calls
   `TryDismiss`, often from a registration on its own token, and the task completes with the dismissed result that the host
-  chose. The `MessageBoxPresenter` of the [message box guide](MessageBoxGuide.md#cancelling-a-box) differs, because the
+  chose. The `MessageBoxPresenter` of the [message box guide](MessageBoxGuide.md#canceling-a-box) differs, because the
   answer of a box is the choice of the user: it takes the token itself and throws `OperationCanceledException`.
 - **Show a session once.** A session that is shown a second time opens a second surface over the same answer, and the first
   answer closes both. Nothing refuses the second call, so a host that wants one surface per question creates one session

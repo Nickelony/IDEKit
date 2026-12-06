@@ -84,7 +84,7 @@ gives each preset button the keys it answers, and the box answers by those roles
   because the user could not answer. The generic overloads take their arguments in the order of the preset overload: the
   caption, the buttons, then the icon.
 
-## Cancelling a box
+## Canceling a box
 
 Every call takes a `CancellationToken` as its last argument. Canceling it closes the box, and the task, or the blocking
 `Show`, then throws `OperationCanceledException`, as the framework members that take a token do. A token that is canceled
