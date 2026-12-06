@@ -45,7 +45,7 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
-	public async Task EnsureWatcherStartedAsync_WhenTheRootIsMissingAndTheOwnerDidNotOptIn_ReportsNothingAndArmsNoTimer()
+	public async Task EnsureWatcherStartedAsync_WhenTheRootIsMissingAndTheOwnerDidNotOptIn_ReportsItOnceAndArmsNoTimer()
 	{
 		using var fixture = new TestHost();
 
@@ -55,10 +55,28 @@ public sealed partial class FileWatchSupervisorTests
 
 		fixture.Time.Advance(TimeSpan.FromDays(1));
 
-		Assert.IsEmpty(fixture.Failures);
+		FileWatchFailure failure = Assert.ContainsSingle(fixture.Failures);
+
+		Assert.AreEqual(FileWatchFailureCodes.RootUnavailable, failure.Code);
+		Assert.AreEqual(fixture.Root, failure.RootFolderPath);
 		Assert.AreEqual(0, fixture.Time.ArmedTimerCount);
 		Assert.IsEmpty(fixture.BackgroundTasks);
 		Assert.ContainsSingle(fixture.Watchers.Creations);
+	}
+
+	[TestMethod]
+	public async Task EnsureWatcherStartedAsync_WhenTheRootStaysMissingAndTheOwnerDidNotOptIn_ReportsItOnce()
+	{
+		using var fixture = new TestHost();
+
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.AreEqual(2, fixture.Watchers.Creations.Count, "Each call starts a watcher of its own.");
+		Assert.ContainsSingle(fixture.Failures, "The second start finds the root missing again and reports nothing new.");
 	}
 
 	[TestMethod]

@@ -256,7 +256,7 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
-	public async Task EnsureWatcherStartedAsync_WhenTheRootIsMissing_StaysQuietAndDisposesTheWatcher()
+	public async Task EnsureWatcherStartedAsync_WhenTheRootIsMissing_ReportsItAndDisposesTheWatcher()
 	{
 		using var fixture = new TestHost();
 
@@ -264,8 +264,8 @@ public sealed partial class FileWatchSupervisorTests
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
-		Assert.IsEmpty(fixture.Failures);
-		Assert.IsEmpty(fixture.Logger.Entries);
+		Assert.AreEqual(FileWatchFailureCodes.RootUnavailable, Assert.ContainsSingle(fixture.Failures).Code);
+		Assert.AreEqual(LogLevel.Warning, Assert.ContainsSingle(fixture.Logger.Entries).Level);
 		Assert.AreEqual(1, watcher.DisposeCount);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
 	}
@@ -282,9 +282,8 @@ public sealed partial class FileWatchSupervisorTests
 
 		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
 
-		RecordingLogger.LogEntry entry = Assert.ContainsSingle(fixture.Logger.Entries);
+		RecordingLogger.LogEntry entry = Assert.ContainsSingle(fixture.Logger.Entries.Where(logged => logged.Level == LogLevel.Debug));
 
-		Assert.AreEqual(LogLevel.Debug, entry.Level);
 		Assert.Contains("Failed to dispose an unstarted Test file watcher.", entry.Message);
 		Assert.AreEqual("The dispose failed.", entry.ExceptionMessage);
 	}
@@ -1310,7 +1309,7 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
-	public async Task HandleWatcherFailure_WhenTheRootIsMissing_ReportsNothingAndStaysUnwatched()
+	public async Task HandleWatcherFailure_WhenTheRootIsMissing_ReportsItOnceAndStaysUnwatched()
 	{
 		using var fixture = new TestHost();
 
@@ -1321,7 +1320,7 @@ public sealed partial class FileWatchSupervisorTests
 
 		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The watcher died."));
 
-		Assert.IsEmpty(fixture.Failures);
+		Assert.AreEqual(FileWatchFailureCodes.RootUnavailable, Assert.ContainsSingle(fixture.Failures).Code);
 		Assert.IsTrue(replacement.IsDisposed);
 		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
 		Assert.Contains(entry => entry.Level == LogLevel.Information && entry.Message.Contains("remains unavailable"), fixture.Logger.Entries);

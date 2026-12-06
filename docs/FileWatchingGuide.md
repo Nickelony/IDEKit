@@ -133,9 +133,9 @@ watcher stays inside the root.
    - A replacement that fails before its start settles is replaced in turn, a bounded number of times for one
      failure notice. Then the supervisor releases it and reports `RecoveryFailed`.
 3. An unrecoverable failure reaches the owner once through `FileWatchSupervisorHooks.ReportFailure` as a
-   `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed` or `ReconciliationFailed`, until a watcher
-   starts again or the failure code changes. A root that does not exist reports nothing, because nothing can
-   be watched there, unless the owner opts in to the [retry of a missing root](#a-missing-root).
+   `FileWatchFailure` with the code `StartFailed`, `RecoveryFailed`, `ReconciliationFailed` or `RootUnavailable`, until a
+   watcher starts again or the failure code changes. A root that does not exist reports `RootUnavailable`, whether or
+   not the owner opts in to the [retry of a missing root](#a-missing-root).
 
 The hooks carry the owner's decisions: the enabled and disposed probes, the failure report, the dispatch of
 coalesced batches, and the observation of background tasks. The dispatch names the delivering supervisor, so a
@@ -218,13 +218,13 @@ replacing a watcher.
 
 ### A missing root
 
-A supervisor treats a root that does not exist as unavailable: it starts no watcher and, by default, reports
-nothing, so the watcher starts again only when the owner calls `EnsureWatcherStartedAsync`. An owner that wants the
-supervisor to take care of it sets `RootRetryInterval` on the `FileWatchSupervisorRequest`, and `TimeProvider` when
-a test or a host supplies the clock:
+A supervisor treats a root that does not exist as unavailable: it starts no watcher and reports `RootUnavailable`
+once, so the owner learns of it. By default the watcher starts again only when the owner calls
+`EnsureWatcherStartedAsync`. An owner that wants the supervisor to take care of it sets `RootRetryInterval` on the
+`FileWatchSupervisorRequest`, and `TimeProvider` when a test or a host supplies the clock:
 
 - The first start and a recovery that find the root missing report `RootUnavailable` once, until a watcher starts
-  again, and arm a timer for one interval.
+  again, whatever the request says. A request with a `RootRetryInterval` also arms a timer for one interval.
 - The timer starts the watcher as a first start does and arms itself again while the root is still missing. A start
   that fails for another reason reports `StartFailed` and ends the retries.
 - A recovery that found the root missing keeps the snapshot the owner last saw, so the start that follows reconciles

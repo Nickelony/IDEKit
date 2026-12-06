@@ -31,6 +31,17 @@ public sealed class FileWatchSupervisorHooks
 	/// Forwards coalesced file changes of the supervisor's root to the owner, naming the delivering supervisor
 	/// so a nested root's own watcher stays the single forwarder for its subtree.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The hook runs on a thread-pool thread and never under the supervisor lock. The supervisor calls it one batch at a time:
+	/// a batch of the current watcher, a batch of a failed watcher that is still draining, a recovery replay and a rescan
+	/// wait for each other, so the hook never runs twice at once for one supervisor.
+	/// </para>
+	/// <para>
+	/// A hook must not await <see cref="FileWatchSupervisor.RescanAsync"/> of the supervisor it is called for, because the
+	/// rescan would wait for the hook that awaits it.
+	/// </para>
+	/// </remarks>
 	public required Func<FileWatchSupervisor, FileChangeBatch, CancellationToken, Task> DispatchAsync { get; init; }
 
 	/// <summary>
