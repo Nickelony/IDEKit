@@ -35,6 +35,7 @@ public sealed class ClientRpcTargetHooksTests
 				context: Host.Context,
 				serverMessageRouter: Host.Router,
 				settingsSnapshotCache: Host.SettingsCache,
+				messageOptions: LspSerialization.ForMessages(Logger),
 				connectionGeneration: Generation,
 				sessionEnded: _sessionEnd.Token
 			);
@@ -575,6 +576,7 @@ public sealed class ClientRpcTargetHooksTests
 			context: fixture.Host.Context,
 			serverMessageRouter: fixture.Host.Router,
 			settingsSnapshotCache: fixture.Host.SettingsCache,
+			messageOptions: LspSerialization.ForMessages(fixture.Logger),
 			connectionGeneration: Generation
 		);
 
