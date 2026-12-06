@@ -165,6 +165,10 @@ The publish debounce delay decides when typed text reaches the store:
 | `TimeSpan.Zero` | On each change of the text. |
 | A positive delay | Once the text stayed unchanged for the delay, through a `DispatcherDebouncer` on the dispatcher. |
 
+A view takes the delay and the conflict policy as one `DocumentTextViewOptions` too: `new EditorDocumentView(id, editor,
+options)` and the protected constructor of `DocumentTextViewBase` that takes the options beside the delay-only one. The
+default options publish only when asked and leave a conflict to the host.
+
 - **Another writer's change merges into the pending edits.** The view merges by line hunks, or reports a
   conflict, as [merging another writer's change](#merging-another-writers-change) describes.
 - **A publication carries the line terminator style of its text.** The view detects the style of the text it
@@ -208,9 +212,9 @@ terminator counts as part of its line:
   point overlap.
 - When no hunks overlap, the view shows the merged text, with the caret where the typing put it, and after a
   rejected publication it publishes that text.
-- When hunks overlap with different lines, `HasConflict` turns `true` and `ConflictChanged` is raised. The typed
-  text stays pending and unpublished, and the operations that destroy the document block on the view, with an
-  issue that carries no `Failure`.
+- When hunks overlap with different lines, `HasConflict` turns `true` and `ConflictChanged` is raised, unless the
+  conflict policy of the view settles the conflict. The typed text stays pending and unpublished, and the operations
+  that destroy the document block on the view, with an issue that carries no `Failure`.
 
 The host ends a conflict with `KeepViewText`, which takes the view's side of each conflicting region, or with
 `TakeStoreText`, which takes the store's side. Both keep every other hunk of both sides and publish the result, and
@@ -232,6 +236,23 @@ view.ConflictChanged += (_, _) => dispatcher.Post(() => conflictBar.IsVisible = 
 
 keepButton.Click += (_, _) => view.KeepViewText();
 takeButton.Click += (_, _) => view.TakeStoreText();
+```
+
+A host that answers every conflict the same way sets the `ConflictPolicy` of the `DocumentTextViewOptions` of the view
+instead of handling `ConflictChanged`. `DocumentTextViewConflictPolicy.Raise` is the default and the behavior above.
+`KeepViewText` and `TakeStoreText` settle each conflicting region at once with that side, as the two methods do, and keep
+every other hunk of both sides, so the merge shows its text and publishes like a merge without a conflict, and the view
+never reports a conflict:
+
+```csharp
+var view = new EditorDocumentView(
+    id,
+    editor,
+    new DocumentTextViewOptions
+    {
+        PublishDebounceDelay = TimeSpan.FromMilliseconds(300),
+        ConflictPolicy = DocumentTextViewConflictPolicy.KeepViewText,
+    });
 ```
 
 A merged change is a step of the editor's own undo history, as an adopted refresh is. Each document keeps one

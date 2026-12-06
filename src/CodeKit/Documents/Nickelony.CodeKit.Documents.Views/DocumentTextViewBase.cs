@@ -50,6 +50,7 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 
 	private readonly DispatcherDebouncer? _publishDebouncer;
 	private readonly bool _publishesOnEachChange;
+	private readonly DocumentTextViewConflictPolicy _conflictPolicy;
 	private readonly PublicationGate _publication = new();
 	private readonly DeleteLeaseCounter _leases;
 
@@ -80,20 +81,58 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <paramref name="viewId"/> or <paramref name="dispatcher"/> is <see langword="null"/>.
 	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException"><paramref name="publishDebounceDelay"/> is negative.</exception>
+	/// <remarks>
+	/// A view built this way leaves a conflict to the host, as <see cref="DocumentTextViewConflictPolicy.Raise"/> says.
+	/// </remarks>
 	protected DocumentTextViewBase(string viewId, IUiDispatcher dispatcher, TimeSpan? publishDebounceDelay)
+		: this(
+			viewId,
+			dispatcher,
+			publishDebounceDelay is { } delay ? NumericValidation.ValidateNonNegative(delay, nameof(publishDebounceDelay)) : null,
+			DocumentTextViewConflictPolicy.Raise
+		) { }
+
+	/// <param name="viewId">The stable identifier of the view, which the coordinator reports in its results.</param>
+	/// <param name="dispatcher">
+	/// The dispatcher of the thread that owns the editor, which runs a debounced publication and every call
+	/// of the coordinator that does not run on that thread already.
+	/// </param>
+	/// <param name="options">
+	/// The publication delay and the conflict policy of the view; <see cref="DocumentTextViewOptions.Default"/>
+	/// publishes only when the coordinator asks and leaves a conflict to the host.
+	/// </param>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="viewId"/>, <paramref name="dispatcher"/> or <paramref name="options"/> is
+	/// <see langword="null"/>.
+	/// </exception>
+	protected DocumentTextViewBase(string viewId, IUiDispatcher dispatcher, DocumentTextViewOptions options)
+		: this(
+			viewId,
+			dispatcher,
+			(options ?? throw new ArgumentNullException(nameof(options))).PublishDebounceDelay,
+			options.ConflictPolicy
+		) { }
+
+	private DocumentTextViewBase(
+		string viewId,
+		IUiDispatcher dispatcher,
+		TimeSpan? validatedPublishDebounceDelay,
+		DocumentTextViewConflictPolicy conflictPolicy
+	)
 	{
 		ArgumentNullException.ThrowIfNull(viewId);
 		ArgumentNullException.ThrowIfNull(dispatcher);
 
 		ViewId = viewId;
 		Dispatcher = dispatcher;
+		_conflictPolicy = conflictPolicy;
 
 		_leases = new DeleteLeaseCounter(() => IsReadOnly, value => IsReadOnly = value);
 
-		if (publishDebounceDelay is not { } delay)
+		if (validatedPublishDebounceDelay is not { } delay)
 			return;
 
-		if (NumericValidation.ValidateNonNegative(delay, nameof(publishDebounceDelay)) == TimeSpan.Zero)
+		if (delay == TimeSpan.Zero)
 			_publishesOnEachChange = true;
 		else
 			_publishDebouncer = new DispatcherDebouncer(delay, dispatcher);
@@ -123,7 +162,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// </summary>
 	/// <remarks>
 	/// The view raises it inside the coordinator's acknowledgment, which a UI dispatcher runs inline on its thread,
-	/// so a handler posts its resolution.
+	/// so a handler posts its resolution. A view whose <see cref="DocumentTextViewOptions.ConflictPolicy"/> is not
+	/// <see cref="DocumentTextViewConflictPolicy.Raise"/> never raises it.
 	/// </remarks>
 	public event EventHandler? ConflictChanged;
 
@@ -165,7 +205,9 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// The view reports a conflict when it moves onto text another writer
 	/// changed while it held pending edits, and a line hunk of each change overlaps with different lines.
 	/// The typed text then stays pending and unpublished until <see cref="KeepViewText"/>, <see cref="TakeStoreText"/>,
-	/// an adopted snapshot such as a discard, or <see cref="CloseAsync"/> ends the conflict. The
+	/// an adopted snapshot such as a discard, or <see cref="CloseAsync"/> ends the conflict. A view whose
+	/// <see cref="DocumentTextViewOptions.ConflictPolicy"/> is not <see cref="DocumentTextViewConflictPolicy.Raise"/>
+	/// settles each conflicting region itself, so it never reports a conflict. The
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/DocumentViewsGuide.md#merging-another-writers-change">document views guide</see>
 	/// owns the merge rule.
 	/// </remarks>
@@ -580,7 +622,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	// Moves the base of a view that holds pending edits onto a snapshot whose text another writer changed. The typed change
 	// merges into it by line hunks (ThreeWayMerger). A merge shows the merged text and, when asked, publishes it. A
 	// conflicting region keeps the typed text pending against the snapshot and opens a conflict, which keeps its base and
-	// follows the newer store text that its resolution merges. Returns the exception of a replacement that threw, which keeps
+	// follows the newer store text that its resolution merges, unless the conflict policy settles the region with one side,
+	// which then merges like any other change. Returns the exception of a replacement that threw, which keeps
 	// the base the view had, so the next move merges again.
 	private Exception? FollowAnotherWriter(DocumentSnapshot snapshot, bool publishes)
 	{
@@ -599,13 +642,11 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 		{
 			Rebase(snapshot);
 		}
-		else if (ThreeWayMerger.Merge(baseText: SynchronizedText, currentText: typed, incomingText: snapshot.Content) is { HasConflicts: false } merge)
+		else if (MergedText(ThreeWayMerger.Merge(baseText: SynchronizedText, currentText: typed, incomingText: snapshot.Content)) is { } merged)
 		{
 			// The editor replaces only the lines the other writer changed, so the caret stays where the typing put it.
 			try
 			{
-				string merged = merge.GetText();
-
 				if (!string.Equals(merged, typed, StringComparison.Ordinal))
 					SetText(merged);
 			}
@@ -629,6 +670,21 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 			Publish();
 
 		return null;
+	}
+
+	// The text of a merge that needs no decision of the host: a merge without conflicts, or one whose conflicts the policy of the view settles with
+	// one side. A merge that the host decides returns null.
+	private string? MergedText(MergeResult merge)
+	{
+		if (!merge.HasConflicts)
+			return merge.GetText();
+
+		return _conflictPolicy switch
+		{
+			DocumentTextViewConflictPolicy.KeepViewText => merge.DecideAll(MergeDecision.Current).GetText(),
+			DocumentTextViewConflictPolicy.TakeStoreText => merge.DecideAll(MergeDecision.Incoming).GetText(),
+			_ => null,
+		};
 	}
 
 	// Ends a conflict with one side of each conflicting region, keeps every other hunk of both sides, and publishes the result.

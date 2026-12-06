@@ -66,6 +66,36 @@ public sealed class EditorDocumentViewTests
 	}
 
 	[TestMethod]
+	public async Task TheOptionsConstructor_TakesThePublishDelay_SoTypingPublishesAtOnceWithAZeroDelay()
+	{
+		await RunAsync(() =>
+		{
+			var editor = new TextEditor();
+			var view = new EditorDocumentView("view", editor, new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.Zero });
+
+			int publications = 0;
+
+			view.ApplyRequested += (_, _) => publications++;
+			view.OpenAsync(Snapshot("print(1)")).GetAwaiter().GetResult();
+
+			editor.Text = "print(2)";
+
+			Assert.AreEqual(1, publications);
+
+			return Task.CompletedTask;
+		});
+	}
+
+	[TestMethod]
+	public void TheOptionsConstructor_RejectsNullArguments()
+	{
+		var editor = new TextEditor();
+
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorDocumentView("view", editor, options: null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new EditorDocumentView("view", null!, DocumentTextViewOptions.Default));
+	}
+
+	[TestMethod]
 	public async Task TypingInTheEditor_OfAViewWithTheDefaultPublishDelay_RaisesEditedButAdoptingASnapshotDoesNot()
 	{
 		await RunAsync(() =>

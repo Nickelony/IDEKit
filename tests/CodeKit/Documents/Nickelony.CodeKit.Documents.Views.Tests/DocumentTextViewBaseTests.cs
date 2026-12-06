@@ -416,9 +416,29 @@ public sealed partial class DocumentTextViewBaseTests
 		);
 	}
 
+	// A view that takes its options as the protected constructor of the base does, so a test reaches the argument checks of that constructor.
+	private sealed class OptionsTextView(string viewId = "options-view", DocumentTextViewOptions? options = null)
+		: DocumentTextViewBase(viewId, new FakeUiDispatcher(), options!)
+	{
+		protected override bool IsReadOnly { get; set; }
+
+		protected override string ReadText() => string.Empty;
+
+		protected override void ReplaceText(string text) { }
+	}
+
 	// An editor double: its text, its read-only flag, and the failures a test asks its host members for.
-	private sealed class TestTextView(string viewId = "text-view", IUiDispatcher? dispatcher = null, TimeSpan? publishDebounceDelay = null)
-		: DocumentTextViewBase(viewId, dispatcher ?? new FakeUiDispatcher(), publishDebounceDelay)
+	private sealed class TestTextView(
+		string viewId = "text-view",
+		IUiDispatcher? dispatcher = null,
+		TimeSpan? publishDebounceDelay = null,
+		DocumentTextViewConflictPolicy conflictPolicy = DocumentTextViewConflictPolicy.Raise
+	)
+		: DocumentTextViewBase(
+			viewId,
+			dispatcher ?? new FakeUiDispatcher(),
+			new DocumentTextViewOptions { PublishDebounceDelay = publishDebounceDelay, ConflictPolicy = conflictPolicy }
+		)
 	{
 		private int _readOnlyWriteAttempts;
 

@@ -25,6 +25,11 @@ var view = new EditorDocumentView("main.lua #1", editor, publishDebounceDelay: T
 DocumentViewCoordinatorOpenResult opened = await coordinator.OpenWithViewAsync(path, view, DocumentOpenOptions.Default);
 ```
 
+A host that also answers a conflict between typed text and another writer's text the same way passes a
+`DocumentTextViewOptions` instead of the delay, for example
+`new DocumentTextViewOptions { PublishDebounceDelay = TimeSpan.FromMilliseconds(300), ConflictPolicy = DocumentTextViewConflictPolicy.KeepViewText }`.
+The default options leave the conflict to the host, which ends it with `KeepViewText` or `TakeStoreText`.
+
 The `ChangeReviewPanel` is a lookless control, and the Light theme needs no include. For Dark, merge the dictionary into the resources of the
 application, next to the ones of the editor package:
 

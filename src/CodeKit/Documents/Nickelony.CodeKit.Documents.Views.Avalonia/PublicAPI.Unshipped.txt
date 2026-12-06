@@ -6,6 +6,7 @@ Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.RestoreAsync(System
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.Editor.get -> AvaloniaEdit.TextEditor!
 Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.EditorDocumentView(string! viewId, AvaloniaEdit.TextEditor! editor, System.TimeSpan? publishDebounceDelay = null) -> void
+Nickelony.CodeKit.Documents.Views.Avalonia.EditorDocumentView.EditorDocumentView(string! viewId, AvaloniaEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.DocumentTextViewOptions! options) -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.ChangeReviewPanel() -> void
 Nickelony.CodeKit.Documents.Views.Avalonia.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Avalonia.Diff.DiffPanel!

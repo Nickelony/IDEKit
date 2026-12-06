@@ -1291,6 +1291,11 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"CodeKit.Documents.Views: DocumentTextViewConflictPolicy",
+			"scenario: A host that answers every conflict between typed text and another writer's text the same way sets the policy instead of handling ConflictChanged (DocumentViewsGuide)."
+		),
+
+		(
 			"CodeKit.Documents.Views: DocumentDraftRestorerOptions",
 			"scenario: A host that asked the user before it restores a draft over a changed file sets RestoreOverChangedFile (DocumentViewsHistoryGuide)."
 		),

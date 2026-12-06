@@ -6,6 +6,7 @@ Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.RestoreAsync(System.Thre
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.Editor.get -> ICSharpCode.AvalonEdit.TextEditor!
 Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, System.TimeSpan? publishDebounceDelay = null) -> void
+Nickelony.CodeKit.Documents.Views.Wpf.EditorDocumentView.EditorDocumentView(string! viewId, ICSharpCode.AvalonEdit.TextEditor! editor, Nickelony.CodeKit.Documents.Views.DocumentTextViewOptions! options) -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.ChangeReviewPanel() -> void
 Nickelony.CodeKit.Documents.Views.Wpf.ChangeReviewPanel.DiffPanel.get -> Nickelony.CodeKit.Editor.Wpf.Diff.DiffPanel!
