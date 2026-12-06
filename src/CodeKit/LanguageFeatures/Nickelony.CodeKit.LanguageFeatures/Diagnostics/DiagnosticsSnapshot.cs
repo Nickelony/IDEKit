@@ -32,16 +32,22 @@ public sealed class DiagnosticsSnapshot
 		Version = version;
 	}
 
-	/// <summary>The set of a document that has no diagnostics.</summary>
+	/// <summary>
+	/// The answer for a document that the source has no computed set for: no diagnostics and no version.
+	/// </summary>
 	public static DiagnosticsSnapshot Empty { get; } = new([], version: null);
 
 	/// <summary>The diagnostics of the document, which are empty when the source holds none.</summary>
 	public IReadOnlyList<Diagnostic> Diagnostics { get; }
 
 	/// <summary>
-	/// The number the host gave the text that the diagnostics
-	/// were computed for, or <see langword="null"/> when that text has no number, the producer states
-	/// none or the source holds no diagnostics.
+	/// The number the host
+	/// gave the text that the diagnostics were computed for, or <see langword="null"/> when that text has no number,
+	/// the producer states none, or the source has no computed set for the document.
 	/// </summary>
+	/// <remarks>
+	/// A computed set keeps the number of its text also when it holds no diagnostic, so an empty
+	/// <see cref="Diagnostics"/> does not mean a <see langword="null"/> version.
+	/// </remarks>
 	public long? Version { get; }
 }

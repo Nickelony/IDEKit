@@ -24,7 +24,7 @@ public interface ISemanticTokensSource
 	/// <param name="documentUri">The URI of the document.</param>
 	/// <returns>
 	/// A read-only snapshot of the current semantic tokens and their version,
-	/// or <see cref="SemanticTokensSnapshot.Empty"/> when the source holds none for the document.
+	/// or <see cref="SemanticTokensSnapshot.Empty"/> when the source has no computed set for the document.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
