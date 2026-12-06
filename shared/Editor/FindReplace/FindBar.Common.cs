@@ -1367,11 +1367,7 @@ public partial class FindBar
 	}
 
 	// Brings the controller to the text of the editor, with the scope that the anchors follow, before a query or a move reads it.
-	private void SyncText()
-	{
-		Controller.ScopeRange = ReadScopeRange();
-		Controller.Text = _editor.Document?.Text ?? string.Empty;
-	}
+	private void SyncText() => Controller.SetText(_editor.Document?.Text ?? string.Empty, ReadScopeRange());
 
 	private void ApplyQuery()
 	{

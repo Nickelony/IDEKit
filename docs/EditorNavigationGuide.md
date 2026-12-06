@@ -32,7 +32,8 @@ its own:
   `FindPatternBuilder` of `Nickelony.Toolkit.FindPattern` carries the rule for a host that builds its own
   query, and the folder search of `Nickelony.Toolkit.FileSearch` builds its expression with it.
 - **A find that cannot run is reported, not thrown.** A malformed or runaway pattern sets `FailureKind` and
-  `FailureMessage` and leaves `Matches` empty.
+  `FailureMessage` and leaves `Matches` empty. A replace that fails, because the result is too large or a match
+  attempt timed out, sets them and keeps the matches. The failure stays until the next evaluation.
 - **A slow search continues off the UI thread.** A controller made with a dispatcher gives a search a
   `MatchBudget` on the calling thread. A search that runs past the budget continues on a pool thread under the
   cap of `MatchTimeout`. A controller without a dispatcher runs the whole search under the cap.
@@ -44,7 +45,13 @@ its own:
   current match, so repeated calls walk through the matches. A zero-width match at the caret is skipped once
   it is current.
 - **`ScopeRange` limits the matches to a range**, such as the selection, and a match that crosses its end is left
-  out.
+  out. A host that edits the text assigns the moved range and the new text together with `SetText`, which
+  evaluates once.
+- **`Changed` runs on the calling thread, before the call returns.** A setter, a move or a replace member raises it
+  synchronously, and a handler may call the controller again. With a dispatcher, a search that went to the
+  background raises it again later on the dispatcher thread, when the search completes.
+- **A controller that is done is disposed.** `Dispose` ends a search that runs in the background, drops its late
+  result, and makes later evaluations do nothing.
 
 ### Replacing
 
