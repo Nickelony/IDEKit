@@ -147,11 +147,12 @@ request, and `TaskVariableExpander.Expand` expands any string the same way and r
 redirected and the input closed, and reads every line through the matchers while the tool runs. The working directory
 is the one the task names, or else the workspace folder of the context, or else the folder of the host.
 
-- **The callbacks run on the thread pool, one at a time.** `OutputLineReceived` and `ProblemsPublished` run on
-  the thread that drains a stream, and a lock keeps the lines of standard output and standard error in one
-  order, so a callback never runs twice at once.
-- **A callback returns promptly.** The thread that calls it also drains the pipe, and a callback that touches
-  the UI marshals to the UI thread.
+- **The callbacks run on the thread pool, one at a time.** `OutputLineReceived` runs on the thread that drains a
+  stream, and `ProblemsPublished` runs there for each cycle of a background task and on the thread that ends the
+  run for any other task. A lock keeps the lines of standard output and standard error in one order, so a callback
+  never runs twice at once.
+- **A callback returns promptly.** The run waits for it, because the thread that calls it drains the pipe or ends
+  the run, and a callback that touches the UI marshals to the UI thread.
 - **A callback that throws does not stop the run.** Its exception goes to the `reportFault` that the runner
   was constructed with, which runs on the thread of the callback and one call at a time, so it returns promptly and
   marshals to the UI thread itself.
