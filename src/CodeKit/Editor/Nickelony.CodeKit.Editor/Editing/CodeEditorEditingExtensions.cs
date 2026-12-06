@@ -31,7 +31,10 @@ public static class CodeEditorEditingExtensions
 	/// <param name="editTarget">
 	/// The target that receives the edit, or <see langword="null"/> to edit the editor's document directly.
 	/// </param>
-	/// <exception cref="ArgumentNullException"><paramref name="editor"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="editor"/> is <see langword="null"/>, or <paramref name="request"/> carries a
+	/// <see langword="null"/> <see cref="TextEditRequest.NewText"/>, as a <see langword="default"/> request does.
+	/// </exception>
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The target, or the editor's document without one, rejects the requested range.
 	/// </exception>
@@ -43,6 +46,7 @@ public static class CodeEditorEditingExtensions
 	public static void ApplyEdit(this CodeEditor editor, TextEditRequest request, ITextEditTarget? editTarget = null)
 	{
 		ArgumentNullException.ThrowIfNull(editor);
+		ArgumentNullException.ThrowIfNull(request.NewText, nameof(request));
 
 		CodeEditorEditApplier.ApplySingleOperation(
 			editor,

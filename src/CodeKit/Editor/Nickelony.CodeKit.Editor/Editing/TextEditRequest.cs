@@ -9,7 +9,9 @@ namespace Nickelony.CodeKit.Editor.Editing;
 /// <remarks>
 /// This is an editor command: a host passes it to an editor binding's <c>ApplyEdit</c> extension,
 /// which replaces the range and places the caret. A batch that the edit kernel validates takes
-/// <see cref="TextIncrementalEdit"/> instead.
+/// <see cref="TextIncrementalEdit"/> instead. A <see langword="default"/> instance carries a <see langword="null"/>
+/// <see cref="NewText"/> that <c>ApplyEdit</c> rejects with <see cref="ArgumentNullException"/>; build a request with
+/// the constructor.
 /// </remarks>
 public readonly record struct TextEditRequest
 {
