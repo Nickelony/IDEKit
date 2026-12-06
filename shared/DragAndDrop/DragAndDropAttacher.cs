@@ -130,7 +130,7 @@ internal sealed class DragAndDropAttacher : IDisposable
 
 		EndHover();
 
-		_preview.Close();
+		_preview.Dispose();
 		_target?.Dispose();
 		_target = null;
 	}

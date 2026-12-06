@@ -38,6 +38,69 @@ public sealed class TreeListControllerRevealTests
 	}
 
 	[TestMethod]
+	public async Task RevealAsync_OfAKeyAlone_ReadsTheAncestorsFromTheSource_AndEndsWhenTheRowShows()
+	{
+		FakeNode[] roots =
+		[
+			TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c.txt"), TreeListTestHost.File("d.txt"))),
+			TreeListTestHost.File("z"),
+		];
+
+		using TreeListController<FakeNode, string> controller = Create(roots);
+
+		int row = await controller.RevealAsync("c.txt");
+
+		Assert.AreEqual(2, row);
+		Assert.AreSequenceEqual(["a", "b", "c.txt", "d.txt", "z"], [.. controller.GetRows(0, 10).Select(item => item.Descriptor.Label)]);
+		Assert.IsTrue(controller.GetRows(2, 1)[0].IsSelected);
+		Assert.AreEqual(1, controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public async Task RevealAsync_OfAKeyAlone_GivesTheSameRowAsTheFormThatTakesTheAncestors()
+	{
+		FakeNode[] roots = [TreeListTestHost.Folder("a", TreeListTestHost.Folder("b", TreeListTestHost.File("c.txt"))), TreeListTestHost.File("z")];
+
+		using TreeListController<FakeNode, string> alone = Create(roots);
+		using TreeListController<FakeNode, string> given = Create(roots);
+
+		Assert.AreEqual(await given.RevealAsync(["a", "b"], "c.txt"), await alone.RevealAsync("c.txt"));
+	}
+
+	[TestMethod]
+	public async Task RevealAsync_OfAKeyAlone_WithACanceledToken_ThrowsAndSelectsNothing()
+	{
+		using TreeListController<FakeNode, string> controller = Create([TreeListTestHost.Folder("a", TreeListTestHost.File("c.txt"))]);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => controller.RevealAsync("c.txt", new CancellationToken(canceled: true)));
+
+		Assert.AreEqual(0, controller.SelectedCount);
+	}
+
+	[TestMethod]
+	public void RevealAsync_OfAKeyAlone_ThrowsWhenTheSourceNamesNoAncestors_AndSelectsNothing()
+	{
+		FakeNode[] roots = [TreeListTestHost.Folder("a", TreeListTestHost.File("c.txt"))];
+
+		DelegateTreeListSource<FakeNode, string> source = new(
+			getKey: node => node.Name,
+			getRoots: () => roots,
+			getChildren: node => node.Children,
+			keyComparer: StringComparer.Ordinal
+		);
+
+		using var controller = new TreeListController<FakeNode, string>(
+			source,
+			new TreeListControllerHooks<FakeNode> { DescribeItem = node => new TreeListItemDescriptor(node.Name) }
+		);
+
+		_ = Assert.Throws<InvalidOperationException>(() => controller.RevealAsync("c.txt"));
+		_ = Assert.Throws<ArgumentNullException>(() => controller.RevealAsync(null!));
+
+		Assert.AreEqual(0, controller.SelectedCount);
+	}
+
+	[TestMethod]
 	public void SelectKeys_OfAnItemThatIsAlreadyShown_ExpandsNothing()
 	{
 		FakeNode[] roots = [TreeListTestHost.Folder("a", TreeListTestHost.File("c.txt")), TreeListTestHost.File("z")];

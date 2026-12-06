@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Description>UI-framework-neutral file source and explorer rules for a Nickelony tree list: the files of a folder kept current by a watcher, compact folders, file nesting, and the drop, inline rename and clipboard rules over the file operations of Nickelony.Toolkit.FileOperations.</Description>
+		<Description>UI-framework-neutral file source and explorer rules for a Nickelony tree list: the files of a folder, which an optional watcher keeps current, compact folders, file nesting, and the drop, inline rename and clipboard rules over the file operations of Nickelony.Toolkit.FileOperations.</Description>
 		<PackageTags>tree;file-explorer;file-system;rename;drag-and-drop;nickelony</PackageTags>
 		<RequireConfigureAwait>true</RequireConfigureAwait>
 	</PropertyGroup>

@@ -151,6 +151,7 @@ override Nickelony.Toolkit.Docking.DockingTabSnapshot.GetHashCode() -> int
 override Nickelony.Toolkit.Docking.DockingTabSnapshot.ToString() -> string!
 static Nickelony.Toolkit.Docking.DockingAreaSnapshot.operator !=(Nickelony.Toolkit.Docking.DockingAreaSnapshot? left, Nickelony.Toolkit.Docking.DockingAreaSnapshot? right) -> bool
 static Nickelony.Toolkit.Docking.DockingAreaSnapshot.operator ==(Nickelony.Toolkit.Docking.DockingAreaSnapshot? left, Nickelony.Toolkit.Docking.DockingAreaSnapshot? right) -> bool
+static Nickelony.Toolkit.Docking.DockingLayoutStoreState.CurrentVersion.get -> int
 static Nickelony.Toolkit.Docking.DockingLayoutStoreState.operator !=(Nickelony.Toolkit.Docking.DockingLayoutStoreState? left, Nickelony.Toolkit.Docking.DockingLayoutStoreState? right) -> bool
 static Nickelony.Toolkit.Docking.DockingLayoutStoreState.operator ==(Nickelony.Toolkit.Docking.DockingLayoutStoreState? left, Nickelony.Toolkit.Docking.DockingLayoutStoreState? right) -> bool
 static Nickelony.Toolkit.Docking.DockingNamedLayout.operator !=(Nickelony.Toolkit.Docking.DockingNamedLayout? left, Nickelony.Toolkit.Docking.DockingNamedLayout? right) -> bool

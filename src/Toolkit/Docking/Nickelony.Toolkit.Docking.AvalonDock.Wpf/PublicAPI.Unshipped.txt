@@ -31,7 +31,7 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.AddPanel(Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel! panel) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.CapturePanels() -> string!
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Dispose() -> void
-Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.EditorAvalonDockPresenter(Nickelony.Toolkit.EditorGroups.EditorLayout! layout, Nickelony.Toolkit.EditorGroups.EditorTabCloser! closer, Nickelony.Toolkit.AsyncCoordination.Threading.IUiDispatcher! dispatcher, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks! hooks, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.HidePanel(string! id) -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.IsPanelVisible(string! id) -> bool
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenter.Refresh() -> void
@@ -53,16 +53,29 @@ Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.IsDirty.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.get -> System.Func<Nickelony.Toolkit.EditorGroups.EditorTab!, string!>!
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterHooks.GetTitle.init -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.<Clone>$() -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions!
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.EditorAvalonDockPresenterOptions() -> void
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.Equals(Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? other) -> bool
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.SpanBottomFullWidth.get -> bool
+Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.SpanBottomFullWidth.init -> void
 Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.Equals(object? obj) -> bool
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.GetHashCode() -> int
 override Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.ToString() -> string!
+override Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.Equals(object? obj) -> bool
+override Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.GetHashCode() -> int
+override Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.ToString() -> string!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.operator !=(Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel? left, Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel? right) -> bool
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel.operator ==(Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel? left, Nickelony.Toolkit.Docking.AvalonDock.Wpf.DockedPanel? right) -> bool
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.Default.get -> Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.operator !=(Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? left, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? right) -> bool
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions.operator ==(Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? left, Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockPresenterOptions? right) -> bool
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterForegroundDisabled.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonForeground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackground.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.Docking.AvalonDock.Wpf.EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabBackgroundSelected.get -> System.Windows.ComponentResourceKey!

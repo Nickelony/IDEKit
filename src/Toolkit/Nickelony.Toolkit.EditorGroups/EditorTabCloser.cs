@@ -196,7 +196,7 @@ public sealed class EditorTabCloser : IDisposable
 	public Task<EditorTabCloseResult> CloseSavedAsync(EditorGroup? group = null, CancellationToken cancellationToken = default) =>
 		RunAsync(() => ChooseTabs(TabsOf(group).Where(tab => !_isDirty(tab.DocumentUri)), includePinned: false), cancellationToken);
 
-	/// <summary>Closes every tab of a group, or of every group.</summary>
+	/// <summary>Closes the tabs of a group, or of every group, the pinned ones excepted unless <paramref name="includePinned"/> is set.</summary>
 	/// <param name="group">The group whose tabs close, or <see langword="null"/> for every group.</param>
 	/// <param name="includePinned">Whether the pinned tabs close too, as when the window closes.</param>
 	/// <param name="cancellationToken">A token that can cancel the close.</param>

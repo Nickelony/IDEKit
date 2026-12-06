@@ -43,6 +43,7 @@ var view = new TreeListView(controller, coordinator)
 - **The look is a theme.** `TreeListView` and `TreeListRowElement` are lookless, and a style or a template of either restyles the list
   through the keys of `TreeListResourceKeys`. The drop line, the drop highlight, the pointer hint and the drag preview are controls of
   `Nickelony.Toolkit.DragAndDrop.Wpf`, keyed by `DragAndDropResourceKeys`, so one look serves any control that takes a drop.
+- **A row shows no hover until a host sets its key.** `TreeListRowElementBackgroundHover` is the brush that a row that is not selected paints over its background while the pointer is over it, and it defaults to transparent.
 - **High contrast needs no code.** WPF loads `Themes/Classic.xaml`, which reads every key from `SystemColors`. A merged `Dark.xaml`
   outranks it, so a host merges no variant while `SystemParameters.HighContrast` is set.
 - **Icons are text, or what the host creates.** `GetIconGlyph` returns the text for each icon key, such as an emoji or a glyph of an icon font.

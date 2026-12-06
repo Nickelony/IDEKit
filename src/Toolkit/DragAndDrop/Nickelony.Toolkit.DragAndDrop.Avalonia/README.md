@@ -49,12 +49,16 @@ using IDisposable subscription = SystemDrag.AttachTarget(
 A source starts the drag of the system from the event of the press that began it, with the request that a `DragSourceCoordinator` built, and shows a preview while it runs:
 
 ```csharp
-var preview = new DragPreviewPresenter();
+TransferEffects effect;
 
-preview.Show(list, new DragPreviewModel(request.Session.Items, request.Label));
-TransferEffects effect = await SystemDrag.StartAsync(list, triggerEvent: pressedEventArgs, request);
-preview.Close();
+using (var preview = new DragPreviewPresenter())
+{
+    preview.Show(list, new DragPreviewModel(request.Session.Items, request.Label));
+    effect = await SystemDrag.StartAsync(list, triggerEvent: pressedEventArgs, request);
+}
 ```
+
+The `using` closes the preview when the drag ends or throws. A host that keeps one presenter for many drags calls `Close` in a `finally` after each drag, and the owner of the presenter disposes it, which closes an open preview; `Show` after `Dispose` throws `ObjectDisposedException`.
 
 ## Remarks
 

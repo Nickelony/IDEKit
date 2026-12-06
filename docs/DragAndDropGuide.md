@@ -143,6 +143,10 @@ A policy is the rule of a host, and it names no UI type, so a test runs it witho
 - **The source learns the result.** `OnDragCompleted` runs when the work behind a drop ends, possibly seconds after
   the operating system ended the drag. For a target in another application, the outcome is `TransferOutcome.Reported`.
   Only the effect that the system reported is known, and a source deletes nothing because the system reported a move.
+- **`Canceled` is every transfer that did not happen and failed nowhere.** The caller or the user canceled it, the target
+  refused it, or it had nothing to move, as a `MoveAsync` of items that stand at the end already. A host that tells
+  these apart reads what it knows itself, such as its own token, because no member names the difference; `Failed` is
+  the only outcome that says something went wrong.
 
 ## The hub
 
@@ -156,6 +160,12 @@ same process, so items keep their type with no serialization.
   a tree list with `TryGetItems<T>`, and a tree list policy reads the session of a list. The `SourceKind` of the session
   and the item type decide who accepts.
 - **The next drag may begin as soon as the drag of the system ended.** The work behind the earlier drop still runs.
+- **Watching for any drag uses `Changed` and `Active`.** A window that highlights its drop zones while any drag of
+  the hub runs reads `DragHub.Active` in a `DragHub.Changed` handler, because `Active` is the session in progress,
+  or `null` when none runs, and it turns `null` when the drag of the system ends. The event is raised on the UI thread when
+  a drag begins and when the drag of the system ends, and again when the session ends, on the UI thread when the work behind
+  the drop had already finished and on a pool thread when that work outlasted the drag, so the handler marshals to the UI
+  thread before it touches a control.
 
 ## Payloads from other applications
 
@@ -190,12 +200,20 @@ list.
   nowhere else. The drop indicator and its text carry the feedback over another window.
 - **The preview takes its look from the source once.** The presenter reads each key of `DragPreview` on the element that
   starts the drag, so an override on an ancestor of the source reaches the preview window, which does not inherit from it.
+- **The owner disposes the presenter.** `DragPreviewPresenter` owns a timer, a subscription and a window while a preview
+  is open, so it is `IDisposable`. `Dispose` closes an open preview, and `Show` after `Dispose` throws
+  `ObjectDisposedException`. A host that shows one preview for each drag closes it in a `finally` or a `using`.
 
 ## Threads
 
-Every member of the coordinators belongs to the UI thread. `DragHub` takes a lock, so it is safe from any thread, and a
-session ends on the thread that completed its work. A policy's `DropAsync` starts on the UI thread and may continue
-elsewhere.
+Every member of the coordinators belongs to the UI thread. `DragHub` takes a lock, so it is safe from any thread, and
+`DragHub.Changed` is raised on the UI thread when a drag begins and when the drag of the system ends. The coordinator
+completes a session on the UI thread, where the source hears the result in `OnDragCompleted`, and the hub ends the session
+on the UI thread when the work behind the drop had already finished and on a pool thread when that work outlasted the
+drag, so the raise at the end of the session can come from there. A policy's `DropAsync` starts on the UI thread and may
+continue elsewhere, and the coordinator observes its result on the UI thread. Every other member of `IDropPolicy` and
+`IDragSourcePolicy` runs on the UI thread. The `DropAsync` of an earlier drag can still be awaiting while `Decide` runs
+for the next drag of the same hub.
 
 ## Limits
 

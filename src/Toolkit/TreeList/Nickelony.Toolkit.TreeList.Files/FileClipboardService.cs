@@ -9,8 +9,12 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// A cut puts the paths on the clipboard marked to move, and a paste of cut files moves them and empties
 /// the clipboard once they moved. The clipboard is shared with the file manager and other applications,
 /// so files copied there paste into the tree as a copy, and files cut there paste as a move. A paste settles
-/// name conflicts through the conflict resolver of the service, once for the whole paste, and does not ask the move
-/// question of <see cref="FileTreePolicy.ConfirmMoveAsync"/>, because the user already chose the move.
+/// name conflicts through the conflict resolver of the service, once for the whole paste.
+/// </para>
+/// <para>
+/// A paste of cut files asks the move question of <see cref="ConfirmMoveAsync"/> once, when a host set it, whether the cut
+/// came from this tree or from another application; a paste of copied files never asks. A host that also asks before a drag
+/// moves sets the same delegate on <see cref="FileTreePolicy.ConfirmMoveAsync"/>, so both gestures ask alike.
 /// </para>
 /// </remarks>
 public sealed class FileClipboardService
@@ -41,6 +45,23 @@ public sealed class FileClipboardService
 		_source = source;
 		_clipboard = clipboard;
 	}
+
+	/// <summary>
+	/// Asks whether a paste may move the cut files, or is <see langword="null"/> to move without asking;
+	/// <see langword="false"/> ends the paste with a canceled result, changes nothing and leaves the cut on the clipboard.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The question runs once for each paste of cut files, before the conflict question, on the context of the caller of
+	/// <see cref="PasteAsync"/>, which is the thread of the tree when a window calls it, so it may show a dialog. It
+	/// receives the files of the clipboard and the folder that would receive them. A paste of copied files never asks.
+	/// </para>
+	/// <para>
+	/// A host that also sets <see cref="FileTreePolicy.ConfirmMoveAsync"/> sets the same delegate on both, so a drag and a
+	/// paste ask alike and a choice such as "do not ask again" holds for both.
+	/// </para>
+	/// </remarks>
+	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMoveAsync { get; init; }
 
 	/// <summary>Puts files on the clipboard to be copied.</summary>
 	/// <param name="paths">The files and folders.</param>
@@ -76,18 +97,29 @@ public sealed class FileClipboardService
 	/// and <see langword="null"/> means the root folder.
 	/// </param>
 	/// <param name="cancellationToken">A token that can cancel the operation.</param>
-	/// <returns>How the operation ended, or <see langword="null"/> when the clipboard holds no files.</returns>
+	/// <returns>
+	/// How the operation ended, which is a canceled result when <see cref="ConfirmMoveAsync"/> refused the move, or
+	/// <see langword="null"/> when the clipboard holds no files.
+	/// </returns>
 	/// <exception cref="IOException">
 	/// <see cref="IFileClipboard.GetAsync"/> found the clipboard held by another application; nothing moved then.
 	/// </exception>
 	/// <remarks>
+	/// <para>
 	/// Once a cut moved its files, the service empties the clipboard even when <paramref name="cancellationToken"/> is
 	/// canceled or the clipboard is held, and returns the result of the move either way. A cut that stays on the
 	/// clipboard pastes as missing files, which the result reports.
+	/// </para>
+	/// <para>
+	/// The call comes back to the synchronization context of its caller after the read of the clipboard and after the
+	/// move question, so the question and the conflict question of the service run there and may show a dialog. Blocking on
+	/// the returned task from that thread can deadlock.
+	/// </para>
 	/// </remarks>
 	public async Task<FileOperationResult?> PasteAsync(string? targetPath, CancellationToken cancellationToken)
 	{
-		FileClipboardSnapshot? snapshot = await _clipboard.GetAsync(cancellationToken).ConfigureAwait(false);
+		// The question and the conflict question may show a dialog, so the call resumes on the context of its caller, which is the thread of the tree.
+		FileClipboardSnapshot? snapshot = await _clipboard.GetAsync(cancellationToken).ConfigureAwait(true);
 
 		if (snapshot is not { FilePaths.Count: > 0 })
 			return null;
@@ -95,6 +127,14 @@ public sealed class FileClipboardService
 		string folder = targetPath is null ? _source.RootFolderPath : _service.Planner.GetFolderOf(targetPath) ?? _source.RootFolderPath;
 
 		bool isCut = snapshot.IsCut || IsOwnCut(snapshot.FilePaths);
+
+		if (isCut && ConfirmMoveAsync is { } confirmAsync)
+		{
+			bool isConfirmed = await confirmAsync(new FileMoveRequest(snapshot.FilePaths, folder), cancellationToken).ConfigureAwait(true);
+
+			if (!isConfirmed)
+				return new FileOperationResult(FileOperationOutcome.Canceled, [], []) { Message = _service.Messages.OperationCanceled };
+		}
 
 		FileOperationResult result = await _service
 			.TransferAsync(

@@ -82,7 +82,10 @@ public sealed partial class TreeListRowElement : TemplatedControl
 		private set => SetValue(IsMutedProperty, value);
 	}
 
-	/// <summary>Whether the item of the row is read-only; the list sets it.</summary>
+	/// <summary>
+	/// Whether the item of the row is read-only, which the row shows in the font style of
+	/// <see cref="TreeListResourceKeys.TreeListRowElementReadOnlyFontStyle"/> (italic by default); the list sets it.
+	/// </summary>
 	public bool IsReadOnly
 	{
 		get => GetValue(IsReadOnlyProperty);

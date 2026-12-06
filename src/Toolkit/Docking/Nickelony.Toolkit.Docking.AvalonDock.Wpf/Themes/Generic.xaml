@@ -12,6 +12,16 @@
 		<ResourceDictionary Source="/Nickelony.Toolkit.Docking.AvalonDock.Wpf;component/Themes/Light.xaml" />
 	</ResourceDictionary.MergedDictionaries>
 
+	<!--
+		The style of the button that lists the tabs of a pane is the same in every variant, so it lives here. Its default is the style of the toggle button of a
+		tool bar, which the template read before the key existed, so the button looks as it did until a host defines the key.
+	-->
+	<Style
+		x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterMenuButtonStyle}"
+		BasedOn="{StaticResource {x:Static ToolBar.ToggleButtonStyleKey}}"
+		TargetType="{x:Type ToggleButton}"
+	/>
+
 	<!-- The metrics of the tab are the same in every variant, so they live here and not in the variant files. The tab has no stripe and no inset while they are zero. -->
 	<Thickness x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabStripPadding}">0</Thickness>
 	<sys:Double x:Key="{x:Static local:EditorAvalonDockResourceKeys.EditorAvalonDockPresenterTabAccentThickness}">0</sys:Double>

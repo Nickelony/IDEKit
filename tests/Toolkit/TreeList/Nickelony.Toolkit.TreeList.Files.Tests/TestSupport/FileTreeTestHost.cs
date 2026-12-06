@@ -10,6 +10,7 @@ internal sealed class FileTreeTestHost : IDisposable
 		FileTreeSourceOptions? options = null,
 		IFileConflictResolver? resolver = null,
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmMoveAsync = null,
+		Func<FileRenameRequest, CancellationToken, Task<bool>>? confirmRenameAsync = null,
 		FileNestingPolicy? nesting = null,
 		FileNamePolicy? namePolicy = null,
 		FileOperationMessages? messages = null,
@@ -29,7 +30,7 @@ internal sealed class FileTreeTestHost : IDisposable
 		);
 
 		Follow = Source.Follow(Service);
-		Policy = new FileTreePolicy(Service, Source) { ConfirmMoveAsync = confirmMoveAsync };
+		Policy = new FileTreePolicy(Service, Source) { ConfirmMoveAsync = confirmMoveAsync, ConfirmRenameAsync = confirmRenameAsync };
 
 		Controller = new TreeListController<FileTreeItem, string>(
 			Source,

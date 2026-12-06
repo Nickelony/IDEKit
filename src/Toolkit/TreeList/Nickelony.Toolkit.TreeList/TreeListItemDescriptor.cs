@@ -28,7 +28,13 @@ public sealed record TreeListItemDescriptor(string Label)
 	/// </remarks>
 	public IReadOnlyList<string> Segments { get; init; } = [];
 
-	/// <summary>Whether the row is the dimmed row of an item the user cannot change.</summary>
+	/// <summary>
+	/// Whether the user cannot change the item; its row shows in the read-only font style (italic by default), and the
+	/// edit policy decides what is refused.
+	/// </summary>
+	/// <remarks>
+	/// The look of a dimmed row is another member, <see cref="TreeListDecorationKind.Dimmed"/> of <see cref="Decoration"/>.
+	/// </remarks>
 	public bool IsReadOnly { get; init; }
 
 	/// <summary>

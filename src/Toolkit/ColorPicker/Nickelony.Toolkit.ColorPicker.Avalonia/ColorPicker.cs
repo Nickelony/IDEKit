@@ -37,6 +37,9 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>Identifies the <see cref="IsAlphaEnabled"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsAlphaEnabledProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(IsAlphaEnabled), true);
 
+	/// <summary>Identifies the <see cref="UpdateColorLive"/> styled property.</summary>
+	public static readonly StyledProperty<bool> UpdateColorLiveProperty = AvaloniaProperty.Register<ColorPicker, bool>(nameof(UpdateColorLive));
+
 	/// <summary>Identifies the <see cref="IsExpanded"/> styled property.</summary>
 	public static readonly StyledProperty<bool> IsExpandedProperty = AvaloniaProperty.Register<ColorPicker, bool>(
 		nameof(IsExpanded),
@@ -119,6 +122,7 @@ public sealed partial class ColorPicker : TemplatedControl
 			}
 		);
 
+		UpdateColorLiveProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.HandleUpdateColorLiveChanged());
 		IsExpandedProperty.Changed.AddClassHandler<ColorPicker>((picker, _) => picker.PseudoClasses.Set(":expanded", picker.IsExpanded));
 		IsInvalidProperty.Changed.AddClassHandler<TextBox>((field, e) => field.Classes.Set("invalid", e.NewValue is true));
 	}
@@ -137,7 +141,7 @@ public sealed partial class ColorPicker : TemplatedControl
 
 			(_, e) =>
 			{
-				if (HandleKeyInput(e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Control), e.Source))
+				if (HandleKeyInput(e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Control), e.Source, e.KeyModifiers != KeyModifiers.None))
 					e.Handled = true;
 			},
 
@@ -150,8 +154,9 @@ public sealed partial class ColorPicker : TemplatedControl
 	/// <summary>The committed color, in the range of the picker; defaults to opaque black.</summary>
 	/// <remarks>
 	/// A host sets it to open the picker on a color. Only <see cref="Commit"/> changes
-	/// it from the inside, and an assignment of <see cref="Color"/> or <see cref="Intensity"/> resets
-	/// <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the committed ones.
+	/// it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live color, and an assignment of
+	/// <see cref="Color"/> or <see cref="Intensity"/> resets <see cref="LiveColor"/> and <see cref="LiveIntensity"/> to the
+	/// committed ones.
 	/// </remarks>
 	public ArgbColor Color
 	{
@@ -160,7 +165,9 @@ public sealed partial class ColorPicker : TemplatedControl
 	}
 
 	/// <summary>
-	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>.
+	/// The committed intensity, between <c>1</c> and <see cref="MaxIntensity"/>; defaults to <c>1</c>. Only
+	/// <see cref="Commit"/> changes it from the inside, unless <see cref="UpdateColorLive"/> makes it follow the live
+	/// intensity.
 	/// </summary>
 	/// <exception cref="ArgumentException">The assigned value is below <c>1</c> or not a finite number.</exception>
 	/// <remarks>
@@ -193,6 +200,28 @@ public sealed partial class ColorPicker : TemplatedControl
 	{
 		get => GetValue(IsAlphaEnabledProperty);
 		set => SetValue(IsAlphaEnabledProperty, value);
+	}
+
+	/// <summary>
+	/// Whether <see cref="Color"/> and <see cref="Intensity"/> follow the live color at once, instead of changing only at
+	/// <see cref="Commit"/>; defaults to <see langword="false"/>.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// A host that binds <see cref="Color"/> two-way sees each step of a drag, a key or a field, and <see cref="LiveColorChanged"/>
+	/// is raised after <see cref="Color"/> followed. The first live change of an edit remembers the committed color and
+	/// intensity, and <see cref="Cancel"/> gives them back; <see cref="Commit"/> keeps the live color and ends the edit.
+	/// </para>
+	/// <para>
+	/// A host that assigns <see cref="Color"/> or <see cref="Intensity"/> ends the edit and sets the color that a cancel gives
+	/// back, and turning the property off ends the following and leaves the color as it stands. Turning it on while the
+	/// live color differs from <see cref="Color"/> makes <see cref="Color"/> take the live color.
+	/// </para>
+	/// </remarks>
+	public bool UpdateColorLive
+	{
+		get => GetValue(UpdateColorLiveProperty);
+		set => SetValue(UpdateColorLiveProperty, value);
 	}
 
 	/// <summary>
@@ -237,7 +266,8 @@ public sealed partial class ColorPicker : TemplatedControl
 	public ColorPalette RecentColors { get; }
 
 	/// <summary>
-	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>.
+	/// The intensity that the parts edit, which becomes <see cref="Intensity"/> at <see cref="Commit"/>, or at once while
+	/// <see cref="UpdateColorLive"/> is set.
 	/// </summary>
 	/// <remarks>
 	/// A binding can read it, as it can read <see cref="LiveColor"/>; it is read-only, and it follows the parts, a key and

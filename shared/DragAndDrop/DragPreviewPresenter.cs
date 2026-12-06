@@ -22,16 +22,19 @@ namespace Nickelony.Toolkit.DragAndDrop.Wpf;
 /// and outside that window it stays where the pointer left, so the drop indicator and its text carry the feedback.
 /// </para>
 /// <para>
-/// A presenter shows one preview at a time, and its members belong to the UI thread.
+/// A presenter shows one preview at a time, and its members belong to the UI thread. The presenter owns a timer, a
+/// subscription and a window while a preview is open, so its owner disposes it when the owner is done with drags,
+/// which closes an open preview.
 /// </para>
 /// </remarks>
-public sealed class DragPreviewPresenter
+public sealed class DragPreviewPresenter : IDisposable
 {
 	private readonly PointerReader _readPointer;
 
 	private IDisposable? _timer;
 	private IDisposable? _tracking;
 
+	private bool _isDisposed;
 	private bool _hasSeenPointer;
 
 	private double _seenX;
@@ -69,6 +72,7 @@ public sealed class DragPreviewPresenter
 	/// The template that draws the model, or <see langword="null"/> for the one of the theme, which draws its label.
 	/// </param>
 	/// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+	/// <exception cref="ObjectDisposedException">The presenter was disposed.</exception>
 	/// <remarks>
 	/// The preview resolves each key of <see cref="DragAndDropResourceKeys"/> that names
 	/// a <see cref="DragPreview"/> once, on <paramref name="owner"/>, so a value that a host set on an ancestor
@@ -78,6 +82,7 @@ public sealed class DragPreviewPresenter
 	{
 		ArgumentNullException.ThrowIfNull(owner);
 		ArgumentNullException.ThrowIfNull(model);
+		ObjectDisposedException.ThrowIf(_isDisposed, this);
 
 		Close();
 
@@ -89,7 +94,10 @@ public sealed class DragPreviewPresenter
 		Move();
 	}
 
-	/// <summary>Closes the preview and stops following the pointer; a presenter with no preview does nothing.</summary>
+	/// <summary>
+	/// Closes the preview and stops following the pointer; a presenter with no preview, or one that was disposed,
+	/// does nothing.
+	/// </summary>
 	public void Close()
 	{
 		_timer?.Dispose();
@@ -104,6 +112,16 @@ public sealed class DragPreviewPresenter
 			DragAndDropSeam.ClosePreview(Handle);
 
 		Handle = null;
+	}
+
+	/// <summary>
+	/// Closes an open preview and ends the presenter, so <see cref="Show"/> throws afterwards; a second call does nothing.
+	/// </summary>
+	public void Dispose()
+	{
+		_isDisposed = true;
+
+		Close();
 	}
 
 	internal void HandleSeen(double x, double y)

@@ -9,9 +9,21 @@ namespace Nickelony.Toolkit.Docking;
 public sealed record DockingLayoutStoreState
 {
 	/// <summary>
-	/// The version of the form, which a host that reads an older file checks before it trusts the rest.
+	/// The version of the form that <see cref="DockingLayoutStore.Capture"/> writes, and the one that a host compares
+	/// <see cref="Version"/> with before it trusts the rest of a file it read.
 	/// </summary>
-	public int Version { get; init; } = 1;
+	/// <remarks>
+	/// A property and not a constant, so a host that reads it does not compile a version into its own assembly. The
+	/// <see cref="DockingLayoutStore"/> constructor reads no version, and the editor area of each layout has the
+	/// version of its own, <see cref="Nickelony.Toolkit.EditorGroups.EditorLayoutState.CurrentVersion"/>.
+	/// </remarks>
+	public static int CurrentVersion => 1;
+
+	/// <summary>
+	/// The version of the form, which a host that reads an older file checks against <see cref="CurrentVersion"/>
+	/// before it trusts the rest.
+	/// </summary>
+	public int Version { get; init; } = CurrentVersion;
 
 	/// <summary>The saved layouts, in the order they were first saved.</summary>
 	public IReadOnlyList<DockingNamedLayout> Layouts { get; init; } = [];

@@ -32,6 +32,9 @@ public sealed partial class LooklessParityGuardTests
 
 	private static readonly string[] s_avaloniaVariants = ["Light", "Dark", "HighContrast"];
 
+	// A state that WPF triggers on and that Avalonia sets on every control itself, keyed by the kebab-case name of the WPF property, with the pseudo-class.
+	private static readonly Dictionary<string, string> s_frameworkStates = new(StringComparer.Ordinal) { ["mouse-over"] = "pointerover" };
+
 	// The names of the control types that a default template gives a part; a role never ends in one, because a host may swap the type.
 	private static readonly string[] s_typeWords =
 	[
@@ -323,14 +326,19 @@ public sealed partial class LooklessParityGuardTests
 				{
 					states++;
 
-					if (!SelectsState(avaloniaText, state))
+					// A state that Avalonia sets itself is selected under its own name, and the control sets no pseudo-class for it.
+					bool isFrameworkState = s_frameworkStates.TryGetValue(state, out string? pseudoClass);
+
+					pseudoClass ??= state;
+
+					if (!SelectsState(avaloniaText, pseudoClass))
 					{
 						violations.Add(
-							$"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{state}'."
+							$"{package.Name}: WPF triggers on the state '{state}' of {type}, and the Avalonia theme selects no '^:{pseudoClass}'."
 						);
 					}
 
-					if (!code.Contains($"\":{state}\"", StringComparison.Ordinal))
+					if (!isFrameworkState && !code.Contains($"\":{state}\"", StringComparison.Ordinal))
 						violations.Add($"{package.Name}: the Avalonia {type} never sets the pseudo-class ':{state}'.");
 				}
 			}

@@ -16,7 +16,15 @@ namespace Nickelony.Toolkit.EditorGroups;
 /// </remarks>
 public sealed record EditorLayoutState
 {
-	internal const int CurrentVersion = 1;
+	/// <summary>
+	/// The newest version of the format: the one that <see cref="EditorLayout.Capture"/> writes, and the newest one that
+	/// <see cref="EditorLayout.Restore"/> and <see cref="EditorLayout.Arrange(EditorLayoutState)"/> read.
+	/// </summary>
+	/// <remarks>
+	/// A property and not a constant, so a host that reads it does not compile a version into its own assembly. A host
+	/// that keeps the state in a file compares <see cref="Version"/> with it before it trusts the rest.
+	/// </remarks>
+	public static int CurrentVersion => 1;
 
 	/// <summary>
 	/// The version of the format of this state, which is the one <see cref="EditorLayout.Capture"/> writes by default.

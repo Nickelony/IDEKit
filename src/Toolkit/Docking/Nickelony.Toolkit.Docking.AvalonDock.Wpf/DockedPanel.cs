@@ -25,7 +25,9 @@ public sealed record DockedPanel
 	/// <summary>The element that the panel shows.</summary>
 	public required UIElement Content { get; init; }
 
-	/// <summary>The edge the panel stands on until the user or a restored layout moves it.</summary>
+	/// <summary>
+	/// The edge the panel stands on until the user or a restored layout moves it; defaults to <see cref="DockedPanelSide.Left"/>.
+	/// </summary>
 	/// <remarks>
 	/// <para>
 	/// A panel with an <see cref="AnchorId"/> stands on this edge only when its anchor is not in the layout.
@@ -66,7 +68,8 @@ public sealed record DockedPanel
 	/// </summary>
 	/// <remarks>
 	/// <para>
-	/// The panel keeps the value until the user or a restored layout changes it.
+	/// The panel keeps the value until the user or a restored layout changes it. A value that is not positive and finite
+	/// gives the default of 250.
 	/// </para>
 	/// <para>
 	/// A panel that starts a new row or column with its <see cref="AnchorId"/> shares the room equally with it instead.

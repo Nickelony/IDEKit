@@ -23,6 +23,11 @@ namespace Nickelony.Toolkit.TreeList.Files;
 /// </item>
 /// <item>
 /// <description>
+/// A host sets <see cref="ConfirmRenameAsync"/> to ask before a rename that the user committed.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
 /// The work goes through the <see cref="FileOperationService"/>, so the undo history, the host's participants
 /// and the conflict resolver apply to a drop as to a menu command.
 /// </description>
@@ -76,9 +81,29 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	/// on the thread of the tree and after the drop returned to the system, so it may show a dialog. A copy never asks,
 	/// and neither does a move that comes from another application, because that application deletes its originals
 	/// once the drop reports a move, so a refusal afterwards would lose them. A host that lets the user stop
-	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings.
+	/// the question answers <see langword="true"/> without asking, and keeps that choice in its settings. The paste of cut
+	/// files asks through <see cref="FileClipboardService.ConfirmMoveAsync"/>, so a host that asks for both sets the same
+	/// delegate on both.
 	/// </remarks>
 	public Func<FileMoveRequest, CancellationToken, Task<bool>>? ConfirmMoveAsync { get; init; }
+
+	/// <summary>
+	/// Asks whether a rename may run, or is <see langword="null"/> to rename without asking;
+	/// <see langword="false"/> rejects the commit and changes nothing.
+	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The question runs once for each commit of a rename, on the thread of the tree and after the typed name passed the
+	/// check and before the rename starts, so it may show a dialog. A refusal ends the commit as
+	/// <see cref="TreeListEditOutcome.Rejected"/> with <see cref="FileOperationMessages.OperationCanceled"/> as the issue, and
+	/// the tree keeps the name as it was. A creation never asks.
+	/// </para>
+	/// <para>
+	/// A host that lets the user stop the question answers <see langword="true"/> without asking, and keeps that choice in
+	/// its settings.
+	/// </para>
+	/// </remarks>
+	public Func<FileRenameRequest, CancellationToken, Task<bool>>? ConfirmRenameAsync { get; init; }
 
 	/// <inheritdoc/>
 	public bool CanRename(FileTreeItem item)
@@ -111,6 +136,15 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 	{
 		ArgumentNullException.ThrowIfNull(request);
 		ArgumentNullException.ThrowIfNull(request.Text);
+
+		if (
+			request is { Kind: TreeListEditKind.Rename, Item: { } renamed }
+			&& ConfirmRenameAsync is { } confirmAsync
+			&& !await confirmAsync(new FileRenameRequest(renamed.FilePath, request.Text), cancellationToken).ConfigureAwait(false)
+		)
+		{
+			return TreeListEditResult.Rejected(new TreeListEditIssue(TreeListEditSeverity.Error, _service.Messages.OperationCanceled));
+		}
 
 		FileOperationResult result =
 			request.Kind == TreeListEditKind.Rename && request.Item is { } item
@@ -225,7 +259,8 @@ public sealed class FileTreePolicy : ITreeListEditPolicy<FileTreeItem, string>, 
 		Func<FileMoveRequest, CancellationToken, Task<bool>>? confirmAsync =
 			decision.Effect == TransferEffects.Move && !request.Payload.IsExternal ? ConfirmMoveAsync : null;
 
-		if (confirmAsync is not null && !await confirmAsync(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(false))
+		// The conflict question of the service follows the move question, so the drop stays on the context that the coordinator awaits it on.
+		if (confirmAsync is not null && !await confirmAsync(new FileMoveRequest(sources, target), cancellationToken).ConfigureAwait(true))
 			return TransferResult.Canceled();
 
 		FileOperationResult result = await _service

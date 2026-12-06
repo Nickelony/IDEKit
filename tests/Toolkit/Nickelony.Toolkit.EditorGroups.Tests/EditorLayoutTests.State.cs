@@ -385,6 +385,35 @@ public sealed partial class EditorLayoutTests
 		Assert.AreEqual("tag", EditorTabRestoreDecision.Keep("tag").Tag);
 	}
 
+	[TestMethod]
+	public void CurrentVersion_IsTheVersionOfACapturedStateAndOfANewOne_AndNoStateWritesIt()
+	{
+		EditorLayoutState captured = new EditorLayout().Capture();
+
+		Assert.AreEqual(EditorLayoutState.CurrentVersion, captured.Version);
+		Assert.AreEqual(EditorLayoutState.CurrentVersion, new EditorLayoutState().Version);
+		Assert.DoesNotContain(nameof(EditorLayoutState.CurrentVersion), JsonSerializer.Serialize(captured));
+	}
+
+	[TestMethod]
+	public void RestoreAndArrange_RefuseTheVersionAfterTheCurrentOne_AndTakeTheCurrentOne()
+	{
+		var layout = new EditorLayout();
+
+		_ = layout.Open(Uri("a"), tag: "a");
+
+		EditorLayoutState current = layout.Capture();
+		EditorLayoutState newer = current with { Version = EditorLayoutState.CurrentVersion + 1 };
+
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Restore(newer, (_, _) => EditorTabRestoreDecision.Keep()));
+		Assert.ThrowsExactly<ArgumentException>(() => layout.Arrange(newer));
+
+		layout.Arrange(current);
+		layout.Restore(current, (_, _) => EditorTabRestoreDecision.Keep());
+
+		Assert.IsNotNull(layout.FindTab(Uri("a")));
+	}
+
 	// Three groups beside each other, a pinned and a preview tab among them, the second group active, and a maximized floating window.
 	private static EditorLayout BuildBusyLayout(out EditorArea window)
 	{

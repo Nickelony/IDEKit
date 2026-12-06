@@ -52,7 +52,7 @@ public sealed class DockingCloseCoalescer
 		_dispatcher = dispatcher;
 	}
 
-	/// <summary>Asks for the close of one tab.</summary>
+	/// <summary>Asks for the close of one tab, which closes pinned or not.</summary>
 	/// <param name="tab">The tab the library asked to close.</param>
 	/// <returns>A task that ends with the close of the whole batch that the request joined.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="tab"/> is <see langword="null"/>.</exception>
@@ -66,7 +66,7 @@ public sealed class DockingCloseCoalescer
 		return JoinBatchAsync();
 	}
 
-	/// <summary>Asks for the close of every tab of a floating area.</summary>
+	/// <summary>Asks for the close of every tab of a floating area, the pinned ones too.</summary>
 	/// <param name="area">The area whose window the library asked to close.</param>
 	/// <returns>A task that ends with the close of the whole batch that the request joined.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="area"/> is <see langword="null"/>.</exception>

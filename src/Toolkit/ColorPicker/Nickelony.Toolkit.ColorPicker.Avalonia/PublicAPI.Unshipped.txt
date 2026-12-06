@@ -28,6 +28,8 @@ Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColors.set -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Palettes.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.ColorPalette!>?
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.Palettes.set -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.RecentColors.get -> Nickelony.Toolkit.ColorPicker.ColorPalette!
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.UpdateColorLive.get -> bool
+Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.UpdateColorLive.set -> void
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.Color.get -> Nickelony.Toolkit.ColorSpaces.ArgbColor
 Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.Color.set -> void
@@ -131,6 +133,7 @@ static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxIntensityP
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.MaxRecentColorsProperty -> Avalonia.StyledProperty<int>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.PalettesProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.ColorPicker.ColorPalette!>?>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.RecentColorsProperty -> Avalonia.DirectProperty<Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker!, Nickelony.Toolkit.ColorPicker.ColorPalette!>!
+static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPicker.UpdateColorLiveProperty -> Avalonia.StyledProperty<bool>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorPickerButton.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ArgbColor>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ChannelProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.ColorChannel>!
 static readonly Nickelony.Toolkit.ColorPicker.Avalonia.ColorSlider.ColorProperty -> Avalonia.StyledProperty<Nickelony.Toolkit.ColorSpaces.HsvColor>!

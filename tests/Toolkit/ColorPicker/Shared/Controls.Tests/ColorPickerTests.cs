@@ -27,7 +27,7 @@ namespace Nickelony.Toolkit.ColorPicker.Wpf.Tests;
 /// and the palettes follow the gestures, and the theme gives the values.
 /// </summary>
 [STATestClass]
-public sealed class ColorPickerTests
+public sealed partial class ColorPickerTests
 {
 	private static readonly ArgbColor s_orange = ArgbColor.FromRgb(255, 136, 0);
 	private static readonly ArgbColor s_blue = ArgbColor.FromRgb(0, 0, 255);

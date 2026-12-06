@@ -18,13 +18,15 @@ namespace Nickelony.Toolkit.Docking.AvalonDock.Wpf;
 /// <para>
 /// A panel stands on the edge its <see cref="DockedPanel.Side"/>
 /// names until the user moves it. The frame is a row of the left pane, the center and the right pane,
-/// and the center is a column of the editor area and the bottom pane. AvalonDock owns the rest: the user floats, hides,
+/// and the center is a column of the editor area and the bottom pane. With
+/// <see cref="EditorAvalonDockPresenterOptions.SpanBottomFullWidth"/> the frame is a column instead: the row of the left
+/// pane, the editor area and the right pane above the bottom pane. AvalonDock owns the rest: the user floats, hides,
 /// auto-hides and resizes a panel, and the serializer keeps that. A restore reattaches the content of each panel
 /// by its id, drops what the application does not offer, recreates the panels that the saved layout lacks,
 /// and sets the minimum sizes again, because the application owns them.
 /// </para>
 /// </remarks>
-internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> getArea)
+internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutDocumentPaneGroup> getArea, bool spanBottomFullWidth)
 {
 	private readonly List<DockedPanel> _panels = [];
 
@@ -156,9 +158,7 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		if (panel.AnchorId is { } anchorId && Find(anchorId) is { } anchor && PlaceRelative(anchorable, panel, anchor))
 			return;
 
-		LayoutPanel root = manager.Layout.RootPanel;
-
-		root.Orientation = Orientation.Horizontal;
+		LayoutPanel row = Row();
 
 		LayoutAnchorablePane? beside = _panels
 			.Where(other => other.Side == panel.Side && other.Id != panel.Id && other.AnchorId is null)
@@ -176,15 +176,15 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		switch (panel.Side)
 		{
 			case DockedPanelSide.Left:
-				root.Children.Insert(0, new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
+				row.Children.Insert(0, new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
 				break;
 
 			case DockedPanelSide.Right:
-				root.Children.Add(new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
+				row.Children.Add(new LayoutAnchorablePane(anchorable) { DockWidth = new GridLength(size) });
 				break;
 
 			default:
-				Center().Children.Add(new LayoutAnchorablePane(anchorable) { DockHeight = new GridLength(size) });
+				BottomHost().Children.Add(new LayoutAnchorablePane(anchorable) { DockHeight = new GridLength(size) });
 				break;
 		}
 	}
@@ -270,6 +270,68 @@ internal sealed class AvalonDockPanelLayout(DockingManager manager, Func<LayoutD
 		bool isAfter = relation is DockedPanelRelationKind.Below or DockedPanelRelationKind.Right;
 
 		side.InsertChildAt(isAfter ? index + 1 : index, new LayoutAnchorGroup { Children = { anchorable } });
+	}
+
+	// The panel that holds the left and right panes beside the editor area: the row of a frame whose bottom pane spans the whole width,
+	// and the root of any other frame.
+	private LayoutPanel Row()
+	{
+		if (FrameRow() is { } row)
+			return row;
+
+		LayoutPanel root = manager.Layout.RootPanel;
+
+		root.Orientation = Orientation.Horizontal;
+
+		return root;
+	}
+
+	// A layout keeps the frame it holds, whatever the option says, so a restore never mixes two frames: a layout whose bottom pane spans the whole
+	// width takes the next bottom panel there, a layout that has the column of the editor area takes it in that column, and the option decides
+	// only for a layout that has neither.
+	private LayoutPanel BottomHost()
+	{
+		if (FrameRow() is not null)
+			return Frame();
+
+		if (getArea().Parent is LayoutPanel { Orientation: Orientation.Vertical })
+			return Center();
+
+		return spanBottomFullWidth ? Frame() : Center();
+	}
+
+	// The row above the bottom pane of a frame whose bottom pane spans the whole width, or null while the layout has no such frame.
+	private LayoutPanel? FrameRow()
+	{
+		LayoutPanel root = manager.Layout.RootPanel;
+
+		return root.Orientation == Orientation.Vertical
+			&& getArea().Parent is LayoutPanel { Orientation: Orientation.Horizontal } row
+			&& ReferenceEquals(row.Parent, root)
+			? row
+			: null;
+	}
+
+	// The column that holds the row of the side panes and the editor area above the bottom pane, made on the first panel that stands at the bottom.
+	private LayoutPanel Frame()
+	{
+		LayoutPanel root = manager.Layout.RootPanel;
+
+		if (FrameRow() is not null)
+			return root;
+
+		ILayoutPanelElement[] children = [.. root.Children];
+		var row = new LayoutPanel { Orientation = Orientation.Horizontal };
+
+		root.Children.Clear();
+
+		foreach (ILayoutPanelElement child in children)
+			row.Children.Add(child);
+
+		root.Orientation = Orientation.Vertical;
+		root.Children.Add(row);
+
+		return root;
 	}
 
 	// The column that holds the editor area above the bottom pane, made on the first panel that stands at the bottom.

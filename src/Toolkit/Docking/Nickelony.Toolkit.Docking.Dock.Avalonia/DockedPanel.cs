@@ -22,7 +22,9 @@ public sealed record DockedPanel
 	/// <summary>The control that the panel shows.</summary>
 	public required Control Content { get; init; }
 
-	/// <summary>The edge the panel stands on until a restored state moves it.</summary>
+	/// <summary>
+	/// The edge the panel stands on until a restored state moves it; defaults to <see cref="DockedPanelSide.Left"/>.
+	/// </summary>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
 	/// <summary>

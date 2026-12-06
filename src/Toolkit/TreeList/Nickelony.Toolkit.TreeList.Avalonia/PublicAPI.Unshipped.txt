@@ -30,6 +30,7 @@ Nickelony.Toolkit.TreeList.Avalonia.TreeListView.TreeListView(Nickelony.Toolkit.
 Nickelony.Toolkit.TreeList.Avalonia.TreeListView.VisibleRowCount.get -> int
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.ThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackground.get -> string!
+static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackgroundHover.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackgroundSelected.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive.get -> string!
 static Nickelony.Toolkit.TreeList.Avalonia.TreeListResourceKeys.TreeListRowElementBorderBrush.get -> string!

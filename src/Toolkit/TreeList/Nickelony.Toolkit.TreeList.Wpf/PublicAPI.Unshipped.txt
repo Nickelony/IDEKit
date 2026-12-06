@@ -33,6 +33,7 @@ override Nickelony.Toolkit.TreeList.Wpf.TreeListView.OnApplyTemplate() -> void
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.DarkThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.LightThemeUri.get -> System.Uri!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBackground.get -> System.Windows.ComponentResourceKey!
+static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBackgroundHover.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBackgroundSelected.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBackgroundSelectedInactive.get -> System.Windows.ComponentResourceKey!
 static Nickelony.Toolkit.TreeList.Wpf.TreeListResourceKeys.TreeListRowElementBorderBrush.get -> System.Windows.ComponentResourceKey!

@@ -1589,6 +1589,21 @@ public sealed partial class PublicSurfaceGuardTests
 		),
 
 		(
+			"Toolkit.TreeList.Files: FileWatchFailedEventArgs",
+			"scenario: A host that started the watcher of a file tree source learns from the event that the watcher failed, why, and whether a replacement runs (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.TreeList.Files: FileRenameRequest",
+			"scenario: A host asks the user before a rename of the explorer runs, and reads the path and the typed name from the request of the question (TreeListGuide)."
+		),
+
+		(
+			"Toolkit.Docking.AvalonDock.Wpf: EditorAvalonDockPresenterOptions",
+			"scenario: A host that wants the bottom pane under the left and right panels, as most IDEs frame it, passes the option instead of rewriting the layout text of AvalonDock (DockingGuide)."
+		),
+
+		(
 			"CodeKit.LanguageFeatures.Controllers: CompletionItemFilter",
 			"scenario: A host that ranks the items of its own provider hands the completion session kernel a filter in place of the default one (EditorLanguageFeaturesCompletionPopupGuide)."
 		),

@@ -85,6 +85,40 @@ public sealed class DragPreviewPresenterTests
 	}
 
 	[TestMethod]
+	public void ADisposedPresenter_ClosesTheOpenPreview_ReadsNothingMore_AndShowsNoOther()
+	{
+		ScriptedReader reader = new(answers: true);
+		DragPreviewPresenter preview = new(reader.Read);
+
+		preview.Show(owner: new Border(), model: s_model);
+		preview.Dispose();
+		preview.Move();
+
+		Assert.IsNull(preview.Handle, "Dispose closes the open preview.");
+		Assert.IsNull(preview.Preview);
+		Assert.AreEqual(1, reader.Calls, "A closed preview reads nothing.");
+
+		_ = Assert.ThrowsExactly<ObjectDisposedException>(() => preview.Show(owner: new Border(), model: s_model));
+		_ = Assert.ThrowsExactly<ArgumentNullException>(() => preview.Show(owner: null!, model: s_model));
+
+		preview.Close();
+		preview.Dispose();
+
+		Assert.IsNull(preview.Handle, "Close and a second Dispose after Dispose do nothing.");
+	}
+
+	[TestMethod]
+	public void APresenter_ThatWasNeverShown_DisposesWithoutAPreview()
+	{
+		DragPreviewPresenter preview = new(new ScriptedReader(answers: true).Read);
+
+		preview.Dispose();
+
+		Assert.IsNull(preview.Handle);
+		_ = Assert.ThrowsExactly<ObjectDisposedException>(() => preview.Show(owner: new Border(), model: s_model));
+	}
+
+	[TestMethod]
 	public void APreviewWhoseSystemReportsNoPosition_SurvivesAMoveBeforeAnyPositionWasSeen()
 	{
 		ScriptedReader reader = new(answers: false);
