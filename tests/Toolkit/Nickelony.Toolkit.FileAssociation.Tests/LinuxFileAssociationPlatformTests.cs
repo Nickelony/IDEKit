@@ -166,6 +166,7 @@ public sealed class LinuxFileAssociationPlatformTests
 
 		Assert.AreEqual(FileAssociationOutcome.Failed, result.Outcome);
 		Assert.Contains("xdg-mime could not start", result.Message!);
+		Assert.IsInstanceOfType<FileNotFoundException>(result.Exception);
 	}
 
 	[TestMethod]

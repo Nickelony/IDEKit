@@ -101,6 +101,7 @@ public sealed class IconInstaller
 				Outcome = IconInstallOutcome.Failed,
 				CopiedPaths = copied,
 				Message = exception.Message,
+				Exception = exception,
 			};
 		}
 
@@ -147,7 +148,7 @@ public sealed class IconInstaller
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
 		{
-			return new IconInstallResult { Outcome = IconInstallOutcome.Failed, Message = exception.Message };
+			return new IconInstallResult { Outcome = IconInstallOutcome.Failed, Message = exception.Message, Exception = exception };
 		}
 	}
 

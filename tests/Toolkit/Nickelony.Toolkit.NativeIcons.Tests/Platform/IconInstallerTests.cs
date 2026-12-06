@@ -137,6 +137,23 @@ public sealed class IconInstallerTests : IDisposable
 	}
 
 	[TestMethod]
+	public async Task InstallLinuxThemeAsync_AFileInTheWayOfTheIconFolder_ReportsFailedWithTheException()
+	{
+		string staging = Stage();
+
+		Directory.CreateDirectory(_tree.DataHome);
+
+		await File.WriteAllTextAsync(Path.Combine(_tree.DataHome, "icons"), "x", TestContext.CancellationToken);
+
+		IconInstallResult result = await Installer(linux: true).InstallLinuxThemeAsync(staging, cancellationToken: TestContext.CancellationToken);
+
+		Assert.AreEqual(IconInstallOutcome.Failed, result.Outcome);
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsInstanceOfType<IOException>(result.Exception);
+		Assert.AreEqual(result.Exception.Message, result.Message);
+	}
+
+	[TestMethod]
 	public async Task InstallLinuxThemeAsync_ACanceledToken_ReportsCanceled()
 	{
 		using var cancellation = new CancellationTokenSource();

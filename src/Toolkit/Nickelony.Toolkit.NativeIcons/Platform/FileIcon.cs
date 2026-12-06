@@ -131,6 +131,12 @@ public sealed record FileIconResult
 	public string? Message { get; init; }
 
 	/// <summary>
+	/// The exception that the lookup caught and turned into this result, such as the failure to reach the Objective-C
+	/// runtime; <see langword="null"/> when no exception was caught. <see cref="Message"/> names the reason in words.
+	/// </summary>
+	public Exception? Exception { get; init; }
+
+	/// <summary>
 	/// Writes the image as the bytes of an ICO file, which <c>System.Drawing.Icon</c> and most imaging libraries read.
 	/// </summary>
 	/// <returns>The complete content of an ICO file with the one image.</returns>

@@ -80,6 +80,8 @@ Nickelony.Toolkit.NativeIcons.Platform.FileIconRequest.Size.get -> Nickelony.Too
 Nickelony.Toolkit.NativeIcons.Platform.FileIconRequest.Size.init -> void
 Nickelony.Toolkit.NativeIcons.Platform.FileIconResult
 Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.Platform.FileIconResult!
+Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.Exception.init -> void
 Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.Message.get -> string?
 Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.Message.init -> void
 Nickelony.Toolkit.NativeIcons.Platform.FileIconResult.Equals(Nickelony.Toolkit.NativeIcons.Platform.FileIconResult? other) -> bool
@@ -112,6 +114,8 @@ Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult!
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.CopiedPaths.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.CopiedPaths.init -> void
+Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.Exception.init -> void
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.Message.get -> string?
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.Message.init -> void
 Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult.Equals(Nickelony.Toolkit.NativeIcons.Platform.IconInstallResult? other) -> bool
@@ -183,6 +187,8 @@ Nickelony.Toolkit.NativeIcons.IconTargetOutcome.Written = 1 -> Nickelony.Toolkit
 Nickelony.Toolkit.NativeIcons.IconTargetOutcome.WrittenWithMissingSizes = 2 -> Nickelony.Toolkit.NativeIcons.IconTargetOutcome
 Nickelony.Toolkit.NativeIcons.IconTargetResult
 Nickelony.Toolkit.NativeIcons.IconTargetResult.<Clone>$() -> Nickelony.Toolkit.NativeIcons.IconTargetResult!
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.NativeIcons.IconTargetResult.Exception.init -> void
 Nickelony.Toolkit.NativeIcons.IconTargetResult.Message.get -> string?
 Nickelony.Toolkit.NativeIcons.IconTargetResult.Message.init -> void
 Nickelony.Toolkit.NativeIcons.IconTargetResult.Equals(Nickelony.Toolkit.NativeIcons.IconTargetResult? other) -> bool

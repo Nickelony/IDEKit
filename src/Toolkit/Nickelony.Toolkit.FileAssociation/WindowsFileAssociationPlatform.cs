@@ -56,7 +56,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 		catch (Exception exception) when (IsRegistryFailure(exception))
 		{
-			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message);
+			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message) { Exception = exception };
 		}
 	}
 
@@ -89,7 +89,7 @@ internal sealed class WindowsFileAssociationPlatform(IFileClassStore registry) :
 		}
 		catch (Exception exception) when (IsRegistryFailure(exception))
 		{
-			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message);
+			return new FileAssociationResult(FileAssociationOutcome.Failed, exception.Message) { Exception = exception };
 		}
 	}
 

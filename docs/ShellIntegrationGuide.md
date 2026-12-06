@@ -35,7 +35,7 @@ One request model fits every platform, and the outcome says what the platform di
 | `Unchanged` | It already held what the request asked for, and nothing was written. |
 | `DeclaredAtBuildTime` | The platform fixes the association when the application is built, and nothing was written. |
 | `Unsupported` | The platform has no association an application can set. |
-| `Failed` | The operating system or a tool refused the change. `Message` names the reason. |
+| `Failed` | The operating system or a tool refused the change. `Message` names the reason, and `Exception` holds the registry, file or start failure that the service caught (`null` for a tool that started and ended with an error). |
 | `OverriddenByUserChoice` | Windows only: the association is registered, but the user's own choice names another program and wins. `Message` says so in a sentence, and `UserChoiceIdentifier` holds the identifier of that program. |
 
 `CanApplyAtRunTime` tells a host before it asks, so a settings page can hide the control where the answer is
@@ -337,6 +337,10 @@ and `UpscaledSizes` list the sizes the source could not give and the sizes it ga
 
 A host that switches over the outcome keeps a default branch, because the set can grow.
 
+When a writer turned a caught exception into the result (`Failed`, `NotAnExecutable`, `NoResourceSection`,
+`UnsupportedExecutable` and `UnsupportedPropertyList` come from one), `IconTargetResult.Exception` holds it and `Message`
+carries its message. A refusal that the writer detects itself, such as `TargetNotFound`, has no exception.
+
 ## The icon of any file
 
 ```csharp
@@ -367,7 +371,8 @@ so a host turns them into the image type it already uses. The lookup is host wor
 - **A `FileIconRequest` asks for a pixel size.** `PixelSize` replaces the shell size with an edge: Windows takes the
   nearest shell size above it, macOS renders the size asked for, and Linux takes the nearest size of the icon theme.
 - **The outcome says why there is no icon.** `NotFound` means the path does not exist, `NoIcon` means the system knows no
-  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`.
+  icon for it, `Unsupported` means the operating system offers no lookup, and `Failed` carries a reason in `Message`,
+  and `Exception` holds the exception that the lookup caught, when there was one.
   A host that switches over `FileIconOutcome` keeps a default branch.
 
 ### Windows
@@ -425,6 +430,7 @@ IconInstallResult mac = installer.TouchMacOSBundle("/Applications/Editor.app");
 
 - **Linux copies the staged theme into `~/.local/share/icons` and runs `gtk-update-icon-cache`.** A missing cache tool
   or a failed refresh is a note in `Message` and no failure, because a desktop reads the folder again on its own.
+  A copy or a touch that fails answers `Failed`, with the exception in `IconInstallResult.Exception`.
 - **Windows tells the shell that icons changed,** so it drops the icons it cached for files.
 - **macOS sets the modification time of the bundle to now,** so Finder reads its icon again.
 - **Each operation answers `Unsupported` on another operating system.** `IconInstallOutcome` also has `Installed`,

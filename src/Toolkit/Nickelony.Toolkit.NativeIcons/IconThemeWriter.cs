@@ -65,7 +65,7 @@ public static class IconThemeWriter
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
 		{
-			return IconTargetResult.Refused(IconTargetKind.LinuxIconTheme, IconTargetOutcome.Failed, exception.Message);
+			return IconTargetResult.Refused(IconTargetKind.LinuxIconTheme, IconTargetOutcome.Failed, exception.Message, exception: exception);
 		}
 	}
 

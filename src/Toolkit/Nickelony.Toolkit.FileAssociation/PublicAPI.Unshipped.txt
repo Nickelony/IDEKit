@@ -28,6 +28,8 @@ Nickelony.Toolkit.FileAssociation.FileAssociationRequest.ReplaceUserChoice.init 
 Nickelony.Toolkit.FileAssociation.FileAssociationResult
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.<Clone>$() -> Nickelony.Toolkit.FileAssociation.FileAssociationResult!
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Deconstruct(out Nickelony.Toolkit.FileAssociation.FileAssociationOutcome Outcome, out string? Message) -> void
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Exception.get -> System.Exception?
+Nickelony.Toolkit.FileAssociation.FileAssociationResult.Exception.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Message.get -> string?
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Message.init -> void
 Nickelony.Toolkit.FileAssociation.FileAssociationResult.Equals(Nickelony.Toolkit.FileAssociation.FileAssociationResult? other) -> bool

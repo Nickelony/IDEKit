@@ -181,7 +181,7 @@ public static class ApplicationIconWriter
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidDataException)
 		{
-			return IconTargetResult.Refused(IconTargetKind.MacOSIconFile, IconTargetOutcome.Failed, exception.Message);
+			return IconTargetResult.Refused(IconTargetKind.MacOSIconFile, IconTargetOutcome.Failed, exception.Message, exception: exception);
 		}
 	}
 
@@ -207,7 +207,12 @@ public static class ApplicationIconWriter
 		}
 		catch (InvalidDataException exception)
 		{
-			return IconTargetResult.Refused(kind, IconTargetOutcome.Failed, $"A source image holds damaged data: {exception.Message}");
+			return IconTargetResult.Refused(
+				kind,
+				IconTargetOutcome.Failed,
+				$"A source image holds damaged data: {exception.Message}",
+				exception: exception
+			);
 		}
 
 		if (prepared is null)
@@ -234,19 +239,19 @@ public static class ApplicationIconWriter
 		}
 		catch (UnrewritableExecutableException exception)
 		{
-			return IconTargetResult.Refused(kind, IconTargetOutcome.UnsupportedExecutable, exception.Message);
+			return IconTargetResult.Refused(kind, IconTargetOutcome.UnsupportedExecutable, exception.Message, exception: exception);
 		}
 		catch (NotSupportedException exception)
 		{
-			return IconTargetResult.Refused(kind, IconTargetOutcome.NoResourceSection, exception.Message);
+			return IconTargetResult.Refused(kind, IconTargetOutcome.NoResourceSection, exception.Message, exception: exception);
 		}
 		catch (InvalidDataException exception)
 		{
-			return IconTargetResult.Refused(kind, IconTargetOutcome.NotAnExecutable, exception.Message);
+			return IconTargetResult.Refused(kind, IconTargetOutcome.NotAnExecutable, exception.Message, exception: exception);
 		}
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
 		{
-			return IconTargetResult.Refused(kind, IconTargetOutcome.Failed, exception.Message);
+			return IconTargetResult.Refused(kind, IconTargetOutcome.Failed, exception.Message, exception: exception);
 		}
 	}
 

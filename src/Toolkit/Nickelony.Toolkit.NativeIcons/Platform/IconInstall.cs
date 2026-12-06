@@ -38,6 +38,13 @@ public sealed record IconInstallResult
 	/// </summary>
 	public string? Message { get; init; }
 
+	/// <summary>
+	/// The exception that the installation caught and turned into this result, such as the <see cref="IOException"/>
+	/// of a failed copy; <see langword="null"/> when no exception was caught. <see cref="Message"/> carries the
+	/// exception's message.
+	/// </summary>
+	public Exception? Exception { get; init; }
+
 	/// <summary>Whether the operating system holds the change.</summary>
 	public bool Succeeded => Outcome == IconInstallOutcome.Installed;
 }

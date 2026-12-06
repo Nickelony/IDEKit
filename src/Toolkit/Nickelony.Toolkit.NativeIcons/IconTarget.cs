@@ -106,6 +106,13 @@ public sealed record IconTargetResult
 	/// </summary>
 	public string? Message { get; init; }
 
+	/// <summary>
+	/// The exception that the writer caught and turned into this result, such as the <see cref="IOException"/> of a
+	/// failed write; <see langword="null"/> when no exception was caught, and for a refusal that the writer detected
+	/// itself. <see cref="Message"/> carries the exception's message.
+	/// </summary>
+	public Exception? Exception { get; init; }
+
 	/// <summary>Whether the icon was written, with every requested size or with some of them.</summary>
 	public bool Succeeded => Outcome is IconTargetOutcome.Written or IconTargetOutcome.WrittenWithMissingSizes;
 
@@ -114,7 +121,8 @@ public sealed record IconTargetResult
 		IconTargetKind kind,
 		IconTargetOutcome outcome,
 		string? message = null,
-		IReadOnlyList<int>? missingSizes = null
+		IReadOnlyList<int>? missingSizes = null,
+		Exception? exception = null
 	)
 	{
 		return new()
@@ -123,6 +131,7 @@ public sealed record IconTargetResult
 			Outcome = outcome,
 			Message = message,
 			MissingSizes = missingSizes ?? [],
+			Exception = exception,
 		};
 	}
 }

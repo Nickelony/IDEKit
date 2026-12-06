@@ -138,6 +138,7 @@ public sealed class WindowsFileAssociationPlatformTests
 
 		Assert.AreEqual(FileAssociationOutcome.Failed, result.Outcome);
 		Assert.AreEqual("Access to the registry key is denied.", result.Message);
+		Assert.AreSame(_registry.WriteFailure, result.Exception);
 		Assert.AreEqual(0, _registry.NotifyCount);
 	}
 
