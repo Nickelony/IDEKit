@@ -1218,16 +1218,6 @@ whatever the bounds are. The doc of `Window.Owner` in the placement members does
 Done when each delegate names its thread, the tests wait on a signal, the maximized owner test fails on wrong
 bounds, and the owner doc names the hidden case.
 
-### LOC-2 - One meaning of a missing suffix list
-**Value 20 · S · design · Nickelony.Toolkit.Localization**
-
-`LocalizationKeyCheck.FindKeysInXaml` reads a `null` suffix list as the default of
-`LocalizerOptions.TypeNameSuffixes`, and `LocalizationScope.PrefixOf` reads it as a list that keeps every name, so
-the same argument scopes a key differently in the check and in the localizer.
-
-Done when the members read a missing list the same way, or an additive overload names the default, and the docs and
-a test pin the rule.
-
 ### FILES-3 - Keep the recycle bin tests out of the recycle bin of the user
 **Value 20 · S · test · Nickelony.Toolkit.RecycleBin**
 

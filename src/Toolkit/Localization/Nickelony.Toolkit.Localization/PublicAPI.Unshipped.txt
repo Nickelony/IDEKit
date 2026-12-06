@@ -130,11 +130,11 @@ static Nickelony.Toolkit.Localization.KeyCheckReport.operator ==(Nickelony.Toolk
 static Nickelony.Toolkit.Localization.LocalizationIssue.operator !=(Nickelony.Toolkit.Localization.LocalizationIssue? left, Nickelony.Toolkit.Localization.LocalizationIssue? right) -> bool
 static Nickelony.Toolkit.Localization.LocalizationIssue.operator ==(Nickelony.Toolkit.Localization.LocalizationIssue? left, Nickelony.Toolkit.Localization.LocalizationIssue? right) -> bool
 static Nickelony.Toolkit.Localization.LocalizationKeyCheck.Check(Nickelony.Toolkit.Localization.Localizer! localizer, System.Collections.Generic.IEnumerable<string!>! keysInUse) -> Nickelony.Toolkit.Localization.KeyCheckReport!
-static Nickelony.Toolkit.Localization.LocalizationKeyCheck.FindKeysInXaml(string! xaml, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes = null) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Nickelony.Toolkit.Localization.LocalizationKeyCheck.FindKeysInXaml(string! xaml, Nickelony.Toolkit.Localization.LocalizerOptions? options = null) -> System.Collections.Generic.IReadOnlyList<string!>!
 static Nickelony.Toolkit.Localization.LocalizationScope.AbsoluteKeyMarker.get -> char
 static Nickelony.Toolkit.Localization.LocalizationScope.Compose(string! prefix, string! key) -> string!
-static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOf(System.Type! type, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes) -> string!
-static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOfTypeName(string! fullTypeName, System.Collections.Generic.IReadOnlyList<string!>? typeNameSuffixes) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOf(System.Type! type, System.Collections.Generic.IReadOnlyList<string!>! typeNameSuffixes) -> string!
+static Nickelony.Toolkit.Localization.LocalizationScope.PrefixOfTypeName(string! fullTypeName, System.Collections.Generic.IReadOnlyList<string!>! typeNameSuffixes) -> string!
 static Nickelony.Toolkit.Localization.Localizer.Current.get -> Nickelony.Toolkit.Localization.Localizer?
 static Nickelony.Toolkit.Localization.Localizer.Current.set -> void
 static Nickelony.Toolkit.Localization.LocalizerOptions.Default.get -> Nickelony.Toolkit.Localization.LocalizerOptions!

@@ -15,14 +15,16 @@ public static class LocalizationScope
 	/// <summary>Returns the key prefix that a type scopes.</summary>
 	/// <param name="type">The type that owns the strings.</param>
 	/// <param name="typeNameSuffixes">
-	/// The suffixes that the type name drops from its end, one after another, or <see langword="null"/> or an empty list
-	/// to keep the name.
+	/// The suffixes that the type name drops from its end, one after another; an empty list keeps the name.
 	/// </param>
 	/// <returns>The prefix, such as <c>TombEditor.Settings</c>.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="type"/> is <see langword="null"/>.</exception>
-	public static string PrefixOf(Type type, IReadOnlyList<string>? typeNameSuffixes)
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="type"/> or <paramref name="typeNameSuffixes"/> is <see langword="null"/>.
+	/// </exception>
+	public static string PrefixOf(Type type, IReadOnlyList<string> typeNameSuffixes)
 	{
 		ArgumentNullException.ThrowIfNull(type);
+		ArgumentNullException.ThrowIfNull(typeNameSuffixes);
 
 		string name = type.Name;
 		int arity = name.IndexOf('`', StringComparison.Ordinal);
@@ -33,14 +35,16 @@ public static class LocalizationScope
 	/// <summary>Returns the key prefix that a type name scopes.</summary>
 	/// <param name="fullTypeName">The type name with its namespace, such as the <c>x:Class</c> of a XAML file.</param>
 	/// <param name="typeNameSuffixes">
-	/// The suffixes that the type name drops from its end, one after another, or <see langword="null"/> or an empty list
-	/// to keep the name.
+	/// The suffixes that the type name drops from its end, one after another; an empty list keeps the name.
 	/// </param>
 	/// <returns>The prefix.</returns>
-	/// <exception cref="ArgumentNullException"><paramref name="fullTypeName"/> is <see langword="null"/>.</exception>
-	public static string PrefixOfTypeName(string fullTypeName, IReadOnlyList<string>? typeNameSuffixes)
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="fullTypeName"/> or <paramref name="typeNameSuffixes"/> is <see langword="null"/>.
+	/// </exception>
+	public static string PrefixOfTypeName(string fullTypeName, IReadOnlyList<string> typeNameSuffixes)
 	{
 		ArgumentNullException.ThrowIfNull(fullTypeName);
+		ArgumentNullException.ThrowIfNull(typeNameSuffixes);
 
 		int lastDot = fullTypeName.LastIndexOf('.');
 
@@ -67,7 +71,7 @@ public static class LocalizationScope
 		return prefix.Length == 0 ? key : prefix + "." + key;
 	}
 
-	private static string PrefixOf(string? namespaceName, string typeName, IReadOnlyList<string>? typeNameSuffixes)
+	private static string PrefixOf(string? namespaceName, string typeName, IReadOnlyList<string> typeNameSuffixes)
 	{
 		string component = DropSuffix(typeName, typeNameSuffixes);
 
@@ -79,11 +83,8 @@ public static class LocalizationScope
 
 	// The suffixes stack, as in MainWindowViewModel, so the name drops one while another is left at its end: the view model of MainWindow and
 	// the window share the scope Main.
-	private static string DropSuffix(string typeName, IReadOnlyList<string>? typeNameSuffixes)
+	private static string DropSuffix(string typeName, IReadOnlyList<string> typeNameSuffixes)
 	{
-		if (typeNameSuffixes is null)
-			return typeName;
-
 		string name = typeName;
 
 		while (FindSuffix(name, typeNameSuffixes) is { } suffix)
