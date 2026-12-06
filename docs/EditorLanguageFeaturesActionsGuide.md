@@ -151,6 +151,9 @@ linked.IsEnabled = !linked.IsEnabled;
 - The host reports each edit with `HandleTextChanged(TextIncrementalEdit)` and each move of the caret with
   `HandleCaretMoved`. The edits that the write causes reach `HandleTextChanged` before the hook returns, and
   the controller ignores them.
+- A caret move that an edit caused is reported after `HandleTextChanged` of that edit. A binding that batches edits
+  in an update holds the move until the update ends, as the factory does, because the controller cannot see the
+  update and the undo grouping of the engine.
 
 ## Code actions
 

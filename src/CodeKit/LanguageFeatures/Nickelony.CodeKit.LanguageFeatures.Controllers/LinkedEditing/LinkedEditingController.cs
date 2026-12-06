@@ -183,9 +183,17 @@ public sealed partial class LinkedEditingController : IDisposable
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The caller is not on the controller's dispatcher thread.</exception>
 	/// <remarks>
+	/// <para>
 	/// A caret that stays inside a linked range, or on its boundary, keeps the linking. Otherwise, the controller asks
 	/// again once the caret rests. A call while the controller writes a linked edit,
 	/// after disposal or after <see cref="HandleDocumentReplaced"/> does nothing.
+	/// </para>
+	/// <para>
+	/// A host reports a caret move that an edit caused after <see cref="HandleTextChanged(TextIncrementalEdit)"/> of that
+	/// edit, so the controller compares the caret with ranges that already follow the edit. A binding that batches edits
+	/// in an update holds the move until the update ends, because the controller cannot defer the move itself: it has no
+	/// view of the engine's update and undo grouping.
+	/// </para>
 	/// </remarks>
 	public void HandleCaretMoved()
 	{
