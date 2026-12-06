@@ -391,6 +391,57 @@ public sealed class ChangeReviewSessionTests
 	}
 
 	[TestMethod]
+	public async Task AcceptAllAsync_WhileAFileOperationHoldsTheDocument_FailsAndNamesTheBusyStore()
+	{
+		using var temp = new TemporaryFolder();
+		string path = temp.GetFilePath("held.txt");
+
+		File.WriteAllText(path, FirstText);
+
+		var fileSystem = new GatedDocumentFileSystem(new LocalDocumentFileSystem());
+
+		await using var store = new DocumentStore(fileSystem);
+		await using var coordinator = new DocumentViewCoordinator(store, ReviewHost.Dispatcher);
+
+		await coordinator.OpenWithViewAsync(path, new TextView("held", publishDebounceDelay: null), s_openOptions, TestContext.CancellationToken);
+
+		Assert.IsTrue(store.TryGetSnapshot(TestDocumentUris.Of(path), out DocumentSnapshot? opened));
+
+		ChangeReviewStartResult started = await ChangeReviewSession.StartAsync(
+			coordinator,
+			[new ChangeProposal(TestDocumentUris.Of(path), FirstProposal)],
+			TestContext.CancellationToken
+		);
+
+		using ChangeReviewSession session = started.Session ?? throw new AssertFailedException($"The review did not start: {started.Outcome}.");
+
+		// The gate keeps a delete of the file in flight, and the store refuses a replacement of a document that a delete holds.
+		Task<DocumentViewCoordinatorDocumentResult<DocumentDeleteResult>> deleting = coordinator.DeleteAsync(
+			new DocumentDeleteRequest(opened.Identity, opened.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		await fileSystem.DeleteEntered;
+
+		ChangeReviewResult result = await session.AcceptAllAsync(TestContext.CancellationToken);
+
+		fileSystem.ReleaseDelete();
+		await deleting;
+
+		// A busy store is transient, and the result says so instead of reading as a refusal.
+		Assert.AreEqual(ChangeReviewOutcome.Failed, result.Outcome);
+		Assert.AreEqual(DocumentMutationOutcome.OperationInProgress, result.StoreOutcome);
+		Assert.IsFalse(result.Succeeded);
+	}
+
+	[TestMethod]
+	public void StoreOutcome_OfAResultThatNeverReachedTheStore_IsNull()
+	{
+		Assert.IsNull(new ChangeReviewResult(ChangeReviewOutcome.Completed).StoreOutcome);
+		Assert.IsNull(new ChangeReviewResult(ChangeReviewOutcome.Failed).StoreOutcome);
+	}
+
+	[TestMethod]
 	public async Task AcceptHunkAsync_AfterDispose_Throws()
 	{
 		await using var host = new ReviewHost();

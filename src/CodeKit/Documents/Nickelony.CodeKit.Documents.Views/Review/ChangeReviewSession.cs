@@ -698,7 +698,10 @@ public sealed class ChangeReviewSession : IDisposable
 					?? new ChangeReviewResult(ChangeReviewOutcome.Rebased, state.DocumentUri),
 
 			DocumentMutationOutcome.Canceled => new ChangeReviewResult(ChangeReviewOutcome.Canceled, state.DocumentUri),
-			_ => new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri),
+			_ => new ChangeReviewResult(ChangeReviewOutcome.Failed, state.DocumentUri)
+			{
+				StoreOutcome = result.Outcome,
+			},
 		};
 	}
 
