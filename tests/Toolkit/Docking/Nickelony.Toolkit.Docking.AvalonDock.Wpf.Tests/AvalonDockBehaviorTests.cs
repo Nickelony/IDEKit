@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using AvalonDock;
 using AvalonDock.Controls;
@@ -440,6 +441,67 @@ public sealed class AvalonDockBehaviorTests
 	}
 
 	[TestMethod]
+	public async Task ANullAnswerBeforeAnyMenu_LeavesTheMenuTheHostBoundToTheManager()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		EditorTab b = scene.Open("b");
+
+		scene.NoMenuTabs.Add(b);
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		var hostMenu = new ContextMenu();
+
+		_ = BindingOperations.SetBinding(scene.Manager, DockingManager.DocumentContextMenuProperty, new Binding { Source = hostMenu });
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, b));
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu);
+		Assert.IsTrue(BindingOperations.IsDataBound(scene.Manager, DockingManager.DocumentContextMenuProperty), "The binding of the host stays.");
+	}
+
+	[TestMethod]
+	public async Task AMenuTheHostBoundToTheManager_ComesBackAfterANullAnswerAndAfterDispose()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		var hostMenu = new ContextMenu();
+
+		_ = scene.Open("a");
+		scene.NoMenuTabs.Add(scene.Open("b"));
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		_ = BindingOperations.SetBinding(scene.Manager, DockingManager.DocumentContextMenuProperty, new Binding { Source = hostMenu });
+
+		AssertHostMenuComesBack(scene, hostMenu);
+
+		Assert.IsTrue(BindingOperations.IsDataBound(scene.Manager, DockingManager.DocumentContextMenuProperty), "The binding of the host stays.");
+	}
+
+	[TestMethod]
+	public async Task AMenuTheHostReferencedAsAResource_ComesBackAfterANullAnswerAndAfterDispose()
+	{
+		await using var scene = new AvalonDockTestHost();
+
+		var hostMenu = new ContextMenu();
+
+		_ = scene.Open("a");
+		scene.NoMenuTabs.Add(scene.Open("b"));
+
+		AvalonDockTestHost.Settle();
+		scene.Window.UpdateLayout();
+
+		scene.Manager.Resources["HostTabMenu"] = hostMenu;
+		scene.Manager.SetResourceReference(DockingManager.DocumentContextMenuProperty, "HostTabMenu");
+
+		AssertHostMenuComesBack(scene, hostMenu);
+	}
+
+	[TestMethod]
 	public async Task AfterDispose_ThePresenterStopsFollowingTheLayout()
 	{
 		await using var scene = new AvalonDockTestHost();
@@ -535,6 +597,31 @@ public sealed class AvalonDockBehaviorTests
 
 	private static LayoutDocumentTabItem HeaderOf(AvalonDockTestHost scene, EditorTab tab) =>
 		FindVisual<LayoutDocumentTabItem>(scene.Manager).First(candidate => candidate.Model == scene.DocumentOf((string)tab.Tag!));
+
+	// The manager holds the menu already, and the host answers a menu for tab a and none for tab b.
+	private static void AssertHostMenuComesBack(AvalonDockTestHost scene, ContextMenu hostMenu)
+	{
+		EditorTab a = scene.Layout.Groups.SelectMany(static group => group.Tabs).Single(static tab => (string)tab.Tag! == "a");
+		EditorTab b = scene.Layout.Groups.SelectMany(static group => group.Tabs).Single(static tab => (string)tab.Tag! == "b");
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+
+		Assert.AreNotSame(hostMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, b));
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu, "A null answer gives back the menu that the manager had.");
+
+		scene.Presenter.PrepareTabMenu(HeaderOf(scene, a));
+
+		Assert.AreNotSame(hostMenu, scene.Manager.DocumentContextMenu);
+
+		scene.Presenter.Dispose();
+
+		Assert.AreSame(hostMenu, scene.Manager.DocumentContextMenu, "Dispose gives back the menu that the manager had.");
+	}
 
 	private static IEnumerable<T> FindVisual<T>(System.Windows.DependencyObject root)
 		where T : System.Windows.DependencyObject

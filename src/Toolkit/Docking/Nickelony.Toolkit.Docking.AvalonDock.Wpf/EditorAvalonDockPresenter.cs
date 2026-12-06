@@ -81,8 +81,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 
 	private LayoutRoot _root;
 	private IDisposable? _gestureDeferral;
-	private ContextMenu? _keptContextMenu;
-	private bool _isContextMenuKept;
+	private bool _hasAnsweredMenu;
 	private bool _isDisposed;
 
 	/// <param name="layout">The layout that owns the editor area.</param>
@@ -304,8 +303,7 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		_gestureDeferral?.Dispose();
 		_synchronizer.Dispose();
 
-		if (_isContextMenuKept)
-			RestoreContextMenu();
+		RestoreContextMenu();
 	}
 
 	// Every edit of the library is a proposal. The events of one operation raise one reconcile after the operation returned, and a close is canceled and
@@ -459,26 +457,29 @@ public sealed class EditorAvalonDockPresenter : IDisposable
 		if (_hooks.GetContextMenu is not { } getContextMenu || TabOfHeader(source) is not { } tab)
 			return;
 
-		// The menu that the manager held before the first assignment is the one that a null answer and the disposal give back.
-		if (!_isContextMenuKept)
-		{
-			_keptContextMenu = Root.ReadLocalValue(DockingManager.DocumentContextMenuProperty) as ContextMenu;
-			_isContextMenuKept = true;
-		}
-
 		if (getContextMenu(tab) is { } menu)
-			Root.DocumentContextMenu = menu;
+		{
+			// The answer is the current value only, so the source the manager has keeps standing under it: a local menu, a binding, a
+			// resource reference, a style or the theme.
+			Root.SetCurrentValue(DockingManager.DocumentContextMenuProperty, menu);
+
+			_hasAnsweredMenu = true;
+		}
 		else
+		{
 			RestoreContextMenu();
+		}
 	}
 
-	// A manager that held no local menu gets the value cleared, so the menu of its theme returns.
+	// Drops the current value that an answer set, so the manager shows the menu its own source gives again.
 	private void RestoreContextMenu()
 	{
-		if (_keptContextMenu is not null)
-			Root.DocumentContextMenu = _keptContextMenu;
-		else
-			Root.ClearValue(DockingManager.DocumentContextMenuProperty);
+		if (!_hasAnsweredMenu)
+			return;
+
+		_hasAnsweredMenu = false;
+
+		Root.InvalidateProperty(DockingManager.DocumentContextMenuProperty);
 	}
 
 	// A release of the left button ends a splitter drag, whose shares the library keeps without any event.
