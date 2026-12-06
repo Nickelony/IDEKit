@@ -23,13 +23,14 @@ namespace Nickelony.Toolkit.TextDiff;
 /// </remarks>
 public static class ThreeWayMerger
 {
-	/// <summary>Merges two texts that both derive from a base text.</summary>
+	/// <summary>
+	/// Merges two texts that both derive from a base text; the diff of each side against the base may run for five seconds.
+	/// </summary>
 	/// <param name="baseText">The common ancestor.</param>
 	/// <param name="currentText">The current edit of the base.</param>
 	/// <param name="incomingText">The incoming edit of the base.</param>
 	/// <returns>The merge, with every conflict still undecided.</returns>
 	/// <exception cref="ArgumentNullException">A text is <see langword="null"/>.</exception>
-	/// <remarks>The diff of each side against the base may run for five seconds.</remarks>
 	public static MergeResult Merge(string baseText, string currentText, string incomingText)
 		=> Merge(baseText, currentText, incomingText, MergeOptions.Default);
 
@@ -50,13 +51,15 @@ public static class ThreeWayMerger
 		return Merge(LineSplitter.Split(baseText), LineSplitter.Split(currentText), LineSplitter.Split(incomingText), options);
 	}
 
-	/// <summary>Merges the lines of two texts that both derive from a base text.</summary>
+	/// <summary>
+	/// Merges the lines of two texts that both derive from a base text; the diff of each side against the base may run
+	/// for five seconds.
+	/// </summary>
 	/// <param name="baseLines">The lines of the common ancestor, with their terminators.</param>
 	/// <param name="currentLines">The lines of the current edit.</param>
 	/// <param name="incomingLines">The lines of the incoming edit.</param>
 	/// <returns>The merge, with every conflict still undecided.</returns>
 	/// <exception cref="ArgumentNullException">A list, or a line in a list, is <see langword="null"/>.</exception>
-	/// <remarks>The diff of each side against the base may run for five seconds.</remarks>
 	public static MergeResult Merge(IReadOnlyList<string> baseLines, IReadOnlyList<string> currentLines, IReadOnlyList<string> incomingLines)
 		=> Merge(baseLines, currentLines, incomingLines, MergeOptions.Default);
 

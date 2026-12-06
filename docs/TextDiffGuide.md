@@ -80,10 +80,16 @@ applying the edits of every hunk still reproduces each text. The inline search s
 The merge compares lines exactly, because a merged text keeps the whitespace of each side.
 
 The diff of each side against the base has a time budget of five seconds, so a merge can run for up to ten. A host that
-cannot wait that long passes a `MergeOptions` with a shorter `MaxComputationTime`, which must be positive, as
-`ThreeWayMerger.Merge(baseText, currentText, incomingText, new MergeOptions { MaxComputationTime = TimeSpan.FromSeconds(1) })`.
-A side that runs out of time can turn a change into a larger conflict, and `MergeResult.HitTimeout` says so. `MergeOptions`
-is not a `DiffOptions`, because a merge ignores the comparison mode and the inline settings.
+cannot wait that long passes a `MergeOptions` with a shorter `MaxComputationTime`, which must be positive, or
+`Timeout.InfiniteTimeSpan` for no limit:
+
+```csharp
+var options = new MergeOptions { MaxComputationTime = TimeSpan.FromSeconds(1) };
+MergeResult merge = ThreeWayMerger.Merge(baseText, currentText, incomingText, options);
+```
+
+A side that runs out of time can turn a change into a larger conflict, and `MergeResult.HitTimeout` says so.
+`MergeOptions` is not a `DiffOptions`, because a merge ignores the comparison mode and the inline settings.
 
 ## Remarks
 

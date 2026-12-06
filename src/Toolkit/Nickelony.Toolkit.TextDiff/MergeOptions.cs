@@ -16,9 +16,11 @@ public sealed record MergeOptions
 	/// How long the diff of one side against the base may run before it keeps the matches it has and reports the rest
 	/// as changed; defaults to five seconds.
 	/// </summary>
-	/// <exception cref="ArgumentOutOfRangeException">The value is zero or negative.</exception>
+	/// <exception cref="ArgumentOutOfRangeException">
+	/// The value is zero, or negative and not <see cref="Timeout.InfiniteTimeSpan"/>.
+	/// </exception>
 	/// <remarks>
-	/// The budget applies to the diff of the current side and again to the diff of the incoming side, so a merge can
+	/// <see cref="Timeout.InfiniteTimeSpan"/> sets no limit. The budget applies to the diff of the current side and again to the diff of the incoming side, so a merge can
 	/// run for twice the value. A diff that runs out can turn a change into a larger conflict, and
 	/// <see cref="MergeResult.HitTimeout"/> says so.
 	/// </remarks>
@@ -27,7 +29,8 @@ public sealed record MergeOptions
 		get => _maxComputationTime;
 		init
 		{
-			ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero);
+			if (value <= TimeSpan.Zero && value != Timeout.InfiniteTimeSpan)
+				throw new ArgumentOutOfRangeException(nameof(value), value, "The time budget is positive or infinite.");
 
 			_maxComputationTime = value;
 		}

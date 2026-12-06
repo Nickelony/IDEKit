@@ -225,6 +225,8 @@ public sealed class ThreeWayMergerTests
 
 		Assert.Throws<ArgumentOutOfRangeException>(() => new MergeOptions { MaxComputationTime = TimeSpan.Zero });
 		Assert.Throws<ArgumentOutOfRangeException>(() => new MergeOptions { MaxComputationTime = TimeSpan.FromSeconds(-1) });
+		Assert.Throws<ArgumentOutOfRangeException>(() => new MergeOptions { MaxComputationTime = TimeSpan.FromMilliseconds(-2) });
+		Assert.AreEqual(Timeout.InfiniteTimeSpan, new MergeOptions { MaxComputationTime = Timeout.InfiniteTimeSpan }.MaxComputationTime);
 	}
 
 	[TestMethod]
