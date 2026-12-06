@@ -211,7 +211,7 @@ internal sealed class ResourceOperationRunner
 
 		DocumentRenameResult result = moved.StoreResult;
 
-		return result.Outcome is DocumentRenameOutcome.Renamed or DocumentRenameOutcome.Unchanged
+		return result.Succeeded
 			? new ResourceOperationResult(rename, ResourceOperationOutcome.Applied)
 			: Failed(rename, result.Failure ?? new DocumentOperationFailure(result.Outcome.ToString(), $"'{sourcePath}' was not renamed."));
 	}

@@ -2,12 +2,18 @@
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithDisk = 1 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.ResolveWithLogical = 2 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
 Nickelony.CodeKit.Documents.DocumentConflictResolutionMode.Unknown = 0 -> Nickelony.CodeKit.Documents.DocumentConflictResolutionMode
+Nickelony.CodeKit.Documents.DocumentDeleteResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.Deconstruct(out string! SourceFolderPath, out string! DestinationFolderPath) -> void
 Nickelony.CodeKit.Documents.DocumentFolderRenameRequest.DocumentFolderRenameRequest(string! SourceFolderPath, string! DestinationFolderPath) -> void
+Nickelony.CodeKit.Documents.DocumentFolderRenameResult.Succeeded.get -> bool
+Nickelony.CodeKit.Documents.DocumentOpenResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentOperationRetry
 Nickelony.CodeKit.Documents.DocumentReloadOutcome.BlockedByViews = 13 -> Nickelony.CodeKit.Documents.DocumentReloadOutcome
+Nickelony.CodeKit.Documents.DocumentReloadResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentRenameRequest.Deconstruct(out Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, out Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, out string! DestinationPath) -> void
 Nickelony.CodeKit.Documents.DocumentRenameRequest.DocumentRenameRequest(Nickelony.CodeKit.Documents.DocumentRequestIdentity Identity, Nickelony.CodeKit.Documents.FileSystem.FileStamp ExpectedOnDiskStamp, string! DestinationPath) -> void
+Nickelony.CodeKit.Documents.DocumentRenameResult.Succeeded.get -> bool
+Nickelony.CodeKit.Documents.DocumentSaveAsResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentSaveOutcome
 Nickelony.CodeKit.Documents.DocumentSaveOutcome.Canceled = 9 -> Nickelony.CodeKit.Documents.DocumentSaveOutcome
 Nickelony.CodeKit.Documents.DocumentSaveOutcome.Saved = 1 -> Nickelony.CodeKit.Documents.DocumentSaveOutcome
@@ -438,6 +444,7 @@ Nickelony.CodeKit.Documents.DocumentSaveAsResult.RequestedIdentity.get -> Nickel
 Nickelony.CodeKit.Documents.DocumentSaveAsResult.RequestedIdentity.init -> void
 Nickelony.CodeKit.Documents.DocumentSaveAsResult.Snapshot.get -> Nickelony.CodeKit.Documents.DocumentSnapshot?
 Nickelony.CodeKit.Documents.DocumentSaveAsResult.Snapshot.init -> void
+Nickelony.CodeKit.Documents.DocumentSaveResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.DocumentSnapshot
 Nickelony.CodeKit.Documents.DocumentSnapshot.<Clone>$() -> Nickelony.CodeKit.Documents.DocumentSnapshot!
 Nickelony.CodeKit.Documents.DocumentSnapshot.Content.get -> string!

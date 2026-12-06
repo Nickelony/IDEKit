@@ -34,9 +34,9 @@ await using var store = new DocumentStore(fileSystem);
 
 DocumentOpenResult opened = await store.OpenAsync(documentPath, DocumentOpenOptions.Default);
 
-if (opened.Outcome is DocumentOpenOutcome.Opened or DocumentOpenOutcome.AlreadyOpen)
+if (opened.Succeeded)
 {
-    DocumentSnapshot snapshot = opened.Snapshot!;
+    DocumentSnapshot snapshot = opened.Snapshot;
     DocumentSaveResult saved = await store.SaveAsync(
         new DocumentSaveRequest(snapshot.Identity, snapshot.OnDiskStamp));
 }

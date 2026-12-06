@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 
@@ -87,4 +88,11 @@ public sealed record DocumentSaveResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the outcome is <see cref="DocumentSaveOutcome.Saved"/>, which carries the snapshot.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome == DocumentSaveOutcome.Saved;
+}

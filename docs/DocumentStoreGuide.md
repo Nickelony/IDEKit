@@ -197,10 +197,18 @@ kept as `DisplayName`.
 `CreateUntitled` tracks a document that has no file yet, as the "new file" command of an editor does:
 
 ```csharp
-DocumentSnapshot created = store.CreateUntitled("print('hello')").Snapshot!;   // untitled:Untitled-1
+DocumentOpenResult untitled = store.CreateUntitled("print('hello')");   // Opened today, so Succeeded is true
 
-var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
+if (untitled.Succeeded)
+{
+    DocumentSnapshot created = untitled.Snapshot;   // untitled:Untitled-1
+
+    var saved = await store.SaveAsAsync(new(created.Identity, created.OnDiskStamp, path), cancellationToken);
+}
 ```
+
+`CreateUntitled` returns a `DocumentOpenResult` like `OpenAsync`, and answers `Opened` today. A host that wants no
+check of its own reads `Snapshot` after `Succeeded`.
 
 The document starts clean, with its text as the saved baseline and the new-file format of the open options.
 It takes the lowest name among `untitled:Untitled-1`, `untitled:Untitled-2` and so on that no tracked document
@@ -273,15 +281,21 @@ see [optimistic concurrency](#optimistic-concurrency).
 await using var store = new DocumentStore(new LocalDocumentFileSystem());
 
 var open = await store.OpenAsync(path, DocumentOpenOptions.Default, cancellationToken);
-DocumentSnapshot opened = open.Snapshot!;
+DocumentSnapshot opened = open.Snapshot!;   // check open.Succeeded first in real code
 
 DocumentSnapshot edited = store.Replace(new(opened.Identity, newText, opened.FileFormat)).Snapshot!;
 
 var saved = await store.SaveAsync(new(edited.Identity, edited.OnDiskStamp), cancellationToken);
 ```
 
-The example reads `Snapshot` with `!` for brevity. Check `Outcome` before you use a snapshot, because a
+The example reads `Snapshot` with `!` for brevity. Check `Succeeded` before you use a snapshot, because a
 failed open has none.
+
+Every result of a persist-lifecycle operation names its success set in one predicate, `Succeeded`, so a host does
+not spell the set itself: `Opened` or `AlreadyOpen` for an open, `Saved` for a save, `SavedAs` for a save-as,
+`Renamed` or `Unchanged` for a rename and a folder rename, `Deleted` for a delete, and `Reloaded` or `Unchanged` for
+a reload (`FileMissing` is no success). Where a success carries the snapshot (all of them but the folder rename), the
+predicate tells the compiler that `Snapshot` is set.
 
 1. `OpenAsync` returns the tracked snapshot. A missing path opens as a new empty document, and nothing
    reaches disk until the save.

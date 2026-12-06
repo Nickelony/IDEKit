@@ -164,25 +164,26 @@ public static class DocumentViewReloadHooksFactory
 
 	// Starts a host's report on the dispatcher and waits for it. The reload or the resolution succeeded and the views follow the file, so a
 	// fault of the host's report neither fails the pass nor keeps the files that wait behind this one from reloading.
-	private static Task ReportOnDispatcherAsync(IUiDispatcher dispatcher, Func<Task> reportAsync, CancellationToken cancellationToken)
+	private static async Task ReportOnDispatcherAsync(IUiDispatcher dispatcher, Func<Task> reportAsync, CancellationToken cancellationToken)
 	{
-		return StartOnDispatcherAsync(
-			dispatcher,
+		await StartOnDispatcherAsync(
+				dispatcher,
 
-			async () =>
-			{
-				try
+				async () =>
 				{
-					await reportAsync().ConfigureAwait(false);
-				}
-				catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
-				{
-					Surface(dispatcher, ExceptionDispatchInfo.Capture(exception));
-				}
+					try
+					{
+						await reportAsync().ConfigureAwait(false);
+					}
+					catch (Exception exception) when (exception is not OutOfMemoryException && !cancellationToken.IsCancellationRequested)
+					{
+						Surface(dispatcher, ExceptionDispatchInfo.Capture(exception));
+					}
 
-				return true;
-			}
-		);
+					return true;
+				}
+			)
+			.ConfigureAwait(false);
 	}
 
 	// Rethrows the fault on the dispatcher, where the toolkit's unhandled-exception handler sees it, as the coordinator does for a handler of

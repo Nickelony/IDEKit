@@ -52,7 +52,11 @@ public interface IDocumentStore : IAsyncDisposable, IDocumentReader
 	/// candidates of the document, or <see langword="null"/> for <see cref="DocumentStoreOptions.OpenDefaults"/>.
 	/// <see cref="DocumentOpenOptions.CreateIfMissing"/> has no effect.
 	/// </param>
-	/// <returns>The <see cref="DocumentOpenOutcome.Opened"/> outcome with the snapshot of the new document.</returns>
+	/// <returns>
+	/// The <see cref="DocumentOpenOutcome.Opened"/> outcome with the snapshot of the new document: it returns
+	/// <see cref="DocumentOpenOutcome.Opened"/> today, so <see cref="DocumentOpenResult.Succeeded"/> is
+	/// <see langword="true"/> and the snapshot is set.
+	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="initialText"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ObjectDisposedException">The store has been disposed.</exception>
 	/// <remarks>

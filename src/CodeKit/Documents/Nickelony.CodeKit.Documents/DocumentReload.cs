@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.FileSystem;
 using Nickelony.Toolkit.TextFiles;
@@ -103,4 +104,11 @@ public sealed record DocumentReloadResult(
 	DocumentSnapshot? Snapshot,
 	FileStamp? ObservedOnDiskStamp = null,
 	DocumentOperationFailure? Failure = null
-);
+)
+{
+	/// <summary>
+	/// Whether the operation succeeded: the document follows the file: it was reloaded (<see cref="DocumentReloadOutcome.Reloaded"/>) or already matched it (<see cref="DocumentReloadOutcome.Unchanged"/>), and the snapshot is set. <see cref="DocumentReloadOutcome.FileMissing"/> is no success, though a reload pass does not report it as a failure.
+	/// </summary>
+	[MemberNotNullWhen(true, nameof(Snapshot))]
+	public bool Succeeded => Outcome is DocumentReloadOutcome.Reloaded or DocumentReloadOutcome.Unchanged;
+}
