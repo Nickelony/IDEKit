@@ -621,22 +621,26 @@ public sealed partial class SignatureHelpController : IDisposable
 		try
 		{
 			await _dispatcher
-				.InvokeAsync(() =>
-				{
-					if (failure is not null && !_lifetime.IsDisposed)
-						LogSignatureHelpRequestFailed(_logger, failure);
-
-					// Only the request that currently owns the in-flight state may clear it, so a superseded request
-					// that completes later cannot clear its successor's state.
-					if (ReferenceEquals(_inFlightRequest, request))
+				.InvokeAsync(
+					() =>
 					{
-						_inFlightRequest = null;
-						stateClearedOnDispatcher = true;
+						if (failure is not null && !_lifetime.IsDisposed)
+							LogSignatureHelpRequestFailed(_logger, failure);
 
-						if (!_lifetime.IsDisposed)
-							UpdatePresentationState();
-					}
-				})
+						// Only the request that currently owns the in-flight state may clear it, so a superseded request
+						// that completes later cannot clear its successor's state.
+						if (ReferenceEquals(_inFlightRequest, request))
+						{
+							_inFlightRequest = null;
+							stateClearedOnDispatcher = true;
+
+							if (!_lifetime.IsDisposed)
+								UpdatePresentationState();
+						}
+					},
+
+					CancellationToken.None
+				)
 				.ConfigureAwait(true);
 		}
 		catch (OperationCanceledException)

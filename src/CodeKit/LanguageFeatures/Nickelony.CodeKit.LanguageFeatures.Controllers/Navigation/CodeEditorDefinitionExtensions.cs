@@ -558,16 +558,20 @@ public static class CodeEditorDefinitionExtensions
 			try
 			{
 				await editor
-					.Dispatcher.InvokeAsync(() =>
-					{
-						canceled = cancellationToken.IsCancellationRequested;
+					.Dispatcher.InvokeAsync(
+						() =>
+						{
+							canceled = cancellationToken.IsCancellationRequested;
 
-						if (canceled)
-							return;
+							if (canceled)
+								return;
 
-						jump = editor.BeginJump(documentUri);
-						navigation = tryNavigateToOtherDocumentAsync(target.Location, cancellationToken);
-					})
+							jump = editor.BeginJump(documentUri);
+							navigation = tryNavigateToOtherDocumentAsync(target.Location, cancellationToken);
+						},
+
+						CancellationToken.None
+					)
 					.ConfigureAwait(true);
 
 				if (canceled)
@@ -597,20 +601,24 @@ public static class CodeEditorDefinitionExtensions
 		bool navigated = false;
 
 		await editor
-			.Dispatcher.InvokeAsync(() =>
-			{
-				canceled = cancellationToken.IsCancellationRequested;
+			.Dispatcher.InvokeAsync(
+				() =>
+				{
+					canceled = cancellationToken.IsCancellationRequested;
 
-				if (canceled || !IsCurrentVersion(editor, version))
-					return;
+					if (canceled || !IsCurrentVersion(editor, version))
+						return;
 
-				using NavigationStep? jump = editor.BeginJump(documentUri);
+					using NavigationStep? jump = editor.BeginJump(documentUri);
 
-				navigated = ApplyPosition(editor, start);
+					navigated = ApplyPosition(editor, start);
 
-				if (navigated)
-					jump?.Complete();
-			})
+					if (navigated)
+						jump?.Complete();
+				},
+
+				CancellationToken.None
+			)
 			.ConfigureAwait(true);
 
 		if (canceled)

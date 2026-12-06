@@ -281,7 +281,7 @@ public sealed class EditorTabCloser : IDisposable
 	{
 		IReadOnlyList<EditorTab> chosen = [];
 
-		await _dispatcher.InvokeAsync(() => chosen = choose()).ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(() => chosen = choose(), CancellationToken.None).ConfigureAwait(false);
 
 		foreach (EditorTab tab in chosen)
 		{
@@ -289,7 +289,7 @@ public sealed class EditorTabCloser : IDisposable
 
 			bool needsAnswer = false;
 
-			await _dispatcher.InvokeAsync(() => needsAnswer = NeedsAnswer(tab)).ConfigureAwait(false);
+			await _dispatcher.InvokeAsync(() => needsAnswer = NeedsAnswer(tab), CancellationToken.None).ConfigureAwait(false);
 
 			if (needsAnswer && await AskAsync(tab, cancellationToken).ConfigureAwait(false) != EditorTabCloseDecision.Close)
 				return new EditorTabCloseResult(EditorTabCloseOutcome.Declined, closed, tab);
@@ -297,11 +297,15 @@ public sealed class EditorTabCloser : IDisposable
 			bool removed = false;
 
 			await _dispatcher
-				.InvokeAsync(() =>
-				{
-					removed = tab.IsOpen;
-					_layout.Remove(tab);
-				})
+				.InvokeAsync(
+					() =>
+					{
+						removed = tab.IsOpen;
+						_layout.Remove(tab);
+					},
+
+					CancellationToken.None
+				)
 				.ConfigureAwait(false);
 
 			if (removed)
@@ -317,7 +321,7 @@ public sealed class EditorTabCloser : IDisposable
 	{
 		Task<EditorTabCloseDecision>? asked = null;
 
-		await _dispatcher.InvokeAsync(() => asked = _confirmCloseAsync(tab, cancellationToken)).ConfigureAwait(false);
+		await _dispatcher.InvokeAsync(() => asked = _confirmCloseAsync(tab, cancellationToken), CancellationToken.None).ConfigureAwait(false);
 
 		return await (asked ?? throw new InvalidOperationException("The dispatcher completed the call without running the hook.")).ConfigureAwait(
 			false
