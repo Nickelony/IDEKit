@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
@@ -156,10 +155,8 @@ public sealed class ProtocolEnumSerializationTests
 	[TestMethod]
 	public void TextDocumentSyncKind_PlainDeserializationKeepsANumberOutsideTheDefinedRangeAsAnUnnamedValue()
 	{
-		JsonSerializerOptions messages = LspSerialization.ForMessages(NullLogger.Instance);
-
 		Assert.AreEqual(TextDocumentSyncKind.Incremental, JsonSerializer.Deserialize<TextDocumentSyncKind>("2"));
 		Assert.AreEqual((TextDocumentSyncKind)7, JsonSerializer.Deserialize<TextDocumentSyncKind>("7"));
-		Assert.AreEqual((TextDocumentSyncKind)7, JsonSerializer.Deserialize<TextDocumentSyncKind>("7", messages));
+		Assert.AreEqual((TextDocumentSyncKind)7, WireJsonTestHelpers.Deserialize<TextDocumentSyncKind>("7"));
 	}
 }
