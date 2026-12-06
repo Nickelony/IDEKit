@@ -153,7 +153,8 @@ is the one the task names, or else the workspace folder of the context, or else 
 - **A callback returns promptly.** The thread that calls it also drains the pipe, and a callback that touches
   the UI marshals to the UI thread.
 - **A callback that throws does not stop the run.** Its exception goes to the `reportFault` that the runner
-  was constructed with.
+  was constructed with, which runs on the thread of the callback and one call at a time, so it returns promptly and
+  marshals to the UI thread itself.
 - **A run that ends publishes the problems.** A task that is not a background task publishes one
   `TaskProblemSet` when the tool exits, whatever its exit code is, and an empty set when it found nothing.
 - **A set replaces the earlier one.** A host that lists problems replaces the earlier problems of `TaskName`

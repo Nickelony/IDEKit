@@ -26,7 +26,8 @@ public sealed class TaskRunner
 	/// Starts the tool; <see langword="null"/> uses a new <see cref="ProcessRunner"/> with its defaults.
 	/// </param>
 	/// <param name="reportFault">
-	/// Receives the exception that a callback of a request threw, or <see langword="null"/> to drop it.
+	/// Receives the exception that a callback of a request threw, on the thread-pool thread that ran the callback and one
+	/// call at a time; it returns promptly and marshals to a UI thread itself. <see langword="null"/> drops it.
 	/// </param>
 	public TaskRunner(IProcessRunner? processRunner = null, Action<Exception>? reportFault = null)
 	{
