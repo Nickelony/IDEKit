@@ -35,7 +35,7 @@ public sealed record MarkdownEmphasis(MarkdownEmphasisKind Kind, IReadOnlyList<M
 /// <summary>A link or an autolink, with its target as the source wrote it.</summary>
 /// <param name="Url">
 /// The target as written, which may be empty or relative; an email autolink has the <c>mailto:</c> target of its
-/// address. The model decides nothing about it: <see cref="Planning.MarkdownRenderPlanner"/> opens it only when it is absolute,
+/// address. The model decides nothing about it: <c>MarkdownRenderPlanner</c> opens it only when it is absolute,
 /// its scheme is supported and the options set an opener.
 /// </param>
 /// <param name="Inlines">The link's displayed content.</param>
@@ -45,7 +45,7 @@ public sealed record MarkdownLink(string Url, IReadOnlyList<MarkdownInline> Inli
 /// <param name="Url">The image target as written, or <see langword="null"/> when the image has none.</param>
 /// <param name="AltInlines">The alt content of the image, which is empty when the image has no alt text.</param>
 /// <remarks>
-/// <see cref="Planning.MarkdownRenderPlanner"/> shows the alt content, or a muted placeholder with the target
+/// <c>MarkdownRenderPlanner</c> shows the alt content, or a muted placeholder with the target
 /// when the alt content is empty, so the image stays visible in the flow.
 /// </remarks>
 public sealed record MarkdownImage(string? Url, IReadOnlyList<MarkdownInline> AltInlines) : MarkdownInline;

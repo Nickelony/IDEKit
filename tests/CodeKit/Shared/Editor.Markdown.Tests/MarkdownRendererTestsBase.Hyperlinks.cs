@@ -409,7 +409,7 @@ public abstract partial class MarkdownRendererTestsBase
 	}
 
 	[TestMethod]
-	public void CreateContent_OpenExternalUriThrows_LogsWarningEvent2001()
+	public void CreateContent_OpenLinkFallbackThrows_LogsWarningEvent2001()
 	{
 		var logger = new RecordingLogger();
 		var options = new MarkdownRenderOptions { OpenLinkFallback = _ => throw new InvalidOperationException("opener failure"), Logger = logger };

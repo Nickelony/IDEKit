@@ -52,8 +52,8 @@ public static class MarkdownDocumentModelBuilder
 	/// <exception cref="ArgumentNullException"><paramref name="markdown"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// The model is the parse and holds no decision of the host: a link keeps its target as written, and an image keeps
-	/// its target and its alt content. <see cref="Planning.MarkdownRenderPlanner"/> decides which links open and what an image
-	/// without alt text shows, from the <see cref="MarkdownRenderOptions"/> of the render.
+	/// its target and its alt content. <c>MarkdownRenderPlanner</c> decides which links open and what an image
+	/// without alt text shows, from the <c>MarkdownRenderOptions</c> of the render.
 	/// </remarks>
 	public static MarkdownDocumentModel Build(string markdown)
 	{
