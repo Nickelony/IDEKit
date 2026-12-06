@@ -61,6 +61,8 @@ public sealed partial class ColorThemeReader
 	/// <returns>
 	/// The theme, or the issue that stopped the read; a file that cannot be read is an issue at line 1, column 1.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException"><paramref name="path"/> is empty, or is no valid path.</exception>
 	public ColorThemeReadResult ReadFile(string path, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(path);
@@ -107,6 +109,11 @@ public sealed partial class ColorThemeReader
 	/// <see langword="null"/> takes the <c>type</c> of the text, or the kind of its background when it has none.
 	/// </param>
 	/// <returns>The theme, or the issue that stopped the read.</returns>
+	/// <exception cref="ArgumentNullException"><paramref name="json"/> is <see langword="null"/>.</exception>
+	/// <exception cref="ArgumentException">
+	/// The text names an <c>include</c> and <paramref name="baseDirectory"/> is not a fully qualified path.
+	/// An include that is no valid path, such as one with a null character, is an issue at the include instead.
+	/// </exception>
 	public ColorThemeReadResult Read(string json, string? baseDirectory = null, ColorThemeKind? kind = null)
 	{
 		ArgumentNullException.ThrowIfNull(json);
@@ -157,7 +164,19 @@ public sealed partial class ColorThemeReader
 		if (depth >= MaxIncludeDepth)
 			throw file.Fail(include.Offset, "The includes nest too deeply.");
 
-		string includedPath = Path.GetFullPath(include.Text, baseDirectory);
+		if (!Path.IsPathFullyQualified(baseDirectory))
+			throw new ArgumentException("The folder of an include must be a fully qualified path.", nameof(baseDirectory));
+
+		string includedPath;
+
+		try
+		{
+			includedPath = Path.GetFullPath(include.Text, baseDirectory);
+		}
+		catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+		{
+			throw file.Fail(include.Offset, $"The include '{include.Text}' is not a valid path: {exception.Message}", exception);
+		}
 
 		if (!chain.Add(includedPath))
 			throw file.Fail(include.Offset, $"The include '{include.Text}' leads back to a file that is being read.");

@@ -43,6 +43,7 @@ public sealed class SemanticTokenStyleSet
 	/// The style of the most specific rule that sets each property: the foreground, and each of bold, italic,
 	/// underline and strikethrough come from the first rule in the order of specificity that sets it.
 	/// </returns>
+	/// <exception cref="ArgumentNullException"><paramref name="tokenType"/> is <see langword="null"/>.</exception>
 	public TokenStyle Resolve(string tokenType, IReadOnlyList<string>? modifiers = null, string? languageId = null)
 	{
 		ArgumentNullException.ThrowIfNull(tokenType);

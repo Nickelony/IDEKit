@@ -594,6 +594,32 @@ public sealed class ColorThemeReaderTests
 	}
 
 	[TestMethod]
+	public void Read_AnIncludeWithANullCharacter_ReportsTheIssueAtTheIncludeInsteadOfThrowing()
+	{
+		using var directory = new TemporaryFolder("themes-");
+
+		ColorThemeReadResult result = new ColorThemeReader().Read("""{ "include": "./base\u0000.json" }""", directory.Path);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.AreEqual(1, result.Issue.LineNumber);
+		Assert.AreEqual(14, result.Issue.ColumnNumber);
+		Assert.IsInstanceOfType<ArgumentException>(result.Issue.Exception);
+	}
+
+	[TestMethod]
+	public void Read_AnIncludeWithAFolderThatIsNotFullyQualified_Throws()
+		=> Assert.ThrowsExactly<ArgumentException>(() => new ColorThemeReader().Read("""{ "include": "./base.json" }""", "themes"));
+
+	[TestMethod]
+	public void Read_ANullText_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorThemeReader().Read(null!));
+
+	[TestMethod]
+	public void ReadFile_ANullPath_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new ColorThemeReader().ReadFile(null!));
+
+	[TestMethod]
+	public void ReadFile_AnEmptyPath_Throws() => Assert.ThrowsExactly<ArgumentException>(() => new ColorThemeReader().ReadFile(string.Empty));
+
+	[TestMethod]
 	public void Read_AnIncludeWithAFolder_ResolvesTheFileInIt()
 	{
 		using var directory = new TemporaryFolder("themes-");
