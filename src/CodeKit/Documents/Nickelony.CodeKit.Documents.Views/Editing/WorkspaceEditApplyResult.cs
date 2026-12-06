@@ -1,4 +1,5 @@
 using Nickelony.CodeKit.Documents;
+using Nickelony.CodeKit.Documents.Failures;
 using Nickelony.CodeKit.Documents.Replacement;
 using Nickelony.CodeKit.Documents.Views.Coordination;
 using Nickelony.Toolkit.LocalPaths;
@@ -8,6 +9,10 @@ namespace Nickelony.CodeKit.Documents.Views.Editing;
 /// <summary>
 /// Contains the outcome of applying a language-server edit through a <see cref="WorkspaceEditApplier"/>.
 /// </summary>
+/// <remarks>
+/// <see cref="Outcome"/> is the one verdict, and <see cref="Succeeded"/> tests it. The other members keep the detail
+/// that a host reads to say what changed and why the apply ended.
+/// </remarks>
 /// <param name="Plan">
 /// The plan of the edit; when it did not succeed, no document changed. An apply canceled before it planned carries
 /// a plan with no target and no issue.
@@ -28,6 +33,34 @@ public sealed record WorkspaceEditApplyResult(
 	IReadOnlyDictionary<DocumentUri, DocumentViewSynchronizationResult> ViewSynchronization
 )
 {
+	/// <summary>How the apply ended, so a host reads one member for its answer to the server or the user.</summary>
+	/// <remarks>
+	/// The applier sets it from the detail members in the order the apply can end: the confirmation, then the file
+	/// operation that failed, then a plan with an issue, then the replacement. The saves of
+	/// <see cref="WorkspaceEditApplierOptions.SaveUnattachedDocuments"/> are no part of it, because
+	/// <see cref="FailedSaves"/> and <see cref="NotSavedDocuments"/> report them. A result that no applier built
+	/// reports <see cref="WorkspaceEditApplyOutcome.Unknown"/>.
+	/// </remarks>
+	public WorkspaceEditApplyOutcome Outcome { get; init; }
+
+	/// <summary>
+	/// Explains how the apply ended when it ended on a failure: the failed file operation for
+	/// <see cref="WorkspaceEditApplyOutcome.ResourceOperationFailed"/>, and the failure of the replacement or of the
+	/// canceled step for <see cref="WorkspaceEditApplyOutcome.PartiallyApplied"/> and
+	/// <see cref="WorkspaceEditApplyOutcome.Canceled"/>; otherwise, <see langword="null"/>.
+	/// </summary>
+	/// <remarks>
+	/// A declined or refused edit has no failure of its own: <see cref="Confirmation"/> says which it was, and
+	/// <see cref="Plan"/> lists the issues of a refused plan.
+	/// </remarks>
+	public DocumentOperationFailure? Failure { get; init; }
+
+	/// <summary>
+	/// Whether every step of the edit completed: <see cref="Outcome"/> is
+	/// <see cref="WorkspaceEditApplyOutcome.Applied"/>.
+	/// </summary>
+	public bool Succeeded => Outcome == WorkspaceEditApplyOutcome.Applied;
+
 	/// <summary>
 	/// How the confirmation of an edit with change annotations ended;
 	/// <see cref="WorkspaceEditConfirmationOutcome.NotRequired"/> for any other edit.

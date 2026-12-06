@@ -132,7 +132,7 @@ public sealed class WorkspaceEditApplier
 			confirmation = await ConfirmAsync(edit.AnnotationGroups, cancellationToken).ConfigureAwait(false);
 
 			if (confirmation != WorkspaceEditConfirmationOutcome.Accepted)
-				return Refused(confirmation, _coordinator.Documents.Options);
+				return WithVerdict(Refused(confirmation, _coordinator.Documents.Options));
 		}
 
 		WorkspaceEditApplyResult applied = await (
@@ -141,9 +141,70 @@ public sealed class WorkspaceEditApplier
 				: ApplyObservedTextAsync(edit, observer, cancellationToken)
 		).ConfigureAwait(false);
 
-		return applied with
+		return WithVerdict(
+			applied with
+			{
+				Confirmation = confirmation,
+			}
+		);
+	}
+
+	// The verdict is read from the detail members, in the order the apply can end. The apply stops at the first step that does not complete, so
+	// a failed file operation and a refused plan never come together. A canceled token ends the apply as Canceled while nothing changed, and as
+	// PartiallyApplied after a change, as the replacement result reports it.
+	private static WorkspaceEditApplyResult WithVerdict(WorkspaceEditApplyResult result)
+	{
+		if (result.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
 		{
-			Confirmation = confirmation,
+			return result with
+			{
+				Outcome = WorkspaceEditApplyOutcome.NotConfirmed,
+			};
+		}
+
+		ResourceOperationResult? failedStep = result.ResourceOperations.FirstOrDefault(static step =>
+			step.Outcome == ResourceOperationOutcome.Failed
+		);
+		bool stepCanceled = failedStep?.Failure?.Code == DocumentOperationFailureCodes.Canceled;
+
+		if (failedStep is not null && !stepCanceled)
+		{
+			return result with
+			{
+				Outcome = WorkspaceEditApplyOutcome.ResourceOperationFailed,
+				Failure = failedStep.Failure,
+			};
+		}
+
+		if (failedStep is null && !result.Plan.Succeeded)
+		{
+			return result with
+			{
+				Outcome = WorkspaceEditApplyOutcome.PlanRefused,
+			};
+		}
+
+		DocumentReplacementOutcome? replacement = result.Replacement?.Outcome;
+
+		if (failedStep is null && replacement == DocumentReplacementOutcome.Applied)
+		{
+			return result with
+			{
+				Outcome = WorkspaceEditApplyOutcome.Applied,
+			};
+		}
+
+		bool changed =
+			result.Replacement is { ChangedDocumentUris.Count: > 0 }
+			|| result.ResourceOperations.Any(static step => step.Outcome == ResourceOperationOutcome.Applied);
+
+		return result with
+		{
+			Outcome = (stepCanceled || replacement == DocumentReplacementOutcome.Canceled) && !changed
+				? WorkspaceEditApplyOutcome.Canceled
+				: WorkspaceEditApplyOutcome.PartiallyApplied,
+
+			Failure = failedStep?.Failure ?? result.Replacement?.Failure,
 		};
 	}
 

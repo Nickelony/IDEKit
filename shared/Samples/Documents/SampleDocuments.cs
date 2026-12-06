@@ -557,7 +557,7 @@ internal sealed class SampleDocuments : IAsyncDisposable
 	{
 		WorkspaceEditApplyResult applied = await _applier.ApplyAsync(edit);
 
-		if (applied.Confirmation is WorkspaceEditConfirmationOutcome.Declined or WorkspaceEditConfirmationOutcome.NoHook)
+		if (applied.Outcome == WorkspaceEditApplyOutcome.NotConfirmed)
 			throw new SampleEditDeclinedException();
 
 		// A saved document is clean, so the store need not keep the ones the apply opened; a document whose save failed or that stayed
@@ -568,29 +568,30 @@ internal sealed class SampleDocuments : IAsyncDisposable
 				await _coordinator.CloseAsync(new DocumentCloseRequest(saved.Identity));
 		}
 
-		ResourceOperationResult? failedStep = applied.ResourceOperations.FirstOrDefault(static step =>
-			step.Outcome == ResourceOperationOutcome.Failed
-		);
+		if (!applied.Succeeded)
+			throw new InvalidOperationException(DescribeFailure(applied));
 
-		if (failedStep is not null)
-			throw new InvalidOperationException($"A file operation of the edit failed and ended it: {failedStep.Failure?.Message}");
+		return applied.Replacement?.ChangedDocumentUris.Count ?? 0;
+	}
 
-		if (!applied.Plan.Succeeded)
+	// One outcome of the apply names each way it ends, a cancellation included, so the sample reads no detail member to find which.
+	private string DescribeFailure(WorkspaceEditApplyResult applied)
+	{
+		switch (applied.Outcome)
 		{
-			WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
-			throw new InvalidOperationException($"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.");
+			case WorkspaceEditApplyOutcome.ResourceOperationFailed:
+				return $"A file operation of the edit failed and ended it: {applied.Failure?.Message}";
+
+			case WorkspaceEditApplyOutcome.PlanRefused:
+				WorkspaceEditPlanIssue issue = applied.Plan.Issues[0];
+				return $"The edit cannot be applied: {issue.Kind} in {Path.GetFileName(PathOf(issue.DocumentUri))}.";
+
+			case WorkspaceEditApplyOutcome.PartiallyApplied:
+				return $"The edit was applied to {applied.Replacement?.ChangedDocumentUris.Count ?? 0} document(s) only: {applied.Failure?.Message}";
+
+			default:
+				return $"The edit did not apply: {applied.Outcome}.";
 		}
-
-		DocumentReplacementResult replaced = applied.Replacement!;
-
-		if (replaced.Outcome != DocumentReplacementOutcome.Applied)
-		{
-			throw new InvalidOperationException(
-				$"The edit was applied to {replaced.ChangedDocumentUris.Count} document(s) only: {replaced.Failure?.Message}"
-			);
-		}
-
-		return replaced.ChangedDocumentUris.Count;
 	}
 
 	/// <summary>

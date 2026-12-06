@@ -57,6 +57,9 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), TestContext.CancellationToken);
 
 		Assert.IsTrue(result.Plan.Succeeded);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
+		Assert.IsTrue(result.Succeeded);
+		Assert.IsNull(result.Failure);
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreSequenceEqual([host.First, host.Second], [.. result.Replacement!.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
@@ -108,6 +111,8 @@ public sealed class WorkspaceEditApplierTests
 		);
 
 		Assert.IsFalse(result.Plan.Succeeded);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, result.Outcome);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(FirstText, first.Text);
@@ -129,6 +134,7 @@ public sealed class WorkspaceEditApplierTests
 
 		Assert.AreEqual(host.First, issue.DocumentUri.LocalPath);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.PendingEditsNotPublished, issue.Kind);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, result.Outcome);
 		Assert.IsNull(result.Replacement);
 		Assert.AreEqual(FirstText, host.ContentOf(host.First));
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
@@ -156,6 +162,8 @@ public sealed class WorkspaceEditApplierTests
 		);
 
 		Assert.AreEqual(DocumentReplacementFailureCodes.TargetNotChanged, replacement.Failure?.Code);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreSame(replacement.Failure, result.Failure);
 		Assert.AreSequenceEqual([host.First], [.. replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual("local renamed = 1\nprint(renamed)", host.ContentOf(host.First));
 		Assert.AreEqual("return typed", host.ContentOf(host.Second));
@@ -164,6 +172,9 @@ public sealed class WorkspaceEditApplierTests
 	// A cancellation before the plan reports what a cancellation before the first replacement does, beside a plan that names nothing to change.
 	private static void AssertCanceledBeforeThePlan(WorkspaceEditApplyResult result)
 	{
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Canceled, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.IsFalse(result.Succeeded);
 		Assert.IsTrue(result.Plan.Succeeded);
 		Assert.IsEmpty(result.Plan.Targets);
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
@@ -335,9 +346,38 @@ public sealed class WorkspaceEditApplierTests
 		WorkspaceEditApplyResult result = await new WorkspaceEditApplier(host.Coordinator).ApplyAsync(Rename(host), cancellation.Token);
 
 		Assert.AreEqual(DocumentReplacementOutcome.PartiallyApplied, result.Replacement?.Outcome);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
 		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Replacement!.Failure?.Code);
 		Assert.AreSequenceEqual([host.First], [.. result.Replacement.ChangedDocumentUris.Select(uri => uri.LocalPath)]);
 		Assert.AreEqual(SecondText, host.ContentOf(host.Second));
+	}
+
+	[TestMethod]
+	public async Task ApplyAsync_ATokenCanceledAfterATextRunChangedADocument_IsPartiallyAppliedNotCanceled()
+	{
+		await using var host = new TestHost();
+		using var cancellation = new CancellationTokenSource();
+
+		TextView first = await host.AttachAsync(host.First, "first");
+		first.OnReplaced = cancellation.Cancel;
+
+		var applier = new WorkspaceEditApplier(host.Coordinator, new WorkspaceEditApplierOptions { OpenOptions = s_openOptions });
+
+		// The text run replaces the first document and cancels the token with it, so the delete never starts.
+		WorkspaceEditApplyResult result = await applier.ApplyAsync(
+			new WorkspaceEdit([
+				new TextDocumentEdit(TestDocumentUris.Of(host.First), [Edit(line: 0, startCharacter: 6, endCharacter: 11, newText: "renamed")]),
+				new DeleteFile(TestDocumentUris.Of(host.Second)),
+			]),
+
+			cancellation.Token
+		);
+
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PartiallyApplied, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.Canceled, result.Failure?.Code);
+		Assert.AreEqual("local renamed = 1\nprint(value)", host.ContentOf(host.First));
+		Assert.IsTrue(File.Exists(host.Second));
 	}
 
 	[TestMethod]

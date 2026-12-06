@@ -706,6 +706,19 @@ Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescri
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.UndoDescription.init -> void
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.get -> long
 Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplierOptions.MaxKeptContentBytes.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.Applied = 1 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.Canceled = 6 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.NotConfirmed = 2 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.PartiallyApplied = 5 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.PlanRefused = 3 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.ResourceOperationFailed = 4 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome.Unknown = 0 -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Failure.get -> Nickelony.CodeKit.Documents.Failures.DocumentOperationFailure?
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Failure.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Outcome.get -> Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyOutcome
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Outcome.init -> void
+Nickelony.CodeKit.Documents.Views.Editing.WorkspaceEditApplyResult.Succeeded.get -> bool
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.<Clone>$() -> Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels!
 Nickelony.CodeKit.Documents.Views.Review.ChangeReviewLabels.AcceptAllCaption.get -> string!

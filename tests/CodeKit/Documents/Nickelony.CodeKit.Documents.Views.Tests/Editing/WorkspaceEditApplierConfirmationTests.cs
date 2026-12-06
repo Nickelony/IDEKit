@@ -93,6 +93,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 
 		Assert.AreEqual(1, asked);
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Declined, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.NotConfirmed, result.Outcome);
 		Assert.IsNull(result.Replacement);
 
 		AssertNothingChanged(host, result);
@@ -117,6 +118,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 
 		Assert.AreEqual(1, asked);
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Accepted, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.HasCount(2, result.SavedDocuments);
 		Assert.AreEqual("-- a\n" + FirstText, File.ReadAllText(host.First));
@@ -131,6 +133,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		WorkspaceEditApplyResult result = await Applier(host, confirm: null).ApplyAsync(EditOfBoth(host, s_confirmed), TestContext.CancellationToken);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.NoHook, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.NotConfirmed, result.Outcome);
 		Assert.IsNull(result.Replacement);
 
 		AssertNothingChanged(host, result);
@@ -147,6 +150,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 		);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.NoHook, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.NotConfirmed, result.Outcome);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
 	}
@@ -277,6 +281,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 
 		Assert.AreEqual(0, asked);
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Canceled, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));
@@ -302,6 +307,7 @@ public sealed class WorkspaceEditApplierConfirmationTests
 			.ApplyAsync(EditOfBoth(host, s_confirmed), cancellation.Token);
 
 		Assert.AreEqual(WorkspaceEditConfirmationOutcome.Canceled, result.Confirmation);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Canceled, result.Outcome);
 		Assert.AreEqual(DocumentReplacementOutcome.Canceled, result.Replacement?.Outcome);
 		Assert.AreEqual(FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(SecondText, File.ReadAllText(host.Second));

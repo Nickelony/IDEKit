@@ -42,6 +42,7 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			.ApplyAsync(new WorkspaceEdit([new CreateFile(TestDocumentUris.Of(path))]), TestContext.CancellationToken);
 
 		Assert.AreEqual(ResourceOperationOutcome.Applied, Only(result).Outcome);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Applied, result.Outcome);
 		Assert.IsTrue(result.Plan.Succeeded);
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.IsEmpty(result.Replacement!.TargetResults);
@@ -433,6 +434,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
 		Assert.AreEqual(DocumentViewOperationFailureCodes.ViewHoldsPendingEdits, Only(result).Failure?.Code);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.ResourceOperationFailed, result.Outcome);
+		Assert.AreSame(Only(result).Failure, result.Failure);
 		Assert.IsTrue(File.Exists(host.First));
 	}
 
@@ -456,6 +459,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 		Assert.AreEqual("-- one\n" + TestHost.FirstText, File.ReadAllText(host.First));
 		Assert.AreEqual(TestHost.SecondText, File.ReadAllText(host.Second));
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
+
+		// A named cause outranks the earlier change: the failed step is the verdict, and the detail says what the steps before it did.
+		Assert.AreEqual(WorkspaceEditApplyOutcome.ResourceOperationFailed, result.Outcome);
+		Assert.IsFalse(result.Succeeded);
 		Assert.AreEqual(DocumentReplacementOutcome.Applied, result.Replacement?.Outcome);
 		Assert.AreEqual(host.First, Assert.ContainsSingle(result.Replacement!.ChangedDocumentUris).LocalPath);
 	}
@@ -478,6 +485,8 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 			);
 
 		Assert.IsFalse(result.Plan.Succeeded);
+		Assert.AreEqual(WorkspaceEditApplyOutcome.PlanRefused, result.Outcome);
+		Assert.IsNull(result.Failure);
 		Assert.AreEqual(WorkspaceEditPlanIssueKind.InvalidRange, Assert.ContainsSingle(result.Plan.Issues).Kind);
 		Assert.IsFalse(File.Exists(host.Second));
 		Assert.IsTrue(File.Exists(host.First));
@@ -497,6 +506,10 @@ public sealed class WorkspaceEditApplierResourceOperationTests
 
 		Assert.AreEqual(ResourceOperationOutcome.Failed, Only(result).Outcome);
 		Assert.AreEqual("Canceled", Only(result).Failure?.Code);
+
+		// The canceled step is no failure of the edit: nothing changed, so the verdict is the cancellation.
+		Assert.AreEqual(WorkspaceEditApplyOutcome.Canceled, result.Outcome);
+		Assert.AreSame(Only(result).Failure, result.Failure);
 		Assert.IsTrue(File.Exists(host.First));
 	}
 

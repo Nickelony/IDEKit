@@ -166,8 +166,9 @@ using var provider = new LanguageServerFeatureProvider(profile, [workspaceRoot],
   may mark the changes of its edit as needing confirmation. The annotations arrive in `TextEdit.Annotation`
   and `ResourceOperation.Annotation`, and `WorkspaceEditApplier` asks through
   `WorkspaceEditApplierOptions.ConfirmAnnotatedEditAsync` before it changes anything.
-- A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Confirmation` is
-  `NotRequired` or `Accepted`.
+- A host answers the server that the edit was applied only when `WorkspaceEditApplyResult.Succeeded` is true.
+  `Confirmation` says only how the question to the user ended, and an accepted edit can still have a refused plan or
+  a failed file operation, which `Outcome` reports.
 - A server's edit can name any file the user can write, whatever the workspace roots are, so a host that confines
   the server to its workspace refuses an edit outside it in the `ApplyWorkspaceEditAsync` hook.
 - When the `ApplyWorkspaceEditAsync` hook throws, the server hears only that the host did not apply the edit.

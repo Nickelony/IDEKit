@@ -14,6 +14,9 @@ var edits = new WorkspaceEditApplier(
     new WorkspaceEditApplierOptions { OpenOptions = DocumentOpenOptions.Default with { CreateIfMissing = false } });
 
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
+
+if (!result.Succeeded)
+    ShowStatus($"The edit did not apply: {result.Outcome}.");
 ```
 
 A host that wants the user to see a rename before it applies shows a `RenamePreview`. `IRenameProvider` first
@@ -107,8 +110,8 @@ coordinator's `ReplaceAsync`, so a document keeps the user's text in two cases:
   `ViewHoldsPendingEdits`.
 
 > [!WARNING]
-> An apply can change some documents and then fail on the others, so the host reads `Replacement` to learn
-> which documents changed.
+> An apply can change some documents and then fail on the others, which `Outcome` reports as `PartiallyApplied`,
+> so the host reads `Replacement` to learn which documents changed.
 
 `ViewSynchronization` maps each document that the replacements reached or the views blocked to its view
 synchronization, so a host sees a view that held edits or did not follow. In both cases, an earlier document
@@ -141,6 +144,25 @@ names those documents, including after a canceled or partial apply, and it never
 store tracked before the apply. A host therefore closes a document only when `OpenedDocuments` names it, and
 it leaves the others to whatever else holds them. The [view lifecycle and concurrency
 guide](DocumentViewsLifecycleGuide.md#closing-documents) describes closing documents.
+
+### The verdict of an apply
+
+`Outcome` of the result is the one verdict of an apply, and `Succeeded` is true only for `Applied`. The applier reads
+the verdict from the detail members in the order an apply can end, so a host needs no other member to answer the
+server or to tell the user:
+
+| `Outcome` | What ended the apply |
+| --- | --- |
+| `Applied` | Every step completed: the documents hold the new text and each file operation ran. |
+| `NotConfirmed` | The host declined an annotated edit, or no hook asked; `Confirmation` says which. Nothing changed. |
+| `PlanRefused` | The plan of a run of text edits has an issue, which `Plan` lists, so that run changed no document. The steps before it of an edit with file operations stay applied. |
+| `ResourceOperationFailed` | A file operation failed; `Failure` is its failure, and the steps before it stay applied. |
+| `PartiallyApplied` | A replacement was not applied, or the token was canceled after a change; `Failure` says why, and `Replacement` lists the documents that changed. |
+| `Canceled` | The token was canceled before the apply changed any document or file; `Failure` says where. |
+
+The saves that `SaveUnattachedDocuments` runs are no part of the verdict: `FailedSaves` and `NotSavedDocuments` report
+them. A host that switches over `Outcome` keeps a default branch, because the set can grow, and counts a member it does
+not know as not applied.
 
 ### File operations in an edit
 
@@ -188,6 +210,7 @@ var edits = new WorkspaceEditApplier(
 
 WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 // result.Confirmation: NotRequired, Accepted, Declined, NoHook or Canceled.
+// result.Outcome: NotConfirmed after a Declined or a NoHook, and Canceled after a Canceled.
 ```
 
 | `Confirmation` | What happened |
@@ -199,8 +222,8 @@ WorkspaceEditApplyResult result = await edits.ApplyAsync(edit);
 | `Canceled` | The token was canceled before the hook answered, so no document and no file changed. |
 
 A declined edit, and one with no hook to ask, comes back with a plan that names nothing, with no `Replacement`
-and no file operation. So a host that reports the outcome to a server counts an edit as applied only for
-`NotRequired` and `Accepted`. The hook runs on the thread that called `ApplyAsync`, before the apply first
+and no file operation, and `Outcome` is `NotConfirmed`. A host that reports the outcome to a server counts an edit as
+applied only when `Succeeded` is true: an accepted edit can still have a refused plan. The hook runs on the thread that called `ApplyAsync`, before the apply first
 awaits, so it can show a window. Two applies running at once can ask at once, so the hook must be reentrant.
 An exception of the hook ends the apply with that exception, and no document changed.
 
