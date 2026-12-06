@@ -34,6 +34,28 @@ public sealed class WheelZoomOptionsTests
 	}
 
 	[TestMethod]
+	[DataRow(0.0)]
+	[DataRow(-1.0)]
+	[DataRow(double.NaN)]
+	[DataRow(double.PositiveInfinity)]
+	[DataRow(double.NegativeInfinity)]
+	public void EachSize_ThatIsNotFiniteAndPositive_Throws(double value)
+	{
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new WheelZoomOptions { MinFontSize = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new WheelZoomOptions { MaxFontSize = value });
+		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => new WheelZoomOptions { FontSizeStep = value });
+	}
+
+	[TestMethod]
+	public void Zoom_AMinimumAboveTheMaximum_PinsASizeBetweenThem()
+	{
+		var options = new WheelZoomOptions { MinFontSize = 20.0, MaxFontSize = 10.0 };
+
+		Assert.AreEqual(15.0, options.Zoom(15.0, 3));
+		Assert.AreEqual(15.0, options.Zoom(15.0, -3));
+	}
+
+	[TestMethod]
 	public void Default_HasStepsOfOnePointBetweenSixAndSeventyTwo()
 	{
 		Assert.AreEqual(1.0, WheelZoomOptions.Default.FontSizeStep);

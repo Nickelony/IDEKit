@@ -212,6 +212,9 @@ the font size they move:
   delta that is not a finite number adds nothing.
 - **`WheelZoomOptions.Zoom` keeps a size between the bounds.** A size that a host set beyond them is never
   moved further out, and a zoom toward the bounds brings it back by the step.
+- **Each size and the step must be finite and greater than zero.** The options throw
+  `ArgumentOutOfRangeException` for anything else when it is assigned, because a step of zero or below would
+  leave the zoom dead. The pair is not checked: a minimum above the maximum pins a size between them.
 
 ## Bookmarks
 
