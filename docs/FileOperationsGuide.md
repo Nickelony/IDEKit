@@ -118,7 +118,9 @@ on a pool thread, one step at a time, in the order of registration. A service ru
 and the redo of its entries wait for it too, so a participant is called by one operation at a time and needs no lock
 for that. It does not start an operation, an undo or a redo of the same service and wait for it, because the call
 would wait for the run the participant is in: the service throws `InvalidOperationException` for an operation
-and refuses an undo or a redo, which keeps its entry. A handler of `UndoHistory.Changed` that the record of an entry
+and refuses an undo or a redo, which keeps its entry. The operation is refused at the call, awaited or not. An undo
+or a redo that the participant starts and does not await is checked only when its entry runs, so it is refused while
+the run lasts and runs after the run ends. A handler of `UndoHistory.Changed` that the record of an entry
 raises runs inside the run too, so the same holds there. A host that wants an operation to follow the current
 one without waiting for it starts it where the execution context does not flow,
 such as in `Task.Run` under `ExecutionContext.SuppressFlow`.

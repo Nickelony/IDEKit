@@ -28,9 +28,10 @@ namespace Nickelony.Toolkit.FileOperations;
 /// A participant runs inside the run, and so does a handler of <see cref="UndoHistory.Changed"/> that the record
 /// of the entry raises, because the entry is recorded while the run is held. A call of this service
 /// from there cannot wait for the run it is in, so an operation throws <see cref="InvalidOperationException"/>,
-/// and an undo or a redo ends as <see cref="UndoOutcome.Refused"/> with its entry kept. A host that wants an operation
-/// to follow the current one without waiting for it starts it where the execution context does not flow,
-/// such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
+/// and an undo or a redo that the caller awaits ends as <see cref="UndoOutcome.Refused"/> with its entry kept. One that
+/// the caller does not await is checked only when its entry runs, so it is refused while the run lasts and runs after
+/// the run ends. A host that wants an operation to follow the current one without waiting for it starts it where the
+/// execution context does not flow, such as in <c>Task.Run</c> under <c>ExecutionContext.SuppressFlow</c>.
 /// </para>
 /// <para>
 /// An operation that cannot be undone,
