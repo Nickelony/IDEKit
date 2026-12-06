@@ -114,13 +114,16 @@ WindowCloseGate gate = window.AttachCloseGate(
 - **`WindowCloseGateHooks` holds the delegates of one window.** The adapters fill it from the arguments of `AttachCloseGate`; a
   host with another UI framework builds it with its own `Post` and `Close` and calls `WindowCloseGate.Intercept` from its
   closing handler, and cancels the close when `Intercept` returns `true`: the gate intercepted it. `false` means the window
-  closes now. The adapters leave a close that an earlier handler already canceled alone.
+  closes now. The adapters leave a close that an earlier handler already canceled alone. Every hook runs on the UI thread, and
+  the gate never runs two questions at once.
 - **A refusal ends that close.** The window stays open and the next close asks again; `IsClosing` is `false` again.
 - **The end of the system session skips the question when nothing is unsaved.** The system does not wait for an
   asynchronous question, so `isDirty` returning `false` lets the window close at once; with unsaved changes, or
   without an `isDirty`, the gate still asks, and the window holds up the end of the session until the user
   answers. A WPF application closes its windows at the end of the session whatever their closing handlers say, so the
-  WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards.
+  WPF adapter cancels the end of the session itself while it asks, and the user ends the session again afterwards. The WPF
+  adapter watches the end of the session only when a WPF `Application` exists when the gate is attached; a window hosted
+  without one, for example in a WinForms application, gets no session-end handling from the gate.
 - **A session end that skipped the question does not latch the gate.** Another handler can still cancel that session end.
   The closes that the real end of the session raises pass while `isDirty` answers `false`, and a later close of a
   window that turned dirty asks the question. `IsStopped` and `IsClosing` stay `false` until a question or a stop

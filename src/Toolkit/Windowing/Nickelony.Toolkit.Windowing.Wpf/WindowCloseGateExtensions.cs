@@ -11,16 +11,22 @@ public static class WindowCloseGateExtensions
 	/// and closing it again once they ran.
 	/// </summary>
 	/// <param name="window">The window.</param>
-	/// <param name="confirmAsync">Asks whether the window may close; <see langword="false"/> keeps it open.</param>
-	/// <param name="stopAsync">Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing.</param>
+	/// <param name="confirmAsync">
+	/// Asks whether the window may close; <see langword="false"/> keeps it open. Runs on the UI thread, and the gate never
+	/// runs two questions at once.
+	/// </param>
+	/// <param name="stopAsync">
+	/// Stops what the window hosts once the question was agreed, or <see langword="null"/> for nothing. Runs on the UI
+	/// thread.
+	/// </param>
 	/// <param name="isDirty">
 	/// Answers whether the window has unsaved changes, so that the end of the Windows session skips the question
-	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. A hook that throws counts as dirty, and the
-	/// fault goes to <paramref name="reportFault"/>.
+	/// when it has none; <see langword="null"/> counts as <see langword="true"/>. Runs on the UI thread. A hook that throws
+	/// counts as dirty, and the fault goes to <paramref name="reportFault"/>.
 	/// </param>
 	/// <param name="reportFault">
 	/// Receives a failure of the question, the stop, the dirty check, or the post or the run of the final close, or
-	/// <see langword="null"/> to ignore it.
+	/// <see langword="null"/> to ignore it. Runs on the UI thread.
 	/// </param>
 	/// <returns>The gate, for a host that closes the window itself through <see cref="WindowCloseGate.Finish"/>.</returns>
 	/// <exception cref="ArgumentNullException">
@@ -32,6 +38,10 @@ public static class WindowCloseGateExtensions
 	/// not a close is canceled, so the gate cancels the end of the session instead while it asks, and the user starts the
 	/// end of the session again once the window closed. A <see cref="Window.Closing"/> that an earlier handler canceled, and
 	/// a session end that an earlier handler canceled, are left alone: the gate asks nothing for them.
+	/// <para>
+	/// The end of the session is watched only when a WPF <see cref="Application"/> exists when the gate is attached; a window
+	/// hosted without one (for example in a WinForms application) gets no session-end handling from the gate.
+	/// </para>
 	/// </remarks>
 	public static WindowCloseGate AttachCloseGate(
 		this Window window,
