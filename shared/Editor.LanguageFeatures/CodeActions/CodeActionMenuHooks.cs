@@ -18,7 +18,7 @@ namespace Nickelony.CodeKit.LanguageFeatures.Wpf.CodeActions;
 /// </summary>
 /// <remarks>
 /// The hooks carry toolkit values (<see cref="ContextMenu"/> and <see cref="MenuItem"/>), so they belong to the binding
-/// and not to the neutral <see cref="CodeActionControllerHooks"/>. Both hooks run on the text area's thread:
+/// and not to the neutral <see cref="CodeActionControllerHooks"/>. The hooks run on the text area's thread:
 /// <see cref="ConfigureMenu"/> while the menu opens, and <see cref="ConfigureMenuItem"/> for each item the presenter
 /// creates, also when <see cref="CodeActionMenuOptions.RefreshOpenMenu"/> replaces the items of an open menu.
 /// <see cref="ActionRun"/> runs on the same thread after a chosen action ended. Host hooks should not throw: an

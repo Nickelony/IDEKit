@@ -100,7 +100,7 @@ internal static class SignatureHelpContextConversion
 		};
 	}
 
-	// An unspecified selection stays absent, so the payload-level index applies to the signature as the server sent it.
+	// An unspecified selection stays absent, so the payload-level index applies to the signature.
 	private static SignatureHelpActiveParameterPayload ToProtocol(SignatureActiveParameterSelection selection)
 	{
 		if (selection.Index is int index)

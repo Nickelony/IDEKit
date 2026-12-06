@@ -342,12 +342,12 @@ public sealed partial class CompletionSessionKernelTests
 	}
 
 	[TestMethod]
-	public void TryRetarget_LocatorWordThatReachesTheCaret_MovesTheDecisionToThatWord()
+	public void TryRetarget_LocatorWordThatDiffersFromTheDefault_DecidesTheRangeOfTheDecision()
 	{
 		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
 
-		// The default locator would find no word at the caret, so only the configured one can retarget the decision.
-		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => new CompletionWordSpan("re", new TextRange(7, 2)));
+		// The default locator finds "re" at 7..9 here, so only the configured locator, whose word stops one character short, gives the range 7..8.
+		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => new CompletionWordSpan("r", new TextRange(7, 1)));
 
 		bool retargeted = kernel.TryRetarget(
 			directive: decision,
@@ -358,7 +358,7 @@ public sealed partial class CompletionSessionKernelTests
 		);
 
 		Assert.IsTrue(retargeted);
-		Assert.AreEqual(new TextRange(7, 2), result.ReplacementRange);
+		Assert.AreEqual(new TextRange(7, 1), result.ReplacementRange);
 		Assert.AreSequenceEqual(["rep"], [.. result.Items!.Select(item => item.Label)]);
 	}
 
@@ -366,6 +366,8 @@ public sealed partial class CompletionSessionKernelTests
 	public void TryRetarget_LocatorWordThatStartsElsewhere_DiscardsTheDecision()
 	{
 		var decision = CompletionSessionDirective.Open(s_retargetItems, new TextRange(7, 0));
+
+		// The default locator finds "re" at 7..9 here and would retarget the decision, so the configured locator decides that it is another word.
 		var kernel = new CompletionSessionKernel(wordLocator: static (_, _) => new CompletionWordSpan("ring.re", new TextRange(2, 7)));
 
 		bool retargeted = kernel.TryRetarget(
