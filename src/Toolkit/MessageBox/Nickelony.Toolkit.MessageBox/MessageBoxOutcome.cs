@@ -4,6 +4,10 @@ namespace Nickelony.Toolkit.MessageBox;
 /// <remarks>
 /// <see cref="None"/> is the answer of a message box that closed without a choice, such as one whose preset buttons
 /// include no cancel button.
+/// <para>
+/// The enum can grow as the package learns another preset button, so a host that switches over it keeps a default
+/// branch.
+/// </para>
 /// </remarks>
 public enum MessageBoxOutcome
 {
