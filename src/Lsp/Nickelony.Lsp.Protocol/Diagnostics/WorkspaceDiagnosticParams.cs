@@ -14,8 +14,8 @@ public sealed record WorkspaceDiagnosticParams(
 )
 {
 	/// <summary>
-	/// The identifier of the diagnostic source to pull, or <see langword="null"/> to pull the source that states
-	/// no identifier.
+	/// The identifier that the server gave the diagnostic provider
+	/// when it registered it, or <see langword="null"/> for a provider registered without one.
 	/// </summary>
 	[JsonPropertyName("identifier")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
