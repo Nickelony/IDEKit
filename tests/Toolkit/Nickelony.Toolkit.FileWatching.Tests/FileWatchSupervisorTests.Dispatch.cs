@@ -53,8 +53,10 @@ public sealed partial class FileWatchSupervisorTests
 
 		Task rescan = fixture.Supervisor.RescanAsync(TestContext.CancellationToken);
 
-		// The capture of the rescan runs on its own and reaches the gate, where it waits.
-		await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.CancellationToken).ConfigureAwait(false);
+		// The capture of the rescan runs on its own and then reaches the gate, where it waits. The call count of the capture is the
+		// signal that it ran; what follows it is in-memory work, which the short wait covers.
+		await TestPolling.UntilAsync(() => Volatile.Read(ref fixture.Tracker.ReplaceCount) == 1, TestPolling.DefaultTimeout).ConfigureAwait(false);
+		await Task.Delay(TimeSpan.FromMilliseconds(50), TestContext.CancellationToken).ConfigureAwait(false);
 
 		Assert.IsFalse(rescan.IsCompleted);
 		Assert.AreEqual(1, fixture.Dispatches.Count, "The rescan does not reach the hook while the watcher batch runs.");

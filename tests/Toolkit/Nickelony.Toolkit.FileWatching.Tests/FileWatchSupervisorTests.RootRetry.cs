@@ -178,6 +178,44 @@ public sealed partial class FileWatchSupervisorTests
 	}
 
 	[TestMethod]
+	public async Task HandleWatcherFailure_WhenTheRootIsMissingAndTheOwnerDidNotOptIn_ReconcilesWhatChangedWhenTheOwnerStartsTheWatcherAgain()
+	{
+		using var fixture = new TestHost();
+
+		string keptPath = TestPaths.Script("kept.test");
+		string createdPath = TestPaths.Script("created.test");
+
+		fixture.Tracker.PublishesCaptures = true;
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [keptPath] = s_entry };
+
+		fixture.Tracker.ExistingPaths.UnionWith([keptPath, createdPath]);
+
+		StubFileWatcher failed = fixture.EnqueueWatcher();
+
+		fixture.EnqueueWatcher(TestHost.FailingWatcher(FileWatcherStartOutcome.RootUnavailable));
+		fixture.EnqueueWatcher();
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		fixture.Tracker.CurrentSnapshot = new Dictionary<string, FileSnapshotEntry> { [keptPath] = s_entry, [createdPath] = s_entry };
+
+		fixture.Supervisor.HandleWatcherFailure(failed, new IOException("The root was deleted."));
+
+		Assert.AreEqual(FileWatchFailureCodes.RootUnavailable, Assert.ContainsSingle(fixture.Failures).Code);
+		Assert.AreEqual(0, fixture.Time.ArmedTimerCount);
+		Assert.IsFalse(fixture.Supervisor.IsWatcherActive);
+		Assert.IsEmpty(fixture.Dispatches);
+
+		await fixture.Supervisor.EnsureWatcherStartedAsync(TestContext.CancellationToken).ConfigureAwait(false);
+
+		await AwaitBackgroundTasksAsync(fixture).ConfigureAwait(false);
+
+		Assert.IsTrue(fixture.Supervisor.IsWatcherActive);
+		Assert.AreSequenceEqual([new FileChange(createdPath, FileChangeKind.Created)], [.. Assert.ContainsSingle(fixture.Dispatches).Batch.Changes]);
+		Assert.ContainsSingle(fixture.Failures);
+	}
+
+	[TestMethod]
 	public async Task HandleWatcherFailure_WhenTheRootIsMissingAgainAfterTheWatcherStarted_ReportsTheNextOutageToo()
 	{
 		using var fixture = new TestHost(rootRetryInterval: s_retryInterval);

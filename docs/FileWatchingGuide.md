@@ -220,15 +220,15 @@ replacing a watcher.
 
 A supervisor treats a root that does not exist as unavailable: it starts no watcher and reports `RootUnavailable`
 once, so the owner learns of it. By default the watcher starts again only when the owner calls
-`EnsureWatcherStartedAsync`. An owner that wants the supervisor to take care of it sets `RootRetryInterval` on the
+`EnsureWatcherStartedAsync`. A recovery that found the root missing keeps the snapshot the owner last saw, with or without a
+`RootRetryInterval`, so the start that follows reconciles what changed while the root was missing instead of replacing the
+snapshot with a new baseline. An owner that wants the supervisor to take care of the start sets `RootRetryInterval` on the
 `FileWatchSupervisorRequest`, and `TimeProvider` when a test or a host supplies the clock:
 
 - The first start and a recovery that find the root missing report `RootUnavailable` once, until a watcher starts
   again, whatever the request says. A request with a `RootRetryInterval` also arms a timer for one interval.
 - The timer starts the watcher as a first start does and arms itself again while the root is still missing. A start
   that fails for another reason reports `StartFailed` and ends the retries.
-- A recovery that found the root missing keeps the snapshot the owner last saw, so the start that follows reconciles
-  what changed while the root was missing instead of replacing the snapshot with a new baseline.
 - Disabling watching through `IsEnabled`, or disposing the supervisor, ends the retries.
 
 A real watcher on a deleted or renamed root does not raise a watcher error on every platform, and the native
