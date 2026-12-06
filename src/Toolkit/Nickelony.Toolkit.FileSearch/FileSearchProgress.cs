@@ -6,7 +6,7 @@ namespace Nickelony.Toolkit.FileSearch;
 /// The number of files the search left out: binary, too large, unreadable or undecodable.
 /// </param>
 /// <param name="FilesTimedOut">
-/// The number of files in which a match attempt exceeded the time limit of the pattern, so the pattern
+/// The number of files in which a match attempt exceeded its time limit of two seconds, so the pattern
 /// is too slow for them; a host that stops at the first one cancels the search when this becomes above zero.
 /// </param>
 /// <param name="MatchedFiles">The number of files with a match.</param>

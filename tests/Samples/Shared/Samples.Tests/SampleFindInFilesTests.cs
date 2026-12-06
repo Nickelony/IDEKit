@@ -120,6 +120,38 @@ public sealed class SampleFindInFilesTests
 	}
 
 	[TestMethod]
+	public async Task ReplaceInFiles_AFileThatAMatchAttemptTimedOutIn_IsRefusedAndChangesNothing()
+	{
+		using var directory = new TemporaryFolder("sample-");
+
+		await SampleTestHost.RunWorkbenchAsync(
+			directory,
+
+			async workbench =>
+			{
+				string slowPath = Path.Combine(directory.Path, "slow.txt");
+				string closedPath = Path.Combine(directory.Path, "lib", "util.lua");
+				string closedOriginal = File.ReadAllText(closedPath);
+
+				// A pattern that backtracks without end on this text, so the match attempt runs past its time limit.
+				File.WriteAllText(slowPath, new string('a', 40_000) + "!");
+
+				CommandRunResult result = await workbench.Commands.Runner.RunAsync(
+					CommandRunRequest.Create(
+						SampleCommandIds.ReplaceInFiles,
+						new ReplaceInFilesArguments(new SampleSearchOptions("(a+)+$", UseRegex: true), ReplacementText: "b", Include: ["slow.txt", "lib"])
+					)
+				);
+
+				Assert.AreEqual(CommandRunOutcome.Unavailable, result.Outcome, result.Message);
+				Assert.Contains("time limit", result.Message!);
+				Assert.AreEqual(closedOriginal, File.ReadAllText(closedPath));
+				Assert.StartsWith("aaaa", File.ReadAllText(slowPath));
+			}
+		);
+	}
+
+	[TestMethod]
 	public async Task ReplaceInFiles_ChangesAnOpenDocumentInItsEditorAsOneUndoStepAndSavesAFileNoTabShows()
 	{
 		using var directory = new TemporaryFolder("sample-");

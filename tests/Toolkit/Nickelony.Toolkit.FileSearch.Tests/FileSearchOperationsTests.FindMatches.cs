@@ -52,4 +52,27 @@ public sealed partial class FileSearchOperationsTests
 
 		Assert.ThrowsExactly<RegexMatchTimeoutException>(() => FileSearchOperations.FindMatches(text, new FileSearchQuery("(a+)+$") { UseRegex = true }));
 	}
+
+	[TestMethod]
+	public void FindMatches_ATimeout_CarriesTheInputThePatternAndTheLimitOfTheRuntimeException()
+	{
+		string text = new string('a', 40_000) + "!";
+
+		var exception = Assert.ThrowsExactly<RegexMatchTimeoutException>(() =>
+			FileSearchOperations.FindMatches(text, new FileSearchQuery("(a+)+$") { UseRegex = true })
+		);
+
+		Assert.AreEqual(text, exception.Input);
+		Assert.Contains("(a+)+", exception.Pattern);
+		Assert.AreEqual(TimeSpan.FromSeconds(2), exception.MatchTimeout);
+	}
+
+	[TestMethod]
+	public void FindMatches_AListThatReachesTheLimit_MayBeCut()
+	{
+		var query = new FileSearchQuery("a") { MaxMatches = 3 };
+
+		Assert.HasCount(3, FileSearchOperations.FindMatches("a a a", query));
+		Assert.HasCount(3, FileSearchOperations.FindMatches("a a a a", query));
+	}
 }
