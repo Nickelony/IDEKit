@@ -22,7 +22,7 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 /// it to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
 /// </para>
 /// <para>
-/// <see cref="FromCurrent"/> differs between the two engines off the UI thread. On Avalonia it returns the adapter of the UI-thread
+/// <see cref="FromCurrent"/> differs between Avalonia and WPF off the UI thread. On Avalonia it returns the adapter of the UI-thread
 /// dispatcher (<c>Dispatcher.UIThread</c>) from any thread, so it never throws. On WPF it adapts the dispatcher of the calling
 /// thread, and a thread-pool thread that owns none is refused with an <see cref="InvalidOperationException"/>, because a new
 /// dispatcher that nothing pumps would make a marshaled call wait forever. A host that composes off the UI thread passes the
