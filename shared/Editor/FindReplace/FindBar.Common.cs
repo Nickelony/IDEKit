@@ -1474,7 +1474,14 @@ public partial class FindBar
 		if (_editor.SelectionLength == 0 || _editor.Document is not { } document)
 			return false;
 
-		return document.GetLineByOffset(_editor.SelectionStart).LineNumber != document.GetLineByOffset(_editor.SelectionStart + _editor.SelectionLength).LineNumber;
+		int start = _editor.SelectionStart;
+		int end = start + _editor.SelectionLength;
+
+		// A swap of the document raises the caret change before the selection is cleared, so the selection can still lie past the end of a shorter text.
+		if (start < 0 || end > document.TextLength)
+			return false;
+
+		return document.GetLineByOffset(start).LineNumber != document.GetLineByOffset(end).LineNumber;
 	}
 
 	// The list of scopes follows the caret and the selection while the bar is open: the block around the caret names itself, and the selection is offered

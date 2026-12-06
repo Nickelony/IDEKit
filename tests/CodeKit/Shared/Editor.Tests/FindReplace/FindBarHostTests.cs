@@ -124,6 +124,27 @@ public sealed class FindBarHostTests
 	}
 
 	[TestMethod]
+	public void ScopeItems_WhenTheDocumentIsSwappedForAShorterOne_RefreshWithoutThrowing()
+	{
+		TextEditor editor = TestHost.CreateEditor(Sections);
+		var bar = new FindBar(editor);
+
+		using (TestHost.Realize(bar))
+		{
+			bar.Open(showReplace: false);
+
+			editor.Select(Sections.IndexOf("foo three", StringComparison.Ordinal), "foo three\nbar".Length);
+
+			Assert.Contains(FindScopeKind.Selection, bar.ScopeItems.Select(static option => option.Kind));
+
+			// The caret change of the swap reaches the bar while the selection still lies past the end of the new text.
+			editor.Document = new TextDocument("ab");
+
+			Assert.AreSequenceEqual([FindScopeKind.CurrentDocument], bar.ScopeItems.Select(static option => option.Kind));
+		}
+	}
+
+	[TestMethod]
 	public void ScopeItems_WithAHost_ListTheBlockByNameAndTheScopesPastTheDocument()
 	{
 		TextEditor editor = TestHost.CreateEditor(Sections);
