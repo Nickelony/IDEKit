@@ -73,11 +73,7 @@ internal sealed class DocumentPersister
 							outcome: DocumentSaveOutcome.WriteFailed,
 							snapshot: CreateSnapshot(document),
 
-							failure: new DocumentOperationFailure(
-								DocumentOperationFailureCodes.ClassifyWriteFailure(exception),
-								exception.Message,
-								exception
-							)
+							failure: DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.WriteFailed)
 						);
 					}
 				},

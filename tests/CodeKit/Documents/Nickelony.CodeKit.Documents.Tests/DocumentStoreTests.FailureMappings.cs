@@ -312,6 +312,90 @@ public sealed partial class DocumentStoreTests
 	}
 
 	[TestMethod]
+	public async Task Save_ThrownPermissionFailure_ReportsAccessDeniedAndKeepsTheLogicalText()
+	{
+		var fileSystem = new GatedReplacementFileSystem("disk", s_defaultFormat) { WriteException = new UnauthorizedAccessException("The file is read-only.") };
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("script.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentMutationResult changed = store.Replace(
+			new DocumentReplaceRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), "changed", initial.FileFormat)
+		);
+
+		DocumentSaveResult result = await store.SaveAsync(CreateSaveRequest(RequireSnapshot(changed)), TestContext.CancellationToken);
+
+		Assert.AreEqual(DocumentSaveOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		Assert.IsInstanceOfType<UnauthorizedAccessException>(result.Failure.Exception);
+		Assert.IsTrue(result.Snapshot!.IsDirty);
+	}
+
+	[TestMethod]
+	public async Task SaveAs_ThrownPermissionFailure_ReportsAccessDeniedAndKeepsTracking()
+	{
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat);
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("source.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+		string destinationPath = Path.Combine(Path.GetDirectoryName(initial.DocumentUri.LocalPath)!, "destination.lua");
+
+		fileSystem.PendingReplacement = Task.FromException<FileWriteResult>(new UnauthorizedAccessException("The destination is read-only."));
+		fileSystem.CapturedStamps.Enqueue(initial.OnDiskStamp);
+		fileSystem.CapturedStamps.Enqueue(FileStamp.Missing);
+
+		DocumentSaveAsResult result = await store.SaveAsAsync(
+			new DocumentSaveAsRequest(new(initial.DocumentKey, initial.DocumentUri, initial.Version), initial.OnDiskStamp, destinationPath),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentSaveAsOutcome.WriteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
+	}
+
+	[TestMethod]
+	public async Task Rename_ThrownPermissionFailure_ReportsAccessDeniedAndKeepsTracking()
+	{
+		var fileSystem = new FakeFileSystem("retained", s_defaultFormat) { ThrowOnMove = true, ThrownException = new UnauthorizedAccessException("Denied.") };
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot initial = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentRenameResult result = await store.RenameAsync(
+			new DocumentRenameRequest(
+				new(initial.DocumentKey, initial.DocumentUri, initial.Version),
+				initial.OnDiskStamp,
+				TestPath("folder", "renamed.lua")
+			),
+
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentRenameOutcome.MoveFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		Assert.IsTrue(store.TryGetSnapshot(initial.DocumentUri, out _));
+	}
+
+	[TestMethod]
+	public async Task Delete_ThrownPermissionFailure_ReportsAccessDeniedAndKeepsTracking()
+	{
+		var fileSystem = new FakeFileSystem("content", s_defaultFormat) { ThrowOnDelete = true, ThrownException = new UnauthorizedAccessException("Denied.") };
+		await using var store = new DocumentStore(fileSystem);
+
+		DocumentSnapshot snapshot = (await store.OpenAsync(TestPath("folder", "one.lua"), s_openOptions, TestContext.CancellationToken)).Snapshot!;
+
+		DocumentDeleteResult result = await store.DeleteAsync(
+			new DocumentDeleteRequest(new(snapshot.DocumentKey, snapshot.DocumentUri, snapshot.Version), snapshot.OnDiskStamp),
+			TestContext.CancellationToken
+		);
+
+		Assert.AreEqual(DocumentDeleteOutcome.DeleteFailed, result.Outcome);
+		Assert.AreEqual(DocumentOperationFailureCodes.AccessDenied, result.Failure!.Code);
+		Assert.IsTrue(store.TryGetSnapshot(snapshot.DocumentUri, out _));
+	}
+
+	[TestMethod]
 	public async Task DeleteFolder_PermissionFailureWhileCapturingDescendantStamps_ReportsAccessDenied()
 	{
 		var fileSystem = new FakeFileSystem("content", s_defaultFormat);

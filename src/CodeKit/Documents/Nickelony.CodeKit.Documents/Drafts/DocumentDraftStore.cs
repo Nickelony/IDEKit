@@ -91,7 +91,8 @@ public sealed class DocumentDraftStore
 	/// <returns>
 	/// <see cref="DocumentDraftOutcome.Written"/>, <see cref="DocumentDraftOutcome.Canceled"/>,
 	/// or <see cref="DocumentDraftOutcome.Failed"/>
-	/// with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code.
+	/// with the <see cref="DocumentOperationFailureCodes.WriteFailed"/> code, or
+	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/> when the process may not write the folder or the file.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	public async Task<DocumentDraftResult> WriteAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
@@ -146,7 +147,8 @@ public sealed class DocumentDraftStore
 	/// <see cref="DocumentDraftOutcome.Deleted"/> whether
 	/// or not a draft existed, <see cref="DocumentDraftOutcome.Canceled"/>,
 	/// or <see cref="DocumentDraftOutcome.Failed"/>
-	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code.
+	/// with the <see cref="DocumentOperationFailureCodes.DeleteFailed"/> code, or
+	/// <see cref="DocumentOperationFailureCodes.AccessDenied"/> when the process may not delete the file.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="documentUri"/> is <see langword="null"/>.</exception>
 	/// <remarks>
@@ -301,6 +303,12 @@ public sealed class DocumentDraftStore
 		catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
 	}
 
-	private static DocumentDraftResult Failed(string code, Exception? exception) =>
-		new(DocumentDraftOutcome.Failed, new DocumentOperationFailure(code, exception?.Message ?? "The draft file could not be written.", exception));
+	// A permission failure reads as AccessDenied, like every other path of the store; anything else keeps the operation's code.
+	private static DocumentDraftResult Failed(string fallbackCode, Exception? exception) =>
+		new(
+			DocumentDraftOutcome.Failed,
+			exception is null
+				? new DocumentOperationFailure(fallbackCode, "The draft file could not be written.")
+				: DocumentOperationFailure.FromException(exception, fallbackCode)
+		);
 }

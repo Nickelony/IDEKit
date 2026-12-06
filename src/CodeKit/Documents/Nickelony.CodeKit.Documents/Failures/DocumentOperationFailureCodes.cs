@@ -1,4 +1,3 @@
-using System.Text;
 using Nickelony.Toolkit.TextFiles;
 
 namespace Nickelony.CodeKit.Documents.Failures;
@@ -7,7 +6,9 @@ namespace Nickelony.CodeKit.Documents.Failures;
 /// <remarks>
 /// <see cref="DocumentOperationFailure.Code"/> carries one of these values for store failures. A custom file-system
 /// implementation reports its own failures with the codes that describe its operation, reusing these spellings
-/// where they fit.
+/// where they fit. The set is open: the library raises only the codes listed here, but a later release can add one
+/// and a failure that a host builds can carry a code of its own, so a host that branches on a code keeps a default
+/// branch. <see cref="DocumentOperationFailure.FromException"/> applies the rule that the store uses to classify an exception.
 /// </remarks>
 public static class DocumentOperationFailureCodes
 {
@@ -95,38 +96,4 @@ public static class DocumentOperationFailureCodes
 	/// for the failure.
 	/// </remarks>
 	public const string EncodingUnavailable = "EncodingUnavailable";
-
-	// A permission failure is a property of the path, not of the read: every read path reports
-	// AccessDenied for it like the write paths, so a host can tell an unfixable permission problem from
-	// a transient read failure. A decode failure is an encoding problem, so open, reload and conflict
-	// resolution agree on InvalidEncoding for the same root cause. Anything else takes the caller's
-	// fallback code, which names the operation: LoadFailed for an open, ReadFailed for a reload.
-	internal static string ClassifyReadFailure(Exception exception, string fallbackCode)
-	{
-		return exception switch
-		{
-			DecoderFallbackException => DocumentOperationFailureCodes.InvalidEncoding,
-			EncodingUnavailableException => DocumentOperationFailureCodes.EncodingUnavailable,
-			UnauthorizedAccessException => DocumentOperationFailureCodes.AccessDenied,
-			_ => fallbackCode,
-		};
-	}
-
-	// Encoding failures are a property of the content and the selected format, not a write problem:
-	// the decode paths classify the equivalent condition as InvalidEncoding, so writes do too instead
-	// of reporting an unfixable encoding mismatch as a generic write failure.
-	internal static string ClassifyWriteFailure(Exception exception)
-	{
-		return exception switch
-		{
-			EncoderFallbackException => DocumentOperationFailureCodes.InvalidEncoding,
-			EncodingUnavailableException => DocumentOperationFailureCodes.EncodingUnavailable,
-			_ => DocumentOperationFailureCodes.WriteFailed,
-		};
-	}
-
-	// A faulted folder operation reports an UnauthorizedAccessException as AccessDenied, like the
-	// read paths; any other exception keeps the operation's own failure code.
-	internal static string ClassifyFolderOperationFailure(Exception exception, string operationCode) =>
-		exception is UnauthorizedAccessException ? DocumentOperationFailureCodes.AccessDenied : operationCode;
 }

@@ -54,10 +54,11 @@ save-as, the stamp captures that follow a write or a move, and the descendant sc
 It holds no document state, so the store calls it outside the lock, and it captures the stamp of a write only
 after the write returned.
 
-An open and a reload classify a failed read by one rule, `DocumentOperationFailureCodes.ClassifyReadFailure`:
-`AccessDenied` for a permission problem, `InvalidEncoding` for content that does not decode,
-`EncodingUnavailable` for an encoding the process has not resolved, and the operation's own code otherwise,
-which is `LoadFailed` for an open and `ReadFailed` for a reload. The decode of the bytes is one step too,
+Every operation classifies a failed read, write, move or delete by one rule, `DocumentOperationFailure.FromException`,
+which a host can call too: `AccessDenied` for a permission problem, `InvalidEncoding` for content that does not
+decode or encode, `EncodingUnavailable` for an encoding the process has not resolved, and the operation's own code
+otherwise, which is `LoadFailed` for an open, `ReadFailed` for a reload, `WriteFailed` for a save, a save-as and a
+draft, `MoveFailed` for a rename and `DeleteFailed` for a delete. The failure keeps the exception. The decode of the bytes is one step too,
 `StampedFileWorker.DecodeContent`, which refuses a binary file with `BinaryFile` before any candidate sees the
 bytes.
 

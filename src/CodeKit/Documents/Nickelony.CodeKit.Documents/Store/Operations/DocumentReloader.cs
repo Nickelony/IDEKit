@@ -114,11 +114,7 @@ internal sealed class DocumentReloader
 				outcome: DocumentReloadOutcome.ReadFailed,
 				snapshot: capturedSnapshot,
 
-				failure: new DocumentOperationFailure(
-					DocumentOperationFailureCodes.ClassifyReadFailure(exception, DocumentOperationFailureCodes.ReadFailed),
-					exception.Message,
-					exception
-				)
+				failure: DocumentOperationFailure.FromException(exception, DocumentOperationFailureCodes.ReadFailed)
 			);
 		}
 	}
