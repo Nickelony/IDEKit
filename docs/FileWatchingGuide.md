@@ -360,10 +360,10 @@ A host that reloads documents passes a `FileChangeBatch` to `QueueFileChanges` o
 `Nickelony.CodeKit.Documents`. It queues the created and the changed files on a
 `FileReloadCoordinator<TDecision>` and skips the entries of kind `Deleted`.
 
-The dispatch queues the paths and starts a pass without awaiting it, which `StartOrJoinObservedPassAsync` does while it
-observes the pass. A conflict prompt would stall the watcher, and an exception from the pass would count as a failed
-dispatch, which the watcher retries and then drops with its batch; the coordinator reports it to its
-`ReportPassFaultAsync` hook instead.
+The dispatch queues the paths and starts a pass, or joins the running one, without awaiting it, which
+`StartOrJoinObservedPassAsync` does while it observes a pass that it started. A conflict prompt would stall the
+watcher, and an exception from the pass would count as a failed dispatch, which the watcher retries and then drops with
+its batch; the coordinator reports it to its `ReportPassFaultAsync` hook instead.
 
 A host that keeps reloading for the life of a window watches through a `FileWatchSupervisor`, so the reloads
 survive an engine error that would stop a [bare watcher](#the-watcher) for good. The supervisor
