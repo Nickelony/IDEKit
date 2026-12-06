@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.SemanticTokens;
 using Nickelony.Lsp.Protocol;
 
@@ -247,6 +248,24 @@ public sealed class SemanticTokensDeltaAndRangeTests
 
 		Assert.AreEqual(2, host.Count(LspMethodNames.SemanticTokensFull));
 		Assert.AreEqual(0, host.Count(LspMethodNames.SemanticTokensFullDelta));
+	}
+
+	[TestMethod]
+	public async Task Refresh_WhenTheDeltaAnswerCannotBeRead_DropsTheStreamAndAsksForTheFullSetNext()
+	{
+		using var host = new SemanticTokensTestHost();
+		MirroredDocumentSnapshot document = await host.OpenAsync("a.lua");
+
+		host.OnDelta = static _ => throw new JsonException("A stream entry that is no integer.");
+
+		await host.RefreshAsync(document);
+
+		host.Source.Trigger(document);
+		Assert.IsTrue(await TestPolling.ForConditionAsync(() => host.Count(LspMethodNames.SemanticTokensFullDelta) >= 1, s_waitTimeout));
+
+		await host.RefreshAsync(document);
+
+		Assert.IsGreaterThanOrEqualTo(2, host.Count(LspMethodNames.SemanticTokensFull));
 	}
 
 	[TestMethod]
