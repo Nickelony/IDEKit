@@ -17,8 +17,17 @@ namespace Nickelony.Toolkit.AsyncCoordination.Wpf;
 /// <see cref="IUiDispatcher"/> interface.
 /// </summary>
 /// <remarks>
+/// <para>
 /// A host that runs on its UI thread uses <see cref="FromCurrent"/>; one that marshals to a specific dispatcher passes
 /// it to <see cref="From"/>. The adapter holds no state beyond the wrapped dispatcher and is safe to share.
+/// </para>
+/// <para>
+/// <see cref="FromCurrent"/> differs between the two engines off the UI thread. On Avalonia it returns the adapter of the UI-thread
+/// dispatcher (<c>Dispatcher.UIThread</c>) from any thread, so it never throws. On WPF it adapts the dispatcher of the calling
+/// thread, and a thread-pool thread that owns none is refused with an <see cref="InvalidOperationException"/>, because a new
+/// dispatcher that nothing pumps would make a marshaled call wait forever. A host that composes off the UI thread passes the
+/// dispatcher of the UI thread to <see cref="From"/> on either engine.
+/// </para>
 /// </remarks>
 [SuppressMessage(
 	"ApiDesign",
@@ -34,7 +43,7 @@ public sealed class UiDispatcher : IUiDispatcher
 	private UiDispatcher(Dispatcher dispatcher) => _dispatcher = dispatcher;
 
 #if AVALONIA
-	/// <summary>Returns an adapter over the dispatcher of the UI thread.</summary>
+	/// <summary>Returns an adapter over the dispatcher of the UI thread, whichever thread calls.</summary>
 	public static UiDispatcher FromCurrent() => new(Dispatcher.UIThread);
 #else
 	/// <summary>Returns an adapter over the dispatcher of the calling thread.</summary>
