@@ -22,7 +22,10 @@ internal sealed record DockedPanelState
 	[JsonPropertyName("side")]
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
-	/// <summary>The share of the dock that the panel takes.</summary>
+	/// <summary>
+	/// The share of the dock of the panel's side, which every panel of that side shares; the first panel on a side sets
+	/// it until the user drags the splitter, and a later panel's value is ignored.
+	/// </summary>
 	[JsonPropertyName("share")]
 	public double Share { get; init; } = DefaultShare;
 

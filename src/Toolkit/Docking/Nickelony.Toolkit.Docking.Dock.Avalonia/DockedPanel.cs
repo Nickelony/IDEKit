@@ -25,7 +25,10 @@ public sealed record DockedPanel
 	/// <summary>The edge the panel stands on until a restored state moves it.</summary>
 	public DockedPanelSide Side { get; init; } = DockedPanelSide.Left;
 
-	/// <summary>The share of the dock that the panel takes until a restored state sets another.</summary>
+	/// <summary>
+	/// The share of the dock of the panel's side, which every panel of that side shares; the first panel on a side sets
+	/// it until the user drags the splitter, and a later panel's value is ignored.
+	/// </summary>
 	/// <remarks>
 	/// A share outside the range that the dock allows is brought inside it, and one that is not a number takes
 	/// the default.
