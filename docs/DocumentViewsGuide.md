@@ -107,7 +107,8 @@ public sealed class PreviewView : IDocumentView
   the view shows no document.
 - **`RefreshAsync`, `AcknowledgeIdentityAsync`, and `AcknowledgeApplyAsync`** adopt the snapshot of their
   argument, of `change.Snapshot`, and of `result.Snapshot` (`null` when the document was not found), then return
-  `Refreshed`, `Updated`, and `Applied`.
+  `Refreshed`, `Updated`, and `Applied`. A view that holds a newer snapshot than the one `RefreshAsync` brings
+  keeps it and still returns `Refreshed`.
 - **`CloseAsync`** must be idempotent and safe for a view that never attached, because a delete closes a view its
   owner may already have closed and a rejected attach closes the view. It releases the document the view shows
   and does not remove the view from the coordinator; the owner calls `DetachView` as well.

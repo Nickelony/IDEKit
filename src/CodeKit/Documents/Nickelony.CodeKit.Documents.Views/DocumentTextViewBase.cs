@@ -256,7 +256,8 @@ public abstract class DocumentTextViewBase : IDocumentDeleteLeaseView, IDocument
 	/// <exception cref="ArgumentNullException"><paramref name="snapshot"/> is <see langword="null"/>.</exception>
 	/// <remarks>
 	/// A view with no open document, or a disposed one, reports <see cref="DocumentViewRefreshOutcome.Failed"/>,
-	/// and a snapshot older than the one the view holds is ignored.
+	/// and a snapshot older than the one the view holds is ignored
+	/// and reports <see cref="DocumentViewRefreshOutcome.Refreshed"/>.
 	/// </remarks>
 	public ValueTask<DocumentViewRefreshResult> RefreshAsync(DocumentSnapshot snapshot, CancellationToken cancellationToken = default)
 	{
