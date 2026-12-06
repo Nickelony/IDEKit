@@ -58,7 +58,8 @@ public static class InlineValueControllerFactory
 	/// <param name="configureGenerator">
 	/// Configures the generator, for example its style, before the controller asks for the first values,
 	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the values on show
-	/// with <see cref="InlineValueGenerator.Values"/>.
+	/// with <see cref="InlineValueGenerator.Values"/>. The callback runs exactly once, synchronously, before
+	/// <c>Create</c> returns.
 	/// </param>
 	/// <param name="overscanLines">
 	/// The number of lines above and below the shown lines that a request covers,

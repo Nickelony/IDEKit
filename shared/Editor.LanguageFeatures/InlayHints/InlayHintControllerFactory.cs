@@ -52,7 +52,8 @@ public static class InlayHintControllerFactory
 	/// <param name="configureGenerator">
 	/// Configures the generator, for example its style, before the controller asks for the first hints,
 	/// or <see langword="null"/> to keep its defaults. A host keeps the generator to read the hints on show
-	/// with <see cref="InlayHintGenerator.Hints"/>.
+	/// with <see cref="InlayHintGenerator.Hints"/>. The callback runs exactly once, synchronously, before
+	/// <c>Create</c> returns.
 	/// </param>
 	/// <param name="overscanLines">
 	/// The number of lines above and below the shown lines that a request covers,

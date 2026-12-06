@@ -41,7 +41,8 @@ public static class DocumentHighlightControllerFactory
 	/// <param name="provider">The provider the controller asks.</param>
 	/// <param name="configureRenderer">
 	/// Configures the renderer, for example its brushes, before the controller asks for the first occurrences,
-	/// or <see langword="null"/> to keep its defaults.
+	/// or <see langword="null"/> to keep its defaults. The callback runs exactly once, synchronously, before
+	/// <c>Create</c> returns.
 	/// </param>
 	/// <param name="options">The controller options, or <see langword="null"/> to use the defaults.</param>
 	/// <param name="logger">An optional logger for request and hook failures.</param>
