@@ -14,7 +14,7 @@ public sealed record StartupFailure
 	/// A provider without automatic restart always reports <see langword="false"/>.
 	/// </param>
 	/// <param name="exception">
-	/// The exception the failed start attempt raised, or <see langword="null"/> when the failure came without one.
+	/// The exception that ended the failed start attempt, or <see langword="null"/> when the failure came without one.
 	/// </param>
 	/// <exception cref="ArgumentNullException">
 	/// <paramref name="code"/> or <paramref name="message"/> is <see langword="null"/>.
@@ -74,11 +74,20 @@ public sealed record StartupFailure
 	}
 
 	/// <summary>
-	/// The exception the failed start attempt raised, or <see langword="null"/> when the failure came without one.
+	/// The exception that ended the failed start attempt, or <see langword="null"/> when the failure came without one.
 	/// </summary>
 	/// <remarks>
-	/// Use <see cref="Message"/> for display or logging rather than depending on this exception being present;
-	/// it keeps the evidence for a host that wants the stack or the type.
+	/// <para>
+	/// The exception is the cause the language-server client reports for a failed start: the exception of the transport for
+	/// a launch or connect failure, a connection-unavailable exception for a server that exits or a connection that is
+	/// lost during startup, a response-error exception for an error answer to <c>initialize</c>, and a
+	/// <see cref="TimeoutException"/> when the server does not answer <c>initialize</c> in time.
+	/// </para>
+	/// <para>
+	/// The failure of a provider that has no client, a tracked-document replay that did not finish, and a refusal after
+	/// too many restarts carry none. Use <see cref="Message"/> for display or logging rather than depending on this
+	/// exception being present; it keeps the evidence for a host that wants the stack or the type.
+	/// </para>
 	/// </remarks>
 	public Exception? Exception { get; }
 }

@@ -34,7 +34,10 @@ step can meet the exit: the check right after the session is activated, the `ini
 ended, or the handshake that found its session invalidated. A lost connection can close before its process
 reports the exit, so the attempt waits a short grace period for the exit code, except under a disposal, which
 does not wait. A server that exceeded an output bound reports that bound instead. A server's error answer to a
-request stays that answer, even when the process exits after it.
+request stays that answer, even when the process exits after it. The `initialize` request translates an error
+answer through the helper of `ProtocolSender` that every other request uses, so the result carries a
+`LanguageServerResponseErrorException` with the code and the message, and an `initialize` that the server does not
+answer within `InitializeRequestTimeout` carries a `TimeoutException` and is not thrown.
 
 `HandshakeRunner` completes the handshake of an activated session in this order: it refreshes the settings
 snapshot, sends the `initialize` request, captures the server's capabilities, sends `initialized`, sends the

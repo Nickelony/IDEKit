@@ -50,7 +50,8 @@ internal sealed class StartupFailureReporter
 	/// Logs one failed startup attempt and reports it to the host unless that persistence was reported already.
 	/// </summary>
 	/// <param name="exception">
-	/// The unexpected startup exception, or <see langword="null"/> for a start that the client reported as not ready.
+	/// The cause of the failed start: the exception the start raised, or the one the client reported for a start that failed,
+	/// or <see langword="null"/> for a failure that came without one, such as a tracked-document replay that did not finish.
 	/// </param>
 	/// <param name="consecutiveStartupFailures">
 	/// The number of consecutive failed startup attempts, this one included.

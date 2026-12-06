@@ -128,9 +128,15 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// so it never reports the failure of another caller's attempt.
 	/// </para>
 	/// <para>
-	/// A server that exits during startup ends the attempt
-	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client
-	/// could read it.
+	/// A failed start reports its cause in <see cref="LanguageServerStartupResult.Exception"/> and does not throw it. The cause is
+	/// the exception of the transport for a launch or connect failure (<see cref="System.ComponentModel.Win32Exception"/>,
+	/// <see cref="InvalidOperationException"/>, <see cref="System.Net.Sockets.SocketException"/>, or the
+	/// <see cref="TimeoutException"/> of the listen bound of a TCP transport that starts the server);
+	/// a <see cref="LanguageServerConnectionUnavailableException"/> for a server that exits, or a connection that is lost,
+	/// during startup, which names the exit code when the client could read it;
+	/// a <see cref="LanguageServerResponseErrorException"/> for an error answer to <c>initialize</c>; and
+	/// a <see cref="TimeoutException"/> when the server does not answer <c>initialize</c> within
+	/// <see cref="LanguageServerClientOptions.InitializeRequestTimeout"/>.
 	/// </para>
 	/// </remarks>
 	Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken);

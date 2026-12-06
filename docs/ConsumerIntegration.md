@@ -194,7 +194,10 @@ the running session, clears the restart budget and the count of failed starts, a
 with the tracked documents opened on the new session, so the provider is not recreated. The call returns
 whether the server is ready afterwards, and a failure of the new start is reported again.
 
-`Exception` holds the exception that the failed attempt raised, when there was one. A host that words the
+`Exception` holds the cause of the failed attempt, when there was one: the exception of the transport for a launch
+or connect failure, a `LanguageServerConnectionUnavailableException` for a server that exits or a connection that
+is lost during startup, a `LanguageServerResponseErrorException` for an error answer to `initialize`, and a
+`TimeoutException` when the server does not answer `initialize` in time. A host that words the
 failure itself reads `ServerDisplayName`, `LanguageDisplayName`, `IsPersistent` and `ConsecutiveFailures`
 instead of showing the message, and it leaves the failure messages of the profile at their defaults, because a
 blank message suppresses its report and the event with it. `WorkspaceFileWatchFailure` carries a code and an

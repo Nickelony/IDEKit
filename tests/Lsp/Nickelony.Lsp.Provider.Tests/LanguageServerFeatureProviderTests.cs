@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Nickelony.CodeKit.LanguageFeatures.Diagnostics;
@@ -492,6 +493,46 @@ public sealed class LanguageServerFeatureProviderTests
 		// and no didOpen is sent.
 		Assert.IsNull(provider.GetTrackedSnapshot(s_filePath));
 		Assert.AreEqual(0, client.GetSentMethodCount("textDocument/didOpen"));
+	}
+
+	[TestMethod]
+	public async Task StartupFailure_CarriesTheExceptionOfTheTransportThatCouldNotLaunchTheServer()
+	{
+		var launchFailure = new Win32Exception("The language server executable cannot be launched.");
+
+		using var client = new LanguageServerClient(
+			workspaceRootFolderPaths: [s_workspaceRoot],
+			transport: new ThrowingTransport(launchFailure),
+			hooks: null,
+			options: LanguageServerClientOptions.Default,
+			logger: null
+		);
+
+		using var logger = new RecordingLogger(LogLevel.Warning);
+		using LanguageServerFeatureProvider provider = TestProviders.Create([s_workspaceRoot], client, logger: logger);
+
+		var failures = new List<StartupFailure>();
+
+		provider.StartupFailed += (_, eventArgs) => failures.Add(eventArgs.Failure);
+
+		Assert.IsNull(
+			await provider
+				.GetHoverAsync(
+					filePath: s_filePath,
+					documentText: Content,
+					position: new TextPosition(0, 0),
+					cancellationToken: TestContext.CancellationToken
+				)
+				.ConfigureAwait(false)
+		);
+
+		StartupFailure failure = Assert.ContainsSingle(failures);
+
+		Assert.AreEqual(ProviderFailureCodes.StartFailed, failure.Code);
+		Assert.AreSame(launchFailure, failure.Exception);
+
+		// The warning of the failed attempt names the cause, so the log and the event agree.
+		Assert.IsTrue(logger.Entries.Any(entry => entry.ExceptionMessage == launchFailure.Message), string.Join(Environment.NewLine, logger.Logs));
 	}
 
 	[TestMethod]
@@ -1019,4 +1060,12 @@ public sealed class LanguageServerFeatureProviderTests
 		new(Range: new RangePayload(new PositionPayload(0, 0), new PositionPayload(0, 1)), severity, message, Source: "test", Code: null);
 
 	public required TestContext TestContext { get; set; }
+
+	/// <summary>A transport whose connect fails the way a launch of a missing executable does.</summary>
+	private sealed class ThrowingTransport(Exception exception) : ILanguageServerTransport
+	{
+		/// <inheritdoc/>
+		public Task<ILanguageServerConnection> ConnectAsync(LanguageServerConnectRequest request, CancellationToken cancellationToken) =>
+			throw exception;
+	}
 }

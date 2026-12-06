@@ -3,8 +3,9 @@ namespace Nickelony.Lsp.Client;
 /// <summary>The base exception for every failure caused by an unusable language-server connection.</summary>
 /// <remarks>
 /// <para>
-/// The family covers three cases: no ready connection is active, the connection became unavailable while an operation
-/// was in flight, and the operation's outcome was discarded because the connection was superseded.
+/// The family covers the failures of operations on a connection, in three cases: no ready connection is active,
+/// the connection became unavailable while an operation was in flight, and the operation's outcome was discarded
+/// because the connection was superseded. A failed start reports its cause through its startup result.
 /// </para>
 /// <para>
 /// Every connection-usability failure that <see cref="ILanguageServerClient"/> reports derives from this type,

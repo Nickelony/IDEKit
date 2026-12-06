@@ -29,6 +29,34 @@ public sealed class LanguageServerStartupResult
 	/// <summary>
 	/// The exception that ended the attempt this call ran, or <see langword="null"/> when the call ended without one.
 	/// </summary>
+	/// <remarks>
+	/// <para>
+	/// The exception states the cause of the failed start, and the call does not throw it. It is
+	/// the exception of the transport for a launch or connect failure (<see cref="System.ComponentModel.Win32Exception"/>,
+	/// <see cref="InvalidOperationException"/>, <see cref="System.Net.Sockets.SocketException"/>, or the
+	/// <see cref="TimeoutException"/> of the listen bound of a TCP transport that starts the server).
+	/// </para>
+	/// <list type="bullet">
+	/// <item>
+	/// <description>
+	/// A <see cref="LanguageServerConnectionUnavailableException"/> reports a server that exits, or a connection that is lost,
+	/// during startup.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A <see cref="LanguageServerResponseErrorException"/> reports an error answer to <c>initialize</c>, with its code
+	/// and its message.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description>
+	/// A <see cref="TimeoutException"/> reports that the server did not answer <c>initialize</c> within
+	/// <see cref="LanguageServerClientOptions.InitializeRequestTimeout"/>.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// </remarks>
 	public Exception? Exception { get; }
 
 	/// <summary>Creates the result of a call whose own attempt ended with an exception.</summary>

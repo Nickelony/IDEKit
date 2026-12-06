@@ -79,14 +79,7 @@ internal sealed class HandshakeRunner
 		// already holds the settings of this start, and a change the host made while the server was down is not answered from the last session.
 		_ = _settingsCache.RefreshFromProvider();
 
-		InitializeResponse? initializeResponse = await _protocolSender
-			.SendRequestCoreAsync<InitializeResponse>(
-				session,
-				method: LspMethodNames.Initialize,
-				parameters: initializeParameters,
-				disposedAccess: DisposedAccessPolicy.Enforce,
-				cancellationToken: initializeCancellationToken
-			)
+		InitializeResponse? initializeResponse = await SendInitializeAsync(session, initializeParameters, initializeCancellationToken)
 			.ConfigureAwait(false);
 
 		_state.CaptureServerCapabilitiesForGeneration(session.ConnectionGeneration, initializeResponse);
@@ -165,6 +158,37 @@ internal sealed class HandshakeRunner
 		);
 
 		return true;
+	}
+
+	/// <summary>Sends the initialize request and reports an error answer of the server as a rejection.</summary>
+	/// <param name="session">The activated connection session.</param>
+	/// <param name="initializeParameters">The parameters of the request.</param>
+	/// <param name="cancellationToken">A token that can cancel the request.</param>
+	/// <returns>The answer of the server.</returns>
+	/// <exception cref="LanguageServerResponseErrorException">The server answered the request with a JSON-RPC error.</exception>
+	private async Task<InitializeResponse?> SendInitializeAsync(
+		ConnectionSession session,
+		InitializeParams initializeParameters,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			return await _protocolSender
+				.SendRequestCoreAsync<InitializeResponse>(
+					session,
+					method: LspMethodNames.Initialize,
+					parameters: initializeParameters,
+					disposedAccess: DisposedAccessPolicy.Enforce,
+					cancellationToken
+				)
+				.ConfigureAwait(false);
+		}
+		catch (Exception exception) when (ProtocolSender.TryTranslateErrorAnswer(exception) is { } rejection)
+		{
+			// The session is not ready yet, so the rejection is the answer of the server to this start and is never a superseded result.
+			throw rejection;
+		}
 	}
 
 	/// <summary>

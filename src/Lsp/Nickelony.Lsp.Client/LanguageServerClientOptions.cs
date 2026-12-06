@@ -134,6 +134,12 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The assigned value is zero, negative, infinite, or longer than the timer-based cancellation limit.
 	/// </exception>
+	/// <remarks>
+	/// A server that does not answer in time ends the start attempt. The start does not throw: the result of
+	/// <see cref="ILanguageServerClient.EnsureStartedAsync"/> carries a <see cref="TimeoutException"/> in
+	/// <see cref="LanguageServerStartupResult.Exception"/>, so an <see cref="OperationCanceledException"/> stays the
+	/// exception of a cancellation that the caller asked for.
+	/// </remarks>
 	public TimeSpan InitializeRequestTimeout
 	{
 		get => _initializeRequestTimeout;

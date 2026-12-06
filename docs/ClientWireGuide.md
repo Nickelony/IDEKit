@@ -265,6 +265,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
   startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
   caller whose attempt failed. A server that exits during startup, before or after the `initialize` request, fails with
-  a `LanguageServerConnectionUnavailableException` that names the exit code when the client could read it, and only
-  disposal ends a call with a result that is not ready and carries no `Exception`.
+  a `LanguageServerConnectionUnavailableException` that names the exit code when the client could read it. An error
+  answer to `initialize` is a `LanguageServerResponseErrorException` with its code and message, and a server that does
+  not answer within `InitializeRequestTimeout` is a `TimeoutException`. A launch or connect failure keeps the exception
+  of the transport. Only disposal ends a call with a result that is not ready and carries no `Exception`.
 - **`EnsureStartedAsync` requires a cancellation token.** No overload without one exists.
