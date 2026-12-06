@@ -531,16 +531,20 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
 	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
-	/// take it. A member that fails counts as unavailable.
+	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
+	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceFolderChangeOutcome.Canceled;
+
 		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				askAsync: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
+				askAsync: member => ReportCancellationAsync(() => member.AddWorkspaceFolderAsync(folderPath, cancellationToken), cancellationToken),
 				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
@@ -553,22 +557,48 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
 	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
-	/// take it. A member that fails counts as unavailable.
+	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
+	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
 	/// </remarks>
 	public async Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceFolderChangeOutcome.Canceled;
+
 		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				askAsync: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
+				askAsync: member => ReportCancellationAsync(() => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken), cancellationToken),
 				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
 		return CombineFolderChanges(answers);
+	}
+
+	/// <summary>
+	/// Awaits the change of one member and reports the cancellation of the caller as an outcome, so the other members
+	/// still decide the result.
+	/// </summary>
+	/// <param name="change">Starts the change of the member, which may throw before it returns a task.</param>
+	/// <param name="cancellationToken">The token of the caller.</param>
+	/// <returns>The outcome of the member, or <see cref="WorkspaceFolderChangeOutcome.Canceled"/> for the token of the caller.</returns>
+	private static async Task<WorkspaceFolderChangeOutcome> ReportCancellationAsync(
+		Func<Task<WorkspaceFolderChangeOutcome>> change,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			return await change().ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return WorkspaceFolderChangeOutcome.Canceled;
+		}
 	}
 
 	/// <summary>Combines the outcomes that the members reported for one change of the workspace folders.</summary>

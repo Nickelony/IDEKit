@@ -636,6 +636,73 @@ public sealed class CompositeLanguageServerFeatureProviderTests
 	}
 
 	[TestMethod]
+	[DataRow(false, DisplayName = "A member that throws")]
+	[DataRow(true, DisplayName = "A member that returns a canceled task")]
+	public async Task WorkspaceFolderMembers_AMemberThatEndsWithTheCancellationOfTheCaller_CountsAsCanceledAndDoesNotThrow(bool returnsACanceledTask)
+	{
+		foreach (bool remove in new[] { false, true })
+		{
+			using var aloneCancellation = new CancellationTokenSource();
+			using var alone = new CompositeLanguageServerFeatureProvider([CancelingMember(aloneCancellation, returnsACanceledTask)]);
+
+			Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await ChangeFolderAsync(alone, remove, aloneCancellation.Token));
+
+			// A member that applied the change keeps the result, as it does against a member that reports Canceled.
+			StubFeatureProvider taking = Member()
+				.Answer("AddWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied)
+				.Answer("RemoveWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied);
+
+			using var togetherCancellation = new CancellationTokenSource();
+			using var together = new CompositeLanguageServerFeatureProvider([CancelingMember(togetherCancellation, returnsACanceledTask), taking]);
+
+			Assert.AreEqual(WorkspaceFolderChangeOutcome.Applied, await ChangeFolderAsync(together, remove, togetherCancellation.Token));
+		}
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_WithATokenCanceledBeforeTheCall_ReportCanceledWithoutAskingAMember()
+	{
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		StubFeatureProvider taking = Member()
+			.Answer("AddWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied)
+			.Answer("RemoveWorkspaceFolderAsync", WorkspaceFolderChangeOutcome.Applied);
+
+		using var composite = new CompositeLanguageServerFeatureProvider([taking]);
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await composite.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellation.Token));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await composite.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellation.Token));
+		Assert.DoesNotContain("AddWorkspaceFolderAsync", taking.Calls);
+		Assert.DoesNotContain("RemoveWorkspaceFolderAsync", taking.Calls);
+	}
+
+	private static Task<WorkspaceFolderChangeOutcome> ChangeFolderAsync(
+		CompositeLanguageServerFeatureProvider composite,
+		bool remove,
+		CancellationToken cancellationToken
+	) =>
+		remove
+			? composite.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellationToken)
+			: composite.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellationToken);
+
+	// The member cancels the token of the caller while it runs, then ends with that cancellation as an await on the token would.
+	private static StubFeatureProvider CancelingMember(CancellationTokenSource cancellation, bool returnsACanceledTask)
+	{
+		object? Cancel(object?[] arguments)
+		{
+			cancellation.Cancel();
+
+			return returnsACanceledTask
+				? Task.FromCanceled<WorkspaceFolderChangeOutcome>(cancellation.Token)
+				: throw new OperationCanceledException(cancellation.Token);
+		}
+
+		return Member().Handle("AddWorkspaceFolderAsync", Cancel).Handle("RemoveWorkspaceFolderAsync", Cancel);
+	}
+
+	[TestMethod]
 	public async Task Request_AMemberThatIsAvailableAndLacksTheFeature_IsNotAsked_AndOneThatIsNotAvailableIs()
 	{
 		StubFeatureProvider lacking = Member(isAvailable: true, new LanguageServerFeatureProviderCapabilities { SupportsHover = false });
