@@ -24,4 +24,19 @@ public static class ExecutableIconReader
 	/// <returns>The images of the icon, or <see langword="null"/> when the image holds no icon.</returns>
 	/// <exception cref="InvalidDataException">The bytes are no PE image, or its resources are malformed.</exception>
 	public static IconImageSet? Read(ReadOnlySpan<byte> image) => IconResources.Extract(PeImage.Open(image.ToArray()).ReadResources());
+
+	/// <summary>Tells whether a PE image in memory carries a certificate table, which a new icon invalidates.</summary>
+	/// <param name="image">The complete content of the executable.</param>
+	/// <returns>
+	/// <see langword="true"/> when the image is signed; otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="InvalidDataException">The bytes are no PE image, or its headers are malformed.</exception>
+	/// <remarks>
+	/// A host asks before it writes anything, such as to show that the signature would be lost.
+	/// <see cref="ExecutableIconWriter"/> refuses a signed executable unless
+	/// <see cref="ExecutableIconOptions.RemoveSignature"/> is set, and <see cref="ApplicationIconWriter"/> reports
+	/// that refusal as <see cref="IconTargetOutcome.UnsupportedExecutable"/>. The test reads the headers and does not
+	/// check the certificate.
+	/// </remarks>
+	public static bool IsSigned(ReadOnlySpan<byte> image) => PeImage.Open(image.ToArray()).IsSigned;
 }

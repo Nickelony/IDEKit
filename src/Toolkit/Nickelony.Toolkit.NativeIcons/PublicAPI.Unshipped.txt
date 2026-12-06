@@ -261,6 +261,7 @@ static Nickelony.Toolkit.NativeIcons.ApplicationIconRequest.operator ==(Nickelon
 static Nickelony.Toolkit.NativeIcons.ApplicationIconResult.operator !=(Nickelony.Toolkit.NativeIcons.ApplicationIconResult? left, Nickelony.Toolkit.NativeIcons.ApplicationIconResult? right) -> bool
 static Nickelony.Toolkit.NativeIcons.ApplicationIconResult.operator ==(Nickelony.Toolkit.NativeIcons.ApplicationIconResult? left, Nickelony.Toolkit.NativeIcons.ApplicationIconResult? right) -> bool
 static Nickelony.Toolkit.NativeIcons.ApplicationIconWriter.WriteAsync(Nickelony.Toolkit.NativeIcons.ApplicationIconRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Toolkit.NativeIcons.ApplicationIconResult!>!
+static Nickelony.Toolkit.NativeIcons.ExecutableIconReader.IsSigned(System.ReadOnlySpan<byte> image) -> bool
 static Nickelony.Toolkit.NativeIcons.ExecutableIconReader.Read(System.ReadOnlySpan<byte> image) -> Nickelony.Toolkit.NativeIcons.IconImageSet?
 static Nickelony.Toolkit.NativeIcons.ExecutableIconReader.Read(string! path) -> Nickelony.Toolkit.NativeIcons.IconImageSet?
 static Nickelony.Toolkit.NativeIcons.ExecutableIconOptions.Default.get -> Nickelony.Toolkit.NativeIcons.ExecutableIconOptions!

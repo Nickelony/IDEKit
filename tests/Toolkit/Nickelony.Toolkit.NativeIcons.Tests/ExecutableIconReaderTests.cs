@@ -70,6 +70,46 @@ public sealed class ExecutableIconReaderTests
 		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.Read([0x4D, 0x5A, 0, 0]));
 
 	[TestMethod]
+	public void IsSigned_AnImageWithACertificateTable_IsTrue()
+	{
+		byte[] image = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])),
+			new StubPeLayout { Certificate = new byte[16] }
+		);
+
+		Assert.IsTrue(ExecutableIconReader.IsSigned(image));
+	}
+
+	[TestMethod]
+	public void IsSigned_AnImageWithoutACertificateTable_IsFalse()
+	{
+		byte[] image = PeImageTestHelpers.Build(PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])));
+
+		Assert.IsFalse(ExecutableIconReader.IsSigned(image));
+	}
+
+	[TestMethod]
+	public void IsSigned_TheImageThatTheWriterRefuses_IsTheImageThatItAcceptsOnceTheSignatureIsRemoved()
+	{
+		byte[] image = PeImageTestHelpers.Build(
+			PeImageTestHelpers.TreeWithIcon(new IconImageSet([PeImageTestHelpers.Square(16, 1)])),
+			new StubPeLayout { Certificate = new byte[16] }
+		);
+
+		var icon = new IconImageSet([PeImageTestHelpers.Square(32, 2)]);
+
+		Assert.Throws<NotSupportedException>(() => ExecutableIconWriter.Replace(image, icon));
+
+		byte[] changed = ExecutableIconWriter.Replace(image, icon, new ExecutableIconOptions { RemoveSignature = true });
+
+		Assert.IsFalse(ExecutableIconReader.IsSigned(changed));
+	}
+
+	[TestMethod]
+	public void IsSigned_BytesThatAreNoPeImage_ThrowsInvalidData() =>
+		Assert.ThrowsExactly<InvalidDataException>(() => ExecutableIconReader.IsSigned([0x4D, 0x5A, 0, 0]));
+
+	[TestMethod]
 	public void Read_ABlankPath_ThrowsArgumentException() => Assert.ThrowsExactly<ArgumentException>(() => ExecutableIconReader.Read(" "));
 
 	[TestMethod]

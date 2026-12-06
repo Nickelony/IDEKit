@@ -328,9 +328,17 @@ folder for an AppImage, a Debian package or a Flatpak, or `~/.local` for the cur
 
 ### Results of the writers
 
-A writer that works on files returns an `IconTargetResult` and throws for a bad argument only. `Kind` is an
-`IconTargetKind` that names the target, `WrittenPaths` lists the full paths it created or replaced, and `MissingSizes`
-and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by enlargement.
+`ApplicationIconWriter`, `AppBundleIconWriter` and `IconThemeWriter` return an `IconTargetResult` and throw for a bad
+argument only. `Kind` is an `IconTargetKind` that names the target, `WrittenPaths` lists the full paths it created or
+replaced, and `MissingSizes` and `UpscaledSizes` list the sizes the source could not give and the sizes it gave by
+enlargement.
+
+`ExecutableIconWriter` is the exception: `Replace` is a transform of bytes, as `IcoCodec.Encode` is, and it throws for
+the refusals that `ApplicationIconWriter` reports as `UnsupportedExecutable`, `NoResourceSection` and `NotAnExecutable`:
+a `NotSupportedException` for a signed file, a file with no resource section or a layout with no placement, and an
+`InvalidDataException` for bytes that are no PE image. A host that needs the signature before it writes anything, such as
+to show that it would be lost, calls `ExecutableIconReader.IsSigned(bytes)`, which throws `InvalidDataException` for bytes
+that are no PE image.
 
 | `IconTargetOutcome` | Meaning |
 | --- | --- |
