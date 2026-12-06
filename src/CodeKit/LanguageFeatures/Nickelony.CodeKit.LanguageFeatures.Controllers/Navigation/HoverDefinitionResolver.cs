@@ -50,7 +50,9 @@ internal static class HoverDefinitionResolver
 		if (!DefinitionResolver.IsOffsetInSnapshot(snapshot, offset))
 			return null;
 
-		string documentText = DefinitionResolver.GetSnapshotText(snapshot);
+		// The request contracts carry the snapshot text rather than the snapshot itself, so the text is materialized once per
+		// resolution and shared by the hover probe and its definition request.
+		string documentText = snapshot.GetText();
 
 		HoverInformation? hoverInfo = await getHoverAsync(new HoverRequest(documentUri, documentText, offset), cancellationToken)
 			.ConfigureAwait(false);

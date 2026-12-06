@@ -53,7 +53,7 @@ internal static class DefinitionResolver
 			return null;
 
 		DefinitionLocation? location = await getDefinitionAsync(
-				new DefinitionRequest(documentUri, documentText: GetSnapshotText(snapshot), symbolName, discriminator),
+				new DefinitionRequest(documentUri, documentText: snapshot.GetText(), symbolName, discriminator),
 				cancellationToken
 			)
 			.ConfigureAwait(false);
@@ -156,7 +156,7 @@ internal static class DefinitionResolver
 	// The request carries the identifier that contains the offset, or the one that ends at it, and the offset itself.
 	private static DefinitionRequest CreateOffsetRequest(DocumentUri documentUri, ITextSnapshot snapshot, int offset)
 	{
-		string documentText = GetSnapshotText(snapshot);
+		string documentText = snapshot.GetText();
 
 		TextRange? name = IdentifierOperations.FindTokenRange(
 			snapshot,
@@ -196,9 +196,4 @@ internal static class DefinitionResolver
 	}
 
 	internal static bool IsOffsetInSnapshot(ITextSnapshot snapshot, int offset) => offset >= 0 && offset <= snapshot.TextLength;
-
-	// The request contracts carry the snapshot text rather than the snapshot itself, so the text is
-	// materialized once per resolution and shared by the hover probe and its definition request. A
-	// string-backed snapshot returns its backing instance for the full range.
-	internal static string GetSnapshotText(ITextSnapshot snapshot) => snapshot.GetText(0, snapshot.TextLength);
 }
