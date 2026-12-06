@@ -1,3 +1,5 @@
+using Nickelony.Toolkit.AsyncCoordination.Callbacks;
+
 namespace Nickelony.Toolkit.Commands.Surface;
 
 /// <summary>
@@ -38,8 +40,9 @@ public sealed class CommandSurface : IDisposable
 	/// <param name="runner">The runner whose catalog the surface lists and whose state notices it follows.</param>
 	/// <param name="hooks">The host's translation and shortcut hooks, or <see langword="null"/> for none.</param>
 	/// <param name="reportFault">
-	/// Receives the exception of a rebuild that a change of the catalog started and that threw, such as a hook
-	/// or a <see cref="Rebuilt"/> subscriber that threw, or <see langword="null"/> to report it nowhere.
+	/// Receives the exception of a rebuild that a change of the catalog started and that threw, such as a hook, and the
+	/// exception of a <see cref="Rebuilt"/> handler or a <see cref="SurfaceCommand.Changed"/> handler that threw, on the
+	/// thread that raised it; <see langword="null"/> reports them nowhere.
 	/// </param>
 	/// <exception cref="ArgumentNullException"><paramref name="runner"/> is <see langword="null"/>.</exception>
 	public CommandSurface(CommandRunner runner, CommandSurfaceHooks? hooks = null, Action<Exception>? reportFault = null)
@@ -63,7 +66,15 @@ public sealed class CommandSurface : IDisposable
 	/// and <see cref="Toolbars"/>.
 	/// </summary>
 	/// <remarks>
+	/// <para>
 	/// An emitter that built controls from the previous lists builds them again.
+	/// </para>
+	/// <para>
+	/// It is raised on the thread that called <see cref="Rebuild"/>, or for a change of the catalog on the thread of the
+	/// dispatcher of the runner, or on the thread that changed the catalog when the runner has none. A handler that throws
+	/// is contained and reported to <c>reportFault</c> of the constructor, so it reaches neither the caller of
+	/// <see cref="Rebuild"/> nor the handlers after it.
+	/// </para>
 	/// </remarks>
 	public event EventHandler? Rebuilt;
 
@@ -130,7 +141,7 @@ public sealed class CommandSurface : IDisposable
 	public void Rebuild()
 	{
 		Build();
-		Rebuilt?.Invoke(this, EventArgs.Empty);
+		RaiseRebuilt();
 	}
 
 	/// <summary>Stops following the runner and the catalog.</summary>
@@ -214,7 +225,7 @@ public sealed class CommandSurface : IDisposable
 			);
 		}
 
-		var command = new SurfaceCommand(_runner, descriptor);
+		var command = new SurfaceCommand(_runner, descriptor, ReportFault);
 
 		command.Refresh(_hooks);
 		commands.Add(command);
@@ -321,7 +332,7 @@ public sealed class CommandSurface : IDisposable
 		}
 	}
 
-	// A hook or a subscriber of Rebuilt that throws must not reach the thread that changed the catalog, so the fault goes to the host's report.
+	// A hook that throws must not reach the thread that changed the catalog, so the fault goes to the host's report.
 	private void RebuildContained()
 	{
 		try
@@ -330,14 +341,35 @@ public sealed class CommandSurface : IDisposable
 		}
 		catch (Exception exception)
 		{
-			try
-			{
-				_reportFault?.Invoke(exception);
-			}
-			catch (Exception)
-			{
-				// A reporter that throws has nowhere left to report to.
-			}
+			ReportFault(exception);
+		}
+	}
+
+	// Each subscriber is contained on its own, so one that throws neither reaches the caller of the rebuild nor hides it from the next subscriber.
+	private void RaiseRebuilt()
+	{
+		if (Rebuilt is not { } subscribers)
+			return;
+
+		foreach (Delegate subscriber in subscribers.GetInvocationList())
+		{
+			var handler = (EventHandler)subscriber;
+			_ = CallbackContainment.TryRun(() => handler(this, EventArgs.Empty), ReportFault);
+		}
+	}
+
+	private void ReportFault(Exception exception)
+	{
+		if (_reportFault is not { } reportFault)
+			return;
+
+		try
+		{
+			reportFault(exception);
+		}
+		catch (Exception)
+		{
+			// A reporter that throws has nowhere left to report to, and a fault of a subscriber must not reach the thread that raised the event.
 		}
 	}
 
@@ -400,7 +432,7 @@ public sealed class CommandSurface : IDisposable
 
 	private SurfaceCommand Create(CommandDescriptor descriptor, CommandPlacement placement)
 	{
-		var command = new SurfaceCommand(_runner, descriptor, placement);
+		var command = new SurfaceCommand(_runner, descriptor, ReportFault, placement);
 
 		if (!_commandsById.TryGetValue(descriptor.Id, out List<SurfaceCommand>? commands))
 		{

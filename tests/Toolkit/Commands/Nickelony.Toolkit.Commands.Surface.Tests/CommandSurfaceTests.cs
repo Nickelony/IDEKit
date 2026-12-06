@@ -573,6 +573,102 @@ public sealed class CommandSurfaceTests
 	}
 
 	[TestMethod]
+	public void Rebuild_ASubscriberOfRebuiltThatThrows_DoesNotReachTheCallerAndTheLaterSubscribersStillRun()
+	{
+		List<Exception> faults = [];
+		InvalidOperationException failure = new("The emitter failed.");
+
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])), reportFault: faults.Add);
+
+		int later = 0;
+
+		surface.Rebuilt += (_, _) => throw failure;
+		surface.Rebuilt += (_, _) => later++;
+
+		surface.Rebuild();
+
+		Assert.AreEqual(1, later);
+		Assert.AreSame(failure, Assert.ContainsSingle(faults));
+	}
+
+	[TestMethod]
+	public void Rebuild_ASubscriberOfRebuiltThatThrowsAndNoReportFault_DropsTheFault()
+	{
+		using var surface = new CommandSurface(new CommandRunner(TestSurfaceCatalogs.Create([])));
+
+		surface.Rebuilt += (_, _) => throw new InvalidOperationException("The emitter failed.");
+
+		surface.Rebuild();
+
+		Assert.IsNotEmpty(surface.Menus);
+	}
+
+	[TestMethod]
+	public void Rebuild_AReporterThatThrows_DoesNotReachTheCaller()
+	{
+		using var surface = new CommandSurface(
+			new CommandRunner(TestSurfaceCatalogs.Create([])),
+			reportFault: _ => throw new InvalidOperationException("The reporter failed.")
+		);
+
+		surface.Rebuilt += (_, _) => throw new InvalidOperationException("The emitter failed.");
+
+		surface.Rebuild();
+	}
+
+	[TestMethod]
+	public void Changed_ASubscriberThatThrows_DoesNotReachTheRefreshAndTheLaterSubscribersStillRun()
+	{
+		string? reason = null;
+		List<Exception> faults = [];
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner, reportFault: faults.Add);
+
+		var save = (SurfaceCommand)surface.Menus[0].Entries[^1];
+		InvalidOperationException failure = new("The control failed.");
+		int later = 0;
+
+		save.Changed += (_, _) => throw failure;
+		save.Changed += (_, _) => later++;
+
+		reason = "Nothing to save.";
+		runner.RaiseCommandStateChanged("file.save");
+
+		Assert.IsFalse(save.IsEnabled, "The state changed before the event.");
+		Assert.AreEqual(1, later);
+		Assert.AreSame(failure, Assert.ContainsSingle(faults));
+
+		reason = null;
+		surface.Refresh();
+
+		Assert.IsTrue(save.IsEnabled);
+		Assert.AreEqual(2, later);
+		Assert.HasCount(2, faults);
+	}
+
+	[TestMethod]
+	public void Changed_ASubscriberOfAContextMenuCommandThatThrows_ReportsTheFaultOfTheSurface()
+	{
+		string? reason = null;
+		List<Exception> faults = [];
+
+		var runner = new CommandRunner(TestSurfaceCatalogs.Create([], saveAvailability: () => reason));
+		using var surface = new CommandSurface(runner, reportFault: faults.Add);
+		using SurfaceContextMenu menu = surface.CreateContextMenu([ContextMenuEntry.ForCommand("file.save")]);
+
+		var save = (SurfaceCommand)menu.Entries[0];
+
+		save.Changed += (_, _) => throw new InvalidOperationException("The control failed.");
+
+		reason = "Nothing to save.";
+		surface.Refresh();
+
+		Assert.IsFalse(save.IsEnabled);
+		Assert.HasCount(1, faults);
+	}
+
+	[TestMethod]
 	public void Dispose_AfterTheChangeWasQueued_DoesNotRebuild()
 	{
 		using var dispatcher = new FakeThreadDispatcher();

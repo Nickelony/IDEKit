@@ -100,7 +100,8 @@ The history disposes an entry when it is evicted, a barrier clears it, a record 
 it, a failure or an `Obsolete` answer drops it, the newest entry absorbs it in a merge, its undo has no redo,
 or its history is removed. An entry that holds a detached object releases it there ([section 5 of the
 integration design](UndoHistoryIntegrationDesign.md#5-undoing-a-deletion-in-an-object-graph)). A fault of a
-disposal or of a merge is contained and reaches the `reportFault` that the host gave the tracker.
+disposal or of a merge is contained and reaches the `reportFault` that the host gave the tracker, and so does the
+fault of a handler of `Changed`, `ActiveHistoryChanged` or `RunCompleted`.
 
 An entry is reusable: the same object undoes, redoes and undoes again. Tomb Editor builds a twin entry for the
 opposite direction before it runs the undo, which costs an allocation and splits one change over two types.
