@@ -93,9 +93,11 @@ whose policy supplies the items, and a target whose request carries the pointer 
 - **A target names a drag from another hub.** A drag from this process that the hub of the target does not hold shows
   `DragOptions.OtherHubText` beside the pointer, and it goes to `ReportFault` once each time the drag enters the
   target.
-- **A refusal shows a fixed text, never the message of an exception.** A policy that throws refuses the drop with
-  `DragOptions.CheckFailedText`, and the exception goes to `ReportFault`. The other texts of a refusal and the label
-  of a drag of several items are options of `DragOptions` too, so a host translates them.
+- **A refusal shows a fixed text, never the message of an exception.** A policy whose `Decide` or deferred answer
+  throws refuses the drop with `DragOptions.CheckFailedText`, and the exception goes to `ReportFault`. A `DropAsync`
+  that throws ends the drop as `TransferOutcome.Failed`, with the exception and its message in the result, and goes to
+  `ReportFault` too. The other texts of a refusal and the label of a drag of several items are options of
+  `DragOptions` too, so a host translates them.
 
 ## Policies
 
