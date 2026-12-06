@@ -87,11 +87,18 @@ public sealed class WorkspaceEditPayloadTests
 	}
 
 	[TestMethod]
-	public void KindConstants_AreTheWireValuesOfTheThreeResourceOperations()
+	[DataRow("create", WorkspaceDocumentChangePayload.CreateKind)]
+	[DataRow("rename", WorkspaceDocumentChangePayload.RenameKind)]
+	[DataRow("delete", WorkspaceDocumentChangePayload.DeleteKind)]
+	public void KindConstants_AreTheWireValuesOfTheThreeResourceOperations(string wireKind, string expectedKind)
 	{
-		Assert.AreEqual("create", WorkspaceDocumentChangePayload.CreateKind);
-		Assert.AreEqual("rename", WorkspaceDocumentChangePayload.RenameKind);
-		Assert.AreEqual("delete", WorkspaceDocumentChangePayload.DeleteKind);
+		WorkspaceEditPayload? response = DeserializeWorkspaceEditPayload(
+			new { documentChanges = new object[] { new { kind = wireKind, uri = new Uri(TestPaths.Script("first.ext")).AbsoluteUri } } }
+		);
+
+		Assert.IsNotNull(response);
+		Assert.IsNotNull(response.Value.DocumentChanges);
+		Assert.AreEqual(expectedKind, response.Value.DocumentChanges[0].Kind);
 	}
 
 	[TestMethod]
