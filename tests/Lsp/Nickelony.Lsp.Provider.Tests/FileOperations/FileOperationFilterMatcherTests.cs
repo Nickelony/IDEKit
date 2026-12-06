@@ -8,10 +8,14 @@ public sealed class FileOperationFilterMatcherTests
 {
 	private static readonly string[] s_roots = [TestPaths.Root];
 
-	private static FileOperationFilterPayload Filter(string glob, string? scheme = null, string? matches = null, bool? ignoreCase = null) =>
-		new(scheme, new FileOperationPatternPayload(glob, matches, ignoreCase is { } ignore ? new FileOperationPatternOptionsPayload(ignore) : null));
+	private static FileOperationFilterPayload Filter(
+		string glob,
+		string? scheme = null,
+		FileOperationPatternKind? matches = null,
+		bool? ignoreCase = null
+	) => new(scheme, new FileOperationPatternPayload(glob, matches, ignoreCase is { } ignore ? new FileOperationPatternOptionsPayload(ignore) : null));
 
-	private static FileOperationDescriptor File(string path, bool isFolder = false) => new(DocumentUri.FromLocalPath(path), isFolder);
+	private static FileOperationDescriptor File(string path, bool isFolder = false) => new(DocumentUri.FromLocalPath(path), IsFolder: isFolder);
 
 	private static string[] Select(FileOperationFilterPayload[] filters, params FileOperationDescriptor[] files)
 	{
@@ -42,8 +46,8 @@ public sealed class FileOperationFilterMatcherTests
 		string file = TestPaths.Script("thing.lua");
 		string folder = TestPaths.Script("things");
 
-		Assert.AreSequenceEqual([file], Select([Filter("**/*", matches: "file")], File(file), File(folder, isFolder: true)));
-		Assert.AreSequenceEqual([folder], Select([Filter("**/*", matches: "folder")], File(file), File(folder, isFolder: true)));
+		Assert.AreSequenceEqual([file], Select([Filter("**/*", matches: FileOperationPatternKind.File)], File(file), File(folder, isFolder: true)));
+		Assert.AreSequenceEqual([folder], Select([Filter("**/*", matches: FileOperationPatternKind.Folder)], File(file), File(folder, isFolder: true)));
 		Assert.HasCount(2, Select([Filter("**/*")], File(file), File(folder, isFolder: true)));
 	}
 

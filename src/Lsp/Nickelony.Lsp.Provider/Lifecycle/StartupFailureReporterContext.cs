@@ -7,9 +7,10 @@ internal sealed record StartupFailureReporterContext(
 	string WorkspaceRootFolderPathsDisplayText,
 	string ProviderDisplayName,
 	string ServerDisplayName,
-	string? TransientStartupFailureMessage,
-	string? PersistentStartupFailureMessage,
-	string? ClientUnavailableFailureMessage,
+	string TransientStartupFailureMessage,
+	string PersistentStartupFailureMessage,
+	string ClientUnavailableFailureMessage,
 	LanguageServerFeatureProviderOptions Options,
-	ILogger Logger
+	ILogger Logger,
+	string? RestartLimitReachedFailureMessage = null
 );

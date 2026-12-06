@@ -4,12 +4,12 @@ using System.Text.Json.Serialization;
 namespace Nickelony.Lsp.Protocol;
 
 /// <summary>Represents a dynamic capability registration request from the language server.</summary>
-/// <param name="Registrations">The requested capability registrations. Null entries are skipped during binding.</param>
-/// <remarks>
-/// The array is not copied, so treat it as read-only.
-/// </remarks>
+/// <param name="Registrations">
+/// The requested capability registrations. The options of <c>LspSerialization.ForMessages</c> skip a
+/// <see langword="null"/> entry while they bind the list, and a default <see cref="JsonSerializerOptions"/> throws on it.
+/// </param>
 public readonly record struct CapabilityRegistrationParams(
-	[property: JsonPropertyName("registrations")] CapabilityRegistrationPayload[]? Registrations
+	[property: JsonPropertyName("registrations")] IReadOnlyList<CapabilityRegistrationPayload>? Registrations
 );
 
 /// <summary>Represents one capability that the language server registers dynamically.</summary>

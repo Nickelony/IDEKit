@@ -7,9 +7,6 @@ namespace Nickelony.Lsp.Provider;
 
 internal static class InlayHintResponseParser
 {
-	private const int TypeKind = 1;
-	private const int ParameterKind = 2;
-
 	/// <summary>Parses the hints of a <c>textDocument/inlayHint</c> response into the shared model.</summary>
 	/// <remarks>
 	/// A hint without a position or without label text is dropped individually, and a hint whose position lies
@@ -39,7 +36,7 @@ internal static class InlayHintResponseParser
 			}
 
 			hints.Add(
-				new InlayHint(document.LineMap.GetOffset(textPosition), text, ToKind(payload.Kind))
+				new InlayHint(document.LineMap.GetOffset(textPosition), text, InlayHintKindConversion.FromProtocol(payload.Kind))
 				{
 					PaddingLeft = payload.PaddingLeft == true,
 					PaddingRight = payload.PaddingRight == true,
@@ -71,16 +68,6 @@ internal static class InlayHintResponseParser
 				Data = offer with { Payload = resolved },
 			}
 			: null;
-	}
-
-	private static InlayHintKind ToKind(int? kind)
-	{
-		return kind switch
-		{
-			TypeKind => InlayHintKind.Type,
-			ParameterKind => InlayHintKind.Parameter,
-			_ => InlayHintKind.Other,
-		};
 	}
 
 	// The tooltip of the hint wins, and the tooltips of the label parts stand in for it, one paragraph per part, when the server gives parts only.

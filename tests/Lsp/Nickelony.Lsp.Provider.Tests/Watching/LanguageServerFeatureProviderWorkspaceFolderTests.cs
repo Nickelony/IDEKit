@@ -13,10 +13,10 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 		using var client = new FakeLanguageServerClient();
 		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
-		Assert.IsTrue(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Applied, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 		Assert.AreSequenceEqual([TestPaths.SecondaryRoot], [.. client.WorkspaceFolders.RootFolderPaths]);
 
-		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unchanged, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 	}
 
 	[TestMethod]
@@ -27,22 +27,82 @@ public sealed class LanguageServerFeatureProviderWorkspaceFolderTests
 
 		await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot);
 
-		Assert.IsTrue(await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Applied, await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 		Assert.IsEmpty(client.WorkspaceFolders.RootFolderPaths);
-		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unchanged, await provider.RemoveWorkspaceFolderAsync(TestPaths.SecondaryRoot));
 	}
 
 	[TestMethod]
-	public async Task WorkspaceFolderMembers_AfterDisposal_ChangeNothing()
+	public async Task WorkspaceFolderMembers_AfterDisposal_ChangeNothingAndReportUnavailable()
 	{
 		using var client = new FakeLanguageServerClient();
 		LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
 
 		provider.Dispose();
 
-		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
-		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.Root));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unavailable, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unavailable, await provider.RemoveWorkspaceFolderAsync(TestPaths.Root));
 		Assert.IsEmpty(client.WorkspaceFolders.RootFolderPaths);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_WithoutAClient_ReportUnavailable()
+	{
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client: null);
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unavailable, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Unavailable, await provider.RemoveWorkspaceFolderAsync(TestPaths.Root));
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_WithATokenCanceledBeforeTheCall_ReportCanceledAndChangeNothing()
+	{
+		using var client = new FakeLanguageServerClient();
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync();
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellation.Token));
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await provider.RemoveWorkspaceFolderAsync(TestPaths.Root, cancellation.Token));
+		Assert.IsEmpty(client.WorkspaceFolders.RootFolderPaths);
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_WhenTheClientEndsTheWaitForTheToken_ReportCanceled()
+	{
+		using var client = new FakeLanguageServerClient();
+		using var cancellation = new CancellationTokenSource();
+
+		client.AddWorkspaceFolderHandler = async (_, token) =>
+		{
+			await cancellation.CancelAsync();
+			token.ThrowIfCancellationRequested();
+
+			return true;
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Canceled, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellation.Token));
+	}
+
+	[TestMethod]
+	public async Task WorkspaceFolderMembers_ForAChangeThatAppliedBeforeTheTokenWasCanceled_ReportApplied()
+	{
+		using var client = new FakeLanguageServerClient();
+		using var cancellation = new CancellationTokenSource();
+
+		// The client applied the change and told the server, then the token was canceled: the change is done, so the outcome says so.
+		client.AddWorkspaceFolderHandler = async (_, _) =>
+		{
+			await cancellation.CancelAsync();
+			return true;
+		};
+
+		using LanguageServerFeatureProvider provider = TestProviders.Create(workspaceRootFolderPaths: [TestPaths.Root], client);
+
+		Assert.AreEqual(WorkspaceFolderChangeOutcome.Applied, await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, cancellation.Token));
 	}
 
 	[TestMethod]

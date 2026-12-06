@@ -168,16 +168,6 @@ public sealed class PublicCollectionGuardTests
 		),
 
 		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/CapabilityRegistrationParams.cs: CapabilityRegistrationParams.Registrations",
-			"A serializer DTO keeps the array member that its remarks say is not copied."
-		),
-
-		(
-			"src/Lsp/Nickelony.Lsp.Protocol/Capabilities/CapabilityUnregistrationParams.cs: CapabilityUnregistrationParams.Unregistrations",
-			"A serializer DTO keeps the array member that its converter binds."
-		),
-
-		(
 			"src/Lsp/Nickelony.Lsp.Protocol/SemanticTokens/SemanticTokensResponse.cs: SemanticTokensResponse.Data",
 			"A serializer DTO that ClientWireGuide names keeps an array member."
 		),

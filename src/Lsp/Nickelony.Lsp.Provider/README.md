@@ -37,7 +37,7 @@ public static class MyLanguageServerProfileFactory
             LanguageDisplayName = "My language",                                        // the name in log and diagnostic text
             ServerDisplayName = "My language server",
             WatchSpecifications = [new("*.mylang", IncludeSubdirectories: true)],       // an empty list disables watching
-            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default,                 // null exposes no diagnostics
+            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default,                 // the default; null exposes no diagnostics
         };
 }
 ```

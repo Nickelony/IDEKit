@@ -80,11 +80,13 @@ The restart that follows skips the `shutdown` request, the `exit` notification a
 the process at once, so a hung server does not hold every caller queued behind the restart for the whole
 `ShutdownRequestTimeout`.
 
-A host that cannot tell a hung server from a slow one sets `LanguageServerClientOptions.ResponsivenessProbe`,
-a request that its server answers at once: the restart sends the probe first, and a server that answers it
-within the probe's timeout still gets the graceful sequence. The provider marks a connection unresponsive
+A client sends a probe before it ends an unresponsive session: `LanguageServerClientOptions.ResponsivenessProbe`
+is `ResponsivenessProbe.UnknownRequest` by default, a request that every conformant server answers at once with
+`MethodNotFound`. The restart sends the probe first, and a server that answers it within the probe's timeout still
+gets the graceful sequence, while one that does not is terminated. A host sets `null` to end the session at once,
+or sets a request of its own that its server answers cheaply. The provider marks a connection unresponsive
 after consecutive request timeouts, and a profile supplies the probe through
-`LanguageServerProfile.ResponsivenessProbe`.
+`LanguageServerProfile.ResponsivenessProbe`, whose default is the same.
 
 The probe, the `initialize`, `shutdown` and `exit` waits and the age of the requests in the hang report run on
 `LanguageServerClientOptions.TimeProvider`, so a test with a fake clock lets a timeout elapse without waiting.
@@ -223,7 +225,9 @@ segment of its path.
 - **A change made during the handshake reaches the server.** The handshake sends the folders that joined or left after
   the `initialize` request was built, before it publishes readiness.
 - **Changes take turns.** One gate orders the changes and the notifications they cause, so the server hears of two
-  changes in the order they applied.
+  changes in the order they applied. A token ends only the wait for the gate: once a folder joined or left, the call
+  returns `true` and the server is told, whatever the token does afterwards, because a later change sends only its own
+  difference.
 - **A failed notification keeps the change.** A connection that fails while the notification goes out leaves the
   folders as they are, because the next session carries them.
 

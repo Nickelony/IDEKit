@@ -1,6 +1,6 @@
 #nullable enable
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider
-Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.Capabilities.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.CapabilitiesChanged -> System.EventHandler?
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.CloseDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
@@ -44,12 +44,11 @@ Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.GetTypeDefinitionA
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.GetWorkspaceDiagnostics() -> System.Collections.Generic.IReadOnlyDictionary<Nickelony.Toolkit.LocalPaths.DocumentUri!, System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnostic!>!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.GetWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.IsAvailable.get -> bool
-Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.IsLoading.get -> bool
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.OpenDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.PrepareCallHierarchyAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.PrepareRenameAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.PrepareTypeHierarchyAsync(Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.Hierarchy.HierarchyItem!>!>!
-Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.MarkDocumentSaved(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
@@ -57,7 +56,6 @@ Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.SemanticTokensChan
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.StartupFailed -> System.EventHandler<Nickelony.Lsp.Provider.Abstractions.StartupFailedEventArgs!>?
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.StreamWorkspaceSymbolsAsync(Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbolRequest! request, System.IProgress<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>! progress, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Nickelony.CodeKit.LanguageFeatures.WorkspaceSymbols.WorkspaceSymbol!>!>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.UpdateDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
-Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.WaitUntilLoadedAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.WillRunFileOperationAsync(Nickelony.Lsp.Provider.Abstractions.FileOperationKind kind, System.Collections.Generic.IReadOnlyList<Nickelony.Lsp.Provider.Abstractions.FileOperationDescriptor!>! files, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.WillSaveDocumentAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, Nickelony.CodeKit.LanguageFeatures.Synchronization.DocumentSaveReason reason, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Editing.WorkspaceEdit?>!
 Nickelony.Lsp.Provider.CompositeLanguageServerFeatureProvider.WorkspaceDiagnosticsChanged -> System.EventHandler<Nickelony.CodeKit.LanguageFeatures.Diagnostics.WorkspaceDiagnosticsChangedEventArgs!>?
@@ -96,7 +94,7 @@ Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.LanguageServerCli
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsPullDiagnostics.get -> bool
 Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.SupportsPullDiagnostics.init -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider
-Nickelony.Lsp.Provider.LanguageServerFeatureProvider.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.Capabilities.get -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.CapabilitiesChanged -> System.EventHandler?
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.CloseDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri) -> void
@@ -129,7 +127,7 @@ Nickelony.Lsp.Provider.LanguageServerFeatureProvider.IsAvailable.get -> bool
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.LanguageServerFeatureProvider(Nickelony.Lsp.Provider.LanguageServerProfile! profile, System.Collections.Generic.IReadOnlyList<string!>! workspaceRootFolderPaths, string? serverExecutablePath, Nickelony.Lsp.Provider.LanguageServerFeatureProviderHooks? hooks = null, Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? options = null, Microsoft.Extensions.Logging.ILogger? logger = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.OpenDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.PrepareRenameAsync(Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.CodeKit.LanguageFeatures.Rename.RenamePreparationResult!>!
-Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RenameDocument(Nickelony.Toolkit.LocalPaths.DocumentUri! oldDocumentUri, Nickelony.Toolkit.LocalPaths.DocumentUri! newDocumentUri, string! documentText, long? documentVersion = null) -> void
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.LanguageServerFeatureProvider.RestartServerAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
@@ -221,17 +219,19 @@ Nickelony.Lsp.Provider.LanguageServerProfile.LanguageIdsByExtension.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.LanguageServerProfile() -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.Launch.get -> Nickelony.Lsp.Client.LanguageServerLaunchOptions!
 Nickelony.Lsp.Provider.LanguageServerProfile.Launch.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfile.ClientUnavailableFailureMessage.get -> string?
+Nickelony.Lsp.Provider.LanguageServerProfile.ClientUnavailableFailureMessage.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.ClientUnavailableFailureMessage.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfile.PersistentStartupFailureMessage.get -> string?
+Nickelony.Lsp.Provider.LanguageServerProfile.PersistentStartupFailureMessage.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.PersistentStartupFailureMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.ResponsivenessProbe.get -> Nickelony.Lsp.Client.ResponsivenessProbe?
 Nickelony.Lsp.Provider.LanguageServerProfile.ResponsivenessProbe.init -> void
+Nickelony.Lsp.Provider.LanguageServerProfile.RestartLimitReachedFailureMessage.get -> string?
+Nickelony.Lsp.Provider.LanguageServerProfile.RestartLimitReachedFailureMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerDisplayName.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.get -> Nickelony.Toolkit.TextFiles.LineTerminatorMode
 Nickelony.Lsp.Provider.LanguageServerProfile.ServerLineTerminators.init -> void
-Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.get -> string?
+Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.get -> string!
 Nickelony.Lsp.Provider.LanguageServerProfile.TransientStartupFailureMessage.init -> void
 Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.get -> System.Collections.Generic.IReadOnlyList<Nickelony.Toolkit.FileWatching.FileWatchSpecification>!
 Nickelony.Lsp.Provider.LanguageServerProfile.WatchSpecifications.init -> void
@@ -345,7 +345,7 @@ static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator !=(Nickelony.Lsp.
 static Nickelony.Lsp.Provider.DiagnosticMappingPolicy.operator ==(Nickelony.Lsp.Provider.DiagnosticMappingPolicy? left, Nickelony.Lsp.Provider.DiagnosticMappingPolicy? right) -> bool
 static Nickelony.Lsp.Provider.ClientInfo.operator !=(Nickelony.Lsp.Provider.ClientInfo? left, Nickelony.Lsp.Provider.ClientInfo? right) -> bool
 static Nickelony.Lsp.Provider.ClientInfo.operator ==(Nickelony.Lsp.Provider.ClientInfo? left, Nickelony.Lsp.Provider.ClientInfo? right) -> bool
-static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, bool applyResourceOperations = false, bool supportsChangeAnnotations = false) -> System.Text.Json.Nodes.JsonObject!
+static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesBuilder.Build(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions! options, Nickelony.Lsp.Provider.LanguageServerFeatureProviderOptions? providerOptions = null) -> System.Text.Json.Nodes.JsonObject!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.Default.get -> Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions!
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator !=(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool
 static Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions.operator ==(Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? left, Nickelony.Lsp.Provider.LanguageServerClientCapabilitiesOptions? right) -> bool

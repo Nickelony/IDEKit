@@ -59,18 +59,16 @@ public sealed class CompletionResponseJsonConverterTests
 		Assert.AreEqual(2, firstEdit.Insert.Start.Line);
 		Assert.AreEqual(1, firstEdit.Insert.Start.Character);
 		Assert.AreEqual(8, firstEdit.Replace.End.Character);
-		Assert.IsNotNull(firstItem.ExtensionData);
-		Assert.IsTrue(firstItem.ExtensionData.TryGetValue("data", out JsonElement firstItemData));
-		Assert.AreEqual("defaults", firstItemData.GetProperty("origin").GetString());
+		Assert.IsNotNull(firstItem.Data);
+		Assert.AreEqual("defaults", firstItem.Data.Value.GetProperty("origin").GetString());
 
 		CompletionItemPayload secondItem = response.Items[1];
 
 		Assert.AreEqual(InsertTextFormat.Snippet, secondItem.InsertTextFormat);
 		Assert.IsInstanceOfType<CompletionInsertReplaceTextEditPayload>(secondItem.TextEdit);
 		Assert.AreEqual("warn", secondItem.TextEdit.NewText);
-		Assert.IsNotNull(secondItem.ExtensionData);
-		Assert.IsTrue(secondItem.ExtensionData.TryGetValue("data", out JsonElement secondItemData));
-		Assert.AreEqual("defaults", secondItemData.GetProperty("origin").GetString());
+		Assert.IsNotNull(secondItem.Data);
+		Assert.AreEqual("defaults", secondItem.Data.Value.GetProperty("origin").GetString());
 	}
 
 	[TestMethod]
@@ -679,7 +677,7 @@ public sealed class CompletionResponseJsonConverterTests
 
 			Assert.AreEqual("item" + index, edit.NewText);
 			Assert.AreEqual(new RangePayload(new PositionPayload(3, 1), new PositionPayload(3, 6)), edit.Range);
-			Assert.AreEqual("defaults", item.ExtensionData!["data"].GetProperty("origin").GetString());
+			Assert.AreEqual("defaults", item.Data!.Value.GetProperty("origin").GetString());
 		}
 
 		// The list-level values are shared, not parsed again for each item.
@@ -771,13 +769,13 @@ public sealed class CompletionResponseJsonConverterTests
 		Assert.AreEqual(InsertTextFormat.PlainText, ownFormat.InsertTextFormat);
 		Assert.AreSequenceEqual(["."], [.. ownFormat.CommitCharacters!]);
 		Assert.AreEqual("own-format", ownFormat.TextEdit!.NewText);
-		Assert.AreEqual("default-data", ownFormat.ExtensionData!["data"].GetString());
+		Assert.AreEqual("default-data", ownFormat.Data!.Value.GetString());
 
 		CompletionItemPayload nullMembers = response.Items[1];
 
 		Assert.AreEqual(InsertTextFormat.Snippet, nullMembers.InsertTextFormat);
 		Assert.AreSequenceEqual(["."], [.. nullMembers.CommitCharacters!]);
-		Assert.AreEqual("default-data", nullMembers.ExtensionData!["data"].GetString());
+		Assert.AreEqual("default-data", nullMembers.Data!.Value.GetString());
 
 		CompletionItemPayload ownEdit = response.Items[2];
 
@@ -788,7 +786,7 @@ public sealed class CompletionResponseJsonConverterTests
 		CompletionItemPayload ownData = response.Items[3];
 
 		Assert.AreEqual("synthesized", ownData.TextEdit!.NewText);
-		Assert.AreEqual("item-data", ownData.ExtensionData!["data"].GetString());
+		Assert.AreEqual("item-data", ownData.Data!.Value.GetString());
 	}
 
 	[TestMethod]

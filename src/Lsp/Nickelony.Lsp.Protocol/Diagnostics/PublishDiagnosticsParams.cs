@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 
 namespace Nickelony.Lsp.Protocol;
@@ -8,9 +9,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <param name="Diagnostics">The diagnostic entries for the document.</param>
 /// <remarks>
 /// <para>
-/// <see cref="Diagnostics"/> is exposed as a read-only sequence so subscribers
-/// cannot mutate shared payload storage. Use <see cref="CreateSnapshot"/> to detach the sequence from the instance
-/// it was received on. Malformed entries are dropped individually with a warning.
+/// The payload is immutable, so one instance is shared with every subscriber: <see cref="Diagnostics"/> is a read-only
+/// copy that the payload makes when it is constructed or assigned, and a later change of the list that was passed in
+/// does not reach it. Malformed entries are dropped individually with a warning.
 /// </para>
 /// <para>
 /// A payload the converter could not read as a well-formed notification is flagged through <see cref="IsMalformed"/>.
@@ -22,9 +23,23 @@ namespace Nickelony.Lsp.Protocol;
 public sealed record PublishDiagnosticsParams(
 	[property: JsonPropertyName("uri")] string? Uri,
 	[property: JsonPropertyName("version")] int? Version,
-	[property: JsonPropertyName("diagnostics")] IReadOnlyList<DiagnosticPayload>? Diagnostics
+	IReadOnlyList<DiagnosticPayload>? Diagnostics
 )
 {
+	private readonly IReadOnlyList<DiagnosticPayload>? _diagnostics = Copy(Diagnostics);
+
+	/// <summary>The diagnostic entries for the document, or <see langword="null"/> when the notification carried none.</summary>
+	/// <remarks>
+	/// The list is a read-only copy of the sequence that was assigned, so a <c>with</c> expression cannot bypass it. The entries
+	/// and their nested values are shared with the sequence that was assigned and are read-only.
+	/// </remarks>
+	[JsonPropertyName("diagnostics")]
+	public IReadOnlyList<DiagnosticPayload>? Diagnostics
+	{
+		get => _diagnostics;
+		init => _diagnostics = Copy(value);
+	}
+
 	/// <summary>
 	/// Whether the payload could not be read as a well-formed notification (a malformed root,
 	/// a malformed or missing <c>uri</c>, or a malformed or missing <c>diagnostics</c> array).
@@ -37,13 +52,6 @@ public sealed record PublishDiagnosticsParams(
 	/// </remarks>
 	public bool IsMalformed { get; init; }
 
-	/// <summary>
-	/// Creates a detached diagnostics snapshot so queued subscribers do not share the same sequence instance.
-	/// </summary>
-	/// <remarks>
-	/// The detachment is one level deep: the outer diagnostics sequence is copied,
-	/// while the <see cref="DiagnosticPayload"/> entries and their nested values stay shared with the instance
-	/// this snapshot was created from.
-	/// </remarks>
-	public PublishDiagnosticsParams CreateSnapshot() => this with { Diagnostics = Diagnostics is null ? null : [.. Diagnostics] };
+	private static ReadOnlyCollection<DiagnosticPayload>? Copy(IReadOnlyList<DiagnosticPayload>? diagnostics) =>
+		diagnostics is null ? null : Array.AsReadOnly([.. diagnostics]);
 }

@@ -640,7 +640,74 @@ public sealed partial class LanguageServerClientTests
 
 		Assert.IsFalse(result.Succeeded);
 		Assert.IsFalse(client.IsReady);
-		Assert.IsInstanceOfType<OperationCanceledException>(result.Exception);
+
+		TimeoutException timeout = Assert.IsInstanceOfType<TimeoutException>(result.Exception);
+
+		Assert.Contains("initialize", timeout.Message);
+		Assert.IsInstanceOfType<OperationCanceledException>(timeout.InnerException);
+	}
+
+	[TestMethod]
+	[DataRow(-32001, "The server is not ready.", DisplayName = "An error answer")]
+	[DataRow(-32601, "Method not found.", DisplayName = "The method-not-found answer")]
+	public async Task EnsureStartedAsync_WhenTheServerAnswersInitializeWithAnError_CarriesAResponseErrorWithItsCodeAndMessage(
+		int errorCode,
+		string message
+	)
+	{
+		List<ScriptedStartupAttempt> attempts = [];
+
+		await using LanguageServerClient client = CreateScriptedStartupClient(attempts);
+
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		await TestPolling
+			.UntilAsync(() => attempts.Count == 1, TimeSpan.FromSeconds(5), "The scripted startup attempt should begin.")
+			.ConfigureAwait(false);
+
+		ScriptedStartupAttempt attempt = attempts[0];
+		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, errorCode, message));
+
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+		Assert.IsFalse(client.IsReady);
+
+		LanguageServerResponseErrorException rejection = Assert.IsInstanceOfType<LanguageServerResponseErrorException>(result.Exception);
+
+		Assert.AreEqual(errorCode, rejection.ErrorCode);
+		Assert.Contains(message, rejection.Message);
+	}
+
+	[TestMethod]
+	public async Task EnsureStartedAsync_WhenTheServerAnswersInitializeWithRequestCancelled_CarriesAResponseErrorAndNoCancellation()
+	{
+		List<ScriptedStartupAttempt> attempts = [];
+
+		await using LanguageServerClient client = CreateScriptedStartupClient(attempts);
+
+		Task<LanguageServerStartupResult> startTask = client.EnsureStartedAsync(CancellationToken.None);
+
+		await TestPolling
+			.UntilAsync(() => attempts.Count == 1, TimeSpan.FromSeconds(5), "The scripted startup attempt should begin.")
+			.ConfigureAwait(false);
+
+		ScriptedStartupAttempt attempt = attempts[0];
+		int requestId = await WaitForRequestIdAsync(attempt.Recording).ConfigureAwait(false);
+
+		attempt.Responses.Push(JsonRpcFrameTestHelpers.BuildErrorResponse(requestId, -32800, "The request was canceled."));
+
+		LanguageServerStartupResult result = await startTask.WaitAsync(TimeSpan.FromSeconds(5), TestContext.CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(result.Succeeded);
+
+		// The cancellation type stays the one of a cancel that the caller asked for, so the answer of the server is no cancellation.
+		LanguageServerResponseErrorException rejection = Assert.IsInstanceOfType<LanguageServerResponseErrorException>(result.Exception);
+
+		Assert.AreEqual(-32800, rejection.ErrorCode);
+		Assert.IsInstanceOfType<OperationCanceledException>(rejection.InnerException);
 	}
 
 	[TestMethod]

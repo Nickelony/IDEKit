@@ -253,7 +253,7 @@ public sealed class LuaLanguageServerProfileFactoryTests
 		);
 
 		Assert.AreEqual(
-			"The configured Lua language server failed to start repeatedly, so Lua language features are now disabled until the provider is recreated.",
+			"The configured Lua language server failed to start repeatedly, so Lua language features are now disabled until the server is restarted or the provider is recreated.",
 			failures[1].Message
 		);
 

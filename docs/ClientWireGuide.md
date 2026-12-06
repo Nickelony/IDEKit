@@ -142,7 +142,7 @@ A server decides how long its lines and its frames are, so `LanguageServerOutput
 A request that waits too long for the server's answer makes the client log one warning that names what happened
 on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tunes it:
 
-- The client keeps the last `RecentMessagesPerDirection` messages it sent and received on each session, and
+- The client keeps the last `MaxRecentMessagesPerDirection` messages it sent and received on each session, and
   the requests of either side that have no answer yet. The default is 16 messages each way, and zero turns the
   report off.
 - A request that has waited `RequestWaitThreshold` (30 seconds by default) makes the client log the waiting requests,
@@ -160,7 +160,7 @@ on the wire. `LanguageServerClientOptions.HangReport` (a `HangReportOptions`) tu
 - A `workspace/diagnostic` request is never kept as waiting, because a server may hold it open until it has a report,
   so a long pull is not a hang.
 - The kept messages include the content of the documents that notifications carry, up to the cut, so a host that must
-  keep such text out of its log sets `RecentMessagesPerDirection` to zero.
+  keep such text out of its log sets `MaxRecentMessagesPerDirection` to zero.
 
 ## Malformed-payload tolerance
 
@@ -245,8 +245,6 @@ A malformed protocol payload follows a per-feature tolerance policy:
   member for a method that takes none.
 - **A host sends only the client-to-server methods.** `LspMethodNames` holds the method strings that the two
   members above take. The client sends the lifecycle methods and handles every server-to-client method itself.
-- **A payload a host builds itself is serialized with `LspSerialization.ForPayloads()`.** The client normalizes only
-  the payloads it builds (capabilities, initialization options, settings).
 - **Completion snippets stay raw.** The client forwards `insertTextFormat`, `insertTextMode` and the snippet text
   untouched, so tabstop expansion and indentation stay the consuming host's commit-time concern.
 - **`workspace/configuration` request items are answered from the global settings snapshot unless the host
@@ -267,6 +265,8 @@ A malformed protocol payload follows a per-feature tolerance policy:
 - **`ConnectionUnavailable` reports only the lost generation.** A runtime connection loss exposes no cause. A
   startup failure is the `Exception` of the `LanguageServerStartupResult` that `EnsureStartedAsync` returns to the
   caller whose attempt failed. A server that exits during startup, before or after the `initialize` request, fails with
-  a `LanguageServerConnectionUnavailableException` that names the exit code when the client could read it, and only
-  disposal ends a call with a result that is not ready and carries no `Exception`.
+  a `LanguageServerConnectionUnavailableException` that names the exit code when the client could read it. An error
+  answer to `initialize` is a `LanguageServerResponseErrorException` with its code and message, and a server that does
+  not answer within `InitializeRequestTimeout` is a `TimeoutException`. A launch or connect failure keeps the exception
+  of the transport. Only disposal ends a call with a result that is not ready and carries no `Exception`.
 - **`EnsureStartedAsync` requires a cancellation token.** No overload without one exists.

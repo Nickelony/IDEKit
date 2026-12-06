@@ -28,8 +28,8 @@ Nickelony.Lsp.Provider.Abstractions.ILanguageServerFeatureProvider.WorkspaceFile
 Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget
 Nickelony.Lsp.Provider.Abstractions.ISemanticTokensRangeTarget.RequestSemanticTokensForRangeAsync(Nickelony.Toolkit.LocalPaths.DocumentUri! documentUri, int startOffset, int endOffset, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget
-Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
-Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.AddWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
+Nickelony.Lsp.Provider.Abstractions.IWorkspaceFolderTarget.RemoveWorkspaceFolderAsync(string! folderPath, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome>!
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.<Clone>$() -> Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities!
 Nickelony.Lsp.Provider.Abstractions.LanguageServerFeatureProviderCapabilities.CompletionTriggerCharacters.get -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -115,6 +115,12 @@ Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Exception.get -> S
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.Message.get -> string!
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceFileWatchFailure(string! code, string! message, string? workspaceRootFolderPath = null, System.Exception? exception = null) -> void
 Nickelony.Lsp.Provider.Abstractions.WorkspaceFileWatchFailure.WorkspaceRootFolderPath.get -> string?
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome.Applied = 1 -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome.Canceled = 4 -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome.Unavailable = 3 -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome.Unchanged = 2 -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
+Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome.Unknown = 0 -> Nickelony.Lsp.Provider.Abstractions.WorkspaceFolderChangeOutcome
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.ClientUnavailable = "ClientUnavailable" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchReconciliationFailed = "FileWatchReconciliationFailed" -> string!
 const Nickelony.Lsp.Provider.Abstractions.ProviderFailureCodes.FileWatchRecoveryFailed = "FileWatchRecoveryFailed" -> string!

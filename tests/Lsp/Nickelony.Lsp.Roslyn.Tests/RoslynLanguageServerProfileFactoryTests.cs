@@ -189,7 +189,7 @@ public sealed class RoslynLanguageServerProfileFactoryTests
 		);
 
 		Assert.AreEqual(
-			$"The configured Roslyn language server failed to start repeatedly, so {display} language features are now disabled until the provider is recreated.",
+			$"The configured Roslyn language server failed to start repeatedly, so {display} language features are now disabled until the server is restarted or the provider is recreated.",
 			profile.PersistentStartupFailureMessage
 		);
 

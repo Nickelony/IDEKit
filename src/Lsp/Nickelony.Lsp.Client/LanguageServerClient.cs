@@ -175,8 +175,12 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// <param name="apply">
 	/// Applies the change to the roots and returns it, or <see langword="null"/> when it changes nothing.
 	/// </param>
-	/// <param name="cancellationToken">A token that can cancel the change.</param>
+	/// <param name="cancellationToken">A token that can cancel the wait for the change gate.</param>
 	/// <returns><see langword="true"/> when the roots changed; otherwise, <see langword="false"/>.</returns>
+	/// <remarks>
+	/// The token ends only the wait for the gate. A change that applied is always told to the server, so the roots the
+	/// client holds and the folders the server knows never disagree because a caller canceled meanwhile.
+	/// </remarks>
 	private async Task<bool> ChangeWorkspaceFoldersAsync(
 		string folderPath,
 		Func<WorkspaceRoots, string, WorkspaceFoldersChangedEventArgs?> apply,
@@ -197,7 +201,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 				return false;
 
 			RaiseWorkspaceFoldersChanged(change);
-			await NotifyWorkspaceFoldersChangedAsync(change, cancellationToken).ConfigureAwait(false);
+			await NotifyWorkspaceFoldersChangedAsync(change).ConfigureAwait(false);
 
 			return true;
 		}
@@ -211,8 +215,11 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 	/// Sends <c>workspace/didChangeWorkspaceFolders</c> to a ready connection whose server asked for it.
 	/// </summary>
 	/// <param name="change">The change that applied.</param>
-	/// <param name="cancellationToken">A token that can cancel waiting for local dispatch.</param>
-	private async Task NotifyWorkspaceFoldersChangedAsync(WorkspaceFoldersChangedEventArgs change, CancellationToken cancellationToken)
+	/// <remarks>
+	/// The send waits only for local dispatch and observes no token, because later changes send only their own
+	/// difference, so a notification that never went out would leave the server with the wrong folders until a restart.
+	/// </remarks>
+	private async Task NotifyWorkspaceFoldersChangedAsync(WorkspaceFoldersChangedEventArgs change)
 	{
 		if (!IsReady || !NegotiatedCapabilities.SupportsWorkspaceFolderChanges)
 			return;
@@ -225,7 +232,7 @@ public sealed partial class LanguageServerClient : ILanguageServerClient
 				.Sender.SendNotificationAsync(
 					LspMethodNames.DidChangeWorkspaceFolders,
 					new DidChangeWorkspaceFoldersParams(new WorkspaceFoldersChangeEventPayload(added, removed)),
-					cancellationToken
+					CancellationToken.None
 				)
 				.ConfigureAwait(false);
 		}

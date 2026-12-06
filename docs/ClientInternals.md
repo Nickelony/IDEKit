@@ -34,7 +34,10 @@ step can meet the exit: the check right after the session is activated, the `ini
 ended, or the handshake that found its session invalidated. A lost connection can close before its process
 reports the exit, so the attempt waits a short grace period for the exit code, except under a disposal, which
 does not wait. A server that exceeded an output bound reports that bound instead. A server's error answer to a
-request stays that answer, even when the process exits after it.
+request stays that answer, even when the process exits after it. The `initialize` request translates an error
+answer through the helper of `ProtocolSender` that every other request uses, so the result carries a
+`LanguageServerResponseErrorException` with the code and the message, and an `initialize` that the server does not
+answer within `InitializeRequestTimeout` carries a `TimeoutException` and is not thrown.
 
 `HandshakeRunner` completes the handshake of an activated session in this order: it refreshes the settings
 snapshot, sends the `initialize` request, captures the server's capabilities, sends `initialized`, sends the
@@ -239,8 +242,8 @@ it forces.
 
 The client takes its serializer options from `LspSerialization` in `Nickelony.Lsp.Protocol`. The message
 options register the tolerant converters of every server message with the client's logger, so the session
-factory builds them once per client. The payload options are one shared, read-only instance with lower-camel
-member names, for the payloads that the client serializes itself.
+factory builds them once per client. The payload options are one shared, read-only instance, for the payloads that
+the client serializes itself. Both option sets write lower-camel names for a member without a wire name.
 
 ## Child-process lifetime guard
 

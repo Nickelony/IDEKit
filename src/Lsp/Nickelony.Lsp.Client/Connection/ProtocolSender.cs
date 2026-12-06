@@ -119,22 +119,11 @@ internal sealed class ProtocolSender
 			// StreamJsonRpc completes a request that the server answers with the RequestCancelled error as a canceled task, though the caller did
 			// not cancel it (the first clause rethrows the caller's own cancellation, and the connection loss that StreamJsonRpc also reports as a
 			// cancellation is classified above). The answer is the server's rejection, like any other error response.
-			throw CreateRejection(
-				session,
-				method,
-				errorCode: RequestCancelledErrorCode,
-				message: "The language server canceled the request.",
-				innerException: exception
-			);
+			throw CreateRejection(session, method, TranslateCanceledAnswer(exception));
 		}
-		catch (RemoteInvocationException exception)
+		catch (Exception exception) when (TranslateErrorAnswer(exception) is { } answer)
 		{
-			throw CreateRejection(session, method, errorCode: exception.ErrorCode, message: exception.Message, innerException: exception);
-		}
-		catch (RemoteMethodNotFoundException exception)
-		{
-			// StreamJsonRpc reports the MethodNotFound answer with a type of its own, which is no RemoteInvocationException.
-			throw CreateRejection(session, method, errorCode: MethodNotFoundErrorCode, message: exception.Message, innerException: exception);
+			throw CreateRejection(session, method, answer);
 		}
 		catch (Exception exception)
 		{
@@ -306,18 +295,43 @@ internal sealed class ProtocolSender
 		}
 	}
 
+	/// <summary>Translates the exception that StreamJsonRpc raises for a JSON-RPC error answer.</summary>
+	/// <param name="exception">The exception a request ended with.</param>
+	/// <returns>
+	/// A <see cref="LanguageServerResponseErrorException"/> that carries the code and the message of the answer,
+	/// or <see langword="null"/> when <paramref name="exception"/> reports no error answer.
+	/// </returns>
+	/// <remarks>
+	/// StreamJsonRpc reports the MethodNotFound answer with a type of its own, which is no
+	/// <see cref="RemoteInvocationException"/>. The initialize request translates its answer the same way, so a failed
+	/// start reports the rejection of the server as every other request does.
+	/// </remarks>
+	internal static LanguageServerResponseErrorException? TranslateErrorAnswer(Exception exception)
+	{
+		return exception switch
+		{
+			RemoteInvocationException answer => new LanguageServerResponseErrorException(answer.ErrorCode, answer.Message, answer),
+			RemoteMethodNotFoundException answer => new LanguageServerResponseErrorException(MethodNotFoundErrorCode, answer.Message, answer),
+			_ => null,
+		};
+	}
+
+	/// <summary>Translates the cancellation that StreamJsonRpc reports for a <c>RequestCancelled</c> answer.</summary>
+	/// <param name="exception">The cancellation a request ended with, which no token of the caller caused.</param>
+	/// <returns>A <see cref="LanguageServerResponseErrorException"/> with the <c>RequestCancelled</c> code.</returns>
+	internal static LanguageServerResponseErrorException TranslateCanceledAnswer(OperationCanceledException exception) =>
+		new(RequestCancelledErrorCode, "The language server canceled the request.", exception);
+
 	/// <summary>Builds the exception for a request that the server answered with an error.</summary>
 	/// <param name="session">The session the request ran on.</param>
 	/// <param name="method">The JSON-RPC method name.</param>
-	/// <param name="errorCode">The JSON-RPC error code of the answer.</param>
-	/// <param name="message">The error message of the answer.</param>
-	/// <param name="innerException">The exception the JSON-RPC instance raised for the answer.</param>
+	/// <param name="rejection">The translated error answer.</param>
 	/// <returns>
-	/// A <see cref="LanguageServerResponseErrorException"/>,
+	/// The <paramref name="rejection"/>,
 	/// or a <see cref="LanguageServerConnectionSupersededException"/> when the session was superseded or marked
 	/// unavailable before the answer arrived.
 	/// </returns>
-	private Exception CreateRejection(ConnectionSession session, string method, int errorCode, string message, Exception innerException)
+	private Exception CreateRejection(ConnectionSession session, string method, LanguageServerResponseErrorException rejection)
 	{
 		// A rejection from a superseded connection generation is discarded like a superseded result: the
 		// server that answered is not the active one, so its outcome must not be reported as this
@@ -336,15 +350,15 @@ internal sealed class ProtocolSender
 		// A JSON-RPC error response is a server-side outcome: the connection stays ready and usable, and the
 		// rejection is surfaced with a dedicated exception type so hosts can map it to a fallback value.
 		_logger.LogDebug(
-			innerException,
+			rejection.InnerException,
 			"Language server request '{Method}' for workspace '{Workspace}' was rejected with error code {ErrorCode} on connection generation {Generation}.",
 			method,
 			_roots.WorkspaceRootFolderPathsDisplayText,
-			errorCode,
+			rejection.ErrorCode,
 			session.ConnectionGeneration
 		);
 
-		return new LanguageServerResponseErrorException(errorCode, message, innerException);
+		return rejection;
 	}
 
 	/// <summary>Logs one public request or notification failure with connection-generation context.</summary>

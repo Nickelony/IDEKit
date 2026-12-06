@@ -21,6 +21,13 @@ public sealed class LanguageServerClientOptionsTests
 	}
 
 	[TestMethod]
+	public void ResponsivenessProbe_DefaultsToTheUnknownRequestAndNullSendsNone()
+	{
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, LanguageServerClientOptions.Default.ResponsivenessProbe);
+		Assert.IsNull((LanguageServerClientOptions.Default with { ResponsivenessProbe = null }).ResponsivenessProbe);
+	}
+
+	[TestMethod]
 	public void RejectsInvalidTimeoutValues()
 	{
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>

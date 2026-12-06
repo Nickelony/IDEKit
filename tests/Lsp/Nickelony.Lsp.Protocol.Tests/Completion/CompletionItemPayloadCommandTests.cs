@@ -62,9 +62,10 @@ public sealed class CompletionItemPayloadCommandTests
 		CompletionItemPayload? item = JsonSerializer.Deserialize<CompletionItemPayload>(ResolvedOverride);
 
 		Assert.IsNotNull(item);
+		Assert.IsNotNull(item.Data);
 		Assert.IsNotNull(item.ExtensionData);
 		Assert.IsFalse(item.ExtensionData.ContainsKey("command"));
-		Assert.IsTrue(item.ExtensionData.ContainsKey("data"));
+		Assert.IsFalse(item.ExtensionData.ContainsKey("data"));
 	}
 
 	[TestMethod]

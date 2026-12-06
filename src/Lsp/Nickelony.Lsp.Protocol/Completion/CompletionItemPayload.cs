@@ -132,9 +132,22 @@ public sealed record CompletionItemPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public CommandPayload? Command { get; init; }
 
+	/// <summary>
+	/// The opaque server state that <c>completionItem/resolve</c> sends back, or <see langword="null"/> when the server
+	/// sent none.
+	/// </summary>
+	/// <remarks>
+	/// The element is an independent clone that stays valid after the response document is disposed. An item that carries
+	/// none takes the <c>data</c> of the <c>itemDefaults</c> of its list.
+	/// </remarks>
+	[JsonPropertyName("data")]
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	[JsonConverter(typeof(JsonElementJsonConverter))]
+	public JsonElement? Data { get; init; }
+
 	/// <summary>Protocol fields this type does not model explicitly.</summary>
 	/// <remarks>
-	/// They round-trip so completion-item resolve can preserve opaque server state such as <c>data</c>.
+	/// They round-trip, so what a server sends beyond the modeled members reaches <c>completionItem/resolve</c> unchanged.
 	/// </remarks>
 	[JsonExtensionData]
 	public IDictionary<string, JsonElement>? ExtensionData { get; init; }

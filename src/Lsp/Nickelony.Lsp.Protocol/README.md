@@ -38,7 +38,7 @@ string request = JsonSerializer.Serialize(
 
 - **A wire type takes the specification's name and one suffix.** `...Params` holds the parameters of a request or notification, `...Response` what a request returns when no other structure carries it and `...Payload` any other structure. `LspMethodNames` holds the method strings.
 - **Reading is tolerant.** A malformed element of a list is skipped with a warning instead of failing the message, and a non-array root of an edit-bearing collection is rejected, because an empty edit list would turn a broken payload into a successful no-op.
-- **The two option sets differ in sharing.** `ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance with lower-camel member names, for the payloads a peer builds itself. Copy it with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
+- **The two option sets differ in sharing.** `ForMessages` builds a new instance on every call, and `ForPayloads` returns one shared, read-only instance, for the payloads a peer builds itself. Both write lower-camel member names. Copy the shared instance with `new JsonSerializerOptions(options)` before changing it. The converters are internal.
 - **A few records keep an array member.** `SemanticTokensResponse.Data` is one of them, and the array is not copied, so treat it as read-only.
 
 See the [client wire guide](https://github.com/Nickelony/Toolkit/blob/main/docs/ClientWireGuide.md#protocol-wire-shapes) for the wire-shape conventions and the choices behind them.

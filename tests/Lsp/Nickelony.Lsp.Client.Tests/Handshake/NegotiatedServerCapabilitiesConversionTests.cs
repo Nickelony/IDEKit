@@ -62,7 +62,7 @@ public sealed class NegotiatedServerCapabilitiesConversionTests
 
 		Assert.HasCount(1, operations.WillRename);
 		Assert.AreEqual("**/*.lua", operations.WillRename[0].Pattern.Glob);
-		Assert.AreEqual("folder", operations.DidDelete[0].Pattern.Matches);
+		Assert.AreEqual(FileOperationPatternKind.Folder, operations.DidDelete[0].Pattern.Matches);
 		Assert.IsEmpty(operations.DidRename);
 		Assert.IsEmpty(operations.WillCreate);
 	}

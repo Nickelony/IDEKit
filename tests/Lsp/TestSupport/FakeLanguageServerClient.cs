@@ -360,10 +360,19 @@ internal sealed class FakeLanguageServerClient : ILanguageServerClient
 	/// <inheritdoc/>
 	public event EventHandler<WorkspaceFoldersChangedEventArgs>? WorkspaceFoldersChanged;
 
+	/// <summary>
+	/// A handler that replaces <see cref="AddWorkspaceFolderAsync"/>, for a test that gates it, cancels around it or fails it;
+	/// <see langword="null"/> keeps the change of the double's own folders.
+	/// </summary>
+	public Func<string, CancellationToken, Task<bool>>? AddWorkspaceFolderHandler { get; set; }
+
 	/// <inheritdoc/>
 	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken)
 	{
 		ObjectDisposedException.ThrowIf(IsDisposed, this);
+
+		if (AddWorkspaceFolderHandler is { } handler)
+			return handler(folderPath, cancellationToken);
 
 		if (WorkspaceFolders.RootFolderPaths.Contains(folderPath))
 			return Task.FromResult(false);

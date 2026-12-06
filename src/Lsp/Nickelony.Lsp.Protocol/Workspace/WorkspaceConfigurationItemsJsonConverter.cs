@@ -72,6 +72,6 @@ internal sealed class WorkspaceConfigurationItemsJsonConverter : JsonConverter<W
 
 		_logger.LogWarning("A workspace configuration request entry is null or malformed; answering null for that entry.");
 
-		return new WorkspaceConfigurationItemPayload(Section: null, IsMalformed: true);
+		return new WorkspaceConfigurationItemPayload(Section: null) { IsMalformed = true };
 	}
 }

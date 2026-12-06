@@ -19,8 +19,31 @@ public sealed class DocumentHighlightPayloadTests
 
 		Assert.HasCount(2, highlights);
 		Assert.AreEqual(new RangePayload(new PositionPayload(0, 6), new PositionPayload(0, 11)), highlights[0].Range);
-		Assert.AreEqual(3, highlights[0].Kind);
+		Assert.AreEqual(DocumentHighlightKind.Write, highlights[0].Kind);
 		Assert.IsNull(highlights[1].Kind);
+	}
+
+	[TestMethod]
+	public void Deserialize_TheKindsOfTheProtocol_ReadAsTheirNamedMembers()
+	{
+		DocumentHighlightPayload[] highlights = WireJsonTestHelpers.Deserialize<DocumentHighlightPayload[]>(
+			"""[ { "kind": 1 }, { "kind": 2 }, { "kind": 3 }, { "kind": null } ]"""
+		);
+
+		Assert.AreSequenceEqual(
+			[DocumentHighlightKind.Text, DocumentHighlightKind.Read, DocumentHighlightKind.Write, null],
+			[.. highlights.Select(highlight => highlight.Kind)]
+		);
+	}
+
+	[TestMethod]
+	public void Deserialize_AKindTheProtocolDoesNotNumber_StaysRepresentableAndWritesBackAsANumber()
+	{
+		DocumentHighlightPayload highlight = Assert.ContainsSingle(WireJsonTestHelpers.Deserialize<DocumentHighlightPayload[]>("""[ { "kind": 9 } ]"""));
+
+		Assert.AreEqual((DocumentHighlightKind)9, highlight.Kind);
+		Assert.AreEqual("""{"kind":9}""", JsonSerializer.Serialize(highlight with { Range = null }));
+		Assert.AreEqual("""{"kind":3}""", JsonSerializer.Serialize(new DocumentHighlightPayload(null, DocumentHighlightKind.Write)));
 	}
 
 	[TestMethod]

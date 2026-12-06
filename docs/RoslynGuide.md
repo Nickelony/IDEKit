@@ -56,10 +56,10 @@ policy `Major`, so a .NET 10 or later runtime runs it and a machine with only .N
 change with the tool version, so read it for the installed version from `roslyn-language-server.runtimeconfig.json`
 in the tool's folder under `~/.dotnet/tools/.store/`.
 
-Without that runtime the server process exits at launch. The host gets `StartupFailed` with the code `StartFailed`
-and no exception, and the process's exit code and the runtime's error text appear only as Warning lines of the
-provider's `ILogger`, such as "exited unexpectedly" and "recent language server stderr". Read those lines first when
-the server does not start.
+Without that runtime the server process exits at launch. The host gets `StartupFailed` with the code `StartFailed` and
+a `LanguageServerConnectionUnavailableException` as its `Exception`, which names the exit code when the client could read
+it. The runtime's error text appears only as Warning lines of the provider's `ILogger`, such as "exited unexpectedly" and
+"recent language server stderr", beside the exit code. Read those lines first when the server does not start.
 
 ## Options
 
@@ -238,8 +238,11 @@ server's `executeCommandProvider`, because the client shows the references itsel
 
 - **The lens keeps the command,** so a click reaches the host's run hook of the [lens controller](EditorLanguageFeaturesActionsGuide.md#code-lenses).
   `ICodeActionCommandRunner` answers `false` for it, because the server executes nothing for it.
-- **`RoslynClientCommandReader.TryReadPeekReferences` reads the position** of the declaration from the command. A host then finds the
-  references at that position through its own references feature, as the sample does.
+- **`RoslynClientCommandReader.TryReadPeekReferences` reads the document and the position** of the declaration from the
+  command: the document as a `DocumentUri`, read under the `FileUriAuthorityPolicy` that the host passes, and the position in
+  the line numbering of the server. The Roslyn server also ends a line at U+0085, U+2028 and U+2029, so a host whose editor
+  does not end lines there reads the offset with the overload that takes the document text, which counts the lines as the server does. The host then
+  finds the references at that offset through its own references feature, as the sample does.
 
 ## Auto-insert
 
@@ -377,7 +380,7 @@ error and report nothing for it.
 - The profile keeps `DocumentSchemes` at `file`, so a call about a document that is not a file, such as an
   untitled one, is a no-op or answers its fallback: the package has not verified the server against another
   scheme.
-- The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`, because the Roslyn server has no
+- The profile keeps the default probe, `ResponsivenessProbe.UnknownRequest`, because the Roslyn server has no
   request that only answers. When requests keep timing out, the provider restarts the server, and a server that
   answers the probe gets the graceful shutdown while one that does not is terminated.
 - Beyond the profile, the roots and the executable path, the provider constructor takes the host hooks, the provider

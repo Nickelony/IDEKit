@@ -365,8 +365,8 @@ public sealed class CodeActionResponseTests
 	[TestMethod]
 	public void Serialize_CodeActionPayload_UsesProtocolMemberNames()
 	{
-		// The protocol serializer uses no naming policy (only case-insensitive reads), so every member must carry
-		// an explicit protocol name or a host-sent codeAction/resolve request would emit PascalCase member names.
+		// Every member carries an explicit protocol name, so the payload does not depend on the naming policy of the
+		// options that write it, and a host-sent codeAction/resolve request keeps the names of the protocol.
 		var command = new CommandPayload("Fix", "lua.fix", [JsonSerializer.SerializeToElement(1)]);
 		string serializedCommand = JsonSerializer.Serialize(command, s_caseInsensitiveOptions);
 

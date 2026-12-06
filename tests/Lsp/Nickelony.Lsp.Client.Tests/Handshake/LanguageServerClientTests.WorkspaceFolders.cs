@@ -50,6 +50,79 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
+	public async Task AddWorkspaceFolderAsync_WhenAHandlerCancelsTheTokenAfterTheChange_StillTellsTheServerAndReturnsTrue()
+	{
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root])
+			.ConfigureAwait(false);
+
+		using var cancellation = new CancellationTokenSource();
+
+		scripted.Client.WorkspaceFoldersChanged += (_, _) => cancellation.Cancel();
+
+		Assert.IsTrue(await scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), cancellation.Token).ConfigureAwait(false));
+		Assert.IsTrue(cancellation.IsCancellationRequested);
+
+		await TestPolling
+			.UntilAsync(
+				() => scripted.Server.Recording.GetWrittenText().Contains("workspace/didChangeWorkspaceFolders", StringComparison.Ordinal),
+				TestPolling.DefaultTimeout,
+				"The client should write the workspace/didChangeWorkspaceFolders notification after the token was canceled."
+			)
+			.ConfigureAwait(false);
+
+		JsonElement change = ReadWrittenParameters(scripted.Server.Recording, "workspace/didChangeWorkspaceFolders").GetProperty("event");
+
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(FolderPath("second"))], WorkspaceFolderUris(change.GetProperty("added")));
+		Assert.AreSequenceEqual([TestPaths.Root, FolderPath("second")], [.. scripted.Client.WorkspaceFolders.RootFolderPaths]);
+	}
+
+	[TestMethod]
+	public async Task RemoveWorkspaceFolderAsync_WhenAHandlerCancelsTheTokenAfterTheChange_StillTellsTheServerAndReturnsTrue()
+	{
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root, FolderPath("second")])
+			.ConfigureAwait(false);
+
+		using var cancellation = new CancellationTokenSource();
+
+		scripted.Client.WorkspaceFoldersChanged += (_, _) => cancellation.Cancel();
+
+		Assert.IsTrue(await scripted.Client.RemoveWorkspaceFolderAsync(FolderPath("second"), cancellation.Token).ConfigureAwait(false));
+
+		await TestPolling
+			.UntilAsync(
+				() => scripted.Server.Recording.GetWrittenText().Contains("workspace/didChangeWorkspaceFolders", StringComparison.Ordinal),
+				TestPolling.DefaultTimeout,
+				"The client should write the workspace/didChangeWorkspaceFolders notification after the token was canceled."
+			)
+			.ConfigureAwait(false);
+
+		JsonElement change = ReadWrittenParameters(scripted.Server.Recording, "workspace/didChangeWorkspaceFolders").GetProperty("event");
+
+		Assert.AreSequenceEqual([FileUriConversion.FromPath(FolderPath("second"))], WorkspaceFolderUris(change.GetProperty("removed")));
+	}
+
+	[TestMethod]
+	public async Task AddWorkspaceFolderAsync_WithATokenCanceledBeforeTheCall_ChangesNothingAndThrows()
+	{
+		await using ScriptedClient scripted = await ScriptedClient
+			.StartAsync(initializeResultJson: FolderChangesCapabilitiesJson, workspaceRootFolderPaths: [TestPaths.Root])
+			.ConfigureAwait(false);
+
+		using var cancellation = new CancellationTokenSource();
+
+		await cancellation.CancelAsync().ConfigureAwait(false);
+
+		await Assert
+			.ThrowsAsync<OperationCanceledException>(() => scripted.Client.AddWorkspaceFolderAsync(FolderPath("second"), cancellation.Token))
+			.ConfigureAwait(false);
+
+		Assert.AreSequenceEqual([TestPaths.Root], [.. scripted.Client.WorkspaceFolders.RootFolderPaths]);
+		Assert.DoesNotContain("workspace/didChangeWorkspaceFolders", scripted.Server.Recording.GetWrittenText());
+	}
+
+	[TestMethod]
 	public async Task RemoveWorkspaceFolderAsync_WhenTheServerAskedForChanges_SendsTheRemovedFolder()
 	{
 		await using ScriptedClient scripted = await ScriptedClient

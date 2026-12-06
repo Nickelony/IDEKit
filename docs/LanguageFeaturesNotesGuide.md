@@ -271,8 +271,9 @@ from diagnostics to semantic tokens.
 - `IWorkspaceSymbolReadiness` is a sibling of `IWorkspaceSymbolProvider` for a source that loads before it can
   answer, and `ILanguageServerFeatureProvider` extends it. The language-server provider implements it from the
   `$/progress` work that the server has begun and not ended, and a lost connection ends that work.
-- The composite is loading while a member is. A host that finds no symbol waits on `WaitUntilLoadedAsync` and
-  asks again, as the quick pick does, and a provider without the interface keeps the single ask.
+- The composite implements the interface explicitly, as the language-server provider does, and is loading while a
+  member is. A host that finds no symbol waits on `WaitUntilLoadedAsync` through the interface and asks again,
+  as the quick pick does, and a provider without the interface keeps the single ask.
 - The language-server provider starts its stopped server for a search and answers once the server has
   initialized, bounded by the request timeout. An empty list ends the wait while the start goes on.
 

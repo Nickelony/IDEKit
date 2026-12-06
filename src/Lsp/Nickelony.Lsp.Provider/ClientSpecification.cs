@@ -59,11 +59,7 @@ internal sealed record ClientSpecification(LanguageServerClientOptions Options, 
 	/// </remarks>
 	private static JsonObject BuildCapabilities(LanguageServerProfile profile, LanguageServerFeatureProviderOptions tunables)
 	{
-		JsonObject capabilities = LanguageServerClientCapabilitiesBuilder.Build(
-			profile.ClientCapabilities,
-			applyResourceOperations: tunables.ApplyResourceOperations,
-			supportsChangeAnnotations: tunables.ConfirmAnnotatedEdits
-		);
+		JsonObject capabilities = LanguageServerClientCapabilitiesBuilder.Build(profile.ClientCapabilities, tunables);
 
 		if (profile.WatchSpecifications.Count == 0 && capabilities["workspace"] is JsonObject workspace)
 			_ = workspace.Remove("didChangeWatchedFiles");

@@ -134,6 +134,12 @@ public sealed record LanguageServerClientOptions
 	/// <exception cref="ArgumentOutOfRangeException">
 	/// The assigned value is zero, negative, infinite, or longer than the timer-based cancellation limit.
 	/// </exception>
+	/// <remarks>
+	/// A server that does not answer in time ends the start attempt. The start does not throw: the result of
+	/// <see cref="ILanguageServerClient.EnsureStartedAsync"/> carries a <see cref="TimeoutException"/> in
+	/// <see cref="LanguageServerStartupResult.Exception"/>, so an <see cref="OperationCanceledException"/> stays the
+	/// exception of a cancellation that the caller asked for.
+	/// </remarks>
 	public TimeSpan InitializeRequestTimeout
 	{
 		get => _initializeRequestTimeout;
@@ -179,14 +185,15 @@ public sealed record LanguageServerClientOptions
 
 	/// <summary>
 	/// The request that tells a slow server from a hung one when the host marks a session unresponsive;
-	/// defaults to none.
+	/// defaults to <see cref="ResponsivenessProbe.UnknownRequest"/>. <see langword="null"/>
+	/// sends no probe.
 	/// </summary>
 	/// <remarks>
 	/// Without a probe, <see cref="ILanguageServerClient.TryMarkConnectionUnresponsive"/> ends the session
 	/// by terminating the process at once. With one, the restart first sends the probe, and a server that answers
 	/// within <see cref="ResponsivenessProbe.Timeout"/> still gets the graceful shutdown sequence.
 	/// </remarks>
-	public ResponsivenessProbe? ResponsivenessProbe { get; init; }
+	public ResponsivenessProbe? ResponsivenessProbe { get; init; } = ResponsivenessProbe.UnknownRequest;
 
 	/// <summary>
 	/// The client capabilities payload factory for the <c>initialize</c> request; defaults to a factory that returns

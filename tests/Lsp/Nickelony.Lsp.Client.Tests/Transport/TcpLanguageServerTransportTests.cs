@@ -211,6 +211,43 @@ public sealed class TcpLanguageServerTransportTests
 
 	[TestMethod]
 	[Timeout(60_000, CooperativeCancellation = true)]
+	public async Task ConnectAsync_WithAVeryLargeListenTimeout_KeepsWaitingForAStartedServer()
+	{
+		using var cancellation = new CancellationTokenSource();
+		using var logger = new RecordingLogger();
+
+		int port = FindFreePort();
+		var clock = new FakeTimeProvider();
+
+		var transport = TcpLanguageServerTransport.Create(
+			serverExecutablePath: "dotnet",
+			port,
+			launch: new LanguageServerLaunchOptions { ArgumentList = FakeServerArguments(port, "--listen-delay-ms", "600000") },
+			options: new TcpLanguageServerTransportOptions { ListenTimeout = TimeSpan.MaxValue },
+			timeProvider: clock
+		);
+
+		Task<ILanguageServerConnection> connecting = transport.ConnectAsync(
+			new LanguageServerConnectRequest { Logger = logger },
+			cancellation.Token
+		);
+
+		// A timeout near TimeSpan.MaxValue is a legal value, so the first refused attempt logs a retry and does not end the wait.
+		while (!connecting.IsCompleted && !logger.Messages.Any(message => message.Contains("retrying", StringComparison.Ordinal)))
+		{
+			clock.Advance(TimeSpan.FromDays(365.0));
+			await Task.Delay(10, TestContext.CancellationToken).ConfigureAwait(false);
+		}
+
+		Assert.IsFalse(connecting.IsCompleted, "The wait ended at the first refused attempt.");
+
+		await cancellation.CancelAsync().ConfigureAwait(false);
+
+		await Assert.ThrowsAsync<OperationCanceledException>(() => connecting).ConfigureAwait(false);
+	}
+
+	[TestMethod]
+	[Timeout(60_000, CooperativeCancellation = true)]
 	public async Task ConnectAsync_CanceledWhileAStartedServerDoesNotListen_ThrowsCancellation()
 	{
 		using var cancellation = new CancellationTokenSource();

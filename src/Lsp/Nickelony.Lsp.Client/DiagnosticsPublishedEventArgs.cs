@@ -4,7 +4,7 @@ namespace Nickelony.Lsp.Client;
 
 /// <summary>Provides the data for the <see cref="ILanguageServerClient.DiagnosticsPublished"/> event.</summary>
 /// <remarks>
-/// Each subscriber receives an owned detached diagnostics snapshot that later payload mutations cannot change.
+/// The payload is immutable, and every subscriber receives the same instance.
 /// The coalescing rule is described on <see cref="ILanguageServerClient.DiagnosticsPublished"/>.
 /// </remarks>
 public sealed class DiagnosticsPublishedEventArgs : EventArgs
@@ -18,7 +18,7 @@ public sealed class DiagnosticsPublishedEventArgs : EventArgs
 	}
 
 	/// <summary>
-	/// The <c>textDocument/publishDiagnostics</c> notification payload with a detached diagnostics snapshot.
+	/// The immutable <c>textDocument/publishDiagnostics</c> notification payload.
 	/// </summary>
 	public PublishDiagnosticsParams Parameters { get; }
 }

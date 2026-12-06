@@ -408,7 +408,7 @@ public sealed partial class LanguageServerClientTests
 	}
 
 	[TestMethod]
-	public async Task DiagnosticsCoalescer_SubscribersReceiveIndependentDiagnosticsSnapshots()
+	public async Task DiagnosticsCoalescer_SubscribersReceiveTheSameImmutablePayload()
 	{
 		using var client = new LanguageServerClient(
 			workspaceRootFolderPaths: [TestPaths.Root],
@@ -424,19 +424,19 @@ public sealed partial class LanguageServerClientTests
 		var firstSubscriberEntered = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 		var secondSubscriberObserved = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-		IReadOnlyList<DiagnosticPayload>? firstSubscriberDiagnostics = null;
-		IReadOnlyList<DiagnosticPayload>? secondSubscriberDiagnostics = null;
+		PublishDiagnosticsParams? firstSubscriberPayload = null;
+		PublishDiagnosticsParams? secondSubscriberPayload = null;
 
 		client.DiagnosticsPublished += (_, eventArgs) =>
 		{
-			firstSubscriberDiagnostics = eventArgs.Parameters.Diagnostics;
+			firstSubscriberPayload = eventArgs.Parameters;
 			firstSubscriberEntered.TrySetResult(true);
 		};
 
 		client.DiagnosticsPublished += (_, eventArgs) =>
 		{
 			firstSubscriberEntered.Task.GetAwaiter().GetResult();
-			secondSubscriberDiagnostics = eventArgs.Parameters.Diagnostics;
+			secondSubscriberPayload = eventArgs.Parameters;
 			secondSubscriberObserved.TrySetResult(eventArgs.Parameters.Diagnostics?[0].Message);
 			client.Composition.Lifetime.Cancel();
 		};
@@ -450,10 +450,10 @@ public sealed partial class LanguageServerClientTests
 			await secondSubscriberObserved.Task.WaitAsync(TimeSpan.FromSeconds(1), TestContext.CancellationToken).ConfigureAwait(false)
 		);
 
-		// Each subscriber receives its own detached diagnostics sequence instead of sharing one instance.
-		Assert.IsNotNull(firstSubscriberDiagnostics);
-		Assert.IsNotNull(secondSubscriberDiagnostics);
-		Assert.IsFalse(ReferenceEquals(firstSubscriberDiagnostics, secondSubscriberDiagnostics));
+		// The payload is immutable, so the subscribers share one instance and the client makes no copy for each of them.
+		Assert.IsNotNull(firstSubscriberPayload);
+		Assert.IsNotNull(secondSubscriberPayload);
+		Assert.AreSame(firstSubscriberPayload, secondSubscriberPayload);
 
 		await diagnosticsCoalescerTask.ConfigureAwait(false);
 	}

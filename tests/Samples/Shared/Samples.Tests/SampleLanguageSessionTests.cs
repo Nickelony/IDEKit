@@ -523,6 +523,8 @@ public sealed class SampleLanguageSessionTests
 			var editor = new TextEditor { Text = "local function a() end\nlocal function b() end" };
 			var ran = new List<string>();
 
+			string document = TempFile("peek.lua");
+
 			using var session = new SampleLanguageSession(
 				editor,
 
@@ -531,7 +533,7 @@ public sealed class SampleLanguageSessionTests
 					CodeLenses = new FunctionReferenceLensProvider(),
 				},
 
-				documentId: TempFile("peek.lua"),
+				documentId: document,
 				breadcrumbBar: new BreadcrumbBar(),
 				theme: SampleThemes.Catalog.GetThemeOrDefault("Light"),
 				hoverDelay: TimeSpan.FromMilliseconds(400),
@@ -544,7 +546,7 @@ public sealed class SampleLanguageSessionTests
 			// The server lists the command with the document and the position of the name, and executes nothing for it.
 			object[] arguments =
 			[
-				JsonSerializer.SerializeToElement("file:///peek.lua"),
+				JsonSerializer.SerializeToElement(DocumentUri.FromLocalPath(document).ToString()),
 				JsonSerializer.SerializeToElement(new { line = 1, character = 15 }),
 			];
 

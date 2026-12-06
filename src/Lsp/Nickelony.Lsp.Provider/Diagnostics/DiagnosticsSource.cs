@@ -145,7 +145,10 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	public void Trigger(MirroredDocumentSnapshot document)
 	{
 		ForgetWorkspaceDiagnostics(document.HostDocumentUri);
-		Pulls.Trigger(document);
+
+		// Without a policy every answer is dropped, so a pull would cost the server a request for nothing.
+		if (_diagnosticMappingPolicy is not null)
+			Pulls.Trigger(document);
 	}
 
 	/// <summary>
@@ -155,7 +158,9 @@ internal sealed class DiagnosticsSource : IDiagnosticsSource, IWorkspaceDiagnost
 	/// <param name="e">The event arguments.</param>
 	public void HandleRefreshRequested(object? sender, EventArgs e)
 	{
-		Pulls.RequestRefresh();
+		if (_diagnosticMappingPolicy is not null)
+			Pulls.RequestRefresh();
+
 		_workspaceRunner.Restart();
 	}
 

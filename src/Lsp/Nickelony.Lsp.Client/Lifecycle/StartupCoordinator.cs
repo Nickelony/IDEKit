@@ -231,7 +231,10 @@ internal sealed class StartupCoordinator
 			_standardErrorReader.LogRecentContext(startedSession, "Initialization timeout");
 
 			await _sessionSupervisor.DisposeActiveSessionAsync().ConfigureAwait(false);
-			return LanguageServerStartupResult.Failed(exception);
+
+			return LanguageServerStartupResult.Failed(
+				new TimeoutException($"The language server did not answer initialize within {_options.InitializeRequestTimeout}.", exception)
+			);
 		}
 		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 		{

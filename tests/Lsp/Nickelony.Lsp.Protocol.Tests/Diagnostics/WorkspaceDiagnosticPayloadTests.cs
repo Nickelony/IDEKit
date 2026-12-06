@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 
 namespace Nickelony.Lsp.Protocol.Tests;
 
@@ -64,6 +65,43 @@ public sealed class WorkspaceDiagnosticPayloadTests
 		Assert.IsTrue(unchanged.IsUnchanged);
 		Assert.IsFalse(unchanged.IsFull);
 		Assert.IsNull(unchanged.Items);
+	}
+
+	[TestMethod]
+	public void WorkspaceDiagnosticReportPayload_SkipsANullEntryANonObjectEntryAndAnEntryWithoutAUri()
+	{
+		using var logger = new RecordingLogger(LogLevel.Warning);
+
+		JsonSerializerOptions options = LspSerialization.ForMessages(logger);
+
+		WorkspaceDiagnosticReportPayload? report = JsonSerializer.Deserialize<WorkspaceDiagnosticReportPayload>(
+			"""
+			{
+			  "items": [
+			    null,
+			    { "uri": "file:///a.lua", "kind": "full", "resultId": "r1", "items": [] },
+			    5,
+			    { "kind": "full", "items": [] },
+			    "text",
+			    { "uri": "file:///b.lua", "kind": "unchanged", "resultId": "r2" }
+			  ]
+			}
+			""",
+			options
+		);
+
+		Assert.IsNotNull(report);
+		Assert.IsNotNull(report.Items);
+		Assert.AreSequenceEqual(["file:///a.lua", "file:///b.lua"], [.. report.Items.Select(item => item.Uri)]);
+		Assert.HasCount(4, logger.Entries.Where(entry => entry.Level == LogLevel.Warning).ToList());
+	}
+
+	[TestMethod]
+	public void WorkspaceDiagnosticReportPayload_AnItemsMemberThatIsNoArray_FailsInsteadOfBecomingAnEmptyReport()
+	{
+		JsonSerializerOptions options = LspSerialization.ForMessages(new RecordingLogger());
+
+		Assert.ThrowsExactly<JsonException>(() => JsonSerializer.Deserialize<WorkspaceDiagnosticReportPayload>("""{ "items": 5 }""", options));
 	}
 
 	[TestMethod]

@@ -287,7 +287,7 @@ Nickelony.Lsp.Client.SessionStartNotification.Parameters.get -> object?
 Nickelony.Lsp.Client.SessionStartNotification.SessionStartNotification(string! method, object? parameters) -> void
 Nickelony.Lsp.Client.StdioLanguageServerTransport
 Nickelony.Lsp.Client.StdioLanguageServerTransport.ConnectAsync(Nickelony.Lsp.Client.LanguageServerConnectRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Nickelony.Lsp.Client.ILanguageServerConnection!>!
-Nickelony.Lsp.Client.StdioLanguageServerTransport.StdioLanguageServerTransport(string! serverExecutablePath, Nickelony.Lsp.Client.LanguageServerLaunchOptions? options = null) -> void
+Nickelony.Lsp.Client.StdioLanguageServerTransport.StdioLanguageServerTransport(string! serverExecutablePath, Nickelony.Lsp.Client.LanguageServerLaunchOptions? launch = null) -> void
 Nickelony.Lsp.Client.LanguageServerLaunchOptions
 Nickelony.Lsp.Client.LanguageServerLaunchOptions.<Clone>$() -> Nickelony.Lsp.Client.LanguageServerLaunchOptions!
 Nickelony.Lsp.Client.LanguageServerLaunchOptions.ChildProcessLifetimeGuardFactory.get -> System.Func<Nickelony.Toolkit.Subprocess.IChildProcessLifetimeGuard!>?

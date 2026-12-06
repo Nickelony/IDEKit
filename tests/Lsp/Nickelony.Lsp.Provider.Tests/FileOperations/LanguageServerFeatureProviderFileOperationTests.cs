@@ -11,7 +11,7 @@ public sealed class LanguageServerFeatureProviderFileOperationTests
 {
 	private static readonly FileOperationFilterPayload s_luaFiles = new(
 		Scheme: "file",
-		new FileOperationPatternPayload("**/*.lua", "file", Options: null)
+		new FileOperationPatternPayload("**/*.lua", FileOperationPatternKind.File, Options: null)
 	);
 
 	private static FileOperationDescriptor Lua(string name, string? newName = null)

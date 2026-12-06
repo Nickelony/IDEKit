@@ -259,23 +259,79 @@ public sealed class LanguageServerProfileTests
 		Assert.ThrowsExactly<ArgumentNullException>(() => CreateProfile() with { ClientCapabilities = null! });
 
 	[TestMethod]
+	public void DiagnosticMappingPolicy_DefaultsToTheDefaultPolicyAndNullStaysTheExplicitOptOut()
+	{
+		Assert.AreSame(DiagnosticMappingPolicy.Default, CreateProfile().DiagnosticMappingPolicy);
+		Assert.IsNull((CreateProfile() with { DiagnosticMappingPolicy = null }).DiagnosticMappingPolicy);
+	}
+
+	[TestMethod]
+	public void ResponsivenessProbe_DefaultsToTheUnknownRequestAndNullStaysTheExplicitOptOut()
+	{
+		Assert.AreSame(ResponsivenessProbe.UnknownRequest, CreateProfile().ResponsivenessProbe);
+		Assert.IsNull((CreateProfile() with { ResponsivenessProbe = null }).ResponsivenessProbe);
+	}
+
+	[TestMethod]
 	public void FailureMessages_DefaultToSentencesThatNameTheServerAndTheLanguage()
 	{
 		LanguageServerProfile profile = CreateProfile();
 
-		Assert.Contains("test language server", profile.TransientStartupFailureMessage ?? string.Empty);
-		Assert.Contains("Test language features", profile.TransientStartupFailureMessage ?? string.Empty);
-		Assert.Contains("test language server", profile.PersistentStartupFailureMessage ?? string.Empty);
-		Assert.Contains("test language server", profile.ClientUnavailableFailureMessage ?? string.Empty);
+		Assert.Contains("test language server", profile.TransientStartupFailureMessage);
+		Assert.Contains("Test language features", profile.TransientStartupFailureMessage);
+		Assert.Contains("test language server", profile.PersistentStartupFailureMessage);
+		Assert.Contains("test language server", profile.ClientUnavailableFailureMessage);
+		Assert.IsNull(profile.RestartLimitReachedFailureMessage);
 	}
 
 	[TestMethod]
-	public void FailureMessages_AnExplicitValueReplacesTheDefaultAndABlankOneSuppressesTheReport()
+	public void FailureMessages_ThePersistentDefaultSaysTheServerCanBeRestarted() =>
+		Assert.Contains("until the server is restarted or the provider is recreated", CreateProfile().PersistentStartupFailureMessage);
+
+	[TestMethod]
+	public void FailureMessages_AnExplicitValueReplacesTheDefault()
 	{
-		LanguageServerProfile profile = CreateProfile() with { TransientStartupFailureMessage = "custom", PersistentStartupFailureMessage = "" };
+		LanguageServerProfile profile = CreateProfile() with
+		{
+			TransientStartupFailureMessage = "custom",
+			PersistentStartupFailureMessage = "custom persistent",
+			ClientUnavailableFailureMessage = "custom client",
+			RestartLimitReachedFailureMessage = "custom restarts",
+		};
 
 		Assert.AreEqual("custom", profile.TransientStartupFailureMessage);
-		Assert.AreEqual("", profile.PersistentStartupFailureMessage);
-		Assert.IsFalse(string.IsNullOrEmpty(profile.ClientUnavailableFailureMessage));
+		Assert.AreEqual("custom persistent", profile.PersistentStartupFailureMessage);
+		Assert.AreEqual("custom client", profile.ClientUnavailableFailureMessage);
+		Assert.AreEqual("custom restarts", profile.RestartLimitReachedFailureMessage);
+	}
+
+	[TestMethod]
+	public void FailureMessages_ANullValueSelectsTheDefaultAgain()
+	{
+		LanguageServerProfile defaults = CreateProfile();
+
+		LanguageServerProfile profile = defaults with
+		{
+			TransientStartupFailureMessage = null,
+			PersistentStartupFailureMessage = null,
+			ClientUnavailableFailureMessage = null,
+			RestartLimitReachedFailureMessage = null,
+		};
+
+		Assert.AreEqual(defaults.TransientStartupFailureMessage, profile.TransientStartupFailureMessage);
+		Assert.AreEqual(defaults.PersistentStartupFailureMessage, profile.PersistentStartupFailureMessage);
+		Assert.AreEqual(defaults.ClientUnavailableFailureMessage, profile.ClientUnavailableFailureMessage);
+		Assert.IsNull(profile.RestartLimitReachedFailureMessage);
+	}
+
+	[TestMethod]
+	[DataRow("")]
+	[DataRow("   ")]
+	public void FailureMessages_ABlankValueIsRefusedBecauseItSuppressesNothing(string blank)
+	{
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { TransientStartupFailureMessage = blank });
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { PersistentStartupFailureMessage = blank });
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { ClientUnavailableFailureMessage = blank });
+		Assert.ThrowsExactly<ArgumentException>(() => CreateProfile() with { RestartLimitReachedFailureMessage = blank });
 	}
 }

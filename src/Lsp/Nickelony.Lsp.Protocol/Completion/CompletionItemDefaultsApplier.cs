@@ -64,7 +64,7 @@ internal sealed class CompletionItemDefaultsApplier
 		InsertTextFormat? insertTextFormat = item.InsertTextFormat;
 		InsertTextMode? insertTextMode = item.InsertTextMode;
 		CompletionTextEditPayload? textEdit = item.TextEdit;
-		IDictionary<string, JsonElement>? extensionData = item.ExtensionData;
+		JsonElement? data = item.Data;
 		bool applied = false;
 
 		if (_commitCharacters is not null && !HasNonNullProperty(itemElement, "commitCharacters"))
@@ -87,7 +87,7 @@ internal sealed class CompletionItemDefaultsApplier
 
 		if (_data is not null && !HasNonNullProperty(itemElement, "data"))
 		{
-			extensionData = WithData(extensionData, _data.Value);
+			data = _data.Value;
 			applied = true;
 		}
 
@@ -109,7 +109,7 @@ internal sealed class CompletionItemDefaultsApplier
 				InsertTextFormat = insertTextFormat,
 				InsertTextMode = insertTextMode,
 				TextEdit = textEdit,
-				ExtensionData = extensionData,
+				Data = data,
 			}
 			: item;
 	}
@@ -128,16 +128,6 @@ internal sealed class CompletionItemDefaultsApplier
 		JsonElementReader.TryGetProperty(element, propertyName, out value) && value.ValueKind != JsonValueKind.Null;
 
 	private static bool HasNonNullProperty(JsonElement element, string propertyName) => TryGetNonNullProperty(element, propertyName, out _);
-
-	private static Dictionary<string, JsonElement> WithData(IDictionary<string, JsonElement>? extensionData, JsonElement data)
-	{
-		Dictionary<string, JsonElement> merged = extensionData is null
-			? new Dictionary<string, JsonElement>(StringComparer.Ordinal)
-			: new Dictionary<string, JsonElement>(extensionData, StringComparer.Ordinal);
-
-		merged["data"] = data;
-		return merged;
-	}
 
 	private static string? GetDefaultTextEditNewText(JsonElement itemElement)
 	{

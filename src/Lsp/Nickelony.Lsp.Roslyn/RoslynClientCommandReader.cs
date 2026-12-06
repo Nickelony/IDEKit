@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Nickelony.CodeKit.LanguageFeatures.CodeActions;
 using Nickelony.CodeKit.Text;
+using Nickelony.Toolkit.LocalPaths;
 
 namespace Nickelony.Lsp.Roslyn;
 
@@ -23,21 +24,36 @@ public static class RoslynClientCommandReader
 
 	/// <summary>
 	/// Reads the declaration whose references a <see cref="PeekReferencesCommandName"/> command asks the client to
-	/// show.
+	/// show, with its position in the line numbering of the server.
 	/// </summary>
 	/// <param name="command">The command of a lens.</param>
-	/// <param name="uri">Receives the URI of the document the lens belongs to, as the server names it.</param>
+	/// <param name="authority">
+	/// The policy that reads the URI of the document, such as the <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/>
+	/// of the provider.
+	/// </param>
+	/// <param name="documentUri">Receives the document the lens belongs to.</param>
 	/// <param name="position">Receives the position of the declaration in that document.</param>
 	/// <returns>
 	/// <see langword="true"/> when <paramref name="command"/> is <see cref="PeekReferencesCommandName"/> with the
-	/// arguments the server sends, the document and the position; otherwise, <see langword="false"/>.
+	/// arguments the server sends, the document and the position, and the document is a URI that
+	/// <paramref name="authority"/> accepts; otherwise, <see langword="false"/>.
 	/// </returns>
 	/// <exception cref="ArgumentNullException"><paramref name="command"/> is <see langword="null"/>.</exception>
-	public static bool TryReadPeekReferences(CodeActionCommand command, [NotNullWhen(true)] out string? uri, out TextPosition position)
+	/// <remarks>
+	/// The position is the one the server sent. The Roslyn server also ends a line at U+0085, U+2028 and U+2029, so in
+	/// a document that holds one of them its line numbers differ from those of an editor that ends a line at a line feed
+	/// and a carriage return only. Read the offset with the overload that takes the document text for such a host.
+	/// </remarks>
+	public static bool TryReadPeekReferences(
+		CodeActionCommand command,
+		FileUriAuthorityPolicy authority,
+		[NotNullWhen(true)] out DocumentUri? documentUri,
+		out TextPosition position
+	)
 	{
 		ArgumentNullException.ThrowIfNull(command);
 
-		uri = null;
+		documentUri = null;
 		position = default;
 
 		if (
@@ -55,9 +71,56 @@ public static class RoslynClientCommandReader
 			return false;
 		}
 
-		uri = document.GetString();
+		if (!DocumentUri.TryParse(document.GetString(), authority, out documentUri))
+			return false;
+
 		position = new TextPosition(lineNumber, characterNumber);
 
-		return uri is not null;
+		return true;
+	}
+
+	/// <summary>
+	/// Reads the declaration whose references a <see cref="PeekReferencesCommandName"/> command asks the client to
+	/// show, as an offset into the text of the document.
+	/// </summary>
+	/// <param name="command">The command of a lens.</param>
+	/// <param name="documentText">The text of the document the lens belongs to, in the host's own numbering of offsets.</param>
+	/// <param name="authority">
+	/// The policy that reads the URI of the document, such as the <see cref="LanguageServerFeatureProviderOptions.FileUriAuthority"/>
+	/// of the provider.
+	/// </param>
+	/// <param name="documentUri">Receives the document the lens belongs to.</param>
+	/// <param name="offset">Receives the offset of the declaration in <paramref name="documentText"/>.</param>
+	/// <returns>
+	/// <see langword="true"/> when <paramref name="command"/> is a command that the other overload reads;
+	/// otherwise, <see langword="false"/>.
+	/// </returns>
+	/// <exception cref="ArgumentNullException">
+	/// <paramref name="command"/> or <paramref name="documentText"/> is <see langword="null"/>.
+	/// </exception>
+	/// <remarks>
+	/// The position of the server is counted over the text with the line terminators of the Roslyn server, which include
+	/// U+0085, U+2028 and U+2029, so the offset lies on the line the server meant. A position beyond the text
+	/// clamps to the end of its line or of the text, as every position conversion does.
+	/// </remarks>
+	public static bool TryReadPeekReferences(
+		CodeActionCommand command,
+		string documentText,
+		FileUriAuthorityPolicy authority,
+		[NotNullWhen(true)] out DocumentUri? documentUri,
+		out int offset
+	)
+	{
+		ArgumentNullException.ThrowIfNull(command);
+		ArgumentNullException.ThrowIfNull(documentText);
+
+		offset = 0;
+
+		if (!TryReadPeekReferences(command, authority, out documentUri, out TextPosition position))
+			return false;
+
+		offset = TextLineMap.Build(documentText, RoslynLanguageServerProfileFactory.ServerLineTerminators).GetOffset(position);
+
+		return true;
 	}
 }

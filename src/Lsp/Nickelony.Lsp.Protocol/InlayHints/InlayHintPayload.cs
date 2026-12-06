@@ -28,13 +28,13 @@ public sealed record InlayHintPayload
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public InlayHintLabelPayload? Label { get; init; }
 
-	/// <summary>
-	/// The kind of the hint as the protocol numbers it (type, parameter), or <see langword="null"/> when the server
-	/// named none.
-	/// </summary>
+	/// <summary>The kind of the hint, or <see langword="null"/> when the server named none.</summary>
+	/// <remarks>
+	/// An unknown protocol value stays representable as an unnamed <see cref="InlayHintKind"/> value.
+	/// </remarks>
 	[JsonPropertyName("kind")]
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-	public int? Kind { get; init; }
+	public InlayHintKind? Kind { get; init; }
 
 	/// <summary>
 	/// The edits that accepting the hint applies, or <see langword="null"/> when the server sent none.

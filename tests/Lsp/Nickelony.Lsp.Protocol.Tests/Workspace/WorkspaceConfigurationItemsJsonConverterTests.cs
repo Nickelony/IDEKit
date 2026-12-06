@@ -59,7 +59,24 @@ public sealed class WorkspaceConfigurationItemsJsonConverterTests
 
 	[TestMethod]
 	public void Serialize_AMalformedPlaceholder_WritesOnlyTheSection() =>
-		Assert.AreEqual("""{"section":null}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload(Section: null, IsMalformed: true)));
+		Assert.AreEqual("""{"section":null}""", JsonSerializer.Serialize(new WorkspaceConfigurationItemPayload(Section: null) { IsMalformed = true }));
+
+	[TestMethod]
+	public void Item_KeepsTheMalformedFlagOutOfItsPositionalList()
+	{
+		var plain = new WorkspaceConfigurationItemPayload("Editor");
+		var flagged = plain with { IsMalformed = true };
+
+		Type type = typeof(WorkspaceConfigurationItemPayload);
+
+		// The flag is an init member beside the positional section, so the deconstruction and the constructor name the section alone.
+		Assert.HasCount(1, type.GetMethod("Deconstruct")!.GetParameters());
+		Assert.HasCount(1, type.GetConstructors().Single(constructor => constructor.GetParameters().Length > 0).GetParameters());
+
+		Assert.IsFalse(plain.IsMalformed);
+		Assert.IsTrue(flagged.IsMalformed);
+		Assert.AreNotEqual(plain, flagged);
+	}
 
 	[TestMethod]
 	public void Deserialize_ObjectWithoutSection_RequestsTheRootAsNotMalformed()

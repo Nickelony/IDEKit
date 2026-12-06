@@ -126,6 +126,7 @@ public sealed class LspSerializationTests
 	[DataRow(typeof(TextEditPayload[]), "[ null ]", DisplayName = nameof(TextEditPayload) + "[]")]
 	[DataRow(typeof(WorkspaceDocumentChangePayload[]), "[ null ]", DisplayName = nameof(WorkspaceDocumentChangePayload) + "[]")]
 	[DataRow(typeof(DiagnosticPayload[]), "[ null ]", DisplayName = nameof(DiagnosticPayload) + "[]")]
+	[DataRow(typeof(WorkspaceDocumentDiagnosticReportPayload[]), "[ null ]", DisplayName = nameof(WorkspaceDocumentDiagnosticReportPayload) + "[]")]
 	[DataRow(typeof(WorkspaceConfigurationItemPayload[]), "[ 42 ]", DisplayName = nameof(WorkspaceConfigurationItemPayload) + "[]")]
 	[DataRow(typeof(CapabilityRegistrationPayload[]), "5", DisplayName = nameof(CapabilityRegistrationPayload) + "[]")]
 	[DataRow(typeof(CapabilityUnregistrationPayload[]), "5", DisplayName = nameof(CapabilityUnregistrationPayload) + "[]")]
@@ -144,6 +145,38 @@ public sealed class LspSerializationTests
 		_ = JsonSerializer.Deserialize(malformedJson, payloadType, options);
 
 		Assert.IsTrue(logger.HasEntryAtLeast(LogLevel.Warning), string.Join(Environment.NewLine, logger.Logs));
+	}
+
+	[TestMethod]
+	public void ForMessages_WritesAHostObjectWithoutWireNamesInLowerCamelCase()
+	{
+		JsonSerializerOptions options = LspSerialization.ForMessages(new RecordingLogger());
+
+		string json = JsonSerializer.Serialize(new { ProjectPath = "a", MaxItems = 3, Nested = new { IsEnabled = true } }, options);
+
+		Assert.AreEqual("""{"projectPath":"a","maxItems":3,"nested":{"isEnabled":true}}""", json);
+	}
+
+	[TestMethod]
+	public void ForMessages_WritesTheProtocolTypesAsThePayloadOptionsDo()
+	{
+		JsonSerializerOptions messages = LspSerialization.ForMessages(new RecordingLogger());
+		JsonSerializerOptions payloads = LspSerialization.ForPayloads();
+
+		var range = new RangePayload(new PositionPayload(1, 2), new PositionPayload(1, 5));
+
+		object[] values =
+		[
+			new TextDocumentPositionParams(new TextDocumentIdentifier("file:///workspace/a.lua"), new PositionPayload(3, 4)),
+			new CompletionItemPayload { Label = "print", Kind = CompletionItemKind.Function, InsertText = "print()" },
+			new TextEditPayload(range, "replacement"),
+			new DidChangeConfigurationParams(new { Example = new { MaxPreload = 4 } }),
+			new InlayHintPayload { Position = new PositionPayload(0, 1), Kind = InlayHintKind.Type },
+			new WorkspaceFolder("file:///workspace", "workspace"),
+		];
+
+		foreach (object value in values)
+			Assert.AreEqual(JsonSerializer.Serialize(value, payloads), JsonSerializer.Serialize(value, messages), value.GetType().Name);
 	}
 
 	[TestMethod]

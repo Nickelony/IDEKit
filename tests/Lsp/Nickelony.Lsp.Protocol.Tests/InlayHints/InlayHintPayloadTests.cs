@@ -27,11 +27,29 @@ public sealed class InlayHintPayloadTests
 
 		Assert.AreEqual(new PositionPayload(2, 14), hint.Position);
 		Assert.AreEqual("count:", hint.Label?.Text);
-		Assert.AreEqual(2, hint.Kind);
+		Assert.AreEqual(InlayHintKind.Parameter, hint.Kind);
 		Assert.IsNull(hint.PaddingLeft);
 		Assert.AreEqual(true, hint.PaddingRight);
 		Assert.AreEqual("The number of items.", hint.Tooltip?.Value);
 		Assert.AreEqual(7, hint.Data?.GetProperty("id").GetInt32());
+	}
+
+	[TestMethod]
+	public void Deserialize_TheKindsOfTheProtocol_ReadAsTheirNamedMembers()
+	{
+		InlayHintPayload[] hints = WireJsonTestHelpers.Deserialize<InlayHintPayload[]>("""[ { "kind": 1 }, { "kind": 2 }, { "kind": null }, {} ]""");
+
+		Assert.AreSequenceEqual([InlayHintKind.Type, InlayHintKind.Parameter, null, null], [.. hints.Select(hint => hint.Kind)]);
+	}
+
+	[TestMethod]
+	public void Deserialize_AKindTheProtocolDoesNotNumber_StaysRepresentableAndWritesBackAsANumber()
+	{
+		InlayHintPayload hint = Assert.ContainsSingle(WireJsonTestHelpers.Deserialize<InlayHintPayload[]>("""[ { "kind": 7 } ]"""));
+
+		Assert.AreEqual((InlayHintKind)7, hint.Kind);
+		Assert.AreEqual("""{"kind":7}""", JsonSerializer.Serialize(hint));
+		Assert.AreEqual("""{"kind":1}""", JsonSerializer.Serialize(new InlayHintPayload { Kind = InlayHintKind.Type }));
 	}
 
 	[TestMethod]

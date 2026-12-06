@@ -78,15 +78,11 @@ internal sealed class DiagnosticsCoalescer
 			return;
 
 		// Keep only the newest diagnostics payload per file within one connection generation, and wake the coalescer if it is idle.
-		// First snapshot level: detach the queued payload from the caller's arrays, so a caller that reuses or mutates its payload
-		// after this call cannot change what the coalescer eventually observes.
-
-		// A second per-subscriber snapshot in SequentialDiagnosticsSubscriberSet.Dispatch keeps subscribers from sharing payload
-		// instances with each other. The snapshots copy the outer diagnostics sequence only: the diagnostic entries and their nested
-		// related-information, tag, code and data values stay shared and are read-only (see PublishDiagnosticsParams.CreateSnapshot).
+		// The payload is immutable and its diagnostics list is a copy that it made on construction, so the coalescer and every
+		// subscriber share the one instance.
 		QueueKey queueKey = GetQueueKey(connectionGeneration, parameters);
 
-		_pendingDiagnostics[queueKey] = new QueuedDiagnostics(connectionGeneration, parameters.CreateSnapshot());
+		_pendingDiagnostics[queueKey] = new QueuedDiagnostics(connectionGeneration, parameters);
 
 		if (!_worker.TrySignal())
 		{

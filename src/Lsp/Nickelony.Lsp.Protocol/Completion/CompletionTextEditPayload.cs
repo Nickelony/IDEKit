@@ -16,10 +16,16 @@ namespace Nickelony.Lsp.Protocol;
 /// <see cref="NewText"/> is optional: when it is <see langword="null"/>, a commit path falls back to the completion
 /// item's insert text.
 /// </para>
+/// <para>
+/// The union is closed to the two sealed cases: only the library adds a case, so a <see langword="switch"/> over
+/// a payload needs no branch for another.
+/// </para>
 /// </remarks>
 [JsonConverter(typeof(CompletionTextEditPayloadJsonConverter))]
 public abstract record CompletionTextEditPayload
 {
+	private protected CompletionTextEditPayload() { }
+
 	/// <summary>
 	/// The replacement text the edit commits, or <see langword="null"/> when the commit uses the completion item's
 	/// insert text.

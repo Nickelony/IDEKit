@@ -75,7 +75,7 @@ public sealed class DiagnosticsCoalescerTests
 	}
 
 	[TestMethod]
-	public async Task Queue_DetachesThePayloadFromTheDiagnosticsOfTheCaller()
+	public async Task Queue_ForAPayloadBuiltOverTheListOfTheCaller_KeepsTheEntriesWhenTheCallerClearsTheList()
 	{
 		var forwarded = new ConcurrentQueue<QueuedDiagnostics>();
 

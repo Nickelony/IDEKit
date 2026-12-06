@@ -10,15 +10,17 @@ public interface IWorkspaceFolderTarget
 {
 	/// <summary>Adds a workspace folder.</summary>
 	/// <param name="folderPath">The absolute path of the folder to add.</param>
-	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel waiting for the change to apply. A change that applied before the token was canceled
+	/// reports <see cref="WorkspaceFolderChangeOutcome.Applied"/>, and the language server is told of it.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the folder joined the workspace; <see langword="false"/> when the workspace
-	/// already held it, the provider has no language server, or the provider was disposed or ended its server
-	/// after the restart limit.
+	/// <see cref="WorkspaceFolderChangeOutcome.Applied"/> when the folder joined the workspace;
+	/// <see cref="WorkspaceFolderChangeOutcome.Unchanged"/> when the workspace already held it;
+	/// <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> when the provider has no language server, or was disposed
+	/// or ended its server after the restart limit; and <see cref="WorkspaceFolderChangeOutcome.Canceled"/> when
+	/// <paramref name="cancellationToken"/> was canceled before the change applied.
 	/// </returns>
-	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies.
-	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
@@ -27,19 +29,21 @@ public interface IWorkspaceFolderTarget
 	/// A server that is not running learns the folder when it starts. A running server that does not ask for workspace
 	/// folder notifications is not told, as the specification has it, but the provider still watches the folder.
 	/// </remarks>
-	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
+	Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
 
 	/// <summary>Removes a workspace folder.</summary>
 	/// <param name="folderPath">The absolute path of the folder to remove.</param>
-	/// <param name="cancellationToken">A token that can cancel waiting for the change to apply.</param>
+	/// <param name="cancellationToken">
+	/// A token that can cancel waiting for the change to apply. A change that applied before the token was canceled
+	/// reports <see cref="WorkspaceFolderChangeOutcome.Applied"/>, and the language server is told of it.
+	/// </param>
 	/// <returns>
-	/// <see langword="true"/> when the folder left the workspace; <see langword="false"/> when the workspace
-	/// held no such folder, the provider has no language server, or the provider was disposed or ended its server
-	/// after the restart limit.
+	/// <see cref="WorkspaceFolderChangeOutcome.Applied"/> when the folder left the workspace;
+	/// <see cref="WorkspaceFolderChangeOutcome.Unchanged"/> when the workspace held no such folder;
+	/// <see cref="WorkspaceFolderChangeOutcome.Unavailable"/> when the provider has no language server, or was disposed
+	/// or ended its server after the restart limit; and <see cref="WorkspaceFolderChangeOutcome.Canceled"/> when
+	/// <paramref name="cancellationToken"/> was canceled before the change applied.
 	/// </returns>
-	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies.
-	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
 	/// </exception>
@@ -48,5 +52,5 @@ public interface IWorkspaceFolderTarget
 	/// Open documents of the folder stay open, because the host owns them; only the watching and the server's folder
 	/// list change.
 	/// </remarks>
-	Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
+	Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default);
 }

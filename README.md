@@ -145,8 +145,7 @@ public static class MyLanguageServerProfileFactory
             WatchSpecifications = [new("*.mylang", IncludeSubdirectories: true)],
 
             // The message defaults, the empty settings document and the default hooks fit a simple language.
-            // A diagnostic mapping policy turns diagnostics on.
-            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default,
+            DiagnosticMappingPolicy = DiagnosticMappingPolicy.Default, // the default; null exposes no diagnostics
         };
 }
 ```
@@ -488,7 +487,7 @@ Lsp packages:
   Lsp.Provider.Abstractions             -> CodeKit.LanguageFeatures, Toolkit.LocalPaths
   Lsp.Client                            -> Lsp.Protocol, Toolkit.AsyncCoordination, Toolkit.LocalPaths, Toolkit.Subprocess, StreamJsonRpc, Logging (no editor dependency)
   Lsp.Provider                          -> Lsp.Provider.Abstractions, Lsp.Client, Lsp.Protocol, CodeKit.Text, Toolkit.FileWatching, Toolkit.FileEnumeration, CodeKit.LanguageFeatures, Toolkit.AsyncCoordination, Toolkit.ColorSpaces, Toolkit.LocalPaths, Toolkit.TextFiles, Logging
-  Lsp.Lua                               -> Lsp.Provider, Lsp.Client, CodeKit.Text, Toolkit.FileWatching
+  Lsp.Lua                               -> Lsp.Provider, CodeKit.Text, Toolkit.FileWatching
   Lsp.Roslyn                            -> Lsp.Provider, Lsp.Client, CodeKit.Text, CodeKit.LanguageFeatures, Toolkit.FileWatching, Toolkit.LocalPaths, Toolkit.TextFiles
 ```
 

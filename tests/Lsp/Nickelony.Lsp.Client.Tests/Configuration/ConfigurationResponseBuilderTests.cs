@@ -148,7 +148,7 @@ public sealed class ConfigurationResponseBuilderTests
 
 			new WorkspaceConfigurationParams([
 				new WorkspaceConfigurationItemPayload("Section"),
-				new WorkspaceConfigurationItemPayload(Section: null, IsMalformed: true),
+				new WorkspaceConfigurationItemPayload(Section: null) { IsMalformed = true },
 				new WorkspaceConfigurationItemPayload("Section.runtime"),
 			])
 		);

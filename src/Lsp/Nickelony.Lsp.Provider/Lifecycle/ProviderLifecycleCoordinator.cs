@@ -346,7 +346,10 @@ internal sealed class ProviderLifecycleCoordinator
 			IReadOnlyList<MirroredDocumentSnapshot> documentsToReopen = PrepareReopen(client, out bool isReplayListPartial);
 
 			// Start the client, replay the documents that were tracked before the start, then settle the start.
-			(bool startupSucceeded, long startedConnectionGeneration) = await EnsureClientStartedAsync(client, effectiveStartupCancellationToken)
+			(bool startupSucceeded, long startedConnectionGeneration, Exception? startupException) = await EnsureClientStartedAsync(
+					client,
+					effectiveStartupCancellationToken
+				)
 				.ConfigureAwait(false);
 
 			if (startupSucceeded)
@@ -364,6 +367,7 @@ internal sealed class ProviderLifecycleCoordinator
 			return await SettleStartAsync(
 					startupSucceeded,
 					startedConnectionGeneration,
+					startupException,
 					isRestart,
 					cancellationToken: effectiveStartupCancellationToken
 				)
@@ -790,21 +794,23 @@ internal sealed class ProviderLifecycleCoordinator
 	}
 
 	/// <summary>
-	/// Ensures the client is started, and returns whether it is together with the connection generation of its session.
+	/// Ensures the client is started, and returns whether it is together with the connection generation of its session
+	/// and the exception that ended a failed start.
 	/// </summary>
 	/// <remarks>
 	/// A ready client returns at once on its current generation.
 	/// The generation is read once, right after a successful call, and is zero otherwise. The settle fences
 	/// against this value, so a session that is replaced after this read, during the replay for example,
-	/// fails the start instead of being accepted.
+	/// fails the start instead of being accepted. The exception is the one the client's result carries, or
+	/// <see langword="null"/> for a start that succeeded or that disposal ended.
 	/// </remarks>
-	private static async Task<(bool Succeeded, long ConnectionGeneration)> EnsureClientStartedAsync(
+	private static async Task<(bool Succeeded, long ConnectionGeneration, Exception? Exception)> EnsureClientStartedAsync(
 		ILanguageServerClient client,
 		CancellationToken cancellationToken
 	)
 	{
 		LanguageServerStartupResult result = await client.EnsureStartedAsync(cancellationToken).ConfigureAwait(false);
-		return (result.Succeeded, result.Succeeded ? client.ConnectionGeneration : 0);
+		return (result.Succeeded, result.Succeeded ? client.ConnectionGeneration : 0, result.Exception);
 	}
 
 	/// <summary>
@@ -898,6 +904,7 @@ internal sealed class ProviderLifecycleCoordinator
 	private async Task<bool> SettleStartAsync(
 		bool startupSucceeded,
 		long startedConnectionGeneration,
+		Exception? startupException,
 		bool isRestart,
 		CancellationToken cancellationToken
 	)
@@ -923,8 +930,9 @@ internal sealed class ProviderLifecycleCoordinator
 		else
 		{
 			// A failed tracked-document replay counts with the failed start attempts: the provider must not
-			// report ready while documents the replay still owes are missing on the server.
-			RegisterFailedStartupAttempt();
+			// report ready while documents the replay still owes are missing on the server. It carries no
+			// exception, and a start that the client reported as failed carries the cause the client named.
+			RegisterFailedStartupAttempt(startupException);
 		}
 
 		return startupSucceeded;
@@ -982,8 +990,9 @@ internal sealed class ProviderLifecycleCoordinator
 	/// and reports the failure.
 	/// </summary>
 	/// <remarks>
-	/// The exception is the unexpected startup exception, or <see langword="null"/> for a start that the client
-	/// reported as not ready. A failed tracked-document replay is recorded here as well, so a start that succeeds
+	/// The exception is the unexpected startup exception, or the cause that the client reported for a start that
+	/// failed, or <see langword="null"/> when the start ended without one. A failed tracked-document replay is recorded
+	/// here as well, without an exception, so a start that succeeds
 	/// but cannot reopen the documents the replay still owes reaches the latch instead of reporting ready.
 	/// Once the counter reaches <see cref="LanguageServerFeatureProviderOptions.MaxConsecutiveStartupFailures"/>,
 	/// the provider enters <see cref="LanguageServerFeatureProviderState.Failed"/> and stops attempting to start

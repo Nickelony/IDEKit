@@ -12,6 +12,18 @@ public sealed class EnumValueStabilityTests
 	public void FileOperationKindValues_AreStable() =>
 		AssertPinnedValues((FileOperationKind.Create, 1), (FileOperationKind.Rename, 2), (FileOperationKind.Delete, 3));
 
+	[TestMethod]
+	public void WorkspaceFolderChangeOutcomeValues_AreStable()
+	{
+		AssertPinnedValues(
+			(WorkspaceFolderChangeOutcome.Unknown, 0),
+			(WorkspaceFolderChangeOutcome.Applied, 1),
+			(WorkspaceFolderChangeOutcome.Unchanged, 2),
+			(WorkspaceFolderChangeOutcome.Unavailable, 3),
+			(WorkspaceFolderChangeOutcome.Canceled, 4)
+		);
+	}
+
 	/// <summary>
 	/// Pins every member of one enum exactly once: an added member, a renumbered member, a duplicated pin,
 	/// or (for non-flags enums) a duplicated numeric value all fail the test.

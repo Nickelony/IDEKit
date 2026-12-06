@@ -698,14 +698,14 @@ public sealed partial class LanguageServerFeatureProvider
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	public Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 		return ChangeWorkspaceFolderAsync(static (client, path, token) => client.AddWorkspaceFolderAsync(path, token), folderPath, cancellationToken);
 	}
 
 	/// <inheritdoc/>
-	public Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	public Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(folderPath);
 
@@ -716,23 +716,34 @@ public sealed partial class LanguageServerFeatureProvider
 		);
 	}
 
-	private async Task<bool> ChangeWorkspaceFolderAsync(
+	private async Task<WorkspaceFolderChangeOutcome> ChangeWorkspaceFolderAsync(
 		Func<ILanguageServerClient, string, CancellationToken, Task<bool>> changeAsync,
 		string folderPath,
 		CancellationToken cancellationToken
 	)
 	{
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceFolderChangeOutcome.Canceled;
+
 		if (IsClientEnded || _client is not { } client)
-			return false;
+			return WorkspaceFolderChangeOutcome.Unavailable;
 
 		try
 		{
-			return await changeAsync(client, folderPath, cancellationToken).ConfigureAwait(false);
+			// The client observes the token only while it waits for the change gate and tells the server of a change that applied,
+			// so a token that is canceled afterwards leaves the answer as it is.
+			bool changed = await changeAsync(client, folderPath, cancellationToken).ConfigureAwait(false);
+
+			return changed ? WorkspaceFolderChangeOutcome.Applied : WorkspaceFolderChangeOutcome.Unchanged;
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return WorkspaceFolderChangeOutcome.Canceled;
 		}
 		catch (ObjectDisposedException)
 		{
-			// The client ended between the check and the call, and the contract answers a provider without a server with false.
-			return false;
+			// The client ended between the check and the call, and the contract answers a provider without a server as unavailable.
+			return WorkspaceFolderChangeOutcome.Unavailable;
 		}
 	}
 

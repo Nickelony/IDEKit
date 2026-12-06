@@ -53,7 +53,7 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Raised when the server publishes diagnostics for a document URI.</summary>
 	/// <remarks>
 	/// Each subscribed handler runs independently on the thread pool. The active client is the sender,
-	/// and each handler receives its own detached diagnostics snapshot, whose entries stay shared and read-only.
+	/// and each handler receives the same immutable payload, whose entries are read-only.
 	/// Diagnostics coalesce per document URI, and the LSP version field is not used for routing; see
 	/// <see href="https://github.com/Nickelony/Toolkit/blob/main/docs/ClientGuide.md#server-events">the client guide</see>.
 	/// The
@@ -128,9 +128,15 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// so it never reports the failure of another caller's attempt.
 	/// </para>
 	/// <para>
-	/// A server that exits during startup ends the attempt
-	/// with a <see cref="LanguageServerConnectionUnavailableException"/> that names the exit code when the client
-	/// could read it.
+	/// A failed start reports its cause in <see cref="LanguageServerStartupResult.Exception"/> and does not throw it. The cause is
+	/// the exception of the transport for a launch or connect failure (<see cref="System.ComponentModel.Win32Exception"/>,
+	/// <see cref="InvalidOperationException"/>, <see cref="System.Net.Sockets.SocketException"/>, or the
+	/// <see cref="TimeoutException"/> of the listen bound of a TCP transport that starts the server);
+	/// a <see cref="LanguageServerConnectionUnavailableException"/> for a server that exits, or a connection that is lost,
+	/// during startup, which names the exit code when the client could read it;
+	/// a <see cref="LanguageServerResponseErrorException"/> for an error answer to <c>initialize</c>; and
+	/// a <see cref="TimeoutException"/> when the server does not answer <c>initialize</c> within
+	/// <see cref="LanguageServerClientOptions.InitializeRequestTimeout"/>.
 	/// </para>
 	/// </remarks>
 	Task<LanguageServerStartupResult> EnsureStartedAsync(CancellationToken cancellationToken);
@@ -185,8 +191,9 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// also frees the sends that wait on a full pipe once the process ends.
 	/// </para>
 	/// <para>
-	/// A host that sets <see cref="LanguageServerClientOptions.ResponsivenessProbe"/> lets a server that still answers
-	/// the probe finish the graceful sequence. Use <see cref="TryMarkConnectionUnhealthy"/> for a failure
+	/// A server that still answers the <see cref="LanguageServerClientOptions.ResponsivenessProbe"/>, which is
+	/// <see cref="ResponsivenessProbe.UnknownRequest"/> unless the host sets another or <see langword="null"/>,
+	/// finishes the graceful sequence. Use <see cref="TryMarkConnectionUnhealthy"/> for a failure
 	/// that does not show the server hung.
 	/// </para>
 	/// </remarks>
@@ -223,14 +230,13 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Adds a workspace folder and tells a server that asked for the notification.</summary>
 	/// <param name="folderPath">The absolute path of the folder to add.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
-	/// may still be sent.
+	/// A token that can cancel the wait for the change gate. Once the folder joined, the token is no longer observed.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the folder joined; <see langword="false"/> when the client already hosted it.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// <paramref name="cancellationToken"/> is canceled while the call waits for the change gate, before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.
@@ -246,9 +252,19 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// the change for the same reason.
 	/// </para>
 	/// <para>
+	/// A folder that joined is always told to the server, whatever the token does afterwards, because a later change
+	/// sends only its own difference. The call returns <see langword="true"/> then, and a handler of
+	/// <see cref="WorkspaceFoldersChanged"/> that cancels the token changes nothing about it.
+	/// </para>
+	/// <para>
 	/// Two roots are one folder when the document identity
 	/// of <see cref="LanguageServerClientOptions.IdentityPolicy"/> treats their paths as one. Calls take turns,
 	/// so the server hears of the changes in the order they applied.
+	/// </para>
+	/// <para>
+	/// The result is a <see cref="bool"/>, and the call throws for a token that ends the wait, because the client has
+	/// no state in which the change is unavailable: a disposed client throws instead. A provider reports the same
+	/// calls as an outcome, since it can also be without a server.
 	/// </para>
 	/// </remarks>
 	Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken);
@@ -256,14 +272,13 @@ public interface ILanguageServerClient : IDisposable, IAsyncDisposable
 	/// <summary>Removes a workspace folder and tells a server that asked for the notification.</summary>
 	/// <param name="folderPath">The absolute path of the folder to remove.</param>
 	/// <param name="cancellationToken">
-	/// A token that can cancel waiting for local dispatch; a notification already handed to the connection
-	/// may still be sent.
+	/// A token that can cancel the wait for the change gate. Once the folder left, the token is no longer observed.
 	/// </param>
 	/// <returns>
 	/// <see langword="true"/> when the folder left; <see langword="false"/> when the client hosted no such folder.
 	/// </returns>
 	/// <exception cref="OperationCanceledException">
-	/// <paramref name="cancellationToken"/> is canceled before the change applies or the notification is dispatched.
+	/// <paramref name="cancellationToken"/> is canceled while the call waits for the change gate, before the change applies.
 	/// </exception>
 	/// <exception cref="ArgumentException">
 	/// <paramref name="folderPath"/> is empty, whitespace-only or relative.

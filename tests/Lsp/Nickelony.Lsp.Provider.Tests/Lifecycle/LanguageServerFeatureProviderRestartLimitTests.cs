@@ -37,7 +37,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 	}
 
 	[TestMethod]
-	public async Task TheRestartLimitReport_ReachesTheHostWhateverThePersistentMessageOfTheProfileSays()
+	public async Task TheRestartLimitReport_HasItsOwnMessageOptionAndIgnoresThePersistentMessageOfTheProfile()
 	{
 		using var client = new FakeStatefulLanguageServerClient();
 
@@ -48,7 +48,8 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 
 			profile: TestProviders.Profile with
 			{
-				PersistentStartupFailureMessage = " ",
+				PersistentStartupFailureMessage = "The persistent message of the profile.",
+				RestartLimitReachedFailureMessage = "The server was restarted too often.",
 			},
 
 			timeProvider: new FakeTimeProvider()
@@ -66,7 +67,7 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		StartupFailure failure = Assert.ContainsSingle(failures).Failure;
 
 		Assert.AreEqual(ProviderFailureCodes.RestartLimitReached, failure.Code);
-		Assert.IsFalse(string.IsNullOrWhiteSpace(failure.Message));
+		Assert.AreEqual("The server was restarted too often.", failure.Message);
 	}
 
 	[TestMethod]
@@ -108,8 +109,15 @@ public sealed class LanguageServerFeatureProviderRestartLimitTests
 		Assert.AreEqual(1, client.StopCallCount);
 
 		// The provider gave up on the session, so the members must not forward to the client.
-		Assert.IsFalse(await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken).ConfigureAwait(false));
-		Assert.IsFalse(await provider.RemoveWorkspaceFolderAsync(TestPaths.Root, TestContext.CancellationToken).ConfigureAwait(false));
+		Assert.AreEqual(
+			WorkspaceFolderChangeOutcome.Unavailable,
+			await provider.AddWorkspaceFolderAsync(TestPaths.SecondaryRoot, TestContext.CancellationToken).ConfigureAwait(false)
+		);
+
+		Assert.AreEqual(
+			WorkspaceFolderChangeOutcome.Unavailable,
+			await provider.RemoveWorkspaceFolderAsync(TestPaths.Root, TestContext.CancellationToken).ConfigureAwait(false)
+		);
 
 		await provider.SetTraceAsync(ServerTraceMode.Verbose, TestContext.CancellationToken).ConfigureAwait(false);
 

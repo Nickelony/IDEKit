@@ -12,7 +12,7 @@ public sealed class HangReportOptionsTests
 	}
 
 	[TestMethod]
-	public void RecentMessagesPerDirection_AcceptsZeroAndRejectsANegativeCount()
+	public void MaxRecentMessagesPerDirection_AcceptsZeroAndRejectsANegativeCount()
 	{
 		Assert.AreEqual(0, (HangReportOptions.Default with { MaxRecentMessagesPerDirection = 0 }).MaxRecentMessagesPerDirection);
 		Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => HangReportOptions.Default with { MaxRecentMessagesPerDirection = -1 });

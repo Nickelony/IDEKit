@@ -529,39 +529,96 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 
 	/// <inheritdoc/>
 	/// <remarks>
-	/// Every member is told, and the result is <see langword="true"/> when a member took the folder.
+	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
+	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
+	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
+	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
 	/// </remarks>
-	public async Task<bool> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	public async Task<WorkspaceFolderChangeOutcome> AddWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
-		List<bool> answers = await _set.CollectAsync(
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceFolderChangeOutcome.Canceled;
+
+		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				askAsync: member => member.AddWorkspaceFolderAsync(folderPath, cancellationToken),
-				fallback: false,
+				askAsync: member => ReportCancellationAsync(() => member.AddWorkspaceFolderAsync(folderPath, cancellationToken), cancellationToken),
+				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return answers.Contains(true);
+		return CombineFolderChanges(answers);
 	}
 
 	/// <inheritdoc/>
-	public async Task<bool> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
+	/// <remarks>
+	/// Every member is told, and the outcomes combine as the first of these that a member reported: the change applied,
+	/// the token was canceled, the member held the folder already or held no such folder to remove, or no member could
+	/// take it. A member that throws the cancellation of the caller counts as canceled, and a member that fails otherwise
+	/// counts as unavailable. A token that is canceled before the call ends it as canceled, whatever the members are.
+	/// </remarks>
+	public async Task<WorkspaceFolderChangeOutcome> RemoveWorkspaceFolderAsync(string folderPath, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(folderPath);
 
-		List<bool> answers = await _set.CollectAsync(
+		if (cancellationToken.IsCancellationRequested)
+			return WorkspaceFolderChangeOutcome.Canceled;
+
+		List<WorkspaceFolderChangeOutcome> answers = await _set.CollectAsync(
 				documentUri: null,
 				offers: null,
-				askAsync: member => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken),
-				fallback: false,
+				askAsync: member => ReportCancellationAsync(() => member.RemoveWorkspaceFolderAsync(folderPath, cancellationToken), cancellationToken),
+				fallback: WorkspaceFolderChangeOutcome.Unavailable,
 				cancellationToken
 			)
 			.ConfigureAwait(false);
 
-		return answers.Contains(true);
+		return CombineFolderChanges(answers);
+	}
+
+	/// <summary>
+	/// Awaits the change of one member and reports the cancellation of the caller as an outcome, so the other members
+	/// still decide the result.
+	/// </summary>
+	/// <param name="change">Starts the change of the member, which may throw before it returns a task.</param>
+	/// <param name="cancellationToken">The token of the caller.</param>
+	/// <returns>The outcome of the member, or <see cref="WorkspaceFolderChangeOutcome.Canceled"/> for the token of the caller.</returns>
+	private static async Task<WorkspaceFolderChangeOutcome> ReportCancellationAsync(
+		Func<Task<WorkspaceFolderChangeOutcome>> change,
+		CancellationToken cancellationToken
+	)
+	{
+		try
+		{
+			return await change().ConfigureAwait(false);
+		}
+		catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+		{
+			return WorkspaceFolderChangeOutcome.Canceled;
+		}
+	}
+
+	/// <summary>Combines the outcomes that the members reported for one change of the workspace folders.</summary>
+	/// <param name="answers">The outcomes of the members, one for each.</param>
+	/// <returns>
+	/// <see cref="WorkspaceFolderChangeOutcome.Applied"/> when a member applied the change, because a member that took
+	/// the folder tells its server whatever the others did; otherwise <see cref="WorkspaceFolderChangeOutcome.Canceled"/>
+	/// when a member saw the canceled token; otherwise <see cref="WorkspaceFolderChangeOutcome.Unchanged"/> when a member
+	/// held the folder already or held no such folder; otherwise <see cref="WorkspaceFolderChangeOutcome.Unavailable"/>,
+	/// which is also the outcome of a composite without a member and of a member that failed.
+	/// </returns>
+	private static WorkspaceFolderChangeOutcome CombineFolderChanges(IReadOnlyList<WorkspaceFolderChangeOutcome> answers)
+	{
+		if (answers.Contains(WorkspaceFolderChangeOutcome.Applied))
+			return WorkspaceFolderChangeOutcome.Applied;
+
+		if (answers.Contains(WorkspaceFolderChangeOutcome.Canceled))
+			return WorkspaceFolderChangeOutcome.Canceled;
+
+		return answers.Contains(WorkspaceFolderChangeOutcome.Unchanged) ? WorkspaceFolderChangeOutcome.Unchanged : WorkspaceFolderChangeOutcome.Unavailable;
 	}
 
 	/// <inheritdoc/>
@@ -675,13 +732,13 @@ public sealed partial class CompositeLanguageServerFeatureProvider
 	/// <remarks>
 	/// The composite is loading while a member is, and holds no load after disposal.
 	/// </remarks>
-	public bool IsLoading => !_set.IsClosed && _set.Members.Any(static member => member.IsLoading);
+	bool IWorkspaceSymbolReadiness.IsLoading => !_set.IsClosed && _set.Members.Any(static member => member.IsLoading);
 
 	/// <inheritdoc/>
 	/// <remarks>
 	/// The wait ends when every member has finished loading. A member that throws counts as loaded.
 	/// </remarks>
-	public async Task WaitUntilLoadedAsync(CancellationToken cancellationToken = default)
+	async Task IWorkspaceSymbolReadiness.WaitUntilLoadedAsync(CancellationToken cancellationToken)
 	{
 		await _set.CollectAsync(
 				documentUri: null,

@@ -142,11 +142,13 @@ like `.luarc.json~` does not trigger a reload.
     profile's `Launch` (`profile with { Launch = profile.Launch with { ... } }`).
   - The client timeouts need a host-built `LanguageServerClient` passed to `Create`.
   - The client the provider creates reports its connection and server-message diagnostics to the provider's logger.
-- **The profile probes an unresponsive server with `ResponsivenessProbe.UnknownRequest`**, because LuaLS has no
+- **The profile keeps the default probe, `ResponsivenessProbe.UnknownRequest`**, because LuaLS has no
   request that only answers. When requests keep timing out, the provider restarts the server, and a LuaLS that
   answers the probe gets the graceful shutdown while one that does not is terminated.
 - **Workspace folders change through the provider**: `AddWorkspaceFolderAsync` and `RemoveWorkspaceFolderAsync` send
-  `workspace/didChangeWorkspaceFolders` to a server that asked for it.
+  `workspace/didChangeWorkspaceFolders` to a server that asked for it, and report a `WorkspaceFolderChangeOutcome`:
+  `Applied`, `Unchanged` for a folder the workspace already held or did not hold, `Unavailable` for a provider without
+  a server, and `Canceled` for a token that ended the wait.
 - **A rename edit that contains resource operations** (file create, rename, or delete) reaches only a host that sets
   `LanguageServerFeatureProviderOptions.ApplyResourceOperations`, as `CreateFile`, `RenameFile` and `DeleteFile`
   steps beside the text edits. For any other host the edit is dropped whole instead of being applied partially.

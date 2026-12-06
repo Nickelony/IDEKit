@@ -8,8 +8,9 @@ namespace Nickelony.Lsp.Protocol;
 /// <remarks>
 /// The message options register the tolerant converters
 /// of every server message. Each converter reports the payload problems it recovers from to the logger it receives,
-/// so those options are built per caller instead of being shared statically. The payload options serialize the payloads
-/// that a caller builds itself, with lower-camel member names.
+/// so those options are built per caller instead of being shared statically. Both option sets write lower-camel member
+/// names for a member without a wire name of its own. The payload options serialize the payloads that a caller builds
+/// itself and have no tolerant converter.
 /// </remarks>
 public static class LspSerialization
 {
@@ -28,15 +29,25 @@ public static class LspSerialization
 	/// </remarks>
 	public static JsonSerializerOptions ForPayloads() => s_payloads;
 
-	/// <summary>Builds the options that read server messages and write host requests.</summary>
+	/// <summary>Builds the options that read and write every message of a peer.</summary>
 	/// <param name="logger">The logger that receives the payload problems the tolerant converters recover from.</param>
 	/// <returns>A new options instance owned by the caller.</returns>
 	/// <exception cref="ArgumentNullException"><paramref name="logger"/> is <see langword="null"/>.</exception>
+	/// <remarks>
+	/// The options read the messages of the server tolerantly and match member names without regard to case. They write
+	/// the requests and notifications of the host, so an object of the host without wire names goes out with lower-camel
+	/// member names.
+	/// </remarks>
 	public static JsonSerializerOptions ForMessages(ILogger logger)
 	{
 		ArgumentNullException.ThrowIfNull(logger);
 
-		var serializerOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, MaxDepth = MaxMessageDepth };
+		var serializerOptions = new JsonSerializerOptions
+		{
+			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+			PropertyNameCaseInsensitive = true,
+			MaxDepth = MaxMessageDepth,
+		};
 
 		// Normalizes an unset JsonElement member to a JSON null so a host-assigned default(JsonElement) cannot make
 		// serialization throw.
@@ -102,6 +113,17 @@ public static class LspSerialization
 				logger,
 				requireArrayRoot: true,
 				isUsableElement: static diagnostic => diagnostic.Range is not null || diagnostic.Message is not null
+			)
+		);
+
+		// The document reports of a workspace pull answer, or of one partial result of it, name their document by uri, so a null entry, an entry
+		// that is no object and an entry without a uri are skipped with a warning and the other reports stay. The root is strict as well: an empty
+		// report is a legal answer, and a root that degrades to an empty list would turn a broken payload into a silent clear.
+		serializerOptions.Converters.Add(
+			new TolerantCollectionJsonConverter<WorkspaceDocumentDiagnosticReportPayload>(
+				logger,
+				requireArrayRoot: true,
+				isUsableElement: static report => report.Uri is not null
 			)
 		);
 

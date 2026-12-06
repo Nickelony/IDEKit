@@ -4,14 +4,12 @@ namespace Nickelony.Lsp.Provider;
 /// <remarks>
 /// <para>
 /// The first transient failure and the first persistent failure since the last successful start each reach the host,
-/// through the claim of <see cref="StartupState"/>, and a successful start re-arms both. The claim is taken
-/// before the message is read, so a blank message uses up the report of its persistence.
+/// through the claim of <see cref="StartupState"/>, and a successful start re-arms both.
 /// </para>
 /// <para>
-/// A failed start or a missing client reaches the host only when the profile supplies
-/// a non-blank message for it: a blank message raises nothing. The refusal after too many restarts has a message
-/// of its own and always reaches the host. Every failed attempt is also logged, a persistent failure as an error
-/// and a transient one as a warning, whether or not the host hears of it again.
+/// Every report is raised, and the message of the profile only words it. The refusal after too many restarts has
+/// a message of its own, which the profile can replace. Every failed attempt is also logged, a persistent failure
+/// as an error and a transient one as a warning, whether or not the host hears of it again.
 /// </para>
 /// </remarks>
 internal sealed class StartupFailureReporter
@@ -24,9 +22,10 @@ internal sealed class StartupFailureReporter
 	private readonly string _providerDisplayName;
 	private readonly string _serverDisplayName;
 
-	private readonly string? _transientStartupFailureMessage;
-	private readonly string? _persistentStartupFailureMessage;
-	private readonly string? _clientUnavailableFailureMessage;
+	private readonly string _transientStartupFailureMessage;
+	private readonly string _persistentStartupFailureMessage;
+	private readonly string _clientUnavailableFailureMessage;
+	private readonly string? _restartLimitReachedFailureMessage;
 
 	private readonly LanguageServerFeatureProviderOptions _options;
 	private readonly ILogger _logger;
@@ -42,6 +41,7 @@ internal sealed class StartupFailureReporter
 		_transientStartupFailureMessage = context.TransientStartupFailureMessage;
 		_persistentStartupFailureMessage = context.PersistentStartupFailureMessage;
 		_clientUnavailableFailureMessage = context.ClientUnavailableFailureMessage;
+		_restartLimitReachedFailureMessage = context.RestartLimitReachedFailureMessage;
 		_options = context.Options;
 		_logger = context.Logger;
 	}
@@ -50,7 +50,8 @@ internal sealed class StartupFailureReporter
 	/// Logs one failed startup attempt and reports it to the host unless that persistence was reported already.
 	/// </summary>
 	/// <param name="exception">
-	/// The unexpected startup exception, or <see langword="null"/> for a start that the client reported as not ready.
+	/// The cause of the failed start: the exception the start raised, or the one the client reported for a start that failed,
+	/// or <see langword="null"/> for a failure that came without one, such as a tracked-document replay that did not finish.
 	/// </param>
 	/// <param name="consecutiveStartupFailures">
 	/// The number of consecutive failed startup attempts, this one included.
@@ -84,19 +85,16 @@ internal sealed class StartupFailureReporter
 		if (!_startupState.TryMarkStartupFailureReported(isPersistentFailure))
 			return;
 
-		string? message = isPersistentFailure ? _persistentStartupFailureMessage : _transientStartupFailureMessage;
+		string message = isPersistentFailure ? _persistentStartupFailureMessage : _transientStartupFailureMessage;
 
-		if (!string.IsNullOrWhiteSpace(message))
-		{
-			_events.RaiseStartupFailed(
-				new StartupFailure(code: ProviderFailureCodes.StartFailed, message, isPersistent: isPersistentFailure, exception)
-				{
-					ServerDisplayName = _serverDisplayName,
-					LanguageDisplayName = _providerDisplayName,
-					ConsecutiveFailures = consecutiveStartupFailures,
-				}
-			);
-		}
+		_events.RaiseStartupFailed(
+			new StartupFailure(code: ProviderFailureCodes.StartFailed, message, isPersistent: isPersistentFailure, exception)
+			{
+				ServerDisplayName = _serverDisplayName,
+				LanguageDisplayName = _providerDisplayName,
+				ConsecutiveFailures = consecutiveStartupFailures,
+			}
+		);
 	}
 
 	/// <summary>
@@ -108,9 +106,10 @@ internal sealed class StartupFailureReporter
 	/// </param>
 	/// <remarks>
 	/// The refusal is a persistent failure, so it shares the one persistent
-	/// report with the failures of the start attempts. It reaches the host under its own failure code with a message
-	/// of its own, which names the restarts and the timeouts that caused them, and the persistent message
-	/// of the profile does not decide it, because that message words a start that failed.
+	/// report with the failures of the start attempts. It reaches the host under its own failure code. Its message is the
+	/// restart-limit message of the profile, or else the sentence of the provider, which names the restarts and the timeouts
+	/// that caused them. The persistent message of the profile does not word it, because that message words a start
+	/// that failed.
 	/// </remarks>
 	internal void ReportRestartLimitReached(int restartsInWindow, bool becauseOfTimeouts = false)
 	{
@@ -130,7 +129,8 @@ internal sealed class StartupFailureReporter
 			return;
 
 		string message =
-			$"The {_providerDisplayName} language server was restarted{cause} more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the server is restarted.";
+			_restartLimitReachedFailureMessage
+			?? $"The {_providerDisplayName} language server was restarted{cause} more often than the limit of {_options.MaxServerRestarts} restarts within {_options.ServerRestartWindow} allows, so language features are disabled until the server is restarted.";
 
 		_events.RaiseStartupFailed(
 			new StartupFailure(ProviderFailureCodes.RestartLimitReached, message, isPersistent: true)
@@ -159,15 +159,12 @@ internal sealed class StartupFailureReporter
 			_workspaceRootFolderPathsDisplayText
 		);
 
-		if (!string.IsNullOrWhiteSpace(_clientUnavailableFailureMessage))
-		{
-			_events.RaiseStartupFailed(
-				new StartupFailure(ProviderFailureCodes.ClientUnavailable, _clientUnavailableFailureMessage, isPersistent: true)
-				{
-					ServerDisplayName = _serverDisplayName,
-					LanguageDisplayName = _providerDisplayName,
-				}
-			);
-		}
+		_events.RaiseStartupFailed(
+			new StartupFailure(ProviderFailureCodes.ClientUnavailable, _clientUnavailableFailureMessage, isPersistent: true)
+			{
+				ServerDisplayName = _serverDisplayName,
+				LanguageDisplayName = _providerDisplayName,
+			}
+		);
 	}
 }
