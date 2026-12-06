@@ -118,6 +118,7 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindNextAsync(System.Threa
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.FindPreviousAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceAllAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<int>!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindBar.ReplaceCurrentAsync(System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<bool>!
+Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.FindMatchRenderer(AvaloniaEdit.Rendering.TextView! textView, Nickelony.CodeKit.Editor.FindReplace.FindController! controller) -> void
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.get -> Avalonia.Media.IPen!
 Nickelony.CodeKit.Editor.Avalonia.Folding.FoldingChevronMargin.ChevronPen.set -> void
@@ -305,7 +306,6 @@ Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.CurrentMatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.CurrentMatchBrush.set -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.Draw(AvaloniaEdit.Rendering.TextView! textView, Avalonia.Media.DrawingContext! drawingContext) -> void
-Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.FindMatchRenderer(Nickelony.CodeKit.Editor.FindReplace.FindController! controller, AvaloniaEdit.Rendering.TextView! textView) -> void
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.Layer.get -> AvaloniaEdit.Rendering.KnownLayer
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.get -> Avalonia.Media.IBrush!
 Nickelony.CodeKit.Editor.Avalonia.FindReplace.FindMatchRenderer.MatchBrush.set -> void

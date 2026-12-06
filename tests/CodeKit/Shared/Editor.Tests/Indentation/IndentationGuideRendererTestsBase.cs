@@ -518,6 +518,31 @@ public abstract class IndentationGuideRendererTestsBase
 	}
 
 	[TestMethod]
+	public void TheRenderer_AttachesItselfInTheConstructorAndDetachesInDispose_OfEitherConstructor()
+	{
+		var textView = new TextView();
+		var forView = new IndentationGuideRenderer(textView);
+
+		Assert.AreEqual(1, textView.BackgroundRenderers.Count(item => ReferenceEquals(item, forView)));
+
+		forView.Dispose();
+		forView.Dispose();
+
+		Assert.IsFalse(textView.BackgroundRenderers.Contains(forView));
+
+		(TextEditor editor, HostWindow window, IndentationGuideRenderer scoped, Pen _, Pen _) = CreateScopedRenderer();
+
+		using (window)
+		{
+			Assert.AreEqual(1, editor.TextArea.TextView.BackgroundRenderers.Count(item => ReferenceEquals(item, scoped)));
+
+			scoped.Dispose();
+
+			Assert.IsFalse(editor.TextArea.TextView.BackgroundRenderers.Contains(scoped));
+		}
+	}
+
+	[TestMethod]
 	public void Constructor_NullTextArea_Throws() => Assert.ThrowsExactly<ArgumentNullException>(() => new IndentationGuideRenderer((TextArea)null!));
 
 	[TestMethod]

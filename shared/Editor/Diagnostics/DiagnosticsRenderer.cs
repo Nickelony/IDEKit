@@ -73,6 +73,11 @@ namespace Nickelony.CodeKit.Editor.Wpf.Diagnostics;
 /// and leaves the colors and the thickness to the pens.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// The renderer has no <c>Dispose</c>, so its host or its factory adds it to the text view and removes it.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class DiagnosticsRenderer : IBackgroundRenderer

@@ -242,7 +242,7 @@ public partial class FindBar
 
 		// A search that runs past its budget continues off the thread of the editor, and its end comes back there.
 		Controller = new FindController(editor.GetCodeEditor().Dispatcher);
-		Renderer = new FindMatchRenderer(Controller, editor.TextArea.TextView);
+		Renderer = new FindMatchRenderer(editor.TextArea.TextView, Controller);
 
 		editor.TextArea.TextView.BackgroundRenderers.Add(Renderer);
 

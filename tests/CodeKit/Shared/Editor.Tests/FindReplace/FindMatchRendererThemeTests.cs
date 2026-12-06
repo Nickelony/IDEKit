@@ -42,7 +42,7 @@ public sealed class FindMatchRendererThemeTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("foo");
 		using HostWindow _ = hostWindow;
 
-		var renderer = new FindMatchRenderer(new FindController(), editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, new FindController());
 
 		Assert.AreEqual(Color.FromArgb(a: 96, r: 226, g: 165, b: 44), ColorOf(renderer.MatchBrush));
 		Assert.AreEqual(Color.FromArgb(a: 176, r: 245, g: 130, b: 32), ColorOf(renderer.CurrentMatchBrush));
@@ -58,7 +58,7 @@ public sealed class FindMatchRendererThemeTests
 
 		hostWindow.Resources[EditorResourceKeys.FindMatchRendererMatchBrush] = match;
 
-		var renderer = new FindMatchRenderer(new FindController(), editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, new FindController());
 
 		Assert.AreSame(match, renderer.MatchBrush);
 	}
@@ -69,7 +69,7 @@ public sealed class FindMatchRendererThemeTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("foo");
 		using HostWindow _ = hostWindow;
 
-		var renderer = new FindMatchRenderer(new FindController(), editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, new FindController());
 		Brush host = new SolidColorBrush(Color.FromRgb(9, 9, 9));
 
 		renderer.MatchBrush = host;
@@ -87,7 +87,7 @@ public sealed class FindMatchRendererThemeTests
 		(TextEditor editor, HostWindow hostWindow) = TestHost.ShowHostedEditor("foo");
 		using HostWindow _ = hostWindow;
 
-		var renderer = new FindMatchRenderer(new FindController(), editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, new FindController());
 
 #if AVALONIA
 		hostWindow.RequestedThemeVariant = ThemeVariant.Dark;

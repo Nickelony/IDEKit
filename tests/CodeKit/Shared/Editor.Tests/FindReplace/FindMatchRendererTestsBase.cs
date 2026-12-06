@@ -36,7 +36,7 @@ public abstract class FindMatchRendererTestsBase
 		using HostWindow _ = hostWindow;
 
 		var controller = new FindController { Text = editor.Text };
-		var renderer = new FindMatchRenderer(controller, editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, controller);
 
 		controller.Query = new FindQuery("foo");
 		controller.MoveToNext(new Nickelony.CodeKit.Text.TextRange(0, 0));
@@ -60,7 +60,7 @@ public abstract class FindMatchRendererTestsBase
 		using HostWindow _ = hostWindow;
 
 		var controller = new FindController { Text = editor.Text };
-		var renderer = new FindMatchRenderer(controller, editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, controller);
 
 		controller.Query = new FindQuery("foo");
 		editor.TextArea.TextView.EnsureVisualLines();
@@ -79,7 +79,7 @@ public abstract class FindMatchRendererTestsBase
 		using HostWindow _ = hostWindow;
 
 		var controller = new FindController { Text = editor.Text };
-		var renderer = new FindMatchRenderer(controller, editor.TextArea.TextView);
+		var renderer = new FindMatchRenderer(editor.TextArea.TextView, controller);
 
 		controller.Query = new FindQuery("zzz");
 		editor.TextArea.TextView.EnsureVisualLines();
@@ -90,7 +90,7 @@ public abstract class FindMatchRendererTestsBase
 	[TestMethod]
 	public void Constructor_RejectsANullArgument()
 	{
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FindMatchRenderer(null!, new TextView()));
-		Assert.ThrowsExactly<ArgumentNullException>(() => new FindMatchRenderer(new FindController(), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FindMatchRenderer(new TextView(), null!));
+		Assert.ThrowsExactly<ArgumentNullException>(() => new FindMatchRenderer(null!, new FindController()));
 	}
 }

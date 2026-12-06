@@ -59,6 +59,12 @@ namespace Nickelony.CodeKit.Editor.Wpf.FindReplace;
 /// <item>
 /// <description>The renderer is single-threaded, so call its members from the thread that owns the view.</description>
 /// </item>
+/// <item>
+/// <description>
+/// The renderer has no <c>Dispose</c>, so its host or its factory, such as <c>FindBar</c>, adds it to the background
+/// renderers of the text view.
+/// </description>
+/// </item>
 /// </list>
 /// </remarks>
 public sealed class FindMatchRenderer : IBackgroundRenderer
@@ -76,20 +82,20 @@ public sealed class FindMatchRenderer : IBackgroundRenderer
 	private Brush? _matchBrush;
 	private Brush? _currentMatchBrush;
 
-	/// <param name="controller">The controller whose matches the renderer paints.</param>
 	/// <param name="textView">The text view the renderer redraws when the controller changes.</param>
+	/// <param name="controller">The controller whose matches the renderer paints.</param>
 	/// <exception cref="ArgumentNullException">
-	/// <paramref name="controller"/> or <paramref name="textView"/> is <see langword="null"/>.
+	/// <paramref name="textView"/> or <paramref name="controller"/> is <see langword="null"/>.
 	/// </exception>
 	/// <remarks>
 	/// The constructor subscribes to <see cref="FindController.Changed"/> and does not add
 	/// the renderer to the view, so the host adds it to <c>BackgroundRenderers</c> once. A host that drops the renderer
 	/// also drops the controller, which releases the subscription.
 	/// </remarks>
-	public FindMatchRenderer(FindController controller, TextView textView)
+	public FindMatchRenderer(TextView textView, FindController controller)
 	{
-		ArgumentNullException.ThrowIfNull(controller);
 		ArgumentNullException.ThrowIfNull(textView);
+		ArgumentNullException.ThrowIfNull(controller);
 
 		_controller = controller;
 		_textView = textView;
